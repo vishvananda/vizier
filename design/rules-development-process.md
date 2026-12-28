@@ -46,33 +46,9 @@ checks.
 Oracle identity, groups exact ability clauses, and ranks reusable semantic
 clusters by complete-card unlocks. The 2ED compatibility path remains
 `fixtures/cards/unlimited-audit.json`. Prefer a cluster with several complete
-unlocks over one that merely touches many still-blocked cards. Use the scaffold
-when blank case-pair and support drafts are useful:
-
-```text
-python3 scripts/scaffold-card-cluster.py --set-code SET \
-  --route A --delivery-scope card-local \
-  fixtures/cards/sets/<SET>/audit.json RANK SLUG
-```
-
-The default scaffold rank selects `semantic_clusters`; pass `--gap exact` for
-one normalized diagnostic group. Drafts mirror independently owned foundation,
-set-case, and per-card support paths under `target/card-sets/<SET>/scaffolds`.
-They never edit a generated aggregate.
-
-Use the named-batch scaffold when the queue includes identities that already
-parse and therefore have no audit gap rank:
-
-```text
-python3 scripts/scaffold-card-batch.py --set-code SET \
-  --route A --delivery-scope card-local \
-  fixtures/cards/sets/<SET>/audit.json BATCH-SLUG ORACLE_ID...
-```
-
-Both commands require the reviewed route and delivery scope before they write
-drafts. They record the representation-review start, serialization owner,
-reserved format boundaries, and pending per-card focused-evidence time. The
-generated batch-close template carries those fields into publication review.
+unlocks over one that merely touches many still-blocked cards. Record the proposed
+identities, their shared blocker and the cases needed to demonstrate each
+behavior. Keep authored scenarios separate from generated aggregates.
 
 Before scoping the change, read the complete normalized card source. Collect
 every audit row for the Oracle ID. Account for every rules paragraph,
@@ -807,12 +783,9 @@ Stable serialized tags never move and are never reused. Coordinate tag ranges
 before parallel IR work. A new serialized meaning requires a recorded migration
 in `policy/version-migrations.json` and the matching compatibility versions.
 
-Before foundation lanes branch, the integration owner fills the scaffold's
-`delivery_scope`, `serialization_owner`, and `reserved_format_boundaries`.
-Exactly one lane owns each serialized boundary. When several planned
-foundations need new tags, that lane lands their shared unpublished version and
-round-trip contracts first; consumer lanes rebase on it and do not increment
-the version again.
+Before parallel work begins, assign one owner to each serialized boundary.
+Reserve the tags for the planned changes. Share the unpublished version
+and its round-trip tests across all consumers of that boundary.
 
 One coordinated, unpublished IR boundary may contain several disjoint new tags
 and use one IR version bump, artifact-section refresh, and migration entry. Do
@@ -859,36 +832,12 @@ compiler or production engine.
 
 ## 6. Promote the card without editing aggregates
 
-Do not hand-edit the ordinary promotion state. Declare each card and the exact
-case IDs that prove it when running the focused gate:
-
-```text
-scripts/check-card-increment.sh --set-code SET \
-  --promote ORACLE_ID=foundation.example,set.SET.card_example \
-  OTHER_AFFECTED_CASE_FILTER...
-```
-
-The gate runs the declared evidence as exact filters. It sets that Oracle ID's
-support shard to `compiled` and `verified`, records the declared foundation and
-set cases, and regenerates that Oracle ID's evidence shard after each selected
-case passes. A promotion requires at least
-one `set.SET.*` case and rejects unproved or cross-set evidence. The set
-cases or template instances must exercise each ability of the card. A
-foundation case that uses the card is not card-specific coverage, and a
-foundation witness needs its own set cases before promotion. Review the
-card's pinned AST against its printed Oracle text and rulings first, under
-the [second pass](oracle-lowering-reset.md#second-pass-card-verification). It then rebuilds
-the ephemeral set cardpack and requires all support and evidence shards to
-reproduce it, so an evidence change to an unrelated verified card fails instead
-of being swept into the card commit.
-
-If another lane has unindexed set cases in the shared worktree, pass each one
-as `--pending-set-case set.SET.case_id`. This option admits the exact case for
-corpus validation without recording it as evidence or promoting its card.
-The systemic gate forwards those declarations through publication checking;
-the aggregate generators omit the declared in-progress cases and require the
-tracked indexes to remain unchanged. Do not hide, move, or temporarily delete
-pending cases to refresh or verify a shared foundation.
+Declare the exact card identity and case IDs. Run the selected cases on
+both native and PlayerView with the same source, adapter and card pack.
+Check that both reports cover the same IDs and that every comparison
+passes. A rejected command can be a passing case when rejection is the
+expected result. An early refusal for an unrelated reason needs a repair
+and a legal control.
 
 Card completion also requires rules-text rendering from the compiled catalog.
 The canonical renderer must complete for the imported card, and the effective
@@ -907,25 +856,12 @@ decision. Compare the template text with the pinned Oracle text. A
 difference there is an Oracle Grammar finding. Add no decoder or formatter
 for a program shape.
 
-Review the changed Oracle-ID evidence file. A card worker must not hand-edit or
-commit generated coverage indexes, suite indexes, aggregate sources, aggregate
-evidence, audit, tracker, cardpack bytes, or browser manifests.
-
-The integration lane refreshes publication artifacts once at the batch
-boundary:
-
-```text
-scripts/update-publication-artifacts.sh
-scripts/update-publication-artifacts.sh --check
-```
-
-The full refresh generates deck support only after all set artifacts and the
-aggregate source/manifest agree. Its Unlimited substep defers that generation;
-standalone Unlimited updates still generate it, and checks cannot defer it.
-Do not repair an intermediate count mismatch by editing the generated mapping.
+Review the evidence for each affected Oracle ID. Regenerate coverage,
+indexes, aggregates, audits, trackers and packs with the publication
+tools. Keep generated changes separate from authored cases.
 
 For a coordinated IR boundary, the prior compiled evidence and cardpacks may
-be incompatible before admission. The integration lane first runs the affected
+be incompatible before admission. First run the affected
 native tests and the declared compliance cases through a rebuilt adapter.
 Retain the source head, adapter hash and JSON case report. Assemble a temporary
 candidate source containing the unchanged published identities plus the pinned
@@ -945,235 +881,40 @@ missing or changed published records, duplicate identities and additions that
 differ from pinned set sources. It writes no support, published census or
 baseline. Compiler evidence alone does not prove card behavior.
 
-After the candidate gate and behavioral cases pass, the integration lane may
-prepare the declared shards with `scripts/card_promotion.py --set-code SET
---passed-report REPORT.json --promote ORACLE_ID=CASE_ID[,CASE_ID...]`. This tool
-requires a passing case report; expected command rejections count as passing
-when the runner's comparisons pass. Refresh the coordinated artifacts, then
-run the focused systemic and full/reference gates before committing and pushing
-the publication. Keep these prepared admissions unpublished until those gates
-pass. Ordinary card lanes continue to use `check-card-increment.sh --promote`.
+After the behavior and candidate checks pass, prepare the support shards.
+The promotion tool accepts one passing report. Verify its agreement with
+the second boundary before using it. Include the prior evidence that
+the record should retain.
 
-The focused gate rejects `--promote` when its scope is systemic, whether you
-requested that scope or changed a classified shared contract. It does so before
-building or writing shards. A combined invocation previously promoted the
-cards and then failed its aggregate check. Use a foundation gate without
-promotion, with exact pending-case declarations, followed by card-local
-promotion after integration. For an incompatible coordinated IR boundary, use
-the candidate and passed-report sequence above. After refreshing publication,
-run systemic and full gates without promotion options. Do not count an expected
-stale-publication failure as a successful foundation gate.
+```text
+python3 scripts/card_promotion.py --set-code SET \
+  --passed-report REPORT.json --promote ORACLE_ID=CASE_ID,CASE_ID
+```
 
-When publication must be refreshed at a shared-foundation boundary before its
-consumers are promoted, repeat `--pending-set-case set.SET.case_id` on both
-commands for every unindexed case in the worktree. The exact declarations are
-validated by the corpus check and excluded from aggregate indexes only for
-that invocation.
+Keep retained template instances linked to their support records. Validate
+their expanded cases through the same conformance runner as authored cases.
 
-### 6.1 Cards whose cases are generated
+Refresh the publication artifacts once the combined records are ready.
 
-`scripts/card_class_cases.py` generates set cases for bounded creature classes.
-Planning and writing require the compiled whole-card shape, complete source-blind
-rendering and current execution of linked foundations on a clean committed base.
-Source keyword matching alone does not admit a card. The generator writes one
-case for printed characteristics and substitutes the real card into each
-applicable foundation template. Normal execution and promotion must pass before
-the support record can cite those foundations and set cases as verified evidence.
-The capability intake planner runs that admission at its exact accepted base
-before taking coordinator transactions. It reports eligible consumers in
-`inputs.class_candidates`, plans no-model template packets for them and keeps
-uncovered parsed cards in implementation or review. A template packet's
-execution proves each card again at its own base before it writes the
-generated cases, and the integrator's gate and publication promote it. The
-driver's `class_admission` setting chooses when the planner proves: `true` on
-every plan, `false` never (promotion is then a manual bulk job), and
-`on-change` once per digest of what decides class admission, so a published
-batch that changes the registry, a template case, the class generator or the
-class compiler re-promotes every covered candidate
-(`card_agent_capability_preparation`). A sweep is one accepted-base checkout
-and one request of printings: the child proves each Oracle card once and
-renders each printing's cases for its own set. In the driver's loop the sweep
-runs on a thread and the campaign reports `held` until it finishes, so
-dispatch keeps ticking.
+```text
+scripts/update-publication-artifacts.sh
+scripts/update-publication-artifacts.sh --check
+```
 
-The sweep's template packets span sets (`card_agent_class_assignment.jobs`),
-as foundation packets do. Each Oracle card is planned once, under the
-earliest-released set that admitted it; the cards are taken in set-code then
-collector-number order and fill a packet, named `class-TOKEN`, until one more
-would pass a bound, so the same admitted printings make the same packets.
-A native class job takes its own contract bounds (owner decision,
-2026-09-24): 16 cards, 96 set cases, 96 foundation cases, 128 cases in its
-result, and a grant of a case pair per set case, a shard per card and an
-evidence file per set, 224 paths. Every model job keeps eight cards, 24, 24,
-32 and 48, and a class assignment under a model profile is a model job. A
-packet is never larger than the plan's card budget, so a campaign's last
-cards still fit. A 2ED card, whose evidence file is outside the cases-only allowance,
-never shares a packet with other sets' cards. Execution proves every card in
-one checkout, writes each card's cases in its own set, runs `check` and
-`gates` once, and `check` runs `check-card-increment.sh --set-code` once per
-touched set with only that set's cards, declaring the later sets' new cases
-pending. Packets planned per set before 2026-09-24 keep their
-`<set>-class-TOKEN` ids.
-
-A template asserts the outcome its keyword produces and whatever
-distinguishes it from its mutant, and nothing else: no assertion about a prop
-creature's survival, zone or tapped state unless that is the rule. First
-strike asserts that the striker survives and the attacker dies, lifelink its
-controller's life, trample the defending player's life, deathtouch the
-attacker in the graveyard, the blocking templates the legal block, and the
-tap, pump and damage shapes their stat, tap and life results. An incidental
-assertion is broken by another keyword on the same card: the reach template
-once asserted its 0/20 flyer's survival and a deathtouch reacher, Deadly
-Recluse, killed it (2026-09-24).
-
-Every family in `policy/proven-features.json` declares whether a class
-template expresses it: `"template": "keyword"` for a keyword a creature prints
-alone, `"shape"` for a whole-text shape with the entry's `"shape"`, or
-`"none"` with a one-line `"template_reason"` (at most 240 characters).
-`card_agent_proven_features` refuses an unknown kind, a `none` without its
-reason or a reason on another kind, `shape` without a registered shape,
-`keyword` without keywords, and a substitutable `none`. The foundation gate
-(`card_agent_foundation_template`) reads the declaration rather than a list in
-code: a family without a declaration is refused, one declared `keyword` or
-`shape` with proof needs the template below and its exit check, and the
-native review weighs a `none` a packet declares against the family's pending
-cards (`card_agent_foundation_opt_out`). A foundation that adds or splits a
-family classifies it in the same edit. An entry from a registry older than the
-field keeps the kind trusted tooling's own registry gives the same name, or
-`UNMIGRATED` for the few names in-flight foundations registered before the
-migration; the planner, which reads only the accepted base, claims templates
-from declarations alone.
-
-An unbuilt family may also carry `"hold"`, a one-line reason (at most 240
-characters) not to plan it yet. `card_agent_proven_features` refuses an empty
-or multi-line hold and a hold on an entry with proof; the planner plans no
-foundation for a held family and no packet for a card that needs one
-([card pipeline](card-pipeline.md)).
-
-Declare templates in `policy/proven-features.json` with a subject role, stat
-bounds (`minimum_power`, `maximum_power`, `maximum_toughness`), keyword
-exclusions and `compatible_keywords`, the other templated keywords the case
-was checked against. An exclusion is only for a keyword that changes the
-asserted outcome or the legality the case relies on (fear on the flying
-attacker, whose green blocker fear also rejects; reach on the flying
-defender; flying on the reacher; deathtouch on a trample subject when the
-template's blocker is still alive at damage), and the entry's `comment` says
-which assertion it protects. A keyword missing from both lists keeps a card
-out of the template, so a keyword whose template lands later cannot silently
-decide an earlier case; `test_card_class_cases.py` requires every template to
-decide every templated keyword, and `test_card_class_compatibility.py`
-requires the compatible ones to be the ones the proof below runs. Plain
-templates place the subject once, read no power, toughness, damage or life
-in their expectations, and do not pay for the subject. A casting template (flash's, subject role `spell`) instead
-places the subject in hand and casts it from a fixture mana pool of five of
-each color, which pays a cost of generic and single-color symbols; a hybrid,
-Phyrexian or colorless cost keeps a card out, since the adapter does not
-choose among payments. Defender does not refuse a subject that is cast rather
-than attacks. They must work for the admitted subject:
-for example, an attacking flying template cannot cover a flying defender, nor
-a creature with fear, whose green blocker fear also rejects. A stat bound
-protects an assertion the same way: the first-strike template's 20/1 attacker
-must kill a striker without first strike (toughness at most 20), and the
-deathtouch and lifelink subjects' power stays under 20 so the 0/20 prop or
-the defending player outlives the damage the case reads. A template row may
-serve only some of its feature's keywords (`for_keywords`): each basic
-landwalk has its own case and land.
-
-A template is valid only when its case depends on the keyword and holds with
-each keyword it claims compatible. `card_class_cases.py mutations
-[KEYWORD...]` runs each template as written, where it must pass; with the
-keyword removed from its generic subject, where it must fail; and with each
-compatible keyword added to that subject, where it must pass again, so a
-compatibility claim is executed rather than declared. Named keywords select
-their templates with every claim, plus every other template's claim of them.
-`--card SET:NAME` also runs a card's generated template cases. A family
-foundation's `template-check` and `check` run the same three for the family
-(`card_agent_foundation_template.exit_check`) and report a failed claim by
-template, keyword and assertion. Evasion templates make the other side immune
-to every other evasion (a colorless artifact blocker with reach), so only the
-template's keyword can reject the block.
-
-A player-damage template (`player_damage`, trample's) derives the defending
-player's life from the real card's power; the power must be positive and
-leave that player alive. A life-gain template (`life_gain`, lifelink's)
-derives the subject controller's life the same way; it asserts that life
-alone, which lifelink raises by every point the subject deals wherever
-trample or deathtouch assigns it, so neither keyword is excluded; a row
-declares one derivation. The intrinsic Rampage class permits bounded numeric
-parameters. Its closed `rampage_blockers` contract must match the fixture's
-one to three blockers; `card_class_numeric` derives only the subject's typed
-power/toughness assertions and rejects signed-integer overflow. Admission
-also requires the one-blocker and expiry foundations. Extra abilities or
-combined keywords such as trample need interaction evidence before widening
-the class. Extend `Coverage` and `CLASSES` for another bounded ability;
-retain ordinary `.mtg`/`.check` output and the existing runner rather than
-adding a separate expectation language.
-
-A shape template covers a creature, a land or an instant or sorcery whose
-whole text is one non-keyword sentence with typed parameters, such as `{R}:
-This creature gets +1/+0 until end of turn.` or `Target creature gets +3/+3
-until end of turn.` The shape is declared in `scripts/card_class_shapes.py` and
-registered with `"shape": NAME` in place of `keywords`; the class compiler
-decodes the compiled ability and admission requires its parameters to equal
-the text's. The template's generic subject pays from a stated mana pool, and
-`card_class_numeric` rewrites that pool and the subject's stat assertions for
-the real card. The first version requires the shape to be the whole text
-(see [expansion consolidation](expansion-consolidation.md), "Shape
-templates").
-
-Generated files carry the tag `class:generated` and are never edited by hand;
-`card_class_cases.py check` (run by the engine test lane) fails when one
-differs from its foundation case, and `card_class_cases.py refresh` rewrites
-those a template change left stale. To promote, on a host that can build the
-adapter: `write SET...`, run the corpus with `--pending-set-case` for each
-written case and `--json-report`, `card_promotion.py --passed-report` with the
-printed `--promote` arguments, `seed SET...` to list the cards for publication,
-then `scripts/update-publication-artifacts.sh` and the full gate.
+The refresh generates deck support after the set artifacts and aggregate
+source agree. Resolve membership differences in the contributing records.
 
 ## 7. Run the focused and batch gates
 
-During implementation, run the narrowest Rust test by exact name and the new
-compliance case by exact ID. Before committing a card or shared foundation, run
-the focused card gate with every affected case ID or a glob that selects the
-intended cases:
+During implementation run the narrowest relevant Rust tests and check the
+changed cases against a pinned base. Include unchanged controls for the
+affected rule. Keep both boundary reports and review their exact case IDs.
 
 ```text
-scripts/check-card-increment.sh --set-code SET \
-  --promote ORACLE_ID=foundation.effects.example,set.SET.example \
-  foundation.effects.related_regression
+python3 scripts/run-compliance-packet.py --changed-since BASE --parse-only
+python3 scripts/run-compliance-packet.py --changed-since BASE \
+  --adapter ADAPTER --oracle-pack PACK --reports REPORT_DIR
 ```
-
-The gate checks formatting, corpus syntax, architecture, the vertical-slice
-cardpack, an ephemeral set cardpack assembled from current support and
-evidence shards, complete canonical and effective rendering for every verified
-card in that ephemeral cardpack, Clippy and unit tests for the rules crates,
-and the selected cases through the production adapter. Every filter must
-select at least one case. Exact Oracle comparison gaps remain visible in
-`rules-text-report`; they do not hide an incomplete render.
-
-Promotion declarations are deduplicated into one persistent adapter run. The
-gate prints the elapsed evidence time for each promoted card from that run;
-copy those values into the batch close report instead of timing another suite.
-
-For a classified card-local increment, the focused gate limits exhaustive
-Clippy and library tests to runtime content, the content compiler, and
-compliance; building and running the production adapter still compiles the
-engine used by the selected cases.
-Systemic mode adds exhaustive engine, wire, boundary, client, and protocol
-tests. This keeps ordinary composition cards fast without weakening the
-periodic full-gate boundary.
-
-Pass `--framework` for compliance grammar, schema, runner, typed-fact, or
-adapter changes. Pass `--systemic` when the change crosses a systemic boundary
-that path classification cannot identify:
-
-```text
-scripts/check-card-increment.sh --set-code SET --systemic CASE_FILTER...
-```
-
-Systemic mode adds boundary-crate tests, protocol and client checks, transcript
-checks, and WASM provenance checks. It does not replace the full repository
-gate.
 
 For effect-creation changes, include a no-op followed by a successful creation
 in the same transaction. Stale recipients and prohibited changes must not
@@ -1243,22 +984,9 @@ with the native fixture, and assert zero pack/checkpoint identity bytes on the
 fresh hit. `--resident-operation fresh` exercises this contract; `resident`
 retains the exact-retry measurement.
 
-Run batch verification at the first of these boundaries:
-
-- eight newly verified cards;
-- the end of a coherent shared-mechanic cluster;
-- any systemic or publication change; or
-- before publishing or merging the batch.
-
-The default is `scripts/verify.sh`. The isolated optimization integrator can use
-`scripts/verify.sh --scope card --base TARGET` under the
-[conditional selection and publication contract](card-build-validation-optimization.md#conditional-validation-selection).
-It retains every native engine and required analysis test, uses the optimized
-development adapter for native conformance, adds affected consumer checks, and
-expands to the full suite for foundation core, host/wire/Protobuf interfaces,
-platform-specific source, build/tooling and other consumer changes. The publisher verifies its exact
-target independently. Production rollout still requires the optimization plan's
-product-validation and measurement evidence.
+Run the full repository gate with `scripts/verify.sh` on the combined
+candidate before publication. Keep the individual case selections and
+receipts so a failure can be traced back to a specific change.
 
 At a systemic runtime boundary and at full product certification, run
 `scripts/verify.sh --reference-budgets` on the pinned local reference machine.
@@ -1273,7 +1001,7 @@ other multi-crate implementation commit. The fast lane runs the complete
 correctness inventory through the optimization-level-1 development adapter. It
 does not replace the default release-adapter lane at any boundary listed above.
 
-At batch close, fill the scaffolded report with the representation-review start
+At batch close, record the representation-review start
 and each card's measured focused-evidence time. Record Route A-E medians along
 with full-gate test-only, build, and publication times; do not infer missing
 times from commit timestamps.
@@ -1364,7 +1092,7 @@ Before handing off or merging, record:
 - runtime work-family classification, affected workload/counter results, and
   any deliberate behavior-hash changes;
 - accepted Rust test-inventory additions or removals;
-- generated publication work left for the integration lane.
+- generated publication work still outstanding.
 
 When fixing an escaped defect, reduce it to the earliest foundation or set case
 that should have caught it. Do not create a generic regression directory.
@@ -1372,5 +1100,4 @@ that should have caught it. Do not create a generic regression directory.
 A card reaches `verified` only when every executable clause compiles, all
 required capabilities are present, its typed program verifies, and its support
 record names passing foundation and set evidence. Its canonical and
-unmodified-effective rules text must render completely through the ephemeral
-set gate. Compiler acceptance alone is import progress.
+unmodified-effective rules text must render completely in the compiled catalog. Compiler acceptance alone is import progress.

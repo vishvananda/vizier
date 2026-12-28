@@ -987,6 +987,32 @@ match effects {
                 [{"kind": "engine_module", "card": "Lifelink", "location": "crates/vizier-magic/src/game/lifelink.rs"}],
             )
 
+    def test_stale_fingerprint_defers_but_growth_and_invalid_census_still_fail(self):
+        baseline = {"middle_tier": {"single_consumer_variants": [], "sibling_clusters": []}}
+        actual = {"middle_tier": {"input_fingerprint": "old", "expected_input_fingerprint": "new",
+                                  "errors": [], "single_consumer_variants": [], "sibling_clusters": []}}
+        failures = architecture.middle_tier_failures(baseline, actual)
+        self.assertEqual(architecture.architecture_failures(failures, True), [])
+        self.assertEqual(architecture.architecture_failures(failures, False), [architecture.STALE_MIDDLE_TIER_FAILURE])
+        actual["middle_tier"]["single_consumer_variants"] = ["EffectSpec::CardSpecificGrowth"]
+        actual["middle_tier"]["errors"] = ["invalid census identity"]
+        failures = architecture.middle_tier_failures(baseline, actual)
+        self.assertEqual(architecture.architecture_failures(failures, True), [
+            "middle-tier census: invalid census identity",
+            "new single-consumer middle-tier variant EffectSpec::CardSpecificGrowth",
+        ])
+
+    def test_publication_refreshes_and_production_gate_remains_strict(self):
+        spec = importlib.util.spec_from_file_location("candidate_census_verify", SCRIPT.parent / "verify.py")
+        verify = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = verify
+        spec.loader.exec_module(verify)
+        stage = next(stage for stage in verify.stages() if stage.name == "card-scale-architecture")
+        self.assertEqual(stage.command[-1], "check")
+        self.assertNotIn("--defer-middle-tier-refresh", stage.command)
+        publication = (SCRIPT.parent / "update-publication-artifacts.sh").read_text()
+        self.assertIn('"$repository_root/scripts/check-card-scale-architecture.py" refresh-census', publication)
+
 
 if __name__ == "__main__":
     unittest.main()
