@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w62.two_damage_effects_and_a_spell_with_modes";
+case = "A casts Chaos Charm with one damage at Hill Giant beside Dictate of the Twin Gods and Fiery Emancipation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["616.1", "700.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "3d960d33-623a-4415-ae00-f8cffbc15f5a" as $dictate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "52159875-354c-47f9-bb1c-cd65395fcc68" as $fiery { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b81e5dbd-47a5-4994-91b7-e2a50c8e098d" as $charm { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $charm choosing { mode_group 1 = [mode 2]; target_group 1 = [$giant]; };
+  B choose for $dictate choice 0 = 1;
+}
