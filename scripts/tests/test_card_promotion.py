@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
 from scripts import card_promotion, card_support
 
@@ -33,6 +34,54 @@ class CardPromotionTests(unittest.TestCase):
                     report.write_text(json.dumps({"cases": cases}))
                     with self.assertRaises(ValueError):
                         card_promotion.passed_report_cases(report)
+
+    def test_paired_reports_require_distinct_matching_passing_cases(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            native = Path(directory) / "native.json"
+            view = Path(directory) / "player-view.json"
+            rows = [
+                {"id": "set.ARN.alpha", "passed": True, "failures": [], "result_code": 0},
+                {"id": "foundation.rejected", "passed": True, "failures": [], "result_code": 1},
+            ]
+            native.write_text(json.dumps({"cases": rows}))
+            view.write_text(json.dumps({"cases": list(reversed(rows))}))
+            self.assertEqual(card_promotion.paired_report_cases(native, view),
+                             {"set.ARN.alpha", "foundation.rejected"})
+            with self.assertRaisesRegex(ValueError, "different files"):
+                card_promotion.paired_report_cases(native, native)
+            for bad in [rows[:1], rows + rows, [{**rows[0], "passed": False}],
+                        [rows[0], {**rows[1], "result_code": 0}],
+                        [rows[0], {**rows[1], "result_code": True}],
+                        [rows[0], {**rows[1], "result_code": 2}],
+                        [{**rows[0], "failures": ["wrong outcome"]}]]:
+                with self.subTest(bad=bad):
+                    view.write_text(json.dumps({"cases": bad}))
+                    with self.assertRaises(ValueError):
+                        card_promotion.paired_report_cases(native, view)
+
+    def test_cli_requires_both_reports_before_promotion(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            native = Path(directory) / "native.json"
+            view = Path(directory) / "player-view.json"
+            rows = [{"id": "set.ARN.alpha", "passed": True, "failures": [],
+                     "result_code": 1}]
+            native.write_text(json.dumps({"cases": rows}))
+            view.write_text(json.dumps({"cases": rows}))
+            args = ["--set-code", "ARN", "--native-report", str(native),
+                    "--player-view-report", str(view), "--promote", f"{ORACLE_A}=set.ARN.alpha"]
+            with mock.patch.object(card_promotion, "promote", return_value=[]) as promote:
+                self.assertEqual(card_promotion.main(args), 0)
+                self.assertEqual(promote.call_args.args[2], {"set.ARN.alpha"})
+                view.write_text(json.dumps({"cases": [{**rows[0], "passed": False}]}))
+                with self.assertRaises(ValueError):
+                    card_promotion.main(args)
+                self.assertEqual(promote.call_count, 1)
+            with self.assertRaises(SystemExit):
+                card_promotion.main(args + ["--passed-case", "set.ARN.alpha"])
+            with self.assertRaises(SystemExit):
+                card_promotion.main(args + ["--passed-report", str(native)])
+            with self.assertRaises(SystemExit):
+                card_promotion.main(["--set-code", "ARN", "--native-report", str(native)])
 
     def test_promotes_only_exact_cases_that_the_gate_passed(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

@@ -135,12 +135,12 @@ def promote(
     return [path for path, _ in records]
 
 
-def passed_report_cases(path: Path) -> set[str]:
+def report_outcomes(path: Path) -> dict[str, int]:
     report = json.loads(path.read_text(encoding="utf-8"))
     cases = report.get("cases") if isinstance(report, dict) else None
     if not isinstance(cases, list) or not cases:
         raise ValueError("compliance report must contain a nonempty case list")
-    passed: set[str] = set()
+    passed: dict[str, int] = {}
     for case in cases:
         case_id = case.get("id") if isinstance(case, dict) else None
         if not isinstance(case_id, str) or not case_id or case_id in passed:
@@ -149,24 +149,42 @@ def passed_report_cases(path: Path) -> set[str]:
         # success; an adapter result code is not the test's pass/fail result.
         if case.get("passed") is not True or case.get("failures") != []:
             raise ValueError(f"compliance report contains failed case {case_id}")
-        passed.add(case_id)
+        code = case.get("result_code")
+        if type(code) is not int or code not in (0, 1):
+            raise ValueError(f"invalid command outcome for {case_id}")
+        passed[case_id] = code
     return passed
+
+
+def passed_report_cases(path: Path) -> set[str]:
+    return set(report_outcomes(path))
+
+
+def paired_report_cases(native: Path, player_view: Path) -> set[str]:
+    """Require distinct reports with exactly the same passing case IDs."""
+    if native.resolve() == player_view.resolve() or native.samefile(player_view):
+        raise ValueError("native and PlayerView reports must be different files")
+    native_cases = report_outcomes(native)
+    view_cases = report_outcomes(player_view)
+    if native_cases.keys() != view_cases.keys():
+        raise ValueError("native and PlayerView reports cover different case IDs")
+    if native_cases != view_cases:
+        raise ValueError("native and PlayerView reports disagree on command outcomes")
+    return set(native_cases)
 
 
 def main(arguments: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--set-code", required=True)
-    proof = parser.add_mutually_exclusive_group()
-    proof.add_argument("--passed-case", action="append", default=[])
-    proof.add_argument("--passed-report", type=Path)
+    parser.add_argument("--native-report", type=Path, required=True)
+    parser.add_argument("--player-view-report", type=Path, required=True)
     parser.add_argument("--promote", action="append", type=parse_promotion, default=[])
     parser.add_argument("--dry-run", action="store_true")
     parsed = parser.parse_args(arguments)
     paths = promote(
         parsed.set_code,
         parsed.promote,
-        passed_report_cases(parsed.passed_report)
-        if parsed.passed_report is not None else set(parsed.passed_case),
+        paired_report_cases(parsed.native_report, parsed.player_view_report),
         dry_run=parsed.dry_run,
     )
     action = "would promote" if parsed.dry_run else "promoted"

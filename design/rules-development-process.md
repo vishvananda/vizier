@@ -882,13 +882,15 @@ differ from pinned set sources. It writes no support, published census or
 baseline. Compiler evidence alone does not prove card behavior.
 
 After the behavior and candidate checks pass, prepare the support shards.
-The promotion tool accepts one passing report. Verify its agreement with
-the second boundary before using it. Include the prior evidence that
-the record should retain.
+The promotion tool requires distinct passing native and PlayerView reports
+with matching case IDs and outcomes. Include all prior evidence the record
+should retain. Verify the source, adapter, pack and boundary of each report
+before supplying it. The report format omits those details.
 
 ```text
 python3 scripts/card_promotion.py --set-code SET \
-  --passed-report REPORT.json --promote ORACLE_ID=CASE_ID,CASE_ID
+  --native-report NATIVE.json --player-view-report PLAYERVIEW.json \
+  --promote ORACLE_ID=CASE_ID,CASE_ID
 ```
 
 Keep retained template instances linked to their support records. Validate
