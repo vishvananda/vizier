@@ -110,3 +110,6 @@ mod roadwatcher;
 
 #[path = "printed_recipient_roots/akki_battle_squad.rs"]
 mod akki_battle_squad;
+
+#[path = "printed_recipient_roots/timely.rs"]
+mod timely;

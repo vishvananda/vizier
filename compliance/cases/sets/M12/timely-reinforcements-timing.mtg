@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.M12.timely-reinforcements-timing";
+case = "Timely Reinforcements cannot be cast during upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12"];
+covers = ["307.1", "601.2"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  card oracle "64f4f0ed-e924-459e-86a4-8202fae6ef3e" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}
