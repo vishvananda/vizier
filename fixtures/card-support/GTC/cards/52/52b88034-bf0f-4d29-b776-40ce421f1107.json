@@ -6,7 +6,25 @@
     "136"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.library_choices.search_subtype",
+    "foundation.library_movement.spell_moves_two_tapped"
+  ],
+  "set_cases": [
+    "set.GTC.sylvan-primordial-all-invalid",
+    "set.GTC.sylvan-primordial-basic",
+    "set.GTC.sylvan-primordial-creature-target",
+    "set.GTC.sylvan-primordial-invalid-target",
+    "set.GTC.sylvan-primordial-no-forest",
+    "set.GTC.sylvan-primordial-not-forest",
+    "set.GTC.sylvan-primordial-own-target",
+    "set.GTC.sylvan-primordial-reach",
+    "set.GTC.sylvan-primordial-survivor",
+    "set.GTC.sylvan-primordial-survivor-overcount",
+    "set.GTC.sylvan-primordial-too-many",
+    "set.GTC.sylvan-primordial-two-opponents",
+    "set.GTC.sylvan-primordial-two-same-opponent",
+    "set.GTC.sylvan-primordial-zero"
+  ]
 }

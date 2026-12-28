@@ -6,7 +6,21 @@
     "121"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.reflexive.mill_once_then_target_milled_card",
+    "foundation.targets3.reflexive_later_slot"
+  ],
+  "set_cases": [
+    "set.BLB.wicks-patrol-empty-library",
+    "set.BLB.wicks-patrol-existing-maximum",
+    "set.BLB.wicks-patrol-graveyard-changes",
+    "set.BLB.wicks-patrol-land-target-illegal",
+    "set.BLB.wicks-patrol-milled-maximum",
+    "set.BLB.wicks-patrol-no-opposing-creature",
+    "set.BLB.wicks-patrol-own-target-illegal",
+    "set.BLB.wicks-patrol-short-library",
+    "set.BLB.wicks-patrol-target-leaves",
+    "set.BLB.wicks-patrol-zero-value"
+  ]
 }

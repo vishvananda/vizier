@@ -337,6 +337,7 @@ foundation.effects.second_draw_late_source	event:NthEachTurn	yes	$source.power =
 foundation.effects.second_draw_turn_reset	event:Draws	yes	$source would stay 2/3 instead of 4/5.
 foundation.effects.second_draw_turn_reset	event:NthEachTurn	yes	Triggering on every draw or never changes $source's power 4.
 foundation.effects.self_pump_once_each_turn_expires_and_resets	parts:Snow	weak	Free or generic {S} payment would pass; nothing is refused.
+foundation.effects.soulshift_variable_inclusive	keyword:Soulshift	yes	$target would stay in A's graveyard without the soulshift trigger.
 foundation.effects.source_bounded_basic_land_type	changes:Land	yes	Land must be Forest to yield green for Charge Through.
 foundation.effects.source_bounded_basic_land_type	changes:Replace	yes	Land subtypes exactly Forest requires replacing Island.
 foundation.effects.source_death_creates_defined_token	keyword:Flying	yes	Token blocking the flying Sparrow needs flying.

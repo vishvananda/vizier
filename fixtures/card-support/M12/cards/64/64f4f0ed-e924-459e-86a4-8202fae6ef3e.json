@@ -6,7 +6,23 @@
     "40"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.M12.timely-reinforcements-both",
+    "set.M12.timely-reinforcements-control",
+    "set.M12.timely-reinforcements-creatures-equal",
+    "set.M12.timely-reinforcements-creatures-only",
+    "set.M12.timely-reinforcements-equal",
+    "set.M12.timely-reinforcements-insufficient-mana",
+    "set.M12.timely-reinforcements-life-equal",
+    "set.M12.timely-reinforcements-life-only",
+    "set.M12.timely-reinforcements-life-response",
+    "set.M12.timely-reinforcements-neither",
+    "set.M12.timely-reinforcements-response",
+    "set.M12.timely-reinforcements-timing"
+  ]
 }
