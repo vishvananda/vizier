@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BLB.wicks-patrol-land-target-illegal";
+case = "The reflexive trigger cannot target an opposing land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB"];
+covers = ["603.12", "701.17a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "29423a9a-31a6-4605-8b49-a75895038a3a" as $patrol { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $deep; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $one; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $two; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $three; }
+}
+
+actions {
+  A cast $patrol;
+  A choose for $patrol choice 0 = $land;
+}
