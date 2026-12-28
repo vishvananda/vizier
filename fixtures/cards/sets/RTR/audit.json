@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 254,
   "status_counts": {
-    "parsed": 244,
-    "unsupported": 10
+    "parsed": 245,
+    "unsupported": 9
   },
   "cards": [
     {
@@ -29,34 +29,9 @@
     {
       "name": "Angel of Serenity",
       "oracle_id": "f4ce6078-8c7b-4f68-b324-13130c63a983",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::targets at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:this action on a group of targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a count limit that two target slots share]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Annihilating Fire",
@@ -2323,32 +2298,6 @@
     {
       "rank": 15,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:this action on a group of targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Angel of Serenity",
-          "oracle_id": "f4ce6078-8c7b-4f68-b324-13130c63a983"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
         "ability:activated"
@@ -2370,7 +2319,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -2391,32 +2340,6 @@
         {
           "name": "Tablet of the Guilds",
           "oracle_id": "71ce7034-1400-4e7c-9ef3-37baed669faf"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a count limit that two target slots share]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Angel of Serenity",
-          "oracle_id": "f4ce6078-8c7b-4f68-b324-13130c63a983"
         }
       ],
       "unlocked_cards": []
@@ -2534,37 +2457,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "objectset::targets at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:this action on a group of targets]",
-        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a count limit that two target slots share]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1102,
-      "blocked_cards": [
-        {
-          "name": "Angel of Serenity",
-          "oracle_id": "f4ce6078-8c7b-4f68-b324-13130c63a983",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Angel of Serenity",
-          "oracle_id": "f4ce6078-8c7b-4f68-b324-13130c63a983"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"

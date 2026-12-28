@@ -5,8 +5,18 @@
   "collector_numbers": [
     "642"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.first_life_loss_before_the_observer",
+    "foundation.turn.upkeep_life_loss_one",
+    "foundation.zone_choice.mill_return"
+  ],
+  "set_cases": [
+    "set.SOI.crawling-sensation",
+    "set.SOI.crawling-sensation-declined",
+    "set.SOI.crawling-sensation-other-graveyard",
+    "set.SOI.crawling-sensation-second-land",
+    "set.TDC.crawling-sensation-came-late"
+  ]
 }

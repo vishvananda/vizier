@@ -5,8 +5,20 @@
   "collector_numbers": [
     "65"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.number_readers.entry_count_of_times_kicked",
+    "foundation.source-entry-target-counters.target-gains-disallowed-keyword"
+  ],
+  "set_cases": [
+    "set.CLU.rescuer-sphinx",
+    "set.CLU.rescuer-sphinx-blocked",
+    "set.CLU.rescuer-sphinx-declined",
+    "set.CLU.rescuer-sphinx-entry-trigger",
+    "set.CLU.rescuer-sphinx-flies",
+    "set.CLU.rescuer-sphinx-land",
+    "set.CLU.rescuer-sphinx-leaves-trigger",
+    "set.CLU.rescuer-sphinx-owner"
+  ]
 }

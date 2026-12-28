@@ -6,8 +6,21 @@
     "71",
     "558"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.CMM.ghost-of-ramirez-depietro-block",
+    "set.CMM.ghost-of-ramirez-depietro-block-grows",
+    "set.CMM.ghost-of-ramirez-depietro-discard",
+    "set.CMM.ghost-of-ramirez-depietro-grows-before-block",
+    "set.CMM.ghost-of-ramirez-depietro-mill",
+    "set.CMM.ghost-of-ramirez-depietro-no-target",
+    "set.CMM.ghost-of-ramirez-depietro-noncombat",
+    "set.CMM.ghost-of-ramirez-depietro-old",
+    "set.CMM.ghost-of-ramirez-depietro-toughness-three"
+  ]
 }

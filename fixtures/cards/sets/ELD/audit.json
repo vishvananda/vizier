@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 285,
   "status_counts": {
-    "parsed": 280,
-    "unsupported": 5
+    "parsed": 282,
+    "unsupported": 3
   },
   "cards": [
     {
@@ -92,19 +92,9 @@
     {
       "name": "Banish into Fable",
       "oracle_id": "1f18e63d-ab1f-426c-afd5-ce89433394ca",
-      "status": "unsupported",
-      "provisional_route": "D",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::source at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:this copy of an observed stack object]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "D"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Barge In",
@@ -1706,22 +1696,9 @@
     {
       "name": "Sundering Stroke",
       "oracle_id": "9c348bc7-e6e1-40a2-9798-6d2c4a2d8e72",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "recipients::targets at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Swamp",
@@ -2120,34 +2097,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::source at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:this copy of an observed stack object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "D",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Banish into Fable",
-          "oracle_id": "1f18e63d-ab1f-426c-afd5-ce89433394ca"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Banish into Fable",
-          "oracle_id": "1f18e63d-ab1f-426c-afd5-ce89433394ca"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an effect on a spell that is cast later]",
       "semantic_fragments": [
         "ability:activated"
@@ -2174,38 +2123,7 @@
       ]
     },
     {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Sundering Stroke",
-          "oracle_id": "9c348bc7-e6e1-40a2-9798-6d2c4a2d8e72"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sundering Stroke",
-          "oracle_id": "9c348bc7-e6e1-40a2-9798-6d2c4a2d8e72"
-        }
-      ]
-    },
-    {
-      "rank": 5,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:no comparison of two numbers of one candidate]",
       "semantic_fragments": [
@@ -2231,7 +2149,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.test.value [engine:no comparison of two numbers of one candidate]",
       "semantic_fragments": [
@@ -2257,7 +2175,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2291,20 +2209,14 @@
       ],
       "ability_clauses": [
         "objectfilter::state at abilities[{number}].ability.event.allof[{number}] [engine:adventure of a permanent that can be a copy]",
-        "objectref::source at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an effect on a spell that is cast later]"
       ],
       "likely_primitives": [],
-      "provisional_route": "D",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "score": 3303,
+      "provisional_route": "B",
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2202,
       "blocked_cards": [
-        {
-          "name": "Banish into Fable",
-          "oracle_id": "1f18e63d-ab1f-426c-afd5-ce89433394ca",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Irencrag Feat",
           "oracle_id": "2d550e17-7340-4b11-8b25-1d4f1a58f82f",
@@ -2317,10 +2229,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Banish into Fable",
-          "oracle_id": "1f18e63d-ab1f-426c-afd5-ce89433394ca"
-        },
         {
           "name": "Irencrag Feat",
           "oracle_id": "2d550e17-7340-4b11-8b25-1d4f1a58f82f"
@@ -2340,25 +2248,19 @@
       "ability_clauses": [
         "expr::countobjects at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:no comparison of two numbers of one candidate]",
         "expr::countobjects at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.test.value [engine:no comparison of two numbers of one candidate]",
-        "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-        "recipients::targets at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]"
+        "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]"
       ],
       "likely_primitives": [
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2204,
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1103,
       "blocked_cards": [
         {
           "name": "Drown in the Loch",
           "oracle_id": "0f264e5b-264e-4e97-9a8d-8ae1d6a286ce",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sundering Stroke",
-          "oracle_id": "9c348bc7-e6e1-40a2-9798-6d2c4a2d8e72",
           "remaining_blocker_count": 0
         }
       ],
@@ -2366,10 +2268,6 @@
         {
           "name": "Drown in the Loch",
           "oracle_id": "0f264e5b-264e-4e97-9a8d-8ae1d6a286ce"
-        },
-        {
-          "name": "Sundering Stroke",
-          "oracle_id": "9c348bc7-e6e1-40a2-9798-6d2c4a2d8e72"
         }
       ]
     }

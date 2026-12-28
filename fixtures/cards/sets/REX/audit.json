@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 26,
   "status_counts": {
-    "parsed": 18,
-    "unsupported": 8
+    "parsed": 20,
+    "unsupported": 6
   },
   "cards": [
     {
@@ -50,22 +50,9 @@
     {
       "name": "Don't Move",
       "oracle_id": "23cf095c-d43e-4a80-9bc5-f0f46ff885c4",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger after a state change]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Ellie and Alan, Paleontologists",
@@ -75,7 +62,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:no record of the activation cost object after its payment]",
+          "ability_clause": "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation [engine:discover beside a read of a cost object]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -237,24 +224,9 @@
     {
       "name": "Ravenous Tyrannosaurus",
       "oracle_id": "9cfac390-4638-4654-8b50-65c0f0886b18",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "node lowering emitted ir the ruleset refuses: invalid_simultaneous_operation: simultaneous blocks support only data operations, choices and homogeneous zone-move, damage, counter-change, life-change, token creation proposals or batched game-loss actions",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Savage Order",
@@ -337,7 +309,7 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:no record of the activation cost object after its payment]",
+      "normalized_template": "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation [engine:discover beside a read of a cost object]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -396,37 +368,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger after a state change]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Don't Move",
-          "oracle_id": "23cf095c-d43e-4a80-9bc5-f0f46ff885c4"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Don't Move",
-          "oracle_id": "23cf095c-d43e-4a80-9bc5-f0f46ff885c4"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::all at abilities[{number}].changes[{number}] [engine:look or play permission for the library of other players]",
       "semantic_fragments": [
         "ability:activated",
@@ -454,40 +395,7 @@
       ]
     },
     {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "node lowering emitted ir the ruleset refuses: invalid_simultaneous_operation: simultaneous blocks support only data operations, choices and homogeneous zone-move, damage, counter-change, life-change, token creation proposals or batched game-loss actions",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 1080,
-      "blocked_cards": [
-        {
-          "name": "Ravenous Tyrannosaurus",
-          "oracle_id": "9cfac390-4638-4654-8b50-65c0f0886b18"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ravenous Tyrannosaurus",
-          "oracle_id": "9cfac390-4638-4654-8b50-65c0f0886b18"
-        }
-      ]
-    },
-    {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
       "semantic_fragments": [
@@ -510,7 +418,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -533,7 +441,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]",
       "semantic_fragments": [
@@ -556,7 +464,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -588,7 +496,7 @@
       "ability_clauses": [
         "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
         "expr::earlier at abilities[{number}].body.instructions[{number}].condition.left [engine:measure of objects that an earlier instruction or cost acted on]",
-        "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:no record of the activation cost object after its payment]",
+        "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation [engine:discover beside a read of a cost object]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]",
         "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]"
@@ -643,67 +551,6 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "action:create-token"
-      ],
-      "ability_clauses": [
-        "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger after a state change]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Don't Move",
-          "oracle_id": "23cf095c-d43e-4a80-9bc5-f0f46ff885c4",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Don't Move",
-          "oracle_id": "23cf095c-d43e-4a80-9bc5-f0f46ff885c4"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "node lowering emitted ir the ruleset refuses: invalid_simultaneous_operation: simultaneous blocks support only data operations, choices and homogeneous zone-move, damage, counter-change, life-change, token creation proposals or batched game-loss actions"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Ravenous Tyrannosaurus",
-          "oracle_id": "9cfac390-4638-4654-8b50-65c0f0886b18",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ravenous Tyrannosaurus",
-          "oracle_id": "9cfac390-4638-4654-8b50-65c0f0886b18"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "scope:object-set"
       ],
       "ability_clauses": [
@@ -729,7 +576,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"

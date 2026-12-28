@@ -5,8 +5,28 @@
   "collector_numbers": [
     "1"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.fixed_token_owners.source_departs"
+  ],
+  "set_cases": [
+    "set.C15.angel-of-serenity",
+    "set.C15.angel-of-serenity-bounced",
+    "set.C15.angel-of-serenity-declined",
+    "set.C15.angel-of-serenity-flying",
+    "set.C15.angel-of-serenity-flying-block",
+    "set.C15.angel-of-serenity-four",
+    "set.C15.angel-of-serenity-instant-card",
+    "set.C15.angel-of-serenity-itself",
+    "set.C15.angel-of-serenity-leaves-first",
+    "set.C15.angel-of-serenity-one",
+    "set.C15.angel-of-serenity-other-leaves",
+    "set.C15.angel-of-serenity-return",
+    "set.C15.angel-of-serenity-target-died",
+    "set.C15.angel-of-serenity-three",
+    "set.C21.angel-of-serenity-cloudshifted",
+    "set.C21.angel-of-serenity-token"
+  ]
 }

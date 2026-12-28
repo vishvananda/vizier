@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 271,
   "status_counts": {
-    "parsed": 259,
-    "unsupported": 12
+    "parsed": 260,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -1412,19 +1412,9 @@
     {
       "name": "Sheoldred's Restoration",
       "oracle_id": "df587772-516f-4ae8-aefe-e6fc63f8b365",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::spell at abilities[{number}].ability [engine:casting branch program verification]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Sheoldred, the Apocalypse",
@@ -2123,34 +2113,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::spell at abilities[{number}].ability [engine:casting branch program verification]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Sheoldred's Restoration",
-          "oracle_id": "df587772-516f-4ae8-aefe-e6fc63f8b365"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sheoldred's Restoration",
-          "oracle_id": "df587772-516f-4ae8-aefe-e6fc63f8b365"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "activationcostchange::additional at abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
       "semantic_fragments": [
         "ability:activated"
@@ -2177,7 +2139,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.recipients.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2208,7 +2170,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].chapters[{number}].body.instructions[{number}].operation.then.instructions[{number}].condition.left.countobjects [engine:this action on the cards of a sequence]",
       "semantic_fragments": [
@@ -2236,7 +2198,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: ability",
       "semantic_fragments": [
@@ -2264,7 +2226,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::oneof at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.destination.controller [engine:player choice outside the resolution of a stack object]",
       "semantic_fragments": [
@@ -2292,7 +2254,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability [engine:nested decision]",
       "semantic_fragments": [
@@ -2320,7 +2282,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -2343,7 +2305,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].spells [engine:card type chosen by a resolution]",
       "semantic_fragments": [
@@ -2366,7 +2328,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].cost.zone.filter.allof[{number}] [engine:record of an earlier object]",
       "semantic_fragments": [
@@ -2389,7 +2351,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -2412,7 +2374,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no entry choice that is secret or ordered]",
       "semantic_fragments": [
@@ -2438,7 +2400,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::revealuntil at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:order of the objects of one player in a loop]",
       "semantic_fragments": [
@@ -2470,7 +2432,6 @@
       "ability_clauses": [
         "ability::casting at abilities[{number}] [engine:flash that depends on x]",
         "ability::costbranch at abilities[{number}].ability [engine:resolution procedure in a casting branch]",
-        "ability::spell at abilities[{number}].ability [engine:casting branch program verification]",
         "activationcostchange::additional at abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}] [engine:steps of one player inside a player loop]",
         "objectfilter::chosen at abilities[{number}].changes[{number}].spells [engine:card type chosen by a resolution]",
@@ -2484,9 +2445,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 11,
-      "complete_unlock_count": 10,
-      "score": 11113,
+      "blocked_count": 10,
+      "complete_unlock_count": 9,
+      "score": 10012,
       "blocked_cards": [
         {
           "name": "Braids, Arisen Nightmare",
@@ -2511,11 +2472,6 @@
         {
           "name": "Protect the Negotiators",
           "oracle_id": "7ccd666a-0d56-4fe3-b16b-d035bf2ad420",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sheoldred's Restoration",
-          "oracle_id": "df587772-516f-4ae8-aefe-e6fc63f8b365",
           "remaining_blocker_count": 0
         },
         {
@@ -2564,10 +2520,6 @@
         {
           "name": "Protect the Negotiators",
           "oracle_id": "7ccd666a-0d56-4fe3-b16b-d035bf2ad420"
-        },
-        {
-          "name": "Sheoldred's Restoration",
-          "oracle_id": "df587772-516f-4ae8-aefe-e6fc63f8b365"
         },
         {
           "name": "Silver Scrutiny",

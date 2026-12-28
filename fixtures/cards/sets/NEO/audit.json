@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 287,
   "status_counts": {
-    "parsed": 268,
-    "unsupported": 19
+    "parsed": 272,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -410,19 +410,9 @@
     {
       "name": "Eater of Virtue",
       "oracle_id": "b6f8cc3b-b8f1-4b1a-8768-eddcb0631d80",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::static at abilities[{number}] [engine:changes that one contribution cannot hold]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ecologist's Terrarium",
@@ -707,19 +697,9 @@
     {
       "name": "Hidetsugu, Devouring Chaos",
       "oracle_id": "d56f24a1-04dc-4769-9941-05bd99508e40",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:value of the first ability]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "High-Speed Hoverbike",
@@ -1297,19 +1277,9 @@
     {
       "name": "Mobilizer Mech",
       "oracle_id": "3c1a2a2d-656f-4021-b046-59e14383a8c8",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectevent::crewed at abilities[{number}].event.object [engine:crewed event observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Moon-Circuit Hacker",
@@ -1911,22 +1881,9 @@
     {
       "name": "Tamiyo's Compleation",
       "oracle_id": "71d8b7f5-a5da-4528-815e-51c65626b681",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "keywordaction::unattach at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:unattach other than as the source enters]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ProposalKind::ZoneMove"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Tamiyo's Safekeeping",
@@ -1957,7 +1914,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "modeselection at abilities[{number}] [engine:modes that each create a trigger]",
+          "ability_clause": "modeselection at abilities[{number}] [engine:modes that create more than two triggers]",
           "semantic_fragments": [
             "ability:activated",
             "action:create-token"
@@ -2290,34 +2247,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::static at abilities[{number}] [engine:changes that one contribution cannot hold]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Eater of Virtue",
-          "oracle_id": "b6f8cc3b-b8f1-4b1a-8768-eddcb0631d80"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Eater of Virtue",
-          "oracle_id": "b6f8cc3b-b8f1-4b1a-8768-eddcb0631d80"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firsteachturn at abilities[{number}].event [engine:turn history of object events]",
       "semantic_fragments": [
         "ability:activated"
@@ -2344,40 +2273,9 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "keywordaction::unattach at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:unattach other than as the source enters]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Tamiyo's Compleation",
-          "oracle_id": "71d8b7f5-a5da-4528-815e-51c65626b681"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Tamiyo's Compleation",
-          "oracle_id": "71d8b7f5-a5da-4528-815e-51c65626b681"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "modeselection at abilities[{number}] [engine:modes that each create a trigger]",
+      "normalized_template": "modeselection at abilities[{number}] [engine:modes that create more than two triggers]",
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"
@@ -2406,7 +2304,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].body.instructions[{number}].operation.castspell.test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -2434,35 +2332,7 @@
       ]
     },
     {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectevent::crewed at abilities[{number}].event.object [engine:crewed event observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Mobilizer Mech",
-          "oracle_id": "3c1a2a2d-656f-4021-b046-59e14383a8c8"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Mobilizer Mech",
-          "oracle_id": "3c1a2a2d-656f-4021-b046-59e14383a8c8"
-        }
-      ]
-    },
-    {
-      "rank": 7,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shares at abilities[{number}].body.instructions[{number}].operation.cost [engine:comparison with an object of an announcement or a rule]",
       "semantic_fragments": [
@@ -2490,7 +2360,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operand::term at abilities[{number}].body.instructions[{number}].operation [engine:offer of a card group with its own limit]",
       "semantic_fragments": [
@@ -2518,7 +2388,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:no entry rule but one for this turn]",
       "semantic_fragments": [
@@ -2549,7 +2419,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::putchosencounters at abilities[{number}].body.instructions[{number}].operation [engine:a random counter choice other than among missing kinds]",
       "semantic_fragments": [
@@ -2577,35 +2447,7 @@
       ]
     },
     {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:value of the first ability]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Hidetsugu, Devouring Chaos",
-          "oracle_id": "d56f24a1-04dc-4769-9941-05bd99508e40"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Hidetsugu, Devouring Chaos",
-          "oracle_id": "d56f24a1-04dc-4769-9941-05bd99508e40"
-        }
-      ]
-    },
-    {
-      "rank": 12,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: grantedtext",
       "semantic_fragments": [
@@ -2633,7 +2475,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation [engine:the permanent of the event beside the other inputs of a program]",
       "semantic_fragments": [
@@ -2661,7 +2503,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::scaled at abilities[{number}].changes[{number}] [engine:no multiplied spell cost]",
       "semantic_fragments": [
@@ -2689,7 +2531,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].objects.allof[{number}] [engine:damage between an object and a named source or recipient]",
       "semantic_fragments": [
@@ -2722,7 +2564,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem tap trigger]",
       "semantic_fragments": [
@@ -2750,7 +2592,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationcostchange::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
       "semantic_fragments": [
@@ -2773,7 +2615,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::move at abilities[{number}].cost.parts[{number}] [engine:an exile cost of a permanent by more than its types]",
       "semantic_fragments": [
@@ -2801,7 +2643,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::asof at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].power.multiply[{number}] [engine:number at an earlier moment]",
       "semantic_fragments": [
@@ -2824,7 +2666,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::asof at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:number at an earlier moment]",
       "semantic_fragments": [
@@ -2847,7 +2689,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.destination [engine:face down exile by a resolving move]",
       "semantic_fragments": [
@@ -2875,7 +2717,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
       "semantic_fragments": [
@@ -2898,7 +2740,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.object.objects [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2921,7 +2763,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -2951,43 +2793,30 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::static at abilities[{number}] [engine:changes that one contribution cannot hold]",
         "activationcostchange::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
         "eventspec::firsteachturn at abilities[{number}].event [engine:turn history of object events]",
         "expr::asof at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].power.multiply[{number}] [engine:number at an earlier moment]",
         "expr::asof at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:number at an earlier moment]",
         "numbertest::compare at abilities[{number}].body.instructions[{number}].operation.castspell.test [engine:computed bound in a filter that the engine evaluates alone]",
-        "objectevent::crewed at abilities[{number}].event.object [engine:crewed event observer]",
         "objectfilter::allof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
         "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.object.objects [engine:comparison with a set of an announcement or a rule]",
         "objectfilter::shares at abilities[{number}].body.instructions[{number}].operation.cost [engine:comparison with an object of an announcement or a rule]",
         "objectset::transition at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "operand::term at abilities[{number}].body.instructions[{number}].operation [engine:offer of a card group with its own limit]",
         "operation::putchosencounters at abilities[{number}].body.instructions[{number}].operation [engine:a random counter choice other than among missing kinds]",
-        "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:value of the first ability]",
         "oracle face assembly refused: grantedtext",
         "program at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation [engine:the permanent of the event beside the other inputs of a program]",
         "spellcostmodifier::scaled at abilities[{number}].changes[{number}] [engine:no multiplied spell cost]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 15,
-      "complete_unlock_count": 12,
-      "score": 13517,
+      "blocked_count": 12,
+      "complete_unlock_count": 9,
+      "score": 10214,
       "blocked_cards": [
         {
           "name": "Cloudsteel Kirin",
           "oracle_id": "a34a71eb-26a4-4e37-8d3c-a0352bea491b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Eater of Virtue",
-          "oracle_id": "b6f8cc3b-b8f1-4b1a-8768-eddcb0631d80",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Hidetsugu, Devouring Chaos",
-          "oracle_id": "d56f24a1-04dc-4769-9941-05bd99508e40",
           "remaining_blocker_count": 0
         },
         {
@@ -3031,11 +2860,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Mobilizer Mech",
-          "oracle_id": "3c1a2a2d-656f-4021-b046-59e14383a8c8",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Spirit-Sister's Call",
           "oracle_id": "83914a83-4de2-4d64-9770-f68a12014167",
           "remaining_blocker_count": 0
@@ -3055,14 +2879,6 @@
         {
           "name": "Cloudsteel Kirin",
           "oracle_id": "a34a71eb-26a4-4e37-8d3c-a0352bea491b"
-        },
-        {
-          "name": "Eater of Virtue",
-          "oracle_id": "b6f8cc3b-b8f1-4b1a-8768-eddcb0631d80"
-        },
-        {
-          "name": "Hidetsugu, Devouring Chaos",
-          "oracle_id": "d56f24a1-04dc-4769-9941-05bd99508e40"
         },
         {
           "name": "Hinata, Dawn-Crowned",
@@ -3093,10 +2909,6 @@
           "oracle_id": "009a4073-5946-4131-928c-c5c373745344"
         },
         {
-          "name": "Mobilizer Mech",
-          "oracle_id": "3c1a2a2d-656f-4021-b046-59e14383a8c8"
-        },
-        {
           "name": "Spirit-Sister's Call",
           "oracle_id": "83914a83-4de2-4d64-9770-f68a12014167"
         }
@@ -3109,7 +2921,7 @@
         "action:create-token"
       ],
       "ability_clauses": [
-        "modeselection at abilities[{number}] [engine:modes that each create a trigger]",
+        "modeselection at abilities[{number}] [engine:modes that create more than two triggers]",
         "operation::createreplacement at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:no entry rule but one for this turn]"
       ],
       "likely_primitives": [
@@ -3177,36 +2989,6 @@
       "rank": 4,
       "semantic_fragments": [
         "ability:activated",
-        "proposal:zone-move"
-      ],
-      "ability_clauses": [
-        "keywordaction::unattach at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:unattach other than as the source enters]"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Tamiyo's Compleation",
-          "oracle_id": "71d8b7f5-a5da-4528-815e-51c65626b681",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Tamiyo's Compleation",
-          "oracle_id": "71d8b7f5-a5da-4528-815e-51c65626b681"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
         "action:exile"
       ],
       "ability_clauses": [
@@ -3236,7 +3018,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:tap"

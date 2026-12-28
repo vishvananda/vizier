@@ -678,9 +678,9 @@
     {
       "oracle_id": "a1d2944e-6668-4157-aac5-54572759c05c",
       "structured_import_hash": "2b8f08fd5afea52adf24d617a332d62f413cf46c3de5a2eee03f77a31fcada90",
-      "catalog_hash": "db7029646473599a7d567f85667aba99bf0205d801c22692ea419c489d0102b9",
-      "semantic_catalog_hash": "373e9222fd69ab83b9b943341ee09c39c4389c4063e059140668fb8b70c253ae",
-      "ruleset_hash": "a8a4c27a3f7cbc6da50be596c71d1bf8ea4fcecf60560994146c553bf0e14ff3"
+      "catalog_hash": "6b714dc0ed4ceb645c1892740878bcd15478fd24cbc61d265326fc58b0e1170f",
+      "semantic_catalog_hash": "5bef0ecbffc11ca903bfd4b0d62467403f2f0a748e881c26f877dcdcc2bd9b51",
+      "ruleset_hash": "de2f7de4ac87b1cc2886d53d733e5f46b62aa78c06a0b7ddb76b8010ea9510b7"
     },
     {
       "oracle_id": "a612f30d-cd55-438b-a7de-8c80509183aa",
@@ -709,6 +709,13 @@
       "catalog_hash": "1c6119d6b8569d9bb109fab63cce9e7929aef7af4dac31e87103e6b7c0136978",
       "semantic_catalog_hash": "b121f7564d6688ea55938dadeb13eb40ad507c485de526a12c61080c97c6ff71",
       "ruleset_hash": "cb503ede476926909ae03f331120870642e58812af5ab38b654316b814c2da76"
+    },
+    {
+      "oracle_id": "abfde51c-dfe7-4382-8aa2-f0a7ac1b7048",
+      "structured_import_hash": "162689f7d2a9d740cff1ac15ad80dfe8ef08c3d9c9ddf38feb1fea1ae4067da5",
+      "catalog_hash": "2c93473bc6f4ecaaa0be7a006728efd4e496a3fd8393cd0c5b2e30d22c05b84f",
+      "semantic_catalog_hash": "bdaa9a358784353d795fb8a8483167950a6457a1663e3a904d2d1c594d69a052",
+      "ruleset_hash": "4cfae513e41cfb52180de531472a518f521425e6ec7818f6728db6ba139a3d42"
     },
     {
       "oracle_id": "ada3c285-3449-4037-8b44-42e128456a65",
@@ -779,6 +786,13 @@
       "catalog_hash": "b4e68461a7aeb86f85c87fde3b87ddd89cbf3a24039f94172e6d4133c5da42d6",
       "semantic_catalog_hash": "1171101724f89f99d37f152e69230eacb97d20a4811fa58fa5b6a9d4e18c04df",
       "ruleset_hash": "9da03edf529f67d9d7c2e103fd6784595ed79b7d5f216981dc1e18c65b9627fa"
+    },
+    {
+      "oracle_id": "bfaf20a7-a11c-4f57-8eb6-b03b5223704d",
+      "structured_import_hash": "eaba5afa309e8b32ed3fb6e3c87dd8afc2d6aedce1df0f061034179981482b58",
+      "catalog_hash": "8174d2c1e2e7c792604f83d6a0a2d6028d2eba1f3c653c6d053127f1ab4ccc99",
+      "semantic_catalog_hash": "424e8a9be433f9272d144a496518ea0640f6f9e1a34857c66133e799cfdfeda3",
+      "ruleset_hash": "a8d7d2528d5f3dd47da03d6c47789c4c8e8ae4279ffe4f25c170fc522bbed1b1"
     },
     {
       "oracle_id": "c040882e-48ba-469e-9fc6-02e8b68dd58c",
@@ -1350,6 +1364,27 @@
           "start": 153,
           "end": 178,
           "text": "Splice onto Arcane {2}{B}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "abfde51c-dfe7-4382-8aa2-f0a7ac1b7048",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.splice.mana",
+        "carrier_hash": "2c93473bc6f4ecaaa0be7a006728efd4e496a3fd8393cd0c5b2e30d22c05b84f",
+        "location": "cost.splice.0",
+        "span": {
+          "start": 148,
+          "end": 224,
+          "text": "Splice onto Arcane—Return a blue creature you control to its owner's hand."
         }
       },
       {

@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 306,
   "status_counts": {
-    "parsed": 276,
-    "unsupported": 30
+    "parsed": 283,
+    "unsupported": 23
   },
   "cards": [
     {
@@ -237,15 +237,6 @@
       "status": "unsupported",
       "provisional_route": "B",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "manaproduction::sametypeasproduced at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana production of this kind]",
@@ -534,36 +525,16 @@
     {
       "name": "Cramped Vents // Access Maze",
       "oracle_id": "1e847d69-e527-4bb9-a624-17c25ac4fed4",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::specialaction at abilities[{number}].changes[{number}] [engine:component of an offered cost other than mana]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Crawling Sensation",
       "oracle_id": "98441834-7da0-4d9f-88a4-a342a9b2a4c3",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of an attack or a simultaneous event]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Crypt Ghast",
@@ -678,36 +649,16 @@
     {
       "name": "Demon of Fate's Design",
       "oracle_id": "53716e0b-4d4e-40b0-8370-38e11f73d195",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "spellcostmodifier::alternateduring at abilities[{number}].changes[{number}] [engine:component of an offered cost other than mana]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Demonic Covenant",
       "oracle_id": "393b9d9e-9d71-43e7-aede-eac7f85d2365",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::subsetmeets at abilities[{number}].body.instructions[{number}].condition [engine:no search for a subset within limits]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Diabolic Vision",
@@ -1421,19 +1372,9 @@
     {
       "name": "Nightmare Shepherd",
       "oracle_id": "b8ee0dfc-f588-43b6-ab96-f3a3c58a8a3d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Nightshade Harvester",
@@ -1539,19 +1480,9 @@
     {
       "name": "Oversimplify",
       "oracle_id": "25e1d5fe-c2d8-4a11-ad54-bf1626f9ab45",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Overwhelming Stampede",
@@ -2363,19 +2294,9 @@
     {
       "name": "Valgavoth, Harrower of Souls",
       "oracle_id": "5401439c-4068-4490-8d53-8ffd0026dd7d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerset::intersection at abilities[{number}].event.event [engine:turn count of the player who acts at observation]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Vault of Whispers",
@@ -2653,34 +2574,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::subsetmeets at abilities[{number}].body.instructions[{number}].condition [engine:no search for a subset within limits]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Demonic Covenant",
-          "oracle_id": "393b9d9e-9d71-43e7-aede-eac7f85d2365"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Demonic Covenant",
-          "oracle_id": "393b9d9e-9d71-43e7-aede-eac7f85d2365"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].ability.changes[{number}].grantability [engine:a mana cost that payment reduces]",
       "semantic_fragments": [
         "ability:activated"
@@ -2707,63 +2600,35 @@
       ]
     },
     {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "manaproduction::sametypeasproduced at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana production of this kind]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Barbflare Gremlin",
+          "oracle_id": "bd7accec-ca8a-49c7-9ae4-fe97d99b4a34"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Barbflare Gremlin",
+          "oracle_id": "bd7accec-ca8a-49c7-9ae4-fe97d99b4a34"
+        }
+      ]
+    },
+    {
       "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of an attack or a simultaneous event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Crawling Sensation",
-          "oracle_id": "98441834-7da0-4d9f-88a4-a342a9b2a4c3"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Crawling Sensation",
-          "oracle_id": "98441834-7da0-4d9f-88a4-a342a9b2a4c3"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Oversimplify",
-          "oracle_id": "25e1d5fe-c2d8-4a11-ad54-bf1626f9ab45"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Oversimplify",
-          "oracle_id": "25e1d5fe-c2d8-4a11-ad54-bf1626f9ab45"
-        }
-      ]
-    },
-    {
-      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].changes[{number}].spells [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2791,7 +2656,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shares at abilities[{number}].body.instructions[{number}].operation.cost [engine:comparison with an object of an announcement or a rule]",
       "semantic_fragments": [
@@ -2819,7 +2684,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].intervening_if.filter [engine:mana cost or mana spent]",
       "semantic_fragments": [
@@ -2847,7 +2712,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.recipients.controllerof [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -2875,7 +2740,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:second linked payload]",
       "semantic_fragments": [
@@ -2906,7 +2771,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::fighteach at abilities[{number}].body.instructions[{number}].operation [engine:no fight of many pairs at one time]",
       "semantic_fragments": [
@@ -2934,7 +2799,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -2962,7 +2827,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:this cost part paid as an ability resolves]",
       "semantic_fragments": [
@@ -2990,7 +2855,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:use limit of a permission other than once each turn]",
       "semantic_fragments": [
@@ -3018,142 +2883,7 @@
       ]
     },
     {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::specialaction at abilities[{number}].changes[{number}] [engine:component of an offered cost other than mana]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Cramped Vents // Access Maze",
-          "oracle_id": "1e847d69-e527-4bb9-a624-17c25ac4fed4"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Cramped Vents // Access Maze",
-          "oracle_id": "1e847d69-e527-4bb9-a624-17c25ac4fed4"
-        }
-      ]
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerset::intersection at abilities[{number}].event.event [engine:turn count of the player who acts at observation]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Valgavoth, Harrower of Souls",
-          "oracle_id": "5401439c-4068-4490-8d53-8ffd0026dd7d"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Valgavoth, Harrower of Souls",
-          "oracle_id": "5401439c-4068-4490-8d53-8ffd0026dd7d"
-        }
-      ]
-    },
-    {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Nightmare Shepherd",
-          "oracle_id": "b8ee0dfc-f588-43b6-ab96-f3a3c58a8a3d"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Nightmare Shepherd",
-          "oracle_id": "b8ee0dfc-f588-43b6-ab96-f3a3c58a8a3d"
-        }
-      ]
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "spellcostmodifier::alternateduring at abilities[{number}].changes[{number}] [engine:component of an offered cost other than mana]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Demon of Fate's Design",
-          "oracle_id": "53716e0b-4d4e-40b0-8370-38e11f73d195"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Demon of Fate's Design",
-          "oracle_id": "53716e0b-4d4e-40b0-8370-38e11f73d195"
-        }
-      ]
-    },
-    {
-      "rank": 21,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Barbflare Gremlin",
-          "oracle_id": "bd7accec-ca8a-49c7-9ae4-fe97d99b4a34"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 22,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::move at abilities[{number}].ability.cost.parts[{number}] [engine:an exile cost of a permanent by more than its types]",
       "semantic_fragments": [
@@ -3181,7 +2911,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].ability.event.events[{number}] [engine:land that a play observation does not name]",
       "semantic_fragments": [
@@ -3204,7 +2934,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachobject at abilities[{number}].body.instructions[{number}] [engine:this payment for one object of a loop]",
       "semantic_fragments": [
@@ -3227,7 +2957,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this operation over several players]",
       "semantic_fragments": [
@@ -3250,7 +2980,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -3273,30 +3003,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "manaproduction::sametypeasproduced at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana production of this kind]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Barbflare Gremlin",
-          "oracle_id": "bd7accec-ca8a-49c7-9ae4-fe97d99b4a34"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 28,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
       "semantic_fragments": [
@@ -3319,7 +3026,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::controlledby at abilities[{number}].ability.event.object.objects [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
@@ -3342,7 +3049,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].cost.zone.filter.allof[{number}] [engine:record of an earlier object]",
       "semantic_fragments": [
@@ -3365,7 +3072,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].ability.body.instructions[{number}].operation [engine:no operand for the battlefield permanents of this instruction]",
       "semantic_fragments": [
@@ -3391,7 +3098,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:this action on a filtered set]",
       "semantic_fragments": [
@@ -3414,7 +3121,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3437,7 +3144,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]",
       "semantic_fragments": [
@@ -3463,7 +3170,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keywordeach at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].body.instructions[{number}].operation.action [engine:turning a set of objects face up]",
       "semantic_fragments": [
@@ -3486,7 +3193,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -3509,7 +3216,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
       "semantic_fragments": [
@@ -3532,7 +3239,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body.instructions[{number}].then [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -3555,7 +3262,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::chosen at abilities[{number}].body.instructions[{number}].operation.recipients [engine:recipient chosen on resolution]",
       "semantic_fragments": [
@@ -3578,7 +3285,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -3610,14 +3317,10 @@
       "ability_clauses": [
         "condition::compare at abilities[{number}].ability.condition [engine:a static guard cannot read this while layers apply]",
         "condition::objectmatches at abilities[{number}].condition [engine:a static guard cannot read this while layers apply]",
-        "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
-        "condition::subsetmeets at abilities[{number}].body.instructions[{number}].condition [engine:no search for a subset within limits]",
         "cost at abilities[{number}].ability.changes[{number}].grantability [engine:a mana cost that payment reduces]",
-        "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of an attack or a simultaneous event]",
         "eventspec::player at abilities[{number}].ability.event.events[{number}] [engine:land that a play observation does not name]",
         "instruction::foreachobject at abilities[{number}].body.instructions[{number}] [engine:this payment for one object of a loop]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this operation over several players]",
-        "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}] [engine:steps of one player inside a player loop]",
         "manaproduction::sametypeasproduced at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana production of this kind]",
         "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
@@ -3636,19 +3339,15 @@
         "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:use limit of a permission other than once each turn]",
-        "playerrule::specialaction at abilities[{number}].changes[{number}] [engine:component of an offered cost other than mana]",
-        "playerset::intersection at abilities[{number}].event.event [engine:turn count of the player who acts at observation]",
-        "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
         "program at abilities[{number}].ability.body.instructions[{number}].then [engine:decision within a sequence]",
         "recipients::chosen at abilities[{number}].body.instructions[{number}].operation.recipients [engine:recipient chosen on resolution]",
-        "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
-        "spellcostmodifier::alternateduring at abilities[{number}].changes[{number}] [engine:component of an offered cost other than mana]"
+        "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 28,
-      "complete_unlock_count": 25,
-      "score": 27835,
+      "blocked_count": 21,
+      "complete_unlock_count": 18,
+      "score": 20127,
       "blocked_cards": [
         {
           "name": "Aminatou's Augury",
@@ -3691,28 +3390,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Cramped Vents // Access Maze",
-          "oracle_id": "1e847d69-e527-4bb9-a624-17c25ac4fed4",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Crawling Sensation",
-          "oracle_id": "98441834-7da0-4d9f-88a4-a342a9b2a4c3",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Deathmist Raptor",
           "oracle_id": "a7d4f5aa-26d4-4363-aa5a-a26d6f791b82",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Demon of Fate's Design",
-          "oracle_id": "53716e0b-4d4e-40b0-8370-38e11f73d195",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Demonic Covenant",
-          "oracle_id": "393b9d9e-9d71-43e7-aede-eac7f85d2365",
           "remaining_blocker_count": 0
         },
         {
@@ -3736,18 +3415,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Nightmare Shepherd",
-          "oracle_id": "b8ee0dfc-f588-43b6-ab96-f3a3c58a8a3d",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "One with the Multiverse",
           "oracle_id": "06bb4272-25d1-46db-8585-15f919267e1e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Oversimplify",
-          "oracle_id": "25e1d5fe-c2d8-4a11-ad54-bf1626f9ab45",
           "remaining_blocker_count": 0
         },
         {
@@ -3768,11 +3437,6 @@
         {
           "name": "Spirit-Sister's Call",
           "oracle_id": "83914a83-4de2-4d64-9770-f68a12014167",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Valgavoth, Harrower of Souls",
-          "oracle_id": "5401439c-4068-4490-8d53-8ffd0026dd7d",
           "remaining_blocker_count": 0
         },
         {
@@ -3825,24 +3489,8 @@
           "oracle_id": "07a0cba9-8768-4fd9-a3d5-b0f83b4bf8e8"
         },
         {
-          "name": "Cramped Vents // Access Maze",
-          "oracle_id": "1e847d69-e527-4bb9-a624-17c25ac4fed4"
-        },
-        {
-          "name": "Crawling Sensation",
-          "oracle_id": "98441834-7da0-4d9f-88a4-a342a9b2a4c3"
-        },
-        {
           "name": "Deathmist Raptor",
           "oracle_id": "a7d4f5aa-26d4-4363-aa5a-a26d6f791b82"
-        },
-        {
-          "name": "Demon of Fate's Design",
-          "oracle_id": "53716e0b-4d4e-40b0-8370-38e11f73d195"
-        },
-        {
-          "name": "Demonic Covenant",
-          "oracle_id": "393b9d9e-9d71-43e7-aede-eac7f85d2365"
         },
         {
           "name": "Disorienting Choice",
@@ -3861,16 +3509,8 @@
           "oracle_id": "2549bc57-9ffb-4053-9f10-f2a5f792b845"
         },
         {
-          "name": "Nightmare Shepherd",
-          "oracle_id": "b8ee0dfc-f588-43b6-ab96-f3a3c58a8a3d"
-        },
-        {
           "name": "One with the Multiverse",
           "oracle_id": "06bb4272-25d1-46db-8585-15f919267e1e"
-        },
-        {
-          "name": "Oversimplify",
-          "oracle_id": "25e1d5fe-c2d8-4a11-ad54-bf1626f9ab45"
         },
         {
           "name": "Rakdos Charm",
@@ -3879,10 +3519,6 @@
         {
           "name": "Spirit-Sister's Call",
           "oracle_id": "83914a83-4de2-4d64-9770-f68a12014167"
-        },
-        {
-          "name": "Valgavoth, Harrower of Souls",
-          "oracle_id": "5401439c-4068-4490-8d53-8ffd0026dd7d"
         },
         {
           "name": "Winter, Cynical Opportunist",

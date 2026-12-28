@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 145,
   "status_counts": {
-    "parsed": 140,
-    "unsupported": 5
+    "parsed": 141,
+    "unsupported": 4
   },
   "cards": [
     {
@@ -784,19 +784,9 @@
     {
       "name": "Rumbling Aftershocks",
       "oracle_id": "851a2214-5f87-4e5b-b099-1c5c90784a97",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::timeskicked at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount [engine:record of the kicker count at entry]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ruthless Cullblade",
@@ -1174,34 +1164,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::timeskicked at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount [engine:record of the kicker count at entry]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Rumbling Aftershocks",
-          "oracle_id": "851a2214-5f87-4e5b-b099-1c5c90784a97"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Rumbling Aftershocks",
-          "oracle_id": "851a2214-5f87-4e5b-b099-1c5c90784a97"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "count::exactly at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
       "semantic_fragments": [
         "ability:activated",
@@ -1230,7 +1192,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -1256,7 +1218,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -1340,23 +1302,17 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "condition::objectmatches at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}] [engine:test of the top card that was looked at]",
-        "expr::timeskicked at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount [engine:record of the kicker count at entry]"
+        "condition::objectmatches at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}] [engine:test of the top card that was looked at]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
       "blocked_cards": [
         {
           "name": "Quest for Ula's Temple",
           "oracle_id": "434807c5-5948-4181-a46c-2c834d0a2f0b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Rumbling Aftershocks",
-          "oracle_id": "851a2214-5f87-4e5b-b099-1c5c90784a97",
           "remaining_blocker_count": 0
         }
       ],
@@ -1364,10 +1320,6 @@
         {
           "name": "Quest for Ula's Temple",
           "oracle_id": "434807c5-5948-4181-a46c-2c834d0a2f0b"
-        },
-        {
-          "name": "Rumbling Aftershocks",
-          "oracle_id": "851a2214-5f87-4e5b-b099-1c5c90784a97"
         }
       ]
     }

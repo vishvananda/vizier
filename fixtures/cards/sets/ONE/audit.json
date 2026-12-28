@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 271,
   "status_counts": {
-    "parsed": 251,
-    "unsupported": 20
+    "parsed": 254,
+    "unsupported": 17
   },
   "cards": [
     {
@@ -149,22 +149,9 @@
     {
       "name": "Awaken the Sleeper",
       "oracle_id": "d4df1710-7402-45a7-966f-b51ddc087fbe",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].attachedto [engine:attachments of an object after it moved]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Axiom Engraver",
@@ -766,19 +753,9 @@
     {
       "name": "Goliath Hatchery",
       "oracle_id": "c4d65bcd-f6c5-40c3-825d-06b5183e7dbe",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:toxic value]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Graaz, Unstoppable Juggernaut",
@@ -975,19 +952,9 @@
     {
       "name": "Kinzu of the Bleak Coven",
       "oracle_id": "e4f4c41b-2533-497f-96bb-7083ef597268",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].ability [engine:another bound operand beside the captured card of an event]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Koth, Fire of Resistance",
@@ -2368,34 +2335,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:toxic value]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Goliath Hatchery",
-          "oracle_id": "c4d65bcd-f6c5-40c3-825d-06b5183e7dbe"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Goliath Hatchery",
-          "oracle_id": "c4d65bcd-f6c5-40c3-825d-06b5183e7dbe"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::subtract at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:computed repetition of a decision]",
       "semantic_fragments": [
         "ability:activated"
@@ -2422,7 +2361,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::haskeywordfamily at abilities[{number}].ability.then[{number}].affected.objects.zone.filter [engine:static selector that reads a keyword family]",
       "semantic_fragments": [
@@ -2450,7 +2389,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.attachments.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
       "semantic_fragments": [
@@ -2478,38 +2417,7 @@
       ]
     },
     {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].attachedto [engine:attachments of an object after it moved]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Awaken the Sleeper",
-          "oracle_id": "d4df1710-7402-45a7-966f-b51ddc087fbe"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Awaken the Sleeper",
-          "oracle_id": "d4df1710-7402-45a7-966f-b51ddc087fbe"
-        }
-      ]
-    },
-    {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::activationgrant at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
       "semantic_fragments": [
@@ -2537,7 +2445,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:no prevention body of an ability with targets]",
       "semantic_fragments": [
@@ -2570,35 +2478,7 @@
       ]
     },
     {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].ability [engine:another bound operand beside the captured card of an event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Kinzu of the Bleak Coven",
-          "oracle_id": "e4f4c41b-2533-497f-96bb-7083ef597268"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Kinzu of the Bleak Coven",
-          "oracle_id": "e4f4c41b-2533-497f-96bb-7083ef597268"
-        }
-      ]
-    },
-    {
-      "rank": 12,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::counters at abilities[{number}].event [engine:no replacement of counter placement]",
       "semantic_fragments": [
@@ -2626,7 +2506,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].limits [engine:activation condition of this form]",
       "semantic_fragments": [
@@ -2649,7 +2529,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::whilematches at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.duration [engine:duration condition on an attachment or another state]",
       "semantic_fragments": [
@@ -2672,7 +2552,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::countersonplayer at abilities[{number}].event.events[{number}] [engine:player counter event observer]",
       "semantic_fragments": [
@@ -2695,7 +2575,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -2718,7 +2598,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].limits.condition.anyof[{number}].left [engine:characteristic that a move does not record]",
       "semantic_fragments": [
@@ -2741,7 +2621,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].limits.condition.anyof[{number}].left [engine:total of this recorded event]",
       "semantic_fragments": [
@@ -2764,7 +2644,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventother at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:second object of the event as an operand of this test]",
       "semantic_fragments": [
@@ -2790,7 +2670,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2816,7 +2696,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2842,7 +2722,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::copies at abilities[{number}].body.instructions[{number}].body.cards [engine:copies of cards outside the offer that casts them]",
       "semantic_fragments": [
@@ -2865,7 +2745,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -2893,7 +2773,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -2921,7 +2801,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -2949,7 +2829,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -2977,7 +2857,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].objects.zone [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3000,7 +2880,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -3023,7 +2903,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:copies of the cards of a zone that satisfy a condition]",
       "semantic_fragments": [
@@ -3046,7 +2926,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger creation value]",
       "semantic_fragments": [
@@ -3072,7 +2952,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.othersthan [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3095,7 +2975,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::all at abilities[{number}].event.players [engine:ordinal of qualified casts for these players]",
       "semantic_fragments": [
@@ -3119,7 +2999,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::requirecombat at abilities[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]",
       "semantic_fragments": [
@@ -3142,7 +3022,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -3184,7 +3064,6 @@
         "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
         "expr::eventhistory at abilities[{number}].limits.condition.anyof[{number}].left [engine:characteristic that a move does not record]",
         "expr::eventhistory at abilities[{number}].limits.condition.anyof[{number}].left [engine:total of this recorded event]",
-        "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:toxic value]",
         "expr::subtract at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:computed repetition of a decision]",
         "objectfilter::haskeywordfamily at abilities[{number}].ability.then[{number}].affected.objects.zone.filter [engine:static selector that reads a keyword family]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.attachments.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
@@ -3194,15 +3073,14 @@
         "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:copies of the cards of a zone that satisfy a condition]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.othersthan [engine:the player of this event at its observer]",
         "playerrule::activationgrant at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
-        "program at abilities[{number}].ability [engine:another bound operand beside the captured card of an event]",
         "replacementevent::counters at abilities[{number}].event [engine:no replacement of counter placement]",
         "rulechange::requirecombat at abilities[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 18,
-      "complete_unlock_count": 13,
-      "score": 14822,
+      "blocked_count": 16,
+      "complete_unlock_count": 11,
+      "score": 12620,
       "blocked_cards": [
         {
           "name": "All Will Be One",
@@ -3235,18 +3113,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Goliath Hatchery",
-          "oracle_id": "c4d65bcd-f6c5-40c3-825d-06b5183e7dbe",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Kaito, Dancing Shadow",
           "oracle_id": "17fd42f6-f388-4ffc-8fec-ca9ada2506ee",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Kinzu of the Bleak Coven",
-          "oracle_id": "e4f4c41b-2533-497f-96bb-7083ef597268",
           "remaining_blocker_count": 0
         },
         {
@@ -3317,16 +3185,8 @@
           "oracle_id": "0fac3187-9b86-4854-854b-a4c203526a64"
         },
         {
-          "name": "Goliath Hatchery",
-          "oracle_id": "c4d65bcd-f6c5-40c3-825d-06b5183e7dbe"
-        },
-        {
           "name": "Kaito, Dancing Shadow",
           "oracle_id": "17fd42f6-f388-4ffc-8fec-ca9ada2506ee"
-        },
-        {
-          "name": "Kinzu of the Bleak Coven",
-          "oracle_id": "e4f4c41b-2533-497f-96bb-7083ef597268"
         },
         {
           "name": "Melira, the Living Cure",
@@ -3352,50 +3212,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "expr::objectproperty at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
-        "objectref::eventother at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:second object of the event as an operand of this test]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.one [engine:a target that this frame does not hold]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:a target that this frame does not hold]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].attachedto [engine:attachments of an object after it moved]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 1,
-      "score": 1305,
-      "blocked_cards": [
-        {
-          "name": "Awaken the Sleeper",
-          "oracle_id": "d4df1710-7402-45a7-966f-b51ddc087fbe",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Blade of Shared Souls",
-          "oracle_id": "bfecd486-8326-426b-ac2b-54946f6ae707",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Nahiri, the Unforgiving",
-          "oracle_id": "d71d42e0-cd56-4f53-95ff-ecab7f8c6552",
-          "remaining_blocker_count": 3
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Awaken the Sleeper",
-          "oracle_id": "d4df1710-7402-45a7-966f-b51ddc087fbe"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "replacement:prevention"
@@ -3426,7 +3242,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"
@@ -3461,6 +3277,39 @@
           "name": "The Eternal Wanderer",
           "oracle_id": "20a1671d-e8a4-4cf1-87a7-f2f6319f4b9e",
           "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "expr::objectproperty at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
+        "objectref::eventother at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:second object of the event as an operand of this test]",
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.one [engine:a target that this frame does not hold]",
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:a target that this frame does not hold]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 0,
+      "score": 204,
+      "blocked_cards": [
+        {
+          "name": "Blade of Shared Souls",
+          "oracle_id": "bfecd486-8326-426b-ac2b-54946f6ae707",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Nahiri, the Unforgiving",
+          "oracle_id": "d71d42e0-cd56-4f53-95ff-ecab7f8c6552",
+          "remaining_blocker_count": 3
         }
       ],
       "unlocked_cards": []

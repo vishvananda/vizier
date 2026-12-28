@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 192,
   "status_counts": {
-    "parsed": 182,
-    "unsupported": 10
+    "parsed": 184,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -677,28 +677,9 @@
     {
       "name": "Knight of New Alara",
       "oracle_id": "170856f4-7c9d-494b-9bae-20e4d9eba0da",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::objectproperty at abilities[{number}].changes[{number}].power [engine:value of each affected object]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::objectproperty at abilities[{number}].changes[{number}].toughness [engine:value of each affected object]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kodama's Reach",
@@ -1295,28 +1276,9 @@
     {
       "name": "Tetsuo, Imperial Champion",
       "oracle_id": "1111e042-0bce-4819-ab42-9912aed4d930",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::source at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.cards.allof[{number}].test.value.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::source at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.amount.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "The Circle of Loyalty",
@@ -1716,52 +1678,6 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::objectproperty at abilities[{number}].changes[{number}].power [engine:value of each affected object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Knight of New Alara",
-          "oracle_id": "170856f4-7c9d-494b-9bae-20e4d9eba0da"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::objectproperty at abilities[{number}].changes[{number}].toughness [engine:value of each affected object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Knight of New Alara",
-          "oracle_id": "170856f4-7c9d-494b-9bae-20e4d9eba0da"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::paidcountersremoved at abilities[{number}].body.instructions[{number}].operation.mana.amount [engine:number of counters that this payment removed]",
       "semantic_fragments": [
         "ability:activated"
@@ -1783,53 +1699,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::source at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.cards.allof[{number}].test.value.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tetsuo, Imperial Champion",
-          "oracle_id": "1111e042-0bce-4819-ab42-9912aed4d930"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::source at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.amount.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tetsuo, Imperial Champion",
-          "oracle_id": "1111e042-0bce-4819-ab42-9912aed4d930"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -1857,7 +1727,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operand::term at abilities[{number}].body.instructions[{number}].operation [engine:offer of a card group with its own limit]",
       "semantic_fragments": [
@@ -1880,7 +1750,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtokens at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:host of an aura token]",
       "semantic_fragments": [
@@ -1908,7 +1778,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::unique at abilities[{number}].changes[{number}] [engine:unique player rule]",
       "semantic_fragments": [
@@ -1931,7 +1801,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::enter at abilities[{number}].event [engine:no replacement of another entry]",
       "semantic_fragments": [
@@ -1965,22 +1835,18 @@
         "eventspec::paystoactivate at abilities[{number}].event [engine:activation payment at observation]",
         "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.cost [engine:no record of the event amount at this observer]",
         "expr::noted at abilities[{number}].changes.characteristic [engine:number that an instruction noted]",
-        "expr::objectproperty at abilities[{number}].changes[{number}].power [engine:value of each affected object]",
-        "expr::objectproperty at abilities[{number}].changes[{number}].toughness [engine:value of each affected object]",
         "expr::paidcountersremoved at abilities[{number}].body.instructions[{number}].operation.mana.amount [engine:number of counters that this payment removed]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of this amount]",
         "objectfilter::allof at abilities[{number}].event.object.objects [engine:chapter trigger observer]",
-        "objectref::source at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.cards.allof[{number}].test.value.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
-        "objectref::source at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.amount.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
         "operand::term at abilities[{number}].body.instructions[{number}].operation [engine:offer of a card group with its own limit]",
         "playerrule::unique at abilities[{number}].changes[{number}] [engine:unique player rule]",
         "replacementevent::enter at abilities[{number}].event [engine:no replacement of another entry]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
-      "complete_unlock_count": 8,
-      "score": 8814,
+      "blocked_count": 6,
+      "complete_unlock_count": 6,
+      "score": 6610,
       "blocked_cards": [
         {
           "name": "Bell Borca, Spectral Sergeant",
@@ -1998,11 +1864,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Knight of New Alara",
-          "oracle_id": "170856f4-7c9d-494b-9bae-20e4d9eba0da",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Primeval Spawn",
           "oracle_id": "a11c6601-7e91-4def-bfea-bb34023ef3c6",
           "remaining_blocker_count": 0
@@ -2010,11 +1871,6 @@
         {
           "name": "Rasputin, the Oneiromancer",
           "oracle_id": "c16fd2b9-9147-43bc-aa08-6d1bddf1d3e8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Tetsuo, Imperial Champion",
-          "oracle_id": "1111e042-0bce-4819-ab42-9912aed4d930",
           "remaining_blocker_count": 0
         },
         {
@@ -2037,20 +1893,12 @@
           "oracle_id": "ce1e6ae2-78c1-4bc6-bb73-bb025dd67a90"
         },
         {
-          "name": "Knight of New Alara",
-          "oracle_id": "170856f4-7c9d-494b-9bae-20e4d9eba0da"
-        },
-        {
           "name": "Primeval Spawn",
           "oracle_id": "a11c6601-7e91-4def-bfea-bb34023ef3c6"
         },
         {
           "name": "Rasputin, the Oneiromancer",
           "oracle_id": "c16fd2b9-9147-43bc-aa08-6d1bddf1d3e8"
-        },
-        {
-          "name": "Tetsuo, Imperial Champion",
-          "oracle_id": "1111e042-0bce-4819-ab42-9912aed4d930"
         },
         {
           "name": "Verrak, Warped Sengir",

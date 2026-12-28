@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 279,
   "status_counts": {
-    "parsed": 253,
-    "unsupported": 26
+    "parsed": 258,
+    "unsupported": 21
   },
   "cards": [
     {
@@ -175,19 +175,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:this action on a group of targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a count limit that two target slots share]",
+          "ability_clause": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
           "semantic_fragments": [
             "ability:activated",
             "selection:target"
@@ -646,19 +634,9 @@
     {
       "name": "Curious Cadaver",
       "oracle_id": "cc5370e0-a0e6-4958-a6f2-093a3868b575",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::player at abilities[{number}].ability.event [engine:player event observer zone]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Curious Inquiry",
@@ -733,24 +711,9 @@
     {
       "name": "Doppelgang",
       "oracle_id": "d04c6375-25dd-4882-b8b3-a3b0d3081f32",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "node lowering emitted ir the ruleset refuses: invalid_simultaneous_operation: simultaneous blocks support only data operations, choices and homogeneous zone-move, damage, counter-change, life-change, token creation proposals or batched game-loss actions",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Drag the Canal",
@@ -1157,19 +1120,9 @@
     {
       "name": "Ill-Timed Explosion",
       "oracle_id": "6e3b3a3f-e32f-4c72-a9fb-dd1e877876b6",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reflexive performed result]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Illicit Masquerade",
@@ -2187,19 +2140,9 @@
     {
       "name": "Tunnel Tipster",
       "oracle_id": "8d0bf685-e521-4d72-acc6-86794f685ce2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::eventhistory at abilities[{number}].intervening_if.left [engine:characteristic that a move does not record]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Unauthorized Exit",
@@ -2344,28 +2287,9 @@
     {
       "name": "Yarus, Roar of the Old Gods",
       "oracle_id": "30fd6171-3e57-4c05-a86b-e1c0479ba236",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::effect at abilities[{number}].body.instructions[{number}].then.instructions[{number}] [engine:instruction after an uncommitted move]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::query at abilities[{number}].body.instructions[{number}].condition [engine:event card outside an instruction that tests its moment]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     }
   ],
   "ranked_gaps": [
@@ -2485,34 +2409,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::player at abilities[{number}].ability.event [engine:player event observer zone]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Curious Cadaver",
-          "oracle_id": "cc5370e0-a0e6-4958-a6f2-093a3868b575"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Curious Cadaver",
-          "oracle_id": "cc5370e0-a0e6-4958-a6f2-093a3868b575"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].ability.body.instructions[{number}].condition.left [engine:record of the cards exiled as evidence]",
       "semantic_fragments": [
         "ability:activated",
@@ -2544,35 +2440,7 @@
       ]
     },
     {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::eventhistory at abilities[{number}].intervening_if.left [engine:characteristic that a move does not record]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Tunnel Tipster",
-          "oracle_id": "8d0bf685-e521-4d72-acc6-86794f685ce2"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Tunnel Tipster",
-          "oracle_id": "8d0bf685-e521-4d72-acc6-86794f685ce2"
-        }
-      ]
-    },
-    {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].changes[{number}].rule.beblocked.allof[{number}] [engine:name or land type]",
       "semantic_fragments": [
@@ -2600,7 +2468,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -2628,7 +2496,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards of a sequence other than a fixed number from the top]",
       "semantic_fragments": [
@@ -2656,7 +2524,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no collect evidence instruction beside another part of a payment]",
       "semantic_fragments": [
@@ -2684,7 +2552,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keywordeach at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.action [engine:turning a set of objects face up]",
       "semantic_fragments": [
@@ -2712,7 +2580,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
       "semantic_fragments": [
@@ -2740,7 +2608,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:this keyword action paid as an ability resolves]",
       "semantic_fragments": [
@@ -2768,35 +2636,7 @@
       ]
     },
     {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reflexive performed result]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Ill-Timed Explosion",
-          "oracle_id": "6e3b3a3f-e32f-4c72-a9fb-dd1e877876b6"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ill-Timed Explosion",
-          "oracle_id": "6e3b3a3f-e32f-4c72-a9fb-dd1e877876b6"
-        }
-      ]
-    },
-    {
-      "rank": 16,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].body [engine:destination of a card that a permission plays]",
       "semantic_fragments": [
@@ -2824,7 +2664,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability [engine:result of an instruction beside an action that waits]",
       "semantic_fragments": [
@@ -2852,40 +2692,37 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "node lowering emitted ir the ruleset refuses: invalid_simultaneous_operation: simultaneous blocks support only data operations, choices and homogeneous zone-move, damage, counter-change, life-change, token creation proposals or batched game-loss actions",
+      "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
         "ability:activated",
-        "action:damage",
-        "proposal:damage"
+        "selection:target"
       ],
       "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
+        "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
+      "blocked_count": 2,
+      "complete_unlock_count": 0,
       "prerequisite_reuse": 1,
-      "new_primitives": 2,
+      "new_primitives": 1,
       "exceptional_interactions": 0,
-      "score": 1080,
+      "score": 195,
       "blocked_cards": [
         {
-          "name": "Doppelgang",
-          "oracle_id": "d04c6375-25dd-4882-b8b3-a3b0d3081f32"
+          "name": "Aurelia's Vindicator",
+          "oracle_id": "4f452ce7-1166-4810-afed-ea5e156a6f52"
+        },
+        {
+          "name": "Kaya, Spirits' Justice",
+          "oracle_id": "0a094c5f-cefb-4ba1-90c8-dd78ae8efe95"
         }
       ],
-      "unlocked_cards": [
-        {
-          "name": "Doppelgang",
-          "oracle_id": "d04c6375-25dd-4882-b8b3-a3b0d3081f32"
-        }
-      ]
+      "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::scoped at abilities[{number}].ability.abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
       "semantic_fragments": [
@@ -2908,7 +2745,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::revealchoice at abilities[{number}].cost.parts[{number}] [engine:a reveal cost part beyond forecast]",
       "semantic_fragments": [
@@ -2931,7 +2768,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::perplayer at abilities[{number}].announcement.targets[{number}].count [engine:one target group for each player of a set]",
       "semantic_fragments": [
@@ -2959,7 +2796,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [engine:at most x targets]",
       "semantic_fragments": [
@@ -2985,7 +2822,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:evidence threshold chosen on resolution]",
       "semantic_fragments": [
@@ -3008,30 +2845,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}].then.instructions[{number}] [engine:instruction after an uncommitted move]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Yarus, Roar of the Old Gods",
-          "oracle_id": "30fd6171-3e57-4c05-a86b-e1c0479ba236"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 25,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordaction::turnfaceup at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.cost.instructions[{number}].operation [engine:turn face up of a permanent that is not a target of the ability]",
       "semantic_fragments": [
@@ -3057,7 +2871,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].condition.filter [engine:choice that no single entry choice of the face makes]",
       "semantic_fragments": [
@@ -3080,7 +2894,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.object [engine:record of an earlier object]",
       "semantic_fragments": [
@@ -3103,30 +2917,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].condition [engine:event card outside an instruction that tests its moment]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Yarus, Roar of the Old Gods",
-          "oracle_id": "30fd6171-3e57-4c05-a86b-e1c0479ba236"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 29,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::eventgroup at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:objects of a grouped event]",
       "semantic_fragments": [
@@ -3149,7 +2940,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards that one branch moved]",
       "semantic_fragments": [
@@ -3172,59 +2963,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Kaya, Spirits' Justice",
-          "oracle_id": "0a094c5f-cefb-4ba1-90c8-dd78ae8efe95"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 32,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:this action on a group of targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Aurelia's Vindicator",
-          "oracle_id": "4f452ce7-1166-4810-afed-ea5e156a6f52"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 33,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:secret choice of a value]",
       "semantic_fragments": [
@@ -3250,7 +2989,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::manifest at abilities[{number}].body.instructions[{number}].operation [engine:cloak of another library, or of a computed number of cards]",
       "semantic_fragments": [
@@ -3273,7 +3012,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::move at abilities[{number}].body.instructions[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
@@ -3296,7 +3035,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [binding:event player]",
       "semantic_fragments": [
@@ -3319,33 +3058,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a count limit that two target slots share]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Aurelia's Vindicator",
-          "oracle_id": "4f452ce7-1166-4810-afed-ea5e156a6f52"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 38,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::players at abilities[{number}].ability.abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -3380,15 +3093,11 @@
         "condition::outcome at abilities[{number}].body.instructions[{number}].condition [engine:no receipt of an earlier optional move]",
         "costpart::manareducedforeach at abilities[{number}].ability.cost.parts[{number}] [engine:a mana cost that payment reduces]",
         "costpart::revealchoice at abilities[{number}].cost.parts[{number}] [engine:a reveal cost part beyond forecast]",
-        "eventspec::player at abilities[{number}].ability.event [engine:player event observer zone]",
         "expr::announcedx at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:evidence threshold chosen on resolution]",
-        "expr::eventhistory at abilities[{number}].intervening_if.left [engine:characteristic that a move does not record]",
-        "instruction::effect at abilities[{number}].body.instructions[{number}].then.instructions[{number}] [engine:instruction after an uncommitted move]",
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].condition.filter [engine:choice that no single entry choice of the face makes]",
         "objectfilter::state at abilities[{number}].changes[{number}].rule.beblocked.allof[{number}] [engine:name or land type]",
         "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.object [engine:record of an earlier object]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
-        "objectref::query at abilities[{number}].body.instructions[{number}].condition [engine:event card outside an instruction that tests its moment]",
         "objectset::eventgroup at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:objects of a grouped event]",
         "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards that one branch moved]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards of a sequence other than a fixed number from the top]",
@@ -3398,7 +3107,6 @@
         "operation::move at abilities[{number}].body.instructions[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:payment possibility of this instruction]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:this keyword action paid as an ability resolves]",
-        "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reflexive performed result]",
         "playterms at abilities[{number}].body.instructions[{number}].body [engine:destination of a card that a permission plays]",
         "program at abilities[{number}].ability [engine:result of an instruction beside an action that waits]",
         "program at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [binding:event player]",
@@ -3406,9 +3114,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 22,
-      "complete_unlock_count": 19,
-      "score": 21228,
+      "blocked_count": 18,
+      "complete_unlock_count": 15,
+      "score": 16823,
       "blocked_cards": [
         {
           "name": "A Killer Among Us",
@@ -3441,11 +3149,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Curious Cadaver",
-          "oracle_id": "cc5370e0-a0e6-4958-a6f2-093a3868b575",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Etrata, Deadly Fugitive",
           "oracle_id": "87957d09-7e22-40fe-8770-ff66d1934a38",
           "remaining_blocker_count": 1
@@ -3463,11 +3166,6 @@
         {
           "name": "Hustle // Bustle",
           "oracle_id": "e294d85f-caf2-4939-99d3-7ca5bba2b8d1",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Ill-Timed Explosion",
-          "oracle_id": "6e3b3a3f-e32f-4c72-a9fb-dd1e877876b6",
           "remaining_blocker_count": 0
         },
         {
@@ -3509,16 +3207,6 @@
           "name": "Pompous Gadabout",
           "oracle_id": "0361b9b7-9097-4aae-aa06-c63a5fb47a76",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Tunnel Tipster",
-          "oracle_id": "8d0bf685-e521-4d72-acc6-86794f685ce2",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Yarus, Roar of the Old Gods",
-          "oracle_id": "30fd6171-3e57-4c05-a86b-e1c0479ba236",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -3543,10 +3231,6 @@
           "oracle_id": "73b8adea-1786-44fc-b190-bf240b07f5b6"
         },
         {
-          "name": "Curious Cadaver",
-          "oracle_id": "cc5370e0-a0e6-4958-a6f2-093a3868b575"
-        },
-        {
           "name": "Frantic Scapegoat",
           "oracle_id": "d181310f-404b-4f26-8024-b7b537d1fd90"
         },
@@ -3557,10 +3241,6 @@
         {
           "name": "Hustle // Bustle",
           "oracle_id": "e294d85f-caf2-4939-99d3-7ca5bba2b8d1"
-        },
-        {
-          "name": "Ill-Timed Explosion",
-          "oracle_id": "6e3b3a3f-e32f-4c72-a9fb-dd1e877876b6"
         },
         {
           "name": "Incinerator of the Guilty",
@@ -3589,14 +3269,6 @@
         {
           "name": "Pompous Gadabout",
           "oracle_id": "0361b9b7-9097-4aae-aa06-c63a5fb47a76"
-        },
-        {
-          "name": "Tunnel Tipster",
-          "oracle_id": "8d0bf685-e521-4d72-acc6-86794f685ce2"
-        },
-        {
-          "name": "Yarus, Roar of the Old Gods",
-          "oracle_id": "30fd6171-3e57-4c05-a86b-e1c0479ba236"
         }
       ]
     },
@@ -3609,9 +3281,7 @@
       "ability_clauses": [
         "count::upto at abilities[{number}].announcement.targets[{number}].count [engine:at most x targets]",
         "keywordaction::turnfaceup at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.cost.instructions[{number}].operation [engine:turn face up of a permanent that is not a target of the ability]",
-        "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
-        "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:this action on a group of targets]",
-        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a count limit that two target slots share]"
+        "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]"
       ],
       "likely_primitives": [
         "TargetSpec"
@@ -3619,7 +3289,7 @@
       "provisional_route": "A",
       "blocked_count": 3,
       "complete_unlock_count": 1,
-      "score": 1305,
+      "score": 1303,
       "blocked_cards": [
         {
           "name": "Aurelia's Vindicator",
@@ -3646,37 +3316,6 @@
     },
     {
       "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "node lowering emitted ir the ruleset refuses: invalid_simultaneous_operation: simultaneous blocks support only data operations, choices and homogeneous zone-move, damage, counter-change, life-change, token creation proposals or batched game-loss actions"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Doppelgang",
-          "oracle_id": "d04c6375-25dd-4882-b8b3-a3b0d3081f32",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Doppelgang",
-          "oracle_id": "d04c6375-25dd-4882-b8b3-a3b0d3081f32"
-        }
-      ]
-    },
-    {
-      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -3707,7 +3346,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "scope:variable-set"
@@ -3735,7 +3374,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"
@@ -3760,7 +3399,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "scope:each-player",

@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -534,7 +534,7 @@
       "name": "Evelyn, the Covetous",
       "oracle_id": "4ab6f615-1f04-4ed2-88b2-49faa8356dd0",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
@@ -556,12 +556,17 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::specialaction at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
+          "ability_clause": "objectfilter::exiledby at abilities[{number}].changes[{number}].filter [engine:record of who exiled a card]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "action:exile",
+            "proposal:zone-move"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "ProposalKind::ZoneMove",
+            "RegionKind::Exile"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -2527,6 +2532,34 @@
     {
       "rank": 17,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::exiledby at abilities[{number}].changes[{number}].filter [engine:record of who exiled a card]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:exile",
+        "proposal:zone-move"
+      ],
+      "likely_primitives": [
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Evelyn, the Covetous",
+          "oracle_id": "4ab6f615-1f04-4ed2-88b2-49faa8356dd0"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 18,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].affected.objects [engine:contribution to a referenced object]",
       "semantic_fragments": [
         "ability:activated"
@@ -2543,29 +2576,6 @@
         {
           "name": "Scheming Fence",
           "oracle_id": "cef87a98-61a0-4a88-950f-867144f685e3"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::specialaction at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Evelyn, the Covetous",
-          "oracle_id": "4ab6f615-1f04-4ed2-88b2-49faa8356dd0"
         }
       ],
       "unlocked_cards": []
@@ -2591,20 +2601,14 @@
         "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:distributing copied counters of each kind]",
         "operation::effecton at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:a permanent rule for a counted window]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a choice between these payments]",
-        "playerrule::specialaction at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
         "replacementevent::tokens at abilities[{number}].event [engine:no replacement of token creation]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 13,
+      "blocked_count": 12,
       "complete_unlock_count": 12,
-      "score": 13315,
+      "score": 13214,
       "blocked_cards": [
-        {
-          "name": "Evelyn, the Covetous",
-          "oracle_id": "4ab6f615-1f04-4ed2-88b2-49faa8356dd0",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Exotic Pets",
           "oracle_id": "497cb281-e057-42fc-937d-512855b74159",
@@ -2725,17 +2729,23 @@
       ],
       "ability_clauses": [
         "movementdestination::exile at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.destination [engine:exile until a duration]",
-        "movementdestination::exile at abilities[{number}].body.instructions[{number}].operation.destination [engine:exile until a duration]"
+        "movementdestination::exile at abilities[{number}].body.instructions[{number}].operation.destination [engine:exile until a duration]",
+        "objectfilter::exiledby at abilities[{number}].changes[{number}].filter [engine:record of who exiled a card]"
       ],
       "likely_primitives": [
         "ProposalKind::ZoneMove",
         "RegionKind::Exile"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
+      "blocked_count": 3,
       "complete_unlock_count": 2,
-      "score": 2202,
+      "score": 2303,
       "blocked_cards": [
+        {
+          "name": "Evelyn, the Covetous",
+          "oracle_id": "4ab6f615-1f04-4ed2-88b2-49faa8356dd0",
+          "remaining_blocker_count": 1
+        },
         {
           "name": "Lagrella, the Magpie",
           "oracle_id": "6a98b586-5187-48a1-bde3-f6141f3e9cb1",

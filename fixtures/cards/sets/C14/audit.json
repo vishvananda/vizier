@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 322,
   "status_counts": {
-    "parsed": 305,
-    "unsupported": 17
+    "parsed": 306,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -974,7 +974,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:players' own objects beyond one card pile or permanent group]",
+          "ability_clause": "objectfilter::chosenby at abilities[{number}].body.instructions[{number}].objects.filter [engine:choice that another player made]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1671,19 +1671,9 @@
     {
       "name": "Phyrexian Ingester",
       "oracle_id": "ec9c35f2-6a68-45e7-a86e-9f5af9fe28fc",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::aggregate at abilities[{number}].changes[{number}] [engine:two counts in one static change]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Pilgrim's Eye",
@@ -2630,34 +2620,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::aggregate at abilities[{number}].changes[{number}] [engine:two counts in one static change]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Phyrexian Ingester",
-          "oracle_id": "ec9c35f2-6a68-45e7-a86e-9f5af9fe28fc"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Phyrexian Ingester",
-          "oracle_id": "ec9c35f2-6a68-45e7-a86e-9f5af9fe28fc"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].ability.body.instructions[{number}] [engine:instruction after an uncommitted move]",
       "semantic_fragments": [
         "ability:activated"
@@ -2684,7 +2646,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no created replacement of damage with this change]",
       "semantic_fragments": [
@@ -2719,7 +2681,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -2747,7 +2709,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::together at abilities[{number}].body.instructions[{number}].operation [engine:no simultaneous batch of these effects]",
       "semantic_fragments": [
@@ -2775,7 +2737,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::cantgainability at abilities[{number}].body.instructions[{number}].operation.changes [engine:prohibition on gaining a keyword]",
       "semantic_fragments": [
@@ -2803,7 +2765,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
       "semantic_fragments": [
@@ -2829,7 +2791,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "damagerecipients::objectsandplayers at abilities[{number}].recipients [engine:no damage rule for players other than you, your opponents or all]",
       "semantic_fragments": [
@@ -2857,7 +2819,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::manaadded at abilities[{number}].event [engine:mana addition event observer]",
       "semantic_fragments": [
@@ -2880,7 +2842,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
       "semantic_fragments": [
@@ -2903,7 +2865,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
       "semantic_fragments": [
@@ -2926,7 +2888,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
       "semantic_fragments": [
@@ -2949,7 +2911,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]",
       "semantic_fragments": [
@@ -2977,7 +2939,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::amount at abilities[{number}].body.instructions[{number}].operation.mana [engine:recorded color mana beside another effect]",
       "semantic_fragments": [
@@ -2995,6 +2957,29 @@
         {
           "name": "Caged Sun",
           "oracle_id": "09b895ff-e729-48d1-bfc1-ea5fd7adda6a"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 15,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::chosenby at abilities[{number}].body.instructions[{number}].objects.filter [engine:choice that another player made]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Grave Sifter",
+          "oracle_id": "07a26388-773e-4614-a3de-f133c6694d59"
         }
       ],
       "unlocked_cards": []
@@ -3074,29 +3059,6 @@
     {
       "rank": 19,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:players' own objects beyond one card pile or permanent group]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Grave Sifter",
-          "oracle_id": "07a26388-773e-4614-a3de-f133c6694d59"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
         "ability:activated",
@@ -3121,7 +3083,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no single entry question for these values]",
       "semantic_fragments": [
@@ -3147,7 +3109,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3170,7 +3132,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::target at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:one player of a group of targets]",
       "semantic_fragments": [
@@ -3196,7 +3158,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::intersection at abilities[{number}].recipients.controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -3219,7 +3181,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].sources.controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -3242,7 +3204,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::othersthan at abilities[{number}].event.turn.players [engine:step trigger on the turns of this set of players]",
       "semantic_fragments": [
@@ -3265,7 +3227,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
@@ -3292,7 +3254,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -3315,7 +3277,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
       "semantic_fragments": [
@@ -3343,7 +3305,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a test of a target player that reads the announcing frame]",
       "semantic_fragments": [
@@ -3379,14 +3341,13 @@
         "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem trigger body]",
         "eventspec::manaadded at abilities[{number}].event [engine:mana addition event observer]",
         "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
-        "expr::aggregate at abilities[{number}].changes[{number}] [engine:two counts in one static change]",
         "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
         "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
         "instruction::effect at abilities[{number}].ability.body.instructions[{number}] [engine:instruction after an uncommitted move]",
         "manaproduction::amount at abilities[{number}].body.instructions[{number}].operation.mana [engine:recorded color mana beside another effect]",
+        "objectfilter::chosenby at abilities[{number}].body.instructions[{number}].objects.filter [engine:choice that another player made]",
         "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.zone.filter.allof[{number}].not [engine:second object of the event as an operand of this test]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:players' own objects beyond one card pile or permanent group]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "operation::together at abilities[{number}].body.instructions[{number}].operation [engine:no simultaneous batch of these effects]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
@@ -3398,9 +3359,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 13,
-      "complete_unlock_count": 10,
-      "score": 11319,
+      "blocked_count": 12,
+      "complete_unlock_count": 9,
+      "score": 10218,
       "blocked_cards": [
         {
           "name": "Arcane Lighthouse",
@@ -3453,11 +3414,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Phyrexian Ingester",
-          "oracle_id": "ec9c35f2-6a68-45e7-a86e-9f5af9fe28fc",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Strata Scythe",
           "oracle_id": "a500b724-bf28-47a3-b434-6efdebbcc04c",
           "remaining_blocker_count": 0
@@ -3496,10 +3452,6 @@
         {
           "name": "Myriad Landscape",
           "oracle_id": "2549bc57-9ffb-4053-9f10-f2a5f792b845"
-        },
-        {
-          "name": "Phyrexian Ingester",
-          "oracle_id": "ec9c35f2-6a68-45e7-a86e-9f5af9fe28fc"
         },
         {
           "name": "Strata Scythe",

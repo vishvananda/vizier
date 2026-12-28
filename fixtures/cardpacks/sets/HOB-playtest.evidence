@@ -326,6 +326,13 @@
       "ruleset_hash": "89469d32b74b01f465d87c97952b62dd31a8b860638abbbf1d6e76d57479eb52"
     },
     {
+      "oracle_id": "5753f4d6-08d0-4e12-85c5-875ee6441626",
+      "structured_import_hash": "05ae709019e298d123260b602541e77ae91249971d2c7a5ae7eaef2e230a8155",
+      "catalog_hash": "3d2526d8aac14d214b3ac0a2d843790a371714978b18f3769a1b3b65c390508c",
+      "semantic_catalog_hash": "01f91c31c8a445552535bcd75c3c7233a374a425805f34a2db85db790e6b418e",
+      "ruleset_hash": "d835f710569f27f94ed032ae6affde0e181576d527c809cc077011ece3dc1699"
+    },
+    {
       "oracle_id": "58acd6b2-730c-4472-a34a-f2784977aca8",
       "structured_import_hash": "b1b401561d7c1ddc5d9b544fefbdcd6751d87f27ed0601e5a33f3ff8c6936ab4",
       "catalog_hash": "0a3a856af7bfcee0c25aa3da699de6e61bf3b6c1568a0dff522bf7b2ba400c8c",
@@ -601,8 +608,8 @@
     {
       "oracle_id": "88522a0f-5377-4522-97f4-4148bef954af",
       "structured_import_hash": "3f3f31f5ec992a60e922f995f446511d6f7c7b688f401d0bafa00816b1e2ce4c",
-      "catalog_hash": "4648fb1b18508ac157a6be31d7c0dcdf3df6dbb43ede9ac58b2a6cb97e2ed230",
-      "semantic_catalog_hash": "4675de9542321775640df6a7151bb409fc1c7724f91243b6649ce3be14656ca5",
+      "catalog_hash": "e0eea9dbb3be3696a8b868e80c9897a4ed26b4c6b75f6768c7aecb2ca0dd5037",
+      "semantic_catalog_hash": "5b1cf62cf072af0bd6c3f82eb823bed4cf18f07f7b1e4d583a98018ea04bf443",
       "ruleset_hash": "de7efb8a27052a65a083e1dbeb8e58cbda2fa710b209dde160bd1c8266d457a4"
     },
     {
@@ -1553,6 +1560,27 @@
           "start": 78,
           "end": 94,
           "text": "Flashback {3}{U}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "5753f4d6-08d0-4e12-85c5-875ee6441626",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.flashback.mana",
+        "carrier_hash": "3d2526d8aac14d214b3ac0a2d843790a371714978b18f3769a1b3b65c390508c",
+        "location": "cost.flashback",
+        "span": {
+          "start": 253,
+          "end": 269,
+          "text": "Flashback {3}{R}"
         }
       },
       {

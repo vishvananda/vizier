@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 517,
   "status_counts": {
-    "parsed": 511,
-    "unsupported": 6
+    "parsed": 514,
+    "unsupported": 3
   },
   "cards": [
     {
@@ -533,19 +533,9 @@
     {
       "name": "Cat Collector",
       "oracle_id": "52f1b5a4-62ff-44de-80da-503d4e52d312",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::filtered at abilities[{number}].event [engine:program condition beside this observation]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Cathar Commando",
@@ -1298,23 +1288,9 @@
     {
       "name": "Fishing Pole",
       "oracle_id": "2c1d3e9e-213e-492a-ad5a-91139d70bc0f",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "costpart::changetapstate at abilities[{number}].changes[{number}].grantability.cost.parts[{number}] [engine:a cost that names the object that granted the ability]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Flamewake Phoenix",
@@ -2278,19 +2254,9 @@
     {
       "name": "Muldrotha, the Gravetide",
       "oracle_id": "e4625704-1d52-44e4-804f-2f45644d76ac",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Myojin of Night's Reach",
@@ -3700,66 +3666,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "costpart::changetapstate at abilities[{number}].changes[{number}].grantability.cost.parts[{number}] [engine:a cost that names the object that granted the ability]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Fishing Pole",
-          "oracle_id": "2c1d3e9e-213e-492a-ad5a-91139d70bc0f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Fishing Pole",
-          "oracle_id": "2c1d3e9e-213e-492a-ad5a-91139d70bc0f"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::filtered at abilities[{number}].event [engine:program condition beside this observation]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Cat Collector",
-          "oracle_id": "52f1b5a4-62ff-44de-80da-503d4e52d312"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Cat Collector",
-          "oracle_id": "52f1b5a4-62ff-44de-80da-503d4e52d312"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.destination.subtract[{number}] [engine:counters of the event's object as it was]",
       "semantic_fragments": [
         "ability:activated"
@@ -3786,7 +3692,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -3814,7 +3720,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.excluding.one [engine:object recorded by an earlier instruction]",
       "semantic_fragments": [
@@ -3840,34 +3746,6 @@
           "oracle_id": "b831d3f8-07ce-4172-ba29-213cac414c9a"
         }
       ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Muldrotha, the Gravetide",
-          "oracle_id": "e4625704-1d52-44e4-804f-2f45644d76ac"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Muldrotha, the Gravetide",
-          "oracle_id": "e4625704-1d52-44e4-804f-2f45644d76ac"
-        }
-      ]
     }
   ],
   "semantic_clusters": [
@@ -3877,23 +3755,16 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "eventspec::filtered at abilities[{number}].event [engine:program condition beside this observation]",
         "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.destination.subtract[{number}] [engine:counters of the event's object as it was]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
-        "objectref::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.excluding.one [engine:object recorded by an earlier instruction]",
-        "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]"
+        "objectref::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.excluding.one [engine:object recorded by an earlier instruction]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 5,
-      "score": 5505,
+      "blocked_count": 3,
+      "complete_unlock_count": 3,
+      "score": 3303,
       "blocked_cards": [
-        {
-          "name": "Cat Collector",
-          "oracle_id": "52f1b5a4-62ff-44de-80da-503d4e52d312",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Consuming Aberration",
           "oracle_id": "9b55fb72-237d-4935-b645-8ebc6eb4140e",
@@ -3905,21 +3776,12 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Muldrotha, the Gravetide",
-          "oracle_id": "e4625704-1d52-44e4-804f-2f45644d76ac",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Nine-Lives Familiar",
           "oracle_id": "5049da27-f38b-4fe6-a387-51510bd1f44e",
           "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Cat Collector",
-          "oracle_id": "52f1b5a4-62ff-44de-80da-503d4e52d312"
-        },
         {
           "name": "Consuming Aberration",
           "oracle_id": "9b55fb72-237d-4935-b645-8ebc6eb4140e"
@@ -3929,43 +3791,8 @@
           "oracle_id": "b831d3f8-07ce-4172-ba29-213cac414c9a"
         },
         {
-          "name": "Muldrotha, the Gravetide",
-          "oracle_id": "e4625704-1d52-44e4-804f-2f45644d76ac"
-        },
-        {
           "name": "Nine-Lives Familiar",
           "oracle_id": "5049da27-f38b-4fe6-a387-51510bd1f44e"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "ability_clauses": [
-        "costpart::changetapstate at abilities[{number}].changes[{number}].grantability.cost.parts[{number}] [engine:a cost that names the object that granted the ability]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Fishing Pole",
-          "oracle_id": "2c1d3e9e-213e-492a-ad5a-91139d70bc0f",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Fishing Pole",
-          "oracle_id": "2c1d3e9e-213e-492a-ad5a-91139d70bc0f"
         }
       ]
     }

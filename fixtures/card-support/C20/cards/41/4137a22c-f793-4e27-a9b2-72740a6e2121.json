@@ -6,7 +6,20 @@
     "199"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.ordered_object_effects.burst_of_strength_stun_replacement",
+    "foundation.persist.exile",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.DMC.abzan-charm-lostcounter",
+    "set.KTK.abzan-charm",
+    "set.KTK.abzan-charm-draw",
+    "set.KTK.abzan-charm-exile",
+    "set.KTK.abzan-charm-one-target",
+    "set.KTK.abzan-charm-small",
+    "set.KTK.abzan-charm-three-targets"
+  ]
 }

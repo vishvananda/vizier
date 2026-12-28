@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 287,
   "status_counts": {
-    "parsed": 274,
-    "unsupported": 13
+    "parsed": 276,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -308,19 +308,9 @@
     {
       "name": "Crawling Sensation",
       "oracle_id": "98441834-7da0-4d9f-88a4-a342a9b2a4c3",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of an attack or a simultaneous event]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Creeping Dread",
@@ -1693,19 +1683,9 @@
     {
       "name": "Sinister Concoction",
       "oracle_id": "ffc3beec-6485-428d-a251-fa0bc21263a5",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "cost at abilities[{number}].cost [engine:one payment for a cost list with this component]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Skeleton Key",
@@ -2237,34 +2217,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "cost at abilities[{number}].cost [engine:one payment for a cost list with this component]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Sinister Concoction",
-          "oracle_id": "ffc3beec-6485-428d-a251-fa0bc21263a5"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sinister Concoction",
-          "oracle_id": "ffc3beec-6485-428d-a251-fa0bc21263a5"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firsteachturn at abilities[{number}].event [engine:investigation count of a turn]",
       "semantic_fragments": [
         "ability:activated"
@@ -2291,35 +2243,7 @@
       ]
     },
     {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of an attack or a simultaneous event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Crawling Sensation",
-          "oracle_id": "98441834-7da0-4d9f-88a4-a342a9b2a4c3"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Crawling Sensation",
-          "oracle_id": "98441834-7da0-4d9f-88a4-a342a9b2a4c3"
-        }
-      ]
-    },
-    {
-      "rank": 5,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:entry face by a resolving move]",
       "semantic_fragments": [
@@ -2347,7 +2271,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.left.countobjects.filter [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2375,7 +2299,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body [engine:cards of a sequence other than a fixed number from the top]",
       "semantic_fragments": [
@@ -2403,7 +2327,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::firstwilling at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
       "semantic_fragments": [
@@ -2431,7 +2355,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]",
       "semantic_fragments": [
@@ -2459,7 +2383,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].ability.changes[{number}].grantability [engine:a mana cost that payment reads from an object]",
       "semantic_fragments": [
@@ -2482,7 +2406,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound by an x that the ability does not announce]",
       "semantic_fragments": [
@@ -2508,7 +2432,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sharesnamewith at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}] [engine:comparison with an object of an announcement or a rule]",
       "semantic_fragments": [
@@ -2534,7 +2458,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].ability.body.instructions[{number}].body.cards.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2560,7 +2484,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].ability.affected.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -2583,7 +2507,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::limitx at abilities[{number}].body.instructions[{number}].operation [engine:no limit on an announced x that the body states]",
       "semantic_fragments": [
@@ -2606,7 +2530,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:this mana cost paid as an ability resolves]",
       "semantic_fragments": [
@@ -2638,9 +2562,7 @@
       "ability_clauses": [
         "ability::costbranch at abilities[{number}].ability [engine:announced x of a madness cost in a casting branch]",
         "cost at abilities[{number}].ability.changes[{number}].grantability [engine:a mana cost that payment reads from an object]",
-        "cost at abilities[{number}].cost [engine:one payment for a cost list with this component]",
         "eventspec::firsteachturn at abilities[{number}].event [engine:investigation count of a turn]",
-        "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of an attack or a simultaneous event]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:entry face by a resolving move]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.left.countobjects.filter [engine:comparison with a set of an announcement or a rule]",
         "objectset::anyzone at abilities[{number}].ability.affected.objects [engine:cards in every zone]",
@@ -2652,9 +2574,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 12,
-      "complete_unlock_count": 11,
-      "score": 12213,
+      "blocked_count": 10,
+      "complete_unlock_count": 9,
+      "score": 10011,
       "blocked_cards": [
         {
           "name": "Accursed Witch // Infectious Curse",
@@ -2664,11 +2586,6 @@
         {
           "name": "Avacyn's Judgment",
           "oracle_id": "f3ae58ed-8ef7-4e0a-945f-1f622157236b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Crawling Sensation",
-          "oracle_id": "98441834-7da0-4d9f-88a4-a342a9b2a4c3",
           "remaining_blocker_count": 0
         },
         {
@@ -2702,11 +2619,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Sinister Concoction",
-          "oracle_id": "ffc3beec-6485-428d-a251-fa0bc21263a5",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Skin Invasion // Skin Shedder",
           "oracle_id": "b5a146e6-053f-43ce-8b01-24505a398976",
           "remaining_blocker_count": 0
@@ -2727,10 +2639,6 @@
           "oracle_id": "f3ae58ed-8ef7-4e0a-945f-1f622157236b"
         },
         {
-          "name": "Crawling Sensation",
-          "oracle_id": "98441834-7da0-4d9f-88a4-a342a9b2a4c3"
-        },
-        {
           "name": "Creeping Dread",
           "oracle_id": "3bb16720-18dc-44b7-adb0-c9b7adda9ebe"
         },
@@ -2749,10 +2657,6 @@
         {
           "name": "Sin Prodder",
           "oracle_id": "745efa76-7063-4971-9d1b-b2b4cb336a57"
-        },
-        {
-          "name": "Sinister Concoction",
-          "oracle_id": "ffc3beec-6485-428d-a251-fa0bc21263a5"
         },
         {
           "name": "Skin Invasion // Skin Shedder",

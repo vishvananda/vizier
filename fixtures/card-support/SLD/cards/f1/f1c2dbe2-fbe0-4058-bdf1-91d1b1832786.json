@@ -5,8 +5,23 @@
   "collector_numbers": [
     "1760"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.graveyard_land_basic",
+    "foundation.resolution_sacrifice.blood_token_paid",
+    "foundation.skulk.current_blocker_power"
+  ],
+  "set_cases": [
+    "set.MH2.dauthi-voidwalker",
+    "set.MH2.dauthi-voidwalker-choose-marked",
+    "set.MH2.dauthi-voidwalker-choose-unmarked",
+    "set.MH2.dauthi-voidwalker-discard",
+    "set.MH2.dauthi-voidwalker-next-turn",
+    "set.MH2.dauthi-voidwalker-same-turn",
+    "set.MH2.dauthi-voidwalker-shadow",
+    "set.MH2.dauthi-voidwalker-token",
+    "set.MH2.dauthi-voidwalker-unblocked",
+    "set.TDC.dauthi-voidwalker-adventure"
+  ]
 }

@@ -5,8 +5,14 @@
   "collector_numbers": [
     "142"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.investigate_death_creates_clue",
+    "foundation.sequence_decisions.explore_twice_keeps_the_card"
+  ],
+  "set_cases": [
+    "set.BLC.path-of-discovery",
+    "set.MSC.path-of-discovery-gone"
+  ]
 }

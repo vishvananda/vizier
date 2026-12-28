@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 167,
   "status_counts": {
-    "parsed": 146,
-    "unsupported": 21
+    "parsed": 150,
+    "unsupported": 17
   },
   "cards": [
     {
@@ -121,19 +121,9 @@
     {
       "name": "City of Solitude",
       "oracle_id": "671458ac-7441-4332-9e59-a42ec8b62f31",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::activationtiming at abilities[{number}].changes[{number}] [engine:activation timing of a rule]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Cloud Elemental",
@@ -721,19 +711,9 @@
     {
       "name": "Mob Mentality",
       "oracle_id": "90e8fb2c-6473-42c3-92f4-f46a744920fa",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::allattack at abilities[{number}].event [engine:declaration in which every matching creature attacks]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mortal Wound",
@@ -1035,19 +1015,9 @@
     {
       "name": "Sands of Time",
       "oracle_id": "c8f69b48-a3b2-4324-852d-11fad19d6432",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::together at abilities[{number}].body.instructions[{number}].operation [engine:no simultaneous batch of these effects]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Scalebane's Elite",
@@ -1271,22 +1241,9 @@
     {
       "name": "Three Wishes",
       "oracle_id": "6b3110a5-fd38-4d09-9073-c8a6f3f17840",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals in this zone]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Time and Tide",
@@ -1544,34 +1501,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::allattack at abilities[{number}].event [engine:declaration in which every matching creature attacks]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Mob Mentality",
-          "oracle_id": "90e8fb2c-6473-42c3-92f4-f46a744920fa"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Mob Mentality",
-          "oracle_id": "90e8fb2c-6473-42c3-92f4-f46a744920fa"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test.value [engine:no comparison of two numbers of one candidate]",
       "semantic_fragments": [
         "ability:activated"
@@ -1598,7 +1527,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::couldproduce at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana that these objects could produce]",
       "semantic_fragments": [
@@ -1626,7 +1555,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::counter at abilities[{number}].body.instructions[{number}].operation [engine:a destination that depends on the countered spell]",
       "semantic_fragments": [
@@ -1654,7 +1583,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger after an event value]",
       "semantic_fragments": [
@@ -1685,38 +1614,7 @@
       ]
     },
     {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals in this zone]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Three Wishes",
-          "oracle_id": "6b3110a5-fd38-4d09-9073-c8a6f3f17840"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Three Wishes",
-          "oracle_id": "6b3110a5-fd38-4d09-9073-c8a6f3f17840"
-        }
-      ]
-    },
-    {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keywordeach at abilities[{number}].body.instructions[{number}].operation[{number}] [engine:phase in by effect]",
       "semantic_fragments": [
@@ -1744,7 +1642,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
       "semantic_fragments": [
@@ -1772,63 +1670,7 @@
       ]
     },
     {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::together at abilities[{number}].body.instructions[{number}].operation [engine:no simultaneous batch of these effects]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Sands of Time",
-          "oracle_id": "c8f69b48-a3b2-4324-852d-11fad19d6432"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sands of Time",
-          "oracle_id": "c8f69b48-a3b2-4324-852d-11fad19d6432"
-        }
-      ]
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::activationtiming at abilities[{number}].changes[{number}] [engine:activation timing of a rule]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "City of Solitude",
-          "oracle_id": "671458ac-7441-4332-9e59-a42ec8b62f31"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "City of Solitude",
-          "oracle_id": "671458ac-7441-4332-9e59-a42ec8b62f31"
-        }
-      ]
-    },
-    {
-      "rank": 12,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of the untap step action]",
       "semantic_fragments": [
@@ -1862,7 +1704,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:lethal damage counted for each source]",
       "semantic_fragments": [
@@ -1895,7 +1737,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
       "semantic_fragments": [
@@ -1928,7 +1770,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::setlandtype at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:land type replacement from a chosen type]",
       "semantic_fragments": [
@@ -1951,7 +1793,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::throughnextturn at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration that ends at another point of a turn]",
       "semantic_fragments": [
@@ -1974,7 +1816,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.players.matching.left [engine:record of this event]",
       "semantic_fragments": [
@@ -1997,7 +1839,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosenfilter at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:filter that an earlier choice made]",
       "semantic_fragments": [
@@ -2020,7 +1862,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::madeby at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability.permanents.allof[{number}] [engine:record of the permanents that an ability made]",
       "semantic_fragments": [
@@ -2043,7 +1885,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::nthchosen at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:order of a choice]",
       "semantic_fragments": [
@@ -2066,7 +1908,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -2089,7 +1931,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::earlier at abilities[{number}].body.instructions[{number}].operation.objects.zone [engine:earlier objects that nothing keeps]",
       "semantic_fragments": [
@@ -2112,7 +1954,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].power.countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -2135,7 +1977,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}].countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -2158,7 +2000,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.recipients.players.matching.left.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
@@ -2181,7 +2023,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseandpay at abilities[{number}].body.instructions[{number}] [engine:an untap payment of objects with this description]",
       "semantic_fragments": [
@@ -2211,7 +2053,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation[{number}] [engine:land type choice from this list]",
       "semantic_fragments": [
@@ -2237,7 +2079,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -2263,7 +2105,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].body.instructions[{number}].operation.changes [engine:targeting restriction for a duration]",
       "semantic_fragments": [
@@ -2298,7 +2140,6 @@
       "ability_clauses": [
         "change::setlandtype at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:land type replacement from a chosen type]",
         "duration::throughnextturn at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration that ends at another point of a turn]",
-        "eventspec::allattack at abilities[{number}].event [engine:declaration in which every matching creature attacks]",
         "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test.value [engine:no comparison of two numbers of one candidate]",
         "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.players.matching.left [engine:record of this event]",
         "manaproduction::couldproduce at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana that these objects could produce]",
@@ -2312,21 +2153,14 @@
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.recipients.players.matching.left.countobjects [engine:share of one player in this action]",
         "operation::counter at abilities[{number}].body.instructions[{number}].operation [engine:a destination that depends on the countered spell]",
         "operation::keywordeach at abilities[{number}].body.instructions[{number}].operation[{number}] [engine:phase in by effect]",
-        "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
-        "operation::together at abilities[{number}].body.instructions[{number}].operation [engine:no simultaneous batch of these effects]",
-        "playerrule::activationtiming at abilities[{number}].changes[{number}] [engine:activation timing of a rule]"
+        "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 15,
-      "complete_unlock_count": 11,
-      "score": 12519,
+      "blocked_count": 12,
+      "complete_unlock_count": 8,
+      "score": 9216,
       "blocked_cards": [
-        {
-          "name": "City of Solitude",
-          "oracle_id": "671458ac-7441-4332-9e59-a42ec8b62f31",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Corrosion",
           "oracle_id": "3d3fd8a2-78d4-4f52-8fcd-0c6fa93f0043",
@@ -2348,11 +2182,6 @@
           "remaining_blocker_count": 1
         },
         {
-          "name": "Mob Mentality",
-          "oracle_id": "90e8fb2c-6473-42c3-92f4-f46a744920fa",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Necromancy",
           "oracle_id": "699b192c-f3f2-4ac5-9ca9-e35bcf08ad8a",
           "remaining_blocker_count": 0
@@ -2365,11 +2194,6 @@
         {
           "name": "Pygmy Hippo",
           "oracle_id": "0d39513a-1f05-4d9a-a772-745f4f1a3471",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sands of Time",
-          "oracle_id": "c8f69b48-a3b2-4324-852d-11fad19d6432",
           "remaining_blocker_count": 0
         },
         {
@@ -2400,10 +2224,6 @@
       ],
       "unlocked_cards": [
         {
-          "name": "City of Solitude",
-          "oracle_id": "671458ac-7441-4332-9e59-a42ec8b62f31"
-        },
-        {
           "name": "Corrosion",
           "oracle_id": "3d3fd8a2-78d4-4f52-8fcd-0c6fa93f0043"
         },
@@ -2416,20 +2236,12 @@
           "oracle_id": "a80c3af8-470e-4e95-9579-cfdf18fbdbfa"
         },
         {
-          "name": "Mob Mentality",
-          "oracle_id": "90e8fb2c-6473-42c3-92f4-f46a744920fa"
-        },
-        {
           "name": "Necromancy",
           "oracle_id": "699b192c-f3f2-4ac5-9ca9-e35bcf08ad8a"
         },
         {
           "name": "Pygmy Hippo",
           "oracle_id": "0d39513a-1f05-4d9a-a772-745f4f1a3471"
-        },
-        {
-          "name": "Sands of Time",
-          "oracle_id": "c8f69b48-a3b2-4324-852d-11fad19d6432"
         },
         {
           "name": "Song of Blood",
@@ -2452,25 +2264,19 @@
         "action:create-token"
       ],
       "ability_clauses": [
-        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger after an event value]",
-        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals in this zone]"
+        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger after an event value]"
       ],
       "likely_primitives": [
         "EffectSpec::CreateToken"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
       "blocked_cards": [
         {
           "name": "Elkin Lair",
           "oracle_id": "b3488947-7142-4e6c-9c92-2728469b3ad9",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Three Wishes",
-          "oracle_id": "6b3110a5-fd38-4d09-9073-c8a6f3f17840",
           "remaining_blocker_count": 0
         }
       ],
@@ -2478,10 +2284,6 @@
         {
           "name": "Elkin Lair",
           "oracle_id": "b3488947-7142-4e6c-9c92-2728469b3ad9"
-        },
-        {
-          "name": "Three Wishes",
-          "oracle_id": "6b3110a5-fd38-4d09-9073-c8a6f3f17840"
         }
       ]
     },

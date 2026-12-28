@@ -5,8 +5,22 @@
   "collector_numbers": [
     "149"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.tapped-creature-tokens.source-sacrifice-creates-tapped",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.THB.nightmare-shepherd",
+    "set.THB.nightmare-shepherd-card-gone",
+    "set.THB.nightmare-shepherd-clone",
+    "set.THB.nightmare-shepherd-declined",
+    "set.THB.nightmare-shepherd-defined-power",
+    "set.THB.nightmare-shepherd-flying",
+    "set.THB.nightmare-shepherd-flying-unblocked",
+    "set.THB.nightmare-shepherd-opponents-creature",
+    "set.THB.nightmare-shepherd-own-death",
+    "set.THB.nightmare-shepherd-token-dies"
+  ]
 }

@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 234,
   "status_counts": {
-    "parsed": 224,
-    "unsupported": 10
+    "parsed": 225,
+    "unsupported": 9
   },
   "cards": [
     {
@@ -956,19 +956,9 @@
     {
       "name": "Killing Wave",
       "oracle_id": "69d6b906-5461-4eba-8667-dbb8c0ce3fcb",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::foreachobject at abilities[{number}].body.instructions[{number}] [engine:payment gathered from several players]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kruin Striker",
@@ -1819,34 +1809,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::foreachobject at abilities[{number}].body.instructions[{number}] [engine:payment gathered from several players]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Killing Wave",
-          "oracle_id": "69d6b906-5461-4eba-8667-dbb8c0ce3fcb"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Killing Wave",
-          "oracle_id": "69d6b906-5461-4eba-8667-dbb8c0ce3fcb"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordfamily::soulbond at abilities[{number}].condition.filter.member.allof[{number}] [engine:ability that no compiled card marks with this keyword]",
       "semantic_fragments": [
         "ability:activated"
@@ -1873,7 +1835,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.allof[{number}].not [engine:a stored test that compares with a chosen target]",
       "semantic_fragments": [
@@ -1904,7 +1866,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.otherwise.instructions[{number}].operation.objects [engine:library move sequence across steps]",
       "semantic_fragments": [
@@ -1932,7 +1894,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::attachchosen at abilities[{number}].body.instructions[{number}] [engine:a choice among permanents of several controllers]",
       "semantic_fragments": [
@@ -1960,7 +1922,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choice by each player of a loop]",
       "semantic_fragments": [
@@ -1991,7 +1953,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
       "semantic_fragments": [
@@ -2014,7 +1976,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::nthcast at abilities[{number}].announcement.targets[{number}].filter [engine:record of the qualities of each spell cast this turn]",
       "semantic_fragments": [
@@ -2040,7 +2002,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::nthchosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:order of a choice]",
       "semantic_fragments": [
@@ -2063,7 +2025,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].body.instructions[{number}].condition.filter [engine:object relation]",
       "semantic_fragments": [
@@ -2086,7 +2048,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.zone.filter.allof[{number}].not [engine:second object of the event as an operand of this test]",
       "semantic_fragments": [
@@ -2109,7 +2071,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::pairedwith at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:paired creature as an operand]",
       "semantic_fragments": [
@@ -2132,7 +2094,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2158,7 +2120,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:ordered choice of two words]",
       "semantic_fragments": [
@@ -2184,7 +2146,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
@@ -2219,7 +2181,6 @@
       ],
       "ability_clauses": [
         "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
-        "instruction::foreachobject at abilities[{number}].body.instructions[{number}] [engine:payment gathered from several players]",
         "keywordfamily::soulbond at abilities[{number}].condition.filter.member.allof[{number}] [engine:ability that no compiled card marks with this keyword]",
         "objectfilter::nthchosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:order of a choice]",
         "objectfilter::state at abilities[{number}].body.instructions[{number}].condition.filter [engine:object relation]",
@@ -2230,9 +2191,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 7,
-      "complete_unlock_count": 5,
-      "score": 5709,
+      "blocked_count": 6,
+      "complete_unlock_count": 4,
+      "score": 4608,
       "blocked_cards": [
         {
           "name": "Bruna, Light of Alabaster",
@@ -2260,11 +2221,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Killing Wave",
-          "oracle_id": "69d6b906-5461-4eba-8667-dbb8c0ce3fcb",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Rite of Ruin",
           "oracle_id": "d0dd0586-d89e-40e9-863d-9c390bee117a",
           "remaining_blocker_count": 1
@@ -2286,10 +2242,6 @@
         {
           "name": "Joint Assault",
           "oracle_id": "0f719e56-5203-4138-bbe9-6a37b8ac2512"
-        },
-        {
-          "name": "Killing Wave",
-          "oracle_id": "69d6b906-5461-4eba-8667-dbb8c0ce3fcb"
         }
       ]
     },

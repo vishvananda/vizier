@@ -5,8 +5,19 @@
   "collector_numbers": [
     "171"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.cake_enters_and_is_sacrificed",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.J22.trove-of-temptation-attack-cost",
+    "set.J22.trove-of-temptation-no-attack",
+    "set.J22.trove-of-temptation-player",
+    "set.J22.trove-of-temptation-treasure",
+    "set.J22.trove-of-temptation-unable",
+    "set.J22.trove-of-temptation-walker",
+    "set.J22.trove-of-temptation-wrong-player"
+  ]
 }

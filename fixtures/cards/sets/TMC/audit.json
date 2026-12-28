@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 117,
   "status_counts": {
-    "parsed": 110,
-    "unsupported": 7
+    "parsed": 112,
+    "unsupported": 5
   },
   "cards": [
     {
@@ -566,24 +566,9 @@
     {
       "name": "Raphael, Tag Team Tough",
       "oracle_id": "5a7f09d3-e4a8-4987-a731-a68fc748277d",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of a damage event]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Raphael, the Muscle",
@@ -651,13 +636,15 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of a step with a stated duration]",
+          "ability_clause": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
           "semantic_fragments": [
             "ability:activated",
-            "action:create-token"
+            "action:create-token",
+            "proposal:create-token"
           ],
           "likely_primitives": [
-            "EffectSpec::CreateToken"
+            "EffectSpec::CreateToken",
+            "ProposalKind::CreateToken"
           ],
           "provisional_route": "A"
         }
@@ -834,19 +821,9 @@
     {
       "name": "Turtle Tracks",
       "oracle_id": "4921dac2-4adf-4ac4-b1f4-d53385afd802",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:decision inside a loop or a group]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Undergrowth Stadium",
@@ -923,39 +900,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of a damage event]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Raphael, Tag Team Tough",
-          "oracle_id": "5a7f09d3-e4a8-4987-a731-a68fc748277d"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Raphael, Tag Team Tough",
-          "oracle_id": "5a7f09d3-e4a8-4987-a731-a68fc748277d"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaspentfrom at abilities[{number}].body [engine:this number of counters of an entry rule]",
       "semantic_fragments": [
         "ability:activated"
@@ -982,7 +926,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.mana.amount.add[{number}] [engine:no record of the activation cost object after its payment]",
       "semantic_fragments": [
@@ -1010,7 +954,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::coloroutsidecommanderidentity at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:commander color identity]",
       "semantic_fragments": [
@@ -1038,7 +982,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -1066,35 +1010,7 @@
       ]
     },
     {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:decision inside a loop or a group]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Turtle Tracks",
-          "oracle_id": "4921dac2-4adf-4ac4-b1f4-d53385afd802"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Turtle Tracks",
-          "oracle_id": "4921dac2-4adf-4ac4-b1f4-d53385afd802"
-        }
-      ]
-    },
-    {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:several creations of attacking tokens in one event]",
       "semantic_fragments": [
@@ -1117,15 +1033,17 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of a step with a stated duration]",
+      "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
         "ability:activated",
-        "action:create-token"
+        "action:create-token",
+        "proposal:create-token"
       ],
       "likely_primitives": [
-        "EffectSpec::CreateToken"
+        "EffectSpec::CreateToken",
+        "ProposalKind::CreateToken"
       ],
       "provisional_route": "A",
       "blocked_count": 1,
@@ -1154,14 +1072,13 @@
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.mana.amount.add[{number}] [engine:no record of the activation cost object after its payment]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:several creations of attacking tokens in one event]",
         "objectfilter::coloroutsidecommanderidentity at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:commander color identity]",
-        "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
-        "program at abilities[{number}].body [engine:decision inside a loop or a group]"
+        "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 6,
-      "complete_unlock_count": 5,
-      "score": 5606,
+      "blocked_count": 5,
+      "complete_unlock_count": 4,
+      "score": 4505,
       "blocked_cards": [
         {
           "name": "Coin of Mastery",
@@ -1187,11 +1104,6 @@
           "name": "Shredder, Shadow Master",
           "oracle_id": "ee82947d-1cf0-4c53-84d4-81f81c6201ee",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Turtle Tracks",
-          "oracle_id": "4921dac2-4adf-4ac4-b1f4-d53385afd802",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -1210,10 +1122,6 @@
         {
           "name": "Path of Ancestry",
           "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
-        },
-        {
-          "name": "Turtle Tracks",
-          "oracle_id": "4921dac2-4adf-4ac4-b1f4-d53385afd802"
         }
       ]
     },
@@ -1221,44 +1129,14 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of a damage event]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Raphael, Tag Team Tough",
-          "oracle_id": "5a7f09d3-e4a8-4987-a731-a68fc748277d",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Raphael, Tag Team Tough",
-          "oracle_id": "5a7f09d3-e4a8-4987-a731-a68fc748277d"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "action:create-token"
       ],
       "ability_clauses": [
-        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of a step with a stated duration]"
+        "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]"
       ],
       "likely_primitives": [
-        "EffectSpec::CreateToken"
+        "EffectSpec::CreateToken",
+        "ProposalKind::CreateToken"
       ],
       "provisional_route": "A",
       "blocked_count": 1,

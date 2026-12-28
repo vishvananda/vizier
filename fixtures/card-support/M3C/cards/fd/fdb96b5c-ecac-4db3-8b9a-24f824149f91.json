@@ -5,8 +5,19 @@
   "collector_numbers": [
     "270"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.planeswalker.last_counter_held_control"
+  ],
+  "set_cases": [
+    "set.AKH.nissa-steward-of-elements",
+    "set.AKH.nissa-steward-of-elements-declined",
+    "set.AKH.nissa-steward-of-elements-plus",
+    "set.AKH.nissa-steward-of-elements-too-expensive",
+    "set.AKH.nissa-steward-of-elements-ultimate",
+    "set.AKH.nissa-steward-of-elements-ultimate-three-lands",
+    "set.AKH.nissa-steward-of-elements-ultimate-too-few"
+  ]
 }

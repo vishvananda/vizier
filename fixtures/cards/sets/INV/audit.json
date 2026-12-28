@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 335,
   "status_counts": {
-    "parsed": 315,
-    "unsupported": 20
+    "parsed": 318,
+    "unsupported": 17
   },
   "cards": [
     {
@@ -337,19 +337,9 @@
     {
       "name": "Breaking Wave",
       "oracle_id": "f455b731-6ff9-4acb-9447-f524faa49b27",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::together at abilities[{number}].body.instructions[{number}].operation [engine:no simultaneous batch of these effects]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Breath of Darigaaz",
@@ -890,24 +880,9 @@
     {
       "name": "Harsh Judgment",
       "oracle_id": "1fa272bf-8759-4750-b40b-8e2f6972d570",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}] [engine:no static damage change for this source]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Hate Weaver",
@@ -1848,19 +1823,9 @@
     {
       "name": "Scarred Puma",
       "oracle_id": "e28e1921-797b-4e6e-8058-3929af46eeb5",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "rulechange::combatgroup at abilities[{number}].changes[{number}].rule [engine:companion requirement over described creatures]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Scavenged Weaponry",
@@ -2837,39 +2802,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}] [engine:no static damage change for this source]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Harsh Judgment",
-          "oracle_id": "1fa272bf-8759-4750-b40b-8e2f6972d570"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Harsh Judgment",
-          "oracle_id": "1fa272bf-8759-4750-b40b-8e2f6972d570"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shares at abilities[{number}].changes[{number}].castspell [engine:comparison with an object of an announcement or a rule]",
       "semantic_fragments": [
         "ability:activated"
@@ -2896,7 +2828,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.otherwise.instructions[{number}].operation.objects [engine:this action on a zone-filtered set]",
       "semantic_fragments": [
@@ -2924,7 +2856,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:attack limited to chosen creatures]",
       "semantic_fragments": [
@@ -2952,35 +2884,7 @@
       ]
     },
     {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::together at abilities[{number}].body.instructions[{number}].operation [engine:no simultaneous batch of these effects]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Breaking Wave",
-          "oracle_id": "f455b731-6ff9-4acb-9447-f524faa49b27"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Breaking Wave",
-          "oracle_id": "f455b731-6ff9-4acb-9447-f524faa49b27"
-        }
-      ]
-    },
-    {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: declaration",
       "semantic_fragments": [
@@ -3008,35 +2912,7 @@
       ]
     },
     {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "rulechange::combatgroup at abilities[{number}].changes[{number}].rule [engine:companion requirement over described creatures]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Scarred Puma",
-          "oracle_id": "e28e1921-797b-4e6e-8058-3929af46eeb5"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Scarred Puma",
-          "oracle_id": "e28e1921-797b-4e6e-8058-3929af46eeb5"
-        }
-      ]
-    },
-    {
-      "rank": 11,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::paymentchosen at abilities[{number}].body.instructions[{number}].condition [engine:record of this payment]",
       "semantic_fragments": [
@@ -3059,7 +2935,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::targetschosen at abilities[{number}].event [engine:target choice event observer]",
       "semantic_fragments": [
@@ -3085,7 +2961,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::game at abilities[{number}].body.instructions[{number}].operation.amount [engine:bidding game]",
       "semantic_fragments": [
@@ -3108,7 +2984,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -3131,7 +3007,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
       "semantic_fragments": [
@@ -3154,7 +3030,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inpile at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:object pile]",
       "semantic_fragments": [
@@ -3177,7 +3053,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inpile at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.not [engine:object pile]",
       "semantic_fragments": [
@@ -3200,7 +3076,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shares at abilities[{number}].recipients.allof[{number}] [engine:comparison with an object of an announcement or a rule]",
       "semantic_fragments": [
@@ -3223,7 +3099,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::damage at abilities[{number}].recipients.allof[{number}].not [engine:object of a damage event as an operand of this test]",
       "semantic_fragments": [
@@ -3251,7 +3127,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::recipientobject at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects.one [engine:the damaged object at its observer]",
       "semantic_fragments": [
@@ -3279,7 +3155,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -3302,7 +3178,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -3325,7 +3201,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:earlier objects that nothing keeps]",
       "semantic_fragments": [
@@ -3348,7 +3224,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::bid at abilities[{number}].body.instructions[{number}].operation [engine:no round of bids]",
       "semantic_fragments": [
@@ -3371,7 +3247,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:block limited to chosen creatures]",
       "semantic_fragments": [
@@ -3394,7 +3270,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].ability.body.instructions[{number}].operation [engine:no damage source choice with these operands]",
       "semantic_fragments": [
@@ -3424,7 +3300,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -3450,7 +3326,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice in this resolution]",
       "semantic_fragments": [
@@ -3476,7 +3352,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:one change for a spell or a permanent]",
       "semantic_fragments": [
@@ -3499,7 +3375,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
       "semantic_fragments": [
@@ -3522,7 +3398,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::piles at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no pile choice for each player]",
       "semantic_fragments": [
@@ -3548,7 +3424,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::oneof at abilities[{number}].body.instructions[{number}].then.instructions[{number}].decider [engine:choice of one player from a set on resolution]",
       "semantic_fragments": [
@@ -3571,7 +3447,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].body.instructions[{number}].condition.left.countplayers [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -3594,7 +3470,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -3617,7 +3493,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::damage at abilities[{number}].ability.body.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
       "semantic_fragments": [
@@ -3647,7 +3523,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].ability.body.instructions[{number}].operation.event [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -3696,19 +3572,17 @@
         "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:block limited to chosen creatures]",
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:one change for a spell or a permanent]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
-        "operation::together at abilities[{number}].body.instructions[{number}].operation [engine:no simultaneous batch of these effects]",
         "oracle face assembly refused: declaration",
         "playerref::oneof at abilities[{number}].body.instructions[{number}].then.instructions[{number}].decider [engine:choice of one player from a set on resolution]",
         "playerref::prior at abilities[{number}].body.instructions[{number}].condition.left.countplayers [engine:memory of a player that an earlier part named]",
         "playerref::prior at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
-        "replacementevent::zonechange at abilities[{number}].ability.body.instructions[{number}].operation.event [engine:no replacement of this zone change and destination]",
-        "rulechange::combatgroup at abilities[{number}].changes[{number}].rule [engine:companion requirement over described creatures]"
+        "replacementevent::zonechange at abilities[{number}].ability.body.instructions[{number}].operation.event [engine:no replacement of this zone change and destination]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 17,
-      "complete_unlock_count": 11,
-      "score": 12726,
+      "blocked_count": 15,
+      "complete_unlock_count": 9,
+      "score": 10524,
       "blocked_cards": [
         {
           "name": "Aether Rift",
@@ -3724,11 +3598,6 @@
           "name": "Blind Seer",
           "oracle_id": "f905b72d-734a-44e8-b118-c8de889994a9",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Breaking Wave",
-          "oracle_id": "f455b731-6ff9-4acb-9447-f524faa49b27",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Cauldron Dance",
@@ -3766,11 +3635,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Scarred Puma",
-          "oracle_id": "e28e1921-797b-4e6e-8058-3929af46eeb5",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Scorching Lava",
           "oracle_id": "e42fb51e-254a-43ac-ad02-9f0fad0f4c8a",
           "remaining_blocker_count": 1
@@ -3802,10 +3666,6 @@
           "oracle_id": "2577ef8e-d85e-47af-ac34-629f31992751"
         },
         {
-          "name": "Breaking Wave",
-          "oracle_id": "f455b731-6ff9-4acb-9447-f524faa49b27"
-        },
-        {
           "name": "Cauldron Dance",
           "oracle_id": "e9784eb4-96f2-409e-a7b5-eb6478644943"
         },
@@ -3830,10 +3690,6 @@
           "oracle_id": "dd1ef824-4e61-4dee-a8f0-9cf459008f2c"
         },
         {
-          "name": "Scarred Puma",
-          "oracle_id": "e28e1921-797b-4e6e-8058-3929af46eeb5"
-        },
-        {
           "name": "Stand or Fall",
           "oracle_id": "927d0085-9bd9-4454-8ac5-0e374237ed35"
         },
@@ -3845,56 +3701,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "objectfilter::allof at abilities[{number}] [engine:no static damage change for this source]",
-        "objectref::damage at abilities[{number}].recipients.allof[{number}].not [engine:object of a damage event as an operand of this test]",
-        "objectref::recipientobject at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects.one [engine:the damaged object at its observer]",
-        "operation::chooseobjects at abilities[{number}].ability.body.instructions[{number}].operation [engine:no damage source choice with these operands]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "Operation::Choose",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 4,
-      "complete_unlock_count": 1,
-      "score": 1404,
-      "blocked_cards": [
-        {
-          "name": "Harsh Judgment",
-          "oracle_id": "1fa272bf-8759-4750-b40b-8e2f6972d570",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Protective Sphere",
-          "oracle_id": "2037c4bf-bf0d-46ab-8b4b-61d9a50c431e",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Scorching Lava",
-          "oracle_id": "e42fb51e-254a-43ac-ad02-9f0fad0f4c8a",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Well-Laid Plans",
-          "oracle_id": "50343947-d127-4479-9c1b-8f5040a97afb",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Harsh Judgment",
-          "oracle_id": "1fa272bf-8759-4750-b40b-8e2f6972d570"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"
@@ -3934,6 +3740,45 @@
           "oracle_id": "fe371e3a-976f-41d8-ad58-4b3b61415d71"
         }
       ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:damage"
+      ],
+      "ability_clauses": [
+        "objectref::damage at abilities[{number}].recipients.allof[{number}].not [engine:object of a damage event as an operand of this test]",
+        "objectref::recipientobject at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects.one [engine:the damaged object at its observer]",
+        "operation::chooseobjects at abilities[{number}].ability.body.instructions[{number}].operation [engine:no damage source choice with these operands]"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::DealDamage",
+        "Operation::Choose",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 3,
+      "complete_unlock_count": 0,
+      "score": 303,
+      "blocked_cards": [
+        {
+          "name": "Protective Sphere",
+          "oracle_id": "2037c4bf-bf0d-46ab-8b4b-61d9a50c431e",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Scorching Lava",
+          "oracle_id": "e42fb51e-254a-43ac-ad02-9f0fad0f4c8a",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Well-Laid Plans",
+          "oracle_id": "50343947-d127-4479-9c1b-8f5040a97afb",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
     },
     {
       "rank": 4,

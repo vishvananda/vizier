@@ -6,7 +6,24 @@
     "50"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attack_restriction_rejects_missing_defender_land",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.CMM.xantcha-sleeper-agent-controller",
+    "set.CMM.xantcha-sleeper-agent-dies",
+    "set.CMM.xantcha-sleeper-agent-enters",
+    "set.CMM.xantcha-sleeper-agent-enters-third",
+    "set.CMM.xantcha-sleeper-agent-must",
+    "set.CMM.xantcha-sleeper-agent-own",
+    "set.CMM.xantcha-sleeper-agent-owner",
+    "set.CMM.xantcha-sleeper-agent-owner-walker",
+    "set.CMM.xantcha-sleeper-agent-pays",
+    "set.CMM.xantcha-sleeper-agent-short",
+    "set.CMM.xantcha-sleeper-agent-stays",
+    "set.CMM.xantcha-sleeper-agent-third",
+    "set.CMM.xantcha-sleeper-agent-third-player"
+  ]
 }

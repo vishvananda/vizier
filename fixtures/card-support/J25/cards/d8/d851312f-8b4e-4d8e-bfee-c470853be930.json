@@ -5,8 +5,16 @@
   "collector_numbers": [
     "759"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.attachments.count_equipment_on_the_host",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.ZNR.relic-axe",
+    "set.ZNR.relic-axe-own",
+    "set.ZNR.relic-axe-theirs-refused",
+    "set.ZNR.relic-axe-wizard"
+  ]
 }

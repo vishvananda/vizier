@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 80,
   "status_counts": {
-    "parsed": 55,
-    "unsupported": 25
+    "parsed": 58,
+    "unsupported": 22
   },
   "cards": [
     {
@@ -181,19 +181,9 @@
     {
       "name": "Ekthi, Contaminator Priest",
       "oracle_id": "e298a2a4-0e04-4af9-8638-7c01668d97d0",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:germ, rebel or hero keyword given to another equipment]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Elda, Conjurer of Spectacle",
@@ -609,22 +599,9 @@
     {
       "name": "Olinda the Oblivious",
       "oracle_id": "6ec8a9b8-233f-4de5-8f4c-3d677fbf2f30",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createcontinuouseffect at abilities[{number}].ability.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Oracle of the Alpha",
@@ -734,19 +711,9 @@
     {
       "name": "Rikala, Homarid King",
       "oracle_id": "45284633-8aab-4078-ae5c-7b0d75efe2f5",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ruby Collector",
@@ -1051,7 +1018,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::spellshaveabilities at abilities[{number}].then[{number}].changes[{number}] [engine:no granted spell ability for one spell by its ordinal]",
+          "ability_clause": "playerrule::spellshaveabilities at abilities[{number}].then[{number}].changes[{number}] [engine:no rule grants spells this ability]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1119,34 +1086,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:germ, rebel or hero keyword given to another equipment]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Ekthi, Contaminator Priest",
-          "oracle_id": "e298a2a4-0e04-4af9-8638-7c01668d97d0"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ekthi, Contaminator Priest",
-          "oracle_id": "e298a2a4-0e04-4af9-8638-7c01668d97d0"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::static at abilities[{number}].abilities[{number}] [engine:a solved ability of another ability kind]",
       "semantic_fragments": [
         "ability:activated"
@@ -1173,7 +1112,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}] [engine:the mana spent on a triggering spell beside another value of the event]",
       "semantic_fragments": [
@@ -1201,35 +1140,7 @@
       ]
     },
     {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Rikala, Homarid King",
-          "oracle_id": "45284633-8aab-4078-ae5c-7b0d75efe2f5"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Rikala, Homarid King",
-          "oracle_id": "45284633-8aab-4078-ae5c-7b0d75efe2f5"
-        }
-      ]
-    },
-    {
-      "rank": 6,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::caused at abilities[{number}].event.events[{number}] [engine:cause of an event at observation]",
       "semantic_fragments": [
@@ -1257,7 +1168,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].intervening_if.left [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -1285,7 +1196,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::playernumber at abilities[{number}].limits.modifiers.condition.left [engine:starting deck size]",
       "semantic_fragments": [
@@ -1313,7 +1224,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:effect of one visit on a shared object]",
       "semantic_fragments": [
@@ -1341,7 +1252,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -1369,7 +1280,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.cards [engine:cast from another player's hand]",
       "semantic_fragments": [
@@ -1397,38 +1308,7 @@
       ]
     },
     {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createcontinuouseffect at abilities[{number}].ability.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Olinda the Oblivious",
-          "oracle_id": "6ec8a9b8-233f-4de5-8f4c-3d677fbf2f30"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Olinda the Oblivious",
-          "oracle_id": "6ec8a9b8-233f-4de5-8f4c-3d677fbf2f30"
-        }
-      ]
-    },
-    {
-      "rank": 13,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtokens at abilities[{number}].body.instructions[{number}].operation [engine:host of an aura token]",
       "semantic_fragments": [
@@ -1461,7 +1341,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::eachobject at abilities[{number}].body.instructions[{number}].operation [engine:no instruction repeated for each object of a set]",
       "semantic_fragments": [
@@ -1489,7 +1369,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -1517,7 +1397,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::tokens at abilities[{number}].ability.event [engine:no replacement of token creation]",
       "semantic_fragments": [
@@ -1545,7 +1425,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::choseextreme at abilities[{number}].body.instructions[{number}].operation.options.matching [engine:no record of an extreme choice]",
       "semantic_fragments": [
@@ -1568,7 +1448,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -1591,7 +1471,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
       "semantic_fragments": [
@@ -1614,7 +1494,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::damage at abilities[{number}].event [engine:this damaged player relation]",
       "semantic_fragments": [
@@ -1642,7 +1522,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event.events[{number}] [engine:coin flip event observer]",
       "semantic_fragments": [
@@ -1665,7 +1545,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event.events[{number}] [engine:observer of this player act]",
       "semantic_fragments": [
@@ -1688,7 +1568,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::amongplayers at abilities[{number}].body.instructions[{number}].operation.amount [engine:number that a player chose]",
       "semantic_fragments": [
@@ -1711,7 +1591,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].body [engine:no vote after another instruction of the program]",
       "semantic_fragments": [
@@ -1734,7 +1614,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::nthcast at abilities[{number}].ability.event.event.spells [engine:record of the qualities of each spell cast this turn]",
       "semantic_fragments": [
@@ -1757,7 +1637,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -1780,7 +1660,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::costobjects at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:paid objects that the payment did not record]",
       "semantic_fragments": [
@@ -1803,7 +1683,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].affected.objects [engine:contribution to a set of spells]",
       "semantic_fragments": [
@@ -1826,7 +1706,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spending trigger that also watches abilities or one turn]",
       "semantic_fragments": [
@@ -1849,7 +1729,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::attacheach at abilities[{number}].body.instructions[{number}].operation [engine:choice of the attachment host]",
       "semantic_fragments": [
@@ -1872,7 +1752,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
       "semantic_fragments": [
@@ -1898,7 +1778,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
       "semantic_fragments": [
@@ -1921,7 +1801,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::playersdo at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this once-each-turn action]",
       "semantic_fragments": [
@@ -1944,7 +1824,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::revealchoices at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
       "semantic_fragments": [
@@ -1967,7 +1847,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -1990,7 +1870,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -2013,9 +1893,9 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::spellshaveabilities at abilities[{number}].then[{number}].changes[{number}] [engine:no granted spell ability for one spell by its ordinal]",
+      "normalized_template": "playerrule::spellshaveabilities at abilities[{number}].then[{number}].changes[{number}] [engine:no rule grants spells this ability]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -2036,7 +1916,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].ability.body.instructions[{number}].operation.players.union[{number}] [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -2059,7 +1939,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::spelloractivation at abilities[{number}].event [engine:one observer of casts and activations]",
       "semantic_fragments": [
@@ -2090,12 +1970,10 @@
       ],
       "ability_clauses": [
         "ability::conditional at abilities[{number}] [engine:rule that the engine asks without a condition]",
-        "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:germ, rebel or hero keyword given to another equipment]",
         "ability::static at abilities[{number}].abilities[{number}] [engine:a solved ability of another ability kind]",
         "ability::triggered at abilities[{number}] [engine:the mana spent on a triggering spell beside another value of the event]",
         "condition::choseextreme at abilities[{number}].body.instructions[{number}].operation.options.matching [engine:no record of an extreme choice]",
         "condition::objectmatches at abilities[{number}].ability.intervening_if [engine:intervening condition of this observed event]",
-        "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
         "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
         "eventspec::caused at abilities[{number}].event.events[{number}] [engine:cause of an event at observation]",
         "eventspec::player at abilities[{number}].event.events[{number}] [engine:coin flip event observer]",
@@ -2121,15 +1999,15 @@
         "operation::revealchoices at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
-        "playerrule::spellshaveabilities at abilities[{number}].then[{number}].changes[{number}] [engine:no granted spell ability for one spell by its ordinal]",
+        "playerrule::spellshaveabilities at abilities[{number}].then[{number}].changes[{number}] [engine:no rule grants spells this ability]",
         "playerset::matching at abilities[{number}].ability.body.instructions[{number}].operation.players.union[{number}] [engine:several players for this instruction]",
         "replacementevent::tokens at abilities[{number}].ability.event [engine:no replacement of token creation]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 23,
-      "complete_unlock_count": 21,
-      "score": 23335,
+      "blocked_count": 21,
+      "complete_unlock_count": 19,
+      "score": 21133,
       "blocked_cards": [
         {
           "name": "Case of the Lost Witness",
@@ -2149,11 +2027,6 @@
         {
           "name": "Dragon's Smile",
           "oracle_id": "e7611ef9-e5fc-45eb-bc3f-4358a27107fd",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Ekthi, Contaminator Priest",
-          "oracle_id": "e298a2a4-0e04-4af9-8638-7c01668d97d0",
           "remaining_blocker_count": 0
         },
         {
@@ -2204,11 +2077,6 @@
         {
           "name": "Perforator Crocodile",
           "oracle_id": "f4f925ad-c2d6-496f-b4ff-ca07a6ea0562",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Rikala, Homarid King",
-          "oracle_id": "45284633-8aab-4078-ae5c-7b0d75efe2f5",
           "remaining_blocker_count": 0
         },
         {
@@ -2265,10 +2133,6 @@
           "oracle_id": "e7611ef9-e5fc-45eb-bc3f-4358a27107fd"
         },
         {
-          "name": "Ekthi, Contaminator Priest",
-          "oracle_id": "e298a2a4-0e04-4af9-8638-7c01668d97d0"
-        },
-        {
           "name": "Flitwing, Lyev Detective",
           "oracle_id": "e8a9dddd-4527-46cd-8b7e-4f83c5b51e48"
         },
@@ -2299,10 +2163,6 @@
         {
           "name": "Perforator Crocodile",
           "oracle_id": "f4f925ad-c2d6-496f-b4ff-ca07a6ea0562"
-        },
-        {
-          "name": "Rikala, Homarid King",
-          "oracle_id": "45284633-8aab-4078-ae5c-7b0d75efe2f5"
         },
         {
           "name": "Sahir, Visitor in Darkness",
@@ -2341,7 +2201,6 @@
         "action:create-token"
       ],
       "ability_clauses": [
-        "operation::createcontinuouseffect at abilities[{number}].ability.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
         "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
         "operation::createtokens at abilities[{number}].body.instructions[{number}].operation [engine:host of an aura token]"
       ],
@@ -2350,19 +2209,14 @@
         "ProposalKind::CreateToken"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 2,
-      "score": 2303,
+      "blocked_count": 2,
+      "complete_unlock_count": 1,
+      "score": 1202,
       "blocked_cards": [
         {
           "name": "Massimo, the Magician",
           "oracle_id": "aa27c281-b909-4274-8216-6fd0be78b3c9",
           "remaining_blocker_count": 2
-        },
-        {
-          "name": "Olinda the Oblivious",
-          "oracle_id": "6ec8a9b8-233f-4de5-8f4c-3d677fbf2f30",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Selenia, the Cursed Heart",
@@ -2371,10 +2225,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Olinda the Oblivious",
-          "oracle_id": "6ec8a9b8-233f-4de5-8f4c-3d677fbf2f30"
-        },
         {
           "name": "Selenia, the Cursed Heart",
           "oracle_id": "7126be80-cebc-4868-b39d-8b215410f575"

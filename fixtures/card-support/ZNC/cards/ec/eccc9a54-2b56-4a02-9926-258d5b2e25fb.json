@@ -6,7 +6,22 @@
     "58"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_library_reorder_entry_boundary",
+    "foundation.effects.target_player_draws_cards",
+    "foundation.event_bodies.the_next_draw_runs_the_body"
+  ],
+  "set_cases": [
+    "set.10E.abundance",
+    "set.10E.abundance-declined",
+    "set.10E.abundance-empty-library",
+    "set.CMM.abundance",
+    "set.CMM.abundance-decline",
+    "set.CMM.abundance-draw-step",
+    "set.CMM.abundance-empty",
+    "set.CMM.abundance-none-found",
+    "set.CMM.abundance-nonland",
+    "set.CMM.abundance-two-draws"
+  ]
 }

@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,26 +8,16 @@
   },
   "card_count": 280,
   "status_counts": {
-    "parsed": 251,
-    "unsupported": 29
+    "parsed": 258,
+    "unsupported": 22
   },
   "cards": [
     {
       "name": "Academic Dispute",
       "oracle_id": "b22de128-6dad-4e15-a547-1c9ca08df5ff",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:learn after a decision or a branch of its resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Academic Probation",
@@ -35,15 +25,6 @@
       "status": "unsupported",
       "provisional_route": "B",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::chosen at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.castspell [engine:card name chosen for a filter]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "operation::choosevalue at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
@@ -55,6 +36,15 @@
             "Operation::Choose"
           ],
           "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerrule::prohibit at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:card name chosen for a filter]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
         }
       ]
     },
@@ -320,19 +310,9 @@
     {
       "name": "Conspiracy Theorist",
       "oracle_id": "fa81e7ff-0f2c-40df-9169-c0a22f00cd76",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:objects of a grouped event]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Containment Breach",
@@ -479,19 +459,9 @@
     {
       "name": "Divide by Zero",
       "oracle_id": "7b1c1a0c-f443-4eb5-a430-9eea886361ca",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:learn decision]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Double Major",
@@ -510,19 +480,9 @@
     {
       "name": "Dragon's Approach",
       "oracle_id": "47e191f7-6314-4875-b5ee-57e5daf089c4",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:parts of one payment that can use up each other]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Dragonsguard Elite",
@@ -729,19 +689,9 @@
     {
       "name": "Field Trip",
       "oracle_id": "29423b70-7cb7-4617-898c-78a38eb233ad",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:learn after a decision or a branch of its resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "First Day of Class",
@@ -1068,19 +1018,9 @@
     {
       "name": "Kasmina, Enigma Sage",
       "oracle_id": "06425cb9-d157-4155-a727-78656df12458",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "change::gainabilitiesof at abilities[{number}].changes[{number}] [engine:keywords that another object decides]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kelpie Guide",
@@ -1395,19 +1335,9 @@
     {
       "name": "Overgrown Arch",
       "oracle_id": "802f8bcd-9219-48cd-a4c5-d9ea9ef60c9e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:learn decision]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Owlin Shieldmage",
@@ -2363,82 +2293,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:learn after a decision or a branch of its resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 2,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 2295,
-      "blocked_cards": [
-        {
-          "name": "Academic Dispute",
-          "oracle_id": "b22de128-6dad-4e15-a547-1c9ca08df5ff"
-        },
-        {
-          "name": "Field Trip",
-          "oracle_id": "29423b70-7cb7-4617-898c-78a38eb233ad"
-        },
-        {
-          "name": "First Day of Class",
-          "oracle_id": "e0b5c772-e029-4b8d-be67-b1584700e377"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Academic Dispute",
-          "oracle_id": "b22de128-6dad-4e15-a547-1c9ca08df5ff"
-        },
-        {
-          "name": "Field Trip",
-          "oracle_id": "29423b70-7cb7-4617-898c-78a38eb233ad"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:learn decision]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 2195,
-      "blocked_cards": [
-        {
-          "name": "Divide by Zero",
-          "oracle_id": "7b1c1a0c-f443-4eb5-a430-9eea886361ca"
-        },
-        {
-          "name": "Overgrown Arch",
-          "oracle_id": "802f8bcd-9219-48cd-a4c5-d9ea9ef60c9e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Divide by Zero",
-          "oracle_id": "7b1c1a0c-f443-4eb5-a430-9eea886361ca"
-        },
-        {
-          "name": "Overgrown Arch",
-          "oracle_id": "802f8bcd-9219-48cd-a4c5-d9ea9ef60c9e"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}] [engine:a value that the caster chooses as a casting cost]",
       "semantic_fragments": [
         "ability:activated",
@@ -2468,7 +2322,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::scoped at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
       "semantic_fragments": [
@@ -2496,35 +2350,7 @@
       ]
     },
     {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "change::gainabilitiesof at abilities[{number}].changes[{number}] [engine:keywords that another object decides]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Kasmina, Enigma Sage",
-          "oracle_id": "06425cb9-d157-4155-a727-78656df12458"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Kasmina, Enigma Sage",
-          "oracle_id": "06425cb9-d157-4155-a727-78656df12458"
-        }
-      ]
-    },
-    {
-      "rank": 6,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
       "semantic_fragments": [
@@ -2552,7 +2378,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:a mode choice that can be declined]",
       "semantic_fragments": [
@@ -2580,7 +2406,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.destination [engine:shuffle of a moved set]",
       "semantic_fragments": [
@@ -2608,7 +2434,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:controller or origin of an entry this turn]",
       "semantic_fragments": [
@@ -2636,7 +2462,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::targetsany at abilities[{number}].ability.body.instructions[{number}].operation.filter [engine:targets of an object that is not on the stack]",
       "semantic_fragments": [
@@ -2667,7 +2493,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::targetsany at abilities[{number}].changes[{number}] [engine:offer of a spell that its targets make cheaper]",
       "semantic_fragments": [
@@ -2698,7 +2524,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.excluding.one [engine:object recorded by an earlier instruction]",
       "semantic_fragments": [
@@ -2726,35 +2552,7 @@
       ]
     },
     {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:objects of a grouped event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Conspiracy Theorist",
-          "oracle_id": "fa81e7ff-0f2c-40df-9169-c0a22f00cd76"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Conspiracy Theorist",
-          "oracle_id": "fa81e7ff-0f2c-40df-9169-c0a22f00cd76"
-        }
-      ]
-    },
-    {
-      "rank": 14,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
       "semantic_fragments": [
@@ -2782,7 +2580,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.then.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
       "semantic_fragments": [
@@ -2810,7 +2608,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtokens at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:exiled cards that a creation links to its token]",
       "semantic_fragments": [
@@ -2847,7 +2645,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger creation value]",
       "semantic_fragments": [
@@ -2878,35 +2676,7 @@
       ]
     },
     {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:parts of one payment that can use up each other]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Dragon's Approach",
-          "oracle_id": "47e191f7-6314-4875-b5ee-57e5daf089c4"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Dragon's Approach",
-          "oracle_id": "47e191f7-6314-4875-b5ee-57e5daf089c4"
-        }
-      ]
-    },
-    {
-      "rank": 19,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.body.instructions[{number}].operation [engine:staged reflexive trigger]",
       "semantic_fragments": [
@@ -2934,7 +2704,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:shuffle within a sequence]",
       "semantic_fragments": [
@@ -2962,7 +2732,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}].ability [engine:no replacement from outside the battlefield]",
       "semantic_fragments": [
@@ -2990,7 +2760,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}] [engine:an alternative cost of a spell with x]",
       "semantic_fragments": [
@@ -3013,7 +2783,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::causestrigger at abilities[{number}].event [engine:observer of the abilities that an event makes trigger]",
       "semantic_fragments": [
@@ -3036,7 +2806,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from the triggering event]",
       "semantic_fragments": [
@@ -3062,30 +2832,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::chosen at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.castspell [engine:card name chosen for a filter]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Academic Probation",
-          "oracle_id": "400b2e17-ee48-4e22-a8a6-a607c215d1a2"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 26,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.controllerof [engine:stack object of a targeting event]",
       "semantic_fragments": [
@@ -3111,7 +2858,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3137,7 +2884,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -3163,7 +2910,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
       "semantic_fragments": [
@@ -3189,7 +2936,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:created trigger before a later instruction]",
       "semantic_fragments": [
@@ -3215,7 +2962,30 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 25,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:learn after a decision or a branch of its resolution]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "First Day of Class",
+          "oracle_id": "e0b5c772-e029-4b8d-be67-b1584700e377"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::playersdo at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:an action of several players beside its operands]",
       "semantic_fragments": [
@@ -3238,7 +3008,30 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 27,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::prohibit at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:card name chosen for a filter]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Academic Probation",
+          "oracle_id": "400b2e17-ee48-4e22-a8a6-a607c215d1a2"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target after a divided amount]",
       "semantic_fragments": [
@@ -3273,59 +3066,35 @@
       "ability_clauses": [
         "ability::casting at abilities[{number}] [engine:an alternative cost of a spell with x]",
         "ability::scoped at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
-        "change::gainabilitiesof at abilities[{number}].changes[{number}] [engine:keywords that another object decides]",
         "eventspec::causestrigger at abilities[{number}].event [engine:observer of the abilities that an event makes trigger]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
         "modeselection at abilities[{number}].announcement.modes [engine:a mode choice that can be declined]",
         "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.destination [engine:shuffle of a moved set]",
-        "objectfilter::chosen at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.castspell [engine:card name chosen for a filter]",
         "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:controller or origin of an entry this turn]",
         "objectref::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.excluding.one [engine:object recorded by an earlier instruction]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:objects of a grouped event]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
         "objectset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.then.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:learn after a decision or a branch of its resolution]",
-        "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:learn decision]",
-        "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:parts of one payment that can use up each other]",
         "operation::playersdo at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:an action of several players beside its operands]",
         "operation::reflexivetrigger at abilities[{number}].body.body.instructions[{number}].operation [engine:staged reflexive trigger]",
+        "playerrule::prohibit at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:card name chosen for a filter]",
         "program at abilities[{number}].body [engine:shuffle within a sequence]",
         "replacementevent::player at abilities[{number}].ability [engine:no replacement from outside the battlefield]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 22,
-      "complete_unlock_count": 19,
-      "score": 21220,
+      "blocked_count": 15,
+      "complete_unlock_count": 12,
+      "score": 13516,
       "blocked_cards": [
-        {
-          "name": "Academic Dispute",
-          "oracle_id": "b22de128-6dad-4e15-a547-1c9ca08df5ff",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Academic Probation",
           "oracle_id": "400b2e17-ee48-4e22-a8a6-a607c215d1a2",
           "remaining_blocker_count": 1
         },
         {
-          "name": "Conspiracy Theorist",
-          "oracle_id": "fa81e7ff-0f2c-40df-9169-c0a22f00cd76",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Deadly Brew",
           "oracle_id": "b831d3f8-07ce-4172-ba29-213cac414c9a",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Divide by Zero",
-          "oracle_id": "7b1c1a0c-f443-4eb5-a430-9eea886361ca",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Dragon's Approach",
-          "oracle_id": "47e191f7-6314-4875-b5ee-57e5daf089c4",
           "remaining_blocker_count": 0
         },
         {
@@ -3336,11 +3105,6 @@
         {
           "name": "Elite Spellbinder",
           "oracle_id": "8c4d7cbc-9cfc-4f0a-8844-e458ab806056",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Field Trip",
-          "oracle_id": "29423b70-7cb7-4617-898c-78a38eb233ad",
           "remaining_blocker_count": 0
         },
         {
@@ -3356,16 +3120,6 @@
         {
           "name": "Jadzi, Oracle of Arcavios // Journey to the Oracle",
           "oracle_id": "ca79cd3f-13ba-4d11-b885-48a504ae69aa",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Kasmina, Enigma Sage",
-          "oracle_id": "06425cb9-d157-4155-a727-78656df12458",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Overgrown Arch",
-          "oracle_id": "802f8bcd-9219-48cd-a4c5-d9ea9ef60c9e",
           "remaining_blocker_count": 0
         },
         {
@@ -3411,24 +3165,8 @@
       ],
       "unlocked_cards": [
         {
-          "name": "Academic Dispute",
-          "oracle_id": "b22de128-6dad-4e15-a547-1c9ca08df5ff"
-        },
-        {
-          "name": "Conspiracy Theorist",
-          "oracle_id": "fa81e7ff-0f2c-40df-9169-c0a22f00cd76"
-        },
-        {
           "name": "Deadly Brew",
           "oracle_id": "b831d3f8-07ce-4172-ba29-213cac414c9a"
-        },
-        {
-          "name": "Divide by Zero",
-          "oracle_id": "7b1c1a0c-f443-4eb5-a430-9eea886361ca"
-        },
-        {
-          "name": "Dragon's Approach",
-          "oracle_id": "47e191f7-6314-4875-b5ee-57e5daf089c4"
         },
         {
           "name": "Ecological Appreciation",
@@ -3439,24 +3177,12 @@
           "oracle_id": "8c4d7cbc-9cfc-4f0a-8844-e458ab806056"
         },
         {
-          "name": "Field Trip",
-          "oracle_id": "29423b70-7cb7-4617-898c-78a38eb233ad"
-        },
-        {
           "name": "Ingenious Mastery",
           "oracle_id": "dad43a2d-5b30-45f2-a34d-9e68d1fbb716"
         },
         {
           "name": "Jadzi, Oracle of Arcavios // Journey to the Oracle",
           "oracle_id": "ca79cd3f-13ba-4d11-b885-48a504ae69aa"
-        },
-        {
-          "name": "Kasmina, Enigma Sage",
-          "oracle_id": "06425cb9-d157-4155-a727-78656df12458"
-        },
-        {
-          "name": "Overgrown Arch",
-          "oracle_id": "802f8bcd-9219-48cd-a4c5-d9ea9ef60c9e"
         },
         {
           "name": "Retriever Phoenix",

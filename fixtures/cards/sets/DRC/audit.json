@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 163,
   "status_counts": {
-    "parsed": 154,
-    "unsupported": 9
+    "parsed": 155,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -724,19 +724,9 @@
     {
       "name": "Nissa, Worldsoul Speaker",
       "oracle_id": "00037840-6089-42ec-8c5c-281f9f474504",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "spellcostmodifier::alternate at abilities[{number}].changes[{number}] [engine:component of an offered cost other than mana]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "On Wings of Gold",
@@ -1492,34 +1482,6 @@
           "oracle_id": "20f602b3-814f-406c-b7eb-2d1fc98f8cf1"
         }
       ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "spellcostmodifier::alternate at abilities[{number}].changes[{number}] [engine:component of an offered cost other than mana]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Nissa, Worldsoul Speaker",
-          "oracle_id": "00037840-6089-42ec-8c5c-281f9f474504"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Nissa, Worldsoul Speaker",
-          "oracle_id": "00037840-6089-42ec-8c5c-281f9f474504"
-        }
-      ]
     }
   ],
   "semantic_clusters": [
@@ -1533,14 +1495,13 @@
         "operation::duplicatecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:copying the counters of other than one object]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:a payment inside another payment decision]",
-        "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation [engine:staged reflexive trigger]",
-        "spellcostmodifier::alternate at abilities[{number}].changes[{number}] [engine:component of an offered cost other than mana]"
+        "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation [engine:staged reflexive trigger]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 6,
-      "complete_unlock_count": 6,
-      "score": 6606,
+      "blocked_count": 5,
+      "complete_unlock_count": 5,
+      "score": 5505,
       "blocked_cards": [
         {
           "name": "Aetheric Amplifier",
@@ -1555,11 +1516,6 @@
         {
           "name": "Lazotep Chancellor",
           "oracle_id": "c3e67b8f-1c91-4a2f-b924-35bbaff4bab9",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Nissa, Worldsoul Speaker",
-          "oracle_id": "00037840-6089-42ec-8c5c-281f9f474504",
           "remaining_blocker_count": 0
         },
         {
@@ -1585,10 +1541,6 @@
         {
           "name": "Lazotep Chancellor",
           "oracle_id": "c3e67b8f-1c91-4a2f-b924-35bbaff4bab9"
-        },
-        {
-          "name": "Nissa, Worldsoul Speaker",
-          "oracle_id": "00037840-6089-42ec-8c5c-281f9f474504"
         },
         {
           "name": "Path of Ancestry",

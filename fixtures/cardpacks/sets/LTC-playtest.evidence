@@ -746,6 +746,13 @@
       "ruleset_hash": "cfaaa429a5a708d664fa81d53d499649c7807f7a5037318ee30b2dac7f754d45"
     },
     {
+      "oracle_id": "58ee8c10-7be8-4889-944d-13cae0a4166d",
+      "structured_import_hash": "94ac03903d3f4002d290287618425bef8aa3f4919958a935bf169da364793ed5",
+      "catalog_hash": "d4e2b66964ff2dd49c1aea77a7cf1ffe3c8c877de2568ff4e208dd58e859dbfe",
+      "semantic_catalog_hash": "13b1bee7e9eb7dc8eec2d42efa759395baf8aedc3ad078e88389316b8c7a57e7",
+      "ruleset_hash": "b303597cc74324e03b6978b106ff7df06d9c372f2f8f1aea29e58595c7af7950"
+    },
+    {
       "oracle_id": "59119143-c0fa-49dd-adf0-e2fd3029c48b",
       "structured_import_hash": "9a5127983c3b14e5defaf239298483e2d1b440142f50b9448b28b43550706022",
       "catalog_hash": "7031c58211a1ca579dc8ba5ddc529e126e1978c8a6a9a66f152b03b6e102c0c4",
@@ -1621,6 +1628,13 @@
       "ruleset_hash": "31775fa9cda2607c0d9dd09de6682b1904494c4bcd9ce66c54fbc542bda17316"
     },
     {
+      "oracle_id": "b97a11c2-7119-4399-9565-bf69520d3988",
+      "structured_import_hash": "c361832e1f45c81f06de23217888410c4b9f732a8ba75baaa2b42aecf8d01e51",
+      "catalog_hash": "33e50dd4e20215fe81b95cda474328ad643471e184e8e042bc7ecec5fca5970a",
+      "semantic_catalog_hash": "6cb8e2b1af0dd354ac96371dc286838dd6f5cbe57d734c17c5003ba86222103e",
+      "ruleset_hash": "1cc094da4c0095a527cdb2cf41f88cf14d24186519ca83f499d841b80e28a11f"
+    },
+    {
       "oracle_id": "b9f4f96b-6e54-4fe6-8df7-623e0fc72409",
       "structured_import_hash": "68b02db2e04f11f9b2b743ba6641da9d2e4f1837073c117d6892453a5e9e6d58",
       "catalog_hash": "c5280b0a53a571818cefd82886486cc7ad565b01780d3e1d0c7f2e5881bf2952",
@@ -1983,6 +1997,13 @@
       "catalog_hash": "1dac77689ca2368fe19eb8860a74744d08ec1be806cb315368201c65d62f5239",
       "semantic_catalog_hash": "d488fbe4aa1bd662aee36445f6046852076f4cfacfb9b5e17c951dae8e17636f",
       "ruleset_hash": "b93ff1a0a5b7a815dd5f4e84264f79b0cba7f6eb0c6eff5684726e6049831255"
+    },
+    {
+      "oracle_id": "debbbdb2-2fa8-413f-b394-977212915c65",
+      "structured_import_hash": "ebe16154eca1c6cc0d5a56f70103d0c56f7bf803843064b45e831558d73a9b99",
+      "catalog_hash": "dac2bdf97d45d93e0dec5f68e1e09965a5e1ec6f778b67d0d9e40c34773f42fa",
+      "semantic_catalog_hash": "0b9f4d9b9b98bf7487fead7bd2632512953694b78297d30134b4aa2e345ccbdf",
+      "ruleset_hash": "52252f46161bb4b3699263671803af36f8b0dc624d3014e6d06a86e9d7e076ce"
     },
     {
       "oracle_id": "e119869d-1f66-402b-8251-d351965cf0d3",
@@ -2645,6 +2666,27 @@
           "start": 31,
           "end": 62,
           "text": "Flashback—{1}{U}, Pay 3 life."
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "58ee8c10-7be8-4889-944d-13cae0a4166d",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.partner",
+        "carrier_hash": "d4e2b66964ff2dd49c1aea77a7cf1ffe3c8c877de2568ff4e208dd58e859dbfe",
+        "location": "deck-restriction.partner-with",
+        "span": {
+          "start": 0,
+          "end": 33,
+          "text": "Partner with Sam, Loyal Attendant"
         }
       },
       {

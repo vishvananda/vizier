@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 234,
   "status_counts": {
-    "parsed": 229,
-    "unsupported": 5
+    "parsed": 230,
+    "unsupported": 4
   },
   "cards": [
     {
@@ -484,19 +484,9 @@
     {
       "name": "Fulgent Distraction",
       "oracle_id": "7996904a-1d7c-4d95-8fd8-431272c7c7e0",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keywordeach at abilities[{number}].body.instructions[{number}].operation [engine:action that unattaches the attachments of another object]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Fume Spitter",
@@ -1055,13 +1045,13 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "keywordaction::unattach at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:unattach other than as the source enters]",
+          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:the object of a target that can be a player]",
           "semantic_fragments": [
             "ability:activated",
-            "proposal:zone-move"
+            "selection:target"
           ],
           "likely_primitives": [
-            "ProposalKind::ZoneMove"
+            "TargetSpec"
           ],
           "provisional_route": "A"
         }
@@ -1763,34 +1753,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keywordeach at abilities[{number}].body.instructions[{number}].operation [engine:action that unattaches the attachments of another object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Fulgent Distraction",
-          "oracle_id": "7996904a-1d7c-4d95-8fd8-431272c7c7e0"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Fulgent Distraction",
-          "oracle_id": "7996904a-1d7c-4d95-8fd8-431272c7c7e0"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].body.instructions[{number}].operation.event [engine:observer of this player act]",
       "semantic_fragments": [
         "ability:activated"
@@ -1812,7 +1774,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
       "semantic_fragments": [
@@ -1835,7 +1797,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
       "semantic_fragments": [
@@ -1858,7 +1820,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of different effects over several players]",
       "semantic_fragments": [
@@ -1881,15 +1843,15 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "keywordaction::unattach at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:unattach other than as the source enters]",
+      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:the object of a target that can be a player]",
       "semantic_fragments": [
         "ability:activated",
-        "proposal:zone-move"
+        "selection:target"
       ],
       "likely_primitives": [
-        "ProposalKind::ZoneMove"
+        "TargetSpec"
       ],
       "provisional_route": "A",
       "blocked_count": 1,
@@ -1907,7 +1869,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::movedby at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.amount.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
@@ -1942,20 +1904,14 @@
         "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
         "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
         "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of different effects over several players]",
-        "objectset::movedby at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.amount.countobjects [engine:share of one player in this action]",
-        "operation::keywordeach at abilities[{number}].body.instructions[{number}].operation [engine:action that unattaches the attachments of another object]"
+        "objectset::movedby at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.amount.countobjects [engine:share of one player in this action]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 4,
-      "score": 4507,
+      "blocked_count": 4,
+      "complete_unlock_count": 3,
+      "score": 3406,
       "blocked_cards": [
-        {
-          "name": "Fulgent Distraction",
-          "oracle_id": "7996904a-1d7c-4d95-8fd8-431272c7c7e0",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Leonin Arbiter",
           "oracle_id": "a33f6070-590c-4be8-9180-b1ac2608cbc4",
@@ -1979,10 +1935,6 @@
       ],
       "unlocked_cards": [
         {
-          "name": "Fulgent Distraction",
-          "oracle_id": "7996904a-1d7c-4d95-8fd8-431272c7c7e0"
-        },
-        {
           "name": "Leonin Arbiter",
           "oracle_id": "a33f6070-590c-4be8-9180-b1ac2608cbc4"
         },
@@ -2000,13 +1952,13 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "proposal:zone-move"
+        "selection:target"
       ],
       "ability_clauses": [
-        "keywordaction::unattach at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:unattach other than as the source enters]"
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:the object of a target that can be a player]"
       ],
       "likely_primitives": [
-        "ProposalKind::ZoneMove"
+        "TargetSpec"
       ],
       "provisional_route": "A",
       "blocked_count": 1,

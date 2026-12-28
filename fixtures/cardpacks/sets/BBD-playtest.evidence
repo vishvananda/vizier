@@ -13,9 +13,9 @@
     {
       "oracle_id": "01c2b66a-66d1-4282-a078-b1fa737c57f4",
       "structured_import_hash": "ee541adf84352a414c8bd752906323726482bd9420acf3e8e6e698932fcad2b0",
-      "catalog_hash": "571a3c4789bae143621e1f5bfcdc6bb7ba4f0c1b5414820bc0b039ae0d2527b1",
-      "semantic_catalog_hash": "3f7f8c8915789f5f48605212439673552c5d381b3fe10fe53e35d6bb0cc9a755",
-      "ruleset_hash": "7b3d0b14e0150e10bb0673c8d3e9d927d2000690ac46fe295ce87908bfec9903"
+      "catalog_hash": "ee4a9e70795df48bc9e242527b553f85f5658f16d7f08b23ea59ea3c76e13ae7",
+      "semantic_catalog_hash": "c41b6ac674ee4bb1b4194618f049ef945f6c818f4bf12bc0a9289a0b912a1880",
+      "ruleset_hash": "87148f5a2ad0b2d8e759fbde706444904befbf92572e9ad7355e1cde5be51ec7"
     },
     {
       "oracle_id": "02746b0e-3ef9-46c0-9517-6c52c2905d0b",
@@ -209,9 +209,9 @@
     {
       "oracle_id": "1c2d6b55-653a-41fd-8a5e-6463a992640b",
       "structured_import_hash": "0418ec737d0ddc23503bb0d4d1f9776e1657035a189999dd389b771bd8931b9b",
-      "catalog_hash": "d499e903118c8b0486c6be76774f7d9812fec5054284d67f4a545e99ab7bf98a",
-      "semantic_catalog_hash": "9d729379eb265c4e9b531ffd7e9acae91a4da4154d9286037b53b3847a9f3d82",
-      "ruleset_hash": "76e9b50b24de18990e7b2580159b30bf51e7d8078ba94f07113d026a96ea7ebf"
+      "catalog_hash": "a5af396d8a1ac84b9d095a01d343d8449ae9ce98834f17676c4fe2ee99d627f0",
+      "semantic_catalog_hash": "0cce98b66769426706c307333b160a30b62045979a17e8d3aa2cc395047c83b1",
+      "ruleset_hash": "1e4574ad274b21d94f1ef22d319abd6ec3eb0632c804dd3f14b269cbeaa04a1e"
     },
     {
       "oracle_id": "1f544a9f-c238-4858-be19-d6cd7d023dcc",
@@ -956,6 +956,13 @@
       "ruleset_hash": "1b96d4a76b1a5f156dff96655af9fdddda67f9a569b7e8da7604d74fbd927dcd"
     },
     {
+      "oracle_id": "7dbf5f59-1246-4156-bb21-090cfddd9111",
+      "structured_import_hash": "85a305ea3391aba093a5d24f32a66d85d6d2569e85c97368b0f9ad4b5f1623b6",
+      "catalog_hash": "560ef10aa01cf0fab8139e9facfcba7b8efcd62e57c04e3f14ab1196a4348387",
+      "semantic_catalog_hash": "c3aac513ed90c53033c274da937924c3410d98c852f4b8155a1e9dcae2aa4b19",
+      "ruleset_hash": "ac26fd15649da6a9494106ea9fcc417c16a7593c4757c9d90daf70dc4915fedf"
+    },
+    {
       "oracle_id": "7dec219b-96d1-4d4c-b3ac-15eda9d2ccc6",
       "structured_import_hash": "94825e6a91ef4a9f841c4786650095955571a9a8ce408db01bb451841c5d39fa",
       "catalog_hash": "fdf3c9aa1f0f992f2014a128df9556910d32df9a564ce3dd9f0943da820c7d0d",
@@ -1528,6 +1535,13 @@
       "catalog_hash": "b4e8d64eea12c40aa5808b5d2ae70de7f9c3554d028aa94d68536f363516a55c",
       "semantic_catalog_hash": "06694717e3bf0c8b8a0f5fc41a8ccbf65b7a9e976ed4cd7c942face2c1d892d8",
       "ruleset_hash": "51de2f77aff750672ebc307cd2a70292dd584033b58aedb3d621405ca0fafe22"
+    },
+    {
+      "oracle_id": "e191976c-6ab1-4a23-aeb8-8a88bd4bd203",
+      "structured_import_hash": "0f3c19744d32b0c1dc9b2825e27157bd891a742372dbe316439352fa7d45f772",
+      "catalog_hash": "c3d1dd6a245b3f5c72407f2190bfb955317bac6bbe1930971a51c31600564edc",
+      "semantic_catalog_hash": "9479a14911d64cdba66c51a5766158bd6566bd911924a365047d073f7006234b",
+      "ruleset_hash": "49d183e7c15b687ba142dfad7e837db6c90d4f76f46161518d6537de4641f37b"
     },
     {
       "oracle_id": "e2714e1f-c883-41e0-bc2f-60e15462ef98",
@@ -2414,6 +2428,48 @@
           "start": 0,
           "end": 31,
           "text": "Partner with Sylvia Brightspear"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "e191976c-6ab1-4a23-aeb8-8a88bd4bd203",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 3,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.partner",
+        "carrier_hash": "c3d1dd6a245b3f5c72407f2190bfb955317bac6bbe1930971a51c31600564edc",
+        "location": "deck-restriction.partner-with",
+        "span": {
+          "start": 325,
+          "end": 350,
+          "text": "Partner with Will Kenrith"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "e191976c-6ab1-4a23-aeb8-8a88bd4bd203",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 4,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.commander",
+        "carrier_hash": "c3d1dd6a245b3f5c72407f2190bfb955317bac6bbe1930971a51c31600564edc",
+        "location": "deck-restriction.can-be-commander",
+        "span": {
+          "start": 351,
+          "end": 387,
+          "text": "Rowan Kenrith can be your commander."
         }
       }
     ]

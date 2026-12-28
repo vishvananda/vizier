@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 254,
   "status_counts": {
-    "parsed": 250,
-    "unsupported": 4
+    "parsed": 252,
+    "unsupported": 2
   },
   "cards": [
     {
@@ -693,22 +693,9 @@
     {
       "name": "Howl of the Horde",
       "oracle_id": "76d9c310-9d06-43e8-87a9-fb03318a6cb8",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createtrigger at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:conditional created trigger]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Icefeather Aven",
@@ -1433,19 +1420,9 @@
     {
       "name": "Sorin, Solemn Visitor",
       "oracle_id": "1f1f1ae7-dd00-4825-832e-3a049cf8ce73",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem trigger payment]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Stubborn Denial",
@@ -1844,34 +1821,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem trigger payment]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Sorin, Solemn Visitor",
-          "oracle_id": "1f1f1ae7-dd00-4825-832e-3a049cf8ce73"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sorin, Solemn Visitor",
-          "oracle_id": "1f1f1ae7-dd00-4825-832e-3a049cf8ce73"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:schedule at that step or turn]",
       "semantic_fragments": [
         "ability:activated",
@@ -1901,38 +1850,7 @@
       ]
     },
     {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createtrigger at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:conditional created trigger]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Howl of the Horde",
-          "oracle_id": "76d9c310-9d06-43e8-87a9-fb03318a6cb8"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Howl of the Horde",
-          "oracle_id": "76d9c310-9d06-43e8-87a9-fb03318a6cb8"
-        }
-      ]
-    },
-    {
-      "rank": 4,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::ownactivationcost at abilities[{number}].changes[{number}].rule [engine:activation cost change by a property of the target]",
       "semantic_fragments": [
@@ -1971,22 +1889,16 @@
         "action:create-token"
       ],
       "ability_clauses": [
-        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:schedule at that step or turn]",
-        "operation::createtrigger at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:conditional created trigger]"
+        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:schedule at that step or turn]"
       ],
       "likely_primitives": [
         "EffectSpec::CreateToken"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
       "blocked_cards": [
-        {
-          "name": "Howl of the Horde",
-          "oracle_id": "76d9c310-9d06-43e8-87a9-fb03318a6cb8",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Meandering Towershell",
           "oracle_id": "45154dc6-ff0a-4e99-8528-689757d1778e",
@@ -1995,10 +1907,6 @@
       ],
       "unlocked_cards": [
         {
-          "name": "Howl of the Horde",
-          "oracle_id": "76d9c310-9d06-43e8-87a9-fb03318a6cb8"
-        },
-        {
           "name": "Meandering Towershell",
           "oracle_id": "45154dc6-ff0a-4e99-8528-689757d1778e"
         }
@@ -2006,33 +1914,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "ability_clauses": [
-        "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem trigger payment]"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Sorin, Solemn Visitor",
-          "oracle_id": "1f1f1ae7-dd00-4825-832e-3a049cf8ce73",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sorin, Solemn Visitor",
-          "oracle_id": "1f1f1ae7-dd00-4825-832e-3a049cf8ce73"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"

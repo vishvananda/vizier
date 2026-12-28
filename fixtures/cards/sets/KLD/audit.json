@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 264,
   "status_counts": {
-    "parsed": 260,
-    "unsupported": 4
+    "parsed": 261,
+    "unsupported": 3
   },
   "cards": [
     {
@@ -1287,24 +1287,9 @@
     {
       "name": "Paradoxical Outcome",
       "oracle_id": "2cce7250-f8f9-4c0a-87b1-ba3c5b8ed6b3",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::earlier at abilities[{number}].body.instructions[{number}].operation.amount [engine:receipt of a return]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:return",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "Operation::ProposeEvent",
-            "ProposalKind::ZoneMove"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Peema Outrider",
@@ -1934,39 +1919,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].operation.amount [engine:receipt of a return]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:return",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "Operation::ProposeEvent",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Paradoxical Outcome",
-          "oracle_id": "2cce7250-f8f9-4c0a-87b1-ba3c5b8ed6b3"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Paradoxical Outcome",
-          "oracle_id": "2cce7250-f8f9-4c0a-87b1-ba3c5b8ed6b3"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:moving counters from several objects at once]",
       "semantic_fragments": [
         "ability:activated"
@@ -1993,7 +1945,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::onstack at abilities[{number}].intervening_if.filter [engine:kind of a spell or ability on the stack as a filter]",
       "semantic_fragments": [
@@ -2016,7 +1968,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2039,7 +1991,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -2065,7 +2017,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::retarget at abilities[{number}].body.instructions[{number}].operation [engine:new targets for this stack object]",
       "semantic_fragments": [
@@ -2135,37 +2087,6 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "action:return"
-      ],
-      "ability_clauses": [
-        "expr::earlier at abilities[{number}].body.instructions[{number}].operation.amount [engine:receipt of a return]"
-      ],
-      "likely_primitives": [
-        "Operation::ProposeEvent",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Paradoxical Outcome",
-          "oracle_id": "2cce7250-f8f9-4c0a-87b1-ba3c5b8ed6b3",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Paradoxical Outcome",
-          "oracle_id": "2cce7250-f8f9-4c0a-87b1-ba3c5b8ed6b3"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "choice:choose"
       ],
       "ability_clauses": [
@@ -2188,7 +2109,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"

@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 139,
   "status_counts": {
-    "parsed": 132,
-    "unsupported": 7
+    "parsed": 133,
+    "unsupported": 6
   },
   "cards": [
     {
@@ -620,19 +620,9 @@
     {
       "name": "One with the Kami",
       "oracle_id": "006f4a62-8590-4ca0-9f51-3aea26cd1a54",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount [engine:no record of the event subject value in this frame]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Opal Palace",
@@ -1090,34 +1080,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount [engine:no record of the event subject value in this frame]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "One with the Kami",
-          "oracle_id": "006f4a62-8590-4ca0-9f51-3aea26cd1a54"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "One with the Kami",
-          "oracle_id": "006f4a62-8590-4ca0-9f51-3aea26cd1a54"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachobject at abilities[{number}].body.instructions[{number}] [engine:steps for each object]",
       "semantic_fragments": [
         "ability:activated"
@@ -1144,7 +1106,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:counters divided among several recipients]",
       "semantic_fragments": [
@@ -1172,7 +1134,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -1200,7 +1162,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -1223,7 +1185,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
       "semantic_fragments": [
@@ -1246,7 +1208,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of different effects over several players]",
       "semantic_fragments": [
@@ -1269,7 +1231,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -1292,7 +1254,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.event.events[{number}].sources [engine:a stored test that compares with a chosen target]",
       "semantic_fragments": [
@@ -1318,7 +1280,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -1349,7 +1311,6 @@
       ],
       "ability_clauses": [
         "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
-        "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount [engine:no record of the event subject value in this frame]",
         "instruction::foreachobject at abilities[{number}].body.instructions[{number}] [engine:steps for each object]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of different effects over several players]",
@@ -1360,9 +1321,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 7,
-      "complete_unlock_count": 6,
-      "score": 6709,
+      "blocked_count": 6,
+      "complete_unlock_count": 5,
+      "score": 5608,
       "blocked_cards": [
         {
           "name": "Chaos Warp",
@@ -1390,11 +1351,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "One with the Kami",
-          "oracle_id": "006f4a62-8590-4ca0-9f51-3aea26cd1a54",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Smoke Spirits' Aid",
           "oracle_id": "8fef58ff-4743-4065-9df0-c5edf9aa2502",
           "remaining_blocker_count": 0
@@ -1416,10 +1372,6 @@
         {
           "name": "Jace, Architect of Thought",
           "oracle_id": "2274c7ae-5a40-4fd4-a4ac-6f56b23034e4"
-        },
-        {
-          "name": "One with the Kami",
-          "oracle_id": "006f4a62-8590-4ca0-9f51-3aea26cd1a54"
         },
         {
           "name": "Smoke Spirits' Aid",

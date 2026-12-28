@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 272,
   "status_counts": {
-    "parsed": 262,
-    "unsupported": 10
+    "parsed": 265,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -638,22 +638,9 @@
     {
       "name": "Failure // Comply",
       "oracle_id": "ed8184f8-f6a7-4f97-9f4e-bf72077af754",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation [engine:card name chosen for an instruction after its choice]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Faith of the Devoted",
@@ -1277,19 +1264,9 @@
     {
       "name": "Nissa, Steward of Elements",
       "oracle_id": "fdb96b5c-ecac-4db3-8b9a-24f824149f91",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::announcedx at [engine:starting loyalty that the cast announces]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Oashra Cultivator",
@@ -1581,24 +1558,9 @@
     {
       "name": "Shadow of the Grave",
       "oracle_id": "f33d1132-064d-42f1-8814-95d27fde8bf8",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::history at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:discard or cycling record of a card]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:discard",
-            "proposal:discard"
-          ],
-          "likely_primitives": [
-            "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-            "ProposalKind::Discard"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Shadowstorm Vizier",
@@ -2119,34 +2081,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::announcedx at [engine:starting loyalty that the cast announces]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Nissa, Steward of Elements",
-          "oracle_id": "fdb96b5c-ecac-4db3-8b9a-24f824149f91"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Nissa, Steward of Elements",
-          "oracle_id": "fdb96b5c-ecac-4db3-8b9a-24f824149f91"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::if at abilities[{number}].body.instructions[{number}].condition [engine:no conditional entry change but counters or tapping]",
       "semantic_fragments": [
         "ability:activated",
@@ -2177,7 +2111,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].ability.condition.filter.not [engine:candidate history of another event]",
       "semantic_fragments": [
@@ -2205,71 +2139,7 @@
       ]
     },
     {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::history at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:discard or cycling record of a card]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:discard",
-        "proposal:discard"
-      ],
-      "likely_primitives": [
-        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-        "ProposalKind::Discard"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Shadow of the Grave",
-          "oracle_id": "f33d1132-064d-42f1-8814-95d27fde8bf8"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Shadow of the Grave",
-          "oracle_id": "f33d1132-064d-42f1-8814-95d27fde8bf8"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation [engine:card name chosen for an instruction after its choice]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Failure // Comply",
-          "oracle_id": "ed8184f8-f6a7-4f97-9f4e-bf72077af754"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Failure // Comply",
-          "oracle_id": "ed8184f8-f6a7-4f97-9f4e-bf72077af754"
-        }
-      ]
-    },
-    {
-      "rank": 8,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of a library search]",
       "semantic_fragments": [
@@ -2297,7 +2167,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].condition.allof[{number}].left [engine:history of a window other than this turn]",
       "semantic_fragments": [
@@ -2320,7 +2190,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.filter [engine:card name chosen for a filter]",
       "semantic_fragments": [
@@ -2343,7 +2213,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
       "semantic_fragments": [
@@ -2366,7 +2236,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2389,7 +2259,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
       "semantic_fragments": [
@@ -2424,7 +2294,6 @@
       "ability_clauses": [
         "ability::conditional at abilities[{number}].abilities[{number}] [engine:emblem ability kind]",
         "eventchange::setamount at abilities[{number}].event [engine:this change of a number of counters]",
-        "expr::announcedx at [engine:starting loyalty that the cast announces]",
         "expr::eventhistory at abilities[{number}].body.instructions[{number}].condition.allof[{number}].left [engine:history of a window other than this turn]",
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.filter [engine:card name chosen for a filter]",
         "objectfilter::condition at abilities[{number}].ability.condition.filter.not [engine:candidate history of another event]",
@@ -2434,9 +2303,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 7,
-      "complete_unlock_count": 6,
-      "score": 6709,
+      "blocked_count": 6,
+      "complete_unlock_count": 5,
+      "score": 5608,
       "blocked_cards": [
         {
           "name": "Approach of the Second Sun",
@@ -2464,11 +2333,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Nissa, Steward of Elements",
-          "oracle_id": "fdb96b5c-ecac-4db3-8b9a-24f824149f91",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Vizier of Remedies",
           "oracle_id": "79770e65-740a-44c7-bea2-a24e6a722c22",
           "remaining_blocker_count": 0
@@ -2492,10 +2356,6 @@
           "oracle_id": "a9bbaad7-c016-4908-a6a7-2c26112a6bf6"
         },
         {
-          "name": "Nissa, Steward of Elements",
-          "oracle_id": "fdb96b5c-ecac-4db3-8b9a-24f824149f91"
-        },
-        {
           "name": "Vizier of Remedies",
           "oracle_id": "79770e65-740a-44c7-bea2-a24e6a722c22"
         }
@@ -2503,67 +2363,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "ability_clauses": [
-        "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation [engine:card name chosen for an instruction after its choice]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Failure // Comply",
-          "oracle_id": "ed8184f8-f6a7-4f97-9f4e-bf72077af754",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Failure // Comply",
-          "oracle_id": "ed8184f8-f6a7-4f97-9f4e-bf72077af754"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:discard"
-      ],
-      "ability_clauses": [
-        "objectfilter::history at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:discard or cycling record of a card]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-        "ProposalKind::Discard"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Shadow of the Grave",
-          "oracle_id": "f33d1132-064d-42f1-8814-95d27fde8bf8",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Shadow of the Grave",
-          "oracle_id": "f33d1132-064d-42f1-8814-95d27fde8bf8"
-        }
-      ]
-    },
-    {
-      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "proposal:tap-state"
@@ -2594,7 +2393,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"

@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 165,
   "status_counts": {
-    "parsed": 156,
-    "unsupported": 9
+    "parsed": 158,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -326,22 +326,9 @@
     {
       "name": "Disruption Aura",
       "oracle_id": "af8fba92-f7e5-485d-a1da-a30c46a3992e",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::attachedto at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation [engine:mana cost of a target]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Door to Nothingness",
@@ -530,27 +517,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::zone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
         }
       ]
     },
@@ -662,19 +628,9 @@
     {
       "name": "Ion Storm",
       "oracle_id": "448e0cf2-c97c-4dc0-96ef-91f1eb75d97c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a cost alternative that no alternative kind states]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Iron-Barb Hellion",
@@ -1337,38 +1293,7 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::attachedto at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation [engine:mana cost of a target]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 2,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1105,
-      "blocked_cards": [
-        {
-          "name": "Disruption Aura",
-          "oracle_id": "af8fba92-f7e5-485d-a1da-a30c46a3992e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Disruption Aura",
-          "oracle_id": "af8fba92-f7e5-485d-a1da-a30c46a3992e"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a cost alternative that no alternative kind states]",
+      "normalized_template": "expr::performed at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1382,19 +1307,19 @@
       "score": 1095,
       "blocked_cards": [
         {
-          "name": "Ion Storm",
-          "oracle_id": "448e0cf2-c97c-4dc0-96ef-91f1eb75d97c"
+          "name": "Fold into Aether",
+          "oracle_id": "bc2f807b-555d-4a62-ab14-75fe62c64b97"
         }
       ],
       "unlocked_cards": [
         {
-          "name": "Ion Storm",
-          "oracle_id": "448e0cf2-c97c-4dc0-96ef-91f1eb75d97c"
+          "name": "Fold into Aether",
+          "oracle_id": "bc2f807b-555d-4a62-ab14-75fe62c64b97"
         }
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation [engine:several color choices in one mana trigger]",
       "semantic_fragments": [
@@ -1422,7 +1347,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no instruction that doubles unspent mana]",
       "semantic_fragments": [
@@ -1450,7 +1375,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::target at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.body.instructions[{number}].operation.destination.controller [engine:one player of a group of targets]",
       "semantic_fragments": [
@@ -1481,7 +1406,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::skip at abilities[{number}].changes[{number}] [engine:skipped turn section of this player set]",
       "semantic_fragments": [
@@ -1509,7 +1434,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::replaceword at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:text change outside a spell or permanent pair]",
       "semantic_fragments": [
@@ -1532,7 +1457,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::performed at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
@@ -1555,30 +1480,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::performed at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Fold into Aether",
-          "oracle_id": "bc2f807b-555d-4a62-ab14-75fe62c64b97"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -1601,7 +1503,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:this action on a set difference]",
       "semantic_fragments": [
@@ -1624,7 +1526,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1647,56 +1549,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Fold into Aether",
-          "oracle_id": "bc2f807b-555d-4a62-ab14-75fe62c64b97"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Fold into Aether",
-          "oracle_id": "bc2f807b-555d-4a62-ab14-75fe62c64b97"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:ordered choice of two words]",
       "semantic_fragments": [
@@ -1722,7 +1575,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::payanyamount at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:any amount of life paid inside a mode]",
       "semantic_fragments": [
@@ -1753,23 +1606,21 @@
       ],
       "ability_clauses": [
         "change::replaceword at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:text change outside a spell or permanent pair]",
-        "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a cost alternative that no alternative kind states]",
         "expr::performed at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:no record of the performed amount of this instruction]",
         "expr::performed at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation [engine:several color choices in one mana trigger]",
         "objectset::inzone at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
         "objectset::inzone at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:this action on a set difference]",
         "objectset::selected at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no instruction that doubles unspent mana]",
         "operation::payanyamount at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:any amount of life paid inside a mode]",
         "playerrule::skip at abilities[{number}].changes[{number}] [engine:skipped turn section of this player set]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 7,
+      "blocked_count": 6,
       "complete_unlock_count": 5,
-      "score": 5712,
+      "score": 5610,
       "blocked_cards": [
         {
           "name": "Dawn's Reflection",
@@ -1789,11 +1640,6 @@
         {
           "name": "Fold into Aether",
           "oracle_id": "bc2f807b-555d-4a62-ab14-75fe62c64b97",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Ion Storm",
-          "oracle_id": "448e0cf2-c97c-4dc0-96ef-91f1eb75d97c",
           "remaining_blocker_count": 0
         },
         {
@@ -1821,8 +1667,8 @@
           "oracle_id": "84342991-b925-4064-a88f-b6d60fd931e7"
         },
         {
-          "name": "Ion Storm",
-          "oracle_id": "448e0cf2-c97c-4dc0-96ef-91f1eb75d97c"
+          "name": "Fold into Aether",
+          "oracle_id": "bc2f807b-555d-4a62-ab14-75fe62c64b97"
         },
         {
           "name": "Plunge into Darkness",
@@ -1837,22 +1683,16 @@
         "selection:target"
       ],
       "ability_clauses": [
-        "objectref::attachedto at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation [engine:mana cost of a target]",
         "playerref::target at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.body.instructions[{number}].operation.destination.controller [engine:one player of a group of targets]"
       ],
       "likely_primitives": [
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
       "blocked_cards": [
-        {
-          "name": "Disruption Aura",
-          "oracle_id": "af8fba92-f7e5-485d-a1da-a30c46a3992e",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Endless Whispers",
           "oracle_id": "47630b28-c0bc-4911-8d76-33c6fcabf2d7",
@@ -1860,10 +1700,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Disruption Aura",
-          "oracle_id": "af8fba92-f7e5-485d-a1da-a30c46a3992e"
-        },
         {
           "name": "Endless Whispers",
           "oracle_id": "47630b28-c0bc-4911-8d76-33c6fcabf2d7"
@@ -1877,22 +1713,16 @@
         "choice:choose"
       ],
       "ability_clauses": [
-        "objectset::zone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
         "operation::choosevalue at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:ordered choice of two words]"
       ],
       "likely_primitives": [
         "Operation::Choose"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
+      "blocked_count": 1,
       "complete_unlock_count": 0,
-      "score": 202,
+      "score": 101,
       "blocked_cards": [
-        {
-          "name": "Fold into Aether",
-          "oracle_id": "bc2f807b-555d-4a62-ab14-75fe62c64b97",
-          "remaining_blocker_count": 2
-        },
         {
           "name": "Spectral Shift",
           "oracle_id": "99eb4f63-841f-4b6b-9794-82bc2ed7b758",

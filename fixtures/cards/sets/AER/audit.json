@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 194,
   "status_counts": {
-    "parsed": 191,
-    "unsupported": 3
+    "parsed": 193,
+    "unsupported": 1
   },
   "cards": [
     {
@@ -526,19 +526,9 @@
     {
       "name": "Heart of Kiran",
       "oracle_id": "e2ee410f-2467-4f1f-84a0-8a79faedc0b3",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Herald of Anguish",
@@ -809,19 +799,9 @@
     {
       "name": "Metallic Mimic",
       "oracle_id": "1f91297a-ec2b-4ea8-9198-aa1daac20ff8",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].event [engine:a count rule whose filter the rule cannot test]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Metallic Rebuke",
@@ -1423,62 +1403,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].event [engine:a count rule whose filter the rule cannot test]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Metallic Mimic",
-          "oracle_id": "1f91297a-ec2b-4ea8-9198-aa1daac20ff8"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Metallic Mimic",
-          "oracle_id": "1f91297a-ec2b-4ea8-9198-aa1daac20ff8"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Heart of Kiran",
-          "oracle_id": "e2ee410f-2467-4f1f-84a0-8a79faedc0b3"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Heart of Kiran",
-          "oracle_id": "e2ee410f-2467-4f1f-84a0-8a79faedc0b3"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachobject at abilities[{number}].body.instructions[{number}] [engine:what the visits of a loop recorded, under one name]",
       "semantic_fragments": [
         "ability:activated"
@@ -1500,7 +1424,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 4,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::movedby at abilities[{number}].body.instructions[{number}].players.matching.left.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
@@ -1523,7 +1447,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -1554,45 +1478,25 @@
       ],
       "ability_clauses": [
         "instruction::foreachobject at abilities[{number}].body.instructions[{number}] [engine:what the visits of a loop recorded, under one name]",
-        "objectfilter::allof at abilities[{number}].event [engine:a count rule whose filter the rule cannot test]",
         "objectset::movedby at abilities[{number}].body.instructions[{number}].players.matching.left.countobjects [engine:share of one player in this action]",
-        "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
         "playerset::matching at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "score": 3305,
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1103,
       "blocked_cards": [
-        {
-          "name": "Heart of Kiran",
-          "oracle_id": "e2ee410f-2467-4f1f-84a0-8a79faedc0b3",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Indomitable Creativity",
           "oracle_id": "e2161ae2-e5d2-4a56-85d4-d2214c5b3e2e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Metallic Mimic",
-          "oracle_id": "1f91297a-ec2b-4ea8-9198-aa1daac20ff8",
           "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
         {
-          "name": "Heart of Kiran",
-          "oracle_id": "e2ee410f-2467-4f1f-84a0-8a79faedc0b3"
-        },
-        {
           "name": "Indomitable Creativity",
           "oracle_id": "e2161ae2-e5d2-4a56-85d4-d2214c5b3e2e"
-        },
-        {
-          "name": "Metallic Mimic",
-          "oracle_id": "1f91297a-ec2b-4ea8-9198-aa1daac20ff8"
         }
       ]
     }

@@ -5,8 +5,14 @@
   "collector_numbers": [
     "1525"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.mana.global_land_triggered_mana_composes"
+  ],
+  "set_cases": [
+    "set.ODY.price-of-glory",
+    "set.ODY.price-of-glory-autopay"
+  ]
 }

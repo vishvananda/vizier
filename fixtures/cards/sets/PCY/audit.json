@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 131,
-    "unsupported": 12
+    "parsed": 132,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -266,19 +266,9 @@
     {
       "name": "Elephant Resurgence",
       "oracle_id": "e2d54c59-7722-4520-adca-cd02a0871ab2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::countobjects at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].changes.characteristic [engine:count that a static value cannot read]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Endbringer's Revel",
@@ -326,16 +316,19 @@
       "name": "Fickle Efreet",
       "oracle_id": "e5cd1024-ec1a-4df9-8bc6-ad2f3f443d06",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a whole-ability decision]",
+          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed control effect beside another capture]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "action:create-token"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -1244,34 +1237,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::countobjects at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].changes.characteristic [engine:count that a static value cannot read]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Elephant Resurgence",
-          "oracle_id": "e2d54c59-7722-4520-adca-cd02a0871ab2"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Elephant Resurgence",
-          "oracle_id": "e2d54c59-7722-4520-adca-cd02a0871ab2"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::amount at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.mana [engine:a mana color choice beside another effect]",
       "semantic_fragments": [
         "ability:activated"
@@ -1298,7 +1263,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::damage at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:an object of this damage event at its observer]",
       "semantic_fragments": [
@@ -1327,6 +1292,37 @@
         {
           "name": "Mirror Strike",
           "oracle_id": "184fdd23-8235-4500-b2f5-d3b0b93a8f35"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed control effect beside another capture]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Fickle Efreet",
+          "oracle_id": "e5cd1024-ec1a-4df9-8bc6-ad2f3f443d06"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Fickle Efreet",
+          "oracle_id": "e5cd1024-ec1a-4df9-8bc6-ad2f3f443d06"
         }
       ]
     },
@@ -1389,34 +1385,6 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a whole-ability decision]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Fickle Efreet",
-          "oracle_id": "e5cd1024-ec1a-4df9-8bc6-ad2f3f443d06"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Fickle Efreet",
-          "oracle_id": "e5cd1024-ec1a-4df9-8bc6-ad2f3f443d06"
-        }
-      ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatcost at abilities[{number}].ability.changes[{number}].rule [engine:counted, nonmana or described combat cost]",
       "semantic_fragments": [
         "ability:activated"
@@ -1443,7 +1411,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation [engine:no damage source choice with these operands]",
       "semantic_fragments": [
@@ -1473,7 +1441,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].then.instructions[{number}].then.instructions[{number}].operation [engine:no action that ends the game as a draw]",
       "semantic_fragments": [
@@ -1501,7 +1469,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::extreme at abilities[{number}].body.instructions[{number}].then.instructions[{number}].otherwise.instructions[{number}].operation.actor.one [engine:selector of the one player with the most of a number]",
       "semantic_fragments": [
@@ -1524,7 +1492,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
       "semantic_fragments": [
@@ -1562,20 +1530,18 @@
       ],
       "ability_clauses": [
         "activationcostchange::additional at abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
-        "expr::countobjects at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].changes.characteristic [engine:count that a static value cannot read]",
         "manaproduction::amount at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.mana [engine:a mana color choice beside another effect]",
         "operand::ability at abilities[{number}].body.instructions[{number}].operation.changes[{number}].losesability [engine:removal of an ability that no keyword names]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no reorder of a graveyard]",
         "playerref::extreme at abilities[{number}].body.instructions[{number}].then.instructions[{number}].otherwise.instructions[{number}].operation.actor.one [engine:selector of the one player with the most of a number]",
         "playerset::matching at abilities[{number}].ability.affected.objects.zone.filter.controlledby [engine:object predicate for this set of controllers]",
-        "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a whole-ability decision]",
         "rulechange::combatcost at abilities[{number}].ability.changes[{number}].rule [engine:counted, nonmana or described combat cost]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 10,
-      "complete_unlock_count": 9,
-      "score": 10009,
+      "blocked_count": 8,
+      "complete_unlock_count": 7,
+      "score": 7807,
       "blocked_cards": [
         {
           "name": "Brutal Suppression",
@@ -1586,16 +1552,6 @@
           "name": "Celestial Convergence",
           "oracle_id": "92f0677f-64d8-4c83-abad-ffa2a37f88c1",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Elephant Resurgence",
-          "oracle_id": "e2d54c59-7722-4520-adca-cd02a0871ab2",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Fickle Efreet",
-          "oracle_id": "e5cd1024-ec1a-4df9-8bc6-ad2f3f443d06",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Glittering Lion",
@@ -1632,14 +1588,6 @@
         {
           "name": "Brutal Suppression",
           "oracle_id": "b4971aa3-32d1-4bc7-8133-ed67763d2dc6"
-        },
-        {
-          "name": "Elephant Resurgence",
-          "oracle_id": "e2d54c59-7722-4520-adca-cd02a0871ab2"
-        },
-        {
-          "name": "Fickle Efreet",
-          "oracle_id": "e5cd1024-ec1a-4df9-8bc6-ad2f3f443d06"
         },
         {
           "name": "Glittering Lion",
@@ -1709,6 +1657,36 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed control effect beside another capture]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Fickle Efreet",
+          "oracle_id": "e5cd1024-ec1a-4df9-8bc6-ad2f3f443d06",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Fickle Efreet",
+          "oracle_id": "e5cd1024-ec1a-4df9-8bc6-ad2f3f443d06"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
         "action:damage",
         "replacement:prevention"
       ],
@@ -1734,7 +1712,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 4,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:draw"

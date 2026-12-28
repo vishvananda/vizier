@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
+  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 286,
   "status_counts": {
-    "parsed": 274,
-    "unsupported": 12
+    "parsed": 277,
+    "unsupported": 9
   },
   "cards": [
     {
@@ -71,28 +71,9 @@
     {
       "name": "Ashling's Prerogative",
       "oracle_id": "b68bc097-482a-4fe5-9fca-df5941f3dc5c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "comparison::differentparity at abilities[{number}].event.objects.allof[{number}].test [engine:object predicate for odd or even]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::property at abilities[{number}].affected.objects.zone.filter [engine:predicate in a static selector]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Auntie's Hovel",
@@ -1568,19 +1549,9 @@
     {
       "name": "Ringskipper",
       "oracle_id": "8e353b5f-0692-430e-9558-59818275b13b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.won.instructions[{number}].operation.objects.one [engine:event card outside an instruction that tests its moment]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Rootgrapple",
@@ -1606,22 +1577,9 @@
     {
       "name": "Scattering Stroke",
       "oracle_id": "314a9604-34ec-4529-bd14-7b63be28669f",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].ability.body.instructions[{number}].operation.won.instructions[{number}].operation [engine:conditional created trigger]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Scion of Oona",
@@ -2295,34 +2253,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.won.instructions[{number}].operation.objects.one [engine:event card outside an instruction that tests its moment]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Ringskipper",
-          "oracle_id": "8e353b5f-0692-430e-9558-59818275b13b"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ringskipper",
-          "oracle_id": "8e353b5f-0692-430e-9558-59818275b13b"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::fromhistory at abilities[{number}].body.instructions[{number}].body.cards.set [engine:objects of past events]",
       "semantic_fragments": [
         "ability:activated"
@@ -2349,38 +2279,7 @@
       ]
     },
     {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].ability.body.instructions[{number}].operation.won.instructions[{number}].operation [engine:conditional created trigger]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Scattering Stroke",
-          "oracle_id": "314a9604-34ec-4529-bd14-7b63be28669f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Scattering Stroke",
-          "oracle_id": "314a9604-34ec-4529-bd14-7b63be28669f"
-        }
-      ]
-    },
-    {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:new targets within a sequence]",
       "semantic_fragments": [
@@ -2411,7 +2310,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "property::exiledcount at abilities[{number}].intervening_if.filter.property [engine:a predicate that reads this number of an object]",
       "semantic_fragments": [
@@ -2444,53 +2343,7 @@
       ]
     },
     {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "comparison::differentparity at abilities[{number}].event.objects.allof[{number}].test [engine:object predicate for odd or even]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ashling's Prerogative",
-          "oracle_id": "b68bc097-482a-4fe5-9fca-df5941f3dc5c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::property at abilities[{number}].affected.objects.zone.filter [engine:predicate in a static selector]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ashling's Prerogative",
-          "oracle_id": "b68bc097-482a-4fe5-9fca-df5941f3dc5c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -2516,7 +2369,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of countering]",
       "semantic_fragments": [
@@ -2539,7 +2392,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::countered at abilities[{number}].event [engine:no replacement of countering]",
       "semantic_fragments": [
@@ -2562,7 +2415,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -2596,27 +2449,19 @@
       ],
       "ability_clauses": [
         "batchper::subject at abilities[{number}].event [engine:this grouping of one declaration of attackers]",
-        "comparison::differentparity at abilities[{number}].event.objects.allof[{number}].test [engine:object predicate for odd or even]",
         "condition::outcome at abilities[{number}].ability.body.instructions[{number}].condition [engine:no result of an observed clash]",
         "condition::outcome at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].condition [engine:no result of an observed clash]",
         "eventspec::pair at abilities[{number}].event [engine:champion]",
-        "objectfilter::property at abilities[{number}].affected.objects.zone.filter [engine:predicate in a static selector]",
-        "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.won.instructions[{number}].operation.objects.one [engine:event card outside an instruction that tests its moment]",
         "objectset::fromhistory at abilities[{number}].body.instructions[{number}].body.cards.set [engine:objects of past events]",
         "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of countering]",
         "replacementevent::countered at abilities[{number}].event [engine:no replacement of countering]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
-      "complete_unlock_count": 8,
-      "score": 8810,
+      "blocked_count": 6,
+      "complete_unlock_count": 6,
+      "score": 6607,
       "blocked_cards": [
-        {
-          "name": "Ashling's Prerogative",
-          "oracle_id": "b68bc097-482a-4fe5-9fca-df5941f3dc5c",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Entangling Trap",
           "oracle_id": "229b1e23-8e91-46e8-b0c3-1c5b2c9411da",
@@ -2643,21 +2488,12 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Ringskipper",
-          "oracle_id": "8e353b5f-0692-430e-9558-59818275b13b",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Twinning Glass",
           "oracle_id": "907baed5-499b-4f20-bbb9-8f5bead37c30",
           "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Ashling's Prerogative",
-          "oracle_id": "b68bc097-482a-4fe5-9fca-df5941f3dc5c"
-        },
         {
           "name": "Entangling Trap",
           "oracle_id": "229b1e23-8e91-46e8-b0c3-1c5b2c9411da"
@@ -2677,10 +2513,6 @@
         {
           "name": "Rebellion of the Flamekin",
           "oracle_id": "0e2a283b-c06a-4b54-a627-5b4959318b1a"
-        },
-        {
-          "name": "Ringskipper",
-          "oracle_id": "8e353b5f-0692-430e-9558-59818275b13b"
         },
         {
           "name": "Twinning Glass",
@@ -2731,36 +2563,6 @@
     },
     {
       "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "ability_clauses": [
-        "operation::createdelayedtrigger at abilities[{number}].ability.body.instructions[{number}].operation.won.instructions[{number}].operation [engine:conditional created trigger]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Scattering Stroke",
-          "oracle_id": "314a9604-34ec-4529-bd14-7b63be28669f",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Scattering Stroke",
-          "oracle_id": "314a9604-34ec-4529-bd14-7b63be28669f"
-        }
-      ]
-    },
-    {
-      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
