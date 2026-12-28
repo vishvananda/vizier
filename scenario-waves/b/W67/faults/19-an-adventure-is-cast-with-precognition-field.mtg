@@ -1,0 +1,21 @@
+compliance = 5;
+id = "fault.w67.an_adventure_is_cast_with_precognition_field";
+case = "Precognition Field lets a player cast Stomp from the top of the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["715.3", "601.3e", "401.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $giant; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; }
+  card oracle "9c3e4bd4-2e1e-4103-adc3-f9ccc259dcdf" as $field { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $giant choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+}

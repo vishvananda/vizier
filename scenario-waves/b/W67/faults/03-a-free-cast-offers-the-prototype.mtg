@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w67.a_free_cast_offers_the_prototype";
+case = "Etali, Primal Conqueror exiles Autonomous Assembler, and its controller casts it prototyped without paying its mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["118.9", "702.160a", "718.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 5 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "3afdc98e-aeeb-43e9-bdcd-0c51da44d2f8" as $assembler; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; }
+  card oracle "7514e401-7aa1-405d-9f7a-312b4e630cc2" as $etali { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $etali;
+  A choose for $etali choice 0 = $assembler;
+  A choose for $assembler choice 0 = 264002;
+  A pass priority; B pass priority;
+}

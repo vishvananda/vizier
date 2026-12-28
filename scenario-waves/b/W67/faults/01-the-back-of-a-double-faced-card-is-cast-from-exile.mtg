@@ -1,0 +1,22 @@
+compliance = 5;
+id = "fault.w67.the_back_of_a_double_faced_card_is_cast_from_exile";
+case = "Reckless Impulse exiles Halvar, God of Battle, and its back face Sword of the Realms is cast from exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["712.11b", "601.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "acfc3e07-757f-4ccf-a65e-bee07ce87f40" as $halvar; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; }
+  card oracle "584cf0fd-112a-4ca6-9c0e-1f3228a7d325" as $impulse { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $impulse;
+  A cast $halvar face back;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w67.a_flipped_creature_becomes_a_copy_of_a_flip_card";
+case = "Mirrorweave turns the flipped Nighteyes the Desecrator into a copy of Nezumi Shortfang, and it is Stabwhisker the Odious";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["707.3", "110.5", "710.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, white: 2, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "1373fa8d-0a39-4451-a482-ce2071438dc8" as $graverobber { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "45c8e860-5ce5-4a1c-aebe-97ddffcb2f74" as $shortfang { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "026b7221-0caf-4c8b-8c1b-e7de836797b7" as $weave { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $graverobber ability printed 1 targeting $giant;
+  A cast $weave targeting $shortfang;
+}

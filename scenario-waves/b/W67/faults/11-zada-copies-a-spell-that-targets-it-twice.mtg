@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w67.zada_copies_a_spell_that_targets_it_twice";
+case = "Zada, Hedron Grinder is the target of both modes of Winterflame, and the copy taps and damages Fortress Crab";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["707.10e", "700.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "9f7d5e1c-bf5b-4ab9-bd6e-2627b4d22b36" as $zada { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "8d3a0b81-1895-47a8-87a3-3e4093cbd951" as $flame { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $flame hold choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$zada]; target_group 2 = [$zada]; };
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}
