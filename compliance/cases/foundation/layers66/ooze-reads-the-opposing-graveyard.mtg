@@ -19,7 +19,7 @@ state {
 }
 
 actions {
-  A activate $ooze ability printed 1 targeting B hold;
+  A activate $ooze ability granted $ooze slot 1 targeting B hold;
   A pass priority;
   B pass priority;
 }
