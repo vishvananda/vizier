@@ -1,0 +1,22 @@
+compliance = 5;
+id = "fault.w75.a_tax_by_target_and_an_ability_from_the_hand";
+case = "B has Kopala, Warden of Waves, and A cannot channel Touch the Spirit Realm on it with only two mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["602.2b", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "0237cccc-3161-4d91-8e69-e3d315dcb246" as $kopala { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "52f0dcbd-ccf3-4525-8e55-2d38b4991834" as $touch { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $touch ability printed 2 targeting $kopala;
+}
