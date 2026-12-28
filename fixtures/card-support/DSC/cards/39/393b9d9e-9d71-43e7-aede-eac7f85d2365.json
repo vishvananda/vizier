@@ -6,8 +6,15 @@
     "19",
     "49"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.filter_readers.attackers_group_one_event",
+    "foundation.player_loops2.grindstone_repeats"
+  ],
+  "set_cases": [
+    "set.DSC.demonic-covenant",
+    "set.DSC.demonic-covenant-other-attacker",
+    "set.DSC.demonic-covenant-their-demon"
+  ]
 }

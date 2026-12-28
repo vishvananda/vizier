@@ -537,6 +537,8 @@ foundation.mana_restriction.dragon_changeling_spell	keyword:WithReminder	yes	Ign
 foundation.mana_restriction.myr_union_keeps_unspent	restriction:ActivateAbility	weak	Only the restriction label is checked; no ability activation is tried.
 foundation.mana_restriction.myr_union_keeps_unspent	restriction:CastSpell	yes	A.mana[0].restrictions lists the Myr casting restriction
 foundation.mechanics3.earthbend_dead_power	action:Earthbend	yes	Forest with two +1/+1 counters and power 2 requires earthbend.
+foundation.mechanics3.end-turn-cleanup	action:EndTheTurn	yes	The Bears would remain 5/5 and A's turn would continue.
+foundation.mechanics3.end-turn-exiles-stack	action:EndTheTurn	yes	Lightning Bolt would remain on the stack instead of entering exile.
 foundation.mechanics47.move_every_counter_kind	operation:MoveCounters	yes	$recipient.counter["+1/+1"] = 2 and $recipient.counter["charge"] = 1
 foundation.meld.unearth_hand_reset	parts:DiscardHand	yes	$hand.zone = A.graveyard needs the hand discard.
 foundation.mobilize.multiple_instances	keyword:Mobilize	yes	B.life = 15 needs the three attacking tokens
@@ -629,6 +631,7 @@ foundation.player_event.scry_from_ability	event:Scries	yes	Bear 3/3 requires the
 foundation.player_events.opponent_gains_life	operation:PutCounters	yes	$kavu.power = 6 needs four counters
 foundation.player_facts.monarch_counter	action:BecomeMonarch	yes	$source.counter["+1/+1"] = 1 and $drawn in hand need monarch.
 foundation.player_loop.life_from_own_creatures	operation:SetLifeTotal	yes	A.life = 2 and B.life = 1.
+foundation.player_loops2.grindstone_repeats	condition:SubsetMeets	yes	The green pair triggers another mill, but the colorless pair leaves Mountain in the library.
 foundation.player_rules.attack_required_met	action:Attack	weak	Required attack is also made by choice.
 foundation.player_rules.block_required_second_attacker	action:Block	weak	Required block is also made by choice.
 foundation.player_rules.defender_after_counters	changes:AttackException	yes	Defender creature attacks only through the exception.

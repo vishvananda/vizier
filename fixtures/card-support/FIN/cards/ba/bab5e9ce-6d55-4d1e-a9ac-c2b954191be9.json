@@ -6,8 +6,15 @@
     "160",
     "366"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.FIN.summon-brynhildr",
+    "set.FIN.summon-brynhildr-same-turn",
+    "set.FIN.summon-brynhildr-third-counter"
+  ]
 }

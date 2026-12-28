@@ -5,8 +5,16 @@
   "collector_numbers": [
     "108"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.EXO.crashing-boars",
+    "set.EXO.crashing-boars-chosen-tapped",
+    "set.EXO.crashing-boars-other-chosen",
+    "set.EXO.crashing-boars-unblocked"
+  ]
 }

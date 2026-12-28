@@ -5,8 +5,15 @@
   "collector_numbers": [
     "120"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.moves53.fall_discards_the_nonland_card",
+    "foundation.self_cost_condition.creature_died"
+  ],
+  "set_cases": [
+    "set.EOE.temporal-intervention",
+    "set.EOE.temporal-intervention-full-price",
+    "set.EOE.temporal-intervention-warped"
+  ]
 }

@@ -5,8 +5,21 @@
   "collector_numbers": [
     "60"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.effects.target_player_draws_cards"
+  ],
+  "set_cases": [
+    "set.KLD.paradoxical-outcome",
+    "set.KLD.paradoxical-outcome-another-owner",
+    "set.KLD.paradoxical-outcome-illegal-target",
+    "set.KLD.paradoxical-outcome-land",
+    "set.KLD.paradoxical-outcome-land-control",
+    "set.KLD.paradoxical-outcome-merged",
+    "set.KLD.paradoxical-outcome-no-target",
+    "set.KLD.paradoxical-outcome-token",
+    "set.KLD.paradoxical-outcome-token-control"
+  ]
 }

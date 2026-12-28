@@ -5,8 +5,16 @@
   "collector_numbers": [
     "180"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.ordered_object_effects.burst_of_strength_stun_replacement",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.MKM.tunnel-tipster",
+    "set.MKM.tunnel-tipster-creature-died",
+    "set.MKM.tunnel-tipster-turned-down-later",
+    "set.MKM.tunnel-tipster-turned-up"
+  ]
 }

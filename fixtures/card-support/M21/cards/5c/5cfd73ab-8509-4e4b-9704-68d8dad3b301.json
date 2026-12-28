@@ -7,7 +7,16 @@
     "349"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mechanics3.end-turn-cleanup",
+    "foundation.self_cost_condition.creature_died"
+  ],
+  "set_cases": [
+    "set.M21.discontinuity",
+    "set.M21.discontinuity-discard",
+    "set.M21.discontinuity-one-mana",
+    "set.M21.discontinuity-their-turn",
+    "set.M21.discontinuity-their-turn-reduced"
+  ]
 }

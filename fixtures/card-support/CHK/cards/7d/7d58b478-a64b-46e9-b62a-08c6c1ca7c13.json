@@ -5,8 +5,18 @@
   "collector_numbers": [
     "265"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.attachments.count_equipment_on_the_host",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.CHK.oathkeeper-takeno-s-daisho",
+    "set.CHK.oathkeeper-takeno-s-daisho-became-samurai",
+    "set.CHK.oathkeeper-takeno-s-daisho-destroyed",
+    "set.CHK.oathkeeper-takeno-s-daisho-equipped",
+    "set.CHK.oathkeeper-takeno-s-daisho-not-a-samurai",
+    "set.CHK.oathkeeper-takeno-s-daisho-samurai-made-a-bear"
+  ]
 }

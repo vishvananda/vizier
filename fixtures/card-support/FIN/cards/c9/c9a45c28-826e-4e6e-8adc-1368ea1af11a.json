@@ -7,7 +7,15 @@
     "328"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.mechanics3.end-turn-cleanup"
+  ],
+  "set_cases": [
+    "set.FIN.ultima",
+    "set.FIN.ultima-end-step",
+    "set.FIN.ultima-hand",
+    "set.FIN.ultima-wear-off"
+  ]
 }
