@@ -72,6 +72,23 @@ class VerifyRunnerTests(unittest.TestCase):
                              '/fixture-only/release-token')
             self.assertEqual(environment['VIZIER_GAME_COHORT_BOOTSTRAP_SAME_ENGINE'], '1')
 
+    def test_service_scope_does_not_change_native_build_inputs(self) -> None:
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            snapshots = []
+            for invocation in ('a' * 32, 'b' * 32):
+                env = {'INVOCATION_ID': invocation, 'CARGO_TARGET_DIR': str(root / 'target'),
+                       'RUSTFLAGS': '--cfg keep_build_input'}
+                with patch.dict(verify.os.environ, env):
+                    with verify.native_inputs.native_environment(root):
+                        self.assertNotIn('INVOCATION_ID', verify.os.environ)
+                        self.assertEqual(verify.os.environ['RUSTFLAGS'], env['RUSTFLAGS'])
+                        snapshots.append(dict(verify.os.environ))
+                    self.assertEqual(verify.os.environ['INVOCATION_ID'], invocation)
+            self.assertEqual(snapshots[0], snapshots[1])
+
     def test_repository_gate_runs_all_python_tests(self) -> None:
         stage = next(stage for stage in verify.stages() if stage.name == "verify-runner-self-test")
         self.assertEqual(stage.command[-1], str(verify.ROOT / "scripts/run-python-tests.py"))
