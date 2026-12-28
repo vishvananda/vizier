@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w63.the_card_that_keranos_reveals_is_cast_in_response";
+case = "Keranos, God of Storms reveals Shock, and A casts this Shock before the ability of Keranos resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["603.3", "400.7", "117.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2, red: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb; }
+  card oracle "2bd6f13a-ae02-426d-8f99-c20c5c08cf55" as $keranos { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $divination { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $divination;
+  A choose for $created_ability_1 choice 0 = B;
+  A cast $shock targeting B;
+}
