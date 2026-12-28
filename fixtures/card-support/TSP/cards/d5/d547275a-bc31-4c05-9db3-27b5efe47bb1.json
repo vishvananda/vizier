@@ -5,8 +5,14 @@
   "collector_numbers": [
     "67"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.effects.target_player_draws_cards"
+  ],
+  "set_cases": [
+    "set.TSP.magus-of-the-jar",
+    "set.TSP.magus-of-the-jar-waits"
+  ]
 }

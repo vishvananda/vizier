@@ -5,8 +5,15 @@
   "collector_numbers": [
     "119"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.damage_trigger.dies_in_damage",
+    "foundation.turn.echo_second_upkeep_no_trigger"
+  ],
+  "set_cases": [
+    "set.FUT.shah-of-naar-isle",
+    "set.FUT.shah-of-naar-isle-tramples",
+    "set.FUT.shah-of-naar-isle-unpaid"
+  ]
 }

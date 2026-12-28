@@ -5,8 +5,17 @@
   "collector_numbers": [
     "229"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.combat_pair_regeneration_restriction",
+    "foundation.untap_targets.two"
+  ],
+  "set_cases": [
+    "set.MIR.mindbender-spores",
+    "set.MIR.mindbender-spores-defender",
+    "set.MIR.mindbender-spores-defender-other",
+    "set.MIR.mindbender-spores-flyer",
+    "set.MIR.mindbender-spores-run-out"
+  ]
 }

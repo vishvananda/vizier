@@ -6,8 +6,24 @@
     "230",
     "375"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attack_grants_flying_to_attacking_humans",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.MSH.storm-windrider",
+    "set.MSH.storm-windrider-both-other-target",
+    "set.MSH.storm-windrider-both-targets",
+    "set.MSH.storm-windrider-flies",
+    "set.MSH.storm-windrider-flying-cannot-attack",
+    "set.MSH.storm-windrider-flying-cannot-block",
+    "set.MSH.storm-windrider-gains-flying",
+    "set.MSH.storm-windrider-ground-attacks",
+    "set.MSH.storm-windrider-ground-blocks",
+    "set.MSH.storm-windrider-other-target",
+    "set.MSH.storm-windrider-own-not-targeted",
+    "set.MSH.storm-windrider-own-target"
+  ]
 }

@@ -6,8 +6,17 @@
     "31",
     "69"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.VOC.breathkeeper-seraph",
+    "set.VOC.breathkeeper-seraph-declined",
+    "set.VOC.breathkeeper-seraph-flies",
+    "set.VOC.breathkeeper-seraph-no-ground-block",
+    "set.VOC.breathkeeper-seraph-waits"
+  ]
 }

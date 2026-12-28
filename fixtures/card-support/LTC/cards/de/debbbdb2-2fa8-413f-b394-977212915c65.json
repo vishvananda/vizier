@@ -7,8 +7,16 @@
     "144",
     "469"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.filter_readers.attackers_group_one_event"
+  ],
+  "set_cases": [
+    "set.LTC.mirkwood-trapper",
+    "set.LTC.mirkwood-trapper-own-attack",
+    "set.LTC.mirkwood-trapper-planeswalker",
+    "set.LTC.mirkwood-trapper-split-attack"
+  ]
 }

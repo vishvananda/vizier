@@ -5,8 +5,15 @@
   "collector_numbers": [
     "158"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.combat_pair_regeneration_restriction",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.DOM.corrosive-ooze",
+    "set.DOM.corrosive-ooze-blocked",
+    "set.DOM.corrosive-ooze-survivor"
+  ]
 }

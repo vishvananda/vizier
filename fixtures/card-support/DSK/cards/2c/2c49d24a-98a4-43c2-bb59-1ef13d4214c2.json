@@ -6,7 +6,16 @@
     "161"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.stack_copies.retarget_spell_to_chosen"
+  ],
+  "set_cases": [
+    "set.DSK.untimely-malfunction",
+    "set.DSK.untimely-malfunction-artifact",
+    "set.DSK.untimely-malfunction-block",
+    "set.DSK.untimely-malfunction-block-other",
+    "set.DSK.untimely-malfunction-creature"
+  ]
 }
