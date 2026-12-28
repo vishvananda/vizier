@@ -355,20 +355,20 @@ impl MagicEngine {
             {
                 return faulted(error);
             }
-            if self.state.has_objects_with_designations() {
-                match crate::game::commander_redirect::plan(self, &source, &mut initial) {
-                    Ok(crate::game::commander_redirect::Redirect::Complete) => {}
-                    Ok(crate::game::commander_redirect::Redirect::Ask {
-                        subject,
-                        player,
-                        spec,
-                    }) => {
-                        return crate::game::commander_redirect::suspend(
-                            self, meta, subject, player, spec,
-                        );
-                    }
-                    Err(error) => return faulted(error),
+            // Commander status belongs to card components, not object
+            // designations, so an object-marker index cannot guard this plan.
+            match crate::game::commander_redirect::plan(self, &source, &mut initial) {
+                Ok(crate::game::commander_redirect::Redirect::Complete) => {}
+                Ok(crate::game::commander_redirect::Redirect::Ask {
+                    subject,
+                    player,
+                    spec,
+                }) => {
+                    return crate::game::commander_redirect::suspend(
+                        self, meta, subject, player, spec,
+                    );
                 }
+                Err(error) => return faulted(error),
             }
         }
         let suspended = if self.in_flight.is_some() {
