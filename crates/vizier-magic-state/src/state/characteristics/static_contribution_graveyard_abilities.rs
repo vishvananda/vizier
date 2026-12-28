@@ -2,7 +2,7 @@ use super::{
     CharacteristicError, CharacteristicRules, CurrentCharacteristics, derive_before_power_toughness,
 };
 use crate::state::{MagicState, ObjectRole, ZoneKind};
-use vizier_content_magic::{AbilityKind, DefinitionCatalog};
+use vizier_content_magic::{AbilityDefId, AbilityKind, DefinitionCatalog};
 use vizier_core::ObjectId;
 
 pub(super) fn apply_land(
@@ -71,9 +71,6 @@ fn insert_activated_ability<T: Copy + Ord>(
     }
 }
 
-use super::super::derive_characteristics_shared;
-use vizier_content_magic::AbilityDefId;
-
 pub(super) fn apply_creature(
     state: &MagicState,
     catalog: &DefinitionCatalog,
@@ -124,7 +121,8 @@ pub(super) fn visit_creature_abilities(
         if !candidate.type_line.card_types.contains(&creature) {
             continue;
         }
-        let candidate = derive_characteristics_shared(state, catalog, rules, candidate_id)?;
+        // Layer 6 already supplies the abilities. Evaluating power here
+        // can count the permanent that is borrowing them (rule 613.1f).
         for ability in candidate
             .abilities
             .iter()
