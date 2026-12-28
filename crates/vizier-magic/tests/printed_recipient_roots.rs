@@ -113,3 +113,6 @@ mod akki_battle_squad;
 
 #[path = "printed_recipient_roots/timely.rs"]
 mod timely;
+
+#[path = "printed_recipient_roots/kodama_center.rs"]
+mod kodama_center;
