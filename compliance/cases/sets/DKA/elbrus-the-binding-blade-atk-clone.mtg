@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.DKA.elbrus-the-binding-blade-atk-clone";
+case = "A Clone of Withengar Unbound and Withengar both get thirteen counters when a player concedes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA"];
+covers = ["707.8", "603.2", "104.3a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = { blue: 1, colorless: 3 };
+  mana C = {};
+  card oracle "da5881ca-b86e-4582-ae0e-1570c59773ae" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $cl { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2 { owner = B; } }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1 { owner = C; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2 { owner = C; } }
+}
+
+actions {
+  B cast $cl;
+  B choose for $cl choice 0 = $card;
+  C concede;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

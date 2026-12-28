@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.LCI.intrepid-paleontologist-stolen";
+case = "A player who gains control of the Paleontologist may cast their own Dinosaur that it exiled for its former controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Intrepid Paleontologist"];
+covers = ["607.2a", "109.5", "122.1h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "d6026309-aae9-43e7-938b-69db7af7139c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "20e65887-c68c-4dc0-b74b-9ce093f40b06" as $dino { owner = B; zone = graveyard; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $treason { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $dino;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $treason targeting $card;
+  B cast $dino;
+}

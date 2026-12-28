@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MOM.invasion-of-new-phyrexia-bounced";
+case = "A Siege returned to hand in response to its enters ability still gives Knights for the X it was cast with";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Invasion of New Phyrexia"];
+covers = ["107.3m", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 3, colorless: 3 };
+  mana B = {};
+  card oracle "480ea052-87d7-4fea-ac97-b6121b78f863" as $card { owner = A; zone = hand; }
+  card oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $boomerang { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card hold choosing { variable x = 3; };
+  A pass priority; B pass priority;
+  A cast $boomerang targeting $card;
+}

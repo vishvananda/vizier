@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CMM.ajani-steadfast-emblem-after-doubling";
+case = "With Furnace of Rath the owner of the emblem lets the damage be doubled first and is dealt one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM"];
+covers = ["616.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "90249526-1875-450a-882d-bf6f6bfd37a6" as $aj { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 8}; }
+  card oracle "68715465-6cf9-4006-87e9-31f227fe9ed3" as $furnace { owner = B; controller = B; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $aj ability printed 3;
+  A pass priority;
+  B cast $shock targeting A;
+  A choose for $furnace choice 0 = 1;
+}

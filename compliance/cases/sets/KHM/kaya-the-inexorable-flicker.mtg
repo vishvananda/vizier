@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.KHM.kaya-the-inexorable-flicker";
+case = "A flickered creature with ghostform comes back at once, stays there and still leaves a Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Kaya the Inexorable"];
+covers = ["603.6c", "400.7", "609.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "13a4f88b-6832-43a1-b4fa-c1ee60560bad" as $kaya { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $cs { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A activate $kaya ability printed 1 targeting $bear;
+  A cast $cs targeting $bear;
+}

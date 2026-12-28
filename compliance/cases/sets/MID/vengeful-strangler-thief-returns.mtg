@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MID.vengeful-strangler-thief-returns";
+case = "A stolen Strangler that dies returns under the control of the thief, attached to a creature of the owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Vengeful Strangler // Strangling Grasp"];
+covers = ["603.3a", "712.14a", "303.4f"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 2, colorless: 2 };
+  card oracle "ffc1fe11-0ecb-4497-a266-0817c79477e9" as $strangler { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $act { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $act targeting $strangler;
+  B cast $shock targeting $strangler;
+  B choose for $strangler choice 0 = $foe;
+  B pass priority; A pass priority;
+}

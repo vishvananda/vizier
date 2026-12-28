@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FRF.soulfire-grand-master-next-spell-countered";
+case = "When the next spell is countered it is not returned and the spell after it goes to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF"];
+covers = ["616.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, colorless: 2 };
+  mana B = { blue: 2 };
+  card oracle "e65769f4-50ae-482b-933b-ac5cf3843f2a" as $gm { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $gm ability printed 3;
+  A cast $s1 targeting B hold;
+  A pass priority;
+  B cast $counter targeting $s1;
+  A cast $bolt targeting B;
+}

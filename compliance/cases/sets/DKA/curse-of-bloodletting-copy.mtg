@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DKA.curse-of-bloodletting-copy";
+case = "Two Curses on one player make a Shock deal eight damage, the second a Copy Enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Curse of Bloodletting"];
+covers = ["616.1", "303.4f"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, blue: 1, colorless: 5 };
+  mana B = {};
+  card oracle "3383a72f-fb83-4b9a-aca6-b736ed929c2e" as $curse { owner = A; zone = hand; }
+  card oracle "87bc0b1f-49ef-4c06-9049-2c148b467882" as $copy { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+actions {
+  A cast $curse targeting B;
+  A cast $copy;
+  A choose for $copy choice 0 = $curse;
+  A choose for $copy choice 0 = B;
+  A cast $shock targeting B;
+  B choose for $curse choice 0 = 2;
+}

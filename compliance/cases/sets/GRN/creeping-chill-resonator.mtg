@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.GRN.creeping-chill-resonator";
+case = "A copied mill trigger finds the Chill already exiled, so the opponent is drained only once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Creeping Chill"];
+covers = ["707.10", "608.2c", "400.7"];
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2 { owner = A; } card oracle "dc0d4e58-db39-4a05-b27c-452180c86d47" as $milled { owner = A; } }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; } }
+  card oracle "552f0163-a19d-4671-888f-044fc0354875" as $scour { owner = A; zone = hand; }
+  card oracle "cf751552-156f-4f81-ac94-9814dce099f9" as $res { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $scour targeting A hold;
+  A pass priority; B pass priority;
+  A activate $res ability printed 1 hold targeting $created_ability_1;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $milled choice 0 = true;
+  A pass priority; B pass priority;
+}

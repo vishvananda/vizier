@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M3C.sawhorn-nemesis-salve";
+case = "The chosen player may double the damage first and then prevent three of it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Sawhorn Nemesis"];
+covers = ["616.1", "615.1a"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 5 };
+  mana B = { white: 1 };
+  card oracle "2f9107c5-991a-4c20-9b77-2e2fb4b9dc53" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s0 { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = B; zone = hand; }
+}
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A cast $s0 targeting B hold;
+  A pass priority;
+  B cast $salve choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  B choose for $card choice 0 = 2;
+}

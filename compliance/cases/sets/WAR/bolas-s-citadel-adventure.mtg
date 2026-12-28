@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WAR.bolas-s-citadel-adventure";
+case = "Stomp is cast from the top of the library for two life, and its exiled card is cast later for mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Bolas's Citadel"];
+covers = ["715.3a", "202.3", "715.3d"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "2bd111bb-ce02-414c-b5b7-e0e037d8d96b" as $bc { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $giant; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $giant choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A cast $giant;
+}

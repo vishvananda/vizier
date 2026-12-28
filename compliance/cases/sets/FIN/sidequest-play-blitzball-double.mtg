@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.FIN.sidequest-play-blitzball-double";
+case = "Two instances of three combat damage from a double striker add up to six and transform the Sidequest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Sidequest: Play Blitzball"];
+covers = ["603.4", "702.4b"];
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9c0255ff-6579-4ce4-810d-01df9922ab33" as $quest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "142d2063-d692-42a6-b828-42d998914589" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A pass priority; B pass priority;
+  A choose for $quest choice 0 = [$knight];
+  A pass priority; B pass priority;
+  A attack [$knight] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $quest choice 0 = [$knight];
+}

@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.CMD.pollen-lullaby-returned";
+case = "A tapped creature that the clashed player gets back after the Lullaby stays tapped in that player's untap step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Pollen Lullaby"];
+covers = ["611.2c", "502.3", "701.30d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "1f64d70d-ea38-4419-be91-8b68aab3401e" as $p { owner = A; zone = hand; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $treason { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+  }
+}
+
+actions {
+  A cast $treason targeting $x;
+  A cast $p;
+  A choose for $p choice 0 = B;
+  A choose for $p choice 0 = [$a1];
+  B choose for $p choice 0 = [$b1];
+  A attack [$x] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

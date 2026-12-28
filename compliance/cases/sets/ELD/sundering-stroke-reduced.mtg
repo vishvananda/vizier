@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ELD.sundering-stroke-reduced";
+case = "With the cost reduced to six mana only six red can be spent, so the Stroke divides its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Sundering Stroke"];
+covers = ["601.2f", "601.2h"];
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 7 };
+  mana B = {};
+  card oracle "9c348bc7-e6e1-40a2-9798-6d2c4a2d8e72" as $stroke { owner = A; zone = hand; }
+  card oracle "88d0a394-79e2-42ac-9a37-1a7b78231941" as $drake { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A cast $stroke choosing { target_group 1 = [B, $giant]; divisions 1 = [4, 3]; };
+}

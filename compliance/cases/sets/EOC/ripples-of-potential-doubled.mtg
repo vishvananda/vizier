@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EOC.ripples-of-potential-doubled";
+case = "Doubling Season puts two counters and the equipped permanent phases out with its Equipment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Ripples of Potential"];
+covers = ["701.34a", "702.26g"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "45bcebd0-5e93-4433-b92f-b4c161d04bd6" as $spell { owner = A; zone = hand; }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $ds { owner = A; controller = A; zone = battlefield; }
+  card oracle "a1d2944e-6668-4157-aac5-54572759c05c" as $neko { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+actions {
+  A activate $neko ability printed 3 targeting $mine;
+  A cast $spell;
+  A choose for $spell choice 0 = [$mine];
+  A choose for $spell choice 0 = [$mine];
+}

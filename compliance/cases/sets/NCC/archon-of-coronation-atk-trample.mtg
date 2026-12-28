@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.NCC.archon-of-coronation-atk-trample";
+case = "An Archon that dies in the damage step still keeps the trample damage from costing life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC"];
+covers = ["510.2", "614.1", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4 };
+  mana B = {};
+  card oracle "61f55e39-4028-4c91-910e-16b88c73beb5" as $card { owner = A; zone = hand; }
+  card oracle "e4c96980-31ed-494e-89db-c0a0f1fd23fd" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m2 { owner = B; } }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$g] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $g];
+  B assign combat_damage from $g = [$card: 5, A: 1];
+}

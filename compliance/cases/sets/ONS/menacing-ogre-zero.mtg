@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ONS.menacing-ogre-zero";
+case = "When every player bids zero the controller is among the highest and Doubling Season makes four counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Menacing Ogre"];
+covers = ["101.4", "614.1a", "107.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "8efcd591-c576-4d25-9670-578c5e3263a1" as $ogre { owner = A; zone = hand; }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $ds { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $ogre;
+  A choose for $ogre choice 0 = 1;
+  B choose for $ogre choice 0 = 1;
+}

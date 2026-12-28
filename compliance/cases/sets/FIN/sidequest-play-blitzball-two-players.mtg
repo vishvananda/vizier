@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.FIN.sidequest-play-blitzball-two-players";
+case = "Three combat damage to each of two opponents is not six damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Sidequest: Play Blitzball"];
+covers = ["603.4"];
+state {
+  player C { life = 20; }
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "9c0255ff-6579-4ce4-810d-01df9922ab33" as $quest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A pass priority; B pass priority; C pass priority;
+  A choose for $quest choice 0 = [$one];
+  A pass priority; B pass priority; C pass priority;
+  A attack [$two -> B, $one -> C] at B hold;
+  A pass priority; B pass priority; C pass priority;
+  B block [];
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+}

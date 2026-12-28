@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.WHO.the-beast-deathless-prince-atk-major";
+case = "A Double Major token copy of the Beast enters tapped with six stun counters and both Beasts see the combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO"];
+covers = ["707.10", "707.2", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, green: 1, blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "ca187570-3634-4296-92b2-1fcd99d150e3" as $card { owner = A; zone = hand; }
+  card oracle "ece44a82-dcf0-4439-bdd9-a09c99a6f159" as $dm { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m1 { owner = B; } }
+}
+
+actions {
+  A cast $card hold;
+  A choose for $card choice 0 = [$x];
+  A pass priority; B pass priority;
+  A cast $dm targeting $card;
+  A attack [$x] at B;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.M12.sorin-markov-atk-mender";
+case = "Sorin Markov raises a low life total to ten and Rhox Faithmender doubles the life gained";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12"];
+covers = ["119.5", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 4; }
+  mana A = {};
+  mana B = {};
+  card oracle "c151e8b7-4b28-4f03-8a81-9bf623f893d7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "2abe9303-d498-4aad-b6b2-8b5064bd2ffd" as $rh { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting B;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ODY.holistic-wisdom-adventure";
+case = "An Adventurer card in hand is no instant, so exiling Bonecrusher Giant does not return Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Holistic Wisdom"];
+covers = ["715.4", "608.2c"];
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "7e108285-52da-473c-accd-d48e646a49c0" as $wisdom { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $bone { owner = A; zone = hand; }
+}
+actions {
+  A activate $wisdom ability printed 1 choosing { target_group 1 = [$shock]; exile = $bone; };
+}

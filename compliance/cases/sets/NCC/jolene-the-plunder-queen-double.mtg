@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.NCC.jolene-the-plunder-queen-double";
+case = "Jolene and a Spark Double copy of her make six Treasures for one attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Jolene, the Plunder Queen"];
+covers = ["707.2", "616.1", "614.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "8215f4a2-7131-426b-ad9c-6427caabd715" as $jolene { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8dcb35e5-ae44-455f-86e3-4a77d496ff34" as $sd { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $sd;
+  A choose for $sd choice 0 = $jolene;
+  A attack [$bear] at B hold;
+  A choose for $jolene choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

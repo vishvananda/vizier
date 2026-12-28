@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.REX.dino-dna-clone-token-lions";
+case = "A Dinosaur copy of Clone that enters as a copy of Savannah Lions is a 2/1 Cat and no 6/6 Dinosaur";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:REX", "Dino DNA"];
+covers = ["707.2", "614.12a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 7 };
+  mana B = {};
+  card oracle "26e988da-52cf-4382-8646-a27c5ad1b92d" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = B; zone = graveyard; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { target_group 1 = [$clone]; };
+  A activate $card ability printed 2 choosing { target_group 1 = [$clone]; };
+  A choose for $card choice 0 = $lions;
+}

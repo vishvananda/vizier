@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FIN.lightning-army-of-one-double-strike";
+case = "With double strike from Yuriko, Lightning's first-strike damage starts the doubling and its second damage is doubled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Lightning, Army of One"];
+covers = ["702.4b", "603.3", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "585eb5bc-5a3d-44d8-b593-1ff0d67f96a7" as $light { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f89b0143-4b19-4ab1-a96b-356b21e435ef" as $yuriko { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$light] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MKC.mob-verdict-voter-concedes";
+case = "An opponent concedes when asked to vote, and the vote of the third player for the caster still draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC"];
+covers = ["616.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  mana C = {};
+  card oracle "cb91e09e-f7fb-44bc-b78f-de29705bd2d6" as $verdict { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cbear { owner = C; controller = C; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; }
+}
+
+actions {
+  A cast $verdict;
+  A choose for $verdict choice 0 = B;
+  B concede;
+  C choose for $verdict choice 0 = A;
+}

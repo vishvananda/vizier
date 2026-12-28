@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MKC.mob-verdict-shield";
+case = "Two votes make one damage event, so one shield counter keeps the creature free of all four damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC"];
+covers = ["616.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  mana C = {};
+  card oracle "cb91e09e-f7fb-44bc-b78f-de29705bd2d6" as $verdict { owner = A; zone = hand; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = B; controller = B; zone = battlefield; counters = {"shield": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $verdict;
+  A choose for $verdict choice 0 = B;
+  B choose for $verdict choice 0 = C;
+  C choose for $verdict choice 0 = B;
+}

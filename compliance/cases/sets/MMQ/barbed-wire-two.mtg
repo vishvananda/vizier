@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MMQ.barbed-wire-two";
+case = "The shield of the own Barbed Wire does not stop the damage of the Barbed Wire of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Barbed Wire"];
+covers = ["615.7", "603.3b"];
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cdc6e187-73d2-4f79-a0ff-daa6d2de5bdb" as $wire { owner = A; controller = A; zone = battlefield; }
+  card oracle "cdc6e187-73d2-4f79-a0ff-daa6d2de5bdb" as $wire2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+actions {
+  A pass priority; B pass priority;
+  B activate $wire2 ability printed 2 hold;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.DSK.kaito-bane-of-nightmares-atk-left";
+case = "An opponent who lost life and then left the game still counts for the draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK"];
+covers = ["800.4a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { red: 1 };
+  mana B = {};
+  mana C = {};
+  card oracle "fa43077b-5d8b-4fb1-8dda-2a9185e6715e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m1 { owner = B; } }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $n1 { owner = C; } }
+}
+
+actions {
+  A cast $shock targeting B;
+  B concede;
+  A activate $card ability printed 4;
+  A choose for $card choice 0 = ordered [];
+  A choose for $card choice 0 = $l3;
+}

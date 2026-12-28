@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.STX.draconic-intervention-copy";
+case = "A copy of the Intervention reads the mana value of the card that paid the cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Draconic Intervention"];
+covers = ["707.10", "202.3"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 4, colorless: 2};
+  mana B = {};
+  card oracle "9fe75f56-c2e4-4c82-8113-039b8c486fae" as $di { owner = A; zone = hand; }
+  card oracle "a1f55890-31c5-4ed4-a2cd-7a4a9f05f8ca" as $rev { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $fuel { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A cast $di hold choosing { exile = $fuel; };
+  A cast $rev targeting $di hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

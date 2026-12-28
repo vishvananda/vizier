@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.FIC.archfiend-of-depravity-concede";
+case = "The opponent concedes while choosing, and the next opponent still chooses at the own end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Archfiend of Depravity"];
+covers = ["800.4a", "603.2"];
+state {
+  player C { life = 20; }
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [C, A, B]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "af247e2f-b271-4f5b-ab98-4579d2c17c21" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c3 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la; }
+  zone C.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lc; }
+}
+actions {
+  B pass priority; C pass priority; A pass priority;
+  B pass priority; C pass priority; A pass priority;
+  B concede;
+  C pass priority; A pass priority;
+  C pass priority; A pass priority;
+  C pass priority; A pass priority;
+  C attack [] at A;
+  C pass priority; A pass priority;
+  C pass priority; A pass priority;
+  C choose for $card choice 0 = [$c1, $c2];
+}

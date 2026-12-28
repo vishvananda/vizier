@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.EOE.the-dominion-bracelet-archfiend";
+case = "The controller of the opponent's turn chooses which creatures that player keeps";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "The Dominion Bracelet"];
+covers = ["723.1", "723.5"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 13 };
+  mana B = {};
+  card oracle "c017f8ae-9103-4965-a07a-f259f44a157d" as $bracelet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "af247e2f-b271-4f5b-ab98-4579d2c17c21" as $fiend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $b3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b12; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b11; }
+}
+actions {
+  A activate $bracelet ability printed 2 targeting $bear;
+  A activate $bear ability granted $bracelet slot 1 targeting B;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A choose for $fiend choice 0 = [$b3];
+}

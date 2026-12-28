@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRK.dr-mccoy-surly-surgeon-blocker-deathtouch";
+case = "A countered attacker hit by deathtouch damage loses the counter, is healed and is not destroyed again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Dr. McCoy, Surly Surgeon"];
+covers = ["704.5h", "702.2b", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "df8a0737-5841-4c17-b567-e9296541c3c9" as $mccoy { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "931c2153-e5e5-4642-bff0-f9dadcc24c9a" as $hc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$bear] at B hold;
+  A pass priority; B pass priority;
+  B block [$hc -> $bear];
+}

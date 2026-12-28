@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.EXO.crashing-boars-menace-chosen";
+case = "When the Boars have menace the chosen creature still has to block, together with another one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO"];
+covers = ["616.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a4c59feb-e76a-4e08-b296-21c3e61cfc64" as $boars { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "de08f5d4-8868-4d0f-8c0e-d0d3a2105581" as $angrath { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $chosen { owner = B; controller = B; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$boars] at B hold;
+  A pass priority; B pass priority;
+  B choose for $boars choice 0 = $chosen;
+  B block [];
+}

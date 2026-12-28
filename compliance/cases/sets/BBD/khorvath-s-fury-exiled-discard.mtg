@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BBD.khorvath-s-fury-exiled-discard";
+case = "With Rest in Peace a friend's discarded cards go to exile and still count for the cards drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Khorvath's Fury"];
+covers = ["701.9a", "614.6", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "c3575cf9-847a-472c-94b3-ef70712c297d" as $fury { owner = A; zone = hand; }
+  card oracle "087f9ad7-e74f-40e2-8102-1ed2925d0418" as $rip { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al5; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bl1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bl2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bl3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bl4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bl5; }
+}
+
+actions {
+  A cast $fury;
+  A choose for $fury choice 0 = false;
+  A choose for $fury choice 0 = true;
+}

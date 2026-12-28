@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FRA.whiplash-wordsmith-spell-copy";
+case = "A token from a copied Wordsmith spell enters prepared and casts its spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA"];
+covers = ["616.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, green: 1, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e1ffb884-a89e-4e2a-9beb-8bd5838b6a94" as $card { owner = A; zone = hand; }
+  card oracle "ece44a82-dcf0-4439-bdd9-a09c99a6f159" as $dm { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card hold;
+  A cast $dm targeting $card;
+  A cast prepared $created_token_1 targeting B;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AKH.soul-scar-mage-before-furnace";
+case = "The controller of the damaged creature applies Soul-Scar Mage before Furnace of Rath and gets two counters only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH"];
+covers = ["616.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "009240f3-b7f8-4cbe-a3e9-974da66fb62c" as $mage { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "68715465-6cf9-4006-87e9-31f227fe9ed3" as $furnace { owner = A; controller = A; zone = battlefield; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $shock targeting $dragon;
+  B choose for $mage choice 0 = 2;
+}

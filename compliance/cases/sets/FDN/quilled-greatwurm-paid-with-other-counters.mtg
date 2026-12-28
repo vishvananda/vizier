@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FDN.quilled-greatwurm-paid-with-other-counters";
+case = "Stun and -1/-1 counters on your creatures pay for casting the Greatwurm from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN"];
+covers = ["616.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "01635d21-aeda-4754-9d94-68fcd0cd6556" as $wurm { owner = A; zone = graveyard; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = A; controller = A; zone = battlefield; counters = {"-1/-1": 4}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; counters = {"stun": 2}; }
+}
+
+actions {
+  A cast $wurm;
+}

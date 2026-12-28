@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.TDC.transcendent-dragon-clone";
+case = "A Clone that was cast counts as cast, counters the spell as the Dragon copy and its controller casts it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Transcendent Dragon"];
+covers = ["707.5", "603.4", "701.6a"];
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand; }
+  card oracle "60d640a4-032b-4279-ac75-8f200ca776fb" as $orrery { owner = A; controller = A; zone = battlefield; }
+  card oracle "e83a629e-2d74-48e2-ad4d-f390067cc51a" as $dragon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $spell { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; }
+}
+actions {
+  B cast $spell hold;
+  B pass priority;
+  A cast $clone hold;
+  A pass priority;
+  B pass priority;
+  A choose for $clone choice 0 = $dragon;
+  A choose for $clone choice 0 = $spell;
+  B pass priority;
+  A pass priority;
+  A choose for $clone choice 0 = $spell;
+  B pass priority;
+  A pass priority;
+}

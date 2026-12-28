@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DSC.star-athlete-conceded";
+case = "The controller of the target concedes and the ability damages nobody";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Star Athlete"];
+covers = ["800.4a", "608.2b"];
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "fb03befb-b4e4-4ae9-908d-a16d5b03b054" as $star { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$star] at B hold;
+  A choose for $star choice 0 = [$theirs];
+  C concede;
+  A pass priority; B pass priority;
+}

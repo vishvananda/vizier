@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.AFR.ranger-class-adventure-creature";
+case = "An adventurer card on top of the library can be cast as a creature through Ranger Class";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Ranger Class"];
+covers = ["715.3", "601.3e"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, red: 1, colorless: 7 };
+  mana B = {};
+  card oracle "d1586808-efc2-469a-8384-ba4acf231e69" as $rc { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $giant; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $rc;
+  A activate $rc ability printed 2;
+  A activate $rc ability printed 4;
+  A cast $giant;
+}

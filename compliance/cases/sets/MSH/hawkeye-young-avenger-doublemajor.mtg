@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MSH.hawkeye-young-avenger-doublemajor";
+case = "Hawkeye and a token copy of its spell each add their power to one ping of an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Hawkeye, Young Avenger"];
+covers = ["616.1", "707.10", "614.5"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3, green: 1, blue: 1 };
+  mana B = {};
+  card oracle "c8f8b4ed-8455-45cd-a24c-e2f42cd5e5b1" as $hawk { owner = A; zone = hand; }
+  card oracle "ece44a82-dcf0-4439-bdd9-a09c99a6f159" as $dm { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $hawk hold;
+  A cast $dm targeting $hawk;
+  A activate $tim ability printed 1 targeting B;
+  B choose for $hawk choice 0 = 1;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CLB.burakos-party-leader-copy";
+case = "A Spark Double copy of Burakos adds to the party, and an attack on a planeswalker makes its controller lose 2 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Burakos, Party Leader"];
+covers = ["707.2", "700.8", "508.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "883ad210-917b-40e6-8682-31d6eb3ed12a" as $bur { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8dcb35e5-ae44-455f-86e3-4a77d496ff34" as $sd { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A cast $sd;
+  A choose for $sd choice 0 = $bur;
+  A attack [$bur -> $jace] at B hold;
+  A pass priority; B pass priority;
+}

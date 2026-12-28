@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.SOS.social-snub-player-concedes";
+case = "A player who concedes when asked to sacrifice is gone and the others still sacrifice and lose or gain life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS"];
+covers = ["616.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  mana A = { white: 1, black: 1, colorless: 1 };
+  mana B = {};
+  mana C = {};
+  card oracle "b284913e-3530-4a7e-8c75-efb18788dad0" as $snub { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1 { owner = C; controller = C; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2 { owner = C; controller = C; zone = battlefield; }
+}
+
+actions {
+  A cast $snub hold;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $snub choice 0 = false;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $snub choice 0 = [$a1];
+  B concede;
+  C choose for $snub choice 0 = [$c1];
+}

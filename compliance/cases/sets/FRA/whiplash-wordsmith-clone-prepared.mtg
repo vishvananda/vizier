@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FRA.whiplash-wordsmith-clone-prepared";
+case = "A Clone of the Wordsmith enters prepared and its controller casts its spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA"];
+covers = ["616.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e1ffb884-a89e-4e2a-9beb-8bd5838b6a94" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $clone;
+  A choose for $clone choice 0 = $card;
+  A cast prepared $clone targeting B;
+}

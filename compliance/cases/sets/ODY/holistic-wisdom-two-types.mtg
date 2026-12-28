@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ODY.holistic-wisdom-two-types";
+case = "Exiling Dryad Arbor, a land creature, returns a creature card that is no land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Holistic Wisdom"];
+covers = ["205.2b", "608.2c"];
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "7e108285-52da-473c-accd-d48e646a49c0" as $wisdom { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = graveyard; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor { owner = A; zone = hand; }
+}
+actions {
+  A activate $wisdom ability printed 1 choosing { target_group 1 = [$giant]; exile = $arbor; };
+}

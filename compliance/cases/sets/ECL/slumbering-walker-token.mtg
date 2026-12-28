@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ECL.slumbering-walker-token";
+case = "A token copy of the Walker enters with two counters like the card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL"];
+covers = ["616.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = {};
+  card oracle "6d972501-4174-4bf0-a26b-2edef31b3a0c" as $sw { owner = A; controller = A; zone = battlefield; }
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $cc { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $cc targeting $sw;
+}

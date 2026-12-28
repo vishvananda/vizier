@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.REX.dino-dna-leatherhead";
+case = "A Dinosaur copy of Leatherhead enters with her hexproof counter and stays legendary";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:REX", "Dino DNA"];
+covers = ["707.2", "707.9d", "614.1c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 7 };
+  mana B = {};
+  card oracle "26e988da-52cf-4382-8646-a27c5ad1b92d" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "ee9b606a-a1fe-43c8-84d0-9bf7b012cc75" as $lh { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { target_group 1 = [$lh]; };
+  A activate $card ability printed 2 choosing { target_group 1 = [$lh]; };
+}
