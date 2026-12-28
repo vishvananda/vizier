@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ECL.bre-of-clan-stoutarm-opponent-gain";
+case = "An opponent gaining life does not trigger Bre";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Bre of Clan Stoutarm"];
+covers = ["603.4"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { white: 2, colorless: 2 };
+  zone A.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land;
+  }
+  card oracle "59384481-3ca0-49dd-b94f-d3680b336f1e" as $bre { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6b232bb7-d372-4174-a049-5f8d620810e6" as $mercy { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $mercy;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}
