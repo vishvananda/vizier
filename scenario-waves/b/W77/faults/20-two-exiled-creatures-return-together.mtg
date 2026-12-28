@@ -1,0 +1,33 @@
+compliance = 5;
+id = "fault.w77.two_exiled_creatures_return_together";
+case = "Two Bishops of Binding die at once, and Soul Warden sees Grizzly Bears return at the same time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["610.3d", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 8, colorless: 8 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "c2dd6c78-e482-4a3c-ad9c-7dd71b3e34d2" as $first { owner = A; zone = hand; }
+  card oracle "c2dd6c78-e482-4a3c-ad9c-7dd71b3e34d2" as $second { owner = A; zone = hand; }
+  card oracle "d057289d-5e28-43d5-8ff3-4a1bc723477d" as $day { owner = A; zone = hand; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $warden { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first;
+  A choose for $first choice 0 = $bears;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $second;
+  A choose for $second choice 0 = $warden;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $day;
+}

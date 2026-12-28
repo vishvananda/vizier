@@ -1,0 +1,28 @@
+compliance = 5;
+id = "fault.w77.the_color_chosen_for_another_ability";
+case = "Quirion Elves chose red, and as a copy of Voice of All they have no protection from red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["607.5a", "607.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 1, colorless: 2 };
+  mana B = { red: 1 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "e2975a88-5a5a-462a-90b9-d8c00150b6d3" as $elves { owner = A; zone = hand; }
+  card oracle "14221c18-7801-49c9-a2c8-53b8c5181d63" as $cytoshape { owner = A; zone = hand; }
+  card oracle "b1631e9c-a993-4d44-b009-b2624d79560c" as $voice { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $elves;
+  A choose for $elves choice 0 = 4;
+  A cast $cytoshape targeting $elves;
+  A choose for $cytoshape choice 0 = $voice;
+  A pass priority; B cast $shock targeting $elves;
+}

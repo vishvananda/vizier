@@ -1,0 +1,29 @@
+compliance = 5;
+id = "fault.w77.each_doubled_mana_copies_the_spell";
+case = "Pyromancer's Goggles gives two red mana with Mana Reflection, and both copy Lightning Strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["106.6a", "603.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "f76bcbfe-483f-4e63-8425-76feca1abf3e" as $goggles { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "f34b9bc4-7bfe-47fd-ba23-4eeeb46026eb" as $strike { owner = A; zone = hand; }
+  card oracle "a3a8a044-283d-443e-bc40-c2f826d70c22" as $reflection { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $goggles ability printed 1;
+  A cast $strike targeting B;
+  A choose for $created_ability_1 choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $created_ability_1 choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

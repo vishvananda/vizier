@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w77.life_becomes_draws_and_a_draw_is_dredged";
+case = "Lich turns the life of Revitalize into three draws, and A dredges Life from the Loam for the first one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["616.2", "614.11", "702.52a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la9; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la10; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la11; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb9; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb10; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb11; }
+  card oracle "5b7515f2-7a5a-4e2a-9784-6cbacd768172" as $lich { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "ac8fba34-512c-4f24-999a-ab72f1ce4acb" as $loam { owner = A; zone = graveyard; }
+  card oracle "b1385b03-cb4b-4812-857f-7421f1df39af" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+  A choose for $loam choice 0 = true;
+}

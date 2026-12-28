@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w77.a_negative_power_counts_as_zero";
+case = "Chameleon Colossus has power -1, so its ability gives +0/+0";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["107.1b", "107.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, green: 2, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "7b8f1458-c638-4907-9363-f7cc22d04605" as $colossus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "612c7807-be70-4e2f-afd2-3d3c03eddbbe" as $reception { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $reception choosing { mode_group 1 = [mode 2]; target_group 1 = [$colossus]; };
+  A activate $colossus ability printed 3;
+}
