@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w66.a_choice_of_additional_costs_beside_retrace";
+case = "Six gives Goldmeadow Stalwart retrace, and the player pays three and discards a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["118.8", "601.2b", "601.2h", "702.81a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "1aff8653-12c5-4549-915f-ac2fd6dfd43b" as $stalwart { owner = A; zone = graveyard; }
+  card oracle "dbcbdf37-c40f-4068-b4a7-a849cab1056c" as $six { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $discarded { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $stalwart choosing { discard = $discarded; };
+}

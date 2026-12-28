@@ -1,0 +1,26 @@
+compliance = 5;
+id = "fault.w66.evidence_is_collected_beside_retrace";
+case = "Six gives Vitu-Ghazi Inspector retrace, and the player collects evidence and discards a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["118.8a", "601.2h", "701.59a", "702.81a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "22a33139-a730-4792-9dd5-2c0f99f96855" as $inspector { owner = A; zone = graveyard; }
+  card oracle "dbcbdf37-c40f-4068-b4a7-a849cab1056c" as $six { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $discarded { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $inspector choosing { variable x = 1; exile = $wurm; discard = $discarded; };
+  A choose for $inspector choice 0 = $inspector;
+  A pass priority; B pass priority;
+}

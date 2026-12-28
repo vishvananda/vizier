@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w66.a_prototype_card_in_the_graveyard_beside_six";
+case = "A card with prototype lies in the graveyard while Six gives it retrace, and the game goes on";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.81a", "702.160a", "718.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "02457c7f-eced-4bf3-9b61-309b4ceab2d5" as $warplow { owner = A; zone = graveyard; }
+  card oracle "dbcbdf37-c40f-4068-b4a7-a849cab1056c" as $six { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $discarded { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [] at B;
+}
