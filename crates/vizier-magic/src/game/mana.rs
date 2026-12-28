@@ -735,6 +735,10 @@ pub(super) fn restriction_label(
 }
 
 #[cfg(test)]
+#[path = "mana_colored_spell_tests.rs"]
+mod colored_spell_tests;
+
+#[cfg(test)]
 mod tests {
     use vizier_core::EventSeq;
 

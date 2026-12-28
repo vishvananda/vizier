@@ -380,6 +380,9 @@ fn literals(filter: &ir::ObjectFilter) -> Option<Conjunction> {
             test: ir::NumberTest::Compare {
                 comparison: ir::Comparison::Greater,
                 value: ir::Expr::Constant(0)
+            } | ir::NumberTest::Compare {
+                comparison: ir::Comparison::GreaterOrEqual,
+                value: ir::Expr::Constant(1)
             }
         }
     ) {
@@ -751,6 +754,9 @@ fn quality(filter: &ir::ObjectFilter) -> Option<Quality> {
             test: NumberTest::Compare {
                 comparison: Comparison::Greater,
                 value: Expr::Constant(1)
+            } | NumberTest::Compare {
+                comparison: Comparison::GreaterOrEqual,
+                value: Expr::Constant(2)
             }
         }
     ) {

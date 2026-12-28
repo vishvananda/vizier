@@ -82,6 +82,48 @@ fn one_quality_lowers_to_one_alternative() {
 }
 
 #[test]
+fn color_count_boundaries_are_exact_and_keep_the_non_x_conjunction() {
+    let count = |comparison, bound| ObjectFilter::Property {
+        property: ir::Property::ColorCount,
+        test: ir::NumberTest::Compare {
+            comparison,
+            value: ir::Expr::Constant(bound),
+        },
+    };
+    let not_x = || ObjectFilter::Not(Box::new(ObjectFilter::State(ir::ObjectState::HasX)));
+    let restriction =
+        |comparison, bound| cast(ObjectFilter::AllOf(vec![not_x(), count(comparison, bound)]));
+    let greater_zero = restriction(ir::Comparison::Greater, 0);
+    let at_least_one = restriction(ir::Comparison::GreaterOrEqual, 1);
+    assert_eq!(
+        spend_restriction(&greater_zero),
+        spend_restriction(&at_least_one)
+    );
+    let lowered = terms(&at_least_one);
+    assert!(
+        lowered
+            .iter()
+            .any(|term| { term.negated && term.atom == Atom::Quality(Quality::Colorless) })
+    );
+    assert!(lowered.iter().any(|term| {
+        term.negated
+            && term.atom == Atom::Quality(Quality::Fact(crate::ManaSpendFact::VariableCost))
+    }));
+    assert_eq!(
+        spend_restriction(&cast(count(ir::Comparison::Greater, 1))),
+        spend_restriction(&cast(count(ir::Comparison::GreaterOrEqual, 2)))
+    );
+    for (comparison, bound) in [
+        (ir::Comparison::GreaterOrEqual, 0),
+        (ir::Comparison::Greater, 2),
+        (ir::Comparison::GreaterOrEqual, 3),
+        (ir::Comparison::Equal, 1),
+    ] {
+        assert_eq!(spend_restriction(&cast(count(comparison, bound))), None);
+    }
+}
+
+#[test]
 fn permanent_abilities_and_source_abilities_stay_distinct() {
     for (permanents_only, activation) in [
         (true, ManaPayments::ACTIVATE_PERMANENT),
