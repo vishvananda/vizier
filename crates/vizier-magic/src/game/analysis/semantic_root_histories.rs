@@ -303,6 +303,14 @@ fn hidden_witness(
     use SimulationError::InvalidObservation;
     let engine = setup.engine();
     let zone = engine.objects_in(engine.location(slot.zone, Some(slot.owner)));
+    let hand_cards;
+    let zone = if slot.zone == ZoneKind::Hand {
+        hand_cards = crate::game::analysis::semantic_hidden_hand::cards(engine, slot.owner)
+            .collect::<Vec<_>>();
+        hand_cards.as_slice()
+    } else {
+        zone
+    };
     let zone = zone.get(..length).ok_or(InvalidObservation)?;
     let object = match slot.zone {
         ZoneKind::Hand => zone.get(slot.index as usize),

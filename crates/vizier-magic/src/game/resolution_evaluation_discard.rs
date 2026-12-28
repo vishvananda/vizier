@@ -35,6 +35,9 @@ pub(super) fn candidates(
             .objects_in(engine.location(ZoneKind::Hand, Some(request.player)))
             .to_vec()
     };
+    hand.retain(|card| {
+        crate::game::discard_replacement::card_in_hand(engine.rules_query(), request.player, *card)
+    });
     if request.only_if_drawn {
         let floor = engine
             .active_flow()

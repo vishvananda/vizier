@@ -85,6 +85,7 @@ use semantic_references::dungeon::draw_cast as semantic_draw_cast_source;
 mod semantic_discard_placement_choices;
 mod semantic_effect_copy_entry;
 mod semantic_entry_selection;
+mod semantic_hidden_hand;
 mod semantic_history;
 mod semantic_incarnations;
 mod semantic_intrinsic_costs;

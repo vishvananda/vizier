@@ -1,6 +1,7 @@
 //! The card a recipient may learn from an object where it is now, or from its
 //! retained information, by the rule the projection uses: the card is where
 //! they can see it, and face up or face down but controlled or known by them.
+#![forbid(clippy::wildcard_enum_match_arm)]
 use super::MagicEngine;
 use crate::state::{KnowledgeMask, LastKnownState, ObjectState, RegionId};
 use vizier_content_magic::CardDefId;
@@ -47,6 +48,16 @@ impl MagicEngine {
                 // search resumes at the next slot, even for a hidden face.
                 let (position, _) = positions.find(|(_, candidate)| *candidate == object)?;
                 let state = self.rules_query().object(object)?;
+                if state.is_token()
+                    && self
+                        .rules_query()
+                        .active_game()
+                        .regions
+                        .get(region)
+                        .is_some_and(|region| region.kind == crate::state::ZoneKind::Hand)
+                {
+                    return None;
+                }
                 let definition = self.visible_object_definition(viewer, state)?;
                 Some((position, object, definition))
             })

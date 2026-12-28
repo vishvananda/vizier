@@ -477,6 +477,8 @@ mod skulk_foundation_tests;
 #[cfg(test)]
 mod sorcerer_role_foundation_tests;
 #[cfg(test)]
+mod spell_copy_return_root_tests;
+#[cfg(test)]
 mod spell_mastery_payment_tests;
 #[cfg(test)]
 mod splice_nonmana_tests;

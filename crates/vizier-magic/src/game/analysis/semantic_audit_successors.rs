@@ -190,7 +190,11 @@ pub(in crate::game::analysis) fn audit_successors(
             .position(|id| *id == current)
             .ok_or(SimulationError::IncompleteKnowledge)?;
         let index = match zone {
-            crate::state::ZoneKind::Hand => position,
+            crate::state::ZoneKind::Hand => {
+                crate::game::analysis::semantic_hidden_hand::cards(engine, snapshot.owner)
+                    .position(|card| card == current)
+                    .ok_or(SimulationError::IncompleteKnowledge)?
+            }
             crate::state::ZoneKind::Library => cards.len() - position - 1,
             crate::state::ZoneKind::Graveyard
             | crate::state::ZoneKind::Battlefield

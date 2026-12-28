@@ -11,6 +11,14 @@ impl vizier_engine::search_selection::SelectionRules<ObjectId> for Rules<'_> {
     type Error = EngineFault;
     fn eligible(&self, object: ObjectId) -> Result<bool, EngineFault> {
         use vizier_rules::RevealedHandSpellTypes;
+        if self
+            .engine
+            .rules_query()
+            .object(object)
+            .is_none_or(|state| state.is_token())
+        {
+            return Ok(false);
+        }
         if self.filter == HandDiscardFilter::ExcludedTypes(0) {
             return Ok(true);
         }

@@ -512,9 +512,9 @@ pub(super) fn card_in_hand<'a>(
     card: ObjectId,
 ) -> bool {
     let engine = engine.into();
-    engine
-        .object(card)
-        .is_some_and(|object| object.location == engine.location(ZoneKind::Hand, Some(player)))
+    engine.object(card).is_some_and(|object| {
+        !object.is_token() && object.location == engine.location(ZoneKind::Hand, Some(player))
+    })
 }
 
 pub(super) fn request<'a>(

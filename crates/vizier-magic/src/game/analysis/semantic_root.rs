@@ -6,6 +6,7 @@
 //! retained combat, stored relations, retained card snapshots and ability
 //! occurrences, the recipient's hidden rights, triggered abilities on the
 //! stack, effects, and supported pending decisions.
+#![forbid(clippy::wildcard_enum_match_arm)]
 #[path = "semantic_root_trigger_copy.rs"]
 mod trigger_copy;
 use std::collections::BTreeMap;
@@ -918,17 +919,25 @@ fn hidden_reference(
     completion: cost_root::RootCompletion<'_>,
     slot: SemanticHiddenCardSlot,
 ) -> Result<ObjectReference, SimulationError> {
-    let object = if slot.zone == ZoneKind::Library {
-        completion.library_object(engine, hypothesis, slot.owner, slot.index)?
-    } else if slot.zone == ZoneKind::Hand {
-        let index = usize::try_from(slot.index).map_err(|_| SimulationError::InvalidHypothesis)?;
-        engine
-            .objects_in(engine.location(ZoneKind::Hand, Some(slot.owner)))
-            .get(index)
-            .copied()
-            .ok_or(SimulationError::InvalidHypothesis)?
-    } else {
-        return Err(SimulationError::InvalidHypothesis);
+    let object = match slot.zone {
+        ZoneKind::Library => {
+            completion.library_object(engine, hypothesis, slot.owner, slot.index)?
+        }
+        ZoneKind::Hand => {
+            let index =
+                usize::try_from(slot.index).map_err(|_| SimulationError::InvalidHypothesis)?;
+            crate::game::analysis::semantic_hidden_hand::cards(engine, slot.owner)
+                .nth(index)
+                .ok_or(SimulationError::InvalidHypothesis)?
+        }
+        ZoneKind::Graveyard
+        | ZoneKind::Battlefield
+        | ZoneKind::Stack
+        | ZoneKind::Exile
+        | ZoneKind::Command
+        | ZoneKind::Ante => {
+            return Err(SimulationError::InvalidHypothesis);
+        }
     };
     Ok(ObjectReference::Live(object))
 }
@@ -1298,9 +1307,22 @@ fn install_scenario_origins(
                         arrangement: ComponentArrangement::Single { component },
                         ..
                     } => *component,
-                    _ => return Err(SimulationError::Construction),
+                    CardSubstrate::Components {
+                        arrangement:
+                            ComponentArrangement::Merged { .. }
+                            | ComponentArrangement::Melded { .. }
+                            | ComponentArrangement::Mutated { .. },
+                        ..
+                    }
+                    | CardSubstrate::Opaque { .. }
+                    | CardSubstrate::Token { .. }
+                    | CardSubstrate::Virtual { .. } => return Err(SimulationError::Construction),
                 },
-                _ => return Err(SimulationError::Construction),
+                crate::state::Representation::Ability { .. }
+                | crate::state::Representation::InherentAbility(_)
+                | crate::state::Representation::Emblem { .. } => {
+                    return Err(SimulationError::Construction);
+                }
             };
             library_components.push((player, index, component));
         }
@@ -1462,7 +1484,10 @@ fn install_relations(
                     }
                 },
                 RelationEndpoint::Player(player) => RelationEndpoint::Player(player),
-                _ => return Err(SimulationError::IncompleteKnowledge),
+                RelationEndpoint::Component(_)
+                | RelationEndpoint::Team(_)
+                | RelationEndpoint::Region(_)
+                | RelationEndpoint::Effect(_) => return Err(SimulationError::IncompleteKnowledge),
             })
         });
         let (from, to) = (

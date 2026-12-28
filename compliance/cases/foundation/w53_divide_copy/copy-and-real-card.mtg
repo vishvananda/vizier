@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.w53.discard_real_card_beside_copy";
+case = "Learn discards a real card beside a returned spell copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault", "boundary:recipient-root-order"];
+covers = ["108.2", "701.48a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 5, red: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fodder { owner = A; zone = hand; }
+  card oracle "7b1c1a0c-f443-4eb5-a430-9eea886361ca" as $divide { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $twin { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B hold;
+  A cast $twin targeting $shock hold;
+  A pass priority; B pass priority;
+  A cancel decision;
+  A cast $divide targeting $created_copy_1;
+  A choose for $divide choice 0 = false;
+  A choose for $divide choice 0 = true;
+  A choose for $divide choice 0 = $fodder;
+}

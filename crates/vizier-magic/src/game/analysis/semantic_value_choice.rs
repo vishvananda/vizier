@@ -721,10 +721,19 @@ fn hidden_slot(
             let Some(position) = cards.iter().position(|card| *card == object) else {
                 continue;
             };
-            let index = if zone == ZoneKind::Library {
-                cards.len() - 1 - position
-            } else {
-                position
+            let index = match zone {
+                ZoneKind::Library => cards.len() - 1 - position,
+                ZoneKind::Hand => crate::game::analysis::semantic_hidden_hand::cards(engine, owner)
+                    .position(|card| card == object)
+                    .ok_or(SimulationError::IncompleteKnowledge)?,
+                ZoneKind::Graveyard
+                | ZoneKind::Battlefield
+                | ZoneKind::Stack
+                | ZoneKind::Exile
+                | ZoneKind::Command
+                | ZoneKind::Ante => {
+                    return Err(SimulationError::IncompleteKnowledge);
+                }
             };
             return Ok(SemanticHiddenCardSlot {
                 owner,
@@ -826,3 +835,7 @@ pub(in crate::game) fn resolution_progress(engine: &MagicEngine) -> Option<Resol
     }
     Some(progress)
 }
+
+#[cfg(test)]
+#[path = "semantic_value_choice_hidden_hand_tests.rs"]
+mod hidden_hand_tests;

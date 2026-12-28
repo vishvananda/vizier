@@ -2,6 +2,7 @@
 //! the recipient's knowledge and each player's decklist. The sample is a
 //! hypothesis for an independent root, drawn from a stream separate from any
 //! game's RNG.
+#![forbid(clippy::wildcard_enum_match_arm)]
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -765,7 +766,7 @@ fn take(pool: &mut BTreeMap<CardDefId, u32>, card: CardDefId) -> bool {
             *count -= 1;
             true
         }
-        _ => false,
+        Some(_) | None => false,
     }
 }
 
@@ -862,6 +863,13 @@ impl crate::MagicEngine {
         let cards = |kind| {
             self.objects_in(self.location(kind, Some(player)))
                 .iter()
+                .filter(|object| {
+                    kind != crate::state::ZoneKind::Hand
+                        || self
+                            .rules_query()
+                            .object(**object)
+                            .is_some_and(|state| !state.is_token())
+                })
                 .filter_map(|object| self.card_definition(*object))
                 .collect::<Vec<_>>()
         };

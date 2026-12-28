@@ -18,6 +18,9 @@ use vizier_rules::{CardProperty, RegionKind};
 #[path = "query_context_runtime_aura_tests.rs"]
 pub(in crate::game) mod aura_tests;
 
+#[path = "query_hand_size.rs"]
+mod hand_size;
+
 #[path = "query_opponents.rs"]
 mod opponents;
 
@@ -2180,8 +2183,7 @@ impl RuntimeQueries for RulesQuery<'_> {
     }
 
     fn player_hand_size(&self, player: PlayerId) -> Option<i64> {
-        self.player(player)?;
-        self.region_object_count(self.location(ZoneKind::Hand, Some(player)))
+        hand_size::cards(self, player)
     }
 
     fn player_controls_own_commander(&self, player: PlayerId) -> Option<bool> {

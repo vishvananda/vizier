@@ -1,9 +1,11 @@
+#![forbid(clippy::wildcard_enum_match_arm)]
 use std::collections::BTreeMap;
 
 use vizier_content_magic::PermanentType;
 use vizier_core::{EventSeq, ObjectId, PlayerId};
 
 use super::DamageAffected;
+use super::in_flight::{InFlightStage, InFlightSubject};
 use super::query::ScopedCharacteristicQuery;
 use super::viewer::IdentityBoundary;
 use super::{
@@ -41,6 +43,9 @@ pub(in crate::game) use mana::{project_mana, project_requirement};
 mod mode;
 #[path = "projection_morph.rs"]
 mod morph;
+#[path = "projection_subject.rs"]
+mod subject;
+
 #[path = "projection_object_choice_progress.rs"]
 mod object_choice_progress;
 #[path = "projection_payment.rs"]
@@ -456,6 +461,17 @@ impl MagicEngine {
             .iter()
             .filter_map(|object| {
                 let state = self.rules_query().object(*object)?;
+                // Non-card objects can wait in a hand until state-based actions.
+                if state.is_token()
+                    && self
+                        .rules_query()
+                        .active_game()
+                        .regions
+                        .get(state.location.region)
+                        .is_some_and(|region| region.kind == ZoneKind::Hand)
+                {
+                    return None;
+                }
                 let definition = if state.representation.card_like()?.face.face_down.is_some() {
                     self.recipient_definition(viewer, *object)?
                 } else {
@@ -666,7 +682,9 @@ impl MagicEngine {
                     TargetRef::Object(object) if self.rules_query().object(*object).is_none() => {
                         None
                     }
-                    _ => Some(project_target_ref(target, projection)),
+                    TargetRef::Object(_) | TargetRef::Player(_) | TargetRef::Team(_) => {
+                        Some(project_target_ref(target, projection))
+                    }
                 })
                 .collect(),
             variables: choices
@@ -762,7 +780,25 @@ impl MagicEngine {
             {
                 Some(self.participating_players())
             }
-            _ => None,
+            InFlightStage::EntryValues(_)
+            | InFlightStage::ValueChoice { .. }
+            | InFlightStage::CoinFlipDecision { .. }
+            | InFlightStage::TriggerOrder { .. }
+            | InFlightStage::Modes { .. }
+            | InFlightStage::Variables { .. }
+            | InFlightStage::Targets { .. }
+            | InFlightStage::ObjectChoice { .. }
+            | InFlightStage::TapStateChoice { .. }
+            | InFlightStage::TextWordChoice { .. }
+            | InFlightStage::ManaAbilityChoice { .. }
+            | InFlightStage::DamageOrder { .. }
+            | InFlightStage::ReplacementChoice { .. }
+            | InFlightStage::ObjectGroupChoice { .. }
+            | InFlightStage::VentureChoice { .. }
+            | InFlightStage::ProliferateChoice { .. }
+            | InFlightStage::ComponentChoice { .. }
+            | InFlightStage::DiscardPlacementChoice { .. }
+            | InFlightStage::Payment(_) => None,
         };
         if let Some(candidates) = player_candidates {
             let authority = self.decision_authority(in_flight.decision_player)?;
@@ -929,7 +965,20 @@ impl MagicEngine {
             super::in_flight::InFlightSubject::ResolutionAbility(object) => self
                 .resolution_effect_variable(object)
                 .is_ok_and(|variable| variable.is_some()),
-            _ => false,
+            InFlightSubject::Cast(_)
+            | InFlightSubject::CastBack(_)
+            | InFlightSubject::PlayLand(_)
+            | InFlightSubject::ActivatedAbility(_)
+            | InFlightSubject::ResolutionSpell(_)
+            | InFlightSubject::ReturnEntry(_)
+            | InFlightSubject::SpecialAction(_)
+            | InFlightSubject::TurnUntap(_)
+            | InFlightSubject::CombatDamage
+            | InFlightSubject::CombatDamageAssignment
+            | InFlightSubject::CombatDeclaration
+            | InFlightSubject::TurnBoundary
+            | InFlightSubject::TriggerPlacement(_)
+            | InFlightSubject::OpeningHand => false,
         };
         (authority == viewer).then(|| VisibleVariableDecision {
             id: in_flight.decision,
@@ -969,10 +1018,7 @@ impl MagicEngine {
         };
         let authority = self.decision_authority(in_flight.decision_player)?;
         let object = in_flight.subject.object_opt();
-        let special_effect = match in_flight.subject {
-            super::in_flight::InFlightSubject::SpecialAction(effect) => Some(effect),
-            _ => None,
-        };
+        let special_effect = subject::special_action(in_flight.subject);
         let optional_resolution = object.is_some_and(|object| {
             super::optional_resolution::current_candidates(self, object).is_some()
         });
