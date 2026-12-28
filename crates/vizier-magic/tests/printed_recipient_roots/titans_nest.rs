@@ -205,12 +205,12 @@ const PLAINS: &str = "bc71ebf6-2056-41f7-be35-b2e5c34afa99";
 
 // Bind against a real recipient projection, dispatch the issued capability, and
 // submit the resulting native command. The other player may not bind it.
-fn recipient_submit(game: &mut MagicEngine, id: &mut u64, command: MagicCommand) -> MagicOutcome {
+fn recipient_submit(game: &mut MagicEngine, id: &mut u64, command: &MagicCommand) -> MagicOutcome {
     use vizier_core::{ActorId, ClientCommandId};
     use vizier_magic_wire::ViewerProjection;
     let mut projection = ViewerProjection::for_player_view(A, 7);
     let action = game
-        .player_view_action_for_command(&mut projection, A, &command)
+        .player_view_action_for_command(&mut projection, A, command)
         .expect("authority receives an action capability");
     let encoded = vizier_magic_wire::encode_recipient_action(&action);
     let decoded = vizier_magic_wire::decode_recipient_action(&encoded)
@@ -221,7 +221,7 @@ fn recipient_submit(game: &mut MagicEngine, id: &mut u64, command: MagicCommand)
         game.player_view_action_for_command(
             &mut ViewerProjection::for_player_view(B, 7),
             B,
-            &command
+            command
         )
         .is_err(),
         "opponent cannot bind the authority's action"
@@ -239,11 +239,11 @@ fn recipient_submit(game: &mut MagicEngine, id: &mut u64, command: MagicCommand)
     let (meta, bound) = game
         .player_view_dispatch(&mut projection, &action, ActorId(101), ClientCommandId(*id))
         .expect("issuing recipient dispatches its capability");
-    assert_eq!(bound, command);
+    assert_eq!(&bound, command);
     let out = game.submit(meta, bound);
     if matches!(out, MagicOutcome::Committed(_)) {
         *id += 1;
-        if matches!(&command, MagicCommand::ChoosePayment { .. }) {
+        if matches!(command, MagicCommand::ChoosePayment { .. }) {
             assert!(
                 game.player_view_dispatch(
                     &mut projection,
@@ -328,7 +328,7 @@ fn recipient_nest_mana(game: &mut MagicEngine, id: &mut u64) {
     let outcome = recipient_submit(
         game,
         id,
-        MagicCommand::ActivateManaAbility {
+        &MagicCommand::ActivateManaAbility {
             activation: ManaAbilityActivation {
                 source: nest,
                 ability_ordinal: 1,
@@ -348,7 +348,7 @@ fn recipient_nest_mana(game: &mut MagicEngine, id: &mut u64) {
     let outcome = recipient_submit(
         game,
         id,
-        MagicCommand::ChoosePayment {
+        &MagicCommand::ChoosePayment {
             decision_id: payment.id,
             decision_revision: payment.expected_revision,
             choice: ManaPaymentChoice::Pay(PaymentSelection {
@@ -383,7 +383,7 @@ fn titans_nest_recipient_capabilities_chosen_adventure_and_main_face() {
                 let outcome = recipient_submit(
                     &mut branch,
                     &mut branch_id,
-                    MagicCommand::CastSpell { object: ark },
+                    &MagicCommand::CastSpell { object: ark },
                 );
                 let MagicOutcome::SuspendedModes(modes) = outcome else {
                     panic!("face choice: {outcome:?}");
@@ -409,7 +409,7 @@ fn titans_nest_recipient_capabilities_chosen_adventure_and_main_face() {
                     );
                     continue;
                 }
-                let outcome = recipient_submit(&mut branch, &mut branch_id, choice.unwrap());
+                let outcome = recipient_submit(&mut branch, &mut branch_id, &choice.unwrap());
                 if allowed {
                     let MagicOutcome::SuspendedPayment(payment) = outcome else {
                         panic!("Adventure payment: {outcome:?}");
@@ -426,7 +426,7 @@ fn titans_nest_recipient_capabilities_chosen_adventure_and_main_face() {
                     let outcome = recipient_submit(
                         &mut branch,
                         &mut branch_id,
-                        MagicCommand::ChoosePayment {
+                        &MagicCommand::ChoosePayment {
                             decision_id: payment.id,
                             decision_revision: payment.expected_revision,
                             choice: ManaPaymentChoice::Pay(PaymentSelection {

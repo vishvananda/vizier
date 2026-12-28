@@ -162,7 +162,7 @@ fn initiative_and_monarch_retain_independent_holders() {
     apply(&mut state, plan.holder_changes);
     let mut monarch = state.active_instance().players[&PlayerId(1)].designations[0].clone();
     monarch.kind = super::super::MONARCH_DESIGNATION;
-    monarch.source = RulesSource::Rule(RuleTag(725));
+    monarch.source = RulesSource::Rule(super::RuleTag(725));
     monarch.id.0 += 10;
     let game = state.active_game_id();
     state
