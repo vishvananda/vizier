@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w56.daring_discovery_finds_a_spell_with_a_target";
+case = "Daring Discovery discovers Shock, and A casts it with player B as the target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["701.57a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9564593-b5a6-4a83-be1e-2af8caf647d7" as $discovery { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $discovery targeting $giant;
+  A choose for $discovery choice 0 = $top;
+  A choose for $top choice 0 = B;
+  A pass priority; B pass priority;
+}
