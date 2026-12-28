@@ -1454,12 +1454,6 @@ fn prepare_rare_boundary_kind(
     if matches!(kind, MagicEventKind::ObjectCounterChanged { by: None, .. }) {
         super::counter_actor::record(state, context, kind)?;
     }
-    if matches!(
-        &*kind,
-        MagicEventKind::ObjectCounterChanged { before, after, .. } if after > before
-    ) {
-        super::counter_limit::hold(state, context.queries, kind)?;
-    }
     if let MagicEventKind::ObjectCreated { object, .. } = kind {
         super::conjured_card::seal_creation(object, state.next_event);
     }
@@ -1704,6 +1698,13 @@ fn stage_boundary_events_with_buffer(
         }
         if let Some(counting) = counting.as_mut() {
             counting.apply(transaction.state(), context.queries, &mut kind)?;
+        }
+        // A limited placement also limits the number after replacements.
+        if matches!(
+            &kind,
+            MagicEventKind::ObjectCounterChanged { before, after, .. } if after > before
+        ) {
+            super::counter_limit::hold(transaction.state(), context.queries, &mut kind)?;
         }
         // The event does not keep the excess of its damage, so a watch of it
         // takes this reading of the state before the damage (rule 120.10).
