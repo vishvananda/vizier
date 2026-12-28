@@ -479,6 +479,22 @@ const fn error_code(kind: ComplianceErrorKind) -> u8 {
 #[path = "adapter_cast_payment_tests.rs"]
 mod cast_payment_tests;
 
+// Titania's Vanguard card has a published ID outside the ordinary playtest pool.
+// Ordinary cards can enter that pool as their rules gain engine support.
+#[cfg(test)]
+const VANGUARD_TITANIA: &str = "024cfe2e-d3c0-4341-bb70-67664ed1595d";
+
+#[cfg(test)]
+fn assert_unavailable_oracle_id(source: &str) {
+    assert!(crate::is_published_oracle_id(VANGUARD_TITANIA));
+    for path in [ExecutionPath::Native, ExecutionPath::PlayerView] {
+        let result = execute_source_with_path(source.as_bytes(), "unavailable", path);
+        let diagnostic = String::from_utf8_lossy(&result.output);
+        assert_eq!(result.code, 3, "{diagnostic}");
+        assert!(diagnostic.contains(VANGUARD_TITANIA), "{diagnostic}");
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::io::Cursor;
@@ -681,14 +697,7 @@ mod oracle_id_contract_tests {
             .code,
             2
         );
-        assert_eq!(
-            execute_source(
-                source("00037840-6089-42ec-8c5c-281f9f474504").as_bytes(),
-                "unavailable"
-            )
-            .code,
-            3
-        );
+        assert_unavailable_oracle_id(&source(VANGUARD_TITANIA));
         let wrong_release = source(BOLT).replace("oracle-2026-08-22", "oracle-2000-01-01");
         assert_eq!(execute_source(wrong_release.as_bytes(), "release").code, 2);
         let legacy_release = named_cast()
@@ -843,8 +852,7 @@ mod oracle_companion_contract_tests {
         assert_eq!(execute_source(invalid.as_bytes(), "malformed").code, 2);
         let unknown = v5.replace(JEGANTHA, "00000000-0000-4000-8000-000000000000");
         assert_eq!(execute_source(unknown.as_bytes(), "unknown").code, 2);
-        let missing = v5.replace(JEGANTHA, "00037840-6089-42ec-8c5c-281f9f474504");
-        assert_eq!(execute_source(missing.as_bytes(), "missing").code, 3);
+        assert_unavailable_oracle_id(&v5.replace(JEGANTHA, VANGUARD_TITANIA));
         let not_in_pool = v5.replace(
             &format!("companion = oracle \"{JEGANTHA}\""),
             &format!("companion = oracle \"{FOREST}\""),

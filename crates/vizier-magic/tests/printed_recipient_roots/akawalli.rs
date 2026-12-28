@@ -92,12 +92,17 @@ fn printed_akawalli_seven_eight_and_blocker_limit_survive_recipient_roots() {
             MagicOutcome::Committed(_)
         ));
         advance(&mut game, &mut id, StepKind::DeclareBlockers);
-        for viewer in [A, B] {
-            view_roundtrip_and_root(&game, viewer, "Akawalli", "before blockers");
-            let base = root(&game, viewer).expect("independent blocker root");
+        for viewer in [None, Some(A), Some(B)] {
+            let base = if let Some(player) = viewer {
+                view_roundtrip_and_root(&game, player, "Akawalli", "before blockers");
+                root(&game, player).expect("independent blocker root")
+            } else {
+                game.clone()
+            };
             for number in 0..=2 {
                 let mut branch = base.clone();
-                let mut action_id = 1000 + u64::from(viewer.0) * 10 + number;
+                let mut action_id =
+                    1000 + viewer.map_or(0, |player| u64::from(player.0)) * 10 + number;
                 let attacker = object_in(&branch, None, ZoneKind::Battlefield, AKAWALLI);
                 let bear = object_in(&branch, None, ZoneKind::Battlefield, BEAR);
                 let giant = object_in(&branch, None, ZoneKind::Battlefield, GIANT);

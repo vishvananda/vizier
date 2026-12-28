@@ -793,6 +793,16 @@ fn scan_programs(catalog: &DefinitionCatalog) -> u64 {
                 if *operation == StaticOperation::AttacksAlone {
                     flags |= HAS_ATTACK_REQUIREMENTS;
                 }
+                // Conditional static programs can impose the same
+                // per-attacker count limits as the direct restriction table.
+                // Their condition is checked later when a declaration is made.
+                if matches!(
+                    operation,
+                    StaticOperation::CantBeBlockedByMoreThanOne
+                        | StaticOperation::CantBeBlockedExceptByThreeOrMore
+                ) {
+                    flags |= HAS_BLOCKER_COUNT_RULES;
+                }
                 if matches!(
                     operation,
                     StaticOperation::MustBeBlockedIfAble
