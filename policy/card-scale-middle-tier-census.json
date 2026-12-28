@@ -759,7 +759,7 @@
       "oracle_id": "4f60c0f4-b3c3-503c-9777-437d4fc5a000"
     }
   ],
-  "card_count": 30644,
+  "card_count": 30657,
   "cards": [
     {
       "ability_ast": [
@@ -17150,6 +17150,17 @@
       "effect_spec": [],
       "name": "Meteorite",
       "oracle_id": "0c3c3bcc-d485-4a01-92fe-8bf29c0fc926"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "CreateDelayedTriggeredAbility"
+      ],
+      "effect_spec": [],
+      "name": "Yathan Roadwatcher",
+      "oracle_id": "0c3d86b6-5dcd-4016-9b4a-d4f66b1e963f"
     },
     {
       "ability_ast": [
@@ -44913,6 +44924,22 @@
     },
     {
       "ability_ast": [
+        "ActivatedEffects",
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "AttachObjects",
+        "AttachSourceToTarget"
+      ],
+      "effect_spec": [
+        "AttachSourceToTarget"
+      ],
+      "name": "Sword of the Meek",
+      "oracle_id": "215c287d-56a5-46da-b49e-8524b6d320a4"
+    },
+    {
+      "ability_ast": [
         "TriggeredEffects"
       ],
       "action_kind": [],
@@ -53717,6 +53744,16 @@
         "ActivatedEffects",
         "TriggeredEffects"
       ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Chandra, Fire Artisan",
+      "oracle_id": "2867d539-6a63-4fae-aae2-a7fdd4dd9f28"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects",
+        "TriggeredEffects"
+      ],
       "action_kind": [
         "Connive",
         "CreateContinuousEffect"
@@ -54751,6 +54788,18 @@
       "effect_spec": [],
       "name": "Deadly Designs",
       "oracle_id": "293c6f8f-9e6b-4267-a15d-1d5ce95fb5b4"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect",
+        "CreateDelayedTriggeredAbility"
+      ],
+      "effect_spec": [],
+      "name": "Wick's Patrol",
+      "oracle_id": "29423a9a-31a6-4605-8b49-a75895038a3a"
     },
     {
       "ability_ast": [
@@ -105029,6 +105078,20 @@
     },
     {
       "ability_ast": [
+        "ActivatedEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect",
+        "CreateDelayedTriggeredAbility",
+        "DrawThenDiscardChosen"
+      ],
+      "effect_spec": [],
+      "name": "The Royal Scions",
+      "oracle_id": "4ecde8d1-e4ec-4bd9-8a80-49885b032557"
+    },
+    {
+      "ability_ast": [
         "TriggeredEffects"
       ],
       "action_kind": [
@@ -110157,6 +110220,18 @@
     },
     {
       "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "BindLibrarySelection",
+        "ShuffleLibrary"
+      ],
+      "effect_spec": [],
+      "name": "Sylvan Primordial",
+      "oracle_id": "52b88034-bf0f-4d29-b776-40ce421f1107"
+    },
+    {
+      "ability_ast": [
         "ActivatedEffects"
       ],
       "action_kind": [],
@@ -114067,6 +114142,17 @@
       ],
       "name": "Alpine Guide",
       "oracle_id": "55b12241-2495-45e6-b618-3746d5521291"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect"
+      ],
+      "effect_spec": [],
+      "name": "Bitterblade Warrior",
+      "oracle_id": "55b308b2-6e5b-438e-afee-d9b7d4960322"
     },
     {
       "ability_ast": [
@@ -122393,6 +122479,18 @@
       "effect_spec": [],
       "name": "Fire Imp",
       "oracle_id": "5bd806e7-3f9b-4bb4-9708-f87a578f531e"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "AddTurnPhases",
+        "SetObjectTapped"
+      ],
+      "effect_spec": [],
+      "name": "Akki Battle Squad",
+      "oracle_id": "5bd81d2f-46a1-4536-92e7-28c7e1892735"
     },
     {
       "ability_ast": [
@@ -133907,6 +134005,15 @@
       "effect_spec": [],
       "name": "Mausoleum Guard",
       "oracle_id": "64f3af46-f8ab-4ba4-9dff-7412cefb4eea"
+    },
+    {
+      "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Timely Reinforcements",
+      "oracle_id": "64f4f0ed-e924-459e-86a4-8202fae6ef3e"
     },
     {
       "ability_ast": [
@@ -147265,6 +147372,19 @@
       "effect_spec": [],
       "name": "Needlethorn Drake",
       "oracle_id": "6edacc06-9523-4ccf-a4c2-2ac4af386b8a"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "BindLibrarySelection",
+        "DestroyObjects",
+        "ShuffleLibrary"
+      ],
+      "effect_spec": [],
+      "name": "White Orchid Phantom",
+      "oracle_id": "6edd2a36-3d65-4bf9-bd82-b6d03a7e8fea"
     },
     {
       "ability_ast": [
@@ -161813,6 +161933,18 @@
       ],
       "name": "Hivis of the Scale",
       "oracle_id": "797adc7e-03a9-4221-bdaf-4c46dcb95701"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "BecomeMonarch",
+        "ProduceColoredMana"
+      ],
+      "effect_spec": [],
+      "name": "Regal Behemoth",
+      "oracle_id": "797c2b1c-c373-4735-b397-f561559c7c61"
     },
     {
       "ability_ast": [
@@ -181236,6 +181368,20 @@
       "effect_spec": [],
       "name": "Barad-d\u00fbr",
       "oracle_id": "88159872-d37d-4847-b048-e4a9af6437bd"
+    },
+    {
+      "ability_ast": [
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "MayMoveObject"
+      ],
+      "effect_spec": [
+        "StaticGrantAbility"
+      ],
+      "name": "Kodama of the Center Tree",
+      "oracle_id": "88188cc1-3211-4bf8-a591-613b66192695"
     },
     {
       "ability_ast": [
@@ -297604,6 +297750,17 @@
       "oracle_id": "df7397b6-9a37-4012-8677-ae8e3b7c4bc3"
     },
     {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "DestroyObjects"
+      ],
+      "effect_spec": [],
+      "name": "Faller's Faithful",
+      "oracle_id": "df7500e8-76b4-49b3-a427-9a28ffa14637"
+    },
+    {
       "ability_ast": [],
       "action_kind": [],
       "effect_spec": [],
@@ -342027,6 +342184,6 @@
       "oracle_id": "ffff90c3-63c4-4dee-a21d-6b2b113f4f80"
     }
   ],
-  "input_fingerprint": "6eb449210e2bea23e73a64c4896a435c21e6aad3bc56f5d4e9711387d4592c38",
+  "input_fingerprint": "f6c7b9a9c648cfd63ed960ee25850a3e489a360e2e1b43c21a9df0e9991008d4",
   "schema_version": 2
 }

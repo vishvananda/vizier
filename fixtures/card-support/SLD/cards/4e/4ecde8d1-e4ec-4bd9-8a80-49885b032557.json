@@ -6,7 +6,23 @@
     "1600"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.planeswalker.last_counter_held_control"
+  ],
+  "set_cases": [
+    "set.ELD.the-royal-scions-combat",
+    "set.ELD.the-royal-scions-combat-control",
+    "set.ELD.the-royal-scions-expires",
+    "set.ELD.the-royal-scions-loot-discard-drawn",
+    "set.ELD.the-royal-scions-loot-keep-drawn",
+    "set.ELD.the-royal-scions-noncreature-illegal",
+    "set.ELD.the-royal-scions-opponent-turn-illegal",
+    "set.ELD.the-royal-scions-trample-expires",
+    "set.ELD.the-royal-scions-twice-illegal",
+    "set.ELD.the-royal-scions-ultimate-response",
+    "set.ELD.the-royal-scions-ultimate-target-lost",
+    "set.ELD.the-royal-scions-ultimate-too-few"
+  ]
 }
