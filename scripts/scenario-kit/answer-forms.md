@@ -1545,8 +1545,21 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **Damage that a shield of a fixed size prevents** (*Remedy* with two attackers): `A choose for $card choice 0 = 1;` or `= 2;` directly before the damage. Beside *Furnace of Rath*, `A choose for $furnace choice 0 = 1;` prevents first and `= 2;` doubles first.
 - *Arena* with three players: `A activate $card ability printed 1 hold targeting $x; A choose for $card choice 0 = C; C choose for $card choice 0 = $y;`. With one opponent who has a creature, A is not asked.
 - *The Tale of Tamiyo*, last chapter: `A choose for $card choice 0 = $created_copy_1;`, then X, the targets and `A payment auto;` on `$created_copy_1`.
-- New targets for a copy with two targets, or *Redirect* on such a spell: one list, `A choose for $card choice 0 = [$x, B];`.
+- New targets for a copy, or *Redirect*: targets of **one** group are one list, `A choose for $card choice 0 = [$x, B];`. A spell with two groups (*Arc Trail*) takes two lines, `choice 0 = $x;` and `choice 1 = $y;`, and the list is refused.
 - A card name with spaces needs quotes, `choice 0 = "Lightning Bolt";`. A split card is named by one half, `choice 0 = Cut;`. *Time Lord* as a creature type needs quotes as well.
 - *Plague Boiler*, *Jinxed Choker*: `A choose for $card choice 0 = 1;` puts a counter on it, `= 2;` removes one.
 - **Emerge that another permanent gives** (*Herigast, Erupting Nullkite*): `A cast $card choosing { mode_group 1 = [mode 2]; sacrifice = $x; };`, and `mode 1` is the mana cost.
 - A permanent of the state block without `controlled_since` is not summoning sick. Cast it when the sickness matters.
+- **Two effects for one event, the forms**: counters and draws take the source of the effect that is applied first, `A choose for $season choice 0 = true;`. Tapped or untapped for a land: `A choose for $land choice 0 = 1;` is untapped, `= 2;` tapped. A card that its own text would shuffle away beside *Rest in Peace*: `A choose for $colossus choice 0 = true;` shuffles it, `A choose for $peace choice 0 = true;` exiles it.
+- Two "you would lose the game" effects: `A choose for $x choice 0 = ordered [2, 1];`, one number for each effect. *Lich's Mirror* asks for the order of the cards that go into the library, `= ordered [...]` with every card.
+- *Fiend Hunter*: first the target, `A choose for $hunter choice 0 = $x;`, then, when the trigger resolves, `= true;`.
+- **Splice with a cost that is not mana**: `A begin_cast $spell; A payment splice $card; A choose for $spell choice 0 = $target; A choose for $spell choice 0 = [$x, $y]; A payment auto;`.
+- A discard as a cost that is chosen later is a list with one card, `A choose for $q choice 0 = [$x];`. *Wrench Mind*: `B choose for $spell choice 0 = false;`, then `B choose for $spell choice 0 = $h;` for each card. *Mind Rot* with one card in the hand: `= [$h];`.
+- **A blocker of two attackers** deals its damage in its own line after the lines of the attackers: `B assign combat_damage from $y = [$x: 1, $z: 1];`.
+- Dredge while a spell resolves: `A choose for $loam choice 0 = true;` after the cast.
+- *Pyromancer's Goggles*: `A choose for $created_ability_1 choice 0 = B;` directly after the cast gives the copy its target.
+- *The Ever-Changing 'Dane*: `A activate $x ability printed 1 choosing { sacrifice = $y; };`.
+- **A Pact that cannot be paid**: with no mana and no land the trigger asks nothing, and the player loses. With lands the answer is `A payment cancel;`.
+- **After a player has lost through a trigger** the only fact is `result.B = win;`.
+- *Dark Impostor* and other cards that gain abilities: the gained abilities are counted after the printed ones, `A activate $x ability printed 5;` is the third ability of the first exiled card.
+- **A land with two effects that change its mana** (*Naked Singularity* and *Infernal Darkness*): `A activate $land ability printed 1 producing red;`. Without `producing` the answer is `mana_source_unavailable`.
