@@ -2,6 +2,12 @@
 
 Status: active
 
+The class scheduler and `card_class_*` generator named in the historical
+migration below have retired. Current work authors and reviews instance
+bindings against the pinned source, prepares their manifests with
+`scripts/card_template_instances.py`, and runs the expanded cases through
+both compliance boundaries.
+
 Owner decision, 2026-10-14: a class template is part of the compliance test
 interface. A foundation case declares itself a template, a card cites the
 template with its bindings, and the runner executes that instance from the
@@ -125,21 +131,9 @@ the pipeline writes. The index generator derives each set's manifest from the
 set's own records into the prepared corpus, as it derives the coverage ledgers
 (`scripts/card_template_instances.py`); the manifests are never committed,
 because a shared per-set file written by parallel class packets would conflict
-at every merge. The game's binder (Magic: `card_class_cases.bind` over the
-class matcher in `card_class_shapes`) reads each declared parameter by name
-from the card's printed face when it admits a card: `power` and `toughness`
-(`none` without printed stats), `rampage`, `colors`, `supertypes` (`none` when
-the card prints none), `card_types` and `subtypes` (Changeling lists every
-creature type), `pool` (the convoke template's missing-symbol pool, a cast
-shape's printed cost, or an activated shape's cost paid once per activation
-the template makes), `position` (the unit's place on the face), `color` (the
-mana a tap-mana unit adds) and the unit's `power_change`, `toughness_change`
-and `amount`. A parameter it cannot read, or whose fact has another type than
-the default, refuses the card, and so does an instance that does not expand to
-exactly the case the derivation (`SHAPE_CASES`, `characteristics`, the numeric
-checks) renders, apart from its tag: the derivation stays as the independent
-second reading of what the template must say. `card_class_cases.py check`
-recomputes every listed instance and refuses drift; `refresh` rewrites it.
+at every merge. Compare each binding against the card's pinned printed face
+and the template's declared parameter type. Verify it independently and run
+the expanded case. The retired class binder no longer checks bindings.
 
 ### The runner executes instances
 
@@ -167,7 +161,7 @@ those lines. A record lists the characteristics instance like any other.
 | --- | --- |
 | Base compliance grammar (`vizier-compliance-core`, runner `syntax.py`, `check_format.py`) | `compliance = 4`, local or catalog defaults, typed parameters and placeholders, and valid and invalid vectors in both languages |
 | Runner (`compliance/runner`) | Instance manifests, expansion into `Case`, selection, `check` validation of bindings through the game binder |
-| Magic binder (`scripts/card_class_*`) | Writes and verifies instance manifests instead of case files; its numeric rewrites become placeholders in the templates |
+| Instance preparation (`scripts/card_template_instances.py`) | Derives manifests from reviewed support records for the runner to expand |
 | Foundation templates | Gain `template` blocks and placeholders saying what the rewrites `SHAPE_CASES`, `rampage_check`, `convoke_case`, `player_damage_check` and `life_gain_check` derive; two printed-face templates replace `characteristics()`'s generated text |
 | Evidence and indexes | Accept instance ids; card coverage counts instances by their template's `covers` |
 

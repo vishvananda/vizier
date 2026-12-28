@@ -492,16 +492,13 @@ These rules stay in force:
 - the work, memory and latency budgets of
   [spec §12](spec.md#12-execution-modes-budgets-and-performance).
 
-The gates enforce the superseded rules today. Change them before the
-first reset packet: the serialized-boundary obligations in
-[`policy/serialized-boundaries.json`](../policy/serialized-boundaries.json),
-the byte-identical and hash-adapter acceptance of the
-[migration lane](migration-lane.md), and the hash rows of
-`policy/card-scale-behavior.json`. The
-[card editor](agents/card-worker.md) and
-[integrator](agents/integrator.md) pages restate what the gates enforce,
-including the shared-owner rule for `EffectPrimitive`. Update them in the
-same change as the gates.
+The packet scheduler and its admission gates have retired. Review each
+changed boundary against [serialized boundary admission](serialized-boundary-admission.md),
+the reset rules above and the compatibility ledgers. The active repository
+verifier checks ledger consistency. Inspect the actual changes and run
+the affected codec, replay and recipient tests. The
+[card implementation rules](agents/card-worker.md) retain the shared-owner
+and PlayerView requirements.
 
 ## Acceptance
 

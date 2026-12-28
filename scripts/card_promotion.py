@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Promote card-support shards from cases proved by the focused card gate."""
+"""Promote card-support shards from explicitly supplied passing case evidence."""
 
 from __future__ import annotations
 
