@@ -104,3 +104,6 @@ mod fallers_faithful;
 
 #[path = "printed_recipient_roots/orchid.rs"]
 mod orchid;
+
+#[path = "printed_recipient_roots/roadwatcher.rs"]
+mod roadwatcher;
