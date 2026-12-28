@@ -5,8 +5,15 @@
   "collector_numbers": [
     "71"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed_token_owners.source_taps",
+    "foundation.player_acts.duelist_draws_for_two_counters"
+  ],
+  "set_cases": [
+    "set.MSH.rewrite-history",
+    "set.MSH.rewrite-history-fourth",
+    "set.MSH.rewrite-history-opponents"
+  ]
 }

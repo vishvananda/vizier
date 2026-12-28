@@ -5,8 +5,19 @@
   "collector_numbers": [
     "240"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.event_triggers.one_trigger_for_each_player"
+  ],
+  "set_cases": [
+    "set.SOC.conspiracy-theorist",
+    "set.SOC.conspiracy-theorist-attack",
+    "set.SOC.conspiracy-theorist-declined",
+    "set.SOC.conspiracy-theorist-land",
+    "set.SOC.conspiracy-theorist-next-turn",
+    "set.SOC.conspiracy-theorist-one-of-two",
+    "set.SOC.conspiracy-theorist-other-card"
+  ]
 }

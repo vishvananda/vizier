@@ -6,8 +6,15 @@
     "1",
     "27"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created.tapped_trigger_once_each_turn",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.REX.don-t-move",
+    "set.REX.don-t-move-enters-tapped",
+    "set.REX.don-t-move-next-turn"
+  ]
 }

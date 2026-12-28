@@ -5,8 +5,18 @@
   "collector_numbers": [
     "325"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.targeted-spell-copy.twincast-opponents-spell"
+  ],
+  "set_cases": [
+    "set.ELD.banish-into-fable",
+    "set.ELD.banish-into-fable-artifact-only",
+    "set.ELD.banish-into-fable-countered",
+    "set.ELD.banish-into-fable-enchantment-only",
+    "set.ELD.banish-into-fable-flashback",
+    "set.ELD.banish-into-fable-one-permanent"
+  ]
 }

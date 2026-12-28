@@ -5,8 +5,22 @@
   "collector_numbers": [
     "30"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.source-pump.expires",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.JMP.neyith-of-the-dire-hunt",
+    "set.JMP.neyith-of-the-dire-hunt-blocked",
+    "set.JMP.neyith-of-the-dire-hunt-declined",
+    "set.JMP.neyith-of-the-dire-hunt-doubled",
+    "set.JMP.neyith-of-the-dire-hunt-fight-then-block",
+    "set.JMP.neyith-of-the-dire-hunt-must-block",
+    "set.JMP.neyith-of-the-dire-hunt-opponents-fight",
+    "set.JMP.neyith-of-the-dire-hunt-two-blocked",
+    "set.JMP.neyith-of-the-dire-hunt-two-fight",
+    "set.JMP.neyith-of-the-dire-hunt-unblocked"
+  ]
 }

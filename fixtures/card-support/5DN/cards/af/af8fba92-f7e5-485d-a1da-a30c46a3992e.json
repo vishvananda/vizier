@@ -5,8 +5,17 @@
   "collector_numbers": [
     "28"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.enchant_creature_pump",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.5DN.disruption-aura-color-control",
+    "set.5DN.disruption-aura-decline",
+    "set.5DN.disruption-aura-paid",
+    "set.5DN.disruption-aura-wrong-color",
+    "set.5DN.disruption-aura-zero-x"
+  ]
 }

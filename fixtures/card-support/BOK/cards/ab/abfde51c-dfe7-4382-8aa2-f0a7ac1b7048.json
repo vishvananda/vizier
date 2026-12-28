@@ -5,8 +5,17 @@
   "collector_numbers": [
     "59"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.attached_tapped.untapped",
+    "foundation.combat.static_unblockable_rejects_block"
+  ],
+  "set_cases": [
+    "set.BOK.veil-of-secrecy",
+    "set.BOK.veil-of-secrecy-blocked",
+    "set.BOK.veil-of-secrecy-shroud",
+    "set.BOK.veil-of-secrecy-spliced",
+    "set.BOK.veil-of-secrecy-spliced-target-dies"
+  ]
 }

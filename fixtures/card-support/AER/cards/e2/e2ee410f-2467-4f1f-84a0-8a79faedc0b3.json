@@ -5,8 +5,17 @@
   "collector_numbers": [
     "153"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.crew_repeated_animation_expires",
+    "foundation.perms53.dash_cost_less"
+  ],
+  "set_cases": [
+    "set.AER.heart-of-kiran",
+    "set.AER.heart-of-kiran-blocked",
+    "set.AER.heart-of-kiran-crew-bear",
+    "set.AER.heart-of-kiran-crew-giant",
+    "set.AER.heart-of-kiran-ground-blocker"
+  ]
 }

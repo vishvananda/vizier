@@ -5,8 +5,15 @@
   "collector_numbers": [
     "22"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.life.bolt_damages_player",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.BRC.the-brothers-war",
+    "set.BRC.the-brothers-war-damage",
+    "set.BRC.the-brothers-war-powerstones"
+  ]
 }

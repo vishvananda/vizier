@@ -77,6 +77,7 @@ foundation.casting.enchant_creature_pump	abilities:Enchant	yes	$host.power = 3 n
 foundation.casting.flashback_additional_discard	abilities:AdditionalCost	yes	$discard.zone = A.graveyard needs the discard cost.
 foundation.casting.flashback_variable_damage	ability:Permission	yes	Flashback allows graveyard cast; B.life 18 and exile.
 foundation.casting.freerunning_wrong_type	abilities:WithReminder	weak	Illegal cast also refused if freerunning were ignored entirely.
+foundation.casting.graveyard_land_basic	changes:PlayPermission	yes	A could not legally play the Forest from the graveyard.
 foundation.casting.madness_repeated_casts	condition:PlayerIsActive	weak	Scepter is only activated on own turn; no activation is refused.
 foundation.casting.paid_flash_sorcery	ability:Flash	yes	Casting Rout in upkeep is impossible without flash.
 foundation.casting.paid_flash_underpayment	ability:Flash	weak	Sorcery in an opponent's upkeep is refused even without flash.
@@ -349,6 +350,7 @@ foundation.effects.temporary_control_activated	changes:GrantKeyword	yes	Attack b
 foundation.effects.temporary_control_activated	changes:Haste	yes	Attack by the newly controlled creature needs haste.
 foundation.effects.temporary_control_scry	changes:SetController	yes	$target.controller = A.
 foundation.effects.transmute_wrong_value	keyword:Transmute	weak	Without transmute, the activation would be refused also.
+foundation.effects.umbra_armor_artifact_creature	keyword:UmbraArmor	yes	Smelt would destroy Ornithopter instead of leaving it on the battlefield.
 foundation.effects.zone_trigger_departure_uses_lki_controller	event:ZoneChange	yes	B.life = 18 would stay 20.
 foundation.emerge.generic	keyword:Emerge	yes	Emerge mode with $fodder sacrificed; $fodder.zone = A.graveyard
 foundation.emerge.requires_color	condition:ObjectMatches	no	Refused for lacking white mana; the condition is never evaluated.
@@ -519,6 +521,7 @@ foundation.life_amount.target	event:GainsLife	yes	B.life = 13 needs the life-gai
 foundation.life_amount.two_grants	event:GainsLife	yes	$source.counter["+1/+1"] = 14 needs both life-gain triggers.
 foundation.life_gain_source_counter.source_removed	event:GainsLife	weak	Source dies first; facts match if it never triggered.
 foundation.life_gain_source_counter.source_removed	operation:PutCounters	weak	Only absence: source dies before counter; power 2 either way
+foundation.living_weapon.entry	keyword:LivingWeapon	yes	Casting Flayer Husk would not create and equip a surviving 1/1 Germ.
 foundation.living_weapon.other_entry	operation:Attach	no	Living weapon never triggers and no equip happens; nothing is attached.
 foundation.loop_decisions.replaced_draw_waits_in_loop	keyword:Dredge	yes	Thug returns to hand and four cards mill.
 foundation.loops48.once_each_turn_copy_taken_once	body:Program	yes	The choice for $donal exists only when the body runs.
@@ -624,6 +627,7 @@ foundation.play_cards.mana_value_bound_two_attackers	operation:PlayCards	yes	Per
 foundation.play_permission.graveyard_land_other_type	changes:PlayerRule	weak	Mountain from graveyard is illegal even without Titania's permission.
 foundation.play_rules.lifted_loyalty_timing	abilities:AbilityOf	yes	Activating on opponent's turn would otherwise be impossible.
 foundation.player_acts.duelist_draws_for_two_counters	event:Batch	yes	$drawn.zone = A.hand with stack empty needs one trigger.
+foundation.player_batches.angels_for_each_target_also_an_indestructible_one	instructions:ForEachObject	yes	B must receive two Angels, including one for the indestructible Myr.
 foundation.player_batches.effect_blocks_the_unblocked_attacker	abilities:Require	weak	Cast restriction is satisfied; nothing is refused.
 foundation.player_batches.effect_blocks_the_unblocked_attacker	abilities:Window	weak	Cast inside the window; nothing is refused.
 foundation.player_batches.effect_blocks_the_unblocked_attacker	action:BecomeBlocked	yes	B.life = 20 needs Mystic to become blocked.

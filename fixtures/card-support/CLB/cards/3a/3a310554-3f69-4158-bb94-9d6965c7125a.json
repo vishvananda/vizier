@@ -6,8 +6,18 @@
     "285",
     "363"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.planeswalker.last_counter_held_control",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.CLB.minsc-boo-timeless-heroes",
+    "set.CLB.minsc-boo-timeless-heroes-declined",
+    "set.CLB.minsc-boo-timeless-heroes-hamster",
+    "set.CLB.minsc-boo-timeless-heroes-no-target",
+    "set.CLB.minsc-boo-timeless-heroes-plain-target",
+    "set.CLB.minsc-boo-timeless-heroes-sacrifice"
+  ]
 }

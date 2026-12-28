@@ -5,8 +5,23 @@
   "collector_numbers": [
     "160"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.TMT.the-neutrinos",
+    "set.TMT.the-neutrinos-cast",
+    "set.TMT.the-neutrinos-ground-block",
+    "set.TMT.the-neutrinos-ground-block-bear",
+    "set.TMT.the-neutrinos-none",
+    "set.TMT.the-neutrinos-other-player",
+    "set.TMT.the-neutrinos-own",
+    "set.TMT.the-neutrinos-taken",
+    "set.TMT.the-neutrinos-theirs",
+    "set.TMT.the-neutrinos-third",
+    "set.TMT.the-neutrinos-token"
+  ]
 }

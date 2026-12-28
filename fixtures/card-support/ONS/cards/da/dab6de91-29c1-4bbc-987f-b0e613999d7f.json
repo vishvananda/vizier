@@ -5,8 +5,17 @@
   "collector_numbers": [
     "180"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.acts34.other_than_wall_choice",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.ONS.walking-desecration",
+    "set.ONS.walking-desecration-held",
+    "set.ONS.walking-desecration-later",
+    "set.ONS.walking-desecration-later-held",
+    "set.ONS.walking-desecration-tapped"
+  ]
 }

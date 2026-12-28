@@ -6,8 +6,14 @@
     "207",
     "416"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.reflexive.discarded_nonland_card_deals_its_mana_value"
+  ],
+  "set_cases": [
+    "set.MKM.ill-timed-explosion",
+    "set.MKM.ill-timed-explosion-declined"
+  ]
 }

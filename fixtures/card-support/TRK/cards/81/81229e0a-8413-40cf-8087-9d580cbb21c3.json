@@ -5,8 +5,15 @@
   "collector_numbers": [
     "199"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.zone_choice.mill_return"
+  ],
+  "set_cases": [
+    "set.TRK.first-contact",
+    "set.TRK.first-contact-earlier-turn",
+    "set.TRK.first-contact-second-spell"
+  ]
 }
