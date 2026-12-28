@@ -231,7 +231,7 @@ impl MagicState {
         }
     }
 
-    #[cfg(all(test, feature = "performance-harness"))]
+    #[cfg(all(any(test, feature = "test-support"), feature = "performance-harness"))]
     pub fn omit_static_contribution_sources_for_test(
         &mut self,
         scope: StaticContributionSourceScope,

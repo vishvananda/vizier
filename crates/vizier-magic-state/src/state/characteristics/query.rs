@@ -144,7 +144,7 @@ impl<'a> CharacteristicQuery<'a> {
         )
     }
 
-    #[cfg(all(test, feature = "performance-harness"))]
+    #[cfg(all(any(test, feature = "test-support"), feature = "performance-harness"))]
     pub fn corrupt_condition_for_test(&mut self) {
         let (_, value) = self
             .conditions

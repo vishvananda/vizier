@@ -62,7 +62,7 @@ impl SourceCandidates {
         candidates
     }
 
-    #[cfg(all(test, feature = "performance-harness"))]
+    #[cfg(all(any(test, feature = "test-support"), feature = "performance-harness"))]
     pub(super) fn clear(&mut self) {
         self.all.clear();
         self.external.clear();
@@ -193,7 +193,7 @@ impl MagicState {
         })
     }
 
-    #[cfg(all(test, feature = "performance-harness"))]
+    #[cfg(all(any(test, feature = "test-support"), feature = "performance-harness"))]
     pub fn use_full_static_source_scan_for_test(&mut self) {
         let game = self.active_game_id();
         let all_objects = self.objects_in_game(game).map(|(id, _)| id).collect();
