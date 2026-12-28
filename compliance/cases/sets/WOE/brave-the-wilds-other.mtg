@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.WOE.brave-the-wilds-other";
+case = "An enchantment and a creature token can each be sacrificed for bargain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Brave the Wilds"];
+covers = ["702.166a", "205.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "49d189dd-9ce7-434f-931b-7110cd5255e7" as $card { owner = A; zone = hand; }
+  card oracle "49d189dd-9ce7-434f-931b-7110cd5255e7" as $second { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $y; }
+}
+
+actions {
+  A cast $alarm;
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$mine]; sacrifice = $seal; };
+  A cast $second choosing { mode_group 1 = [mode 2]; target_group 1 = [$isle]; sacrifice = $created_token_1; };
+}

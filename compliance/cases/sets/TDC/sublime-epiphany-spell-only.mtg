@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TDC.sublime-epiphany-spell-only";
+case = "The first mode counters the spell and leaves the ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Sublime Epiphany"];
+covers = ["701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = { red: 1 };
+  card oracle "56148ae7-a9df-4771-8d53-d9ffb815c884" as $card { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  B activate $seal ability printed 1 targeting A hold;
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [$bolt]; };
+}

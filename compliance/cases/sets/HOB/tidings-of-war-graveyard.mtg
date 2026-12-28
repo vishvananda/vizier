@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.HOB.tidings-of-war-graveyard";
+case = "Cast from the graveyard for the flashback cost it amasses Goblins three instead and is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Tidings of War"];
+covers = ["702.34a", "701.47a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "5753f4d6-08d0-4e12-85c5-875ee6441626" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+}

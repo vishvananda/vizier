@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.HOB.tidings-of-war";
+case = "Tidings of War amasses Goblins one from the hand and three by flashback, then is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Tidings of War"];
+covers = ["701.47a", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "5753f4d6-08d0-4e12-85c5-875ee6441626" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $card;
+  A choose for $card choice 0 = $created_token_1;
+}

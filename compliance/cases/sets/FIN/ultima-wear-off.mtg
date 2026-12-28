@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FIN.ultima-wear-off";
+case = "A plus three until end of turn ends on an indestructible creature that survives";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Ultima"];
+covers = ["724.1d", "514.2", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { white: 2, colorless: 3, green: 1 };
+  card oracle "c9a45c28-826e-4e6e-8adc-1368ea1af11a" as $card { owner = A; zone = hand;  }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand;  }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $myr { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $growth targeting $myr;
+  A cast $card;
+}

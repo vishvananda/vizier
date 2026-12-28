@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FDN.time-stop-end-step";
+case = "The end step is skipped, so its triggered ability does not happen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Time Stop"];
+covers = ["724.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "55bc6a7e-2356-48f0-a93a-8bf19044ee4b" as $card { owner = A; zone = hand; }
+  card oracle "3fe1530d-bcf2-440b-a905-5a2216daa7eb" as $rent { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $card;
+}

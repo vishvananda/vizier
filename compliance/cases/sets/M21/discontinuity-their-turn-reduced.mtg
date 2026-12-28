@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M21.discontinuity-their-turn-reduced";
+case = "In the turn of the opponent two mana do not pay for it, cannot pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Discontinuity"];
+covers = ["601.2f", "118.7"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "5cfd73ab-8509-4e4b-9704-68d8dad3b301" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bl; }
+}
+
+actions {
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $card;
+}

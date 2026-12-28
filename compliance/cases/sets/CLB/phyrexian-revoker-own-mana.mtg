@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CLB.phyrexian-revoker-own-mana";
+case = "The mana ability of an own source with the chosen name cannot be activated either";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Phyrexian Revoker"];
+covers = ["602.5", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "786b3657-b595-4b38-83f2-d40915e51e2b" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = "Sol Ring";
+  A activate $ring ability printed 1;
+}

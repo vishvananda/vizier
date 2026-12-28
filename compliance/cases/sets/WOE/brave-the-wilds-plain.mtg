@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WOE.brave-the-wilds-plain";
+case = "Not bargained it animates nothing, and a library without a basic land card gives nothing but a shuffle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Brave the Wilds"];
+covers = ["702.166d", "701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "49d189dd-9ce7-434f-931b-7110cd5255e7" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cub; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+}

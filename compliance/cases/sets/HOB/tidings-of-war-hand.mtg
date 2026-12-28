@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.HOB.tidings-of-war-hand";
+case = "Cast from the hand it amasses Goblins one and goes to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Tidings of War"];
+covers = ["701.47a", "608.2n"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "5753f4d6-08d0-4e12-85c5-875ee6441626" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

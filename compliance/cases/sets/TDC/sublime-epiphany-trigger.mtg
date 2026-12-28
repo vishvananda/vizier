@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TDC.sublime-epiphany-trigger";
+case = "The second mode counters the enters trigger of Koala-Sheep, so no life is gained";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Sublime Epiphany"];
+covers = ["113.3c", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = { white: 1, colorless: 2 };
+  card oracle "56148ae7-a9df-4771-8d53-d9ffb815c884" as $card { owner = A; zone = hand; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $koala { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $koala hold;
+  B pass priority; A pass priority;
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$created_ability_1]; };
+}

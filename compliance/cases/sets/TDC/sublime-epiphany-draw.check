@@ -1,0 +1,8 @@
+legal;
+B.cards_drawn = 1;
+A.cards_drawn = 0;
+$top.zone = B.hand;
+$under.zone = B.library;
+$card.zone = A.graveyard;
+$theirs.zone = battlefield;
+stack.objects = [];

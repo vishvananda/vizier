@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CNS.deathrender-exiled";
+case = "An equipped creature that is exiled does not die and nothing is asked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Deathrender"];
+covers = ["603.6c", "700.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = { white: 1 };
+  card oracle "05ac6e5c-b773-45ed-9c74-3cd4b05bc287" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = hand; }
+  card oracle "b1544f21-7e98-461b-aed5-e748b0168c52" as $swords { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bear;
+  A pass priority;
+  B cast $swords targeting $bear;
+  A pass priority;
+  B pass priority;
+}

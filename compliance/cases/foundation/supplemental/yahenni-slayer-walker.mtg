@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.supplemental.yahenni_slayer_walker";
+case = "Attacking a planeswalker of a player with less life does not count beside an attacked player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Yahenni, Slayer"];
+covers = ["508.1a", "603.2"];
+
+state {
+  player A { life = 10; }
+  player B { life = 20; }
+  player C { life = 10; }
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "8bf954ad-c855-48b2-bbf7-63b45e7d2bc3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"time": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 5}; }
+}
+
+actions {
+  B attack [$b1 -> $jace, $b2 -> C] at A hold;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  A choose for $card choice 0 = [$card];
+}
