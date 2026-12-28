@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.GTC.sylvan-primordial-two-same-opponent";
+case = "Two permanents of one opponent cannot fill that opponent target group";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Sylvan Primordial"];
+covers = ["603.6a", "115.1d", "701.8a", "701.23a", "701.24a"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = {};
+  mana C = {};
+  card oracle "52b88034-bf0f-4d29-b776-40ce421f1107" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c { owner = C; controller = C; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $basic { owner = A; zone = library; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$b1, $b2];
+}

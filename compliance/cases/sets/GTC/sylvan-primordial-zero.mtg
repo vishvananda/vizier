@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.GTC.sylvan-primordial-zero";
+case = "The controller may choose no Forests even after destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Sylvan Primordial"];
+covers = ["603.6a", "115.1d", "701.8a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "52b88034-bf0f-4d29-b776-40ce421f1107" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $basic { owner = A; zone = library; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor { owner = A; zone = library; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$target];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [];
+}

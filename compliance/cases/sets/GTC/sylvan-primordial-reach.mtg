@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.GTC.sylvan-primordial-reach";
+case = "Reach permits Sylvan Primordial to block a flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Sylvan Primordial"];
+covers = ["509.1b", "702.9b", "702.17b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "52b88034-bf0f-4d29-b776-40ce421f1107" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$flyer] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $flyer];
+}

@@ -125,3 +125,6 @@ mod wicks_patrol;
 
 #[path = "printed_recipient_roots/chandra_fire_artisan.rs"]
 mod chandra_fire_artisan;
+
+#[path = "printed_recipient_roots/sylvan_primordial.rs"]
+mod sylvan_primordial;
