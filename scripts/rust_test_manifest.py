@@ -38,16 +38,17 @@ def native_environment_values(root, target):
     temporary.mkdir(parents=True, exist_ok=True)
     if not temporary.is_dir() or temporary.stat().st_uid != os.getuid():
         raise ValueError('native temporary directory must be owned by this executor')
-    # A fresh systemd scope assigns a different invocation ID even when
-    # the same binaries are used by the next test stage. Keep service
-    # identity, release credentials and routing out of native processes.
+    # Each systemd scope has its own invocation ID. A restart also changes
+    # the service PID. Keep both out of the compiler and test processes
+    # so a verifier restart can reuse an unchanged native build.
     # Remove them from the actual compiler/test environment rather than merely
     # excluding their values from the build fingerprint.
     return {'PWD': str(root), 'CARGO_TARGET_DIR': str(Path(target).resolve()),
             'TMPDIR': str(temporary), 'TEMP': str(temporary),
             'TMP': str(temporary), 'OLDPWD': None, 'SHLVL': None, '_': None,
             'SSH_CLIENT': None, 'SSH_CONNECTION': None, 'SSH_TTY': None,
-            'SSH_AUTH_SOCK': None, 'XDG_SESSION_ID': None, 'INVOCATION_ID': None,
+            'SSH_AUTH_SOCK': None, 'XDG_SESSION_ID': None,
+            'INVOCATION_ID': None, 'SYSTEMD_EXEC_PID': None,
             'VITE_VIZIER_BUILD_ID': None, 'CLOUDFLARE_API_TOKEN': None,
             'VIZIER_RELEASE_CLOUDFLARE_TOKEN_FILE': None,
             'VIZIER_GAME_COHORT_BOOTSTRAP_SAME_ENGINE': None,

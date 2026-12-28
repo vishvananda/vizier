@@ -78,16 +78,20 @@ class VerifyRunnerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
             snapshots = []
-            for invocation in ('a' * 32, 'b' * 32):
-                env = {'INVOCATION_ID': invocation, 'CARGO_TARGET_DIR': str(root / 'target'),
+            for invocation, pid in (('a' * 32, '400'), ('b' * 32, '400'), ('b' * 32, '701')):
+                env = {'INVOCATION_ID': invocation, 'SYSTEMD_EXEC_PID': pid,
+                       'CARGO_TARGET_DIR': str(root / 'target'),
                        'RUSTFLAGS': '--cfg keep_build_input'}
                 with patch.dict(verify.os.environ, env):
                     with verify.native_inputs.native_environment(root):
                         self.assertNotIn('INVOCATION_ID', verify.os.environ)
+                        self.assertNotIn('SYSTEMD_EXEC_PID', verify.os.environ)
                         self.assertEqual(verify.os.environ['RUSTFLAGS'], env['RUSTFLAGS'])
                         snapshots.append(dict(verify.os.environ))
                     self.assertEqual(verify.os.environ['INVOCATION_ID'], invocation)
+                    self.assertEqual(verify.os.environ['SYSTEMD_EXEC_PID'], pid)
             self.assertEqual(snapshots[0], snapshots[1])
+            self.assertEqual(snapshots[1], snapshots[2])
 
     def test_repository_gate_runs_all_python_tests(self) -> None:
         stage = next(stage for stage in verify.stages() if stage.name == "verify-runner-self-test")
