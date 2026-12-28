@@ -134,3 +134,6 @@ mod royal_scions;
 
 #[path = "printed_recipient_roots/bitterblade.rs"]
 mod bitterblade;
+
+#[path = "printed_recipient_roots/regal_behemoth.rs"]
+mod regal_behemoth;
