@@ -193,7 +193,11 @@ pub(in crate::game) fn lock_reveals(
     subject: InFlightSubject,
     choices: &mut StackChoices,
 ) -> Option<Vec<ObjectId>> {
-    let mut reveals = super::super::splice::lock(engine, subject, choices)?;
+    let mut reveals = if engine.pack.has_splice() && choices.extras.is_some() {
+        super::super::splice::lock(engine, subject, choices)?
+    } else {
+        Vec::new()
+    };
     reveals.extend(hand_reveal(engine, player, subject, choices));
     Some(reveals)
 }

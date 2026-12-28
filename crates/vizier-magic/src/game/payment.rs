@@ -1448,7 +1448,8 @@ impl MagicEngine {
                     .is_some()
                 || nested_sacrifice::can_pay(self, player, subject, requirements, reserved_tap)
                 || self.can_pay_with_special_sources(player, subject, requirements)
-                || assist::could_pay(self, player, subject, requirements)
+                || (self.pack.has_assist()
+                    && assist::could_pay(self, player, subject, requirements))
         };
         self.requirements_options_with_static_modifiers(subject, &choices)
             .is_some_and(|options| {

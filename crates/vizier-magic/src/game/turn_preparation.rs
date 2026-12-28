@@ -172,7 +172,14 @@ impl MagicEngine {
         advance.untap_expirations = expiring;
 
         let state = advance.query_state.as_deref().unwrap_or(&self.state);
-        let phasing = super::phasing_keyword::untap_mutations(self, state, player)?;
+        let phasing = if self.pack.has_phasing()
+            || state.has_objects_with_designations()
+            || !state.effects().is_empty()
+        {
+            super::phasing_keyword::untap_mutations(self, state, player)?
+        } else {
+            Vec::new()
+        };
         self.preview_untap_prefix(advance, &phasing, super::phasing::PHASING_RULE)?;
         let restrictions = if expired || !phasing.is_empty() {
             super::turn_queries::UntapQuery::new(self, advance.query_state.as_deref())
@@ -315,7 +322,9 @@ impl MagicEngine {
                 tapped_by: None,
             });
         }
-        super::copy_effect::end_layers(state, &mut events, 0);
+        if !state.effects().is_empty() {
+            super::copy_effect::end_layers(state, &mut events, 0);
+        }
         Ok(events)
     }
 }

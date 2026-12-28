@@ -10,7 +10,9 @@ pub(super) fn resolve(
     spell: &crate::state::SpellState,
     effects: &[ProgramEffect],
 ) -> Option<MagicOutcome> {
-    if let Some(outcome) = super::cascade::resolve_spell(engine, meta, spell_object, effects) {
+    if matches!(effects, [ProgramEffect::ResolveDiscover { .. }])
+        && let Some(outcome) = super::cascade::resolve_spell(engine, meta, spell_object, effects)
+    {
         return Some(outcome);
     }
     if let Some(outcome) = super::coin_flip_life_stakes::begin_repeating_if_requested(

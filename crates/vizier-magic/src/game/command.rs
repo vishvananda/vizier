@@ -1439,7 +1439,16 @@ fn stage_boundary_events_with_buffer(
     if owns_control_changes {
         context.control_changes = Some(super::control_continuity::Pending::new());
     }
-    let combat_games = super::combat_membership::affected_games(transaction.state(), &kinds);
+    let combat_games = if transaction.state().instances.len() > 1
+        || transaction
+            .state()
+            .active_flow_context()
+            .is_ok_and(|flow| flow.flow().combat.is_some())
+    {
+        super::combat_membership::affected_games(transaction.state(), &kinds)
+    } else {
+        smallvec::SmallVec::new()
+    };
     let departures = if has_player_departure(&kinds) {
         super::player_departure::departures(&kinds)
     } else {
@@ -1455,10 +1464,10 @@ fn stage_boundary_events_with_buffer(
     let mut remaining = VecDeque::from(kinds);
     let mut state_based_removals = Vec::new();
     let observed_before = context.observed_triggers.len();
-    let mut counting = super::counted_replacement::Staging::default();
     let has_day_night_init = context.pack.has_day_night_init();
     let has_count_rules = context.pack.has_count_rules();
     let has_ward_or_target = context.pack.has_ward_or_target_triggers();
+    let mut counting = has_count_rules.then(super::counted_replacement::Staging::default);
     while let Some(mut kind) = if has_day_night_init {
         super::day_night_abilities::next_boundary_event(
             transaction.state(),
@@ -1482,10 +1491,15 @@ fn stage_boundary_events_with_buffer(
         if matches!(kind, MagicEventKind::ObjectCounterChanged { by: None, .. }) {
             super::counter_actor::record(transaction.state(), context, &mut kind)?;
         }
-        if has_count_rules {
+        if let Some(counting) = counting.as_mut() {
             counting.apply(transaction.state(), context.queries, &mut kind)?;
         }
-        super::counter_limit::hold(transaction.state(), context.queries, &mut kind)?;
+        if matches!(
+            kind,
+            MagicEventKind::ObjectCounterChanged { before, after, .. } if after > before
+        ) {
+            super::counter_limit::hold(transaction.state(), context.queries, &mut kind)?;
+        }
         // The event does not keep the excess of its damage, so a watch of it
         // takes this reading of the state before the damage (rule 120.10).
         let (excess, lifelink, removals) = if let MagicEventKind::DamageDealt(damage) = &mut kind {
@@ -1540,7 +1554,10 @@ fn stage_boundary_events_with_buffer(
         if let MagicEventKind::RegenerationShieldUsed { before, .. } = &event.kind {
             observe_regeneration_reflexive(transaction.state(), context, before, event.sequence)?;
         }
-        if matches!(event.kind, MagicEventKind::LifeChanged { .. }) {
+        if matches!(event.kind, MagicEventKind::LifeChanged { .. })
+            && (context.pack.has_life_change_triggers()
+                || !transaction.state().effects().is_empty())
+        {
             observe_life_change_event(transaction.state(), context, &event)?;
         }
         let tap_removals = observe_boundary_mutations(
@@ -1603,7 +1620,7 @@ fn stage_boundary_events_with_buffer(
         next_parent = release_parent;
         next_cause = release_cause;
         let gains = match &event.kind {
-            MagicEventKind::DamageDealt(_) => {
+            MagicEventKind::DamageDealt(_) if !lifelink.is_empty() => {
                 super::damage_life_gain::events(transaction.state(), context.queries, &lifelink)?
             }
             _ => Vec::new(),
@@ -1760,13 +1777,17 @@ fn observe_boundary_mutations(
     for mutation in inherent.into_iter().rev() {
         remaining.push_front(mutation);
     }
-    let mut tap_removals = if matches!(event.kind, MagicEventKind::PermanentChanged { .. }) {
+    let mut tap_removals = if matches!(event.kind, MagicEventKind::PermanentChanged { .. })
+        && (context.pack.has_permanent_tap_triggers() || !transaction.state().effects().is_empty())
+    {
         boundary_work::observe_permanent_tap(transaction.state(), context, event)?
     } else {
         Vec::new()
     };
     remove_after_creations(remaining, &mut tap_removals);
-    if matches!(event.kind, MagicEventKind::TurnUsageChanged { .. }) {
+    if context.pack.watches_land_plays()
+        && matches!(event.kind, MagicEventKind::TurnUsageChanged { .. })
+    {
         boundary_work::observe_land_play(transaction.state(), context, event, events)?;
     }
     if has_ward_or_target
@@ -1796,10 +1817,22 @@ fn prepare_damage_event(
     damage: &mut crate::state::DamageEvent,
 ) -> Result<PreparedDamageEvent, EngineFault> {
     let query = context.queries.query(state);
-    let lifelink = super::damage_life_gain::gains_of(query, &mut context.lifelink, damage)?;
+    let lifelink = if !context.lifelink.is_empty() || context.pack.has_lifelink() {
+        super::damage_life_gain::gains_of(query, &mut context.lifelink, damage)?
+    } else {
+        Vec::new()
+    };
     super::damage_life_loss::record(query, damage, &lifelink)?;
-    let excess = super::damage_triggers::excess_before(query, damage)?;
-    let removals = super::counter_placement_triggers::removed_by_damage(query, damage);
+    let excess = if context.pack.watches_excess_damage() {
+        super::damage_triggers::excess_before(query, damage)?
+    } else {
+        std::collections::BTreeMap::new()
+    };
+    let removals = if context.pack.watches_counter_placement() {
+        super::counter_placement_triggers::removed_by_damage(query, damage)
+    } else {
+        Vec::new()
+    };
     Ok((excess, lifelink, removals))
 }
 
@@ -1905,15 +1938,17 @@ fn stage_damage_event_observations(
     sequence: EventSeq,
     controller_retirements: &mut Vec<CommittedEvent>,
 ) -> Result<(), EngineFault> {
-    let damage_parent = controller_retirements
-        .last()
-        .map_or(sequence, |last| last.sequence);
-    controller_retirements.extend(damage_toxic::stage(
-        transaction,
-        context,
-        damage,
-        damage_parent,
-    )?);
+    if context.pack.has_toxic() {
+        let damage_parent = controller_retirements
+            .last()
+            .map_or(sequence, |last| last.sequence);
+        controller_retirements.extend(damage_toxic::stage(
+            transaction,
+            context,
+            damage,
+            damage_parent,
+        )?);
+    }
     boundary_work::observe_damage(transaction.state(), context, damage, excess, sequence)
 }
 

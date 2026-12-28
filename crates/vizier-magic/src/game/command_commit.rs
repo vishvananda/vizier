@@ -7,6 +7,29 @@ use crate::game::{
     outside_game_replacement, skip_replacement,
 };
 
+#[inline]
+fn plan_has_damage(plan: &BoundaryPlan) -> bool {
+    [&plan.before, &plan.middle, &plan.post_middle, &plan.after]
+        .into_iter()
+        .flatten()
+        .any(|event| matches!(event, crate::state::MagicEventKind::DamageDealt(_)))
+}
+
+#[inline]
+fn plan_has_effect_discard(plan: &BoundaryPlan) -> bool {
+    !plan.random_discards.is_empty()
+        || plan
+            .before_zone_change_batches
+            .iter()
+            .chain(&plan.middle_zone_change_batches)
+            .chain(&plan.zone_change_batches)
+            .flatten()
+            .any(|request| {
+                request.reason
+                    == crate::state::ZoneMoveReason::Discard(crate::state::DiscardCause::Effect)
+            })
+}
+
 pub(in crate::game) enum BoundaryPreparation {
     Ready(Box<BoundaryPlan>),
     Discard {
@@ -59,7 +82,10 @@ impl MagicEngine {
         plan: BoundaryPlan,
         priority_holder: Option<PlayerId>,
     ) -> MagicOutcome {
-        let plan = if crate::game::mana_damage::has_damage(self, &plan) {
+        let plan = if !plan.mana_activations.is_empty()
+            && self.pack.has_mana_damage()
+            && crate::game::mana_damage::has_damage(self, &plan)
+        {
             match crate::game::mana_damage::prepare(self, meta, &source, plan) {
                 Ok(crate::game::mana_damage::Plan::Complete(plan)) => *plan,
                 Ok(crate::game::mana_damage::Plan::Choice(choice, progress)) => {
@@ -70,16 +96,29 @@ impl MagicEngine {
         } else {
             plan
         };
-        let plan = super::super::face_down_cast::plan_reveals(self, plan);
-        let (plan, life_order) = match life_replacement::plan_command(self, &source, plan) {
-            Ok(value) => value,
-            Err(error) => return faulted(error),
+        let plan = if self.state.has_face_down_rule(
+            super::super::face_down_cast::FACE_DOWN_CAST_WITH_REVEAL_REPLACEMENTS,
+        ) {
+            super::super::face_down_cast::plan_reveals(self, plan)
+        } else {
+            plan
         };
-        let (count_order, counted) =
+        let (plan, life_order) = if self.needs_life_replacement(&plan) {
+            match life_replacement::plan_command(self, &source, plan) {
+                Ok(value) => value,
+                Err(error) => return faulted(error),
+            }
+        } else {
+            (plan, None)
+        };
+        let (count_order, counted) = if self.pack.has_count_rules() {
             match crate::game::counted_replacement::plan_command(self, &source, &plan) {
                 Ok(value) => value,
                 Err(error) => return faulted(error),
-            };
+            }
+        } else {
+            (Vec::new(), None)
+        };
         let life_order = life_order.or(counted);
         match self.prepare_after_life_replacements(plan, &mut 0) {
             Ok(BoundaryPreparation::Ready(plan)) => {
@@ -140,8 +179,27 @@ impl MagicEngine {
         plan: BoundaryPlan,
         later: &mut i64,
     ) -> Result<BoundaryPreparation, crate::game::EngineFault> {
-        let plan = super::super::face_down_cast::plan_reveals(self, plan);
-        self.prepare_after_life_replacements(life_replacement::plan(self, plan)?, later)
+        let plan = if self.state.has_face_down_rule(
+            super::super::face_down_cast::FACE_DOWN_CAST_WITH_REVEAL_REPLACEMENTS,
+        ) {
+            super::super::face_down_cast::plan_reveals(self, plan)
+        } else {
+            plan
+        };
+        let plan = if self.needs_life_replacement(&plan) {
+            life_replacement::plan(self, plan)?
+        } else {
+            plan
+        };
+        self.prepare_after_life_replacements(plan, later)
+    }
+
+    #[inline]
+    pub(super) fn needs_life_replacement(&self, plan: &BoundaryPlan) -> bool {
+        self.in_flight.is_some()
+            || !self.state.effects().is_empty()
+            || self.pack.has_life_replacement()
+            || (self.pack.has_lifelink() && plan_has_damage(plan))
     }
 
     fn prepare_after_life_replacements(
@@ -149,21 +207,28 @@ impl MagicEngine {
         plan: BoundaryPlan,
         later: &mut i64,
     ) -> Result<BoundaryPreparation, super::EngineFault> {
-        let plan = match discard_replacement::plan(self, plan)? {
-            discard_replacement::DiscardReplacementPlan::Complete(plan) => *plan,
-            discard_replacement::DiscardReplacementPlan::Choice {
-                player,
-                source,
-                cards,
-                random_witnesses,
-            } => {
-                return Ok(BoundaryPreparation::Discard {
+        let plan = if self.in_flight.is_some()
+            || ((self.pack.has_discard_replacement() || !self.state.effects().is_empty())
+                && plan_has_effect_discard(&plan))
+        {
+            match discard_replacement::plan(self, plan)? {
+                discard_replacement::DiscardReplacementPlan::Complete(plan) => *plan,
+                discard_replacement::DiscardReplacementPlan::Choice {
                     player,
                     source,
                     cards,
                     random_witnesses,
-                });
+                } => {
+                    return Ok(BoundaryPreparation::Discard {
+                        player,
+                        source,
+                        cards,
+                        random_witnesses,
+                    });
+                }
             }
+        } else {
+            plan
         };
         let plan = if !self.state.effects().is_empty() && !plan.draws.is_empty() {
             match draw_selection_replacement::plan(self, plan)? {
@@ -208,6 +273,16 @@ impl MagicEngine {
         } else {
             plan
         };
+        if plan.draws.is_empty() {
+            return Ok(BoundaryPreparation::Ready(Box::new(plan)));
+        }
+        if self.in_flight.is_none()
+            && self.state.effects().is_empty()
+            && !self.pack.has_draw_replacement()
+            && plan.draws.iter().all(|draw| draw.count > 0)
+        {
+            return Ok(BoundaryPreparation::Ready(Box::new(plan)));
+        }
         Ok(
             match skip_replacement::plan_draw_replacements(self, plan, later)? {
                 skip_replacement::DrawReplacementPlan::Complete(plan) => {
@@ -229,7 +304,12 @@ impl MagicEngine {
         priority_holder: Option<PlayerId>,
     ) -> MagicOutcome {
         let mut initial = initial_mutations(plan);
-        crate::game::spell_exit::keep_first_departure(&source, &mut initial);
+        if matches!(
+            source,
+            RulesSource::Object(crate::state::ObjectReference::Live(_))
+        ) {
+            crate::game::spell_exit::keep_first_departure(&source, &mut initial);
+        }
         crate::game::resolution_evaluation::commit_asking_entries(
             self,
             meta,
@@ -263,22 +343,33 @@ impl MagicEngine {
         mut initial: super::InitialPlan,
         priority_holder: Option<PlayerId>,
     ) -> MagicOutcome {
-        crate::game::spell_exit::keep_first_departure(&source, &mut initial);
-        if let Err(error) =
-            crate::game::spell_exit::add_shuffle(self.rules_query(), &source, &mut initial)
-        {
-            return faulted(error);
-        }
-        match crate::game::commander_redirect::plan(self, &source, &mut initial) {
-            Ok(crate::game::commander_redirect::Redirect::Complete) => {}
-            Ok(crate::game::commander_redirect::Redirect::Ask {
-                subject,
-                player,
-                spec,
-            }) => {
-                return crate::game::commander_redirect::suspend(self, meta, subject, player, spec);
+        let live_source = matches!(
+            source,
+            RulesSource::Object(crate::state::ObjectReference::Live(_))
+        );
+        if live_source {
+            crate::game::spell_exit::keep_first_departure(&source, &mut initial);
+            if self.pack.has_spell_exit_shuffle()
+                && let Err(error) =
+                    crate::game::spell_exit::add_shuffle(self.rules_query(), &source, &mut initial)
+            {
+                return faulted(error);
             }
-            Err(error) => return faulted(error),
+            if self.state.has_objects_with_designations() {
+                match crate::game::commander_redirect::plan(self, &source, &mut initial) {
+                    Ok(crate::game::commander_redirect::Redirect::Complete) => {}
+                    Ok(crate::game::commander_redirect::Redirect::Ask {
+                        subject,
+                        player,
+                        spec,
+                    }) => {
+                        return crate::game::commander_redirect::suspend(
+                            self, meta, subject, player, spec,
+                        );
+                    }
+                    Err(error) => return faulted(error),
+                }
+            }
         }
         let suspended = if self.in_flight.is_some() {
             crate::game::mana_damage::clear_completed_cursor(self)

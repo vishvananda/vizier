@@ -370,7 +370,8 @@ impl MagicEngine {
         chooser: vizier_content_magic::TargetChooser,
         selected_player: Option<PlayerId>,
     ) -> Vec<PendingTargetGroup> {
-        if matches!(subject, InFlightSubject::Cast(_))
+        if self.pack.has_mutate()
+            && matches!(subject, InFlightSubject::Cast(_))
             && super::super::mutate::selected(self, subject.object(), choices)
         {
             return if chooser == vizier_content_magic::TargetChooser::AbilityController {
@@ -397,7 +398,9 @@ impl MagicEngine {
         } else {
             ability.targets.iter().collect::<Vec<_>>()
         };
-        definitions.extend(crate::game::splice::target_definitions(self, choices));
+        if self.pack.has_splice() && choices.extras.is_some() {
+            definitions.extend(crate::game::splice::target_definitions(self, choices));
+        }
         groups
             .iter()
             .filter_map(|group| {

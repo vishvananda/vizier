@@ -381,6 +381,9 @@ impl MagicEngine {
         let (InFlightSubject::Cast(object) | InFlightSubject::CastBack(object)) = subject else {
             return None;
         };
+        if self.stack_objects().is_empty() && self.in_flight.is_none() {
+            return self.controller(object).or_else(|| self.priority_holder());
+        }
         super::cascade::cast_controller(self, object)
             .or_else(|| super::delayed_free_cast::casting_player(self, subject))
             .or_else(|| {

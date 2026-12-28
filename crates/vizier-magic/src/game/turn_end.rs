@@ -71,7 +71,9 @@ pub(super) fn plan(
                 before: Box::new(value.clone()),
             }),
     );
-    super::copy_effect::end_layers(&engine.state, sink.mutations, first);
+    if sink.mutations.len() > first && !engine.state.effects().is_empty() {
+        super::copy_effect::end_layers(&engine.state, sink.mutations, first);
+    }
     if let Some(combat) = &engine.active_flow().combat {
         sink.mutations.push(MagicEventKind::CombatChanged {
             game,

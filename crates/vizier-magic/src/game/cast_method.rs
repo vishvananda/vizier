@@ -35,6 +35,19 @@ pub(super) fn controller(
     object: ObjectId,
     transaction_player: PlayerId,
 ) -> PlayerId {
+    if engine.stack_objects().is_empty() && engine.in_flight.is_none() {
+        return transaction_player;
+    }
+    controller_slow(engine, object, transaction_player)
+}
+
+#[cold]
+#[inline(never)]
+fn controller_slow(
+    engine: &MagicEngine,
+    object: ObjectId,
+    transaction_player: PlayerId,
+) -> PlayerId {
     if let Some(player) = super::cascade::cast_controller(engine, object) {
         return player;
     }

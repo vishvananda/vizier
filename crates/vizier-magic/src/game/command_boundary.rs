@@ -52,6 +52,13 @@ pub(super) fn observe_damage(
     excess: &std::collections::BTreeMap<vizier_core::ObjectId, i64>,
     caused_by: EventSeq,
 ) -> Result<(), EngineFault> {
+    let observe_damage_triggers = context.pack.has_damage_triggers()
+        || !state.effects().is_empty()
+        || context.pack.has_ring();
+    let observe_life_loss = context.pack.has_life_change_triggers() || !state.effects().is_empty();
+    if !observe_damage_triggers && !observe_life_loss {
+        return Ok(());
+    }
     let mut address = state.active_flow_address();
     loop {
         let query = context
@@ -67,40 +74,45 @@ pub(super) fn observe_damage(
             .flat_map(|assignment| &assignment.recipients)
             .any(|recipient| crate::game::damage_triggers::recipient_in_game(query, recipient))
         {
-            crate::game::damage_triggers::collect(
-                query,
-                damage,
-                excess,
-                caused_by,
-                context.observed_triggers,
-            )?;
-            // CR 118.3: damage lowers the life total inside the damage event, so
-            // the loss it caused is the damage assigned to each player here.
-            let mut life_losses = BTreeMap::new();
-            for recipient in damage
-                .assignments
-                .iter()
-                .flat_map(|assignment| &assignment.recipients)
-                .filter(|recipient| {
-                    crate::game::damage_triggers::recipient_in_game(query, recipient)
-                })
-            {
-                let crate::state::DamageRecipient::Player { player, amount, .. } = recipient else {
-                    continue;
-                };
-                let total = life_losses.entry(*player).or_insert(CheckedI64::ZERO);
-                *total = total
-                    .checked_add(*amount)
-                    .map_err(|_| EngineFault::LifeOverflow)?;
-            }
-            for (player, lost) in life_losses {
-                crate::game::life_change_triggers::collect(
+            if observe_damage_triggers {
+                crate::game::damage_triggers::collect(
                     query,
-                    player,
-                    lost,
+                    damage,
+                    excess,
                     caused_by,
                     context.observed_triggers,
                 )?;
+            }
+            if observe_life_loss {
+                // CR 118.3: damage lowers the life total inside the damage event, so
+                // the loss it caused is the damage assigned to each player here.
+                let mut life_losses = BTreeMap::new();
+                for recipient in damage
+                    .assignments
+                    .iter()
+                    .flat_map(|assignment| &assignment.recipients)
+                    .filter(|recipient| {
+                        crate::game::damage_triggers::recipient_in_game(query, recipient)
+                    })
+                {
+                    let crate::state::DamageRecipient::Player { player, amount, .. } = recipient
+                    else {
+                        continue;
+                    };
+                    let total = life_losses.entry(*player).or_insert(CheckedI64::ZERO);
+                    *total = total
+                        .checked_add(*amount)
+                        .map_err(|_| EngineFault::LifeOverflow)?;
+                }
+                for (player, lost) in life_losses {
+                    crate::game::life_change_triggers::collect(
+                        query,
+                        player,
+                        lost,
+                        caused_by,
+                        context.observed_triggers,
+                    )?;
+                }
             }
         }
         let Some(parent) = &query.active_game().parent else {
@@ -374,7 +386,9 @@ pub(super) fn stage_isolated_update(
             remaining.push_front(mutation);
         }
     }
-    if matches!(event.kind, MagicEventKind::TurnUsageChanged { .. }) {
+    if context.pack.watches_land_plays()
+        && matches!(event.kind, MagicEventKind::TurnUsageChanged { .. })
+    {
         observe_land_play(transaction.state(), context, event, earlier)?;
     }
     Ok(true)
@@ -485,22 +499,30 @@ pub(super) fn stage_with_controller_change_watch(
     let (mut observations, prowl) = if let MagicEventKind::DamageDealt(damage) = &event.kind {
         let state = transaction.state();
         let checked = transaction.validates_indexes();
-        (
-            crate::game::freerunning::after_damage(
-                state,
-                context.pack,
-                context.rules,
-                damage,
-                checked,
-            )?,
+        let freerunning =
+            if context.pack.has_assassin_subtype() || state.has_objects_with_designations() {
+                crate::game::freerunning::after_damage(
+                    state,
+                    context.pack,
+                    context.rules,
+                    damage,
+                    checked,
+                )?
+            } else {
+                Vec::new()
+            };
+        let prowl = if context.pack.has_prowl() {
             crate::game::prowl_history::snapshot(
                 state,
                 context.pack,
                 context.rules,
                 damage,
                 checked,
-            )?,
-        )
+            )?
+        } else {
+            None
+        };
+        (freerunning, prowl)
     } else {
         (Vec::new(), None)
     };
@@ -1254,18 +1276,31 @@ pub(super) fn run_state_based_transaction(
     drop(span_initial);
     let span_triggers = crate::state::profile::span("tx_triggers");
     let priority_holder = priority_holder.or(plan.priority_holder);
-    trigger_condition::retain_intervening_triggers(
-        transaction.state(),
-        queries,
-        &mut observed_triggers,
-    )?;
-    mana_activation_triggers::collect(
-        transaction.state(),
-        queries,
-        &plan.initial.mana_activations,
-        &events,
-        &mut observed_triggers,
-    )?;
+    if !observed_triggers.is_empty() {
+        trigger_condition::retain_intervening_triggers(
+            transaction.state(),
+            queries,
+            &mut observed_triggers,
+        )?;
+    }
+    if (queries.pack.has_mana_activation_triggers() || !transaction.state().effects().is_empty())
+        && (!plan.initial.mana_activations.is_empty()
+            || events.iter().any(|event| {
+                matches!(
+                    &event.kind,
+                    MagicEventKind::ObjectCreated { object, .. }
+                        if matches!(object.role, crate::state::ObjectRole::StackAbility(_))
+                )
+            }))
+    {
+        mana_activation_triggers::collect(
+            transaction.state(),
+            queries,
+            &plan.initial.mana_activations,
+            &events,
+            &mut observed_triggers,
+        )?;
+    }
     drop(span_triggers);
     let parent = events
         .last()
@@ -1605,13 +1640,24 @@ pub(super) fn run_resolution_pause_transaction(
     {
         return Err(EngineFault::InvalidResolutionEffect);
     }
-    mana_activation_triggers::collect(
-        transaction.state(),
-        queries,
-        &mana_activations,
-        &staged.events,
-        &mut observed_triggers,
-    )?;
+    if (queries.pack.has_mana_activation_triggers() || !transaction.state().effects().is_empty())
+        && (!mana_activations.is_empty()
+            || staged.events.iter().any(|event| {
+                matches!(
+                    &event.kind,
+                    MagicEventKind::ObjectCreated { object, .. }
+                        if matches!(object.role, crate::state::ObjectRole::StackAbility(_))
+                )
+            }))
+    {
+        mana_activation_triggers::collect(
+            transaction.state(),
+            queries,
+            &mana_activations,
+            &staged.events,
+            &mut observed_triggers,
+        )?;
+    }
     let parent = staged
         .events
         .last()

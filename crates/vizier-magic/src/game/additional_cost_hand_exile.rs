@@ -43,7 +43,9 @@ impl MagicEngine {
             .as_ref()
             .map(|ability| ability.additional_costs.clone())
             .unwrap_or_default();
-        super::super::splice::append_additional_costs(self, choices, &mut costs)?;
+        if self.pack.has_splice() && choices.extras.is_some() {
+            super::super::splice::append_additional_costs(self, choices, &mut costs)?;
+        }
         super::super::kicker_components::append(self, subject, choices, &mut costs);
         if matches!(subject, InFlightSubject::ActivatedAbility(_)) {
             costs.retain(|cost| !matches!(cost, AdditionalCostDefinition::ForecastReveal { .. }));

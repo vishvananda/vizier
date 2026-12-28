@@ -15,6 +15,129 @@ pub(super) fn stage_zone_changes(
     stage_zone_changes_with_attachment(transaction, context, cause, parent, requests, None)
 }
 
+fn replace_zone_change_requests<'a>(
+    transaction: &EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    requests: &'a [ZoneChangeRequest],
+) -> Result<
+    (
+        std::borrow::Cow<'a, [ZoneChangeRequest]>,
+        Vec<MagicEventKind>,
+    ),
+    EngineFault,
+> {
+    let requests = if !transaction.state().effects().is_empty()
+        || !transaction.state().relations().is_empty()
+        || context.pack.catalog().programs.replaces_graveyard_moves()
+        || requests.iter().any(|request| {
+            transaction
+                .state()
+                .objects()
+                .get(request.object)
+                .is_some_and(|object| !object.counters.is_empty())
+        }) {
+        super::super::damage_death_replacement::replace_death_requests(
+            transaction.state(),
+            context.pack,
+            context.rules,
+            requests,
+        )?
+    } else {
+        std::borrow::Cow::Borrowed(requests)
+    };
+    let requests = if context.pack.has_madness() {
+        super::super::madness::replace_discard_requests(
+            transaction.state(),
+            context.pack,
+            context.rules,
+            requests,
+        )
+    } else {
+        requests
+    };
+    let requests = if context.pack.has_discard_to_battlefield() {
+        super::super::discard_to_battlefield::replace_requests(
+            transaction.state(),
+            context.pack,
+            context.rules,
+            requests,
+        )?
+    } else {
+        requests
+    };
+    let requests = if requests.iter().any(|request| {
+        transaction
+            .state()
+            .active_object(request.object)
+            .is_some_and(|object| {
+                matches!(
+                    &object.role,
+                    ObjectRole::Spell(spell)
+                        if spell.cast_via != crate::state::CastMethod::Copy
+                            && transaction
+                                .state()
+                                .active_instance()
+                                .regions
+                                .get(spell.cast_from.region)
+                                .is_some_and(|region| region.kind == crate::state::ZoneKind::Graveyard)
+                )
+            })
+    }) {
+        super::super::aftermath::replace_stack_departures_cow(
+            transaction.state(),
+            context.pack,
+            requests,
+        )
+    } else {
+        requests
+    };
+    let mut requests =
+        if context.pack.has_uncast_entry_exile() || !transaction.state().effects().is_empty() {
+            match super::super::uncast_entry::replace_requests(
+                transaction.state(),
+                context.pack,
+                context.rules,
+                &requests,
+            )? {
+                std::borrow::Cow::Borrowed(_) => requests,
+                std::borrow::Cow::Owned(owned) => std::borrow::Cow::Owned(owned),
+            }
+        } else {
+            requests
+        };
+    // A permanent that can't be sacrificed stays where it is, and so does a
+    // permanent or card that the source can't make its player lose (rule
+    // 101.2). This holds also for a move that no player chose.
+    if requests.iter().any(|request| {
+        matches!(
+            request.reason,
+            crate::state::ZoneMoveReason::Sacrifice | crate::state::ZoneMoveReason::Discard(_)
+        )
+    }) {
+        let kept = context.queries.query(transaction.state());
+        if !requests.iter().all(|request| {
+            super::super::forbidden_change::admits_move(kept, &context.source, request)
+        }) {
+            requests.to_mut().retain(|request| {
+                super::super::forbidden_change::admits_move(kept, &context.source, request)
+            });
+        }
+    }
+    let removals = if context.pack.has_start_your_engines()
+        || transaction
+            .state()
+            .active_instance()
+            .players
+            .values()
+            .any(|player| player.speed.value > 0)
+    {
+        super::super::speed::retirement_events_cow(transaction.state(), &mut requests)?
+    } else {
+        Vec::new()
+    };
+    Ok((requests, removals))
+}
+
 pub(super) fn stage_zone_changes_with_attachment(
     transaction: &mut EventTransaction<'_>,
     context: &mut BoundaryContext<'_>,
@@ -23,64 +146,33 @@ pub(super) fn stage_zone_changes_with_attachment(
     requests: &[ZoneChangeRequest],
     attachment: Option<(vizier_core::ObjectId, &crate::state::TargetRef)>,
 ) -> Result<Vec<CommittedEvent>, EngineFault> {
-    let holder =
-        super::super::exile_record::holder(transaction.state(), context.pack, &context.source);
-    let instructed = requests;
-    let grant = super::super::top_exile_grant::observe_attempt(
-        context.queries.query(transaction.state()),
-        &context.source,
-        requests,
-    );
-    let requests = super::super::damage_death_replacement::replace_death_requests(
-        transaction.state(),
-        context.pack,
-        context.rules,
-        requests,
-    )?;
-    let requests = super::super::madness::replace_discard_requests(
-        transaction.state(),
-        context.pack,
-        context.rules,
-        requests,
-    );
-    let requests = super::super::discard_to_battlefield::replace_requests(
-        transaction.state(),
-        context.pack,
-        context.rules,
-        requests,
-    )?;
-    let requests = super::super::aftermath::replace_stack_departures_cow(
-        transaction.state(),
-        context.pack,
-        requests,
-    );
-    let mut requests = match super::super::uncast_entry::replace_requests(
-        transaction.state(),
-        context.pack,
-        context.rules,
-        &requests,
-    )? {
-        std::borrow::Cow::Borrowed(_) => requests,
-        std::borrow::Cow::Owned(owned) => std::borrow::Cow::Owned(owned),
+    let holder = if context.pack.reads_exile_record() {
+        super::super::exile_record::holder(transaction.state(), context.pack, &context.source)
+    } else {
+        None
     };
-    // A permanent that can't be sacrificed stays where it is, and so does a
-    // permanent or card that the source can't make its player lose (rule
-    // 101.2). This holds also for a move that no player chose.
-    let kept = context.queries.query(transaction.state());
-    if !requests
-        .iter()
-        .all(|request| super::super::forbidden_change::admits_move(kept, &context.source, request))
-    {
-        requests.to_mut().retain(|request| {
-            super::super::forbidden_change::admits_move(kept, &context.source, request)
-        });
-    }
-    let mut removals =
-        super::super::speed::retirement_events_cow(transaction.state(), &mut requests)?;
+    let instructed = requests;
+    let grant = if context.pack.has_top_exile_grant()
+        && matches!(
+            context.source,
+            RulesSource::Object(crate::state::ObjectReference::Live(_))
+        ) {
+        super::super::top_exile_grant::observe_attempt(
+            context.queries.query(transaction.state()),
+            &context.source,
+            requests,
+        )
+    } else {
+        None
+    };
+    let (mut requests, mut removals) =
+        replace_zone_change_requests(transaction, context, requests)?;
     if requests.is_empty() {
         return stage_boundary_events(transaction, context, cause, parent, removals);
     }
-    super::super::exile_record::carry_cow(transaction.state(), &mut requests);
+    if transaction.state().has_objects_with_designations() {
+        super::super::exile_record::carry_cow(transaction.state(), &mut requests);
+    }
     // The replacement names the object whose record takes the card.
     let requests = crate::state::replace_graveyard_requests(
         transaction.state(),
@@ -91,12 +183,16 @@ pub(super) fn stage_zone_changes_with_attachment(
         &requests,
     )
     .map_err(|_| EngineFault::ZoneChange)?;
-    let information = super::super::attachment_information::captures(
-        transaction.state(),
-        context.pack,
-        context.rules,
-        &requests,
-    )?;
+    let information = if context.pack.has_attachment_information() {
+        super::super::attachment_information::captures(
+            transaction.state(),
+            context.pack,
+            context.rules,
+            &requests,
+        )?
+    } else {
+        Vec::new()
+    };
     let mut events = if information.is_empty() {
         Vec::new()
     } else {
@@ -111,13 +207,17 @@ pub(super) fn stage_zone_changes_with_attachment(
         &requests,
     )
     .map_err(|_| EngineFault::ZoneChange)?;
-    let shuffle_owners = super::super::graveyard_exile_rule::shuffled_library_owners(
-        transaction.state(),
-        context.pack.catalog(),
-        context.rules,
-        instructed,
-        &batch,
-    )?;
+    let shuffle_owners = if context.pack.catalog().programs.replaces_graveyard_moves() {
+        super::super::graveyard_exile_rule::shuffled_library_owners(
+            transaction.state(),
+            context.pack.catalog(),
+            context.rules,
+            instructed,
+            &batch,
+        )?
+    } else {
+        Vec::new()
+    };
     if let Some((aura, host)) = attachment {
         match super::super::aura_entry::bind(
             transaction.state(),
@@ -133,23 +233,35 @@ pub(super) fn stage_zone_changes_with_attachment(
     // A cast under a grant with a count of uses takes one of them. The grant
     // is changed before the move, which replaces the card that it names (rule
     // 400.7) and so changes the effect itself.
-    let query = context.queries.query(transaction.state());
-    let mut mutations = super::super::play_grant::spend_staged_casts(query, &requests);
-    mutations.extend(super::super::play_permission::timed::spent(
-        query, &requests,
-    ));
-    super::super::event_body::exiles(query, &mut mutations, &requests)?;
-    let attachments = super::super::aura_entry::requested_attachments(
-        transaction.state(),
-        context.queries,
-        &batch,
-        &requests,
-    )?;
-    let lingering = super::super::lingering_static::events(
-        transaction.state(),
-        context.pack.catalog(),
-        &batch,
-    )?;
+    let mut mutations = if !transaction.state().effects().is_empty() {
+        let query = context.queries.query(transaction.state());
+        let mut mutations = super::super::play_grant::spend_staged_casts(query, &requests);
+        mutations.extend(super::super::play_permission::timed::spent(
+            query, &requests,
+        ));
+        mutations
+    } else {
+        Vec::new()
+    };
+    if context.pack.has_event_bodies() {
+        let query = context.queries.query(transaction.state());
+        super::super::event_body::exiles(query, &mut mutations, &requests)?;
+    }
+    let attachments = if requests.iter().any(|request| request.entry_host.is_some()) {
+        super::super::aura_entry::requested_attachments(
+            transaction.state(),
+            context.queries,
+            &batch,
+            &requests,
+        )?
+    } else {
+        Vec::new()
+    };
+    let lingering = if context.pack.has_lingering_static() {
+        super::super::lingering_static::events(transaction.state(), context.pack.catalog(), &batch)?
+    } else {
+        Vec::new()
+    };
     let pre_events_len = events.len();
     let nth_zone_change = mutations
         .iter()

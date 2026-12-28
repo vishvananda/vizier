@@ -358,7 +358,11 @@ pub(super) fn resolved_spell_move<'a>(
 ) -> Result<ZoneChangeRequest, EngineFault> {
     let query = query.into();
     let request = destination(query, object, owner)?;
-    Ok(super::epic::resolved_move(query, object, request))
+    if query.pack.has_epic() {
+        Ok(super::epic::resolved_move(query, object, request))
+    } else {
+        Ok(request)
+    }
 }
 
 fn destination(
@@ -378,7 +382,14 @@ fn destination(
         return Ok(request);
     }
     let ordinary = super::zone_move::spell_after_stack(query, object, owner)?;
-    let ordinary = super::buyback::resolved_move(query, object, owner, ordinary);
+    let ordinary = if query
+        .stack_spell(object)
+        .is_some_and(|spell| spell.choices.buyback_paid)
+    {
+        super::buyback::resolved_move(query, object, owner, ordinary)
+    } else {
+        ordinary
+    };
     if let Some(request) = super::resolves_instead::replacement_move(query, object, &ordinary)? {
         return Ok(request);
     }

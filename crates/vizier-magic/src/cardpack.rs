@@ -399,12 +399,199 @@ impl CardPack {
         self.runtime_index.has_miracle()
     }
 
+    #[inline]
     pub(crate) fn has_non_battlefield_etb_triggers(&self) -> bool {
         self.runtime_index.has_non_battlefield_etb_triggers()
     }
 
+    #[inline]
     pub(crate) fn has_non_battlefield_step_triggers(&self) -> bool {
         self.runtime_index.has_non_battlefield_step_triggers()
+    }
+
+    #[inline]
+    pub(crate) fn has_life_change_triggers(&self) -> bool {
+        self.runtime_index.has_life_change_triggers()
+    }
+
+    #[inline]
+    pub(crate) fn has_permanent_tap_triggers(&self) -> bool {
+        self.runtime_index.has_permanent_tap_triggers()
+    }
+
+    #[inline]
+    pub(crate) fn has_mana_activation_triggers(&self) -> bool {
+        self.runtime_index.has_mana_activation_triggers()
+    }
+
+    #[inline]
+    pub(crate) fn has_toxic(&self) -> bool {
+        self.runtime_index.has_toxic()
+    }
+
+    #[inline]
+    pub(crate) fn has_lifelink(&self) -> bool {
+        self.runtime_index.has_lifelink()
+    }
+
+    #[inline]
+    pub(crate) fn has_deathtouch(&self) -> bool {
+        self.runtime_index.has_deathtouch()
+    }
+
+    #[inline]
+    pub(crate) fn has_infect_or_wither(&self) -> bool {
+        self.runtime_index.has_infect_or_wither()
+    }
+
+    #[inline]
+    pub(crate) fn has_enlist(&self) -> bool {
+        self.runtime_index.has_enlist()
+    }
+
+    #[inline]
+    pub(crate) fn has_exert(&self) -> bool {
+        self.runtime_index.has_exert()
+    }
+
+    #[inline]
+    pub(crate) fn has_block_triggers(&self) -> bool {
+        self.runtime_index.has_block_triggers()
+    }
+
+    #[inline]
+    pub(crate) fn has_unblocked_triggers(&self) -> bool {
+        self.runtime_index.has_unblocked_triggers()
+    }
+
+    #[inline]
+    pub(crate) fn has_assassin_subtype(&self) -> bool {
+        self.runtime_index.has_assassin_subtype()
+    }
+
+    #[inline]
+    pub(crate) fn has_planes_or_schemes(&self) -> bool {
+        self.runtime_index.has_planes_or_schemes()
+    }
+
+    #[inline]
+    pub(crate) fn has_lingering_static(&self) -> bool {
+        self.runtime_index.has_lingering_static()
+    }
+
+    #[inline]
+    pub(crate) fn has_spell_exit_shuffle(&self) -> bool {
+        self.runtime_index.has_spell_exit_shuffle()
+    }
+
+    #[inline]
+    pub(crate) fn has_discard_replacement(&self) -> bool {
+        self.runtime_index.has_discard_replacement()
+    }
+
+    #[inline]
+    pub(crate) fn has_life_replacement(&self) -> bool {
+        self.runtime_index.has_life_replacement()
+    }
+
+    #[inline]
+    pub(crate) fn has_draw_replacement(&self) -> bool {
+        self.runtime_index.has_draw_replacement()
+    }
+
+    #[inline]
+    pub(crate) fn has_destruction_protection(&self) -> bool {
+        self.runtime_index.has_destruction_protection()
+    }
+
+    #[inline]
+    pub(crate) fn has_attack_requirements(&self) -> bool {
+        self.runtime_index.has_attack_requirements()
+    }
+
+    #[inline]
+    pub(crate) fn has_forced_blocking(&self) -> bool {
+        self.runtime_index.has_forced_blocking()
+    }
+
+    #[inline]
+    pub(crate) fn has_blocker_count_rules(&self) -> bool {
+        self.runtime_index.has_blocker_count_rules()
+    }
+
+    #[inline]
+    pub(crate) fn has_waterbend(&self) -> bool {
+        self.runtime_index.has_waterbend()
+    }
+
+    #[inline]
+    pub(crate) fn has_assist(&self) -> bool {
+        self.runtime_index.has_assist()
+    }
+
+    #[inline]
+    pub(crate) fn has_mutate(&self) -> bool {
+        self.runtime_index.has_mutate()
+    }
+
+    #[inline]
+    pub(crate) fn has_splice(&self) -> bool {
+        self.runtime_index.has_splice()
+    }
+
+    #[inline]
+    pub(crate) fn has_conspire(&self) -> bool {
+        self.runtime_index.has_conspire()
+    }
+
+    #[inline]
+    pub(crate) fn has_uncast_entry_exile(&self) -> bool {
+        self.runtime_index.has_uncast_entry_exile()
+    }
+
+    #[inline]
+    pub(crate) fn has_top_exile_grant(&self) -> bool {
+        self.runtime_index.has_top_exile_grant()
+    }
+
+    #[inline]
+    pub(crate) fn has_mana_damage(&self) -> bool {
+        self.runtime_index.has_mana_damage()
+    }
+
+    #[inline]
+    pub(crate) fn has_ring(&self) -> bool {
+        self.runtime_index.has_ring()
+    }
+
+    #[inline]
+    pub(crate) fn has_paid_flash(&self) -> bool {
+        self.runtime_index.has_paid_flash()
+    }
+
+    #[inline]
+    pub(crate) fn has_convoke(&self) -> bool {
+        self.runtime_index.has_convoke()
+    }
+
+    #[inline]
+    pub(crate) fn has_delve(&self) -> bool {
+        self.runtime_index.has_delve()
+    }
+
+    #[inline]
+    pub(crate) fn has_improvise(&self) -> bool {
+        self.runtime_index.has_improvise()
+    }
+
+    #[inline]
+    pub(crate) fn has_phasing(&self) -> bool {
+        self.runtime_index.has_phasing()
+    }
+
+    #[inline]
+    pub(crate) fn has_epic(&self) -> bool {
+        self.runtime_index.has_epic()
     }
 
     #[inline]

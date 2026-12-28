@@ -78,7 +78,21 @@ fn elect_required(
 
 /// Quote the timing route before X is chosen; lock the same election at payment.
 /// An independently available instant-timing permission never demands this cost.
+#[inline]
 pub(super) fn timing_choices<'a>(
+    engine: &MagicEngine,
+    subject: InFlightSubject,
+    choices: &'a StackChoices,
+) -> Cow<'a, StackChoices> {
+    if !engine.pack.has_paid_flash() {
+        return Cow::Borrowed(choices);
+    }
+    timing_choices_slow(engine, subject, choices)
+}
+
+#[cold]
+#[inline(never)]
+fn timing_choices_slow<'a>(
     engine: &MagicEngine,
     subject: InFlightSubject,
     choices: &'a StackChoices,

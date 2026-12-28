@@ -226,7 +226,7 @@ impl MagicEngine {
         if overload.is_some() && !super::casting_form::available(self, subject) {
             return None;
         }
-        let mut options: Vec<_> = if let Some(offered) =
+        let options: Vec<_> = if let Some(offered) =
             super::play_grant::offered_price(self, object, &choices.variables)
         {
             offered?
@@ -334,11 +334,22 @@ impl MagicEngine {
                 self.pack.cast_back_face(definition)?,
                 &choices.variables,
             )?
-        } else if let Some(cost) = super::mutate::chosen_cost(self, object, choices) {
+        } else if self.pack.has_mutate()
+            && let Some(cost) = super::mutate::chosen_cost(self, object, choices)
+        {
             self.pack
                 .locked_cost_payment_options(cost, &choices.variables)?
-        } else if let Some(cost) = super::madness::cost_id(self, object, card_owner)
-            .or_else(|| super::miracle::cost_id(self, object, card_owner))
+        } else if let Some(cost) = self
+            .pack
+            .has_madness()
+            .then(|| super::madness::cost_id(self, object, card_owner))
+            .flatten()
+            .or_else(|| {
+                self.pack
+                    .has_miracle()
+                    .then(|| super::miracle::cost_id(self, object, card_owner))
+                    .flatten()
+            })
             .or_else(|| {
                 // Jump-start, a discard permission and retrace pay the
                 // mana cost, and a cast takes them first.
@@ -362,7 +373,9 @@ impl MagicEngine {
             let face = super::adventure_layout::spell_face(&self.pack, definition)?;
             self.pack
                 .locked_face_cost_payment_options(face, &choices.variables)?
-        } else if let Some(face) = super::prepared::cast_face(query, object) {
+        } else if self.state.has_objects_with_designations()
+            && let Some(face) = super::prepared::cast_face(query, object)
+        {
             self.pack
                 .locked_face_cost_payment_options(face, &choices.variables)?
         } else if self.pack.split_halves(definition).is_some() {
@@ -374,6 +387,17 @@ impl MagicEngine {
             self.pack
                 .locked_card_cost_payment_options(definition, &choices.variables)?
         };
+        self.add_elected_spell_surcharges(subject, object, definition, choices, options)
+    }
+
+    fn add_elected_spell_surcharges(
+        &self,
+        subject: super::in_flight::InFlightSubject,
+        object: ObjectId,
+        definition: vizier_content_magic::CardDefId,
+        choices: &StackChoices,
+        mut options: Vec<crate::cardpack::CostPaymentOption>,
+    ) -> Option<Vec<crate::cardpack::CostPaymentOption>> {
         if let Some(cost) = super::entwine::selected_cost(self, subject, choices)
             .or_else(|| super::casting_branch::selected_cost(self, subject, choices))
         {
@@ -384,14 +408,19 @@ impl MagicEngine {
         }
         options = super::escalate::add_costs(self, subject, choices, options)?;
         options = super::spree::add_costs(self, subject, choices, options)?;
-        options = super::splice::add_costs(self, choices, options)?;
-        let surcharge =
-            u32::from(super::additional_cost::behold::surcharge(
-                self, subject, choices,
-            )) + u32::from(super::additional_cost::sacrifice_or_pay::surcharge(
-                self, subject, choices,
-            )) + super::payment::waterbend::casting_cost_with(self, subject, Some(choices))
-                .unwrap_or(0);
+        if self.pack.has_splice() && choices.extras.is_some() {
+            options = super::splice::add_costs(self, choices, options)?;
+        }
+        let waterbend = if self.pack.has_waterbend() {
+            super::payment::waterbend::casting_cost_with(self, subject, Some(choices)).unwrap_or(0)
+        } else {
+            0
+        };
+        let surcharge = u32::from(super::additional_cost::behold::surcharge(
+            self, subject, choices,
+        )) + u32::from(super::additional_cost::sacrifice_or_pay::surcharge(
+            self, subject, choices,
+        )) + waterbend;
         if surcharge > 0 {
             for option in &mut options {
                 option

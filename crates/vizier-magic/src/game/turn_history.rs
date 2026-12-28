@@ -257,7 +257,9 @@ fn observe_into(
         } => draw_facts(state, pack, rules, (*game, *player, cards), facts)?,
         MagicEventKind::ObjectCreated { object, .. } => {
             tapped_for_ability_facts(state, pack, rules, object, facts)?;
-            super::celebration::created_entry(state, pack, rules, object, facts)?;
+            if matches!(object.role, ObjectRole::Permanent(_)) {
+                super::celebration::created_entry(state, pack, rules, object, facts)?;
+            }
         }
         MagicEventKind::DamageDealt(damage) => {
             damage_facts(state, pack, rules, damage, facts)?;
@@ -288,10 +290,25 @@ fn observe_into(
             super::pair_history::blocks(state, pack, rules, *game, change, facts)?;
         }
         MagicEventKind::ZoneChanged(changes) => {
-            super::mayhem::discard_observations(state, changes, facts);
+            if changes.transitions.iter().any(|transition| {
+                matches!(transition.reason, crate::state::ZoneMoveReason::Discard(_))
+            }) {
+                super::mayhem::discard_observations(state, changes, facts);
+            }
             death_facts(state, pack, rules, changes, facts)?;
-            super::revolt::departure_facts(state, changes, facts);
-            super::celebration::zone_entries(state, pack, rules, changes, facts)?;
+            if changes.transitions.iter().any(|transition| {
+                matches!(transition.last_known.object.role, ObjectRole::Permanent(_))
+            }) {
+                super::revolt::departure_facts(state, changes, facts);
+            }
+            if changes.transitions.iter().any(|transition| {
+                transition
+                    .successors
+                    .iter()
+                    .any(|successor| matches!(successor.object.role, ObjectRole::Permanent(_)))
+            }) {
+                super::celebration::zone_entries(state, pack, rules, changes, facts)?;
+            }
             if pack.tracks_player_acts() {
                 super::player_facts::zone_changes(state, pack, rules, changes, facts)?;
             }
@@ -327,24 +344,53 @@ fn observe_into(
         super::starting_player::observe(state, event, facts);
         super::player_facts::game_totals(state, pack, event, facts)?;
     }
-    if matches!(event, MagicEventKind::ZoneChanged(_)) {
+    if let MagicEventKind::ZoneChanged(batch) = event
+        && batch.transitions.iter().any(|transition| {
+            matches!(transition.last_known.object.role, ObjectRole::Permanent(_))
+                || transition.successors.iter().any(|successor| {
+                    matches!(
+                        &successor.object.role,
+                        ObjectRole::Spell(spell) if spell.choices.warped == crate::state::WarpCost::Paid
+                    )
+                })
+        })
+    {
         super::void_history::observe(state, pack, rules, event, facts)?;
     }
     if pack.tracks_moves() {
         super::filtered_history::observe(state, pack, rules, event, facts)?;
     }
-    if matches!(
-        event,
-        MagicEventKind::ZoneChanged(_)
-            | MagicEventKind::ObjectCreated { .. }
-            | MagicEventKind::StackChoicesChanged { .. }
-    ) {
+    if may_have_targeting_observation(event) {
         super::targeting_history::observe(state, pack, rules, event, facts)?;
     }
     if pack.watches_object_happenings() {
         super::happenings::observe(state, pack, rules, event, facts)?;
     }
     Ok(())
+}
+
+#[inline]
+fn stack_object_has_targets(object: &crate::state::ObjectState) -> bool {
+    match &object.role {
+        ObjectRole::Spell(spell) => spell.choices.targets().next().is_some(),
+        ObjectRole::StackAbility(ability) => ability.choices.targets().next().is_some(),
+        _ => false,
+    }
+}
+
+#[inline]
+fn may_have_targeting_observation(event: &MagicEventKind) -> bool {
+    match event {
+        MagicEventKind::StackChoicesChanged { .. } => true,
+        MagicEventKind::ObjectCreated { object, .. } => stack_object_has_targets(object),
+        MagicEventKind::ZoneChanged(batch) => batch.transitions.iter().any(|transition| {
+            transition
+                .successors
+                .iter()
+                .any(|successor| stack_object_has_targets(&successor.object))
+        }),
+        _ => false,
+    }
 }
 
 pub(super) fn observation(

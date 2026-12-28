@@ -638,7 +638,9 @@ impl MagicEngine {
             return self.resolve_permanent_spell(meta, object, spell.controller);
         }
 
-        if let Some(outcome) = super::mutate::resolve(self, meta, object) {
+        if self.pack.has_mutate()
+            && let Some(outcome) = super::mutate::resolve(self, meta, object)
+        {
             return outcome;
         }
         let adventure_spell =

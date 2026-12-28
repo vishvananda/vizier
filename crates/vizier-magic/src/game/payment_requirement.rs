@@ -6,10 +6,15 @@ pub(super) fn alternatives_for_subject(
     subject: super::in_flight::InFlightSubject,
     choices: &StackChoices,
 ) -> Option<Vec<Vec<ManaRequirement>>> {
-    if let Some(cost) = super::payment::assist::pending_cost(engine) {
+    let has_assist = engine
+        .in_flight
+        .as_ref()
+        .is_some_and(|cursor| cursor.assist.is_some());
+    if has_assist && let Some(cost) = super::payment::assist::pending_cost(engine) {
         return Some(vec![cost]);
     }
-    if let Some(request) = super::resolution_evaluation::mana_payment::current(engine)
+    if engine.in_flight.is_some()
+        && let Some(request) = super::resolution_evaluation::mana_payment::current(engine)
         && engine
             .in_flight
             .as_ref()
@@ -39,6 +44,12 @@ pub(super) fn alternatives_for_subject(
     engine
         .requirements_options_with_static_modifiers(subject, choices)
         .map(|options| {
+            if !has_assist {
+                return options
+                    .into_iter()
+                    .map(|(requirements, _)| requirements)
+                    .collect();
+            }
             options
                 .into_iter()
                 .filter_map(|(requirements, _)| {

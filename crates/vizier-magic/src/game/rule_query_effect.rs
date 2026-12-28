@@ -402,10 +402,17 @@ pub(super) fn cast_spells_as_flash(engine: &crate::game::MagicEngine, player: Pl
 
 /// Whether a captured-player restriction is active in this flow. Source
 /// identity is provenance; a resolved spell may have already left the stack.
+#[inline]
 pub(super) fn player_has_rule(query: RulesQuery<'_>, player: PlayerId, tag: RuleTag) -> bool {
     if !query.has_effects() {
         return false;
     }
+    player_has_rule_slow(query, player, tag)
+}
+
+#[cold]
+#[inline(never)]
+fn player_has_rule_slow(query: RulesQuery<'_>, player: PlayerId, tag: RuleTag) -> bool {
     query.effects().any(|(_, effect)| {
         let EffectKind::Query(rule) = &effect.kind else { return false; };
         rule.kind == RuleQueryKind::Restriction && rule.query == tag

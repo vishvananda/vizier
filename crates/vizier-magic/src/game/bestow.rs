@@ -44,7 +44,17 @@ pub(super) fn valid_variables(
         .is_some_and(|cost| super::alternative_cost_variables::valid(engine, cost, choices))
 }
 
+#[inline]
 pub(super) fn selected(engine: &MagicEngine, object: ObjectId) -> bool {
+    if engine.in_flight.is_none() {
+        return false;
+    }
+    selected_slow(engine, object)
+}
+
+#[cold]
+#[inline(never)]
+fn selected_slow(engine: &MagicEngine, object: ObjectId) -> bool {
     let Some(cursor) = engine.in_flight.as_ref() else {
         return false;
     };

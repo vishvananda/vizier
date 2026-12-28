@@ -291,10 +291,9 @@ fn collect_player_actions(
     if event.provenance.source != crate::state::RulesSource::Rule(super::super::puzzle::SETUP_RULE)
     {
         if context.pack.watches_any_player_action()
-            || matches!(
-                event.kind,
-                MagicEventKind::ZoneChanged(_) | MagicEventKind::KeywordActionPerformed { .. }
-            )
+            || (context.pack.has_planes_or_schemes()
+                && matches!(event.kind, MagicEventKind::ZoneChanged(_)))
+            || matches!(event.kind, MagicEventKind::KeywordActionPerformed { .. })
         {
             super::super::player_action_triggers::collect(
                 transaction.state(),

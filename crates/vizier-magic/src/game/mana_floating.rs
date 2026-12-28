@@ -38,7 +38,19 @@ pub(super) struct Floating {
 
 /// Splits `pool` by the chosen mana `spent`; `None` when a choice names a
 /// unit the pool does not hold, or more mana than a unit has.
+#[inline]
 pub(super) fn split(pool: &[ManaUnit], spent: &[u32]) -> Option<Floating> {
+    if pool.is_empty() && spent.is_empty() {
+        return Some(Floating {
+            chosen: Vec::new(),
+            kept: Vec::new(),
+        });
+    }
+    split_nonempty(pool, spent)
+}
+
+#[inline(never)]
+fn split_nonempty(pool: &[ManaUnit], spent: &[u32]) -> Option<Floating> {
     let mut taken = vec![0_i64; pool.len()];
     for unit in spent {
         let index = usize::try_from(*unit).ok()?;

@@ -116,15 +116,20 @@ impl MagicEngine {
         {
             return rejected(CommandRejection::IllegalAttacker);
         }
-        if !super::attack_requirement::AttackConditions::read(self, meta.player)
-            .is_some_and(|conditions| conditions.admits(self, &plan.defenders))
+        if (self.pack.has_attack_requirements() || !self.state.effects().is_empty())
+            && !super::attack_requirement::AttackConditions::read(self, meta.player)
+                .is_some_and(|conditions| conditions.admits(self, &plan.defenders))
         {
             return rejected(CommandRejection::IllegalAttacker);
         }
-        if let Some(outcome) = super::exert_attack::begin(self, meta, attackers) {
+        if (self.pack.has_exert() || self.in_flight.is_some())
+            && let Some(outcome) = super::exert_attack::begin(self, meta, attackers)
+        {
             return outcome;
         }
-        if let Some(outcome) = super::enlist_attack::begin(self, meta, attackers) {
+        if (self.pack.has_enlist() || self.in_flight.is_some())
+            && let Some(outcome) = super::enlist_attack::begin(self, meta, attackers)
+        {
             return outcome;
         }
         if let Some(outcome) =
@@ -274,12 +279,14 @@ impl MagicEngine {
         ) {
             return faulted(error);
         }
-        if let Err(error) = super::schedule::registered_turn::record_attackers(
-            self.rules_query(),
-            meta.player,
-            attackers,
-            &mut mutations,
-        ) {
+        if !self.state.effects().is_empty()
+            && let Err(error) = super::schedule::registered_turn::record_attackers(
+                self.rules_query(),
+                meta.player,
+                attackers,
+                &mut mutations,
+            )
+        {
             return faulted(error);
         }
         for attacker in attackers {
@@ -324,17 +331,24 @@ impl MagicEngine {
             after: after_usage,
         });
         let mut declaration_triggers = Vec::new();
-        if let Err(error) = super::exert_attack::append(
-            self,
-            meta.player,
-            defender,
-            &mut mutations,
-            &mut declaration_triggers,
-        ) {
+        if (self.pack.has_exert() || self.in_flight.is_some())
+            && let Err(error) = super::exert_attack::append(
+                self,
+                meta.player,
+                defender,
+                &mut mutations,
+                &mut declaration_triggers,
+            )
+        {
             return faulted(error);
         }
-        if let Err(error) =
-            super::enlist_attack::append(self, attackers, &mut mutations, &mut declaration_triggers)
+        if (self.pack.has_enlist() || self.in_flight.is_some())
+            && let Err(error) = super::enlist_attack::append(
+                self,
+                attackers,
+                &mut mutations,
+                &mut declaration_triggers,
+            )
         {
             return faulted(error);
         }
@@ -366,31 +380,39 @@ impl MagicEngine {
                 Ok(value) => value,
                 Err(error) => return faulted(error),
             };
-        match super::created_watchers::next_attacks(self.rules_query(), &observed) {
-            Ok(removals) => boundary.middle.extend(removals),
-            Err(error) => return faulted(error),
+        if !self.state.effects().is_empty() && !observed.is_empty() {
+            match super::created_watchers::next_attacks(self.rules_query(), &observed) {
+                Ok(removals) => boundary.middle.extend(removals),
+                Err(error) => return faulted(error),
+            }
         }
         // Exert and enlist triggers are not caused by an attack.
-        if let Err(error) =
-            super::trigger_rule::apply_uncaused(self.rules_query(), &mut declaration_triggers, 0)
-        {
-            return faulted(error);
+        if !declaration_triggers.is_empty() && self.pack.has_trigger_rules() {
+            if let Err(error) = super::trigger_rule::apply_uncaused(
+                self.rules_query(),
+                &mut declaration_triggers,
+                0,
+            ) {
+                return faulted(error);
+            }
         }
         observed.extend(declaration_triggers);
-        let marks = match super::trigger_once_each_turn::admit_queued(
-            &self.state,
-            self.query_environment(),
-            &mut observed,
-        ) {
-            Ok(value) => value,
-            Err(error) => return faulted(error),
-        };
-        boundary.middle.extend(marks);
-        let trigger_mutations = match super::triggers::enqueue_triggers(&self.state, observed) {
-            Ok(value) => value,
-            Err(error) => return faulted(error),
-        };
-        boundary.middle.extend(trigger_mutations);
+        if !observed.is_empty() {
+            let marks = match super::trigger_once_each_turn::admit_queued(
+                &self.state,
+                self.query_environment(),
+                &mut observed,
+            ) {
+                Ok(value) => value,
+                Err(error) => return faulted(error),
+            };
+            boundary.middle.extend(marks);
+            let trigger_mutations = match super::triggers::enqueue_triggers(&self.state, observed) {
+                Ok(value) => value,
+                Err(error) => return faulted(error),
+            };
+            boundary.middle.extend(trigger_mutations);
+        }
         self.in_flight = None;
         boundary.middle.push(self.combat_priority(meta.player));
         if !has_cost {
@@ -491,32 +513,44 @@ impl MagicEngine {
                 declared_at: self.state.next_event,
             }));
         let declaring = |player: &PlayerId| covered.contains(player);
-        if !super::attack_cap::Caps::read(self).is_some_and(|caps| {
-            caps.blockers
-                .is_none_or(|limit| after.blockers.len() <= limit)
-        }) || !super::combat_blocker_count::declaration_allowed(self, &after)
+        let has_effects = !self.state.effects().is_empty();
+        if (self.pack.has_forced_blocking() || has_effects)
+            && !super::attack_cap::Caps::read(self).is_some_and(|caps| {
+                caps.blockers
+                    .is_none_or(|limit| after.blockers.len() <= limit)
+            })
         {
             return rejected(CommandRejection::IllegalBlocker);
         }
-        if before
-            .defending_players
-            .iter()
-            .filter(|player| declaring(player))
-            .any(|player| !super::forced_blocking::requirements_satisfied(self, *player, &after))
+        if (self.pack.has_blocker_count_rules() || has_effects)
+            && !super::combat_blocker_count::declaration_allowed(self, &after)
         {
             return rejected(CommandRejection::IllegalBlocker);
         }
-        if after.blockers.iter().any(|blocker| {
-            let needs = super::combat_companion::needs(self, blocker.blocker, Declared::Block);
-            !super::combat_companion::met(
-                &needs,
-                after
-                    .blockers
-                    .iter()
-                    .map(|other| &other.blocker)
-                    .filter(|other| **other != blocker.blocker),
-            )
-        }) {
+        if (self.pack.has_forced_blocking() || has_effects)
+            && before
+                .defending_players
+                .iter()
+                .filter(|player| declaring(player))
+                .any(|player| {
+                    !super::forced_blocking::requirements_satisfied(self, *player, &after)
+                })
+        {
+            return rejected(CommandRejection::IllegalBlocker);
+        }
+        if (self.pack.has_forced_blocking() || has_effects)
+            && after.blockers.iter().any(|blocker| {
+                let needs = super::combat_companion::needs(self, blocker.blocker, Declared::Block);
+                !super::combat_companion::met(
+                    &needs,
+                    after
+                        .blockers
+                        .iter()
+                        .map(|other| &other.blocker)
+                        .filter(|other| **other != blocker.blocker),
+                )
+            })
+        {
             return rejected(CommandRejection::IllegalBlocker);
         }
         let mut payment = payment;
@@ -737,18 +771,30 @@ impl MagicEngine {
         after.record_blockers();
         let mut history_mutations = self.combat_block_history_mutations(&after)?;
         history_mutations.extend(super::combat_opponents::record(self, &after)?);
-        let mut observed = super::delayed_destruction::combat_block_triggers(self, &after, event)?;
-        observed.extend(super::combat_partition::observe_unblocked_attackers(
-            self, &after, event,
-        )?);
-        super::trigger_rule::apply_uncaused(self.rules_query(), &mut observed, 0)?;
-        self.retain_declaration_triggers(&mut observed)?;
-        history_mutations.extend(super::trigger_once_each_turn::admit_queued(
-            &self.state,
-            self.query_environment(),
-            &mut observed,
-        )?);
-        let trigger_mutations = super::triggers::enqueue_triggers(&self.state, observed)?;
+        let mut observed = if self.pack.has_block_triggers() || !self.state.effects().is_empty() {
+            super::delayed_destruction::combat_block_triggers(self, &after, event)?
+        } else {
+            Vec::new()
+        };
+        if self.pack.has_unblocked_triggers() || !self.state.effects().is_empty() {
+            observed.extend(super::combat_partition::observe_unblocked_attackers(
+                self, &after, event,
+            )?);
+        }
+        let trigger_mutations = if observed.is_empty() {
+            Vec::new()
+        } else {
+            if self.pack.has_trigger_rules() {
+                super::trigger_rule::apply_uncaused(self.rules_query(), &mut observed, 0)?;
+            }
+            self.retain_declaration_triggers(&mut observed)?;
+            history_mutations.extend(super::trigger_once_each_turn::admit_queued(
+                &self.state,
+                self.query_environment(),
+                &mut observed,
+            )?);
+            super::triggers::enqueue_triggers(&self.state, observed)?
+        };
         let active = self.priority_starter();
         let mut mutations = vec![MagicEventKind::CombatChanged {
             game: self.state.active_game_id(),

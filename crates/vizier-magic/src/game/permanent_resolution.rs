@@ -67,7 +67,10 @@ fn add_granted_counters(
         add_entry_counters(counters, applied)?;
     }
     add_mana_rider_counters(entry_view, object, counters)?;
-    super::spell_change::add_entry_counters(entry_view.rules_query(), object, counters)
+    if !entry_view.state.effects().is_empty() {
+        super::spell_change::add_entry_counters(entry_view.rules_query(), object, counters)?;
+    }
+    Ok(())
 }
 
 /// The controller of a face-down entry keeps the knowledge of the card.

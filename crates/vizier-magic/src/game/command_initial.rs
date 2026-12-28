@@ -34,7 +34,14 @@ impl super::MagicEngine {
         plan: BoundaryPlan,
     ) -> Result<(), EngineFault> {
         let query = self.query_environment().query(transaction.state());
-        let plan = crate::game::life_replacement::plan(query, plan)?;
+        let plan = if !transaction.state().effects().is_empty()
+            || self.pack.has_life_replacement()
+            || self.pack.has_lifelink()
+        {
+            crate::game::life_replacement::plan(query, plan)?
+        } else {
+            plan
+        };
         let rule = crate::state::RuleTag(605);
         stage_initial_mutations(
             transaction,
@@ -104,7 +111,11 @@ impl super::MagicEngine {
         source: RulesSource,
         plan: BoundaryPlan,
     ) -> Result<(crate::state::MagicState, Vec<CommittedEvent>), EngineFault> {
-        let plan = crate::game::life_replacement::plan(self, plan)?;
+        let plan = if self.needs_life_replacement(&plan) {
+            crate::game::life_replacement::plan(self, plan)?
+        } else {
+            plan
+        };
         let initial = initial_mutations(plan);
         self.preview_initial_mutations(
             &self.state,
@@ -125,7 +136,11 @@ impl super::MagicEngine {
         plan: BoundaryPlan,
         maximum_entries: usize,
     ) -> Result<Option<(crate::state::MagicState, usize)>, EngineFault> {
-        let plan = crate::game::life_replacement::plan(self, plan)?;
+        let plan = if self.needs_life_replacement(&plan) {
+            crate::game::life_replacement::plan(self, plan)?
+        } else {
+            plan
+        };
         let initial = initial_mutations(plan);
         let mut state = self.state.clone();
         let mut transaction = EventTransaction::new_production(&mut state, maximum_entries);

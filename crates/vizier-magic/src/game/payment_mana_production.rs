@@ -264,11 +264,15 @@ impl MagicEngine {
         if !crate::state::verifying_memos() && self.rules_query().has_stable_battlefield() {
             return Ok(classify_mana_production(units));
         }
-        let mut units = mana_activation_triggers::apply_mana_production_modifications(
-            self.rules_query(),
-            activation,
-            units,
-        )?;
+        let mut units = if self.state.effects().is_empty() {
+            units
+        } else {
+            mana_activation_triggers::apply_mana_production_modifications(
+                self.rules_query(),
+                activation,
+                units,
+            )?
+        };
         self.replace_land_mana_units(activation, &mut units)?;
         self.multiply_tapped_mana(activation, &mut units)?;
         Ok(classify_mana_production(units))
@@ -742,15 +746,23 @@ impl MagicEngine {
         let effects = self
             .mana_effects(activation, Some(choices))?
             .ok_or(EngineFault::ManaAbilityEffect)?;
-        let mut units = mana_activation_triggers::apply_mana_production_modifications(
-            self.rules_query(),
-            activation,
-            self.mana_units_from_effects(activation, &effects)?
-                .ok_or(EngineFault::ManaAbilityEffect)?,
-        )?;
+        let base_units = self
+            .mana_units_from_effects(activation, &effects)?
+            .ok_or(EngineFault::ManaAbilityEffect)?;
+        let mut units = if self.state.effects().is_empty() {
+            base_units
+        } else {
+            mana_activation_triggers::apply_mana_production_modifications(
+                self.rules_query(),
+                activation,
+                base_units,
+            )?
+        };
         self.replace_land_mana_units(activation, &mut units)?;
         self.multiply_tapped_mana(activation, &mut units)?;
-        if let Some(produced_kind) = units.first().map(|unit| unit.kind) {
+        if (self.pack.has_mana_activation_triggers() || !self.state.effects().is_empty())
+            && let Some(produced_kind) = units.first().map(|unit| unit.kind)
+        {
             units.extend(mana_activation_triggers::additional_mana_units(
                 self.rules_query(),
                 activation,

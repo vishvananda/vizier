@@ -38,6 +38,9 @@ pub(super) fn replacement_move(
     if *location != query.location(ZoneKind::Graveyard, query.owner(object)) {
         return Ok(None);
     }
+    if !query.has_effects() {
+        return Ok(None);
+    }
     let Some(instead) = super::spell_change::resolves_instead(query, object)? else {
         return Ok(None);
     };

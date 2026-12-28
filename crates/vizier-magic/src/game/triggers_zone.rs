@@ -216,7 +216,9 @@ pub(super) fn collect_in_flow(
     removals: &mut Vec<MagicEventKind>,
     departure_limits: &mut DepartureLimits,
 ) -> Result<(), EngineFault> {
-    removals.extend(super::super::haunt::removals(query));
+    if query.has_effects() {
+        removals.extend(super::super::haunt::removals(query));
+    }
     let mut sources = departure_limits.before.sources(query, batch)?;
     emblem_sources(query, &mut sources)?;
     graveyard_zone_sources(query, batch, &mut sources)?;
@@ -230,7 +232,8 @@ pub(super) fn collect_in_flow(
         && delayed.is_empty()
         && departure_limits.is_empty()
         && !graveyard_casts_possible(query, batch)
-        && !crate::game::spell_change::awaits_cast(query, batch)
+        && (!(query.has_effects() || query.pack.links_spell_triggers())
+            || !crate::game::spell_change::awaits_cast(query, batch))
         && !mana_spent::awaits(batch)
     {
         return Ok(());

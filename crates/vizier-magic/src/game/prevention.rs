@@ -427,7 +427,16 @@ impl RulesQuery<'_> {
         retained_choices: &[DamageInterception],
         progress: Option<crate::state::DamagePreventionProgress>,
     ) -> Result<DamageResolution, EngineFault> {
-        let proposal = infect::mark(self, deathtouch::mark(self, proposal));
+        let proposal = if self.pack.has_deathtouch() || self.has_effects() {
+            deathtouch::mark(self, proposal)
+        } else {
+            proposal
+        };
+        let proposal = if self.pack.has_infect_or_wither() || self.has_effects() {
+            infect::mark(self, proposal)
+        } else {
+            proposal
+        };
         let mut progress = if let Some(progress) = progress {
             if !progress.is_valid() {
                 return Err(EngineFault::InvalidInFlightCursor);
@@ -493,13 +502,33 @@ impl RulesQuery<'_> {
                 progress: Box::new(progress),
             }));
         }
-        let mut mutations = progress::finish(self, &progress)?;
-        damage_rule::record_bodies(*self, &progress, &mut mutations)?;
-        let mut damage = infect::mark(self, progress.damage);
+        let mut mutations = if progress.effects.is_empty()
+            && progress.counter_changes.is_empty()
+            && progress.life_gains.is_empty()
+        {
+            Vec::new()
+        } else {
+            progress::finish(self, &progress)?
+        };
+        if !progress.damage.prevention.is_empty() || !progress.consumed.is_empty() {
+            damage_rule::record_bodies(*self, &progress, &mut mutations)?;
+        }
+        let mut damage = if self.pack.has_infect_or_wither() || self.has_effects() {
+            infect::mark(self, progress.damage)
+        } else {
+            progress.damage
+        };
         damage
             .assignments
             .retain(|assignment| !assignment.recipients.is_empty());
-        let reveals = super::face_down_cast::damage_reveals(*self, &damage);
+        let reveals = if self
+            .magic_state()
+            .has_face_down_rule(super::face_down_cast::FACE_DOWN_CAST_WITH_REVEAL_REPLACEMENTS)
+        {
+            super::face_down_cast::damage_reveals(*self, &damage)
+        } else {
+            Vec::new()
+        };
         for reveal in &reveals {
             let MagicEventKind::FaceStateChanged { object, .. } = reveal else {
                 return Err(EngineFault::EventApply);
@@ -537,7 +566,11 @@ impl RulesQuery<'_> {
         let original_damage = damage;
         let interceptable = super::damage_interception_policy::interceptable(self, damage)?;
         let damage = interceptable.as_ref();
-        let preventable = super::damage_prevention_prohibition::preventable(self, damage);
+        let preventable = if self.pack.forbids_damage_prevention() || self.has_effects() {
+            super::damage_prevention_prohibition::preventable(self, damage)
+        } else {
+            std::borrow::Cow::Borrowed(damage)
+        };
         let mut candidates = Vec::new();
         // A shared amount that is being divided asks for its next part first.
         if let Some(id) = described::split::unfinished(consumed) {

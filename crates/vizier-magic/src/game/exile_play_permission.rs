@@ -164,7 +164,9 @@ fn allows_by(
     if super::foretell::can_cast(engine, object, player) {
         return true;
     }
-    if let Some(source) = super::prepared::linked_source(query, object) {
+    if query.magic_state().has_objects_with_designations()
+        && let Some(source) = super::prepared::linked_source(query, object)
+    {
         return query.controller(source) == Some(player)
             && query.object(source).is_some_and(|permanent| {
                 matches!(&permanent.role, ObjectRole::Permanent(status) if !status.phased_out)

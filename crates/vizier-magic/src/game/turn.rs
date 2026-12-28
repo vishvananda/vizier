@@ -236,6 +236,8 @@ impl MagicEngine {
         }) {
             // A one-time skip is used before a continuous one (CR 616.1).
             self.leave_phase(meta, PhaseKind::PrecombatMain, true)
+        } else if !self.pack.has_draw_replacement() && self.state.effects().is_empty() {
+            self.begin_draw_step(meta)
         } else {
             match self
                 .active_player()
@@ -1001,6 +1003,9 @@ impl MagicEngine {
         mutations: &mut Vec<MagicEventKind>,
         prior_event_count: usize,
     ) -> Result<(), EngineFault> {
+        if self.state.effects().is_empty() {
+            return Ok(());
+        }
         let index = mutations
             .iter()
             .rposition(|mutation| {
@@ -1091,7 +1096,9 @@ impl MagicEngine {
     ) {
         let first = events.len();
         events.extend(self.duration_expiration_mutations(transition));
-        super::copy_effect::end_layers(base, events, first);
+        if events.len() > first && !base.effects().is_empty() {
+            super::copy_effect::end_layers(base, events, first);
+        }
     }
 
     fn duration_expiration_mutations(
@@ -1116,7 +1123,17 @@ impl MagicEngine {
                 })
                 .collect::<Vec<_>>()
         };
-        super::designation_expiration::append(self, transition, &mut mutations);
+        if crate::state::verifying_memos()
+            || self.state.has_objects_with_designations()
+            || self
+                .state
+                .active_instance()
+                .players
+                .values()
+                .any(|player| !player.designations.is_empty())
+        {
+            super::designation_expiration::append(self, transition, &mut mutations);
+        }
         mutations
     }
 

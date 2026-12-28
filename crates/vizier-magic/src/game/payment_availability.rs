@@ -100,20 +100,34 @@ impl MagicEngine {
                     .is_none_or(|source| self.mana_source_keeps_untap_cost(*activation, source))
             })
             .filter(|activation| {
-                super::super::controlled_play::mana_source_allowed(self, subject, activation.source)
+                self.stack_objects().is_empty()
+                    || super::super::controlled_play::mana_source_allowed(
+                        self,
+                        subject,
+                        activation.source,
+                    )
             })
             .collect::<Vec<_>>();
-        if assist::awaiting(self) {
+        if self.in_flight.is_some() && assist::awaiting(self) {
             return available;
         }
-        available.extend(convoke::available(self, player, subject));
-        available.extend(delve::available(self, player, subject));
-        available.extend(improvise::available(self, player, subject));
-        available.extend(
-            waterbend::available(self, player, subject)
-                .into_iter()
-                .filter(|source| !reserved.contains(&source.source)),
-        );
+        let has_effects = !self.state.effects().is_empty();
+        if self.pack.has_convoke() || has_effects {
+            available.extend(convoke::available(self, player, subject));
+        }
+        if self.pack.has_delve() || has_effects {
+            available.extend(delve::available(self, player, subject));
+        }
+        if self.pack.has_improvise() || has_effects {
+            available.extend(improvise::available(self, player, subject));
+        }
+        if self.pack.has_waterbend() || self.in_flight.is_some() {
+            available.extend(
+                waterbend::available(self, player, subject)
+                    .into_iter()
+                    .filter(|source| !reserved.contains(&source.source)),
+            );
+        }
         available
     }
 }

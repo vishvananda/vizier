@@ -266,17 +266,22 @@ pub(super) fn trigger_sources(
                 .representation
                 .card_like()
                 .map(|card| card.face.face);
-            let mut abilities = super::super::conspire_grant::stack_abilities(
-                query.pack.catalog(),
-                object_state,
-                query
-                    .pack
-                    .trigger_definitions_for_face(definition, face, TriggerEventKind::SpellCast)
-                    .iter()
-                    .filter(|ability| ability.active_zones.zones.contains(&AbilityZone::Stack))
-                    .map(|ability| ability.id)
-                    .collect(),
-            );
+            let printed = query
+                .pack
+                .trigger_definitions_for_face(definition, face, TriggerEventKind::SpellCast)
+                .iter()
+                .filter(|ability| ability.active_zones.zones.contains(&AbilityZone::Stack))
+                .map(|ability| ability.id)
+                .collect();
+            let mut abilities = if query.pack.has_conspire() {
+                super::super::conspire_grant::stack_abilities(
+                    query.pack.catalog(),
+                    object_state,
+                    printed,
+                )
+            } else {
+                printed
+            };
             abilities = super::super::replicate_grant::stack_abilities(
                 query.pack.catalog(),
                 object_state,

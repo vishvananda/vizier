@@ -157,8 +157,11 @@ impl MagicEngine {
         for types in self.described_spend_as_any(player, subject) {
             allow_any(&mut permissions, None, types);
         }
-        permissions.waterbend_maximum =
-            super::payment::waterbend::maximum(self, subject).unwrap_or(0);
+        permissions.waterbend_maximum = if self.pack.has_waterbend() || self.in_flight.is_some() {
+            super::payment::waterbend::maximum(self, subject).unwrap_or(0)
+        } else {
+            0
+        };
         if let Some((requirement, kind)) = self.variable_mana_constraint(subject) {
             permissions.require_spendable_kind(requirement, kind);
         }

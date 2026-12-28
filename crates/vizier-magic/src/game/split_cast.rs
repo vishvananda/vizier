@@ -84,7 +84,9 @@ impl MagicEngine {
         if !self.split_cast_modes(object, player).contains(selected) {
             return Err(CommandRejection::IllegalModeDecision);
         }
-        if !super::aftermath::face_allowed(self, object, face, player) {
+        if self.pack.aftermath_keyword.is_some()
+            && !super::aftermath::face_allowed(self, object, face, player)
+        {
             return Err(CommandRejection::CastTimingRestriction);
         }
         if !self.pack.split_half_is_instant(face)
@@ -115,7 +117,11 @@ impl MagicEngine {
             return super::adventure_layout::spell_face(&self.pack, card);
         }
         if self.pack.split_halves(card).is_none() {
-            return super::prepared::cast_face(self.rules_query(), object)
+            return self
+                .state
+                .has_objects_with_designations()
+                .then(|| super::prepared::cast_face(self.rules_query(), object))
+                .flatten()
                 .or(Some(definition.default_face));
         }
         if let Some(face) = self
@@ -162,7 +168,8 @@ impl MagicEngine {
                                 crate::state::ZoneKind::Hand,
                                 player,
                             ))
-                            && super::aftermath::face_allowed(self, object, face, player)
+                            && (self.pack.aftermath_keyword.is_none()
+                                || super::aftermath::face_allowed(self, object, face, player))
                             && (!controlled
                                 || self.preview_split_face(player, object, face).is_some_and(
                                     |preview| {

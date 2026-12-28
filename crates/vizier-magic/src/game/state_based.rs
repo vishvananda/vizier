@@ -449,28 +449,55 @@ fn finalize_state_based_mutations(
 ) -> Result<Vec<MagicEventKind>, ActionError> {
     let (pack, rules) = (queries.pack, queries.rules);
     if !destroyed.is_empty() {
-        let mut combat = super::regeneration::CombatProgress::new();
-        let destruction = super::umbra_armor::plan_with_protections(
-            queries.query(state),
-            destroyed,
-            true,
-            &mut combat,
-            destruction_answers,
-            effect_choices,
-            false,
-        )
-        .map_err(|error| match error {
-            super::umbra_armor::PlanError::Fault(fault) => ActionError::Fault(fault),
-            super::umbra_armor::PlanError::Choice { target, options } => {
-                ActionError::Destruction { target, options }
+        let plain_destruction = destruction_answers.is_empty()
+            && state.effects().is_empty()
+            && state.relations().is_empty()
+            && !pack.has_destruction_protection()
+            && destroyed.iter().all(|object| {
+                state
+                    .objects()
+                    .get(*object)
+                    .is_some_and(|row| row.counters.is_empty())
+            });
+        if plain_destruction {
+            for object in destroyed {
+                requests.push(to_graveyard(state, object)?);
             }
-        })?;
-        mutations.extend(destruction.mutations);
-        requests.extend(destruction.requests);
+        } else {
+            let mut combat = super::regeneration::CombatProgress::new();
+            let destruction = super::umbra_armor::plan_with_protections(
+                queries.query(state),
+                destroyed,
+                true,
+                &mut combat,
+                destruction_answers,
+                effect_choices,
+                false,
+            )
+            .map_err(|error| match error {
+                super::umbra_armor::PlanError::Fault(fault) => ActionError::Fault(fault),
+                super::umbra_armor::PlanError::Choice { target, options } => {
+                    ActionError::Destruction { target, options }
+                }
+            })?;
+            mutations.extend(destruction.mutations);
+            requests.extend(destruction.requests);
+        }
     }
     let mut seen = BTreeSet::new();
     requests.retain(|request| seen.insert(request.object));
-    if !requests.is_empty() {
+    if !requests.is_empty()
+        && (death_answers.is_some_and(|answers| !answers.is_empty())
+            || !state.effects().is_empty()
+            || !state.relations().is_empty()
+            || pack.catalog().programs.replaces_graveyard_moves()
+            || requests.iter().any(|request| {
+                state
+                    .objects()
+                    .get(request.object)
+                    .is_some_and(|row| !row.counters.is_empty())
+            }))
+    {
         requests = match super::damage_death_replacement::plan(
             state,
             pack,
@@ -504,13 +531,15 @@ fn finalize_state_based_mutations(
     } else {
         let batch = propose_zone_changes(state, &context, &requests)
             .map_err(|_| EngineFault::ZoneChange)?;
-        shuffle_owners = super::graveyard_exile_rule::shuffled_library_owners(
-            state,
-            pack.catalog(),
-            rules,
-            &original,
-            &batch,
-        )?;
+        if pack.catalog().programs.replaces_graveyard_moves() {
+            shuffle_owners = super::graveyard_exile_rule::shuffled_library_owners(
+                state,
+                pack.catalog(),
+                rules,
+                &original,
+                &batch,
+            )?;
+        }
         seen = batch
             .transitions
             .iter()
@@ -533,9 +562,13 @@ fn finalize_state_based_mutations(
     } else {
         Vec::new()
     };
-    let records = departures.as_ref().map(|batch| {
-        super::exile_record::state_based(state, &requests, batch, &seen).collect::<Vec<_>>()
-    });
+    let records = if pack.reads_exile_record() {
+        departures.as_ref().map(|batch| {
+            super::exile_record::state_based(state, &requests, batch, &seen).collect::<Vec<_>>()
+        })
+    } else {
+        None
+    };
     mutations.extend(departures.map(MagicEventKind::ZoneChanged));
     mutations.extend(records.into_iter().flatten());
     mutations.extend(shuffles);
@@ -547,11 +580,15 @@ fn finalize_state_based_mutations(
             .filter(|event| !joined_departed(event, &seen)),
     );
     mutations.extend(terminal);
-    Ok(super::event_body::exiles_first(
-        queries.query(state),
-        mutations,
-        &requests,
-    )?)
+    if pack.has_event_bodies() {
+        Ok(super::event_body::exiles_first(
+            queries.query(state),
+            mutations,
+            &requests,
+        )?)
+    } else {
+        Ok(mutations)
+    }
 }
 
 fn library_shuffle_events(

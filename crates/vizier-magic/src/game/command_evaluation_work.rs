@@ -33,13 +33,24 @@ impl MagicEngine {
             &initial.mana_activations,
         )?;
         // A payment of the resolution can tap permanents for mana.
-        mana_activation_triggers::collect(
-            journal.state(),
-            self.query_environment(),
-            &initial.mana_activations,
-            &staged.events,
-            &mut observed,
-        )?;
+        if (self.pack.has_mana_activation_triggers() || !journal.state().effects().is_empty())
+            && (!initial.mana_activations.is_empty()
+                || staged.events.iter().any(|event| {
+                    matches!(
+                        &event.kind,
+                        crate::state::MagicEventKind::ObjectCreated { object, .. }
+                            if matches!(object.role, crate::state::ObjectRole::StackAbility(_))
+                    )
+                }))
+        {
+            mana_activation_triggers::collect(
+                journal.state(),
+                self.query_environment(),
+                &initial.mana_activations,
+                &staged.events,
+                &mut observed,
+            )?;
+        }
         if staged.turn_start.is_some()
             || staged.priority_holder.is_some()
             || work

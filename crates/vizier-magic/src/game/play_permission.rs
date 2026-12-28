@@ -170,13 +170,14 @@ pub(super) fn limited_program(pack: &CardPack, ability: AbilityDefId) -> Option<
 
 /// The zone of `card` that a permission of `player` can name.
 fn zone_of(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> Option<PlayZone> {
-    if super::library_top_permission::is_top(engine, player, card) {
-        return Some(PlayZone::LibraryTop);
-    }
     let query = engine.rules_query();
     let object = query.object(card)?;
     if !matches!(object.role, ObjectRole::ZoneCard) {
         return None;
+    }
+    if object.location == query.location(ZoneKind::Library, Some(player)) {
+        return super::library_top_permission::is_top(engine, player, card)
+            .then_some(PlayZone::LibraryTop);
     }
     if object.location == query.location(ZoneKind::Graveyard, Some(player)) {
         Some(PlayZone::Graveyard)

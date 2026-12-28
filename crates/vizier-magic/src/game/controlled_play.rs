@@ -402,7 +402,17 @@ pub(super) fn special_mana_sources(
     }
 }
 
+#[inline]
 pub(super) fn decision_authority(engine: &MagicEngine, subject: PlayerId) -> Option<PlayerId> {
+    if engine.in_flight.is_none() && engine.active_flow().stack.live_resolving().is_none() {
+        return None;
+    }
+    decision_authority_slow(engine, subject)
+}
+
+#[cold]
+#[inline(never)]
+fn decision_authority_slow(engine: &MagicEngine, subject: PlayerId) -> Option<PlayerId> {
     let query = engine.rules_query();
     let in_flight = engine
         .in_flight
