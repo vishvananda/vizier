@@ -5,8 +5,16 @@
   "collector_numbers": [
     "9"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.unblocked_combat_observer",
+    "foundation.player_rules.flash_after_opponent_spell"
+  ],
+  "set_cases": [
+    "set.USG.defensive-formation",
+    "set.USG.defensive-formation-attacker",
+    "set.USG.defensive-formation-planeswalker",
+    "set.USG.defensive-formation-trample"
+  ]
 }

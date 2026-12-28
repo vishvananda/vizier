@@ -5,8 +5,17 @@
   "collector_numbers": [
     "102"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.perms53.flash_turn_creature",
+    "foundation.player_rules.flash_after_opponent_spell"
+  ],
+  "set_cases": [
+    "set.VIS.city-of-solitude",
+    "set.VIS.city-of-solitude-ability",
+    "set.VIS.city-of-solitude-controller",
+    "set.VIS.city-of-solitude-mana",
+    "set.VIS.city-of-solitude-spell"
+  ]
 }

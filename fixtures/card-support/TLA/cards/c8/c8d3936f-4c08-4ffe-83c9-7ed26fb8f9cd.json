@@ -6,8 +6,24 @@
     "47",
     "300"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.behold.revealed_dragon",
+    "foundation.resolution_counter_distribution.hydra_retained_counters"
+  ],
+  "set_cases": [
+    "set.TLA.crashing-wave",
+    "set.TLA.crashing-wave-all-illegal",
+    "set.TLA.crashing-wave-blue",
+    "set.TLA.crashing-wave-fewer-targets",
+    "set.TLA.crashing-wave-four-counters",
+    "set.TLA.crashing-wave-helpers",
+    "set.TLA.crashing-wave-more-targets",
+    "set.TLA.crashing-wave-one-helper",
+    "set.TLA.crashing-wave-own",
+    "set.TLA.crashing-wave-short-count",
+    "set.TLA.crashing-wave-untapped",
+    "set.TLA.crashing-wave-zero"
+  ]
 }

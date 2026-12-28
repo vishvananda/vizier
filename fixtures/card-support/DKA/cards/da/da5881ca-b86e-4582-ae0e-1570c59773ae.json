@@ -5,8 +5,18 @@
   "collector_numbers": [
     "147"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.DKA.elbrus-the-binding-blade",
+    "set.DKA.elbrus-the-binding-blade-bearer-dies",
+    "set.DKA.elbrus-the-binding-blade-blocked",
+    "set.DKA.elbrus-the-binding-blade-ground-blocker",
+    "set.DKA.elbrus-the-binding-blade-white-flyer",
+    "set.DKA.elbrus-the-binding-blade-withengar"
+  ]
 }

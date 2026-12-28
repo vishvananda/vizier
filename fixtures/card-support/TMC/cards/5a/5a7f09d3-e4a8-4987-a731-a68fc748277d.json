@@ -5,8 +5,15 @@
   "collector_numbers": [
     "118"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.game_actions.additional_combat",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.TMC.raphael-tag-team-tough",
+    "set.TMC.raphael-tag-team-tough-one-blocker",
+    "set.TMC.raphael-tag-team-tough-two-blockers"
+  ]
 }

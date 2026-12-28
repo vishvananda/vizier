@@ -139,6 +139,7 @@ foundation.combat.toxic_2	keyword:Toxic	yes	B would have no poison counters.
 foundation.combat.turn_first_strike_changeling	changes:FirstStrike	yes	$subject.zone = battlefield needs first strike to kill the Eel first.
 foundation.combat.turn_first_strike_controller	condition:PlayerIsActive	yes	Without first strike on own turn, $attacker dies too.
 foundation.combat.turn_first_strike_inactive	condition:PlayerIsActive	yes	First strike off-turn would leave $subject on the battlefield.
+foundation.combat.unblocked_combat_observer	changes:Decides	yes	Without Melee's decision change, only B could declare no blocks.
 foundation.combat3.artifact_land_evasion	changes:BlockedByDefender	yes	The block would be legal.
 foundation.combat3.attack_ban_untapped_giant	changes:CantAttackDefenderIf	yes	Only the untapped giant refuses the attack; a tapped one allows it.
 foundation.combat3.attack_cap_exceeded	abilities:AttackCap	yes	Only the cap refuses the third attacker.
@@ -599,6 +600,7 @@ foundation.perms53.agenda_trigger_other_name	keyword:HiddenAgenda	weak	No trigge
 foundation.perms53.agenda_turned_up_grants_haste	keyword:HiddenAgenda	yes	B.life = 18: the creature attacks in the turn it was cast
 foundation.perms53.dash_cost_less	changes:KeywordCost	yes	{2}{R} is paid with one red mana
 foundation.perms53.dash_cost_less	keyword:Dash	yes	The dash cost is chosen and paid with one red mana.
+foundation.perms53.flash_turn_creature	changes:SpellTiming	yes	Without flash timing, A cannot cast Grizzly Bears during B's turn.
 foundation.perms53.replicate_granted_source_left	abilities:List	yes	B.life = 14 needs the granted replicate
 foundation.perms53.replicate_granted_source_left	changes:SpellsHaveAbilities	yes	B.life = 14 needs the granted replicate
 foundation.perms53.replicate_printed_and_granted	keyword:Replicate	yes	B.life = 17 needs both copies
@@ -693,6 +695,7 @@ foundation.rules54.cast_bey_does_not_wake_a_tapped_creature	changes:ControlledBy
 foundation.rules54.cast_bey_leaves_no_creature_behind	changes:AttackDrags	yes	The attack would be legal with the second able Bear left behind.
 foundation.rules54.cast_bey_under_an_arbiter_attacks_alone	changes:ControlledBy	weak	Silent Arbiter permits this single attacker even without the Bey's requirement.
 foundation.rules56.colored_spells_three_players	changes:ControlledBy	yes	C's Unsummon fails while A's Unsummon returns the Giant. The spell controller matters.
+foundation.rules60.the_chooser_of_blocks_declares_for_two_players	changes:Decides	weak	Neither defender has blockers, and Odric stays on the battlefield regardless of who chooses.
 foundation.sacrifice_observer.creature_accept	event:Sacrifices	yes	$beetle would get no +1/+1 counter.
 foundation.scavenge.zero_power	keyword:Scavenge	yes	Activating the granted ability and $source.zone = exile need scavenge.
 foundation.scavenge.zero_power	parts:ManaCostOf	weak	Mana cost is zero; free activation gives the same facts.

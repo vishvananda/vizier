@@ -6,8 +6,22 @@
     "231",
     "302"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.death_numeric.sacrifice"
+  ],
+  "set_cases": [
+    "set.EOE.syr-vondam-sunstar-exemplar",
+    "set.EOE.syr-vondam-sunstar-exemplar-exile",
+    "set.EOE.syr-vondam-sunstar-exemplar-graveyard-card",
+    "set.EOE.syr-vondam-sunstar-exemplar-land",
+    "set.EOE.syr-vondam-sunstar-exemplar-none",
+    "set.EOE.syr-vondam-sunstar-exemplar-nonland",
+    "set.EOE.syr-vondam-sunstar-exemplar-one-blocker",
+    "set.EOE.syr-vondam-sunstar-exemplar-together",
+    "set.EOE.syr-vondam-sunstar-exemplar-two-blockers",
+    "set.EOE.syr-vondam-sunstar-exemplar-weak"
+  ]
 }

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "1240"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_hand_entry.attack",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.SLD.jurin-leading-the-charge",
+    "set.SLD.jurin-leading-the-charge-blocked",
+    "set.SLD.jurin-leading-the-charge-must-block"
+  ]
 }

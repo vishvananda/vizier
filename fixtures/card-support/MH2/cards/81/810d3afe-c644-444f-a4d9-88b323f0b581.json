@@ -7,8 +7,21 @@
     "386",
     "444"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.artifact_protection_rejects_blocker",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.MH2.sanctifier-en-vec",
+    "set.MH2.sanctifier-en-vec-beside-black",
+    "set.MH2.sanctifier-en-vec-beside-red",
+    "set.MH2.sanctifier-en-vec-clone",
+    "set.MH2.sanctifier-en-vec-damnation",
+    "set.MH2.sanctifier-en-vec-discard",
+    "set.MH2.sanctifier-en-vec-from-black",
+    "set.MH2.sanctifier-en-vec-from-red",
+    "set.MH2.sanctifier-en-vec-infest"
+  ]
 }

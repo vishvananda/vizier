@@ -6,8 +6,17 @@
     "23",
     "292"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.library_movement.spell_moves_two_tapped",
+    "foundation.tapped-creature-tokens.source-sacrifice-creates-tapped"
+  ],
+  "set_cases": [
+    "set.AFC.death-tyrant",
+    "set.AFC.death-tyrant-dies-attacking",
+    "set.AFC.death-tyrant-one-blocker-refused",
+    "set.AFC.death-tyrant-returns",
+    "set.AFC.death-tyrant-two-blockers"
+  ]
 }
