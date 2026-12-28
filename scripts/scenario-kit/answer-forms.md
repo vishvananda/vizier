@@ -1508,3 +1508,14 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - Two triggers with modes (*Galadriel* twice): `A choose for $card choice 0 = ordered [1, 2];` first, then one line with the mode for each trigger.
 - A commander spell that is exiled by "end the turn": `A choose for $commander choice 0 = [$commander];` puts it into the command zone, `= [];` leaves it.
 - A state that starts at `step = upkeep` does not trigger "at the beginning of your upkeep". Start in the turn before and pass, or start in the upkeep for the draw step.
+- `hold` stands before `choosing` and before `targeting`: `A cast $card hold choosing { … };`. `B block [...]` takes no `hold`.
+- *Fight with Fire* with kicker: `mode_group 1 = [mode 1]; target_group 1 = [$x];`. New targets for a copy with divided damage are one list: `A choose for $card choice 0 = [B, A];`
+- *Conspiracy Unraveler*: `A cast $card hold choosing { mode_group 1 = [mode 701592]; };`, then `A choose for $card choice 0 = [$x, $y];` for the evidence, then the target if there is one.
+- "Pay any amount of life" on resolution (*Plague of Vermin*): the number in `choice 0` is a position, so `1` pays 0 and `4` pays 3. As a permanent enters (*Phyrexian Processor*) it is the amount.
+- Reveal cards until a nonland card, "the rest on the bottom in any order" (*Goblin Machinist*, *Erratic Explosion*): `A choose for $card choice 0 = ordered [$x, $y];`
+- Meld: `A choose for $battlements choice 0 = $garrison;` chooses the other card. The melded permanent then has the name of one of the two, and the other card is `$materialized_component_1` after it has left the battlefield.
+- Ninjutsu that another permanent gives (*Satoru Umezawa*): `A activate $card ability printed 4 hold choosing { sacrifice = $attacker; };`
+- *Saskia* that returns by *Cloudshift*: the new player is chosen by the spell, `A choose for $cloudshift choice 0 = C;`
+- *Mnemonic Deluge* with a card that asks for a discard or a sacrifice: `A choose for $card choice 0 = $created_copy_1;`, then the cost on `$created_copy_1`, then `A payment commit;`
+- `$created_token_2` becomes `$created_token_1` when the first token has left. Check the subtypes of a token when others left before it.
+- A state block with several cards in a library through `zone = library` does not keep the written order. Use `zone A.library bottom_to_top { … }` when the order matters.
