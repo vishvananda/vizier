@@ -33,6 +33,11 @@ pub(super) struct LandPlayObservation<'a> {
     pub(super) land: Option<ObjectReference>,
 }
 
+/// Keep the overflow check even when no trigger watches land plays.
+pub(super) fn needs_observation(pack: &crate::CardPack, before: &PlayerTurnUsage) -> bool {
+    pack.watches_land_plays() || before.lands_played.get() == i64::MAX
+}
+
 /// Whether a card that `player` plays from `origin` satisfies this mark of a
 /// play observer (rule 601.1a).
 pub(super) fn played_from(

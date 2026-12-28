@@ -1479,7 +1479,9 @@ fn observe_rare_boundary_event(
         observe_regeneration_reflexive(transaction.state(), context, before, event.sequence)?;
     }
     if matches!(event.kind, MagicEventKind::LifeChanged { .. })
-        && (context.pack.has_life_change_triggers() || !transaction.state().effects().is_empty())
+        && (context.pack.has_life_change_triggers()
+            || !transaction.state().effects().is_empty()
+            || life_change_magnitude_overflows(&event.kind))
     {
         observe_life_change_event(transaction.state(), context, event)?;
     }
@@ -1490,8 +1492,8 @@ fn observe_rare_boundary_event(
     } else {
         Vec::new()
     };
-    if context.pack.watches_land_plays()
-        && matches!(event.kind, MagicEventKind::TurnUsageChanged { .. })
+    if let MagicEventKind::TurnUsageChanged { before, .. } = &event.kind
+        && super::land_play_triggers::needs_observation(context.pack, before)
     {
         boundary_work::observe_land_play(transaction.state(), context, event, events)?;
     }
@@ -1515,6 +1517,18 @@ fn may_need_rare_boundary_admission(kind: &MagicEventKind) -> bool {
     ) || may_be_forbidden_change(kind)
 }
 
+/// A life change can overflow even if nobody watches its magnitude.
+fn life_change_magnitude_overflows(kind: &MagicEventKind) -> bool {
+    let MagicEventKind::LifeChanged { before, after, .. } = kind else {
+        return false;
+    };
+    match before.cmp(after) {
+        std::cmp::Ordering::Greater => before.checked_sub(*after).is_err(),
+        std::cmp::Ordering::Less => after.checked_sub(*before).is_err(),
+        std::cmp::Ordering::Equal => false,
+    }
+}
+
 fn may_need_rare_boundary_observation(
     state: &MagicState,
     context: &BoundaryContext<'_>,
@@ -1524,12 +1538,16 @@ fn may_need_rare_boundary_observation(
     match kind {
         MagicEventKind::RegenerationShieldUsed { .. } => true,
         MagicEventKind::LifeChanged { .. } => {
-            context.pack.has_life_change_triggers() || !state.effects().is_empty()
+            context.pack.has_life_change_triggers()
+                || !state.effects().is_empty()
+                || life_change_magnitude_overflows(kind)
         }
         MagicEventKind::PermanentChanged { .. } => {
             context.pack.has_permanent_tap_triggers() || !state.effects().is_empty()
         }
-        MagicEventKind::TurnUsageChanged { .. } => context.pack.watches_land_plays(),
+        MagicEventKind::TurnUsageChanged { before, .. } => {
+            super::land_play_triggers::needs_observation(context.pack, before)
+        }
         MagicEventKind::ZoneChanged(_)
         | MagicEventKind::ObjectCreated { .. }
         | MagicEventKind::StackChoicesChanged { .. } => has_ward_or_target,
@@ -2258,6 +2276,10 @@ pub(crate) use crate::game::dungeon::tests as dungeon_tests;
 #[cfg(test)]
 #[path = "command_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "command_overflow_tests.rs"]
+mod overflow_tests;
 
 #[cfg(test)]
 pub(crate) fn stage_dungeon_test_events(
