@@ -10,9 +10,21 @@ covers = ["715.3d"];
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   mana A = { blue: 2, red: 1, colorless: 4 };
-  mana B = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land0 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "a3a26df4-a9d5-48f5-942f-76862bdcd146" as $card { owner = A; zone = hand;  }
-  zone B.library bottom_to_top { card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $stomp; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mill1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mill2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mill3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mill4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mill5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mill6;
+    card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $stomp;
+  }
 }
 
 actions {
@@ -24,7 +36,7 @@ A pass priority; B pass priority;
 A attack [] at B;
 A pass priority; B pass priority;
 A pass priority; B pass priority;
-A pass priority; B pass priority;
-A pass priority; B pass priority;
+B pass priority; A pass priority;
+B pass priority; A pass priority;
 B cast $stomp;
 }

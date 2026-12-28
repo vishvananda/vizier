@@ -1,6 +1,6 @@
 compliance = 5;
 id = "set.ICE.mudslide-auto";
-case = "A player who chooses two creatures but can pay for one only cannot pay and nothing untaps";
+case = "Automatic payment for two creatures fails with mana for only one";
 rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
@@ -27,5 +27,4 @@ actions {
   A pass priority;
   B choose for $card choice 0 = $x;
   B choose for $card choice 0 = $y;
-  B payment auto;
 }

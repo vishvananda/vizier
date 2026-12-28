@@ -18,7 +18,7 @@ state {
 
 actions {
   A cast $willing targeting $bear;
-  A choose for $willing choice 0 = black;
+  A choose for $willing choice 0 = 3;
   A pass priority;
   B cast $murder targeting $bear;
 }
