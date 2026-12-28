@@ -1,0 +1,26 @@
+compliance = 5;
+id = "fault.w81.eternal_witness_returns_a_commander";
+case = "Eternal Witness returns a commander, and its owner takes it into the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["903.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isamaru { owner = A; zone = graveyard; commander = A; }
+  card oracle "30b24e8e-3b0e-4d8e-90f3-f66eb7c1858c" as $witness { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $witness;
+  A choose for $witness choice 0 = $isamaru;
+  A pass priority; B pass priority;
+  A choose for $witness choice 0 = true;
+  A choose for $isamaru choice 0 = [];
+}

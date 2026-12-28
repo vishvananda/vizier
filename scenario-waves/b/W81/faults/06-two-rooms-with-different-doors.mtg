@@ -1,0 +1,28 @@
+compliance = 5;
+id = "fault.w81.two_rooms_with_different_doors";
+case = "Maelstrom Pulse destroys Locker Room, and the Bottomless Pool of another card stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["709.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 9, black: 1, green: 1, colorless: 9 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "b9ac4856-5cdb-479f-b0f5-7fa0b232a5ff" as $locker { owner = A; zone = hand; }
+  card oracle "b9ac4856-5cdb-479f-b0f5-7fa0b232a5ff" as $other { owner = A; zone = hand; }
+  card oracle "95ce305f-34bc-4d6d-b7ba-ffd4b2a25336" as $pulse { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $locker choosing { mode_group 1 = [mode 2]; };
+  A cast $other choosing { mode_group 1 = [mode 1]; };
+  A choose for $other choice 0 = [];
+  A pass priority; B pass priority;
+  A cast $pulse targeting $locker;
+  A pass priority; B pass priority;
+}
