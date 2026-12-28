@@ -116,3 +116,6 @@ mod timely;
 
 #[path = "printed_recipient_roots/kodama_center.rs"]
 mod kodama_center;
+
+#[path = "printed_recipient_roots/sword_of_the_meek.rs"]
+mod sword_of_the_meek;
