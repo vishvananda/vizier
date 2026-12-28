@@ -131,7 +131,7 @@ fn produce(game: &mut MagicEngine, id: &mut u64) {
         matches!(out, MagicOutcome::Committed(_)),
         "Nest activation: {out:?}"
     );
-    object_in(game, Some(A), ZoneKind::Exile, FOREST);
+    object_in(game, None, ZoneKind::Exile, FOREST);
     tap_mana(game, id, A, FOREST, 1);
 }
 
