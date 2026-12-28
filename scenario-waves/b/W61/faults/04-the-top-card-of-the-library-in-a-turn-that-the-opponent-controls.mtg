@@ -1,0 +1,32 @@
+compliance = 5;
+id = "fault.w61.the_top_card_of_the_library_in_a_turn_that_the_opponent_controls";
+case = "B controls the turn of A with Mindslaver, and A has Ka-Zar of the Savage Land, who may look at the top card and play it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["723.4", "723.5", "401.5"];
+
+state {
+  turn { number = 1; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { colorless: 4 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb; }
+  card oracle "a806f4ee-f48a-46c3-8772-5aaabebe4c7e" as $slaver { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "88eeb519-5782-4732-bd34-81d1ee6dbc8f" as $kazar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B activate $slaver ability printed 1 targeting A;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A play $mountain;
+}
