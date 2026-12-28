@@ -1,0 +1,26 @@
+compliance = 5;
+id = "fault.w59.flameshadow_conjuring_copies_a_creature_with_riot";
+case = "A pays for Flameshadow Conjuring, and the token of Zhur-Taa Goblin enters with a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["608.2d", "702.136a", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "343460ea-7999-4d9e-b425-97fa1621f9d6" as $conjuring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1003304f-af01-4235-af82-6ef901bd00bf" as $goblin { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $goblin;
+  A choose for $goblin choice 0 = 1;
+  A pass priority; B pass priority;
+  A payment auto;
+  A choose for $conjuring choice 0 = 1;
+}
