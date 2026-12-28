@@ -18,8 +18,8 @@ use vizier_content_magic::BasicLandType;
 use vizier_core::{CheckedI64, ObjectId, PlayerId};
 use vizier_engine::prevention::Shield;
 use vizier_rules::{
-    DamageAmountChange, DamageChange, DurationKind, ObjectPredicate, Operation, PreventedDamage,
-    PreventionRider, ProposalKind, ProtectedPlayers, REDIRECT_DAMAGE_CHANGE, Register, ValueType,
+    DamageAmountChange, DamageChange, ObjectPredicate, Operation, PreventedDamage, PreventionRider,
+    ProposalKind, ProtectedPlayers, REDIRECT_DAMAGE_CHANGE, Register, ValueType,
 };
 
 use super::matching::{matches_locked, recipient_amount, set_recipient_amount};
@@ -38,82 +38,9 @@ const NO_OPERAND: i64 = -1;
 /// The destination slot of a redirection to the source's controller.
 const SOURCE_CONTROLLER_OPERAND: i64 = -2;
 
-/// One side of the damage as a resolution names it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::game) enum SideOperand {
-    Any,
-    Bound(TargetRef),
-    /// The output register of the program's selection that describes the
-    /// objects.
-    Described(u16),
-    /// Such a set of sources, and the value of one input register of its
-    /// predicate, which the effect keeps (rule 608.2h).
-    DescribedKeeping {
-        set: u16,
-        register: u16,
-        value: TypedValue,
-    },
-    /// The chosen source and the properties that it must still have when
-    /// it would deal damage (rule 609.7b). No object could be chosen: the
-    /// effect has nothing to apply to.
-    Chosen {
-        source: Option<ObjectReference>,
-        filter: ChosenSourceFilter,
-    },
-    /// The controller of the damage's source, as a redirection destination.
-    SourceController,
-}
-
-/// What happens to the damage instead.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::game) enum DamageOutcome {
-    Change(DamageChange),
-    Redirect(TargetRef),
-    /// The controller of the damage's source takes the damage instead.
-    RedirectToSourceController,
-}
-
-/// A damage effect that a resolution creates.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::game) struct DamageEffectRequest {
-    pub damage: PreventedDamage,
-    pub outcome: DamageOutcome,
-    /// The players among the recipients, relative to the controller.
-    pub players: ProtectedPlayers,
-    pub source: SideOperand,
-    pub recipient: SideOperand,
-    /// How much of the damage the effect still applies to. All of it is the
-    /// largest integer.
-    pub budget: i64,
-    /// The effect ends after the first damage that it applies to (rule 615.8).
-    pub next_time: bool,
-    pub rider: PreventionRider,
-    /// The announced target that the event body of the rider names.
-    pub rider_target: Option<TargetRef>,
-    pub duration: DurationKind,
-}
-
-impl DamageEffectRequest {
-    /// An effect with nothing to apply to creates nothing.
-    pub(in crate::game) fn effect_count(&self) -> usize {
-        usize::from(
-            self.budget > 0 && !matches!(self.source, SideOperand::Chosen { source: None, .. }),
-        )
-    }
-
-    /// The colors that the chosen source must have, as the text states them.
-    pub(in crate::game) fn chosen_colors_mut(&mut self) -> Option<&mut u8> {
-        if let SideOperand::Chosen {
-            filter: ChosenSourceFilter::Color(colors),
-            ..
-        } = &mut self.source
-        {
-            Some(colors)
-        } else {
-            None
-        }
-    }
-}
+pub(in crate::game) use vizier_magic_evaluator::payloads::{
+    DamageEffectRequest, DamageOutcome, SideOperand,
+};
 
 /// The word changes of the source when the effect was made (rule 612), six
 /// bits for each in order.

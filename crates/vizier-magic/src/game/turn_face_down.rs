@@ -7,11 +7,11 @@ use super::EngineFault;
 use super::query::RulesQuery;
 use crate::state::{
     CardLikeRepresentation, CardSubstrate, ComponentArrangement, MagicEventKind, ObjectRole,
-    RuleTag, TargetRef,
+    TargetRef,
 };
 
 /// The face-down rule of a permanent that an effect turned face down.
-pub(super) const TURNED_FACE_DOWN: RuleTag = RuleTag(63);
+pub(super) use vizier_magic_evaluator::payloads::TURNED_FACE_DOWN;
 
 /// A face-down permanent can't be turned face down (rule 708.2b), and a
 /// double-faced or melded permanent can't either (rules 712.16 and 730.2j).

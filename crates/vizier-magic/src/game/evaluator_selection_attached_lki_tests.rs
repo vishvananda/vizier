@@ -1,7 +1,8 @@
+use super::selection::evaluate_objects_sharing_attached_creature_type;
 use super::*;
 use crate::CardPack;
 use crate::game::{MagicEngine, PuzzleCard, PuzzleSetup};
-use crate::state::{ObjectRole, RegionPlacement, ZoneChangeRequest, ZoneKind};
+use crate::state::{ObjectReference, ObjectRole, RegionPlacement, ZoneChangeRequest, ZoneKind};
 use std::sync::Arc;
 use vizier_core::{MatchId, PlayerId};
 use vizier_rules::{ObjectRelationKind, Register, SelectorKind, ValueType};

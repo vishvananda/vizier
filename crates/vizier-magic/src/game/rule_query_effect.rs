@@ -32,12 +32,7 @@ pub(super) const CAST_SPELLS_AS_THOUGH_FLASH: RuleTag = RuleTag(701_990);
 pub(super) const PLAYER_LIFE_TOTAL_LOCKED: RuleTag = RuleTag(104_003);
 pub(super) const PLAYER_PROTECTION_FROM_EVERYTHING: RuleTag = RuleTag(702_016);
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::game) enum Subject {
-    Player(PlayerId),
-    Object(ObjectReference),
-    DirectedAttack(ObjectReference, PlayerId),
-}
+pub(in crate::game) use vizier_magic_evaluator::payloads::RuleQuerySubject as Subject;
 
 pub(super) fn plan_spell<'a>(
     engine: impl Into<RulesQuery<'a>>,

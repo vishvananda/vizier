@@ -1171,11 +1171,23 @@ dependencies = [
  "vizier-core",
  "vizier-engine",
  "vizier-engine-testkit",
+ "vizier-magic-evaluator",
  "vizier-magic-state",
  "vizier-magic-wire",
  "vizier-protocol",
  "vizier-rules",
  "vizier-search",
+]
+
+[[package]]
+name = "vizier-magic-evaluator"
+version = "0.1.0"
+dependencies = [
+ "vizier-content-magic",
+ "vizier-core",
+ "vizier-engine",
+ "vizier-magic-state",
+ "vizier-rules",
 ]
 
 [[package]]

@@ -1,5 +1,5 @@
 //! Initiative's rule triggers and typed, source-less resolution programs.
-use super::evaluator::{CoreActionEffect, EvaluationError, ProgramEffect, RuntimeValue};
+use super::evaluator::{CoreActionEffect, ProgramEffect, RuntimeValue};
 use super::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome, query::RulesQuery};
 use crate::game::evaluator::EvaluationContinuationExt as _;
 use crate::state::{
@@ -46,29 +46,6 @@ pub(super) fn effect_player(ability: &InherentAbilityState) -> PlayerId {
         | InherentAbilityKind::Radiation
         | InherentAbilityKind::Planeswalking => ability.controller,
     }
-}
-
-pub(super) fn evaluate_action(
-    inputs: &[vizier_rules::Register],
-    registers: &crate::state::EvaluationRegisterFile,
-    effects: &mut Vec<ProgramEffect>,
-) -> Result<(), EvaluationError> {
-    let [player, designation] = inputs else {
-        return Err(EvaluationError::UnsupportedAction(
-            vizier_rules::ActionKind::TakeExclusiveDesignation,
-        ));
-    };
-    if super::evaluator::int_value(registers, designation.index)? != 1 {
-        return Err(EvaluationError::UnsupportedAction(
-            vizier_rules::ActionKind::TakeExclusiveDesignation,
-        ));
-    }
-    effects.push(ProgramEffect::CoreAction(
-        CoreActionEffect::TakeInitiative {
-            player: super::evaluator::player_value(registers, player.index)?,
-        },
-    ));
-    Ok(())
 }
 
 fn queue(

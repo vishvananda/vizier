@@ -5,61 +5,16 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use vizier_content_magic::{AbilityDefId, GrantedKeyword, ManaColor, PermanentType};
+use vizier_content_magic::{GrantedKeyword, ManaColor, PermanentType};
 use vizier_core::{ObjectId, PlayerId};
 
 use super::core_action_plan::CoreActionSource;
 use super::evaluator::RuntimeQueries;
 use super::{EngineFault, MagicEngine};
 use crate::state::perpetual::PerpetualChange;
-use crate::state::{DesignationSet, GameInt, MagicEventKind, ObjectReference, ObjectRole};
+use crate::state::{DesignationSet, MagicEventKind, ObjectReference, ObjectRole};
 
-/// A change as the program states it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::game) enum PerpetualRequest {
-    PowerToughness {
-        power: GameInt,
-        toughness: GameInt,
-    },
-    Keyword(GrantedKeyword),
-    GenericCost(GameInt),
-    AnyManaToCast,
-    BasePower(GameInt),
-    BaseToughness(GameInt),
-    /// A mask of permanent types.
-    CardTypes {
-        set: bool,
-        mask: u8,
-    },
-    Subtype(String),
-    /// A mask of colors.
-    Colors {
-        set: bool,
-        mask: u8,
-    },
-    LoseAllAbilities,
-    LoseKeyword(GrantedKeyword),
-    LoseDoubleTeam,
-    /// A companion of the resolving ability, which names it by its ordinal.
-    Companion(u32),
-    Ability(AbilityDefId),
-    Intensify {
-        amount: GameInt,
-        cards: Intensified,
-    },
-}
-
-/// Which cards one intensify instruction changes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(in crate::game) enum Intensified {
-    /// The cards of the set.
-    Listed,
-    /// Every card that the controller owns with the definition of the card of
-    /// the set.
-    Namesakes,
-    /// Every Chorus card that the controller owns.
-    Chorus,
-}
+pub(in crate::game) use vizier_magic_evaluator::payloads::{Intensified, PerpetualRequest};
 
 /// The cards that the request changes. A selection by name or by subtype reads
 /// every object of the game once, in every zone.
@@ -130,50 +85,50 @@ pub(super) fn selected(
         .collect()
 }
 
-impl PerpetualRequest {
-    fn change(&self, engine: &MagicEngine) -> Option<PerpetualChange> {
-        let registries = &engine.pack.catalog().registries;
-        let keyword = |keyword: GrantedKeyword| registries.keywords.id_for(keyword.oracle_name());
-        Some(match *self {
-            Self::PowerToughness { power, toughness } => {
-                PerpetualChange::PowerToughness { power, toughness }
-            }
-            Self::Keyword(granted) => PerpetualChange::Keyword(keyword(granted)?),
-            Self::LoseKeyword(lost) => PerpetualChange::LoseKeyword(keyword(lost)?),
-            Self::GenericCost(amount) => PerpetualChange::GenericCost(amount),
-            Self::AnyManaToCast => PerpetualChange::AnyManaToCast,
-            Self::BasePower(power) => PerpetualChange::BasePower(power),
-            Self::BaseToughness(toughness) => PerpetualChange::BaseToughness(toughness),
-            Self::CardTypes { set, mask } => {
-                let mut types = [None; 5];
-                for (place, kind) in types.iter_mut().zip(PermanentType::ALL) {
-                    if mask & kind.runtime_bit() != 0 {
-                        *place = Some(registries.card_types.id_for(kind.oracle_name())?);
-                    }
+fn perpetual_change(request: &PerpetualRequest, engine: &MagicEngine) -> Option<PerpetualChange> {
+    let registries = &engine.pack.catalog().registries;
+    let keyword = |keyword: GrantedKeyword| registries.keywords.id_for(keyword.oracle_name());
+    Some(match *request {
+        PerpetualRequest::PowerToughness { power, toughness } => {
+            PerpetualChange::PowerToughness { power, toughness }
+        }
+        PerpetualRequest::Keyword(granted) => PerpetualChange::Keyword(keyword(granted)?),
+        PerpetualRequest::LoseKeyword(lost) => PerpetualChange::LoseKeyword(keyword(lost)?),
+        PerpetualRequest::GenericCost(amount) => PerpetualChange::GenericCost(amount),
+        PerpetualRequest::AnyManaToCast => PerpetualChange::AnyManaToCast,
+        PerpetualRequest::BasePower(power) => PerpetualChange::BasePower(power),
+        PerpetualRequest::BaseToughness(toughness) => PerpetualChange::BaseToughness(toughness),
+        PerpetualRequest::CardTypes { set, mask } => {
+            let mut types = [None; 5];
+            for (place, kind) in types.iter_mut().zip(PermanentType::ALL) {
+                if mask & kind.runtime_bit() != 0 {
+                    *place = Some(registries.card_types.id_for(kind.oracle_name())?);
                 }
-                PerpetualChange::CardTypes { set, types }
             }
-            Self::Subtype(ref name) => PerpetualChange::Subtype(registries.subtypes.id_for(name)?),
-            Self::Colors { set, mask } => PerpetualChange::Colors {
-                set,
-                // Both orders are white, blue, black, red, green.
-                colors: [
-                    ManaColor::White,
-                    ManaColor::Blue,
-                    ManaColor::Black,
-                    ManaColor::Red,
-                    ManaColor::Green,
-                ]
-                .map(|color| mask & color.runtime_bit() != 0),
-            },
-            Self::LoseAllAbilities => PerpetualChange::LoseAllAbilities,
-            Self::LoseDoubleTeam => PerpetualChange::LoseDoubleTeam,
-            Self::Ability(ability) => PerpetualChange::Ability(ability),
-            Self::Intensify { amount, .. } => PerpetualChange::Intensify(amount),
-            // The caller names the companion before it plans the change.
-            Self::Companion(_) => return None,
-        })
-    }
+            PerpetualChange::CardTypes { set, types }
+        }
+        PerpetualRequest::Subtype(ref name) => {
+            PerpetualChange::Subtype(registries.subtypes.id_for(name)?)
+        }
+        PerpetualRequest::Colors { set, mask } => PerpetualChange::Colors {
+            set,
+            // Both orders are white, blue, black, red, green.
+            colors: [
+                ManaColor::White,
+                ManaColor::Blue,
+                ManaColor::Black,
+                ManaColor::Red,
+                ManaColor::Green,
+            ]
+            .map(|color| mask & color.runtime_bit() != 0),
+        },
+        PerpetualRequest::LoseAllAbilities => PerpetualChange::LoseAllAbilities,
+        PerpetualRequest::LoseDoubleTeam => PerpetualChange::LoseDoubleTeam,
+        PerpetualRequest::Ability(ability) => PerpetualChange::Ability(ability),
+        PerpetualRequest::Intensify { amount, .. } => PerpetualChange::Intensify(amount),
+        // The caller names the companion before it plans the change.
+        PerpetualRequest::Companion(_) => return None,
+    })
 }
 
 /// Name the companion definition that a change gives by its identity.
@@ -210,9 +165,7 @@ pub(super) fn plan(
     request: &PerpetualRequest,
     mutations: &mut Vec<MagicEventKind>,
 ) -> Result<(), EngineFault> {
-    let change = request
-        .change(engine)
-        .ok_or(EngineFault::InvalidResolutionEffect)?;
+    let change = perpetual_change(request, engine).ok_or(EngineFault::InvalidResolutionEffect)?;
     // An earlier instruction of this batch may have edited the same rows.
     let mut edited = BTreeMap::<ObjectId, DesignationSet>::new();
     for mutation in mutations.iter() {

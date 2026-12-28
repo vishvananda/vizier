@@ -22,15 +22,10 @@
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use vizier_content_magic::{
-    AbilityDefId, AdditionalCostDefinition, CardDefId, FaceDefId, ProgramId,
-};
+use vizier_content_magic::{AdditionalCostDefinition, CardDefId, FaceDefId, ProgramId};
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::{
-    GrantCost, GrantMana, ObjectPredicate, OfferedPart, PlayActions, PlayTerms, PlayZone,
-};
+use vizier_rules::{GrantMana, OfferedPart, PlayActions, PlayTerms, PlayZone};
 
-use super::evaluator::EvaluationError;
 use super::query::RulesQuery;
 use super::{EngineFault, MagicEngine};
 use crate::cardpack::CostPaymentOption;
@@ -41,26 +36,7 @@ use crate::state::{
 
 pub(crate) use crate::state::PLAY_GRANTED_CARD;
 
-/// One evaluated grant.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::game) struct Requested {
-    pub cards: Vec<ObjectReference>,
-    pub player: PlayerId,
-    pub duration: vizier_rules::DurationKind,
-    /// Where the cards are as the permission is given.
-    pub zone: PlayZone,
-    pub actions: PlayActions,
-    pub terms: PlayTerms,
-    pub predicate: Option<ObjectPredicate>,
-    /// The subtype words that the predicate reads, by position.
-    pub words: Vec<String>,
-    /// How many of the cards can be played; `None` is each of them.
-    pub uses: Option<u8>,
-    /// The cost change of a spell that is cast by this grant.
-    pub cost: Option<GrantCost>,
-    /// The ability that names the delayed ability of each use.
-    pub used: Option<AbilityDefId>,
-}
+pub(in crate::game) use vizier_magic_evaluator::payloads::PlayGrantRequested as Requested;
 
 const fn action_code(actions: PlayActions) -> i64 {
     match actions {
@@ -793,15 +769,4 @@ pub(super) fn may_play_land(engine: &MagicEngine, player: PlayerId, object: Obje
     .peekable();
     faces.peek().is_some()
         && faces.all(|face| permitting(engine, player, object, face).next().is_some())
-}
-
-/// The duration operand of a grant.
-pub(super) fn duration_value(
-    value: &super::evaluator::RuntimeValue,
-) -> Result<vizier_rules::DurationKind, EvaluationError> {
-    if let super::evaluator::RuntimeValue::Duration(duration) = value {
-        Ok(duration.clone())
-    } else {
-        Err(EvaluationError::UnsupportedOperation("EmitPlayPermission"))
-    }
 }

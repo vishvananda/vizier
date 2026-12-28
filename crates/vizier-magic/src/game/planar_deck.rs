@@ -12,32 +12,7 @@ use crate::state::{
     LibraryEdit, LibraryEnd, LibraryReorder, ObjectReference, ReorderedDeck, ZoneChangeRequest,
 };
 
-/// What an instruction does with the named cards of a planar deck.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(in crate::game) enum PlanarDeckAct {
-    /// Planeswalk to all of them at once.
-    Planeswalk,
-    /// Planeswalk to them and stay on every face-up plane.
-    PlaneswalkAndStay,
-    Top,
-    /// The bottom, in the order of the instruction.
-    Bottom,
-    BottomAtRandom,
-}
-
-impl PlanarDeckAct {
-    /// The numbers of `ActionKind::PlanarDeckCards`.
-    pub(in crate::game) fn from_number(number: i64) -> Option<Self> {
-        match number {
-            1 => Some(Self::Planeswalk),
-            2 => Some(Self::PlaneswalkAndStay),
-            3 => Some(Self::Top),
-            4 => Some(Self::Bottom),
-            5 => Some(Self::BottomAtRandom),
-            _ => None,
-        }
-    }
-}
+pub(in crate::game) use vizier_magic_evaluator::payloads::PlanarDeckAct;
 
 /// Performs `act` on the cards of the deck of `player` that are still there.
 pub(in crate::game) fn perform(

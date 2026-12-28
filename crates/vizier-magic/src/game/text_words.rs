@@ -456,15 +456,7 @@ fn substitute_color_mask(mask: u8, from: Color, to: Color) -> u8 {
     }
 }
 
-pub(super) const fn color_to_mana(color: Color) -> ManaColor {
-    match color {
-        Color::White => ManaColor::White,
-        Color::Blue => ManaColor::Blue,
-        Color::Black => ManaColor::Black,
-        Color::Red => ManaColor::Red,
-        Color::Green => ManaColor::Green,
-    }
-}
+pub(super) use vizier_magic_evaluator::payloads::color_to_mana;
 
 /// Whether `substitution` would change `target`: a word it replaces appears
 /// in the target's rules text or type line (CR 612.1), where a word that

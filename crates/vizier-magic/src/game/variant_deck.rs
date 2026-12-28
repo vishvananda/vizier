@@ -428,16 +428,7 @@ pub(in crate::game) fn may_planeswalk(query: RulesQuery<'_>, player: PlayerId) -
     planar_controller(query) == Some(player) && planechase(query)
 }
 
-/// An instruction about the planes and the planar decks.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(in crate::game) enum PlanarAct {
-    Planeswalk,
-    Chaos,
-    /// Show the top card of the deck of the player to every player.
-    RevealTop,
-    /// Put the top card of that deck on its bottom.
-    TopToBottom,
-}
+pub(in crate::game) use vizier_magic_evaluator::payloads::PlanarAct;
 
 /// Performs `act` for `player`.
 pub(in crate::game) fn planar_action(

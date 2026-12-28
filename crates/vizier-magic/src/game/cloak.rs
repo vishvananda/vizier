@@ -1,7 +1,5 @@
 //! Cloak is manifest's mana-cost special action with disguise's copiable ward.
-use crate::state::RuleTag;
-
-pub(super) const CLOAK_FACE_DOWN: RuleTag = RuleTag(62);
+pub(super) use vizier_magic_evaluator::payloads::CLOAK_FACE_DOWN;
 
 #[cfg(test)]
 #[path = "cloak_tests.rs"]

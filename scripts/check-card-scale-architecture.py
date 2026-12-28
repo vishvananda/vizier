@@ -126,7 +126,7 @@ LITERAL_OPERAND_ARM_RE = re.compile(
 
 RUNTIME_ENUM_PATHS = (
     "crates/vizier-magic/src/game/command.rs",
-    "crates/vizier-magic/src/game/evaluator_effect.rs",
+    "crates/vizier-magic-evaluator/src/evaluator_effect.rs",
     "crates/vizier-magic/src/game/in_flight.rs",
     "crates/vizier-magic/src/game/types.rs",
 )
@@ -964,7 +964,7 @@ def compiler_inventory(
     for path, enum_name in (
         (root / MIDDLE_TIER_ENUMS["AbilityAst"][0], "AbilityAst"),
         (root / "crates/vizier-content-magic-compiler/src/ability_spec.rs", "EffectSpec"),
-        (root / "crates/vizier-magic/src/game/evaluator_effect.rs", "ProgramEffect"),
+        (root / "crates/vizier-magic-evaluator/src/evaluator_effect.rs", "ProgramEffect"),
         (root / "crates/vizier-rules/src/model.rs", "Operation"),
         (root / "crates/vizier-rules/src/model.rs", "ActionKind"),
     ):

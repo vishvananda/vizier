@@ -1,28 +1,9 @@
 //! Shared CR 701.39 selection and counter proposal. Bolster never targets.
 use super::core_action_plan::{CoreActionSink, CoreActionSource};
-use super::evaluator::{CoreActionEffect, EvaluationError, ProgramEffect};
 use super::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
-use crate::state::EvaluationRegisterFile as RegisterFile;
 use crate::state::{ObjectReference, ObjectRole, SpellState, TargetRef, ZoneKind};
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::{ActionKind, Register};
-
-pub(super) fn evaluate(
-    inputs: &[Register],
-    registers: &RegisterFile,
-    effects: &mut Vec<ProgramEffect>,
-) -> Result<(), EvaluationError> {
-    let [controller, amount] = inputs else {
-        return Err(EvaluationError::UnsupportedAction(ActionKind::Bolster));
-    };
-    let amount = u16::try_from(super::evaluator::int_value(registers, amount.index)?)
-        .map_err(|_| EvaluationError::UnsupportedAction(ActionKind::Bolster))?;
-    effects.push(ProgramEffect::CoreAction(CoreActionEffect::Bolster {
-        controller: super::evaluator::player_value(registers, controller.index)?,
-        amount,
-    }));
-    Ok(())
-}
+use vizier_rules::ActionKind;
 
 pub(super) fn candidates(
     engine: &MagicEngine,

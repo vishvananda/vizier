@@ -8,16 +8,7 @@ use crate::state::{
 };
 use vizier_core::ObjectId;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::game) enum PowerDamageSources {
-    ToTarget {
-        sources: Vec<TargetRef>,
-        recipient: TargetRef,
-        /// The damage of each dealer, when it is not the dealer's power.
-        amount: Option<i64>,
-    },
-    ToThemselves(Vec<ObjectReference>),
-}
+pub(in crate::game) use vizier_magic_evaluator::payloads::PowerDamageSources;
 
 impl MagicEngine {
     pub(super) fn damage_recipient(

@@ -10,11 +10,7 @@ use super::in_flight::{InFlightAction, InFlightStage, InFlightSubject};
 use super::{CommandRejection, EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::state::{DamageEvent, DamageRecipient, GameInt, ZoneChangeRequest};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct Spec {
-    pub(super) opponents_only: bool,
-    pub(super) sacrifice_source: bool,
-}
+pub(crate) use vizier_magic_evaluator::payloads::BatchOptionalPaymentSpec as Spec;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BatchOptionalPaymentAnswer<Handle> {

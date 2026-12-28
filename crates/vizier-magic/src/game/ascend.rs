@@ -110,24 +110,6 @@ pub(super) fn plan(
     Ok(())
 }
 
-pub(super) fn evaluate_action(
-    inputs: &[vizier_rules::Register],
-    registers: &crate::state::EvaluationRegisterFile,
-    effects: &mut Vec<super::evaluator::ProgramEffect>,
-) -> Result<(), super::evaluator::EvaluationError> {
-    let [player] = inputs else {
-        return Err(super::evaluator::EvaluationError::UnsupportedAction(
-            vizier_rules::ActionKind::Ascend,
-        ));
-    };
-    effects.push(super::evaluator::ProgramEffect::CoreAction(
-        super::evaluator::CoreActionEffect::Ascend {
-            player: super::evaluator::player_value(registers, player.index)?,
-        },
-    ));
-    Ok(())
-}
-
 #[cfg(test)]
 #[path = "ascend_tests.rs"]
 pub(crate) mod tests;

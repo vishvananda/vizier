@@ -17,26 +17,9 @@ use crate::state::{
     ZoneKind,
 };
 
-pub(super) const MANIFEST_FACE_DOWN: RuleTag = RuleTag(60);
-
-/// A 2/2 Cyberman artifact creature that an effect put face down (rule
-/// 708.2a).
-pub(super) const CYBERMAN_FACE_DOWN: RuleTag = RuleTag(64);
-/// A Forest land with no other characteristics that an effect put face down.
-pub(super) const FOREST_LAND_FACE_DOWN: RuleTag = RuleTag(65);
-/// A 5/5 artifact creature that an effect put face down.
-pub(super) const FIVE_FIVE_ARTIFACT_FACE_DOWN: RuleTag = RuleTag(67);
-/// The rule of each profile that an effect can name as it puts cards onto the
-/// battlefield face down.
-pub(super) fn entry_profile(profile: i64) -> Option<RuleTag> {
-    match profile {
-        vizier_rules::FACE_DOWN_PLAIN => Some(super::turn_face_down::TURNED_FACE_DOWN),
-        vizier_rules::FACE_DOWN_CYBERMAN => Some(CYBERMAN_FACE_DOWN),
-        vizier_rules::FACE_DOWN_FOREST_LAND => Some(FOREST_LAND_FACE_DOWN),
-        vizier_rules::FACE_DOWN_FIVE_FIVE_ARTIFACT => Some(FIVE_FIVE_ARTIFACT_FACE_DOWN),
-        _ => None,
-    }
-}
+pub(super) use vizier_magic_evaluator::payloads::{
+    CYBERMAN_FACE_DOWN, FIVE_FIVE_ARTIFACT_FACE_DOWN, FOREST_LAND_FACE_DOWN, MANIFEST_FACE_DOWN,
+};
 
 fn is_entry_profile(rule: RuleTag) -> bool {
     [

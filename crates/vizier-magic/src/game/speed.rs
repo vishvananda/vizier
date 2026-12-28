@@ -370,21 +370,3 @@ fn retirement_events_slow(
     *requests = kept;
     Ok(events)
 }
-
-pub(super) fn evaluate_action(
-    inputs: &[vizier_rules::Register],
-    registers: &crate::state::EvaluationRegisterFile,
-    effects: &mut Vec<super::evaluator::ProgramEffect>,
-) -> Result<(), super::evaluator::EvaluationError> {
-    let [player] = inputs else {
-        return Err(super::evaluator::EvaluationError::UnsupportedAction(
-            vizier_rules::ActionKind::IncreaseSpeed,
-        ));
-    };
-    effects.push(super::evaluator::ProgramEffect::CoreAction(
-        super::evaluator::CoreActionEffect::IncreaseSpeed {
-            player: super::evaluator::player_value(registers, player.index)?,
-        },
-    ));
-    Ok(())
-}

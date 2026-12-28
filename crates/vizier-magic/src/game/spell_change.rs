@@ -46,25 +46,9 @@ pub(super) const AWAITED_SPELL_CHANGE: RuleTag = RuleTag(601_001);
 /// A record that changes one spell.
 pub(super) const BOUND_SPELL_CHANGE: RuleTag = RuleTag(601_002);
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::game) enum Subject {
-    /// The next spell that this player casts and the description accepts.
-    Next(PlayerId),
-    Spell(ObjectReference),
-}
-
-/// The evaluated operands of one `ChangeSpell` operation.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::game) struct Requested {
-    pub subject: Subject,
-    pub inputs: Vec<Register>,
-    /// The subtype words that the inputs after the subject hold.
-    pub words: Vec<String>,
-    /// The number that a change reads, as the effect is created.
-    pub amount: Option<i64>,
-    pub next: Option<NextSpell>,
-    pub changes: Vec<SpellChange>,
-}
+pub(in crate::game) use vizier_magic_evaluator::payloads::{
+    SpellChangeRequested as Requested, SpellChangeSubject as Subject,
+};
 
 /// The stack object whose resolution creates the record.
 pub(super) struct Origin<'a> {

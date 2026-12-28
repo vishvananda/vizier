@@ -31,9 +31,9 @@ mod player_identity_tests;
 #[path = "evaluator_unknown_query_tests.rs"]
 mod unknown_query_tests;
 
-#[path = "evaluator_test_queries.rs"]
-mod queries;
-pub(super) use queries::{FixedStateQueries, NoQueries, OrderedPlayers};
+pub(super) use vizier_magic_evaluator::test_queries::{
+    FixedStateQueries, NoQueries, OrderedPlayers,
+};
 
 struct OneLegalTarget;
 
@@ -134,7 +134,7 @@ fn token_proposals_preserve_definition_controller_and_bounds() {
     super::action::attacking_tokens::tests::operands_preserve_batch_and_reject_invalid_counts();
     crate::game::living_weapon::tests::creation_attaches_before_state_based_actions_and_uses_trigger_controller();
     crate::game::living_weapon::tests::missing_battlefield_source_does_not_cancel_creation();
-    super::action::populate::tests::populate_preserves_controller_and_repetitions_and_rejects_negative_count();
+    super::action_populate_tests::populate_preserves_controller_and_repetitions_and_rejects_negative_count();
     super::action::token_creation::tests::attached_token_preserves_definition_destination_and_controller();
     super::action::incubate::tests::creation_preserves_definition_controller_and_zero_or_positive_counters();
     let mut ruleset = RulesetBuilder::default();
@@ -607,7 +607,7 @@ fn player_set_library_reset_action_preserves_selection_order() {
 
 #[test]
 fn state_queries_emit_the_runtime_values_and_reject_ambiguous_land_masks() {
-    super::selection::attached_lki_tests::attached_type_selection_uses_the_sacrificed_aura_last_known_attachment();
+    super::selection_attached_lki_tests::attached_type_selection_uses_the_sacrificed_aura_last_known_attachment();
     super::selection::shared_type_tests::selects_the_attached_creature_and_creatures_sharing_its_type();
     super::selection::shared_type_tests::fails_when_the_attachment_relation_cannot_be_queried();
     assert_object_owner_and_player_life_queries();
