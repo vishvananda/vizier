@@ -28,7 +28,7 @@ Every landed case passes alone. The question was what happens when three of them
 
 **5.** The two colorless mana must already lie in the pool, and a land must pay another symbol of the cost. 14 cards: *Flame Javelin*, *Beseech the Queen*, *Advice from the Fae*, *Tower Above*, *Reaper King*, *Karn, Gilded Guardian*, *The Reaper, King No More*, *Monastery Messenger*, *Defibrillating Current*, *Reputable Merchant*, *Gurmag Nightwatch*, *Temur Tawnyback*, *Magmablood Archaic*, *Reigning Victor*. If the whole cost comes from the pool, or all of it from lands and *Sol Ring*, the view is right. About 1,200 other mana costs were paid partly from the pool: all right.
 
-**6.** *Doubling Season*, *Mondrak*, *Divine Visitation*, *Jolene* and *Academy Manufactor* are right beside the same spell. In four of the five packs no other pair of a token maker and an effect that changes tokens does this.
+**6.** *Doubling Season*, *Mondrak*, *Divine Visitation*, *Jolene* and *Academy Manufactor* are right beside the same spell. *Peregrin Took* and *Chatterfang, Squirrel General* stop the engine like *Tippy-Toe*: all three add a token of another kind. No other card that attaches or copies a token stops beside an effect that changes tokens, in any of the five packs.
 
 **7.** *Bloodthirsty*, *Intrepid*, *Primal*, *Spectral* and *Tainted Adversary* ("any number of times"). The view pays as often as it can, and stops if the pool holds more than a multiple of the cost. W17 had only noted that the view pays the maximum.
 
