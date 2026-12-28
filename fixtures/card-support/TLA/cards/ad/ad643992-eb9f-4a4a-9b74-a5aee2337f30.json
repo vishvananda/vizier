@@ -5,8 +5,17 @@
   "collector_numbers": [
     "108"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.grouped_typecycling_mountain",
+    "foundation.library_choices.search_subtype"
+  ],
+  "set_cases": [
+    "set.TLA.lo-and-li-twin-tutors-finds-lesson",
+    "set.TLA.lo-and-li-twin-tutors-finds-neither",
+    "set.TLA.lo-and-li-twin-tutors-finds-noble",
+    "set.TLA.lo-and-li-twin-tutors-lesson",
+    "set.TLA.lo-and-li-twin-tutors-noble"
+  ]
 }

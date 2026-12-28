@@ -5,8 +5,17 @@
   "collector_numbers": [
     "435"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.SLD.maarika-brutal-gladiator",
+    "set.SLD.maarika-brutal-gladiator-exact",
+    "set.SLD.maarika-brutal-gladiator-must-be-blocked",
+    "set.SLD.maarika-brutal-gladiator-other-turn",
+    "set.SLD.maarika-brutal-gladiator-tapped-blocker"
+  ]
 }

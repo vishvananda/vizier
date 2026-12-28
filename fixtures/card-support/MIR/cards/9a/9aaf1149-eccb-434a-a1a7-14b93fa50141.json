@@ -5,8 +5,16 @@
   "collector_numbers": [
     "149"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created_at_end.three",
+    "foundation.turn.cumulative_upkeep_generic_mana"
+  ],
+  "set_cases": [
+    "set.MIR.tombstone-stairwell",
+    "set.MIR.tombstone-stairwell-end-step",
+    "set.MIR.tombstone-stairwell-leaves",
+    "set.MIR.tombstone-stairwell-removed"
+  ]
 }

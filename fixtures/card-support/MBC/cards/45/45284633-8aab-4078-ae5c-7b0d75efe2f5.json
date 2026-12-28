@@ -5,8 +5,15 @@
   "collector_numbers": [
     "49"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana.global_land_triggered_mana_composes",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.MBC.rikala-homarid-king",
+    "set.MBC.rikala-homarid-king-low",
+    "set.MBC.rikala-homarid-king-tide-out"
+  ]
 }

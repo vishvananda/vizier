@@ -5,8 +5,21 @@
   "collector_numbers": [
     "76"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.keyword_actions.exchange_both",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.USG.gilded-drake",
+    "set.USG.gilded-drake-attack",
+    "set.USG.gilded-drake-drake-gone",
+    "set.USG.gilded-drake-flying",
+    "set.USG.gilded-drake-hexproof",
+    "set.USG.gilded-drake-no-target",
+    "set.USG.gilded-drake-own",
+    "set.USG.gilded-drake-taken",
+    "set.USG.gilded-drake-target-gone"
+  ]
 }

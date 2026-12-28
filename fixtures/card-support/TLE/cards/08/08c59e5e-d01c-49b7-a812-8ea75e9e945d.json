@@ -5,8 +5,16 @@
   "collector_numbers": [
     "95"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.reflexive.mill_once_then_target_milled_card",
+    "foundation.turn.hag_upkeep_scry_order"
+  ],
+  "set_cases": [
+    "set.TLE.princess-yue",
+    "set.TLE.princess-yue-land",
+    "set.TLE.princess-yue-moon-tapped",
+    "set.TLE.princess-yue-scry"
+  ]
 }

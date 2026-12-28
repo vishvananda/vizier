@@ -5,8 +5,15 @@
   "collector_numbers": [
     "88"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counter_receipt.self",
+    "foundation.source_count_after_placement.blink"
+  ],
+  "set_cases": [
+    "set.LEG.all-hallow-s-eve",
+    "set.LEG.all-hallow-s-eve-first-upkeep",
+    "set.LEG.all-hallow-s-eve-last-counter"
+  ]
 }

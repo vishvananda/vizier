@@ -5,8 +5,17 @@
   "collector_numbers": [
     "241"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.token_block_only_flying.air"
+  ],
+  "set_cases": [
+    "set.THB.wings-of-hubris",
+    "set.THB.wings-of-hubris-flying",
+    "set.THB.wings-of-hubris-unattached-activation",
+    "set.THB.wings-of-hubris-unblockable",
+    "set.THB.wings-of-hubris-unequipped"
+  ]
 }

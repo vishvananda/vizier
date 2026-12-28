@@ -5,8 +5,20 @@
   "collector_numbers": [
     "98"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed_token_owners.source_departs",
+    "foundation.life_amount.target"
+  ],
+  "set_cases": [
+    "set.DOM.lich-s-mastery",
+    "set.DOM.lich-s-mastery-gain",
+    "set.DOM.lich-s-mastery-hexproof",
+    "set.DOM.lich-s-mastery-no-loss",
+    "set.DOM.lich-s-mastery-other-target",
+    "set.DOM.lich-s-mastery-own-target",
+    "set.DOM.lich-s-mastery-shortfall",
+    "set.DOM.lich-s-mastery-theirs"
+  ]
 }

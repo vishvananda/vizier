@@ -487,6 +487,8 @@ foundation.layers53.mind-bend-leaves-a-land-without-the-word	changes:ReplaceWord
 foundation.layers53.mind-bend-leaves-a-land-without-the-word	operation:BasicLandType	yes	The choice of two basic land words exists only with it.
 foundation.layers53.mind-bend-leaves-a-land-without-the-word	operation:ColorWord	weak	No color word is chosen.
 foundation.layers53.razor-barrier-red-stops-a-bolt	action:ChooseProtection	yes	$bear.zone = battlefield after Lightning Bolt
+foundation.learn.targeted_composition	action:Learn	yes	Learn brings Inkling Summoning into hand, then lets A discard and draw once.
+foundation.learn.targeted_composition_illegal	action:Learn	weak	The target dies before resolution, so ignoring Learn would also leave the hand unchanged.
 foundation.leveler.activated_band	ability:CounterStages	yes	With three level counters the ability of the last level draws a card and discards none
 foundation.library_bottom.natural_obsolescence_replaced	keyword:Unearth	yes	$target.zone = exile, not library, needs unearth
 foundation.library_choices.random_fewer	action:Move to OwnersHand	yes	$one.zone = A.hand needs the return.

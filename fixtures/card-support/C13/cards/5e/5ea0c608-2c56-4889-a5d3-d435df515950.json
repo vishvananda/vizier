@@ -5,8 +5,16 @@
   "collector_numbers": [
     "157"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.damage_trigger.dies_in_damage",
+    "foundation.next_spell.granted_cascade_waits"
+  ],
+  "set_cases": [
+    "set.C13.naya-soulbeast",
+    "set.C13.naya-soulbeast-countered",
+    "set.C13.naya-soulbeast-lands",
+    "set.C13.naya-soulbeast-tramples"
+  ]
 }

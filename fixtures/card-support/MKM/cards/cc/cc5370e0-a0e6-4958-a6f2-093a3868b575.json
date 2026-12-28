@@ -6,8 +6,18 @@
     "194",
     "358"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.MKM.curious-cadaver",
+    "set.MKM.curious-cadaver-flying",
+    "set.MKM.curious-cadaver-flying-unblocked",
+    "set.MKM.curious-cadaver-not-a-clue",
+    "set.MKM.curious-cadaver-on-battlefield",
+    "set.MKM.curious-cadaver-opponents-clue"
+  ]
 }

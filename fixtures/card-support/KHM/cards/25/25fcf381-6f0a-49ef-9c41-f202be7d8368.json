@@ -5,8 +5,20 @@
   "collector_numbers": [
     "8"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.source_count_after_placement.blink"
+  ],
+  "set_cases": [
+    "set.KHM.divine-gambit",
+    "set.KHM.divine-gambit-a-land",
+    "set.KHM.divine-gambit-an-artifact",
+    "set.KHM.divine-gambit-an-enchantment",
+    "set.KHM.divine-gambit-an-instant",
+    "set.KHM.divine-gambit-declined",
+    "set.KHM.divine-gambit-my-own-permanent",
+    "set.KHM.divine-gambit-their-permanent"
+  ]
 }

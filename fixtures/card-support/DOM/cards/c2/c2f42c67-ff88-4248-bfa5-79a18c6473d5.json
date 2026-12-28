@@ -5,8 +5,19 @@
   "collector_numbers": [
     "193"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counter_objects.remove_one_from_target",
+    "foundation.created_at_end.three"
+  ],
+  "set_cases": [
+    "set.DOM.darigaaz-reincarnated",
+    "set.DOM.darigaaz-reincarnated-attacks",
+    "set.DOM.darigaaz-reincarnated-blocked-by-reach",
+    "set.DOM.darigaaz-reincarnated-exiled-without-counters",
+    "set.DOM.darigaaz-reincarnated-first-upkeep",
+    "set.DOM.darigaaz-reincarnated-hatches",
+    "set.DOM.darigaaz-reincarnated-unblockable-by-ground"
+  ]
 }

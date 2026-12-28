@@ -5,8 +5,17 @@
   "collector_numbers": [
     "236"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.moves53.fall_discards_the_nonland_card"
+  ],
+  "set_cases": [
+    "set.TSP.dementia-sliver",
+    "set.TSP.dementia-sliver-a-sliver-may",
+    "set.TSP.dementia-sliver-another-name",
+    "set.TSP.dementia-sliver-not-a-sliver",
+    "set.TSP.dementia-sliver-on-the-opponents-turn"
+  ]
 }

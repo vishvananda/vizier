@@ -8,8 +8,18 @@
     "542",
     "767"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.LTR.isildur-s-fateful-strike",
+    "set.LTR.isildur-s-fateful-strike-a-planeswalker",
+    "set.LTR.isildur-s-fateful-strike-five-cards",
+    "set.LTR.isildur-s-fateful-strike-four-cards",
+    "set.LTR.isildur-s-fateful-strike-no-legend",
+    "set.LTR.isildur-s-fateful-strike-too-few-chosen"
+  ]
 }

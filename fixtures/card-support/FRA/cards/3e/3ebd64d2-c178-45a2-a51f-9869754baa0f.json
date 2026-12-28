@@ -6,8 +6,17 @@
     "64",
     "342"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.planeswalker.last_counter_held_control",
+    "foundation.planeswalkers.empower_adds_to_the_same_jace"
+  ],
+  "set_cases": [
+    "set.FRA.sanctum-lurker-ability",
+    "set.FRA.sanctum-lurker-ability-creature",
+    "set.FRA.sanctum-lurker-ability-theirs",
+    "set.FRA.sanctum-lurker-keeps-jace",
+    "set.FRA.sanctum-lurker-kept"
+  ]
 }
