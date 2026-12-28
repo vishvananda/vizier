@@ -1,0 +1,22 @@
+compliance = 5;
+id = "fault.w71.the_generic_half_of_a_two_or_white_symbol_in_a_cost_reduction";
+case = "Blast-Furnace Hellkite costs only {R}{R} after Reaper King is sacrificed for artifact offering, because each {2/W} symbol can count as {2}";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["118.7e", "702.48a", "107.4e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "c13079d5-6749-43e5-a8ee-ef3af31ff679" as $hellkite { owner = A; zone = hand; }
+  card oracle "70034860-5198-421f-871d-7c1676337b6e" as $king { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $hellkite choosing { mode_group 1 = [mode 2]; sacrifice = $king; };
+}

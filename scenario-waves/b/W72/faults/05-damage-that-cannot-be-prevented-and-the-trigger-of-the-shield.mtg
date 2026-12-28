@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w71.damage_that_cannot_be_prevented_and_the_trigger_of_the_shield";
+case = "Damage that cannot be prevented does not trigger Phyrexian Vindicator";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["615.12", "615.13", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "9b5cfbb7-21ed-491d-b77d-547e4d30a7da" as $vindicator { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "2608df54-dfbe-417d-aef5-49afbdfb03da" as $leyline { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "e4bcd4ea-e7cd-4471-8f3b-18bb51d3d70c" as $pyroclasm { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $pyroclasm;
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "fault.w71.an_ability_gained_while_an_archetype_forbids_it";
+case = "Craw Wurm does not have the trample of Massive Might, because Archetype of Aggression was there when it resolved, even after the Archetype is destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["113.11", "611.2c", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "263408e6-b315-4af5-8cb8-3fd1aa88e48c" as $archetype { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "4f0ec90b-e5a0-49bd-8fa0-9be6ba259a62" as $gain { owner = A; zone = hand; }
+  card oracle "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728" as $naturalize { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $gain targeting $wurm;
+  A cast $naturalize targeting $archetype;
+  A attack [$wurm] at B hold;
+  A pass priority; B pass priority;
+  B block [$bears -> $wurm];
+  A pass priority; B pass priority;
+}

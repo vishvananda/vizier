@@ -1,0 +1,22 @@
+compliance = 5;
+id = "fault.w71.a_bestowed_spell_and_protection_from_creatures";
+case = "Nyxborn Rollicker is cast with bestow on Beloved Chaplain, which has protection from creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.103b", "702.16b", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "ebf2974a-963e-425a-8f8c-55f0a36984c3" as $rollicker { owner = A; zone = hand; }
+  card oracle "a07406b7-faa1-4ed3-ab84-314c40f3f7f1" as $chaplain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $rollicker choosing { mode_group 1 = [mode 2]; target_group 1 = [$chaplain]; };
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "fault.w71.the_colors_of_a_split_card_in_the_hand";
+case = "A player exiles Fire // Ice, which is red and blue in the hand, as the blue card for Force of Will";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["709.4", "709.4b", "118.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "956381ba-6d37-4a8a-846c-bad79222dbee" as $force { owner = A; zone = hand; }
+  card oracle "ae92942b-919c-4ea9-b693-85fcef765d5a" as $split { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock hold targeting A;
+  B pass priority;
+  A cast $force hold targeting $shock choosing { mode_group 1 = [mode 2]; exile = $split; };
+  A pass priority; B pass priority;
+}

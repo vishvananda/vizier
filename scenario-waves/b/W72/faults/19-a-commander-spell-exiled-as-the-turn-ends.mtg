@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w71.a_commander_spell_exiled_as_the_turn_ends";
+case = "Sundial of the Infinite exiles a commander spell, its owner puts it into the command zone, and the turn is over";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["724.1c", "724.1f", "903.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "79d46e09-2548-440f-9c02-3c3dc39a0cd1" as $sundial { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $commander { owner = A; zone = hand; commander = A; }
+}
+
+actions {
+  A cast $commander hold;
+  A activate $sundial ability printed 1;
+  A choose for $commander choice 0 = [$commander];
+}

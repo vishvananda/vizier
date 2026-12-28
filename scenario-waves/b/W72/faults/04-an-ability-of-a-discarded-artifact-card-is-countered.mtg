@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w71.an_ability_of_a_discarded_artifact_card_is_countered";
+case = "Brown Ouphe counters the channel ability of the artifact card Twinshot Sniper";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["113.7", "115.1", "602.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = { green: 2 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "5b42e91a-e3bd-4f69-9abf-ed6273715fff" as $ouphe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "b72fd535-0051-4f59-9d99-75895f751006" as $sniper { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $sniper ability printed 3 hold targeting B;
+  A pass priority;
+  B activate $ouphe ability printed 1 targeting $created_ability_1;
+}
