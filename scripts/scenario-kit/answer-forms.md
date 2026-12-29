@@ -1734,3 +1734,8 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **An activated ability with X and a target:** `choosing { variable x = 3; target_group 1 = [B]; }`, and not `targeting B choosing {...}`.
 - **An answer that has no legal way out:** "sacrifice this unless you ..." (*Hecatomb, Waterspout Djinn*) is declined with `A cancel decision;`.
 - **The library in a script:** give the library by itself, `zone A.library bottom_to_top { ... }`; the last card is the top card.
+- **Two effects for the same counters** (*Doubling Season* and *Hardened Scales*): the answer is a boolean of one source, `A choose for $season choice 0 = true;` applies this one first.
+- **Several equal triggers at once:** `choice 0 = ordered [1, 2, 3];` for their source, then one pair of passes for each. Without the line, a cast with `hold` can end as `ok` with an empty stack and no trigger resolved yet.
+- **A replaced draw** (*Abundance*): `A choose for $abundance choice 0 = true;`, then the kind, `1` for land and `2` for nonland. When other cards were revealed first, their order is asked as a list.
+- **An optional payment without a line is paid by the runner** when the mana is there. `A payment cancel;` declines it.
+- **A response inside a resolution chain:** cast with `hold` and write the passes. Without `hold` the whole stack resolves at once.
