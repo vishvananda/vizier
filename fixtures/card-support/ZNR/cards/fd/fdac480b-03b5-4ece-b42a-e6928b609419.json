@@ -1,15 +1,16 @@
 {
+  "schema": 2,
+  "name": "Lullmage's Domination",
+  "oracle_id": "fdac480b-03b5-4ece-b42a-e6928b609419",
   "collector_numbers": [
     "66"
   ],
+  "import_status": "compiled",
+  "verification_status": "verified",
   "foundation_cases": [
     "foundation.self_cost_condition.creature_died",
     "foundation.self_cost_condition.tapped_target"
   ],
-  "import_status": "compiled",
-  "name": "Lullmage's Domination",
-  "oracle_id": "fdac480b-03b5-4ece-b42a-e6928b609419",
-  "schema": 2,
   "set_cases": [
     "set.ZNR.lullmages-domination-caster-controls",
     "set.ZNR.lullmages-domination-caster-not-controller",
@@ -29,6 +30,5 @@
     "set.ZNR.lullmages-domination-wrong-x",
     "set.ZNR.lullmages-domination-wrong-x-ready",
     "set.ZNR.lullmages-domination-zero-x"
-  ],
-  "verification_status": "verified"
+  ]
 }

@@ -1,15 +1,16 @@
 {
+  "schema": 2,
+  "name": "Biogenic Upgrade",
+  "oracle_id": "30812870-87c0-469c-95a5-811d5a181e72",
   "collector_numbers": [
     "123"
   ],
+  "import_status": "compiled",
+  "verification_status": "verified",
   "foundation_cases": [
     "foundation.counter_objects.double_each_target",
     "foundation.uniform-counter-placement.other-controlled-at-resolution"
   ],
-  "import_status": "compiled",
-  "name": "Biogenic Upgrade",
-  "oracle_id": "30812870-87c0-469c-95a5-811d5a181e72",
-  "schema": 2,
   "set_cases": [
     "set.RNA.biogenic-upgrade-all-targets-gone",
     "set.RNA.biogenic-upgrade-noncreature",
@@ -20,6 +21,5 @@
     "set.RNA.biogenic-upgrade-too-many",
     "set.RNA.biogenic-upgrade-two",
     "set.RNA.biogenic-upgrade-zero-share"
-  ],
-  "verification_status": "verified"
+  ]
 }

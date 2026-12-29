@@ -759,7 +759,7 @@
       "oracle_id": "4f60c0f4-b3c3-503c-9777-437d4fc5a000"
     }
   ],
-  "card_count": 30683,
+  "card_count": 30687,
   "cards": [
     {
       "ability_ast": [
@@ -64185,6 +64185,17 @@
     },
     {
       "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [
+        "DistributeCounters"
+      ],
+      "effect_spec": [],
+      "name": "Biogenic Upgrade",
+      "oracle_id": "30812870-87c0-469c-95a5-811d5a181e72"
+    },
+    {
+      "ability_ast": [
         "ActivatedEffects",
         "StaticEffects"
       ],
@@ -68233,6 +68244,15 @@
       "effect_spec": [],
       "name": "Felidar Guardian",
       "oracle_id": "33869ba6-13e5-4e48-8963-92f7965648fb"
+    },
+    {
+      "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Soul Immolation",
+      "oracle_id": "338747e8-bed8-4e60-8b19-5c2b80799477"
     },
     {
       "ability_ast": [
@@ -248317,6 +248337,17 @@
     },
     {
       "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [
+        "ReorderRegionTop"
+      ],
+      "effect_spec": [],
+      "name": "Nissa's Revelation",
+      "oracle_id": "ba9cd7bc-846f-4b5c-a1dc-9763a60dafc9"
+    },
+    {
+      "ability_ast": [
         "TriggeredEffects"
       ],
       "action_kind": [
@@ -339500,6 +339531,18 @@
     },
     {
       "ability_ast": [
+        "SpellEffects",
+        "StaticEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect"
+      ],
+      "effect_spec": [],
+      "name": "Lullmage's Domination",
+      "oracle_id": "fdac480b-03b5-4ece-b42a-e6928b609419"
+    },
+    {
+      "ability_ast": [
         "SpellEffects"
       ],
       "action_kind": [
@@ -342498,6 +342541,6 @@
       "oracle_id": "ffff90c3-63c4-4dee-a21d-6b2b113f4f80"
     }
   ],
-  "input_fingerprint": "b9ee705111bf395caf196129e34996129ca2decccea8c16226f70b9b01b60e8f",
+  "input_fingerprint": "ffb48dbf342ae5ef83eaf90837125152b4a42c58a1db0cb88c8b34510c5fccbe",
   "schema_version": 2
 }

@@ -1,15 +1,16 @@
 {
+  "schema": 2,
+  "name": "Nissa's Revelation",
+  "oracle_id": "ba9cd7bc-846f-4b5c-a1dc-9763a60dafc9",
   "collector_numbers": [
     "47"
   ],
+  "import_status": "compiled",
+  "verification_status": "verified",
   "foundation_cases": [
     "foundation.library_steps.combat_damage_gains_life",
     "foundation.turn.hag_upkeep_scry_order"
   ],
-  "import_status": "compiled",
-  "name": "Nissa's Revelation",
-  "oracle_id": "ba9cd7bc-846f-4b5c-a1dc-9763a60dafc9",
-  "schema": 2,
   "set_cases": [
     "set.GNT.revelation-bottom-creature",
     "set.GNT.revelation-creature",
@@ -17,6 +18,5 @@
     "set.GNT.revelation-empty-library",
     "set.GNT.revelation-insufficient-mana",
     "set.GNT.revelation-short-library"
-  ],
-  "verification_status": "verified"
+  ]
 }

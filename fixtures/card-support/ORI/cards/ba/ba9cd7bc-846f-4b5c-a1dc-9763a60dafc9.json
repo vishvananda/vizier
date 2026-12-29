@@ -6,7 +6,17 @@
     "191"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.library_steps.combat_damage_gains_life",
+    "foundation.turn.hag_upkeep_scry_order"
+  ],
+  "set_cases": [
+    "set.GNT.revelation-bottom-creature",
+    "set.GNT.revelation-creature",
+    "set.GNT.revelation-draw-past-end",
+    "set.GNT.revelation-empty-library",
+    "set.GNT.revelation-insufficient-mana",
+    "set.GNT.revelation-short-library"
+  ]
 }
