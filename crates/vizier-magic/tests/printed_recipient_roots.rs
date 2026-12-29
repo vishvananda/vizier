@@ -146,3 +146,6 @@ mod debt;
 
 #[path = "printed_recipient_roots/tails.rs"]
 mod tails;
+
+#[path = "printed_recipient_roots/nightshade_assassin.rs"]
+mod nightshade_assassin;

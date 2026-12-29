@@ -1329,3 +1329,6 @@ mod sequence_waits;
 
 #[path = "semantic_root_loop_tests.rs"]
 mod loop_waits;
+
+#[path = "semantic_root_nightshade_tests.rs"]
+mod nightshade;
