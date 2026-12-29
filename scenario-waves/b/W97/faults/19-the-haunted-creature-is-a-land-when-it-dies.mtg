@@ -1,0 +1,32 @@
+compliance = 5;
+id = "fault.w97.the_haunted_creature_is_a_land_when_it_dies";
+case = "Blind Hunter haunts Craw Wurm, Song of the Dryads makes the Wurm a land, and the Hunter still triggers when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.55b", "700.4", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, green: 2, colorless: 5 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "a731f5bc-892c-4857-9590-4fa31c1caf00" as $hunter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "7735eeba-693b-47e2-bd51-414379cf1016" as $beast { owner = A; zone = hand; }
+  card oracle "7c3944fa-7c86-4979-85a9-86196aa94594" as $song { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $murder targeting $hunter;
+  A choose for $hunter choice 0 = $wurm;
+  A pass priority; B pass priority;
+  A cast $song targeting $wurm;
+  A cast $beast hold targeting $wurm;
+  A pass priority; B pass priority;
+  A choose for $hunter choice 0 = B;
+  A pass priority; B pass priority;
+}

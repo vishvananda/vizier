@@ -1,0 +1,31 @@
+compliance = 5;
+id = "fault.w97.which_damage_a_shield_prevents";
+case = "Hill Giant and Vampire Nighthawk attack, and B chooses that the shield of Healing Salve prevents the 2 damage of the Nighthawk first, so A gains no life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["615.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "feb244f8-bcb1-44cf-9940-2719221a7309" as $nighthawk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $shield { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$giant, $nighthawk] at B hold;
+  A pass priority;
+  B cast $shield hold targeting B choosing { mode_group 1 = [mode 2]; };
+  B pass priority; A pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  B choose for $shield choice 0 = 1;
+}

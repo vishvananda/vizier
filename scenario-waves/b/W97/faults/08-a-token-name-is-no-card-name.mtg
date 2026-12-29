@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w97.a_token_name_is_no_card_name";
+case = "A cannot choose the name of the Goblin tokens of Dragon Fodder for Conjurer's Ban";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["201.4", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "5e6cbe03-6d6a-413e-9f3c-2770d408cc79" as $ban { owner = A; zone = hand; }
+  card oracle "d0d2c45b-b6e3-4999-bdab-976e8f0d6617" as $fodder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ban hold;
+  A pass priority; B pass priority;
+  A choose for $ban choice 0 = "Goblin Token";
+}

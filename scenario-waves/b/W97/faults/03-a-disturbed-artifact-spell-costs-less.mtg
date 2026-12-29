@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w97.a_disturbed_artifact_spell_costs_less";
+case = "Biotransference makes Hook-Haunt Drifter an artifact, and Foundry Inspector reduces its disturb cost to {U}";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["601.2f", "702.146a", "613.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "18f22960-87ec-43cd-82ea-ec5cabf49ad3" as $inspector { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5443557e-440f-4fdd-a29b-7740d7cec085" as $enchantment { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c6bb4b41-8dae-429a-b928-ae9d39c74711" as $spell { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $spell face back hold;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w97.a_battle_that_is_a_creature_cannot_attack";
+case = "Enchanted Evening and Opalescence make Invasion of Dominaria a creature, and it cannot attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["508.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "dcbd8b15-e5fd-4f0d-ba2d-06f018b64fb3" as $permanent { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"defense": 5}; }
+  card oracle "c56ea5ce-c8de-46c2-a8dd-bdd41467a28c" as $evening { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "59489b46-9d02-4f3c-bcd0-884e7605e9a5" as $opalescence { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$permanent] at B hold;
+}
