@@ -1618,3 +1618,13 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **Pox and other effects for each player:** one line for each player who has a choice, in turn order: `A choose for $pox choice 0 = [$creature];`, `B choose for $pox choice 0 = [$swamp];`.
 - **Two copies of Zada's kind:** the order of the copies is asked of the creature: `A choose for $zada choice 0 = [$x, $y];`.
 - **`checkpoint;`** may stand between a question and its answer. The game is saved and read again there.
+- **Exert:** `A attack [$x] at B hold;`, then `A choose for $x choice 0 = [$x];`, or `= [];` for no. Then the triggers and `B block [];`.
+- **To the next own upkeep from the main phase:** `A attack [] at B;`, two rounds of passes, two rounds that B begins, `B attack [] at A;`, two rounds that B begins. A trigger in the cleanup step needs two more rounds.
+- **Echo:** two passes in the upkeep, then `A payment auto;`.
+- **Omens and Adventures:** `choosing { mode_group 1 = [mode 2]; }`, fused split cards `mode 3`. A cast during a resolution takes `= 1;` or `= 2;` for the half.
+- **Two replacement effects:** the player who chooses names the source: `B choose for $kalitas choice 0 = true;`. *Library of Leng*: `= ordered [$card];` puts the card on the library, `= ordered [];` does not.
+- **Conspiracy, Adaptive Automaton:** the creature type is a text: `choice 0 = "Elf";`.
+- **Three players:** a player who has only one opponent left still writes `A attack [] at C;`. After `A concede;` the others pass in turn order.
+- **Sneak Attack and "you may put a card":** `= true;` and then `= $card;`.
+- **Recover, two triggers:** `A choose for $card choice 0 = ordered [1, 2];`, then `true` or `false` for each. A cost that is a card: `= $card;` pays, `A cancel decision;` does not.
+- **Meld and False Orders:** the ability asks for the other card or for the new attacker: `A choose for $source choice 0 = $attacker;`.
