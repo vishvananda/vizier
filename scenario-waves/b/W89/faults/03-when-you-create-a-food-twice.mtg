@@ -1,0 +1,28 @@
+compliance = 5;
+id = "fault.w89.when_you_create_a_food_twice";
+case = "Eastfarthing Farmer creates two Food tokens with Anointed Procession, and Grizzly Bears gets +2/+2 twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["603.12a", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "4b1603f3-a246-449b-a109-99adb49e5ea4" as $farmer { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7246d45b-2185-4cdd-981b-5419b7d52bce" as $procession { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $farmer;
+  A choose for $farmer choice 0 = ordered [1, 2];
+  A choose for $created_ability_1 choice 0 = $bears;
+  A choose for $created_ability_2 choice 0 = $bears;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}
