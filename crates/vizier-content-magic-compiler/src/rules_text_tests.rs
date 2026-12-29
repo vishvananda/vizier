@@ -16,6 +16,8 @@ const SUPPORTED_SOURCE: &str = include_str!(concat!(
 ));
 #[path = "rules_text_activated_exile_tests.rs"]
 mod activated_exile;
+#[path = "rules_text_combat_prevention_tests.rs"]
+mod combat_prevention;
 #[path = "rules_text_counter_payment_tests.rs"]
 mod counter_payment;
 #[path = "rules_text_damage_activation_tests.rs"]

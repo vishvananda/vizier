@@ -72,6 +72,28 @@ impl<'a> RulesTextRenderer<'a> {
         &self,
         ability: &AbilityDefinition,
     ) -> Result<RulesTextBlock, RulesTextErrorKind> {
+        // A program without an attributed display can still be rendered from
+        // its typed operands, independently of any card or mechanic name.
+        if ability
+            .programs
+            .resolution
+            .and_then(|id| self.catalog.program(id))
+            .and_then(crate::attached_combat_power_damage_program::decode_source_combat_prevention)
+            .is_some()
+        {
+            self.charge_ability()?;
+            let face = self
+                .ability_source(ability.owner)
+                .ok_or(RulesTextErrorKind::InvalidProgramShape("ability source"))?;
+            return Ok(RulesTextBlock {
+                source: super::RulesTextBlockSource::Ability(ability.id),
+                tokens: super::super::unblocked_optional_damage_render::render(
+                    self.catalog,
+                    face,
+                    ability,
+                )?,
+            });
+        }
         // The ability of a card that gained suspend (rule 702.62a).
         if self.mechanic_name(ability) == Some("internal.gained_suspend") {
             return Ok(RulesTextBlock {

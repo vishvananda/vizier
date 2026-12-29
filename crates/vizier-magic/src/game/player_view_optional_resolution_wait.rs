@@ -133,7 +133,8 @@ pub(super) fn validate_pinned(
                 return false;
             }
             if ability.traits.contains(&vizier_content_magic::AbilityTrait::OptionalResolution)
-                && vizier_content_magic::attached_combat_power_damage_program::decode(program).is_some()
+                && (vizier_content_magic::attached_combat_power_damage_program::decode(program).is_some()
+            || vizier_content_magic::attached_combat_power_damage_program::decode_source_combat_prevention(program).is_some())
             {
                 return if vizier_content_magic::attached_combat_power_damage_program::observes_attached_attacker(ability) {
                     observed_attacker_controller(graph, &trigger.captures) == Some(choice.decision_player)

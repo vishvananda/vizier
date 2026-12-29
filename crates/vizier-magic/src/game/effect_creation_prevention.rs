@@ -118,6 +118,20 @@ fn push_source_combat_damage_prevention<'a>(
     target: &TargetRef,
     mutations: &mut Vec<MagicEventKind>,
 ) -> Result<(), EngineFault> {
+    let engine = engine.into();
+    // A known source incarnation that has left cannot deal future combat
+    // damage. Do not attach its shield to the successor. An unknown object
+    // still reaches the normal validation and is rejected.
+    if let TargetRef::Object(object) = target
+        && engine.object(*object).is_none()
+    {
+        let mut source = ObjectReference::Live(*object);
+        if engine.resume_information_reference(&mut source).is_some()
+            && matches!(source, ObjectReference::LastKnown(_))
+        {
+            return Ok(());
+        }
+    }
     let effect_id = effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
     mutations.push(
         super::prevention::stack_ability_source_combat_damage_shield_event(

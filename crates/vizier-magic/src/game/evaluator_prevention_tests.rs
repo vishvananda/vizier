@@ -341,3 +341,70 @@ fn chosen_source_prevention_actions_emit_typed_decision_effects() {
         ])
     );
 }
+
+#[test]
+fn source_combat_marker_selects_source_shield_only() {
+    use crate::state::ObjectReference;
+    use vizier_rules::{CaptureKind, CaptureSpec, SOURCE_ONLY_COMBAT_PREVENTION_CAPTURE};
+    let source = Register::new(0, ValueType::Object);
+    let target = Register::new(1, ValueType::Target);
+    let marker = Register::new(2, ValueType::Bool);
+    let mut program = Program {
+        version: IR_VERSION,
+        continuation_version: CONTINUATION_VERSION,
+        kind: ProgramKind::TriggerResolution,
+        parameters: vec![source],
+        captures: vec![CaptureSpec {
+            tag: SOURCE_ONLY_COMBAT_PREVENTION_CAPTURE,
+            kind: CaptureKind::ChosenValue,
+            value_type: ValueType::Bool,
+        }],
+        required_capabilities: BTreeSet::from([Capability::CoreAction(
+            ActionKind::CreateObjectCombatDamagePrevention,
+        )]),
+        operations: vec![
+            Operation::ConstBool {
+                out: marker,
+                value: true,
+            },
+            Operation::Capture {
+                capture_tag: SOURCE_ONLY_COMBAT_PREVENTION_CAPTURE,
+                value: marker,
+            },
+            Operation::AsTarget {
+                out: target,
+                input: source,
+            },
+            Operation::ApplyAction {
+                kind: ActionKind::CreateObjectCombatDamagePrevention,
+                inputs: vec![target],
+                continuation_slot: None,
+                item_bound: 1,
+            },
+            Operation::Return,
+        ],
+    };
+    let mut builder = RulesetBuilder::default();
+    builder.provide_capability(Capability::CoreAction(
+        ActionKind::CreateObjectCombatDamagePrevention,
+    ));
+    let ruleset = builder.freeze().unwrap();
+    let object = ObjectId::from_parts(42, 1);
+    let inputs = vec![RuntimeValue::Object(ObjectReference::Live(object))];
+    assert_eq!(
+        evaluate(&NoQueries, &ruleset, &program, inputs.clone()),
+        Ok(vec![ProgramEffect::CreateSourceCombatDamagePrevention {
+            target: TargetRef::Object(object)
+        }])
+    );
+    program.operations[0] = Operation::ConstBool {
+        out: marker,
+        value: false,
+    };
+    assert_eq!(
+        evaluate(&NoQueries, &ruleset, &program, inputs),
+        Ok(vec![ProgramEffect::CreateObjectCombatDamagePrevention {
+            target: TargetRef::Object(object)
+        }])
+    );
+}

@@ -86,6 +86,8 @@ fn validate_target(
         || target.maximum != 1
         || !target.distinct
         || target.predicate != expected
+        || target.maximum_source_counter.is_some()
+        || target.chooser != crate::TargetChooser::AbilityController
     {
         return Err(RulesTextErrorKind::InvalidProgramShape(
             "required creature target",
@@ -121,13 +123,62 @@ pub(super) fn render(
         },
     )?;
     validate_target(ability, catalog, attached)?;
-    let amount = ability
+    let program = ability
         .programs
         .resolution
         .and_then(|id| catalog.program(id))
-        .and_then(attached_combat_power_damage_program::decode);
+        .ok_or(RulesTextErrorKind::InvalidProgramShape(
+            "unblocked optional-damage program",
+        ))?;
     let mut output = TokenBuilder::default();
-    match (attached, amount) {
+    if let Some(amount) =
+        attached_combat_power_damage_program::decode_source_combat_prevention(program)
+    {
+        // This composition is source-only, optional, and has no other stages.
+        // The exact program decoder fixes the prevention scope and duration.
+        if attached
+            || ability.active_zones.zones != [crate::AbilityZone::Battlefield]
+            || ability.traits
+                != std::collections::BTreeSet::from([
+                    AbilityTrait::TriggeredAbility,
+                    AbilityTrait::OptionalResolution,
+                ])
+            || ability.captures != program.captures
+            || ability.link.is_some()
+            || ability.trigger_rule.is_some()
+            || ability.target_count_cost_increase.is_some()
+            || ability.variable_mana_requirement.is_some()
+            || ability.variable_mana_life_gain_bound.is_some()
+            || ability.variable_maximum.is_some()
+            || !ability.token_definitions.is_empty()
+            || ability.emblem_definition.is_some()
+            || !ability.named_conjure_definitions.is_empty()
+            || !ability.additional_costs.is_empty()
+            || ability.resolution_payment.is_some()
+            || ability.resolution_sacrifice.is_some()
+            || ability.resolution_number_choice.is_some()
+            || ability.resolution_subgame.is_some()
+            || !ability.resolution_objects.is_empty()
+            || !ability.resolution_mana_spend_restrictions.is_empty()
+            || !ability.static_contributions.is_empty()
+            || ability.mode_choice.is_some()
+            || ability.programs.condition.is_some()
+            || ability.programs.cost.is_some()
+            || ability.programs.replacement.is_some()
+            || !ability.programs.continuous.is_empty()
+            || ability.programs.event_body.is_some()
+        {
+            return Err(RulesTextErrorKind::InvalidProgramShape(
+                "source combat-prevention ability shape",
+            ));
+        }
+        output.text(format!("Whenever this creature attacks and isn't blocked, you may have it deal {amount} damage to target creature. If you do, prevent all combat damage this creature would deal this turn."));
+        return Ok(output.finish());
+    }
+    match (
+        attached,
+        attached_combat_power_damage_program::decode(program),
+    ) {
         (true, Some(CombatDamageAmount::PowerPlus(amount))) if amount > 0 => {
             output.text(format!("Whenever enchanted creature attacks and isn't blocked, its controller may have it deal damage equal to its power plus {amount} to another target creature. If that player does, the attacking creature assigns no combat damage this turn."));
         }

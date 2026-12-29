@@ -457,7 +457,8 @@ fn instruction(engine: &MagicEngine, ability: &StackAbilityState) -> Option<Opti
         return Some(OptionalInstruction::UnblockedAssignmentAndDiscard);
     }
     if optional
-        && vizier_content_magic::attached_combat_power_damage_program::decode(program).is_some()
+        && (vizier_content_magic::attached_combat_power_damage_program::decode(program).is_some()
+            || vizier_content_magic::attached_combat_power_damage_program::decode_source_combat_prevention(program).is_some())
     {
         return Some(OptionalInstruction::CombatDamage);
     }
