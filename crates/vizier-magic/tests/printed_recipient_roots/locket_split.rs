@@ -23,6 +23,7 @@ fn fixture(locket: bool, matching: bool, blue: bool) -> (MagicEngine, u64) {
     fixture_with(locket, matching, blue, Opening::Single(SPLIT))
 }
 
+#[derive(Clone, Copy)]
 enum Opening {
     Single(&'static str),
     TwoSplits,
