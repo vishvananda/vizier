@@ -5,13 +5,13 @@ use vizier_magic_wire::{CommandRejection, ObjectGroupChoiceKind, SimulationError
 fn issued(
     game: &mut MagicEngine,
     player: PlayerId,
-    command: MagicCommand,
+    command: &MagicCommand,
     id: ClientCommandId,
 ) -> MagicOutcome {
     let fence = game.player_view_fence();
     let mut projection = ViewerProjection::for_player_view(player, 7);
     let action = game
-        .player_view_action_for_command(&mut projection, player, &command)
+        .player_view_action_for_command(&mut projection, player, command)
         .unwrap();
     let action = vizier_magic_wire::decode_recipient_action(
         &vizier_magic_wire::encode_recipient_action(&action),
@@ -39,7 +39,7 @@ fn issued(
             id,
         )
         .unwrap();
-    assert_eq!(bound, command);
+    assert_eq!(&bound, command);
     let outcome = game.submit(meta, bound);
     if !matches!(outcome, MagicOutcome::Rejected(_)) {
         let after = game.state().clone();
@@ -93,7 +93,7 @@ fn printed_eleventh_search_issued_from_both_serialized_roots() {
             let outcome = issued(
                 &mut game,
                 holder,
-                MagicCommand::PassPriority,
+                &MagicCommand::PassPriority,
                 ClientCommandId(20000 + number),
             );
             if number == 0 {
@@ -157,7 +157,7 @@ fn printed_eleventh_search_issued_from_both_serialized_roots() {
                 .choose(if find { vec![doctor] } else { Vec::new() })
                 .expect("legal search selection");
             let id = branch.pending_command_id().unwrap();
-            let outcome = issued(&mut branch, A, answer, id);
+            let outcome = issued(&mut branch, A, &answer, id);
             assert!(
                 matches!(outcome, MagicOutcome::Committed(_)),
                 "search continuation: {outcome:?}"
@@ -244,7 +244,7 @@ fn issued_step(
     game: &mut MagicEngine,
     id: &mut u64,
     player: PlayerId,
-    command: MagicCommand,
+    command: &MagicCommand,
 ) -> MagicOutcome {
     let outcome = issued(game, player, command, ClientCommandId(*id));
     if matches!(outcome, MagicOutcome::Committed(_)) {
@@ -278,7 +278,7 @@ fn issued_pass(game: &mut MagicEngine, id: &mut u64) -> MagicOutcome {
             game.state().active_flow_context().unwrap().flow().priority
         )
     };
-    issued_step(game, id, holder, MagicCommand::PassPriority)
+    issued_step(game, id, holder, &MagicCommand::PassPriority)
 }
 
 fn assert_bear_copy(game: &MagicEngine) {
@@ -340,7 +340,7 @@ fn printed_eleventh_chapter_three_replaces_bear_with_alien_from_both_recipient_r
         &mut game,
         &mut id,
         A,
-        MagicCommand::CastSpell { object: saga },
+        &MagicCommand::CastSpell { object: saga },
     );
     issued_payment(&mut game, &mut id, out);
     for _ in 0..2 {
@@ -379,7 +379,7 @@ fn printed_eleventh_chapter_three_replaces_bear_with_alien_from_both_recipient_r
         .expect("decline library search result");
     id = game.pending_command_id().unwrap().0;
     assert!(matches!(
-        issued_step(&mut game, &mut id, A, answer),
+        issued_step(&mut game, &mut id, A, &answer),
         MagicOutcome::Committed(_)
     ));
 
@@ -390,7 +390,7 @@ fn printed_eleventh_chapter_three_replaces_bear_with_alien_from_both_recipient_r
         &mut game,
         &mut id,
         A,
-        MagicCommand::CastSpell { object: bear },
+        &MagicCommand::CastSpell { object: bear },
     );
     issued_payment(&mut game, &mut id, out);
     for _ in 0..2 {
@@ -419,7 +419,7 @@ fn printed_eleventh_chapter_three_replaces_bear_with_alien_from_both_recipient_r
                 &mut game,
                 &mut id,
                 defender,
-                MagicCommand::DeclareBlockers { blocks: vec![] },
+                &MagicCommand::DeclareBlockers { blocks: vec![] },
             );
             assert!(
                 matches!(out, MagicOutcome::Committed(_)),
@@ -436,7 +436,7 @@ fn printed_eleventh_chapter_three_replaces_bear_with_alien_from_both_recipient_r
                 &mut game,
                 &mut id,
                 attacker,
-                MagicCommand::DeclareAttackers {
+                &MagicCommand::DeclareAttackers {
                     attacker_defenders: Vec::new(),
                     attackers: Vec::new(),
                     defender,
@@ -482,7 +482,7 @@ fn printed_eleventh_chapter_three_replaces_bear_with_alien_from_both_recipient_r
         .choose_single(Target::Object(bear))
         .expect("Bear is legal");
     let mut chooser_id = chooser.pending_command_id().unwrap().0;
-    let out = issued_step(&mut chooser, &mut chooser_id, A, answer);
+    let out = issued_step(&mut chooser, &mut chooser_id, A, &answer);
     assert!(
         matches!(out, MagicOutcome::Committed(_)),
         "chapter III target: {out:?}"

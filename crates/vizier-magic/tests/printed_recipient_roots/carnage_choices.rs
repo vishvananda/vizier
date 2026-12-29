@@ -78,7 +78,7 @@ fn choose(game: &mut MagicEngine, answer: bool) {
         value: DecisionValue::Bool(answer),
     };
     let id = game.pending_command_id().unwrap();
-    let result = issued(game, command, id);
+    let result = issued(game, &command, id);
     assert!(
         matches!(
             result,
@@ -232,7 +232,7 @@ pub(super) fn run_case(hand: Hand, answers: &[bool]) {
         );
         assert_eq!(
             definition_count(&game, MEMNITE, ZoneKind::Battlefield),
-            if matches!(hand, Hand::Empty) { 1 } else { 0 }
+            usize::from(matches!(hand, Hand::Empty))
         );
         for viewer in [A, B] {
             view_roundtrip_and_root(&game, viewer, "carnage", "resolved");

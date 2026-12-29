@@ -187,13 +187,13 @@ pub(super) fn before_cast(hand: Hand) -> (MagicEngine, u64) {
 /// Bind a capability to its issuing fence; reject an observer and reuse.
 pub(super) fn issued(
     game: &mut MagicEngine,
-    command: MagicCommand,
+    command: &MagicCommand,
     id: ClientCommandId,
 ) -> MagicOutcome {
     let fence = game.player_view_fence();
     let mut projection = ViewerProjection::for_player_view(A, 7);
     let action = game
-        .player_view_action_for_command(&mut projection, A, &command)
+        .player_view_action_for_command(&mut projection, A, command)
         .expect("acting recipient receives action");
     let action = vizier_magic_wire::decode_recipient_action(
         &vizier_magic_wire::encode_recipient_action(&action),
@@ -214,7 +214,7 @@ pub(super) fn issued(
     let (meta, bound) = game
         .player_view_dispatch_at(&fence, &mut projection, &action, ActorId(101), id)
         .expect("issued action dispatch");
-    assert_eq!(bound, command);
+    assert_eq!(&bound, command);
     let outcome = game.submit(meta, bound);
     let after = game.state().clone();
     assert!(
@@ -230,7 +230,7 @@ pub(super) fn cast(game: &mut MagicEngine, id: &mut u64) {
     let spell = object_in(game, Some(A), ZoneKind::Hand, SPELL);
     let outcome = issued(
         game,
-        MagicCommand::CastSpell { object: spell },
+        &MagicCommand::CastSpell { object: spell },
         ClientCommandId(*id),
     );
     match outcome {
