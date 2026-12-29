@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w101.the_power_with_the_aura_that_enters_counts";
+case = "Rancor enters on Setessan Champion, which has power 3 then, and Delney, Streetwise Lookout does not double its ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["603.10", "603.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "9d2d6479-531c-4ce1-b52b-00e36fa63b64" as $rancor { owner = A; zone = hand; }
+  card oracle "38513660-260f-4663-b199-6473fa004a3b" as $champion { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "245d0ccf-87b6-460a-8b99-9e2079f2d375" as $delney { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $rancor targeting $champion hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "fault.w101.damage_is_redirected_to_a_battle_by_an_aura";
+case = "Ward of Piety redirects 1 of the 2 damage of Shock from Hill Giant to Invasion of Kaldheim";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["614.9", "115.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, red: 1, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "0fe4767b-2023-49fc-bc93-b73b43f70b76" as $ward { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "66914a34-59b3-48a0-9305-ebd956d34f02" as $invasion { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"defense": 4}; }
+}
+
+actions {
+  A cast $ward targeting $giant;
+  A activate $ward ability printed 2 targeting $invasion;
+  A cast $shock targeting $giant;
+}

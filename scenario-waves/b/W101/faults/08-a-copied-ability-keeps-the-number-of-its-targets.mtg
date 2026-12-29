@@ -1,0 +1,29 @@
+compliance = 5;
+id = "fault.w101.a_copied_ability_keeps_the_number_of_its_targets";
+case = "The copy of the ability of Inferno Titan has two targets, and one new target alone is refused";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["115.7d", "707.10", "601.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 6 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "0ce47c8b-1e1f-463f-94f0-35ca00be89e6" as $titan { owner = A; zone = hand; }
+  card oracle "cf751552-156f-4f81-ac94-9814dce099f9" as $resonator { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $titan hold;
+  A pass priority; B pass priority;
+  A choose for $titan choice 0 = division [B: 2, $giant: 1];
+  A activate $resonator ability printed 1 hold targeting $created_ability_1;
+  A pass priority; B pass priority;
+  A choose for $resonator choice 0 = [B];
+}

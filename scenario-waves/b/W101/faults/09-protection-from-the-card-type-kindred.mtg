@@ -1,0 +1,26 @@
+compliance = 5;
+id = "fault.w101.protection_from_the_card_type_kindred";
+case = "Kindred is chosen for Serra's Emissary, and Tarfire, a kindred instant, cannot target A";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.16b", "205.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 4 };
+  mana B = { red: 1 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "7a56c6e1-0509-4783-9b29-cf3163977166" as $emissary { owner = A; zone = hand; }
+  card oracle "f07b821c-bbc1-4def-b009-6c03689478d0" as $tarfire { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $emissary hold;
+  A pass priority; B pass priority;
+  A choose for $emissary choice 0 = Kindred;
+  A pass priority;
+  B cast $tarfire targeting A hold;
+}
