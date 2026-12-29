@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w82.fires_of_mount_doom_has_been_destroyed";
+case = "Fires of Mount Doom has been destroyed, and A casts the Shock that it exiled and lets the game pay with a Mountain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["611.2c", "601.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock; }
+  card oracle "f4944fde-2066-4aed-85c0-6e5e00a4bfe6" as $fires { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $disenchant { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $fires ability printed 2;
+  A cast $disenchant targeting $fires;
+  A cast $shock hold targeting B;
+}

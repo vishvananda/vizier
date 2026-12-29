@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w82.a_negative_life_total";
+case = "A has -3 life, and Death's Shadow is a 13/13";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["107.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, black: 1, colorless: 23 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "b148578c-c0bf-4785-b97c-4b6f83028008" as $angel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5eff8a06-e0d6-435a-a7c0-db9f9d98636a" as $banefire { owner = A; zone = hand; }
+  card oracle "e08722b3-0f79-4c82-b298-603e04a37857" as $shadow { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $banefire choosing { variable x = 23; target_group 1 = [A]; };
+  A cast $shadow;
+}

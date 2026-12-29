@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w82.stark_s_ingenuity_and_an_automatic_payment";
+case = "A pays one with a Mountain for X of Stark's Ingenuity, lets the game pay, and draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["608.2c", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la7; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb7; }
+  card oracle "913e6ff0-b522-45a3-9a1e-4a87a515cc1d" as $ingenuity { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $ingenuity targeting $bears;
+  A choose for $ingenuity choice 0 = 1;
+  A payment auto;
+}

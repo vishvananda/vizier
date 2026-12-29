@@ -1,0 +1,36 @@
+compliance = 5;
+id = "fault.w82.prowl_for_a_card_that_is_exiled_face_down";
+case = "Gonti exiled Latchkey Faerie face down, a Rogue has dealt damage, and A casts it for its prowl cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.76a", "601.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g3; card oracle "7bc4a0a0-f06e-4074-95a8-67a5d8fdfef9" as $faerie; }
+  card oracle "d5be0ff6-39d9-4f9f-a028-e62dc38463f2" as $gonti { owner = A; zone = hand; }
+  card oracle "8a825e4c-4a87-4b8d-84f7-3e50b896d7cb" as $rogue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $gonti;
+  A choose for $gonti choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $gonti choice 0 = $faerie;
+  A attack [$rogue] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $faerie choosing { mode_group 1 = [mode 2]; };
+}
