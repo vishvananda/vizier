@@ -137,3 +137,6 @@ mod bitterblade;
 
 #[path = "printed_recipient_roots/regal_behemoth.rs"]
 mod regal_behemoth;
+
+#[path = "printed_recipient_roots/pilfered_proof.rs"]
+mod pilfered_proof;

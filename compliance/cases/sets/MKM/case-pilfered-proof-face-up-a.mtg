@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MKM.case-pilfered-proof-face-up-a";
+case = "A Detective controlled by A turns face up and receives a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Case of the Pilfered Proof", "turn-face-up", "boundary:recipient-root-order"];
+covers = ["603.2", "608.2h", "702.168a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1, blue: 1, colorless: 3 };
+  card oracle "68d3084b-0f4b-44a6-8954-6ebaf1db9269" as $case { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "37f2ec12-d703-40cd-a155-053ae2e4ddcc" as $witness { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $witness ability printed 2;
+  A activate $witness ability printed 2;
+  A choose for $witness choice 0 = ordered [1, 2];
+  A choose for $witness choice 0 = $bear;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $witness choice 0 = tap;
+}
