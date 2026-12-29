@@ -1,12 +1,23 @@
 {
-  "schema": 2,
-  "name": "Graven Dominator",
-  "oracle_id": "5462d711-037b-4c62-9238-c557a66534f8",
   "collector_numbers": [
     "7"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.effects.cda_pestilence_rats",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "import_status": "compiled",
+  "name": "Graven Dominator",
+  "oracle_id": "5462d711-037b-4c62-9238-c557a66534f8",
+  "schema": 2,
+  "set_cases": [
+    "set.GPT.graven-dominator-entry",
+    "set.GPT.graven-dominator-flying",
+    "set.GPT.graven-dominator-ground-block",
+    "set.GPT.graven-dominator-haunt",
+    "set.GPT.graven-dominator-haunt-illegal",
+    "set.GPT.graven-dominator-return",
+    "set.GPT.graven-dominator-unrelated"
+  ],
+  "verification_status": "verified"
 }

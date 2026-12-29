@@ -1,12 +1,21 @@
 {
-  "schema": 2,
-  "name": "Vedalken Anatomist",
-  "oracle_id": "7719fd5d-c9dc-49b8-87b4-24f7d42af62f",
   "collector_numbers": [
     "36"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.created.tapped_trigger_once_each_turn",
+    "foundation.ordered_object_effects.burst_of_strength_stun_replacement"
+  ],
+  "import_status": "compiled",
+  "name": "Vedalken Anatomist",
+  "oracle_id": "7719fd5d-c9dc-49b8-87b4-24f7d42af62f",
+  "schema": 2,
+  "set_cases": [
+    "set.MBS.vedalken-anatomist-counter-prohibited",
+    "set.MBS.vedalken-anatomist-decline",
+    "set.MBS.vedalken-anatomist-illegal-target",
+    "set.MBS.vedalken-anatomist-tap",
+    "set.MBS.vedalken-anatomist-untap"
+  ],
+  "verification_status": "verified"
 }

@@ -1,12 +1,24 @@
 {
-  "schema": 2,
-  "name": "Case of the Pilfered Proof",
-  "oracle_id": "68d3084b-0f4b-44a6-8954-6ebaf1db9269",
   "collector_numbers": [
     "9"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.entry_subject.power"
+  ],
+  "import_status": "compiled",
+  "name": "Case of the Pilfered Proof",
+  "oracle_id": "68d3084b-0f4b-44a6-8954-6ebaf1db9269",
+  "schema": 2,
+  "set_cases": [
+    "set.MKM.case-pilfered-proof-detective-entry-a",
+    "set.MKM.case-pilfered-proof-detective-entry-b",
+    "set.MKM.case-pilfered-proof-entry-unpaid",
+    "set.MKM.case-pilfered-proof-face-up-a",
+    "set.MKM.case-pilfered-proof-face-up-b",
+    "set.MKM.case-pilfered-proof-opponent-entry-a",
+    "set.MKM.case-pilfered-proof-opponent-entry-b",
+    "set.MKM.case-pilfered-proof-other-entry"
+  ],
+  "verification_status": "verified"
 }

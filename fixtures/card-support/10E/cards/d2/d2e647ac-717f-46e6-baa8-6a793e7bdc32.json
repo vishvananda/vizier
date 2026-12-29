@@ -1,12 +1,20 @@
 {
-  "schema": 2,
-  "name": "Telepathy",
-  "oracle_id": "d2e647ac-717f-46e6-baa8-6a793e7bdc32",
   "collector_numbers": [
     "113"
   ],
+  "foundation_cases": [
+    "foundation.player_rules.flash_after_opponent_spell"
+  ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "name": "Telepathy",
+  "oracle_id": "d2e647ac-717f-46e6-baa8-6a793e7bdc32",
+  "schema": 2,
+  "set_cases": [
+    "set.10E.telepathy-cast",
+    "set.10E.telepathy-control-changes",
+    "set.10E.telepathy-insufficient-mana",
+    "set.10E.telepathy-leaves",
+    "set.10E.telepathy-opponent-draw"
+  ],
+  "verification_status": "verified"
 }

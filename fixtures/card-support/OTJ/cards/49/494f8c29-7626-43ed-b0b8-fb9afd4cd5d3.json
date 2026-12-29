@@ -1,13 +1,28 @@
 {
-  "schema": 2,
-  "name": "Dust Animus",
-  "oracle_id": "494f8c29-7626-43ed-b0b8-fb9afd4cd5d3",
   "collector_numbers": [
     "9",
     "311"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.number_readers.entry_count_of_times_kicked",
+    "foundation.rules53.entry-plotted-no-mana"
+  ],
+  "import_status": "compiled",
+  "name": "Dust Animus",
+  "oracle_id": "494f8c29-7626-43ed-b0b8-fb9afd4cd5d3",
+  "schema": 2,
+  "set_cases": [
+    "set.OTJ.dust-animus-combat-lifelink",
+    "set.OTJ.dust-animus-combat-no-lifelink",
+    "set.OTJ.dust-animus-doubling",
+    "set.OTJ.dust-animus-five",
+    "set.OTJ.dust-animus-flying-ground-illegal",
+    "set.OTJ.dust-animus-four",
+    "set.OTJ.dust-animus-opponent-mana-illegal",
+    "set.OTJ.dust-animus-plot",
+    "set.OTJ.dust-animus-plot-illegal",
+    "set.OTJ.dust-animus-return",
+    "set.OTJ.dust-animus-stack-land-tapped"
+  ],
+  "verification_status": "verified"
 }

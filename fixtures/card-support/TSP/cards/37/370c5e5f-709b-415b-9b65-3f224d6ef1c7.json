@@ -1,12 +1,21 @@
 {
-  "schema": 2,
-  "name": "Nightshade Assassin",
-  "oracle_id": "370c5e5f-709b-415b-9b65-3f224d6ef1c7",
   "collector_numbers": [
     "121"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.effects.channel_first_strike_expires",
+    "foundation.payments.reveal_a_merfolk_card"
+  ],
+  "import_status": "compiled",
+  "name": "Nightshade Assassin",
+  "oracle_id": "370c5e5f-709b-415b-9b65-3f224d6ef1c7",
+  "schema": 2,
+  "set_cases": [
+    "set.TSP.nightshade-assassin-decline",
+    "set.TSP.nightshade-assassin-duplicate-illegal",
+    "set.TSP.nightshade-assassin-no-candidates",
+    "set.TSP.nightshade-assassin-reveal",
+    "set.TSP.nightshade-assassin-zero"
+  ],
+  "verification_status": "verified"
 }

@@ -1,13 +1,24 @@
 {
-  "schema": 2,
-  "name": "Meeting of the Five",
-  "oracle_id": "60fc4c2d-1bf9-4c9a-a240-ab9b1c9c6817",
   "collector_numbers": [
     "202",
     "436"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.zone_costs.return_source_mana",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "import_status": "compiled",
+  "name": "Meeting of the Five",
+  "oracle_id": "60fc4c2d-1bf9-4c9a-a240-ab9b1c9c6817",
+  "schema": 2,
+  "set_cases": [
+    "set.SNC.meeting-of-the-five-exile",
+    "set.SNC.meeting-of-the-five-exile-one-color",
+    "set.SNC.meeting-of-the-five-exile-one-color-control",
+    "set.SNC.meeting-of-the-five-hand",
+    "set.SNC.meeting-of-the-five-one-color",
+    "set.SNC.meeting-of-the-five-resolves",
+    "set.SNC.meeting-of-the-five-two-colors"
+  ],
+  "verification_status": "verified"
 }

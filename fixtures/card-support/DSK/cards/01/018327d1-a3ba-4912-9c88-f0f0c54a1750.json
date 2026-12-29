@@ -1,12 +1,33 @@
 {
-  "schema": 2,
-  "name": "Fear of Infinity",
-  "oracle_id": "018327d1-a3ba-4912-9c88-f0f0c54a1750",
   "collector_numbers": [
     "214"
   ],
+  "foundation_cases": [
+    "foundation.entry_subject.power",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "name": "Fear of Infinity",
+  "oracle_id": "018327d1-a3ba-4912-9c88-f0f0c54a1750",
+  "schema": 2,
+  "set_cases": [
+    "set.DSK.fear-of-infinity-cannot-block",
+    "set.DSK.fear-of-infinity-combat-lifelink",
+    "set.DSK.fear-of-infinity-entry-decline",
+    "set.DSK.fear-of-infinity-entry-return-recast",
+    "set.DSK.fear-of-infinity-flying-blocker",
+    "set.DSK.fear-of-infinity-flying-ground",
+    "set.DSK.fear-of-infinity-no-trigger-battlefield",
+    "set.DSK.fear-of-infinity-no-trigger-exile",
+    "set.DSK.fear-of-infinity-no-trigger-hand",
+    "set.DSK.fear-of-infinity-nonenchantment",
+    "set.DSK.fear-of-infinity-opponent-entry",
+    "set.DSK.fear-of-infinity-opponent-room",
+    "set.DSK.fear-of-infinity-ordinary-block",
+    "set.DSK.fear-of-infinity-room-battlefield",
+    "set.DSK.fear-of-infinity-room-decline",
+    "set.DSK.fear-of-infinity-room-first-door",
+    "set.DSK.fear-of-infinity-room-unlock"
+  ],
+  "verification_status": "verified"
 }

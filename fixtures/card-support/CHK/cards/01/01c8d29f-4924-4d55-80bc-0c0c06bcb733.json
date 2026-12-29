@@ -1,12 +1,35 @@
 {
-  "schema": 2,
-  "name": "Eight-and-a-Half-Tails",
-  "oracle_id": "01c8d29f-4924-4d55-80bc-0c0c06bcb733",
   "collector_numbers": [
     "8"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.effects.attached-multicolored-protection-rejects-blocker",
+    "foundation.timed_sets.next_sorcery_flash_casts_in_upkeep"
+  ],
+  "import_status": "compiled",
+  "name": "Eight-and-a-Half-Tails",
+  "oracle_id": "01c8d29f-4924-4d55-80bc-0c0c06bcb733",
+  "schema": 2,
+  "set_cases": [
+    "set.CHK.eight-and-a-half-tails-color-after-protection",
+    "set.CHK.eight-and-a-half-tails-color-before-protection",
+    "set.CHK.eight-and-a-half-tails-color-expires",
+    "set.CHK.eight-and-a-half-tails-color-opponent",
+    "set.CHK.eight-and-a-half-tails-color-own",
+    "set.CHK.eight-and-a-half-tails-color-short",
+    "set.CHK.eight-and-a-half-tails-kitsune-protected",
+    "set.CHK.eight-and-a-half-tails-opponent-cannot-activate",
+    "set.CHK.eight-and-a-half-tails-permanent-spell-enters",
+    "set.CHK.eight-and-a-half-tails-protect-enemy",
+    "set.CHK.eight-and-a-half-tails-protect-kitsune",
+    "set.CHK.eight-and-a-half-tails-protect-no-white",
+    "set.CHK.eight-and-a-half-tails-protect-short",
+    "set.CHK.eight-and-a-half-tails-protected-land",
+    "set.CHK.eight-and-a-half-tails-protection-expires",
+    "set.CHK.eight-and-a-half-tails-protection-same-turn",
+    "set.CHK.eight-and-a-half-tails-red-spell-control",
+    "set.CHK.eight-and-a-half-tails-white-spell-pending",
+    "set.CHK.eight-and-a-half-tails-white-spell-protection"
+  ],
+  "verification_status": "verified"
 }

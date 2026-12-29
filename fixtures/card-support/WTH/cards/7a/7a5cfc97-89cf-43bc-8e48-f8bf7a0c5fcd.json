@@ -1,12 +1,30 @@
 {
-  "schema": 2,
-  "name": "Debt of Loyalty",
-  "oracle_id": "7a5cfc97-89cf-43bc-8e48-f8bf7a0c5fcd",
   "collector_numbers": [
     "11"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.effects.temporary_control_scry",
+    "foundation.events53.excess_damage_of_a_spell_destroys_an_artifact_within_it"
+  ],
+  "import_status": "compiled",
+  "name": "Debt of Loyalty",
+  "oracle_id": "7a5cfc97-89cf-43bc-8e48-f8bf7a0c5fcd",
+  "schema": 2,
+  "set_cases": [
+    "set.WTH.debt-of-loyalty-after-trigger",
+    "set.WTH.debt-of-loyalty-before-trigger",
+    "set.WTH.debt-of-loyalty-blink-after-regeneration",
+    "set.WTH.debt-of-loyalty-blink-before-use",
+    "set.WTH.debt-of-loyalty-competing-shield-1",
+    "set.WTH.debt-of-loyalty-competing-shield-2",
+    "set.WTH.debt-of-loyalty-illegal-target",
+    "set.WTH.debt-of-loyalty-one-shot",
+    "set.WTH.debt-of-loyalty-other-creature",
+    "set.WTH.debt-of-loyalty-regeneration",
+    "set.WTH.debt-of-loyalty-regeneration-prohibited",
+    "set.WTH.debt-of-loyalty-return-not-destruction",
+    "set.WTH.debt-of-loyalty-three-player-attribution",
+    "set.WTH.debt-of-loyalty-unused"
+  ],
+  "verification_status": "verified"
 }

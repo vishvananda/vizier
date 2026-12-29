@@ -1,12 +1,26 @@
 {
-  "schema": 2,
-  "name": "Imperial Mask",
-  "oracle_id": "e4c92768-00a1-450f-8fca-81b28b353bb6",
   "collector_numbers": [
     "23"
   ],
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.player_rules.flash_after_opponent_spell"
+  ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "name": "Imperial Mask",
+  "oracle_id": "e4c92768-00a1-450f-8fca-81b28b353bb6",
+  "schema": 2,
+  "set_cases": [
+    "set.FUT.imperial-mask-copy-enters",
+    "set.FUT.imperial-mask-copy-hexproof",
+    "set.FUT.imperial-mask-enter-no-teammates",
+    "set.FUT.imperial-mask-friendly-spell",
+    "set.FUT.imperial-mask-inactive-hand",
+    "set.FUT.imperial-mask-opponent-ability",
+    "set.FUT.imperial-mask-opponent-player",
+    "set.FUT.imperial-mask-opponent-spell",
+    "set.FUT.imperial-mask-planeswalker",
+    "set.FUT.imperial-mask-untargeted"
+  ],
+  "verification_status": "verified"
 }
