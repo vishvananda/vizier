@@ -759,7 +759,7 @@
       "oracle_id": "4f60c0f4-b3c3-503c-9777-437d4fc5a000"
     }
   ],
-  "card_count": 30681,
+  "card_count": 30683,
   "cards": [
     {
       "ability_ast": [
@@ -121322,6 +121322,18 @@
       "effect_spec": [],
       "name": "The Motherlode, Excavator",
       "oracle_id": "5ae50388-7e36-4a83-a618-0148944c5099"
+    },
+    {
+      "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect",
+        "DestroyObject"
+      ],
+      "effect_spec": [],
+      "name": "Illusion // Reality",
+      "oracle_id": "5af2689d-c45c-4d45-b6a9-f32e8410b336"
     },
     {
       "ability_ast": [
@@ -251999,6 +252011,19 @@
     },
     {
       "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect",
+        "CreateDelayedTriggeredAbility",
+        "Fight"
+      ],
+      "effect_spec": [],
+      "name": "Cherished Hatchling",
+      "oracle_id": "bd7111bc-9b8f-4c4b-b61c-7841a857ce6b"
+    },
+    {
+      "ability_ast": [
         "SpellEffects"
       ],
       "action_kind": [],
@@ -342473,6 +342498,6 @@
       "oracle_id": "ffff90c3-63c4-4dee-a21d-6b2b113f4f80"
     }
   ],
-  "input_fingerprint": "dc98c773e1c725b05d6133e89fed7e713537b7134b8aa426948e21f7c0ec50b6",
+  "input_fingerprint": "b9ee705111bf395caf196129e34996129ca2decccea8c16226f70b9b01b60e8f",
   "schema_version": 2
 }
