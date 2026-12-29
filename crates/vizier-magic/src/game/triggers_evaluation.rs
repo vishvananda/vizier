@@ -584,10 +584,8 @@ fn triggered_parameters(
         super::super::schedule::registered_turn::is_ability(engine.pack.catalog(), definition.id)
             || vizier_content_magic::delayed_arrivals::producer(engine.pack.catalog(), definition)
                 .is_some()
-            || *program == vizier_content_magic::captured_set_exile_program()
-            || vizier_content_magic::is_captured_set_destroy(program)
+            || super::super::trigger_capture_schema::created_tokens::payload(program)
             || *program == vizier_content_magic::captured_exile_set_return_to_battlefield_program()
-            || *program == vizier_content_magic::mobilize_program::sacrifice_program()
             || *program == vizier_content_magic::damage_history_return::sacrifice_program()
             || vizier_content_magic::aura_reanimation::return_for_sacrifice(
                 engine.pack.catalog(),
@@ -624,6 +622,14 @@ fn triggered_parameters(
         .parameters
         .iter()
         .map(|parameter| match parameter.value_type {
+            ValueType::Player if conditional_exile_binding(program, *parameter) == Some(ConditionalExileBinding::Controller) => {
+                Some(RuntimeValue::Player(ability.controller))
+            }
+            ValueType::Object if conditional_exile_binding(program, *parameter) == Some(ConditionalExileBinding::Source) => {
+                let mut source = ability.source.clone();
+                engine.resume_information_reference(&mut source)?;
+                Some(RuntimeValue::Object(source))
+            }
             ValueType::Player | ValueType::Object | ValueType::Int
                 if trigger_event_values::by_role(program, *parameter, captured) =>
             {
@@ -1045,6 +1051,29 @@ fn source_object_parameter(
         .flatten()
 }
 
+/// The conditional captured-set payloads read these operands from the
+/// delayed ability itself, independently of the captured created objects.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ConditionalExileBinding {
+    Controller,
+    Source,
+}
+
+fn conditional_exile_binding(
+    program: &vizier_rules::Program,
+    parameter: vizier_rules::Register,
+) -> Option<ConditionalExileBinding> {
+    let ring = vizier_content_magic::is_captured_set_exile_unless_source_ring_bearer(program);
+    let blessed = vizier_content_magic::is_captured_set_exile_unless_blessed(program);
+    if (ring || blessed) && program.parameters.get(1) == Some(&parameter) {
+        Some(ConditionalExileBinding::Controller)
+    } else if ring && program.parameters.get(2) == Some(&parameter) {
+        Some(ConditionalExileBinding::Source)
+    } else {
+        None
+    }
+}
+
 fn scoped_object_set<'a>(
     query: RulesQuery<'_>,
     objects: impl Iterator<Item = &'a ObjectReference>,
@@ -1053,3 +1082,7 @@ fn scoped_object_set<'a>(
         .map(|reference| query.reference_object(reference).map(|_| reference.clone()))
         .collect()
 }
+
+#[cfg(test)]
+#[path = "conditional_exile_binding_tests.rs"]
+mod conditional_exile_binding_tests;

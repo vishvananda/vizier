@@ -28,6 +28,8 @@ pub(super) struct Instruction {
     effects: Vec<Operation>,
     total: u16,
     one: bool,
+    /// The entries came from a token-creation instruction.
+    creates: bool,
 }
 
 /// Whether a move takes at most one object.
@@ -257,7 +259,15 @@ pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, ma
         let earlier = current_effects(scope, earlier);
         effects.retain(|effect| !earlier.contains(effect));
     }
-    record(scope, result, effects, total, one);
+    let creates = matches!(
+        operation,
+        ir::Operation::CreateTokens { .. }
+            | ir::Operation::Keyword {
+                action: ir::KeywordAction::Populate { .. },
+                ..
+            }
+    );
+    record(scope, result, effects, total, one, creates);
 }
 
 /// Note the discard of a whole hand that a payment made. A later "that many"
@@ -276,7 +286,7 @@ pub(super) fn note_paid_discard(scope: &mut Scope, result: u32, mark: Mark) {
         changes(emitted, &mut effects);
     }
     let total = vizier_rules::DISCARDED_COUNT_CAPTURE;
-    record(scope, result, effects, total, false);
+    record(scope, result, effects, total, false, false);
 }
 
 /// Note the move of a whole graveyard, which the shuffle after it performs.
@@ -289,10 +299,17 @@ pub(super) fn note_library_transfer(scope: &mut Scope, result: u32, mark: Mark) 
         changes(emitted, &mut effects);
     }
     let total = vizier_rules::PERFORMED_LIBRARY_ARRIVALS_CAPTURE;
-    record(scope, result, effects, total, false);
+    record(scope, result, effects, total, false, false);
 }
 
-fn record(scope: &mut Scope, result: u32, effects: Vec<Operation>, total: u16, one: bool) {
+fn record(
+    scope: &mut Scope,
+    result: u32,
+    effects: Vec<Operation>,
+    total: u16,
+    one: bool,
+    creates: bool,
+) {
     if effects.is_empty() {
         return;
     }
@@ -302,6 +319,7 @@ fn record(scope: &mut Scope, result: u32, effects: Vec<Operation>, total: u16, o
             effects,
             total,
             one,
+            creates,
         },
     );
 }
@@ -548,6 +566,14 @@ pub(super) fn to_hand(scope: &Scope, result: u32) -> bool {
 pub(super) fn entered(scope: &Scope, result: u32, one: bool) -> bool {
     scope.performed.get(&result).is_some_and(|instruction| {
         instruction.total == vizier_rules::PERFORMED_ENTRIES_CAPTURE && (instruction.one || !one)
+    })
+}
+
+/// Whether this entry receipt is from token creation, rather than a move or
+/// another instruction that also puts objects onto the battlefield.
+pub(super) fn created(scope: &Scope, result: u32) -> bool {
+    scope.performed.get(&result).is_some_and(|instruction| {
+        instruction.creates && instruction.total == vizier_rules::PERFORMED_ENTRIES_CAPTURE
     })
 }
 

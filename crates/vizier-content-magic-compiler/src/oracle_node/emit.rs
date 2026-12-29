@@ -1556,8 +1556,24 @@ impl Emitter {
     /// instruction of the program itself qualifies: a group commits its
     /// creations together at its end.
     pub(super) fn creation_receipt(&mut self, creation: &[Register]) -> Option<Register> {
+        self.token_result(creation, false)
+    }
+
+    /// A conditional delay in the same branch reads that branch's own
+    /// creation. Never descend into another branch or a simultaneous group.
+    pub(super) fn local_creation_receipt(&mut self, creation: &[Register]) -> Option<Register> {
+        self.token_result(creation, true)
+    }
+
+    fn token_result(&mut self, creation: &[Register], local: bool) -> Option<Register> {
         use vizier_rules::ProposalKind;
-        let index = self.operations.iter().position(|op| {
+        let depth = if local { self.depth() } else { 0 };
+        let block = if local {
+            self.current_block()
+        } else {
+            self.operations.as_slice()
+        };
+        let mut matching = block.iter().enumerate().filter(|(_, op)| {
             matches!(op,
             Operation::ProposeEvent {
                 kind: ProposalKind::CreateToken | ProposalKind::CreateTokenCopy,
@@ -1568,15 +1584,24 @@ impl Emitter {
                 inputs,
                 ..
             } if inputs.as_slice() == creation)
-        })?;
-        if let Operation::ProposeEventWithResult { out, .. } = self.operations[index] {
-            return Some(out);
+        });
+        let (index, maker) = matching.next()?;
+        if local && matching.next().is_some() {
+            return None;
+        }
+        if let Operation::ProposeEventWithResult { out, .. } = maker {
+            return Some(*out);
         }
         let out = self.register(ValueType::ObjectSet);
-        let Operation::ProposeEvent { kind, inputs } = &mut self.operations[index] else {
+        let op = if depth == 0 {
+            &mut self.operations[index]
+        } else {
+            &mut self.blocks[depth - 1][index]
+        };
+        let Operation::ProposeEvent { kind, inputs } = op else {
             return None;
         };
-        self.operations[index] = Operation::ProposeEventWithResult {
+        *op = Operation::ProposeEventWithResult {
             out,
             kind: *kind,
             inputs: std::mem::take(inputs),

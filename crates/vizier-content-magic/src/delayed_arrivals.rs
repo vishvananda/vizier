@@ -68,9 +68,15 @@ fn schedule_with_capture(program: &Program, expected_capture: u16) -> Option<Sch
 
 /// Whether the parameters of a payload can be bound when the set is all that
 /// its creator gave it: one object set, and besides it only values that the
-/// ability itself states.
+/// ability itself states. The exact source Ring-bearer payload also reads the
+/// delayed ability's source incarnation.
 #[must_use]
 pub fn payload(program: &Program) -> bool {
+    // This exact payload also reads the delayed ability's source incarnation.
+    // Arbitrary object parameters are not admitted by the general rule below.
+    if crate::is_captured_set_exile_unless_source_ring_bearer(program) {
+        return true;
+    }
     let mut sets = 0_usize;
     for parameter in &program.parameters {
         if parameter.value_type == ValueType::ObjectSet {

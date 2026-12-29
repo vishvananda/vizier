@@ -13,15 +13,20 @@ use crate::state::{
 
 /// A program that reads the tokens it creates must resolve in stages.
 pub(super) fn required(program: &Program) -> bool {
-    program.operations.iter().any(|operation| {
-        matches!(
-            operation,
-            Operation::ProposeEventWithResult {
-                kind: ProposalKind::CreateToken | ProposalKind::CreateTokenCopy,
-                ..
-            }
-        )
-    })
+    fn contains_result(operations: &[Operation]) -> bool {
+        operations.iter().any(|operation| {
+            matches!(
+                operation,
+                Operation::ProposeEventWithResult {
+                    kind: ProposalKind::CreateToken | ProposalKind::CreateTokenCopy,
+                    ..
+                }
+            ) || vizier_rules::register_flow::blocks(operation)
+                .into_iter()
+                .any(contains_result)
+        })
+    }
+    contains_result(&program.operations)
 }
 
 /// Fill the result of the creation that the cursor just passed. The work is one
@@ -93,3 +98,7 @@ pub(super) fn observe(
     }
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "resolution_evaluation_creation_result_tests.rs"]
+mod tests;

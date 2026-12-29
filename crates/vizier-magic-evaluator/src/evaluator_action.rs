@@ -2027,3 +2027,7 @@ include!("evaluator_action_unearth.rs");
 
 #[path = "evaluator_action_attachment_relocation.rs"]
 mod attachment_relocation;
+
+#[cfg(test)]
+#[path = "evaluator_action_created_receipt_tests.rs"]
+mod created_receipt_tests;

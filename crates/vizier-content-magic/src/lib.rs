@@ -97,7 +97,9 @@ pub mod suspect_program;
 pub mod tribute;
 pub use captured_set_exile::{
     captured_exile_set_return_to_battlefield_program, captured_set_destroy_program,
-    captured_set_exile_program, is_captured_set_destroy,
+    captured_set_exile_program, captured_set_exile_unless_blessed_program,
+    captured_set_exile_unless_source_ring_bearer_program, is_captured_set_destroy,
+    is_captured_set_exile_unless_blessed, is_captured_set_exile_unless_source_ring_bearer,
     selected_owned_nonland_exile_return_program,
 };
 mod card_identity;

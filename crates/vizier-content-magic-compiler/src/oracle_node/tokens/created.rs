@@ -74,7 +74,11 @@ pub(in crate::oracle_node) fn set(
         .creations
         .get(&receipt)
         .and_then(|creation| scope.emitter.creation_receipt(creation))
-        .or_else(|| super::super::performed::entries(scope, receipt))
+        .or_else(|| {
+            super::super::performed::created(scope, receipt)
+                .then(|| super::super::performed::entries(scope, receipt))
+                .flatten()
+        })
         .or_else(|| super::super::performed::conjured(scope, receipt));
     out.map(|out| Objects::Set(out, MAXIMUM_BOUNDED_ITEMS))
         .ok_or_else(|| {

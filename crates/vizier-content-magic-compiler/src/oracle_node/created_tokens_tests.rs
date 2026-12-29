@@ -116,3 +116,66 @@ fn two_numbers_of_one_expression_are_one_value() {
     assert_eq!(two.given, [true, true]);
     assert!(matches!(two.toughness, Some(ir::Expr::EventAmount)));
 }
+
+#[test]
+fn created_receipt_does_not_name_a_battlefield_move() {
+    use super::bindings::{Resolution, Scope};
+    use super::context::Lowering;
+    use super::{objects::Objects, performed, tokens::created};
+    use vizier_rules::ValueType;
+
+    fn noted(operation: &ir::Operation, proposal: ProposalKind, types: &[ValueType]) -> Scope {
+        let mut scope = Scope {
+            resolution: Resolution::Triggered,
+            ..Scope::default()
+        };
+        let inputs = types
+            .iter()
+            .map(|kind| scope.emitter.parameter(*kind))
+            .collect();
+        let mark = scope.emitter.mark();
+        scope.emitter.push(Operation::ProposeEvent {
+            kind: proposal,
+            inputs,
+        });
+        performed::note(&mut scope, 7, operation, mark);
+        scope
+    }
+
+    let create: ir::Operation = serde_json::from_value(serde_json::json!({
+        "kind": "CreateTokens", "args": {
+            "players": {"kind": "One", "args": {"kind": "AbilityController"}},
+            "tokens": [],
+            "entry": {"controller": null, "counters": [], "states": [], "tapped": false}
+        }
+    }))
+    .unwrap();
+    let movement: ir::Operation = serde_json::from_value(serde_json::json!({
+        "kind": "Move", "args": {
+            "objects": {"kind": "Targets", "args": 0},
+            "destination": {"Battlefield": {
+                "arrival": {"controller": null, "counters": [], "states": [], "tapped": false},
+                "controller": {"Player": {"kind": "AbilityController"}}
+            }},
+            "qualifiers": []
+        }
+    }))
+    .unwrap();
+    let objects = ir::ObjectSet::Created(ir::ResultId(7));
+    let mut creation = noted(
+        &create,
+        ProposalKind::CreateToken,
+        &[ValueType::Definition, ValueType::Player, ValueType::Int],
+    );
+    assert!(matches!(
+        created::set(&mut Lowering::default(), &mut creation, &objects, 7),
+        Ok(Objects::Set(_, _))
+    ));
+    let mut moved = noted(
+        &movement,
+        ProposalKind::ZoneMove,
+        &[ValueType::Target, ValueType::Region, ValueType::Player],
+    );
+    assert!(performed::entered(&moved, 7, false));
+    assert!(created::set(&mut Lowering::default(), &mut moved, &objects, 7).is_err());
+}
