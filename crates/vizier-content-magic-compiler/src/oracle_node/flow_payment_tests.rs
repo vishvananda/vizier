@@ -961,3 +961,60 @@ fn attached_combat_payment_requires_tap_and_same_observed_combatant() {
 fn imprison_normal_compilation_keeps_payment_outcomes() {
     crate::compiler_assigned_corpus_aura_tests::imprison_oracle_compiles_and_renders();
 }
+
+#[test]
+fn chosen_hand_reveal_payment_preserves_its_count_and_receipt() {
+    let base = serde_json::json!({"instructions":[
+        {"kind":"Effect","args":{"result":0,"operation":{"kind":"PayCost","args":{
+            "player":{"kind":"AbilityController"},"optional":true,
+            "cost":{"parts":[{"Reveal":{"count":"AnyNumber","filter":{"kind":"Color","args":"Black"},"random":false}}]}
+        }}}},
+        {"kind":"If","args":{"condition":{"kind":"PaymentChosen","args":0},"otherwise":{"instructions":[]},"then":{"instructions":[
+            {"kind":"Effect","args":{"result":1,"operation":{"kind":"GainLife","args":{
+                "players":{"kind":"One","args":{"kind":"AbilityController"}},
+                "amount":{"kind":"CountObjects","args":{"kind":"CostObjects","args":{"component":[0],"payment":{"Resolution":0},"phase":"Before","view":"Inputs"}}}
+            }}}}
+        ]}}}
+    ]});
+    let lower = |input: serde_json::Value| {
+        let program: ir::Program = serde_json::from_value(input).unwrap();
+        let mut scope = Scope {
+            resolution: Resolution::Triggered,
+            source_event: true,
+            bindings: super::super::bindings::Bindings::with_source(),
+            ..Scope::default()
+        };
+        super::super::body::lower_program(&mut Lowering::default(), &mut scope, &program).is_ok()
+    };
+    assert!(lower(base.clone()));
+    let mut wrong_receipt = base.clone();
+    wrong_receipt["instructions"][1]["args"]["then"]["instructions"][0]["args"]["operation"]["args"]
+        ["amount"]["args"]["args"]["payment"]["Resolution"] = 9.into();
+    assert!(!lower(wrong_receipt));
+    let mut random = base;
+    random["instructions"][0]["args"]["operation"]["args"]["cost"]["parts"][0]["Reveal"]["random"] =
+        true.into();
+    assert!(!lower(random));
+}
+
+#[test]
+fn nightshade_assassin_compiles_through_node_payment() {
+    let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+        "oracle_id":"370c5e5f-709b-415b-9b65-3f224d6ef1c7",
+        "name":"Nightshade Assassin", "layout":"normal", "mana_cost":"{2}{B}{B}",
+        "type_line":"Creature — Human Assassin", "power":"2", "toughness":"1",
+        "colors":["B"], "color_identity":["B"],
+        "oracle_text":"First strike\nWhen this creature enters, you may reveal X black cards in your hand. If you do, target creature gets -X/-X until end of turn.\nMadness {1}{B} (If you discard this card, discard it into exile. When you do, cast it for its madness cost or put it into your graveyard.)",
+        "keywords":["Madness","First strike"]
+    })).unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let (path, result) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(
+        path,
+        CompilePath::Node,
+        "{:?}",
+        compiler.audit_nodes(&source)
+    );
+    assert!(result.is_ok(), "{:?}", compiler.audit_nodes(&source));
+}

@@ -7,6 +7,9 @@ use crate::state::ProgramEvaluation;
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{ActionKind, Operation};
 
+#[path = "resolution_evaluation_optional_hand_prefix.rs"]
+mod optional_hand;
+
 pub(in crate::game) fn rebuild(
     engine: &MagicEngine,
     object: ObjectId,
@@ -32,6 +35,12 @@ pub(super) fn rebuild_for(
     chooser: Option<PlayerId>,
     mode_position: Option<u32>,
 ) -> Result<ProgramEvaluation, EngineFault> {
+    if mode_position.is_none()
+        && let Some(chooser) = chooser
+        && let Some(evaluation) = optional_hand::try_rebuild(engine, object, chooser)
+    {
+        return Ok(evaluation);
+    }
     if let Some(result) = super::attached_choice_prefix::try_rebuild(engine, object, chooser) {
         return result;
     }

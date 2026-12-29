@@ -93,10 +93,11 @@ pub(super) enum Cost<'a> {
     Life { amount: &'a ir::Expr },
     /// Pay energy counters (CR 107.14).
     Energy { amount: &'a ir::Expr },
-    /// Reveal chosen cards of the payer's hand.
+    /// Reveal chosen cards of the payer's hand. `None` is any number,
+    /// including zero, chosen after the payer accepts the offer.
     Reveal {
         filter: &'a ir::ObjectFilter,
-        count: u16,
+        count: Option<u16>,
     },
 }
 
@@ -471,7 +472,22 @@ fn read_part<'a>(
             count,
             filter,
             random: false,
-        } => exactly(count).map(|count| Cost::Reveal { filter, count }),
+        } => match count {
+            ir::Count::AnyNumber => Some(Cost::Reveal {
+                filter,
+                count: None,
+            }),
+            ir::Count::Exactly(_)
+            | ir::Count::UpTo(_)
+            | ir::Count::AtLeast(_)
+            | ir::Count::AsManyAsCan(_)
+            | ir::Count::PerPlayer { .. }
+            | ir::Count::Between { .. }
+            | ir::Count::All => exactly(count).map(|count| Cost::Reveal {
+                filter,
+                count: Some(count),
+            }),
+        },
         ir::CostPart::Mana(mana) => payment_mana::read(scope, mana, None).map(Cost::Mana),
         ir::CostPart::ManaCostOf(object) => Some(Cost::Mana(payment_mana::of_object(object, 0))),
         ir::CostPart::ManaCostReduced {
@@ -1275,6 +1291,16 @@ fn named_movement<'a>(
             .is_some_and(|target| target.permanent)
     {
         present_target(slot.clone())
+    } else if let ir::ObjectSet::One(object) = objects
+        && crate::oracle_node::event_subject::names_permanent(scope, object)
+    {
+        // The event keeps this incarnation. If it left the battlefield,
+        // the cost has no eligible object and cannot be paid.
+        ir::ObjectSet::Zone {
+            kind: ir::ObjectKind::Permanent,
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            filter: ir::ObjectFilter::SameObject(object.clone()),
+        }
     } else if let ir::ObjectSet::Take {
         objects: pile,
         count: ir::Expr::Constant(1),

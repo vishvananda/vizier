@@ -22,6 +22,12 @@ use super::{
 use crate::oracle_node::{paid, players, receipt};
 use vizier_rules::GATHERED_PLAYERS_CAPTURE;
 
+#[path = "willing_offer/damage.rs"]
+mod damage;
+#[cfg(test)]
+#[path = "willing_offer/damage_tests.rs"]
+mod damage_tests;
+
 /// Who is offered the cost after a player paid it.
 #[derive(Clone, Copy)]
 pub(in crate::oracle_node) enum Offers<'a> {
@@ -81,6 +87,10 @@ pub(in crate::oracle_node) fn lower(
     let visited = lowering.field("players", |lowering| {
         players::visited_players(lowering, scope, set)
     })?;
+    let damage = match offers {
+        Offers::Everyone(binding) => damage::simultaneous_self_damage(pair.cost, binding),
+        Offers::UntilPaid => None,
+    };
     let together = matches!(offers, Offers::Everyone(_)) && gathers(lowering, scope, pair);
     let mut taken = Taken::default();
     players::each_player(
@@ -103,7 +113,9 @@ pub(in crate::oracle_node) fn lower(
             }
             Offers::Everyone(binding) => {
                 scope.loop_player = Some((binding.0, item));
-                let lowered = if together {
+                let lowered = if damage.is_some() {
+                    damage::visit(lowering, scope, item, payers)
+                } else if together {
                     wait(lowering, scope, pair, (item, payers)).map(|paid| taken = paid)
                 } else {
                     visit(lowering, scope, pair, (item, payers))
@@ -114,6 +126,9 @@ pub(in crate::oracle_node) fn lower(
         },
     )?;
     take_gathered(scope, taken);
+    if let Some(amount) = damage {
+        damage::emit(scope, payers, amount);
+    }
     let none = nobody(scope, payers);
     branch_on(
         lowering,

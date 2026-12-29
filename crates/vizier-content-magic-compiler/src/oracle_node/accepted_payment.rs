@@ -90,7 +90,7 @@ enum Step<'c, 'a> {
     },
     Reveal {
         candidates: Register,
-        count: Register,
+        count: Option<Register>,
     },
 }
 
@@ -1247,14 +1247,16 @@ fn prepare<'c, 'a>(
             }
         }
         Cost::Reveal { filter, count } => {
-            let count = scope.emitter.constant(i64::from(*count));
-            let hand = hand_test(lowering, scope, player, filter, count)?;
+            // An any-number reveal is always possible, even for an empty
+            // hand. Its candidates stay private until the reveal commits.
+            let needed = scope.emitter.constant(i64::from(count.unwrap_or(0)));
+            let hand = hand_test(lowering, scope, player, filter, needed)?;
             Prepared {
-                offered: Some(hand.offered),
-                hidden: hand.hidden,
+                offered: count.map(|_| hand.offered),
+                hidden: count.and(hand.hidden),
                 step: Step::Reveal {
                     candidates: hand.candidates,
-                    count,
+                    count: count.map(|_| needed),
                 },
             }
         }
@@ -1825,13 +1827,34 @@ fn carry_out(
         }
         Step::Energy { holder, amount } => pay_energy(scope, *holder, *amount),
         Step::Reveal { candidates, count } => {
-            let chosen = select(scope, player, *candidates, *count);
+            let chosen = match count {
+                Some(count) => select(scope, player, *candidates, *count),
+                None => select_up_to(scope, player, *candidates),
+            };
             let viewers = players::turn_order(scope);
             operation::propose(
                 scope,
                 ProposalKind::Reveal,
                 Capability::RevealProposal,
                 &[chosen, viewers],
+            );
+            // A reveal does not move its inputs. Preserve the selected set
+            // for counts in this payment's accepted branch only.
+            let side = Ok(paid::Side {
+                set: chosen,
+                facts: paid::Facts::Number,
+            });
+            record(
+                scope,
+                receipt,
+                part,
+                Some(paid::Paid {
+                    before: side,
+                    after: side,
+                    one: false,
+                    exiled: false,
+                    entered: false,
+                }),
             );
         }
         Step::Behold {
