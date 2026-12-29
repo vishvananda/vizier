@@ -1709,3 +1709,14 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **Two redirections of damage:** `B choose for $giant choice 0 = 1;`, where the source is the permanent whose effect applies.
 - **Ward with collect evidence:** `A choose for $warded choice 0 = [$card];` pays, `A cancel decision;` declines.
 - **Craft with several materials:** `exile = $a; exile = $b;`.
+- **Teamwork:** `choosing { choice 0 = true; sacrifice = $a; sacrifice = $b; target_group 1 = [$t]; }`; `choice 0 = false` without it. With "choose both instead" the modes are a `mode_group`, and the tapped creatures are the `sacrifice` lines.
+- **Recruit, connive and other discards beside *Library of Leng*:** first the card on the source, then `A choose for $library choice 0 = ordered [$card];` for the top of the library or `ordered [];` for the graveyard.
+- **"An opponent chooses":** first `A choose for $c choice 0 = B;`, then the line of B. *Fact or Fiction* asks B at once, with a list for the first pile, then A with `true` or `false`.
+- **"You may put a card onto the battlefield" in a command:** `choice 0 = true;`, then the card.
+- **The same mode more than once:** `mode_group 1 = [mode 2, mode 2]; target_group 1 = [$a]; target_group 2 = [$b];`, in the order in which they happen.
+- **Speed:** there is no start state for it. Use `upcoming = [A, A, A, B]` and one creature that hits on each turn; the speed is 4 in the fourth main phase.
+- **A trigger of a block:** `A attack [$a] at B hold;`, both pass, `B block [$b -> $a];`, then the response, then the passes.
+- **"Pay {N}" in a trigger** is paid by itself when mana is there; `A payment cancel;` declines.
+- **Damage of one attacker:** `A assign combat_damage from $p = [$w: 2, B: 4];`.
+- **Join forces:** each player in turn `X payment activate $land; X payment commit;`, or only `X payment commit;` for nothing.
+- After the last action look at `stack.objects`: a trigger from an earlier action that still waits there can look like the one that you want to see.
