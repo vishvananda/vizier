@@ -1682,3 +1682,16 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **Double-faced card in a resolution:** `264001` is the front and `264002` the back; from cascade `70285001` and `70285002`.
 - **An "exile, then return" spell with two parts:** let the first trigger resolve before you destroy *Oblivion Ring*, else the card stays in exile.
 - **The way to a later turn** from the main phase of A, in pairs of passes: `A attack [] at B;` and one pair is the end step; one more is the upkeep of B; two more (B first) are the main phase of B.
+- **Exert and enlist:** `A attack [$x] at B hold;`, `A choose for $x choice 0 = [$x];` (exert) or `= [$helper];` (enlist), and `= [];` declines. Then the payment lines of an attack tax.
+- **Bands:** `A attack [$a, $b] at B band [$a, $b] hold;`, for two bands one more `band [$c, $d]`.
+- **Paradigm:** `A choose for $x choice 0 = $created_copy_1;`, then the target for `$created_copy_1`; `[]` declines.
+- ***Library of Leng*:** one line for each discarded card, `A choose for $library choice 0 = ordered [$card];`, or `ordered []` for the graveyard.
+- **"Unless that player sacrifices or discards"** (*Torment of Hailfire*): `B choose for $x choice 0 = true;`, then the card or `[$permanent]`; `false` declines.
+- **Forage:** `choice 0 = 2;` and the list of three cards, or `1` and the Food.
+- **Optional blight as a cost of casting:** `mode_group 1 = [mode 2]; sacrifice = $creature;`.
+- **Omen:** `mode_group 1 = [mode 2]` casts the Omen, `[mode 1]` the creature. **Mayhem:** a plain `A cast $x …;` from the graveyard.
+- **Harmonize with a creature:** `choosing { sacrifice = $helper; target_group 1 = [$t]; }`.
+- **Riot:** a printed riot takes 0 (haste) and 1 (counter); a copy of a riot creature takes 1 and 2.
+- **Miracle:** `A choose for $card choice 0 = [$card];` reveals, `[]` declines.
+- **A commander that would move:** `A choose for $commander choice 0 = [$commander];`; under a merged permanent `[$materialized_component_1]`.
+- **A combat with an attacker, up to the next upkeep of A:** the attack, one pair of passes, `B block [];`, five pairs (A first), two pairs (B first), `B attack [] at A;`, two pairs (B first).
