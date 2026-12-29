@@ -19,6 +19,6 @@ state {
   card "Urza's Bauble" as $draw2 { owner = A; zone = library; }
 }
 actions {
-  A cast $subject targeting A;
-  A cast $subject choosing { target_group 1 = [A]; exile = $f1; exile = $f2; exile = $f3; exile = $f4; exile = $f5; };
+  A cast $subject;
+  A cast $subject choosing { exile = $f1; exile = $f2; exile = $f3; exile = $f4; exile = $f5; };
 }
