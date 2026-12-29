@@ -212,3 +212,9 @@ mod eleventh;
 
 #[path = "printed_recipient_roots/stat_doubling.rs"]
 mod stat_doubling;
+
+#[path = "printed_recipient_roots/illusion.rs"]
+mod illusion;
+
+#[path = "printed_recipient_roots/hatchling.rs"]
+mod hatchling;

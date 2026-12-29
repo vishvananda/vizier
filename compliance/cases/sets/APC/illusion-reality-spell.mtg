@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.APC.illusion-reality-spell";
+case = "Illusion makes a creature spell red while it is still on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Illusion // Reality"];
+covers = ["709.3", "601.2", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, green: 1, colorless: 1 };
+  mana B = {  };
+  card oracle "5af2689d-c45c-4d45-b6a9-f32e8410b336" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $spell hold;
+  A cast $card hold choosing { mode_group 1 = [mode 1]; target_group 1 = [$spell]; };
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = 4;
+}

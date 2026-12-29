@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.RIX.cherished-hatchling-opponent-cast";
+case = "The opponents Dinosaur cast does not receive the Hatchling controllers fight ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX"];
+covers = ["700.4", "601.3", "603.2", "603.6a", "701.14a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = { black: 1, green: 2, colorless: 3 };
+  card oracle "bd7111bc-9b8f-4c4b-b61c-7841a857ce6b" as $hatchling { owner = A; controller = A; zone = battlefield; }
+  card oracle "bd7111bc-9b8f-4c4b-b61c-7841a857ce6b" as $dino { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $victim { owner = A; controller = A; zone = battlefield; }
+  card oracle "59e7f2ae-4535-4191-98be-3e65b6b2befa" as $killer { owner = B; zone = hand; }
+}
+actions {
+  B cast $killer targeting $hatchling hold;
+  B payment spend black;
+  B payment spend colorless;
+  B payment commit;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $dino hold;
+  B payment spend green;
+  B payment spend colorless;
+  B payment commit;
+  B pass priority;
+  A pass priority;
+  B cast $bear;
+}
