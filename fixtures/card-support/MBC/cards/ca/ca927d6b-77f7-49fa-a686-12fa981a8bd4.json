@@ -1,12 +1,26 @@
 {
-  "schema": 2,
-  "name": "Ruby Collector",
-  "oracle_id": "ca927d6b-77f7-49fa-a686-12fa981a8bd4",
   "collector_numbers": [
     "61"
   ],
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.filter_readers.attackers_group_one_event"
+  ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "name": "Ruby Collector",
+  "oracle_id": "ca927d6b-77f7-49fa-a686-12fa981a8bd4",
+  "schema": 2,
+  "set_cases": [
+    "set.MBC.ruby-collector-2-attackers",
+    "set.MBC.ruby-collector-3-attackers",
+    "set.MBC.ruby-collector-4-attackers",
+    "set.MBC.ruby-collector-new-object",
+    "set.MBC.ruby-collector-opponent-attacks-third",
+    "set.MBC.ruby-collector-opponents-attack",
+    "set.MBC.ruby-collector-pump-red",
+    "set.MBC.ruby-collector-pump-wrong-color",
+    "set.MBC.ruby-collector-ruby-pump",
+    "set.MBC.ruby-collector-split-attack"
+  ],
+  "verification_status": "verified"
 }

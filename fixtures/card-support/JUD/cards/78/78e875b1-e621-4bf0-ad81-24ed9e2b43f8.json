@@ -1,12 +1,27 @@
 {
-  "schema": 2,
-  "name": "Selfless Exorcist",
-  "oracle_id": "78e875b1-e621-4bf0-ad81-24ed9e2b43f8",
   "collector_numbers": [
     "21"
   ],
+  "foundation_cases": [
+    "foundation.activation_source.power_spell",
+    "foundation.zone_groups.whole_library_exile"
+  ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "name": "Selfless Exorcist",
+  "oracle_id": "78e875b1-e621-4bf0-ad81-24ed9e2b43f8",
+  "schema": 2,
+  "set_cases": [
+    "set.JUD.selfless-exorcist-battlefield",
+    "set.JUD.selfless-exorcist-battlefield-control",
+    "set.JUD.selfless-exorcist-lethal",
+    "set.JUD.selfless-exorcist-noncreature",
+    "set.JUD.selfless-exorcist-noncreature-control",
+    "set.JUD.selfless-exorcist-opponent",
+    "set.JUD.selfless-exorcist-own",
+    "set.JUD.selfless-exorcist-source-vanished",
+    "set.JUD.selfless-exorcist-tapped",
+    "set.JUD.selfless-exorcist-tapped-control",
+    "set.JUD.selfless-exorcist-target-invalidated"
+  ],
+  "verification_status": "verified"
 }
