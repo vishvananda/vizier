@@ -1739,3 +1739,11 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **A replaced draw** (*Abundance*): `A choose for $abundance choice 0 = true;`, then the kind, `1` for land and `2` for nonland. When other cards were revealed first, their order is asked as a list.
 - **An optional payment without a line is paid by the runner** when the mana is there. `A payment cancel;` declines it.
 - **A response inside a resolution chain:** cast with `hold` and write the passes. Without `hold` the whole stack resolves at once.
+- **"You may put a creature card from your hand onto the battlefield"** (*Oviya, Elvish Piper*): `choice 0 = true;`, then a second `choice 0 = [$card];` on the same source. *Kenessos*: `choice 0` for the battlefield, then `choice 1` for the bottom of the library.
+- **What a permanent asks as it enters through a spell or ability** (a color, 2 life, riot, a copy) is answered on the spell or ability. *Eureka*: each put is a list, `[$x]`. A land that costs 2 life: `choice 0 = 1;` does not pay, `= 2;` pays.
+- **Delve and other cards from the graveyard by hand:** `A payment activate $card;` for each card, after the cast with `hold`.
+- **Mana in the pool can end a payment at once.** A case about the payment uses lands, `A payment activate $land;`, and `A payment commit;`.
+- **A mana ability with a color choice in a payment:** `A payment activate $altar sacrificing $creature producing black;`.
+- **A vote or an offer** (*Magister of Worth, Tempt with Reflections*): one line for each player on the source, a number for a vote and a boolean for an offer.
+- **A tap or untap choice:** `choice 0 = untap;`. **Combat damage with two blockers:** `A assign combat_damage from $x = [$y: 3, $z: 3];`.
+- ***Call to Arms*** takes two lines `choice 0`: the number of the color, then the player.
