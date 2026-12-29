@@ -313,6 +313,16 @@ impl NodeTrigger {
         Ok(())
     }
 
+    fn accepts_optional_damage_tokens(&self, body: &super::NodeBody) -> bool {
+        self.spec.event == TriggerEventKind::Damage
+            && self.alternatives.is_empty()
+            && self.captures.is_none()
+            && self.spec.additional_events.is_empty()
+            && self.spec.object_filter.is_none()
+            && self.spec.observation_condition.is_none()
+            && optional_damage_tokens(body)
+    }
+
     pub(super) fn check_damage_inputs(
         &mut self,
         lowering: &mut Lowering,
@@ -417,13 +427,7 @@ impl NodeTrigger {
                 })
         } else if self.spec.subject == TriggerSubject::DamageRecipientController {
             matches!(parameters,[source, amount] if source.value_type == ValueType::Target && amount.value_type==ValueType::Int)
-                || (self.spec.event == TriggerEventKind::Damage
-                    && self.alternatives.is_empty()
-                    && self.captures.is_none()
-                    && self.spec.additional_events.is_empty()
-                    && self.spec.object_filter.is_none()
-                    && self.spec.observation_condition.is_none()
-                    && optional_damage_tokens(body))
+                || self.accepts_optional_damage_tokens(body)
                 || (body.targets.is_empty()
                     && body.modes.is_none()
                     && !body.optional_resolution
