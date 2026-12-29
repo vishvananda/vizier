@@ -1,0 +1,22 @@
+compliance = 5;
+id = "fault.w100.a_creature_that_returns_without_abilities_enters_untapped";
+case = "Xu-Ifit, Osteoharmonist returns Diregraf Ghoul without abilities, and it enters untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "39e32fdf-93bf-4390-8275-0d7d10ad7360" as $xu { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6048fc70-0dcc-4b54-977d-16e240225f82" as $ghoul { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $xu ability printed 1 targeting $ghoul;
+}

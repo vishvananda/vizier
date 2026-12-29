@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w100.a_commander_is_shuffled_away_and_its_owner_discovers";
+case = "Zoyowa's Justice is cast on the commander of A, A puts it into the command zone, and their library of lands has nothing to discover";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["903.9b", "701.57a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isamaru { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "17e11f0c-4ac7-4060-9e0b-27cd5c151e50" as $justice { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $justice targeting $isamaru hold;
+  A pass priority; B pass priority;
+  A choose for $isamaru choice 0 = [$isamaru];
+}

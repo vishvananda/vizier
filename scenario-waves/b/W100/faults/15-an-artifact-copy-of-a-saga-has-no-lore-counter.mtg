@@ -1,0 +1,29 @@
+compliance = 5;
+id = "fault.w100.an_artifact_copy_of_a_saga_has_no_lore_counter";
+case = "Machine God's Effigy is a copy of History of Benalia, a creature with Opalescence, and enters without a lore counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["714.3a", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 5 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "59489b46-9d02-4f3c-bcd0-884e7605e9a5" as $opalescence { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $history { owner = A; zone = hand; }
+  card oracle "64ebdd6f-acde-4aab-a86b-2798bad5f70c" as $effigy { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $history hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $effigy hold;
+  A pass priority; B pass priority;
+  A choose for $effigy choice 0 = $history;
+  A pass priority; B pass priority;
+}

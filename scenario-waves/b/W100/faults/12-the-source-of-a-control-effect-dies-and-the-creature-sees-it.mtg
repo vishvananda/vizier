@@ -1,0 +1,28 @@
+compliance = 5;
+id = "fault.w100.the_source_of_a_control_effect_dies_and_the_creature_sees_it";
+case = "Sower of Temptation dies while A controls Zulaport Cutthroat with it, and the Cutthroat triggers for A";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, black: 2, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "5881aac2-4f31-45cb-bdb5-64a29ec23316" as $sower { owner = A; zone = hand; }
+  card oracle "76b003e0-15af-4f22-bdf2-1ade5430964a" as $cutthroat { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sower;
+  A choose for $sower choice 0 = $cutthroat;
+  A pass priority; B pass priority;
+  A cast $murder targeting $sower hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}
