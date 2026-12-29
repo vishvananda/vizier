@@ -452,6 +452,24 @@ pub(super) fn encode_target_predicate(
     encode_standard_target_predicate(encoder, predicate)
 }
 
+/// Event-object inputs read a recorded object and cannot read its controller's
+/// present zones. List each number so additions require a fresh review.
+fn event_object_number_supported(number: vizier_rules::ObjectNumber) -> bool {
+    use vizier_rules::ObjectNumber;
+    match number {
+        ObjectNumber::Power
+        | ObjectNumber::Toughness
+        | ObjectNumber::ManaValue
+        | ObjectNumber::ColorCount
+        | ObjectNumber::PowerPlusToughness
+        | ObjectNumber::BasePower
+        | ObjectNumber::BaseToughness
+        | ObjectNumber::CommandZoneCasts
+        | ObjectNumber::ToxicValue => true,
+        ObjectNumber::ControllerGraveyardCardCount => false,
+    }
+}
+
 /// The values that the predicate of a target reads, by position.
 fn encode_target_inputs(
     encoder: &mut Encoder,
@@ -480,6 +498,9 @@ fn encode_target_inputs(
             crate::TargetPredicateInput::DefendingPlayer => encoder.u8(9),
             crate::TargetPredicateInput::ActivePlayer => encoder.u8(10),
             crate::TargetPredicateInput::EventObject(number) => {
+                if !event_object_number_supported(*number) {
+                    return Err(ArtifactError::InvalidReference);
+                }
                 encoder.u8(11);
                 encoder.u8(number.tag());
             }
@@ -513,6 +534,7 @@ fn decode_target_inputs(
         9 => Ok(crate::TargetPredicateInput::DefendingPlayer),
         10 => Ok(crate::TargetPredicateInput::ActivePlayer),
         11 => vizier_rules::ObjectNumber::from_tag(decoder.u8()?)
+            .filter(|number| event_object_number_supported(*number))
             .map(crate::TargetPredicateInput::EventObject)
             .ok_or(ArtifactError::InvalidReference),
         5 => Ok(crate::TargetPredicateInput::Counted {
@@ -1545,3 +1567,48 @@ fn encode_integer_predicate(encoder: &mut Encoder, tag: u8, value: i64) {
 #[cfg(test)]
 #[path = "catalog_type_line_tests.rs"]
 mod type_line_tests;
+
+#[cfg(test)]
+mod controller_count_event_input_tests {
+    use super::*;
+    use vizier_rules::ObjectNumber;
+
+    #[test]
+    fn event_input_refuses_controller_counts_and_unknown_numbers() {
+        for number in [
+            ObjectNumber::Power,
+            ObjectNumber::Toughness,
+            ObjectNumber::ManaValue,
+            ObjectNumber::ColorCount,
+            ObjectNumber::PowerPlusToughness,
+            ObjectNumber::BasePower,
+            ObjectNumber::BaseToughness,
+            ObjectNumber::CommandZoneCasts,
+            ObjectNumber::ToxicValue,
+        ] {
+            let input = crate::TargetPredicateInput::EventObject(number);
+            let mut encoder = Encoder::default();
+            encode_target_inputs(&mut encoder, std::slice::from_ref(&input)).unwrap();
+            let bytes = encoder.finish();
+            let mut decoder = Decoder::new(&bytes).unwrap();
+            assert_eq!(decode_target_inputs(&mut decoder).unwrap(), vec![input]);
+            decoder.finish().unwrap();
+            for tag in [111, 112, 255] {
+                let mut invalid = bytes.clone();
+                *invalid.last_mut().unwrap() = tag;
+                assert!(decode_target_inputs(&mut Decoder::new(&invalid).unwrap()).is_err());
+            }
+        }
+        {
+            let number = ObjectNumber::ControllerGraveyardCardCount;
+            let mut encoder = Encoder::default();
+            assert!(
+                encode_target_inputs(
+                    &mut encoder,
+                    &[crate::TargetPredicateInput::EventObject(number)]
+                )
+                .is_err()
+            );
+        }
+    }
+}

@@ -119,6 +119,12 @@ pub fn object_number(
         ObjectNumber::ManaValue => queries.object_mana_value(object),
         ObjectNumber::CommandZoneCasts => queries.object_command_casts(object),
         ObjectNumber::ToxicValue => queries.object_toxic_value(object),
+        ObjectNumber::ControllerGraveyardCardCount => match object {
+            ObjectReference::Live(_) => {
+                queries.player_graveyard_card_count(queries.object_controller(object)?)
+            }
+            ObjectReference::LastKnown(_) => None,
+        },
         ObjectNumber::PowerPlusToughness => queries
             .object_power(object)?
             .checked_add(queries.object_toughness(object)?),
@@ -908,7 +914,8 @@ impl Context<'_> {
             ObjectNumber::ManaValue
             | ObjectNumber::ColorCount
             | ObjectNumber::CommandZoneCasts
-            | ObjectNumber::ToxicValue => Ok(true),
+            | ObjectNumber::ToxicValue
+            | ObjectNumber::ControllerGraveyardCardCount => Ok(true),
         }
     }
 
@@ -1114,4 +1121,47 @@ fn reads_characteristics(predicate: &ObjectPredicate) -> bool {
             | ObjectPredicate::CompareInput { .. }
             | ObjectPredicate::ParityInput { .. }
     )
+}
+
+#[test]
+fn controller_counts_follow_the_candidate_controller_and_fail_closed() {
+    use crate::test_queries::{FixedStateQueries, NoQueries};
+    use vizier_core::ObjectId;
+    use vizier_rules::{IntegerComparison, ObjectNumber, ObjectPredicate};
+
+    // In this fixture the owners are opposite to the current controllers.
+    let first = ObjectReference::Live(ObjectId::from_parts(31, 1));
+    let second = ObjectReference::Live(ObjectId::from_parts(32, 1));
+    let unknown = ObjectReference::Live(ObjectId::from_parts(33, 1));
+    let missing_count = ObjectReference::Live(ObjectId::from_parts(34, 1));
+    let graveyard = ObjectPredicate::Compare {
+        number: ObjectNumber::ControllerGraveyardCardCount,
+        comparison: IntegerComparison::GreaterThanOrEqual,
+        value: 8,
+    };
+    for (object, expected) in [(&first, false), (&second, true)] {
+        assert_eq!(
+            holds(&NoQueries, object, &graveyard, &[], &[]),
+            Ok(expected)
+        );
+    }
+    for predicate in [&graveyard] {
+        assert_eq!(
+            holds(&NoQueries, &unknown, predicate, &[], &[]),
+            Err(EvaluationError::MissingPredicateQuery)
+        );
+        assert_eq!(
+            holds(&NoQueries, &missing_count, predicate, &[], &[]),
+            Err(EvaluationError::MissingPredicateQuery)
+        );
+        assert_eq!(
+            holds(&FixedStateQueries, &first, predicate, &[], &[]),
+            Err(EvaluationError::MissingPredicateQuery)
+        );
+        let negated = ObjectPredicate::Not(Box::new((*predicate).clone()));
+        assert_eq!(
+            holds(&NoQueries, &unknown, &negated, &[], &[]),
+            Err(EvaluationError::MissingPredicateQuery)
+        );
+    }
 }

@@ -13,6 +13,14 @@ pub struct OrderedPlayers(pub Vec<PlayerId>);
 pub struct FixedStateQueries;
 
 impl RuntimeQueries for NoQueries {
+    fn player_graveyard_card_count(&self, player: PlayerId) -> Option<i64> {
+        match player {
+            PlayerId(1) => Some(7),
+            PlayerId(2) => Some(8),
+            PlayerId(_) => None,
+        }
+    }
+
     fn active_player(&self) -> crate::RuntimeLookup<PlayerId> {
         crate::RuntimeLookup::Absent
     }
@@ -46,6 +54,9 @@ impl RuntimeQueries for NoQueries {
             }
             ObjectReference::Live(object) if *object == ObjectId::from_parts(32, 1) => {
                 Some(PlayerId(2))
+            }
+            ObjectReference::Live(object) if *object == ObjectId::from_parts(34, 1) => {
+                Some(PlayerId(3))
             }
             ObjectReference::Live(_) | ObjectReference::LastKnown(_) => None,
         }

@@ -231,7 +231,19 @@ pub fn decode_spell_cost_offer(program: &Program) -> Option<SpellCostOffer<'_>> 
 #[must_use]
 pub fn offered_predicate_is_supported(predicate: &ObjectPredicate, bound: Option<usize>) -> bool {
     if let ObjectPredicate::CompareInput { number, input, .. } = predicate {
-        return bound == Some(usize::from(*input)) && matches!(number, ObjectNumber::ManaValue);
+        let supported = match number {
+            ObjectNumber::ManaValue => true,
+            ObjectNumber::Power
+            | ObjectNumber::Toughness
+            | ObjectNumber::ColorCount
+            | ObjectNumber::PowerPlusToughness
+            | ObjectNumber::BasePower
+            | ObjectNumber::BaseToughness
+            | ObjectNumber::CommandZoneCasts
+            | ObjectNumber::ToxicValue
+            | ObjectNumber::ControllerGraveyardCardCount => false,
+        };
+        return bound == Some(usize::from(*input)) && supported;
     }
     if let ObjectPredicate::All(members) = predicate {
         return members

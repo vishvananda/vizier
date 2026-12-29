@@ -311,6 +311,7 @@ fn clause(
                 ObjectNumber::PowerPlusToughness => "total power and toughness",
                 ObjectNumber::BasePower => "base power",
                 ObjectNumber::BaseToughness => "base toughness",
+                ObjectNumber::ControllerGraveyardCardCount => return Err(INVALID),
                 ObjectNumber::ToxicValue => "total toxic value",
                 ObjectNumber::CommandZoneCasts => "number of casts from the command zone",
             };

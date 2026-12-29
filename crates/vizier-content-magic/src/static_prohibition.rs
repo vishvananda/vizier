@@ -42,7 +42,8 @@ pub fn blocker_predicate_is_supported(predicate: &ObjectPredicate) -> bool {
             ObjectNumber::BasePower
             | ObjectNumber::BaseToughness
             | ObjectNumber::CommandZoneCasts
-            | ObjectNumber::ToxicValue => false,
+            | ObjectNumber::ToxicValue
+            | ObjectNumber::ControllerGraveyardCardCount => false,
         },
         ObjectPredicate::CompareInput { .. }
         | ObjectPredicate::ParityInput { .. }

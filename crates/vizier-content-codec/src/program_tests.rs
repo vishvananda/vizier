@@ -349,3 +349,115 @@ fn aggregate_operands_round_trip_and_reject_unknown_tags() {
         }
     }
 }
+
+#[test]
+fn controller_graveyard_count_wire_and_admission_agree() {
+    use vizier_rules::{IntegerComparison, ObjectNumber, ValueType, verify_predicate_inputs};
+
+    let number = ObjectNumber::ControllerGraveyardCardCount;
+    let round_trip = |predicate: &ObjectPredicate| {
+        let mut encoder: Encoder = Encoder::default();
+        crate::encode_predicate(&mut encoder, predicate).unwrap();
+        let bytes = encoder.finish();
+        let mut decoder: Decoder = Decoder::new(&bytes).unwrap();
+        let decoded = crate::decode_predicate(&mut decoder).unwrap();
+        decoder.finish().unwrap();
+        (bytes, decoded)
+    };
+    for comparison in IntegerComparison::ALL {
+        for value in [-1, 0, 3, i64::MAX] {
+            let predicate = ObjectPredicate::Compare {
+                number,
+                comparison,
+                value,
+            };
+            let (bytes, decoded) = round_trip(&predicate);
+            assert_eq!(&bytes[..2], &[17, 112]);
+            assert_eq!(decoded, predicate);
+            assert!(verify_predicate_inputs(&decoded, &[]).is_ok());
+        }
+    }
+
+    // The shared codec is structural: callers must apply semantic admission
+    // after decoding, including for predicates nested inside connectives.
+    for (predicate, inputs) in [
+        (
+            ObjectPredicate::CompareInput {
+                number,
+                comparison: IntegerComparison::Equal,
+                input: 0,
+            },
+            vec![ValueType::Int],
+        ),
+        (
+            ObjectPredicate::ParityInput { number, input: 0 },
+            vec![ValueType::Int],
+        ),
+        (
+            ObjectPredicate::ExtremeAmongPresent {
+                number,
+                highest: true,
+                member: Box::new(ObjectPredicate::Token),
+            },
+            vec![],
+        ),
+    ] {
+        let nested = ObjectPredicate::Not(Box::new(predicate));
+        let (_, decoded) = round_trip(&nested);
+        assert_eq!(decoded, nested);
+        assert!(verify_predicate_inputs(&decoded, &inputs).is_err());
+    }
+
+    let (bytes, _) = round_trip(&ObjectPredicate::Compare {
+        number,
+        comparison: IntegerComparison::Equal,
+        value: 3,
+    });
+    for tag in u8::MIN..=u8::MAX {
+        if ObjectNumber::from_tag(tag).is_none() {
+            let mut invalid = bytes.clone();
+            invalid[1] = tag;
+            let mut decoder: Decoder = Decoder::new(&invalid).unwrap();
+            assert_eq!(
+                crate::decode_predicate(&mut decoder),
+                Err(CodecError::unknown_tag("object_number", tag))
+            );
+        }
+    }
+}
+
+#[test]
+fn controller_count_program_codec_preserves_ir_version_for_admission() {
+    use vizier_rules::{IntegerComparison, ObjectNumber};
+
+    for version in [IR_VERSION - 1, IR_VERSION, IR_VERSION + 1] {
+        let objects = Register::new(0, ValueType::ObjectSet);
+        let program: WordProgram = Program {
+            version,
+            continuation_version: CONTINUATION_VERSION,
+            kind: ProgramKind::Resolution,
+            parameters: vec![objects],
+            captures: Vec::new(),
+            required_capabilities: BTreeSet::new(),
+            operations: vec![
+                Operation::SelectMatching {
+                    out: Register::new(1, ValueType::ObjectSet),
+                    objects,
+                    predicate: ObjectPredicate::Compare {
+                        number: ObjectNumber::ControllerGraveyardCardCount,
+                        comparison: IntegerComparison::Equal,
+                        value: 3,
+                    },
+                    inputs: vec![],
+                    maximum: 8,
+                },
+                Operation::Return,
+            ],
+        };
+        let mut encoder: Encoder = Encoder::default();
+        encode_program(&mut encoder, &program).unwrap();
+        let bytes = encoder.finish();
+        assert_eq!(&bytes[..2], &version.to_le_bytes());
+        assert_eq!(decode_words(&bytes).unwrap(), program);
+    }
+}

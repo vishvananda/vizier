@@ -638,7 +638,8 @@ fn readable(
             // kept.
             ObjectNumber::BasePower
             | ObjectNumber::BaseToughness
-            | ObjectNumber::CommandZoneCasts | ObjectNumber::ToxicValue => return Err(UNSUPPORTED),
+            | ObjectNumber::CommandZoneCasts | ObjectNumber::ToxicValue
+            | ObjectNumber::ControllerGraveyardCardCount => return Err(UNSUPPORTED),
         },
         ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_) | ObjectPredicate::ControlledByMonarch

@@ -146,6 +146,15 @@ impl RulesQuery<'_> {
 }
 
 impl RuntimeQueries for RulesQuery<'_> {
+    fn player_graveyard_card_count(&self, player: vizier_core::PlayerId) -> Option<i64> {
+        crate::state::characteristics::controller_counts::graveyard_cards(
+            self.state,
+            self.address().game,
+            player,
+        )
+        .ok()
+    }
+
     fn control_exchange_possible(&self, objects: &[ObjectReference]) -> Option<bool> {
         crate::game::game_action::exchange_sides(*self, objects)
             .ok()

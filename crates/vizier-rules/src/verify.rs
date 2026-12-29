@@ -680,6 +680,14 @@ fn verify_aggregate<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution
             "an independent object aggregate must precede the loop",
         ));
     }
+    if let crate::ObjectMeasure::Number(number) = measure
+        && number.is_controller_count()
+    {
+        return Err(VerificationError::new(
+            VerificationErrorKind::InvalidSemanticValue,
+            "controller counts are supported only by literal comparisons",
+        ));
+    }
     let grouped = reduction == crate::ObjectReduction::LargestGroup;
     if matches!(measure, crate::ObjectMeasure::Quality(_))
         != (grouped || reduction == crate::ObjectReduction::CountDistinct)

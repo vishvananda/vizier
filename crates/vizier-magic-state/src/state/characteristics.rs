@@ -114,6 +114,8 @@ mod required_blocking;
 pub use required_blocking::{
     goaders, may_be_goaded, required_block_instances, static_combat_requirements,
 };
+#[path = "characteristics/controller_counts.rs"]
+pub mod controller_counts;
 #[path = "characteristics/count_scaled.rs"]
 mod count_scaled;
 mod domain_count;

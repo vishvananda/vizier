@@ -497,7 +497,8 @@ fn members(
         ObjectNumber::ManaValue
         | ObjectNumber::ColorCount
         | ObjectNumber::CommandZoneCasts
-        | ObjectNumber::ToxicValue => false,
+        | ObjectNumber::ToxicValue
+        | ObjectNumber::ControllerGraveyardCardCount => false,
     };
     if number == ObjectNumber::ManaValue && owned_commanders(objects) {
         let controller = scope.controller();

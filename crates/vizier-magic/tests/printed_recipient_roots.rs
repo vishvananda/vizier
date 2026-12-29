@@ -218,3 +218,6 @@ mod illusion;
 
 #[path = "printed_recipient_roots/hatchling.rs"]
 mod hatchling;
+
+#[path = "printed_recipient_roots/lullmage_domination.rs"]
+mod lullmage_domination;

@@ -159,3 +159,18 @@ fn an_object_quality_runs_once_for_each_grant_and_honors_the_exemption() {
     assert!(!matches(Some(source)));
     assert_eq!(tests.get(), 2);
 }
+
+#[test]
+fn controller_counts_are_not_guessed_in_protection_quality() {
+    use vizier_rules::{IntegerComparison, ObjectNumber};
+
+    let predicate = ObjectPredicate::Compare {
+        number: ObjectNumber::ControllerGraveyardCardCount,
+        comparison: IntegerComparison::LessThanOrEqual,
+        value: 3,
+    };
+    // A historical source cannot supply its controller's current graveyard.
+    assert!(super::quality_holds(&predicate, ColorSet::default(), &|_| Ok(true)).is_err());
+    let negated = ObjectPredicate::Not(Box::new(predicate));
+    assert!(super::quality_holds(&negated, ColorSet::default(), &|_| Ok(true)).is_err());
+}

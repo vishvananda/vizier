@@ -2,7 +2,7 @@
 
 use crate::{EntryValueKind, IntegerComparison, ValueType};
 
-/// An integer characteristic read from the candidate itself.
+/// An integer read from the candidate or its current controller.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum ObjectNumber {
     Power,
@@ -22,9 +22,29 @@ pub enum ObjectNumber {
     CommandZoneCasts,
     /// The total toxic value of a permanent (rule 702.164b).
     ToxicValue,
+    /// Cards in the graveyard of the candidate's current controller.
+    ControllerGraveyardCardCount,
 }
 
 impl ObjectNumber {
+    /// These counts require live controller and zone state and are supported
+    /// only by a literal `ObjectPredicate::Compare`.
+    #[must_use]
+    pub const fn is_controller_count(self) -> bool {
+        match self {
+            Self::ControllerGraveyardCardCount => true,
+            Self::Power
+            | Self::Toughness
+            | Self::ManaValue
+            | Self::ColorCount
+            | Self::PowerPlusToughness
+            | Self::BasePower
+            | Self::BaseToughness
+            | Self::CommandZoneCasts
+            | Self::ToxicValue => false,
+        }
+    }
+
     #[must_use]
     pub const fn tag(self) -> u8 {
         match self {
@@ -37,6 +57,7 @@ impl ObjectNumber {
             Self::BaseToughness => 108,
             Self::CommandZoneCasts => 109,
             Self::ToxicValue => 110,
+            Self::ControllerGraveyardCardCount => 112,
         }
     }
 
@@ -52,6 +73,7 @@ impl ObjectNumber {
             108 => Some(Self::BaseToughness),
             109 => Some(Self::CommandZoneCasts),
             110 => Some(Self::ToxicValue),
+            112 => Some(Self::ControllerGraveyardCardCount),
             _ => None,
         }
     }
@@ -161,8 +183,18 @@ impl ObjectMeasure {
             12 => Some(Self::Quality(ObjectQuality::CardTypeSet)),
             13 => Some(Self::Quality(ObjectQuality::ColorSet)),
             _ => match ObjectNumber::from_tag(tag) {
-                Some(number) => Some(Self::Number(number)),
-                None => None,
+                Some(
+                    number @ (ObjectNumber::Power
+                    | ObjectNumber::Toughness
+                    | ObjectNumber::ManaValue
+                    | ObjectNumber::ColorCount
+                    | ObjectNumber::PowerPlusToughness
+                    | ObjectNumber::BasePower
+                    | ObjectNumber::BaseToughness
+                    | ObjectNumber::CommandZoneCasts
+                    | ObjectNumber::ToxicValue),
+                ) => Some(Self::Number(number)),
+                Some(ObjectNumber::ControllerGraveyardCardCount) | None => None,
             },
         }
     }
@@ -695,7 +727,8 @@ pub enum ObjectPredicate {
     OwnedByOpponentOf(u16),
     /// The candidate is the object in this input (rule 400.7).
     SameObject(u16),
-    /// Compare the candidate's current characteristic with a fixed bound.
+    /// Compare the candidate's current characteristic or current controller's
+    /// count with a fixed bound. A missing controller or count never matches.
     Compare {
         number: ObjectNumber,
         comparison: IntegerComparison,

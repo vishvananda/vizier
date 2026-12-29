@@ -1080,6 +1080,12 @@ pub trait RuntimeQueries {
     ) -> Option<i64> {
         None
     }
+    /// Current cards in this player's graveyard, excluding tokens. None means
+    /// the count is unavailable, not that the graveyard is empty.
+    fn player_graveyard_card_count(&self, _player: PlayerId) -> Option<i64> {
+        None
+    }
+
     fn controlled_permanent_color_count(&self, _player: PlayerId) -> Option<i64> {
         None
     }

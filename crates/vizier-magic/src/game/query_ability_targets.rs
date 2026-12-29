@@ -27,6 +27,10 @@ pub(in crate::game) struct AbilityTargetQueries<'a> {
 }
 
 impl RuntimeQueries for AbilityTargetQueries<'_> {
+    fn player_graveyard_card_count(&self, player: PlayerId) -> Option<i64> {
+        self.query.player_graveyard_card_count(player)
+    }
+
     fn control_exchange_possible(&self, objects: &[ObjectReference]) -> Option<bool> {
         crate::game::game_action::exchange_sides(self.query, objects)
             .ok()

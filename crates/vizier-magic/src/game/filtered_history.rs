@@ -837,6 +837,7 @@ fn recorded_number(change: &HistoryMove, number: ObjectNumber) -> Option<i64> {
         ObjectNumber::BasePower
         | ObjectNumber::BaseToughness
         | ObjectNumber::CommandZoneCasts
+        | ObjectNumber::ControllerGraveyardCardCount
         | ObjectNumber::ToxicValue => {
             return None;
         }

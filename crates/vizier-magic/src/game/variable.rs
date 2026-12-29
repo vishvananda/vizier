@@ -981,6 +981,9 @@ impl MagicEngine {
         {
             return Ok(self.spell_target_cost_range(player, subject));
         }
+        if self.exact_mana_value_target(subject) {
+            return self.exact_mana_value_target_range(player, subject);
+        }
         let additional_cost_range = self.chosen_x_additional_cost_range(player, subject);
         if let super::in_flight::InFlightSubject::ActivatedAbility(activation) = subject
             && self
@@ -1056,7 +1059,6 @@ impl MagicEngine {
         maximum = maximum.min(limit);
         // A value is payable when the cost can be paid for some targets that
         // the player may still choose (rules 601.2b, 601.2f).
-        let reducing = self.cost_reducing_targets(subject);
         // A number beside X only reduces what is left to pay, so X is read
         // with the greatest one.
         let beside = super::additional_cost::counted::beside_x(self, player, subject);
@@ -1066,13 +1068,15 @@ impl MagicEngine {
                 choices.variables.insert(beside.id, beside.maximum);
             }
             self.subject_can_pay(player, subject, &choices)
-                || reducing.as_ref().is_some_and(|groups| {
-                    let targeted = StackChoices {
-                        target_groups: groups.clone(),
-                        ..choices
-                    };
-                    self.subject_can_pay(player, subject, &targeted)
-                })
+                || self
+                    .cost_reducing_targets(subject, &choices)
+                    .is_some_and(|groups| {
+                        let targeted = StackChoices {
+                            target_groups: groups,
+                            ..choices
+                        };
+                        self.subject_can_pay(player, subject, &targeted)
+                    })
         };
         if in_mana_cost
             && additional_cost_range.is_none()
@@ -1187,6 +1191,134 @@ impl MagicEngine {
         PendingVariable::from_sorted_values(VariableId(0), values)
     }
 
+    /// This finite domain is sound only for one mandatory permanent target
+    /// whose predicate conjunctively requires its mana value to equal X.
+    pub(super) fn exact_mana_value_target(
+        &self,
+        subject: super::in_flight::InFlightSubject,
+    ) -> bool {
+        use vizier_content_magic::{
+            NumberExpr, NumberVariable, TargetChooser, TargetComparison, TargetNumericComparison,
+            TargetNumericValue, TargetObjectRole, TargetPredicate,
+        };
+        let Some(ability) = self.ability_for_subject(subject) else {
+            return false;
+        };
+        if ability.mode_choice.is_some()
+            || !ability.additional_costs.is_empty()
+            || ability.variable_maximum.is_some()
+            || !self.mana_cost_has_variable(subject)
+        {
+            return false;
+        }
+        let [target] = ability.targets.as_slice() else {
+            return false;
+        };
+        if target.minimum != 1
+            || target.maximum != 1
+            || target.chooser != TargetChooser::AbilityController
+        {
+            return false;
+        }
+        target.maximum_source_counter.is_none()
+            && matches!(
+                &target.predicate,
+                TargetPredicate::ObjectNumericComparison(TargetNumericComparison {
+                    role: TargetObjectRole::Permanent,
+                    value: TargetNumericValue::ManaValue,
+                    comparison: TargetComparison::Equal,
+                    operand: NumberExpr::Variable(NumberVariable::ChosenX),
+                    ..
+                })
+            )
+    }
+
+    /// Enumerate public candidates and recheck both legality and actual
+    /// payment at each candidate's value; gaps are not interpolated.
+    fn exact_mana_value_target_range(
+        &self,
+        player: PlayerId,
+        subject: super::in_flight::InFlightSubject,
+    ) -> Result<Option<PendingVariable>, EngineFault> {
+        use super::evaluator::RuntimeQueries as _;
+        let groups = self.legal_target_groups_for_subject_with_variables(subject, None);
+        let [group] = groups.as_slice() else {
+            return Ok(None);
+        };
+        if group.minimum != 1
+            || group.maximum != 1
+            || !group.candidate_partitions.is_empty()
+            || !group.relations.is_empty()
+        {
+            return Ok(None);
+        }
+        let query = self.rules_query();
+        let mut values = Vec::new();
+        for target in &group.legal_targets {
+            let super::Target::Object(object) = target else {
+                return Ok(None);
+            };
+            let Some(value) =
+                query.object_mana_value(&crate::state::ObjectReference::Live(*object))
+            else {
+                return Ok(None);
+            };
+            if value >= minimum_x(self, subject) {
+                values.push(value);
+            }
+        }
+        values.sort_unstable();
+        values.dedup();
+        let mut payable = Vec::new();
+        for value in values {
+            let choices = choices_for_x(value);
+            let groups = self.legal_target_groups_for_subject_with_choices(subject, &choices);
+            let [group] = groups.as_slice() else {
+                return Ok(None);
+            };
+            if group.minimum != 1
+                || group.maximum != 1
+                || !group.candidate_partitions.is_empty()
+                || !group.relations.is_empty()
+            {
+                return Ok(None);
+            }
+            // The mandatory target must satisfy the selection rule and
+            // the cost at once. A discount on a different target cannot
+            // pay for the required one.
+            for target in &group.legal_targets {
+                let targeted = StackChoices {
+                    target_groups: vec![TargetGroup {
+                        occurrence: TargetOccurrenceId(u64::from(group.id)),
+                        restriction: TargetSpecId(group.id),
+                        targets: vec![super::resolve_targets::target_ref(*target)],
+                    }],
+                    ..choices.clone()
+                };
+                if self.flagbearer_target_selection_is_legal(
+                    subject, player, player, &groups, &targeted,
+                )? && self.subject_can_pay(player, subject, &targeted)
+                {
+                    payable.push(CheckedI64::new(value));
+                    break;
+                }
+            }
+        }
+        // A contiguous range needs no list on the wire. Never widen
+        // a sparse domain by discarding the list of permitted choices.
+        if payable.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
+            && let [first, .., last] = payable.as_slice()
+            && last.get().checked_sub(first.get()) == i64::try_from(payable.len() - 1).ok()
+        {
+            return Ok(Some(PendingVariable::interval(
+                VariableId(0),
+                *first,
+                *last,
+            )));
+        }
+        Ok(PendingVariable::from_sorted_values(VariableId(0), payable))
+    }
+
     /// The greatest amount that the player can put into an X of a mana cost.
     pub(super) fn mana_available_for_x(
         &self,
@@ -1279,26 +1411,27 @@ impl MagicEngine {
         choices: &StackChoices,
     ) -> bool {
         choices.target_groups.is_empty()
-            && self.cost_reducing_targets(subject).is_some_and(|groups| {
-                let targeted = StackChoices {
-                    target_groups: groups,
-                    ..choices.clone()
-                };
-                self.subject_can_pay(player, subject, &targeted)
-            })
+            && self
+                .cost_reducing_targets(subject, choices)
+                .is_some_and(|groups| {
+                    let targeted = StackChoices {
+                        target_groups: groups,
+                        ..choices.clone()
+                    };
+                    self.subject_can_pay(player, subject, &targeted)
+                })
     }
 
     /// Targets under which a reduction by targets applies (rule 601.2f): in
     /// each target group the legal target that leaves the least mana to pay.
     /// `None` where no legal target changes the price. One price is read for
     /// each legal target.
-    fn cost_reducing_targets(
+    pub(super) fn cost_reducing_targets(
         &self,
         subject: super::in_flight::InFlightSubject,
+        base: &StackChoices,
     ) -> Option<Vec<TargetGroup>> {
-        const BEYOND_REDUCTIONS: i64 = 1 << 30;
-        let base = choices_for_x(BEYOND_REDUCTIONS);
-        let groups = self.legal_target_groups_for_subject_with_choices(subject, &base);
+        let groups = self.legal_target_groups_for_subject_with_choices(subject, base);
         if !self.has_legal_targeted_cost_reduction(subject, &groups) {
             return None;
         }

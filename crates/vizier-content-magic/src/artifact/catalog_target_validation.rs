@@ -180,8 +180,21 @@ pub(crate) fn validate_matching_predicate(
             | crate::TargetPredicateInput::ActivePlayer => Ok(vizier_rules::ValueType::Player),
             crate::TargetPredicateInput::SourceTimesKicked
             | crate::TargetPredicateInput::ScaledX { .. }
-            | crate::TargetPredicateInput::EventAmount
-            | crate::TargetPredicateInput::EventObject(_) => Ok(vizier_rules::ValueType::Int),
+            | crate::TargetPredicateInput::EventAmount => Ok(vizier_rules::ValueType::Int),
+            crate::TargetPredicateInput::EventObject(number) => match number {
+                vizier_rules::ObjectNumber::ControllerGraveyardCardCount => {
+                    Err(ArtifactError::InvalidReference)
+                }
+                vizier_rules::ObjectNumber::Power
+                | vizier_rules::ObjectNumber::Toughness
+                | vizier_rules::ObjectNumber::ManaValue
+                | vizier_rules::ObjectNumber::ColorCount
+                | vizier_rules::ObjectNumber::PowerPlusToughness
+                | vizier_rules::ObjectNumber::BasePower
+                | vizier_rules::ObjectNumber::BaseToughness
+                | vizier_rules::ObjectNumber::CommandZoneCasts
+                | vizier_rules::ObjectNumber::ToxicValue => Ok(vizier_rules::ValueType::Int),
+            },
             crate::TargetPredicateInput::Subtype(subtype) => {
                 require_ids(std::slice::from_ref(subtype), subtype_count)
                     .map(|()| vizier_rules::ValueType::Subtype)
@@ -206,6 +219,22 @@ pub(crate) fn validate_matching_predicate(
             | ObjectPredicate::HasCardNameInput(_)
             | ObjectPredicate::HasCardTypeInput(_) => false,
             ObjectPredicate::Colors(mask) => mask & !0b1_1111 == 0,
+            // This validator also admits target and payment selections. The
+            // controller counts are only admitted in their dedicated readers.
+            ObjectPredicate::Compare { number, .. }
+            | ObjectPredicate::CompareInput { number, .. }
+            | ObjectPredicate::ParityInput { number, .. } => match number {
+                vizier_rules::ObjectNumber::ControllerGraveyardCardCount => false,
+                vizier_rules::ObjectNumber::Power
+                | vizier_rules::ObjectNumber::Toughness
+                | vizier_rules::ObjectNumber::ManaValue
+                | vizier_rules::ObjectNumber::ColorCount
+                | vizier_rules::ObjectNumber::PowerPlusToughness
+                | vizier_rules::ObjectNumber::BasePower
+                | vizier_rules::ObjectNumber::BaseToughness
+                | vizier_rules::ObjectNumber::CommandZoneCasts
+                | vizier_rules::ObjectNumber::ToxicValue => true,
+            },
             ObjectPredicate::All(_)
             | ObjectPredicate::Any(_)
             | ObjectPredicate::Not(_)
@@ -222,10 +251,6 @@ pub(crate) fn validate_matching_predicate(
             | ObjectPredicate::Modified
             | ObjectPredicate::HasCounter
             | ObjectPredicate::CounterCount { .. }
-            | ObjectPredicate::Compare { .. }
-            // Its input is a computed value, as the input types state.
-            | ObjectPredicate::CompareInput { .. }
-            | ObjectPredicate::ParityInput { .. }
             | ObjectPredicate::State(_)
             | ObjectPredicate::ChosenBySource { .. }
             | ObjectPredicate::AttachedTo(_)
@@ -584,5 +609,43 @@ mod entry_history_tests {
         assert!(
             validate_target_predicate(&target(vec![CardTypeId::from_index(0)]), 1, 0, 0, 0).is_ok()
         );
+    }
+}
+
+#[cfg(test)]
+mod controller_count_selection_tests {
+    use super::*;
+    use vizier_rules::{IntegerComparison, ObjectNumber, ObjectPredicate};
+
+    #[test]
+    fn target_and_payment_selection_do_not_admit_controller_counts() {
+        {
+            let number = ObjectNumber::ControllerGraveyardCardCount;
+            let count = ObjectPredicate::Compare {
+                number,
+                comparison: IntegerComparison::Equal,
+                value: 3,
+            };
+            assert!(validate_matching_predicate(&count, &[], 0).is_err());
+            let input = ObjectPredicate::CompareInput {
+                number: ObjectNumber::ManaValue,
+                comparison: IntegerComparison::Equal,
+                input: 0,
+            };
+            assert!(
+                validate_matching_predicate(
+                    &input,
+                    &[crate::TargetPredicateInput::EventObject(number)],
+                    0,
+                )
+                .is_err()
+            );
+        }
+        let mana_value = ObjectPredicate::Compare {
+            number: ObjectNumber::ManaValue,
+            comparison: IntegerComparison::Equal,
+            value: 3,
+        };
+        assert!(validate_matching_predicate(&mana_value, &[], 0).is_ok());
     }
 }

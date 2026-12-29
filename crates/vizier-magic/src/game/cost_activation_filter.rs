@@ -141,6 +141,10 @@ struct ActivationQuery<'a> {
 }
 
 impl RuntimeQueries for ActivationQuery<'_> {
+    fn player_graveyard_card_count(&self, player: PlayerId) -> Option<i64> {
+        self.query.player_graveyard_card_count(player)
+    }
+
     fn object_stack_targets(&self, _: &ObjectReference) -> Option<StackTargets> {
         self.targets.clone()
     }

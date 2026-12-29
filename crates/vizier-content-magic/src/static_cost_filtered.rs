@@ -300,7 +300,8 @@ fn supported(predicate: &ObjectPredicate, creature: bool, reading: Reading) -> b
             | ObjectNumber::PowerPlusToughness => creature,
             ObjectNumber::BasePower
             | ObjectNumber::BaseToughness
-            | ObjectNumber::CommandZoneCasts | ObjectNumber::ToxicValue => false,
+            | ObjectNumber::CommandZoneCasts | ObjectNumber::ToxicValue
+            | ObjectNumber::ControllerGraveyardCardCount => false,
         },
         ObjectPredicate::OwnedBy(_) | ObjectPredicate::OwnedByOpponentOf(_) => {
             reading == Reading::RuleAnnouncement
@@ -825,4 +826,45 @@ fn counted(
     }
     let register = u16::try_from(*value).map_err(|_| StaticCostModifierError)?;
     Ok((before, Some(register)))
+}
+
+#[cfg(test)]
+mod controller_graveyard_count_tests {
+    use super::*;
+    use vizier_rules::IntegerComparison;
+
+    #[test]
+    fn spell_reader_modes_refuse_controller_counts_including_nested_predicates() {
+        let comparison = |number| ObjectPredicate::Compare {
+            number,
+            comparison: IntegerComparison::GreaterThanOrEqual,
+            value: 3,
+        };
+        for reading in [
+            Reading::Characteristics,
+            Reading::GrantedAbility,
+            Reading::FaceDownSpell,
+            Reading::Announcement,
+            Reading::RuleAnnouncement,
+        ] {
+            let count = comparison(ObjectNumber::ControllerGraveyardCardCount);
+            for predicate in [
+                count.clone(),
+                ObjectPredicate::Not(Box::new(count.clone())),
+                ObjectPredicate::All(vec![ObjectPredicate::Colorless, count.clone()]),
+                ObjectPredicate::Any(vec![ObjectPredicate::Colorless, count]),
+            ] {
+                assert!(!supported(&predicate, false, reading));
+                assert!(!supported(&predicate, true, reading));
+            }
+            assert!(supported(
+                &comparison(ObjectNumber::ManaValue),
+                false,
+                reading
+            ));
+        }
+        assert!(!activation_source_predicate_is_supported(&comparison(
+            ObjectNumber::ControllerGraveyardCardCount
+        )));
+    }
 }

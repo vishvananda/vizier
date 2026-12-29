@@ -334,9 +334,14 @@ impl HistoryMoveQuery {
             HistoryReduction::DistinctSources | HistoryReduction::MostFromOneSource => {
                 matches!(self.event, HistoryEvent::DamageDealt { .. })
             }
-            HistoryReduction::Total(_)
-            | HistoryReduction::Greatest(_)
-            | HistoryReduction::CardTypes => !matches!(
+            HistoryReduction::Total(number) | HistoryReduction::Greatest(number) => {
+                !number.is_controller_count()
+                    && !matches!(
+                        self.event,
+                        HistoryEvent::DamageTaken | HistoryEvent::DamageDealt { .. }
+                    )
+            }
+            HistoryReduction::CardTypes => !matches!(
                 self.event,
                 HistoryEvent::DamageTaken | HistoryEvent::DamageDealt { .. }
             ),
@@ -425,12 +430,20 @@ fn recorded(predicate: &ObjectPredicate, cast: bool, entry: bool) -> bool {
         | ObjectPredicate::OwnedBy(_) | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::SameObject(_)
         | ObjectPredicate::Token => true,
-        // A recorded move keeps no base power and toughness (rule 208.4b) and
-        // no count of casts.
-        ObjectPredicate::Compare { number, .. } => !matches!(
-            number,
-            ObjectNumber::BasePower | ObjectNumber::BaseToughness | ObjectNumber::CommandZoneCasts | ObjectNumber::ToxicValue
-        ),
+        // Records do not retain current controller zone counts or these
+        // characteristics.
+        ObjectPredicate::Compare { number, .. } => match number {
+            ObjectNumber::Power
+            | ObjectNumber::Toughness
+            | ObjectNumber::ManaValue
+            | ObjectNumber::ColorCount
+            | ObjectNumber::PowerPlusToughness => true,
+            ObjectNumber::BasePower
+            | ObjectNumber::BaseToughness
+            | ObjectNumber::CommandZoneCasts
+            | ObjectNumber::ToxicValue
+            | ObjectNumber::ControllerGraveyardCardCount => false,
+        },
         ObjectPredicate::Keyword(_) => cast,
         ObjectPredicate::State(fact) => {
             cast && matches!(fact, ObjectStateFact::Kicked | ObjectStateFact::FaceDown)

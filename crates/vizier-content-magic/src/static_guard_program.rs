@@ -339,13 +339,14 @@ fn settled(operations: &[Operation], reading: Reading) -> bool {
             objects, measure, ..
         } => match measure {
             ObjectMeasure::Number(number) => {
-                reading == Reading::Declaration
+                *number != ObjectNumber::ControllerGraveyardCardCount
+                    && (reading == Reading::Declaration
                     || matches!(number, ObjectNumber::ManaValue | ObjectNumber::ColorCount)
                     // A card outside the battlefield has its power and
                     // toughness whatever the layers of a permanent say.
                     || matches!(number, ObjectNumber::Power | ObjectNumber::Toughness)
                         && (of_the_record(operations, *objects)
-                            || in_graveyards(operations, *objects))
+                            || in_graveyards(operations, *objects)))
             }
             // Layers 1 to 5 set names, types and colors (rule 613.1), and
             // counters are game state.
@@ -535,8 +536,9 @@ fn settled_predicate(predicate: &ObjectPredicate, reading: Reading) -> bool {
             settled_predicate(member, reading)
         }
         ObjectPredicate::Compare { number, .. } => {
-            reading == Reading::Declaration
-                || matches!(number, ObjectNumber::ManaValue | ObjectNumber::ColorCount)
+            *number != ObjectNumber::ControllerGraveyardCardCount
+                && (reading == Reading::Declaration
+                    || matches!(number, ObjectNumber::ManaValue | ObjectNumber::ColorCount))
         }
         ObjectPredicate::Keyword(_) => reading != Reading::Settled,
         // A recorded choice is a fact of its source, which no layer

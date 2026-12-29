@@ -1068,6 +1068,8 @@ mod unspent_mana;
 #[cfg(test)]
 mod upkeep_transform_tests;
 pub use scenario::*;
+#[cfg(test)]
+mod printed_exact_mana_value_x_tests;
 mod umbra_armor;
 #[cfg(test)]
 mod umbra_armor_tests;
@@ -1076,6 +1078,8 @@ mod umbra_armor_wire_tests;
 mod unblockable;
 mod untap_step_restriction;
 mod variable;
+#[cfg(test)]
+mod variable_flagbearer_price_tests;
 #[cfg(test)]
 use dungeon::venture_proofs as venture_tests;
 mod viewer;

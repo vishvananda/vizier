@@ -163,6 +163,53 @@ fn stated(
     lowered
 }
 
+/// This count is admitted only for the actual permanent target of a self-cost
+/// condition. Other filters still pass through the existing shared refusal.
+fn target_controller_graveyard_count(filter: &ir::ObjectFilter) -> Option<(&ir::Comparison, i64)> {
+    let ir::ObjectFilter::AllOf(parts) = filter else {
+        return None;
+    };
+    if parts.len() != 2
+        || !parts
+            .iter()
+            .any(|part| matches!(part, ir::ObjectFilter::CardType(CardType::Creature)))
+    {
+        return None;
+    }
+    let (binding, condition) = parts.iter().find_map(|part| {
+        if let ir::ObjectFilter::ControlledBy(ir::PlayerSet::Matching { binding, condition }) = part
+        {
+            Some((binding, condition))
+        } else {
+            None
+        }
+    })?;
+    let ir::Condition::Compare {
+        left: ir::Expr::CountObjects(objects),
+        test:
+            ir::NumberTest::Compare {
+                comparison,
+                value: ir::Expr::Constant(value),
+            },
+    } = condition.as_ref()
+    else {
+        return None;
+    };
+    let ir::ObjectSet::Zone {
+        scope:
+            ir::ZoneScope::Players {
+                zone: ir::EventZone::Graveyard,
+                players: ir::PlayerSet::One(ir::PlayerRef::Bound(player)),
+            },
+        kind: ir::ObjectKind::Card,
+        filter: ir::ObjectFilter::Any,
+    } = objects.as_ref()
+    else {
+        return None;
+    };
+    (player.0 == binding.0).then_some((comparison, *value))
+}
+
 /// A program that accepts one announced target: its parameters are the target
 /// and the caster. The target is a live object (rule 601.2c), so every atom
 /// of the shared predicate can be read.
@@ -179,12 +226,36 @@ fn target_program(
     };
     let caster = scope.controller();
     let selection = lowering.field("filter", |lowering| {
-        filter::lower_reading(
-            lowering,
-            &mut scope,
-            filter::Reads::default(),
-            object_filter,
-        )
+        if matches!(
+            condition,
+            ir::Condition::TargetsMatch {
+                object: ir::ObjectRef::Source,
+                kind: ir::ObjectKind::Permanent,
+                ..
+            }
+        ) && let Some((comparison, value)) = target_controller_graveyard_count(object_filter)
+        {
+            Ok(filter::Filter {
+                predicate: Some(vizier_rules::ObjectPredicate::All(vec![
+                    vizier_rules::ObjectPredicate::CardTypes(
+                        crate::PermanentType::Creature.runtime_bit(),
+                    ),
+                    vizier_rules::ObjectPredicate::Compare {
+                        number: vizier_rules::ObjectNumber::ControllerGraveyardCardCount,
+                        comparison: filter::fixed_comparison(lowering, comparison)?,
+                        value,
+                    },
+                ])),
+                ..filter::Filter::default()
+            })
+        } else {
+            filter::lower_reading(
+                lowering,
+                &mut scope,
+                filter::Reads::default(),
+                object_filter,
+            )
+        }
     })?;
     // The first parameter is the candidate, so no atom can read the source.
     let readable = selection.zone.is_none()
@@ -386,4 +457,97 @@ impl Visitor for SpellReads<'_> {
         }
         true
     }
+}
+
+#[cfg(test)]
+mod controller_graveyard_cost_tests {
+    use super::*;
+    use vizier_rules::{IntegerComparison, ObjectNumber, ObjectPredicate};
+
+    fn input() -> serde_json::Value {
+        serde_json::json!({"kind":"AllOf", "args":[
+            {"kind":"CardType","args":"Creature"},
+            {"kind":"ControlledBy","args":{"kind":"Matching","args":{
+                "binding":7,"condition":{"kind":"Compare","args":{
+                    "left":{"kind":"CountObjects","args":{"kind":"Zone","args":{
+                        "scope":{"Players":{"zone":"Graveyard","players":{"kind":"One","args":{"kind":"Bound","args":7}}}},
+                        "kind":"Card","filter":{"kind":"Any"}}}},
+                    "test":{"kind":"Compare","args":{"comparison":"GreaterOrEqual","value":{"kind":"Constant","args":8}}}
+                }}
+            }}}
+        ]})
+    }
+
+    #[test]
+    fn only_self_cost_target_receives_the_graveyard_count() {
+        let json = input();
+        let filter: ir::ObjectFilter = serde_json::from_value(json.clone()).unwrap();
+        let condition = ir::Condition::TargetsMatch {
+            object: ir::ObjectRef::Source,
+            kind: ir::ObjectKind::Permanent,
+            filter: filter.clone(),
+        };
+        assert!(
+            filter::lower_reading(
+                &mut Lowering::default(),
+                &mut Scope::default(),
+                filter::Reads::default(),
+                &filter
+            )
+            .is_err(),
+            "ordinary/static filters remain refused"
+        );
+        let program = target_program(&mut Lowering::default(), &condition, &filter).unwrap();
+        let expected = ObjectPredicate::All(vec![
+            ObjectPredicate::CardTypes(crate::PermanentType::Creature.runtime_bit()),
+            ObjectPredicate::Compare {
+                number: ObjectNumber::ControllerGraveyardCardCount,
+                comparison: IntegerComparison::GreaterThanOrEqual,
+                value: 8,
+            },
+        ]);
+        assert!(program.operations.iter().any(|operation| matches!(operation,
+            Operation::SelectMatching { predicate, inputs, .. } if *predicate == expected && inputs.is_empty())));
+        let mut wrong = json;
+        wrong["args"][1]["args"]["args"]["binding"] = serde_json::json!(8);
+        let wrong: ir::ObjectFilter = serde_json::from_value(wrong).unwrap();
+        assert!(target_program(&mut Lowering::default(), &condition, &wrong).is_err());
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn printed_domination_display_roundtrips_the_actual_count_condition() {
+    let source: crate::CardSource =
+        serde_json::from_str(include_str!("domination_display_source.jsonl").trim()).unwrap();
+    assert_eq!(source.oracle_id, "fdac480b-03b5-4ece-b42a-e6928b609419");
+    let ruleset = crate::default_ruleset().unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let (path, compiled) = compiler.compile_with_path(&source, &ruleset);
+    assert_eq!(path, crate::oracle_node::CompilePath::Node);
+    let bytes =
+        crate::artifact::encode_structured_fixture_artifact(vec![compiled.unwrap()], &ruleset)
+            .unwrap();
+    let pack = crate::load_cardpack(&bytes).unwrap();
+    assert!(
+        pack.catalog
+            .abilities
+            .iter()
+            .any(|ability| ability.display.is_some())
+    );
+    let text = crate::RulesTextRenderer::new(&pack.catalog, crate::ReminderPolicy::None)
+        .render_card(pack.catalog.cards[0].id)
+        .plain_text(&pack.catalog)
+        .unwrap();
+    assert!(
+        text.contains(
+            "targets a creature whose controller has eight or more cards in their graveyard"
+        ),
+        "{text:?}"
+    );
+    assert!(
+        text.contains("Gain control of target creature with mana value X"),
+        "{text:?}"
+    );
+    assert!(!text.contains("qualifying permanent"), "{text:?}");
 }

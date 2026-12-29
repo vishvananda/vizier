@@ -107,7 +107,7 @@ pub use selector::{
     SelectorKind,
 };
 
-pub const IR_VERSION: u16 = 141;
+pub const IR_VERSION: u16 = 142;
 pub const CONTINUATION_VERSION: u16 = 2;
 pub const MAXIMUM_BOUNDED_ITEMS: u16 = 1_024;
 /// Reserved target-spec tag for validating a program's live source object.

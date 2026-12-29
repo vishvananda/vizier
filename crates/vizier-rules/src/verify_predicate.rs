@@ -105,6 +105,13 @@ fn node_is_valid(
         } => {
             return invalid("predicate mask is empty");
         }
+        ObjectPredicate::CompareInput { number, .. }
+        | ObjectPredicate::ParityInput { number, .. }
+        | ObjectPredicate::ExtremeAmongPresent { number, .. }
+            if number.is_controller_count() =>
+        {
+            return invalid("controller counts are supported only by literal comparisons");
+        }
         ObjectPredicate::ChosenBySource { kind, .. } if !kind.is_object_quality() => {
             return invalid("predicate reads a chosen value that no object has");
         }
