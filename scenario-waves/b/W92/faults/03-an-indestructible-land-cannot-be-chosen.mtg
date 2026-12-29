@@ -1,0 +1,27 @@
+compliance = 5;
+id = "fault.w92.an_indestructible_land_cannot_be_chosen";
+case = "B answers Burning of Xinye with an indestructible Darksteel Citadel among the four lands, and the answer is refused";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["608.2d", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 6 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "3a3cec13-4766-40d2-88e0-41bcdd5249e9" as $burning { owner = A; zone = hand; }
+  card oracle "8dc067bf-f78f-4ac4-b6e7-b305c42cf0bc" as $citadel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $burning targeting B;
+  B choose for $burning choice 0 = [$citadel, $forest1, $forest2, $forest3];
+}
