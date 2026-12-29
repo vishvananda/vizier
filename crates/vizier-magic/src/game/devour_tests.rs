@@ -374,7 +374,7 @@ fn devour_source_guard_reads_entry_record_for_both_recipients() {
                     engine
                         .rules_query()
                         .object_stored_integer(&reference, i64::from(SLOT), 0),
-                    Some(eaten as i64)
+                    Some(i64::try_from(eaten).unwrap())
                 );
                 let program = positive_source_guard();
                 let verified = engine.card_pack().ruleset().verify(&program).unwrap();

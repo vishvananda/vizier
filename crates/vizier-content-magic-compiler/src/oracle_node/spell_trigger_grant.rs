@@ -182,6 +182,27 @@ fn ripple_count(printed: &ir::Ability) -> Option<ir::Expr> {
     })
 }
 
+pub(super) fn link_rule(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    rule: Program,
+) -> Lowered<NodeAbility> {
+    // This computed rule is meaningful only with the enclosing guard;
+    // the conditional owner checks its exact active-controller form.
+    if counted_cascade(&rule) && !lowering.guards.conditional {
+        return Err(lowering.refuse(
+            TYPE,
+            ability,
+            NodeCapability::Engine("counted spell grant without an active-controller guard"),
+        ));
+    }
+    link(
+        lowering,
+        ability,
+        Ok(super::library_access::restriction(rule)),
+    )
+}
+
 /// `lowered` with the triggered ability that its spell rule gives, when it
 /// gives one. `printed` is the static ability that states the rule.
 pub(super) fn link(

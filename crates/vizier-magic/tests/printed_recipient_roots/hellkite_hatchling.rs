@@ -297,12 +297,12 @@ fn printed_hellkite_devour_identity_and_unrelated_counters_survive_recipient_roo
                 region(&chooser, A, ZoneKind::Graveyard).len(),
                 usize::from(eat)
             );
-            check_hatchling(&chooser, A, if eat { 1 } else { 0 }, eat);
+            check_hatchling(&chooser, A, i64::from(eat), eat);
             check_hatchling(&chooser, B, 1, false);
             views(&chooser, "entry committed");
             for entry_viewer in [A, B] {
                 let mut branch = root(&chooser, entry_viewer).expect("entered independent root");
-                check_hatchling(&branch, A, if eat { 1 } else { 0 }, eat);
+                check_hatchling(&branch, A, i64::from(eat), eat);
                 check_hatchling(&branch, B, 1, false);
                 if !eat {
                     let mut next = 3000 + u64::from(entry_viewer.0) * 100;
