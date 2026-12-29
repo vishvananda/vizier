@@ -5,7 +5,7 @@ rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
 tags = ["set:DSK", "Fear of Infinity"];
-covers = ["603.2", "112.6"];
+covers = ["603.2", "113.6m"];
 
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
