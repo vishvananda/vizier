@@ -227,7 +227,7 @@ fn combat(
     driver.rejected(
         engine,
         B,
-        blocks(blocker, &attackers[..limit + 1]),
+        blocks(blocker, &attackers[..=limit]),
         CommandRejection::IllegalBlocker,
     );
     driver.commit(engine, B, blocks(blocker, &attackers[..limit]));
