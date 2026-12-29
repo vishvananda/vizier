@@ -1647,3 +1647,12 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **Morph costs with cards:** `choosing { return = [$i1, $i2]; }` (*Fathom Seer*), `discard = $card;` (*Putrid Raptor*).
 - **Two triggers from Panharmonicon and the like:** `A choose for $source choice 0 = ordered [1, 2];`, then the targets, one line each.
 - **A Room:** cast the left half with `mode_group 1 = [mode 1];`, unlock the other door with the ability number after the printed ones.
+- **An ability that another card gives:** `A activate $creature ability granted $aura slot 1;`. It needs `compliance = 5` and cards by their Oracle ID.
+- **What no script can name:** a manifested card *with* morph turned face up for its mana cost. `ability printed N` means the morph cost there, and the other number cannot be written. A refusal in such a game is no fault of the engine. In general: before a refusal is called a fault, the game beside it must use the same form of action.
+- **Mana in any combination of colors, before the cast:** `A activate $relic ability printed 1 choosing { mode_group 1 = [mode 6]; };`; the modes are the combinations in order.
+- **A mana ability that taps or discards something else, before the cast:** `producing green choosing { sacrifice = $helper; }` for a permanent that is tapped, `choosing { discard = $card; }`, `choosing { exile = $card; }`.
+- **New targets for a spell with two targets:** `A choose for $redirect choice 0 = $first;`, then `choice 1 = $second;`.
+- **X and a target:** `choosing { variable x = 2; target_group 1 = [$x]; }`.
+- **A chosen color** is a number when a permanent enters (*Iona*: 1 white, 2 blue, 3 black, 4 red, 5 green), and `producing red` in a mana ability.
+- **"Pay or else" of the other player** (*Smothering Tithe*): `B payment cancel;` after the passes that resolve the trigger. Without this line the lands of B pay.
+- **The end of a script can hide an open order of triggers:** the result is `ok`, and nothing has happened yet. Answer the order (`ordered [1, 2]`), then look.
