@@ -628,6 +628,7 @@ impl MagicEngine {
             completion,
             &staged_spells,
         )?;
+        validate_spell_divisions(setup.engine(), graph, &binder)?;
         players::install_turn_schedule(&mut setup, graph, &mut binder)?;
         let drawn = draws::bindings(setup.engine(), graph, hypothesis)?;
         if let Some(history) = super::reconstruct_rules_history(
@@ -645,6 +646,35 @@ impl MagicEngine {
         pending::install_revealed_discard_hand(&mut setup, graph, &binder.objects)?;
         finish_recipient_root(setup, graph, binder, completion, ids, hypothesis)
     }
+}
+
+/// Validate announcement-time division facts without rechecking target legality:
+/// a target may have become illegal since the spell was cast.
+fn validate_spell_divisions(
+    engine: &MagicEngine,
+    graph: &SemanticReferenceGraph,
+    binder: &RootBinder<'_>,
+) -> Result<(), SimulationError> {
+    for entry in &graph.stack {
+        if entry.spell.is_none() {
+            continue;
+        }
+        let object = *binder
+            .objects
+            .get(&entry.object)
+            .ok_or(SimulationError::IncompleteKnowledge)?;
+        let query = engine.rules_query();
+        let row = query
+            .object(object)
+            .ok_or(SimulationError::InvalidObservation)?;
+        let crate::state::ObjectRole::Spell(spell) = &row.role else {
+            return Err(SimulationError::InvalidObservation);
+        };
+        engine
+            .validate_retained_divisions(object, &spell.choices)
+            .map_err(|_| SimulationError::InvalidObservation)?;
+    }
+    Ok(())
 }
 
 /// Bind each emblem handle to its object, and give the object the layer time

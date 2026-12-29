@@ -1019,3 +1019,39 @@ fn the_arrivals_of_the_pass_before_are_dead_only_if_no_pass_reads_them() {
     let once = vec![start, discard(PLAYER), zone_move, load];
     assert_eq!(dead(once, 1), BTreeSet::new());
 }
+
+/// An announced distribution must commit before a later read of a counter or
+/// characteristic, including a read inside the batch of recipients.
+#[test]
+fn announced_counter_distribution_precedes_later_number_reads() {
+    let distribute = act(ActionKind::DistributeCounters, vec![], false);
+    let kind = Register::new(5, ValueType::Int);
+    let counter = Operation::Query {
+        out: COUNT,
+        kind: QueryKind::ObjectCounterCount,
+        inputs: vec![TARGET, kind],
+    };
+    let power = read(COUNT, QueryKind::ObjectPower, TARGET);
+    let batch = Operation::Simultaneous {
+        maximum: 3,
+        operations: vec![counter.clone()],
+    };
+    for later in [counter.clone(), power, batch] {
+        assert!(super::reads_number_after_change(&program(vec![
+            distribute.clone(),
+            later,
+        ])));
+    }
+    assert!(!super::reads_number_after_change(&program(vec![
+        counter.clone(),
+        distribute.clone(),
+    ])));
+    assert!(!super::reads_number_after_change(&program(vec![
+        distribute,
+        number(COUNT, 3),
+    ])));
+    assert!(!super::reads_number_after_change(&program(vec![
+        act(ActionKind::DiscardChosen, vec![], true),
+        counter,
+    ])));
+}

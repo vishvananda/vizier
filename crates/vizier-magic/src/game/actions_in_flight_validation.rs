@@ -1367,6 +1367,41 @@ impl MagicEngine {
         }
     }
 
+    fn divides_counted_total(&self, ability: &AbilityDefinition, choices: &StackChoices) -> bool {
+        ability.traits.iter().any(|value| {
+            matches!(
+                value,
+                vizier_content_magic::AbilityTrait::DistributesCountAmongTargets
+                    | vizier_content_magic::AbilityTrait::DistributesUpToCountAmongTargets
+            )
+        }) || ability.mode_choice.is_some()
+            && vizier_content_magic::divides_counted_total(
+                self.pack.catalog(),
+                &chosen_form(ability, choices),
+            )
+    }
+
+    /// Check the shares on the stack without testing current target legality.
+    /// Fixed and chosen-X totals survive the cast. A board count from the time
+    /// of announcement does not, so only the slots and shares can be checked
+    /// for such a count.
+    pub(in crate::game) fn validate_retained_divisions(
+        &self,
+        object: vizier_core::ObjectId,
+        choices: &StackChoices,
+    ) -> Result<(), EngineFault> {
+        let subject = super::super::in_flight::InFlightSubject::ResolutionSpell(object);
+        if let Some(ability) = self.ability_for_subject(subject)
+            && !ability
+                .traits
+                .contains(&vizier_content_magic::AbilityTrait::DistributesChosenXAmongTargets)
+            && self.divides_counted_total(ability, choices)
+        {
+            return validate_target_division(choices, i64::MAX, true, true);
+        }
+        self.validate_announced_divisions(subject, choices)
+    }
+
     /// Whether the shares of this ability need not add up to the number.
     pub(in crate::game) fn divides_at_most(
         &self,
@@ -1398,18 +1433,7 @@ impl MagicEngine {
                 .ok_or(EngineFault::InvalidInFlightChoices)?
                 .get();
             (total, false)
-        } else if ability.traits.iter().any(|value| {
-            matches!(
-                value,
-                vizier_content_magic::AbilityTrait::DistributesCountAmongTargets
-                    | vizier_content_magic::AbilityTrait::DistributesUpToCountAmongTargets
-            )
-        }) || ability.mode_choice.is_some()
-            && vizier_content_magic::divides_counted_total(
-                self.pack.catalog(),
-                &chosen_form(ability, choices),
-            )
-        {
+        } else if self.divides_counted_total(ability, choices) {
             // The group offers at most as many targets as the counted
             // number, which is the number that is divided.
             let total = self

@@ -16,6 +16,9 @@ pub(super) fn validate_target_division(
         .iter()
         .find(|group| group.occurrence == divided)
         .ok_or(EngineFault::InvalidInFlightChoices)?;
+    if u64::from(group.restriction.0) != divided.0 {
+        return Err(EngineFault::InvalidInFlightChoices);
+    }
     let mut shares = vec![None; group.targets.len()];
     for division in &choices.divisions {
         let index = usize::from(division.target_index);
@@ -104,5 +107,63 @@ mod division_tests {
         assert!(validate_target_division(&choices, 6, true, false).is_ok());
         assert!(validate_target_division(&choices, 6, false, false).is_err());
         assert!(validate_target_division(&choices, 0, false, false).is_ok());
+    }
+}
+
+#[cfg(test)]
+mod division_validation_tests {
+    use super::validate_target_division;
+    use crate::state::{
+        DivisionAssignment, StackChoices, TargetGroup, TargetOccurrenceId, TargetRef, TargetSpecId,
+    };
+    use vizier_core::{CheckedI64, PlayerId};
+
+    #[test]
+    fn restored_shares_cover_the_announced_group_and_total() {
+        let group = TargetOccurrenceId(1);
+        let mut choices = StackChoices {
+            target_groups: vec![TargetGroup {
+                occurrence: group,
+                restriction: TargetSpecId(1),
+                targets: vec![
+                    TargetRef::Player(PlayerId(1)),
+                    TargetRef::Player(PlayerId(2)),
+                ],
+            }],
+            divisions: vec![
+                DivisionAssignment {
+                    occurrence: group,
+                    target_index: 0,
+                    amount: CheckedI64::new(2),
+                },
+                DivisionAssignment {
+                    occurrence: group,
+                    target_index: 1,
+                    amount: CheckedI64::new(1),
+                },
+            ],
+            ..StackChoices::default()
+        };
+        assert!(validate_target_division(&choices, 3, false, false).is_ok());
+        choices.divisions[0].amount = CheckedI64::ZERO;
+        assert!(validate_target_division(&choices, 3, false, false).is_err());
+        choices.divisions[0].amount = CheckedI64::new(4);
+        assert!(validate_target_division(&choices, 3, false, false).is_err());
+        choices.divisions[0].amount = CheckedI64::new(2);
+        choices.divisions[1].target_index = 0;
+        assert!(validate_target_division(&choices, 3, false, false).is_err());
+        choices.divisions[1].target_index = 1;
+        choices.divisions[1].occurrence = TargetOccurrenceId(2);
+        assert!(validate_target_division(&choices, 3, false, false).is_err());
+        choices.divisions[1].occurrence = group;
+        choices.divisions.pop();
+        assert!(validate_target_division(&choices, 3, false, false).is_err());
+        choices.divisions.push(DivisionAssignment {
+            occurrence: group,
+            target_index: 1,
+            amount: CheckedI64::new(1),
+        });
+        choices.target_groups[0].restriction = TargetSpecId(2);
+        assert!(validate_target_division(&choices, 3, false, false).is_err());
     }
 }

@@ -31,6 +31,9 @@ pub(super) fn double_counters(
     let recipients = lowering.field("objects", |lowering| {
         objects::lower_objects(lowering, scope, recipients)
     })?;
+    if scope.emitter.changes_counters() {
+        scope.counts_after_change = true;
+    }
     scope.keyword_actions.insert("Double");
     scope
         .keywords

@@ -2141,6 +2141,7 @@ const fn changes_object_number(operation: &Operation) -> bool {
             kind: ActionKind::CreateContinuousEffect
                 | ActionKind::EntryContinuousEffect
                 | ActionKind::TransferCounters
+                | ActionKind::DistributeCounters
                 | ActionKind::TransferChosenCounters
                 | ActionKind::RemoveChosenCounters
                 | ActionKind::MoveChosenCounters

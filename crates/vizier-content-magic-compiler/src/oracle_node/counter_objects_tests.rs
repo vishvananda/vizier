@@ -105,6 +105,64 @@ fn doubling_after_a_placement_reads_after_it() {
 }
 
 #[test]
+fn doubling_after_announced_distribution_reads_the_committed_counters() {
+    let program = program(
+        "Sorcery",
+        "Distribute three +1/+1 counters among one, two, or three target creatures, then double the number of +1/+1 counters on each of those creatures.",
+    );
+    assert!(contains(&program.operations, &|operation| matches!(
+        operation,
+        Operation::ApplyAction {
+            kind: ActionKind::DistributeCounters,
+            ..
+        }
+    )));
+    assert!(program.operations.iter().any(|operation| {
+        matches!(operation, Operation::Simultaneous { operations, .. }
+            if contains(operations, &reads_counters) && contains(operations, &changes_counters))
+    }));
+    assert!(vizier_rules::choice_prefix::reads_number_after_change(
+        &program
+    ));
+}
+
+#[test]
+fn named_doubling_marks_a_read_after_an_earlier_counter_change() {
+    use super::{bindings::Scope, context::Lowering};
+    use oracle_ir_grammar::model::ir;
+
+    let operation = ir::Operation::DoubleCounters {
+        objects: ir::ObjectSet::One(ir::ObjectRef::Target {
+            slot: ir::TargetSlot(0),
+            index: 0,
+        }),
+        kind: Some(oracle_ir::counter::CounterKind::PowerToughness(1, 1)),
+    };
+    let mut scope = Scope::default();
+    scope.bindings.bind_target(
+        0,
+        0,
+        vizier_rules::Register::new(0, vizier_rules::ValueType::Target),
+        true,
+    );
+    super::operation::lower_operation(&mut Lowering::default(), &mut scope, &operation).unwrap();
+    assert!(!scope.counts_after_change);
+    super::operation::lower_operation(&mut Lowering::default(), &mut scope, &operation).unwrap();
+    assert!(scope.counts_after_change);
+}
+
+#[test]
+fn doubling_without_an_earlier_placement_needs_no_ordered_counter_read() {
+    let program = program(
+        "Instant",
+        "Double the number of +1/+1 counters on target creature.",
+    );
+    assert!(!vizier_rules::choice_prefix::reads_number_after_change(
+        &program
+    ));
+}
+
+#[test]
 fn doubling_the_counters_of_the_observed_creature_lowers() {
     let program = program(
         "Artifact — Equipment",
@@ -269,4 +327,95 @@ fn one_more_of_each_kind_reaches_a_target_permanent_or_player() {
     let rows = format!("{:?}", audit("Creature", text));
     assert!(rows.contains("AnyPermanentOrPlayer"), "{rows}");
     assert!(rows.contains("GiveAnotherOfEachCounter"), "{rows}");
+}
+
+#[test]
+fn distributed_targets_supply_their_own_counter_reads_and_doubling_proposals() {
+    use vizier_rules::SelectorKind;
+
+    let program = program(
+        "Sorcery",
+        "Distribute three +1/+1 counters among one, two, or three target creatures, then double the number of +1/+1 counters on each of those creatures.",
+    );
+    let (distribution_at, targets) = program
+        .operations
+        .iter()
+        .enumerate()
+        .find_map(|(index, op)| match op {
+            Operation::ApplyAction {
+                kind: ActionKind::DistributeCounters,
+                inputs,
+                ..
+            } => Some((index, *inputs.first()?)),
+            _ => None,
+        })
+        .expect("announced distribution");
+    assert!(program.operations.iter().any(|op| matches!(op,
+        Operation::Select { out, selector: SelectorKind::LegalTargetsInGroup, .. }
+            if *out == targets
+    )));
+    let objects = program
+        .operations
+        .iter()
+        .find_map(|op| match op {
+            Operation::Select {
+                out,
+                selector: SelectorKind::ObjectsFromTargets,
+                inputs,
+                ..
+            } if inputs.as_slice() == [targets] => Some(*out),
+            _ => None,
+        })
+        .expect("objects from the same legal targets");
+    let (batch_at, body, item) = program
+        .operations
+        .iter()
+        .enumerate()
+        .find_map(|(index, op)| match op {
+            Operation::Simultaneous { operations, .. } => {
+                operations.iter().find_map(|op| match op {
+                    Operation::ForEach {
+                        collection,
+                        item,
+                        operations,
+                        ..
+                    } if *collection == objects => Some((index, operations, *item)),
+                    _ => None,
+                })
+            }
+            _ => None,
+        })
+        .expect("simultaneous iteration over the same targets");
+    assert!(distribution_at < batch_at);
+    let target = body
+        .iter()
+        .find_map(|op| match op {
+            Operation::AsTarget { out, input } if *input == item => Some(*out),
+            _ => None,
+        })
+        .expect("each object is its own target");
+    let (read_at, count, counter) = body
+        .iter()
+        .enumerate()
+        .find_map(|(index, op)| match op {
+            Operation::Query {
+                out,
+                kind: QueryKind::ObjectCounterCount,
+                inputs,
+            } if inputs.first() == Some(&target) && inputs.len() == 2 => {
+                Some((index, *out, inputs[1]))
+            }
+            _ => None,
+        })
+        .expect("current count of each target");
+    let proposal_at = body
+        .iter()
+        .position(|op| {
+            matches!(op,
+                Operation::ProposeEvent { kind: ProposalKind::CounterChange, inputs }
+                    if inputs.as_slice() == [target, counter, count]
+            )
+        })
+        .expect("that count is put on the same target");
+    assert!(read_at < proposal_at);
 }
