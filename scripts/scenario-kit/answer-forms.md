@@ -1669,3 +1669,16 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **An Aura cannot be attached in the start state.** Cast it.
 - **A payment line after `hold`** belongs to the cast itself: `A payment cancel;` takes the cast back.
 - **A trigger after a choice** waits on the stack: write the passes, else the script ends before it is resolved.
+- **Kicker** is `choosing { choice 0 = true; }`, multikicker and squad `choice 0 = N;`. An unknown name (`variable kicker`) is ignored without an error, and so is `variable x = 3` in a free cast.
+- **Gift in a free cast** (*Omniscience, Fist of Suns*): `mode_group 1 = [mode 701600]; target_group 0 = [B];`, and `[]` declines.
+- **A cast while something resolves:** `A choose for $source choice 0 = $x;`, then the lines for `$x`: the modes (`choice 0 = [1, 2]`), the gift (`B` or `[]`), the target, and last the kicker (`choice 0 = true;`, for multikicker one line for each time; `A payment commit;` declines). A cost of cards is a list, `choice 0 = [$h];`. Evidence is `1`, the target, `[$a, $b]`. A second target is `choice 1`.
+- **Squad, offspring, replicate, conspire, casualty and bargain** have no form in such a cast: the runner pays by itself.
+- **A card name in a resolution** is answered for the spell or ability that resolves, not for the permanent that enters: `A choose for $flickerwisp choice 0 = "Shock";`.
+- **Face-down cast:** `A activate $x ability printed N;`, N is the paragraph with morph or disguise. Suspend, foretell and plot are the same.
+- **A card with overload** in a resolution: mode 1 for the mana cost, mode 2 for overload.
+- ***Lurrus* beside *Serra Paragon*:** `[mode 701591]` is *Lurrus*, `[mode 701700]` is the *Paragon*.
+- ***Sylvan Library*:** `= $c;`, `= ordered [$x, $y];`, then one `payment` line for each card. ***Rhystic Study*:** `B payment cancel;`, then `A choose for $study choice 0 = true;`.
+- ***Donate*:** `choosing { target_group 1 = [B]; target_group 2 = [$x]; }`. ***Spelltwine*:** `A choose for $twine choice 0 = $created_copy_1;`, then the lines for the copy.
+- **Double-faced card in a resolution:** `264001` is the front and `264002` the back; from cascade `70285001` and `70285002`.
+- **An "exile, then return" spell with two parts:** let the first trigger resolve before you destroy *Oblivion Ring*, else the card stays in exile.
+- **The way to a later turn** from the main phase of A, in pairs of passes: `A attack [] at B;` and one pair is the end step; one more is the upkeep of B; two more (B first) are the main phase of B.
