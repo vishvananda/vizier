@@ -144,6 +144,122 @@ fn tap_state_decision_resumes_one_draw_and_refuses_unstaged_sequences() {
 }
 
 #[test]
+fn activated_counter_then_optional_tap_state_uses_node_lowering() {
+    for text in [
+        "{2}{U}, {T}: Put a -1/-1 counter on target creature. You may tap or untap that creature.",
+        "{1}: Put a +1/+1 counter on target creature. You may tap or untap that creature.",
+    ] {
+        assert_action("Creature — Wizard", text, &[]);
+    }
+}
+
+#[test]
+fn staged_optional_tap_state_keeps_target_and_decline_paths() {
+    use super::{bindings::Scope, context::Lowering, keyword_action};
+    use oracle_ir_grammar::model::ir;
+    use vizier_rules::{ActionKind, DecisionKind, Operation, ProgramKind, ValueType};
+
+    let mut scope = Scope::default();
+    let target = scope.emitter.target(ValueType::Target);
+    scope.bindings.bind_target(0, 0, target, true);
+    let actor = ir::PlayerSet::One(ir::PlayerRef::AbilityController);
+    let action = ir::KeywordAction::TapOrUntap {
+        object: ir::ObjectRef::Target {
+            slot: ir::TargetSlot(0),
+            index: 0,
+        },
+    };
+    let operation = ir::Operation::Keyword {
+        actor: actor.clone(),
+        action: action.clone(),
+    };
+    keyword_action::lower_staged_optional_tap_state(
+        &mut Lowering::default(),
+        &mut scope,
+        &operation,
+        &actor,
+        &action,
+    )
+    .expect("tap-state action")
+    .expect("supported target");
+    let program = scope.emitter.finish(ProgramKind::Resolution);
+    let [
+        Operation::ConstBool {
+            out: tapped,
+            value: true,
+        },
+        Operation::ConstBool {
+            out: untapped,
+            value: false,
+        },
+        Operation::Select { .. },
+        Operation::Choose {
+            out: first,
+            kind: DecisionKind::Boolean,
+            ..
+        },
+        Operation::If {
+            condition,
+            then_operations,
+            else_operations,
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    else {
+        panic!("unexpected staged program: {:?}", program.operations)
+    };
+    assert_eq!(condition, first);
+    assert!(matches!(then_operations.as_slice(),
+        [Operation::ApplyAction { kind: ActionKind::SetObjectTapped, inputs, .. }]
+        if inputs.as_slice() == [target, *tapped]));
+    assert!(matches!(else_operations.as_slice(),
+        [Operation::Select { .. },
+         Operation::Choose { out: second, kind: DecisionKind::Boolean, .. },
+         Operation::If { condition, then_operations, else_operations }]
+        if condition == second && else_operations.is_empty()
+        && matches!(then_operations.as_slice(),
+            [Operation::ApplyAction { kind: ActionKind::SetObjectTapped, inputs, .. }]
+            if inputs.as_slice() == [target, *untapped])));
+}
+
+#[test]
+fn staged_tap_state_rejects_an_unbound_or_nonpermanent_target() {
+    use super::{bindings::Scope, context::Lowering, keyword_action};
+    use oracle_ir_grammar::model::ir;
+    use vizier_rules::ValueType;
+
+    for permanent in [None, Some(false)] {
+        let mut scope = Scope::default();
+        if let Some(permanent) = permanent {
+            let target = scope.emitter.target(ValueType::Target);
+            scope.bindings.bind_target(0, 0, target, permanent);
+        }
+        let actor = ir::PlayerSet::One(ir::PlayerRef::AbilityController);
+        let action = ir::KeywordAction::TapOrUntap {
+            object: ir::ObjectRef::Target {
+                slot: ir::TargetSlot(0),
+                index: 0,
+            },
+        };
+        let operation = ir::Operation::Keyword {
+            actor: actor.clone(),
+            action: action.clone(),
+        };
+        assert!(
+            keyword_action::lower_staged_optional_tap_state(
+                &mut Lowering::default(),
+                &mut scope,
+                &operation,
+                &actor,
+                &action,
+            )
+            .expect("tap-state action")
+            .is_err()
+        );
+    }
+}
+
+#[test]
 fn mandatory_tap_state_is_refused_because_the_continuation_allows_decline() {
     let audits = super::tests::audit(
         "Instant",

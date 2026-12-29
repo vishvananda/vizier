@@ -24,6 +24,56 @@ fn timed_rules(type_line: &str, text: &str) -> Vec<vizier_content_magic::StaticR
         .collect()
 }
 
+#[test]
+fn event_attacker_power_comparison_keeps_a_timed_live_restriction() {
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let card: crate::CardSource = serde_json::from_value(serde_json::json!({
+        "oracle_id": "b4b5b928-8b98-4f65-9f15-212859874fe4",
+        "name": "Tadeas, Juniper Ascendant", "layout": "normal", "mana_cost": "{2}{G}{W}",
+        "type_line": "Legendary Creature — Human Monk", "power": "1", "toughness": "3",
+        "oracle_text": "Reach\nTadeas has hexproof unless it's attacking.\nWhenever a creature you control with reach attacks, untap it and it can't be blocked by creatures with greater power this combat.\nWhenever one or more creatures you control deal combat damage to a player, draw a card."
+    })).unwrap();
+    let (path, compiled) = grammar.compile_with_path(&card, &rules);
+    assert_eq!(path, CompilePath::Node, "{compiled:?}");
+    let compiled = compiled.unwrap();
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&compiled)).unwrap();
+    let catalog = crate::build_catalog(vec![compiled], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    let program = catalog
+        .programs
+        .iter()
+        .find(|program| {
+            matches!(
+                vizier_content_magic::decode_timed_object_rule(program),
+                Some((
+                    _,
+                    vizier_content_magic::StaticRestriction::CantBeBlockedByGreaterPower
+                ))
+            )
+        })
+        .expect("the captured event subject has a timed restriction");
+    // Neither an unbound attacker nor an unrelated restriction is a valid
+    // encoding of this timed query.
+    let mut forged = (*program).clone();
+    forged.captures.clear();
+    assert!(vizier_content_magic::decode_timed_object_rule(&forged).is_none());
+    let mut forged = (*program).clone();
+    forged.operations.clear();
+    assert!(vizier_content_magic::decode_timed_object_rule(&forged).is_none());
+    assert!(
+        catalog.programs.iter().any(
+            |program| program.operations.iter().any(|operation| matches!(
+                operation,
+                vizier_rules::Operation::ConstDuration {
+                    value: vizier_rules::DurationKind::UntilEndOfCombat,
+                    ..
+                }
+            ))
+        )
+    );
+}
+
 fn refused(type_line: &str, text: &str, capability: NodeCapability) {
     let audits = crate::OracleGrammarCompiler::shared()
         .unwrap()

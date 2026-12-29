@@ -478,8 +478,10 @@ impl ObservedPermanent {
         // Several events whose observers each keep the permanent they saw
         // share the one parameter of the body.
         if !trigger.alternatives.is_empty() {
-            return (announcement.targets.is_empty() && shared_subject(trigger))
-                .then_some(Self::Tapped);
+            return (announcement.targets.is_empty()
+                && (shared_subject(trigger)
+                    || trigger.captures.is_none() && entry_and_face_up(trigger)))
+            .then_some(Self::Tapped);
         }
         if !announcement.targets.is_empty()
             && !targeted_host
@@ -807,6 +809,47 @@ fn shared_subject(trigger: &NodeTrigger) -> bool {
                             || (declaration || spec.event == TriggerEventKind::TurnsFaceUp)
                                 && spec.subject == TriggerSubject::Source))
         })
+}
+
+/// An entry and a face-up event each name one observed permanent. The
+/// entry must capture its successor; the face-up observer keeps its object
+/// directly. They are separate occurrences and need separate subscriptions.
+pub(super) fn entry_and_face_up(trigger: &NodeTrigger) -> bool {
+    use crate::{AbilityZone, TriggerEventKind, TriggerSubject};
+    if trigger.alternatives.len() != 1 {
+        return false;
+    }
+    let valid = |spec: &crate::TriggerSpec| {
+        spec.subject == TriggerSubject::Any
+            && spec.additional_events.is_empty()
+            && spec.observation_condition.is_none()
+            && spec.intervening_condition.is_none()
+    };
+    let entry = |spec: &crate::TriggerSpec| {
+        valid(spec)
+            && spec.event == TriggerEventKind::ZoneChange
+            && spec.from_zone != Some(AbilityZone::Battlefield)
+            && spec.to_zone == Some(AbilityZone::Battlefield)
+            && spec.object_filter.is_some()
+    };
+    let face_up = |spec: &crate::TriggerSpec| {
+        valid(spec)
+            && spec.event == TriggerEventKind::TurnsFaceUp
+            && super::group_trigger::is_described(spec)
+    };
+    let other = &trigger.alternatives[0];
+    (entry(&trigger.spec) && face_up(other)) || (face_up(&trigger.spec) && entry(other))
+}
+
+/// Capture for one member of a validated `entry_and_face_up` pair.
+pub(super) fn entry_and_face_up_capture(
+    spec: &crate::TriggerSpec,
+) -> &'static [crate::TriggerCapture] {
+    if spec.event == crate::TriggerEventKind::ZoneChange {
+        &[crate::TriggerCapture::ZoneChangeSuccessor]
+    } else {
+        &[]
+    }
 }
 
 /// Observe the source as a described permanent, for a body that reads the

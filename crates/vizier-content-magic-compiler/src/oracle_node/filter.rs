@@ -1801,7 +1801,22 @@ fn same_object(
             input: inputs.index(Input::Register(set)),
         });
     }
-    let input = object_input(lowering, scope, inputs.reads.computed, object)?;
+    // A joined observer may retain only the source identity. Do not make
+    // this binding available to filters that inspect its properties or state.
+    let input = if inputs.reads.computed
+        && matches!(object, ir::ObjectRef::Source)
+        && scope.bindings.source == super::bindings::SourceBinding::IdentityOnly
+    {
+        Input::Register(scope.source_identity().ok_or_else(|| {
+            lowering.refuse(
+                "ObjectRef",
+                object,
+                NodeCapability::Engine("the source as an object in this frame"),
+            )
+        })?)
+    } else {
+        object_input(lowering, scope, inputs.reads.computed, object)?
+    };
     Ok(ObjectPredicate::SameObject(inputs.index(input)))
 }
 

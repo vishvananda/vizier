@@ -55,7 +55,8 @@ pub(super) fn lower(
         excluding.as_ref(),
         ir::ObjectSet::One(ir::ObjectRef::Source)
     ) {
-        scope.source_object().ok_or_else(|| {
+        // Exclusion compares identities and never acts on the source.
+        scope.source_identity().ok_or_else(|| {
             lowering.refuse(
                 "ObjectRef",
                 &ir::ObjectRef::Source,

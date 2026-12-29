@@ -349,6 +349,11 @@ pub fn lower_conditional(
     then: &[ir::Ability],
     otherwise: &[ir::Ability],
 ) -> Lowered<NodeAbility> {
+    if let Some(result) =
+        super::replacement::conditional_own_entry(lowering, condition, then, otherwise)
+    {
+        return result;
+    }
     if let Some(node) = combat_characteristic(lowering, condition, then, otherwise) {
         return Ok(node);
     }

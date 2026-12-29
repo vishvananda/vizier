@@ -1977,6 +1977,26 @@ fn lower_optional(
     if let Some(cast) = super::play_cards::lower_optional(lowering, scope, decider, body) {
         return cast;
     }
+    // An activated ability may reach an optional tap-state instruction after
+    // earlier effects have committed. Scalar choices use the existing staged
+    // resolution cursor, which checks the complete program before admission.
+    if scope.extent == Extent::Whole
+        && scope.resolution == Resolution::Activated
+        && scope.final_step
+        && !sole
+        && matches!(decider, ir::PlayerRef::AbilityController)
+        && let [
+            ir::Instruction::Effect {
+                operation: operation @ ir::Operation::Keyword { actor, action },
+                ..
+            },
+        ] = body.instructions.as_slice()
+        && let Some(result) = super::keyword_action::lower_staged_optional_tap_state(
+            lowering, scope, operation, actor, action,
+        )
+    {
+        return result;
+    }
     // A keyword with a built-in decline can start a spell. The frame
     // checks that the combined IR has a supported continuation before
     // accepting the following instruction.

@@ -121,6 +121,53 @@ fn is_reveal_and_shuffle_source(body: &ir::Program) -> bool {
     }
 }
 
+/// A condition around one replacement of the source's own entry. Each fixed
+/// counter addition uses the existing conditional-entry and counter owners.
+/// Other branches and event modifications remain with their ordinary owners.
+pub(super) fn conditional_own_entry(
+    lowering: &mut Lowering,
+    condition: &ir::Condition,
+    then: &[ir::Ability],
+    otherwise: &[ir::Ability],
+) -> Option<Lowered<NodeAbility>> {
+    if !otherwise.is_empty() {
+        return None;
+    }
+    let [
+        ir::Ability::Replacement {
+            active: ir::ReplacementActive::SourceEntering,
+            event:
+                ir::ReplacementEvent::Enter {
+                    objects: ir::ObjectFilter::SameObject(ir::ObjectRef::Source),
+                },
+            body,
+        },
+    ] = then
+    else {
+        return None;
+    };
+    if body.instructions.is_empty()
+        || !body.instructions.iter().all(|instruction| {
+            matches!(
+                modification(instruction),
+                Some(ir::EventChange::AddCounters {
+                    amount: ir::Expr::Constant(amount), ..
+                }) if u32::try_from(*amount).is_ok_and(|amount| amount > 0)
+            )
+        })
+    {
+        return None;
+    }
+    let empty = ir::Program {
+        instructions: Vec::new(),
+    };
+    Some(lowering.field("then", |lowering| {
+        lowering.field("body", |lowering| {
+            entry_condition::lower(lowering, condition, body, &empty)
+        })
+    }))
+}
+
 /// Lower a replacement ability.
 pub fn lower_replacement(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<NodeAbility> {
     let ir::Ability::Replacement {

@@ -2735,3 +2735,111 @@ mod destruction;
 
 #[path = "controller_prevention_tests.rs"]
 mod controller_prevention_tests;
+
+#[test]
+fn conditional_own_entry_counter_parts_keep_condition_and_keyword() {
+    use oracle_ir_grammar::model::ir;
+    let ability: ir::Ability = serde_json::from_str(r#"{"args":{"condition":{"args":{"left":{"args":{"args":{"filter":{"args":[{"args":"Land","kind":"CardType"},{"args":{"args":{"kind":"AbilityController"},"kind":"One"},"kind":"ControlledBy"},{"args":{"kind":"Tapped"},"kind":"Not"}],"kind":"AllOf"},"kind":"Permanent","scope":{"Shared":"Battlefield"}},"kind":"Zone"},"kind":"CountObjects"},"test":{"args":{"comparison":"GreaterOrEqual","value":{"args":5,"kind":"Constant"}},"kind":"Compare"}},"kind":"Compare"},"otherwise":[],"then":[{"args":{"active":"SourceEntering","body":{"instructions":[{"args":{"operation":{"args":{"change":{"AddCounters":{"amount":{"args":2,"kind":"Constant"},"kind":{"PowerToughness":[1,1]}}}},"kind":"ModifyEvent"},"result":4294967295},"kind":"Effect"},{"args":{"operation":{"args":{"change":{"AddCounters":{"amount":{"args":1,"kind":"Constant"},"kind":{"Named":"LifelinkCounter"}}}},"kind":"ModifyEvent"},"result":4294967294},"kind":"Effect"}]},"event":{"Enter":{"objects":{"args":{"kind":"Source"},"kind":"SameObject"}}}},"kind":"Replacement"}]},"kind":"Conditional"}"#).unwrap();
+    let node = super::frame::lower_ability(&mut super::context::Lowering::default(), &ability)
+        .expect("the printed conditional entry must lower");
+    let super::NodeAbility::Group(group) = node else {
+        panic!("expected a group of entry changes");
+    };
+    assert_eq!(group.parts.len(), 2);
+    assert!(group.parts[0].condition.is_some());
+    assert_eq!(group.parts[0].condition, group.parts[1].condition);
+    let super::NodeAbility::Replacement(first) = &group.parts[0].ability else {
+        panic!("first change must be an entry replacement");
+    };
+    let super::NodeAbility::Replacement(second) = &group.parts[1].ability else {
+        panic!("second change must be an entry replacement");
+    };
+    assert_eq!(first.counter_keyword, None);
+    assert_eq!(
+        second.counter_keyword,
+        Some(crate::GrantedKeyword::Lifelink)
+    );
+    assert_eq!(
+        crate::decode_static_operation(&first.program).unwrap(),
+        crate::StaticOperation::EntersWithCounters {
+            counter: crate::CounterKind::PlusOnePlusOne,
+            count: 2
+        }
+    );
+    assert_eq!(
+        crate::decode_static_operation(&second.program).unwrap(),
+        crate::StaticOperation::EntersWithCounters {
+            counter: crate::CounterKind::Lifelink,
+            count: 1
+        }
+    );
+}
+
+#[test]
+fn conditional_own_entry_rejects_other_events_and_nonfixed_changes() {
+    use oracle_ir_grammar::model::ir;
+    let original: serde_json::Value = serde_json::from_str(r#"{"args":{"condition":{"args":{"left":{"args":{"args":{"filter":{"args":[{"args":"Land","kind":"CardType"},{"args":{"args":{"kind":"AbilityController"},"kind":"One"},"kind":"ControlledBy"},{"args":{"kind":"Tapped"},"kind":"Not"}],"kind":"AllOf"},"kind":"Permanent","scope":{"Shared":"Battlefield"}},"kind":"Zone"},"kind":"CountObjects"},"test":{"args":{"comparison":"GreaterOrEqual","value":{"args":5,"kind":"Constant"}},"kind":"Compare"}},"kind":"Compare"},"otherwise":[],"then":[{"args":{"active":"SourceEntering","body":{"instructions":[{"args":{"operation":{"args":{"change":{"AddCounters":{"amount":{"args":2,"kind":"Constant"},"kind":{"PowerToughness":[1,1]}}}},"kind":"ModifyEvent"},"result":4294967295},"kind":"Effect"},{"args":{"operation":{"args":{"change":{"AddCounters":{"amount":{"args":1,"kind":"Constant"},"kind":{"Named":"LifelinkCounter"}}}},"kind":"ModifyEvent"},"result":4294967294},"kind":"Effect"}]},"event":{"Enter":{"objects":{"args":{"kind":"Source"},"kind":"SameObject"}}}},"kind":"Replacement"}]},"kind":"Conditional"}"#).unwrap();
+    for edit in 0..6 {
+        let mut value = original.clone();
+        let replacement = &mut value["args"]["then"][0]["args"];
+        match edit {
+            0 => replacement["active"] = "Battlefield".into(),
+            1 => replacement["event"]["Enter"]["objects"]["args"]["kind"] = "EventSubject".into(),
+            2 => {
+                replacement["body"]["instructions"][0]["args"]["operation"]["args"]["change"]["AddCounters"]
+                    ["amount"] = serde_json::json!({"kind":"CastX","args":{"kind":"Source"}});
+            }
+            3 => {
+                replacement["body"]["instructions"][0]["args"]["operation"]["args"]["change"]["AddCounters"]
+                    ["amount"]["args"] = 0.into();
+            }
+            4 => {
+                replacement["body"]["instructions"][0]["args"]["operation"]["args"]["change"] =
+                    serde_json::json!({"SetTapped":true});
+            }
+            5 => {
+                value["args"]["otherwise"] = value["args"]["then"].clone();
+            }
+            _ => unreachable!(),
+        }
+        let ability: ir::Ability = serde_json::from_value(value).unwrap();
+        let ir::Ability::Conditional {
+            condition,
+            then,
+            otherwise,
+        } = ability
+        else {
+            panic!("expected conditional");
+        };
+        assert!(
+            super::replacement::conditional_own_entry(
+                &mut super::context::Lowering::default(),
+                &condition,
+                &then,
+                &otherwise
+            )
+            .is_none(),
+            "edit {edit}"
+        );
+    }
+}
+
+#[test]
+fn printed_conditional_entry_compiles_through_catalog() {
+    use crate::oracle_node::CompilePath;
+    let source: CardSource = serde_json::from_value(serde_json::json!({
+        "oracle_id":"494f8c29-7626-43ed-b0b8-fb9afd4cd5d3",
+        "name":"Dust Animus", "layout":"normal", "mana_cost":"{1}{W}",
+        "type_line":"Creature — Spirit", "power":"2", "toughness":"3",
+        "oracle_text":"Flying\nIf you control five or more untapped lands, this creature enters with two +1/+1 counters and a lifelink counter on it.\nPlot {1}{W} (You may pay {1}{W} and exile this card from your hand. Cast it as a sorcery on a later turn without paying its mana cost. Plot only as a sorcery.)",
+        "keywords":["Flying", "Plot"]
+    })).unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let (path, result) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(path, CompilePath::Node, "{result:?}");
+    let card = result.unwrap();
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+}

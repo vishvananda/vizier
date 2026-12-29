@@ -27,6 +27,7 @@ pub(super) fn project(engine: &MagicEngine, viewer: PlayerId) -> Option<VisibleV
     let adjustment = super::resolution_evaluation::counter_adjustment::current_kind(cursor);
     let coin_call = super::resolution_evaluation::called_coins::current(cursor).is_some();
     let amounts = super::resolution_evaluation::chooses_amount(engine);
+    let tap_state = staged_optional_tap_state(engine);
     Some(VisibleValueDecision {
         id: cursor.decision,
         revision: cursor.decision_revision,
@@ -58,6 +59,16 @@ pub(super) fn project(engine: &MagicEngine, viewer: PlayerId) -> Option<VisibleV
                     .get(*subtype)
                     .map_or_else(String::new, |entry| entry.external_id.clone()),
                 DecisionValue::Color(color) => format!("{color:?}"),
+                DecisionValue::Bool(value) if tap_state.is_some() => {
+                    match (tap_state.expect("matched tap-state question"), *value) {
+                        (0, true) => "Tap",
+                        (0, false) => "Do not tap",
+                        (1, true) => "Untap",
+                        (1, false) => "Leave unchanged",
+                        _ => unreachable!("only the two validated waits are named"),
+                    }
+                    .to_owned()
+                }
                 DecisionValue::Bool(value) if coin_call => {
                     if *value { "Heads" } else { "Tails" }.to_owned()
                 }
@@ -84,6 +95,118 @@ pub(super) fn project(engine: &MagicEngine, viewer: PlayerId) -> Option<VisibleV
             .collect(),
         candidates: candidates.to_vec(),
     })
+}
+
+/// Recognize the exact generic two-wait optional tap-state tail. Labels are
+/// derived from the verified program and retained staged wait, never a card
+/// identity or an untrusted caller-supplied prompt.
+fn staged_optional_tap_state(engine: &MagicEngine) -> Option<u32> {
+    use vizier_rules::{ActionKind, DecisionKind, Operation, SelectorKind};
+    let evaluation = engine.in_flight.as_ref()?.evaluation.as_ref()?;
+    let (program, _) = engine.pack.verified_program(evaluation.program)?;
+    if vizier_rules::choice_prefix::waiting_positions(program)?.len() != 2 {
+        return None;
+    }
+    let [
+        ..,
+        Operation::ConstBool {
+            out: tapped,
+            value: true,
+        },
+        Operation::ConstBool {
+            out: untapped,
+            value: false,
+        },
+        Operation::Select {
+            out: first_options,
+            selector: SelectorKind::BooleanOptions,
+            inputs: first_inputs,
+            maximum: 2,
+        },
+        Operation::Choose {
+            out: first,
+            player: first_player,
+            options: first_chosen,
+            kind: DecisionKind::Boolean,
+            continuation_slot: first_slot,
+            maximum: 1,
+        },
+        Operation::If {
+            condition: first_condition,
+            then_operations: tap,
+            else_operations: other,
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    else {
+        return None;
+    };
+    let [
+        Operation::ApplyAction {
+            kind: ActionKind::SetObjectTapped,
+            inputs: tap_inputs,
+            continuation_slot: None,
+            item_bound: 1,
+        },
+    ] = tap.as_slice()
+    else {
+        return None;
+    };
+    let [target, tap_value] = tap_inputs.as_slice() else {
+        return None;
+    };
+    let [
+        Operation::Select {
+            out: second_options,
+            selector: SelectorKind::BooleanOptions,
+            inputs: second_inputs,
+            maximum: 2,
+        },
+        Operation::Choose {
+            out: second,
+            player: second_player,
+            options: second_chosen,
+            kind: DecisionKind::Boolean,
+            continuation_slot: second_slot,
+            maximum: 1,
+        },
+        Operation::If {
+            condition: second_condition,
+            then_operations: untap,
+            else_operations: unchanged,
+        },
+    ] = other.as_slice()
+    else {
+        return None;
+    };
+    let [
+        Operation::ApplyAction {
+            kind: ActionKind::SetObjectTapped,
+            inputs: untap_inputs,
+            continuation_slot: None,
+            item_bound: 1,
+        },
+    ] = untap.as_slice()
+    else {
+        return None;
+    };
+    if !first_inputs.is_empty()
+        || !second_inputs.is_empty()
+        || first_options != first_chosen
+        || second_options != second_chosen
+        || first_player != second_player
+        || first == second
+        || first_slot == second_slot
+        || first != first_condition
+        || second != second_condition
+        || tap_value != tapped
+        || untap_inputs.as_slice() != [*target, *untapped]
+        || !unchanged.is_empty()
+    {
+        return None;
+    }
+    let progress = super::resolution_evaluation::resolution_progress(engine)?;
+    (progress.wait < 2).then_some(progress.wait)
 }
 
 pub(super) fn counter_name(id: crate::state::CounterKindId) -> String {

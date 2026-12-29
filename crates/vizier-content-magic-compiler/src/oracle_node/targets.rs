@@ -1279,7 +1279,7 @@ fn ability_kinds(kind: &ir::TargetKind) -> Option<vizier_content_magic::StackKin
 }
 
 /// Whether one target can be a spell or a permanent (rule 115.1).
-fn spell_or_permanent(kind: &ir::TargetKind) -> bool {
+pub(super) fn spell_or_permanent(kind: &ir::TargetKind) -> bool {
     matches!(kind, ir::TargetKind::Object(domain)
     if domain.kind == ir::ObjectKind::Any
         && matches!(
@@ -1390,6 +1390,9 @@ fn announce_single_target(
     if *predicate == TargetSpecPredicate::AnteCard {
         scope.bindings.ante_targets.insert(register);
     }
+    if spell_or_permanent(&target.kind) {
+        scope.bindings.spell_or_permanent_targets.insert(register);
+    }
     if target_domain(target, &ir::ObjectKind::Spell, ir::EventZone::Stack) {
         scope.bindings.spell_targets.insert(register);
     }
@@ -1415,6 +1418,9 @@ fn announce_single_target(
             TargetSpecPredicate::ActivePlayerContinuousCreatureWithoutSubtype(_)
         );
         scope.bindings.first_target_type = single_required_type(predicate);
+        scope.bindings.ordinary_creature_target = minimum == 1
+            && *predicate
+                == TargetSpecPredicate::PermanentTypes(vec![crate::PermanentType::Creature]);
     }
     if *predicate == TargetSpecPredicate::FaceDownCreature {
         scope.bindings.face_down_targets.insert(register);
@@ -1429,6 +1435,19 @@ fn announce_single_target(
     scope.emitter.push(Operation::ValidateTarget {
         target: register,
         target_spec: position,
+    });
+}
+
+/// Bind the one required mixed object target after both kind predicates have
+/// been lowered. Do not infer narrower stack or permanent facts from it.
+pub(super) fn bind_mixed_object(scope: &mut Scope) {
+    let register = scope.emitter.target(ValueType::Target);
+    scope.bindings.bind_target(0, 0, register, false);
+    scope.bindings.spell_or_permanent_targets.insert(register);
+    scope.emitter.require(Capability::TargetValidation);
+    scope.emitter.push(Operation::ValidateTarget {
+        target: register,
+        target_spec: 1,
     });
 }
 

@@ -59,6 +59,31 @@ pub(super) fn lower(
             Some((mode, target, kind(target)?))
         })
         .collect::<Option<Vec<_>>>()?;
+    // A single required spell-or-permanent target is not a mode choice.
+    // Lower both alternatives with the real resolution context, retain each
+    // predicate, and join only if their complete compiled bodies agree.
+    if matches!(frame, Frame::Spell | Frame::Activated { .. })
+        && options.len() == 2
+        && options.iter().any(|(_, _, kind)| *kind == Kind::Spell)
+        && options.iter().any(|(_, _, kind)| *kind == Kind::Permanent)
+        && options
+            .iter()
+            .all(|(_, target, _)| matches!(target.count, ir::Count::Exactly(ir::Expr::Constant(1))))
+        && options.iter().all(|(mode, _, _)| {
+            matches!(
+                mode.body.instructions.first(),
+                Some(ir::Instruction::Effect {
+                    operation: ir::Operation::ChooseValue {
+                        kind: ir::ValueKind::Color,
+                        ..
+                    },
+                    ..
+                })
+            )
+        })
+    {
+        return Some(join_in_frame(lowering, frame, selection, &options, false));
+    }
     Some(join(lowering, frame, selection, &options))
 }
 
@@ -333,6 +358,13 @@ pub(super) fn lower_union(
     program: &ir::Program,
 ) -> Option<Lowered<NodeBody>> {
     let target = targets::single_target(announcement)?;
+    // The scalar mixed-domain binder validates this announcement as a
+    // single target. Splitting it first loses the domain when the body
+    // itself reads that domain (for example, a spell-or-permanent effect).
+    // Leave the full filter to the normal target owner.
+    if targets::spell_or_permanent(&target.kind) {
+        return None;
+    }
     if !matches!(target.kind, ir::TargetKind::Object(_)) {
         return None;
     }
@@ -353,6 +385,43 @@ pub(super) fn lower_union(
     };
     let spell = mode(ir::ObjectDomain::spell(), spell_filter);
     let permanent = mode(ir::ObjectDomain::permanent(), permanent_filter);
+    // One body may require a resolution continuation. Bind the union itself
+    // before lowering the body, rather than treating each kind as a mode.
+    // Each predicate is still independently checked in its own domain.
+    if let Some(body) = lowering.trial(|lowering| {
+        let (spell_domain, spell_predicate, spell_inputs) =
+            predicate(lowering, &spell.announcement.targets[0], Kind::Spell)?;
+        let (permanent_domain, permanent_predicate, permanent_inputs) = predicate(
+            lowering,
+            &permanent.announcement.targets[0],
+            Kind::Permanent,
+        )?;
+        if !spell_inputs.is_empty()
+            && !permanent_inputs.is_empty()
+            && spell_inputs != permanent_inputs
+        {
+            return Err(lowering.refuse(
+                "TargetSpec",
+                target,
+                NodeCapability::Engine("different operands for each kind of one target"),
+            ));
+        }
+        let inputs = if spell_inputs.is_empty() {
+            permanent_inputs
+        } else {
+            spell_inputs
+        };
+        let target_spec = crate::ability_spec::one(TargetSpecPredicate::KindsMatching {
+            kinds: vec![
+                (spell_domain, spell_predicate),
+                (permanent_domain, permanent_predicate),
+            ],
+            inputs,
+        });
+        super::lower_mixed_frame(lowering, frame, announcement, program, &target_spec)
+    }) {
+        return Some(Ok(body));
+    }
     Some(join(
         lowering,
         frame,
@@ -456,9 +525,23 @@ pub(super) fn join<N: serde::Serialize>(
     node: &N,
     options: &[(&ir::Mode, &ir::TargetSpec, Kind)],
 ) -> Lowered<NodeBody> {
+    join_in_frame(lowering, frame, node, options, true)
+}
+
+fn join_in_frame<N: serde::Serialize>(
+    lowering: &mut Lowering,
+    frame: Frame,
+    node: &N,
+    options: &[(&ir::Mode, &ir::TargetSpec, Kind)],
+    modal: bool,
+) -> Lowered<NodeBody> {
     let mut bodies = Vec::with_capacity(options.len());
     for (mode, _, _) in options {
-        bodies.push(lower_mode(lowering, frame, mode, false)?);
+        bodies.push(if modal {
+            lower_mode(lowering, frame, mode, false)?
+        } else {
+            super::lower_mode_in_frame(lowering, frame, mode, false, false)?
+        });
     }
     let mut kinds = Vec::with_capacity(options.len());
     let mut inputs = Vec::new();
@@ -565,3 +648,7 @@ fn predicate(
     };
     Ok((domain, predicate, inputs))
 }
+
+#[cfg(test)]
+#[path = "two_kinds_tests.rs"]
+mod tests;

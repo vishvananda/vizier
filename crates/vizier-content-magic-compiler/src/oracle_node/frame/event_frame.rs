@@ -165,6 +165,23 @@ pub(super) fn frame_by_role(
     let damage_amount = captures::event_amount(trigger, unconditional, announcement);
     Frame::Triggered {
         reads_source: trigger.reads_source,
+        // A joined observer may see the source enter or the object related
+        // to that source die. Both retain the ability source, but the latter
+        // does not make it a live battlefield permanent.
+        identity_source: !single
+            && std::iter::once(spec)
+                .chain(&trigger.alternatives)
+                .all(|event| {
+                    event.subject == TriggerSubject::Source
+                        || event.observation_condition
+                            == Some(crate::TriggerObservationCondition::HauntedCreatureDies)
+                })
+            && std::iter::once(spec)
+                .chain(&trigger.alternatives)
+                .any(|event| {
+                    event.observation_condition
+                        == Some(crate::TriggerObservationCondition::HauntedCreatureDies)
+                }),
         schedule_parent: super::super::delayed::general::Parent::of(trigger),
         step_event: single && spec.event == TriggerEventKind::StepOrPhase,
         beginning_combat: single && unconditional && staged::beginning_combat(trigger),

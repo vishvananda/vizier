@@ -148,6 +148,14 @@ pub(crate) fn nonempty_colors(terms: &ir::ChoiceTerms) -> bool {
         && matches!(terms.count, ir::ChoiceCount::AtLeast(ir::Expr::Constant(1)))
 }
 
+/// The unrestricted five-color domain, with no operands that narrow it.
+fn any_color(options: &[ir::Operand]) -> bool {
+    options.is_empty()
+        || matches!(options,
+            [ir::Operand::Term { family, form, operands }]
+                if family == "ChoosableColor" && form == "AnyColor" && operands.is_empty())
+}
+
 /// Bind the independently lowered public choice inside a player action cost.
 pub(super) fn bind_payment_choice(scope: &mut Scope, operation: &ir::Operation) -> bool {
     if let ir::Operation::ChooseValue {
@@ -202,9 +210,7 @@ pub(super) fn bind(
         && public_controller(choosers, terms)
         && !terms.ordered
         && exactly(terms, 1)
-        && (terms.options.is_empty()
-            || matches!(terms.options.as_slice(),
-            [ir::Operand::Term { family, form, operands }] if family == "ChoosableColor" && form == "AnyColor" && operands.is_empty()))
+        && any_color(&terms.options)
         && let Some(source) = scope.source_counter_choice.take()
     {
         use vizier_rules::{
@@ -278,6 +284,7 @@ pub(super) fn bind(
     if !allowed
         || terms.ordered
         || scope.choice.is_some()
+        || kind == ir::ValueKind::Color && scope.unread_choice.is_some()
         || scope.extent != Extent::Step
         || scope.final_step
         || !scope.emitter.body_is_empty()
@@ -363,9 +370,7 @@ pub(super) fn bind(
         } else if matches!(kind, ir::ValueKind::Color)
             && one
             && scope.resolution != Resolution::Triggered
-            && (options.is_empty()
-                || matches!(options,
-            [ir::Operand::Term { family, form, operands }] if family == "ChoosableColor" && form == "AnyColor" && operands.is_empty()))
+            && any_color(options)
         {
             Choice::Color
         } else if matches!(kind, ir::ValueKind::Color)
@@ -611,14 +616,15 @@ fn target_controller_chooses(
         return None;
     };
     let public = !terms.secret && !terms.unchosen && !terms.random && terms.except.is_empty();
-    let any_color = terms.options.is_empty()
-        || matches!(terms.options.as_slice(),
-            [ir::Operand::Term { family, form, operands }] if family == "ChoosableColor" && form == "AnyColor" && operands.is_empty());
-    (kind == ir::ValueKind::Color && public && any_color && !terms.ordered && exactly(terms, 1))
-        .then(|| scope.bindings.target(0, 0))
-        .flatten()
-        .filter(|target| target.permanent && scope.bindings.single_permanent_target())
-        .map(|target| target.register)
+    (kind == ir::ValueKind::Color
+        && public
+        && any_color(&terms.options)
+        && !terms.ordered
+        && exactly(terms, 1))
+    .then(|| scope.bindings.target(0, 0))
+    .flatten()
+    .filter(|target| target.permanent && scope.bindings.single_permanent_target())
+    .map(|target| target.register)
 }
 
 /// What the engine lacks for a choice that no owner asks.
@@ -746,6 +752,31 @@ pub(super) fn reads_color(change: &ir::Change) -> bool {
             if super::keyword::source_chosen_color(quality))
 }
 
+/// A single announced object whose color can be changed on resolution.
+/// Mixed-domain bindings are admitted only by the target owner after it has
+/// checked both the stack and battlefield predicates.
+fn color_target(scope: &Scope, objects: &ir::ObjectSet) -> bool {
+    if !matches!(
+        objects,
+        ir::ObjectSet::One(ir::ObjectRef::Target {
+            slot: ir::TargetSlot(0),
+            index: 0
+        })
+    ) {
+        return false;
+    }
+    let Some(target) = scope.bindings.single_target() else {
+        return false;
+    };
+    target.permanent
+        || (!scope.bindings.optional_groups.contains(&0)
+            && (scope.bindings.spell_targets.contains(&target.register)
+                || scope
+                    .bindings
+                    .spell_or_permanent_targets
+                    .contains(&target.register)))
+}
+
 /// Whether the ordinary creation takes the open choice. The choice is made as
 /// the effect resolves and before it begins (rule 608.2d), so every recipient
 /// and every change of the ordinary path can read its register. A change of
@@ -778,7 +809,14 @@ pub(super) fn open_for_creation(scope: &mut Scope, effect: &Effect<'_>) -> bool 
                         slot: ir::TargetSlot(0),
                         index: 0
                     })
-                );
+                )
+                || color_target(scope, objects)
+                    && matches!(
+                        effect.changes,
+                        [ir::Change::ChosenColor {
+                            mode: ir::ChangeMode::Set
+                        }]
+                    );
             let deployed = scope.final_step && effect.changes.len() == 1 && (source || target);
             if deployed || !effect.changes.iter().any(reads_color) {
                 return false;
@@ -1021,7 +1059,14 @@ pub(super) fn consume(
             duration,
             [change],
         ) => {
-            let recipient = if target {
+            let recipient = if target
+                || color_target(scope, objects)
+                    && matches!(
+                        change,
+                        Change::ChosenColor {
+                            mode: ChangeMode::Set
+                        }
+                    ) {
                 crate::EffectRecipient::Target
             } else if resolution == Resolution::Activated
                 && unannounced

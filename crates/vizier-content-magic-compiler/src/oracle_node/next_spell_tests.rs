@@ -228,3 +228,55 @@ fn the_spell_of_a_cast_trigger_takes_entry_counters_but_no_cost() {
     // Another event does not name a spell.
     assert!(run(&mut activated(), &subject, &counters).is_err());
 }
+
+#[test]
+fn rebound_grants_are_bound_to_the_cast_spell() {
+    let rebound = grant("Rebound", &json!(null));
+    // A waiting change cannot grant just the cast marker and lose the
+    // delayed trigger. In particular it must retain the hand restriction.
+    let mut waiting = next(&json!({ "kind": "Any" }));
+    waiting["Next"]["from_hand"] = json!(true);
+    assert!(run(&mut activated(), &waiting, &rebound).is_err());
+
+    // Even an exact cast-spell binding remains refused until recipient roots
+    // can retain the cast origin needed by the rebound continuation.
+    let mut resolving_trigger = Scope {
+        resolution: Resolution::Triggered,
+        subject_role: Role::CastSpell,
+        ..Scope::default()
+    };
+    assert!(
+        run(
+            &mut resolving_trigger,
+            &json!({ "One": { "kind": "EventSubject" } }),
+            &rebound,
+        )
+        .is_err()
+    );
+
+    // An unrelated event cannot identify the spell, even after a failed change.
+    let mut unrelated = activated();
+    assert!(
+        run(
+            &mut unrelated,
+            &json!({ "One": { "kind": "EventSubject" } }),
+            &rebound
+        )
+        .is_err()
+    );
+
+    // An existing supported waiting grant remains available.
+    let mut convoke = activated();
+    assert!(
+        run(
+            &mut convoke,
+            &next(&creature()),
+            &grant("Convoke", &json!(null)),
+        )
+        .is_ok()
+    );
+    assert_eq!(
+        changed(&verified(convoke)),
+        (true, vec![SpellChange::GrantAbility(SpellAbility::Convoke)])
+    );
+}

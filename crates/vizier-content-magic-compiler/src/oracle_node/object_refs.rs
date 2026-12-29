@@ -26,6 +26,58 @@ pub(super) fn same(left: &ir::ObjectRef, right: &ir::ObjectRef) -> bool {
     serde_json::to_value(left).ok() == serde_json::to_value(right).ok()
 }
 
+/// Resolve an attachment reached through the sole announced target.
+fn attached_target(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    object: &ir::ObjectRef,
+    attachment: &ir::ObjectRef,
+) -> Lowered<Register> {
+    // A whole-program target has just been validated. Other frames
+    // need a current-incarnation binding: CurrentObject may follow a
+    // successor, while AttachedObject can read last-known information.
+    let ir::ObjectRef::Target { slot, index } = attachment else {
+        return Err(lowering.refuse(
+            "ObjectRef",
+            object,
+            NodeCapability::Engine("attached permanent of this object"),
+        ));
+    };
+    if scope.extent != Extent::Whole
+        || slot.0 != 0
+        || *index != 0
+        || !scope.bindings.single_permanent_target()
+    {
+        return Err(lowering.refuse(
+            "ObjectRef",
+            object,
+            NodeCapability::Engine("attached permanent of one of several targets or after a step"),
+        ));
+    }
+    let target = scope
+        .bindings
+        .target(slot.0, *index)
+        .ok_or_else(|| {
+            let gap = NodeCapability::Engine("a target that this frame does not hold");
+            lowering.refuse("ObjectRef", object, gap)
+        })?
+        .register;
+    scope.emitter.require(Capability::StateQuery);
+    let attachment = scope.emitter.register(ValueType::Object);
+    scope.emitter.push(Operation::Query {
+        out: attachment,
+        kind: vizier_rules::QueryKind::TargetObject,
+        inputs: vec![target],
+    });
+    let host = scope.emitter.register(ValueType::Object);
+    scope.emitter.push(Operation::Query {
+        out: host,
+        kind: vizier_rules::QueryKind::AttachedObject,
+        inputs: vec![attachment],
+    });
+    Ok(as_target(scope, host))
+}
+
 /// The register holding one referenced object.
 pub fn lower_object(
     lowering: &mut Lowering,
@@ -154,51 +206,7 @@ pub fn lower_object(
         ir::ObjectRef::AttachedTo(attachment)
             if matches!(attachment.as_ref(), ir::ObjectRef::Target { .. }) =>
         {
-            // A whole-program target has just been validated. Other frames
-            // need a current-incarnation binding: CurrentObject may follow a
-            // successor, while AttachedObject can read last-known information.
-            let ir::ObjectRef::Target { slot, index } = attachment.as_ref() else {
-                return Err(lowering.refuse(
-                    "ObjectRef",
-                    object,
-                    NodeCapability::Engine("attached permanent of this object"),
-                ));
-            };
-            if scope.extent != Extent::Whole
-                || slot.0 != 0
-                || *index != 0
-                || !scope.bindings.single_permanent_target()
-            {
-                return Err(lowering.refuse(
-                    "ObjectRef",
-                    object,
-                    NodeCapability::Engine(
-                        "attached permanent of one of several targets or after a step",
-                    ),
-                ));
-            }
-            let target = scope
-                .bindings
-                .target(slot.0, *index)
-                .ok_or_else(|| {
-                    let gap = NodeCapability::Engine("a target that this frame does not hold");
-                    lowering.refuse("ObjectRef", object, gap)
-                })?
-                .register;
-            scope.emitter.require(Capability::StateQuery);
-            let attachment = scope.emitter.register(ValueType::Object);
-            scope.emitter.push(Operation::Query {
-                out: attachment,
-                kind: vizier_rules::QueryKind::TargetObject,
-                inputs: vec![target],
-            });
-            let host = scope.emitter.register(ValueType::Object);
-            scope.emitter.push(Operation::Query {
-                out: host,
-                kind: vizier_rules::QueryKind::AttachedObject,
-                inputs: vec![attachment],
-            });
-            Ok(as_target(scope, host))
+            attached_target(lowering, scope, object, attachment)
         }
         // "The chosen creature" of a source that chose one as it entered
         // (rule 607.2d). The source can be known only as it last was.

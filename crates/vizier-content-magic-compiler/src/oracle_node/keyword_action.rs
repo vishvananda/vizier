@@ -226,6 +226,87 @@ pub(super) fn lower_optional_keyword(
     })
 }
 
+/// Lower a later optional tap-state action to the same scalar decisions used
+/// by the staged resolution cursor. Declining both decisions changes nothing.
+/// The program boundary verifies that every wait and its retained operands can
+/// be rebuilt before this instruction is admitted.
+pub(super) fn lower_staged_optional_tap_state(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    actor: &ir::PlayerSet,
+    action: &ir::KeywordAction,
+) -> Option<Lowered<()>> {
+    let ir::KeywordAction::TapOrUntap { object } = action else {
+        return None;
+    };
+    Some((|| {
+        controller_acts(lowering, operation, actor)?;
+        let target = permanent_operand(lowering, scope, object, "tap-state target")?;
+        let player = scope.controller();
+        let tapped = scope.emitter.register(ValueType::Bool);
+        let untapped = scope.emitter.register(ValueType::Bool);
+        scope.emitter.push(Operation::ConstBool {
+            out: tapped,
+            value: true,
+        });
+        scope.emitter.push(Operation::ConstBool {
+            out: untapped,
+            value: false,
+        });
+        let tap = tap_state_answer(scope, player);
+        scope.emitter.open_block();
+        apply(scope, ActionKind::SetObjectTapped, vec![target, tapped], 1);
+        let then_operations = scope.emitter.close_block();
+        scope.emitter.open_block();
+        let untap = tap_state_answer(scope, player);
+        scope.emitter.open_block();
+        apply(
+            scope,
+            ActionKind::SetObjectTapped,
+            vec![target, untapped],
+            1,
+        );
+        let untap_operations = scope.emitter.close_block();
+        scope.emitter.push(Operation::If {
+            condition: untap,
+            then_operations: untap_operations,
+            else_operations: Vec::new(),
+        });
+        let else_operations = scope.emitter.close_block();
+        scope.emitter.push(Operation::If {
+            condition: tap,
+            then_operations,
+            else_operations,
+        });
+        Ok(())
+    })())
+}
+
+fn tap_state_answer(scope: &mut Scope, player: Register) -> Register {
+    use vizier_rules::{DecisionKind, SelectorKind};
+    let options = scope.emitter.register(ValueType::DecisionOptionSet);
+    let answer = scope.emitter.register(ValueType::Bool);
+    let continuation_slot = scope.emitter.continuation();
+    scope.emitter.require(Capability::CandidateSelection);
+    scope.emitter.require(Capability::PlayerDecision);
+    scope.emitter.push(Operation::Select {
+        out: options,
+        selector: SelectorKind::BooleanOptions,
+        inputs: Vec::new(),
+        maximum: 2,
+    });
+    scope.emitter.push(Operation::Choose {
+        out: answer,
+        player,
+        options,
+        kind: DecisionKind::Boolean,
+        continuation_slot,
+        maximum: 1,
+    });
+    answer
+}
+
 /// Rule 702.131a. The resolving event runs the catalog's Ascend
 /// action for the controller before the first live read. Emitting
 /// another action here would perform the check twice.

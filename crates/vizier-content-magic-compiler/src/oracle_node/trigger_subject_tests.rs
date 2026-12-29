@@ -1500,3 +1500,121 @@ fn grouped_token_combat_damage_draw_binds_controller() {
         panic!("triggered ability expected");
     }
 }
+
+fn entry_or_face_up_ability() -> ir::Ability {
+    serde_json::from_str(r#"{"args":{"announcement":{"modes":null,"targets":[]},"body":{"instructions":[{"args":{"operation":{"args":{"placements":[{"amount":{"args":1,"kind":"Constant"},"kind":{"PowerToughness":[1,1]},"recipients":{"args":{"args":{"kind":"EventSubject"},"kind":"One"},"kind":"Objects"},"selection":null}]},"kind":"PutCounters"},"result":4294967295},"kind":"Effect"}]},"event":{"AnyOf":[{"Object":{"event":"TurnsFaceUp","objects":{"args":[{"args":"Detective","kind":"Subtype"},{"args":{"args":{"kind":"AbilityController"},"kind":"One"},"kind":"ControlledBy"}],"kind":"AllOf"}}},{"Player":{"event":"EntersUnderControl","objects":{"args":[{"args":"Detective","kind":"Subtype"},{"args":{"args":{"kind":"AbilityController"},"kind":"One"},"kind":"ControlledBy"}],"kind":"AllOf"},"players":{"kind":"All"}}}]},"intervening_if":null,"limits":{"per_turn":null,"total":null},"resolution_exception":null},"kind":"Triggered"}"#).unwrap()
+}
+
+#[test]
+fn entry_and_face_up_require_two_independent_permanent_observers() {
+    let ability = entry_or_face_up_ability();
+    let ir::Ability::Triggered { event, .. } = &ability else {
+        panic!("trigger")
+    };
+    let trigger = lower_event(&mut Lowering::default(), event).unwrap();
+    assert!(super::super::event_subject::entry_and_face_up(&trigger));
+    for spec in std::iter::once(&trigger.spec).chain(&trigger.alternatives) {
+        let capture = super::super::event_subject::entry_and_face_up_capture(spec);
+        if spec.event == TriggerEventKind::ZoneChange {
+            assert_eq!(capture, &[crate::TriggerCapture::ZoneChangeSuccessor]);
+        } else {
+            assert_eq!(spec.event, TriggerEventKind::TurnsFaceUp);
+            assert!(capture.is_empty());
+        }
+    }
+    let ir::EventSpec::AnyOf(events) = event else {
+        panic!("alternatives")
+    };
+    let reversed = ir::EventSpec::AnyOf(events.iter().cloned().rev().collect());
+    let trigger = lower_event(&mut Lowering::default(), &reversed).unwrap();
+    assert!(super::super::event_subject::entry_and_face_up(&trigger));
+
+    let mut unrelated = serde_json::to_value(&ability).unwrap();
+    unrelated["args"]["event"]["AnyOf"][0] = serde_json::json!({"Player":{
+        "event":"Draws", "players":{"kind":"All"}, "objects":null
+    }});
+    let unrelated: ir::Ability = serde_json::from_value(unrelated).unwrap();
+    assert!(super::super::frame::lower_ability(&mut Lowering::default(), &unrelated).is_err());
+
+    // A third observer, or a source-only face-up observer, does not establish
+    // that every event supplies the described object.
+    let mut third = trigger.clone();
+    third.alternatives.push(third.spec.clone());
+    assert!(!super::super::event_subject::entry_and_face_up(&third));
+    let mut wrong_subject = trigger;
+    if wrong_subject.spec.event == TriggerEventKind::TurnsFaceUp {
+        wrong_subject.spec.subject = TriggerSubject::Source;
+    } else {
+        wrong_subject.alternatives[0].subject = TriggerSubject::Source;
+    }
+    assert!(!super::super::event_subject::entry_and_face_up(
+        &wrong_subject
+    ));
+}
+
+#[test]
+fn pilfered_proof_normal_compilation_keeps_each_event_object_without_targets() {
+    use vizier_rules::{Operation, ValueType};
+    let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+        "oracle_id":"68d3084b-0f4b-44a6-8954-6ebaf1db9269",
+        "name":"Case of the Pilfered Proof", "layout":"case", "mana_cost":"{1}{W}",
+        "type_line":"Enchantment — Case",
+        "oracle_text":"Whenever a Detective you control enters or is turned face up, put a +1/+1 counter on it.\nTo solve — You control three or more Detectives. (If unsolved, solve at the beginning of your end step.)\nSolved — If one or more tokens would be created under your control, those tokens plus a Clue token are created instead. (It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")"
+    })).unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let (path, result) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(path, super::super::CompilePath::Node, "{result:?}");
+    let card = result.unwrap();
+    let find = |event| {
+        card.abilities
+            .iter()
+            .find(|ability| {
+                ability
+                    .spec
+                    .trigger
+                    .as_ref()
+                    .is_some_and(|trigger| trigger.event == event)
+            })
+            .unwrap()
+    };
+    let entry = find(TriggerEventKind::ZoneChange);
+    let face_up = find(TriggerEventKind::TurnsFaceUp);
+    assert_eq!(
+        entry.trigger_captures.as_deref(),
+        Some(&[crate::TriggerCapture::ZoneChangeSuccessor][..])
+    );
+    assert_eq!(face_up.trigger_captures.as_deref(), Some(&[][..]));
+    assert!(entry.spec.targets.is_empty());
+    assert!(face_up.spec.targets.is_empty());
+    assert_eq!(entry.program, face_up.program);
+    let program = &entry.program;
+    assert!(
+        program
+            .parameters
+            .iter()
+            .any(|p| p.value_type == ValueType::Object)
+    );
+    let observed = program
+        .operations
+        .iter()
+        .find_map(|operation| {
+            let Operation::AsTarget { out, input } = operation else {
+                return None;
+            };
+            (program.parameters.contains(input) && input.value_type == ValueType::Object)
+                .then_some(*out)
+        })
+        .expect("the event object is converted for this instruction");
+    assert!(
+        program
+            .operations
+            .iter()
+            .any(|operation| matches!(operation,
+        Operation::ProposeEvent { kind: vizier_rules::ProposalKind::CounterChange, inputs }
+            if inputs.first() == Some(&observed)))
+    );
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+}

@@ -190,6 +190,8 @@ enum Frame {
     /// A triggered ability can refer to the original source.
     Triggered {
         reads_source: bool,
+        /// Only identity comparisons are valid for this joined event.
+        identity_source: bool,
         step_event: bool,
         beginning_combat: bool,
         attack_declaration: bool,
@@ -281,6 +283,11 @@ impl Frame {
     fn source_bindings(self) -> Bindings {
         match self {
             Frame::SourceDeparture { .. } => Bindings::with_departed_source(),
+            Frame::Triggered {
+                reads_source: false,
+                identity_source: true,
+                ..
+            } => Bindings::with_source_identity(),
             Frame::ObservedDeparture
             | Frame::Spell
             | Frame::AuraSuccessor
@@ -2001,6 +2008,18 @@ fn lower_mode(
     mode: &ir::Mode,
     weighted: bool,
 ) -> Lowered<NodeBody> {
+    lower_mode_in_frame(lowering, frame, mode, weighted, true)
+}
+
+/// Implied target alternatives share one resolution, rather than creating
+/// an announced mode. Their bodies must still pass all mode checks.
+fn lower_mode_in_frame(
+    lowering: &mut Lowering,
+    frame: Frame,
+    mode: &ir::Mode,
+    weighted: bool,
+    modal: bool,
+) -> Lowered<NodeBody> {
     if mode.weight != 1 && !weighted {
         return Err(lowering.refuse(
             "Mode",
@@ -2021,7 +2040,14 @@ fn lower_mode(
     });
     let spell = match kinds {
         Some(joined) => joined?,
-        None => lower_frame(lowering, frame, true, false, &mode.announcement, &mode.body)?,
+        None => lower_frame(
+            lowering,
+            frame,
+            modal,
+            false,
+            &mode.announcement,
+            &mode.body,
+        )?,
     };
     // The engine copies a target spell for a mode of a spell only. The copy
     // owner of an ability reads no announced mode.
@@ -2609,6 +2635,30 @@ fn lower_frame(
             whole_spell_form,
             announcement,
             program,
+            None,
+        )
+    })
+}
+
+/// Lower one scalar mixed-domain target with its already checked predicate.
+fn lower_mixed_frame(
+    lowering: &mut Lowering,
+    frame: Frame,
+    announcement: &ir::Announcement,
+    program: &ir::Program,
+    target: &crate::TargetSpec,
+) -> Lowered<NodeBody> {
+    let chosen = super::chosen_pair::rewritten(program);
+    let program = chosen.as_ref().unwrap_or(program);
+    lowering.or_pay_in_program(|lowering| {
+        lower_frame_once(
+            lowering,
+            frame,
+            false,
+            false,
+            announcement,
+            program,
+            Some(target),
         )
     })
 }
@@ -2620,10 +2670,17 @@ fn lower_frame_once(
     whole_spell_form: bool,
     announcement: &ir::Announcement,
     program: &ir::Program,
+    mixed_target: Option<&crate::TargetSpec>,
 ) -> Lowered<NodeBody> {
     let mut scope = frame_scope(lowering, frame, modal);
     scope.whole_spell_form = whole_spell_form;
-    let targets = announce_targets(lowering, &mut scope, announcement, program);
+    let targets = if let Some(target) = mixed_target {
+        scope.bindings.names_members = targets::names_members(program);
+        targets::bind_mixed_object(&mut scope);
+        Ok(vec![target.clone()])
+    } else {
+        announce_targets(lowering, &mut scope, announcement, program)
+    };
     if allows_emblem_creation(frame, modal)
         && let Some(operation) = super::emblem::creation(program)
     {
@@ -2687,7 +2744,7 @@ fn lower_frame_once(
     if let Some(binding) = scope.instruction_library.take() {
         super::search::finish_instruction_library(lowering, &mut scope, program, &binding)?;
     }
-    captures::capture_resolution_source(frame, &mut scope);
+    captures::capture_resolution_source(lowering, frame, &mut scope, program)?;
     let complete = super::reattach::complete(lowering, &scope, program)?
         || ((scope.copy_schedule_complete
             || scope.damage_death_complete

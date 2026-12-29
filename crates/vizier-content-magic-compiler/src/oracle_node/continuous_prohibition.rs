@@ -10,10 +10,13 @@
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use oracle_ir_grammar::model::{ir, mtg_types::SubType};
+use oracle_ir_grammar::model::{
+    ir,
+    mtg_types::{CardType, SubType},
+};
 use vizier_rules::{
     CaptureKind, CaptureSpec, DurationKind, IterationAuthority, Operation, Program, ProgramKind,
-    ProhibitedAct, Register, ValueType,
+    ProhibitedAct, Register, RestrictionKind, ValueType,
 };
 
 use super::{
@@ -165,6 +168,18 @@ pub(super) fn create_block(
     effect: &Effect<'_>,
     blockers: &ir::ObjectFilter,
 ) -> Lowered<()> {
+    // The event object is also the affected attacker. Keep the comparison
+    // live: its power is read when the block is proposed, not at resolution.
+    if event_subject_power_comparison(effect.affected, blockers) {
+        return capture_attacker(lowering, scope, operation, effect, |_| {
+            let mut emitter = crate::oracle_node::emit::Emitter::default();
+            emitter.push(Operation::EmitRestriction {
+                kind: RestrictionKind::CantBeBlockedByGreaterPower,
+                inputs: Vec::new(),
+            });
+            Ok(emitter.finish(ProgramKind::ContinuousContribution))
+        });
+    }
     // A contribution of this owner names one attacker. The live rule keeps
     // the predicate of a described set of attackers beside that of the
     // blockers.
@@ -178,6 +193,45 @@ pub(super) fn create_block(
     capture_attacker(lowering, scope, operation, effect, |lowering| {
         lowering.field("changes", |lowering| contribution(lowering, blockers))
     })
+}
+
+/// This closed restriction is equivalent only when the comparison names
+/// the affected event object, and the blocker filter has no other terms.
+fn event_subject_power_comparison(
+    affected: &ir::EffectSubjects,
+    blockers: &ir::ObjectFilter,
+) -> bool {
+    if !matches!(
+        affected,
+        ir::EffectSubjects::Objects(ir::ObjectSet::One(ir::ObjectRef::EventSubject))
+    ) {
+        return false;
+    }
+    let ir::ObjectFilter::AllOf(parts) = blockers else {
+        return false;
+    };
+    if parts.len() != 2 {
+        return false;
+    }
+    let creature =
+        |part: &ir::ObjectFilter| matches!(part, ir::ObjectFilter::CardType(CardType::Creature));
+    let greater = |part: &ir::ObjectFilter| {
+        matches!(
+            part,
+            ir::ObjectFilter::Property {
+                property: ir::Property::Power,
+                test: ir::NumberTest::Compare {
+                    comparison: ir::Comparison::Greater,
+                    value: ir::Expr::ObjectProperty {
+                        object: ir::ObjectRef::EventSubject,
+                        property: ir::Property::Power,
+                        information: ir::Information::CurrentOrLastKnown,
+                    },
+                },
+            }
+        )
+    };
+    (creature(&parts[0]) && greater(&parts[1])) || (greater(&parts[0]) && creature(&parts[1]))
 }
 
 /// One effect for each attacker that the subject names: the contribution
@@ -270,4 +324,63 @@ pub(in crate::oracle_node) fn capture_attacker(
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod comparison_tests {
+    use super::*;
+
+    fn filter() -> serde_json::Value {
+        serde_json::json!({"kind":"AllOf","args":[
+            {"kind":"CardType","args":"Creature"},
+            {"kind":"Property","args":{"property":"Power","test":{
+                "kind":"Compare","args":{"comparison":"Greater","value":{
+                    "kind":"ObjectProperty","args":{"object":{"kind":"EventSubject"},
+                        "property":"Power","information":"CurrentOrLastKnown"}
+                }}
+            }}}
+        ]})
+    }
+
+    fn admitted(value: serde_json::Value) -> bool {
+        let blockers = serde_json::from_value(value).unwrap();
+        event_subject_power_comparison(
+            &ir::EffectSubjects::Objects(ir::ObjectSet::One(ir::ObjectRef::EventSubject)),
+            &blockers,
+        )
+    }
+
+    #[test]
+    fn comparison_requires_exact_subject_and_no_extra_blocker_qualifiers() {
+        let original = filter();
+        assert!(admitted(original.clone()));
+        let mut swapped = original.clone();
+        swapped["args"].as_array_mut().unwrap().swap(0, 1);
+        assert!(admitted(swapped));
+        for (path, replacement) in [
+            ("comparison", serde_json::json!("GreaterOrEqual")),
+            ("object", serde_json::json!({"kind":"Source"})),
+            ("property", serde_json::json!("Toughness")),
+        ] {
+            let mut changed = original.clone();
+            let args = &mut changed["args"][1]["args"]["test"]["args"];
+            if path == "comparison" {
+                args[path] = replacement;
+            } else {
+                args["value"]["args"][path] = replacement;
+            }
+            assert!(!admitted(changed), "{path}");
+        }
+        let mut extra = original.clone();
+        extra["args"]
+            .as_array_mut()
+            .unwrap()
+            .push(serde_json::json!({"kind":"Attacking"}));
+        assert!(!admitted(extra));
+        let blockers = serde_json::from_value(original).unwrap();
+        assert!(!event_subject_power_comparison(
+            &ir::EffectSubjects::Objects(ir::ObjectSet::One(ir::ObjectRef::Source)),
+            &blockers,
+        ));
+    }
 }

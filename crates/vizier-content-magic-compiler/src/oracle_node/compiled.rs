@@ -300,6 +300,13 @@ fn compiled_node(
             }
             let payment = body.payment.as_deref().cloned();
             let mana_restriction = body.mana_restriction;
+            // The two observers use different recipes for the same object
+            // parameter. Select the recipe for this occurrence, not for the
+            // first event of the printed ability.
+            let observed_entry_and_face_up = body.observed_permanent
+                == Some(super::event_subject::ObservedPermanent::Tapped)
+                && trigger.captures.as_deref() == Some(&[])
+                && super::event_subject::entry_and_face_up(&trigger);
             let NodeTrigger {
                 spec,
                 alternatives,
@@ -312,6 +319,11 @@ fn compiled_node(
             std::iter::once(spec)
                 .chain(alternatives)
                 .map(|spec| {
+                    let event_captures = if observed_entry_and_face_up {
+                        Some(super::event_subject::entry_and_face_up_capture(&spec).to_vec())
+                    } else {
+                        captures.clone()
+                    };
                     let active_zones = event_zones(&spec, zones.as_deref());
                     compiled_body(
                         printed.clone(),
@@ -391,7 +403,7 @@ fn compiled_node(
                             mechanic.clone_into(&mut ability.mechanic_id);
                             ability.display = None;
                         }
-                        ability.trigger_captures.clone_from(&captures);
+                        ability.trigger_captures = event_captures;
                         ability
                             .spec
                             .resolution_mana_spend_restrictions

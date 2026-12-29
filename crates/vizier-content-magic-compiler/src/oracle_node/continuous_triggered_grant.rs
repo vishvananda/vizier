@@ -431,7 +431,7 @@ pub(super) fn check(
 
 /// The spell of a cast trigger. The permanent that it becomes keeps what it
 /// gained on the stack (rule 400.7a), and enters with it (rule 614.12).
-pub(super) fn is_cast_spell(scope: &Scope, object: &ir::ObjectRef) -> bool {
+pub(in crate::oracle_node) fn is_cast_spell(scope: &Scope, object: &ir::ObjectRef) -> bool {
     matches!(
         object,
         ir::ObjectRef::EventSubject | ir::ObjectRef::EventStackObject

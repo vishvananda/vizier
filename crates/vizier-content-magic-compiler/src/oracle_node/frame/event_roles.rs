@@ -604,10 +604,21 @@ pub(super) fn check_event(
         ));
     }
     let captures = trigger.captures.as_deref().unwrap_or_default();
+    let mixed_permanent = body.observed_permanent == Some(ObservedPermanent::Tapped)
+        && trigger.captures.as_deref() == Some(&[])
+        && crate::oracle_node::event_subject::entry_and_face_up(trigger);
     let supplied = |role| {
         std::iter::once(&trigger.spec)
             .chain(&trigger.alternatives)
             .all(|spec| {
+                // The entry observer retains its successor; the face-up
+                // observer retains the described permanent without an
+                // explicit capture. Validate the recipe each event uses.
+                let event_captures = if mixed_permanent {
+                    crate::oracle_node::event_subject::entry_and_face_up_capture(spec)
+                } else {
+                    captures
+                };
                 let damaged_players = matches!(
                     spec.object_filter,
                     Some(
@@ -622,7 +633,7 @@ pub(super) fn check_event(
                         stored_event_values(
                             *event,
                             linked_subject(spec),
-                            captures,
+                            event_captures,
                             damaged_players,
                             crate::oracle_node::group_trigger::is_described(spec),
                         )

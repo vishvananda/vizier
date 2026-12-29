@@ -2420,6 +2420,10 @@ fn player_event_trigger(
 }
 
 #[cfg(test)]
+#[path = "trigger_subject_identity_tests.rs"]
+mod subject_identity_tests;
+
+#[cfg(test)]
 #[path = "trigger_subject_tests.rs"]
 mod subject_tests;
 

@@ -1771,6 +1771,7 @@ pub(super) fn unbound_trigger() -> Frame {
     use super::EventPlayer;
     Frame::Triggered {
         reads_source: false,
+        identity_source: false,
         step_event: false,
         beginning_combat: false,
         attack_declaration: false,
@@ -1959,7 +1960,28 @@ pub(super) fn bind_artifact_upkeep(
     Ok(())
 }
 
-pub(super) fn capture_resolution_source(frame: Frame, scope: &mut Scope) {
+pub(super) fn capture_resolution_source(
+    lowering: &mut Lowering,
+    frame: Frame,
+    scope: &mut Scope,
+    program: &ir::Program,
+) -> Lowered<()> {
+    if scope.bindings.source == super::super::bindings::SourceBinding::IdentityOnly {
+        if let Some(source) = scope.bindings.bound_source_object() {
+            if !scope
+                .emitter
+                .capture_available(super::super::emit::EXPLICIT_SOURCE.tag)
+            {
+                return Err(lowering.refuse(
+                    "Program",
+                    program,
+                    NodeCapability::Binding("source identity capture collision"),
+                ));
+            }
+            scope.emitter.capture_source(source);
+        }
+        return Ok(());
+    }
     // Unmarked object parameters consume objects chosen for costs or
     // observed by the trigger. A source read must retain the ability's
     // own source, including last known information (113.7a and 608.2h).
@@ -1981,7 +2003,7 @@ pub(super) fn capture_resolution_source(frame: Frame, scope: &mut Scope) {
     // place of the source.
     let observes_pair = scope.pair_object.is_some();
     if stores_player && !observes_pair {
-        return;
+        return Ok(());
     }
     if (observes_pair
         || beside_card
@@ -1999,6 +2021,7 @@ pub(super) fn capture_resolution_source(frame: Frame, scope: &mut Scope) {
     {
         scope.emitter.capture_source(source);
     }
+    Ok(())
 }
 
 fn bind_stack_capture(

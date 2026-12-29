@@ -819,6 +819,9 @@ pub struct Scope {
     pub(super) active_chosen_color_count: Option<Register>,
     /// Only the enclosed loop body can read this player's register.
     pub loop_player: Option<(u32, Register)>,
+    /// The visited player binding and the order proof made before entering
+    /// an ordered reveal-walk and move. Neither escapes the visit.
+    pub(super) ordered_reveal_walk: Option<(u32, bool)>,
     /// Only the enclosed body of a loop over objects can read this object's
     /// register.
     pub(super) loop_object: Option<(u32, Register)>,
@@ -1465,6 +1468,16 @@ impl Scope {
         self.bindings.source_object(&mut self.emitter).or(own)
     }
 
+    /// Bind the original source only for an identity comparison. A departure
+    /// frame can compare the old incarnation even though it cannot act on it.
+    pub(super) fn source_identity(&mut self) -> Option<Register> {
+        if self.bindings.source == SourceBinding::IdentityOnly {
+            return Some(self.bindings.identity_parameter(&mut self.emitter));
+        }
+        self.source_object()
+            .or_else(|| self.bindings.source_characteristics(&mut self.emitter))
+    }
+
     /// Bind the source's identity for an information-only action (rule 113.7a).
     pub fn source_information_target(&mut self) -> Option<Register> {
         self.bindings.source_information_target(&mut self.emitter)
@@ -1480,6 +1493,8 @@ pub enum SourceBinding {
     /// The last known characteristics of a departed permanent. This
     /// binding cannot be used as a live effect recipient.
     Departed,
+    /// The resolving ability's source is available only for identity tests.
+    IdentityOnly,
     /// An activated ability's source permanent. The engine supplies it to
     /// a target parameter when the ability announces no targets.
     Available,
@@ -1548,6 +1563,8 @@ pub struct Bindings {
     pub(super) returnable_creatures: BTreeSet<Register>,
     /// Exact permanent type, if the first slot requires just one type.
     pub(super) first_target_type: Option<crate::PermanentType>,
+    /// The unqualified single required target is a creature.
+    pub(super) ordinary_creature_target: bool,
     pub(super) active_player_target: bool,
     /// The body names a target player after the first by its place.
     pub(super) names_members: bool,
@@ -1576,6 +1593,8 @@ pub struct Bindings {
     pub(super) single_target_spell: Option<Register>,
     /// Only these validated targets can be inspected privately.
     pub(super) spell_targets: std::collections::BTreeSet<Register>,
+    /// Targets whose announced domain consists of spells and permanents.
+    pub(super) spell_or_permanent_targets: BTreeSet<Register>,
     /// Targets that are spells or abilities on the stack (rule 115.7).
     pub(super) stack_targets: std::collections::BTreeSet<Register>,
     /// The ones among them that have exactly one target.
@@ -1630,6 +1649,19 @@ impl Bindings {
         }
     }
 
+    pub(super) fn with_source_identity() -> Self {
+        Self {
+            source: SourceBinding::IdentityOnly,
+            ..Self::default()
+        }
+    }
+
+    fn identity_parameter(&mut self, emitter: &mut Emitter) -> Register {
+        *self
+            .source_object
+            .get_or_insert_with(|| emitter.parameter(ValueType::Object))
+    }
+
     pub(super) fn source_departed(&self) -> bool {
         self.source == SourceBinding::Departed
     }
@@ -1647,7 +1679,9 @@ impl Bindings {
     /// it: the engine supplies the source only when no target is announced.
     fn source(&mut self, emitter: &mut Emitter, target_spec: u32) -> Option<Register> {
         match self.source {
-            SourceBinding::Unavailable | SourceBinding::Departed => None,
+            SourceBinding::Unavailable | SourceBinding::Departed | SourceBinding::IdentityOnly => {
+                None
+            }
             SourceBinding::Bound(register) => Some(register),
             SourceBinding::Captured => {
                 let register = emitter.parameter(ValueType::Target);
@@ -1675,7 +1709,10 @@ impl Bindings {
     fn source_information_target(&mut self, emitter: &mut Emitter) -> Option<Register> {
         if matches!(
             self.source,
-            SourceBinding::Unavailable | SourceBinding::Departed | SourceBinding::Captured
+            SourceBinding::Unavailable
+                | SourceBinding::Departed
+                | SourceBinding::IdentityOnly
+                | SourceBinding::Captured
         ) || !self.targets.is_empty()
             || self.has_groups()
         {
@@ -1700,7 +1737,10 @@ impl Bindings {
     /// may be a last-known object (rule 400.7), so the value identifies the
     /// source without validating it as a target.
     pub fn source_object(&mut self, emitter: &mut Emitter) -> Option<Register> {
-        if self.source == SourceBinding::Departed {
+        if matches!(
+            self.source,
+            SourceBinding::Departed | SourceBinding::IdentityOnly
+        ) {
             return None;
         }
         self.source_characteristics(emitter)
@@ -1717,7 +1757,10 @@ impl Bindings {
 
     /// Property queries may use a departed source (rule 608.2h).
     pub(super) fn source_characteristics(&mut self, emitter: &mut Emitter) -> Option<Register> {
-        if matches!(self.source, SourceBinding::Unavailable) {
+        if matches!(
+            self.source,
+            SourceBinding::Unavailable | SourceBinding::IdentityOnly
+        ) {
             return None;
         }
         Some(
