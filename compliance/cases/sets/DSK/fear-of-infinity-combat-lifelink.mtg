@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DSK.fear-of-infinity-combat-lifelink";
+case = "Unblocked Fear deals two damage and gains two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Fear of Infinity"];
+covers = ["702.9", "702.15"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 1, black: 1, colorless: 7 };
+  mana B = { green: 1, colorless: 2 };
+  card oracle "018327d1-a3ba-4912-9c88-f0f0c54a1750" as $card { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+}

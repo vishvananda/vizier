@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DSK.fear-of-infinity-nonenchantment";
+case = "A controlled nonenchantment creature does not trigger Eerie";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Fear of Infinity"];
+covers = ["603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 1, black: 1, colorless: 7 };
+  mana B = { green: 1, colorless: 2 };
+  card oracle "018327d1-a3ba-4912-9c88-f0f0c54a1750" as $card { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $entry { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $entry;
+}

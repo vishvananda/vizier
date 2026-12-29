@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DSK.fear-of-infinity-room-decline";
+case = "Declining the full unlock return leaves Fear in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Fear of Infinity"];
+covers = ["603.2", "709.5i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, green: 2, blue: 1, black: 1, colorless: 7 };
+  mana B = { green: 1, colorless: 2 };
+  card oracle "018327d1-a3ba-4912-9c88-f0f0c54a1750" as $card { owner = A; zone = graveyard; }
+  card oracle "c46a02db-13d6-477f-9da0-822599470168" as $room { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $room choosing { mode_group 1 = [mode 2]; };
+  A choose for $card choice 0 = false;
+  A activate $room ability printed 2;
+  A choose for $card choice 0 = false;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -303,6 +303,50 @@ fn collect_fully_unlocked(
             }
         }
     }
+    // A card in a graveyard is controlled by its owner (CR 108.4a).
+    // Observe only the unlocking player's graveyard: SourceController means
+    // that player's own full unlock, even when an opponent owns a Room.
+    if let Some(graveyard) = query.optional_location(ZoneKind::Graveyard, Some(player)) {
+        for &source in query.objects_in(graveyard) {
+            let Some(object) = query.object(source) else {
+                continue;
+            };
+            if !matches!(object.role, ObjectRole::ZoneCard) || query.owner(source) != Some(player) {
+                continue;
+            }
+            let Some(definition) = super::trigger_reference::card_definition(object) else {
+                continue;
+            };
+            let Some(face) = pack.default_face(definition) else {
+                continue;
+            };
+            for ability in face
+                .abilities
+                .iter()
+                .filter_map(|id| pack.catalog().ability(*id))
+            {
+                if ability
+                    .active_zones
+                    .zones
+                    .contains(&vizier_content_magic::AbilityZone::Graveyard)
+                    && ability.trigger.as_ref().is_some_and(|trigger| {
+                        trigger.observes(vizier_content_magic::TriggerEventKind::RoomFullyUnlocked)
+                            && trigger.controller_scope
+                                == vizier_content_magic::TriggerControllerScope::SourceController
+                    })
+                {
+                    output.push(ObservedTrigger {
+                        address: query.address(),
+                        ability: ability.clone(),
+                        source: ObjectReference::Live(source),
+                        controller: player,
+                        caused_by: event.sequence,
+                        captured: Vec::new(),
+                    });
+                }
+            }
+        }
+    }
     Ok(())
 }
 
