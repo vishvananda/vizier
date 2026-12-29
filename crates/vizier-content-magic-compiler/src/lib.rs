@@ -1116,5 +1116,5 @@ mod compiler_damage_controller_life;
 
 mod compiler_damage_token_creation;
 mod compiler_damage_trigger_attached;
-#[cfg(all(test, feature = "oracle-grammar"))]
+#[cfg(test)]
 mod published_test_sources;

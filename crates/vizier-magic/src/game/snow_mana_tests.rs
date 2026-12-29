@@ -46,7 +46,7 @@ pub(super) fn pack() -> CardPack {
             let stats = if types.contains("Creature") { r#","power":"2","toughness":"4""# } else { "" };
             lines.push(format!(r#"{{"oracle_id":"00000000-0000-4000-8000-{:012}","name":"{name}","layout":"normal","mana_cost":"{cost}","type_line":"{types}","oracle_text":"{text}"{keywords}{stats}}}"#, 80000 + index));
         }
-        let bounce = include_str!("../../../../fixtures/cards/supported-playtest.jsonl").lines()
+        let bounce = crate::game::test_support::supported_source().lines()
             .find(|line| line.contains("\"name\":\"Unsummon\"")).unwrap()
             .replace("\"name\":\"Unsummon\"", "\"name\":\"Return Creature\"")
             .replace("\"mana_cost\":\"{U}\"", "\"mana_cost\":\"{0}\"");

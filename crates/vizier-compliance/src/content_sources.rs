@@ -6,7 +6,7 @@ const CONVERT_FOUNDATION_CARDS: &str =
 // Assemble the canonical Oracle sources for compliance fixtures.
 #[cfg(test)]
 fn base_sources() -> Result<Vec<CardSource>, ComplianceError> {
-    read_base_sources(fixture_base_lines().chain(VERIFIED_CARD_SOURCES.lines()))
+    read_base_sources(fixture_base_lines().chain(supported_source().lines()))
 }
 
 fn fixture_base_lines() -> impl Iterator<Item = &'static str> {

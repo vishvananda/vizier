@@ -1,3 +1,4 @@
+use crate::published_test_sources::supported_source;
 use crate::{
     BasicLandType, CardCastingRestriction, CardDefId, LoadedCardPack, ManaColor, ManaKind,
     ManaSymbol, OracleTextSidecar, ReminderPolicy, RulesTextCache, RulesTextErrorKind,
@@ -10,10 +11,7 @@ use crate::{
     TargetSpecPredicate, compile_json_line, compile_structured_card, default_ruleset,
     ruleset_for_cards,
 };
-const SUPPORTED_SOURCE: &str = include_str!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../fixtures/cards/supported-playtest.jsonl"
-));
+
 #[path = "rules_text_activated_exile_tests.rs"]
 mod activated_exile;
 #[path = "rules_text_combat_prevention_tests.rs"]
@@ -44,7 +42,7 @@ fn supported_cards(names: &[&str]) -> crate::content_parts::LoadedMatchContent {
     let ids = names
         .iter()
         .map(|name| {
-            serde_json::from_str::<CardSource>(source_line(SUPPORTED_SOURCE, name))
+            serde_json::from_str::<CardSource>(source_line(supported_source(), name))
                 .expect("source card")
                 .oracle_id
         })
@@ -179,7 +177,7 @@ fn newly_published_semantic_shapes_render_exactly() {
     let catalog = content.catalog();
     let renderer = RulesTextRenderer::new(catalog, ReminderPolicy::None);
     for name in names {
-        let expected = source_line(SUPPORTED_SOURCE, name);
+        let expected = source_line(supported_source(), name);
         let expected = serde_json::from_str::<CardSource>(expected)
             .expect("source card")
             .oracle_text

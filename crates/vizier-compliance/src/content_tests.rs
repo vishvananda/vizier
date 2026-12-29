@@ -1,6 +1,6 @@
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 
-use super::{VERIFIED_CARD_SOURCES, compile_case_pack, local_card_input, read_base_sources};
+use super::{compile_case_pack, local_card_input, read_base_sources, supported_source};
 use crate::parse_input;
 
 const LOCAL: &str = include_str!(concat!(
@@ -268,7 +268,7 @@ fn generated_unlimited_candidates_use_the_production_compiler() {
     super::targeted_damage_tests::creature_damage_target_domains_are_exact();
     let pack = compile_case_pack(&[]).expect("compile candidates");
 
-    let sources = read_base_sources(VERIFIED_CARD_SOURCES.lines()).expect("published sources");
+    let sources = read_base_sources(supported_source().lines()).expect("published sources");
     let mut expected = sources
         .iter()
         .map(|source| {

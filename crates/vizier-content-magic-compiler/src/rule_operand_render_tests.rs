@@ -101,7 +101,7 @@ fn combat_membership_program_preserves_kind_and_history_selection() {
 
 #[test]
 fn attack_requirement_rendering_preserves_supported_operands_and_rejects_bad_contracts() {
-    let sources = include_str!("../../../fixtures/cards/supported-playtest.jsonl");
+    let sources = crate::published_test_sources::supported_source();
     for name in ["Siren's Call", "Nettling Imp"] {
         let mut source = sources
             .lines()

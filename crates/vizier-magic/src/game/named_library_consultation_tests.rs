@@ -14,7 +14,7 @@ mod bench;
 fn pack() -> CardPack {
     static PACK: OnceLock<CardPack> = OnceLock::new();
     PACK.get_or_init(|| {
-        let source = include_str!("../../../../fixtures/cards/supported-playtest.jsonl")
+        let source = crate::game::test_support::supported_source()
             .lines()
             .filter(|line| {
                 ["Demonic Consultation", "Mountain", "Plains"]

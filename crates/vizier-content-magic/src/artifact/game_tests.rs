@@ -1,9 +1,23 @@
 use super::*;
+
+fn supported_source() -> &'static str {
+    static SOURCE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    SOURCE
+        .get_or_init(|| {
+            std::fs::read_to_string(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../fixtures/cards/supported-playtest.jsonl"
+            ))
+            .expect("read supported playtest fixture")
+        })
+        .as_str()
+}
+
 #[test]
 fn legacy_supported_magic_artifact_preserves_every_byte() {
     let legacy = crate::test_packs::supported();
     let sources = [
-        include_str!("../../../../fixtures/cards/supported-playtest.jsonl"),
+        supported_source(),
         include_str!("../../../../fixtures/cards/dungeons.jsonl"),
         include_str!("../../../../fixtures/cards/undercity.jsonl"),
     ];

@@ -8,7 +8,7 @@ use vizier_core::MatchId;
 
 #[test]
 fn legal_target_queries_keep_order_and_repetition_and_refuse_missing_restrictions() {
-    let cards = include_str!("../../../../fixtures/cards/supported-playtest.jsonl")
+    let cards = crate::game::test_support::supported_source()
         .lines()
         .filter(|line| {
             line.contains("\"name\":\"Mountain\"") || line.contains("\"name\":\"Lightning Bolt\"")

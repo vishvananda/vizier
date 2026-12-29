@@ -868,7 +868,7 @@ fn stack_target_fixtures_compile_with_trigger_and_modes() {
         ("Brokers Confluence", false, true),
     ] {
         let card: crate::CardSource = serde_json::from_str(
-            include_str!("../../../../fixtures/cards/supported-playtest.jsonl")
+            crate::published_test_sources::supported_source()
                 .lines()
                 .find(|s| s.contains(&format!("\"name\":\"{name}\"")))
                 .unwrap(),

@@ -425,7 +425,7 @@ fn entry_values_bound_sixteen_repeated_choices_with_distinct_identities() {
 
 #[test]
 fn copy_artifact_runs_copied_entry_values_and_validates_prepared_snapshot() {
-    let supported = include_str!("../../../../fixtures/cards/supported-playtest.jsonl");
+    let supported = crate::game::test_support::supported_source();
     let source = supported
         .lines()
         .filter(|line| line.contains(COPY) || line.contains(VISE))

@@ -2094,7 +2094,7 @@ fn choices_after_a_cost_or_sacrifice_keep_their_linked_programs() {
     let rules = crate::default_ruleset().unwrap();
     let compiler = crate::OracleGrammarCompiler::shared().unwrap();
     let mut count = 0;
-    for line in include_str!("../../../../fixtures/cards/supported-playtest.jsonl")
+    for line in crate::published_test_sources::supported_source()
         .lines()
         .filter(|line| {
             line.contains("0c2a9131-f3d7-4f71-8bcc-3c169574b2e3")

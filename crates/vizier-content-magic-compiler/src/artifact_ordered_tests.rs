@@ -169,7 +169,7 @@ fn published_snapshot_ordered_link_matches_serial_and_recompiles() {
 
     let snapshot = crate::published_test_sources::snapshot();
     let ruleset = default_ruleset().unwrap();
-    let rows = crate::published_test_sources::SUPPORTED
+    let rows = crate::published_test_sources::supported_source()
         .lines()
         .filter(|line| !line.trim().is_empty())
         .take(3)

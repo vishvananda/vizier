@@ -2531,7 +2531,7 @@ fn payment_and_selection_consumers_build_valid_catalogs() {
         "Erosion",
         "Winter's Chill",
     ] {
-        let line = crate::published_test_sources::SUPPORTED
+        let line = crate::published_test_sources::supported_source()
             .lines()
             .find(|line| serde_json::from_str::<serde_json::Value>(line).unwrap()["name"] == name)
             .unwrap_or_else(|| panic!("{name}"));

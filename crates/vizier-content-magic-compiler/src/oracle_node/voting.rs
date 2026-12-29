@@ -828,7 +828,7 @@ fn public_ballots_and_their_consumers_use_node_programs() {
     let compiler = crate::OracleGrammarCompiler::shared().unwrap();
     let mut refused = Vec::new();
     let mut checked = 0;
-    for line in include_str!("../../../../fixtures/cards/supported-playtest.jsonl")
+    for line in crate::published_test_sources::supported_source()
         .lines()
         .filter(|line| line.contains("each player votes for"))
     {

@@ -3,7 +3,7 @@ use vizier_rules::{DurationKind, Operation, Program, Register, ValueType};
 use crate::{AbilityDefinition, AbilityKind, AbilityTrait, AbilityZone, DefinitionCatalog};
 
 fn catalog() -> DefinitionCatalog {
-    let source = include_str!("../../../fixtures/cards/supported-playtest.jsonl")
+    let source = crate::published_test_sources::supported_source()
         .lines()
         .find(|line| {
             serde_json::from_str::<serde_json::Value>(line).unwrap()["name"] == "Frost Giant"

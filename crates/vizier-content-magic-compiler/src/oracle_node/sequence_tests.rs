@@ -1667,7 +1667,7 @@ fn combat_pairs_and_counted_populate_keep_the_resolution_contract() {
     use vizier_rules::{ActionKind, Operation};
     let compiler = OracleGrammarCompiler::shared().unwrap();
     let rules = default_ruleset().unwrap();
-    let sources = include_str!("../../../../fixtures/cards/supported-playtest.jsonl");
+    let sources = crate::published_test_sources::supported_source();
     for (name, kind) in [
         ("False Orders", ActionKind::ReassignCombatBlocks),
         ("Sorrow's Path", ActionKind::ReassignCombatBlocks),

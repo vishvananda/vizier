@@ -1112,7 +1112,7 @@ mod selected_exile_return_tests {
 
     #[test]
     fn linked_selected_exile_source_and_delayed_capture_are_exact() {
-        let source = include_str!("../../../../fixtures/cards/supported-playtest.jsonl")
+        let source = crate::game::test_support::supported_source()
             .lines()
             .find(|line| line.contains("\"e15504a7-2b67-4185-b916-172145f10b19\""))
             .expect("published Yorion source");

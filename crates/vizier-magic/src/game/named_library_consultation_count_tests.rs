@@ -7,7 +7,7 @@ use crate::game::{MagicCommand, MagicEngine, MagicOutcome, test_support::Driver}
 use crate::state::DecisionValue;
 
 fn pack(count: usize, composed: bool) -> CardPack {
-    let source = include_str!("../../../../fixtures/cards/supported-playtest.jsonl")
+    let source = crate::game::test_support::supported_source()
         .lines()
         .filter(|line| {
             ["Demonic Consultation", "Mountain", "Plains"]

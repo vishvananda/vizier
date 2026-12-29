@@ -12,7 +12,7 @@ fn target_offers_borrow_staged_state_and_rollback_without_history() {
     crate::game::query::power_numeric_target_rejects_noncreatures();
     crate::game::query::power_target_bounds_use_current_power_and_chosen_x();
     crate::game::fight::tests::fight_target_pair_accepts_disjoint_and_typeless_creatures();
-    let cards = include_str!("../../../../fixtures/cards/supported-playtest.jsonl")
+    let cards = crate::game::test_support::supported_source()
         .lines()
         .filter(|line| {
             line.contains("\"name\":\"Mountain\"") || line.contains("\"name\":\"Stone Rain\"")

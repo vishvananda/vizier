@@ -8,7 +8,7 @@ fn pack() -> crate::CardPack {
         "Seraph",
         "Time Elemental",
     ];
-    let fixture = include_str!("../../../../fixtures/cards/supported-playtest.jsonl");
+    let fixture = crate::game::test_support::supported_source();
     let cards = fixture
         .lines()
         .filter(|line| {

@@ -37,6 +37,20 @@ pub(in crate::game) const BOLT: &str = "4457ed35-7c10-48c8-9776-456485fdf070";
 pub(in crate::game) const FOREST: &str = "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6";
 pub(in crate::game) const BEARS: &str = "14c8f55d-d177-4c25-a931-ebeb9e6062a0";
 
+/// Load the supported playtest source once for this test process.
+pub(in crate::game) static SUPPORTED: std::sync::LazyLock<String> =
+    std::sync::LazyLock::new(|| {
+        std::fs::read_to_string(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../fixtures/cards/supported-playtest.jsonl"
+        ))
+        .expect("read supported playtest source")
+    });
+
+pub(in crate::game) fn supported_source() -> &'static str {
+    SUPPORTED.as_str()
+}
+
 /// Share immutable catalog admission; every caller still builds a fresh game.
 pub(in crate::game) fn supported_playtest_pack() -> CardPack {
     crate::bench_boards::pack()

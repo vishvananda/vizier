@@ -186,8 +186,16 @@ const PLANESWALKER_FOUNDATION_CANDIDATES: &str = include_str!(concat!(
     "/../../fixtures/cards/planeswalker-foundation.jsonl"
 ));
 #[cfg(test)]
-const VERIFIED_CARD_SOURCES: &str =
-    include_str!("../../../fixtures/cards/supported-playtest.jsonl");
+pub(crate) fn supported_source() -> &'static str {
+    static SOURCE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    SOURCE.get_or_init(|| {
+        std::fs::read_to_string(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../fixtures/cards/supported-playtest.jsonl"
+        ))
+        .expect("read supported playtest card sources")
+    })
+}
 const WARP_FOUNDATION_CANDIDATES: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../fixtures/cards/warp-foundation.jsonl"

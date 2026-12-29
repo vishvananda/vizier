@@ -2,6 +2,7 @@
 //! either rejects with a reason or builds a root that re-exports it exactly.
 use std::collections::BTreeMap;
 
+use crate::game::test_support::SUPPORTED;
 use crate::recipient::{CURSOR_SCHEMA, ObservationCursor, Position, StreamScope};
 use crate::state::ZoneKind;
 use crate::{
@@ -14,10 +15,6 @@ use vizier_core::{ActorId, ClientCommandId, Hash256, MatchId, PlayerId};
 const UNLIMITED: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../fixtures/cards/unlimited-candidates.jsonl"
-));
-const SUPPORTED: &str = include_str!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../fixtures/cards/supported-playtest.jsonl"
 ));
 const FOREST: &str = "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6";
 const MOUNTAIN: &str = "a3fb7228-e76b-4e96-a40e-20b5fed75685";

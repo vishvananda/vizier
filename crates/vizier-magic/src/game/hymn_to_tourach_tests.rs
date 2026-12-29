@@ -18,7 +18,7 @@ const LOTUS: &str = "5089ec1a-f881-4d55-af14-5d996171203b";
 const FORK: &str = "50c53ae0-51ba-4046-ac74-87c65e688032";
 
 fn pack() -> CardPack {
-    let supported = include_str!("../../../../fixtures/cards/supported-playtest.jsonl");
+    let supported = crate::game::test_support::supported_source();
     let fem = include_str!("../../../../fixtures/cards/sets/FEM/candidates.jsonl");
     let source = [HYMN, LOTUS, FORK]
         .iter()

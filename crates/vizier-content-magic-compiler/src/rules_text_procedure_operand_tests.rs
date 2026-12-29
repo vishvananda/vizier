@@ -30,7 +30,7 @@ fn published_procedure_programs_keep_artifact_bytes() {
 #[cfg(feature = "oracle-grammar")]
 fn assert_sources_rebuild(path: &std::path::Path, pack: &crate::LoadedCardPack) {
     use crate::content_parts::{produce_release, read_release_directory, release_files};
-    let source = crate::published_test_sources::SUPPORTED;
+    let source = crate::published_test_sources::supported_source();
     if path.is_dir() {
         let evidence = crate::draft_evidence(crate::published_test_sources::supported()).unwrap();
         // The link compiles under the default ruleset, as these cards were.
@@ -64,7 +64,7 @@ fn assert_sources_rebuild(path: &std::path::Path, pack: &crate::LoadedCardPack) 
 
 fn raiding_party(renamed: bool) -> DefinitionCatalog {
     let name = "Raiding Party";
-    let line = include_str!("../../../fixtures/cards/supported-playtest.jsonl")
+    let line = crate::published_test_sources::supported_source()
         .lines()
         .find(|line| serde_json::from_str::<serde_json::Value>(line).unwrap()["name"] == name)
         .unwrap();

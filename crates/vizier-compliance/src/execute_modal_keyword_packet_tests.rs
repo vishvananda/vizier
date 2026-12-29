@@ -44,7 +44,7 @@ pub(super) fn verify_packet() {
         .map(|line| serde_json::from_str(line).unwrap())
         .collect::<Vec<vizier_content_magic::CardSource>>();
     oracle.extend(
-        include_str!("../../../fixtures/cards/supported-playtest.jsonl")
+        crate::content::supported_source()
             .lines()
             .map(|line| serde_json::from_str::<vizier_content_magic::CardSource>(line).unwrap())
             .filter(|card| matches!(card.name.as_str(), "Rhox Bodyguard" | "Island" | "Swamp")),

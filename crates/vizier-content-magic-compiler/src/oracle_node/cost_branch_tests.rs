@@ -1110,7 +1110,7 @@ fn prevention_payment_refuses_unbound_target_and_changed_event_or_timing() {
 #[test]
 fn madness_counted_branch_compiles_the_printed_program() {
     use crate::oracle_node::CompilePath;
-    let source = crate::published_test_sources::SUPPORTED
+    let source = crate::published_test_sources::supported_source()
         .lines()
         .find(|line| line.contains("\"a1fc4269-f3e4-4a59-849d-aa1727eef23a\""))
         .unwrap();

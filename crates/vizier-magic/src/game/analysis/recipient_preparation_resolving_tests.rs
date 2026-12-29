@@ -94,10 +94,6 @@ fn difference_fixture(hidden: &str) -> Fixture {
 }
 
 fn difference_pack() -> CardPack {
-    const SOURCE: &str = include_str!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../fixtures/cards/supported-playtest.jsonl"
-    ));
     const NAMES: [&str; 5] = [
         "Transmute Artifact",
         "Sol Ring",
@@ -107,7 +103,7 @@ fn difference_pack() -> CardPack {
     ];
     static PACK: std::sync::OnceLock<CardPack> = std::sync::OnceLock::new();
     PACK.get_or_init(|| {
-        let source = SOURCE
+        let source = crate::game::test_support::supported_source()
             .lines()
             .filter(|line| {
                 let card: serde_json::Value = serde_json::from_str(line).expect("playtest source");
