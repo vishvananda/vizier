@@ -1213,6 +1213,20 @@ counter recipient with `no recent counter recipient`. The singular
 source explicitly. The finding comes from a synthetic fixture.
 [Battalion fixture](../crates/vizier-content-magic-compiler/src/compiler_triggers/battalion/tests.rs).
 
+### Exile the discarded card for Leonardo da Vinci
+
+[Oracle Grammar issue 182](https://github.com/vishvananda/oracle-grammar/issues/182)
+tracks the missing graveyard condition in the second activated ability.
+The 0.36.0 reading identifies the card after the discard. If a replacement
+sends it to exile, the controller cannot pay the cost from the graveyard.
+
+Keep this reading refused. An isolated grammar check restricted the
+payment to one discarded card in the controller's graveyard. Only the
+move selection changed in the ability and the full card. A simple draw
+and discard and Conspiracy Theorist had the same readings. Check the
+published fix with both controls and prove that a replaced discard
+cannot produce the copy before admitting the card.
+
 ## Cross-engine integration preflight
 
 Use the pinned catalog to compare case verdicts and distinguish missing
