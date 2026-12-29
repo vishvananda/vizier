@@ -206,6 +206,13 @@ fn added_loyalty_counters(changes: &[(RulesSource, StaticGenericCostModification
         .fold(0_u32, u32::saturating_add)
 }
 
+/// A candidate alone is a complete answer only for this request shape.
+fn one_unconstrained_required_target(groups: &[super::PendingTargetGroup]) -> bool {
+    matches!(groups, [group]
+        if group.minimum == 1 && group.maximum == 1
+            && group.candidate_partitions.is_empty() && group.relations.is_empty())
+}
+
 impl MagicEngine {
     pub(super) fn has_legal_targeted_cost_reduction(
         &self,
@@ -222,37 +229,58 @@ impl MagicEngine {
         self.static_cost_source_candidates()
             .into_iter()
             .any(|source| {
-                let legal_group = groups
-                    .iter()
-                    .find(|group| group.legal_targets.contains(&super::Target::Object(source)));
-                let Some(group) = legal_group else {
-                    return false;
-                };
-                let choices = StackChoices {
-                    target_groups: vec![TargetGroup {
-                        occurrence: TargetOccurrenceId(u64::from(group.id)),
-                        restriction: TargetSpecId(group.id),
-                        targets: vec![TargetRef::Object(source)],
-                    }],
-                    ..StackChoices::default()
-                };
-                let Ok(source_characteristics) = derive_characteristics_shared(
-                    &self.state,
-                    self.pack.catalog(),
-                    &self.characteristic_rules,
-                    source,
-                ) else {
-                    return false;
-                };
-                source_characteristics
-                    .abilities
-                    .iter()
-                    .filter_map(|ability| self.pack.catalog().ability(*ability))
-                    .flat_map(|ability| ability.programs.continuous.iter())
-                    .filter_map(|program| self.pack.catalog().program(*program))
-                    .filter_map(|program| decode_static_cost_modifier(program).ok())
-                    .any(|modifier| {
-                        let targeted_reduction = match (subject, modifier) {
+                groups.iter().any(|group| {
+                    group.legal_targets.iter().any(|target| {
+                        // Only a single mandatory, unconstrained target is a
+                        // complete selection on its own. Preserve the prior
+                        // source-target probe for every other request.
+                        let complete_single = one_unconstrained_required_target(groups)
+                            && matches!(subject, InFlightSubject::ActivatedAbility(activation)
+                                if self.effective_activated_ability_definition(
+                                    activation.source, activation.ability_ordinal,
+                                ).is_some_and(|ability| ability.traits.contains(&AbilityTrait::Equip)));
+                        if !complete_single && *target != super::Target::Object(source) {
+                            return false;
+                        }
+                        let choices = StackChoices {
+                            target_groups: vec![TargetGroup {
+                                occurrence: TargetOccurrenceId(u64::from(group.id)),
+                                restriction: TargetSpecId(group.id),
+                                targets: vec![super::resolve_targets::target_ref(*target)],
+                            }],
+                            ..StackChoices::default()
+                        };
+                        if *target != super::Target::Object(source) {
+                            let actor = self.in_flight.as_ref()
+                                .filter(|action| action.subject == subject)
+                                .map(|action| action.meta.player)
+                                .or_else(|| self.priority_holder());
+                            let Some(actor) = actor else { return false; };
+                            if !self.flagbearer_target_selection_is_legal(
+                                subject, actor, actor, groups, &choices,
+                            ).unwrap_or(false)
+                                || self.validate_in_flight_choices(subject, actor, &choices).is_err()
+                            {
+                                return false;
+                            }
+                        }
+                        let Ok(source_characteristics) = derive_characteristics_shared(
+                            &self.state,
+                            self.pack.catalog(),
+                            &self.characteristic_rules,
+                            source,
+                        ) else {
+                            return false;
+                        };
+                        source_characteristics
+                            .abilities
+                            .iter()
+                            .filter_map(|ability| self.pack.catalog().ability(*ability))
+                            .flat_map(|ability| ability.programs.continuous.iter())
+                            .filter_map(|program| self.pack.catalog().program(*program))
+                            .filter_map(|program| decode_static_cost_modifier(program).ok())
+                            .any(|modifier| {
+                                let targeted_reduction = match (subject, modifier) {
                             (
                                 InFlightSubject::ActivatedAbility(_),
                                 StaticCostModifier::ActivatedAbility {
@@ -269,8 +297,8 @@ impl MagicEngine {
                                 InFlightSubject::Cast(_) | InFlightSubject::CastBack(_),
                                 StaticCostModifier::SpellTargetReduction { generic },
                             ) => generic > 0,
-                            // The content admits a reduction by targets only
-                            // when its source is the target that it names.
+                            // An announced target can satisfy a filter independently
+                            // of the source of the reduction.
                             (
                                 InFlightSubject::ActivatedAbility(_),
                                 StaticCostModifier::ActivationAdjustment {
@@ -289,24 +317,28 @@ impl MagicEngine {
                             ) => predicate.is_some_and(vizier_content_magic::reads_targets),
                             _ => false,
                         };
-                        // The adjustment names its payer.
-                        let caster =
-                            matches!(modifier, StaticCostModifier::FilteredSpellAdjustment { .. })
+                                // The adjustment names its payer.
+                                let caster = matches!(
+                                    modifier,
+                                    StaticCostModifier::FilteredSpellAdjustment { .. }
+                                )
                                 .then(|| self.cost_caster(subject))
                                 .flatten();
-                        targeted_reduction
-                            && self.cost_modifier_matches(
-                                subject,
-                                &characteristics,
-                                source,
-                                modifier,
-                                caster,
-                                CostModifierChoices {
-                                    selected: &choices,
-                                    targeting: Some(&choices),
-                                },
-                            )
+                                targeted_reduction
+                                    && self.cost_modifier_matches(
+                                        subject,
+                                        &characteristics,
+                                        source,
+                                        modifier,
+                                        caster,
+                                        CostModifierChoices {
+                                            selected: &choices,
+                                            targeting: Some(&choices),
+                                        },
+                                    )
+                            })
                     })
+                })
             })
     }
 
@@ -1538,6 +1570,43 @@ pub(super) fn reduce_generic_cost(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn equip_offer_probe_requires_one_complete_unconstrained_target() {
+        use super::super::{PendingTargetGroup, TargetGroupRelation, TargetGroupRule};
+        let base = PendingTargetGroup {
+            id: 0,
+            minimum: 1,
+            maximum: 1,
+            ordered: false,
+            allow_repeated: false,
+            legal_targets: Vec::new(),
+            candidate_partitions: Vec::new(),
+            relations: Vec::new(),
+        };
+        assert!(super::one_unconstrained_required_target(
+            std::slice::from_ref(&base)
+        ));
+        let mut optional = base.clone();
+        optional.minimum = 0;
+        assert!(!super::one_unconstrained_required_target(&[optional]));
+        let mut multi = base.clone();
+        multi.maximum = 2;
+        assert!(!super::one_unconstrained_required_target(&[multi]));
+        assert!(!super::one_unconstrained_required_target(&[
+            base.clone(),
+            base.clone()
+        ]));
+        let mut partition = base.clone();
+        partition.candidate_partitions.push(Vec::new());
+        assert!(!super::one_unconstrained_required_target(&[partition]));
+        let mut related = base;
+        related.relations.push(TargetGroupRelation {
+            rule: TargetGroupRule::OtherThanGroup(1),
+            members: Vec::new(),
+        });
+        assert!(!super::one_unconstrained_required_target(&[related]));
+    }
+
     use super::reduce_generic_cost;
     use crate::state::{Color, GameInt, ManaRequirement};
 

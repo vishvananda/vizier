@@ -158,8 +158,9 @@ fn emit(
                 return Err(refuse(lowering));
             }
             control = named;
-        } else if matches!(atom, ir::ObjectFilter::SameObject(..)) {
-            // The attached permanent has its own restriction.
+        } else if matches!(atom, ir::ObjectFilter::SameObject(object) if !matches!(object, ir::ObjectRef::Source))
+        {
+            // Attached and other computed sources have their own restrictions.
             return Err(refuse(lowering));
         } else if !matches!(
             atom,
@@ -249,6 +250,26 @@ fn added_loyalty(change: &ir::ActivationCostChange) -> Option<u32> {
     } else {
         None
     }
+}
+
+/// A static rule that changes only activations of its own source. It remains
+/// a separate continuous ability so losing it also loses the modification.
+pub(super) fn own(
+    lowering: &mut Lowering,
+    abilities: &ir::ObjectFilter,
+    change: &ir::ActivationCostChange,
+) -> Lowered<Program> {
+    let mut atoms = all_of(abilities).to_vec();
+    atoms.push(ir::ObjectFilter::AbilityOf(Box::new(
+        ir::ObjectFilter::SameObject(ir::ObjectRef::Source),
+    )));
+    lower(
+        lowering,
+        &ir::PlayerSet::All,
+        &ir::ObjectFilter::AllOf(atoms),
+        change,
+        None,
+    )
 }
 
 /// "Activated abilities of ... cost {N} less to activate" and the increases.

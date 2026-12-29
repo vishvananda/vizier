@@ -24,6 +24,10 @@ use crate::{
     StaticPermanentSelector,
 };
 
+#[path = "static_ability_artifact.rs"]
+mod artifact;
+use artifact::artifact_name;
+
 #[path = "static_contributions.rs"]
 mod composition;
 
@@ -255,6 +259,19 @@ pub fn lower_static(
         let rules = super::library_access::player_rules(lowering, players, changes);
         return super::spell_trigger_grant::link(lowering, ability, rules);
     }
+    if let ir::Ability::Static {
+        kind: ir::StaticKind::Ordinary,
+        affected: ir::EffectSubjects::Objects(ir::ObjectSet::One(ir::ObjectRef::Source)),
+        changes,
+    } = ability
+        && let [ir::Change::Rule(ir::RuleChange::OwnActivationCost { abilities, change })] =
+            changes.as_slice()
+    {
+        let program = super::activation_scope::own(lowering, abilities, change)?;
+        // This is a cost rule, not a layer contribution. Its source
+        // predicate already limits the adjustment to this object's ability.
+        return Ok(super::library_access::restriction(program));
+    }
     if let Some(node) = zone_set::targeting_ban(ability) {
         return Ok(super::NodeAbility::Static(node));
     }
@@ -324,39 +341,6 @@ pub(super) fn lower_paired(
     }
     let changes = lowering.each("changes", changes, lower_change);
     combine(lowering, ability, recipients?, &changes?).map(super::NodeAbility::Static)
-}
-
-/// The registry name of an artifact subtype. None of them gives its
-/// object an ability (rule 205.3g), so a replacement is the name alone.
-fn artifact_name(kind: &oracle_ir_grammar::model::mtg_types::ArtifactType) -> &'static str {
-    use oracle_ir_grammar::model::mtg_types::ArtifactType;
-    match kind {
-        ArtifactType::Attraction => "Attraction",
-        ArtifactType::Blood => "Blood",
-        ArtifactType::Bobblehead => "Bobblehead",
-        ArtifactType::Book => "Book",
-        ArtifactType::Clue => "Clue",
-        ArtifactType::Equipment => "Equipment",
-        ArtifactType::Food => "Food",
-        ArtifactType::Fortification => "Fortification",
-        ArtifactType::Gold => "Gold",
-        ArtifactType::Heartwood => "Heartwood",
-        ArtifactType::Incubator => "Incubator",
-        ArtifactType::Infinity => "Infinity",
-        ArtifactType::Junk => "Junk",
-        ArtifactType::Lander => "Lander",
-        ArtifactType::Map => "Map",
-        ArtifactType::Mutagen => "Mutagen",
-        ArtifactType::Powerstone => "Powerstone",
-        ArtifactType::Spacecraft => "Spacecraft",
-        ArtifactType::Stone => "Stone",
-        ArtifactType::Treasure => "Treasure",
-        ArtifactType::Vehicle => "Vehicle",
-        ArtifactType::Vibranium => "Vibranium",
-        ArtifactType::Communicator => "Communicator",
-        ArtifactType::Nail => "Nail",
-        ArtifactType::Note => "Note",
-    }
 }
 
 /// The power and toughness that the changes of one defining ability state.
