@@ -8,7 +8,7 @@
     "vizier_magic::game::projection::useful_action_tests::mana_abilities_alone_do_not_make_a_priority_window_useful"
   ],
   "schema_version": 1,
-  "selected_test_count": 10987,
+  "selected_test_count": 10995,
   "selected_tests": [
     "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_feature_context_is_refused",
     "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_theory_is_refused",
@@ -152,8 +152,16 @@
     "printed_recipient_roots::graven::printed_entry_source_and_other_creatures_survive_serialized_roots",
     "printed_recipient_roots::graven::printed_haunt_target_and_death_payoff_survive_serialized_roots",
     "printed_recipient_roots::graven::printed_joined_haunt_uses_attributed_shared_clause_in_admitted_pack",
+    "printed_recipient_roots::hatchling::controls::printed_hatchling_blinked_dinosaur_was_not_cast_again",
+    "printed_recipient_roots::hatchling::controls::printed_hatchling_opponent_cannot_use_permission",
+    "printed_recipient_roots::hatchling::controls::printed_hatchling_removed_target_prevents_fight",
+    "printed_recipient_roots::hatchling::printed_hatchling_death_permission_and_optional_fight_from_recipient_roots",
+    "printed_recipient_roots::hatchling::printed_hatchling_permission_expires_at_end_of_turn",
     "printed_recipient_roots::helium::printed_squirter_target_counter_is_rechecked_in_independent_roots",
     "printed_recipient_roots::hexmage::printed_hexmage_sacrifice_and_all_counter_kinds_survive_recipient_roots",
+    "printed_recipient_roots::illusion::negative::printed_illusion_reality_refuses_insufficient_and_wrong_color_mana",
+    "printed_recipient_roots::illusion::negative::printed_illusion_reality_target_removed_before_resolution",
+    "printed_recipient_roots::illusion::printed_illusion_reality_faces_from_native_and_recipient_roots",
     "printed_recipient_roots::imperial_mask::imperial_mask_cast_from_each_serialized_recipient_root_in_a_duel",
     "printed_recipient_roots::imperial_mask::imperial_mask_friendly_and_opposing_player_targets_survive_both_recipient_roots",
     "printed_recipient_roots::knight::printed_qualified_hexproof_and_any_player_guard_survive_recipient_roots",
@@ -10998,7 +11006,7 @@
     "vizier_search::tests::partial_action_sets_and_incomplete_rules_work_are_not_hidden",
     "vizier_search::tests::step_mcts_accepts_game_owned_positions_and_distinct_action_types"
   ],
-  "selected_tests_sha256": "28a62e70892d95518897738ec1e6e6cad4147c5701fe24e88ecbc70c0493ed1e",
+  "selected_tests_sha256": "f821be6e4fc379e889e60bdf5bf65d0546afd3dfe8bf68ea75e9b01100bbae51",
   "separate_lanes": {
     "bot": [
       "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_feature_context_is_refused",
