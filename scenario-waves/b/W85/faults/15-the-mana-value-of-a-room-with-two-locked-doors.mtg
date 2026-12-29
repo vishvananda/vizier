@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w85.the_mana_value_of_a_room_with_two_locked_doors";
+case = "Replenish returns Bottomless Pool // Locker Room with both doors locked, and Ratchet Bomb without a counter destroys it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["709.5", "709.5d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "b9ac4856-5cdb-479f-b0f5-7fa0b232a5ff" as $pool { owner = A; zone = graveyard; }
+  card oracle "523ae937-5535-490d-96ea-07f331b5e5ad" as $replenish { owner = A; zone = hand; }
+  card oracle "255d752a-8251-4e4c-99d6-4a1648de1474" as $bomb { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $replenish;
+  A activate $bomb ability printed 2;
+}

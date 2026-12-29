@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w85.a_manifested_card_with_morph_and_its_mana_cost";
+case = "A manifests Hystrodon with Scroll of Fate and turns it face up for its mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["701.40c", "701.40b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "c15c13d2-8db9-4801-a1f0-f087f2551c92" as $scroll { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17191fa9-e956-4f46-b541-465790125b6b" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $scroll ability printed 1 hold;
+  A pass priority; B pass priority;
+  A choose for $scroll choice 0 = $card;
+  A activate $card ability printed 1;
+}

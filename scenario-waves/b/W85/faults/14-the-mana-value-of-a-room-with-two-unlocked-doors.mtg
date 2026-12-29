@@ -1,0 +1,27 @@
+compliance = 5;
+id = "fault.w85.the_mana_value_of_a_room_with_two_unlocked_doors";
+case = "Bottomless Pool // Locker Room with both doors unlocked has mana value 6 and is no target for Abrupt Decay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["709.4b", "202.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, black: 1, green: 1, colorless: 4 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "b9ac4856-5cdb-479f-b0f5-7fa0b232a5ff" as $pool { owner = A; zone = hand; }
+  card oracle "1c747fe2-289e-492a-a846-aa77707e2dc3" as $decay { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $pool hold choosing { mode_group 1 = [mode 1]; };
+  A pass priority; B pass priority;
+  A choose for $created_ability_1 choice 0 = [];
+  A pass priority; B pass priority;
+  A activate $pool ability printed 4;
+  A cast $decay targeting $pool;
+}
