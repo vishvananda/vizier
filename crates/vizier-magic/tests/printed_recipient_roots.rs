@@ -233,3 +233,9 @@ mod immolation;
 
 #[path = "printed_recipient_roots/created_tokens.rs"]
 mod created_tokens;
+
+#[path = "printed_recipient_roots/tilonalli_summoner.rs"]
+mod tilonalli_summoner;
+
+#[path = "printed_recipient_roots/chandra_captured_exile.rs"]
+mod chandra_captured_exile;

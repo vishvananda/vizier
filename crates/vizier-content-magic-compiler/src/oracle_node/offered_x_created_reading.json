@@ -1,0 +1,219 @@
+{
+  "args": {
+    "announcement": {
+      "modes": null,
+      "targets": []
+    },
+    "body": {
+      "instructions": [
+        {
+          "args": {
+            "operation": {
+              "args": {
+                "cost": {
+                  "parts": [
+                    {
+                      "ManaWithX": {
+                        "mana": [
+                          "X",
+                          {
+                            "Color": "Red"
+                          }
+                        ],
+                        "x": null
+                      }
+                    }
+                  ]
+                },
+                "optional": true,
+                "player": {
+                  "kind": "AbilityController"
+                }
+              },
+              "kind": "PayCost"
+            },
+            "result": 0
+          },
+          "kind": "Effect"
+        },
+        {
+          "args": {
+            "condition": {
+              "args": 0,
+              "kind": "PaymentChosen"
+            },
+            "otherwise": {
+              "instructions": []
+            },
+            "then": {
+              "instructions": [
+                {
+                  "args": {
+                    "operation": {
+                      "args": {
+                        "entry": {
+                          "controller": null,
+                          "counters": [],
+                          "states": [
+                            {
+                              "Attacking": {
+                                "or_planeswalker": false,
+                                "player": null
+                              }
+                            }
+                          ],
+                          "tapped": true
+                        },
+                        "players": {
+                          "args": {
+                            "kind": "AbilityController"
+                          },
+                          "kind": "One"
+                        },
+                        "tokens": [
+                          {
+                            "amount": {
+                              "args": 0,
+                              "kind": "BoundValue"
+                            },
+                            "recipe": {
+                              "Defined": {
+                                "abilities": [],
+                                "abilities_of": null,
+                                "card_types": [
+                                  "Creature"
+                                ],
+                                "chosen_color": false,
+                                "chosen_creature_type": false,
+                                "colors": [
+                                  "Red"
+                                ],
+                                "name": "FromSubtypes",
+                                "power_toughness": [
+                                  {
+                                    "args": 1,
+                                    "kind": "Constant"
+                                  },
+                                  {
+                                    "args": 1,
+                                    "kind": "Constant"
+                                  }
+                                ],
+                                "subtypes": [
+                                  "Elemental"
+                                ],
+                                "supertypes": []
+                              }
+                            },
+                            "words": "CreatingEffect"
+                          }
+                        ]
+                      },
+                      "kind": "CreateTokens"
+                    },
+                    "result": 1
+                  },
+                  "kind": "Effect"
+                },
+                {
+                  "args": {
+                    "operation": {
+                      "args": {
+                        "body": {
+                          "instructions": [
+                            {
+                              "args": {
+                                "condition": {
+                                  "args": {
+                                    "args": {
+                                      "player": {
+                                        "kind": "AbilityController"
+                                      },
+                                      "state": "CitysBlessing"
+                                    },
+                                    "kind": "PlayerState"
+                                  },
+                                  "kind": "Not"
+                                },
+                                "otherwise": {
+                                  "instructions": []
+                                },
+                                "then": {
+                                  "instructions": [
+                                    {
+                                      "args": {
+                                        "operation": {
+                                          "args": {
+                                            "destination": {
+                                              "Exile": {
+                                                "arrival": {
+                                                  "counters": [],
+                                                  "states": []
+                                                },
+                                                "visibility": "FaceUp"
+                                              }
+                                            },
+                                            "objects": {
+                                              "args": 1,
+                                              "kind": "Created"
+                                            },
+                                            "qualifiers": []
+                                          },
+                                          "kind": "Move"
+                                        },
+                                        "result": 4294967295
+                                      },
+                                      "kind": "Effect"
+                                    }
+                                  ]
+                                }
+                              },
+                              "kind": "If"
+                            }
+                          ]
+                        },
+                        "event": {
+                          "Turn": {
+                            "players": {
+                              "kind": "All"
+                            },
+                            "point": "EndStepBegins"
+                          }
+                        },
+                        "expires": null,
+                        "intervening_if": null,
+                        "start": "Immediately"
+                      },
+                      "kind": "CreateDelayedTrigger"
+                    },
+                    "result": 4294967294
+                  },
+                  "kind": "Effect"
+                }
+              ]
+            }
+          },
+          "kind": "If"
+        }
+      ]
+    },
+    "event": {
+      "Object": {
+        "event": "Attacks",
+        "objects": {
+          "args": {
+            "kind": "Source"
+          },
+          "kind": "SameObject"
+        }
+      }
+    },
+    "intervening_if": null,
+    "limits": {
+      "per_turn": null,
+      "total": null
+    },
+    "resolution_exception": null
+  },
+  "kind": "Triggered"
+}

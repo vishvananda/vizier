@@ -335,3 +335,7 @@ pub(super) fn total(scope: &mut Scope, result: u32) -> Option<Register> {
     (scope.joined_payment == Some(result))
         .then(|| receipt::load(scope, GATHERED_AMOUNT_CAPTURE, ValueType::Int))
 }
+
+#[cfg(test)]
+#[path = "offered_x_created_tests.rs"]
+mod offered_x_created_tests;
