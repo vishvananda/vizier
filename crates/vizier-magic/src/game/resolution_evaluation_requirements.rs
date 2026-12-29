@@ -897,48 +897,80 @@ fn can_record(operation: &vizier_rules::Operation, counted: vizier_rules::Histor
 pub(super) fn reads_after_move(program: &Program) -> bool {
     use vizier_rules::{ActionKind, Operation, ProposalKind, SelectorKind};
 
-    fn walk(operations: &[Operation], moved: &mut bool) -> bool {
-        operations.iter().any(|operation| match operation {
-            Operation::Select {
-                selector:
-                    SelectorKind::ObjectsExiledWithObject
-                    | SelectorKind::TopObjectsOfSetInRegion
-                    | SelectorKind::BottomObjectsInRegion
-                    | SelectorKind::TopObjectsThroughMatch
-                    | SelectorKind::TopObjectsThroughManaValue,
-                ..
-            } => *moved,
-            // A card that turns face up gains its characteristics.
-            Operation::ProposeEvent {
-                kind: ProposalKind::ZoneMove,
-                ..
-            }
-            | Operation::ApplyAction {
-                kind: ActionKind::TurnExiledCardsFaceUp,
-                ..
-            } => {
-                *moved = true;
-                false
-            }
-            Operation::If {
-                then_operations,
-                else_operations,
-                ..
-            } => {
-                let mut taken = *moved;
-                let mut other = *moved;
-                let read = walk(then_operations, &mut taken) || walk(else_operations, &mut other);
-                *moved = taken || other;
-                read
-            }
-            Operation::ForEach { operations, .. } | Operation::Simultaneous { operations, .. } => {
-                walk(operations, moved)
-            }
-            _ => false,
-        })
+    #[derive(Default)]
+    struct Summary {
+        reads: bool,
+        moves: bool,
+        reads_after_move: bool,
     }
 
-    walk(&program.operations, &mut false)
+    // Summarize every block once. Besides avoiding exponential work for
+    // nested loops, this records that a later visit may read after an earlier
+    // visit moved even when each visit reads before its own move.
+    fn summarize(operations: &[Operation]) -> Summary {
+        let mut total = Summary::default();
+        for operation in operations {
+            let step = match operation {
+                Operation::Select {
+                    selector:
+                        SelectorKind::ObjectsExiledWithObject
+                        | SelectorKind::TopObjectsOfSetInRegion
+                        | SelectorKind::BottomObjectsInRegion
+                        | SelectorKind::TopObjectsThroughMatch
+                        | SelectorKind::TopObjectsThroughManaValue,
+                    ..
+                } => Summary {
+                    reads: true,
+                    ..Summary::default()
+                },
+                Operation::ProposeEvent {
+                    kind: ProposalKind::ZoneMove,
+                    ..
+                }
+                | Operation::ApplyAction {
+                    kind: ActionKind::TurnExiledCardsFaceUp,
+                    ..
+                } => Summary {
+                    moves: true,
+                    ..Summary::default()
+                },
+                Operation::If {
+                    then_operations,
+                    else_operations,
+                    ..
+                } => {
+                    let yes = summarize(then_operations);
+                    let no = summarize(else_operations);
+                    Summary {
+                        reads: yes.reads || no.reads,
+                        moves: yes.moves || no.moves,
+                        reads_after_move: yes.reads_after_move || no.reads_after_move,
+                    }
+                }
+                Operation::ForEach {
+                    operations,
+                    maximum,
+                    ..
+                } if *maximum > 0 => {
+                    let body = summarize(operations);
+                    Summary {
+                        reads: body.reads,
+                        moves: body.moves,
+                        reads_after_move: body.reads_after_move
+                            || (*maximum > 1 && body.reads && body.moves),
+                    }
+                }
+                Operation::Simultaneous { operations, .. } => summarize(operations),
+                _ => Summary::default(),
+            };
+            total.reads_after_move |= step.reads_after_move || (total.moves && step.reads);
+            total.reads |= step.reads;
+            total.moves |= step.moves;
+        }
+        total
+    }
+
+    summarize(&program.operations).reads_after_move
 }
 
 #[cfg(test)]
@@ -974,5 +1006,72 @@ mod win_tests {
             win.clone()
         ])));
         assert!(!wins_after_effect(&program(vec![win, other])));
+    }
+}
+
+#[cfg(test)]
+mod loop_staging_tests {
+    use super::reads_after_move;
+    use vizier_rules::{
+        CONTINUATION_VERSION, IR_VERSION, IterationAuthority, Operation, Program, ProgramKind,
+        ProposalKind, Register, SelectorKind, ValueType,
+    };
+
+    fn program(operations: Vec<Operation>) -> Program {
+        Program {
+            version: IR_VERSION,
+            continuation_version: CONTINUATION_VERSION,
+            kind: ProgramKind::TriggerResolution,
+            parameters: Vec::new(),
+            captures: Vec::new(),
+            required_capabilities: std::collections::BTreeSet::new(),
+            operations,
+        }
+    }
+
+    fn read_top() -> Operation {
+        Operation::Select {
+            out: Register::new(3, ValueType::ObjectSet),
+            selector: SelectorKind::TopObjectsThroughMatch,
+            inputs: Vec::new(),
+            maximum: 20,
+        }
+    }
+
+    fn move_card() -> Operation {
+        Operation::ProposeEvent {
+            kind: ProposalKind::ZoneMove,
+            inputs: Vec::new(),
+        }
+    }
+
+    fn visits(maximum: u16, operations: Vec<Operation>) -> Operation {
+        Operation::ForEach {
+            collection: Register::new(1, ValueType::PlayerSet),
+            item: Register::new(2, ValueType::Player),
+            maximum,
+            authority: IterationAuthority::FiniteCollection,
+            operations,
+        }
+    }
+
+    #[test]
+    fn later_player_visit_reads_the_library_after_prior_move() {
+        assert!(reads_after_move(&program(vec![visits(
+            3,
+            vec![read_top(), move_card()]
+        )])));
+        assert!(!reads_after_move(&program(vec![visits(
+            1,
+            vec![read_top(), move_card()]
+        )])));
+        assert!(!reads_after_move(&program(vec![visits(
+            3,
+            vec![read_top()]
+        )])));
+        assert!(reads_after_move(&program(vec![visits(
+            1,
+            vec![move_card(), read_top()]
+        )])));
     }
 }

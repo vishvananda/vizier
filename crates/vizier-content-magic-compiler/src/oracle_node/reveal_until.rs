@@ -48,14 +48,24 @@ pub(super) fn lower(
         count,
         at_most: at_most.as_ref(),
     };
-    // A walk for each player of a loop faults in the engine.
-    if scope.loop_player.is_some() {
-        return Err(lowering.refuse(
-            "Operation",
-            operation,
-            NodeCapability::Engine("library walk within a loop"),
-        ));
-    }
+    // Only the ordered visit that proved its own player binding may hold a
+    // walk. Its prefix proof was taken before entering that visit.
+    let visit_order = if let Some((binding, _)) = scope.loop_player {
+        let proof = scope.ordered_reveal_walk.filter(|(proved, _)| {
+            *proved == binding
+                && matches!(walk.library, ir::PlayerRef::Bound(player) if player.0 == binding)
+        });
+        let Some((_, order)) = proof else {
+            return Err(lowering.refuse(
+                "Operation",
+                operation,
+                NodeCapability::Engine("library walk within a loop"),
+            ));
+        };
+        Some(order)
+    } else {
+        None
+    };
     // "Shares a card type with it": the player chooses which of their objects
     // to replace first (rule 608.2c). No decision asks for that order.
     if let Some((binding, _)) = scope.loop_object
@@ -67,7 +77,7 @@ pub(super) fn lower(
             NodeCapability::Engine("order of the objects of one player in a loop"),
         ));
     }
-    if !scan::order_committed(scope, false) {
+    if !visit_order.unwrap_or_else(|| scan::order_committed(scope, false)) {
         return Err(lowering.refuse(
             "Operation",
             operation,

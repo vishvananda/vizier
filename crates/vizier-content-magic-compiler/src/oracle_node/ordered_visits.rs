@@ -11,7 +11,7 @@ use oracle_ir_grammar::model::ir;
 
 use super::bindings::Scope;
 use super::context::{Lowered, Lowering};
-use super::villainous_loop;
+use super::{scan, villainous_loop};
 
 /// The lowering of a loop whose visits are ordered. The result is `None` for
 /// every other body.
@@ -25,14 +25,22 @@ pub(super) fn lower(
 ) -> Option<Lowered<()>> {
     if !(takes_a_shared_card(body)
         || draws_up_to(body, binding)
-        || counts_on_own_new_token(body, binding))
+        || counts_on_own_new_token(body, binding)
+        || walks_then_moves_own_library(body, binding))
     {
         return None;
     }
     // A move of a visit can report its arrival to that visit.
     let named = scope.batch_moves.keys().copied().collect::<BTreeSet<_>>();
+    let walk = walks_then_moves_own_library(body, binding);
+    // Test the real prefix before entering the loop. The open visit itself
+    // makes `repeats` true, but does not invalidate this proof. The engine
+    // cursor commits each visit before a later visit reads its library.
+    let proof = walk.then(|| (binding, scan::order_committed(scope, false)));
+    let outer_walk = std::mem::replace(&mut scope.ordered_reveal_walk, proof);
     let lowered =
         villainous_loop::visits(lowering, scope, instruction, domain, binding, body, true);
+    scope.ordered_reveal_walk = outer_walk;
     scope.batch_moves.retain(|result, _| named.contains(result));
     Some(lowered)
 }
@@ -94,3 +102,45 @@ fn counts_on_own_new_token(body: &ir::Program, binding: u32) -> bool {
             if matches!(&placement.recipients,
                 ir::Recipients::Objects(ir::ObjectSet::Created(set)) if set.0 == created.0))
 }
+
+/// A visit reveals a prefix of that player's library and moves precisely that
+/// observed set to its owners' graveyards, before the next visit starts.
+fn walks_then_moves_own_library(body: &ir::Program, binding: u32) -> bool {
+    let [
+        ir::Instruction::Effect {
+            result: observed,
+            operation:
+                ir::Operation::RevealUntil {
+                    library: ir::PlayerRef::Bound(player),
+                    count: ir::Expr::Constant(1),
+                    at_most: None,
+                    ..
+                },
+        },
+        ir::Instruction::Effect {
+            operation:
+                ir::Operation::Move {
+                    objects:
+                        ir::ObjectSet::InZone {
+                            objects,
+                            zone: ir::EventZone::Library,
+                        },
+                    destination: ir::MovementDestination::OwnersGraveyard(arrival),
+                    qualifiers,
+                },
+            ..
+        },
+    ] = body.instructions.as_slice()
+    else {
+        return false;
+    };
+    player.0 == binding
+        && qualifiers.is_empty()
+        && arrival.counters.is_empty()
+        && arrival.states.is_empty()
+        && matches!(objects.as_ref(), ir::ObjectSet::Observed(result) if result.0 == observed.0)
+}
+
+#[cfg(test)]
+#[path = "ordered_visits_tests.rs"]
+mod tests;
