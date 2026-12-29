@@ -1628,3 +1628,13 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **Sneak Attack and "you may put a card":** `= true;` and then `= $card;`.
 - **Recover, two triggers:** `A choose for $card choice 0 = ordered [1, 2];`, then `true` or `false` for each. A cost that is a card: `= $card;` pays, `A cancel decision;` does not.
 - **Meld and False Orders:** the ability asks for the other card or for the new attacker: `A choose for $source choice 0 = $attacker;`.
+- **Blight, "you may":** `A choose for $card choice 0 = true;`, then `A choose for $card choice 0 = $creature;`.
+- **"For each opponent, choose up to one target":** `choosing { target_group 65538 = [$creature]; }`, or `= [];`.
+- **A copy or a stolen spell that keeps its targets:** `B cancel decision;`. New targets: `B choose for $twincast choice 0 = [$x];`.
+- **Tribute:** `A choose for $card choice 0 = B;`, then `B choose for $card choice 0 = 1;` pays and `= 0;` does not.
+- **Two triggers of the monarch:** `A choose for $created_ability_1 choice 0 = ordered [1, 2];`. The first venture of the initiative: `choice 0 = dungeon "Undercity";`.
+- **A trigger without a source** (monarch, initiative, speed) is `$created_ability_N`. So is a token ability whose token was sacrificed.
+- **Morph and megamorph:** the first activation casts the card face down, the second turns it up: twice `A activate $card ability printed 2;`.
+- **"Untap no more than two":** one line for each permanent, `B choose for $created_emblem_1 choice 0 = $land;`.
+- **Votes:** `A choose for $card choice 0 = 1;` for the first word, `= 2;` for the second, each player in turn order.
+- **An unneeded artifact in the state can hide a fault of the player view.** Leave out every card that the case does not need.
