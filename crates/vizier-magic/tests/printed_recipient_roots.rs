@@ -188,3 +188,6 @@ mod imperial_mask;
 
 #[path = "printed_recipient_roots/book.rs"]
 mod book;
+
+#[path = "printed_recipient_roots/telepathy.rs"]
+mod telepathy;

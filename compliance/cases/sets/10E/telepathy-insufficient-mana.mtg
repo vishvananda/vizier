@@ -1,0 +1,15 @@
+compliance = 5;
+id = "set.10E.telepathy-insufficient-mana";
+case = "Telepathy cannot be cast without blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Telepathy"];
+covers = ["601.2h"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d2e647ac-717f-46e6-baa8-6a793e7bdc32" as $card { owner = A; zone = hand; }
+}
+actions { A cast $card; }

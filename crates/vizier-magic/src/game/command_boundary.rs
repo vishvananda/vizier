@@ -566,6 +566,16 @@ pub(super) fn stage_with_controller_change_watch(
             append_observation_events(transaction, context, event, &mut staged, control_changes)?;
         }
     }
+    // A continuously revealed hand is observed as soon as it becomes public
+    // and whenever a card enters it. Capture the current incarnations before
+    // a later event can remove the visibility rule.
+    while let Some(grant) = crate::game::query::RulesQuery::next_revealed_hand_grant(
+        transaction.state(),
+        context.pack,
+        context.rules,
+    )? {
+        append_observation_events(transaction, context, event, &mut staged, vec![grant])?;
+    }
     if !life_totals.is_empty() {
         observations.extend(crate::game::spectacle::record_losses(
             transaction.state(),

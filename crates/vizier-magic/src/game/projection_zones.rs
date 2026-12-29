@@ -383,149 +383,12 @@ impl MagicEngine {
             })
     }
 
-    /// Whether a static rule reveals `owner`'s hand to every player: their
-    /// own "play with your hand revealed", or any permanent's "players play
-    /// with their hands revealed".
+    /// Whether the current static rules reveal this hand to every player.
     pub(in crate::game) fn hand_revealed_to_all(&self, owner: Option<PlayerId>) -> bool {
-        use vizier_content_magic::StaticRestriction;
-        let Some(owner) = owner else {
-            return false;
-        };
-        self.live_static_restrictions().is_ok_and(|restrictions| {
-            restrictions
-                .iter()
-                .any(|restriction| match restriction.restriction {
-                    StaticRestriction::PlayWithHandRevealed => {
-                        self.controller(restriction.source) == Some(owner)
-                    }
-                    StaticRestriction::PlayersHandsRevealed => true,
-                    StaticRestriction::OpponentsHandsRevealed => self
-                        .controller(restriction.source)
-                        .is_some_and(|controller| controller != owner),
-                    StaticRestriction::IncreaseLifeGain { .. }
-                    | StaticRestriction::MultiplyLifeGain { .. }
-                    | StaticRestriction::OpponentDiscardToBattlefield { .. }
-                    | StaticRestriction::Dredge { .. }
-                    | StaticRestriction::TapPowerBonus { .. }
-                    | StaticRestriction::AdditionalBlockCapacity { .. }
-                    | StaticRestriction::CanBlockAnyNumber
-                    | StaticRestriction::CantAttackUnlessDefenderControlsBasicLand { .. }
-                    | StaticRestriction::CantAttackOwner
-                    | StaticRestriction::CantAttackOwnerOrPlaneswalkers
-                    | StaticRestriction::CantAttackPlayerItAttacked
-                    | StaticRestriction::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast { .. }
-                    | StaticRestriction::CantActivateAbilities
-                    | StaticRestriction::CantBeBlockedExceptByThreeOrMore
-                    | StaticRestriction::CantBeBlockedByMoreThanOne
-                    | StaticRestriction::CantBeBlockedByGreaterPower
-                    | StaticRestriction::MayAssignCombatDamageAsUnblocked
-                    | StaticRestriction::AttackingPlayerChoosesBlocks
-                    | StaticRestriction::DefenderAssignsAttackersDamage
-                    | StaticRestriction::PlayersTopCardsRevealed
-                    | StaticRestriction::AssignCombatDamageUsingToughness
-                | StaticRestriction::CantBeBlockedByLowerPower
-                | StaticRestriction::CantBeBlockedByBlockerPowerAtMost { .. }
-                    | StaticRestriction::GraveyardExile(_)
-                    | StaticRestriction::SplitSecond
-                    | StaticRestriction::TriggerRule
-                    | StaticRestriction::CastOnlyIf
-                    | StaticRestriction::HeldAsCast
-                    | StaticRestriction::FlashIfCondition
-                    | StaticRestriction::CantAttack
-                | StaticRestriction::AttacksEachCombatIfAble
-                    | StaticRestriction::CantBeBlocked
-                    | StaticRestriction::CantBeBlockedUnlessAttackingOwnerOrOwnersPermanent
-                    | StaticRestriction::CantBeBlockedByWalls
-                    | StaticRestriction::BlockableOnlyByWallsOrFlying
-                    | StaticRestriction::ProtectionFromArtifacts
-                    | StaticRestriction::ProtectionFromInstants
-                    | StaticRestriction::CantBeBlockedByPowerAtLeastIfDefenderControlsSnowLand { .. }
-                    | StaticRestriction::CantBlock
-                    | StaticRestriction::CanBlockOnlyFlying
-                    | StaticRestriction::CantBlockAttackerPowerAtLeast { .. }
-                    | StaticRestriction::CantBlockAttackerColorPowerAtLeast { .. }
-                    | StaticRestriction::CantBlockAttackerPowerAtLeastUnlessPaid { .. }
-                    | StaticRestriction::CantAttackUnlessOtherCreaturesAttack { .. }
-                    | StaticRestriction::CantBlockUnlessOtherCreaturesBlock { .. }
-                    | StaticRestriction::DoesNotUntapDuringControllersUntapStep { .. }
-                    | StaticRestriction::MayChooseNotToUntapSource
-                    | StaticRestriction::UntapMaximum { .. }
-                    | StaticRestriction::PlayersSkipUntapSteps
-                    | StaticRestriction::CantPhaseIn
-                    | StaticRestriction::CantPhaseOut
-                    | StaticRestriction::OptionalSkipTurnWhileTapped
-                    | StaticRestriction::RevealFirstDraw { .. }
-                    | StaticRestriction::OptionalSkipDrawDuringDrawStep
-                    | StaticRestriction::SkipDrawDuringDrawStep
-                    | StaticRestriction::OptionalSkipDrawStepGainLife { .. }
-                    | StaticRestriction::ReplaceDrawWithRevealTopCreature
-                    | StaticRestriction::MaximumHandSize { .. }
-                    | StaticRestriction::EffectDiscardMayTopdeck
-                    | StaticRestriction::ControllerDamageKeepsLife
-                    | StaticRestriction::ControllerGainsLifeFromRadiation
-                    | StaticRestriction::ControllerHasHexproof
-                    | StaticRestriction::PlayersHaveHexproof
-                    | StaticRestriction::ControllerIgnoresOpponentsHexproof
-                    | StaticRestriction::ControllerIgnoresOpponentsCreatureHexproof
-                    | StaticRestriction::ControllerHasShroud
-                    | StaticRestriction::ControllerHasProtection(_)
-                    | StaticRestriction::GraveyardCardsCantBeTargeted
-                    | StaticRestriction::KeepsUnspentMana { .. }
-                    | StaticRestriction::UnspentManaBecomes { .. }
-                    | StaticRestriction::AdditionalVote { .. }
-                | StaticRestriction::CantLoseForLifeTotal
-                | StaticRestriction::ControllerPlaneswalkersKeepZeroLoyalty
-                | StaticRestriction::ReplaceGameLossWithBody
-                | StaticRestriction::ReplaceActionWithBody { .. }
-                    | StaticRestriction::PlayersCantGainLife
-                    | StaticRestriction::OpponentsMustChooseFlagbearer
-                    | StaticRestriction::DamageRule(_)
-                    | StaticRestriction::DrawRule(_)
-                    | StaticRestriction::CountRule(_)
-                    | StaticRestriction::DyingSourceToLibrary { .. }
-                    | StaticRestriction::SourceToLibraryShuffled
-                    | StaticRestriction::SourceLeavesBattlefieldExile
-                    | StaticRestriction::RegeneratesWhenDestroyed
-                    | StaticRestriction::CountersReplaceDestruction
-                    | StaticRestriction::RollExtraDie
-                    | StaticRestriction::ReplaceLifeGain { .. }
-                | StaticRestriction::ReplaceLifeGainWithDraw
-                    | StaticRestriction::RedirectUnblockedCombatDamageToSource
-                    | StaticRestriction::DamageInterception { .. }
-                    | StaticRestriction::CantBeBlockedByPermanentTypes { .. }
-                    | StaticRestriction::CantBeBlockedByBlockerPowerAtLeast { .. }
-                    | StaticRestriction::CantBeBlockedByColors { .. }
-                    | StaticRestriction::CantBeBlockedByKeyword { .. }
-                    | StaticRestriction::LandwalkSubtype { .. }
-                    | StaticRestriction::LandwalkLandQuality(_)
-                    | StaticRestriction::SnowLandwalkSubtype { .. }
-                    | StaticRestriction::LandwalkDoesNotApply
-                    | StaticRestriction::CantCastSpellsOrPlayLandsFromOriginalExpansion { .. }
-                    | StaticRestriction::SpellLimitPerTurn { .. }
-                | StaticRestriction::DrawLimitPerTurn { .. }
-                | StaticRestriction::SkipExtraTurns { .. }
-                    | StaticRestriction::PlayersCantPlayLands
-                    | StaticRestriction::LandsCantEnterBattlefield
-                    | StaticRestriction::FlashWithCleanupSacrifice
-                    | StaticRestriction::SpellCantBeCountered
-| StaticRestriction::SpellPaidOnlyWith(_)
-                    | StaticRestriction::ControllerCreatureSpellsCantBeCountered
-                | StaticRestriction::DoubleDamageFromControlledOddManaSources
-                    | StaticRestriction::OpponentsCantCastSpellsDuringControllersTurn
-                    | StaticRestriction::OpponentsCantCastSpellsWithManaValueAtMost { .. }
-                    | StaticRestriction::DescribedBlock { .. }
-                    | StaticRestriction::ByPlayer { .. }
-                    | StaticRestriction::Prohibition { .. }
-                    | StaticRestriction::SpellRule { .. }
-                    | StaticRestriction::CastingAbility(_)
-                    | StaticRestriction::OpponentsPermanentTypesEnterTapped { .. }
-                    | StaticRestriction::PermanentsEnterTapped
-                    | StaticRestriction::PermanentTypesEnterTapped { .. }
-                    | StaticRestriction::RevealedDrawDeniableForLife { .. }
-                    | StaticRestriction::DamageSourceColorOverride { .. }
-                    | StaticRestriction::AuraSacrificeForIndestructible
-                    | StaticRestriction::EnchantedCreatureWouldDieReturnToHand => false,
-                })
+        owner.is_some_and(|owner| {
+            self.rules_query()
+                .hand_revealed_to_all(owner)
+                .unwrap_or(false)
         })
     }
 
@@ -1019,6 +882,226 @@ impl MagicEngine {
                 .collect(),
             reason: *reason,
         })
+    }
+}
+
+impl<'a> crate::game::query::RulesQuery<'a> {
+    /// The shared static visibility decision for both projection and durable
+    /// knowledge. Live restrictions already account for their guards and layers.
+    fn hand_revealed_to_all(self, owner: PlayerId) -> Result<bool, crate::game::EngineFault> {
+        use vizier_content_magic::StaticRestriction;
+        let restrictions = self.live_static_restrictions()?;
+        Ok(restrictions
+            .iter()
+            .any(|restriction| match restriction.restriction {
+                StaticRestriction::PlayWithHandRevealed => restriction.you(self) == Some(owner),
+                StaticRestriction::PlayersHandsRevealed => true,
+                StaticRestriction::OpponentsHandsRevealed => restriction
+                    .you(self)
+                    .is_some_and(|controller| self.players_are_opponents(controller, owner)),
+                StaticRestriction::IncreaseLifeGain { .. }
+                | StaticRestriction::MultiplyLifeGain { .. }
+                | StaticRestriction::OpponentDiscardToBattlefield { .. }
+                | StaticRestriction::Dredge { .. }
+                | StaticRestriction::TapPowerBonus { .. }
+                | StaticRestriction::AdditionalBlockCapacity { .. }
+                | StaticRestriction::CanBlockAnyNumber
+                | StaticRestriction::CantAttackUnlessDefenderControlsBasicLand { .. }
+                | StaticRestriction::CantAttackOwner
+                | StaticRestriction::CantAttackOwnerOrPlaneswalkers
+                | StaticRestriction::CantAttackPlayerItAttacked
+                | StaticRestriction::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast {
+                    ..
+                }
+                | StaticRestriction::CantActivateAbilities
+                | StaticRestriction::CantBeBlockedExceptByThreeOrMore
+                | StaticRestriction::CantBeBlockedByMoreThanOne
+                | StaticRestriction::CantBeBlockedByGreaterPower
+                | StaticRestriction::MayAssignCombatDamageAsUnblocked
+                | StaticRestriction::AttackingPlayerChoosesBlocks
+                | StaticRestriction::DefenderAssignsAttackersDamage
+                | StaticRestriction::PlayersTopCardsRevealed
+                | StaticRestriction::AssignCombatDamageUsingToughness
+                | StaticRestriction::CantBeBlockedByLowerPower
+                | StaticRestriction::CantBeBlockedByBlockerPowerAtMost { .. }
+                | StaticRestriction::GraveyardExile(_)
+                | StaticRestriction::SplitSecond
+                | StaticRestriction::TriggerRule
+                | StaticRestriction::CastOnlyIf
+                | StaticRestriction::HeldAsCast
+                | StaticRestriction::FlashIfCondition
+                | StaticRestriction::CantAttack
+                | StaticRestriction::AttacksEachCombatIfAble
+                | StaticRestriction::CantBeBlocked
+                | StaticRestriction::CantBeBlockedUnlessAttackingOwnerOrOwnersPermanent
+                | StaticRestriction::CantBeBlockedByWalls
+                | StaticRestriction::BlockableOnlyByWallsOrFlying
+                | StaticRestriction::ProtectionFromArtifacts
+                | StaticRestriction::ProtectionFromInstants
+                | StaticRestriction::CantBeBlockedByPowerAtLeastIfDefenderControlsSnowLand {
+                    ..
+                }
+                | StaticRestriction::CantBlock
+                | StaticRestriction::CanBlockOnlyFlying
+                | StaticRestriction::CantBlockAttackerPowerAtLeast { .. }
+                | StaticRestriction::CantBlockAttackerColorPowerAtLeast { .. }
+                | StaticRestriction::CantBlockAttackerPowerAtLeastUnlessPaid { .. }
+                | StaticRestriction::CantAttackUnlessOtherCreaturesAttack { .. }
+                | StaticRestriction::CantBlockUnlessOtherCreaturesBlock { .. }
+                | StaticRestriction::DoesNotUntapDuringControllersUntapStep { .. }
+                | StaticRestriction::MayChooseNotToUntapSource
+                | StaticRestriction::UntapMaximum { .. }
+                | StaticRestriction::PlayersSkipUntapSteps
+                | StaticRestriction::CantPhaseIn
+                | StaticRestriction::CantPhaseOut
+                | StaticRestriction::OptionalSkipTurnWhileTapped
+                | StaticRestriction::RevealFirstDraw { .. }
+                | StaticRestriction::OptionalSkipDrawDuringDrawStep
+                | StaticRestriction::SkipDrawDuringDrawStep
+                | StaticRestriction::OptionalSkipDrawStepGainLife { .. }
+                | StaticRestriction::ReplaceDrawWithRevealTopCreature
+                | StaticRestriction::MaximumHandSize { .. }
+                | StaticRestriction::EffectDiscardMayTopdeck
+                | StaticRestriction::ControllerDamageKeepsLife
+                | StaticRestriction::ControllerGainsLifeFromRadiation
+                | StaticRestriction::ControllerHasHexproof
+                | StaticRestriction::PlayersHaveHexproof
+                | StaticRestriction::ControllerIgnoresOpponentsHexproof
+                | StaticRestriction::ControllerIgnoresOpponentsCreatureHexproof
+                | StaticRestriction::ControllerHasShroud
+                | StaticRestriction::ControllerHasProtection(_)
+                | StaticRestriction::GraveyardCardsCantBeTargeted
+                | StaticRestriction::KeepsUnspentMana { .. }
+                | StaticRestriction::UnspentManaBecomes { .. }
+                | StaticRestriction::AdditionalVote { .. }
+                | StaticRestriction::CantLoseForLifeTotal
+                | StaticRestriction::ControllerPlaneswalkersKeepZeroLoyalty
+                | StaticRestriction::ReplaceGameLossWithBody
+                | StaticRestriction::ReplaceActionWithBody { .. }
+                | StaticRestriction::PlayersCantGainLife
+                | StaticRestriction::OpponentsMustChooseFlagbearer
+                | StaticRestriction::DamageRule(_)
+                | StaticRestriction::DrawRule(_)
+                | StaticRestriction::CountRule(_)
+                | StaticRestriction::DyingSourceToLibrary { .. }
+                | StaticRestriction::SourceToLibraryShuffled
+                | StaticRestriction::SourceLeavesBattlefieldExile
+                | StaticRestriction::RegeneratesWhenDestroyed
+                | StaticRestriction::CountersReplaceDestruction
+                | StaticRestriction::RollExtraDie
+                | StaticRestriction::ReplaceLifeGain { .. }
+                | StaticRestriction::ReplaceLifeGainWithDraw
+                | StaticRestriction::RedirectUnblockedCombatDamageToSource
+                | StaticRestriction::DamageInterception { .. }
+                | StaticRestriction::CantBeBlockedByPermanentTypes { .. }
+                | StaticRestriction::CantBeBlockedByBlockerPowerAtLeast { .. }
+                | StaticRestriction::CantBeBlockedByColors { .. }
+                | StaticRestriction::CantBeBlockedByKeyword { .. }
+                | StaticRestriction::LandwalkSubtype { .. }
+                | StaticRestriction::LandwalkLandQuality(_)
+                | StaticRestriction::SnowLandwalkSubtype { .. }
+                | StaticRestriction::LandwalkDoesNotApply
+                | StaticRestriction::CantCastSpellsOrPlayLandsFromOriginalExpansion { .. }
+                | StaticRestriction::SpellLimitPerTurn { .. }
+                | StaticRestriction::DrawLimitPerTurn { .. }
+                | StaticRestriction::SkipExtraTurns { .. }
+                | StaticRestriction::PlayersCantPlayLands
+                | StaticRestriction::LandsCantEnterBattlefield
+                | StaticRestriction::FlashWithCleanupSacrifice
+                | StaticRestriction::SpellCantBeCountered
+                | StaticRestriction::SpellPaidOnlyWith(_)
+                | StaticRestriction::ControllerCreatureSpellsCantBeCountered
+                | StaticRestriction::DoubleDamageFromControlledOddManaSources
+                | StaticRestriction::OpponentsCantCastSpellsDuringControllersTurn
+                | StaticRestriction::OpponentsCantCastSpellsWithManaValueAtMost { .. }
+                | StaticRestriction::DescribedBlock { .. }
+                | StaticRestriction::ByPlayer { .. }
+                | StaticRestriction::Prohibition { .. }
+                | StaticRestriction::SpellRule { .. }
+                | StaticRestriction::CastingAbility(_)
+                | StaticRestriction::OpponentsPermanentTypesEnterTapped { .. }
+                | StaticRestriction::PermanentsEnterTapped
+                | StaticRestriction::PermanentTypesEnterTapped { .. }
+                | StaticRestriction::RevealedDrawDeniableForLife { .. }
+                | StaticRestriction::DamageSourceColorOverride { .. }
+                | StaticRestriction::AuraSacrificeForIndestructible
+                | StaticRestriction::EnchantedCreatureWouldDieReturnToHand => false,
+            }))
+    }
+
+    /// Record one viewer's previously unrecorded observations of a hand that
+    /// is currently public. Grants are tied to the existing object incarnation;
+    /// ordinary zone and randomization invalidation still applies.
+    pub(in crate::game) fn next_revealed_hand_grant(
+        state: &'a crate::state::MagicState,
+        pack: &'a crate::CardPack,
+        rules: &'a crate::state::CharacteristicRules,
+    ) -> Result<Option<crate::state::MagicEventKind>, crate::game::EngineFault> {
+        use crate::state::{Duration, KnowledgeMask, RuleTag, RulesSource};
+        let Ok(query) = Self::for_flow(state, state.active_flow_address(), pack, rules) else {
+            return Ok(None);
+        };
+        let players = query.participating_players();
+        let facts = KnowledgeMask(
+            KnowledgeMask::EXISTENCE.0 | KnowledgeMask::DEFINITION.0 | KnowledgeMask::FACE.0,
+        );
+        for owner in &players {
+            if !query.hand_revealed_to_all(*owner)? {
+                continue;
+            }
+            let hand = query.location(ZoneKind::Hand, Some(*owner));
+            for viewer in &players {
+                if viewer == owner {
+                    continue;
+                }
+                let cards = query
+                    .objects_in(hand)
+                    .iter()
+                    .copied()
+                    // A face-down or non-card object is not a visible card row.
+                    // Do not turn this hand rule into authority to inspect it.
+                    .filter(|object| {
+                        query.object(*object).is_some_and(|state| {
+                            !state.is_token()
+                                && state
+                                    .representation
+                                    .card_like()
+                                    .is_some_and(|card| card.face.face_down.is_none())
+                        })
+                    })
+                    .filter(|object| {
+                        !query
+                            .active_game()
+                            .knowledge
+                            .viewers
+                            .get(viewer)
+                            .is_some_and(|knowledge| {
+                                knowledge.object_grants.iter().any(|grant| {
+                                    grant.object == *object
+                                        && grant.duration == Duration::Permanent
+                                        && grant.facts.contains(facts)
+                                        && query.duration_active(&grant.duration)
+                                })
+                            })
+                    })
+                    .collect::<Vec<_>>();
+                if !cards.is_empty() {
+                    return Ok(super::super::knowledge::objects_mutations_with(
+                        query,
+                        &RulesSource::Rule(RuleTag(400)),
+                        &[*viewer],
+                        &cards,
+                        &super::super::knowledge::ObjectKnowledgeSpec {
+                            facts,
+                            duration: Duration::Permanent,
+                        },
+                    )?
+                    .into_iter()
+                    .next());
+                }
+            }
+        }
+        Ok(None)
     }
 }
 
