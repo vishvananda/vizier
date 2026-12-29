@@ -1728,3 +1728,9 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - ***Remorseless Punishment* and other "or" costs:** the number of the alternative as printed (1, 2, 3), then the list of cards, `[$bear]`.
 - **Counters removed as a cost** (*Sage of Hours*): `choosing { variable x = N; }`.
 - **Attacks on a planeswalker and a player together:** `B attack [$a -> $walker, $b] at A;`.
+- **"As this enters, choose a color"** (*Coldsteel Heart, Quirion Elves*): a number in the order white, blue, black, red, green, for example `A choose for $heart choice 0 = 2;` for blue. *Thriving Isle* keeps the same numbers and refuses that of its own color (2).
+- **"For each player, up to one target"** (*The Curse of Fenric, Demonic Junker*): one line for each player, `choice 0 = [$mine];` and `choice 1 = [$theirs];`, with `[]` for none.
+- **Multikicker:** `choice 0 = 3;`. A `variable x = 3` is ignored without a message, and the spell counts as not kicked.
+- **An activated ability with X and a target:** `choosing { variable x = 3; target_group 1 = [B]; }`, and not `targeting B choosing {...}`.
+- **An answer that has no legal way out:** "sacrifice this unless you ..." (*Hecatomb, Waterspout Djinn*) is declined with `A cancel decision;`.
+- **The library in a script:** give the library by itself, `zone A.library bottom_to_top { ... }`; the last card is the top card.
