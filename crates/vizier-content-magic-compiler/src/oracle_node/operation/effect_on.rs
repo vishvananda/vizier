@@ -1,6 +1,6 @@
 //! Effects that a resolution puts on an object or a player outside the
-//! continuous effect owner. The only form that the engine holds here taps a
-//! permanent as it phases in. Every other family names the part it needs.
+//! continuous effect owner. Color terms delegate to that owner; phasing and
+//! the other supported families use their respective shared owners.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use oracle_ir_grammar::model::ir;
@@ -18,6 +18,9 @@ pub(super) fn effect_on(
     effects: &[ir::Operand],
     until: Option<&ir::Duration>,
 ) -> Lowered<()> {
+    if let Some(result) = color_change(lowering, scope, operation, subject, effects, until) {
+        return result;
+    }
     if protected_damage::bind(scope, subject, effects, until) {
         return Ok(());
     }
@@ -106,6 +109,121 @@ pub(super) fn effect_on(
         1,
     );
     Ok(())
+}
+
+/// Lower the grammar's color term to the existing continuous color-layer
+/// owner. The announced target must guarantee an object in the named domain;
+/// a generic target could otherwise be a player, ability, or hidden card.
+fn color_change(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    subject: &ir::EffectSubject,
+    effects: &[ir::Operand],
+    until: Option<&ir::Duration>,
+) -> Option<Lowered<()>> {
+    let [
+        ir::Operand::Term {
+            family,
+            form,
+            operands,
+        },
+    ] = effects
+    else {
+        return None;
+    };
+    if !matches!(family.as_str(), "SpellOrPermanentEffect" | "SpellEffect") || form != "SetColor" {
+        return None;
+    }
+    let refuse = |lowering: &mut Lowering| {
+        gap(
+            lowering,
+            operation,
+            "color change on the announced spell or permanent",
+        )
+    };
+    let ir::EffectSubject::Objects(
+        objects @ ir::ObjectSet::One(ir::ObjectRef::Target { slot, index: 0 }),
+    ) = subject
+    else {
+        return Some(Err(refuse(lowering)));
+    };
+    let Some(binding) = scope.bindings.sole_target(slot.0) else {
+        return Some(Err(refuse(lowering)));
+    };
+    let valid_domain = match family.as_str() {
+        "SpellOrPermanentEffect" => scope
+            .bindings
+            .spell_or_permanent_targets
+            .contains(&binding.register),
+        "SpellEffect" => scope.bindings.spell_targets.contains(&binding.register),
+        _ => false,
+    };
+    if !valid_domain
+        || scope.bindings.optional_groups.contains(&slot.0)
+        || !matches!(until, Some(ir::Duration::EndOfTurn))
+    {
+        return Some(Err(refuse(lowering)));
+    }
+    let [
+        ir::Operand::Term {
+            family: color_family,
+            form: color_form,
+            operands: color_operands,
+        },
+    ] = operands.as_slice()
+    else {
+        return Some(Err(refuse(lowering)));
+    };
+    if color_family != "SettableColor" {
+        return Some(Err(refuse(lowering)));
+    }
+    let change = match (color_form.as_str(), color_operands.as_slice()) {
+        ("SimpleColorList", [ir::Operand::Vocabulary { family, form }])
+            if family == "SimpleColor" =>
+        {
+            let color = match form.as_str() {
+                "White" => ir::ManaColor::White,
+                "Blue" => ir::ManaColor::Blue,
+                "Black" => ir::ManaColor::Black,
+                "Red" => ir::ManaColor::Red,
+                "Green" => ir::ManaColor::Green,
+                _ => return Some(Err(refuse(lowering))),
+            };
+            ir::Change::Colors {
+                mode: ir::ChangeMode::Set,
+                colors: vec![color],
+            }
+        }
+        ("TheChosenColor", [])
+            if matches!(
+                scope.choice,
+                Some(crate::oracle_node::chosen::Choice::Color)
+            ) =>
+        {
+            ir::Change::ChosenColor {
+                mode: ir::ChangeMode::Set,
+            }
+        }
+        _ => return Some(Err(refuse(lowering))),
+    };
+    let source = ir::ObjectRef::Source;
+    let affected = ir::EffectSubjects::Objects(objects.clone());
+    let changes = [change];
+    let duration = ir::Duration::EndOfTurn;
+    let evaluation = ir::EffectEvaluation::Snapshot;
+    Some(crate::oracle_node::continuous::create(
+        lowering,
+        scope,
+        operation,
+        &crate::oracle_node::continuous::Effect {
+            source: &source,
+            affected: &affected,
+            changes: &changes,
+            duration: &duration,
+            evaluation: &evaluation,
+        },
+    ))
 }
 
 fn gap(

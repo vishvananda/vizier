@@ -207,6 +207,136 @@ fn choose(kind: ir::ValueKind) -> ir::Instruction {
     }
 }
 
+#[test]
+fn resolution_color_choice_requires_the_public_unrestricted_domain() {
+    let operation =
+        |value: serde_json::Value| -> ir::Operation { serde_json::from_value(value).unwrap() };
+    let original = serde_json::json!({"kind":"ChooseValue","args":{
+        "choosers":{"kind":"One","args":{"kind":"AbilityController"}},
+        "kind":"Color",
+        "terms":{"count":{"Exactly":{"kind":"Constant","args":1}},
+            "options":[{"kind":"Term","args":{"family":"ChoosableColor","form":"AnyColor","operands":[]}}],
+            "except":[],"secret":false,"ordered":false,"random":false,"unchosen":false}
+    }});
+    let bind = |value: serde_json::Value| {
+        let operation = operation(value);
+        let ir::Operation::ChooseValue {
+            choosers,
+            kind,
+            terms,
+        } = &operation
+        else {
+            panic!("expected value choice")
+        };
+        let mut scope = Scope {
+            resolution: Resolution::Spell,
+            extent: Extent::Step,
+            ..Scope::default()
+        };
+        let accepted = super::chosen::bind(
+            &mut Lowering::default(),
+            &mut scope,
+            &operation,
+            choosers,
+            *kind,
+            terms,
+        )
+        .is_ok();
+        accepted && matches!(scope.choice, Some(super::chosen::Choice::Color))
+    };
+    assert!(bind(original.clone()));
+    let mut implicit = original.clone();
+    implicit["args"]["terms"]["options"] = serde_json::json!([]);
+    assert!(bind(implicit));
+    for (pointer, replacement) in [
+        ("/args/choosers", serde_json::json!({"kind":"All"})),
+        ("/args/kind", serde_json::json!("ColorOrColorless")),
+        ("/args/terms/count/Exactly/args", serde_json::json!(2)),
+        ("/args/terms/secret", serde_json::json!(true)),
+        ("/args/terms/ordered", serde_json::json!(true)),
+        ("/args/terms/random", serde_json::json!(true)),
+        ("/args/terms/unchosen", serde_json::json!(true)),
+        (
+            "/args/terms/except",
+            serde_json::json!([{"kind":"Vocabulary","args":{"family":"SimpleColor","form":"White"}}]),
+        ),
+        (
+            "/args/terms/options/0/args/form",
+            serde_json::json!("Other"),
+        ),
+        (
+            "/args/terms/options/0/args/operands",
+            serde_json::json!([{"kind":"Vocabulary","args":{"family":"SimpleColor","form":"White"}}]),
+        ),
+    ] {
+        let mut invalid = original.clone();
+        *invalid.pointer_mut(pointer).unwrap() = replacement;
+        assert!(!bind(invalid), "accepted {pointer}");
+    }
+}
+
+#[test]
+fn mixed_object_color_choice_keeps_validation_before_the_decision() {
+    use super::CompilePath;
+    use vizier_rules::{DecisionKind, Operation};
+    let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+        "oracle_id":"00000000-0000-4000-8000-00000000dc14",
+        "name":"Color Decision Probe", "layout":"normal", "mana_cost":"{0}",
+        "type_line":"Instant", "oracle_text":"Target spell or permanent becomes the color of your choice until end of turn."
+    })).unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let (path, card) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(
+        path,
+        CompilePath::Node,
+        "{:?}",
+        compiler.audit_nodes(&source)
+    );
+    let card = card.unwrap();
+    let operations = &card.abilities[0].program.operations;
+    let validation = operations
+        .iter()
+        .position(|op| matches!(op, Operation::ValidateTarget { .. }))
+        .unwrap();
+    let decision = operations
+        .iter()
+        .position(|op| {
+            matches!(
+                op,
+                Operation::Choose {
+                    kind: DecisionKind::Color,
+                    maximum: 1,
+                    ..
+                }
+            )
+        })
+        .unwrap();
+    assert!(validation < decision);
+    assert!(
+        operations
+            .iter()
+            .any(|op| matches!(op, Operation::Capture { value, .. }
+        if value.value_type == vizier_rules::ValueType::Target))
+    );
+    assert!(
+        operations
+            .iter()
+            .any(|op| matches!(op, Operation::Capture { value, .. }
+        if value.value_type == vizier_rules::ValueType::Color))
+    );
+    assert!(operations.iter().any(|op| matches!(
+        op,
+        Operation::ConstDuration {
+            value: vizier_rules::DurationKind::UntilEndOfTurn,
+            ..
+        }
+    )));
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+}
+
 fn set_type() -> ir::Instruction {
     ir::Instruction::Effect {
         result: ir::ResultId(1),
