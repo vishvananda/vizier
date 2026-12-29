@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.GPT.graven-dominator-entry";
+case = "Entry changes other creatures of both players but not its source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Graven Dominator", "haunt"];
+covers = ["603.6a", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4, white: 2 };
+  card oracle "5462d711-037b-4c62-9238-c557a66534f8" as $source { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $layered { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 1}; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $source;
+}

@@ -152,3 +152,6 @@ mod nightshade_assassin;
 
 #[path = "printed_recipient_roots/consuming_aberration.rs"]
 mod consuming_aberration;
+
+#[path = "printed_recipient_roots/graven.rs"]
+mod graven;
