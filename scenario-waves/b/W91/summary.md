@@ -2,7 +2,7 @@
 
 29 December 2026 (UTC). Base: main `bd73518ccd5`, kit `B63`. Nine surveys without new cases.
 
-The surveys played: the mechanics of the sets of 2026; ability words, votes and group keywords; uncommon rulings from April 2018 to May 2023 in six lists (about 850 games); and the steps inside one resolution. Each reported fault was checked again with other scripts.
+The surveys played: the mechanics of the sets of 2026; ability words, votes and group keywords; uncommon rulings from April 2018 to May 2023 in six lists (about 980 rulings played); and the steps inside one resolution. Each reported fault was checked again with other scripts.
 
 **The files in `faults/` are no part of the corpus.** They fail now, on purpose: each `.check` says what the rules say. When the fault is repaired, the case passes and can go to the foundation cases. For each file the game in the last column was run on both boundaries and is right.
 
