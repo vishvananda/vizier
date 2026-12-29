@@ -11,8 +11,8 @@ use vizier_content_magic::{
 };
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{
-    CastOrigin, HistoryZone, ObjectPredicate, SpellAbility, SpellChange, SpellFrequency,
-    StandingSpells,
+    CastOrigin, HistoryZone, ObjectPredicate, ProhibitedPlayers, SpellAbility, SpellChange,
+    SpellFrequency, StandingSpan, StandingSpells,
 };
 
 use super::cost_spell_filter::AsCast;
@@ -65,6 +65,7 @@ fn standing(restriction: &StaticRestriction) -> Option<Standing<'_>> {
         changes,
         predicate,
         words,
+        ..
     } = restriction
     else {
         return None;
@@ -90,10 +91,43 @@ fn describes(
     object: Option<ObjectId>,
     spell: &AsCast<'_>,
     own: Option<ObjectId>,
+    cast_event: bool,
 ) -> bool {
-    let Some((rule, _, predicate, words)) = standing(&live.restriction) else {
+    let Some((rule, changes, predicate, words)) = standing(&live.restriction) else {
         return false;
     };
+    let StaticRestriction::SpellRule { bound, .. } = &live.restriction else {
+        return false;
+    };
+    if let Some(bound) = bound {
+        // A counted grant is only meaningful for the committed cast, after
+        // its payment and while the spell is on the stack.
+        let Some(object) = object else { return false };
+        let Some(predicate) = predicate else {
+            return false;
+        };
+        if !cast_event
+            || live.fixed_player.is_some()
+            || rule.players != ProhibitedPlayers::Controller
+            || rule.frequency != SpellFrequency::Every
+            || rule.origin != Some(CastOrigin::Hand)
+            || rule.span != StandingSpan::Static
+            || !words.is_empty()
+            || !matches!(bound, vizier_content_magic::RuleOperand::Counted { .. })
+            || !vizier_content_magic::counted_cascade_predicate_is_supported(predicate, changes)
+            || !query
+                .object(object)
+                .is_some_and(|state| matches!(state.role, ObjectRole::Spell(_)))
+            || !super::prohibition::binds(query, live, rule.players, caster)
+            || !cast_from(query, caster, object, CastOrigin::Hand)
+        {
+            return false;
+        }
+        let Some(number) = super::standing_bound::value(query, live, bound) else {
+            return false;
+        };
+        return spell.satisfies_counted(query, live, predicate, number) == Some(true);
+    }
     let known;
     let spell = match object.filter(|_| predicate.is_some_and(asks_commander)) {
         Some(card) => {
@@ -149,7 +183,17 @@ pub(super) fn changes_to(
     wanted: impl Fn(&SpellChange) -> bool,
 ) -> Vec<SpellChange> {
     live.iter()
-        .filter(|live| describes(query, live, caster, Some(object), spell, Some(object)))
+        .filter(|live| {
+            describes(
+                query,
+                live,
+                caster,
+                Some(object),
+                spell,
+                Some(object),
+                false,
+            )
+        })
         .filter_map(|live| standing(&live.restriction))
         .flat_map(|(_, changes, _, _)| changes.iter())
         .filter(|change| wanted(change))
@@ -244,7 +288,17 @@ pub(super) fn rebound_rule(
             &std::collections::BTreeMap::new(),
         )
         .ok_or(EngineFault::Characteristics)?;
-        live.retain(|rule| describes(query, rule, caster, Some(object), &announced, Some(object)));
+        live.retain(|rule| {
+            describes(
+                query,
+                rule,
+                caster,
+                Some(object),
+                &announced,
+                Some(object),
+                false,
+            )
+        });
     }
     live.first()
         .map(|rule| linked_trigger(query, rule))
@@ -303,7 +357,15 @@ pub(super) fn cast_triggers(
     )
     .ok_or(EngineFault::Characteristics)?;
     for rule in &live {
-        if !describes(query, rule, caster, Some(object), &spell, Some(object)) {
+        if !describes(
+            query,
+            rule,
+            caster,
+            Some(object),
+            &spell,
+            Some(object),
+            true,
+        ) {
             continue;
         }
         let linked = linked_trigger(query, rule)?;
@@ -392,7 +454,7 @@ impl MagicEngine {
         super::spell_change::awaited_flash(query, caster, object, &spell)
             || rules
                 .iter()
-                .any(|live| describes(query, live, caster, None, &spell, None))
+                .any(|live| describes(query, live, caster, None, &spell, None, false))
     }
 
     /// Whether a static rule lets `caster` cast this face as though it had
@@ -416,7 +478,7 @@ impl MagicEngine {
         self.face_matches(face_id, |spell| {
             rules
                 .iter()
-                .any(|live| describes(query, live, caster, None, spell, None))
+                .any(|live| describes(query, live, caster, None, spell, None, false))
         })
     }
 
@@ -485,5 +547,164 @@ impl MagicEngine {
             .map(|card| card.default_face)
             .into_iter()
             .collect()
+    }
+}
+
+#[cfg(test)]
+mod counted_tests {
+    use crate::game::test_support::Driver;
+    use crate::game::{MagicCommand, MagicEngine, ManaAbilityActivation, Target};
+    use crate::state::ZoneKind;
+    use crate::{PuzzleCard, PuzzleSetup};
+    use vizier_core::{MatchId, ObjectId, PlayerId};
+
+    const CARDS: &str = r#"{"oracle_id":"8dedb9a7-0afa-4dff-b124-2344c170f11a","name":"Abaddon the Despoiler","layout":"normal","mana_cost":"{2}{U}{B}{R}","type_line":"Legendary Creature — Astartes Warrior","oracle_text":"Trample\nMark of Chaos Ascendant — During your turn, spells you cast from your hand with mana value X or less have cascade, where X is the total amount of life your opponents have lost this turn.","keywords":["Mark of Chaos Ascendant","Trample"],"power":"5","toughness":"5"}
+{"oracle_id":"00000000-0000-4000-8000-000000000ca2","name":"Metallic Sliver","layout":"normal","mana_cost":"{1}","type_line":"Artifact Creature — Sliver","oracle_text":"","power":"1","toughness":"1"}
+{"oracle_id":"00000000-0000-4000-8000-000000000ca3","name":"Ornithopter","layout":"normal","mana_cost":"{0}","type_line":"Artifact Creature — Thopter","oracle_text":"Flying","keywords":["Flying"],"power":"0","toughness":"2"}
+{"oracle_id":"00000000-0000-4000-8000-000000000cb0","name":"Sovereign's Bite","layout":"normal","mana_cost":"{1}{B}","type_line":"Sorcery","oracle_text":"Target opponent loses 3 life and you gain 3 life."}
+{"oracle_id":"00000000-0000-4000-8000-000000000cb1","name":"Grizzly Bears","layout":"normal","mana_cost":"{1}{G}","type_line":"Creature — Bear","oracle_text":"","power":"2","toughness":"2"}
+{"oracle_id":"00000000-0000-4000-8000-000000000cb2","name":"Hill Giant","layout":"normal","mana_cost":"{3}{R}","type_line":"Creature — Giant","oracle_text":"","power":"3","toughness":"3"}
+{"oracle_id":"00000000-0000-4000-8000-000000000cb6","name":"Yotian Soldier","layout":"normal","mana_cost":"{3}","type_line":"Artifact Creature — Soldier","oracle_text":"Vigilance","keywords":["Vigilance"],"power":"1","toughness":"4"}
+{"oracle_id":"00000000-0000-4000-8000-000000000cb3","name":"Swamp","layout":"normal","type_line":"Basic Land — Swamp","oracle_text":"({T}: Add {B}.)"}
+{"oracle_id":"00000000-0000-4000-8000-000000000cb4","name":"Forest","layout":"normal","type_line":"Basic Land — Forest","oracle_text":"({T}: Add {G}.)"}
+{"oracle_id":"00000000-0000-4000-8000-000000000cb5","name":"Mountain","layout":"normal","type_line":"Basic Land — Mountain","oracle_text":"({T}: Add {R}.)"}
+{"oracle_id":"00000000-0000-4000-8000-000000000ca4","name":"Wastes","layout":"normal","type_line":"Basic Land","oracle_text":"{T}: Add {C}."}"#;
+
+    fn setup(subject: &str, source_controller: PlayerId) -> (MagicEngine, Driver) {
+        let pack = crate::game::test_support::node_fixture_pack(CARDS);
+        let player = PlayerId(1);
+        let entries = [
+            (
+                "Abaddon the Despoiler",
+                source_controller,
+                ZoneKind::Battlefield,
+            ),
+            (subject, player, ZoneKind::Hand),
+            ("Sovereign's Bite", player, ZoneKind::Hand),
+            ("Swamp", player, ZoneKind::Battlefield),
+            ("Forest", player, ZoneKind::Battlefield),
+            ("Mountain", player, ZoneKind::Battlefield),
+            ("Wastes", player, ZoneKind::Battlefield),
+            ("Wastes", player, ZoneKind::Battlefield),
+            ("Wastes", player, ZoneKind::Battlefield),
+            ("Wastes", player, ZoneKind::Battlefield),
+            ("Wastes", player, ZoneKind::Battlefield),
+        ];
+        let cards = entries
+            .into_iter()
+            .map(|(name, owner, zone)| PuzzleCard {
+                definition: pack.id_for_name(name).unwrap(),
+                owner,
+                zone,
+                tapped: false,
+                plus_one_counters: 0,
+                attached_to: None,
+            })
+            .collect();
+        let engine = MagicEngine::new_puzzle(
+            MatchId([86; 16]),
+            [86; 32],
+            pack,
+            &PuzzleSetup {
+                life: [20, 20],
+                cards,
+            },
+        )
+        .unwrap();
+        (engine, Driver::new())
+    }
+
+    fn objects(engine: &MagicEngine, name: &str, zone: ZoneKind) -> Vec<ObjectId> {
+        let owner = (zone == ZoneKind::Hand).then_some(PlayerId(1));
+        let definition = engine.pack.id_for_name(name);
+        engine
+            .objects_in(engine.location(zone, owner))
+            .iter()
+            .copied()
+            .filter(|object| engine.card_definition(*object) == definition)
+            .collect()
+    }
+
+    fn mana(engine: &mut MagicEngine, driver: &mut Driver, object: ObjectId) {
+        driver.commit(
+            engine,
+            PlayerId(1),
+            MagicCommand::ActivateManaAbility {
+                activation: ManaAbilityActivation {
+                    source: object,
+                    ability_ordinal: 0,
+                    mana_kind: None,
+                    sacrifice: None,
+                    counters_removed: None,
+                },
+            },
+        );
+    }
+
+    #[test]
+    fn counted_grant_requires_controller_turn_and_zero_bound_matches_only_zero_value() {
+        for (subject, controller, expected) in [
+            ("Ornithopter", PlayerId(1), 2),
+            ("Metallic Sliver", PlayerId(1), 1),
+            ("Ornithopter", PlayerId(2), 1),
+        ] {
+            let (mut engine, mut driver) = setup(subject, controller);
+            if subject == "Metallic Sliver" {
+                let land = objects(&engine, "Wastes", ZoneKind::Battlefield)[0];
+                mana(&mut engine, &mut driver, land);
+            }
+            let card = objects(&engine, subject, ZoneKind::Hand)[0];
+            driver.commit(
+                &mut engine,
+                PlayerId(1),
+                MagicCommand::CastSpell { object: card },
+            );
+            assert_eq!(
+                engine.stack_objects().len(),
+                expected,
+                "{subject} {controller:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn counted_grant_reads_life_lost_before_cast_and_compares_stack_mana_value() {
+        for (subject, expected) in [
+            ("Grizzly Bears", 2),
+            ("Yotian Soldier", 2),
+            ("Hill Giant", 1),
+        ] {
+            let (mut engine, mut driver) = setup(subject, PlayerId(1));
+            let wastes = objects(&engine, "Wastes", ZoneKind::Battlefield);
+            let swamp = objects(&engine, "Swamp", ZoneKind::Battlefield)[0];
+            mana(&mut engine, &mut driver, swamp);
+            mana(&mut engine, &mut driver, wastes[0]);
+            let bite = objects(&engine, "Sovereign's Bite", ZoneKind::Hand)[0];
+            driver.cast_target(&mut engine, PlayerId(1), bite, Target::Player(PlayerId(2)));
+            driver.resolve(&mut engine);
+            assert_eq!(engine.player(PlayerId(2)).unwrap().life.get(), 17);
+            if subject == "Grizzly Bears" {
+                let forest = objects(&engine, "Forest", ZoneKind::Battlefield)[0];
+                mana(&mut engine, &mut driver, forest);
+                mana(&mut engine, &mut driver, wastes[1]);
+            } else if subject == "Yotian Soldier" {
+                for land in &wastes[1..4] {
+                    mana(&mut engine, &mut driver, *land);
+                }
+            } else {
+                let mountain = objects(&engine, "Mountain", ZoneKind::Battlefield)[0];
+                mana(&mut engine, &mut driver, mountain);
+                for land in &wastes[1..4] {
+                    mana(&mut engine, &mut driver, *land);
+                }
+            }
+            let card = objects(&engine, subject, ZoneKind::Hand)[0];
+            driver.commit(
+                &mut engine,
+                PlayerId(1),
+                MagicCommand::CastSpell { object: card },
+            );
+            assert_eq!(engine.stack_objects().len(), expected, "{subject}");
+        }
     }
 }

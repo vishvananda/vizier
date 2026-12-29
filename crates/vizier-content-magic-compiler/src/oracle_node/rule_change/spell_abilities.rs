@@ -7,13 +7,14 @@
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
     CastOrigin, NextSpell, Operation, Program, ProgramKind, ProhibitedPlayers, SpellAbility,
-    SpellAffinity, SpellChange, SpellFrequency, StandingSpan, StandingSpells, history_predicate,
+    SpellAffinity, SpellChange, SpellFrequency, StandingSpan, StandingSpells, ValueType,
+    history_predicate,
 };
 
 use super::prohibition::{described_for, prohibited};
-use crate::oracle_node::bindings::Scope;
+use crate::oracle_node::bindings::{Bindings, Scope, SourceBinding};
 use crate::oracle_node::context::{Lowered, Lowering, NodeCapability, Refused};
-use crate::oracle_node::mechanic_cast;
+use crate::oracle_node::{filter, mechanic_cast};
 
 const TYPE: &str = "PlayerRule";
 
@@ -431,11 +432,78 @@ pub(in crate::oracle_node) fn lower_set(
             NodeCapability::Engine("no granted spell ability reads this filter"),
         )
     };
+    // A counted cascade bound is read at cast collection. The outer static
+    // owner supplies any guard on this contribution.
+    let counted = frequency == SpellFrequency::Every
+        && named == ProhibitedPlayers::Controller
+        && origin == Some(CastOrigin::Hand)
+        && lowering
+            .trial(|lowering| {
+                let mut probe = Scope::default();
+                probe.bindings.source = SourceBinding::Available;
+                filter::lower_reading(
+                    lowering,
+                    &mut probe,
+                    filter::Reads {
+                        source: true,
+                        card_subtypes: true,
+                        rule_bounds: true,
+                        ..filter::Reads::default()
+                    },
+                    &spells,
+                )
+            })
+            .is_some_and(|probe| {
+                matches!(probe.inputs.as_slice(), [filter::Input::Counted(_)])
+                    && probe.predicate.as_ref().is_some_and(|predicate| {
+                        vizier_content_magic::counted_cascade_predicate_is_supported(
+                            predicate, &changes,
+                        )
+                    })
+            });
     let mut scope = Scope::default();
-    let reads_it = |predicate: &_| {
-        vizier_content_magic::granted_spell_predicate_is_supported(predicate, &changes)
+    let described = if counted {
+        scope.emitter.read_only();
+        scope.bindings = Bindings::with_source();
+        let source = scope.source_object();
+        let controller = scope.controller();
+        let result = filter::lower_reading(
+            lowering,
+            &mut scope,
+            filter::Reads {
+                source: true,
+                card_subtypes: true,
+                rule_numbers: true,
+                ..filter::Reads::default()
+            },
+            &spells,
+        );
+        result.and_then(|lowered| {
+            let valid_input = matches!(lowered.inputs.as_slice(),
+                [filter::Input::Register(register)] if register.value_type == ValueType::Int
+                    && Some(*register) != source && *register != controller);
+            let valid_predicate = lowered.predicate.as_ref().is_some_and(|predicate| {
+                vizier_content_magic::counted_cascade_predicate_is_supported(predicate, &changes)
+            });
+            let prefix = scope.emitter.clone().finish(ProgramKind::TriggerCondition);
+            let expected: Vec<_> = source.into_iter().chain([controller]).collect();
+            if source.is_none()
+                || !valid_input
+                || !valid_predicate
+                || prefix.parameters != expected
+                || !vizier_content_magic::guards_declared_rule(&prefix)
+            {
+                return Err(refuse(lowering));
+            }
+            let inputs = filter::registers(lowering, &mut scope, lowered.inputs)?;
+            Ok((lowered.predicate, inputs))
+        })
+    } else {
+        let reads_it = |predicate: &_| {
+            vizier_content_magic::granted_spell_predicate_is_supported(predicate, &changes)
+        };
+        described_for(lowering, &mut scope, &spells, reads_it, refuse)
     };
-    let described = described_for(lowering, &mut scope, &spells, reads_it, refuse);
     let (predicate, inputs) = match described {
         Ok(described) => described,
         Err(refused) => return Some(Err(refused)),
@@ -466,3 +534,7 @@ pub(in crate::oracle_node) fn lower_set(
         .emitter
         .finish(ProgramKind::ContinuousContribution)))
 }
+
+#[cfg(test)]
+#[path = "spell_abilities_tests.rs"]
+mod tests;

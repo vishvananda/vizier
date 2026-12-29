@@ -100,6 +100,7 @@ fn a_flash_permission_is_a_standing_spell_rule() {
                 changes,
                 predicate,
                 words,
+                bound: None,
             },
         ] = found.as_slice()
         else {

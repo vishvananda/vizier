@@ -239,3 +239,9 @@ mod tilonalli_summoner;
 
 #[path = "printed_recipient_roots/chandra_captured_exile.rs"]
 mod chandra_captured_exile;
+
+#[path = "printed_recipient_roots/abaddon.rs"]
+mod abaddon;
+
+#[path = "printed_recipient_roots/abaddon_history.rs"]
+mod abaddon_history;

@@ -267,7 +267,7 @@ pub(crate) fn operands(
         .collect()
 }
 
-fn counted_operands(
+pub(crate) fn counted_operands(
     program: &Program,
     reads: &[Operation],
     inputs: &[Register],

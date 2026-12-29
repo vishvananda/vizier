@@ -525,8 +525,21 @@ fn lower_contributions(
     if matches!(kind, ir::StaticKind::Ordinary)
         && let Some(rule) = rule_change::spell_set_abilities(lowering, affected, changes)
     {
-        let rule = rule.map(super::library_access::restriction);
-        return super::spell_trigger_grant::link(lowering, ability, rule);
+        let rule = rule?;
+        // This computed rule is meaningful only with the enclosing guard;
+        // the conditional owner checks its exact active-controller form.
+        if super::spell_trigger_grant::counted_cascade(&rule) && !lowering.guards.conditional {
+            return Err(lowering.refuse(
+                TYPE,
+                ability,
+                NodeCapability::Engine("counted spell grant without an active-controller guard"),
+            ));
+        }
+        return super::spell_trigger_grant::link(
+            lowering,
+            ability,
+            Ok(super::library_access::restriction(rule)),
+        );
     }
     if let Some(node) = rules::form(lowering, kind, affected, changes, host) {
         return node;

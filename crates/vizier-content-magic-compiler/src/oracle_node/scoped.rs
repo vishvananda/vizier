@@ -483,6 +483,45 @@ pub fn lower_conditional(
             NodeCapability::Engine("condition around an ability that is not a static change"),
         )
     };
+    // A spell grant and its trigger must remain in one link group. Guard only
+    // the standing rule: the companion is an ability of the granted spell.
+    if otherwise.is_empty()
+        && matches!(
+            printed,
+            ir::Condition::PlayerIsActive(ir::PlayerRef::AbilityController)
+        )
+        && let [NodeAbility::Group(group)] = then.as_slice()
+        && group.kind == GroupKind::Mechanic
+        && group.keyword.is_empty()
+        && !group.listed
+        && group.declaration.is_none()
+        && group.catalog.is_none()
+        && let [primary, companion] = group.parts.as_slice()
+        && primary.role == PartRole::Printed
+        && primary.condition.is_none()
+        && primary.preparation.is_none()
+        && primary.effects.is_empty()
+        && primary.duration.is_none()
+        && primary.syntax_form.is_none()
+        && primary.mechanic_id.is_none()
+        && companion.role == PartRole::CreatedWatch(vizier_content_magic::GRANTED_SPELL_LINK_ROLE)
+        && matches!(companion.ability, NodeAbility::Triggered(_))
+        && let NodeAbility::Static(rule) = &primary.ability
+        && super::spell_trigger_grant::counted_cascade(&rule.program)
+    {
+        let guarded =
+            restriction_guard::lower(lowering, ability, printed, rule.clone(), condition)?;
+        if !matches!(&guarded, restriction_guard::Guarded::Ability(..)) {
+            return Err(lowering.refuse(
+                TYPE,
+                ability,
+                NodeCapability::Engine("guarded counted spell grant"),
+            ));
+        }
+        let mut group = group.clone();
+        group.parts[0] = guarded.into_part();
+        return Ok(NodeAbility::Group(group));
+    }
     let mut parts = Vec::new();
     let then: Vec<NodeAbility> = restriction_guard::sentence_rules(then);
     let condition = before_types_form(lowering, printed, condition, &then);

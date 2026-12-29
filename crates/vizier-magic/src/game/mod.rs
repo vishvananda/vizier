@@ -935,6 +935,7 @@ mod splice;
 mod split_cast;
 mod spree;
 mod spree_offer;
+mod standing_bound;
 mod standing_spells;
 mod starting_player;
 #[cfg(test)]

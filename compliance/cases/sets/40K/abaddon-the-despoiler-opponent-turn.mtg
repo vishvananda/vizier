@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.40K.abaddon-the-despoiler-opponent-turn";
+case = "A hand spell on the opponent turn does not cascade even after that opponent loses life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Abaddon the Despoiler", "cascade"];
+covers = ["120.3a", "603.2", "702.85a", "611.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { red: 2, green: 1, blue: 1, colorless: 8 };
+  mana B = { red: 2, colorless: 2 };
+  card oracle "8dedb9a7-0afa-4dff-b124-2344c170f11a" as $abaddon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand;  }
+  card oracle "f34b9bc4-7bfe-47fd-ba23-4eeeb46026eb" as $spell { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $hit; }
+}
+
+actions {
+  B pass priority;
+  A cast $shock targeting B;
+  B pass priority;
+  A cast $spell targeting B;
+}

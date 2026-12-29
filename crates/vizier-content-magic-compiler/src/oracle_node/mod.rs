@@ -295,6 +295,8 @@ mod reinforce_x;
 mod revealed_mana;
 pub(crate) use earthbend::earthbend_target;
 #[cfg(test)]
+mod counted_cascade_tests;
+#[cfg(test)]
 mod dynamic_compare_tests;
 pub(crate) mod emblem;
 #[cfg(test)]

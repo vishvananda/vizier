@@ -764,6 +764,26 @@ impl<'a> AsCast<'a> {
         .ok()
     }
 
+    /// Apply the admitted counted predicate to the announced stack spell.
+    /// Its only input is the computed integer, not a subtype word or source.
+    pub(super) fn satisfies_counted(
+        &self,
+        query: RulesQuery<'_>,
+        live: &super::turn::LiveStaticRestriction,
+        predicate: &ObjectPredicate,
+        number: i64,
+    ) -> Option<bool> {
+        let source_values = query.current_characteristics_shared(live.source).ok()?;
+        predicate_holds(
+            &*self.with_sets(query, predicate),
+            &ObjectReference::Live(live.source),
+            predicate,
+            &[PredicateInput::Int(number)],
+            &source_values.text_substitutions,
+        )
+        .ok()
+    }
+
     /// The same spell, with the zone of `card` as the zone that `caster`
     /// casts or plays it from (rule 601.2a).
     pub(super) fn cast_from(

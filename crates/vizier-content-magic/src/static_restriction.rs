@@ -601,6 +601,8 @@ pub enum StaticRestriction {
         changes: Vec<vizier_rules::SpellChange>,
         predicate: Option<vizier_rules::ObjectPredicate>,
         words: Vec<String>,
+        /// A verified read evaluated for each cast, when the predicate names it.
+        bound: Option<crate::RuleOperand>,
     },
     /// A casting ability of the card that has this ability.
     CastingAbility(crate::GrantedCasting),
@@ -731,6 +733,13 @@ pub fn decode_static_restriction(
     }
     if let Some(restriction) = decode_counter_conditioned_source_untap(program)? {
         return Ok(restriction);
+    }
+    // A counted spell rule can require state queries; its decoder checks its
+    // own program kind, captures, read prefix, and capability declaration.
+    if !program.required_capabilities.is_empty()
+        && let Some(restriction) = crate::static_spell_rule::restriction(program)
+    {
+        return restriction;
     }
     if program.kind != ProgramKind::ContinuousContribution
         || !program.captures.is_empty()

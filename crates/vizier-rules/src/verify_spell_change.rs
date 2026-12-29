@@ -6,8 +6,9 @@ use std::collections::BTreeMap;
 
 use super::{VerificationError, VerificationErrorKind};
 use crate::{
-    MAXIMUM_SPELL_CHANGES, NextSpell, ProgramKind, ProhibitedPlayers, Register, SpellAbility,
-    SpellChange, SpellFrequency, StandingSpan, StandingSpells, ValueType,
+    CastOrigin, IntegerComparison, MAXIMUM_SPELL_CHANGES, NextSpell, ObjectNumber, ObjectPredicate,
+    ProgramKind, ProhibitedPlayers, Register, SpellAbility, SpellChange, SpellFrequency,
+    StandingSpan, StandingSpells, ValueType,
 };
 
 /// A resolving effect changes one spell, waits for the next spell of one
@@ -128,6 +129,12 @@ fn verify_standing(
             "a static spell rule has positive changes that stand and no turn limit",
         ));
     }
+    if inputs
+        .iter()
+        .any(|input| input.value_type == ValueType::Int)
+    {
+        return verify_counted_cascade(parameters, inputs, next, changes, registers);
+    }
     super::require_words_then_source(inputs, parameters, registers)?;
     if let Some(predicate) = &next.predicate {
         super::predicate::verify(predicate, inputs, registers)?;
@@ -135,6 +142,58 @@ fn verify_standing(
         return Err(arity("a spell rule without a predicate reads nothing"));
     }
     Ok(())
+}
+
+/// A standing Cascade grant can compare mana value to one computed input.
+/// The content admission owner verifies the read-only prefix and its meaning.
+fn verify_counted_cascade(
+    parameters: &[Register],
+    inputs: &[Register],
+    next: &NextSpell,
+    changes: &[SpellChange],
+    registers: &BTreeMap<u16, ValueType>,
+) -> Result<(), VerificationError> {
+    let [source, controller] = parameters else {
+        return Err(arity(
+            "a counted spell rule binds its source and controller",
+        ));
+    };
+    let [bound] = inputs else {
+        return Err(arity("a counted spell rule reads exactly one bound"));
+    };
+    if source.value_type != ValueType::Object
+        || controller.value_type != ValueType::Player
+        || parameters
+            .iter()
+            .any(|parameter| parameter.index == bound.index)
+        || next.origin.is_some()
+        || next.standing
+            != Some(StandingSpells {
+                players: ProhibitedPlayers::Controller,
+                frequency: SpellFrequency::Every,
+                origin: Some(CastOrigin::Hand),
+                span: StandingSpan::Static,
+            })
+        || changes != [SpellChange::GrantAbility(SpellAbility::Cascade)]
+        || next.predicate
+            != Some(ObjectPredicate::CompareInput {
+                number: ObjectNumber::ManaValue,
+                comparison: IntegerComparison::LessThanOrEqual,
+                input: 0,
+            })
+    {
+        return Err(VerificationError::new(
+            VerificationErrorKind::InvalidSemanticValue,
+            "unsupported counted standing spell rule",
+        ));
+    }
+    super::require_type(*source, ValueType::Object, registers)?;
+    super::require_type(*controller, ValueType::Player, registers)?;
+    super::predicate::verify(
+        next.predicate.as_ref().expect("checked predicate"),
+        inputs,
+        registers,
+    )
 }
 
 /// Whether the engine reads this rule that a resolution states: what each
@@ -184,3 +243,7 @@ fn limits_are_read(standing: StandingSpells, changes: &[SpellChange]) -> bool {
 fn arity(message: &'static str) -> VerificationError {
     VerificationError::new(VerificationErrorKind::ArityMismatch, message)
 }
+
+#[cfg(test)]
+#[path = "verify_spell_change_tests.rs"]
+mod tests;

@@ -644,6 +644,7 @@ pub use static_restriction::{
     StaticPlayerReference, StaticRestriction, StaticRestrictionError, StaticTargetingOrigin,
     UNBLOCKED_CREATURE_DAMAGE_SOURCE, UntapLimited, decode_static_restriction,
 };
+pub use static_spell_rule::counted_cascade_predicate_is_supported;
 pub use teamwork::decode_teamwork;
 pub use text_word::TextWordDomain;
 #[doc(hidden)]

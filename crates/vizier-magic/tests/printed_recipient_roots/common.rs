@@ -61,6 +61,32 @@ pub(crate) fn view_roundtrip_and_root(
     suffix: &str,
     stage: &str,
 ) {
+    check_view_and_root(engine, viewer, suffix, stage, None);
+}
+
+#[derive(Clone, Copy)]
+pub(crate) enum PublicWait {
+    Devour,
+    Cascade,
+}
+
+pub(crate) fn view_roundtrip_public_wait(
+    engine: &MagicEngine,
+    viewer: PlayerId,
+    suffix: &str,
+    stage: &str,
+    wait: PublicWait,
+) {
+    check_view_and_root(engine, viewer, suffix, stage, Some(wait));
+}
+
+fn check_view_and_root(
+    engine: &MagicEngine,
+    viewer: PlayerId,
+    suffix: &str,
+    stage: &str,
+    public_wait: Option<PublicWait>,
+) {
     let cursor = ObservationCursor::new(
         StreamScope {
             session: engine.match_id().0,
@@ -83,7 +109,7 @@ pub(crate) fn view_roundtrip_and_root(
                 container: None,
             })
         })
-        .unwrap();
+        .unwrap_or_else(|err| panic!("view for {viewer:?} on {suffix:?} at {stage}: {err:?}"));
     let bytes = vizier_magic_wire::encode_player_view(&view).unwrap();
     let restored = vizier_magic_wire::decode_player_view(&bytes, engine.card_pack()).unwrap();
     assert_eq!(restored, view);
@@ -126,11 +152,126 @@ pub(crate) fn view_roundtrip_and_root(
         graph,
         &hypothesis,
     );
-    if graph.pending
+    if let Some(wait) = public_wait {
+        let control = graph.decision_control.expect("public wait control");
+        assert!(graph.pending);
+        assert_eq!(control.subject, A);
+        assert_eq!(control.authority, A);
+        match wait {
+            PublicWait::Devour => {
+                let choice = graph.pending_object_group.as_ref().expect("public devour");
+                assert_eq!(choice.decision_player, A);
+                assert!(matches!(
+                    choice.subject,
+                    vizier_magic_wire::SemanticPendingSubject::ResolutionSpell(_)
+                        | vizier_magic_wire::SemanticPendingSubject::ResolutionAbility(_)
+                ));
+                assert_eq!(
+                    choice.kind,
+                    vizier_magic_wire::ObjectGroupChoiceKind::SacrificePermanents
+                );
+                assert_eq!(choice.minimum, 0);
+                assert!(!choice.ordered);
+                assert!(choice.inspected.is_empty());
+                assert!(choice.prior_placements.is_empty());
+                assert!(choice.resource_payment.is_none());
+                assert!(
+                    choice
+                        .candidates
+                        .iter()
+                        .all(|handle| graph.battlefield.iter().any(|row| {
+                            row.handle == *handle && row.characteristics.controller == Some(A)
+                        }))
+                );
+            }
+            PublicWait::Cascade => {
+                let choice = graph
+                    .pending_object_choice
+                    .as_ref()
+                    .expect("public cascade");
+                assert_eq!(choice.decision_player, A);
+                assert_eq!(
+                    choice.origin,
+                    vizier_magic_wire::SemanticObjectChoiceOrigin::Direct
+                );
+                let vizier_magic_wire::SemanticPendingSubject::ResolutionAbility(resolver) =
+                    choice.subject
+                else {
+                    panic!("cascade resolving ability");
+                };
+                assert_eq!(
+                    graph.resolving,
+                    Some(vizier_magic_wire::SemanticResolvingReference::Object(
+                        vizier_magic_wire::SemanticObjectReference::Present(resolver),
+                    )),
+                );
+                assert_eq!(choice.candidates.len(), 1);
+                assert!(choice.chosen.is_empty());
+                assert!(choice.inspected.is_empty());
+                assert!(choice.ordered_inspection.is_empty());
+                let hit = choice.candidates[0];
+                assert!(graph.zones.iter().any(|zone| {
+                    graph.locations.regions.iter().any(|region| {
+                        region.handle == zone.location.region
+                            && region.configuration.kind == ZoneKind::Exile
+                    }) && zone.cards.iter().any(|card| {
+                        card.handle == hit
+                            && !card.representation.is_face_down()
+                            && card.representation.card_definition().is_some()
+                    })
+                }));
+            }
+        }
+        let copy = root.expect("public continuation independent root");
+        let command = match wait {
+            PublicWait::Devour => {
+                let choice = copy
+                    .pending_object_group_decision()
+                    .expect("restored devour");
+                assert_eq!(choice.player, A);
+                assert_eq!(choice.minimum, 0);
+                let public = graph.pending_object_group.as_ref().unwrap();
+                assert_eq!(choice.maximum, public.maximum);
+                assert_eq!(choice.candidates.len(), public.candidates.len());
+                MagicCommand::ChooseObjectGroup {
+                    decision_id: choice.id,
+                    decision_revision: choice.expected_revision,
+                    objects: Vec::new(),
+                }
+            }
+            PublicWait::Cascade => {
+                let choice = copy
+                    .pending_object_choice_decision()
+                    .expect("restored cascade");
+                assert_eq!(choice.player, A);
+                assert_eq!(choice.candidates.len(), 1);
+                choice
+                    .choose(choice.candidates[0])
+                    .expect("restored cascade choice")
+            }
+        };
+        let action = copy.player_view_action_for_command(
+            &mut ViewerProjection::for_player_view(viewer, 7),
+            viewer,
+            &command,
+        );
+        if viewer == control.authority {
+            assert!(action.is_ok(), "authority must bind its continuation");
+        } else {
+            assert!(
+                action.is_err(),
+                "observer must not bind another player's continuation"
+            );
+        }
+    } else if graph.pending
         && graph
             .decision_control
             .is_some_and(|control| control.authority != viewer)
     {
+        assert!(
+            graph.is_private_wait_for(viewer),
+            "expected a concealed continuation"
+        );
         assert!(matches!(
             root,
             Err(vizier_magic_wire::SimulationError::IncompleteKnowledge)

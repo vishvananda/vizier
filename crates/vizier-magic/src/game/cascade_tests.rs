@@ -386,3 +386,83 @@ fn each_printed_cascade_triggers_and_resolves_independently() {
     assert_eq!(engine.creatures().len(), 1);
     crate::game::test_support::assert_recipient_roots(&engine);
 }
+
+/// A standing grant belongs to the spell that was actually cast. Only the
+/// controller's Sliver spell receives it; a non-Sliver and an opponent's
+/// Sliver do not. The mana is produced through the ordinary mana action.
+#[test]
+fn standing_cascade_grant_follows_the_cast_spell_and_controller() {
+    use crate::game::ManaAbilityActivation;
+
+    let cards = r#"{"oracle_id":"00000000-0000-4000-8000-000000000ca1","name":"The First Sliver","layout":"normal","mana_cost":"{W}{U}{B}{R}{G}","type_line":"Legendary Creature — Sliver","oracle_text":"Cascade\nSliver spells you cast have cascade.","keywords":["Cascade"],"power":"7","toughness":"7"}
+{"oracle_id":"00000000-0000-4000-8000-000000000ca2","name":"Metallic Sliver","layout":"normal","mana_cost":"{1}","type_line":"Artifact Creature — Sliver","oracle_text":"","power":"1","toughness":"1"}
+{"oracle_id":"00000000-0000-4000-8000-000000000ca3","name":"Ornithopter","layout":"normal","mana_cost":"{0}","type_line":"Artifact Creature — Thopter","oracle_text":"Flying","keywords":["Flying"],"power":"0","toughness":"2"}
+{"oracle_id":"00000000-0000-4000-8000-000000000ca4","name":"Wastes","layout":"normal","type_line":"Basic Land","oracle_text":"{T}: Add {C}."}"#;
+    for (source_controller, name, expected) in [
+        (PlayerId(1), "Metallic Sliver", 2),
+        (PlayerId(2), "Metallic Sliver", 1),
+        (PlayerId(1), "Ornithopter", 1),
+    ] {
+        let player = PlayerId(1);
+        let pack = crate::game::test_support::node_fixture_pack(cards);
+        let entries = [
+            ("The First Sliver", source_controller, ZoneKind::Battlefield),
+            (name, player, ZoneKind::Hand),
+            ("Wastes", player, ZoneKind::Battlefield),
+        ];
+        let cards = entries
+            .into_iter()
+            .map(|(name, owner, zone)| PuzzleCard {
+                definition: pack.id_for_name(name).unwrap(),
+                owner,
+                zone,
+                tapped: false,
+                plus_one_counters: 0,
+                attached_to: None,
+            })
+            .collect();
+        let mut engine = MagicEngine::new_puzzle(
+            MatchId([86; 16]),
+            [86; 32],
+            pack,
+            &PuzzleSetup {
+                life: [20, 20],
+                cards,
+            },
+        )
+        .unwrap();
+        let mut driver = Driver::new();
+        crate::game::test_support::assert_recipient_roots(&engine);
+        if name == "Metallic Sliver" {
+            let land_definition = engine.pack.id_for_name("Wastes");
+            let land = engine
+                .objects_in(engine.location(ZoneKind::Battlefield, None))
+                .iter()
+                .copied()
+                .find(|object| engine.card_definition(*object) == land_definition)
+                .unwrap();
+            driver.commit(
+                &mut engine,
+                player,
+                MagicCommand::ActivateManaAbility {
+                    activation: ManaAbilityActivation {
+                        source: land,
+                        ability_ordinal: 0,
+                        mana_kind: None,
+                        sacrifice: None,
+                        counters_removed: None,
+                    },
+                },
+            );
+        }
+        let object = engine.objects_in(engine.location(ZoneKind::Hand, Some(player)))[0];
+        driver.commit(&mut engine, player, MagicCommand::CastSpell { object });
+        assert_eq!(
+            engine.stack_objects().len(),
+            expected,
+            "{name}, source {source_controller:?}"
+        );
+        crate::game::test_support::assert_recipient_roots(&engine);
+        driver.checkpoint(&engine);
+    }
+}

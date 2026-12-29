@@ -59,6 +59,29 @@ fn keywords(program: &Program) -> Vec<ir::Mechanic> {
     keywords
 }
 
+/// The bounded standing cascade grant is admitted only with the turn guard.
+/// Decoding also validates the read-only operand program and its register.
+pub(super) fn counted_cascade(program: &Program) -> bool {
+    use vizier_content_magic::{RuleOperand, StaticRestriction};
+    use vizier_rules::{CastOrigin, ProhibitedPlayers, SpellFrequency, StandingSpan};
+
+    matches!(
+        crate::decode_static_restriction(program),
+        Ok(StaticRestriction::SpellRule {
+            rule,
+            changes,
+            predicate: Some(predicate),
+            words,
+            bound: Some(RuleOperand::Counted { .. }),
+        }) if rule.players == ProhibitedPlayers::Controller
+            && rule.frequency == SpellFrequency::Every
+            && rule.origin == Some(CastOrigin::Hand)
+            && rule.span == StandingSpan::Static
+            && words.is_empty()
+            && vizier_content_magic::counted_cascade_predicate_is_supported(&predicate, &changes)
+    )
+}
+
 /// The power of the casualty that the rule of `program` gives, when it gives
 /// one power.
 fn casualty_power(program: &Program) -> Option<u16> {
