@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CON.hellkite-hatchling-multiple";
+case = "Hellkite Hatchling devours two controlled creatures including one owned by the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Hellkite Hatchling"];
+covers = ["702.82a", "701.21a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 2 };
+  card oracle "17b1094f-be67-465c-a91e-4010113bb352" as $card { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $food1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $food2 { owner = B; controller = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $keep { owner = A; controller = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $theirs { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$food1, $food2];
+  A pass priority; B pass priority;
+}

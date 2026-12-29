@@ -120,6 +120,8 @@ pub(super) enum CraftInput {
 pub(super) struct EntryTakes {
     /// A devour ability takes permanents that are no creature.
     pub other_than_creatures: bool,
+    /// The sole recorded entry producer is ordinary creature devour.
+    pub creature_devour: bool,
     /// The face sacrifices untapped Forests (rule 614.1c).
     pub forests: bool,
 }

@@ -215,7 +215,8 @@ fn guards(program: &Program, reading: Reading) -> bool {
     parameters
         && program.kind == ProgramKind::TriggerCondition
         && program.captures.is_empty()
-        && settled(&program.operations, reading)
+        && (settled(&program.operations, reading)
+            || *program == crate::devour_count::positive_source_guard())
 }
 
 /// An operation that changes nothing and asks nothing of a player.

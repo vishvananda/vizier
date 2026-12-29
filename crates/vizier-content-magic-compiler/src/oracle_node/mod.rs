@@ -1138,6 +1138,7 @@ pub(crate) fn lower_printed<'a>(
                 .abilities
                 .iter()
                 .any(context::devours_other_than_creatures),
+            creature_devour: scoped::creature_devour_face(&card.abilities),
             forests: card.abilities.iter().any(context::sacrifices_forests),
         },
     });

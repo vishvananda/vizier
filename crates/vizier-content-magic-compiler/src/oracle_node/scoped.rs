@@ -25,6 +25,10 @@ use oracle_ir_grammar::model::mtg_types::{CardType, SuperType};
 
 const TYPE: &str = "Ability";
 
+#[path = "scoped_devoured.rs"]
+mod devoured;
+pub(super) use devoured::creature_devour_face;
+
 #[path = "scoped_contribution_guard.rs"]
 mod contribution_guard;
 #[path = "scoped_early_layer.rs"]
@@ -1095,6 +1099,9 @@ pub(super) fn owner_evasion_condition(condition: &ir::Condition) -> bool {
 /// source and its controller, which the engine asks whenever it derives the
 /// characteristics that the ability changes (rules 604.1 and 613.1).
 fn lower_condition(lowering: &mut Lowering, condition: &ir::Condition) -> Lowered<Guard> {
+    if devoured::source_condition(condition) {
+        return devoured::guard(lowering, condition);
+    }
     let direct = lowering.trial(|lowering| catalog_condition(lowering, condition));
     // One contribution holds one condition, so two of them need the program.
     let several = matches!(&direct, Some(Guard::All(guards))

@@ -145,6 +145,7 @@ fn one(
         // The other abilities of the token are not read here.
         entry: EntryTakes {
             other_than_creatures: true,
+            creature_devour: false,
             forests: false,
         },
         optional_cost: None,

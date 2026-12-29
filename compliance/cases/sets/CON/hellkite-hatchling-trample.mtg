@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CON.hellkite-hatchling-trample";
+case = "A Hatchling that devoured a creature tramples through a flying blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Hellkite Hatchling"];
+covers = ["702.82a", "702.9b", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 20; }
+  mana A = { red: 1, green: 1, colorless: 2 };
+  card oracle "17b1094f-be67-465c-a91e-4010113bb352" as $card { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $food { owner = A; controller = A; zone = battlefield; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $haste { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$food];
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $card];
+  A assign combat_damage from $card = [$blocker: 2, B: 1];
+}

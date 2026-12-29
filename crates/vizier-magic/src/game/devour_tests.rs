@@ -337,3 +337,106 @@ fn assert_recipient_roots(engine: &MagicEngine) {
         );
     }
 }
+
+#[test]
+fn devour_source_guard_reads_entry_record_for_both_recipients() {
+    use crate::game::evaluator::{RuntimeQueries, RuntimeValue};
+    use vizier_content_magic::devour_count::{SLOT, positive_source_guard};
+
+    for effect in [false, true] {
+        for eaten in [0, 1] {
+            let zone = if effect {
+                ZoneKind::Graveyard
+            } else {
+                ZoneKind::Hand
+            };
+            let (mut engine, mut driver, subject) = setup("Devour 1", zone);
+            begin(&mut engine, &mut driver, subject, effect);
+            let choice = engine.pending_object_group_decision().unwrap();
+            driver.commit(
+                &mut engine,
+                choice.player,
+                MagicCommand::ChooseObjectGroup {
+                    decision_id: choice.id,
+                    decision_revision: choice.expected_revision,
+                    objects: choice.candidates[..eaten].to_vec(),
+                },
+            );
+            let entered = object_in(
+                &engine,
+                None,
+                ZoneKind::Battlefield,
+                "00000000-0000-4000-8000-00000000d084",
+            );
+            let check = |engine: &MagicEngine, object: ObjectId| {
+                let reference = ObjectReference::Live(object);
+                assert_eq!(
+                    engine
+                        .rules_query()
+                        .object_stored_integer(&reference, i64::from(SLOT), 0),
+                    Some(eaten as i64)
+                );
+                let program = positive_source_guard();
+                let verified = engine.card_pack().ruleset().verify(&program).unwrap();
+                assert_eq!(
+                    crate::game::condition_program::evaluate(
+                        engine.rules_query(),
+                        &program,
+                        verified,
+                        vec![
+                            RuntimeValue::Object(reference),
+                            RuntimeValue::Player(PlayerId(1))
+                        ],
+                    )
+                    .unwrap(),
+                    eaten != 0
+                );
+            };
+            check(&engine, entered);
+            for player in [PlayerId(1), PlayerId(2)] {
+                let mut projection = crate::ViewerProjection::for_player_view(player, 7);
+                let observation = crate::recipient::ObservationCursor::new(
+                    crate::recipient::StreamScope {
+                        session: engine.match_id().0,
+                        recipient: player,
+                        rules: engine.card_pack().ruleset().hash(),
+                        content: engine.card_pack().canonical_hash(),
+                        schema: crate::recipient::CURSOR_SCHEMA,
+                    },
+                    crate::recipient::Position {
+                        sequence: 0,
+                        digest: vizier_core::Hash256::ZERO,
+                    },
+                )
+                .unwrap();
+                let view = engine
+                    .player_view(&mut projection, observation, |owner, kind| {
+                        Some(crate::SemanticLocation {
+                            region: crate::SemanticRegionHandle(
+                                u64::from(owner.0) * 10 + kind as u64 + 1,
+                            ),
+                            container: None,
+                        })
+                    })
+                    .unwrap();
+                let graph = view.recipient().graph().clone();
+                let hypothesis = crate::game::test_support::recipient_truth(&engine, &graph);
+                let root = MagicEngine::from_semantic_graph(
+                    engine.match_id(),
+                    [82; 32],
+                    engine.card_pack().clone(),
+                    &graph,
+                    &hypothesis,
+                )
+                .unwrap();
+                let source = object_in(
+                    &root,
+                    None,
+                    ZoneKind::Battlefield,
+                    "00000000-0000-4000-8000-00000000d084",
+                );
+                check(&root, source);
+            }
+        }
+    }
+}

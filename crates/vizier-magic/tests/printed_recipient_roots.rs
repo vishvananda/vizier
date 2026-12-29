@@ -245,3 +245,6 @@ mod abaddon;
 
 #[path = "printed_recipient_roots/abaddon_history.rs"]
 mod abaddon_history;
+
+#[path = "printed_recipient_roots/hellkite_hatchling.rs"]
+mod hellkite_hatchling;
