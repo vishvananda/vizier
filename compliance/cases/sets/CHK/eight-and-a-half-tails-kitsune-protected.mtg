@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CHK.eight-and-a-half-tails-kitsune-protected";
+case = "White removal cannot target protected Pious Kitsune";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK"];
+covers = ["602.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = { red: 1, green: 1, colorless: 1 };
+  card oracle "01c8d29f-4924-4d55-80bc-0c0c06bcb733" as $tails { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "58c33104-2406-4849-88f3-d629e433aca0" as $kitsune { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $enemy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b1544f21-7e98-461b-aed5-e748b0168c52" as $swords { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $tails ability printed 1 targeting $kitsune;
+  A pass priority;
+  B cast $swords targeting $kitsune;
+}

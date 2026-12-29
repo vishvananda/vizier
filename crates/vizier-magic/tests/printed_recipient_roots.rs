@@ -143,3 +143,6 @@ mod pilfered_proof;
 
 #[path = "printed_recipient_roots/debt.rs"]
 mod debt;
+
+#[path = "printed_recipient_roots/tails.rs"]
+mod tails;
