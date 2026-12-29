@@ -260,3 +260,6 @@ mod pious_kitsune;
 
 #[path = "printed_recipient_roots/solar_array.rs"]
 mod solar_array;
+
+#[path = "printed_recipient_roots/mak_fawa.rs"]
+mod mak_fawa;

@@ -456,6 +456,9 @@ impl Driver {
                     && !payment.sacrifices.is_empty()
                     && (!objects.is_empty() || !engine.floating_pays_in_full())
                     && (paying
+                        // A resolving ability can ask for a sacrifice. Let
+                        // the payment owner validate even an illegal pick.
+                        || matches!(payment.subject, vizier_magic::PaymentSubject::ResolutionAbility(_))
                         || objects.iter().all(|alias| {
                             self.object(engine, alias)
                                 .is_ok_and(|object| payment.sacrifices.contains(&object))

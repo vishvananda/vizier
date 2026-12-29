@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BRO.mishra-tamer-unearth-haste";
+case = "A graveyard artifact creature uses Mishra's granted unearth, attacks with haste, and is exiled at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Mishra, Tamer of Mak Fawa", "boundary:recipient-root-order"];
+covers = ["113.6", "613.1f", "702.84a", "702.10b"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "3be40d81-9be5-4f39-8ce4-920c26cf2748" as $mishra { owner = A; controller = A; zone = battlefield; }
+  card oracle "4ac9116f-36bc-4d71-b696-d6ee064e1d58" as $artifact { owner = A; zone = A.graveyard; }
+  mana A = { black: 1, red: 1, colorless: 1 };
+}
+actions {
+  A activate $artifact ability granted $mishra slot 1 hold;
+  A pass priority; B pass priority;
+  A attack [$artifact] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

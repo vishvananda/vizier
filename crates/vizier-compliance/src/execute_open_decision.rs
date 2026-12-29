@@ -105,6 +105,18 @@ fn unanswered(open: &OpenDecision, next: Option<&proto::action::Kind>) -> Option
         OpenDecision::Venture(_) => ("a venture choice", chooses),
         OpenDecision::Component(_) => ("a component choice", chooses),
         OpenDecision::DiscardPlacement(_) => ("a discard placement", chooses),
+        // Automatic mana selection cannot choose a permanent to give up
+        // for a resolving ability. The player must answer or decline.
+        OpenDecision::Payment(payment)
+            if next.is_none()
+                && !payment.sacrifices.is_empty()
+                && matches!(
+                    payment.subject,
+                    vizier_magic::PaymentSubject::ResolutionAbility(_)
+                ) =>
+        {
+            ("a sacrifice payment", false)
+        }
         // The runner pays a payment that the script does not pay. A scalar
         // question and a trigger order wait for the line that answers them.
         OpenDecision::Payment(_) | OpenDecision::Value(_) | OpenDecision::TriggerOrder(_) => {
