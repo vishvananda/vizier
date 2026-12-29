@@ -1656,3 +1656,16 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **A chosen color** is a number when a permanent enters (*Iona*: 1 white, 2 blue, 3 black, 4 red, 5 green), and `producing red` in a mana ability.
 - **"Pay or else" of the other player** (*Smothering Tithe*): `B payment cancel;` after the passes that resolve the trigger. Without this line the lands of B pay.
 - **The end of a script can hide an open order of triggers:** the result is `ok`, and nothing has happened yet. Answer the order (`ordered [1, 2]`), then look.
+- **Abilities borrowed from other cards** (*Experiment Kraj, Myr Welder, Mairsil, Skill Borrower, Robaran Mercenaries*): `ability printed N`, counted after the card's own abilities. Here the first borrowed one is `printed 3`. Crew in this way takes `choosing { sacrifice = $creature; }` for the creature that is tapped.
+- ***Mairsil, the Pretender*:** `A choose for $card choice 0 = 2;` (a card from the graveyard; 3 declines), then `choice 0 = $x;`.
+- **Bestow, impending, evoke, dash, mutate:** `choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; }` (the target only for bestow and mutate). A mutating spell asks on resolution: `A choose for $x choice 0 = 1;`.
+- **A spell without its mana cost** (*Omniscience, As Foretold, Fires of Invention, Fist of Suns*): `mode_group 1 = [mode 701600]`; the choice of the card itself is then `mode_group 2`. `[mode 701591]` pays the mana cost.
+- **Two permissions, or a card of two types with *Muldrotha*:** `mode_group 1 = [mode 701700]` or `[mode 701701]`.
+- **Escape that another card gives:** `choosing { mode_group 1 = [mode 1]; exile = $g1; exile = $g2; exile = $g3; }`.
+- **Airbend with *Airbender's Reversal*:** `A cast $reversal choosing { mode_group 1 = [mode 2]; target_group 1 = [$x]; };`, then the owner casts `$x`.
+- **Votes:** `A choose for $spell choice 0 = 1;` for the first word, `= 2` for the second one, `= B` for a player. The additional vote of *Ballot Broker* is one more line, `= false` declines it.
+- **"Choose a permanent for each vote"** (*Expropriate*): one line for each vote, `choice 0 = [$x];`.
+- **Four players:** `player C`, `player D`, and `upcoming = [B, C, D, A]`.
+- **An Aura cannot be attached in the start state.** Cast it.
+- **A payment line after `hold`** belongs to the cast itself: `A payment cancel;` takes the cast back.
+- **A trigger after a choice** waits on the stack: write the passes, else the script ends before it is resolved.
