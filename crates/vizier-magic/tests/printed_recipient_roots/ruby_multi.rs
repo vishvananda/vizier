@@ -62,7 +62,7 @@ fn advance_empty(game: &mut MagicEngine, id: &mut u64, stop: impl Fn(&MagicEngin
                         attacker_defenders: vec![],
                     },
                 ),
-                step => panic!("unexpected multiplayer phase: {step:?}"),
+                other => panic!("unexpected multiplayer phase: {other:?}"),
             },
             PriorityState::TriggerPlacement { .. } => panic!("unexpected trigger ordering"),
         };
@@ -76,7 +76,7 @@ fn advance_empty(game: &mut MagicEngine, id: &mut u64, stop: impl Fn(&MagicEngin
 
 fn cast_and_resolve(game: &mut MagicEngine, id: &mut u64, oracle: &str) {
     let object = object_in(game, Some(A), ZoneKind::Hand, oracle);
-    let outcome = issued(game, id, MagicCommand::CastSpell { object });
+    let outcome = issued(game, id, &MagicCommand::CastSpell { object });
     finish_payment(game, id, outcome);
     for _ in 0..3 {
         assert!(matches!(pass(game, id), MagicOutcome::Committed(_)));
@@ -97,7 +97,7 @@ fn before_split_attack() -> MagicEngine {
         issued(
             &mut game,
             &mut id,
-            MagicCommand::PlayLand { object: plains }
+            &MagicCommand::PlayLand { object: plains }
         ),
         MagicOutcome::Committed(_)
     ));

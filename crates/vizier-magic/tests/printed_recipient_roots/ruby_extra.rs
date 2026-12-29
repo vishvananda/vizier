@@ -57,7 +57,7 @@ fn printed_ruby_reentry_retriggers_from_each_serialized_root() {
             issued(
                 &mut game,
                 &mut id,
-                MagicCommand::DeclareAttackers {
+                &MagicCommand::DeclareAttackers {
                     attackers: bears,
                     defender: B,
                     bands: vec![],
@@ -88,7 +88,7 @@ fn printed_ruby_reentry_retriggers_from_each_serialized_root() {
             let MagicOutcome::Suspended(choice) = issued(
                 &mut branch,
                 &mut action_id,
-                MagicCommand::CastSpell { object: blink },
+                &MagicCommand::CastSpell { object: blink },
             ) else {
                 panic!("Cloudshift target decision")
             };
@@ -97,7 +97,7 @@ fn printed_ruby_reentry_retriggers_from_each_serialized_root() {
             let outcome = issued(
                 &mut branch,
                 &mut action_id,
-                choice.choose_single(Target::Object(original)).unwrap(),
+                &choice.choose_single(Target::Object(original)).unwrap(),
             );
             finish_payment(&mut branch, &mut action_id, outcome);
             assert!(matches!(
@@ -118,7 +118,7 @@ fn printed_ruby_reentry_retriggers_from_each_serialized_root() {
                 issued(
                     &mut branch,
                     &mut action_id,
-                    MagicCommand::DeclareAttackers {
+                    &MagicCommand::DeclareAttackers {
                         attackers: bears,
                         defender: B,
                         bands: vec![],
@@ -159,7 +159,7 @@ fn printed_ruby_ignores_opponents_attack_from_each_root() {
                 &mut game,
                 &mut id,
                 B,
-                MagicCommand::DeclareAttackers {
+                &MagicCommand::DeclareAttackers {
                     attackers: bears,
                     defender: A,
                     bands: vec![],

@@ -30,7 +30,7 @@ fn printed_ruby_attack_conjure_payment_and_expiry_in_both_roots() {
             issued(
                 &mut game,
                 &mut id,
-                MagicCommand::DeclareAttackers {
+                &MagicCommand::DeclareAttackers {
                     attackers: bears,
                     defender: B,
                     bands: vec![],
@@ -80,7 +80,11 @@ fn printed_ruby_attack_conjure_payment_and_expiry_in_both_roots() {
             &vizier_magic_wire::encode_recipient_action(&stale),
         )
         .unwrap();
-        let outcome = issued(&mut game, &mut id, MagicCommand::CastSpell { object: ruby });
+        let outcome = issued(
+            &mut game,
+            &mut id,
+            &MagicCommand::CastSpell { object: ruby },
+        );
         assert!(
             matches!(outcome, MagicOutcome::Committed(_)),
             "zero-cost Ruby cast: {outcome:?}"
@@ -115,7 +119,7 @@ fn printed_ruby_attack_conjure_payment_and_expiry_in_both_roots() {
         let mana = issued(
             &mut game,
             &mut id,
-            MagicCommand::ActivateManaAbility {
+            &MagicCommand::ActivateManaAbility {
                 activation: ManaAbilityActivation {
                     source: ruby,
                     ability_ordinal: 0,
@@ -140,7 +144,7 @@ fn printed_ruby_attack_conjure_payment_and_expiry_in_both_roots() {
         let outcome = issued(
             &mut game,
             &mut id,
-            MagicCommand::ActivateAbility {
+            &MagicCommand::ActivateAbility {
                 activation: AbilityActivation {
                     source: host,
                     ability_ordinal: ordinal,
@@ -152,7 +156,7 @@ fn printed_ruby_attack_conjure_payment_and_expiry_in_both_roots() {
             let outcome = issued(
                 &mut game,
                 &mut id,
-                MagicCommand::ChoosePayment {
+                &MagicCommand::ChoosePayment {
                     decision_id: payment.id,
                     decision_revision: payment.expected_revision,
                     choice: ManaPaymentChoice::Pay(PaymentSelection {
@@ -214,7 +218,7 @@ fn printed_ruby_attack_conjure_payment_and_expiry_in_both_roots() {
             issued(
                 &mut game,
                 &mut id,
-                MagicCommand::DeclareAttackers {
+                &MagicCommand::DeclareAttackers {
                     attackers: bears,
                     defender: B,
                     bands: vec![],

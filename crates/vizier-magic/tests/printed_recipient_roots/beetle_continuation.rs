@@ -19,7 +19,7 @@ fn next_main(game: &mut MagicEngine, id: &mut u64, wanted: PlayerId) {
         }
         match priority {
             PriorityState::Window { .. } => {
-                assert!(matches!(pass(game, id), MagicOutcome::Committed(_)))
+                assert!(matches!(pass(game, id), MagicOutcome::Committed(_)));
             }
             PriorityState::Unavailable => {
                 let opponent = if active == A { B } else { A };
@@ -153,15 +153,12 @@ fn full_fixture_with_hidden(hidden: &str) -> (MagicEngine, u64) {
 fn counter(game: &MagicEngine, owner: PlayerId, oracle: &str) -> i64 {
     let graph = game.semantic_reference_graph(A).unwrap();
     let definition = game.card_pack().id_for_oracle(oracle).unwrap();
-    let rows = graph
+    let mut rows = graph
         .battlefield
         .iter()
         .chain(graph.zones.iter().flat_map(|zone| &zone.cards));
     let row = rows
-        .filter(|row| {
-            row.owner == owner && row.representation.card_definition() == Some(definition)
-        })
-        .next()
+        .find(|row| row.owner == owner && row.representation.card_definition() == Some(definition))
         .expect("public exact owner and object");
     row.counters
         .get(&CounterKindId(11))

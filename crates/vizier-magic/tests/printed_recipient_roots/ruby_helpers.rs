@@ -86,7 +86,7 @@ pub(super) fn advance(game: &mut MagicEngine, id: &mut u64, stop: impl Fn(&Magic
                     defender,
                     MagicCommand::DeclareBlockers { blocks: vec![] },
                 ),
-                step => panic!("unexpected declaration step: {step:?}"),
+                other => panic!("unexpected declaration step: {other:?}"),
             },
             PriorityState::TriggerPlacement { .. } => panic!("unexpected trigger ordering"),
         };
@@ -98,7 +98,7 @@ pub(super) fn advance(game: &mut MagicEngine, id: &mut u64, stop: impl Fn(&Magic
     panic!("requested boundary not reached")
 }
 
-pub(super) fn issued(game: &mut MagicEngine, id: &mut u64, command: MagicCommand) -> MagicOutcome {
+pub(super) fn issued(game: &mut MagicEngine, id: &mut u64, command: &MagicCommand) -> MagicOutcome {
     issued_as(game, id, A, command)
 }
 
@@ -106,13 +106,13 @@ pub(super) fn issued_as(
     game: &mut MagicEngine,
     id: &mut u64,
     actor: PlayerId,
-    command: MagicCommand,
+    command: &MagicCommand,
 ) -> MagicOutcome {
     let other = if actor == A { B } else { A };
     let fence = game.player_view_fence();
     let mut projection = ViewerProjection::for_player_view(actor, 7);
     let action = game
-        .player_view_action_for_command(&mut projection, actor, &command)
+        .player_view_action_for_command(&mut projection, actor, command)
         .expect("issued action");
     let action = vizier_magic_wire::decode_recipient_action(
         &vizier_magic_wire::encode_recipient_action(&action),
@@ -139,7 +139,7 @@ pub(super) fn issued_as(
             ClientCommandId(*id),
         )
         .expect("bind");
-    assert_eq!(bound, command);
+    assert_eq!(&bound, command);
     let outcome = game.submit(meta, bound);
     if matches!(outcome, MagicOutcome::Committed(_)) {
         let after = game.state().clone();
