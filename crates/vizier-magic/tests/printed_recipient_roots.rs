@@ -161,3 +161,6 @@ mod meeting_of_the_five;
 
 #[path = "printed_recipient_roots/ghostfire_blade.rs"]
 mod ghostfire_blade;
+
+#[path = "printed_recipient_roots/firion.rs"]
+mod firion;
