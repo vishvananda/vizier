@@ -1776,3 +1776,15 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - ***Maze's End*:** `choosing { return = [$maze]; }`. ***Resourceful Defense*:** one line for each kind of counter. ***Heartless Act*:** the total plus 1, then the kind for each counter.
 - **A land or a back face is played** with `A play $x;` and `A play $x face back;`.
 - **The names that a card may choose come from the pack:** a token name exists only when a card of the pack makes this token.
+- **A dungeon with creatures that venture as they enter** (*Cloister Gargoyle*): cast with `hold`, two pairs of passes, `A choose for $gargoyle choice 0 = dungeon "Dungeon of the Mad Mage";` or the number of the next room, one pair of passes for the room. A scry or a target of the room is asked by `$created_ability_1`: scry 1 takes `[]`, scry 2 and 3 take `ordered [...]`.
+- **A small pack can hide a fault.** Some paths of the engine are only used when the pack has a card of a kind, for example one that replaces draws. Play a new case once with the large pack too.
+- **A free cast with a sacrifice as its cost** (cascade, *Djinn of Wishes*): the card on the source, then the target on the card, then `A choose for $card choice 0 = [$creature];`.
+- **A card revealed as a cost** (*Disaster Radius*) is `choosing { sacrifice = $card; }`. An optional reveal (*Scaleguard Sentinels*) needs `variable x = 1;` too.
+- **"You may put a land card from your hand onto the battlefield"** (*Sakura-Tribe Scout, Growth Spiral*): `= true;`, then `= $land;`. A land that is played beside two effects for entering tapped and untapped: `A choose for $land choice 0 = 1;` is untapped, `= 2;` is tapped.
+- **"You may put that card onto the battlefield"** on *Songbirds' Blessing* takes a list, on *Primal Surge* and *Fishing Gear* `true` or `false`. ***Stonehewer Giant*:** the Equipment, then the creature.
+- **The printed number of an ability** counts keywords and "enters with" lines too: *Stonehewer Giant* has `ability printed 2`, *Djinn of Wishes* `ability printed 3`.
+- ***Sun Titan* that returns an Aura:** the Aura, a pair of passes, `true`, then the host.
+- **Myriad with three players:** `A choose for $creature choice 0 = C;` or a planeswalker of C.
+- **Learn with a Lesson from outside the game:** `= true;`, then `= component "Name";`. **Forage from the graveyard:** `= 2;`, then the three cards. **Bolster** asks even when only one creature is possible.
+- **"Counter it unless you pay" with nothing to pay:** `A payment cancel;` after the passes.
+- **Reconfigure:** `ability printed 3` attaches and `printed 4` unattaches. **Crew and station:** one `sacrifice = $creature;` for each creature.
