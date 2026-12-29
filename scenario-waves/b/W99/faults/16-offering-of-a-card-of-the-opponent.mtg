@@ -1,0 +1,26 @@
+compliance = 5;
+id = "fault.w99.offering_of_a_card_of_the_opponent";
+case = "Praetor's Grasp takes Patron of the Akki of B, and A casts it with Goblin offering and sacrifices Raging Goblin";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.48a", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 4, red: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "6d56aeb1-0a50-46b6-abdb-cd6575a98dc3" as $grasp { owner = A; zone = hand; }
+  card oracle "38dd86a2-652c-42b7-9b21-2fad059cc706" as $patron { owner = B; zone = library; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $grasp targeting B hold;
+  A pass priority; B pass priority;
+  A choose for $grasp choice 0 = [$patron];
+  A cast $patron choosing { mode_group 1 = [mode 2]; sacrifice = $goblin; };
+}

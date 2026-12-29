@@ -1,0 +1,27 @@
+compliance = 5;
+id = "fault.w99.cascade_offers_a_spell_with_pay_x_life";
+case = "The cascade of Bloodbraid Elf finds Toxic Deluge, and A casts it and pays 2 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.85a", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2, red: 1, green: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "3f0c9466-5ab9-4205-a84f-b4b27b5a678e" as $elf { owner = A; zone = hand; }
+  card oracle "afaef788-34d1-460b-b884-9d7ae6ddeb18" as $z9 { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $elf hold;
+  A pass priority; B pass priority;
+  A choose for $elf choice 0 = $z9;
+  A choose for $z9 choice 0 = 2;
+  A pass priority; B pass priority;
+}

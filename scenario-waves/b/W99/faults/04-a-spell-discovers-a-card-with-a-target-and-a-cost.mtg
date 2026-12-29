@@ -1,0 +1,29 @@
+compliance = 5;
+id = "fault.w99.a_spell_discovers_a_card_with_a_target_and_a_cost";
+case = "Daring Discovery discovers Bone Shards, and A casts it, discards Darksteel Relic and destroys Hill Giant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["701.57a", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4, red: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "a9564593-b5a6-4a83-be1e-2af8caf647d7" as $discovery { owner = A; zone = hand; }
+  card oracle "6e760cfe-45b9-4a3f-b2e2-4ca6ec2bd13a" as $z9 { owner = A; zone = library; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $relic { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $discovery hold choosing { target_group 1 = []; };
+  A pass priority; B pass priority;
+  A choose for $discovery choice 0 = $z9;
+  A choose for $z9 choice 0 = $giant;
+  A choose for $z9 choice 0 = [$relic];
+  A pass priority; B pass priority;
+}

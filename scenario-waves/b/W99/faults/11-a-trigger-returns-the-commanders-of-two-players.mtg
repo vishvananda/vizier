@@ -1,0 +1,27 @@
+compliance = 5;
+id = "fault.w99.a_trigger_returns_the_commanders_of_two_players";
+case = "Kederekt Leviathan returns the commanders of both players, and each owner puts theirs into the command zone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["903.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 6 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isamaru { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "d561dcff-0a19-46ac-9dee-f374c840d532" as $arvad { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "edf459c0-53e4-47e8-8098-105656f9b49c" as $leviathan { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $leviathan hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $isamaru choice 0 = [$isamaru];
+  B choose for $arvad choice 0 = [$arvad];
+}

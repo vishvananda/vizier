@@ -1,0 +1,28 @@
+compliance = 5;
+id = "fault.w99.tap_a_creature_you_control_for_a_card_of_the_opponent";
+case = "Dire Fleet Daredevil exiles Swallow Whole from the graveyard of B, and A casts it and taps Hill Giant as its cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["109.5", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1, red: 1, white: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "7a3e50a5-c163-4c41-b62d-d52c233c55b7" as $daredevil { owner = A; zone = hand; }
+  card oracle "54d4c632-1e7c-42f1-938c-9b4bd9b9a9b9" as $swallow { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $daredevil hold;
+  A pass priority; B pass priority;
+  A choose for $daredevil choice 0 = $swallow;
+  A pass priority; B pass priority;
+  A cast $swallow targeting $bears choosing { sacrifice = $giant; };
+}

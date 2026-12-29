@@ -1,0 +1,26 @@
+compliance = 5;
+id = "fault.w99.a_commander_is_returned_by_a_chosen_return";
+case = "Kor Skyfisher returns the commander of A, and A puts it into the command zone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["903.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isamaru { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "054a0193-861e-4644-ab0a-8aa33407abc8" as $skyfisher { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $skyfisher hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $skyfisher choice 0 = [$isamaru];
+  A choose for $isamaru choice 0 = [$isamaru];
+}
