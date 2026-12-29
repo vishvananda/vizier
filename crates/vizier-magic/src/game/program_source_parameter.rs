@@ -107,7 +107,7 @@ mod tests {
             kind: ProgramKind::TriggerResolution,
             parameters: vec![observed, source],
             captures: vec![mark],
-            required_capabilities: Default::default(),
+            required_capabilities: std::collections::BTreeSet::new(),
             operations: vec![
                 Operation::Capture {
                     capture_tag: mark.tag,

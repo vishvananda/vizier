@@ -425,7 +425,7 @@ fn resolving_trigger_keeps_explicit_source_beside_an_observed_creature() {
             kind: ProgramKind::TriggerResolution,
             parameters: parameters.clone(),
             captures: vec![marker],
-            required_capabilities: Default::default(),
+            required_capabilities: std::collections::BTreeSet::new(),
             operations: vec![
                 Operation::Capture {
                     capture_tag: marker.tag,
@@ -480,7 +480,7 @@ fn resolving_trigger_keeps_explicit_source_beside_an_observed_creature() {
         kind: ProgramKind::TriggerResolution,
         parameters: vec![source_reg, seen_reg],
         captures: vec![marker],
-        required_capabilities: Default::default(),
+        required_capabilities: std::collections::BTreeSet::new(),
         operations: vec![
             Operation::Capture {
                 capture_tag: marker.tag,
