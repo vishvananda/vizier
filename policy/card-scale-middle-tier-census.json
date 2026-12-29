@@ -759,7 +759,7 @@
       "oracle_id": "4f60c0f4-b3c3-503c-9777-437d4fc5a000"
     }
   ],
-  "card_count": 30691,
+  "card_count": 30699,
   "cards": [
     {
       "ability_ast": [
@@ -9994,6 +9994,15 @@
       "effect_spec": [],
       "name": "Phantasmal Forces",
       "oracle_id": "06a158c6-7e36-49f8-a8e0-a7b7df5fd7ed"
+    },
+    {
+      "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Lantern Flare",
+      "oracle_id": "06a1c404-d76f-4206-8740-7ad7488fac33"
     },
     {
       "ability_ast": [
@@ -68280,6 +68289,15 @@
     },
     {
       "ability_ast": [
+        "StaticEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Kemba's Legion",
+      "oracle_id": "338ad8c4-c89f-4e78-be28-7224fac0fd0f"
+    },
+    {
+      "ability_ast": [
         "SpellEffects",
         "TriggeredEffects"
       ],
@@ -77330,6 +77348,17 @@
         "ActivatedEffects"
       ],
       "action_kind": [
+        "AddResource"
+      ],
+      "effect_spec": [],
+      "name": "Lord of the Forsaken",
+      "oracle_id": "3a25d1e2-63d8-4a93-b0ce-f9307736b3f9"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects"
+      ],
+      "action_kind": [
         "CopyStackObject"
       ],
       "effect_spec": [],
@@ -79948,6 +79977,26 @@
       "effect_spec": [],
       "name": "Arid Archway",
       "oracle_id": "3be3d7e6-7860-438a-b8c8-ef154c18c163"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects",
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "CounterStackObject",
+        "Unearth"
+      ],
+      "effect_spec": [
+        "GrantKeyword",
+        "MoveSource",
+        "MoveTarget",
+        "ScheduleEffect",
+        "StaticGrantAbility"
+      ],
+      "name": "Mishra, Tamer of Mak Fawa",
+      "oracle_id": "3be40d81-9be5-4f39-8ce4-920c26cf2748"
     },
     {
       "ability_ast": [
@@ -118293,6 +118342,16 @@
     {
       "ability_ast": [
         "ActivatedEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Pious Kitsune",
+      "oracle_id": "58c33104-2406-4849-88f3-d629e433aca0"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects",
         "StaticEffects"
       ],
       "action_kind": [
@@ -151864,6 +151923,16 @@
       "effect_spec": [],
       "name": "Clown Extruder",
       "oracle_id": "71da6074-227a-4561-be1f-13477266f2be"
+    },
+    {
+      "ability_ast": [
+        "SpellEffects",
+        "StaticEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Curse of Conformity",
+      "oracle_id": "71de5f9a-73e4-4a93-b199-b280687f71eb"
     },
     {
       "ability_ast": [
@@ -284336,6 +284405,21 @@
     },
     {
       "ability_ast": [
+        "ActivatedEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "AddValidatedResource",
+        "RollDice"
+      ],
+      "effect_spec": [
+        "ProduceResources"
+      ],
+      "name": "Mr. House, President and CEO",
+      "oracle_id": "d4e54b48-956f-4467-8485-a5fdb44779fd"
+    },
+    {
+      "ability_ast": [
         "ActivatedEffects"
       ],
       "action_kind": [
@@ -311054,6 +311138,22 @@
       "effect_spec": [],
       "name": "Midnight Duelist",
       "oracle_id": "e8e2e1e9-13a6-4cfd-b9ed-2080e984844d"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects",
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "AddValidatedResource",
+        "CreateContinuousEffect",
+        "CreateDelayedTriggeredAbility",
+        "PutEntryCounters"
+      ],
+      "effect_spec": [],
+      "name": "Solar Array",
+      "oracle_id": "e8e2f273-5e74-4f16-8d49-2e86e9c9f2dc"
     },
     {
       "ability_ast": [
@@ -342586,6 +342686,6 @@
       "oracle_id": "ffff90c3-63c4-4dee-a21d-6b2b113f4f80"
     }
   ],
-  "input_fingerprint": "822a787509313b270d0a533e02798a16ba494d79126192441ce08e04efeff10f",
+  "input_fingerprint": "cbe87e089faaf2ab50ff286eec5165538b5f4c436dba250dba8cdfbe0ac5dd53",
   "schema_version": 2
 }

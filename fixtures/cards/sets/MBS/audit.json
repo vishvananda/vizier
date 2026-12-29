@@ -8,8 +8,8 @@
   },
   "card_count": 150,
   "status_counts": {
-    "parsed": 146,
-    "unsupported": 4
+    "parsed": 147,
+    "unsupported": 3
   },
   "cards": [
     {
@@ -413,19 +413,9 @@
     {
       "name": "Kemba's Legion",
       "oracle_id": "338ad8c4-c89f-4e78-be28-7224fac0fd0f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "rulechange::blockcapacity at abilities[{number}].changes[{number}].rule [engine:counted block capacity]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Knowledge Pool",
@@ -1187,34 +1177,6 @@
           "oracle_id": "0b4fa1ba-9597-4db1-a77c-975ed839f57f"
         }
       ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "rulechange::blockcapacity at abilities[{number}].changes[{number}].rule [engine:counted block capacity]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Kemba's Legion",
-          "oracle_id": "338ad8c4-c89f-4e78-be28-7224fac0fd0f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Kemba's Legion",
-          "oracle_id": "338ad8c4-c89f-4e78-be28-7224fac0fd0f"
-        }
-      ]
     }
   ],
   "semantic_clusters": [
@@ -1226,14 +1188,13 @@
       "ability_clauses": [
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
         "playerref::bound at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
-        "program at abilities[{number}].body.instructions[{number}].operation [engine:a reveal of an inspected card after a payment]",
-        "rulechange::blockcapacity at abilities[{number}].changes[{number}].rule [engine:counted block capacity]"
+        "program at abilities[{number}].body.instructions[{number}].operation [engine:a reveal of an inspected card after a payment]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 4,
-      "complete_unlock_count": 4,
-      "score": 4404,
+      "blocked_count": 3,
+      "complete_unlock_count": 3,
+      "score": 3303,
       "blocked_cards": [
         {
           "name": "Distant Memories",
@@ -1243,11 +1204,6 @@
         {
           "name": "Galvanoth",
           "oracle_id": "0b4fa1ba-9597-4db1-a77c-975ed839f57f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Kemba's Legion",
-          "oracle_id": "338ad8c4-c89f-4e78-be28-7224fac0fd0f",
           "remaining_blocker_count": 0
         },
         {
@@ -1264,10 +1220,6 @@
         {
           "name": "Galvanoth",
           "oracle_id": "0b4fa1ba-9597-4db1-a77c-975ed839f57f"
-        },
-        {
-          "name": "Kemba's Legion",
-          "oracle_id": "338ad8c4-c89f-4e78-be28-7224fac0fd0f"
         },
         {
           "name": "Knowledge Pool",

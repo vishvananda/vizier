@@ -1,15 +1,16 @@
 {
+  "schema": 2,
+  "name": "Pious Kitsune",
+  "oracle_id": "58c33104-2406-4849-88f3-d629e433aca0",
   "collector_numbers": [
     "38"
   ],
+  "import_status": "compiled",
+  "verification_status": "verified",
   "foundation_cases": [
     "foundation.cost_parts.counter_removed",
     "foundation.turn.upkeep_life_loss_one"
   ],
-  "import_status": "compiled",
-  "name": "Pious Kitsune",
-  "oracle_id": "58c33104-2406-4849-88f3-d629e433aca0",
-  "schema": 2,
   "set_cases": [
     "set.CHK.pious-kitsune-absent",
     "set.CHK.pious-kitsune-activation-source-removed",
@@ -24,6 +25,5 @@
     "set.CHK.pious-kitsune-source-removed-after-counter",
     "set.CHK.pious-kitsune-tails-removed",
     "set.CHK.pious-kitsune-two-upkeeps"
-  ],
-  "verification_status": "verified"
+  ]
 }

@@ -8,8 +8,8 @@
   },
   "card_count": 272,
   "status_counts": {
-    "parsed": 256,
-    "unsupported": 16
+    "parsed": 257,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -1229,19 +1229,9 @@
     {
       "name": "Lantern Flare",
       "oracle_id": "06a1c404-d76f-4206-8740-7ad7488fac33",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "cost at abilities[{number}] [engine:a mana x that the game defines]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Lantern of the Lost",
@@ -2212,34 +2202,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "cost at abilities[{number}] [engine:a mana x that the game defines]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Lantern Flare",
-          "oracle_id": "06a1c404-d76f-4206-8740-7ad7488fac33"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Lantern Flare",
-          "oracle_id": "06a1c404-d76f-4206-8740-7ad7488fac33"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:land that a play observation does not name]",
       "semantic_fragments": [
         "ability:activated"
@@ -2266,7 +2228,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:object of this player act at its observer]",
       "semantic_fragments": [
@@ -2294,7 +2256,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::sharedvalues at abilities[{number}].amount [engine:values that objects share]",
       "semantic_fragments": [
@@ -2322,7 +2284,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].changes[{number}].filter [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2350,7 +2312,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].affected.objects.zone.filter.enchantedby [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -2378,7 +2340,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].then[{number}].body.body.instructions[{number}].operation [engine:reflexive performed result]",
       "semantic_fragments": [
@@ -2406,7 +2368,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}].ability [engine:damage trigger inputs beyond controller and total]",
       "semantic_fragments": [
@@ -2439,7 +2401,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}].body.instructions[{number}].operation.abilities[{number}] [engine:emblem trigger capture]",
       "semantic_fragments": [
@@ -2462,7 +2424,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "distinctproperty::landtypes at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.allof[{number}].not [engine:shared land type]",
       "semantic_fragments": [
@@ -2485,7 +2447,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::attackswith at abilities[{number}].event [engine:declaration that relates one attacker to the others]",
       "semantic_fragments": [
@@ -2508,7 +2470,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.objects [engine:entry restriction by this fact of the entering permanent]",
       "semantic_fragments": [
@@ -2531,7 +2493,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
       "semantic_fragments": [
@@ -2554,7 +2516,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventother at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
       "semantic_fragments": [
@@ -2577,7 +2539,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].operation.objects [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -2600,7 +2562,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].unpaid.body.instructions[{number}].operation.objects.one [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -2623,7 +2585,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2646,7 +2608,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2669,7 +2631,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::gameeffect at abilities[{number}].unpaid.body.instructions[{number}].operation [engine:unpreventable damage for another time than this turn]",
       "semantic_fragments": [
@@ -2699,7 +2661,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:value of the first ability]",
       "semantic_fragments": [
@@ -2722,7 +2684,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2745,7 +2707,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -2771,7 +2733,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
       "semantic_fragments": [
@@ -2806,7 +2768,6 @@
       "ability_clauses": [
         "ability::triggered at abilities[{number}].body.instructions[{number}].operation.abilities[{number}] [engine:emblem trigger capture]",
         "condition::objectmatches at abilities[{number}].intervening_if [engine:land play after the first one]",
-        "cost at abilities[{number}] [engine:a mana x that the game defines]",
         "distinctproperty::landtypes at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.allof[{number}].not [engine:shared land type]",
         "eventspec::attackswith at abilities[{number}].event [engine:declaration that relates one attacker to the others]",
         "eventspec::player at abilities[{number}].event [engine:land that a play observation does not name]",
@@ -2827,9 +2788,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 15,
-      "complete_unlock_count": 13,
-      "score": 14520,
+      "blocked_count": 14,
+      "complete_unlock_count": 12,
+      "score": 13419,
       "blocked_cards": [
         {
           "name": "Alchemist's Gambit",
@@ -2879,11 +2840,6 @@
         {
           "name": "Hiveheart Shaman",
           "oracle_id": "c3780529-d47e-48dc-86f6-c1a282c3b656",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Lantern Flare",
-          "oracle_id": "06a1c404-d76f-4206-8740-7ad7488fac33",
           "remaining_blocker_count": 0
         },
         {
@@ -2939,10 +2895,6 @@
         {
           "name": "Hiveheart Shaman",
           "oracle_id": "c3780529-d47e-48dc-86f6-c1a282c3b656"
-        },
-        {
-          "name": "Lantern Flare",
-          "oracle_id": "06a1c404-d76f-4206-8740-7ad7488fac33"
         },
         {
           "name": "Magma Pummeler",

@@ -1,16 +1,17 @@
 {
+  "schema": 2,
+  "name": "Lord of the Forsaken",
+  "oracle_id": "3a25d1e2-63d8-4a93-b0ce-f9307736b3f9",
   "collector_numbers": [
     "110",
     "346"
   ],
+  "import_status": "compiled",
+  "verification_status": "verified",
   "foundation_cases": [
     "foundation.life_amount.payment",
     "foundation.mana_restriction.myr_union_keeps_unspent"
   ],
-  "import_status": "compiled",
-  "name": "Lord of the Forsaken",
-  "oracle_id": "3a25d1e2-63d8-4a93-b0ce-f9307736b3f9",
-  "schema": 2,
   "set_cases": [
     "set.MID.lord-of-the-forsaken-combat-ground-refused",
     "set.MID.lord-of-the-forsaken-combat-open",
@@ -27,6 +28,5 @@
     "set.MID.lord-of-the-forsaken-mill-repeat",
     "set.MID.lord-of-the-forsaken-mill-self-refused",
     "set.MID.lord-of-the-forsaken-mill-stack"
-  ],
-  "verification_status": "verified"
+  ]
 }
