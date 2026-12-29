@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.FUT.imperial-mask-untargeted";
+case = "Player hexproof does not prevent untargeted damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "player-hexproof"];
+covers = ["702.11c", "115.1b", "120.3a"];
+
+state {
+  mana B = { black: 1 };
+  card oracle "e4c92768-00a1-450f-8fca-81b28b353bb6" as $mask { owner = A; controller = A; zone = battlefield; }
+  card oracle "dafe63ef-f3d6-45e7-877a-573da92ba85e" as $sweep { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A pass priority;
+  B activate $sweep ability printed 2;
+}

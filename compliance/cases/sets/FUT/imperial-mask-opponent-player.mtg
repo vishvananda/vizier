@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.FUT.imperial-mask-opponent-player";
+case = "The Mask does not protect the opposing player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "player-hexproof"];
+covers = ["702.11c", "115.1a", "115.1b", "603.4", "608.2b"];
+
+state {
+  card oracle "e4c92768-00a1-450f-8fca-81b28b353bb6" as $mask { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 1 };
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting B;
+}

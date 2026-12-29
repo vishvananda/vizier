@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.player-hexproof.imperial-mask-source-leaves";
+case = "Destroying the Mask removes player hexproof before an opposing spell targets its former controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "player-hexproof", "targeting"];
+covers = ["702.11c", "611.3b", "115.1a", "608.2b"];
+
+state {
+  mana B = { green: 1, colorless: 1, red: 1 };
+  card oracle "e4c92768-00a1-450f-8fca-81b28b353bb6" as $mask { owner = A; controller = A; zone = battlefield; }
+  card oracle "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728" as $naturalize { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+actions {
+  B cast $naturalize targeting $mask;
+  B cast $bolt targeting A;
+}
