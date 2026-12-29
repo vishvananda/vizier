@@ -222,6 +222,40 @@ fn a_copy_of_each_member_of_a_set_is_one_proposal() {
 }
 
 #[test]
+fn replacing_creature_types_on_a_copy_preserves_the_card_types() {
+    use super::context::Lowering;
+    use oracle_ir_grammar::model::{
+        ir,
+        mtg_types::{CreatureType, SubType},
+    };
+    use vizier_content_magic::token_copy_program::CopyChange;
+
+    let replacement = ir::CopyException::Subtypes(ir::SubtypeEdit::Replace(
+        ir::SubtypeReplacement::Creature(vec![CreatureType::Alien, CreatureType::AssemblyWorker]),
+    ));
+    let addition = ir::CopyException::Subtypes(ir::SubtypeEdit::Add(vec![SubType::Alien]));
+    for (change, action, types) in [
+        (
+            replacement,
+            CopyChange::SetCreatureTypes,
+            vec!["Alien", "Assembly-Worker"],
+        ),
+        (addition, CopyChange::AddCreatureTypes, vec!["Alien"]),
+    ] {
+        let mut definition = crate::compiler_token_copy::creature_copy_token();
+        let original = definition.permanent_types.clone();
+        let mut lowering = Lowering::default();
+        assert!(
+            super::tokens::copy::apply_exceptions(&mut lowering, &mut definition, &[change])
+                .is_ok()
+        );
+        assert_eq!(definition.copy_changes, [action]);
+        assert_eq!(definition.permanent_types, original);
+        assert_eq!(definition.subtypes, types);
+    }
+}
+
+#[test]
 fn a_copy_exception_with_another_subtype_names_its_engine_gap() {
     use super::context::{Lowering, NodeCapability};
     use oracle_ir_grammar::model::{ir, mtg_types::SubType};

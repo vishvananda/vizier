@@ -2900,6 +2900,10 @@ mod aura_return;
 pub(super) use aura_return::aura_return_fact;
 
 #[cfg(test)]
+#[path = "continuous_announced_double_tests.rs"]
+mod announced_double_tests;
+
+#[cfg(test)]
 mod explicit_double_tests {
     use super::*;
     #[test]

@@ -1,0 +1,11 @@
+legal;
+turn.number = 3;
+turn.active_player = B;
+turn.step = upkeep;
+B.cards_drawn = 1;
+$top.zone = B.hand;
+$second.zone = B.library;
+$card.zone = B.graveyard;
+$att.zone = battlefield;
+B.life = 20;
+stack.objects = [];

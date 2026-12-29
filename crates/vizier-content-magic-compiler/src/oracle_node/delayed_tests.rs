@@ -578,6 +578,87 @@ fn mana_schedules_draw_as_a_separate_linked_trigger() {
 }
 
 #[test]
+fn dazzling_beauty_schedules_its_draw_in_the_next_turn() {
+    use super::super::{CompilePath, tests::probe_source};
+
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let source = probe_source(
+        "Instant",
+        "Cast this spell only during the declare blockers step.\nTarget unblocked attacking creature becomes blocked. (This spell works on creatures that can't be blocked.)\nDraw a card at the beginning of the next turn's upkeep.",
+    );
+    let (path, result) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(
+        path,
+        CompilePath::Node,
+        "{:?}",
+        compiler.audit_nodes(&source)
+    );
+    let card = result.unwrap();
+    let primary = card
+        .abilities
+        .iter()
+        .find(|ability| {
+            ability.program.operations.iter().any(|op| {
+                matches!(
+                    op,
+                    Operation::ApplyAction {
+                        kind: ActionKind::ScheduleProgram,
+                        ..
+                    }
+                )
+            })
+        })
+        .expect("the spell registers its delayed trigger");
+    let timing = primary
+        .program
+        .operations
+        .iter()
+        .find_map(|op| match op {
+            Operation::ConstScheduleBoundary { out, value }
+                if *value == ScheduleBoundaryKind::any(ScheduleStep::Upkeep) =>
+            {
+                Some(*out)
+            }
+            _ => None,
+        })
+        .expect("the next-turn upkeep boundary");
+    assert!(primary.program.operations.iter().any(|op| matches!(op,
+        Operation::ApplyAction { kind: ActionKind::ScheduleProgram, inputs, .. }
+            if inputs.get(1) == Some(&timing))));
+    assert!(primary.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ConstCombatMembership {
+            value: vizier_rules::CombatMembershipKind::BecomeBlocked,
+            ..
+        }
+    )));
+    assert!(
+        !primary
+            .program
+            .required_capabilities
+            .contains(&vizier_rules::Capability::DrawProposal)
+    );
+    let delayed = card
+        .abilities
+        .iter()
+        .find(|ability| {
+            ability
+                .program
+                .required_capabilities
+                .contains(&vizier_rules::Capability::DrawProposal)
+        })
+        .expect("the delayed ability draws");
+    assert_eq!(
+        primary.link.as_ref().unwrap().group,
+        delayed.link.as_ref().unwrap().group
+    );
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+}
+
+#[test]
 fn delayed_draw_refuses_a_different_boundary_or_recipient() {
     fn refused(operation: &ir::Operation) -> bool {
         let ir::Operation::CreateDelayedTrigger { body, .. } = operation else {
@@ -603,6 +684,10 @@ fn delayed_draw_refuses_a_different_boundary_or_recipient() {
     });
     let operation: ir::Operation = serde_json::from_value(value.clone()).unwrap();
     assert!(next_upkeep_draw(&operation));
+    assert_eq!(
+        general::boundary(&operation),
+        Some(ScheduleBoundaryKind::any(ScheduleStep::Upkeep))
+    );
     // No engine schedule has this expiry, this step or this later turn.
     for changed in [
         ("expires", serde_json::json!("EndOfTurn")),
@@ -627,6 +712,10 @@ fn delayed_draw_refuses_a_different_boundary_or_recipient() {
     let operation: ir::Operation = serde_json::from_value(input).unwrap();
     assert!(!next_upkeep_draw(&operation));
     assert!(!refused(&operation));
+    assert_eq!(
+        general::boundary(&operation),
+        Some(ScheduleBoundaryKind::any(ScheduleStep::Upkeep))
+    );
     let mut input = value;
     input["args"]["body"]["instructions"][0]["args"]["operation"]["args"]["players"]["args"]["kind"] =
         serde_json::json!("Active");

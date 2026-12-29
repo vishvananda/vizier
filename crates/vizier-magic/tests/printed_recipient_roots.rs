@@ -203,3 +203,12 @@ mod exorcist;
 
 #[path = "printed_recipient_roots/ruby.rs"]
 mod ruby;
+
+#[path = "printed_recipient_roots/carnage.rs"]
+mod carnage;
+
+#[path = "printed_recipient_roots/eleventh.rs"]
+mod eleventh;
+
+#[path = "printed_recipient_roots/stat_doubling.rs"]
+mod stat_doubling;
