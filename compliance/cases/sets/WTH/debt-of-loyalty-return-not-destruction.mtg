@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.WTH.debt-of-loyalty-return-not-destruction";
+case = "Returning the shielded creature to hand does not trigger Debt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Debt of Loyalty", "regeneration", "boundary:recipient-root-order"];
+covers = ["400.7", "603.3", "614.1a", "701.15a"];
+
+state {
+  mana A = { white: 2, blue: 1, colorless: 1 };
+  card oracle "7a5cfc97-89cf-43bc-8e48-f8bf7a0c5fcd" as $debt { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $debt targeting $creature;
+  A cast $bounce targeting $creature;
+}

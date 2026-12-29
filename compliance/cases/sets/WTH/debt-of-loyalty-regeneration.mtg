@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WTH.debt-of-loyalty-regeneration";
+case = "Debt of Loyalty gains control only after its shield replaces destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Debt of Loyalty", "regeneration", "control"];
+covers = ["701.15a", "614.1a", "611.2a"];
+
+state {
+  card oracle "7a5cfc97-89cf-43bc-8e48-f8bf7a0c5fcd" as $debt { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $destroy { owner = B; zone = hand; }
+  card oracle "19b25d09-563f-4159-9ce0-c0343564bd3b" as $creature { owner = B; controller = B; zone = battlefield; damage = 1; }
+  mana A = { white: 2, colorless: 1 };
+  mana B = { black: 2, colorless: 1 };
+}
+
+actions {
+  A cast $debt targeting $creature;
+  A pass priority;
+  B cast $destroy targeting $creature;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WTH.debt-of-loyalty-one-shot";
+case = "After Debt’s shield is used a later destruction is not replaced";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Debt of Loyalty", "regeneration", "boundary:recipient-root-order"];
+covers = ["400.7", "603.3", "614.1a", "701.15a"];
+
+state {
+  mana A = { white: 2, black: 4, colorless: 3 };
+  card oracle "7a5cfc97-89cf-43bc-8e48-f8bf7a0c5fcd" as $debt { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $again { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $debt targeting $creature;
+  A cast $murder targeting $creature;
+  A cast $again targeting $creature;
+}

@@ -140,3 +140,6 @@ mod regal_behemoth;
 
 #[path = "printed_recipient_roots/pilfered_proof.rs"]
 mod pilfered_proof;
+
+#[path = "printed_recipient_roots/debt.rs"]
+mod debt;
