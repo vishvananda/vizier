@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LEG.subdue-noncombat";
+case = "Subdue does not prevent noncombat damage dealt by the targeted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Subdue"];
+covers = ["120.2", "615.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 20; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "81bac4b8-277b-415a-9064-a80a68fd7051" as $card { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $target;
+  A activate $target ability printed 1 targeting B;
+}

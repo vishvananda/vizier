@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LEG.subdue-noncreature";
+case = "Subdue cannot target a noncreature land when a creature is also in play";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Subdue"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "81bac4b8-277b-415a-9064-a80a68fd7051" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  B pass priority;
+  A cast $card targeting $target;
+}

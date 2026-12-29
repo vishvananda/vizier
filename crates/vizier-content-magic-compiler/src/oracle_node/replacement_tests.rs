@@ -2843,3 +2843,84 @@ fn printed_conditional_entry_compiles_through_catalog() {
     let catalog = crate::build_catalog(vec![card], &linked).unwrap();
     vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
 }
+
+#[test]
+fn source_combat_prevention_and_same_target_mana_value_pump_keep_separate_captures() {
+    use crate::oracle_node::CompilePath;
+    use vizier_rules::{ActionKind, Operation, QueryKind, SOURCE_ONLY_COMBAT_PREVENTION_CAPTURE};
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let text = "Prevent all combat damage that would be dealt by target creature this turn. That creature gets +0/+X until end of turn, where X is its mana value.";
+    let source = probe("Instant", text);
+    let (path, result) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(
+        path,
+        CompilePath::Node,
+        "{:?}",
+        compiler.audit_nodes(&source)
+    );
+    let card = result.unwrap();
+    let ability = &card.abilities[0];
+    assert_eq!(ability.continuous_programs.len(), 1);
+    let captures = &ability.continuous_programs[0].captures;
+    assert!(
+        captures
+            .iter()
+            .all(|capture| capture.tag != SOURCE_ONLY_COMBAT_PREVENTION_CAPTURE)
+    );
+    let ops = &ability.program.operations;
+    let shield = ops
+        .iter()
+        .position(|op| {
+            matches!(
+                op,
+                Operation::ApplyAction {
+                    kind: ActionKind::CreateObjectCombatDamagePrevention,
+                    ..
+                }
+            )
+        })
+        .unwrap();
+    let query = ops
+        .iter()
+        .position(|op| {
+            matches!(
+                op,
+                Operation::Query {
+                    kind: QueryKind::TargetManaValue,
+                    ..
+                }
+            )
+        })
+        .unwrap();
+    let effect = ops
+        .iter()
+        .position(|op| {
+            matches!(
+                op,
+                Operation::ApplyAction {
+                    kind: ActionKind::CreateContinuousEffect,
+                    ..
+                }
+            )
+        })
+        .unwrap();
+    assert!(shield < query && query < effect);
+    assert!(ops.iter().any(|op| matches!(op, Operation::Capture { capture_tag, .. } if *capture_tag == SOURCE_ONLY_COMBAT_PREVENTION_CAPTURE)));
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+}
+
+#[test]
+fn source_combat_prevention_pump_does_not_admit_other_compositions() {
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    for text in [
+        "Prevent all combat damage that would be dealt by target creature this turn. That creature gets +1/+X until end of turn, where X is its mana value.",
+        "Prevent all combat damage that would be dealt by target creature this turn. That creature gets +0/+X until end of turn, where X is its mana value. You gain 1 life.",
+    ] {
+        let (_, result) = compiler.compile_with_path(&probe("Instant", text), &rules);
+        assert!(result.is_err(), "unexpected admission: {text}");
+    }
+}

@@ -194,6 +194,31 @@ pub(super) fn check(
     }
     if scope.extent == Extent::Whole
         && scope.source_combat_marker
+        && !scope.continuous.is_empty()
+        && !matches!(
+            program.instructions.as_slice(),
+            [
+                ir::Instruction::Effect {
+                    operation: ir::Operation::CreateReplacement { .. },
+                    ..
+                },
+                ir::Instruction::Effect {
+                    operation: ir::Operation::CreateContinuousEffect { .. },
+                    ..
+                },
+            ]
+        )
+    {
+        result = Err(lowering.refuse(
+            "Program",
+            program,
+            NodeCapability::Engine(
+                "source combat prevention with unproved additional instructions",
+            ),
+        ));
+    }
+    if scope.extent == Extent::Whole
+        && scope.source_combat_marker
         && !scope.emitter.source_combat_marker_isolated()
     {
         result = Err(lowering.refuse(

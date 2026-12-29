@@ -788,6 +788,48 @@ fn ordinary_effect(
     ordinary_object_effect(lowering, scope, operation, effect, source_shroud)
 }
 
+fn first_object_group(
+    lowering: &mut Lowering,
+    scope: &Scope,
+    operation: &ir::Operation,
+    effect: &Effect<'_>,
+    changes: &[Change],
+    capture_source: bool,
+    repeated: bool,
+) -> Lowered<multiple::Group> {
+    // The source-combat shield reserves capture zero. Keep the following
+    // snapshot on its own creation group, only for the proved same-target
+    // mana-value toughness adjustment.
+    let shield_pump = scope.source_combat_marker
+        && !repeated
+        && scope.final_step
+        && scope.resolution == Resolution::Spell
+        && matches!(effect.source, ir::ObjectRef::Source)
+        && matches!(effect.duration, ir::Duration::EndOfTurn)
+        && matches!(effect.evaluation, ir::EffectEvaluation::Snapshot)
+        && matches!((effect.affected, effect.changes),
+        (ir::EffectSubjects::Objects(ir::ObjectSet::One(ir::ObjectRef::Target { slot, index })),
+         [ir::Change::Pump { power: ir::Expr::Constant(0), toughness: ir::Expr::ObjectProperty {
+             object: ir::ObjectRef::Target { slot: value_slot, index: value_index },
+             property: ir::Property::ManaValue, information: ir::Information::CurrentOrLastKnown,
+         }}]) if slot.0 == value_slot.0 && index == value_index
+             && scope.bindings.target(slot.0, *index).is_some_and(|binding| {
+                 binding.permanent && scope.emitter.effects().any(|operation| matches!(operation,
+                     Operation::ApplyAction { kind: ActionKind::CreateObjectCombatDamagePrevention, inputs, .. }
+                     if inputs.as_slice() == [binding.register]))
+             }));
+    let first_capture = if shield_pump {
+        creation::next(lowering, scope, operation, changes)?
+    } else {
+        AFFECTED
+    };
+    let first = capture_group(changes, capture_source, first_capture);
+    if shield_pump {
+        creation::check_contributions(lowering, operation, &first.programs, first_capture)?;
+    }
+    Ok(first)
+}
+
 fn ordinary_object_effect(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -963,7 +1005,15 @@ fn ordinary_object_effect(
     // Keep this instruction's contribution programs and captures together.
     // A repeat of one pump rebinds the captures of the only creation. Each
     // other later effect has captures of its own.
-    let first = capture_group(&changes, capture_source, AFFECTED);
+    let first = first_object_group(
+        lowering,
+        scope,
+        operation,
+        effect,
+        &changes,
+        capture_source,
+        repeated,
+    )?;
     let group = if !repeated {
         scope.continuous.clone_from(&first.programs);
         scope.continuous_repeatable = multiple::repeatable(effect);

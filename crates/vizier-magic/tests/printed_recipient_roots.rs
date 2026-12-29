@@ -302,3 +302,6 @@ mod darien_king_of_kjeldor;
 
 #[path = "printed_recipient_roots/venerated_teacher.rs"]
 mod venerated_teacher;
+
+#[path = "printed_recipient_roots/subdue.rs"]
+mod subdue;
