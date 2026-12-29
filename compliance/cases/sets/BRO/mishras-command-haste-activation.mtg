@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BRO.mishras-command-haste-activation";
+case = "The fourth mode permits a freshly cast creature to use its tap ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Mishra's Command", "haste", "modal"];
+covers = ["302.6", "601.2b", "608.2c", "702.10"];
+state {
+  mana A = { red: 3, colorless: 2 };
+  card oracle "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd" as $pinger { owner = A; zone = hand; }
+  card oracle "59edd0e7-37c2-45f9-9f9d-8002be459662" as $creature { owner = B; controller = B; zone = battlefield; }
+  card oracle "25434ea3-bcfa-4dae-a16e-10ab87ce32af" as $command { owner = A; zone = hand; }
+}
+actions {
+  A cast $pinger;
+  A cast $command choosing { mode_group 1 = [mode 2, mode 4]; variable x = 1; target_group 1 = [$creature]; target_group 2 = [$pinger]; };
+  A activate $pinger ability printed 1 targeting B;
+}

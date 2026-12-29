@@ -176,3 +176,9 @@ mod tadeas;
 
 #[path = "printed_recipient_roots/anatomist.rs"]
 mod anatomist;
+
+#[path = "printed_recipient_roots/mishra_command.rs"]
+mod mishra_command;
+
+#[path = "printed_recipient_roots/mishra_command_discard.rs"]
+mod mishra_command_discard;
