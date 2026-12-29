@@ -37,13 +37,17 @@ fn printed_announced_doubling_uses_signed_checked_arithmetic() {
     let ops = &program.operations;
     let powers: Vec<_> = ops
         .iter()
-        .filter_map(|op| match op {
-            Operation::Query {
+        .filter_map(|op| {
+            if let Operation::Query {
                 out,
                 kind: QueryKind::TargetPower | QueryKind::ObjectPower,
                 ..
-            } => Some(*out),
-            _ => None,
+            } = op
+            {
+                Some(*out)
+            } else {
+                None
+            }
         })
         .collect();
     assert_eq!(powers.len(), 1, "{ops:#?}");
@@ -70,13 +74,17 @@ fn printed_announced_doubling_uses_signed_checked_arithmetic() {
     }
     let (power_out, inputs) = ops
         .iter()
-        .find_map(|op| match op {
-            Operation::IntegerFunction {
+        .find_map(|op| {
+            if let Operation::IntegerFunction {
                 out,
                 function: IntegerFunction::Power,
                 inputs,
-            } => Some((*out, inputs)),
-            _ => None,
+            } = op
+            {
+                Some((*out, inputs))
+            } else {
+                None
+            }
         })
         .expect("power function");
     assert_eq!(inputs.len(), 2);
@@ -90,27 +98,30 @@ fn printed_announced_doubling_uses_signed_checked_arithmetic() {
     );
     let delta = ops
         .iter()
-        .find_map(|op| match op {
-            Operation::CheckedSubtract { out, left, right }
-                if *left == power_out
-                    && ops.iter().any(
-                        |op| matches!(op, Operation::ConstInt { out, value: 1 } if out == right),
-                    ) =>
+        .find_map(|op| {
+            if let Operation::CheckedSubtract { out, left, right } = op
+                && *left == power_out
+                && ops
+                    .iter()
+                    .any(|op| matches!(op, Operation::ConstInt { out, value: 1 } if out == right))
             {
                 Some(*out)
+            } else {
+                None
             }
-            _ => None,
         })
         .expect("checked 2^X - 1");
     let bonus = ops
         .iter()
-        .find_map(|op| match op {
-            Operation::CheckedMultiply { out, left, right }
-                if *left == powers[0] && *right == delta =>
+        .find_map(|op| {
+            if let Operation::CheckedMultiply { out, left, right } = op
+                && *left == powers[0]
+                && *right == delta
             {
                 Some(*out)
+            } else {
+                None
             }
-            _ => None,
         })
         .expect("signed target power times factor");
     assert!(
@@ -126,12 +137,16 @@ fn printed_announced_doubling_uses_signed_checked_arithmetic() {
     );
     let zero = ops
         .iter()
-        .find_map(|op| match op {
-            Operation::Capture {
+        .find_map(|op| {
+            if let Operation::Capture {
                 capture_tag: 2,
                 value,
-            } => Some(*value),
-            _ => None,
+            } = op
+            {
+                Some(*value)
+            } else {
+                None
+            }
         })
         .expect("captured toughness modifier");
     assert!(

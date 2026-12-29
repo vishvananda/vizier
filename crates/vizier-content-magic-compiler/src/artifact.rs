@@ -146,7 +146,7 @@ impl crate::OracleGrammarSnapshot {
         ruleset: &Ruleset,
         jobs: std::num::NonZeroUsize,
     ) -> Result<Vec<CompiledCard>, CardPackCompileError> {
-        let available = std::thread::available_parallelism().map_or(1, |n| n.get());
+        let available = std::thread::available_parallelism().map_or(1, std::num::NonZeroUsize::get);
         let workers = jobs.get().min(4).min(available);
         compile_source_in_batches(source, ruleset, workers, |line, ruleset| {
             self.compile_json_line(line, ruleset)

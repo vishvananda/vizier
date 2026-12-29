@@ -1841,6 +1841,66 @@ fn double_axes(stats: &ir::DoubledStats, times: &ir::Expr) -> Option<(bool, bool
     })
 }
 
+fn lower_double(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    change: &ir::Change,
+    subject: Option<&ir::ObjectRef>,
+    stats: &ir::DoubledStats,
+    times: &ir::Expr,
+) -> Lowered<Change> {
+    let Some((power, toughness)) = double_axes(stats, times) else {
+        return Err(lowering.refuse(
+            "Change",
+            change,
+            NodeCapability::Engine("this doubling count"),
+        ));
+    };
+    // Read each stat once, in the same snapshot. The set path binds
+    // its own object for each iteration (rules 107.1b and 611.2c).
+    let object = if let Some(object) = subject {
+        object
+    } else if scope.affected_item.is_some() {
+        &ir::ObjectRef::Affected
+    } else {
+        return Err(lowering.refuse(
+            "Change",
+            change,
+            NodeCapability::Binding("affected object for doubling"),
+        ));
+    };
+    let mut axis = |active: bool, property: ir::Property| -> Lowered<Register> {
+        if !active {
+            return Ok(scope.emitter.constant(0));
+        }
+        let expr = ir::Expr::ObjectProperty {
+            object: object.clone(),
+            property: property.clone(),
+            information: ir::Information::CurrentOrLastKnown,
+        };
+        if matches!(times, ir::Expr::AnnouncedX) {
+            // An additive modifier contributes the original stat
+            // multiplied by (2^X - 1). At X = 0 it contributes zero.
+            let factor = ir::Expr::Exponentiate(
+                Box::new(ir::Expr::Constant(2)),
+                Box::new(ir::Expr::AnnouncedX),
+            );
+            let delta = ir::Expr::Subtract(Box::new(factor), Box::new(ir::Expr::Constant(1)));
+            let bonus = ir::Expr::Multiply(Box::new(expr), Box::new(delta));
+            return values::lower_int(lowering, scope, &bonus);
+        }
+        values::object_property::lower(lowering, scope, &expr, object, &property)
+    };
+    let p = axis(power, ir::Property::Power)?;
+    let t = axis(toughness, ir::Property::Toughness)?;
+    scope.keyword_actions.insert("Double");
+    Ok(Change {
+        kind: Emission::Contribution(ContributionKind::ModifyPowerToughness),
+        values: vec![p, t],
+        constants: None,
+    })
+}
+
 /// A characteristic change and the values it reads, lowered where the
 /// spell resolves.
 fn lower_change(
@@ -1907,57 +1967,7 @@ fn lower_change(
             })
         }
         ir::Change::DoubleStats { stats, times } => {
-            let Some((power, toughness)) = double_axes(stats, times) else {
-                return Err(lowering.refuse(
-                    "Change",
-                    change,
-                    NodeCapability::Engine("this doubling count"),
-                ));
-            };
-            // Read each stat once, in the same snapshot. The set path binds
-            // its own object for each iteration (rules 107.1b and 611.2c).
-            let object = if let Some(object) = subject {
-                object
-            } else if scope.affected_item.is_some() {
-                &ir::ObjectRef::Affected
-            } else {
-                return Err(lowering.refuse(
-                    "Change",
-                    change,
-                    NodeCapability::Binding("affected object for doubling"),
-                ));
-            };
-            let mut axis = |active: bool, property: ir::Property| -> Lowered<Register> {
-                if !active {
-                    return Ok(scope.emitter.constant(0));
-                }
-                let expr = ir::Expr::ObjectProperty {
-                    object: object.clone(),
-                    property: property.clone(),
-                    information: ir::Information::CurrentOrLastKnown,
-                };
-                if matches!(times, ir::Expr::AnnouncedX) {
-                    // An additive modifier contributes the original stat
-                    // multiplied by (2^X - 1). At X = 0 it contributes zero.
-                    let factor = ir::Expr::Exponentiate(
-                        Box::new(ir::Expr::Constant(2)),
-                        Box::new(ir::Expr::AnnouncedX),
-                    );
-                    let delta =
-                        ir::Expr::Subtract(Box::new(factor), Box::new(ir::Expr::Constant(1)));
-                    let bonus = ir::Expr::Multiply(Box::new(expr), Box::new(delta));
-                    return values::lower_int(lowering, scope, &bonus);
-                }
-                values::object_property::lower(lowering, scope, &expr, object, &property)
-            };
-            let p = axis(power, ir::Property::Power)?;
-            let t = axis(toughness, ir::Property::Toughness)?;
-            scope.keyword_actions.insert("Double");
-            Ok(Change {
-                kind: Emission::Contribution(ContributionKind::ModifyPowerToughness),
-                values: vec![p, t],
-                constants: None,
-            })
+            lower_double(lowering, scope, change, subject, stats, times)
         }
         ir::Change::SetBasePowerToughness {
             power: Some(power),

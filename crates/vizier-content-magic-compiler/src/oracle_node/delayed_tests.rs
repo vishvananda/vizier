@@ -614,13 +614,14 @@ fn dazzling_beauty_schedules_its_draw_in_the_next_turn() {
         .program
         .operations
         .iter()
-        .find_map(|op| match op {
-            Operation::ConstScheduleBoundary { out, value }
-                if *value == ScheduleBoundaryKind::any(ScheduleStep::Upkeep) =>
+        .find_map(|op| {
+            if let Operation::ConstScheduleBoundary { out, value } = op
+                && *value == ScheduleBoundaryKind::any(ScheduleStep::Upkeep)
             {
                 Some(*out)
+            } else {
+                None
             }
-            _ => None,
         })
         .expect("the next-turn upkeep boundary");
     assert!(primary.program.operations.iter().any(|op| matches!(op,

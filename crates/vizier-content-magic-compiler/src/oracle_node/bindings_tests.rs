@@ -471,9 +471,14 @@ fn captured_value(program: &vizier_rules::Program, tag: u16) -> vizier_rules::Re
     let values = program
         .operations
         .iter()
-        .filter_map(|operation| match operation {
-            Operation::Capture { capture_tag, value } if *capture_tag == tag => Some(*value),
-            _ => None,
+        .filter_map(|operation| {
+            if let Operation::Capture { capture_tag, value } = operation
+                && *capture_tag == tag
+            {
+                Some(*value)
+            } else {
+                None
+            }
         })
         .collect::<Vec<_>>();
     let [value] = values.as_slice() else {
@@ -551,19 +556,24 @@ fn calculated_power_bonus_is_not_a_double_keyword_action() {
     let rules = crate::default_ruleset().unwrap();
     let (path, result) = compiler.compile_with_path(&card, &rules);
     assert_eq!(path, super::CompilePath::Node, "{result:?}");
-    let compiled = result.unwrap();
-    let program = &compiled.abilities[0].program;
+    let lowered_card = result.unwrap();
+    let program = &lowered_card.abilities[0].program;
     let affected = captured_value(program, 0);
     let raw_power = program
         .operations
         .iter()
-        .find_map(|op| match op {
-            Operation::Query {
+        .find_map(|op| {
+            if let Operation::Query {
                 kind: vizier_rules::QueryKind::TargetPower,
                 inputs,
                 out,
-            } if inputs.as_slice() == [affected] => Some(*out),
-            _ => None,
+            } = op
+                && inputs.as_slice() == [affected]
+            {
+                Some(*out)
+            } else {
+                None
+            }
         })
         .unwrap_or_else(|| panic!("the bonus must read the affected creature: {program:?}"));
     let power = captured_value(program, 1);
@@ -594,8 +604,8 @@ fn double_power_and_toughness_reads_both_before_creating_the_effect() {
     let rules = crate::default_ruleset().unwrap();
     let (path, result) = compiler.compile_with_path(&card, &rules);
     assert_eq!(path, super::CompilePath::Node, "{result:?}");
-    let compiled = result.unwrap();
-    let program = &compiled.abilities[0].program;
+    let lowered_card = result.unwrap();
+    let program = &lowered_card.abilities[0].program;
     let power = captured_value(program, 1);
     let toughness = captured_value(program, 2);
     let read = |kinds: &[QueryKind], value| {
