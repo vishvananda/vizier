@@ -167,3 +167,6 @@ mod firion;
 
 #[path = "printed_recipient_roots/dust_animus.rs"]
 mod dust_animus;
+
+#[path = "printed_recipient_roots/zealot.rs"]
+mod zealot;
