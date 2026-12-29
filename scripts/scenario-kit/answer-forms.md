@@ -1788,3 +1788,18 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **Learn with a Lesson from outside the game:** `= true;`, then `= component "Name";`. **Forage from the graveyard:** `= 2;`, then the three cards. **Bolster** asks even when only one creature is possible.
 - **"Counter it unless you pay" with nothing to pay:** `A payment cancel;` after the passes.
 - **Reconfigure:** `ability printed 3` attaches and `printed 4` unattaches. **Crew and station:** one `sacrifice = $creature;` for each creature.
+- **The command zone in place of the hand or library:** `A choose for $commander choice 0 = [$commander];` moves it to the command zone, `[]` lets it go on. Two commanders of one owner take one answer, `[$c1, $c2]`. In the state a commander has the line ` commander = A;`.
+- **A creature that is exiled or tapped as a cost** is written `choosing { sacrifice = $creature; }`; several creatures need one line each. During a resolution it is `A choose for $card choice 0 = [$creature];`.
+- **Praetor's Grasp:** `A cast $grasp targeting B hold;`, a pair of passes, `A choose for $grasp choice 0 = [$card];`. **Gonti:** the opponent first, then after the passes the card.
+- **Dire Fleet Daredevil:** a pair of passes, the target on `$daredevil`, a pair of passes, then the cast.
+- **A Shoal for a card, offering, cleave:** `mode_group 1 = [mode 2];`, then `variable x = N; exile = $card;` or `sacrifice = $creature;`. Beside *Fist of Suns* or *Omniscience* cleave is `mode_group 2`.
+- **A discover with targets before it** (*Daring Discovery*): `choosing { target_group 1 = []; }`, then the card on the source, the target on the card and its cost on the card.
+- **Two Umbras:** the Umbra that is destroyed is named on the spell, `A choose for $spell choice 0 = $umbra;`.
+- **A choice as permanents enter together** names the spell that returns them. Colors are 1 to 5 in the order white, blue, black, red, green.
+- **Tribute with several creatures:** first all opponents, then each opponent answers `1` or `0`.
+- **Two ward triggers:** the controller of the creatures orders them, `B choose for $x choice 0 = ordered [1, 2];`, then a pair of passes and a payment for each.
+- **Counters of several kinds** (*Quarry Hauler, Dramatist's Puppet*): one line for each kind, `true` adds and `false` removes.
+- **"May pay" on a trigger:** without a line it is paid; `A payment cancel;` declines.
+- **Companion:** `player A { outside_game = ["Name"]; companion = "Name"; }` in the state, then `A take special_action;` and `A cast $materialized_component_1;`.
+- **Counters as a cost** (*Jetfire*): `choosing { variable x = 1; sacrifice = $source; target_group 1 = [A]; }`. **The Marches:** `variable x = N; variable y = 2; exile = $a; exile = $b;`, where y is the number of exiled cards.
+- **Sacrifice unless you discard** (*Fallow Wurm*): `= true;`, then `= $land;`.
