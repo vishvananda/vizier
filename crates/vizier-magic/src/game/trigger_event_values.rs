@@ -273,6 +273,53 @@ mod tests {
     }
 
     #[test]
+    fn observed_object_keeps_its_incarnation_and_rejects_other_roles() {
+        let object = Register::new(0, ValueType::Object);
+        let source = Register::new(1, ValueType::Object);
+        let player = Register::new(2, ValueType::Player);
+        let mut program = program(&[source, object, player]);
+        tag_event_parameter(&mut program, EventRole::Object, object);
+        let departed = ObjectReference::LastKnown(crate::state::LastKnownId::from_index(7));
+        let values = [TypedValue::Object(departed.clone())];
+        assert_eq!(
+            binding(&program, object, &values),
+            EventBinding::Object(&departed)
+        );
+        assert_eq!(binding(&program, source, &values), EventBinding::Source);
+        assert_eq!(binding(&program, player, &values), EventBinding::Controller);
+        assert_eq!(
+            binding(&program, object, &[TypedValue::Player(PlayerId(1))]),
+            EventBinding::Missing
+        );
+        let reincarnation = ObjectReference::Live(ObjectId::from_parts(7, 2));
+        assert_ne!(departed, reincarnation);
+    }
+
+    #[test]
+    fn named_object_does_not_replace_announced_targets() {
+        let event = Register::new(0, ValueType::Object);
+        let target = Register::new(1, ValueType::Target);
+        let target_player = Register::new(2, ValueType::Player);
+        let mut program = program(&[event, target, target_player]);
+        program.operations.insert(
+            0,
+            Operation::ValidateTarget {
+                target: target_player,
+                target_spec: 1,
+            },
+        );
+        tag_event_parameter(&mut program, EventRole::Object, event);
+        let values = [TypedValue::Object(ObjectReference::Live(
+            ObjectId::from_parts(1, 1),
+        ))];
+        assert_eq!(binding(&program, target, &values), EventBinding::Ordinary);
+        assert_eq!(
+            binding(&program, target_player, &values),
+            EventBinding::Ordinary
+        );
+    }
+
+    #[test]
     fn a_program_without_roles_keeps_the_ordinary_rules() {
         let player = Register::new(0, ValueType::Player);
         let program = program(&[player]);

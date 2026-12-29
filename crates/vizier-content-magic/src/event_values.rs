@@ -454,6 +454,14 @@ fn listed_event_values(
             }
             _ => NONE,
         },
+        // The face-up collector keeps the actual described permanent.
+        TriggerEventKind::TurnsFaceUp => {
+            if described && subject == TriggerSubject::Any && captures.is_empty() {
+                OBJECT
+            } else {
+                NONE
+            }
+        }
         TriggerEventKind::DayNightChanged
         | TriggerEventKind::EvidenceCollected
         | TriggerEventKind::Reflexive
@@ -467,7 +475,6 @@ fn listed_event_values(
         | TriggerEventKind::MiracleRevealed
         | TriggerEventKind::RoomFullyUnlocked
         | TriggerEventKind::RoomDoorUnlocked
-        | TriggerEventKind::TurnsFaceUp
         | TriggerEventKind::Transforms
         | TriggerEventKind::PhasesIn
         | TriggerEventKind::PhasesOut
@@ -722,6 +729,55 @@ mod tests {
         assert!(values.holds(EventRole::Player));
         assert!(values.holds(EventRole::Amount));
         assert!(!values.holds(EventRole::Object));
+    }
+
+    #[test]
+    fn face_up_described_permanent_has_an_object_role() {
+        let event = TriggerEventKind::TurnsFaceUp;
+        let roles = stored_event_values(event, TriggerSubject::Any, &[], false, true);
+        assert!(roles.holds(EventRole::Object));
+        assert!(!roles.holds(EventRole::Player));
+        assert!(!roles.holds(EventRole::Amount));
+        assert!(!roles.holds(EventRole::Dealer));
+        for (subject, described, captures) in [
+            (TriggerSubject::Any, false, vec![]),
+            (TriggerSubject::Source, true, vec![]),
+            (
+                TriggerSubject::Any,
+                true,
+                vec![TriggerCapture::DefendingPlayer],
+            ),
+        ] {
+            assert!(
+                !stored_event_values(event, subject, &captures, false, described)
+                    .holds(EventRole::Object)
+            );
+        }
+    }
+
+    #[test]
+    fn mixed_entry_and_face_up_have_only_the_object_role_in_common() {
+        let arms = [TriggerEventKind::ZoneChange, TriggerEventKind::TurnsFaceUp];
+        let holds = |role| {
+            arms.iter().all(|event| {
+                stored_event_values(*event, TriggerSubject::Any, &[], false, true).holds(role)
+            })
+        };
+        assert!(holds(EventRole::Object));
+        assert!(!holds(EventRole::Player));
+        assert!(!holds(EventRole::Amount));
+        assert!(!holds(EventRole::Dealer));
+        // An entry-player recipe cannot be interpreted as the face-up object.
+        assert!(!arms.iter().all(|event| {
+            stored_event_values(
+                *event,
+                TriggerSubject::Any,
+                &[TriggerCapture::BattlefieldEntryController],
+                false,
+                true,
+            )
+            .holds(EventRole::Object)
+        }));
     }
 
     #[test]

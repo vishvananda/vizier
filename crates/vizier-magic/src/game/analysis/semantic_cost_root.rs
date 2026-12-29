@@ -292,7 +292,7 @@ fn require_frozen_source_coverage(
     for effect in &graph.effects {
         if !(source_independent_life_paid_mana(effect)
             || source_independent_combat_prevention(effect)
-            || source_independent_captured_rule(effect)
+            || source_independent_captured_rule(engine, effect)
             || effects::admits(engine, effect))
         {
             return Err(SimulationError::IncompleteKnowledge);
@@ -547,7 +547,10 @@ fn source_independent_combat_prevention(effect: &crate::SemanticEffectState) -> 
 /// Their effect source is provenance only: none follows a physical successor.
 /// Keep admission at the shared query family, with its typed subject contract,
 /// rather than making each new combat restriction another payment profile.
-fn source_independent_captured_rule(effect: &crate::SemanticEffectState) -> bool {
+fn source_independent_captured_rule(
+    engine: &MagicEngine,
+    effect: &crate::SemanticEffectState,
+) -> bool {
     use crate::game::{
         attack_requirement, forced_blocking, regeneration_prohibition, rule_query_effect,
     };
@@ -631,6 +634,15 @@ fn source_independent_captured_rule(effect: &crate::SemanticEffectState) -> bool
         && query.predicate.is_none()
         && query.priority == 0
         && (matches!(effect.duration, Duration::UntilEndOfTurn(_))
+            || (query.kind == RuleQueryKind::Restriction
+                && query.query == crate::game::unblockable::TIMED_OBJECT_RULE
+                && matches!(effect.duration, Duration::UntilEndOfCombat(_))
+                && engine.pack.catalog().program(effect.program).is_some_and(|program| {
+                    matches!(
+                        vizier_content_magic::decode_timed_object_rule(program),
+                        Some((_, vizier_content_magic::StaticRestriction::CantBeBlockedByGreaterPower))
+                    )
+                }))
             || (matches!(
                 query.query,
                 rule_query_effect::PLAYER_LIFE_TOTAL_LOCKED

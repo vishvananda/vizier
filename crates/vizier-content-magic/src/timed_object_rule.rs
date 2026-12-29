@@ -33,6 +33,7 @@ pub fn decode_timed_object_rule(program: &Program) -> Option<(u16, StaticRestric
             | StaticRestriction::AssignCombatDamageUsingToughness
             | StaticRestriction::MayAssignCombatDamageAsUnblocked
             | StaticRestriction::CantBeBlockedByMoreThanOne
+            | StaticRestriction::CantBeBlockedByGreaterPower
             | StaticRestriction::CantActivateAbilities
             | StaticRestriction::CantPhaseIn
             | StaticRestriction::CantPhaseOut

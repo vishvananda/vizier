@@ -382,6 +382,16 @@ pub(in crate::game) fn resolves_without_attachment(
             .contains(&vizier_content_magic::AbilityTrait::UsesAttachedObject)
         && engine.player(ability.controller).is_some()
         && crate::game::query::attached_object_for_reference(engine, &ability.source).is_none()
+        // Player Auras have no attached object. Their player relation is
+        // nevertheless a valid attachment, including in last-known information.
+        && !matches!(
+            crate::game::player_relations::object_player(
+                engine,
+                vizier_rules::QueryKind::AttachedPlayer,
+                &ability.source,
+            ),
+            crate::game::evaluator::RuntimeLookup::Present(_)
+        )
 }
 
 pub(in crate::game) fn stack_parameters(
@@ -947,6 +957,10 @@ fn source_object_parameter(
     program: &vizier_rules::Program,
     registered: impl Fn() -> bool,
 ) -> Option<vizier_rules::Register> {
+    if let Some(source) = super::super::program_source_parameter::explicit_source_parameter(program)
+    {
+        return Some(source);
+    }
     if let Some(source) =
         vizier_content_magic::random_missing_counter_placement::source_parameter(program)
     {
