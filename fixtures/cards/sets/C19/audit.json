@@ -8,8 +8,8 @@
   },
   "card_count": 292,
   "status_counts": {
-    "parsed": 273,
-    "unsupported": 19
+    "parsed": 274,
+    "unsupported": 18
   },
   "cards": [
     {
@@ -1359,19 +1359,9 @@
     {
       "name": "Nightshade Assassin",
       "oracle_id": "370c5e5f-709b-415b-9b65-3f224d6ef1c7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a reveal of a chosen number of cards as a payment]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ob Nixilis Reignited",
@@ -2577,34 +2567,6 @@
     {
       "rank": 10,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a reveal of a chosen number of cards as a payment]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Nightshade Assassin",
-          "oracle_id": "370c5e5f-709b-415b-9b65-3f224d6ef1c7"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Nightshade Assassin",
-          "oracle_id": "370c5e5f-709b-415b-9b65-3f224d6ef1c7"
-        }
-      ]
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a sacrifice by this payer as a payment]",
       "semantic_fragments": [
         "ability:activated",
@@ -2636,7 +2598,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::lifeformana at abilities[{number}].changes[{number}] [engine:life paid for a mana symbol]",
       "semantic_fragments": [
@@ -2664,7 +2626,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].otherwise [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -2692,7 +2654,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playertook at abilities[{number}].ability.body.instructions[{number}].operation.count.countplayers.matching [engine:no receipt of what one player's visit did here]",
       "semantic_fragments": [
@@ -2715,7 +2677,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
       "semantic_fragments": [
@@ -2738,7 +2700,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.spells [engine:count of casts that tests each spell with a predicate]",
       "semantic_fragments": [
@@ -2761,7 +2723,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::controlledby at abilities[{number}].ability.event.object.objects [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
@@ -2784,7 +2746,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2807,7 +2769,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2830,7 +2792,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2853,7 +2815,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changecombat at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:new defender given to an attacking creature]",
       "semantic_fragments": [
@@ -2876,7 +2838,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosedefender at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no choice of an attacked player during a resolution]",
       "semantic_fragments": [
@@ -2902,7 +2864,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -2928,7 +2890,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::attackonly at abilities[{number}].changes[{number}] [engine:no restriction of the defenders]",
       "semantic_fragments": [
@@ -2951,7 +2913,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::union at abilities[{number}].ability.body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -2974,7 +2936,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -3021,7 +2983,6 @@
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no procedure that ends the combat phase]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no reversal of the turn order]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
-        "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a reveal of a chosen number of cards as a payment]",
         "playerrule::attackonly at abilities[{number}].changes[{number}] [engine:no restriction of the defenders]",
         "playerrule::lifeformana at abilities[{number}].changes[{number}] [engine:life paid for a mana symbol]",
         "playerset::union at abilities[{number}].ability.body.instructions[{number}].operation.players [engine:several players for this instruction]",
@@ -3030,9 +2991,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 18,
-      "complete_unlock_count": 16,
-      "score": 17823,
+      "blocked_count": 17,
+      "complete_unlock_count": 15,
+      "score": 16722,
       "blocked_cards": [
         {
           "name": "Aeon Engine",
@@ -3082,11 +3043,6 @@
         {
           "name": "Myriad Landscape",
           "oracle_id": "2549bc57-9ffb-4053-9f10-f2a5f792b845",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Nightshade Assassin",
-          "oracle_id": "370c5e5f-709b-415b-9b65-3f224d6ef1c7",
           "remaining_blocker_count": 0
         },
         {
@@ -3165,10 +3121,6 @@
         {
           "name": "Myriad Landscape",
           "oracle_id": "2549bc57-9ffb-4053-9f10-f2a5f792b845"
-        },
-        {
-          "name": "Nightshade Assassin",
-          "oracle_id": "370c5e5f-709b-415b-9b65-3f224d6ef1c7"
         },
         {
           "name": "Sevinne, the Chronoclasm",

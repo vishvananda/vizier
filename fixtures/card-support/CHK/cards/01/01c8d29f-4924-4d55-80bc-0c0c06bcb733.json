@@ -1,15 +1,16 @@
 {
+  "schema": 2,
+  "name": "Eight-and-a-Half-Tails",
+  "oracle_id": "01c8d29f-4924-4d55-80bc-0c0c06bcb733",
   "collector_numbers": [
     "8"
   ],
+  "import_status": "compiled",
+  "verification_status": "verified",
   "foundation_cases": [
     "foundation.effects.attached-multicolored-protection-rejects-blocker",
     "foundation.timed_sets.next_sorcery_flash_casts_in_upkeep"
   ],
-  "import_status": "compiled",
-  "name": "Eight-and-a-Half-Tails",
-  "oracle_id": "01c8d29f-4924-4d55-80bc-0c0c06bcb733",
-  "schema": 2,
   "set_cases": [
     "set.CHK.eight-and-a-half-tails-color-after-protection",
     "set.CHK.eight-and-a-half-tails-color-before-protection",
@@ -30,6 +31,5 @@
     "set.CHK.eight-and-a-half-tails-red-spell-control",
     "set.CHK.eight-and-a-half-tails-white-spell-pending",
     "set.CHK.eight-and-a-half-tails-white-spell-protection"
-  ],
-  "verification_status": "verified"
+  ]
 }

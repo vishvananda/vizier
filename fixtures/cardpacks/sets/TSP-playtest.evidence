@@ -361,6 +361,13 @@
       "ruleset_hash": "c370eefae42cf6921c0182d57386141796e4575d58b60caf66ac60b5c7aa5a9d"
     },
     {
+      "oracle_id": "370c5e5f-709b-415b-9b65-3f224d6ef1c7",
+      "structured_import_hash": "ab1a1c21ac187ac8c731c95dfb42fd57e3584cf77e8b30af5aa7cd6952c71e86",
+      "catalog_hash": "4b7eace256343eafe9f48dcee6efb5922ff98936e7a87a6450e79f851440b4cd",
+      "semantic_catalog_hash": "0e08db79602b560f097ef2b7ee28cb4a18516339ddd0670af472c5960ff73b5b",
+      "ruleset_hash": "a209e3fb7ff68da1e5940e2c22ae64453595140399cd28eb9ea8258ca67059ac"
+    },
+    {
       "oracle_id": "38132f50-9e2d-433b-9f2f-9bd0a7925b68",
       "structured_import_hash": "4c31923321a260977edc6a6cad1e9184609cb1d3bd428f93ec386e07a93baa26",
       "catalog_hash": "02c1a42978d17407fec5d8ac22d91f67881a21b38850515025d5acbd460132af",
@@ -457,6 +464,13 @@
       "catalog_hash": "b2fec9c97ced5cac131c88e61a16bbec250da8836a8a0ecbf10d1c332c86ac24",
       "semantic_catalog_hash": "57150026000e8e4c77296e5eedec102fc7744cef49f0608bfef79d5bbdb90e1c",
       "ruleset_hash": "4c62e0756330ea228b3568d57e395d964886c9d96cc2e66ad06dddb9dbff37a6"
+    },
+    {
+      "oracle_id": "4107d0e3-608b-4024-b433-40c5d8b63549",
+      "structured_import_hash": "28aecaac604d3a130718d9a76be6814b024bf6abcdcb40f330148a5dafdcd9d5",
+      "catalog_hash": "a1bf3e973524e37d2a41ab14f06d772c83fa5019bb785b3e4f8e475e3943deda",
+      "semantic_catalog_hash": "3e92a9b38b1b5f657b6c3d6e8f860ac6dc16796be5c4b704f143a39a0a10f5d8",
+      "ruleset_hash": "c8d83a1b55436d2345657bca12425ce31b27982aa9588bb225cc78c1e751dad1"
     },
     {
       "oracle_id": "424c6f5e-b386-47e9-b3fe-25b263097d40",
@@ -2400,6 +2414,27 @@
           "start": 68,
           "end": 106,
           "text": "Flashback—Sacrifice three creatures."
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "370c5e5f-709b-415b-9b65-3f224d6ef1c7",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 2,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.keyword.madness.mana",
+        "carrier_hash": "4b7eace256343eafe9f48dcee6efb5922ff98936e7a87a6450e79f851440b4cd",
+        "location": "cost.madness",
+        "span": {
+          "start": 140,
+          "end": 154,
+          "text": "Madness {1}{B}"
         }
       },
       {

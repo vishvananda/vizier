@@ -1,15 +1,16 @@
 {
+  "schema": 2,
+  "name": "Book Burning",
+  "oracle_id": "644a8946-4890-4c2b-978f-02eedc95b5ad",
   "collector_numbers": [
     "80"
   ],
+  "import_status": "compiled",
+  "verification_status": "verified",
   "foundation_cases": [
     "foundation.life.bolt_damages_player",
     "foundation.zone_choice.mill_return"
   ],
-  "import_status": "compiled",
-  "name": "Book Burning",
-  "oracle_id": "644a8946-4890-4c2b-978f-02eedc95b5ad",
-  "schema": 2,
   "set_cases": [
     "set.JUD.book-burning-both",
     "set.JUD.book-burning-caster",
@@ -18,6 +19,5 @@
     "set.JUD.book-burning-neither",
     "set.JUD.book-burning-target",
     "set.JUD.book-burning-wrong-chooser"
-  ],
-  "verification_status": "verified"
+  ]
 }

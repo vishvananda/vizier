@@ -403,6 +403,13 @@
       "ruleset_hash": "4ea3cdf4b2a01acb4b9bc42128bea3f81f58a06c444c47584b96ce7949ff6fb6"
     },
     {
+      "oracle_id": "370c5e5f-709b-415b-9b65-3f224d6ef1c7",
+      "structured_import_hash": "aae65b25d6a204041ae839b8bfdf479d87b777286fe84f4127b27500ed88c6ee",
+      "catalog_hash": "75c4ae9f4edd051cf701ddb0b761b1a18ed9b912ed6b039ddb037b6cff22e883",
+      "semantic_catalog_hash": "0e08db79602b560f097ef2b7ee28cb4a18516339ddd0670af472c5960ff73b5b",
+      "ruleset_hash": "a209e3fb7ff68da1e5940e2c22ae64453595140399cd28eb9ea8258ca67059ac"
+    },
+    {
       "oracle_id": "378a1d57-e2f1-4b84-9692-1564602e9e99",
       "structured_import_hash": "7f162685605cc6583d832ff048a9619a37b5d89a3c805bd943e96eeb0f5c89e8",
       "catalog_hash": "d3e95bc496e47f3204afce139b629ba981abd75c40943aa04fcbe301a634a911",
@@ -2281,6 +2288,27 @@
           "start": 116,
           "end": 133,
           "text": "Madness {1}{B}{R}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "370c5e5f-709b-415b-9b65-3f224d6ef1c7",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 2,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.keyword.madness.mana",
+        "carrier_hash": "75c4ae9f4edd051cf701ddb0b761b1a18ed9b912ed6b039ddb037b6cff22e883",
+        "location": "cost.madness",
+        "span": {
+          "start": 140,
+          "end": 154,
+          "text": "Madness {1}{B}"
         }
       },
       {

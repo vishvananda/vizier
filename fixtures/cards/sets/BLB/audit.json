@@ -8,8 +8,8 @@
   },
   "card_count": 279,
   "status_counts": {
-    "parsed": 261,
-    "unsupported": 18
+    "parsed": 262,
+    "unsupported": 17
   },
   "cards": [
     {
@@ -1009,19 +1009,9 @@
     {
       "name": "Long River Lurker",
       "oracle_id": "c65c4d01-29da-47e6-993c-a265cf1f198c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::paycost at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:a payment that moves these objects]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Long River's Pull",
@@ -2495,34 +2485,6 @@
     {
       "rank": 10,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:a payment that moves these objects]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Long River Lurker",
-          "oracle_id": "c65c4d01-29da-47e6-993c-a265cf1f198c"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Long River Lurker",
-          "oracle_id": "c65c4d01-29da-47e6-993c-a265cf1f198c"
-        }
-      ]
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: printedline",
       "semantic_fragments": [
         "ability:activated"
@@ -2549,7 +2511,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability [engine:target validated after a decision]",
       "semantic_fragments": [
@@ -2580,7 +2542,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]",
       "semantic_fragments": [
@@ -2608,7 +2570,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cardtype::kindred at abilities[{number}].body.instructions[{number}].operation.filter [engine:a card type without a runtime type bit]",
       "semantic_fragments": [
@@ -2631,7 +2593,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
       "semantic_fragments": [
@@ -2654,7 +2616,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::nthcast at abilities[{number}].intervening_if.filter.anyof[{number}] [engine:record of the qualities of each spell cast this turn]",
       "semantic_fragments": [
@@ -2677,7 +2639,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:the event's object as an operand of this test]",
       "semantic_fragments": [
@@ -2703,7 +2665,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2726,7 +2688,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2752,7 +2714,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -2775,7 +2737,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -2798,7 +2760,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -2821,7 +2783,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:destruction beside a choice of another value]",
       "semantic_fragments": [
@@ -2844,7 +2806,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:card type choice during a resolution]",
       "semantic_fragments": [
@@ -2870,7 +2832,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no choice between the two ways to forage]",
       "semantic_fragments": [
@@ -2916,15 +2878,14 @@
         "objectset::transition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
         "objectset::zone at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:destruction beside a choice of another value]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no choice between the two ways to forage]",
-        "operation::paycost at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:a payment that moves these objects]",
         "oracle face assembly refused: printedline",
         "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 14,
-      "complete_unlock_count": 13,
-      "score": 14419,
+      "blocked_count": 13,
+      "complete_unlock_count": 12,
+      "score": 13318,
       "blocked_cards": [
         {
           "name": "Alania, Divergent Storm",
@@ -2954,11 +2915,6 @@
         {
           "name": "Kitnap",
           "oracle_id": "a1bd1e83-40ac-449f-838c-ef308f275a5d",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Long River Lurker",
-          "oracle_id": "c65c4d01-29da-47e6-993c-a265cf1f198c",
           "remaining_blocker_count": 0
         },
         {
@@ -3021,10 +2977,6 @@
         {
           "name": "Kitnap",
           "oracle_id": "a1bd1e83-40ac-449f-838c-ef308f275a5d"
-        },
-        {
-          "name": "Long River Lurker",
-          "oracle_id": "c65c4d01-29da-47e6-993c-a265cf1f198c"
         },
         {
           "name": "Mockingbird",

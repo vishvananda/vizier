@@ -1,15 +1,16 @@
 {
+  "schema": 2,
+  "name": "Tadeas, Juniper Ascendant",
+  "oracle_id": "b4b5b928-8b98-4f65-9f15-212859874fe4",
   "collector_numbers": [
     "433"
   ],
+  "import_status": "compiled",
+  "verification_status": "verified",
   "foundation_cases": [
     "foundation.granted_trigger.combat_damage",
     "foundation.static_condition.aura_entered_this_turn"
   ],
-  "import_status": "compiled",
-  "name": "Tadeas, Juniper Ascendant",
-  "oracle_id": "b4b5b928-8b98-4f65-9f15-212859874fe4",
-  "schema": 2,
   "set_cases": [
     "set.SLD.tadeas-attacker-without-reach",
     "set.SLD.tadeas-equal-power",
@@ -19,6 +20,5 @@
     "set.SLD.tadeas-one-draw",
     "set.SLD.tadeas-other-reach-illegal",
     "set.SLD.tadeas-power-changes-after-attack"
-  ],
-  "verification_status": "verified"
+  ]
 }

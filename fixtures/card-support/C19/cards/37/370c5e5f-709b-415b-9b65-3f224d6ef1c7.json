@@ -5,8 +5,17 @@
   "collector_numbers": [
     "123"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.channel_first_strike_expires",
+    "foundation.payments.reveal_a_merfolk_card"
+  ],
+  "set_cases": [
+    "set.TSP.nightshade-assassin-decline",
+    "set.TSP.nightshade-assassin-duplicate-illegal",
+    "set.TSP.nightshade-assassin-no-candidates",
+    "set.TSP.nightshade-assassin-reveal",
+    "set.TSP.nightshade-assassin-zero"
+  ]
 }

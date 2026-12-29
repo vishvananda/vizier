@@ -8,8 +8,8 @@
   },
   "card_count": 266,
   "status_counts": {
-    "parsed": 251,
-    "unsupported": 15
+    "parsed": 252,
+    "unsupported": 14
   },
   "cards": [
     {
@@ -1111,19 +1111,9 @@
     {
       "name": "Meeting of the Five",
       "oracle_id": "60fc4c2d-1bf9-4c9a-a240-ab9b1c9c6817",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell quality that payment does not record]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Metropolis Angel",
@@ -2314,34 +2304,6 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell quality that payment does not record]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Meeting of the Five",
-          "oracle_id": "60fc4c2d-1bf9-4c9a-a240-ab9b1c9c6817"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Meeting of the Five",
-          "oracle_id": "60fc4c2d-1bf9-4c9a-a240-ab9b1c9c6817"
-        }
-      ]
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:distributing copied counters of each kind]",
       "semantic_fragments": [
         "ability:activated"
@@ -2368,7 +2330,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:a permanent rule for a counted window]",
       "semantic_fragments": [
@@ -2396,7 +2358,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a choice between these payments]",
       "semantic_fragments": [
@@ -2424,7 +2386,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::tokens at abilities[{number}].event [engine:no replacement of token creation]",
       "semantic_fragments": [
@@ -2452,7 +2414,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::gainabilitiesof at abilities[{number}].changes[{number}] [engine:keywords that another object decides]",
       "semantic_fragments": [
@@ -2475,7 +2437,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::optional at abilities[{number}].body.instructions[{number}] [engine:no optional entry change but a plain copy]",
       "semantic_fragments": [
@@ -2498,7 +2460,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].body.instructions[{number}].operation.destination [engine:counters on a moved set in exile]",
       "semantic_fragments": [
@@ -2530,7 +2492,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::exiledby at abilities[{number}].changes[{number}].filter [engine:record of who exiled a card]",
       "semantic_fragments": [
@@ -2558,7 +2520,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].affected.objects [engine:contribution to a referenced object]",
       "semantic_fragments": [
@@ -2597,7 +2559,6 @@
         "instruction::optional at abilities[{number}].body.instructions[{number}] [engine:no optional entry change but a plain copy]",
         "objectref::source at abilities[{number}].ability.changes[{number}].grantability.body.instructions[{number}].operation [engine:connive of a permanent without a last known controller here]",
         "objectset::one at abilities[{number}].affected.objects [engine:contribution to a referenced object]",
-        "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell quality that payment does not record]",
         "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:distributing copied counters of each kind]",
         "operation::effecton at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:a permanent rule for a counted window]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a choice between these payments]",
@@ -2605,9 +2566,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 12,
-      "complete_unlock_count": 12,
-      "score": 13214,
+      "blocked_count": 11,
+      "complete_unlock_count": 11,
+      "score": 12113,
       "blocked_cards": [
         {
           "name": "Exotic Pets",
@@ -2627,11 +2588,6 @@
         {
           "name": "Luxior, Giada's Gift",
           "oracle_id": "2f9263d7-916f-4535-95d2-888ab73cf339",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Meeting of the Five",
-          "oracle_id": "60fc4c2d-1bf9-4c9a-a240-ab9b1c9c6817",
           "remaining_blocker_count": 0
         },
         {
@@ -2686,10 +2642,6 @@
         {
           "name": "Luxior, Giada's Gift",
           "oracle_id": "2f9263d7-916f-4535-95d2-888ab73cf339"
-        },
-        {
-          "name": "Meeting of the Five",
-          "oracle_id": "60fc4c2d-1bf9-4c9a-a240-ab9b1c9c6817"
         },
         {
           "name": "Paragon of Modernity",

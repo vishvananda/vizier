@@ -8,8 +8,8 @@
   },
   "card_count": 286,
   "status_counts": {
-    "parsed": 269,
-    "unsupported": 17
+    "parsed": 271,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -1233,19 +1233,9 @@
     {
       "name": "Nightshade Assassin",
       "oracle_id": "370c5e5f-709b-415b-9b65-3f224d6ef1c7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a reveal of a chosen number of cards as a payment]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Norin the Wary",
@@ -2269,19 +2259,9 @@
     {
       "name": "Zealot il-Vec",
       "oracle_id": "4107d0e3-608b-4024-b433-40c5d8b63549",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}] [engine:program of this paid combat action]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     }
   ],
   "ranked_gaps": [
@@ -2464,34 +2444,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a reveal of a chosen number of cards as a payment]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Nightshade Assassin",
-          "oracle_id": "370c5e5f-709b-415b-9b65-3f224d6ef1c7"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Nightshade Assassin",
-          "oracle_id": "370c5e5f-709b-415b-9b65-3f224d6ef1c7"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
       "semantic_fragments": [
         "ability:activated"
@@ -2518,35 +2470,7 @@
       ]
     },
     {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}] [engine:program of this paid combat action]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Zealot il-Vec",
-          "oracle_id": "4107d0e3-608b-4024-b433-40c5d8b63549"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Zealot il-Vec",
-          "oracle_id": "4107d0e3-608b-4024-b433-40c5d8b63549"
-        }
-      ]
-    },
-    {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::reduce at abilities[{number}] [engine:counted amount of a spell cost change]",
       "semantic_fragments": [
@@ -2574,7 +2498,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:no capture of both the departed permanent and its card]",
       "semantic_fragments": [
@@ -2602,7 +2526,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
       "semantic_fragments": [
@@ -2625,7 +2549,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::valuechosen at abilities[{number}].body.instructions[{number}].condition.allof[{number}] [engine:record of the value that was chosen]",
       "semantic_fragments": [
@@ -2648,7 +2572,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firsteachturn at abilities[{number}].event [engine:count of the steps of a turn]",
       "semantic_fragments": [
@@ -2671,7 +2595,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::tappedformanaof at abilities[{number}].event [engine:mana kind in the mana event]",
       "semantic_fragments": [
@@ -2698,7 +2622,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::chooseone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}] [engine:no offer of only the possible options of a resolution choice]",
       "semantic_fragments": [
@@ -2724,7 +2648,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::if at abilities[{number}].body.instructions[{number}] [engine:pregame action other than beginning the game on the battlefield]",
       "semantic_fragments": [
@@ -2747,7 +2671,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::history at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:history of another turn or since one]",
       "semantic_fragments": [
@@ -2773,7 +2697,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -2796,7 +2720,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2822,7 +2746,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -2848,7 +2772,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].body.instructions[{number}].operation [engine:phases added for another player]",
       "semantic_fragments": [
@@ -2871,7 +2795,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:mana choice outside a mana ability]",
       "semantic_fragments": [
@@ -2894,7 +2818,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "tokendefinition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe [engine:characteristic of a token chosen before its creation]",
       "semantic_fragments": [
@@ -2917,7 +2841,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}].allof[{number}].inzone [engine:zone condition in a predicate of this reader]",
       "semantic_fragments": [
@@ -2959,20 +2883,18 @@
         "instruction::optional at abilities[{number}].changes[{number}].grantability [engine:no zone change replacement but a new destination]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
         "objectset::take at abilities[{number}].body.instructions[{number}].options[{number}].option.instructions[{number}].operation.objects [engine:library move sequence across steps]",
-        "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a reveal of a chosen number of cards as a payment]",
         "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
         "playerset::one at abilities[{number}].body.instructions[{number}].operation [engine:phases added for another player]",
         "program at abilities[{number}] [engine:mana choice outside a mana ability]",
         "program at abilities[{number}] [engine:no capture of both the departed permanent and its card]",
-        "program at abilities[{number}] [engine:program of this paid combat action]",
         "spellcostmodifier::reduce at abilities[{number}] [engine:counted amount of a spell cost change]",
         "tokendefinition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe [engine:characteristic of a token chosen before its creation]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 14,
-      "complete_unlock_count": 11,
-      "score": 12417,
+      "blocked_count": 12,
+      "complete_unlock_count": 9,
+      "score": 10215,
       "blocked_cards": [
         {
           "name": "Gauntlet of Power",
@@ -3005,11 +2927,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Nightshade Assassin",
-          "oracle_id": "370c5e5f-709b-415b-9b65-3f224d6ef1c7",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Paradox Haze",
           "oracle_id": "daff0e7b-08f2-435f-97b9-9b000e94ffa8",
           "remaining_blocker_count": 0
@@ -3038,11 +2955,6 @@
           "name": "Vesuvan Shapeshifter",
           "oracle_id": "ec577886-fb25-455b-9c3d-5fd610959436",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Zealot il-Vec",
-          "oracle_id": "4107d0e3-608b-4024-b433-40c5d8b63549",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -3063,10 +2975,6 @@
           "oracle_id": "bfbfa8c1-5b03-40bb-8a4c-aedb768cb023"
         },
         {
-          "name": "Nightshade Assassin",
-          "oracle_id": "370c5e5f-709b-415b-9b65-3f224d6ef1c7"
-        },
-        {
           "name": "Paradox Haze",
           "oracle_id": "daff0e7b-08f2-435f-97b9-9b000e94ffa8"
         },
@@ -3085,10 +2993,6 @@
         {
           "name": "Vesuvan Shapeshifter",
           "oracle_id": "ec577886-fb25-455b-9c3d-5fd610959436"
-        },
-        {
-          "name": "Zealot il-Vec",
-          "oracle_id": "4107d0e3-608b-4024-b433-40c5d8b63549"
         }
       ]
     },

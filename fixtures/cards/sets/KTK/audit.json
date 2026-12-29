@@ -8,8 +8,8 @@
   },
   "card_count": 254,
   "status_counts": {
-    "parsed": 252,
-    "unsupported": 2
+    "parsed": 253,
+    "unsupported": 1
   },
   "cards": [
     {
@@ -568,22 +568,9 @@
     {
       "name": "Ghostfire Blade",
       "oracle_id": "093b1d8d-c836-4e9b-855b-4020361aa6ac",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "rulechange::ownactivationcost at abilities[{number}].changes[{number}].rule [engine:activation cost change by a property of the target]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Glacial Stalker",
@@ -1848,37 +1835,6 @@
           "oracle_id": "45154dc6-ff0a-4e99-8528-689757d1778e"
         }
       ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "rulechange::ownactivationcost at abilities[{number}].changes[{number}].rule [engine:activation cost change by a property of the target]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Ghostfire Blade",
-          "oracle_id": "093b1d8d-c836-4e9b-855b-4020361aa6ac"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ghostfire Blade",
-          "oracle_id": "093b1d8d-c836-4e9b-855b-4020361aa6ac"
-        }
-      ]
     }
   ],
   "semantic_clusters": [
@@ -1909,36 +1865,6 @@
         {
           "name": "Meandering Towershell",
           "oracle_id": "45154dc6-ff0a-4e99-8528-689757d1778e"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "rulechange::ownactivationcost at abilities[{number}].changes[{number}].rule [engine:activation cost change by a property of the target]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Ghostfire Blade",
-          "oracle_id": "093b1d8d-c836-4e9b-855b-4020361aa6ac",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ghostfire Blade",
-          "oracle_id": "093b1d8d-c836-4e9b-855b-4020361aa6ac"
         }
       ]
     }

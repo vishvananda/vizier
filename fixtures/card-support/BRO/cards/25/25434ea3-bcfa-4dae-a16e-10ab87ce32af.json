@@ -1,16 +1,17 @@
 {
+  "schema": 2,
+  "name": "Mishra's Command",
+  "oracle_id": "25434ea3-bcfa-4dae-a16e-10ab87ce32af",
   "collector_numbers": [
     "141",
     "339"
   ],
+  "import_status": "compiled",
+  "verification_status": "verified",
   "foundation_cases": [
     "foundation.effects.target_player_draws_cards",
     "foundation.effects.temporary_control_activated"
   ],
-  "import_status": "compiled",
-  "name": "Mishra's Command",
-  "oracle_id": "25434ea3-bcfa-4dae-a16e-10ab87ce32af",
-  "schema": 2,
   "set_cases": [
     "set.BRO.mishras-command-decline-discard",
     "set.BRO.mishras-command-discard-two",
@@ -27,6 +28,5 @@
     "set.BRO.mishras-command-underpaid-illegal",
     "set.BRO.mishras-command-wrong-target-illegal",
     "set.BRO.mishras-command-zero-x"
-  ],
-  "verification_status": "verified"
+  ]
 }

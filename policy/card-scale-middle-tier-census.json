@@ -759,7 +759,7 @@
       "oracle_id": "4f60c0f4-b3c3-503c-9777-437d4fc5a000"
     }
   ],
-  "card_count": 30657,
+  "card_count": 30676,
   "cards": [
     {
       "ability_ast": [
@@ -2987,6 +2987,18 @@
     },
     {
       "ability_ast": [
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [
+        "StaticBlockPowerRestriction"
+      ],
+      "name": "Fear of Infinity",
+      "oracle_id": "018327d1-a3ba-4912-9c88-f0f0c54a1750"
+    },
+    {
+      "ability_ast": [
         "ActivatedEffects"
       ],
       "action_kind": [
@@ -3333,6 +3345,17 @@
       ],
       "name": "Sword of Light and Shadow",
       "oracle_id": "01c8a554-45a6-46ca-b40a-af0fd4529e40"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect"
+      ],
+      "effect_spec": [],
+      "name": "Eight-and-a-Half-Tails",
+      "oracle_id": "01c8d29f-4924-4d55-80bc-0c0c06bcb733"
     },
     {
       "ability_ast": [
@@ -13197,6 +13220,20 @@
       "effect_spec": [],
       "name": "Robe of Mirrors",
       "oracle_id": "093a20e5-ff14-41c7-b16c-1f745ddf6942"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects",
+        "StaticEffects"
+      ],
+      "action_kind": [
+        "AttachSourceToTarget"
+      ],
+      "effect_spec": [
+        "AttachSourceToTarget"
+      ],
+      "name": "Ghostfire Blade",
+      "oracle_id": "093b1d8d-c836-4e9b-855b-4020361aa6ac"
     },
     {
       "ability_ast": [
@@ -49753,6 +49790,18 @@
     },
     {
       "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect",
+        "ObjectSelection"
+      ],
+      "effect_spec": [],
+      "name": "Mishra's Command",
+      "oracle_id": "25434ea3-bcfa-4dae-a16e-10ab87ce32af"
+    },
+    {
+      "ability_ast": [
         "TriggeredEffects"
       ],
       "action_kind": [
@@ -72844,6 +72893,21 @@
         "TriggeredEffects"
       ],
       "action_kind": [
+        "CreateContinuousEffect",
+        "MadnessChoice",
+        "ObjectSelection"
+      ],
+      "effect_spec": [
+        "ResolveMadness"
+      ],
+      "name": "Nightshade Assassin",
+      "oracle_id": "370c5e5f-709b-415b-9b65-3f224d6ef1c7"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
         "CopyStackObject"
       ],
       "effect_spec": [],
@@ -86692,6 +86756,17 @@
       "ability_ast": [
         "TriggeredEffects"
       ],
+      "action_kind": [
+        "CreateObjectCombatDamagePrevention"
+      ],
+      "effect_spec": [],
+      "name": "Zealot il-Vec",
+      "oracle_id": "4107d0e3-608b-4024-b433-40c5d8b63549"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
       "action_kind": [],
       "effect_spec": [],
       "name": "Blood Seeker",
@@ -97784,6 +97859,21 @@
       "effect_spec": [],
       "name": "Bygone Marvels",
       "oracle_id": "494dc919-e429-491b-b19b-5037499e2dd6"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects",
+        "StaticEffects"
+      ],
+      "action_kind": [
+        "PlotCard",
+        "PutEntryCounters"
+      ],
+      "effect_spec": [
+        "PlotSource"
+      ],
+      "name": "Dust Animus",
+      "oracle_id": "494f8c29-7626-43ed-b0b8-fb9afd4cd5d3"
     },
     {
       "ability_ast": [
@@ -112636,6 +112726,18 @@
       "effect_spec": [],
       "name": "Run Afoul",
       "oracle_id": "5462cb38-7cd7-46e8-a273-35d0d1af45b4"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect",
+        "Haunt"
+      ],
+      "effect_spec": [],
+      "name": "Graven Dominator",
+      "oracle_id": "5462d711-037b-4c62-9238-c557a66534f8"
     },
     {
       "ability_ast": [
@@ -129000,6 +129102,17 @@
         "SpellEffects"
       ],
       "action_kind": [
+        "AddResource"
+      ],
+      "effect_spec": [],
+      "name": "Meeting of the Five",
+      "oracle_id": "60fc4c2d-1bf9-4c9a-a240-ab9b1c9c6817"
+    },
+    {
+      "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [
         "CounterStackObject",
         "CounterStackObjectTo"
       ],
@@ -133033,6 +133146,15 @@
       "effect_spec": [],
       "name": "Darkblast",
       "oracle_id": "64446130-46d0-4129-a718-ed6a04218100"
+    },
+    {
+      "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Book Burning",
+      "oracle_id": "644a8946-4890-4c2b-978f-02eedc95b5ad"
     },
     {
       "ability_ast": [
@@ -139586,6 +139708,21 @@
       "effect_spec": [],
       "name": "Veteran's Voice",
       "oracle_id": "68d25ba4-d710-4090-bceb-5cfbd6bb63a1"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects",
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "SolveCase"
+      ],
+      "effect_spec": [
+        "Draw"
+      ],
+      "name": "Case of the Pilfered Proof",
+      "oracle_id": "68d3084b-0f4b-44a6-8954-6ebaf1db9269"
     },
     {
       "ability_ast": [
@@ -158488,6 +158625,17 @@
       "ability_ast": [
         "ActivatedEffects"
       ],
+      "action_kind": [
+        "SetObjectTapped"
+      ],
+      "effect_spec": [],
+      "name": "Vedalken Anatomist",
+      "oracle_id": "7719fd5d-c9dc-49b8-87b4-24f7d42af62f"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects"
+      ],
       "action_kind": [],
       "effect_spec": [],
       "name": "Lurching Rotbeast",
@@ -163072,6 +163220,19 @@
       "effect_spec": [],
       "name": "Circle of Protection: Black",
       "oracle_id": "7a5a8414-4da4-4dd0-93ae-210d50f4d6f6"
+    },
+    {
+      "ability_ast": [
+        "SpellEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect",
+        "RegenerateObject"
+      ],
+      "effect_spec": [],
+      "name": "Debt of Loyalty",
+      "oracle_id": "7a5cfc97-89cf-43bc-8e48-f8bf7a0c5fcd"
     },
     {
       "ability_ast": [
@@ -207139,6 +207300,16 @@
     },
     {
       "ability_ast": [
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Consuming Aberration",
+      "oracle_id": "9b55fb72-237d-4935-b645-8ebc6eb4140e"
+    },
+    {
+      "ability_ast": [
         "ActivatedEffects",
         "TriggeredEffects"
       ],
@@ -240465,6 +240636,18 @@
         "StaticEffects",
         "TriggeredEffects"
       ],
+      "action_kind": [
+        "CreateContinuousEffect"
+      ],
+      "effect_spec": [],
+      "name": "Tadeas, Juniper Ascendant",
+      "oracle_id": "b4b5b928-8b98-4f65-9f15-212859874fe4"
+    },
+    {
+      "ability_ast": [
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
       "action_kind": [],
       "effect_spec": [
         "StaticSelectedPermanentEffects"
@@ -263602,6 +263785,22 @@
     },
     {
       "ability_ast": [
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "CounterStackObject",
+        "CreateContinuousEffect",
+        "CreateDelayedTriggeredAbility"
+      ],
+      "effect_spec": [
+        "StaticGrantAbility"
+      ],
+      "name": "Long River Lurker",
+      "oracle_id": "c65c4d01-29da-47e6-993c-a265cf1f198c"
+    },
+    {
+      "ability_ast": [
         "SpellEffects"
       ],
       "action_kind": [
@@ -281174,6 +281373,15 @@
     },
     {
       "ability_ast": [
+        "StaticEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Telepathy",
+      "oracle_id": "d2e647ac-717f-46e6-baa8-6a793e7bdc32"
+    },
+    {
+      "ability_ast": [
         "TriggeredEffects"
       ],
       "action_kind": [],
@@ -297485,6 +297693,19 @@
     },
     {
       "ability_ast": [
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "SacrificeObject",
+        "ScheduleProgram"
+      ],
+      "effect_spec": [],
+      "name": "Firion, Wild Rose Warrior",
+      "oracle_id": "df42c768-34ca-4ebf-8f66-eaccf7261f70"
+    },
+    {
+      "ability_ast": [
         "TriggeredEffects"
       ],
       "action_kind": [],
@@ -304982,6 +305203,16 @@
       "effect_spec": [],
       "name": "Bounty of Skemfar",
       "oracle_id": "e4bfe005-7c4e-4178-ae41-a28eb2352ad1"
+    },
+    {
+      "ability_ast": [
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Imperial Mask",
+      "oracle_id": "e4c92768-00a1-450f-8fca-81b28b353bb6"
     },
     {
       "ability_ast": [],
@@ -342184,6 +342415,6 @@
       "oracle_id": "ffff90c3-63c4-4dee-a21d-6b2b113f4f80"
     }
   ],
-  "input_fingerprint": "f6c7b9a9c648cfd63ed960ee25850a3e489a360e2e1b43c21a9df0e9991008d4",
+  "input_fingerprint": "4bc4cc1eb70dfebf09462e5d60d54a8de882c567192b4a16e9fafb5921768fb8",
   "schema_version": 2
 }

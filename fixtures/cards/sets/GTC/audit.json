@@ -8,8 +8,8 @@
   },
   "card_count": 249,
   "status_counts": {
-    "parsed": 240,
-    "unsupported": 9
+    "parsed": 241,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -302,19 +302,9 @@
     {
       "name": "Consuming Aberration",
       "oracle_id": "9b55fb72-237d-4935-b645-8ebc6eb4140e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Contaminated Ground",
@@ -1898,38 +1888,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1195,
-      "blocked_cards": [
-        {
-          "name": "Consuming Aberration",
-          "oracle_id": "9b55fb72-237d-4935-b645-8ebc6eb4140e"
-        },
-        {
-          "name": "Mind Grind",
-          "oracle_id": "8965ca34-5ea2-4797-9093-5a8ee02bfa43"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Consuming Aberration",
-          "oracle_id": "9b55fb72-237d-4935-b645-8ebc6eb4140e"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:resolving spell as a member of a set]",
       "semantic_fragments": [
         "ability:activated"
@@ -1956,7 +1914,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:zone order after an earlier instruction of the program]",
       "semantic_fragments": [
@@ -1984,7 +1942,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targetsfor at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [binding:one participant's targets]",
       "semantic_fragments": [
@@ -2015,7 +1973,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:a payment during resolution beside these targets]",
       "semantic_fragments": [
@@ -2046,7 +2004,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
       "semantic_fragments": [
@@ -2074,7 +2032,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].cost [engine:a distributed counter removal beside another cost part]",
       "semantic_fragments": [
@@ -2097,7 +2055,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a counter removal with a least number the payer may exceed]",
       "semantic_fragments": [
@@ -2120,7 +2078,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::paidcountersremoved at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:number of counters that this payment removed]",
       "semantic_fragments": [
@@ -2138,6 +2096,29 @@
         {
           "name": "Ooze Flux",
           "oracle_id": "631d0de7-4810-4bc3-b86b-8e2505ed91f4"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Mind Grind",
+          "oracle_id": "8965ca34-5ea2-4797-9093-5a8ee02bfa43"
         }
       ],
       "unlocked_cards": []
@@ -2236,15 +2217,10 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 7,
-      "complete_unlock_count": 6,
-      "score": 6708,
+      "blocked_count": 6,
+      "complete_unlock_count": 5,
+      "score": 5608,
       "blocked_cards": [
-        {
-          "name": "Consuming Aberration",
-          "oracle_id": "9b55fb72-237d-4935-b645-8ebc6eb4140e",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Lazav, Dimir Mastermind",
           "oracle_id": "8027a610-613e-4640-9840-c8778694f312",
@@ -2277,10 +2253,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Consuming Aberration",
-          "oracle_id": "9b55fb72-237d-4935-b645-8ebc6eb4140e"
-        },
         {
           "name": "Lazav, Dimir Mastermind",
           "oracle_id": "8027a610-613e-4640-9840-c8778694f312"
