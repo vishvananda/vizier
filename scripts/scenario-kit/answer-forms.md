@@ -1763,3 +1763,16 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **What a copied token asks as it enters** is answered on the spell or ability that makes the token.
 - **An opponent chooses the target of an ability** (*Preacher*, three players): `choosing { target_group 0 = [B]; }`, then `B choose for $x choice 0 = $y;`.
 - **The start state does not give timestamps in the listed order.** When the order counts, cast the later card.
+- **Which damage a shield prevents** (*Candles' Glow*): a number, the place in the list of amounts taken from the first source of the attack list. **A shield split between a player and a creature** (*Divine Deflection, Harm's Way*): the source first, then the number.
+- **Emerge and other costs with a sacrifice:** an answer `choice 0 = [];` right after the cast is read as part of the payment. Name a target, or give the trigger no optional target.
+- ***Cleansing*:** each player who can pay answers in turn order with a list of lands, `[]` for none.
+- **"You may put counters on target land. If you do":** the target, both players pass, then `true` or `false`.
+- **Cumulative upkeep of A from the turn of B:** `B attack [] at A;`, two pairs of passes of B, one pair of A, then `choice 0 = true;`.
+- **"Target opponent may have you draw"** (*Combustible Gearhulk*): `A choose for $x choice 0 = B;`, a pair of passes, then `B choose for $x choice 0 = true;`.
+- **Miracle:** `A choose for $card choice 0 = [$card];` reveals it, `[]` does not. **Haunt:** the haunted creature is answered on the card that haunts.
+- **A battle in the start state** needs `counters = {"defense": 5};`. A Siege that is cast asks for its target right after the cast.
+- **Encore** is `ability printed 2`; with three players each token attacks its own opponent, `[$created_token_1 -> B, $created_token_2 -> C]`. **Class levels:** `ability printed 2` for level 2, `ability printed 4` for level 3.
+- **Replicate or storm with two copies:** `A choose for $created_ability_1 choice 0 = B;`, then `choice 1 = B;`.
+- ***Maze's End*:** `choosing { return = [$maze]; }`. ***Resourceful Defense*:** one line for each kind of counter. ***Heartless Act*:** the total plus 1, then the kind for each counter.
+- **A land or a back face is played** with `A play $x;` and `A play $x face back;`.
+- **The names that a card may choose come from the pack:** a token name exists only when a card of the pack makes this token.
