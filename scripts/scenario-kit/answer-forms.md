@@ -1803,3 +1803,17 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **Companion:** `player A { outside_game = ["Name"]; companion = "Name"; }` in the state, then `A take special_action;` and `A cast $materialized_component_1;`.
 - **Counters as a cost** (*Jetfire*): `choosing { variable x = 1; sacrifice = $source; target_group 1 = [A]; }`. **The Marches:** `variable x = N; variable y = 2; exile = $a; exile = $b;`, where y is the number of exiled cards.
 - **Sacrifice unless you discard** (*Fallow Wurm*): `= true;`, then `= $land;`.
+- **Aim at the opponent too.** A spell that can have a player or a creature as its target needs one case with the player as the first target: *Electrolyze* was wrong only there.
+- **Foretell and the next own turn:** state line `upcoming = [A, B];`, then `A activate $card ability printed 2;`, `A attack [] at B;`, four pairs of passes, `A cast $card;`.
+- **Madness by a creature that discards** (*Putrid Imp*): `A activate $imp ability printed 1 choosing { discard = $card; };`, then `A choose for $card choice 0 = $card;`. **Miracle:** `= [$card];` reveals it, after a pair of passes `= $card;` casts it.
+- **Splice onto a madness cast:** the card, the target line, then `payment splice $spliced;`.
+- **Suspend from the state:** the card in `exile` with `counters = {"time": 1};`, start in the end step of the other player, three pairs of passes, then `= $card;`.
+- **A commander as a sacrificed cost:** `A payment auto;` after the cast, then the question of the command zone.
+- **Library of Leng with several discards:** all discards first, then one line `$leng ... = ordered [$a, $b];`; the first one ends on top.
+- **Agitator Ant:** each player answers `true` or `false` on `$ant`, then the creature as a list.
+- **Megamorph:** two activations of the same `ability printed N` cast it face down and turn it up. **Two triggers of one ability:** `= ordered [1, 2];` before the targets.
+- **Misleading Motes and "top or bottom":** `true` is the top, `false` the bottom.
+- **Clone Shell:** the card, then `= ordered [...]` for the rest. **Summoner's Egg:** `= true;`, then the card.
+- **Stream of Thought:** the cards to shuffle as a list on `$stream`.
+- **The Tale of Tamiyo, Panoptic Mirror:** `= 1;` chooses the card, the half or X and the target are answered on `$created_copy_1`.
+- **Two cumulative upkeeps, two sacrifice triggers of *Zodiark*:** an `ordered` line first, or the script ends with nothing resolved.
