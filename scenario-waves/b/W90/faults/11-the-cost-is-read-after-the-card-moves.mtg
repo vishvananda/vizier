@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w90.the_cost_is_read_after_the_card_moves";
+case = "A cannot cast Ghalta, Primal Hunger for eight mana beside Psychosis Crawler and three other cards in hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["601.2a", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 6 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "2876e74f-a242-4995-9702-0b737a1ab67a" as $crawler { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b0b6be0c-41cf-4757-9f0e-87227b6ba6b3" as $ghalta { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest2 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ghalta hold;
+}

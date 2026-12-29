@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w90.two_giants_redirect_mass_damage";
+case = "Pyroclasm deals 2 damage to each of two Palisade Giants of B, and each keeps its own damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["614.5", "616.1f", "616.2", "614.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "f38fe1e9-8997-4b63-9109-7513034bac88" as $giant_one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f38fe1e9-8997-4b63-9109-7513034bac88" as $giant_two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4bcd4ea-e7cd-4471-8f3b-18bb51d3d70c" as $pyroclasm { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $pyroclasm;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "fault.w90.more_triggers_than_modes_left";
+case = "A discards four cards at once with Monument to Endurance, and each mode is chosen only once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["603.3c", "700.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "e69e8de4-b521-4888-8074-17f1efe2f345" as $monument { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ba995901-bb32-45ed-8af8-f98784b5a9b0" as $nothing { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears3 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears4 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $nothing;
+  A choose for $monument choice 0 = ordered [1, 2, 3, 4];
+  A choose for $monument choice 0 = 3;
+  A choose for $monument choice 0 = 2;
+  A choose for $monument choice 0 = 1;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

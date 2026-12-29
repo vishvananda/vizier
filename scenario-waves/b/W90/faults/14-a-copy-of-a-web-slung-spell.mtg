@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w90.a_copy_of_a_web_slung_spell";
+case = "Double Major copies Spider-Man, Web-Slinger, which was cast for its web-slinging cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["707.10", "702.188a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, blue: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "505231d8-714f-4c5b-a635-d1662bd18a78" as $spider { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;tapped = true;  controlled_since = before_current_turn; }
+  card oracle "ece44a82-dcf0-4439-bdd9-a09c99a6f159" as $major { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spider hold choosing { mode_group 1 = [mode 7021882]; sacrifice = $bears; };
+  A cast $major hold targeting $spider;
+  A pass priority; B pass priority;
+}
