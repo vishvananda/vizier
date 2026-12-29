@@ -1,12 +1,24 @@
 {
-  "schema": 2,
-  "name": "Darien, King of Kjeldor",
-  "oracle_id": "d05336cb-6157-47e7-942f-43becd67a5bf",
   "collector_numbers": [
     "4"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.combat.source_damages_opponent_random_discard",
+    "foundation.effects.activated_creates_defined_token"
+  ],
+  "import_status": "compiled",
+  "name": "Darien, King of Kjeldor",
+  "oracle_id": "d05336cb-6157-47e7-942f-43becd67a5bf",
+  "schema": 2,
+  "set_cases": [
+    "set.CSP.darien-king-of-kjeldor-decline",
+    "set.CSP.darien-king-of-kjeldor-distinct-events",
+    "set.CSP.darien-king-of-kjeldor-life-loss",
+    "set.CSP.darien-king-of-kjeldor-opponent-damage",
+    "set.CSP.darien-king-of-kjeldor-opponent-hit",
+    "set.CSP.darien-king-of-kjeldor-self-damage",
+    "set.CSP.darien-king-of-kjeldor-simultaneous",
+    "set.CSP.darien-king-of-kjeldor-wrong-chooser"
+  ],
+  "verification_status": "verified"
 }
