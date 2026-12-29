@@ -300,6 +300,35 @@ fn each_member_of_a_set_doubles_its_own_power() {
     );
 }
 
+#[test]
+fn explicit_double_both_reads_each_member_inside_the_creation() {
+    let text = "Double the power and toughness of each creature you control until end of turn.";
+    let ops = operations("Instant", text);
+    let body = ops
+        .iter()
+        .find_map(|op| {
+            if let Operation::ForEach { operations, .. } = op {
+                Some(operations)
+            } else {
+                None
+            }
+        })
+        .expect("one iteration for affected creatures");
+    assert!(reads(body, QueryKind::ObjectPower), "{body:?}");
+    assert!(reads(body, QueryKind::ObjectToughness), "{body:?}");
+    assert!(!clamps(body), "negative values must stay signed: {body:?}");
+    assert!(
+        body.iter().any(|op| matches!(
+            op,
+            Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::CreateContinuousEffect,
+                ..
+            }
+        )),
+        "each creature receives its own effect: {body:?}"
+    );
+}
+
 /// Rule 601.2b: the card that pays a reveal cost is bound for the spell.
 #[test]
 fn a_revealed_cost_card_gives_its_mana_value() {

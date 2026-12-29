@@ -2172,7 +2172,8 @@ fn lower_change(lowering: &mut Lowering, change: &ir::Change) -> Lowered<Change>
                 Err(super::acquired::refusal(lowering, change))
             }
         }
-        ir::Change::Primitive { .. }
+        ir::Change::DoubleStats { .. }
+        | ir::Change::Primitive { .. }
         | ir::Change::PlayerRule(..)
         | ir::Change::AllCreatureTypes
         | ir::Change::ChosenAbility

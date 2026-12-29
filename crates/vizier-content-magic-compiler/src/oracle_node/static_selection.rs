@@ -513,6 +513,7 @@ fn layer(change: &ir::Change) -> u8 {
         | ir::Change::GainAbilitiesOf { .. }
         | ir::Change::ChosenAbility => ABILITY,
         ir::Change::Pump { .. }
+        | ir::Change::DoubleStats { .. }
         | ir::Change::SetBasePowerToughness { .. }
         | ir::Change::SwitchPowerToughness => POWER_TOUGHNESS,
         ir::Change::Rule(..)

@@ -206,6 +206,7 @@ pub(super) fn lower(
         | ir::Change::PlayerRule(..)
         | ir::Change::Rule(..)
         | ir::Change::Pump { .. }
+        | ir::Change::DoubleStats { .. }
         | ir::Change::SetBasePowerToughness { .. }
         | ir::Change::Colors { .. }
         | ir::Change::ChosenAbility

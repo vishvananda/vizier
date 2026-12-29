@@ -95,9 +95,7 @@ fn literal(edit: &ir::SubtypeEdit) -> Option<Edit> {
             mode: CardTypeChangeMode::RetainCardTypesReplaceCreatureSubtypes,
             names: types
                 .iter()
-                .map(|ty| {
-                    vocabulary::registered_creature_type(serde_json::to_value(ty).ok()?.as_str()?)
-                })
+                .map(vocabulary::registered_creature_name)
                 .collect::<Option<Vec<_>>>()?,
         }),
         E::Remove(types) => names(types).map(Edit::Removed),

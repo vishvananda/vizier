@@ -390,6 +390,7 @@ pub(super) fn unread(change: &ir::Change) -> NodeCapability {
         | C::PlayerRule(_)
         | C::Rule(_)
         | C::Pump { .. }
+        | C::DoubleStats { .. }
         | C::SetBasePowerToughness { .. }
         | C::AllCreatureTypes
         | C::Colors { .. }

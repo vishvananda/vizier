@@ -466,6 +466,191 @@ fn doubling_reads_the_same_axis_of_the_same_creature() {
     }
 }
 
+/// The captured modifiers are the operands of the continuous contribution.
+fn captured_value(program: &vizier_rules::Program, tag: u16) -> vizier_rules::Register {
+    let values = program
+        .operations
+        .iter()
+        .filter_map(|operation| match operation {
+            Operation::Capture { capture_tag, value } if *capture_tag == tag => Some(*value),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    let [value] = values.as_slice() else {
+        panic!("expected one capture for tag {tag}: {program:?}");
+    };
+    *value
+}
+
+#[test]
+fn printed_double_power_captures_the_signed_read() {
+    use vizier_rules::{ContributionKind, QueryKind};
+
+    let card_source: crate::CardSource = serde_json::from_str(
+        include_str!("../../../../fixtures/cards/sets/M21/candidates.jsonl")
+            .lines()
+            .find(|row| row.contains("4eaa100c-f1ef-4a2b-9370-5dad7f3a95f2"))
+            .unwrap(),
+    )
+    .unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let readings = compiler.audit_nodes(&card_source).unwrap();
+    let node = readings[0].lowered.as_ref().unwrap();
+    assert!(node.keyword_actions().contains("Double"));
+    let rules = crate::default_ruleset().unwrap();
+    let (path, result) = compiler.compile_with_path(&card_source, &rules);
+    assert_eq!(path, super::CompilePath::Node, "{result:?}");
+    let card = result.unwrap();
+    let ability = &card.abilities[0];
+    let program = &ability.program;
+    let affected = captured_value(program, 0);
+    let power = captured_value(program, 1);
+    let toughness = captured_value(program, 2);
+    assert!(
+        program.operations.iter().any(|op| matches!(op,
+            Operation::Query { kind: QueryKind::TargetPower, out, inputs }
+                if *out == power && inputs.as_slice() == [affected]
+        )),
+        "negative power must be captured as read: {program:?}"
+    );
+    assert!(program.operations.iter().any(|op| matches!(op,
+        Operation::ConstInt { out, value: 0 } if *out == toughness
+    )));
+    assert!(
+        !program
+            .operations
+            .iter()
+            .any(|op| matches!(op, Operation::CheckedSubtractFloorZero { .. })),
+        "a negative power must not be clamped: {program:?}"
+    );
+    assert!(
+        ability
+            .continuous_programs
+            .iter()
+            .any(|p| p.operations.iter().any(|op| matches!(
+                op,
+                Operation::EmitContribution {
+                    kind: ContributionKind::ModifyPowerToughness,
+                    ..
+                }
+            )))
+    );
+}
+
+#[test]
+fn calculated_power_bonus_is_not_a_double_keyword_action() {
+    let text = "Target creature gets +X/+0 until end of turn, where X is its power.";
+    let card = source("Instant", text);
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let readings = compiler.audit_nodes(&card).unwrap();
+    let node = readings[0]
+        .lowered
+        .as_ref()
+        .unwrap_or_else(|| panic!("{text}: {readings:?}"));
+    assert!(!node.keyword_actions().contains("Double"), "{text}");
+    let rules = crate::default_ruleset().unwrap();
+    let (path, result) = compiler.compile_with_path(&card, &rules);
+    assert_eq!(path, super::CompilePath::Node, "{result:?}");
+    let compiled = result.unwrap();
+    let program = &compiled.abilities[0].program;
+    let affected = captured_value(program, 0);
+    let raw_power = program
+        .operations
+        .iter()
+        .find_map(|op| match op {
+            Operation::Query {
+                kind: vizier_rules::QueryKind::TargetPower,
+                inputs,
+                out,
+            } if inputs.as_slice() == [affected] => Some(*out),
+            _ => None,
+        })
+        .unwrap_or_else(|| panic!("the bonus must read the affected creature: {program:?}"));
+    let power = captured_value(program, 1);
+    assert!(
+        program.operations.iter().any(|op| matches!(op,
+            Operation::CheckedSubtractFloorZero { out, left, right }
+                if *out == power && *left == raw_power && program.operations.iter().any(|constant|
+                    matches!(constant, Operation::ConstInt { out, value: 0 } if out == right))
+        )),
+        "the calculated bonus must use that read: {program:?}"
+    );
+    let toughness = captured_value(program, 2);
+    assert!(program.operations.iter().any(|op| matches!(op,
+        Operation::ConstInt { out, value: 0 } if *out == toughness
+    )));
+}
+
+#[test]
+fn double_power_and_toughness_reads_both_before_creating_the_effect() {
+    use vizier_rules::QueryKind;
+
+    let text = "{0}: Double this creature's power and toughness until end of turn.";
+    let card = source("Creature", text);
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let readings = compiler.audit_nodes(&card).unwrap();
+    let node = readings[0].lowered.as_ref().unwrap();
+    assert!(node.keyword_actions().contains("Double"));
+    let rules = crate::default_ruleset().unwrap();
+    let (path, result) = compiler.compile_with_path(&card, &rules);
+    assert_eq!(path, super::CompilePath::Node, "{result:?}");
+    let compiled = result.unwrap();
+    let program = &compiled.abilities[0].program;
+    let power = captured_value(program, 1);
+    let toughness = captured_value(program, 2);
+    let read = |kinds: &[QueryKind], value| {
+        program
+            .operations
+            .iter()
+            .enumerate()
+            .find_map(|(index, op)| {
+                if let Operation::Query { kind, out, inputs } = op
+                    && kinds.contains(kind)
+                    && *out == value
+                {
+                    Some((index, inputs.clone()))
+                } else {
+                    None
+                }
+            })
+            .unwrap_or_else(|| panic!("missing signed read: {program:?}"))
+    };
+    let (power_at, power_subject) = read(&[QueryKind::ObjectPower, QueryKind::TargetPower], power);
+    let (toughness_at, toughness_subject) = read(
+        &[QueryKind::ObjectToughness, QueryKind::TargetToughness],
+        toughness,
+    );
+    assert_eq!(
+        power_subject, toughness_subject,
+        "both reads use the same creature"
+    );
+    assert_ne!(power, toughness);
+    let create = program
+        .operations
+        .iter()
+        .position(|op| {
+            matches!(
+                op,
+                Operation::ApplyAction {
+                    kind: ActionKind::CreateContinuousEffect,
+                    ..
+                }
+            )
+        })
+        .expect("continuous effect creation");
+    assert!(
+        power_at < create && toughness_at < create,
+        "both values are read before the change: {program:?}"
+    );
+    assert!(
+        !program
+            .operations
+            .iter()
+            .any(|op| matches!(op, Operation::CheckedSubtractFloorZero { .. })),
+        "both captured values retain their signs: {program:?}"
+    );
+}
+
 #[test]
 fn printed_counter_filtered_draw_keeps_named_quantity_predicate() {
     use vizier_rules::{CounterKind, IntegerComparison, ObjectPredicate, Operation};
@@ -1112,4 +1297,34 @@ fn cast_x_reads_the_entry_parameter_where_the_entry_program_binds_one() {
     );
     assert_eq!(lower_int(&mut lowering, &mut entry, &x).unwrap(), amount);
     assert_eq!(lower_int(&mut lowering, &mut entry, &x).unwrap(), amount);
+}
+
+#[test]
+fn printed_power_pump_is_not_a_double_keyword_action() {
+    let card: crate::CardSource = serde_json::from_str(
+        crate::published_test_sources::supported_source()
+            .lines()
+            .find(|line| line.contains("8b67d192-9a05-4a47-82ae-5fc4b7834d88"))
+            .expect("printed Berserk"),
+    )
+    .expect("card source");
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let ruleset = crate::default_ruleset().unwrap();
+    compiler
+        .compile(&card, &ruleset)
+        .expect("printed Berserk compiles");
+    let readings = compiler.audit_nodes(&card).unwrap();
+    assert!(!readings.is_empty());
+    for reading in &readings {
+        let node = reading.lowered.as_ref().expect("Berserk ability");
+        assert!(!node.keyword_actions().contains("Double"));
+    }
+
+    let double = source(
+        "Instant",
+        "Double the power of target creature until end of turn.",
+    );
+    let readings = compiler.audit_nodes(&double).unwrap();
+    let node = readings[0].lowered.as_ref().expect("true doubling lowers");
+    assert!(node.keyword_actions().contains("Double"));
 }

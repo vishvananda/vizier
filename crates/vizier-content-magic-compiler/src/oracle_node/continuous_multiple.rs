@@ -163,7 +163,10 @@ pub(super) fn repeatable(effect: &Effect<'_>) -> bool {
     matches!(effect.affected, ir::EffectSubjects::Objects(..))
         && matches!(effect.evaluation, ir::EffectEvaluation::Snapshot)
         && matches!(effect.duration, ir::Duration::EndOfTurn)
-        && matches!(effect.changes, [ir::Change::Pump { .. }])
+        && matches!(
+            effect.changes,
+            [ir::Change::Pump { .. } | ir::Change::DoubleStats { .. }]
+        )
 }
 
 /// Only a fixed incarnation can share captures across layers (611.2c).

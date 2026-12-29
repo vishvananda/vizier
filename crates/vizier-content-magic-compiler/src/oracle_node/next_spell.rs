@@ -173,7 +173,8 @@ fn characteristic(change: &ir::Change) -> bool {
         | C::SetName(_)
         | C::AddNames(_)
         | C::ChosenName => true,
-        C::Continuing { .. }
+        C::DoubleStats { .. }
+        | C::Continuing { .. }
         | C::CantBeCountered
         | C::EntersWithCounters { .. }
         | C::SpellCost(_)
@@ -703,6 +704,7 @@ fn lower_change(
         | ir::Change::PlayerRule(_)
         | ir::Change::Rule(_)
         | ir::Change::Pump { .. }
+        | ir::Change::DoubleStats { .. }
         | ir::Change::SetBasePowerToughness { .. }
         | ir::Change::AllCreatureTypes
         | ir::Change::Colors { .. }
@@ -767,9 +769,10 @@ fn unrecorded(change: &ir::Change) -> &'static str {
         | C::CreatureTypesOf { .. }
         | C::AddEnchantmentType(_)
         | C::ReplaceCardTypes(_) => "type change in a spell record",
-        C::Pump { .. } | C::SetBasePowerToughness { .. } | C::SwitchPowerToughness => {
-            "power or toughness change in a spell record"
-        }
+        C::Pump { .. }
+        | C::DoubleStats { .. }
+        | C::SetBasePowerToughness { .. }
+        | C::SwitchPowerToughness => "power or toughness change in a spell record",
         C::ReplaceWord { .. } | C::TextOf { .. } => "text change in a spell record",
         C::SpellCost(_) => "cost change of a spell that is being cast",
         C::Primitive { .. }

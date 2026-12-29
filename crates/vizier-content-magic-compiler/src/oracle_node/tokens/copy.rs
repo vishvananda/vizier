@@ -657,6 +657,19 @@ fn apply_exception(
             spec.copy_changes
                 .extend([CopyChange::AddCardTypes, CopyChange::SetCreatureTypes]);
         }
+        // Only the creature types change. Other subtypes and every
+        // copied card type stay in place (rules 205.1a and 707.9).
+        E::Subtypes(ir::SubtypeEdit::Replace(ir::SubtypeReplacement::Creature(types))) => {
+            if types.is_empty() {
+                return Err(gap(lowering, exception, "copy that clears creature types"));
+            }
+            spec.subtypes = lowering.each("subtypes", types, |lowering, kind| {
+                vocabulary::registered_creature_name(kind)
+                    .map(str::to_owned)
+                    .ok_or_else(|| lowering.refuse("CreatureType", kind, NodeCapability::Lowering))
+            })?;
+            spec.copy_changes.push(CopyChange::SetCreatureTypes);
+        }
         E::Subtypes(ir::SubtypeEdit::Add(subtypes)) => {
             spec.subtypes = added_subtypes(lowering, subtypes)?;
             spec.copy_changes.push(CopyChange::AddCreatureTypes);
@@ -728,9 +741,7 @@ fn apply_exception(
             ir::SubtypeEdit::Remove(_)
             | ir::SubtypeEdit::Clear(_)
             | ir::SubtypeEdit::Replace(
-                ir::SubtypeReplacement::Land(_)
-                | ir::SubtypeReplacement::Enchantment(_)
-                | ir::SubtypeReplacement::Creature(_),
+                ir::SubtypeReplacement::Land(_) | ir::SubtypeReplacement::Enchantment(_),
             ),
         )
         | E::MergeTypeline => {

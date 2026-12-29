@@ -577,9 +577,9 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "oracle-ir"
-version = "0.24.0"
+version = "0.25.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fffe3d85bb5b14f17a77146b9e48352f72c93e742d7ed25a6a0252b9806cbed5"
+checksum = "26d7fa1132fa48a71c4d4374c1c1ba3bbe603dbcd528249583ed4d63f59770ad"
 dependencies = [
  "bincode",
  "proc-macro2",
@@ -592,9 +592,9 @@ dependencies = [
 
 [[package]]
 name = "oracle-ir-contract"
-version = "0.27.0"
+version = "0.28.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "855a00034b95f0064cc75f6ad1a18bb2e4625a494fd93a0aaeb03234df7f4430"
+checksum = "d382f04122715035fe4fb41555548ac7a30328b36c6c1bae67cba7f870a588f2"
 dependencies = [
  "itoa",
  "oracle-ir",
@@ -606,9 +606,9 @@ dependencies = [
 
 [[package]]
 name = "oracle-ir-grammar"
-version = "0.35.2"
+version = "0.36.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e65ff35664e2755eda7f176159debdc712da4492d1672e42e4661811ce523ef0"
+checksum = "4e1e548ef0849c343826ee1707fa45e58b7e59a233fd43e548b7d1ab09d79049"
 dependencies = [
  "oracle-ir",
  "oracle-ir-contract",
@@ -1181,6 +1181,33 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.11.3",
+ "smallvec",
+ "vizier-content-magic",
+ "vizier-core",
+ "vizier-engine",
+ "vizier-magic-evaluator",
+ "vizier-magic-state",
+ "vizier-rules",
+ "vizier-search",
+]
+
+[[package]]
+name = "vizier-magic-evaluator"
+version = "0.1.0"
+dependencies = [
+ "vizier-content-magic",
+ "vizier-core",
+ "vizier-engine",
+ "vizier-magic-state",
+ "vizier-rules",
+]
+
+[[package]]
+name = "vizier-magic-state"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
  "smallvec",
  "vizier-content-magic",
  "vizier-core",

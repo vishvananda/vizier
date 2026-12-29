@@ -1116,6 +1116,7 @@ pub(super) fn consume(
                 | Change::PlayerRule(_)
                 | Change::Rule(_)
                 | Change::Pump { .. }
+                | Change::DoubleStats { .. }
                 | Change::SetBasePowerToughness { .. }
                 | Change::AllCreatureTypes
                 | Change::Colors { .. }

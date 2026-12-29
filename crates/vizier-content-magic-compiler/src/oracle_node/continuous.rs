@@ -1815,6 +1815,32 @@ fn added_types(
         .gather())
 }
 
+// Rule 107.1b floors a computed bonus. A literal penalty keeps its sign.
+fn pump_amount(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) -> Lowered<Register> {
+    if matches!(
+        expr,
+        ir::Expr::ObjectProperty {
+            property: ir::Property::Power | ir::Property::Toughness,
+            ..
+        }
+    ) {
+        values::nonnegative(lowering, scope, expr)
+    } else {
+        values::lower_int(lowering, scope, expr)
+    }
+}
+
+fn double_axes(stats: &ir::DoubledStats, times: &ir::Expr) -> Option<(bool, bool)> {
+    if !matches!(times, ir::Expr::Constant(1) | ir::Expr::AnnouncedX) {
+        return None;
+    }
+    Some(match stats {
+        ir::DoubledStats::Power => (true, false),
+        ir::DoubledStats::Toughness => (false, true),
+        ir::DoubledStats::PowerAndToughness => (true, true),
+    })
+}
+
 /// A characteristic change and the values it reads, lowered where the
 /// spell resolves.
 fn lower_change(
@@ -1841,15 +1867,21 @@ fn lower_change(
             // snapshot: a target's power floored at zero, and literal zero.
             if scope.before_delay
                 && matches!(toughness, ir::Expr::Constant(0))
-                && let Some(ir::ObjectRef::Target { slot, index }) = subject
+                && let Some(target @ ir::ObjectRef::Target { slot, index }) = subject
                 && matches!(power, ir::Expr::ObjectProperty {
                     object: ir::ObjectRef::Target { slot: other, index: other_index },
                     property: ir::Property::Power,
                     information: ir::Information::CurrentOrLastKnown,
                 } if slot.0 == other.0 && index == other_index)
             {
-                let (raw, _) = lowering.field("power", |lowering| {
-                    values::modifier(lowering, scope, power, subject, &ir::Property::Power)
+                let raw = lowering.field("power", |lowering| {
+                    values::object_property::lower(
+                        lowering,
+                        scope,
+                        power,
+                        target,
+                        &ir::Property::Power,
+                    )
                 })?;
                 let zero = scope.emitter.constant(0);
                 let nonnegative = scope.emitter.register(ValueType::Int);
@@ -1858,36 +1890,72 @@ fn lower_change(
                     left: raw,
                     right: zero,
                 });
-                scope.keyword_actions.insert("Double");
                 return Ok(Change {
                     kind: Emission::Contribution(ContributionKind::ModifyPowerToughness),
                     values: vec![nonnegative, zero],
                     constants: None,
                 });
             }
-            let (power_expr, toughness_expr) = (power, toughness);
-            let power = lowering.field("power", |lowering| {
-                values::modifier(lowering, scope, power_expr, subject, &ir::Property::Power)
-            });
+            let power = lowering.field("power", |lowering| pump_amount(lowering, scope, power));
             let toughness = lowering.field("toughness", |lowering| {
-                values::modifier(
-                    lowering,
-                    scope,
-                    toughness_expr,
-                    subject,
-                    &ir::Property::Toughness,
-                )
+                pump_amount(lowering, scope, toughness)
             });
-            let ((power, doubles_power), (toughness, doubles_toughness)) = (power?, toughness?);
-            if (doubles_power
-                && (doubles_toughness || matches!(toughness_expr, ir::Expr::Constant(0))))
-                || (doubles_toughness && matches!(power_expr, ir::Expr::Constant(0)))
-            {
-                scope.keyword_actions.insert("Double");
-            }
             Ok(Change {
                 kind: Emission::Contribution(ContributionKind::ModifyPowerToughness),
-                values: vec![power, toughness],
+                values: vec![power?, toughness?],
+                constants: None,
+            })
+        }
+        ir::Change::DoubleStats { stats, times } => {
+            let Some((power, toughness)) = double_axes(stats, times) else {
+                return Err(lowering.refuse(
+                    "Change",
+                    change,
+                    NodeCapability::Engine("this doubling count"),
+                ));
+            };
+            // Read each stat once, in the same snapshot. The set path binds
+            // its own object for each iteration (rules 107.1b and 611.2c).
+            let object = if let Some(object) = subject {
+                object
+            } else if scope.affected_item.is_some() {
+                &ir::ObjectRef::Affected
+            } else {
+                return Err(lowering.refuse(
+                    "Change",
+                    change,
+                    NodeCapability::Binding("affected object for doubling"),
+                ));
+            };
+            let mut axis = |active: bool, property: ir::Property| -> Lowered<Register> {
+                if !active {
+                    return Ok(scope.emitter.constant(0));
+                }
+                let expr = ir::Expr::ObjectProperty {
+                    object: object.clone(),
+                    property: property.clone(),
+                    information: ir::Information::CurrentOrLastKnown,
+                };
+                if matches!(times, ir::Expr::AnnouncedX) {
+                    // An additive modifier contributes the original stat
+                    // multiplied by (2^X - 1). At X = 0 it contributes zero.
+                    let factor = ir::Expr::Exponentiate(
+                        Box::new(ir::Expr::Constant(2)),
+                        Box::new(ir::Expr::AnnouncedX),
+                    );
+                    let delta =
+                        ir::Expr::Subtract(Box::new(factor), Box::new(ir::Expr::Constant(1)));
+                    let bonus = ir::Expr::Multiply(Box::new(expr), Box::new(delta));
+                    return values::lower_int(lowering, scope, &bonus);
+                }
+                values::object_property::lower(lowering, scope, &expr, object, &property)
+            };
+            let p = axis(power, ir::Property::Power)?;
+            let t = axis(toughness, ir::Property::Toughness)?;
+            scope.keyword_actions.insert("Double");
+            Ok(Change {
+                kind: Emission::Contribution(ContributionKind::ModifyPowerToughness),
+                values: vec![p, t],
                 constants: None,
             })
         }
@@ -2830,3 +2898,32 @@ mod upgrade;
 #[path = "continuous_aura_return.rs"]
 mod aura_return;
 pub(super) use aura_return::aura_return_fact;
+
+#[cfg(test)]
+mod explicit_double_tests {
+    use super::*;
+    #[test]
+    fn explicit_double_axes_and_unsupported_counts() {
+        let once = ir::Expr::Constant(1);
+        assert_eq!(
+            double_axes(&ir::DoubledStats::Power, &once),
+            Some((true, false))
+        );
+        assert_eq!(
+            double_axes(&ir::DoubledStats::Toughness, &once),
+            Some((false, true))
+        );
+        assert_eq!(
+            double_axes(&ir::DoubledStats::PowerAndToughness, &once),
+            Some((true, true))
+        );
+        assert_eq!(
+            double_axes(&ir::DoubledStats::Power, &ir::Expr::Constant(2)),
+            None
+        );
+        assert_eq!(
+            double_axes(&ir::DoubledStats::Power, &ir::Expr::AnnouncedX),
+            Some((true, false))
+        );
+    }
+}

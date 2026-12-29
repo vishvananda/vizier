@@ -888,6 +888,13 @@ pub(super) fn spell_subtype_name(kind: &SubType) -> Option<&'static str> {
     }
 }
 
+/// A typed creature subtype in a domain-specific replacement.
+pub(super) fn registered_creature_name(
+    kind: &oracle_ir_grammar::model::mtg_types::CreatureType,
+) -> Option<&'static str> {
+    registered_creature_type(serde_json::to_value(kind).ok()?.as_str()?)
+}
+
 /// The registered name of a creature type the grammar names by its
 /// identifier, such as "Assembly-Worker" for `AssemblyWorker`.
 pub(crate) fn registered_creature_type(identifier: &str) -> Option<&'static str> {

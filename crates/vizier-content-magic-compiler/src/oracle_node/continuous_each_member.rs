@@ -29,17 +29,28 @@ pub(super) fn applies(effect: &Effect<'_>) -> bool {
     }
     let mut reads_member = false;
     for change in effect.changes {
-        let ir::Change::Pump { power, toughness } = change else {
-            return false;
-        };
-        for value in [power, toughness] {
-            match member_value(value) {
-                Some(reads) => reads_member |= reads,
-                None => return false,
-            }
+        match change_reads_member(change) {
+            Some(reads) => reads_member |= reads,
+            None => return false,
         }
     }
     reads_member
+}
+
+fn change_reads_member(change: &ir::Change) -> Option<bool> {
+    if let ir::Change::Pump { power, toughness } = change {
+        let power = member_value(power)?;
+        let toughness = member_value(toughness)?;
+        return Some(power || toughness);
+    }
+    matches!(
+        change,
+        ir::Change::DoubleStats {
+            times: ir::Expr::Constant(1),
+            ..
+        }
+    )
+    .then_some(true)
 }
 
 /// Whether a value reads the member, or `None` for a value that takes more
@@ -201,4 +212,44 @@ pub(super) fn create(
         operations,
     });
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{change_reads_member, ir};
+
+    #[test]
+    fn only_one_doubling_reads_the_member_and_keywords_do_not() {
+        for stats in [
+            ir::DoubledStats::Power,
+            ir::DoubledStats::Toughness,
+            ir::DoubledStats::PowerAndToughness,
+        ] {
+            assert_eq!(
+                change_reads_member(&ir::Change::DoubleStats {
+                    stats,
+                    times: ir::Expr::Constant(1),
+                }),
+                Some(true)
+            );
+        }
+        assert_eq!(
+            change_reads_member(&ir::Change::DoubleStats {
+                stats: ir::DoubledStats::Power,
+                times: ir::Expr::Constant(2),
+            }),
+            None
+        );
+        assert_eq!(
+            change_reads_member(&ir::Change::GrantKeyword(ir::Keyword::Trample)),
+            None
+        );
+        assert_eq!(
+            change_reads_member(&ir::Change::Pump {
+                power: ir::Expr::Constant(1),
+                toughness: ir::Expr::Constant(1),
+            }),
+            Some(false)
+        );
+    }
 }

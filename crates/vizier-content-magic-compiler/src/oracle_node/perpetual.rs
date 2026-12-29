@@ -349,7 +349,8 @@ fn typed(lowering: &mut Lowering, change: &ir::Change) -> Lowered<Perpetual> {
             change,
             "perpetual type change that no card record holds",
         )),
-        ir::Change::Primitive { .. }
+        ir::Change::DoubleStats { .. }
+        | ir::Change::Primitive { .. }
         | ir::Change::PlayerRule(..)
         | ir::Change::Rule(..)
         | ir::Change::ChosenAbility
