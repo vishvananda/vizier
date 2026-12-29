@@ -1,12 +1,33 @@
 {
-  "schema": 2,
-  "name": "Illusion // Reality",
-  "oracle_id": "5af2689d-c45c-4d45-b6a9-f32e8410b336",
   "collector_numbers": [
     "129"
   ],
+  "foundation_cases": [
+    "foundation.resolution_color.permanent",
+    "foundation.timed_sets.next_sorcery_flash_casts_in_upkeep"
+  ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "name": "Illusion // Reality",
+  "oracle_id": "5af2689d-c45c-4d45-b6a9-f32e8410b336",
+  "schema": 2,
+  "set_cases": [
+    "set.APC.illusion-reality-artifact",
+    "set.APC.illusion-reality-artifact-gone",
+    "set.APC.illusion-reality-both-halves",
+    "set.APC.illusion-reality-choice-invalid",
+    "set.APC.illusion-reality-choice-prefix",
+    "set.APC.illusion-reality-choice-wrong-player",
+    "set.APC.illusion-reality-expiry",
+    "set.APC.illusion-reality-graveyard-target",
+    "set.APC.illusion-reality-illusion-insufficient",
+    "set.APC.illusion-reality-nonartifact",
+    "set.APC.illusion-reality-opponent-choice",
+    "set.APC.illusion-reality-permanent",
+    "set.APC.illusion-reality-reality-insufficient",
+    "set.APC.illusion-reality-reality-response",
+    "set.APC.illusion-reality-spell",
+    "set.APC.illusion-reality-spell-permanent",
+    "set.APC.illusion-reality-target-gone"
+  ],
+  "verification_status": "verified"
 }
