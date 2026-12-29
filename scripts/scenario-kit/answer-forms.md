@@ -1817,3 +1817,14 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **Stream of Thought:** the cards to shuffle as a list on `$stream`.
 - **The Tale of Tamiyo, Panoptic Mirror:** `= 1;` chooses the card, the half or X and the target are answered on `$created_copy_1`.
 - **Two cumulative upkeeps, two sacrifice triggers of *Zodiark*:** an `ordered` line first, or the script ends with nothing resolved.
+- **"Up to three targets", "each of up to N targets"** (*Shower of Coals*): `choosing { target_group 1 = [B, $x]; }`, not `targeting [...]`. Play the list also with the player first.
+- **Divided damage of a trigger:** `A choose for $titan choice 0 = division [B: 2, $x: 1];`. **New targets for its copy** (*Strionic Resonator*): the copy asks on the source, `A choose for $resonator choice 0 = [B, $y];`, with the same number of targets.
+- **The parts of a mutated creature:** after `A choose for $x choice 0 = 1;` (over) the alias of the target stays on the pile and has the name of the top card. The other card is `$materialized_component_1` as soon as it leaves.
+- **Food Coma, Abdel Adrian:** the enters trigger resolves before the question, `A cast $x hold;`, four passes, then `= $y;` or the list `= [$y];`.
+- **Halo Fountain** (untap creatures as a cost): `choosing { sacrifice = $w; }` for each creature. **Guardian of the Great Door** (tap four): the same line four times.
+- **Thousand-Year Storm with two copies:** `A choose for $storm choice 0 = B;`, then `choice 1 = B;`.
+- **An Aura that Starfield of Nyx returns:** `= true;`, then the host; one legal host is taken by itself.
+- **Conspire twice (*Wort, the Raidmother*):** `choice 0 = 1; choice 1 = 1;` in `choosing` with the tapped creatures as `sacrifice`, then `= ordered [1, 2];`.
+- **A chosen card type** (*Serra's Emissary*, *Arachne*): the word as a value, `= Kindred;`, `= Instant;`; for *Arachne* first the opponent, then `= "instant";`.
+- **A trigger of an emblem:** `A choose for $created_ability_1 choice 0 = B;`.
+- **A creature that costs 0 and starts a modal trigger** (*Memnite* with *Oltec Matterweaver*): the mode stands in the line of the cast, `choosing { mode_group 1 = [mode 1]; }`.
