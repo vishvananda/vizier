@@ -200,3 +200,6 @@ mod beetle;
 
 #[path = "printed_recipient_roots/exorcist.rs"]
 mod exorcist;
+
+#[path = "printed_recipient_roots/ruby.rs"]
+mod ruby;
