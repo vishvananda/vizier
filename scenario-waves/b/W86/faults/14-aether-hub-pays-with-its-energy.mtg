@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w86.aether_hub_pays_with_its_energy";
+case = "Aether Hub pays {R} for Goblin Guide with its energy counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["601.2g", "107.14", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "61c89b11-65c9-4fda-bbcd-d84de25df801" as $land { owner = A; zone = hand; }
+  card oracle "51d9564b-44fc-4de1-9119-09d7b4089378" as $guide { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A pass priority; B pass priority;
+  A cast $guide;
+}

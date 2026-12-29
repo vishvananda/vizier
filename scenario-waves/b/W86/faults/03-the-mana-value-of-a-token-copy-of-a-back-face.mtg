@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w86.the_mana_value_of_a_token_copy_of_a_back_face";
+case = "A token that is a copy of Waildrifter has the mana value 0, and Fatal Push destroys it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["202.3b", "712.8e", "707.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, black: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "ba88575a-4b9a-40cd-abbc-4539912c9455" as $drifter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;face = back; }
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $counterpart { owner = A; zone = hand; }
+  card oracle "16437a83-be52-44cd-a768-a767c9347eb2" as $push { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $counterpart targeting $drifter;
+  A cast $push targeting $created_token_1;
+}

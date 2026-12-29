@@ -1,0 +1,22 @@
+compliance = 5;
+id = "fault.w86.banefire_and_protection_from_a_mana_value";
+case = "Banefire with X = 2 cannot target Mistmeadow Skulk, which has protection from mana value 3 or greater";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.16b", "202.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "490df3b5-ece2-45bb-af38-fcd7f83e37b0" as $skulk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5eff8a06-e0d6-435a-a7c0-db9f9d98636a" as $banefire { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $banefire choosing { variable x = 2; target_group 1 = [$skulk]; };
+}

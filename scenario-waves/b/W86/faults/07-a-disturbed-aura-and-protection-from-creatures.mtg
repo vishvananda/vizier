@@ -1,0 +1,22 @@
+compliance = 5;
+id = "fault.w86.a_disturbed_aura_and_protection_from_creatures";
+case = "Drogskol Armaments, an Aura cast with disturb, enchants Beloved Chaplain, which has protection from creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.16b", "712.8c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "a07406b7-faa1-4ed3-ab84-314c40f3f7f1" as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "389bcb9f-4e66-4704-9968-a1c1574ec2c8" as $armaments { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $armaments face back targeting $creature;
+}

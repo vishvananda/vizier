@@ -1,0 +1,22 @@
+compliance = 5;
+id = "fault.w86.the_mana_symbols_of_a_split_card_in_a_graveyard";
+case = "Umbra Stalker counts the three black mana symbols of Never // Return in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["709.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "51afd09d-7eee-41c9-bc42-f3f61a176479" as $stalker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bf276236-18a6-4a48-b47d-5227832d26e6" as $never { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$stalker] at B;
+}

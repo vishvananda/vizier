@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w86.runed_halo_names_an_adventure";
+case = "Runed Halo names Stomp, and Stomp cannot target the player who controls it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.16b", "715.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, red: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "14cefb15-d833-4c70-80c9-f2d34b6c846b" as $halo { owner = A; zone = hand; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $halo;
+  A choose for $halo choice 0 = "Stomp";
+  A cast $spell choosing { mode_group 1 = [mode 2]; target_group 1 = [A]; };
+}

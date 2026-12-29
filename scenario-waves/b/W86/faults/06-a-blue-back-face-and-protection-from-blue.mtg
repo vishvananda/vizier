@@ -1,0 +1,22 @@
+compliance = 5;
+id = "fault.w86.a_blue_back_face_and_protection_from_blue";
+case = "Echoing Equation, a blue spell, cannot target Karoo Meerkat, which has protection from blue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.16b", "712.8f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "871549e6-24c0-4fbd-8b71-ba8639b0ee47" as $meerkat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9110339d-72ba-4132-801f-cd2fd738b71d" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell face back targeting $meerkat;
+}

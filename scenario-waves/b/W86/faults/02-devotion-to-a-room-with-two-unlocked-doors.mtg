@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w86.devotion_to_a_room_with_two_unlocked_doors";
+case = "Gray Merchant of Asphodel counts five black mana symbols beside Unholy Annex // Ritual Chamber with both doors unlocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["700.5", "709.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 6, colorless: 8 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "bd388ad9-a47b-4b0b-b94a-8e4343cd3de5" as $annex { owner = A; zone = hand; }
+  card oracle "38f3b157-0df4-409b-89cc-086e1531cd5b" as $merchant { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $annex choosing { mode_group 1 = [mode 1]; };
+  A activate $annex ability printed 4;
+  A cast $merchant;
+}

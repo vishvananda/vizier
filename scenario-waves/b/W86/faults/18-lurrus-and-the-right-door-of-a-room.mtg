@@ -1,0 +1,22 @@
+compliance = 5;
+id = "fault.w86.lurrus_and_the_right_door_of_a_room";
+case = "Lurrus of the Dream-Den does not let A cast Locker Room, whose mana value is 5, from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["709.3a", "601.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "3bc757c1-3adb-4321-8832-8e1cc9e687f7" as $lurrus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b9ac4856-5cdb-479f-b0f5-7fa0b232a5ff" as $room { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $room choosing { mode_group 1 = [mode 2]; };
+}
