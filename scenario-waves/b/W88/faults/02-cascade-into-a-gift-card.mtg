@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w88.cascade_into_a_gift_card";
+case = "A casts Bloodbraid Elf, and cascade lets A cast Dawn's Truce and promise the gift to B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.85a", "702.174a", "608.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "3f0c9466-5ab9-4205-a84f-b4b27b5a678e" as $elf { owner = A; zone = hand; }
+  card oracle "37c06f89-db36-4937-9404-2b07cd22e1a6" as $truce { owner = A; zone = library; }
+}
+
+actions {
+  A cast $elf hold;
+  A pass priority; B pass priority;
+  A choose for $elf choice 0 = $truce;
+  A choose for $truce choice 0 = B;
+}

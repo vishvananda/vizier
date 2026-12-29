@@ -1,0 +1,29 @@
+compliance = 5;
+id = "fault.w88.living_lore_comes_back_from_oblivion_ring";
+case = "Oblivion Ring leaves, Living Lore comes back, and A exiles Divination for it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["614.1c", "614.12a", "607.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "7c48c341-1d56-4210-9d86-181ebb206098" as $lore { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;counters = {"+1/+1": 1}; }
+  card oracle "bd9b9772-f5f9-4c6b-913e-7193bea5d0a7" as $ring { owner = A; zone = hand; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $disenchant { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $divination { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $ring;
+  A choose for $created_ability_1 choice 0 = $lore;
+  A pass priority; B pass priority;
+  A cast $disenchant targeting $ring;
+  A pass priority; B pass priority;
+  A choose for $lore choice 0 = [$divination];
+}

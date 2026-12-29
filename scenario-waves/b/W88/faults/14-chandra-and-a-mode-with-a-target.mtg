@@ -1,0 +1,29 @@
+compliance = 5;
+id = "fault.w88.chandra_and_a_mode_with_a_target";
+case = "Chandra, Torch of Defiance exiles Boros Charm, and A pays for it and deals 4 damage to B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["608.2g", "601.2c", "700.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "12cc800c-c7be-4811-8207-fd01a99cc892" as $chandra { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;counters = {"loyalty": 4}; }
+  card oracle "2679d0dd-ba30-4a1c-b6a0-b3ac6c790496" as $card { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $chandra ability printed 1 hold;
+  A pass priority; B pass priority;
+  A choose for $chandra choice 0 = $card;
+  A choose for $card choice 0 = 1;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}
