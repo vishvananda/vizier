@@ -288,6 +288,65 @@ mod tests {
     }
 
     #[test]
+    fn enchanted_player_negated_supertype_roundtrips_and_unknown_controller_is_refused() {
+        use crate::{SelectionPredicateDefinition, Supertype};
+        use vizier_rules::ObjectPredicate;
+
+        let mut value = contribution(StaticObjectRelation::Any);
+        value.selector.controller = StaticControllerScope::EnchantedPlayer;
+        value.selector.permanent_types = vec![crate::CardTypeId::from_index(0)];
+        value.selector.predicate = Some(Box::new(SelectionPredicateDefinition {
+            predicate: ObjectPredicate::Not(Box::new(ObjectPredicate::Supertype(
+                Supertype::Legendary.runtime_tag(),
+            ))),
+            inputs: vec![],
+        }));
+        let encode = |value: &StaticContribution| {
+            let mut encoder = Encoder::default();
+            encode_static_contribution(&mut encoder, value, true).unwrap();
+            encoder.finish()
+        };
+        let bytes = encode(&value);
+        let mut decoder = Decoder::new(&bytes).unwrap();
+        assert_eq!(
+            decode_static_contribution(&mut decoder, true, true).unwrap(),
+            value
+        );
+        decoder.finish().unwrap();
+
+        let mut any = value.clone();
+        any.selector.controller = StaticControllerScope::Any;
+        let other_bytes = encode(&any);
+        let differences = bytes
+            .iter()
+            .zip(&other_bytes)
+            .enumerate()
+            .filter_map(|(index, (left, right))| (left != right).then_some(index))
+            .collect::<Vec<_>>();
+        assert_eq!(differences.len(), 1);
+        for tag in [0, 5, u8::MAX] {
+            let mut invalid = bytes.clone();
+            invalid[differences[0]] = tag;
+            assert!(
+                decode_static_contribution(&mut Decoder::new(&invalid).unwrap(), true, true)
+                    .is_err()
+            );
+        }
+
+        let mut positive = value.clone();
+        positive.selector.predicate.as_mut().unwrap().predicate =
+            ObjectPredicate::Supertype(Supertype::Legendary.runtime_tag());
+        let positive_bytes = encode(&positive);
+        assert_ne!(bytes, positive_bytes);
+        let mut decoder = Decoder::new(&positive_bytes).unwrap();
+        assert_eq!(
+            decode_static_contribution(&mut decoder, true, true).unwrap(),
+            positive
+        );
+        decoder.finish().unwrap();
+    }
+
+    #[test]
     fn static_filters_preserve_named_counter_tags_and_reject_unknown_values() {
         use crate::{CounterKind, StaticObjectFilter};
         let original = CounterKind::PlusOnePlusOne;

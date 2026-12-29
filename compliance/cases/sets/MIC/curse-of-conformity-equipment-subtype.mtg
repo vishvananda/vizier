@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MIC.curse-of-conformity-equipment-subtype";
+case = "A nonlegendary artifact creature loses its creature type but retains Equipment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Curse of Conformity", "aura", "layers", "boundary:recipient-root-order"];
+covers = ["303.4", "613.1d", "613.1g", "613.4b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "71de5f9a-73e4-4a93-b199-b280687f71eb" as $curse { owner = A; zone = hand; }
+  card oracle "50330e48-db74-4c5f-a0bc-f9a8607e8f31" as $gear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $curse targeting A;
+}

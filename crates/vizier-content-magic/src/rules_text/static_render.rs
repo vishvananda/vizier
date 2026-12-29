@@ -151,6 +151,23 @@ fn render_static_operation_inner(
     render_ordinary_static(renderer, catalog, face, ability)
 }
 
+pub(super) fn type_and_base_contribution(
+    contribution: Option<&StaticContribution>,
+) -> Result<&StaticContribution, RulesTextErrorKind> {
+    let contribution = contribution.ok_or(RulesTextErrorKind::InvalidProgramShape(
+        "type and base contribution",
+    ))?;
+    if contribution.layer.is_some()
+        || contribution.value.is_some()
+        || contribution.condition.is_some()
+    {
+        return Err(RulesTextErrorKind::InvalidProgramShape(
+            "type and base contribution metadata",
+        ));
+    }
+    Ok(contribution)
+}
+
 pub(super) fn render_ordinary_static(
     renderer: &super::render::RulesTextRenderer<'_>,
     catalog: &DefinitionCatalog,
@@ -195,6 +212,33 @@ pub(super) fn render_ordinary_static(
         return render_global_keyword_removal(catalog, keyword);
     }
     let operations = ice::static_operations(program)?;
+    // Keep this composition together and reject contribution metadata that
+    // the plain unconditional sentence cannot express.
+    if operations.iter().any(|operation| {
+        matches!(
+            operation,
+            StaticOperation::ChangeSelectedCardTypes {
+                type_change: crate::CardTypeChangeMode::ClearCreatureSubtypes,
+                ..
+            }
+        ) || (contribution.is_some_and(|value| value.selector.predicate.is_some())
+            && matches!(operation, StaticOperation::ChangeSelectedCardTypes { .. }))
+    }) && operations.iter().any(|operation| {
+        matches!(
+            operation,
+            StaticOperation::SetConstantBasePowerToughness { .. }
+        )
+    }) {
+        let contribution = type_and_base_contribution(contribution)?;
+        return render_selected_permanent_effects(
+            catalog,
+            face,
+            Some(&contribution.selector),
+            &operations,
+            ability,
+            contribution.condition.as_ref(),
+        );
+    }
     if let Some(rendered) = owner_bound_evasion::render_combined(catalog, contribution, &operations)
     {
         return rendered;

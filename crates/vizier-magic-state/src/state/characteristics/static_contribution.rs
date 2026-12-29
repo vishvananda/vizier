@@ -47,7 +47,7 @@ mod spell_cards;
 mod type_layer;
 #[path = "static_value_scaled.rs"]
 mod value_scaled;
-pub(super) use type_layer::is_type_operation;
+pub(super) use type_layer::{is_type_operation, paired_constant_base_program};
 pub(super) use value_scaled::{counted as scaled_count, define as define_by_value, value_of};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

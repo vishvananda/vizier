@@ -375,12 +375,26 @@ fn with_predicate(
     {
         return Err(refuse(lowering, "predicate in a static selector"));
     }
-    let predicate = predicate_of(lowering, &filter, changes, false)?;
     if atoms.relation.is_none() {
         atoms.relation = Some(atoms.source_relation());
     }
     let mut selected = selector(types, atoms);
-    selected.predicate = predicate;
+    // This selector reads a supertype but changes only creature subtypes in
+    // layer 4. The later base change must keep the layer-4 recipients.
+    let same_type_layer = selected
+        == selector(
+            vec![super::PermanentType::Creature],
+            Atoms {
+                controller: Some(super::StaticControllerScope::EnchantedPlayer),
+                relation: Some(StaticObjectRelation::Any),
+                ..Atoms::default()
+            },
+        )
+        && matches!(&filter, ir::ObjectFilter::Not(inner)
+            if matches!(inner.as_ref(), ir::ObjectFilter::Supertype(_)))
+        && clear_creature_types_with_base(changes);
+    selected.predicate =
+        predicate_with_layer_exception(lowering, &filter, changes, false, same_type_layer)?;
     Ok(Affected::Selector(Box::new(selected)))
 }
 
@@ -391,6 +405,36 @@ pub(super) fn predicate_of(
     filter: &ir::ObjectFilter,
     changes: &[ir::Change],
     card_subtypes: bool,
+) -> Lowered<Option<Box<SelectionPredicateSpec>>> {
+    predicate_with_layer_exception(lowering, filter, changes, card_subtypes, false)
+}
+
+/// Only this combination keeps card types and supertypes while clearing the
+/// creature subtype domain. Other changes retain the ordinary layer refusal.
+fn clear_creature_types_with_base(changes: &[ir::Change]) -> bool {
+    let base = |change: &ir::Change| {
+        matches!(
+            change,
+            ir::Change::SetBasePowerToughness {
+                power: Some(ir::Expr::Constant(_)),
+                toughness: Some(ir::Expr::Constant(_)),
+            }
+        )
+    };
+    let clear = |change: &ir::Change| {
+        matches!(change,
+        ir::Change::Subtypes(ir::SubtypeEdit::Replace(ir::SubtypeReplacement::Creature(types)))
+            if types.is_empty())
+    };
+    matches!(changes, [first, second] if base(first) && clear(second) || clear(first) && base(second))
+}
+
+fn predicate_with_layer_exception(
+    lowering: &mut Lowering,
+    filter: &ir::ObjectFilter,
+    changes: &[ir::Change],
+    card_subtypes: bool,
+    same_type_layer: bool,
 ) -> Lowered<Option<Box<SelectionPredicateSpec>>> {
     let block_rule = matches!(
         changes,
@@ -427,6 +471,9 @@ pub(super) fn predicate_of(
         first_layer(changes)
     };
     if let Some(predicate) = &lowered.predicate
+        && !(same_type_layer
+            && matches!(predicate, ObjectPredicate::Not(inner)
+                if matches!(inner.as_ref(), ObjectPredicate::Supertype(_))))
         && let Err(gap) = readable(predicate, layer, keeps_subtypes)
     {
         return Err(lowering.refuse("ObjectFilter", filter, NodeCapability::Engine(gap)));

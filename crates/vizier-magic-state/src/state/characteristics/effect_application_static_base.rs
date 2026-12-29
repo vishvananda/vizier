@@ -56,7 +56,7 @@ pub(super) fn apply(
     } else {
         Vec::new()
     };
-    let mut bases = contributions
+    let bases = contributions
         .into_iter()
         .filter(|contribution| {
             matches!(
@@ -71,12 +71,28 @@ pub(super) fn apply(
             )
         })
         .collect::<Vec<_>>();
+    // The paired program selected its objects in layer 4. A fresh match in
+    // 7b must neither add a new object nor duplicate a continued operation.
+    let mut selected = Vec::with_capacity(bases.len());
+    for base in bases {
+        if matches!(
+            base.operation,
+            StaticOperation::SetConstantBasePowerToughness { .. }
+        ) && super::super::static_contribution::paired_constant_base_program(
+            query.catalog,
+            &base,
+        )? {
+            continue;
+        }
+        selected.push(base);
+    }
+    let mut bases = selected;
+    bases.extend(locked_bases);
     for base in &mut bases {
         if let Some(granted) = granted_at(application, effects, base)? {
             base.timestamp = base.timestamp.max(granted);
         }
     }
-    bases.extend(locked_bases);
     bases.sort_by_key(super::super::MatchingStaticContribution::order_key);
     let mut bases = bases.into_iter().peekable();
     let mut record = super::super::perpetual_layers::Pending::base_power_toughness(

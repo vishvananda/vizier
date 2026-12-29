@@ -6,7 +6,7 @@ use super::super::{
 };
 use super::{Phase, apply_one};
 use crate::state::ContinuousLayer;
-use vizier_content_magic::StaticOperation;
+use vizier_content_magic::{CardTypeChangeMode, DefinitionCatalog, StaticOperation};
 use vizier_core::ObjectId;
 
 #[path = "static_type_dependency.rs"]
@@ -270,6 +270,13 @@ pub(super) fn apply_static<'a>(
             _ => {}
         }
     }
+    // A two-part type/base program chooses its objects when its layer-four
+    // part starts, even if the selector stops matching in a later layer.
+    if is_clear_creature_subtypes(&contribution.operation)
+        && paired_constant_base_program(query.catalog, contribution)?
+    {
+        lock_paired_base(contribution, contributions, &mut continuations.locked_bases);
+    }
     // The base value of the same ability, and its removal of abilities, apply
     // to this object even when the type change takes it out of the described
     // set (rule 613.6).
@@ -297,4 +304,169 @@ pub(super) fn apply_static<'a>(
         }
     }
     Ok(())
+}
+
+fn lock_paired_base<'a>(
+    change: &MatchingStaticContribution<'a>,
+    contributions: &[MatchingStaticContribution<'a>],
+    locked: &mut Vec<MatchingStaticContribution<'a>>,
+) {
+    for base in contributions {
+        if matches!(
+            base.operation,
+            StaticOperation::SetConstantBasePowerToughness { .. }
+        ) && same_program(change, base)
+            && !locked.contains(base)
+        {
+            locked.push(base.clone());
+        }
+    }
+}
+
+/// Match only the currently supported two-operation program; a base-only or
+/// different multi-operation contribution keeps its existing lifecycle.
+fn paired_operations(operations: &[StaticOperation]) -> bool {
+    match operations {
+        [first, second] => {
+            (is_clear_creature_subtypes(first)
+                && matches!(
+                    second,
+                    StaticOperation::SetConstantBasePowerToughness { .. }
+                ))
+                || (is_clear_creature_subtypes(second)
+                    && matches!(first, StaticOperation::SetConstantBasePowerToughness { .. }))
+        }
+        _ => false,
+    }
+}
+
+fn is_clear_creature_subtypes(operation: &StaticOperation) -> bool {
+    matches!(
+        operation,
+        StaticOperation::ChangeSelectedCardTypes {
+            card_types,
+            subtype: None,
+            type_change: CardTypeChangeMode::ClearCreatureSubtypes,
+        } if *card_types == [None; 4]
+    )
+}
+
+pub(in crate::state::characteristics) fn paired_constant_base_program(
+    catalog: &DefinitionCatalog,
+    contribution: &MatchingStaticContribution<'_>,
+) -> Result<bool, CharacteristicError> {
+    if contribution.condition.is_some() {
+        return Ok(false);
+    }
+    let ability = catalog
+        .ability(contribution.source_ability)
+        .ok_or(CharacteristicError::UnknownAbility)?;
+    let program = ability
+        .static_contributions
+        .get(contribution.source_position.1)
+        .ok_or(CharacteristicError::UnknownEffectOperation)?
+        .program;
+    let operations = catalog
+        .static_operations(program)
+        .map_err(|_| CharacteristicError::UnknownEffectOperation)?;
+    Ok(paired_operations(operations))
+}
+
+fn same_program(a: &MatchingStaticContribution<'_>, b: &MatchingStaticContribution<'_>) -> bool {
+    a.source == b.source
+        && a.source_ability == b.source_ability
+        && a.timestamp == b.timestamp
+        && a.source_position.0 == b.source_position.0
+        && a.source_position.1 == b.source_position.1
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{is_clear_creature_subtypes, lock_paired_base, paired_operations, same_program};
+    use crate::state::{Timestamp, characteristics::MatchingStaticContribution};
+    use vizier_content_magic::{AbilityDefId, CardTypeChangeMode, StaticOperation};
+    use vizier_core::{ObjectId, PlayerId};
+
+    fn change() -> StaticOperation {
+        StaticOperation::ChangeSelectedCardTypes {
+            card_types: [None; 4],
+            subtype: None,
+            type_change: CardTypeChangeMode::ClearCreatureSubtypes,
+        }
+    }
+
+    fn base() -> StaticOperation {
+        StaticOperation::SetConstantBasePowerToughness {
+            power: 3,
+            toughness: 3,
+        }
+    }
+
+    fn contribution(
+        position: (u32, usize, usize),
+        operation: StaticOperation,
+    ) -> MatchingStaticContribution<'static> {
+        MatchingStaticContribution {
+            bound: None,
+            started_before_power_toughness: true,
+            excludes_creatures: false,
+            source: ObjectId::from_parts(0, 1),
+            source_controller: PlayerId(0),
+            source_ability: AbilityDefId::from_index(0),
+            source_position: position,
+            timestamp: Timestamp(1),
+            operation,
+            selected_keyword: None,
+            condition: None,
+            value: None,
+            required_keyword: None,
+        }
+    }
+
+    #[test]
+    fn paired_program_is_limited_to_the_two_supported_operations() {
+        assert!(is_clear_creature_subtypes(&change()));
+        assert!(paired_operations(&[change(), base()]));
+        assert!(paired_operations(&[base(), change()]));
+        assert!(!paired_operations(&[base()]));
+        assert!(!paired_operations(&[change(), base(), base()]));
+        assert!(!paired_operations(&[change(), change()]));
+    }
+
+    #[test]
+    fn program_identity_includes_source_ability_and_grant_timestamp() {
+        let kind = contribution((0, 2, 0), change());
+        let base = contribution((0, 2, 1), base());
+        assert!(same_program(&kind, &base));
+        let mut different = base.clone();
+        different.source = ObjectId::from_parts(1, 1);
+        assert!(!same_program(&kind, &different));
+        different = base.clone();
+        different.source_ability = AbilityDefId::from_index(1);
+        assert!(!same_program(&kind, &different));
+        different = base.clone();
+        different.timestamp = Timestamp(2);
+        assert!(!same_program(&kind, &different));
+        different = base.clone();
+        different.source_position.0 += 1;
+        assert!(!same_program(&kind, &different));
+        different = base;
+        different.source_position.1 += 1;
+        assert!(!same_program(&kind, &different));
+    }
+
+    #[test]
+    fn type_selection_locks_only_its_own_base_once() {
+        let change = contribution((0, 2, 0), change());
+        let base = contribution((0, 2, 1), base());
+        let mut unrelated = base.clone();
+        unrelated.source_ability = AbilityDefId::from_index(1);
+        let mut other_program = base.clone();
+        other_program.source_position.1 = 3;
+        let candidates = [change.clone(), base.clone(), unrelated, other_program];
+        let mut locked = Vec::new();
+        lock_paired_base(&change, &candidates, &mut locked);
+        lock_paired_base(&change, &candidates, &mut locked);
+        assert_eq!(locked, [base]);
+    }
 }

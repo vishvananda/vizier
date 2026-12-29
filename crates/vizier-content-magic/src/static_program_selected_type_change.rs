@@ -102,6 +102,130 @@ pub(super) mod tests {
     use crate::{CardTypeChangeMode, PermanentType, StaticOperation};
     use vizier_rules::{ContributionKind, Operation, Register, ValueType};
 
+    #[test]
+    fn composed_subtype_clear_and_base_power_toughness_decode() {
+        use vizier_rules::{CONTINUATION_VERSION, IR_VERSION, Program, ProgramKind};
+        let types = Register::new(0, ValueType::Int);
+        let mode = Register::new(1, ValueType::Int);
+        let subtype = Register::new(2, ValueType::Int);
+        let power = Register::new(3, ValueType::Int);
+        let toughness = Register::new(4, ValueType::Int);
+        let program = Program {
+            version: IR_VERSION,
+            continuation_version: CONTINUATION_VERSION,
+            kind: ProgramKind::ContinuousContribution,
+            parameters: vec![],
+            captures: vec![],
+            required_capabilities: std::collections::BTreeSet::default(),
+            operations: vec![
+                Operation::ConstInt {
+                    out: types,
+                    value: 0,
+                },
+                Operation::ConstInt {
+                    out: mode,
+                    value: CardTypeChangeMode::ClearCreatureSubtypes.runtime_tag(),
+                },
+                Operation::ConstInt {
+                    out: subtype,
+                    value: -1,
+                },
+                Operation::EmitContribution {
+                    kind: ContributionKind::ChangeCardTypes,
+                    inputs: vec![types, mode, subtype],
+                },
+                Operation::ConstInt {
+                    out: power,
+                    value: 3,
+                },
+                Operation::ConstInt {
+                    out: toughness,
+                    value: 3,
+                },
+                Operation::EmitContribution {
+                    kind: ContributionKind::SetBasePowerToughness,
+                    inputs: vec![power, toughness],
+                },
+                Operation::Return,
+            ],
+        };
+        assert_eq!(
+            crate::decode_static_operations(&program).unwrap(),
+            vec![
+                StaticOperation::ChangeSelectedCardTypes {
+                    card_types: [None; 4],
+                    subtype: None,
+                    type_change: CardTypeChangeMode::ClearCreatureSubtypes,
+                },
+                StaticOperation::SetConstantBasePowerToughness {
+                    power: 3,
+                    toughness: 3
+                },
+            ]
+        );
+        let mut invalid = program;
+        invalid.operations[6] = Operation::EmitContribution {
+            kind: ContributionKind::SetBasePowerToughness,
+            inputs: vec![toughness, power],
+        };
+        assert!(crate::decode_static_operations(&invalid).is_err());
+    }
+
+    #[test]
+    fn clear_creature_subtypes_requires_canonical_operands() {
+        use vizier_rules::{ContributionKind, Operation, Register, ValueType};
+        let types = Register::new(0, ValueType::Int);
+        let mode = Register::new(1, ValueType::Int);
+        let subtype = Register::new(2, ValueType::Int);
+        let operations = |mask, mode_tag, subtype_tag| {
+            vec![
+                Operation::ConstInt {
+                    out: types,
+                    value: mask,
+                },
+                Operation::ConstInt {
+                    out: mode,
+                    value: mode_tag,
+                },
+                Operation::ConstInt {
+                    out: subtype,
+                    value: subtype_tag,
+                },
+                Operation::EmitContribution {
+                    kind: ContributionKind::ChangeCardTypes,
+                    inputs: vec![types, mode, subtype],
+                },
+            ]
+        };
+        let clear = CardTypeChangeMode::ClearCreatureSubtypes.runtime_tag();
+        assert_eq!(
+            decode(&operations(0, clear, -1)).unwrap(),
+            Some((
+                StaticOperation::ChangeSelectedCardTypes {
+                    card_types: [None; 4],
+                    subtype: None,
+                    type_change: CardTypeChangeMode::ClearCreatureSubtypes,
+                },
+                4
+            ))
+        );
+        let creature = i64::from(PermanentType::Creature.runtime_bit());
+        let subtype_tag = crate::characteristic_subtype_tag("Insect").unwrap();
+        for invalid in [
+            operations(creature, clear, -1),
+            operations(0, clear, subtype_tag),
+            operations(0, 999, -1),
+        ] {
+            assert!(decode(&invalid).is_err());
+        }
+        let mut wrong_inputs = operations(0, clear, -1);
+        wrong_inputs[3] = Operation::EmitContribution {
+            kind: ContributionKind::ChangeCardTypes,
+            inputs: vec![mode, types, subtype],
+        };
+        assert!(decode(&wrong_inputs).is_err());
+    }
+
     pub(crate) fn decodes_selected_replacement_card_types_and_subtype() {
         decodes_basic_land_subtype_replacement();
         let card_types = Register::new(0, ValueType::Int);

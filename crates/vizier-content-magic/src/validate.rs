@@ -786,6 +786,9 @@ fn valid_selector_predicate(definition: &crate::SelectionPredicateDefinition) ->
     let predicate = &definition.predicate;
     let mut typed = true;
     predicate.visit(&mut |atom| {
+        if let vizier_rules::ObjectPredicate::Supertype(tag) = atom {
+            typed &= crate::Supertype::from_runtime_tag(*tag).is_some();
+        }
         typed &= atom.inputs().all(|(index, value_type)| {
             definition
                 .inputs
@@ -1903,6 +1906,21 @@ mod tests {
         AbilityLink, AbilityPrograms, ActivationDefinition, StaticContribution,
         TriggerControllerScope, TriggerDefinition, TriggerEventKind, ZonePredicate,
     };
+
+    #[test]
+    fn static_selector_supertype_predicate_refuses_unknown_tags_under_negation() {
+        use vizier_rules::ObjectPredicate;
+        let definition = |tag| crate::SelectionPredicateDefinition {
+            predicate: ObjectPredicate::Not(Box::new(ObjectPredicate::Supertype(tag))),
+            inputs: vec![],
+        };
+        assert!(valid_selector_predicate(&definition(
+            crate::Supertype::Legendary.runtime_tag()
+        )));
+        for tag in [0, 6, i64::MIN, i64::MAX] {
+            assert!(!valid_selector_predicate(&definition(tag)));
+        }
+    }
 
     #[test]
     fn continuous_contributions_may_use_capture_subsets() {

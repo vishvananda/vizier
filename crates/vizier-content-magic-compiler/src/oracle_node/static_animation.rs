@@ -52,6 +52,60 @@ pub(super) fn subtype_changes(
     } else {
         affected.clone()
     };
+    // Keep the type and base changes in one program so the layer-4
+    // recipient can be continued into layer 7b by the runtime.
+    if let Affected::Selector(selector) = &affected
+        && {
+            let mut bare = selector.as_ref().clone();
+            bare.predicate = None;
+            bare == super::selector(
+                vec![PermanentType::Creature],
+                Atoms {
+                    controller: Some(super::StaticControllerScope::EnchantedPlayer),
+                    relation: Some(StaticObjectRelation::Any),
+                    ..Atoms::default()
+                },
+            )
+        }
+        && selector.predicate.as_deref().is_some_and(|definition| {
+            definition.inputs.is_empty()
+                && matches!(&definition.predicate, vizier_rules::ObjectPredicate::Not(inner)
+                    if matches!(inner.as_ref(), vizier_rules::ObjectPredicate::Supertype(_)))
+        })
+        && let [first, second] = changes
+    {
+        let pair = match (first, second) {
+            (
+                Change::Replace(Replacement::Base(power, toughness)),
+                Change::Subtypes(Edit::ClearCreatureTypes),
+            )
+            | (
+                Change::Subtypes(Edit::ClearCreatureTypes),
+                Change::Replace(Replacement::Base(power, toughness)),
+            ) => Some((*power, *toughness)),
+            _ => None,
+        };
+        if let Some((power, toughness)) = pair {
+            let effects = [
+                Effect::ChangeCardTypes {
+                    card_types: Vec::new(),
+                    subtype: None,
+                    type_change: CardTypeChangeMode::ClearCreatureSubtypes,
+                },
+                Effect::SetBasePowerToughness { power, toughness },
+            ];
+            let program =
+                crate::compiler_static_selected::static_selected_permanent_effects_program(
+                    &effects,
+                );
+            return Some(Ok(super::selected_contribution(
+                selector.as_ref().clone(),
+                program,
+                Vec::new(),
+                false,
+            )));
+        }
+    }
     Some(combine(affected, changes).ok_or_else(|| {
         lowering.refuse(
             TYPE,

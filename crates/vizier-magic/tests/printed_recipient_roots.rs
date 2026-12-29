@@ -251,3 +251,6 @@ mod hellkite_hatchling;
 
 #[path = "printed_recipient_roots/kembas_legion.rs"]
 mod kembas_legion;
+
+#[path = "printed_recipient_roots/curse_of_conformity.rs"]
+mod curse_of_conformity;

@@ -176,6 +176,10 @@ mod computed_mana_scale_tests;
 mod concession;
 pub(crate) mod condition_program;
 mod conditional_zone_move;
+#[cfg(test)]
+mod conformity_eligibility_tests;
+#[cfg(test)]
+mod conformity_layer_tests;
 mod conjured_card;
 mod conspire;
 mod conspire_grant;

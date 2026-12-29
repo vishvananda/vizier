@@ -147,6 +147,33 @@ pub(super) fn render_selected_permanent_effects(
     let selector = selector.ok_or(RulesTextErrorKind::InvalidProgramShape(
         "selected permanent effects selector",
     ))?;
+    // A composed type change and base change must be rendered together.
+    // Refuse conditional or malformed compositions before other renderers can
+    // consume only part of the program.
+    if operations.iter().any(|operation| {
+        matches!(
+            operation,
+            StaticOperation::ChangeSelectedCardTypes {
+                type_change: crate::CardTypeChangeMode::ClearCreatureSubtypes,
+                ..
+            }
+        ) || (selector.predicate.is_some()
+            && matches!(operation, StaticOperation::ChangeSelectedCardTypes { .. }))
+    }) && operations.iter().any(|operation| {
+        matches!(
+            operation,
+            StaticOperation::SetConstantBasePowerToughness { .. }
+        )
+    }) {
+        if condition.is_some() {
+            return Err(RulesTextErrorKind::InvalidProgramShape(
+                "conditional type and base power toughness",
+            ));
+        }
+        return render_base_power_toughness(catalog, selector, operations)?.ok_or(
+            RulesTextErrorKind::InvalidProgramShape("type and base power toughness"),
+        );
+    }
     if catalog
         .registries
         .mechanics
@@ -792,13 +819,382 @@ fn render_base_power_toughness(
     selector: &StaticSelectorDefinition,
     operations: &[StaticOperation],
 ) -> Result<Option<Vec<RulesTextToken>>, RulesTextErrorKind> {
-    let [StaticOperation::SetConstantBasePowerToughness { power, toughness }] = operations else {
-        return Ok(None);
+    use crate::{CardTypeChangeMode, StaticControllerScope, StaticTypeMatch, Supertype};
+    use vizier_rules::ObjectPredicate;
+
+    let (power, toughness) = match operations {
+        [StaticOperation::SetConstantBasePowerToughness { power, toughness }] => {
+            let (subject, singular) = static_subject(catalog, Some(selector), true)?;
+            let mut output = TokenBuilder::default();
+            output.extend(subject);
+            output.text(if singular { " has" } else { " have" });
+            output.text(format!(" base power and toughness {power}/{toughness}."));
+            return Ok(Some(output.finish()));
+        }
+        [
+            StaticOperation::ChangeSelectedCardTypes {
+                card_types: [None, None, None, None],
+                subtype: None,
+                type_change: CardTypeChangeMode::ClearCreatureSubtypes,
+            },
+            StaticOperation::SetConstantBasePowerToughness { power, toughness },
+        ]
+        | [
+            StaticOperation::SetConstantBasePowerToughness { power, toughness },
+            StaticOperation::ChangeSelectedCardTypes {
+                card_types: [None, None, None, None],
+                subtype: None,
+                type_change: CardTypeChangeMode::ClearCreatureSubtypes,
+            },
+        ] => (*power, *toughness),
+        _ => return Ok(None),
     };
+    let invalid = || RulesTextErrorKind::InvalidProgramShape("type and base selector");
+    let creature = catalog
+        .registries
+        .card_types
+        .id_for("Creature")
+        .ok_or_else(invalid)?;
+    if selector.permanent_types != [creature]
+        || selector.type_match != StaticTypeMatch::Any
+        || !selector.excluded_permanent_types.is_empty()
+        || !selector.subtypes.is_empty()
+        || selector.supertype.is_some()
+        || selector.color.is_some()
+        || selector.color_negated
+        || selector.controller != StaticControllerScope::EnchantedPlayer
+        || selector.tapped.is_some()
+        || selector.source_tapped.is_some()
+        || selector.object_filter.is_some()
+        || selector.attacking
+        || selector.blocking
+        || selector.object_relation != StaticObjectRelation::Any
+    {
+        return Err(invalid());
+    }
+    let definition = selector.predicate.as_deref().ok_or_else(invalid)?;
+    let ObjectPredicate::Not(inner) = &definition.predicate else {
+        return Err(invalid());
+    };
+    let ObjectPredicate::Supertype(tag) = inner.as_ref() else {
+        return Err(invalid());
+    };
+    if !definition.inputs.is_empty() {
+        return Err(invalid());
+    }
+    let supertype = Supertype::from_runtime_tag(*tag).ok_or_else(invalid)?;
     let mut output = TokenBuilder::default();
-    output.extend(static_subject(catalog, Some(selector), true)?.0);
-    output.text(format!(
-        " has base power and toughness {power}/{toughness}."
-    ));
+    output.text("Non");
+    output.text(supertype.oracle_name().to_ascii_lowercase());
+    output.text(" ");
+    output.token(RulesTextToken::CardType(creature, TermCase::Lowercase));
+    output.text("s enchanted player controls have base power and toughness ");
+    output.token(RulesTextToken::Number(NumberToken {
+        expression: crate::NumberExpr::Constant(power),
+        style: NumberStyle::Digits,
+    }));
+    output.text("/");
+    output.token(RulesTextToken::Number(NumberToken {
+        expression: crate::NumberExpr::Constant(toughness),
+        style: NumberStyle::Digits,
+    }));
+    output.text(" and lose all creature types.");
     Ok(Some(output.finish()))
+}
+
+#[cfg(test)]
+mod base_power_toughness_tests {
+    use super::*;
+    use crate::{
+        CardTypeChangeMode, SelectionPredicateDefinition, StaticControllerScope, StaticTypeMatch,
+        Supertype,
+    };
+    use std::collections::BTreeSet;
+    use vizier_rules::{ObjectPredicate, RulesetBuilder, SemanticDescriptor, SemanticNamespace};
+
+    fn catalog() -> DefinitionCatalog {
+        let mut builder = RulesetBuilder::default();
+        let namespace = SemanticNamespace::CardType;
+        builder
+            .register_semantic(SemanticDescriptor {
+                namespace,
+                external_id: "Creature".into(),
+                schema_version: 1,
+                content_hash: crate::semantic_descriptor_hash(namespace, "Creature"),
+                required_capabilities: BTreeSet::new(),
+            })
+            .unwrap();
+        let ruleset = builder.freeze().unwrap();
+        let empty = BTreeSet::new();
+        let registries = crate::SemanticRegistries {
+            supertypes: crate::SemanticRegistry::from_ruleset(
+                &ruleset,
+                SemanticNamespace::Supertype,
+                &empty,
+            )
+            .unwrap(),
+            card_types: crate::SemanticRegistry::from_ruleset(
+                &ruleset,
+                namespace,
+                &BTreeSet::from(["Creature".to_owned()]),
+            )
+            .unwrap(),
+            subtypes: crate::SemanticRegistry::from_ruleset(
+                &ruleset,
+                SemanticNamespace::Subtype,
+                &empty,
+            )
+            .unwrap(),
+            keywords: crate::SemanticRegistry::from_ruleset(
+                &ruleset,
+                SemanticNamespace::KeywordAbility,
+                &empty,
+            )
+            .unwrap(),
+            mechanics: crate::SemanticRegistry::from_ruleset(
+                &ruleset,
+                SemanticNamespace::Mechanic,
+                &empty,
+            )
+            .unwrap(),
+            card_names: crate::SemanticRegistry::from_ruleset(
+                &ruleset,
+                SemanticNamespace::CardName,
+                &empty,
+            )
+            .unwrap(),
+        };
+        crate::CatalogAssembler::new(registries).finish().unwrap()
+    }
+
+    fn selector(catalog: &DefinitionCatalog) -> StaticSelectorDefinition {
+        StaticSelectorDefinition {
+            permanent_types: vec![catalog.registries.card_types.id_for("Creature").unwrap()],
+            type_match: StaticTypeMatch::Any,
+            excluded_permanent_types: vec![],
+            subtypes: vec![],
+            supertype: None,
+            color: None,
+            color_negated: false,
+            controller: StaticControllerScope::EnchantedPlayer,
+            tapped: None,
+            source_tapped: None,
+            object_filter: None,
+            attacking: false,
+            blocking: false,
+            object_relation: StaticObjectRelation::Any,
+            predicate: Some(Box::new(SelectionPredicateDefinition {
+                predicate: ObjectPredicate::Not(Box::new(ObjectPredicate::Supertype(
+                    Supertype::Legendary.runtime_tag(),
+                ))),
+                inputs: vec![],
+            })),
+        }
+    }
+
+    fn operations(power: i64, toughness: i64) -> Vec<StaticOperation> {
+        vec![
+            StaticOperation::ChangeSelectedCardTypes {
+                card_types: [None; 4],
+                subtype: None,
+                type_change: CardTypeChangeMode::ClearCreatureSubtypes,
+            },
+            StaticOperation::SetConstantBasePowerToughness { power, toughness },
+        ]
+    }
+
+    fn text(catalog: &DefinitionCatalog, tokens: &[RulesTextToken]) -> String {
+        tokens
+            .iter()
+            .map(|token| token.plain_text(catalog).unwrap())
+            .collect()
+    }
+
+    #[test]
+    fn composed_type_and_base_renders_qualifier_subject_and_both_effects() {
+        let catalog = catalog();
+        let selector = selector(&catalog);
+        for operations in [
+            operations(3, 3),
+            operations(3, 3).into_iter().rev().collect(),
+        ] {
+            let tokens = render_base_power_toughness(&catalog, &selector, &operations)
+                .unwrap()
+                .unwrap();
+            assert_eq!(
+                text(&catalog, &tokens),
+                "Nonlegendary creatures enchanted player controls have base power and toughness 3/3 and lose all creature types."
+            );
+            assert!(
+                tokens
+                    .iter()
+                    .any(|token| matches!(token, RulesTextToken::CardType(_, TermCase::Lowercase)))
+            );
+            assert_eq!(
+                tokens
+                    .iter()
+                    .filter(|token| matches!(token, RulesTextToken::Number(_)))
+                    .count(),
+                2
+            );
+        }
+        let tokens = render_base_power_toughness(&catalog, &selector, &operations(2, 5))
+            .unwrap()
+            .unwrap();
+        assert!(text(&catalog, &tokens).contains("2/5 and lose all creature types"));
+        let mut other = selector.clone();
+        other.predicate.as_mut().unwrap().predicate = ObjectPredicate::Not(Box::new(
+            ObjectPredicate::Supertype(Supertype::Snow.runtime_tag()),
+        ));
+        let tokens = render_base_power_toughness(&catalog, &other, &operations(3, 3))
+            .unwrap()
+            .unwrap();
+        assert!(text(&catalog, &tokens).starts_with("Nonsnow creatures enchanted player controls"));
+    }
+
+    #[test]
+    fn composed_type_and_base_refuses_unexpressed_selector_facts() {
+        let catalog = catalog();
+        let selector = selector(&catalog);
+        let mut invalid = Vec::new();
+        let mut changed = selector.clone();
+        changed.predicate = None;
+        invalid.push(changed);
+        let mut changed = selector.clone();
+        changed.predicate.as_mut().unwrap().predicate =
+            ObjectPredicate::Supertype(Supertype::Legendary.runtime_tag());
+        invalid.push(changed);
+        let mut changed = selector.clone();
+        changed.predicate.as_mut().unwrap().predicate =
+            ObjectPredicate::Not(Box::new(ObjectPredicate::Supertype(999)));
+        invalid.push(changed);
+        let mut changed = selector.clone();
+        changed
+            .predicate
+            .as_mut()
+            .unwrap()
+            .inputs
+            .push(crate::TargetPredicateInput::Source);
+        invalid.push(changed);
+        let mut changed = selector.clone();
+        changed.controller = StaticControllerScope::Any;
+        invalid.push(changed);
+        let mut changed = selector.clone();
+        changed.object_relation = StaticObjectRelation::Source;
+        invalid.push(changed);
+        let mut changed = selector.clone();
+        changed.type_match = StaticTypeMatch::All;
+        invalid.push(changed);
+        let mut changed = selector.clone();
+        changed.excluded_permanent_types = changed.permanent_types.clone();
+        invalid.push(changed);
+        let mut changed = selector.clone();
+        changed.permanent_types.clear();
+        invalid.push(changed);
+        let mut changed = selector.clone();
+        changed.subtypes.push(crate::SubtypeId::from_index(0));
+        invalid.push(changed);
+        let mut changed = selector.clone();
+        changed.supertype = Some(crate::SupertypeId::from_index(0));
+        invalid.push(changed);
+        let mut changed = selector.clone();
+        changed.color = Some(crate::ManaColor::White);
+        invalid.push(changed);
+        let mut changed = selector.clone();
+        changed.tapped = Some(true);
+        invalid.push(changed);
+        let mut changed = selector.clone();
+        changed.source_tapped = Some(true);
+        invalid.push(changed);
+        let mut changed = selector.clone();
+        changed.color_negated = true;
+        invalid.push(changed);
+        let mut changed = selector.clone();
+        changed.attacking = true;
+        invalid.push(changed);
+        let mut changed = selector.clone();
+        changed.blocking = true;
+        invalid.push(changed);
+        let mut changed = selector.clone();
+        changed.object_filter = Some(crate::StaticObjectFilter::Modified);
+        invalid.push(changed);
+        for invalid in invalid {
+            assert!(render_base_power_toughness(&catalog, &invalid, &operations(3, 3)).is_err());
+        }
+    }
+
+    #[test]
+    fn composed_type_and_base_refuses_unrendered_contribution_metadata() {
+        use super::super::static_render::type_and_base_contribution;
+        let catalog = catalog();
+        let mut contribution = crate::StaticContribution {
+            program: crate::ProgramId::from_index(0),
+            layer: None,
+            selector: selector(&catalog),
+            condition: None,
+            value: None,
+        };
+        assert!(type_and_base_contribution(None).is_err());
+        assert!(type_and_base_contribution(Some(&contribution)).is_ok());
+        contribution.layer = Some(4);
+        assert!(type_and_base_contribution(Some(&contribution)).is_err());
+        contribution.layer = None;
+        contribution.value = Some(crate::StaticContributionValue {
+            program: crate::ProgramId::from_index(0),
+            register: 0,
+        });
+        assert!(type_and_base_contribution(Some(&contribution)).is_err());
+        contribution.value = None;
+        contribution.condition = Some(crate::PermanentSetCondition {
+            predicate: crate::PermanentSetPredicate::default(),
+            quantifier: crate::PermanentSetQuantifier::AnyPermanent,
+            negated: false,
+        });
+        assert!(type_and_base_contribution(Some(&contribution)).is_err());
+    }
+
+    #[test]
+    fn composed_type_and_base_requires_exact_operations_and_single_base_keeps_agreement() {
+        let catalog = catalog();
+        let mut selector = selector(&catalog);
+        let mut malformed = operations(3, 3);
+        malformed[0] = StaticOperation::ChangeSelectedCardTypes {
+            card_types: [Some(PermanentType::Creature), None, None, None],
+            subtype: None,
+            type_change: CardTypeChangeMode::ClearCreatureSubtypes,
+        };
+        assert!(
+            render_base_power_toughness(&catalog, &selector, &malformed)
+                .unwrap()
+                .is_none()
+        );
+        let mut extra = operations(3, 3);
+        extra.push(StaticOperation::CantAttack);
+        assert!(
+            render_base_power_toughness(&catalog, &selector, &extra)
+                .unwrap()
+                .is_none()
+        );
+        selector.predicate = None;
+        let base = [StaticOperation::SetConstantBasePowerToughness {
+            power: 3,
+            toughness: 3,
+        }];
+        let tokens = render_base_power_toughness(&catalog, &selector, &base)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            text(&catalog, &tokens),
+            "Creatures enchanted player controls have base power and toughness 3/3."
+        );
+        selector.controller = StaticControllerScope::Any;
+        selector.object_relation = StaticObjectRelation::Source;
+        let tokens = render_base_power_toughness(&catalog, &selector, &base)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            text(&catalog, &tokens),
+            "This creature has base power and toughness 3/3."
+        );
+    }
 }
