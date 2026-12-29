@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w96.eligeth_before_kenessos";
+case = "A chooses the effect of Eligeth before the one of Kenessos, so Opt draws one card for scry 1 and then one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["616.1", "616.1e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la4; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb4; }
+  card oracle "45b3a028-5705-4dc8-bfab-04bb5e01eea6" as $kenessos { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "65e15354-4258-411f-a8f1-f64f4ccb873b" as $eligeth { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $mists { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mists hold;
+  A pass priority; B pass priority;
+  A choose for $eligeth choice 0 = true;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w96.a_prepared_sorcery_is_no_creature_spell";
+case = "Nikya of the Old Ways forbids noncreature spells, and Peer Review, the prepared sorcery of Fatehold Chronologist, cannot be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["722.3", "601.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 9 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "ebf3fd80-9574-489b-9428-f4251834bdc4" as $ban { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1063822f-47d3-42e9-8a21-f62b12609fe1" as $chronologist { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $chronologist;
+  A cast prepared $chronologist hold;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w96.containment_priest_stops_a_meld";
+case = "Containment Priest exiles Hanweir, the Writhing Township, which enters by melding and was not cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["701.42a", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, white: 1, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "0e735ba6-7fd1-4d12-b20c-21525dc1e2b5" as $battlements { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7cb29569-48e1-4782-9906-fad155ebfafe" as $garrison { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8a76a9b9-3127-45fe-b20f-a8f643276281" as $priest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $battlements ability printed 3 hold;
+  A pass priority; B pass priority;
+  A choose for $battlements choice 0 = $garrison;
+}

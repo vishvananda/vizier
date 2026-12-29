@@ -1,0 +1,26 @@
+compliance = 5;
+id = "fault.w96.transformed_is_newer";
+case = "Poppet Stitcher transforms after Humility has entered, so Poppet Factory has the newer timestamp, and the Soldier tokens are 3/3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["613.7g", "613.7a", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, green: 1, colorless: 4 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "bc2d0702-b140-4b78-8a8f-3a6d19073b59" as $poppet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed7bdb3e-5c51-4547-9266-76a791e0b2b0" as $humility { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  card oracle "2c306e87-e3c8-4066-9be5-570e2f2d6bad" as $moonmist { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $humility;
+  A cast $alarm;
+  A cast $moonmist;
+}

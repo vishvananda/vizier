@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w96.enduring_renewal_and_eruth";
+case = "A chooses the effect of Enduring Renewal before the one of Eruth, and Grizzly Bears go from the library to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["616.1", "616.1e", "121.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "47a080c4-ff04-4f52-aca0-2b8e4f4d931e" as $renewal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a0380b63-58ef-4545-beec-6ad307bbc21b" as $eruth { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mists hold;
+  A pass priority; B pass priority;
+  A choose for $renewal choice 0 = true;
+}

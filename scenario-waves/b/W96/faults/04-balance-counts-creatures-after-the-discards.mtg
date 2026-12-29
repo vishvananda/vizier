@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w96.balance_counts_creatures_after_the_discards";
+case = "B discards Dodecapod to Balance, it enters the battlefield instead, and Balance then counts it and B sacrifices it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["608.2c", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "17fa98cd-ed8f-483f-9525-7e989a82ebb2" as $balance { owner = A; zone = hand; }
+  card oracle "2c189e3b-90d3-49b4-bebe-a4f14c8a275b" as $dodecapod { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $balance;
+  B choose for $balance choice 0 = [$dodecapod];
+  B choose for $balance choice 0 = [$dodecapod];
+}

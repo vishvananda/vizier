@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w96.two_effects_for_unspent_mana";
+case = "Ozai and Horizon Stone both change unspent mana, and A chooses that it becomes red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["616.1", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, black: 2, red: 2, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "add46292-470e-47fa-a261-4884d02e65fe" as $stone { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7472af8e-2e93-43b2-bc32-a3741f6d7502" as $ozai { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ozai;
+  A pass priority; B pass priority;
+  A choose for $ozai choice 0 = true;
+}

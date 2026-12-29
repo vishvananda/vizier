@@ -1,0 +1,33 @@
+compliance = 5;
+id = "fault.w96.a_melded_permanent_dies_once";
+case = "Gisela and Bruna are melded into Brisela, Murder destroys it, and Zulaport Cutthroat triggers only once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["712.21", "603.2c", "700.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "f3e23d5e-bd88-4e7c-a3fb-db2a8cb05b22" as $gisela { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bce7e45d-b2c5-43aa-91a6-3a3c24f30850" as $bruna { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "76b003e0-15af-4f22-bdf2-1ade5430964a" as $cutthroat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp_1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp_2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp_3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $gisela choice 0 = $bruna;
+  A cast $murder hold targeting $bruna;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

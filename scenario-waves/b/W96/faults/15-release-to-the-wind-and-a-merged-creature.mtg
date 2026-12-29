@@ -1,0 +1,28 @@
+compliance = 5;
+id = "fault.w96.release_to_the_wind_and_a_merged_creature";
+case = "Release to the Wind exiles Grizzly Bears merged with Dreamtail Heron, and A may cast each of the two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["730.3c", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 5 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1cadb1e1-19b6-4ce5-8eb5-7851cec7dfa3" as $heron { owner = A; zone = hand; }
+  card oracle "49d6a9be-1d10-4ce4-afa3-aa637f39b898" as $release { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $heron hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$bears]; };
+  A pass priority; B pass priority;
+  A choose for $heron choice 0 = 2;
+  A pass priority; B pass priority;
+  A cast $release targeting $bears;
+  A cast $bears hold;
+}
