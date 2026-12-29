@@ -278,3 +278,9 @@ mod lord_mill;
 
 #[path = "printed_recipient_roots/lord_mana.rs"]
 mod lord_mana;
+
+#[path = "printed_recipient_roots/lantern_flare.rs"]
+mod lantern_flare;
+
+#[path = "printed_recipient_roots/lantern_flare_edges.rs"]
+mod lantern_flare_edges;

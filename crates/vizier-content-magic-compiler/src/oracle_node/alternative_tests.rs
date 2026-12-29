@@ -54,6 +54,73 @@ fn cleave_retains_separate_target_predicates() {
 }
 
 #[test]
+fn cleave_with_defined_x_renders_its_attributed_display() {
+    use vizier_rules::{QueryKind, ValueType};
+
+    let text = "Cleave {X}{R}{W} (You may cast this spell for its cleave cost. If you do, remove the words in square brackets.)\nLantern Flare deals X damage to target creature or planeswalker and you gain X life. [X is the number of creatures you control.]";
+    let source = serde_json::from_value(serde_json::json!({
+        "oracle_id": "06a1c404-d76f-4206-8740-7ad7488fac33",
+        "name": "Lantern Flare",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "type_line": "Instant",
+        "oracle_text": text,
+        "keywords": ["Cleave"],
+    }))
+    .unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let (path, result) = crate::OracleGrammarCompiler::shared()
+        .unwrap()
+        .compile_with_path(&source, &rules);
+    assert_eq!(path, CompilePath::Node, "{result:?}");
+    let card = result.unwrap();
+    let [ability] = card.abilities.as_slice() else {
+        panic!("expected one ability: {:?}", card.abilities);
+    };
+    assert!(ability.display.is_some());
+    let choice = ability.spec.mode_choice.as_ref().unwrap();
+    assert!(choice.extension.cleave.is_some());
+    assert_eq!(choice.modes.len(), 2);
+    assert_eq!(choice.modes[0].targets, choice.modes[1].targets);
+    let [normal, paid] = ability.modes.as_slice() else {
+        panic!("expected two casting forms");
+    };
+    assert!(normal.program.operations.iter().any(|operation| matches!(
+        operation,
+        Operation::Query {
+            kind: QueryKind::ObjectSetSize,
+            ..
+        }
+    )));
+    assert!(
+        paid.program
+            .parameters
+            .iter()
+            .any(|parameter| parameter.value_type == ValueType::Int)
+    );
+    assert!(!paid.program.operations.iter().any(|operation| matches!(
+        operation,
+        Operation::Query {
+            kind: QueryKind::ObjectSetSize,
+            ..
+        }
+    )));
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    assert_eq!(catalog.abilities.len(), 1);
+    let definition = catalog.abilities.first().unwrap();
+    assert!(definition.display.is_some());
+    assert!(definition.mode_choice.as_ref().unwrap().cleave.is_some());
+    let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
+        .render_card(catalog.cards[0].id);
+    assert!(rendered.is_complete(), "{:?}", rendered.errors);
+    assert_eq!(
+        rendered.plain_text(&catalog).unwrap(),
+        "Cleave {X}{R}{W}\nLantern Flare deals X damage to target creature or planeswalker and you gain X life. [X is the number of creatures you control.]"
+    );
+}
+
+#[test]
 fn resolution_counter_choice_keeps_announcement_and_costs() {
     let grammar = crate::OracleGrammarCompiler::shared().unwrap();
     let rules = crate::default_ruleset().unwrap();

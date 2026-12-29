@@ -8,7 +8,7 @@ use crate::game::resolution_evaluation::mode_choices;
 
 use super::{
     AbilityTargetQueries, MagicEngine, ProgramEffect, evaluate_verified,
-    spell_program_inputs_for_source,
+    spell_mode_program_inputs_for_source,
 };
 
 pub(super) fn evaluate(
@@ -36,8 +36,10 @@ pub(super) fn evaluate(
         local_ability
             .token_definitions
             .clone_from(&mode.token_definitions);
-        let parameters = spell_program_inputs_for_source(
+        let parameters = spell_mode_program_inputs_for_source(
+            engine.pack.catalog(),
             program,
+            ability,
             &local_ability,
             &local,
             spell.controller,

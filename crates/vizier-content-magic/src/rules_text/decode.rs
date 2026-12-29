@@ -1,7 +1,7 @@
 use vizier_rules::{
-    ActionKind, CaptureKind, DurationKind, IntegerComparison, IntegerDivisionRounding, Operation,
-    Program, ProgramKind, ProposalKind, QueryKind, RegionKind, Register,
-    SOURCE_ONLY_COMBAT_PREVENTION_CAPTURE, SelectorKind, ValueType,
+    ActionKind, CaptureKind, DurationKind, IntegerComparison, IntegerDivisionRounding,
+    ObjectPredicate, Operation, Program, ProgramKind, ProposalKind, QueryKind, RegionKind,
+    Register, SOURCE_ONLY_COMBAT_PREVENTION_CAPTURE, SelectorKind, ValueType,
 };
 
 use crate::{GrantedKeyword, ManaColor, NumberExpr, NumberVariable, PermanentType};
@@ -362,7 +362,170 @@ impl<'a> ProgramDecoder<'a> {
                 "target damage followed by controller life gain",
             ));
         }
-        Ok((self.number(*damage_amount)?, self.number(*life_amount)?))
+        Ok((
+            self.number_for_controller(*damage_amount, *player)?,
+            self.number_for_controller(*life_amount, *player)?,
+        ))
+    }
+
+    // Recognize the exact zone selection emitted for this count, including its
+    // controller input. A count of a different set must not acquire this text.
+    fn number_for_controller(
+        &self,
+        register: Register,
+        controller: Register,
+    ) -> Result<NumberExpr, RulesTextErrorKind> {
+        if self
+            .program
+            .operations
+            .windows(4)
+            .any(|ops| Self::controlled_creature_count(ops, register, controller))
+        {
+            return Ok(NumberExpr::Extension(
+                crate::NumberQuery::ControlledCreatureCount,
+            ));
+        }
+        if self.program.operations.iter().any(|operation| {
+            matches!(operation, Operation::Query { out, kind: QueryKind::ObjectSetSize, .. } if *out == register)
+        }) {
+            return Err(RulesTextErrorKind::InvalidProgramShape(
+                "controlled creature object-set count",
+            ));
+        }
+        self.number(register)
+    }
+
+    fn controlled_creature_count(
+        ops: &[Operation],
+        register: Register,
+        controller: Register,
+    ) -> bool {
+        let [
+            Operation::ResolveRegion {
+                out: region,
+                kind: RegionKind::Battlefield,
+                owner: None,
+            },
+            Operation::Select {
+                out: candidates,
+                selector: SelectorKind::ObjectsInRegion,
+                inputs: region_inputs,
+                maximum: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+            },
+            Operation::SelectMatching {
+                out: selected,
+                objects,
+                predicate: ObjectPredicate::All(parts),
+                inputs: filter_inputs,
+                maximum: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+            },
+            Operation::Query {
+                out,
+                kind: QueryKind::ObjectSetSize,
+                inputs: count_inputs,
+            },
+        ] = ops
+        else {
+            return false;
+        };
+        region.value_type == ValueType::Region
+            && candidates.value_type == ValueType::ObjectSet
+            && selected.value_type == ValueType::ObjectSet
+            && out.value_type == ValueType::Int
+            && *out == register
+            && region_inputs.as_slice() == [*region]
+            && *objects == *candidates
+            && filter_inputs.as_slice() == [controller]
+            && parts.len() == 2
+            && parts.contains(&ObjectPredicate::CardTypes(
+                PermanentType::Creature.runtime_bit(),
+            ))
+            && parts.contains(&ObjectPredicate::ControlledBy(0))
+            && count_inputs.as_slice() == [*selected]
+    }
+
+    /// A complete, source-implicit pair suitable for comparing casting forms.
+    /// Unlike the general renderer decoder, this refuses unrelated operations,
+    /// unequal expressions and source captures before a caller defines X.
+    pub(super) fn paired_damage_and_life(&self) -> Result<NumberExpr, RulesTextErrorKind> {
+        let invalid = || RulesTextErrorKind::InvalidProgramShape("paired damage and life program");
+        if self.program.kind != ProgramKind::Resolution || !self.program.captures.is_empty() {
+            return Err(invalid());
+        }
+        let (damage, life) = self.targeted_damage_and_controller_life_gain()?;
+        if damage != life {
+            return Err(invalid());
+        }
+        let [target, controller, extra @ ..] = self.program.parameters.as_slice() else {
+            return Err(invalid());
+        };
+        let mut ops = self.program.operations.as_slice();
+        let [
+            Operation::ValidateTarget {
+                target: validated,
+                target_spec: 1,
+            },
+            rest @ ..,
+        ] = ops
+        else {
+            return Err(invalid());
+        };
+        if validated != target {
+            return Err(invalid());
+        }
+        ops = rest;
+        for kind in [ProposalKind::Damage, ProposalKind::LifeChange] {
+            let amount = match &damage {
+                NumberExpr::Extension(crate::NumberQuery::ControlledCreatureCount)
+                    if extra.is_empty() =>
+                {
+                    let [_, _, _, Operation::Query { out, .. }, rest @ ..] = ops else {
+                        return Err(invalid());
+                    };
+                    // Reuse the operand proof, and require these exact four
+                    // operations immediately precede their proposal.
+                    let candidate = *out;
+                    if !Self::controlled_creature_count(&ops[..4], candidate, *controller) {
+                        return Err(invalid());
+                    }
+                    ops = rest;
+                    candidate
+                }
+                NumberExpr::Variable(NumberVariable::ChosenX) => {
+                    let [x] = extra else {
+                        return Err(invalid());
+                    };
+                    if x.value_type != ValueType::Int {
+                        return Err(invalid());
+                    }
+                    *x
+                }
+                _ => return Err(invalid()),
+            };
+            let [
+                Operation::ProposeEvent {
+                    kind: actual,
+                    inputs,
+                },
+                rest @ ..,
+            ] = ops
+            else {
+                return Err(invalid());
+            };
+            let recipient = if kind == ProposalKind::Damage {
+                *target
+            } else {
+                *controller
+            };
+            if *actual != kind || inputs.as_slice() != [recipient, amount] {
+                return Err(invalid());
+            }
+            ops = rest;
+        }
+        if !matches!(ops, [Operation::Return]) {
+            return Err(invalid());
+        }
+        Ok(damage)
     }
 
     pub(super) fn controller_damage_this_turn(&self) -> Result<(), RulesTextErrorKind> {
@@ -1423,6 +1586,11 @@ impl<'a> ProgramDecoder<'a> {
     }
 
     pub(super) fn number(&self, register: Register) -> Result<NumberExpr, RulesTextErrorKind> {
+        if register.value_type != ValueType::Int {
+            return Err(RulesTextErrorKind::InvalidProgramShape(
+                "integer numeric input",
+            ));
+        }
         if let Some(value) = self.core.integers().get(&register) {
             return Ok(NumberExpr::Constant(*value));
         }

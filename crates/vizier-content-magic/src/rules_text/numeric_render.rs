@@ -1128,11 +1128,48 @@ pub(super) fn render_targeted_damage_and_controller_life_gain(
     }
     let decoder = ProgramDecoder::new(resolution_program(catalog, ability)?)?;
     let (damage, life) = decoder.targeted_damage_and_controller_life_gain()?;
+    // A selected-set count has to prove the whole implicit-source program,
+    // including both reads, before it can be rendered as this effect.
+    if decoder.program.operations.iter().any(|operation| {
+        matches!(
+            operation,
+            Operation::Query {
+                kind: QueryKind::ObjectSetSize,
+                ..
+            }
+        )
+    }) && (matches!(
+        damage,
+        NumberExpr::Extension(crate::NumberQuery::ControlledCreatureCount)
+    ) || matches!(
+        life,
+        NumberExpr::Extension(crate::NumberQuery::ControlledCreatureCount)
+    )) {
+        decoder.paired_damage_and_life()?;
+    }
     let phrase = match &target.predicate {
         TargetPredicate::Any if matches!(damage, NumberExpr::Constant(_)) => {
             " damage to any target and you gain "
         }
         TargetPredicate::Any => " damage to any target. You gain ",
+        TargetPredicate::CreatureOrPlaneswalker => {
+            " damage to target creature or planeswalker and you gain "
+        }
+        TargetPredicate::PermanentTypes(types)
+            if types.len() == 2
+                && catalog
+                    .registries
+                    .card_types
+                    .id_for("Creature")
+                    .is_some_and(|id| types.contains(&id))
+                && catalog
+                    .registries
+                    .card_types
+                    .id_for("Planeswalker")
+                    .is_some_and(|id| types.contains(&id)) =>
+        {
+            " damage to target creature or planeswalker and you gain "
+        }
         TargetPredicate::Player | TargetPredicate::PlayerOrPlaneswalker => {
             " damage to target player or planeswalker. You gain "
         }

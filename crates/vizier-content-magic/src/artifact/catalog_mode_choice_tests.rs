@@ -60,6 +60,21 @@ fn read(bytes: &[u8]) -> Result<ModeChoiceDefinition, ArtifactError> {
 }
 
 #[test]
+fn cleave_keeps_its_cost_and_paid_mechanic_in_the_mode_codec() {
+    let shape = ModeChoiceDefinition {
+        cleave: Some(crate::CleaveDefinition {
+            mana_cost: CostExprId::from_index(3),
+            mechanic: crate::MechanicId::from_index(7),
+        }),
+        ..choice()
+    };
+    let encoded = bytes(&shape);
+    assert_eq!(read(&encoded).unwrap(), shape);
+    assert_ne!(encoded, bytes(&choice()));
+    assert!(read(&encoded[..encoded.len() - 1]).is_err());
+}
+
+#[test]
 fn every_branch_and_history_survives_a_pack() {
     let mut shapes = vec![choice()];
     let mut branch = next(None);

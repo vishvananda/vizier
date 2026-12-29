@@ -1477,9 +1477,12 @@ impl MagicEngine {
         )
     }
 
-    /// Whether the mana cost of the subject prints X.
+    /// Whether the selected mana cost of the subject prints X.
     fn mana_cost_has_variable(&self, subject: super::in_flight::InFlightSubject) -> bool {
         use super::in_flight::InFlightSubject as Subject;
+        if let Some(variable) = super::casting_form::variable_cost(self, subject) {
+            return variable;
+        }
         match subject {
             // The flashback cost that counts X has no {X} of its own.
             Subject::Cast(_) if self.flashback_x_parts(subject).is_some() => false,

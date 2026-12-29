@@ -247,8 +247,10 @@ pub(super) fn new(
         .ok_or(EngineFault::AbilityProgram)?;
     let parameters = match context {
         Context::Spell { object, spell, .. } => {
-            crate::game::resolve::spell_program_inputs_for_source(
+            crate::game::resolve::spell_mode_program_inputs_for_source(
+                query.pack.catalog(),
                 program,
+                definition,
                 &local,
                 &choices,
                 spell.controller,

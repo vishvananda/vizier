@@ -4,7 +4,7 @@ pub(super) fn spell_program_inputs(
     choices: &StackChoices,
     controller: PlayerId,
 ) -> Option<Vec<RuntimeValue>> {
-    spell_program_inputs_inner(program, ability, choices, controller, None)
+    spell_program_inputs_inner(program, ability, choices, controller, None, None)
 }
 
 pub(super) fn spell_program_inputs_for_source(
@@ -14,7 +14,69 @@ pub(super) fn spell_program_inputs_for_source(
     controller: PlayerId,
     source: &ObjectReference,
 ) -> Option<Vec<RuntimeValue>> {
-    spell_program_inputs_inner(program, ability, choices, controller, Some(source))
+    spell_program_inputs_inner(program, ability, choices, controller, Some(source), None)
+}
+
+/// Bind a selected spell mode. Only a paid cleave cost that actually contains
+/// X establishes the mode-local announced integer contract.
+pub(super) fn spell_mode_program_inputs_for_source(
+    catalog: &vizier_content_magic::DefinitionCatalog,
+    program: &vizier_rules::Program,
+    parent: &vizier_content_magic::AbilityDefinition,
+    ability: &vizier_content_magic::AbilityDefinition,
+    choices: &StackChoices,
+    controller: PlayerId,
+    source: &ObjectReference,
+) -> Option<Vec<RuntimeValue>> {
+    let mut paid_x = None;
+    if let Some(cleave) = parent
+        .mode_choice
+        .as_ref()
+        .and_then(|choice| choice.cleave.as_ref())
+    {
+        let cost = catalog.cost(cleave.mana_cost)?;
+        let count = cost
+            .symbols
+            .iter()
+            .filter(|symbol| **symbol == vizier_content_magic::ManaSymbol::Variable)
+            .count();
+        if count != 0 {
+            if count != 1 {
+                return None;
+            }
+            match choices.modes.as_slice() {
+                [crate::state::ModeId(1)] => {
+                    if !choices.variables.is_empty()
+                        || program
+                            .parameters
+                            .iter()
+                            .any(|p| p.value_type == ValueType::Int)
+                    {
+                        return None;
+                    }
+                }
+                [crate::state::ModeId(2)] => {
+                    if program
+                        .parameters
+                        .iter()
+                        .filter(|parameter| parameter.value_type == ValueType::Int)
+                        .count()
+                        != 1
+                        || choices.variables.len() != 1
+                    {
+                        return None;
+                    }
+                    let value = choices.variables.get(&crate::state::VariableId(0))?.get();
+                    if value < 0 {
+                        return None;
+                    }
+                    paid_x = Some(value);
+                }
+                _ => return None,
+            }
+        }
+    }
+    spell_program_inputs_inner(program, ability, choices, controller, Some(source), paid_x)
 }
 
 fn spell_program_inputs_inner(
@@ -23,6 +85,7 @@ fn spell_program_inputs_inner(
     choices: &StackChoices,
     controller: PlayerId,
     source: Option<&ObjectReference>,
+    paid_x: Option<i64>,
 ) -> Option<Vec<RuntimeValue>> {
     if matches!(
         vizier_rules::top_exile_play(program),
@@ -83,7 +146,9 @@ fn spell_program_inputs_inner(
                     None
                 }
             }),
-            ValueType::Int => variables.next().map(|value| RuntimeValue::Int(value.get())),
+            ValueType::Int => paid_x
+                .map(RuntimeValue::Int)
+                .or_else(|| variables.next().map(|value| RuntimeValue::Int(value.get()))),
             ValueType::Object
                 if crate::game::meld::source_parameter(program) == Some(*parameter) =>
             {

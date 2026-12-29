@@ -436,8 +436,12 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
                     CastMethod::Alternative(crate::game::web_slinging::RULE)
                 } else if choices.sneak.is_some() {
                     CastMethod::Alternative(crate::game::sneak::SNEAK_CAST)
+                } else if let Some(method) = cast_method {
+                    CastMethod::Alternative(method)
+                } else if retained_cleave(&engine.pack, known, &choices) {
+                    CastMethod::Alternative(crate::game::casting_form::CLEAVE_CAST)
                 } else {
-                    cast_method.map_or(CastMethod::Normal, CastMethod::Alternative)
+                    CastMethod::Normal
                 },
                 program,
                 choices,
@@ -450,6 +454,40 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
         _ => return Err(SimulationError::InvalidObservation),
     };
     Ok(role)
+}
+
+/// A paid Cleave casting form is a public mode of the known spell face.
+/// A face-down spell and a competing alternative cost do not prove this form.
+fn retained_cleave(
+    pack: &crate::CardPack,
+    known: Option<&crate::SemanticCardRepresentation>,
+    choices: &StackChoices,
+) -> bool {
+    cleave_announcement(choices)
+        && known.is_some_and(|card| {
+            card.face.face_down.is_none()
+                && card.copy.is_none()
+                && matches!(
+                    card.substrate,
+                    crate::state::CardSubstrate::Components { .. }
+                )
+                && pack
+                    .spell_ability_definition_for_face(card.face.face)
+                    .and_then(|ability| ability.mode_choice.as_ref())
+                    .is_some_and(|choice| choice.cleave.is_some())
+        })
+}
+
+fn cleave_announcement(choices: &StackChoices) -> bool {
+    use crate::state::{DashCost, FreerunningCost, ModeId, ProwlCost, SpectacleCost, WarpCost};
+    choices.modes == [ModeId(2)]
+        && choices.collect_evidence().is_none()
+        && choices.offered.is_none()
+        && choices.prowl != ProwlCost::Paid
+        && choices.freerunning != FreerunningCost::Paid
+        && choices.spectacle != SpectacleCost::Paid
+        && choices.dashed != DashCost::Paid
+        && choices.warped != WarpCost::Paid
 }
 
 /// Binds an announcement's choices, locked cost and payment.
@@ -528,5 +566,28 @@ fn incarnation(
             .last_known(*id)
             .map(|snapshot| snapshot.object.id)
             .ok_or(SimulationError::IncompleteKnowledge),
+    }
+}
+
+#[cfg(test)]
+mod cleave_tests {
+    use super::cleave_announcement;
+    use crate::state::{DashCost, ModeId, StackChoices, VariableId};
+
+    #[test]
+    fn cleave_restoration_requires_its_single_mode_and_no_prior_cost() {
+        let mut choices = StackChoices::default();
+        assert!(!cleave_announcement(&choices));
+        choices.modes.push(ModeId(1));
+        assert!(!cleave_announcement(&choices));
+        choices.modes = vec![ModeId(2)];
+        assert!(cleave_announcement(&choices));
+        choices.variables.insert(VariableId(0), 0.into());
+        assert!(cleave_announcement(&choices));
+        choices.dashed = DashCost::Paid;
+        assert!(!cleave_announcement(&choices));
+        choices.dashed = DashCost::Unpaid;
+        choices.modes.push(ModeId(1));
+        assert!(!cleave_announcement(&choices));
     }
 }
