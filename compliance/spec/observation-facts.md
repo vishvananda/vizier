@@ -58,6 +58,7 @@ Objects created during execution have deterministic generated aliases when no
 fixture alias names them. Tokens use `$created_token_N` and cards brought into
 the game use `$materialized_component_N`, both in object-arena order.
 Conjured cards use `$created_conjured_N` in object-arena order.
+Stack and inherent abilities use `$created_ability_N` in object-arena order.
 Emblems use `$created_emblem_N` in observed command-zone order. Each family
 uses positive decimal ordinals without leading zeroes and skips aliases
 already in use. Checks may refer to these generated aliases. The paired input

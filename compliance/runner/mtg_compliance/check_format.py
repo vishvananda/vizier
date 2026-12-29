@@ -1107,7 +1107,7 @@ class _CheckParser:
             self._fail(token, "expected an object alias")
         value = str(token.value)[1:]
         generated = re.fullmatch(
-            r"(?:created_token|created_emblem|created_conjured|materialized_component)_[1-9][0-9]*", value
+            r"(?:created_token|created_emblem|created_conjured|created_ability|materialized_component)_[1-9][0-9]*", value
         ) is not None
         if self.aliases is not None and value not in self.aliases and not generated:
             self._fail(token, f"unknown object alias ${value}")

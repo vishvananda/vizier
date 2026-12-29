@@ -32,6 +32,41 @@ class CheckFormatTests(unittest.TestCase):
                 )
                 self.assertEqual(expected.final_assertions[0].fact.subject, alias)
 
+    def test_generated_ability_alias_in_fact_and_ordered_stack_round_trips(self) -> None:
+        source = (
+            b"legal;\n"
+            b"$created_ability_1.controller = B;\n"
+            b"stack.objects = [$spell, $created_ability_1, $created_ability_12];\n"
+        )
+        expected = deserialize_check(source, "ability.check", aliases={"spell"})
+        controller, stack = expected.final_assertions
+        self.assertEqual(controller.fact.family, FactFamily.OBJECT)
+        self.assertEqual(controller.fact.kind, FactKind.OBJECT_CONTROLLER)
+        self.assertEqual(controller.fact.subject, "created_ability_1")
+        self.assertEqual(controller.expected.value, "B")
+        self.assertEqual(stack.fact.kind, FactKind.STACK_OBJECTS)
+        items, ordered = stack.expected.value
+        self.assertTrue(ordered)
+        self.assertEqual([item.value for item in items], [
+            "spell", "created_ability_1", "created_ability_12"
+        ])
+        self.assertEqual(serialize_check(expected), source)
+
+    def test_generated_ability_alias_rejects_noncanonical_and_unknown_names(self) -> None:
+        for alias in (
+            "created_ability_0", "created_ability_01", "created_ability_00",
+            "created_ability", "created_ability_x", "created_abilities_1",
+            "created_ability_extra_1", "unknown_1",
+        ):
+            for check in (
+                f"legal; ${alias}.controller = B;",
+                f"legal; stack.objects = [${alias}];",
+            ):
+                with self.subTest(alias=alias, check=check), self.assertRaisesRegex(
+                    SyntaxFailure, "unknown object alias"
+                ):
+                    deserialize_check(check.encode(), "bad-ability.check", aliases=set())
+
     def test_materialized_component_aliases_use_positive_canonical_ordinals(self) -> None:
         expected = deserialize_check(
             b'legal; $materialized_component_1.definition = "Grizzly Bears";\n'
