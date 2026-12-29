@@ -403,7 +403,8 @@ fn valid_ability_link(ability: &AbilityDefinition, catalog: &DefinitionCatalog) 
     references == 1
         && pairs == 1
         && (!source_reflexive
-            || crate::regeneration_shield_rider::for_child(catalog, ability).is_some())
+            || crate::regeneration_shield_rider::for_child(catalog, ability).is_some()
+            || crate::regeneration_shield_rider::is_control_child(catalog, ability))
 }
 
 fn valid_trigger_shape(ability: &AbilityDefinition, trigger: &crate::TriggerDefinition) -> bool {

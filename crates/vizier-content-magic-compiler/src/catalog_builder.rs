@@ -228,8 +228,13 @@ impl CatalogBuilder {
             .chain(tokens.values().flat_map(|token| &token.abilities));
         self.continuous_program_start =
             self.catalog.program_count() + base_program_count(abilities.clone());
-        self.condition_program_start =
-            self.catalog.program_count() + program_count_without_conditions(abilities);
+        let linked_continuous_start =
+            self.catalog.program_count() + program_count_without_conditions(abilities.clone());
+        self.condition_program_start = linked_continuous_start
+            + abilities
+                .filter(|ability| is_linked_companion(ability))
+                .map(continuous_program_count)
+                .sum::<usize>();
         for (offset, compiled) in cards.iter().enumerate() {
             if compiled.card.layout == crate::Layout::Emblem
                 && let Some(local) = &compiled.card.local_id
@@ -255,13 +260,20 @@ impl CatalogBuilder {
         for (id, program) in std::mem::take(&mut self.deferred_continuous_programs) {
             self.catalog.push_reserved_program(id, program);
         }
+        // Linked abilities are emitted after the ordinary contributions. Their
+        // own contributions follow all linked primary programs, so neither
+        // range overlaps a primary or a deferred condition.
+        self.continuous_program_start = linked_continuous_start;
         let deferred_linked_abilities = std::mem::take(&mut self.deferred_linked_abilities);
         for (ability, owner, source_name, row_owner) in deferred_linked_abilities {
             self.catalog.begin_owner(&row_owner);
-            if !ability.continuous_programs.is_empty() {
-                return Err(CatalogError::InvalidReference);
-            }
             self.add_abilities(std::iter::once(&ability), owner, &source_name, false)?;
+        }
+        if self.catalog.program_count() != linked_continuous_start {
+            return Err(CatalogError::InvalidReference);
+        }
+        for (id, program) in std::mem::take(&mut self.deferred_continuous_programs) {
+            self.catalog.push_reserved_program(id, program);
         }
         if self.catalog.program_count() != self.condition_program_start {
             return Err(CatalogError::InvalidReference);
@@ -986,18 +998,20 @@ fn program_count_without_conditions<'a>(
         + abilities
             .clone()
             .filter(|ability| !is_linked_companion(ability))
-            .map(|ability| {
-                ability.continuous_programs.len()
-                    + ability
-                        .modes
-                        .iter()
-                        .map(|mode| mode.continuous_programs.len())
-                        .sum::<usize>()
-            })
+            .map(continuous_program_count)
             .sum::<usize>()
         + abilities
             .filter(|ability| is_linked_companion(ability))
             .map(ability_program_count)
+            .sum::<usize>()
+}
+
+fn continuous_program_count(ability: &CompiledAbility) -> usize {
+    ability.continuous_programs.len()
+        + ability
+            .modes
+            .iter()
+            .map(|mode| mode.continuous_programs.len())
             .sum::<usize>()
 }
 

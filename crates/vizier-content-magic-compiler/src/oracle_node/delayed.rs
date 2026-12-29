@@ -109,6 +109,65 @@ pub(super) fn reflexive(
     else {
         return Err(invalid(lowering));
     };
+    // A spell can create one shield on its announced target, then bind the
+    // exact object of the regeneration event to an indefinite control rule.
+    if scope.resolution == Resolution::Spell
+        && scope.extent == Extent::Whole
+        && scope.final_step
+        && scope.scheduled.is_none()
+        && scope.bindings.single_permanent_target()
+        && scope.bindings.ordinary_creature_target
+        && let ir::Operation::CreateRegenerationShields {
+            objects: ir::ObjectSet::One(ir::ObjectRef::Target { slot, index: 0 }),
+        } = action.as_ref()
+        && let ir::Operand::Program(body) = body.as_ref()
+        && let [
+            ir::Instruction::Effect {
+                operation:
+                    ir::Operation::CreateContinuousEffect {
+                        source: ir::ObjectRef::Source,
+                        affected:
+                            ir::EffectSubjects::Objects(ir::ObjectSet::One(ir::ObjectRef::Target {
+                                slot: affected,
+                                index: 0,
+                            })),
+                        changes,
+                        duration: ir::Duration::Indefinite,
+                        evaluation: ir::EffectEvaluation::Snapshot,
+                    },
+                ..
+            },
+        ] = body.instructions.as_slice()
+        && slot.0 == affected.0
+        && matches!(
+            changes.as_slice(),
+            [ir::Change::SetController(ir::PlayerRef::AbilityController)]
+        )
+    {
+        lowering.field("action", |lowering| {
+            super::operation::lower_operation(lowering, scope, action)
+        })?;
+        let spec = super::trigger::spec(
+            crate::TriggerEventKind::Reflexive,
+            crate::TriggerSubject::Source,
+        );
+        let mut child = super::group::triggered(
+            spec,
+            vec![crate::AbilityZone::Battlefield],
+            vizier_content_magic::regeneration_control_program::resolution(),
+        );
+        let super::NodeAbility::Triggered(node) = &mut child else {
+            return Err(invalid(lowering));
+        };
+        node.body
+            .continuous
+            .push(vizier_content_magic::regeneration_control_program::contribution());
+        scope.scheduled = Some(Box::new(super::group::part(
+            child,
+            super::group::PartRole::Scheduled,
+        )));
+        return Ok(());
+    }
     if scope.resolution != Resolution::Activated
         || scope.extent != Extent::Whole
         || scope.bindings.announces()
@@ -2940,3 +2999,7 @@ fn registered_attack(
     scope.registered_attack_player = None;
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "delayed_regeneration_control_tests.rs"]
+mod regeneration_control_tests;

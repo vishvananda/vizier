@@ -152,6 +152,9 @@ pub(super) fn valid(
                 trigger.event == TriggerEventKind::Reflexive && trigger.captures.is_empty()
             });
     }
+    if vizier_content_magic::regeneration_shield_rider::is_control_child(catalog, ability) {
+        return matches!(values, [TypedValue::Object(_)]);
+    }
     if vizier_content_magic::regeneration_shield_rider::for_child(catalog, ability).is_some() {
         return values.is_empty();
     }

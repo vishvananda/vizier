@@ -64,7 +64,7 @@ pub(super) fn shield_mutation<'a>(
         .ok_or(super::EngineFault::EffectIdentity)?;
     let mut mutation = shield_event(engine, effect_id, source, controller, program, target);
     if let MagicEventKind::EffectCreated(effect) = &mut mutation {
-        super::regeneration_reflexive::attach_rider(engine, effect);
+        super::regeneration_reflexive::attach_rider(engine, effect)?;
     }
     Ok(Some(mutation))
 }

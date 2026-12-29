@@ -8,19 +8,37 @@ use super::triggers::ObservedTrigger;
 use crate::EngineFault;
 use crate::state::{
     EffectKind, EffectState, ObjectReference, ObjectRole, REGENERATION_DESTROY_PREDICATE,
-    REGENERATION_REPLACEMENT_CLASS, RulesSource, StackAbilityKind, TypedValue,
+    REGENERATION_REPLACEMENT_CLASS, RulesSource, StackAbilityKind, TargetRef, TypedValue,
     regeneration_receipt::rider,
 };
 
-pub(super) fn attach_rider(query: RulesQuery<'_>, effect: &mut EffectState) {
+pub(super) fn attach_rider(
+    query: RulesQuery<'_>,
+    effect: &mut EffectState,
+) -> Result<(), EngineFault> {
     let [TypedValue::Object(target)] = effect.captured.as_slice() else {
-        return;
+        return Err(EngineFault::InvalidResolutionEffect);
     };
     if let Some(ability) = linked_rider(query, effect, target) {
         effect
             .captured
             .push(TypedValue::AbilityDefinition(ability.id));
+    } else if expected_control_rider(query, effect) {
+        // Never quietly downgrade a declared linked rider to an ordinary shield.
+        return Err(EngineFault::InvalidResolutionEffect);
     }
+    Ok(())
+}
+
+fn expected_control_rider(query: RulesQuery<'_>, effect: &EffectState) -> bool {
+    // Program IDs are allocated per ability by the catalog builder. Read the
+    // producer independently of the supplied source: otherwise a forged root
+    // could erase both its child receipt and its source to look ordinary.
+    let catalog = query.pack.catalog();
+    catalog.abilities.iter().any(|ability| {
+        ability.programs.resolution == Some(effect.program)
+            && regeneration_shield_rider::linked_control(catalog, ability).is_some()
+    })
 }
 
 pub(in crate::game) fn validate(query: RulesQuery<'_>, effect: &EffectState) -> bool {
@@ -34,6 +52,9 @@ pub(in crate::game) fn validate(query: RulesQuery<'_>, effect: &EffectState) -> 
         return false;
     };
     let declared = rider(&effect.kind, &effect.captured).map(|(_, ability)| ability);
+    if declared.is_none() && expected_control_rider(query, effect) {
+        return false;
+    }
     linked_rider(query, effect, target).map(|linked| linked.id) == declared
 }
 
@@ -48,15 +69,24 @@ pub(super) fn observe(
     let definition = linked_rider(query, before, target)
         .filter(|linked| linked.id == ability)
         .ok_or(EngineFault::InvalidResolutionEffect)?;
+    let (source, captured) =
+        if regeneration_shield_rider::is_control_child(query.pack.catalog(), definition) {
+            let RulesSource::Object(source) = &before.source else {
+                return Err(EngineFault::InvalidResolutionEffect);
+            };
+            (source.clone(), vec![TypedValue::Object(target.clone())])
+        } else {
+            (target.clone(), Vec::new())
+        };
     observed.push(ObservedTrigger {
         address: query.address(),
         ability: definition.clone(),
-        source: target.clone(),
+        source,
         controller: before
             .controller
             .ok_or(EngineFault::InvalidResolutionEffect)?,
         caused_by,
-        captured: Vec::new(),
+        captured,
     });
     Ok(())
 }
@@ -69,22 +99,49 @@ fn linked_rider<'a>(
     let RulesSource::Object(activation) = &effect.source else {
         return None;
     };
-    let ObjectRole::StackAbility(stack) = &query.reference_object(activation)?.role else {
-        return None;
-    };
-    if !same_source_occurrence(query, &stack.source, target)
-        || effect.controller != Some(stack.controller)
-        || effect.program != stack.program
-        || stack.kind != StackAbilityKind::Activated
-    {
-        return None;
-    }
+    let object = query.reference_object(activation)?;
     let catalog = query.pack.catalog();
-    let definition = catalog.ability(stack.definition)?;
-    if definition.programs.resolution != Some(effect.program) {
-        return None;
+    match &object.role {
+        ObjectRole::StackAbility(stack) => {
+            if !same_source_occurrence(query, &stack.source, target)
+                || effect.controller != Some(stack.controller)
+                || effect.program != stack.program
+                || stack.kind != StackAbilityKind::Activated
+            {
+                return None;
+            }
+            let definition = catalog.ability(stack.definition)?;
+            if definition.programs.resolution != Some(effect.program) {
+                return None;
+            }
+            regeneration_shield_rider::linked(catalog, definition).map(|(child, _)| child)
+        }
+        ObjectRole::Spell(spell) => {
+            if effect.controller != Some(spell.controller) || effect.program != spell.program {
+                return None;
+            }
+            let [group] = spell.choices.target_groups.as_slice() else {
+                return None;
+            };
+            let [TargetRef::Object(selected)] = group.targets.as_slice() else {
+                return None;
+            };
+            if !same_source_occurrence(query, &ObjectReference::Live(*selected), target) {
+                return None;
+            }
+            let definition = object.representation.card_like()?.card_definition()?;
+            query.pack.abilities(definition).iter().find_map(|ability| {
+                if ability.programs.resolution != Some(effect.program) {
+                    return None;
+                }
+                regeneration_shield_rider::linked_control(catalog, ability)
+            })
+        }
+        ObjectRole::ZoneCard
+        | ObjectRole::Permanent(_)
+        | ObjectRole::InherentAbility(_)
+        | ObjectRole::Emblem { .. } => None,
     }
-    regeneration_shield_rider::linked(catalog, definition).map(|(child, _)| child)
 }
 
 fn same_source_occurrence(

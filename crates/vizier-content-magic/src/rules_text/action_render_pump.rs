@@ -43,6 +43,9 @@ pub(in crate::rules_text) fn render_regenerate(
     output.text("Regenerate ");
     output.extend(effect_recipient(catalog, face, ability, false)?);
     output.text(".");
+    if regeneration_shield_rider::linked_control(catalog, ability).is_some() {
+        output.text(" You gain control of that creature if it regenerates this way.");
+    }
     if let Some(activation) = &ability.activation {
         output.extend(activation_suffix(catalog, face, activation));
     }

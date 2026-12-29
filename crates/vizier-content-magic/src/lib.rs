@@ -301,6 +301,7 @@ pub mod provoke;
 pub mod random_missing_counter_placement;
 pub use prototype::prototype_face;
 mod rampage;
+pub mod regeneration_control_program;
 pub mod regeneration_shield_rider;
 mod region_card_selection;
 pub mod return_with_counter;

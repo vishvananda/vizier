@@ -218,6 +218,24 @@ fn body_extent(body: &ir::Program, stated: Extent) -> Extent {
     }
 }
 
+/// Facts that cannot be carried into a separately scheduled ability.
+fn has_unbound_facts(later: &Scope) -> bool {
+    later.optional_resolution
+        || later.payment.is_some()
+        || later.object_choice.is_some()
+        || later.number_choice.is_some()
+        || later.choice.is_some()
+        || later.vote.is_some()
+        || later.scheduled.is_some()
+        || !later.continuous_grants.is_empty()
+        || later.controller_sacrifice.is_some()
+        || later.instruction_library.is_some()
+        || later.mana_restriction.is_some()
+        || later.cast_spell.is_some()
+        || later.spell_payment.is_some()
+        || later.resolution_keyword.is_some()
+}
+
 /// Lower the body in its own scope and schedule it. The work is one walk of
 /// the body and of its program.
 pub(super) fn lower(
@@ -294,20 +312,7 @@ pub(super) fn lower(
     })?;
     // These facts belong to a whole ability. A scheduled program cannot
     // carry them, so the body would lose a decision or a step.
-    let unbound_facts = later.optional_resolution
-        || later.payment.is_some()
-        || later.object_choice.is_some()
-        || later.number_choice.is_some()
-        || later.choice.is_some()
-        || later.vote.is_some()
-        || later.scheduled.is_some()
-        || !later.continuous_grants.is_empty()
-        || later.controller_sacrifice.is_some()
-        || later.instruction_library.is_some()
-        || later.mana_restriction.is_some()
-        || later.cast_spell.is_some()
-        || later.spell_payment.is_some()
-        || later.resolution_keyword.is_some();
+    let unbound_facts = has_unbound_facts(&later);
     let granted = std::mem::take(&mut later.keywords);
     // The names of the actions of the body are a fact of the card.
     scope.keyword_actions.append(&mut later.keyword_actions);
