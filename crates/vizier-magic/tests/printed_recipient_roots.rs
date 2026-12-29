@@ -197,3 +197,6 @@ mod fear_of_infinity;
 
 #[path = "printed_recipient_roots/beetle.rs"]
 mod beetle;
+
+#[path = "printed_recipient_roots/exorcist.rs"]
+mod exorcist;
