@@ -1607,3 +1607,14 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **Commanders:** two that die together are one question: `A choose for $wrath choice 0 = [$x, $y];`. The back face from the command zone: `A cast $x face back;`. *Stinging Study* asks for the commander also when there is only one.
 - A shock land that is played: `= 1;` lets it enter tapped, `= 2;` pays 2 life. *Force of Will, Snuff Out*, emerge and casualty: the other cost is `mode 2`.
 - **Permanents of the state block have no order of timestamps that you can choose.** Cast the cards when the order matters.
+- **A choice as a permanent enters is asked of the spell or ability that moves it:** `A cast $planar targeting $voice;`, then `A choose for $planar choice 0 = …;`. The same holds for the creature that is devoured.
+- **Rebound:** in the next upkeep two passes, `A choose for $spell choice 0 = $spell;`, then its targets, one line for each. A split card is first asked for its half: `= 1;` or `= 2;`. *Cast Through Time* gives rebound to each instant and sorcery card.
+- **A spell that is cast while something resolves, with kicker:** name the target first, then `choice 0 = true;`. Without the kicker write no line, `false` is refused. Divided damage: `choice 0 = division [B: 2];`.
+- **Cascade, suspend, hideaway:** `A choose for $source choice 0 = $card;` (suspend: `for $card … = $card;`), then `A choose for $card choice 0 = B;` for the target.
+- **As Foretold, Omniscience, Fires of Invention:** the free cast is a mode of its own, `mode_group 1 = [mode 701600];`, and the half or the Adventure is `mode_group 2 = [mode 2];`.
+- **Suspend and plot from the hand:** `A activate $card ability printed N;`, where N is the number of the paragraph.
+- **Paradigm:** at the first main phase two passes, `A choose for $spell choice 0 = $created_copy_1;`, two passes.
+- **A mana ability with a creature as its cost, before a cast:** `A activate $drum ability printed 1 producing green choosing { sacrifice = $creature; };`. A source that asks for a color cannot be activated by hand inside an open payment (`ambiguous mana choice`).
+- **Pox and other effects for each player:** one line for each player who has a choice, in turn order: `A choose for $pox choice 0 = [$creature];`, `B choose for $pox choice 0 = [$swamp];`.
+- **Two copies of Zada's kind:** the order of the copies is asked of the creature: `A choose for $zada choice 0 = [$x, $y];`.
+- **`checkpoint;`** may stand between a question and its answer. The game is saved and read again there.
