@@ -16,7 +16,7 @@ The surveys played: payments that the game makes by itself (three times: plain s
 | 06 | Revered Elder dies in response to its own prevention ability | 113.7a, 608.2b | **the game stops**: `characteristics` | the Elder is still there |
 | 07 | Grizzly Bears attack and are sacrificed to pay their own attack tax, and nothing attacks | 508.1i, 508.1k | **the game stops**: `characteristics` | another creature is sacrificed |
 | 08 | A sacrifices Grizzly Bears to Ashnod's Altar while paying for the ability of Millstone | 602.2b, 605.3a | refused: `cannot_pay` | the Altar used before the ability |
-| 09 | A manifested Hystrodon is turned face up for its mana cost | 701.40c, 701.40b | refused: `unknown_ability` | turned up for its morph cost |
+| 09 | *withdrawn*, see below | | | |
 | 10 | Illusionary Mask with X = 0 casts Walking Ballista face down | 107.3g, 708.4 | the Ballista is not offered | Ornithopter |
 | 11 | Illusionary Mask with X = 0 cannot cast Dryad Arbor, which has no mana cost | 118.6, 202.1b | it is offered | Grizzly Bears |
 | 12 | Six Forests pay for Craw Wurm, and Grizzly Bears are not sacrificed to Ashnod's Altar | 118.3c, 601.2g | player view only: the Bears are sacrificed | Giant Spider with four Forests |
@@ -52,7 +52,7 @@ W84 said that an artifact on the battlefield hides some faults of the player vie
 
 **08:** also *Revered Elder* with a Plains beside it. A survey found the refusal for a payment during a resolution (*Lunar Mystic, Mana Leak*), for cumulative upkeep and for turning a card face up, with five such sources. A spell and an attack or block tax can be paid with them.
 
-**09:** the engine offers only the morph or disguise cost. *Zombie Cutthroat* pays 5 life although five mana are there. A survey found the same for *Gathan Raiders*, for cards with disguise, and through *Soul Summons* and *Ransom Note*. A manifested creature without morph is turned up with "ability printed 1", so the file uses this number for the mana cost.
+**09 is withdrawn.** It said that a manifested card with morph cannot be turned face up for its mana cost. That is not shown. The code offers this action under a reserved number (`manifest.rs`, `projection_morph.rs`), and a script cannot name that number: `ability printed N` ends one below it. So the refusal came from our script. A word for this action in the scripts would let us test it.
 
 **10:** also with X = 4. A survey found the same for *Hooded Hydra, Endless One* and *Hangarback Walker*. **11:** also with X = 1; *Asmoranomardicadaistinaculdacar* too (survey).
 
@@ -102,7 +102,7 @@ W84 said that an artifact on the battlefield hides some faults of the player vie
 - **The mechanics of the newest sets**, on boards of six to ten permanents and crossed with fifteen common old cards: no new fault (survey). Few of these games had two full turns.
 - **Triggers that trigger an additional time or not at all**, linked exile with them, extra combats, extra phases: only two known faults.
 - **Upkeep costs, payments of other players, special ways to cast, abilities from other zones, special actions**, paid with lands: right, apart from the files above.
-- **Face-down cards** in combat, stolen, copied, killed, saved, with ward, exiled face down, with three players: right, apart from 09 to 11.
+- **Face-down cards** in combat, stolen, copied, killed, saved, with ward, exiled face down, with three players: right, apart from 10 and 11.
 - **Effects whose source has gone**: about 60 emblems, "when you next cast", impulse draws, about 400 abilities of creatures that died in response: only 06.
 - **States**: crew, saddle, station, Classes, Cases, levels, flip cards, soulbond, renown, monstrosity, exhaust, day and night, prototype.
 
