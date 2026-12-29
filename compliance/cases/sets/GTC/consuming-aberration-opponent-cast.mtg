@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.GTC.consuming-aberration-opponent-cast";
+case = "An opponent casting a spell does not trigger the Aberration";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Consuming Aberration", "trigger", "opponents"];
+covers = ["603.2", "603.2c"];
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana B = { blue: 1 };
+  card oracle "9b55fb72-237d-4935-b645-8ebc6eb4140e" as $aberration { owner = A; controller = A; zone = battlefield; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $spell { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $seed { owner = B; zone = graveyard; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+actions {
+  A pass priority;
+  B cast $spell targeting $aberration hold;
+}

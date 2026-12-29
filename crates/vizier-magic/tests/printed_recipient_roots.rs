@@ -149,3 +149,6 @@ mod tails;
 
 #[path = "printed_recipient_roots/nightshade_assassin.rs"]
 mod nightshade_assassin;
+
+#[path = "printed_recipient_roots/consuming_aberration.rs"]
+mod consuming_aberration;
