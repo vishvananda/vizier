@@ -230,7 +230,7 @@ fn revelation_reads_the_revealed_card_across_draw() {
                 _ => None,
             })
             .collect();
-        let life = events
+        let gain_at = events
             .iter()
             .enumerate()
             .find_map(|(index, event)| match &event.kind {
@@ -243,7 +243,7 @@ fn revelation_reads_the_revealed_card_across_draw() {
                 _ => None,
             })
             .expect("life gained from the revealed card");
-        assert!(reveal < life);
+        assert!(reveal < gain_at);
         if revealed == ZERO {
             assert!(!saw_staged_draw);
             assert!(draws.is_empty());
@@ -268,7 +268,7 @@ fn revelation_reads_the_revealed_card_across_draw() {
                         .any(|transition| transition.old_object == old)
                 })
                 .expect("the actual draw moved the revealed incarnation");
-            assert!(reveal < *draw_at && *draw_at < life);
+            assert!(reveal < *draw_at && *draw_at < gain_at);
             let transition = batch
                 .transitions
                 .iter()

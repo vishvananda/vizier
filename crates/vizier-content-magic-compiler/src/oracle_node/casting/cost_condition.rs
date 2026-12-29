@@ -523,10 +523,10 @@ fn printed_domination_display_roundtrips_the_actual_count_condition() {
     assert_eq!(source.oracle_id, "fdac480b-03b5-4ece-b42a-e6928b609419");
     let ruleset = crate::default_ruleset().unwrap();
     let compiler = crate::OracleGrammarCompiler::shared().unwrap();
-    let (path, compiled) = compiler.compile_with_path(&source, &ruleset);
+    let (path, result) = compiler.compile_with_path(&source, &ruleset);
     assert_eq!(path, crate::oracle_node::CompilePath::Node);
     let bytes =
-        crate::artifact::encode_structured_fixture_artifact(vec![compiled.unwrap()], &ruleset)
+        crate::artifact::encode_structured_fixture_artifact(vec![result.unwrap()], &ruleset)
             .unwrap();
     let pack = crate::load_cardpack(&bytes).unwrap();
     assert!(

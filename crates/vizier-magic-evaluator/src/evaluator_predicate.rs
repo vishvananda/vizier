@@ -1145,7 +1145,8 @@ fn controller_counts_follow_the_candidate_controller_and_fail_closed() {
             Ok(expected)
         );
     }
-    for predicate in [&graveyard] {
+    {
+        let predicate = &graveyard;
         assert_eq!(
             holds(&NoQueries, &unknown, predicate, &[], &[]),
             Err(EvaluationError::MissingPredicateQuery)

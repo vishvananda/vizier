@@ -341,13 +341,16 @@ fn distributed_targets_supply_their_own_counter_reads_and_doubling_proposals() {
         .operations
         .iter()
         .enumerate()
-        .find_map(|(index, op)| match op {
-            Operation::ApplyAction {
+        .find_map(|(index, op)| {
+            let Operation::ApplyAction {
                 kind: ActionKind::DistributeCounters,
                 inputs,
                 ..
-            } => Some((index, *inputs.first()?)),
-            _ => None,
+            } = op
+            else {
+                return None;
+            };
+            Some((index, *inputs.first()?))
         })
         .expect("announced distribution");
     assert!(program.operations.iter().any(|op| matches!(op,
@@ -357,55 +360,68 @@ fn distributed_targets_supply_their_own_counter_reads_and_doubling_proposals() {
     let objects = program
         .operations
         .iter()
-        .find_map(|op| match op {
-            Operation::Select {
+        .find_map(|op| {
+            let Operation::Select {
                 out,
                 selector: SelectorKind::ObjectsFromTargets,
                 inputs,
                 ..
-            } if inputs.as_slice() == [targets] => Some(*out),
-            _ => None,
+            } = op
+            else {
+                return None;
+            };
+            (inputs.as_slice() == [targets]).then_some(*out)
         })
         .expect("objects from the same legal targets");
     let (batch_at, body, item) = program
         .operations
         .iter()
         .enumerate()
-        .find_map(|(index, op)| match op {
-            Operation::Simultaneous { operations, .. } => {
-                operations.iter().find_map(|op| match op {
-                    Operation::ForEach {
-                        collection,
-                        item,
-                        operations,
-                        ..
-                    } if *collection == objects => Some((index, operations, *item)),
-                    _ => None,
-                })
-            }
-            _ => None,
+        .find_map(|(index, op)| {
+            let Operation::Simultaneous { operations, .. } = op else {
+                return None;
+            };
+            operations.iter().find_map(|op| {
+                let Operation::ForEach {
+                    collection,
+                    item,
+                    operations,
+                    ..
+                } = op
+                else {
+                    return None;
+                };
+                (*collection == objects).then_some((index, operations, *item))
+            })
         })
         .expect("simultaneous iteration over the same targets");
     assert!(distribution_at < batch_at);
     let target = body
         .iter()
-        .find_map(|op| match op {
-            Operation::AsTarget { out, input } if *input == item => Some(*out),
-            _ => None,
+        .find_map(|op| {
+            let Operation::AsTarget { out, input } = op else {
+                return None;
+            };
+            (*input == item).then_some(*out)
         })
         .expect("each object is its own target");
     let (read_at, count, counter) = body
         .iter()
         .enumerate()
-        .find_map(|(index, op)| match op {
-            Operation::Query {
+        .find_map(|(index, op)| {
+            let Operation::Query {
                 out,
                 kind: QueryKind::ObjectCounterCount,
                 inputs,
-            } if inputs.first() == Some(&target) && inputs.len() == 2 => {
+            } = op
+            else {
+                return None;
+            };
+            if inputs.first() == Some(&target) && inputs.len() == 2 {
                 Some((index, *out, inputs[1]))
+            } else {
+                None
             }
-            _ => None,
         })
         .expect("current count of each target");
     let proposal_at = body

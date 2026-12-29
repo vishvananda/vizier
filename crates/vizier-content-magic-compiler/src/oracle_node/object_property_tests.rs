@@ -352,48 +352,67 @@ fn revealed_top_card_toughness_uses_the_revealed_incarnation_after_draw() {
     );
     let revealed = ops
         .iter()
-        .find_map(|op| match op {
-            Operation::ProposeEvent {
+        .find_map(|op| {
+            if let Operation::ProposeEvent {
                 kind: ProposalKind::Reveal,
                 inputs,
-            } => inputs.first().copied(),
-            _ => None,
+            } = op
+            {
+                inputs.first().copied()
+            } else {
+                None
+            }
         })
         .expect("public reveal");
     let aggregate = |number| {
         ops.iter()
             .enumerate()
-            .find_map(|(index, op)| match op {
-                Operation::AggregateObjects {
+            .find_map(|(index, op)| {
+                if let Operation::AggregateObjects {
                     out,
                     objects,
                     measure: ObjectMeasure::Number(actual),
                     reduction: ObjectReduction::Sum,
                     maximum: 1,
-                } if *actual == number && *objects == revealed => Some((index, *out)),
-                _ => None,
+                } = op
+                    && *actual == number
+                    && *objects == revealed
+                {
+                    Some((index, *out))
+                } else {
+                    None
+                }
             })
             .expect("one-card property read from the reveal")
     };
     let clamped = |value: Register| {
         ops.iter()
-            .find_map(|op| match op {
-                Operation::CheckedSubtractFloorZero { out, left, .. } if *left == value => {
+            .find_map(|op| {
+                if let Operation::CheckedSubtractFloorZero { out, left, .. } = op
+                    && *left == value
+                {
                     Some(*out)
+                } else {
+                    None
                 }
-                _ => None,
             })
             .expect("nonnegative amount")
     };
     let proposal = |kind, amount| {
         ops.iter()
             .enumerate()
-            .find_map(|(index, op)| match op {
-                Operation::ProposeEvent {
+            .find_map(|(index, op)| {
+                if let Operation::ProposeEvent {
                     kind: actual,
                     inputs,
-                } if *actual == kind && inputs.get(1) == Some(&amount) => Some(index),
-                _ => None,
+                } = op
+                    && *actual == kind
+                    && inputs.get(1) == Some(&amount)
+                {
+                    Some(index)
+                } else {
+                    None
+                }
             })
             .expect("proposal uses the property amount")
     };
@@ -409,12 +428,13 @@ fn revealed_top_card_toughness_uses_the_revealed_incarnation_after_draw() {
     // The creature test guards both effects; a noncreature or empty reveal
     // must not execute either proposal.
     assert!(
-        ops.iter().any(|op| match op {
-            Operation::If {
+        ops.iter().any(|op| {
+            if let Operation::If {
                 then_operations,
                 else_operations,
                 ..
-            } => {
+            } = op
+            {
                 let has = |body: &[Operation], kind| {
                     body.iter().any(|op| {
                         matches!(op,
@@ -425,8 +445,9 @@ fn revealed_top_card_toughness_uses_the_revealed_incarnation_after_draw() {
                     && has(then_operations, ProposalKind::LifeChange)
                     && !has(else_operations, ProposalKind::Draw)
                     && !has(else_operations, ProposalKind::LifeChange)
+            } else {
+                false
             }
-            _ => false,
         }),
         "both effects must be in the creature branch: {ops:?}"
     );

@@ -4,11 +4,11 @@ use vizier_magic_wire::state::{EndReason, MatchStatus, WinLossDraw};
 
 const BEAR: &str = "14c8f55d-d177-4c25-a931-ebeb9e6062a0";
 
-fn issued(game: &mut MagicEngine, command: MagicCommand, id: u64) -> MagicOutcome {
+fn issued(game: &mut MagicEngine, command: &MagicCommand, id: u64) -> MagicOutcome {
     let fence = game.player_view_fence();
     let mut projection = ViewerProjection::for_player_view(A, 7);
     let action = game
-        .player_view_action_for_command(&mut projection, A, &command)
+        .player_view_action_for_command(&mut projection, A, command)
         .expect("issued action");
     let action = vizier_magic_wire::decode_recipient_action(
         &vizier_magic_wire::encode_recipient_action(&action),
@@ -35,7 +35,7 @@ fn issued(game: &mut MagicEngine, command: MagicCommand, id: u64) -> MagicOutcom
             ClientCommandId(id),
         )
         .expect("authorized issued action");
-    assert_eq!(bound, command);
+    assert_eq!(&bound, command);
     let outcome = game.submit(meta, bound);
     let after = game.state().clone();
     assert!(
@@ -55,7 +55,7 @@ fn issued(game: &mut MagicEngine, command: MagicCommand, id: u64) -> MagicOutcom
 pub(super) fn issued_cast(game: &mut MagicEngine, id: &mut u64) {
     tap_mana(game, id, A, FOREST, 7);
     let spell = object_in(game, Some(A), ZoneKind::Hand, SPELL);
-    let result = issued(game, MagicCommand::CastSpell { object: spell }, *id);
+    let result = issued(game, &MagicCommand::CastSpell { object: spell }, *id);
     if let MagicOutcome::SuspendedPayment(payment) = result {
         *id = game.pending_command_id().unwrap().0;
         let result = crate::common::issued_payment(game, &payment, ClientCommandId(*id));

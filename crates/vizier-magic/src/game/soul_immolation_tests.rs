@@ -135,11 +135,11 @@ fn counter_events(engine: &MagicEngine, payer: ObjectId) -> usize {
                 after,
                 ..
             } = &event.kind
+                && *object == payer
+                && *actual == kind
             {
-                if *object == payer && *actual == kind {
-                    assert_eq!((before.get(), after.get()), (0, 4));
-                    return true;
-                }
+                assert_eq!((before.get(), after.get()), (0, 4));
+                return true;
             }
             false
         })

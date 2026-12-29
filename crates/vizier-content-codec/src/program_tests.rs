@@ -360,9 +360,9 @@ fn controller_graveyard_count_wire_and_admission_agree() {
         crate::encode_predicate(&mut encoder, predicate).unwrap();
         let bytes = encoder.finish();
         let mut decoder: Decoder = Decoder::new(&bytes).unwrap();
-        let decoded = crate::decode_predicate(&mut decoder).unwrap();
+        let result = crate::decode_predicate(&mut decoder).unwrap();
         decoder.finish().unwrap();
-        (bytes, decoded)
+        (bytes, result)
     };
     for comparison in IntegerComparison::ALL {
         for value in [-1, 0, 3, i64::MAX] {
