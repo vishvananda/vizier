@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CHK.pious-kitsune-opponent";
+case = "An opposing named creature also satisfies the upkeep condition";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Pious Kitsune", "boundary:recipient-root-order"];
+covers = ["122.1", "503.1", "603.2", "608.2c", "602.2b"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "58c33104-2406-4849-88f3-d629e433aca0" as $kitsune { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "01c8d29f-4924-4d55-80bc-0c0c06bcb733" as $tails { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

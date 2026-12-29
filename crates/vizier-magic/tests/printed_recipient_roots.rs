@@ -254,3 +254,6 @@ mod kembas_legion;
 
 #[path = "printed_recipient_roots/curse_of_conformity.rs"]
 mod curse_of_conformity;
+
+#[path = "printed_recipient_roots/pious_kitsune.rs"]
+mod pious_kitsune;
