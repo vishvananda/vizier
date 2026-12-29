@@ -1,13 +1,28 @@
 {
-  "schema": 2,
-  "name": "Solar Array",
-  "oracle_id": "e8e2f273-5e74-4f16-8d49-2e86e9c9f2dc",
   "collector_numbers": [
     "18",
     "38"
   ],
+  "foundation_cases": [
+    "foundation.next-spell-copy.mountain-titan-repeats",
+    "foundation.next_spell.granted_cascade_waits"
+  ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "name": "Solar Array",
+  "oracle_id": "e8e2f273-5e74-4f16-8d49-2e86e9c9f2dc",
+  "schema": 2,
+  "set_cases": [
+    "set.EOC.solar-array-colorless-illegal",
+    "set.EOC.solar-array-creature-one",
+    "set.EOC.solar-array-creature-three",
+    "set.EOC.solar-array-expiry",
+    "set.EOC.solar-array-intervening-spell",
+    "set.EOC.solar-array-next-only",
+    "set.EOC.solar-array-noncreature",
+    "set.EOC.solar-array-noncreature-one",
+    "set.EOC.solar-array-opponent",
+    "set.EOC.solar-array-tapped-illegal",
+    "set.EOC.solar-array-unactivated"
+  ],
+  "verification_status": "verified"
 }

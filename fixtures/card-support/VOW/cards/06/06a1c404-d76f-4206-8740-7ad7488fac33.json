@@ -1,13 +1,32 @@
 {
-  "schema": 2,
-  "name": "Lantern Flare",
-  "oracle_id": "06a1c404-d76f-4206-8740-7ad7488fac33",
   "collector_numbers": [
     "23",
     "351"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.cleave.cleaved_controller",
+    "foundation.life.joined_drain_self"
+  ],
+  "import_status": "compiled",
+  "name": "Lantern Flare",
+  "oracle_id": "06a1c404-d76f-4206-8740-7ad7488fac33",
+  "schema": 2,
+  "set_cases": [
+    "set.VOW.lantern-flare-boundary-cleave-target-lost",
+    "set.VOW.lantern-flare-boundary-cleave-wrong-colors",
+    "set.VOW.lantern-flare-boundary-cleave-x-too-large",
+    "set.VOW.lantern-flare-boundary-invalid-land-target",
+    "set.VOW.lantern-flare-boundary-invalid-player-target",
+    "set.VOW.lantern-flare-cleave-one",
+    "set.VOW.lantern-flare-cleave-three-planeswalker",
+    "set.VOW.lantern-flare-cleave-zero",
+    "set.VOW.lantern-flare-discount-payable",
+    "set.VOW.lantern-flare-discount-too-large",
+    "set.VOW.lantern-flare-normal-gains-creatures",
+    "set.VOW.lantern-flare-normal-loses-creature",
+    "set.VOW.lantern-flare-normal-planeswalker",
+    "set.VOW.lantern-flare-normal-two",
+    "set.VOW.lantern-flare-normal-zero"
+  ],
+  "verification_status": "verified"
 }

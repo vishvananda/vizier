@@ -1,13 +1,33 @@
 {
-  "schema": 2,
-  "name": "Mishra, Tamer of Mak Fawa",
-  "oracle_id": "3be40d81-9be5-4f39-8ce4-920c26cf2748",
   "collector_numbers": [
     "217",
     "295"
   ],
+  "foundation_cases": [
+    "foundation.auras.attached-ward-paid",
+    "foundation.granted_abilities.unearth_from_the_graveyard"
+  ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "name": "Mishra, Tamer of Mak Fawa",
+  "oracle_id": "3be40d81-9be5-4f39-8ce4-920c26cf2748",
+  "schema": 2,
+  "set_cases": [
+    "set.BRO.mishra-tamer-unearth-black-cost",
+    "set.BRO.mishra-tamer-unearth-combat",
+    "set.BRO.mishra-tamer-unearth-controller",
+    "set.BRO.mishra-tamer-unearth-cost",
+    "set.BRO.mishra-tamer-unearth-departure",
+    "set.BRO.mishra-tamer-unearth-generic-cost",
+    "set.BRO.mishra-tamer-unearth-haste",
+    "set.BRO.mishra-tamer-unearth-nonartifact",
+    "set.BRO.mishra-tamer-unearth-noncreature",
+    "set.BRO.mishra-tamer-unearth-noncreature-end",
+    "set.BRO.mishra-tamer-unearth-opponent",
+    "set.BRO.mishra-tamer-ward-declined",
+    "set.BRO.mishra-tamer-ward-opponent-permanent",
+    "set.BRO.mishra-tamer-ward-own-spell",
+    "set.BRO.mishra-tamer-ward-paid",
+    "set.BRO.mishra-tamer-ward-wrong-controller"
+  ],
+  "verification_status": "verified"
 }

@@ -1,13 +1,27 @@
 {
-  "schema": 2,
-  "name": "Curse of Conformity",
-  "oracle_id": "71de5f9a-73e4-4a93-b199-b280687f71eb",
   "collector_numbers": [
     "6",
     "44"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.effects.source_bounded_basic_land_type",
+    "foundation.subtype_change.animation_ends_at_cleanup"
+  ],
+  "import_status": "compiled",
+  "name": "Curse of Conformity",
+  "oracle_id": "71de5f9a-73e4-4a93-b199-b280687f71eb",
+  "schema": 2,
+  "set_cases": [
+    "set.MIC.curse-of-conformity-base-types",
+    "set.MIC.curse-of-conformity-counters-add",
+    "set.MIC.curse-of-conformity-equipment-bonus",
+    "set.MIC.curse-of-conformity-equipment-subtype",
+    "set.MIC.curse-of-conformity-later-entrant",
+    "set.MIC.curse-of-conformity-limit-invalid-creature-target",
+    "set.MIC.curse-of-conformity-limit-invalid-land-target",
+    "set.MIC.curse-of-conformity-limit-opponent",
+    "set.MIC.curse-of-conformity-limit-self",
+    "set.MIC.curse-of-conformity-removal-restores"
+  ],
+  "verification_status": "verified"
 }

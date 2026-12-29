@@ -1,12 +1,31 @@
 {
-  "schema": 2,
-  "name": "Kemba's Legion",
-  "oracle_id": "338ad8c4-c89f-4e78-be28-7224fac0fd0f",
   "collector_numbers": [
     "9"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.events53.masked-bandits-attack-without-tapping",
+    "foundation.rule_changes.timed_block_capacity_admits_two"
+  ],
+  "import_status": "compiled",
+  "name": "Kemba's Legion",
+  "oracle_id": "338ad8c4-c89f-4e78-be28-7224fac0fd0f",
+  "schema": 2,
+  "set_cases": [
+    "set.MBS.kembas-legion-limit-aura-only-at-capacity",
+    "set.MBS.kembas-legion-limit-aura-only-over-capacity",
+    "set.MBS.kembas-legion-limit-equipment-moved-at-capacity",
+    "set.MBS.kembas-legion-limit-equipment-moved-over-capacity",
+    "set.MBS.kembas-legion-limit-one-equipment-at-capacity",
+    "set.MBS.kembas-legion-limit-one-equipment-over-capacity",
+    "set.MBS.kembas-legion-limit-other-holder-at-capacity",
+    "set.MBS.kembas-legion-limit-other-holder-over-capacity",
+    "set.MBS.kembas-legion-limit-unattached-at-capacity",
+    "set.MBS.kembas-legion-limit-unattached-over-capacity",
+    "set.MBS.kembas-legion-one-block",
+    "set.MBS.kembas-legion-one-equipment-two",
+    "set.MBS.kembas-legion-reequip-before-combat",
+    "set.MBS.kembas-legion-two-equipment-three",
+    "set.MBS.kembas-legion-vigilance-then-block"
+  ],
+  "verification_status": "verified"
 }
