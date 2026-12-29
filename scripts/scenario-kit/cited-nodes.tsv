@@ -403,6 +403,7 @@ foundation.events53.cobra_trap_costs_green_after_an_opponent_destroys	event:Caus
 foundation.events53.excess_damage_of_a_spell_destroys_an_artifact_within_it	action:DealDamage	yes	$creature.zone = B.graveyard
 foundation.events53.excess_damage_of_a_spell_destroys_an_artifact_within_it	body:Ability	yes	$other.zone = B.graveyard by the reflexive ability
 foundation.events53.excess_damage_of_a_spell_destroys_an_artifact_within_it	operation:WithReflexive	yes	$other.zone = B.graveyard by the reflexive ability
+foundation.events53.masked-bandits-attack-without-tapping	abilities:Vigilance	yes	Masked Bandits attacks and remains untapped.
 foundation.events54.warped_tusker_blocks_a_flyer	abilities:Reach	yes	Warped Tusker without flying blocks Wind Drake with flying, which only reach allows
 foundation.evolve.both_greater_one_counter	keyword:Evolve	yes	$subject would get no +1/+1 counter.
 foundation.exert.vigilance	abilities:Vigilance	yes	Subject untapped after attacking requires granted vigilance.
@@ -492,9 +493,11 @@ foundation.layers.group_takes_three_blockers	abilities:Menace	weak	Three blocker
 foundation.layers.the_top_goblin_lends_its_ability	changes:Visibility	weak	The Goblin grants its ability even if the top card stays hidden.
 foundation.layers53.callous_giant_reads_each_source_alone	event:Measured	yes	$giant.damage = 0 after two sources of 2 damage each
 foundation.layers53.divine_presence_before_doubling	event:Measured	yes	B.life = 14: 5 is made 3 and then doubled
+foundation.layers53.invasion-of-dominaria-defense-follows-counters	abilities:Vigilance	no	The Siege remains on its front face and never attacks.
 foundation.layers53.mind-bend-leaves-a-land-without-the-word	changes:ReplaceWord	weak	The land does not hold the word, so nothing changes.
 foundation.layers53.mind-bend-leaves-a-land-without-the-word	operation:BasicLandType	yes	The choice of two basic land words exists only with it.
 foundation.layers53.mind-bend-leaves-a-land-without-the-word	operation:ColorWord	weak	No color word is chosen.
+foundation.layers53.protection_from_ring_bearers_lets_another_creature_block	changes:Permanent	weak	The non-bearer can block even if the engine ignores protection.
 foundation.layers53.razor-barrier-red-stops-a-bolt	action:ChooseProtection	yes	$bear.zone = battlefield after Lightning Bolt
 foundation.layers57.class_level_top_permission	changes:Visibility	weak	The class permits casting. No observation checks who sees the top card.
 foundation.learn.targeted_composition	action:Learn	yes	Learn brings Inkling Summoning into hand, then lets A discard and draw once.
@@ -713,6 +716,12 @@ foundation.rules53.superion_floated_mana	abilities:RestrictMana	no	The mana is o
 foundation.rules53.superion_land_mana	abilities:RestrictMana	yes	A Forest and an Elf could pay {2}; only the restriction refuses the spell.
 foundation.rules53.untap_limit_permanents	changes:UntapLimit	yes	$first.tapped = true after the untap step
 foundation.rules53.untap_limit_yours	changes:UntapLimit	yes	$second.tapped = true after the untap step
+foundation.rules53.willie-lumpkin-declined-may-attack	changes:Permanent	weak	Declining the draw permits this attack even without the restriction.
+foundation.rules53.willie-lumpkin-declined-may-attack	changes:Zone	weak	Declining the draw permits this attack even without the restriction.
+foundation.rules53.willie-lumpkin-declined-may-attack-planeswalker	changes:Permanent	weak	Declining the draw permits this attack even without the restriction.
+foundation.rules53.willie-lumpkin-declined-may-attack-planeswalker	changes:Zone	weak	Declining the draw permits this attack even without the restriction.
+foundation.rules53.willie-lumpkin-drew-may-attack-third-player	changes:Permanent	weak	Attacking the third player stays legal if the restriction is ignored.
+foundation.rules53.willie-lumpkin-drew-may-attack-third-player	changes:Zone	weak	Attacking the third player stays legal if the restriction is ignored.
 foundation.rules53.willow_target_player	changes:TargetableDespite	yes	The target is legal only because the ability names B.
 foundation.rules53.willow_target_player	keyword:Shroud	no	The target is legal; without shroud the case passes too.
 foundation.rules54.cast_bey_attacks_with_each_creature	changes:ControlledBy	weak	All three creatures could attack voluntarily and deal eight damage.
@@ -746,6 +755,7 @@ foundation.sets53.offering_needs_colored_difference	ability:Offering	weak	The ca
 foundation.sets53.offering_rejects_other_creature	ability:Offering	weak	The cast is illegal in the end step without offering too.
 foundation.sets53.pledge_of_loyalty_keeps_only_itself	changes:ProtectionExcept	yes	$strength.zone = A.graveyard and $pledge.zone = battlefield
 foundation.sets53.porcuparrot_that_mutated_twice_deals_two	keyword:Mutate	yes	Without the two mutations the host could not deal two damage.
+foundation.sets53.winter_soldier_attacks_without_tapping	abilities:Vigilance	yes	Winter Soldier attacks and remains untapped.
 foundation.sets55.magnigoth_treefolk_has_no_walk_of_a_type_you_lack	changes:SharesWithAny	weak	The block stays legal if the Treefolk has no landwalk ability.
 foundation.shared_effect.trigger_pump	changes:BeBlocked	weak	No block is attempted, so B.life = 18 either way
 foundation.shared_filters.nontoken_sacrifice_skips_token_player	operation:Sacrifice	yes	$corpse.zone = A.graveyard needs the sacrifice
