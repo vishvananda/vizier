@@ -322,6 +322,8 @@ foundation.effects.inspected_library_hand_decline	operation:ReorderLibrary	weak	
 foundation.effects.investigate_death_creates_clue	event:EntersUnderControl	yes	B.life = 19 needs the Clue's entry to trigger.
 foundation.effects.investigate_rider_survive_the_night_expires	action:Investigate	yes	$created_token_1.subtypes = ["Clue"] needs investigate.
 foundation.effects.land_entry_surveil_unrelated_entry	event:ZoneChange	weak	Only absence of surveil; an engine without the trigger passes.
+foundation.effects.library_top_reveal_changing	changes:Visibility	weak	The draw and remaining library are identical with the top cards hidden.
+foundation.effects.library_top_reveal_current	changes:Visibility	weak	Both libraries keep the same order if the revealed top cards are hidden.
 foundation.effects.licid_form_red	changes:SetCardTypes	yes	$subject.card_types would still hold Creature.
 foundation.effects.oracle-friendly-buff-hexproof-new-incarnation	changes:Hexproof	weak	Opponent targets the new object, which has no hexproof.
 foundation.effects.oracle-friendly-buff-hexproof-rejects-opponent	changes:GrantKeyword	no	Refused for targeting an opponent's creature; nothing is granted.
@@ -356,6 +358,7 @@ foundation.effects.zone_trigger_departure_uses_lki_controller	event:ZoneChange	y
 foundation.emerge.generic	keyword:Emerge	yes	Emerge mode with $fodder sacrificed; $fodder.zone = A.graveyard
 foundation.emerge.requires_color	condition:ObjectMatches	no	Refused for lacking white mana; the condition is never evaluated.
 foundation.energy.entry_2	action:GainEnergy	yes	A.counter["energy"] = 2.
+foundation.entries53.glowcap_equipped_attacker_explores_a_land	changes:Visibility	weak	Explore moves the land even without ongoing permission to look.
 foundation.entries53.manifested_card_enters_tapped	operation:Manifest	yes	The top card is put onto the battlefield face down by the manifest instruction; the assertion on face_down shows it.
 foundation.entries53.mill_miller_doubles_first	event:Mill	yes	14 cards = 5 doubled, then plus four; $c5 stays
 foundation.entries53.planar_die_drum_chaos	action:RollPlanarDie	yes	turn.number = 4: the chaos result ends the turn
@@ -403,6 +406,7 @@ foundation.events53.excess_damage_of_a_spell_destroys_an_artifact_within_it	oper
 foundation.events54.warped_tusker_blocks_a_flyer	abilities:Reach	yes	Warped Tusker without flying blocks Wind Drake with flying, which only reach allows
 foundation.evolve.both_greater_one_counter	keyword:Evolve	yes	$subject would get no +1/+1 counter.
 foundation.exert.vigilance	abilities:Vigilance	yes	Subject untapped after attacking requires granted vigilance.
+foundation.exile_links.exile_record_look_outlives_source	changes:Visibility	weak	The face-down card stays exiled even if nobody can look at it.
 foundation.exile_links.phase_out_chosen_set	action:PhaseOut	yes	$first.phased_out = true and $second.phased_out = true.
 foundation.extort.white_creature_cast	keyword:Extort	yes	Without the payment and the drain both players stay at 20 life.
 foundation.face_gates.shimmering_efreet_phasing_in	action:PhaseOut	yes	$bears.phased_out = true needs phasing out.
@@ -437,6 +441,7 @@ foundation.flow53.restore_balance_levels_lands_creatures_and_hands	operation:Sac
 foundation.flow53.undying_flames_deals_the_mana_value_of_the_exiled_card	operation:ExileLibraryUntil	yes	$hit.zone = exile, $under.zone = A.library and B.life = 18
 foundation.flow53.unwanted_remake_of_an_indestructible_creature	action:ManifestDread	yes	$bfirst.zone = battlefield and $bsecond.zone = B.graveyard
 foundation.flow53.zoyowas_justice_owner_takes_the_card	action:Discover	yes	$maw.zone = B.hand
+foundation.flow68.a-face-down-play-permission-survives-a-checkpoint	changes:Visibility	weak	Casting Shock uses play permission. No fact checks who can inspect the other cards.
 foundation.game_actions.additional_combat	action:AdditionalPhase	yes	Second attack and B.life 16 need the extra combat.
 foundation.game_actions.skip_combat_phases	action:Skip	yes	Pass sequence reaches turn.phase = postcombat_main only if combat skipped.
 foundation.game_actions.skip_turn	action:Skip	yes	turn.active_player = B on turn 3 needs the skip.
@@ -484,12 +489,14 @@ foundation.layers.a_granted_flying_reaches_a_keyword_borrower	changes:GainAbilit
 foundation.layers.flash_test_reads_the_printed_keyword	keyword:Flash	yes	Without flash on $bear, B.life would stay 20.
 foundation.layers.group_needs_three_blockers	abilities:Menace	weak	Two blockers satisfy menace; facts do not show its part.
 foundation.layers.group_takes_three_blockers	abilities:Menace	weak	Three blockers satisfy menace anyway; no block is refused.
+foundation.layers.the_top_goblin_lends_its_ability	changes:Visibility	weak	The Goblin grants its ability even if the top card stays hidden.
 foundation.layers53.callous_giant_reads_each_source_alone	event:Measured	yes	$giant.damage = 0 after two sources of 2 damage each
 foundation.layers53.divine_presence_before_doubling	event:Measured	yes	B.life = 14: 5 is made 3 and then doubled
 foundation.layers53.mind-bend-leaves-a-land-without-the-word	changes:ReplaceWord	weak	The land does not hold the word, so nothing changes.
 foundation.layers53.mind-bend-leaves-a-land-without-the-word	operation:BasicLandType	yes	The choice of two basic land words exists only with it.
 foundation.layers53.mind-bend-leaves-a-land-without-the-word	operation:ColorWord	weak	No color word is chosen.
 foundation.layers53.razor-barrier-red-stops-a-bolt	action:ChooseProtection	yes	$bear.zone = battlefield after Lightning Bolt
+foundation.layers57.class_level_top_permission	changes:Visibility	weak	The class permits casting. No observation checks who sees the top card.
 foundation.learn.targeted_composition	action:Learn	yes	Learn brings Inkling Summoning into hand, then lets A discard and draw once.
 foundation.learn.targeted_composition_illegal	action:Learn	weak	The target dies before resolution, so ignoring Learn would also leave the hand unchanged.
 foundation.leveler.activated_band	ability:CounterStages	yes	With three level counters the ability of the last level draws a card and discards none
@@ -522,6 +529,8 @@ foundation.life_amount.target	event:GainsLife	yes	B.life = 13 needs the life-gai
 foundation.life_amount.two_grants	event:GainsLife	yes	$source.counter["+1/+1"] = 14 needs both life-gain triggers.
 foundation.life_gain_source_counter.source_removed	event:GainsLife	weak	Source dies first; facts match if it never triggered.
 foundation.life_gain_source_counter.source_removed	operation:PutCounters	weak	Only absence: source dies before counter; power 2 either way
+foundation.live_conditions.library_top_change_moves_conditions	changes:Visibility	weak	The draw and land condition still work if the top card stays hidden.
+foundation.live_conditions.library_top_creature_pumps_source	changes:Visibility	weak	The creature condition still pumps the attacker when the top card stays hidden.
 foundation.living_weapon.entry	keyword:LivingWeapon	yes	Casting Flayer Husk would not create and equip a surviving 1/1 Germ.
 foundation.living_weapon.other_entry	operation:Attach	no	Living weapon never triggers and no equip happens; nothing is attached.
 foundation.loop_decisions.replaced_draw_waits_in_loop	keyword:Dredge	yes	Thug returns to hand and four cards mill.
@@ -558,6 +567,7 @@ foundation.morbid.entry_no_death	event:ZoneChange	weak	Morbid condition blocks; 
 foundation.move_results.exiled_creature_cards	operation:Move to Exile	yes	$first.zone and $second.zone = exile
 foundation.move_results.revealed_hand_count	operation:Reveal	weak	Draw count comes from hand contents; reveal itself is unobserved.
 foundation.move_successors.control	operation:Move to Battlefield	yes	$borrowed.zone = battlefield, untapped, power 2 after return
+foundation.moves53.expensive_taste_mountain_taps_for_red	changes:Visibility	weak	Playing the land exercises play permission. No fact tests visibility before play.
 foundation.moves53.fall_discards_the_nonland_card	operation:DiscardObjects	yes	$bears.zone = B.graveyard
 foundation.moves53.fall_discards_the_nonland_card	operation:RevealFromHand	yes	$bears.zone = B.graveyard: only a revealed card is discarded
 foundation.myriad.multiple_instances	keyword:Myriad	yes	Two token copies in battlefield.objects need myriad.
@@ -609,12 +619,18 @@ foundation.perms53.agenda_turned_up_grants_haste	keyword:HiddenAgenda	yes	B.life
 foundation.perms53.dash_cost_less	changes:KeywordCost	yes	{2}{R} is paid with one red mana
 foundation.perms53.dash_cost_less	keyword:Dash	yes	The dash cost is chosen and paid with one red mana.
 foundation.perms53.flash_turn_creature	changes:SpellTiming	yes	Without flash timing, A cannot cast Grizzly Bears during B's turn.
+foundation.perms53.gift_outlives_its_source	changes:Visibility	weak	The creature can gain haste without a separate check of top card visibility.
+foundation.perms53.lantern_reveals_the_top_of_each_library	changes:Visibility	weak	The shuffle changes the library epoch even if the top cards stay hidden.
+foundation.perms53.offered_exile_cast	changes:Visibility	weak	The attack and subsequent cast do not check who sees the top card.
 foundation.perms53.replicate_granted_source_left	abilities:List	yes	B.life = 14 needs the granted replicate
 foundation.perms53.replicate_granted_source_left	changes:SpellsHaveAbilities	yes	B.life = 14 needs the granted replicate
 foundation.perms53.replicate_printed_and_granted	keyword:Replicate	yes	B.life = 17 needs both copies
 foundation.perms53.ripple_without_a_namesake_casts_nothing	keyword:Ripple	yes	The reveal and the order of the four other cards are asked only by ripple.
 foundation.perms53.suspend_price_creature	action:Suspend	no	The refused attack passes too when the creature was never cast.
 foundation.perms53.suspend_price_without_suspend	action:Suspend	no	Only a card without suspend is refused; no spell is cast for its suspend cost.
+foundation.perms53.timed_top_play_after_an_attack	changes:Visibility	weak	The cast tests permission without checking visibility of the top card.
+foundation.perms53.timed_top_play_of_a_targeted_spell	changes:Visibility	weak	The spell deals damage without a separate test of top card visibility.
+foundation.perms55.gwenom_life_price_across_a_checkpoint	changes:Visibility	weak	The land play and alternate life payment test permissions without checking private visibility.
 foundation.persist.exile	operation:Move to Exile	yes	$subject.zone = exile
 foundation.pilot.combined	changes:TapPowerBonus	yes	Crew 4 is impossible without the bonus.
 foundation.pilot.crew_four	changes:TapPowerBonus	yes	Crewing with one 2-power creature needs the bonus.
@@ -718,8 +734,12 @@ foundation.self_cost_condition.tapped_target	condition:Permanent	yes	Two mana pa
 foundation.self_cost_condition.tapped_target	condition:TargetsMatch	yes	Two mana pay for the spell only when a target matches.
 foundation.sequence_decisions.explore_twice_keeps_the_card	action:Explore	yes	$jade.counter["+1/+1"] = 2 needs both explores.
 foundation.sequences.hand_size_before_draw	operation:BindValue	yes	Two cards drawn into hand need the bound count.
+foundation.sets52.decadent_dragon_expensive_taste	changes:Visibility	weak	Casting the exiled creature tests play permission without checking who can inspect exile.
+foundation.sets52.outrageous_robbery_casts_face_down	changes:Visibility	weak	The creature enters under the caster’s control without a check of private exile visibility.
 foundation.sets53.a_second_mutation_gives_a_larger_bonus	event:Mutates	yes	Without the mutation triggers the other Bear would stay 2/2.
 foundation.sets53.a_second_mutation_gives_a_larger_bonus	keyword:Mutate	yes	Both casts use mutate to merge the Ligers with the host.
+foundation.sets53.colfenors_plans_casts_an_exiled_spell_on_the_next_turn	changes:Visibility	weak	The damage tests casting permission without checking who can inspect the exiled cards.
+foundation.sets53.colfenors_plans_plays_a_land_from_its_exiled_cards	changes:Visibility	weak	Playing the land leaves the other card exiled even without permission to inspect it.
 foundation.sets53.legion_angel_takes_a_legion_angel_from_outside_the_game	operation:Wish	yes	The choice of a card from outside the game exists only with it.
 foundation.sets53.offering_fox_pays_difference	ability:Offering	yes	$patron.zone = battlefield and $fodder.zone = A.graveyard in the end step
 foundation.sets53.offering_needs_colored_difference	ability:Offering	weak	The cast is illegal in the end step without offering too.
