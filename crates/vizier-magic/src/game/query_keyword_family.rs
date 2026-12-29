@@ -98,11 +98,13 @@ impl RulesQuery<'_> {
         let reference = self.as_it_last_was(reference)?;
         let object = self.reference_object(&reference)?;
         // A face-down object has no name, cost or ability of its face
-        // (rule 708.2a).
-        if object
-            .representation
-            .card_like()
-            .is_some_and(|card| card.face.face_down.is_some())
+        // (rule 708.2a). Level up reads effective abilities, including grants
+        // made after the object turned face down.
+        if family != KeywordFamilyFact::LevelUp
+            && object
+                .representation
+                .card_like()
+                .is_some_and(|card| card.face.face_down.is_some())
         {
             return Some(false);
         }
@@ -145,6 +147,18 @@ impl RulesQuery<'_> {
             KeywordFamilyFact::Toxic => self.has_ability(&reference, |ability| {
                 crate::game::damage_toxic::toxic_amount(self.pack, ability) > 0
             }),
+            KeywordFamilyFact::LevelUp => {
+                let mechanic = self
+                    .pack
+                    .catalog()
+                    .registries
+                    .mechanics
+                    .id_for("keyword.level_up");
+                self.has_ability(&reference, |ability| {
+                    ability.kind == vizier_content_magic::AbilityKind::Activated
+                        && Some(ability.mechanic) == mechanic
+                })
+            }
             KeywordFamilyFact::Decayed => self.has_mechanic(&reference, "keyword.decayed"),
             KeywordFamilyFact::Unearth => self.has_mechanic(&reference, "card_flow.unearth"),
             KeywordFamilyFact::Modular => self.has_mechanic(&reference, "keyword.modular.entry"),
@@ -255,5 +269,82 @@ impl RulesQuery<'_> {
                 .filter_map(|ability| self.pack.catalog().ability(*ability))
                 .any(test),
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::game::test_support::{
+        Driver, engine_with_cardpack_and_opening, node_fixture_pack, object_in, play_land,
+    };
+    use crate::state::{ObjectReference, ZoneKind};
+    use crate::{MagicCommand, ManaAbilityActivation};
+    use vizier_core::{MatchId, PlayerId};
+    use vizier_rules::KeywordFamilyFact;
+
+    const STUDENT: &str = "0bc2875b-3a5a-4885-86b9-16ab7330ac10";
+    const THOPTER: &str = "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba";
+    const PLAINS: &str = "bc71ebf6-2056-41f7-be35-b2e5c34afa99";
+    const CARDS: &str = concat!(
+        r#"{"oracle_id":"0bc2875b-3a5a-4885-86b9-16ab7330ac10","name":"Student of Warfare","layout":"leveler","mana_cost":"{W}","type_line":"Creature — Human Knight","oracle_text":"Level up {W} ({W}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 2-6\n3/3\nFirst strike\nLEVEL 7+\n4/4\nDouble strike","power":"1","toughness":"1","keywords":["First strike","Level Up","Double strike"]}"#,
+        "\n",
+        r#"{"oracle_id":"a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba","name":"Ornithopter","layout":"normal","mana_cost":"{0}","type_line":"Artifact Creature — Thopter","oracle_text":"Flying","power":"0","toughness":"2","keywords":["Flying"]}"#,
+        "\n",
+        r#"{"oracle_id":"bc71ebf6-2056-41f7-be35-b2e5c34afa99","name":"Plains","layout":"normal","mana_cost":"","type_line":"Basic Land — Plains","oracle_text":"({T}: Add {W}.)","keywords":[],"produced_mana":["W"]}"#,
+    );
+
+    #[test]
+    fn level_up_query_reads_activated_ability_on_resolved_permanent() {
+        let deck = [STUDENT, THOPTER, PLAINS, PLAINS];
+        let mut engine = engine_with_cardpack_and_opening(
+            MatchId([201; 16]),
+            node_fixture_pack(CARDS),
+            &deck,
+            &deck,
+            deck.len(),
+        );
+        let player = PlayerId(1);
+        let mut driver = Driver::new();
+        driver.enter_main(&mut engine);
+        play_land(&mut engine, &mut driver, player, PLAINS);
+        let thopter = object_in(&engine, Some(player), ZoneKind::Hand, THOPTER);
+        driver.commit(
+            &mut engine,
+            player,
+            MagicCommand::CastSpell { object: thopter },
+        );
+        driver.resolve(&mut engine);
+        let land = object_in(&engine, None, ZoneKind::Battlefield, PLAINS);
+        driver.commit(
+            &mut engine,
+            player,
+            MagicCommand::ActivateManaAbility {
+                activation: ManaAbilityActivation {
+                    source: land,
+                    ability_ordinal: 0,
+                    mana_kind: None,
+                    sacrifice: None,
+                    counters_removed: None,
+                },
+            },
+        );
+        let student = object_in(&engine, Some(player), ZoneKind::Hand, STUDENT);
+        driver.commit(
+            &mut engine,
+            player,
+            MagicCommand::CastSpell { object: student },
+        );
+        driver.resolve(&mut engine);
+        let student = object_in(&engine, None, ZoneKind::Battlefield, STUDENT);
+        let thopter = object_in(&engine, None, ZoneKind::Battlefield, THOPTER);
+        let query = engine.rules_query();
+        assert_eq!(
+            query.keyword_family(&ObjectReference::Live(student), KeywordFamilyFact::LevelUp),
+            Some(true)
+        );
+        assert_eq!(
+            query.keyword_family(&ObjectReference::Live(thopter), KeywordFamilyFact::LevelUp),
+            Some(false)
+        );
     }
 }

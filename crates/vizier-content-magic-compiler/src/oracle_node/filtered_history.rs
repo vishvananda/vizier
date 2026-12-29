@@ -379,6 +379,7 @@ fn emit(
                 target: false,
                 rule_numbers: false,
                 rule_bounds: false,
+                live_permanents: false,
                 attached: false,
             },
             &objects,

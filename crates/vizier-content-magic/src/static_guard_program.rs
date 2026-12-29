@@ -603,9 +603,8 @@ fn settled_predicate(predicate: &ObjectPredicate, reading: Reading) -> bool {
         }
 }
 
-/// A guard reads no ability that a static ability gives. No static ability
-/// gives these keywords, except toxic and decayed, which layer 6 can give a
-/// permanent, and convoke and cascade, which a rule can give a spell.
+/// Classify keyword families for static-guard reads. Level up is an
+/// effective ability, so it is not settled before layer 6.
 const fn settled_family(family: KeywordFamilyFact) -> bool {
     match family {
         KeywordFamilyFact::Flashback
@@ -629,6 +628,22 @@ const fn settled_family(family: KeywordFamilyFact) -> bool {
         | KeywordFamilyFact::Blitz
         | KeywordFamilyFact::Foretell
         | KeywordFamilyFact::Convoke
-        | KeywordFamilyFact::Cascade => false,
+        | KeywordFamilyFact::Cascade
+        | KeywordFamilyFact::LevelUp => false,
+    }
+}
+
+#[cfg(test)]
+mod level_up_tests {
+    use super::{KeywordFamilyFact, ObjectPredicate, Reading, settled_predicate};
+
+    #[test]
+    fn level_up_is_not_settled_before_ability_layer() {
+        let level_up = ObjectPredicate::KeywordFamily(KeywordFamilyFact::LevelUp);
+        for reading in [Reading::Settled, Reading::Counting, Reading::Declaration] {
+            assert!(!settled_predicate(&level_up, reading));
+        }
+        let printed = ObjectPredicate::KeywordFamily(KeywordFamilyFact::Flashback);
+        assert!(settled_predicate(&printed, Reading::Settled));
     }
 }

@@ -308,6 +308,8 @@ pub enum KeywordFamilyFact {
     Convoke,
     /// The spell has cascade, printed or given by a rule (rule 702.85).
     Cascade,
+    /// The object currently has a level up ability (rule 702.87).
+    LevelUp,
 }
 
 impl KeywordFamilyFact {
@@ -336,6 +338,7 @@ impl KeywordFamilyFact {
             Self::DoctorsCompanion => 20,
             Self::Convoke => 21,
             Self::Cascade => 22,
+            Self::LevelUp => 23,
         }
     }
 
@@ -364,6 +367,7 @@ impl KeywordFamilyFact {
             20 => Some(Self::DoctorsCompanion),
             21 => Some(Self::Convoke),
             22 => Some(Self::Cascade),
+            23 => Some(Self::LevelUp),
             _ => None,
         }
     }

@@ -461,3 +461,59 @@ fn controller_count_program_codec_preserves_ir_version_for_admission() {
         assert_eq!(decode_words(&bytes).unwrap(), program);
     }
 }
+
+#[test]
+fn keyword_families_keep_their_tags_and_refuse_unknown_values() {
+    use vizier_rules::KeywordFamilyFact as Family;
+
+    let families = [
+        Family::Flashback,
+        Family::Disturb,
+        Family::Freerunning,
+        Family::Kicker,
+        Family::Mutate,
+        Family::Cycling,
+        Family::Morph,
+        Family::Disguise,
+        Family::Toxic,
+        Family::Decayed,
+        Family::Unearth,
+        Family::Modular,
+        Family::Fading,
+        Family::Exhaust,
+        Family::Embalm,
+        Family::Eternalize,
+        Family::Warp,
+        Family::Blitz,
+        Family::Foretell,
+        Family::DoctorsCompanion,
+        Family::Convoke,
+        Family::Cascade,
+        Family::LevelUp,
+    ];
+    for (index, family) in families.into_iter().enumerate() {
+        let tag = u8::try_from(index + 1).unwrap();
+        assert_eq!(family.tag(), tag);
+        assert_eq!(Family::from_tag(tag), Some(family));
+        let predicate = ObjectPredicate::KeywordFamily(family);
+        let mut encoder: Encoder = Encoder::default();
+        crate::encode_predicate(&mut encoder, &predicate).unwrap();
+        let bytes = encoder.finish();
+        assert_eq!(bytes, [30, tag]);
+        let mut decoder: Decoder = Decoder::new(&bytes).unwrap();
+        assert_eq!(crate::decode_predicate(&mut decoder).unwrap(), predicate);
+        decoder.finish().unwrap();
+    }
+    assert_eq!(Family::from_tag(0), None);
+    assert_eq!(Family::from_tag(255), None);
+    for tag in u8::MIN..=u8::MAX {
+        if Family::from_tag(tag).is_none() {
+            let bytes = [30, tag];
+            let mut decoder: Decoder = Decoder::new(&bytes).unwrap();
+            assert_eq!(
+                crate::decode_predicate(&mut decoder),
+                Err(CodecError::unknown_tag("keyword_family", tag))
+            );
+        }
+    }
+}

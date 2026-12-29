@@ -799,6 +799,7 @@ pub(in crate::oracle_node) fn predicate(
                 target: false,
                 rule_numbers: false,
                 rule_bounds: false,
+                live_permanents: false,
                 attached: false,
             },
             &combined,

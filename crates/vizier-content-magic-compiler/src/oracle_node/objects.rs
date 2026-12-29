@@ -2073,6 +2073,7 @@ pub(super) fn zone_filter(
         source: true,
         names: true,
         card_subtypes: false,
+        live_permanents: true,
         computed: true,
         arrivals: false,
         stack: false,

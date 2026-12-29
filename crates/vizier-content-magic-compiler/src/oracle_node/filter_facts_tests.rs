@@ -419,3 +419,95 @@ fn attachments_are_asked_of_present_candidates() {
     let anything = ir::ObjectFilter::HasAttached(Box::new(ir::ObjectFilter::Any));
     assert!(lowered(performed(), &anything).is_none());
 }
+
+#[test]
+fn level_up_family_requires_live_battlefield_permanents() {
+    let level_up = family(ir::KeywordFamily::LevelUp);
+    let live = Reads {
+        live_permanents: true,
+        ..performed()
+    };
+    assert_eq!(
+        lowered(live, &level_up).expect("live permanent").predicate,
+        Some(ObjectPredicate::KeywordFamily(KeywordFamilyFact::LevelUp))
+    );
+    assert!(lowered(cards(), &level_up).is_none());
+    assert!(lowered(performed(), &level_up).is_none());
+    assert!(
+        lowered(
+            Reads {
+                stack: true,
+                ..Reads::default()
+            },
+            &level_up
+        )
+        .is_none()
+    );
+}
+
+#[test]
+fn venerated_teacher_lowers_the_v248_battlefield_filter() {
+    use super::bindings::Bindings;
+    use super::objects;
+    use vizier_rules::Operation;
+
+    fn contains(operations: &[Operation], predicate: &ObjectPredicate) -> bool {
+        operations.iter().any(|operation| {
+            matches!(operation, Operation::SelectMatching { predicate: found, .. } if found == predicate)
+                || vizier_rules::register_flow::blocks(operation).into_iter().any(|block| contains(block, predicate))
+        })
+    }
+
+    // This is the filter of the v248 production in the supplied grammar audit.
+    let filter: ir::ObjectFilter = serde_json::from_value(serde_json::json!({
+        "kind": "AllOf", "args": [
+            {"kind": "CardType", "args": "Creature"},
+            {"kind": "HasKeywordFamily", "args": "LevelUp"},
+            {"kind": "ControlledBy", "args": {"kind": "One", "args": {"kind": "AbilityController"}}}
+        ]
+    }))
+    .unwrap();
+    let mut scope = Scope {
+        bindings: Bindings::with_source(),
+        ..Scope::default()
+    };
+    let expected = objects::zone_filter(
+        &mut Lowering::default(),
+        &mut scope,
+        &ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        &ir::ObjectKind::Permanent,
+        &filter,
+    )
+    .expect("v248 battlefield filter");
+    let creature = vizier_content_magic::RegionCardType::Permanent(
+        vizier_content_magic::PermanentType::Creature,
+    )
+    .runtime_bit();
+    assert_eq!(
+        expected.predicate,
+        Some(ObjectPredicate::All(vec![
+            ObjectPredicate::CardTypes(creature),
+            ObjectPredicate::KeywordFamily(KeywordFamilyFact::LevelUp),
+            ObjectPredicate::ControlledBy(0),
+        ]))
+    );
+    assert_eq!(expected.inputs, [Input::Controller]);
+
+    let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+        "oracle_id": "be118a2d-a27e-4174-86db-d9a2d304da2f",
+        "name": "Venerated Teacher", "layout": "normal", "mana_cost": "{2}{U}",
+        "type_line": "Creature — Human Wizard", "power": "2", "toughness": "2",
+        "oracle_text": "When this creature enters, put two level counters on each creature you control with level up.",
+        "keywords": []
+    })).unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let (path, card) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(path, super::CompilePath::Node, "{card:?}");
+    let card = card.unwrap();
+    assert_eq!(card.abilities.len(), 1);
+    assert!(contains(
+        &card.abilities[0].program.operations,
+        expected.predicate.as_ref().unwrap()
+    ));
+}

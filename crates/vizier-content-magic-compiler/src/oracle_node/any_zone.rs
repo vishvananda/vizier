@@ -91,6 +91,7 @@ fn lower_owned(
         target: false,
         rule_numbers: false,
         rule_bounds: false,
+        live_permanents: false,
         attached: false,
     };
     let lowered_filter = lowering.field("filter", |lowering| {

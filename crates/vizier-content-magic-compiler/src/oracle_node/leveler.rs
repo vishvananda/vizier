@@ -93,6 +93,7 @@ pub(super) fn lower(
     })?;
     let mut first = group::part(activation, PartRole::Printed);
     first.syntax_form = Some("keyword.level_up");
+    first.mechanic_id = Some("keyword.level_up");
     Ok(NodeAbility::Group(Box::new(NodeGroup {
         kind: GroupKind::Leveler,
         keyword: "",

@@ -69,3 +69,63 @@ pub(crate) fn bands_preserve_other_ability_owners_and_reject_near_misses() {
     }
     assert_eq!(symbol("LEVEL 5–9"), Some((5, Some(9))));
 }
+
+#[test]
+fn printed_level_up_activation_has_the_keyword_mechanic() {
+    let rules = crate::default_ruleset().unwrap();
+    let compile = |name: &str,
+                   layout: &str,
+                   type_line: &str,
+                   power: &str,
+                   toughness: &str,
+                   text: &str,
+                   keywords: serde_json::Value| {
+        let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+            "oracle_id": "00000000-0000-4000-8000-000000000712", "name": name,
+            "layout": layout, "type_line": type_line, "mana_cost": "{W}",
+            "oracle_text": text, "power": power, "toughness": toughness, "keywords": keywords
+        }))
+        .unwrap();
+        let (path, card) = crate::OracleGrammarCompiler::shared()
+            .unwrap()
+            .compile_with_path(&source, &rules);
+        assert_eq!(path, crate::oracle_node::CompilePath::Node, "{card:?}");
+        card.unwrap()
+    };
+    let student = compile(
+        "Student of Warfare",
+        "leveler",
+        "Creature — Human Knight",
+        "1",
+        "1",
+        "Level up {W}\nLEVEL 2-6\n3/3\nFirst strike\nLEVEL 7+\n4/4\nDouble strike",
+        serde_json::json!(["Level Up", "First strike", "Double strike"]),
+    );
+    let activation = &student.abilities[0];
+    assert!(activation.spec.activation.is_some());
+    assert_eq!(activation.mechanic_id, "keyword.level_up");
+    assert_eq!(activation.syntax_form, "keyword.level_up");
+    assert!(
+        student
+            .abilities
+            .iter()
+            .skip(1)
+            .all(|ability| ability.mechanic_id != "keyword.level_up")
+    );
+
+    let ordinary = compile(
+        "Birds of Paradise",
+        "normal",
+        "Creature — Bird",
+        "0",
+        "1",
+        "Flying\n{T}: Add one mana of any color.",
+        serde_json::json!(["Flying"]),
+    );
+    assert!(
+        ordinary
+            .abilities
+            .iter()
+            .all(|ability| ability.mechanic_id != "keyword.level_up")
+    );
+}

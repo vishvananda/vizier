@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ROE.venerated-teacher-no-levelers";
+case = "Venerated Teacher resolves its entry ability with no controlled level-up creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE"];
+covers = ["121.3", "603.2", "702.87a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "be118a2d-a27e-4174-86db-d9a2d304da2f" as $teacher { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "eb4e6d97-f5df-4290-b193-912f44f43a67" as $opposing { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $teacher;
+}

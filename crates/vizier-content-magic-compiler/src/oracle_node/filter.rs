@@ -383,6 +383,8 @@ pub struct Reads {
     pub names: bool,
     /// A card in a graveyard can also have an instant or sorcery subtype.
     pub card_subtypes: bool,
+    /// The candidates are live battlefield permanents.
+    pub live_permanents: bool,
     /// The caller performs the predicate in the program that its scope
     /// emits, so a comparison bound that the program computes can be an
     /// input.

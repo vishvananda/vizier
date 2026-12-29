@@ -29,6 +29,12 @@ pub(super) fn family(
         K::Freerunning => KeywordFamilyFact::Freerunning,
         K::Kicker => KeywordFamilyFact::Kicker,
         K::Mutate => KeywordFamilyFact::Mutate,
+        K::LevelUp => {
+            if inputs.reads.live_permanents {
+                return Ok(ObjectPredicate::KeywordFamily(KeywordFamilyFact::LevelUp));
+            }
+            return refuse(NodeCapability::Engine("level up on a live permanent"));
+        }
         K::Cycling => return Ok(ObjectPredicate::KeywordFamily(KeywordFamilyFact::Cycling)),
         K::Morph => return Ok(ObjectPredicate::KeywordFamily(KeywordFamilyFact::Morph)),
         K::Disguise => return Ok(ObjectPredicate::KeywordFamily(KeywordFamilyFact::Disguise)),
@@ -86,7 +92,6 @@ pub(super) fn family(
         | K::Soulbond
         | K::Awaken
         | K::Rampage
-        | K::LevelUp
         | K::Madness
         | K::StartYourEngines
         | K::Partner
