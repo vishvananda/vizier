@@ -1638,3 +1638,12 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **"Untap no more than two":** one line for each permanent, `B choose for $created_emblem_1 choice 0 = $land;`.
 - **Votes:** `A choose for $card choice 0 = 1;` for the first word, `= 2;` for the second, each player in turn order.
 - **An unneeded artifact in the state can hide a fault of the player view.** Leave out every card that the case does not need.
+- **A mana source that sacrifices another permanent, during a payment:** `A payment activate $altar sacrificing $bears;`, with `producing red` for a choice of color. It works for a spell and for an attack or block tax; for an ability, use the source before.
+- **An attack tax by hand:** `A attack [$x] at B hold;`, then the `A payment ...` lines. After it `B block [];` is needed.
+- **Assist:** `A payment assist B;`, the sources of B, `B payment contribute 2;`, `A payment auto;`.
+- **Cavern of Souls and other lands that choose a type:** `A play $land;`, `A choose for $land choice 0 = "Bear";`.
+- **Turning up a manifested card without morph:** `A activate $card ability printed 1;`, whatever abilities are printed on it.
+- **Illusionary Mask:** `choosing { variable x = 5; }`, a pair of passes, `A choose for $mask choice 0 = $card;`, a pair of passes.
+- **Morph costs with cards:** `choosing { return = [$i1, $i2]; }` (*Fathom Seer*), `discard = $card;` (*Putrid Raptor*).
+- **Two triggers from Panharmonicon and the like:** `A choose for $source choice 0 = ordered [1, 2];`, then the targets, one line each.
+- **A Room:** cast the left half with `mode_group 1 = [mode 1];`, unlock the other door with the ability number after the printed ones.
