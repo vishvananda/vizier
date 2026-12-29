@@ -47,10 +47,24 @@ pub(super) fn lower(
     let first_instruction = scope.emitter.body_is_empty();
     // "The exiled card" and "that card" name what another instruction or
     // ability holds. Each card that it holds is copied (rule 607.3).
+    let attacking_card = attacking_exiled_card(scope, players, token, entry, object);
+    // Do not fall back to a sole-object query for this move: that would
+    // bypass the bound on attacking creations or read an earlier incarnation.
+    if entry.attacking
+        && !attacking_card
+        && matches!(object, ir::ObjectRef::Result { result, .. }
+            if scope.transition_producers.contains(&result.0))
+    {
+        return Err(lowering.refuse(
+            "ObjectRef",
+            object,
+            NodeCapability::Engine("attacking copy of this exiled result"),
+        ));
+    }
     let held = matches!(
         object,
         ir::ObjectRef::Query { .. } | ir::ObjectRef::Result { .. } | ir::ObjectRef::Earlier { .. }
-    ) && !entry.attacking;
+    ) && (!entry.attacking || attacking_card);
     // An object that a cost took is gone, so the copy reads it as it last
     // was. A target value of it would name nothing (rule 608.2h).
     let paid = super::super::payment_input::object(scope, object);
@@ -64,7 +78,15 @@ pub(super) fn lower(
             }
             objects::Objects::One(card) => Ok(Copied::Object(card)),
             objects::Objects::Set(set, _) => {
-                return each_of(lowering, scope, players, token, entry, set, exceptions);
+                return each_of(
+                    lowering,
+                    scope,
+                    players,
+                    token,
+                    entry,
+                    (set, attacking_card),
+                    exceptions,
+                );
             }
         }
     } else {
@@ -164,6 +186,29 @@ pub(super) fn lower(
     Ok(())
 }
 
+/// An announced card has one successor, unlike a permanent that can split.
+/// `transition_producers` is set only by the face-up exile owner. The pending
+/// move's target must be the announced card, not a selection or a permanent.
+fn attacking_exiled_card(
+    scope: &Scope,
+    players: &ir::PlayerSet,
+    token: &ir::TokenSpec,
+    entry: Entry,
+    object: &ir::ObjectRef,
+) -> bool {
+    entry.attacking
+        && matches!(token.amount, ir::Expr::Constant(1))
+        && matches!(
+            players,
+            ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+        )
+        && matches!(object, ir::ObjectRef::Result {
+            result, index: 0, phase: ir::ObjectPhase::After
+        } if scope.transition_producers.contains(&result.0)
+            && scope.emitter.pending_move_subject(result.0)
+                .is_some_and(|target| scope.bindings.card_targets.contains(&target)))
+}
+
 fn copied_register(scope: &mut Scope, copied: Copied) -> Register {
     match copied {
         Copied::Object(object) => object,
@@ -252,7 +297,15 @@ pub(super) fn of_set(
         },
         Members::Chosen => chosen(lowering, scope, players, objects),
     })?;
-    each_of(lowering, scope, players, token, entry, set.0, exceptions)
+    each_of(
+        lowering,
+        scope,
+        players,
+        token,
+        entry,
+        (set.0, false),
+        exceptions,
+    )
 }
 
 /// The creations over a set that is already in a register.
@@ -262,9 +315,10 @@ fn each_of(
     players: &ir::PlayerSet,
     token: &ir::TokenSpec,
     entry: Entry,
-    set: Register,
+    source: (Register, bool),
     exceptions: &[ir::CopyException],
 ) -> Lowered<()> {
+    let (set, retain_creation) = source;
     let mut spec = crate::compiler_token_copy::creature_copy_token();
     let links = lowering.field("exceptions", |lowering| {
         apply_exceptions(lowering, &mut spec, exceptions)
@@ -300,6 +354,9 @@ fn each_of(
         |scope, player| {
             let mut inputs = vec![set, definition, player, count];
             inputs.extend_from_slice(&flags);
+            if retain_creation {
+                super::created::record(scope, &inputs);
+            }
             scope.emitter.push(Operation::ProposeEvent {
                 kind: ProposalKind::CreateTokenCopy,
                 inputs,
@@ -880,3 +937,7 @@ fn creature_types(
         .map(str::to_owned)
         .gather())
 }
+
+#[cfg(test)]
+#[path = "copy_exiled_attacker_tests.rs"]
+mod exiled_attacker_tests;

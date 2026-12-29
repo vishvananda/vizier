@@ -230,3 +230,6 @@ mod revelation;
 
 #[path = "printed_recipient_roots/immolation.rs"]
 mod immolation;
+
+#[path = "printed_recipient_roots/created_tokens.rs"]
+mod created_tokens;
