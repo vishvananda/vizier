@@ -1,15 +1,30 @@
 {
-  "schema": 2,
-  "name": "Abaddon the Despoiler",
-  "oracle_id": "8dedb9a7-0afa-4dff-b124-2344c170f11a",
   "collector_numbers": [
     "2",
     "171",
     "178",
     "319"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.distinct_values.an_opponent_lost_life_last_turn"
+  ],
+  "import_status": "compiled",
+  "name": "Abaddon the Despoiler",
+  "oracle_id": "8dedb9a7-0afa-4dff-b124-2344c170f11a",
+  "schema": 2,
+  "set_cases": [
+    "set.40K.abaddon-the-despoiler-above-threshold",
+    "set.40K.abaddon-the-despoiler-accumulated-loss",
+    "set.40K.abaddon-the-despoiler-below-threshold",
+    "set.40K.abaddon-the-despoiler-exact-hand-cascade",
+    "set.40K.abaddon-the-despoiler-graveyard-cast",
+    "set.40K.abaddon-the-despoiler-no-loss",
+    "set.40K.abaddon-the-despoiler-opponent-turn",
+    "set.40K.abaddon-the-despoiler-other-caster",
+    "set.40K.abaddon-the-despoiler-own-life",
+    "set.40K.abaddon-the-despoiler-previous-turn",
+    "set.40K.abaddon-the-despoiler-trample"
+  ],
+  "verification_status": "verified"
 }
