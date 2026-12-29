@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w87.teferi_and_the_adventure_of_a_creature_card";
+case = "Teferi, Mage of Zhalfir gives no flash to Fertile Footsteps, a sorcery, and A cannot cast it in the turn of B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["715.3a", "601.3e"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "2b6cbd55-5adc-4a34-ac45-8531705a7ee1" as $teferi { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "22c75ad5-237c-4dbd-bbc4-3058a3db408f" as $giant { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $giant hold choosing { mode_group 1 = [mode 2]; };
+}

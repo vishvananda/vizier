@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w87.citadel_beside_future_sight";
+case = "A casts Grizzly Bears for two life with Bolas's Citadel beside Future Sight";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["601.2b", "118.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "2bd111bb-ce02-414c-b5b7-e0e037d8d96b" as $citadel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "93a0e938-b916-47ec-9803-369e885e253c" as $sight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = library; }
+}
+
+actions {
+  A cast $bears hold;
+}

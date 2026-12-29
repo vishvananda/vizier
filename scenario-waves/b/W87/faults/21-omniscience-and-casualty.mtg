@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w87.omniscience_and_casualty";
+case = "A casts Dig Up the Body with Omniscience without paying its mana cost and sacrifices Hill Giant for casualty";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["118.8", "702.153a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "730e39e6-c61d-48b5-8827-bfd952bf1be7" as $omniscience { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "144e3d90-8ed8-4c21-941d-fc59cec042a2" as $dig { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $dig hold choosing { mode_group 1 = [mode 701600]; mode_group 2 = [mode 2]; sacrifice = $giant; };
+}

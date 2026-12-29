@@ -1,0 +1,22 @@
+compliance = 5;
+id = "fault.w87.own_escape_beside_another_permission";
+case = "Lurrus of the Dream-Den lets A cast Kroxa, Titan of Death's Hunger from the graveyard for its mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["601.2b", "702.138a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "3bc757c1-3adb-4321-8832-8e1cc9e687f7" as $lurrus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2cb1c213-b3f2-4433-8f89-6a3b4c3d2795" as $kroxa { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $kroxa hold;
+}

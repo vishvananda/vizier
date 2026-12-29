@@ -1,0 +1,22 @@
+compliance = 5;
+id = "fault.w87.muldrotha_and_a_card_with_x";
+case = "Muldrotha, the Gravetide lets A cast Walking Ballista with X = 1 as the artifact spell from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["601.2b", "107.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "e4625704-1d52-44e4-804f-2f45644d76ac" as $muldrotha { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4b515bb0-f275-4400-8032-3173b799ab40" as $ballista { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $ballista choosing { mode_group 1 = [mode 701700]; variable x = 1; };
+}

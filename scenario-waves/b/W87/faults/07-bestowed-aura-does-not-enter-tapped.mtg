@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w87.bestowed_aura_does_not_enter_tapped";
+case = "Boon Satyr is cast with bestow and enters untapped beside Kismet of B, because it is an Aura and no creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.103b", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aedcd2fb-813a-4915-b7b9-ac7479863462" as $aura { owner = A; zone = hand; }
+  card oracle "81fdd1c4-d43b-4f8b-8712-7c2bf45a3e0b" as $kismet { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+}

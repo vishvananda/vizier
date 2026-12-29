@@ -1,0 +1,22 @@
+compliance = 5;
+id = "fault.w87.front_face_of_a_disturb_card_from_the_graveyard";
+case = "Lurrus of the Dream-Den lets A cast Lantern Bearer, the front face of a card with disturb, from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["712.8a", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "3bc757c1-3adb-4321-8832-8e1cc9e687f7" as $lurrus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "67a025eb-6e65-435c-becb-b51085175292" as $bearer { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $bearer;
+}
