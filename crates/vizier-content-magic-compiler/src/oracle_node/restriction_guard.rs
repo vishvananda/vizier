@@ -471,6 +471,7 @@ fn cost_place(modifier: StaticCostModifier<'_>, exact: bool) -> Result<Place, &'
         | C::FilteredSpellReduction { .. }
         | C::SpellSubtypeReduction { .. }
         | C::SpellChosenCardTypeReduction { .. }
+        | C::SpellGraveyardNameReduction { .. }
         | C::FilteredSpellAdjustment { .. }
         | C::ActivationAdjustment { .. }
         | C::SpellColored { .. } => on_ability(exact),

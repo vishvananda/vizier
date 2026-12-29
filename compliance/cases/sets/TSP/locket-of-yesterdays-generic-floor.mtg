@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TSP.locket-of-yesterdays-generic-floor";
+case = "Extra matching cards cannot reduce the generic portion below zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Locket of Yesterdays", "spell-cost-reduction"];
+covers = ["601.2f", "601.2h", "601.2b"];
+
+state {
+  mana A = { blue: 1 };
+  card oracle "bfbfa8c1-5b03-40bb-8a4c-aedb768cb023" as $locket { owner = A; controller = A; zone = battlefield; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $spell { owner = A; zone = hand; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $match1 { owner = A; zone = graveyard; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $match2 { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $spell;
+}

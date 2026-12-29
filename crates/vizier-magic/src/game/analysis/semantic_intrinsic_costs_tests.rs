@@ -145,3 +145,9 @@ fn check_printed_reduction(oracle_text: &str) {
             .is_none()
     );
 }
+
+#[test]
+fn graveyard_name_reduction_is_an_external_source() {
+    let program = vizier_content_magic::spell_graveyard_name_reduction_program(1);
+    assert!(printed_self_adjustment(&program).is_none());
+}

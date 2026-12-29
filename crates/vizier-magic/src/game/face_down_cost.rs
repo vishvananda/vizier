@@ -205,7 +205,8 @@ fn matched(
         // The spell has no color, subtype or target, is no instant or sorcery
         // and has no mana cost or text of its card. The other changes are of
         // abilities and of turning a permanent face up.
-        StaticCostModifier::Spell { .. }
+        StaticCostModifier::SpellGraveyardNameReduction { .. }
+        | StaticCostModifier::Spell { .. }
         | StaticCostModifier::SpellColored { .. }
         | StaticCostModifier::InstantSorcerySpellReduction { .. }
         | StaticCostModifier::SpellSubtypeReduction { .. }

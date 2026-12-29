@@ -888,3 +888,81 @@ fn provisional_odd_source_damage_rule_is_distinct_and_rejects_unknown_tag() {
     assert_eq!(RestrictionKind::from_tag(u8::MAX), None);
     assert!(kind.inputs().is_empty());
 }
+
+#[test]
+fn graveyard_name_cost_reduction_has_its_own_typed_restriction() {
+    use crate::{Capability, NativeRegistry, Operation, Program, ProgramKind, Register, ValueType};
+    let kind = RestrictionKind::SpellCostReductionPerGraveyardName;
+    assert_eq!(kind.tag(), 251);
+    assert_eq!(RestrictionKind::from_tag(251), Some(kind));
+    assert_eq!(RestrictionKind::from_tag(255), None);
+    assert_eq!(
+        RestrictionKind::from_tag(147),
+        Some(RestrictionKind::SpellCostReductionForChosenCardType)
+    );
+    assert_eq!(
+        RestrictionKind::from_tag(249),
+        Some(RestrictionKind::SelfSpellCostIncreaseIfTargetMatches)
+    );
+    assert_eq!(
+        RestrictionKind::from_tag(252),
+        Some(RestrictionKind::CommanderSpellCostReductionPerCast)
+    );
+    assert_eq!(kind.inputs(), &[ValueType::Int]);
+    assert_eq!(
+        kind.required_capability(),
+        Some(Capability::CostCalculation)
+    );
+
+    let amount = Register::new(0, ValueType::Int);
+    let program = Program {
+        version: crate::IR_VERSION,
+        continuation_version: crate::CONTINUATION_VERSION,
+        kind: ProgramKind::ContinuousContribution,
+        parameters: Vec::new(),
+        captures: Vec::new(),
+        required_capabilities: [Capability::CostCalculation].into(),
+        operations: vec![
+            Operation::ConstInt {
+                out: amount,
+                value: 1,
+            },
+            Operation::EmitRestriction {
+                kind,
+                inputs: vec![amount],
+            },
+            Operation::Return,
+        ],
+    };
+    let registry = NativeRegistry::default();
+    assert!(crate::verify(&program, &registry).is_ok());
+    let mut missing_capability = program.clone();
+    missing_capability.required_capabilities.clear();
+    assert!(crate::verify(&missing_capability, &registry).is_err());
+    let mut wrong_kind = program.clone();
+    wrong_kind.kind = ProgramKind::Resolution;
+    assert!(crate::verify(&wrong_kind, &registry).is_err());
+    let mut missing_operand = program.clone();
+    missing_operand.operations[1] = Operation::EmitRestriction {
+        kind,
+        inputs: vec![],
+    };
+    assert!(crate::verify(&missing_operand, &registry).is_err());
+    let mut extra_operand = program.clone();
+    extra_operand.operations[1] = Operation::EmitRestriction {
+        kind,
+        inputs: vec![amount, amount],
+    };
+    assert!(crate::verify(&extra_operand, &registry).is_err());
+    let mut wrong_type = program;
+    let boolean = Register::new(0, ValueType::Bool);
+    wrong_type.operations[0] = Operation::ConstBool {
+        out: boolean,
+        value: true,
+    };
+    wrong_type.operations[1] = Operation::EmitRestriction {
+        kind,
+        inputs: vec![boolean],
+    };
+    assert!(crate::verify(&wrong_type, &registry).is_err());
+}

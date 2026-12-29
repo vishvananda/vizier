@@ -413,19 +413,33 @@ impl MagicEngine {
         let (InFlightSubject::Cast(object) | InFlightSubject::CastBack(object)) = subject else {
             return None;
         };
-        if self.stack_objects().is_empty() && self.in_flight.is_none() {
-            return self.controller(object).or_else(|| self.priority_holder());
-        }
+        // Explicit casting contexts name the spell's caster even where a
+        // different player controls the decision. A split-face preview uses
+        // a cursor with its candidate face and caster.
         super::cascade::cast_controller(self, object)
             .or_else(|| super::delayed_free_cast::casting_player(self, subject))
+            .or_else(|| {
+                super::controlled_play::instruction_context(self, object)
+                    .map(|context| context.player)
+            })
             .or_else(|| {
                 self.in_flight
                     .as_ref()
                     .filter(|action| action.subject == subject)
                     .map(|action| action.meta.player)
             })
-            .or_else(|| self.controller(object))
-            .or_else(|| self.priority_holder())
+            .or_else(|| {
+                let state = self.state.objects().get(object)?;
+                if matches!(state.role, ObjectRole::Spell(_)) {
+                    self.controller(object)
+                } else if self.in_flight.is_none() {
+                    // A priority offer belongs to the player with priority;
+                    // a card's old-zone controller is not its caster.
+                    self.priority_holder()
+                } else {
+                    None
+                }
+            })
     }
 
     pub(super) fn apply_static_cost_modifiers_from_sources(
@@ -755,6 +769,15 @@ impl MagicEngine {
         source: ObjectId,
         subject: InFlightSubject,
     ) -> Option<StaticGenericCostModification> {
+        if let StaticCostModifier::SpellGraveyardNameReduction { generic } = modifier {
+            let (InFlightSubject::Cast(spell) | InFlightSubject::CastBack(spell)) = subject else {
+                return None;
+            };
+            return Some(StaticGenericCostModification::Reduce {
+                amount: self.graveyard_name_reduction(subject, spell, caster?, generic)?,
+                minimum_total_mana: 0,
+            });
+        }
         if modifier == StaticCostModifier::CommanderSpellReductionPerCast {
             return Some(StaticGenericCostModification::Reduce {
                 amount: super::commander_cast::casts(self, subject.object_opt()?)?,
@@ -787,6 +810,60 @@ impl MagicEngine {
             );
         }
         Some(cost_modification(modifier))
+    }
+
+    /// Count each matching graveyard card once. A preview can price a card
+    /// before the zone move, but the card being cast is already on the stack
+    /// for purposes of determining the cost (rule 601.2a).
+    fn graveyard_name_reduction(
+        &self,
+        subject: InFlightSubject,
+        spell: ObjectId,
+        caster: PlayerId,
+        generic: u32,
+    ) -> Option<u32> {
+        let query = self.rules_query();
+        let chosen = super::cost_spell_filter::chosen_face(self, subject, spell);
+        let state = self.state.objects().get(spell)?;
+        let names = if let Some(face) = chosen {
+            let definition = self.card_definition(spell)?;
+            if self.pack.fused_face(definition) == Some(face) {
+                let halves = self.pack.split_halves(definition)?;
+                [
+                    Some(self.pack.catalog().face(halves[0])?.name),
+                    Some(self.pack.catalog().face(halves[1])?.name),
+                ]
+            } else {
+                [Some(self.pack.catalog().face(face)?.name), None]
+            }
+        } else {
+            // Before a split face is selected, its two names are not the
+            // name of either individual spell. Do not quote a guessed price.
+            if matches!(state.role, ObjectRole::ZoneCard)
+                && self
+                    .card_definition(spell)
+                    .is_some_and(|id| self.pack.split_halves(id).is_some())
+            {
+                return None;
+            }
+            query.object_card_names(&ObjectReference::Live(spell))?
+        };
+        let location = self.location(crate::state::ZoneKind::Graveyard, Some(caster));
+        let mut count = 0_u32;
+        for object in self.objects_in(location).iter().copied() {
+            if object == spell {
+                continue;
+            }
+            let card = self.state.objects().get(object)?;
+            if !matches!(card.role, ObjectRole::ZoneCard) {
+                continue;
+            }
+            let other = query.object_card_names(&ObjectReference::Live(object))?;
+            if shares_name(&names, &other) {
+                count = count.saturating_add(1);
+            }
+        }
+        Some(generic.saturating_mul(count))
     }
 
     /// What the objects of a counted additional cost take off the total cost
@@ -1292,6 +1369,10 @@ impl MagicEngine {
                 .is_some_and(|caster| self.controller(modifier_source) == Some(caster)),
             (
                 InFlightSubject::Cast(_) | InFlightSubject::CastBack(_),
+                StaticCostModifier::SpellGraveyardNameReduction { .. },
+            ) => caster.is_some_and(|caster| self.controller(modifier_source) == Some(caster)),
+            (
+                InFlightSubject::Cast(_) | InFlightSubject::CastBack(_),
                 StaticCostModifier::SpellTargetReduction { .. },
             ) => choices
                 .selected
@@ -1541,12 +1622,20 @@ const fn cost_modification(modifier: StaticCostModifier<'_>) -> StaticGenericCos
             }
         }
         StaticCostModifier::SelfSpellReductionByCount { .. }
+        | StaticCostModifier::SpellGraveyardNameReduction { .. }
         | StaticCostModifier::SpellSacrificeSwampPerBlackManaSymbol
         | StaticCostModifier::ActivatedAbilitySacrificeSwampPerBlackManaSymbol
         | StaticCostModifier::CommanderSpellReductionPerCast => {
             unreachable!()
         }
     }
+}
+
+/// Compare name sets, counting a multinamed card only once.
+fn shares_name<T: Eq>(left: &[Option<T>; 2], right: &[Option<T>; 2]) -> bool {
+    left.iter()
+        .flatten()
+        .any(|name| right.iter().flatten().any(|other| name == other))
 }
 
 const fn runtime_color(color: vizier_content_magic::ManaColor) -> Color {
@@ -1642,5 +1731,186 @@ mod tests {
             requirements,
             vec![ManaRequirement::Colored(Color::Blue, GameInt::new(1))]
         );
+    }
+}
+
+#[cfg(test)]
+mod graveyard_name_tests {
+    use super::*;
+    use crate::state::ZoneKind;
+    use crate::{CardPack, PuzzleCard, PuzzleSetup};
+    use vizier_core::MatchId;
+
+    #[test]
+    fn shared_names_require_a_real_common_name() {
+        assert!(shares_name(&[Some(1), Some(2)], &[Some(2), Some(1)]));
+        assert!(shares_name(&[Some(1), None], &[Some(1), Some(2)]));
+        assert!(!shares_name(&[Some(1), None], &[Some(2), None]));
+        assert!(!shares_name::<u8>(&[None, None], &[None, None]));
+    }
+
+    #[test]
+    fn count_uses_only_other_cards_in_casters_graveyard() {
+        let source = [
+            serde_json::json!({"oracle_id":"00000000-0000-4000-8000-000000008601", "name":"Name Probe", "layout":"normal", "type_line":"Sorcery", "mana_cost":"{3}{U}", "oracle_text":"Draw a card."}),
+            serde_json::json!({"oracle_id":"00000000-0000-4000-8000-000000008602", "name":"Different Probe", "layout":"normal", "type_line":"Sorcery", "mana_cost":"{1}", "oracle_text":"Draw a card."}),
+        ].iter().map(ToString::to_string).collect::<Vec<_>>().join("\n");
+        let pack = CardPack::from_json_lines(&source).unwrap();
+        let name = pack.id_for_name("Name Probe").unwrap();
+        let other = pack.id_for_name("Different Probe").unwrap();
+        let cards = [
+            (name, ZoneKind::Graveyard, PlayerId(1)),
+            (name, ZoneKind::Graveyard, PlayerId(1)),
+            (name, ZoneKind::Graveyard, PlayerId(2)),
+            (name, ZoneKind::Hand, PlayerId(1)),
+            (other, ZoneKind::Graveyard, PlayerId(1)),
+        ]
+        .into_iter()
+        .map(|(definition, zone, owner)| PuzzleCard {
+            definition,
+            owner,
+            zone,
+            tapped: false,
+            plus_one_counters: 0,
+            attached_to: None,
+        })
+        .collect();
+        let engine = MagicEngine::new_puzzle(
+            MatchId([86; 16]),
+            [86; 32],
+            pack,
+            &PuzzleSetup {
+                life: [20, 20],
+                cards,
+            },
+        )
+        .unwrap();
+        let graveyard = engine.objects_in(engine.location(ZoneKind::Graveyard, Some(PlayerId(1))));
+        let spell = graveyard
+            .iter()
+            .copied()
+            .find(|id| engine.card_definition(*id) == Some(name))
+            .unwrap();
+        assert_eq!(
+            engine.graveyard_name_reduction(InFlightSubject::Cast(spell), spell, PlayerId(1), 2),
+            Some(2)
+        );
+        assert_eq!(
+            engine.graveyard_name_reduction(InFlightSubject::Cast(spell), spell, PlayerId(2), 2),
+            Some(2)
+        );
+    }
+    #[test]
+    fn separate_sources_reduce_only_generic_mana_for_their_controller() {
+        let source = [
+            serde_json::json!({"oracle_id":"bfbfa8c1-5b03-40bb-8a4c-aedb768cb023", "name":"Locket of Yesterdays", "layout":"normal", "type_line":"Artifact", "mana_cost":"{1}", "oracle_text":"Spells you cast cost {1} less to cast for each card with the same name as that spell in your graveyard."}),
+            serde_json::json!({"oracle_id":"00000000-0000-4000-8000-000000008601", "name":"Name Probe", "layout":"normal", "type_line":"Sorcery", "mana_cost":"{3}{U}", "oracle_text":"Draw a card."}),
+        ].iter().map(ToString::to_string).collect::<Vec<_>>().join("\n");
+        let pack = CardPack::from_json_lines(&source).unwrap();
+        let locket = pack.id_for_name("Locket of Yesterdays").unwrap();
+        let name = pack.id_for_name("Name Probe").unwrap();
+        let cards = [
+            (locket, ZoneKind::Battlefield, PlayerId(1)),
+            (locket, ZoneKind::Battlefield, PlayerId(1)),
+            (locket, ZoneKind::Battlefield, PlayerId(2)),
+            (name, ZoneKind::Hand, PlayerId(1)),
+            (name, ZoneKind::Graveyard, PlayerId(1)),
+            (name, ZoneKind::Graveyard, PlayerId(2)),
+        ]
+        .into_iter()
+        .map(|(definition, zone, owner)| PuzzleCard {
+            definition,
+            owner,
+            zone,
+            tapped: false,
+            plus_one_counters: 0,
+            attached_to: None,
+        })
+        .collect();
+        let engine = MagicEngine::new_puzzle(
+            MatchId([87; 16]),
+            [87; 32],
+            pack,
+            &PuzzleSetup {
+                life: [20, 20],
+                cards,
+            },
+        )
+        .unwrap();
+        let spell = engine.objects_in(engine.location(ZoneKind::Hand, Some(PlayerId(1))))[0];
+        let sources = engine.objects_in(engine.location(ZoneKind::Battlefield, None));
+        let mut requirements = vec![
+            ManaRequirement::Generic(GameInt::new(3)),
+            ManaRequirement::Colored(Color::Blue, GameInt::new(1)),
+        ];
+        let applied = engine
+            .apply_static_cost_modifiers_from_sources(
+                InFlightSubject::Cast(spell),
+                &StackChoices::default(),
+                &mut requirements,
+                sources,
+                Some(PlayerId(1)),
+            )
+            .unwrap();
+        assert_eq!(
+            requirements,
+            vec![
+                ManaRequirement::Generic(GameInt::new(1)),
+                ManaRequirement::Colored(Color::Blue, GameInt::new(1))
+            ]
+        );
+        assert_eq!(applied.reductions.len(), 2);
+        assert!(
+            applied
+                .reductions
+                .iter()
+                .all(|reduction| reduction.amount == GameInt::new(1))
+        );
+    }
+    #[test]
+    fn cast_pricing_uses_the_actor_not_the_card_owner() {
+        let source = serde_json::json!({"oracle_id":"00000000-0000-4000-8000-000000008603", "name":"Other Owner Probe", "layout":"normal", "type_line":"Instant", "mana_cost":"{1}", "oracle_text":"Draw a card."}).to_string();
+        let pack = CardPack::from_json_lines(&source).unwrap();
+        let card = PuzzleCard {
+            definition: pack.id_for_name("Other Owner Probe").unwrap(),
+            owner: PlayerId(2),
+            zone: ZoneKind::Graveyard,
+            tapped: false,
+            plus_one_counters: 0,
+            attached_to: None,
+        };
+        let mut engine = MagicEngine::new_puzzle(
+            MatchId([88; 16]),
+            [88; 32],
+            pack,
+            &PuzzleSetup {
+                life: [20, 20],
+                cards: vec![card],
+            },
+        )
+        .unwrap();
+        let object = engine.objects_in(engine.location(ZoneKind::Graveyard, Some(PlayerId(2))))[0];
+        let subject = InFlightSubject::Cast(object);
+        let priority = engine.priority_holder().unwrap();
+        assert_eq!(priority, PlayerId(1));
+        assert_eq!(engine.cost_caster(subject), Some(priority));
+        let meta = crate::game::MagicCommandMeta {
+            match_id: engine.match_id(),
+            command_id: vizier_core::ClientCommandId(0),
+            actor: vizier_core::ActorId(2),
+            player: PlayerId(2),
+            base_revision: engine.state.revision,
+            origin: crate::game::CommandOrigin::Player,
+        };
+        engine.in_flight = Some(
+            crate::game::in_flight::InFlightAction::for_payment_cast(
+                &engine.state,
+                meta,
+                object,
+                StackChoices::default(),
+            )
+            .unwrap(),
+        );
+        assert_eq!(engine.cost_caster(subject), Some(PlayerId(2)));
     }
 }

@@ -903,7 +903,7 @@ fn render_base_power_toughness(
 }
 
 #[cfg(test)]
-mod base_power_toughness_tests {
+pub(super) mod base_power_toughness_tests {
     use super::*;
     use crate::{
         CardTypeChangeMode, SelectionPredicateDefinition, StaticControllerScope, StaticTypeMatch,
@@ -912,7 +912,7 @@ mod base_power_toughness_tests {
     use std::collections::BTreeSet;
     use vizier_rules::{ObjectPredicate, RulesetBuilder, SemanticDescriptor, SemanticNamespace};
 
-    fn catalog() -> DefinitionCatalog {
+    pub(in crate::rules_text) fn catalog() -> DefinitionCatalog {
         let mut builder = RulesetBuilder::default();
         let namespace = SemanticNamespace::CardType;
         builder

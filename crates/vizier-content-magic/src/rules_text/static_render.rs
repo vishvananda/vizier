@@ -819,6 +819,11 @@ fn render_cost_modifier(
         crate::StaticCostModifier::SpellReduction { generic } => {
             return Ok(super::static_cost_modifier_render::spell_reduction(generic));
         }
+        crate::StaticCostModifier::SpellGraveyardNameReduction { .. } => {
+            return Err(RulesTextErrorKind::InvalidProgramShape(
+                "cost modifier requires attributed display template",
+            ));
+        }
         crate::StaticCostModifier::FilteredSpellAdjustment {
             payer,
             predicate,
@@ -989,7 +994,11 @@ fn render_cost_modifier(
             selector,
             modification,
         )?,
-        modifier => output.text(super::static_cost_modifier_render::drought_text(modifier)),
+        modifier @ (crate::StaticCostModifier::CommanderSpellReductionPerCast
+        | crate::StaticCostModifier::SpellSacrificeSwampPerBlackManaSymbol
+        | crate::StaticCostModifier::ActivatedAbilitySacrificeSwampPerBlackManaSymbol) => {
+            output.text(super::static_cost_modifier_render::drought_text(modifier));
+        }
     }
     Ok(output.finish())
 }
@@ -2031,6 +2040,40 @@ mod block_capacity_per_equipment_tests {
             vec![RulesTextToken::Text(
                 "This creature can block an additional creature each combat for each Equipment attached to this creature.".to_owned(),
             )],
+        );
+    }
+}
+
+#[cfg(test)]
+mod template_cost_tests {
+    use super::*;
+
+    #[test]
+    fn counted_name_reduction_requires_an_attributed_template() {
+        let catalog =
+            crate::rules_text::static_selected_render::base_power_toughness_tests::catalog();
+        for generic in [1, 2] {
+            assert!(matches!(
+                render_cost_modifier(
+                    &catalog,
+                    crate::StaticCostModifier::SpellGraveyardNameReduction { generic },
+                ),
+                Err(RulesTextErrorKind::InvalidProgramShape(
+                    "cost modifier requires attributed display template"
+                ))
+            ));
+        }
+        assert_eq!(
+            render_cost_modifier(
+                &catalog,
+                crate::StaticCostModifier::SpellReduction { generic: 2 },
+            )
+            .unwrap(),
+            vec![
+                RulesTextToken::Text("Spells you cast cost ".to_owned()),
+                RulesTextToken::ManaSymbol(crate::ManaSymbol::Generic(2)),
+                RulesTextToken::Text(" less to cast.".to_owned()),
+            ]
         );
     }
 }

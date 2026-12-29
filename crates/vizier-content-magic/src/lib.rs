@@ -353,6 +353,7 @@ mod static_cost_chosen_card_type;
 mod static_cost_condition;
 mod static_cost_counted;
 mod static_cost_filtered;
+mod static_cost_graveyard_name;
 mod static_cost_instant_sorcery;
 mod static_cost_opponent_counters;
 mod static_cost_raid;
@@ -590,6 +591,7 @@ pub use static_cost_filtered::{
     rule_adjustment_predicate_is_supported, spell_adjustment_predicate_is_supported,
     spell_cost_predicate_is_supported,
 };
+pub use static_cost_graveyard_name::spell_graveyard_name_reduction_program;
 pub use static_cost_offer::{
     OfferedActivations, OfferedByValue, OfferedFrom, SpellCostOffer, decode_keyword_cost_offer,
     decode_permission_price, decode_spell_cost_offer, offer_bound, offered_predicate_is_supported,

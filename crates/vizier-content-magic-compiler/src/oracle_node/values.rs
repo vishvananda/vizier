@@ -10,6 +10,16 @@ use super::bindings::{EventAmount, EventPlayer, Scope};
 use super::context::{Lowered, Lowering, NodeCapability, PathStep, Refused};
 
 mod counter_count;
+
+/// Expose the base count and scalar separately for cost adjustments.
+/// Other expression kinds require their own evaluation program.
+pub(super) fn scaled_object_count(amount: &ir::Expr) -> Option<(u32, &ir::ObjectSet)> {
+    let (units, expression) = super::casting::scaled(amount)?;
+    let ir::Expr::CountObjects(objects) = expression else {
+        return None;
+    };
+    Some((units, objects))
+}
 pub(in crate::oracle_node) mod number_functions;
 pub(super) mod object_property;
 mod player_number;

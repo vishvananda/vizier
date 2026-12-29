@@ -186,6 +186,11 @@ pub enum StaticCostModifier<'a> {
     SpellChosenCardTypeReduction {
         generic: u32,
     },
+    /// Generic reduction per card in the caster's graveyard sharing a name
+    /// with the spell being cast (CR 601.2f).
+    SpellGraveyardNameReduction {
+        generic: u32,
+    },
     /// CR 601.2f. One predicate over the spell being cast, for any printed
     /// filter without an older form. No predicate accepts every spell.
     FilteredSpellAdjustment {
@@ -321,6 +326,7 @@ pub fn decode_static_cost_modifier(
         .or_else(|_| crate::static_cost_condition::decode(program))
         .or_else(|_| crate::static_cost_counted::decode(program))
         .or_else(|_| crate::static_cost_chosen_card_type::decode(program))
+        .or_else(|_| crate::static_cost_graveyard_name::decode(program))
         .or_else(|_| crate::static_cost_filtered::decode(program))
         .or_else(|_| decode_filtered_spell(program))
         .or_else(|_| decode_subtype_spell(program))

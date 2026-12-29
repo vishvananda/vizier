@@ -2287,3 +2287,157 @@ fn painters_servant_normal_compilation_binds_entry_color_and_global_contribution
     let catalog = crate::build_catalog(vec![card], &linked).unwrap();
     vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
 }
+
+fn graveyard_name_cost_ast() -> serde_json::Value {
+    serde_json::json!({
+        "kind": "Static",
+        "args": {
+            "kind": "Ordinary",
+            "affected": {"Objects": {"kind": "Zone", "args": {
+                "scope": {"Shared": "Stack"},
+                "kind": "Spell",
+                "filter": {"kind": "Cast", "args": {
+                    "by": {"kind": "One", "args": {"kind": "AbilityController"}},
+                    "from": null
+                }}
+            }}},
+            "changes": [{"kind": "SpellCost", "args": {"Reduce": {
+                "reductions": [{
+                    "color": null,
+                    "amount": {"kind": "CountObjects", "args": {"kind": "Zone", "args": {
+                        "scope": {"Players": {
+                            "players": {"kind": "One", "args": {"kind": "AbilityController"}},
+                            "zone": "Graveyard"
+                        }},
+                        "kind": "Card",
+                        "filter": {"kind": "SharesNameWith", "args": {"kind": "Affected"}}
+                    }}}
+                }],
+                "spill_into_generic": true
+            }}}]
+        }
+    })
+}
+
+#[test]
+fn graveyard_name_reduction_lowers_the_authoritative_ast() {
+    use vizier_content_magic::{StaticCostModifier, decode_static_cost_modifier};
+    let ability: ir::Ability = serde_json::from_value(graveyard_name_cost_ast()).unwrap();
+    let super::super::NodeAbility::Static(node) =
+        lower_static(&mut Lowering::default(), &ability, None).unwrap()
+    else {
+        panic!("static ability")
+    };
+    assert_eq!(
+        node.program,
+        vizier_content_magic::spell_graveyard_name_reduction_program(1)
+    );
+    assert_eq!(
+        decode_static_cost_modifier(&node.program),
+        Ok(StaticCostModifier::SpellGraveyardNameReduction { generic: 1 })
+    );
+    assert!(matches!(
+        node.program.operations.as_slice(),
+        [
+            Operation::ConstInt { out, value: 1 },
+            Operation::EmitRestriction {
+                kind: vizier_rules::RestrictionKind::SpellCostReductionPerGraveyardName,
+                inputs,
+            },
+            Operation::Return,
+        ] if inputs.as_slice() == [*out]
+    ));
+    assert!(node.contribution.is_none());
+    assert!(node.effects.is_empty());
+}
+
+#[test]
+fn graveyard_name_reduction_refuses_other_counted_scopes() {
+    use serde_json::json;
+    let changes = "/args/changes/0/args/Reduce";
+    let affected = "/args/affected/Objects/args/filter";
+    let count = "/args/changes/0/args/Reduce/reductions/0/amount/args/args";
+    for (path, value) in [
+        (format!("{affected}/args/by"), json!({"kind": "All"})),
+        (
+            format!("{affected}/args/from"),
+            json!({"Shared": "Graveyard"}),
+        ),
+        (format!("{changes}/spill_into_generic"), json!(false)),
+        (format!("{changes}/reductions/0/color"), json!("Red")),
+        (
+            format!("{count}/scope/Players/players"),
+            json!({"kind": "All"}),
+        ),
+        (format!("{count}/scope/Players/zone"), json!("Hand")),
+        (format!("{count}/kind"), json!("Permanent")),
+        (format!("{count}/filter/args/kind"), json!("Source")),
+    ] {
+        let mut json = graveyard_name_cost_ast();
+        *json.pointer_mut(&path).unwrap() = value;
+        let ability: ir::Ability = serde_json::from_value(json).unwrap();
+        assert!(
+            lower_static(&mut Lowering::default(), &ability, None).is_err(),
+            "accepted {path}"
+        );
+    }
+    let mut multiple = graveyard_name_cost_ast();
+    let reductions = multiple
+        .pointer_mut(&format!("{changes}/reductions"))
+        .unwrap()
+        .as_array_mut()
+        .unwrap();
+    reductions.push(reductions[0].clone());
+    let ability: ir::Ability = serde_json::from_value(multiple).unwrap();
+    assert!(lower_static(&mut Lowering::default(), &ability, None).is_err());
+    let ability: ir::Ability = serde_json::from_value(graveyard_name_cost_ast()).unwrap();
+    let mut lowering = Lowering::default();
+    lowering.zones = Some(vec![crate::AbilityZone::Graveyard]);
+    assert!(lower_static(&mut lowering, &ability, None).is_err());
+}
+
+#[test]
+fn locket_of_yesterdays_compiles_through_the_node_owner() {
+    use crate::oracle_node::CompilePath;
+    let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+        "oracle_id": "bfbfa8c1-5b03-40bb-8a4c-aedb768cb023",
+        "name": "Locket of Yesterdays", "layout": "normal", "mana_cost": "{1}",
+        "type_line": "Artifact",
+        "oracle_text": "Spells you cast cost {1} less to cast for each card with the same name as that spell in your graveyard."
+    })).unwrap();
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let (path, card) = grammar.compile_with_path(&source, &rules);
+    assert_eq!(path, CompilePath::Node, "{card:?}");
+    let card = card.unwrap();
+    assert_eq!(
+        card.abilities[0].program,
+        vizier_content_magic::spell_graveyard_name_reduction_program(1)
+    );
+}
+
+#[test]
+fn graveyard_name_reduction_refuses_missing_or_extra_operands() {
+    use serde_json::json;
+    let root = "/args/changes/0/args/Reduce/reductions";
+    for (path, value) in [
+        (root.to_owned(), json!([])),
+        (
+            "/args/affected/Objects/args/scope/Shared".to_owned(),
+            json!("Battlefield"),
+        ),
+        ("/args/affected/Objects/args/kind".to_owned(), json!("Card")),
+        (
+            format!("{root}/0/amount/args/args/filter"),
+            json!({"kind": "Any"}),
+        ),
+    ] {
+        let mut json = graveyard_name_cost_ast();
+        *json.pointer_mut(&path).unwrap() = value;
+        let ability: ir::Ability = serde_json::from_value(json).unwrap();
+        assert!(
+            lower_static(&mut Lowering::default(), &ability, None).is_err(),
+            "accepted {path}"
+        );
+    }
+}

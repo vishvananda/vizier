@@ -11,6 +11,22 @@ use super::bindings::{Extent, Scope};
 use super::context::{Lowered, Lowering, NodeCapability, RiderTarget};
 use super::{filter, movement, players};
 
+/// Return the owner, zone and predicate for cards of individual players.
+/// A shared region or a set of spells has no such per-player card domain.
+pub(super) fn player_cards(
+    set: &ir::ObjectSet,
+) -> Option<(&ir::PlayerSet, &ir::EventZone, &ir::ObjectFilter)> {
+    let ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Players { players, zone },
+        kind: ir::ObjectKind::Card,
+        filter,
+    } = set
+    else {
+        return None;
+    };
+    Some((players, zone, filter))
+}
+
 /// The destinations of this turn's damage-qualified death events.
 pub(super) fn source_damage_death_destinations(objects: &ir::ObjectSet) -> bool {
     matches!(objects, ir::ObjectSet::FromHistoryDestinations {

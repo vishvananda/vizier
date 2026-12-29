@@ -214,6 +214,9 @@ fn stack_restriction(
         }
         // `EmitSpellCostAdjustment` holds one constant amount.
         if counted_cost(modifier) {
+            if let Some(node) = rule_change::counted_stack_adjustment(lowering, filter, modifier) {
+                return Ok(node);
+            }
             return Err(lowering.refuse(
                 "SpellCostModifier",
                 modifier,

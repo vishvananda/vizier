@@ -290,6 +290,7 @@ pub(super) fn drought_text(modifier: crate::StaticCostModifier<'_>) -> &'static 
         | crate::StaticCostModifier::FilteredSpellReduction { .. }
         | crate::StaticCostModifier::SpellSubtypeReduction { .. }
         | crate::StaticCostModifier::SpellReduction { .. }
+        | crate::StaticCostModifier::SpellGraveyardNameReduction { .. }
         | crate::StaticCostModifier::SpellChosenCardTypeReduction { .. }
         | crate::StaticCostModifier::FilteredSpellAdjustment { .. }
         | crate::StaticCostModifier::SelfSpellReductionByCount { .. }

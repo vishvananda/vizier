@@ -197,6 +197,9 @@ tagged_kinds! {
         // Provisional until the next coordinated catalog/IR release.
         DoubleDamageFromControlledOddManaSources = 146,
         SpellCostReductionForChosenCardType = 147,
+        /// Generic reduction per card sharing a name with the spell in its
+        /// caster's graveyard. The operand is a positive per-card amount.
+        SpellCostReductionPerGraveyardName = 251,
         SpellCostReductionForCharacteristics = 148,
         SpellCostReductionForSubtype = 149,
         SpellCostReductionForEitherSubtype = 150,
@@ -431,6 +434,7 @@ impl RestrictionKind {
             | Self::SelfSpellCostIncreaseIfTargetMatches
             | Self::SpellCostAdjustmentByCount
             | Self::SpellCostReductionForChosenCardType
+            | Self::SpellCostReductionPerGraveyardName
             | Self::SpellCostReductionWhenTargetingSource
             | Self::MorphCostIncrease
             | Self::AffinityForPermanentType
@@ -682,6 +686,7 @@ impl RestrictionKind {
             | Self::SelfSpellCostIncreaseIfTargetMatches
             | Self::SelfSpellCostReductionIfOpponentCounters
             | Self::SpellCostReductionForChosenCardType
+            | Self::SpellCostReductionPerGraveyardName
             | Self::SpellCostReductionForCharacteristics
             | Self::SpellCostIncreaseForTypes
             | Self::SpellCostReductionForSubtype

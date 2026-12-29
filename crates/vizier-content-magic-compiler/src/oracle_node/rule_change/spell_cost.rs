@@ -572,6 +572,61 @@ pub(in crate::oracle_node) fn counted_spell_cost(
     ))
 }
 
+/// Stack restrictions name the caster in the spell predicate. Bind only a
+/// cast without an origin restriction and a single generic cost component.
+pub(in crate::oracle_node) fn counted_stack_adjustment(
+    lowering: &Lowering,
+    spells: &ir::ObjectFilter,
+    modifier: &ir::SpellCostModifier,
+) -> Option<NodeAbility> {
+    if lowering.spell_cost_guard.is_some() {
+        return None;
+    }
+    let ir::ObjectFilter::Cast {
+        by: Some(players),
+        from: None,
+    } = spells
+    else {
+        return None;
+    };
+    let payer = caster(players)?;
+    let ir::SpellCostModifier::Reduce {
+        reductions,
+        spill_into_generic: true,
+    } = modifier
+    else {
+        return None;
+    };
+    let [
+        ir::ManaReduction {
+            color: None,
+            amount,
+        },
+    ] = reductions.as_slice()
+    else {
+        return None;
+    };
+    let (units, set) = crate::oracle_node::values::scaled_object_count(amount)?;
+    let (owners, zone, predicate) = crate::oracle_node::objects::player_cards(set)?;
+    let owner = caster(owners)?;
+    if owner != payer {
+        return None;
+    }
+    // Only the affected spell can supply the name at the point the
+    // discount is locked. The source is a different object.
+    if payer == SpellCostPayer::SourceController
+        && *zone == ir::EventZone::Graveyard
+        && matches!(
+            predicate,
+            ir::ObjectFilter::SharesNameWith(ir::ObjectRef::Affected)
+        )
+    {
+        let program = vizier_content_magic::spell_graveyard_name_reduction_program(units);
+        return Some(library_access::restriction(program));
+    }
+    None
+}
+
 fn counted_reduction(
     lowering: &mut Lowering,
     players: &ir::PlayerSet,

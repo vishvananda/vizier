@@ -147,6 +147,7 @@ fn printed_self_adjustment(program: &vizier_rules::Program) -> Option<SelfAdjust
         | vizier_content_magic::StaticCostModifier::SpellSubtypeReduction { .. }
         | vizier_content_magic::StaticCostModifier::SpellReduction { .. }
         | vizier_content_magic::StaticCostModifier::SpellChosenCardTypeReduction { .. }
+        | vizier_content_magic::StaticCostModifier::SpellGraveyardNameReduction { .. }
         | vizier_content_magic::StaticCostModifier::FilteredSpellAdjustment { .. }
         | vizier_content_magic::StaticCostModifier::SpellTargetReduction { .. }
         | vizier_content_magic::StaticCostModifier::SpellColored { .. }

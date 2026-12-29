@@ -284,3 +284,12 @@ mod lantern_flare;
 
 #[path = "printed_recipient_roots/lantern_flare_edges.rs"]
 mod lantern_flare_edges;
+
+#[path = "printed_recipient_roots/locket_of_yesterdays.rs"]
+mod locket_of_yesterdays;
+
+#[path = "printed_recipient_roots/locket_flashback.rs"]
+mod locket_flashback;
+
+#[path = "printed_recipient_roots/locket_split.rs"]
+mod locket_split;
