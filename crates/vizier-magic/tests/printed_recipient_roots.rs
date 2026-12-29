@@ -164,3 +164,6 @@ mod ghostfire_blade;
 
 #[path = "printed_recipient_roots/firion.rs"]
 mod firion;
+
+#[path = "printed_recipient_roots/dust_animus.rs"]
+mod dust_animus;

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.OTJ.dust-animus-plot-illegal";
+case = "Dust Animus cannot be cast in the turn it is plotted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Dust Animus", "illegal"];
+covers = ["702.170d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "494f8c29-7626-43ed-b0b8-fb9afd4cd5d3" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A cast $card;
+}
