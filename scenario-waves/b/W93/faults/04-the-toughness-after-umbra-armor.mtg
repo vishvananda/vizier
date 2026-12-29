@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w93.the_toughness_after_umbra_armor";
+case = "Eland Umbra saves Grizzly Bears from Vendetta, and A loses only 2 life, the toughness without the Umbra";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["608.2h", "702.89a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, white: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "836fdd4b-98f8-4615-ae81-9bf63205c37d" as $umbra { owner = A; zone = hand; }
+  card oracle "50a16634-ebf7-477f-ad6f-23332599f838" as $vendetta { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $umbra targeting $bears;
+  A cast $vendetta targeting $bears;
+}

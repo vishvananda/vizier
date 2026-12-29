@@ -1,0 +1,22 @@
+compliance = 5;
+id = "fault.w93.a_draw_that_was_replaced_is_not_discarded";
+case = "Enduring Renewal replaces the draw of Fa'adiyah Seer with another draw, and A keeps Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["121.6c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "8ba2f559-f9bd-48ef-9fef-6dffe768f4ed" as $seer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "47a080c4-ff04-4f52-aca0-2b8e4f4d931e" as $renewal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $seer ability printed 1;
+}

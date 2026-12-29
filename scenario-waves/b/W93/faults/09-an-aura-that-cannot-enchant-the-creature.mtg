@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w93.an_aura_that_cannot_enchant_the_creature";
+case = "Mantle of the Ancients chooses Wild Growth, which cannot enchant Grizzly Bears and stays in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["303.4i", "303.4g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7424560f-557f-4bc9-a3e7-eb890c73aaa3" as $mantle { owner = A; zone = hand; }
+  card oracle "706ae742-1807-44b7-a4fa-f2e26f61519a" as $aura { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $mantle targeting $bears;
+  A choose for $mantle choice 0 = [$aura];
+  A pass priority; B pass priority;
+}
