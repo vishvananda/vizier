@@ -43,6 +43,7 @@ pub(crate) fn issued(
             assert!(matches!(
                 command,
                 MagicCommand::ActivateAbility { .. }
+                    | MagicCommand::ActivateManaAbility { .. }
                     | MagicCommand::DeclareAttackers { .. }
                     | MagicCommand::DeclareBlockers { .. }
             ));

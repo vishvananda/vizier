@@ -257,3 +257,6 @@ mod curse_of_conformity;
 
 #[path = "printed_recipient_roots/pious_kitsune.rs"]
 mod pious_kitsune;
+
+#[path = "printed_recipient_roots/solar_array.rs"]
+mod solar_array;

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.EOC.solar-array-tapped-illegal";
+case = "Solar Array cannot pay its tap cost a second time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "mana-payment"];
+covers = ["602.1a", "602.2b", "107.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "e8e2f273-5e74-4f16-8d49-2e86e9c9f2dc" as $array { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $array ability printed 1 producing blue;
+  A activate $array ability printed 1 producing green;
+}

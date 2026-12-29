@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.EOC.solar-array-opponent";
+case = "An opponent's artifact spell does not receive Solar Array's delayed trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "sunburst", "mana-payment"];
+covers = ["603.7", "702.44a", "702.44b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = {};
+  mana B = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "e8e2f273-5e74-4f16-8d49-2e86e9c9f2dc" as $array { owner = A; controller = A; zone = battlefield; }
+  card oracle "efb0394c-2a45-4dd8-bca3-08704056fa31" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "efb0394c-2a45-4dd8-bca3-08704056fa31" as $m2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "efb0394c-2a45-4dd8-bca3-08704056fa31" as $m3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "645571f1-a775-4834-8b79-8852d38c9587" as $soldier { owner = B; zone = B.hand; }
+}
+
+actions {
+  A activate $array ability printed 1 producing red;
+  A pass priority;
+  B activate $m1 ability printed 1 producing white;
+  B activate $m2 ability printed 1 producing blue;
+  B activate $m3 ability printed 1 producing green;
+  B cast $soldier;
+}

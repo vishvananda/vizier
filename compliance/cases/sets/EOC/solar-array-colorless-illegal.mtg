@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.EOC.solar-array-colorless-illegal";
+case = "Solar Array cannot choose colorless as a color of mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "mana-payment"];
+covers = ["105.4", "106.1a", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "e8e2f273-5e74-4f16-8d49-2e86e9c9f2dc" as $array { owner = A; controller = A; zone = battlefield; }
+  card oracle "efb0394c-2a45-4dd8-bca3-08704056fa31" as $myr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $myr ability printed 1 producing blue;
+  A activate $array ability printed 1 producing colorless;
+}
