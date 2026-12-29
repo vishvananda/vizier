@@ -1,4 +1,4 @@
-//! Shared admission for an optional, fixed controller token batch.
+//! Shared admission for a fixed token batch or a batch counted by damage to the controller.
 
 use vizier_rules::{
     Capability, CaptureKind, Operation, Program, ProgramKind, ProposalKind, ValueType,
@@ -21,7 +21,7 @@ pub fn supports(ability: &AbilityDefinition, program: &Program) -> bool {
         && ability.resolution_sacrifice.is_none()
         && ability.resolution_object_choice.is_none()
         && ability.resolution_number_choice.is_none()
-        && fixed_controller_token_proposal(program)
+        && (fixed_controller_token_proposal(program) || damage_to_controller(ability, program))
 }
 
 fn fixed_controller_token_proposal(program: &Program) -> bool {
@@ -79,4 +79,34 @@ fn fixed_controller_token_proposal(program: &Program) -> bool {
             }
             _ => false,
         }
+}
+
+/// The damage observer supplies one positive integer for this event. Only
+/// the controller receives the tokens and the choice has no object targets.
+fn damage_to_controller(ability: &AbilityDefinition, program: &Program) -> bool {
+    let Some(trigger) = ability.trigger.as_ref() else {
+        return false;
+    };
+    let [definition, player, amount] = program.parameters.as_slice() else {
+        return false;
+    };
+    trigger.event == crate::TriggerEventKind::Damage
+        && trigger.subject == crate::TriggerSubject::DamageRecipientController
+        && trigger.additional_events.is_empty()
+        && trigger.object_filter.is_none()
+        && trigger.observation_condition.is_none()
+        && trigger.captures.is_empty()
+        && program.kind == ProgramKind::TriggerResolution
+        && program.captures.is_empty()
+        && program.required_capabilities.len() == 1
+        && program
+            .required_capabilities
+            .contains(&Capability::CreateTokenProposal)
+        && definition.value_type == ValueType::Definition
+        && player.value_type == ValueType::Player
+        && amount.value_type == ValueType::Int
+        && matches!(program.operations.as_slice(), [
+            Operation::ProposeEvent { kind: ProposalKind::CreateToken, inputs },
+            Operation::Return,
+        ] if inputs.as_slice() == [*definition, *player, *amount])
 }

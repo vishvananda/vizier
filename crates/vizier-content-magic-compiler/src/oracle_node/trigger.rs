@@ -1,5 +1,9 @@
 //! Owner of `ir::EventSpec`: the event a triggered ability waits for.
 
+#[cfg(test)]
+#[path = "trigger_damage_optional_tokens_tests.rs"]
+mod damage_optional_tokens_tests;
+
 #[path = "event_state.rs"]
 mod event_state;
 pub(super) use event_state::counter_operand;
@@ -87,6 +91,35 @@ fn names_no_hit(body: &super::NodeBody) -> bool {
         && count(ValueType::Int) <= 1
         && count(ValueType::Player) + count(ValueType::Int) + count(ValueType::Target)
             == body.program.parameters.len()
+}
+
+/// A single optional creation uses one token definition, the controller,
+/// and the amount of damage recorded by the recipient observer.
+fn optional_damage_tokens(body: &super::NodeBody) -> bool {
+    use vizier_rules::{Operation, ProposalKind, ValueType};
+    if !body.optional_resolution
+        || !body.event_amount_read
+        || body.event_player.is_some()
+        || !body.targets.is_empty()
+        || body.modes.is_some()
+        || body.tokens.len() != 1
+        || body.payment.is_some()
+        || body.object_choice.is_some()
+        || body.scheduled.is_some()
+        || !body.program.captures.is_empty()
+    {
+        return false;
+    }
+    let [definition, controller, amount] = body.program.parameters.as_slice() else {
+        return false;
+    };
+    definition.value_type == ValueType::Definition
+        && controller.value_type == ValueType::Player
+        && amount.value_type == ValueType::Int
+        && matches!(body.program.operations.as_slice(), [
+            Operation::ProposeEvent { kind: ProposalKind::CreateToken, inputs },
+            Operation::Return,
+        ] if inputs.as_slice() == [*definition, *controller, *amount])
 }
 
 fn schedules_on_source(body: &super::NodeBody) -> bool {
@@ -384,6 +417,13 @@ impl NodeTrigger {
                 })
         } else if self.spec.subject == TriggerSubject::DamageRecipientController {
             matches!(parameters,[source, amount] if source.value_type == ValueType::Target && amount.value_type==ValueType::Int)
+                || (self.spec.event == TriggerEventKind::Damage
+                    && self.alternatives.is_empty()
+                    && self.captures.is_none()
+                    && self.spec.additional_events.is_empty()
+                    && self.spec.object_filter.is_none()
+                    && self.spec.observation_condition.is_none()
+                    && optional_damage_tokens(body))
                 || (body.targets.is_empty()
                     && body.modes.is_none()
                     && !body.optional_resolution

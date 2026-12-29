@@ -296,3 +296,6 @@ mod locket_split;
 
 #[path = "printed_recipient_roots/mythos_of_nethroi.rs"]
 mod mythos_of_nethroi;
+
+#[path = "printed_recipient_roots/darien_king_of_kjeldor.rs"]
+mod darien_king_of_kjeldor;
