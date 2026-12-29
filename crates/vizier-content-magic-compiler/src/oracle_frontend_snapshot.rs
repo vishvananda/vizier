@@ -249,3 +249,39 @@ fn decode<'a, T: Deserialize<'a>>(
 fn json(value: &impl serde::Serialize) -> Result<Value, String> {
     serde_json::to_value(value).map_err(|error| error.to_string())
 }
+
+#[cfg(test)]
+mod ordered_tests {
+    use super::*;
+    use std::num::NonZeroUsize;
+
+    #[test]
+    fn public_ordered_methods_preserve_first_error_and_ledger() {
+        let snapshot = OracleGrammarSnapshot(BTreeMap::new());
+        let ruleset = crate::default_ruleset().unwrap();
+        let source = " \n{\n\nnot json\n";
+        let expected = snapshot.compile_json_line("{", &ruleset).unwrap_err();
+        let fixture = include_str!("../../../fixtures/cards/vertical-slice.jsonl");
+        let card =
+            crate::compile_oracle_fixture(fixture.lines().next().unwrap(), &ruleset).unwrap();
+        let evidence = crate::draft_evidence(&[card]).unwrap();
+        for jobs in [1, 4] {
+            let jobs = NonZeroUsize::new(jobs).unwrap();
+            let error = snapshot
+                .compile_source_ordered(source, &ruleset, jobs)
+                .unwrap_err();
+            assert!(
+                matches!(error, crate::CardPackCompileError::Compilation(ref actual) if **actual == *expected)
+            );
+            let mut ledger = crate::IdLedger::default();
+            let before = ledger.clone();
+            let error = snapshot
+                .link_ledger_release_ordered(source, &evidence, &mut ledger, jobs)
+                .unwrap_err();
+            assert!(
+                matches!(error, crate::CardPackCompileError::Compilation(ref actual) if **actual == *expected)
+            );
+            assert_eq!(ledger, before);
+        }
+    }
+}

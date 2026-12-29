@@ -35,14 +35,25 @@ trap 'rm -rf "$generated"' EXIT
 source="$generated/supported.jsonl"
 evidence="$generated/cards.evidence"
 
+# Ordered single-source compilation is opt-in. Leave both passes serial when
+# unset; each pass loads and compiles its own source and evidence independently.
+ordered_jobs=()
+if [[ ${VIZIER_PLAYTEST_JOBS+x} ]]; then
+  if [[ ! $VIZIER_PLAYTEST_JOBS =~ ^[0-9]+$ || $VIZIER_PLAYTEST_JOBS =~ ^0+$ ]]; then
+    printf 'VIZIER_PLAYTEST_JOBS must be a positive integer.\n' >&2
+    exit 2
+  fi
+  ordered_jobs=(--jobs "$VIZIER_PLAYTEST_JOBS")
+fi
+
 python3 "$repository_root/scripts/supported_cards.py" oracle-sources "$source"
-"${cardpack[@]}" evidence --oracle-grammar --published-faces "$faces" "$source" "$evidence"
+"${cardpack[@]}" evidence --oracle-grammar --published-faces "$faces" "${ordered_jobs[@]}" "$source" "$evidence"
 
 if [[ $mode == check ]]; then
   cmp "$source" "$checked_source"
   cmp "$evidence" "$checked_evidence"
   # Links with the directory's ledger and compares every file of the release.
-  "${cardpack[@]}" verify --oracle-grammar --published-faces "$faces" "$source" "$evidence" "$checked_pack"
+  "${cardpack[@]}" verify --oracle-grammar --published-faces "$faces" "${ordered_jobs[@]}" "$source" "$evidence" "$checked_pack"
   "${cardpack[@]}" release-check "$checked_pack"
 else
   # Only a pack that does not exist yet starts a ledger. A directory that lost
@@ -50,7 +61,7 @@ else
   first_release=
   [[ -d $checked_pack ]] || first_release=--first-release
   # The writer proves that each reassembled row equals the linked row.
-  "${cardpack[@]}" release-write --published-faces "$faces" ${first_release:+"$first_release"} \
+  "${cardpack[@]}" release-write --published-faces "$faces" "${ordered_jobs[@]}" ${first_release:+"$first_release"} \
     "$source" "$evidence" "$ledger" "$checked_pack"
   cmp -s "$source" "$checked_source" || cp "$source" "$checked_source"
   cmp -s "$evidence" "$checked_evidence" || cp "$evidence" "$checked_evidence"

@@ -136,6 +136,45 @@ impl crate::OracleGrammarSnapshot {
         crate::compiler_fingerprint::oracle_grammar_hash(true)
     }
 
+    /// Compile nonblank source rows in order, using at most four available workers.
+    ///
+    /// # Errors
+    /// Returns the first source-order compilation error.
+    pub fn compile_source_ordered(
+        &self,
+        source: &str,
+        ruleset: &Ruleset,
+        jobs: std::num::NonZeroUsize,
+    ) -> Result<Vec<CompiledCard>, CardPackCompileError> {
+        let available = std::thread::available_parallelism().map_or(1, |n| n.get());
+        let workers = jobs.get().min(4).min(available);
+        compile_source_in_batches(source, ruleset, workers, |line, ruleset| {
+            self.compile_json_line(line, ruleset)
+        })
+    }
+
+    /// Compile independently and link using the normal evidence and ledger checks.
+    ///
+    /// # Errors
+    /// Refuses oversized or unsupported source, stale evidence, or an invalid catalog.
+    pub fn link_ledger_release_ordered(
+        &self,
+        source: &str,
+        evidence: &EvidenceManifest,
+        ledger: &mut IdLedger,
+        jobs: std::num::NonZeroUsize,
+    ) -> Result<LoadedCardPack, CardPackCompileError> {
+        link_cardpack_with_rulesets_using(
+            source,
+            evidence,
+            &default_ruleset()?,
+            &crate::compiler_ruleset::stable_base_ruleset()?,
+            Self::compiler_hash(),
+            |source, ruleset| self.compile_source_ordered(source, ruleset, jobs),
+            Some(ledger),
+        )
+    }
+
     /// Compile a cardpack against the verified published faces and current evidence.
     ///
     /// # Errors
@@ -247,16 +286,35 @@ fn link_cardpack_with_rulesets(
     compile: impl Fn(&str, &Ruleset) -> Result<CompiledCard, Box<CardCoverage>>,
     ledger: Option<&mut IdLedger>,
 ) -> Result<LoadedCardPack, CardPackCompileError> {
-    if source.len() > MAX_SOURCE_BYTES {
-        return Err(CardPackCompileError::Artifact(
-            ArtifactError::ArtifactTooLarge,
-        ));
-    }
-    let cards = source
-        .lines()
-        .filter(|line| !line.trim().is_empty())
-        .map(|line| compile(line, compile_ruleset).map_err(CardPackCompileError::Compilation))
-        .collect::<Result<Vec<_>, _>>()?;
+    link_cardpack_with_rulesets_using(
+        source,
+        evidence,
+        compile_ruleset,
+        base_ruleset,
+        compiler,
+        |source, ruleset| {
+            source
+                .lines()
+                .filter(|line| !line.trim().is_empty())
+                .map(|line| compile(line, ruleset).map_err(CardPackCompileError::Compilation))
+                .collect()
+        },
+        ledger,
+    )
+}
+
+#[cfg(any(test, feature = "oracle-grammar"))]
+fn link_cardpack_with_rulesets_using(
+    source: &str,
+    evidence: &EvidenceManifest,
+    compile_ruleset: &Ruleset,
+    base_ruleset: &Ruleset,
+    compiler: Hash256,
+    compile_source: impl FnOnce(&str, &Ruleset) -> Result<Vec<CompiledCard>, CardPackCompileError>,
+    ledger: Option<&mut IdLedger>,
+) -> Result<LoadedCardPack, CardPackCompileError> {
+    check_source_size(source)?;
+    let cards = compile_source(source, compile_ruleset)?;
     let stable = crate::compiler_ruleset::stable_base_ruleset()?;
     let evidence_base = if evidence.base_ruleset_hash == stable.hash() {
         &stable
@@ -266,6 +324,98 @@ fn link_cardpack_with_rulesets(
     let promoted = crate::evidence::promote_with_base(cards, evidence, evidence_base)?;
     link_promoted(source, promoted, base_ruleset, compiler, ledger)
 }
+
+#[cfg(any(test, feature = "oracle-grammar"))]
+fn check_source_size(source: &str) -> Result<(), CardPackCompileError> {
+    if source.len() > MAX_SOURCE_BYTES {
+        return Err(CardPackCompileError::Artifact(
+            ArtifactError::ArtifactTooLarge,
+        ));
+    }
+    Ok(())
+}
+
+#[cfg(feature = "oracle-grammar")]
+fn compile_source_in_batches(
+    source: &str,
+    ruleset: &Ruleset,
+    workers: usize,
+    compile: impl Fn(&str, &Ruleset) -> Result<CompiledCard, Box<CardCoverage>> + Sync,
+) -> Result<Vec<CompiledCard>, CardPackCompileError> {
+    let mut lines = source.lines().filter(|line| !line.trim().is_empty());
+    if workers == 1 {
+        return lines
+            .map(|line| compile(line, ruleset).map_err(CardPackCompileError::Compilation))
+            .collect();
+    }
+    // Reuse the same bounded workers across batches. Each channel holds at
+    // most one contiguous chunk; at most 64 lines are in flight at once.
+    std::thread::scope(|scope| {
+        let mut workers_io = Vec::with_capacity(workers - 1);
+        for _ in 1..workers {
+            let (send_work, receive_work) = std::sync::mpsc::sync_channel::<Vec<&str>>(1);
+            let (send_result, receive_result) = std::sync::mpsc::sync_channel(1);
+            let compile = &compile;
+            // Match cardpack's worker configuration for recursive compilation.
+            let builder = std::thread::Builder::new().stack_size(8 << 20);
+            let spawned = builder.spawn_scoped(scope, move || {
+                while let Ok(chunk) = receive_work.recv() {
+                    let result = chunk
+                        .into_iter()
+                        .map(|line| {
+                            compile(line, ruleset).map_err(CardPackCompileError::Compilation)
+                        })
+                        .collect::<Result<Vec<_>, _>>();
+                    if send_result.send(result).is_err() {
+                        break;
+                    }
+                }
+            });
+            if spawned.is_err() {
+                // The caller can finish the source with fewer workers.
+                break;
+            }
+            workers_io.push((send_work, receive_result));
+        }
+        let workers = workers_io.len() + 1;
+        let mut cards = Vec::new();
+        loop {
+            let batch: Vec<_> = lines.by_ref().take(64).collect();
+            if batch.is_empty() {
+                return Ok(cards);
+            }
+            let chunk_size = batch.len().div_ceil(workers);
+            let mut chunks = batch.chunks(chunk_size);
+            let first = chunks.next().expect("nonempty batch");
+            let mut used = 0;
+            for (chunk, (sender, _)) in chunks.zip(&workers_io) {
+                sender
+                    .send(chunk.to_vec())
+                    .expect("compilation worker available");
+                used += 1;
+            }
+            let first = first
+                .iter()
+                .map(|line| compile(line, ruleset).map_err(CardPackCompileError::Compilation))
+                .collect::<Result<Vec<_>, _>>();
+            // Collect every result before returning an error; dropping a full
+            // result channel must not strand a worker during scoped teardown.
+            let remaining: Vec<_> = workers_io
+                .iter()
+                .take(used)
+                .map(|(_, receiver)| receiver.recv().expect("compilation worker result"))
+                .collect();
+            cards.extend(first?);
+            for result in remaining {
+                cards.extend(result?);
+            }
+        }
+    })
+}
+
+#[cfg(all(test, feature = "oracle-grammar"))]
+#[path = "artifact_ordered_tests.rs"]
+mod ordered_tests;
 
 #[cfg(test)]
 fn encode_promoted(

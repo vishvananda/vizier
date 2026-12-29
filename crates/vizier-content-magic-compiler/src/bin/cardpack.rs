@@ -455,9 +455,10 @@ impl fmt::Display for ToolError {
                  cardpack refresh-set[s] --published-faces ARCHIVE SOURCE (INVENTORY CANDIDATES AUDIT)... | \
                  cardpack build-packs --published-faces ARCHIVE [--jobs N] (SOURCE EVIDENCE ARTIFACT)... | \
                  cardpack catalog-identity --published-faces ARCHIVE BASE SOURCE OUTPUT | \
-                 cardpack evidence [--published-faces ARCHIVE] SOURCE EVIDENCE | \
+                 cardpack evidence [--published-faces ARCHIVE [--jobs N]] SOURCE EVIDENCE | \
                  cardpack build|verify [--published-faces ARCHIVE] SOURCE EVIDENCE ARTIFACT | \
-                 cardpack release-write [--published-faces ARCHIVE] [--first-release] SOURCE \
+                 cardpack verify --published-faces ARCHIVE [--jobs N] SOURCE EVIDENCE DIRECTORY | \
+                 cardpack release-write [--published-faces ARCHIVE [--jobs N]] [--first-release] SOURCE \
                  EVIDENCE LEDGER DIRECTORY | cardpack release-check DIRECTORY | \
                  cardpack manifest ARTIFACT OUTPUT",
             ),

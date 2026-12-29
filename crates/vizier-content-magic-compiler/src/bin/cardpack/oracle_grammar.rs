@@ -15,7 +15,7 @@ use vizier_content_magic::content_parts::{
 use vizier_content_magic_compiler::{
     CardCoverage, CardPackCompileError, CardSource, CompiledCard, CoverageReport, EvidenceManifest,
     IdLedger, LoadedCardPack, OracleGrammarCompiler, OracleGrammarSnapshot, default_ruleset,
-    load_cardpack,
+    draft_evidence, load_cardpack,
 };
 use vizier_rules::Ruleset;
 
@@ -67,6 +67,49 @@ impl Frontend {
             Self::Published(snapshot) => snapshot.link_ledger_release(source, evidence, ledger),
         }
     }
+
+    fn link_with_jobs(
+        &self,
+        source: &str,
+        evidence: &EvidenceManifest,
+        ledger: &mut IdLedger,
+        jobs: Option<NonZeroUsize>,
+    ) -> Result<LoadedCardPack, ToolError> {
+        match (jobs, self) {
+            (Some(jobs), Self::Published(snapshot)) => {
+                Ok(snapshot.link_ledger_release_ordered(source, evidence, ledger, jobs)?)
+            }
+            (None, _) => Ok(self.link(source, evidence, ledger)?),
+            (Some(_), Self::Live(_)) => Err(ToolError::Usage),
+        }
+    }
+}
+
+// Ordered jobs are opt-in and restricted to the published single-source paths.
+fn ordered_jobs(
+    command: &str,
+    published: bool,
+    arguments: &mut Peekable<impl Iterator<Item = OsString>>,
+) -> Result<Option<NonZeroUsize>, ToolError> {
+    if arguments.peek().is_none_or(|arg| arg != "--jobs") {
+        return Ok(None);
+    }
+    if !published || !matches!(command, "evidence" | "verify" | "release-write") {
+        return Err(ToolError::Usage);
+    }
+    arguments.next();
+    let requested = arguments
+        .next()
+        .and_then(|value| value.to_str()?.parse::<NonZeroUsize>().ok())
+        .ok_or(ToolError::Usage)?;
+    let available = thread::available_parallelism().unwrap_or(NonZeroUsize::MIN);
+    Ok(Some(cap_ordered_jobs(requested, available)))
+}
+
+fn cap_ordered_jobs(requested: NonZeroUsize, available: NonZeroUsize) -> NonZeroUsize {
+    requested
+        .min(available)
+        .min(NonZeroUsize::new(4).expect("four is nonzero"))
 }
 
 pub(super) fn command(
@@ -125,6 +168,7 @@ pub(super) fn command(
     if !matches!(command, "evidence" | "build" | "verify") {
         return Err(ToolError::Usage);
     }
+    let jobs = ordered_jobs(command, published_faces.is_some(), arguments)?;
     let source = path_argument(arguments.next())?;
     let evidence = path_argument(arguments.next())?;
     let artifact = if command == "evidence" {
@@ -133,18 +177,36 @@ pub(super) fn command(
         Some(path_argument(arguments.next())?)
     };
     require_end(arguments)?;
+    if jobs.is_some() && artifact.as_ref().is_some_and(|path| !path.is_dir()) {
+        return Err(ToolError::Usage);
+    }
 
     let source = fs::read_to_string(source)?;
     let frontend = Frontend::load(&source, published_faces.as_deref())?;
     let Some(artifact) = artifact else {
-        return write_evidence(&source, &evidence, |line, ruleset| {
-            frontend.compile(line, ruleset)
-        })
-        .map(drop);
+        return match (jobs, &frontend) {
+            (Some(jobs), Frontend::Published(snapshot)) => {
+                let cards = snapshot.compile_source_ordered(&source, &default_ruleset()?, jobs)?;
+                let manifest = draft_evidence(&cards)?;
+                create_parent(&evidence)?;
+                fs::write(evidence, manifest.to_text())?;
+                Ok(())
+            }
+            (None, _) => write_evidence(&source, &evidence, |line, ruleset| {
+                frontend.compile(line, ruleset)
+            })
+            .map(drop),
+            (Some(_), Frontend::Live(_)) => Err(ToolError::Usage),
+        };
     };
     let evidence = EvidenceManifest::from_text(&fs::read_to_string(evidence)?)?;
     if command == "verify" && artifact.is_dir() {
-        return verify_release(&source, &evidence, &artifact, &frontend);
+        return verify_release(&source, &evidence, &artifact, &frontend, jobs);
+    }
+    // A directory removed after argument validation must not fall back to
+    // artifact verification when ordered jobs were requested.
+    if jobs.is_some() {
+        return Err(ToolError::Usage);
     }
     let expected = match frontend {
         Frontend::Live(compiler) => compiler.compile_cardpack_artifact(&source, &evidence)?,
@@ -170,6 +232,7 @@ fn release_write(
     arguments: &mut Peekable<impl Iterator<Item = OsString>>,
     published_faces: Option<&Path>,
 ) -> Result<(), ToolError> {
+    let jobs = ordered_jobs("release-write", published_faces.is_some(), arguments)?;
     let first_release = arguments.peek().is_some_and(|arg| arg == "--first-release");
     if first_release {
         arguments.next();
@@ -183,7 +246,12 @@ fn release_write(
     let mut ledger = IdLedger::read(&ledger_path, first_release)?;
     let source = fs::read_to_string(source)?;
     let evidence = EvidenceManifest::from_text(&fs::read_to_string(evidence)?)?;
-    let linked = Frontend::load(&source, published_faces)?.link(&source, &evidence, &mut ledger)?;
+    let linked = Frontend::load(&source, published_faces)?.link_with_jobs(
+        &source,
+        &evidence,
+        &mut ledger,
+        jobs,
+    )?;
     let release = produce_release(&linked)?;
     write_release_directory(&release, &directory)?;
     create_parent(&ledger_path)?;
@@ -200,10 +268,11 @@ fn verify_release(
     evidence: &EvidenceManifest,
     directory: &Path,
     frontend: &Frontend,
+    jobs: Option<NonZeroUsize>,
 ) -> Result<(), ToolError> {
     let ledger = IdLedger::read(&directory.join(LEDGER_FILE), false)?;
     let mut linked_ledger = ledger.clone();
-    let linked = frontend.link(source, evidence, &mut linked_ledger)?;
+    let linked = frontend.link_with_jobs(source, evidence, &mut linked_ledger, jobs)?;
     if linked_ledger != ledger {
         return Err(ToolError::ArtifactOutOfDate);
     }
@@ -344,4 +413,162 @@ fn build_packs(
         })?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod ordered_jobs_tests {
+    use super::*;
+
+    fn args(values: &[&str]) -> Peekable<std::vec::IntoIter<OsString>> {
+        values
+            .iter()
+            .map(|value| OsString::from(*value))
+            .collect::<Vec<_>>()
+            .into_iter()
+            .peekable()
+    }
+
+    #[test]
+    fn omitted_jobs_preserves_serial_and_source_argument() {
+        let mut arguments = args(&["source", "evidence"]);
+        assert!(
+            ordered_jobs("evidence", true, &mut arguments)
+                .unwrap()
+                .is_none()
+        );
+        assert_eq!(arguments.next(), Some(OsString::from("source")));
+    }
+
+    #[test]
+    fn ordered_jobs_are_bounded_by_request_cpu_and_four() {
+        let nz = |value| NonZeroUsize::new(value).unwrap();
+        assert_eq!(cap_ordered_jobs(nz(2), nz(8)), nz(2));
+        assert_eq!(cap_ordered_jobs(nz(8), nz(3)), nz(3));
+        assert_eq!(cap_ordered_jobs(nz(8), nz(8)), nz(4));
+        let mut arguments = args(&["--jobs", "4", "source"]);
+        let jobs = ordered_jobs("verify", true, &mut arguments)
+            .unwrap()
+            .unwrap();
+        assert!((1..=4).contains(&jobs.get()));
+        assert_eq!(arguments.next(), Some(OsString::from("source")));
+    }
+
+    #[test]
+    fn ordered_jobs_refuse_invalid_counts_and_unsupported_frontends() {
+        for values in [&["--jobs"][..], &["--jobs", "0"], &["--jobs", "bad"]] {
+            assert!(matches!(
+                ordered_jobs("evidence", true, &mut args(values)),
+                Err(ToolError::Usage)
+            ));
+        }
+        for (command, published) in [("evidence", false), ("verify", false), ("build", true)] {
+            assert!(matches!(
+                ordered_jobs(command, published, &mut args(&["--jobs", "2"])),
+                Err(ToolError::Usage)
+            ));
+        }
+    }
+
+    #[test]
+    fn ordered_jobs_reject_duplicate_and_extra_arguments_before_io() {
+        for values in [
+            &[
+                "--published-faces",
+                "faces",
+                "--jobs",
+                "2",
+                "--jobs",
+                "3",
+                "source",
+                "evidence",
+            ][..],
+            &[
+                "--published-faces",
+                "faces",
+                "--jobs",
+                "2",
+                "source",
+                "evidence",
+                "extra",
+            ],
+        ] {
+            assert!(matches!(
+                command("evidence", &mut args(values)),
+                Err(ToolError::Usage)
+            ));
+        }
+    }
+
+    #[test]
+    fn ordered_jobs_reject_non_numeric_and_missing_counts_before_io() {
+        for values in [
+            &["--published-faces", "faces", "--jobs"][..],
+            &[
+                "--published-faces",
+                "faces",
+                "--jobs",
+                "-1",
+                "source",
+                "evidence",
+            ],
+            &[
+                "--published-faces",
+                "faces",
+                "--jobs",
+                "0",
+                "source",
+                "evidence",
+            ],
+        ] {
+            assert!(matches!(
+                command("evidence", &mut args(values)),
+                Err(ToolError::Usage)
+            ));
+        }
+    }
+
+    #[test]
+    fn release_jobs_are_opt_in_and_preserve_first_release_flag() {
+        let mut serial = args(&["--first-release", "source"]);
+        assert!(
+            ordered_jobs("release-write", true, &mut serial)
+                .unwrap()
+                .is_none()
+        );
+        assert_eq!(serial.next(), Some(OsString::from("--first-release")));
+        let mut parallel = args(&["--jobs", "2", "--first-release", "source"]);
+        let jobs = ordered_jobs("release-write", true, &mut parallel)
+            .unwrap()
+            .unwrap();
+        assert!((1..=2).contains(&jobs.get()));
+        assert_eq!(parallel.next(), Some(OsString::from("--first-release")));
+        assert!(matches!(
+            ordered_jobs("release-write", false, &mut args(&["--jobs", "2"])),
+            Err(ToolError::Usage)
+        ));
+        assert!(matches!(
+            ordered_jobs("release-write", true, &mut args(&["--jobs", "0"])),
+            Err(ToolError::Usage)
+        ));
+    }
+
+    #[test]
+    fn ordered_verify_refuses_a_file_target_before_loading_sources() {
+        let executable = std::env::current_exe().unwrap();
+        let mut arguments = vec![
+            OsString::from("--published-faces"),
+            OsString::from("faces"),
+            OsString::from("--jobs"),
+            OsString::from("2"),
+            OsString::from("source"),
+            OsString::from("evidence"),
+            executable.into_os_string(),
+        ]
+        .into_iter()
+        .peekable();
+        assert!(matches!(
+            command("verify", &mut arguments),
+            Err(ToolError::Usage)
+        ));
+    }
 }

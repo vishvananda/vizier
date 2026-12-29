@@ -1,12 +1,13 @@
 use std::env;
 use std::error::Error;
 use std::fs;
+use std::num::NonZeroUsize;
 use std::path::Path;
 
 use serde::Serialize;
 use vizier_content_magic_compiler::{
-    CardSource, EvidenceManifest, MiddleTierUsage, OracleGrammarSnapshot, default_ruleset,
-    link_catalog_dependencies, promote_cards,
+    CardPackCompileError, CardSource, EvidenceManifest, MiddleTierUsage, OracleGrammarSnapshot,
+    default_ruleset, link_catalog_dependencies, promote_cards,
 };
 
 #[derive(Serialize)]
@@ -37,29 +38,23 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
 
     let source = fs::read_to_string(source_path)?;
-    let rows = source
+    let ids = source
         .lines()
         .filter(|line| !line.trim().is_empty())
-        .collect::<Vec<_>>();
-    let ids = rows
-        .iter()
         .map(|line| serde_json::from_str::<CardSource>(line).map(|source| source.oracle_id))
         .collect::<Result<_, _>>()?;
     let snapshot = OracleGrammarSnapshot::load(Path::new(&archive), &ids)?;
     let ruleset = default_ruleset()?;
-    let compiled = rows
-        .into_iter()
-        .map(|line| {
-            snapshot
-                .compile_json_line(line, &ruleset)
-                .map_err(|coverage| {
-                    format!(
-                        "card {} is not compiled: {:?}",
-                        coverage.oracle_id, coverage.diagnostics
-                    )
-                })
-        })
-        .collect::<Result<Vec<_>, _>>()?;
+    let jobs = worker_count(env::var_os("VIZIER_PLAYTEST_JOBS").as_deref())?;
+    let compiled = snapshot
+        .compile_source_ordered(&source, &ruleset, jobs)
+        .map_err(|error| match error {
+            CardPackCompileError::Compilation(coverage) => format!(
+                "card {} is not compiled: {:?}",
+                coverage.oracle_id, coverage.diagnostics
+            ),
+            error => error.to_string(),
+        })?;
     let evidence = EvidenceManifest::from_text(&fs::read_to_string(evidence_path)?)?;
     let promoted = promote_cards(compiled, &evidence)?;
     let source_count = promoted.cards.len();
@@ -89,4 +84,30 @@ fn main() -> Result<(), Box<dyn Error>> {
     })? + "\n";
     fs::write(output_path, output)?;
     Ok(())
+}
+
+fn worker_count(value: Option<&std::ffi::OsStr>) -> Result<NonZeroUsize, &'static str> {
+    let Some(value) = value else {
+        return Ok(NonZeroUsize::MIN);
+    };
+    value
+        .to_str()
+        .filter(|s| s.bytes().all(|b| b.is_ascii_digit()))
+        .and_then(|s| s.parse().ok())
+        .ok_or("VIZIER_PLAYTEST_JOBS must be a positive integer")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::worker_count;
+    use std::ffi::OsStr;
+
+    #[test]
+    fn census_defaults_to_serial_and_accepts_only_positive_counts() {
+        assert_eq!(worker_count(None).unwrap().get(), 1);
+        assert_eq!(worker_count(Some(OsStr::new("4"))).unwrap().get(), 4);
+        for invalid in ["", "0", "00", "-1", "+2", "many"] {
+            assert!(worker_count(Some(OsStr::new(invalid))).is_err());
+        }
+    }
 }
