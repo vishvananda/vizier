@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w82.as_foretold_and_half_of_a_card";
+case = "As Foretold has two time counters, and A casts Ice without paying its mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["709.3a", "118.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la5; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb5; }
+  card oracle "e4b3e0af-5caa-47c1-b5be-c56a875cbb15" as $foretold { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"time": 2}; }
+  card oracle "ae92942b-919c-4ea9-b693-85fcef765d5a" as $ice { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $ice choosing { mode_group 1 = [mode 701600]; mode_group 2 = [mode 2]; target_group 1 = [$bears]; };
+}

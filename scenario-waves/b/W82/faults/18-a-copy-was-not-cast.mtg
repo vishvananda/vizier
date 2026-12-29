@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w82.a_copy_was_not_cast";
+case = "Reverberate copies Antiquities on the Loose, and the Spirits of the copy get no counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, red: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "9c45682f-48b5-4e58-9277-ff4211f389ae" as $antiquities { owner = A; zone = hand; }
+  card oracle "a1f55890-31c5-4ed4-a2cd-7a4a9f05f8ca" as $reverberate { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $antiquities hold;
+  A cast $reverberate hold targeting $antiquities;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

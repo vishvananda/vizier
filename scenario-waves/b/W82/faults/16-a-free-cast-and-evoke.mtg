@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w82.a_free_cast_and_evoke";
+case = "A may cast Mulldrifter without paying its mana cost, but not for its evoke cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["118.9a", "702.74a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la5; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb5; }
+  card oracle "f1c2dbe2-fbe0-4058-bdf1-91d1b1832786" as $dauthi { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "24d0f5e7-0d9e-4b76-900e-a7274e80312d" as $mulldrifter { owner = B; zone = exile; counters = {"void": 1}; }
+}
+
+actions {
+  A activate $dauthi ability printed 3;
+  A choose for $dauthi choice 0 = $mulldrifter;
+  A cast $mulldrifter choosing { mode_group 1 = [mode 2]; };
+}
