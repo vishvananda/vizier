@@ -1747,3 +1747,19 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **A vote or an offer** (*Magister of Worth, Tempt with Reflections*): one line for each player on the source, a number for a vote and a boolean for an offer.
 - **A tap or untap choice:** `choice 0 = untap;`. **Combat damage with two blockers:** `A assign combat_damage from $x = [$y: 3, $z: 3];`.
 - ***Call to Arms*** takes two lines `choice 0`: the number of the color, then the player.
+- **The cleanup step:** `A attack [] at B;`, then two pairs of passes, then the discard `A choose for $x choice 0 = [$card];` on any source of the player. With madness, `[]` declines and `= $card` casts.
+- **Meld at the end step:** the same walk, then `A choose for $gisela choice 0 = $bruna;`. The melded permanent answers to the alias of the second card, and the melded result card must be in the pack.
+- **A prepared spell:** `A cast prepared $creature hold;`. **A modal back face or a prototype:** `A cast $x face back hold;`.
+- **Mutate:** `choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; }`, then `choice 0 = 1;` or `2` for over or under.
+- **A fused split spell:** `mode_group 1 = [mode 3];` and one `target_group` for each target in the printed order. **Entwine, escalate, spree:** `mode_group 1 = [mode 1, mode 2];`.
+- **Divided damage in a cast:** `divisions 1 = [1, 1];` beside the target group.
+- **"Each creature's controller may pay"** (*Killing Wave*): one line for each creature, `[$creature]` pays, `[]` does not. ***Global Ruin*:** one line for each land type.
+- **A free number** (*Menacing Ogre*) is a position: `1` stands for 0.
+- **Piles** (*Truth or Tale*): the list of the first pile, then the player who chooses, then `1` or `2`.
+- **An Aura that a trigger returns** (*Sun Titan*): `true`, then the host on the same source. ***Replenish*:** the host on the sorcery.
+- **Limits in the untap step** (*Smoke, Winter Orb*): one line for each on its source.
+- ***Scroll of Fate*:** `A activate $scroll ability printed 1;`, then `A choose for $scroll choice 0 = $card;`. Face up again: `A activate $card ability printed 1 hold;`.
+- **Which of two effects comes first** (616.1): `A choose for $source choice 0 = true;` applies this one first. For two effects that replace losing the game: `choice 0 = ordered [1, 2];`.
+- **What a copied token asks as it enters** is answered on the spell or ability that makes the token.
+- **An opponent chooses the target of an ability** (*Preacher*, three players): `choosing { target_group 0 = [B]; }`, then `B choose for $x choice 0 = $y;`.
+- **The start state does not give timestamps in the listed order.** When the order counts, cast the later card.
