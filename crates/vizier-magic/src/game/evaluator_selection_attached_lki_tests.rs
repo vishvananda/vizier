@@ -97,6 +97,32 @@ pub(in crate::game) fn attached_type_selection_uses_the_sacrificed_aura_last_kno
         .insert(departure.transitions[0].last_known.clone())
         .expect("last-known Aura");
     let query = engine.rules_query();
+    // The predicate compares the snapshot's object identity, not the
+    // distinct successor allocated for its zone change.
+    let source = ObjectReference::LastKnown(last_known);
+    let successor = ObjectReference::Live(departure.transitions[0].successors[0].object.id);
+    let not_source =
+        vizier_rules::ObjectPredicate::Not(Box::new(vizier_rules::ObjectPredicate::SameObject(0)));
+    assert_eq!(
+        predicate_holds(
+            &query,
+            &ObjectReference::Live(aura),
+            &not_source,
+            &[PredicateInput::Object(&source)],
+            &[]
+        ),
+        Ok(false)
+    );
+    assert_eq!(
+        predicate_holds(
+            &query,
+            &successor,
+            &not_source,
+            &[PredicateInput::Object(&source)],
+            &[]
+        ),
+        Ok(true)
+    );
     assert_eq!(
         RuntimeQueries::related_objects(
             &query,

@@ -335,3 +335,173 @@ pub(crate) fn assert_support() {
     haunt_replays_and_roundtrips_both_recipients_through_death_and_payoff();
     haunt_ignores_unrelated_death_and_ends_when_haunted_leaves();
 }
+
+#[test]
+fn resolving_trigger_keeps_explicit_source_beside_an_observed_creature() {
+    use crate::game::evaluator::RuntimeValue;
+    use crate::state::{
+        AbilityInstanceId, ObjectReference, PaymentRecord, StackAbilityKind, StackAbilityState,
+        StackChoices, TriggerId, TypedValue,
+    };
+    use vizier_rules::{Operation, Program, ProgramKind, Register, ValueType};
+
+    let mut fixture = Fixture::new();
+    let wire_source = fixture.object(SOURCE, A, ZoneKind::Battlefield);
+    let source_text = [
+        serde_json::json!({"oracle_id":"00000000-0000-4000-8000-00000000b550", "name":SOURCE,"layout":"normal","mana_cost":"{0}","type_line":"Creature","oracle_text":"Haunt\nWhen this creature enters or the creature it haunts dies, destroy target enchantment.","power":"2","toughness":"3"}).to_string(),
+        serde_json::json!({"oracle_id":"00000000-0000-4000-8000-00000000b551", "name":HAUNTED,"layout":"normal","mana_cost":"{0}","type_line":"Creature","oracle_text":"","power":"2","toughness":"3"}).to_string(),
+    ].join("\n");
+    let pack = crate::CardPack::from_json_lines(&source_text).unwrap();
+    let cards = [(SOURCE, A), (HAUNTED, B)]
+        .map(|(name, owner)| crate::PuzzleCard {
+            definition: pack.id_for_name(name).unwrap(),
+            owner,
+            zone: crate::state::ZoneKind::Battlefield,
+            tapped: false,
+            plus_one_counters: 0,
+            attached_to: None,
+        })
+        .to_vec();
+    let mut native = crate::MagicEngine::new_puzzle(
+        MatchId([56; 16]),
+        [56; 32],
+        pack,
+        &crate::PuzzleSetup {
+            life: [20, 20],
+            cards,
+        },
+    )
+    .unwrap();
+    // The battlefield is shared; ownership is established by the puzzle setup.
+    let source = crate::game::test_support::object_in(
+        &native,
+        None,
+        crate::state::ZoneKind::Battlefield,
+        "00000000-0000-4000-8000-00000000b550",
+    );
+    let seen = crate::game::test_support::object_in(
+        &native,
+        None,
+        crate::state::ZoneKind::Battlefield,
+        "00000000-0000-4000-8000-00000000b551",
+    );
+    let query = native.rules_query();
+    let card = query.card_definition(source).unwrap();
+    let definition = query
+        .pack
+        .abilities(card)
+        .into_iter()
+        .find(|ability| ability.trigger.is_some() && ability.programs.resolution.is_some())
+        .cloned()
+        .unwrap();
+    let ability = StackAbilityState {
+        is_copy: false,
+        instance: AbilityInstanceId(1),
+        owner: A,
+        controller: A,
+        kind: StackAbilityKind::Triggered {
+            trigger: TriggerId(1),
+        },
+        definition: definition.id,
+        source: ObjectReference::Live(source),
+        captured: vec![TypedValue::Object(ObjectReference::Live(seen))],
+        program: definition.programs.resolution.unwrap(),
+        choices: StackChoices::default(),
+        activation_cost: None,
+        source_tap_epoch: None,
+        source_control_epoch: None,
+        payment: PaymentRecord {
+            payments: Vec::new(),
+        },
+        created_by: native.state.next_event,
+    };
+    let marker = vizier_content_magic::token_copy_program::EXPLICIT_SOURCE;
+    let source_reg = Register::new(0, ValueType::Object);
+    let seen_reg = Register::new(1, ValueType::Object);
+    for parameters in [vec![source_reg, seen_reg], vec![seen_reg, source_reg]] {
+        let program = Program {
+            version: vizier_rules::IR_VERSION,
+            continuation_version: vizier_rules::CONTINUATION_VERSION,
+            kind: ProgramKind::TriggerResolution,
+            parameters: parameters.clone(),
+            captures: vec![marker],
+            required_capabilities: Default::default(),
+            operations: vec![
+                Operation::Capture {
+                    capture_tag: marker.tag,
+                    value: source_reg,
+                },
+                Operation::Return,
+            ],
+        };
+        let inputs = crate::game::triggers::stack_parameters(
+            query,
+            &program,
+            &definition,
+            &ability,
+            &StackChoices::default(),
+            None,
+        )
+        .unwrap();
+        for (parameter, input) in parameters.iter().zip(inputs.iter()) {
+            let expected = if *parameter == source_reg {
+                source
+            } else {
+                seen
+            };
+            assert!(
+                matches!(input, RuntimeValue::Object(ObjectReference::Live(id)) if *id == expected)
+            );
+        }
+    }
+    fixture.paired("source-and-observed-object");
+
+    // The old source, not the card's new hand incarnation, remains the
+    // input if it leaves while a trigger is waiting to resolve.
+    fixture.cast(BOUNCE, wire_source);
+    fixture.resolve();
+    crate::game::test_support::move_to_zone(
+        &mut native,
+        source,
+        crate::state::ZoneKind::Hand,
+        Some(A),
+        crate::state::ObjectRole::ZoneCard,
+        900,
+    );
+    let query = native.rules_query();
+    let mut departed = ability.clone();
+    query
+        .resume_information_reference(&mut departed.source)
+        .unwrap();
+    assert!(matches!(departed.source, ObjectReference::LastKnown(_)));
+    let program = Program {
+        version: vizier_rules::IR_VERSION,
+        continuation_version: vizier_rules::CONTINUATION_VERSION,
+        kind: ProgramKind::TriggerResolution,
+        parameters: vec![source_reg, seen_reg],
+        captures: vec![marker],
+        required_capabilities: Default::default(),
+        operations: vec![
+            Operation::Capture {
+                capture_tag: marker.tag,
+                value: source_reg,
+            },
+            Operation::Return,
+        ],
+    };
+    let inputs = crate::game::triggers::stack_parameters(
+        query,
+        &program,
+        &definition,
+        &departed,
+        &StackChoices::default(),
+        None,
+    )
+    .unwrap();
+    assert!(matches!(&inputs[0], RuntimeValue::Object(reference)
+        if query.reference_object(reference).is_some_and(|object| object.id == source)));
+    assert!(matches!(&inputs[1], RuntimeValue::Object(ObjectReference::Live(id)) if *id == seen));
+    let successor = fixture.object(SOURCE, A, ZoneKind::Hand);
+    assert_ne!(wire_source, successor);
+    fixture.paired("source-left-before-resolution");
+}

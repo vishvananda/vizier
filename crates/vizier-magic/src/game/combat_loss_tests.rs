@@ -944,3 +944,96 @@ fn captured_damage_rule_queries_project_for_both_players() {
         }
     }
 }
+
+#[test]
+fn source_identity_filter_keeps_the_predecessor_after_zone_changes() {
+    use crate::game::evaluator::{PredicateInput, predicate_holds};
+    use vizier_rules::ObjectPredicate;
+
+    let (mut engine, _initial, mut driver, _attackers, blockers) =
+        setup_battlefield(match_id_for(false), &cards(false), &[BEARS], &[YDWEN]);
+    let original = blockers[0];
+    let original_ref = ObjectReference::Live(original);
+    let role = engine.state.objects().get(original).unwrap().role.clone();
+    let filter = ObjectPredicate::Not(Box::new(ObjectPredicate::SameObject(0)));
+    assert_eq!(
+        predicate_holds(
+            &engine.rules_query(),
+            &original_ref,
+            &filter,
+            &[PredicateInput::Object(&original_ref)],
+            &[]
+        ),
+        Ok(false)
+    );
+
+    let leaving = engine
+        .zone_batch(&[ZoneChangeRequest::move_to(
+            original,
+            engine.state.root_game,
+            engine.location(ZoneKind::Graveyard, Some(PlayerId(2))),
+            RegionPlacement::Top,
+            ObjectRole::ZoneCard,
+        )])
+        .unwrap();
+    let graveyard = leaving.transitions[0].successors[0].object.id;
+    commit_mutations(
+        &mut engine,
+        &mut driver,
+        vec![MagicEventKind::ZoneChanged(leaving)],
+    );
+    assert!(engine.state.objects().get(original).is_none());
+    let mut identity = original_ref;
+    engine
+        .rules_query()
+        .resume_information_reference(&mut identity)
+        .unwrap();
+    assert!(matches!(identity, ObjectReference::LastKnown(_)));
+
+    let returning = engine
+        .zone_batch(&[ZoneChangeRequest::move_to(
+            graveyard,
+            engine.state.root_game,
+            engine.location(ZoneKind::Battlefield, None),
+            RegionPlacement::Top,
+            role,
+        )])
+        .unwrap();
+    let returned = returning.transitions[0].successors[0].object.id;
+    commit_mutations(
+        &mut engine,
+        &mut driver,
+        vec![MagicEventKind::ZoneChanged(returning)],
+    );
+    let query = engine.rules_query();
+    assert_eq!(
+        predicate_holds(
+            &query,
+            &identity,
+            &filter,
+            &[PredicateInput::Object(&identity)],
+            &[]
+        ),
+        Ok(false)
+    );
+    assert_eq!(
+        predicate_holds(
+            &query,
+            &ObjectReference::Live(returned),
+            &filter,
+            &[PredicateInput::Object(&identity)],
+            &[]
+        ),
+        Ok(true)
+    );
+    assert_eq!(
+        predicate_holds(
+            &query,
+            &ObjectReference::Live(returned),
+            &filter,
+            &[PredicateInput::Object(&ObjectReference::Live(returned))],
+            &[]
+        ),
+        Ok(false)
+    );
+}
