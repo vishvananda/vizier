@@ -1720,3 +1720,11 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **Damage of one attacker:** `A assign combat_damage from $p = [$w: 2, B: 4];`.
 - **Join forces:** each player in turn `X payment activate $land; X payment commit;`, or only `X payment commit;` for nothing.
 - After the last action look at `stack.objects`: a trigger from an earlier action that still waits there can look like the one that you want to see.
+- **Two damage replacements for both players** (*Flame Rift* beside *Furnace of Rath* and *Dictate of the Twin Gods*): one line for each player, the active player first. The number belongs to one of the two sources and depends on the setup: when `$dictate choice 0 = 1` is refused, try 2, or the other source.
+- **A creature that asks something as it enters, returned by a spell** (*Metallic Mimic* by *Reanimate*, a *Clone*): the answer names the spell, `A choose for $spell choice 0 = "Goblin";`, and not the creature.
+- **A spell that is cast for free during a resolution:** first `A choose for $expertise choice 0 = $spell;`, then the targets for the new spell itself, `A choose for $spell choice 0 = [$a, $b];`.
+- **New targets for a copy:** give the whole list, `[$a, $b]`, also when only one target changes; `[]` keeps all of them.
+- ***Emeria Shepherd* with a Plains:** the target, both players pass, then `true`, then `2` for the battlefield.
+- ***Remorseless Punishment* and other "or" costs:** the number of the alternative as printed (1, 2, 3), then the list of cards, `[$bear]`.
+- **Counters removed as a cost** (*Sage of Hours*): `choosing { variable x = N; }`.
+- **Attacks on a planeswalker and a player together:** `B attack [$a -> $walker, $b] at A;`.
