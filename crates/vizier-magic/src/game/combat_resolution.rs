@@ -998,10 +998,42 @@ impl MagicEngine {
                 StaticRestriction::AdditionalBlockCapacity { additional } => {
                     Some(usize::from(additional))
                 }
+                StaticRestriction::BlockCapacityPerEquipment => {
+                    Some(self.attached_equipment_count(blocker))
+                }
                 _ => None,
             })
             .fold(0_usize, usize::saturating_add);
         1_usize.saturating_add(additional)
+    }
+
+    fn attached_equipment_count(&self, blocker: ObjectId) -> usize {
+        let Some(equipment) = self.pack.catalog().registries.subtypes.id_for("Equipment") else {
+            return 0;
+        };
+        let Ok(attachments) = self
+            .state
+            .attachment_sources(self.state.active_game_id(), blocker)
+        else {
+            return 0;
+        };
+        let battlefield = self.objects_in(self.location(crate::state::ZoneKind::Battlefield, None));
+        attachments
+            .iter()
+            .copied()
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .filter(|attachment| {
+                battlefield.contains(attachment)
+                    && matches!(
+                        self.state.objects().get(*attachment).map(|object| &object.role),
+                        Some(ObjectRole::Permanent(permanent)) if !permanent.phased_out
+                    )
+                    && self
+                        .current_characteristics_shared(*attachment)
+                        .is_ok_and(|current| current.type_line.subtypes.contains(&equipment))
+            })
+            .count()
     }
 
     /// Whether `blocker` may block `attacker` under every restriction the
@@ -1122,6 +1154,7 @@ impl MagicEngine {
                 | StaticRestriction::CantBeBlockedByBlockerPowerAtMost { .. }
                 | StaticRestriction::TapPowerBonus { .. }
                 | StaticRestriction::AdditionalBlockCapacity { .. }
+                | StaticRestriction::BlockCapacityPerEquipment
                 | StaticRestriction::CanBlockAnyNumber
                 | StaticRestriction::DoesNotUntapDuringControllersUntapStep { .. }
                 | StaticRestriction::MayChooseNotToUntapSource

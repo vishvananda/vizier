@@ -1691,3 +1691,51 @@ fn counter_receipts_are_integer_results_of_individual_resolution_steps() {
         VerificationErrorKind::InvalidSimultaneousOperation
     );
 }
+
+#[test]
+fn block_capacity_per_equipment_has_no_operands_and_refuses_unknown_tags() {
+    let kind = RestrictionKind::BlockCapacityPerEquipment;
+    assert_eq!(kind.tag(), 250);
+    assert_eq!(RestrictionKind::from_tag(250), Some(kind));
+    assert_eq!(RestrictionKind::from_tag(255), None);
+    assert!(kind.inputs().is_empty());
+
+    let input = Register::new(0, ValueType::Int);
+    let mut program = Program {
+        version: IR_VERSION,
+        continuation_version: CONTINUATION_VERSION,
+        kind: ProgramKind::ContinuousContribution,
+        parameters: vec![],
+        captures: Vec::new(),
+        required_capabilities: BTreeSet::new(),
+        operations: vec![
+            Operation::EmitRestriction {
+                kind,
+                inputs: vec![],
+            },
+            Operation::Return,
+        ],
+    };
+    let registry = NativeRegistry::default();
+    assert!(verify(&program, &registry).is_ok());
+    program.parameters.push(input);
+    program.operations[0] = Operation::EmitRestriction {
+        kind,
+        inputs: vec![input],
+    };
+    assert_eq!(
+        verify(&program, &registry).expect_err("extra operand").kind,
+        VerificationErrorKind::ArityMismatch,
+    );
+    program.operations[0] = Operation::EmitRestriction {
+        kind,
+        inputs: vec![],
+    };
+    program.kind = ProgramKind::Resolution;
+    assert_eq!(
+        verify(&program, &registry)
+            .expect_err("wrong program kind")
+            .kind,
+        VerificationErrorKind::RestrictionProgramKindMismatch,
+    );
+}

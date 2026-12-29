@@ -305,6 +305,7 @@ fn restriction(rule: Rule) -> Option<Program> {
         | Rule::CanBlockOnlyFlying
         | Rule::TapPowerBonus { .. }
         | Rule::UnlimitedBlockCapacity
+        | Rule::BlockCapacityPerEquipment
         | Rule::CantAttackUnlessDefenderControls(..)
         | Rule::CantAttackUntappedDefender(..)
         | Rule::CantAttackOwner

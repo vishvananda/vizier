@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MBS.kembas-legion-one-block";
+case = "With no Equipment the Legion blocks one attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Kemba's Legion", "combat", "equipment", "boundary:recipient-root-order"];
+covers = ["509.1a", "509.1b", "702.6a", "702.20b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {  };
+  mana B = {};
+  card oracle "338ad8c4-c89f-4e78-be28-7224fac0fd0f" as $legion { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $attacker1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$attacker1] at A hold;
+  A block [$legion -> $attacker1];
+}

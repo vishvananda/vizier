@@ -567,3 +567,28 @@ pub(super) fn attached_rules(
         )
     })
 }
+
+pub(super) fn equipment_capacity(
+    lowering: &Lowering,
+    ability: &ir::Ability,
+) -> Option<super::super::NodeAbility> {
+    // This restriction is supported only as one ordinary, printed source rule.
+    if lowering.origin == super::super::context::AbilityOrigin::Printed
+        && !lowering.guards.conditional
+        && lowering.zones.is_none()
+        && let ir::Ability::Static {
+            kind: ir::StaticKind::Ordinary,
+            affected: ir::EffectSubjects::Objects(ir::ObjectSet::One(ir::ObjectRef::Source)),
+            changes,
+        } = ability
+        && let [ir::Change::Rule(rule)] = changes.as_slice()
+        && rule_change::block_capacity_per_equipment(rule)
+    {
+        let mut emitter = Emitter::default();
+        Rule::BlockCapacityPerEquipment.emit(&mut emitter);
+        return Some(super::super::library_access::restriction(
+            emitter.finish(ProgramKind::ContinuousContribution),
+        ));
+    }
+    None
+}

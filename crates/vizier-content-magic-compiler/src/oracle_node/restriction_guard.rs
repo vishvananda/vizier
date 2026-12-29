@@ -349,6 +349,7 @@ fn restriction_place(
         | R::CantAttackOwner
         | R::CantAttackOwnerOrPlaneswalkers
         | R::CantAttackPlayerItAttacked => Err("guarded attack restriction"),
+        R::BlockCapacityPerEquipment => Err("guarded counted block capacity"),
         R::CanBlockOnlyFlying
         | R::CantBlockAttackerPowerAtLeast { .. }
         | R::CantBlockAttackerColorPowerAtLeast { .. }

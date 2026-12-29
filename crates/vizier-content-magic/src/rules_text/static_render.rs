@@ -1331,6 +1331,7 @@ fn render_restriction(
         StaticRestriction::AdditionalBlockCapacity { additional } => {
             Ok(render_additional_blocks(catalog, face, additional))
         }
+        StaticRestriction::BlockCapacityPerEquipment => Ok(block_capacity_per_equipment()),
         StaticRestriction::CanBlockAnyNumber => Ok(vec![RulesTextToken::Text(
             "This creature can block any number of creatures.".to_owned(),
         )]),
@@ -1735,6 +1736,7 @@ fn render_evasion_restriction(
         | StaticRestriction::SkipExtraTurns { .. }
         | StaticRestriction::TapPowerBonus { .. }
         | StaticRestriction::AdditionalBlockCapacity { .. }
+        | StaticRestriction::BlockCapacityPerEquipment
         | StaticRestriction::CanBlockAnyNumber
         | StaticRestriction::CantAttackUnlessDefenderControlsBasicLand { .. }
         | StaticRestriction::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast { .. }
@@ -1829,6 +1831,12 @@ fn render_targeting_restriction(
     output.extend(subject);
     output.text(format!(" can't be the target of {origin} from {source}."));
     Ok(output.finish())
+}
+
+fn block_capacity_per_equipment() -> Vec<RulesTextToken> {
+    vec![RulesTextToken::Text(
+        "This creature can block an additional creature each combat for each Equipment attached to this creature.".to_owned(),
+    )]
 }
 
 fn render_additional_blocks(
@@ -1966,4 +1974,19 @@ fn entry_reading(producer: crate::EntryProducer, reader: crate::EntryReader) -> 
         EntryReader::Record => "It keeps the number.".to_owned(),
     };
     format!("As this permanent enters, {action}. {read}")
+}
+
+#[cfg(test)]
+mod block_capacity_per_equipment_tests {
+    use super::*;
+
+    #[test]
+    fn counted_block_capacity_has_english_rules_text() {
+        assert_eq!(
+            block_capacity_per_equipment(),
+            vec![RulesTextToken::Text(
+                "This creature can block an additional creature each combat for each Equipment attached to this creature.".to_owned(),
+            )],
+        );
+    }
 }

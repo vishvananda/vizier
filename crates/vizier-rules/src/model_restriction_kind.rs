@@ -11,6 +11,8 @@ tagged_kinds! {
     #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
     pub enum RestrictionKind {
         AdditionalBlockCapacity = 1,
+        /// One additional block for each Equipment currently attached to the source.
+        BlockCapacityPerEquipment = 250,
         CantAttackUnlessDefenderControlsBasicLand = 2,
         CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast = 49,
         AttacksEachCombatIfAble = 3,
@@ -620,6 +622,7 @@ impl RestrictionKind {
             | Self::NonbasicLandwalk
             | Self::SnowLandwalk
             | Self::CanBlockAnyNumber
+            | Self::BlockCapacityPerEquipment
             | Self::MustBeBlockedByAllFlying
             | Self::SplitSecond
             | Self::FlashWithCleanupSacrifice

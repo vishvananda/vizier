@@ -230,6 +230,9 @@ pub fn lower_static(
     ability: &ir::Ability,
     host: Option<PermanentType>,
 ) -> Lowered<super::NodeAbility> {
+    if let Some(rule) = rules::equipment_capacity(lowering, ability) {
+        return Ok(rule);
+    }
     if let ir::Ability::Static {
         kind: ir::StaticKind::Ordinary,
         affected: ir::EffectSubjects::Players(players),

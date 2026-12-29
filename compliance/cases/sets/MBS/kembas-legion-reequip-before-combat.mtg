@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MBS.kembas-legion-reequip-before-combat";
+case = "Moving the Scimitar to the Legion before combat gives it a second block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Kemba's Legion", "combat", "equipment", "boundary:recipient-root-order"];
+covers = ["509.1a", "509.1b", "702.6a", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "338ad8c4-c89f-4e78-be28-7224fac0fd0f" as $legion { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $attacker1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $attacker2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $support { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cde26d69-f3e7-4dd0-a53b-cd0ec812d717" as $scimitar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $draw1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $draw2; }
+}
+
+actions {
+  A activate $scimitar ability printed 2 targeting $support;
+  A activate $scimitar ability printed 2 targeting $legion;
+  A attack [] at B;
+  B attack [$attacker1, $attacker2] at A hold;
+  A block [$legion -> $attacker1, $legion -> $attacker2];
+}

@@ -2010,6 +2010,8 @@ mod node_switch_tests;
 mod node_single_base_tests;
 
 #[cfg(test)]
+mod node_block_capacity_foreign_equipment_tests;
+#[cfg(test)]
 mod node_block_capacity_tests;
 
 #[cfg(test)]

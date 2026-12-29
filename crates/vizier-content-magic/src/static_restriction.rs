@@ -380,6 +380,8 @@ pub enum StaticRestriction {
     AdditionalBlockCapacity {
         additional: u16,
     },
+    /// One additional block per Equipment currently attached to the source.
+    BlockCapacityPerEquipment,
     CanBlockAnyNumber,
     CantAttackUnlessDefenderControlsBasicLand {
         land_type: BasicLandType,
@@ -1060,6 +1062,13 @@ fn decode_block_capacity_restriction(
     operations: &[Operation],
 ) -> Result<Option<StaticRestriction>, StaticRestrictionError> {
     match operations {
+        [
+            Operation::EmitRestriction {
+                kind: RestrictionKind::BlockCapacityPerEquipment,
+                inputs,
+            },
+            Operation::Return,
+        ] if inputs.is_empty() => Ok(Some(StaticRestriction::BlockCapacityPerEquipment)),
         [
             Operation::EmitRestriction { kind, inputs },
             Operation::Return,
@@ -2155,3 +2164,7 @@ fn source_tap_condition(value: i64) -> Result<SourceTapCondition, StaticRestrict
 #[path = "static_restriction_values.rs"]
 mod values;
 use values::{basic_land_type, decode_mana_color, decode_mana_colors};
+
+#[cfg(test)]
+#[path = "static_restriction_block_capacity_tests.rs"]
+mod block_capacity_per_equipment_tests;

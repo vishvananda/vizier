@@ -573,6 +573,7 @@ impl MagicEngine {
                 }
                 StaticRestriction::TapPowerBonus { .. }
                 | StaticRestriction::AdditionalBlockCapacity { .. }
+                | StaticRestriction::BlockCapacityPerEquipment
                 | StaticRestriction::CanBlockAnyNumber
                 | StaticRestriction::CantAttackUnlessDefenderControlsBasicLand { .. }
                 | StaticRestriction::CantAttackOwner
@@ -905,6 +906,7 @@ impl<'a> crate::game::query::RulesQuery<'a> {
                 | StaticRestriction::Dredge { .. }
                 | StaticRestriction::TapPowerBonus { .. }
                 | StaticRestriction::AdditionalBlockCapacity { .. }
+                | StaticRestriction::BlockCapacityPerEquipment
                 | StaticRestriction::CanBlockAnyNumber
                 | StaticRestriction::CantAttackUnlessDefenderControlsBasicLand { .. }
                 | StaticRestriction::CantAttackOwner

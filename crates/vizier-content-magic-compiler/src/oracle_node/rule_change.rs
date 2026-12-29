@@ -122,6 +122,8 @@ pub(super) enum Rule {
     MayAssignAsUnblocked,
     /// A source may block this many additional creatures (rule 509.1b).
     AdditionalBlockCapacity(u16),
+    /// One additional blocker slot for each Equipment attached to the source.
+    BlockCapacityPerEquipment,
     TapPowerBonus {
         crew: u16,
         saddle: u16,
@@ -325,6 +327,33 @@ pub(super) fn temporary(lowering: &mut Lowering, rule: &ir::RuleChange) -> Lower
         None
     };
     temporary.ok_or_else(|| lowering.refuse(TYPE, rule, gap::timed(rule)))
+}
+
+/// Whether this rule counts exactly the Equipment attached to its source.
+/// Scope and composition are checked by the static ability owner.
+pub(super) fn block_capacity_per_equipment(rule: &ir::RuleChange) -> bool {
+    let ir::RuleChange::BlockCapacity(ir::BlockCapacity::Additional(ir::Expr::CountObjects(
+        objects,
+    ))) = rule
+    else {
+        return false;
+    };
+    let ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind: ir::ObjectKind::Permanent,
+        filter: ir::ObjectFilter::AllOf(filters),
+    } = objects.as_ref()
+    else {
+        return false;
+    };
+    filters.len() == 2
+        && filters
+            .iter()
+            .any(|filter| matches!(filter, ir::ObjectFilter::Subtype(SubType::Equipment)))
+        && filters.iter().any(|filter| {
+            matches!(filter, ir::ObjectFilter::AttachedTo(host)
+                if matches!(host.as_ref(), ir::ObjectFilter::SameObject(ir::ObjectRef::Source)))
+        })
 }
 
 /// Operands accepted by the deployed all-attacker blocking action.
@@ -1771,6 +1800,7 @@ impl Rule {
             }
             Self::MayAssignAsUnblocked => none(RestrictionKind::MayAssignCombatDamageAsUnblocked),
             Self::UnlimitedBlockCapacity => none(RestrictionKind::CanBlockAnyNumber),
+            Self::BlockCapacityPerEquipment => none(RestrictionKind::BlockCapacityPerEquipment),
             Self::TapPowerBonus { crew, saddle } => vec![(
                 RestrictionKind::TapPowerBonus,
                 vec![i64::from(crew), i64::from(saddle)],
@@ -1994,6 +2024,7 @@ impl Rule {
             | Self::CantActivateAbilities
             | Self::TapPowerBonus { .. }
             | Self::AdditionalBlockCapacity(..)
+            | Self::BlockCapacityPerEquipment
             | Self::MayAssignAsUnblocked
             | Self::UnlimitedBlockCapacity
             | Self::CombatDamageUsingToughness
@@ -2119,6 +2150,7 @@ impl Rule {
             | Self::Participation(..)
             | Self::TapPowerBonus { .. }
             | Self::AdditionalBlockCapacity(..)
+            | Self::BlockCapacityPerEquipment
             | Self::MayAssignAsUnblocked
             | Self::Uncounterable
             | Self::Prohibit(..)

@@ -248,3 +248,6 @@ mod abaddon_history;
 
 #[path = "printed_recipient_roots/hellkite_hatchling.rs"]
 mod hellkite_hatchling;
+
+#[path = "printed_recipient_roots/kembas_legion.rs"]
+mod kembas_legion;
