@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MID.lord-of-the-forsaken-mana-life";
+case = "Paying one life produces one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Lord of the Forsaken", "mana-limits"];
+covers = ["605.1a", "118.4", "106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  mana A = {};
+  mana B = {};
+  card oracle "3a25d1e2-63d8-4a93-b0ce-f9307736b3f9" as $lord { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $lord ability printed 3;
+}

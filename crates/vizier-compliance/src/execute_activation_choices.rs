@@ -1,4 +1,4 @@
-use super::payment_sacrifices::offered_in_order;
+use super::payment_sacrifices::{implicit_source_sacrifice, offered_in_order};
 use super::{
     ActionStatus, ClientCommandId, ComplianceError, Driver, MagicCommand, MagicEngine,
     MagicOutcome, ManaPaymentChoice, PlayerId, proto,
@@ -33,15 +33,7 @@ impl Driver {
                 .map_or(&[][..], |payment| payment.sacrifices.as_slice())
             {
                 let object = self.object(engine, alias)?;
-                // Sacrificing the ability's own source is part of its cost,
-                // not a choice the payment offers: naming it asks for what
-                // the rules already take.
-                if matches!(
-                    payment.subject,
-                    vizier_magic::PaymentSubject::ActivatedAbility(activation)
-                        if activation.source == object
-                ) && !payment.sacrifices.contains(&object)
-                {
+                if implicit_source_sacrifice(engine, &payment, object) {
                     continue;
                 }
                 sacrifices.push(object);
@@ -123,6 +115,88 @@ actions {
                         "{output}"
                     );
                 }
+            }
+        }
+    }
+    #[test]
+    fn explicit_self_choice_does_not_substitute_another_creature() {
+        let refused = include_str!(
+            "../../../compliance/cases/sets/MID/lord-of-the-forsaken-mill-self-refused.mtg"
+        );
+        let accepted = refused.replace("sacrifice = $lord;", "sacrifice = $second;");
+        let refused_manual = refused.replace(
+            "sacrifice = $lord; };",
+            "sacrifice = $lord; }; A payment auto;",
+        );
+        let accepted_manual = accepted.replace(
+            "sacrifice = $second; };",
+            "sacrifice = $second; }; A payment auto;",
+        );
+        let bytes = [
+            refused.as_bytes(),
+            accepted.as_bytes(),
+            refused_manual.as_bytes(),
+            accepted_manual.as_bytes(),
+        ];
+        let oracle = include_str!(
+            "../../vizier-magic/tests/printed_recipient_roots/lord-mill-sources.jsonl"
+        )
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect::<Vec<_>>();
+        let mut run =
+            crate::adapter::fixture_session_for_sources_with_oracle(&bytes, &oracle).unwrap();
+        for path in [
+            crate::ExecutionPath::Native,
+            crate::ExecutionPath::PlayerView,
+        ] {
+            for (bad, good) in [
+                (refused, accepted.as_str()),
+                (refused_manual.as_str(), accepted_manual.as_str()),
+            ] {
+                let bad = run(bad.as_bytes(), "lord-self-sacrifice", path);
+                assert_eq!(bad.code, 1, "{path:?}: {:?}", bad.output);
+                let good = run(good.as_bytes(), "lord-other-sacrifice", path);
+                let output = String::from_utf8(good.output).unwrap();
+                assert_eq!(good.code, 0, "{path:?}: {output}");
+                assert!(output.contains("$first.zone = A.graveyard;"), "{output}");
+                assert!(output.contains("$second.zone = A.graveyard;"), "{output}");
+                assert!(output.contains("$lord.zone = battlefield;"), "{output}");
+            }
+        }
+    }
+
+    #[test]
+    fn named_source_sacrifice_remains_implicit_for_a_real_source_cost() {
+        let source = include_str!("testdata/activated-shrink-stack-source.mtg");
+        let original = "A activate $large_shrink ability printed 2 targeting $second_target hold creating $shrink;";
+        let named = "A activate $large_shrink ability printed 2 targeting $second_target hold choosing { sacrifice = $large_shrink; };";
+        assert!(source.contains(original));
+        let automatic = source.replace(original, named);
+        // This activation finishes its cost at target selection. Compare
+        // explicit naming with the same cost paid implicitly. The Lord
+        // fixture above covers both payment paths when a choice remains.
+        let implicit = source.replace(
+            original,
+            "A activate $large_shrink ability printed 2 targeting $second_target hold;",
+        );
+        let mut run = crate::adapter::fixture_session_for_sources(&[
+            automatic.as_bytes(),
+            implicit.as_bytes(),
+        ])
+        .unwrap();
+        for path in [
+            crate::ExecutionPath::Native,
+            crate::ExecutionPath::PlayerView,
+        ] {
+            for fixture in [&automatic, &implicit] {
+                let result = run(fixture.as_bytes(), "implicit-source-sacrifice", path);
+                let output = String::from_utf8(result.output).unwrap();
+                assert_eq!(result.code, 0, "{path:?}: {output}");
+                assert!(
+                    output.contains("$large_shrink.zone = A.graveyard;"),
+                    "{output}"
+                );
             }
         }
     }

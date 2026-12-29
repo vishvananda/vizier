@@ -33,6 +33,28 @@ pub(super) fn offered_in_order(
     })
 }
 
+/// A source named by the fixture is implicit only when the actual ability
+/// has a source-sacrifice cost. An unoffered source of another ability is an
+/// invalid explicit payment, not a request to choose a different object.
+pub(super) fn implicit_source_sacrifice(
+    engine: &MagicEngine,
+    payment: &PendingManaPaymentDecision,
+    object: ObjectId,
+) -> bool {
+    let vizier_magic::PaymentSubject::ActivatedAbility(activation) = payment.subject else {
+        return false;
+    };
+    activation.source == object
+        && !payment.sacrifices.contains(&object)
+        && engine
+            .effective_activated_ability_definition(activation.source, activation.ability_ordinal)
+            .and_then(|ability| ability.activation.as_ref())
+            .is_some_and(|activation| {
+                activation.source_disposition
+                    == vizier_content_magic::ActivationSourceDisposition::Sacrifice
+            })
+}
+
 impl Driver {
     pub(super) fn choose_payment_sacrifices(
         &mut self,
@@ -150,17 +172,53 @@ impl Driver {
         let mut selection = vizier_magic::PaymentSelection::default();
         for alias in aliases {
             let object = self.object(engine, alias)?;
-            // Naming the source that its own cost already takes chooses nothing.
-            let own_source = matches!(
-                payment.subject,
-                vizier_magic::PaymentSubject::ActivatedAbility(activation)
-                    if activation.source == object
-            );
-            if !own_source || payment.sacrifices.contains(&object) {
+            if !implicit_source_sacrifice(engine, payment, object) {
                 selection.sacrifices.push(object);
             }
         }
         self.staged_payment = Some((payment.id, selection));
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod resolution_tests {
+    #[test]
+    fn ward_checks_the_explicit_sacrifice_before_attempting_automatic_payment() {
+        let source = include_str!(
+            "../../../compliance/cases/sets/BRO/mishra-tamer-ward-wrong-controller.mtg"
+        );
+        let paid = source.replace("[$theirs];", "[$fodder]; B payment auto;");
+        let cancelled = source.replace(
+            "B choose for $mishra choice 0 = [$theirs];",
+            "B payment cancel;",
+        );
+        let oracle =
+            include_str!("../../vizier-magic/tests/printed_recipient_roots/mak_fawa_sources.jsonl")
+                .lines()
+                .map(|line| serde_json::from_str(line).unwrap())
+                .collect::<Vec<_>>();
+        let inputs = [source.as_bytes(), paid.as_bytes(), cancelled.as_bytes()];
+        let mut run =
+            crate::adapter::fixture_session_for_sources_with_oracle(&inputs, &oracle).unwrap();
+        for path in [
+            crate::ExecutionPath::Native,
+            crate::ExecutionPath::PlayerView,
+        ] {
+            let invalid = run(source.as_bytes(), "ward-invalid", path);
+            let message = String::from_utf8(invalid.output).unwrap();
+            assert_eq!(invalid.code, 1, "{path:?}: {message}");
+            assert!(
+                message.contains("chosen object cannot pay the additional cost"),
+                "{message}"
+            );
+            for (script, zone) in [(&paid, "B.graveyard"), (&cancelled, "battlefield")] {
+                let result = run(script.as_bytes(), "ward-response", path);
+                let text = String::from_utf8(result.output).unwrap();
+                assert_eq!(result.code, 0, "{path:?}: {text}");
+                assert!(text.contains(&format!("$fodder.zone = {zone};")), "{text}");
+                assert!(text.contains("$theirs.zone = battlefield;"), "{text}");
+            }
+        }
     }
 }

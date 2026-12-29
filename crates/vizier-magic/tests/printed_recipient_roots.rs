@@ -272,3 +272,9 @@ mod mr_house_rolls;
 
 #[path = "printed_recipient_roots/mr_house_treasure.rs"]
 mod mr_house_treasure;
+
+#[path = "printed_recipient_roots/lord_mill.rs"]
+mod lord_mill;
+
+#[path = "printed_recipient_roots/lord_mana.rs"]
+mod lord_mana;
