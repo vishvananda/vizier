@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.GNT.revelation-creature";
+case = "Scry selects a creature and uses its different power and toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GNT", "Nissa's Revelation"];
+covers = ["401.2", "608.2c", "701.22a"];
+state {
+  mana A = { green: 2, colorless: 5 };
+  card oracle "ba9cd7bc-846f-4b5c-a1dc-9763a60dafc9" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b;
+    card oracle "c623bc4b-7fc1-4bc1-84e9-71c301dd402f" as $cat;
+  }
+}
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  A choose for $spell choice 0 = ordered [$c, $b];
+  A choose for $spell choice 0 = ordered [$cat, $reserve];
+}

@@ -224,3 +224,6 @@ mod lullmage_domination;
 
 #[path = "printed_recipient_roots/biogenic.rs"]
 mod biogenic;
+
+#[path = "printed_recipient_roots/revelation.rs"]
+mod revelation;

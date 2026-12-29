@@ -1,0 +1,13 @@
+compliance = 5;
+id = "set.GNT.revelation-insufficient-mana";
+case = "Nissa's Revelation requires seven mana including two green";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GNT", "Nissa's Revelation"];
+covers = ["601.2h"];
+state {
+  mana A = { green: 1, colorless: 6 };
+  card oracle "ba9cd7bc-846f-4b5c-a1dc-9763a60dafc9" as $spell { owner = A; zone = hand; }
+}
+actions { A cast $spell; }

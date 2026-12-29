@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.GNT.revelation-short-library";
+case = "Scry inspects the single available noncreature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GNT", "Nissa's Revelation"];
+covers = ["401.2", "608.2c", "701.22a"];
+state {
+  mana A = { green: 2, colorless: 5 };
+  card oracle "ba9cd7bc-846f-4b5c-a1dc-9763a60dafc9" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  A choose for $spell choice 0 = ordered [];
+}

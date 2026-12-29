@@ -339,3 +339,95 @@ fn a_revealed_cost_card_gives_its_mana_value() {
         "{text}: {audits:?}"
     );
 }
+
+#[test]
+fn revealed_top_card_toughness_uses_the_revealed_incarnation_after_draw() {
+    use vizier_rules::{ObjectMeasure, ObjectReduction, ProposalKind, Register};
+
+    // This is the printed text, compiled through the grammar and node path.
+    // Its observed result is the same one named by the two property reads.
+    let ops = operations(
+        "Sorcery",
+        "Scry 5, then reveal the top card of your library. If it's a creature card, you draw cards equal to its power and you gain life equal to its toughness.",
+    );
+    let revealed = ops
+        .iter()
+        .find_map(|op| match op {
+            Operation::ProposeEvent {
+                kind: ProposalKind::Reveal,
+                inputs,
+            } => inputs.first().copied(),
+            _ => None,
+        })
+        .expect("public reveal");
+    let aggregate = |number| {
+        ops.iter()
+            .enumerate()
+            .find_map(|(index, op)| match op {
+                Operation::AggregateObjects {
+                    out,
+                    objects,
+                    measure: ObjectMeasure::Number(actual),
+                    reduction: ObjectReduction::Sum,
+                    maximum: 1,
+                } if *actual == number && *objects == revealed => Some((index, *out)),
+                _ => None,
+            })
+            .expect("one-card property read from the reveal")
+    };
+    let clamped = |value: Register| {
+        ops.iter()
+            .find_map(|op| match op {
+                Operation::CheckedSubtractFloorZero { out, left, .. } if *left == value => {
+                    Some(*out)
+                }
+                _ => None,
+            })
+            .expect("nonnegative amount")
+    };
+    let proposal = |kind, amount| {
+        ops.iter()
+            .enumerate()
+            .find_map(|(index, op)| match op {
+                Operation::ProposeEvent {
+                    kind: actual,
+                    inputs,
+                } if *actual == kind && inputs.get(1) == Some(&amount) => Some(index),
+                _ => None,
+            })
+            .expect("proposal uses the property amount")
+    };
+    let (power_at, power) = aggregate(ObjectNumber::Power);
+    let draw_at = proposal(ProposalKind::Draw, clamped(power));
+    let (toughness_at, toughness) = aggregate(ObjectNumber::Toughness);
+    let life_at = proposal(ProposalKind::LifeChange, clamped(toughness));
+    assert!(
+        power_at < draw_at && draw_at < toughness_at && toughness_at < life_at,
+        "{ops:?}"
+    );
+
+    // The creature test guards both effects; a noncreature or empty reveal
+    // must not execute either proposal.
+    assert!(
+        ops.iter().any(|op| match op {
+            Operation::If {
+                then_operations,
+                else_operations,
+                ..
+            } => {
+                let has = |body: &[Operation], kind| {
+                    body.iter().any(|op| {
+                        matches!(op,
+                Operation::ProposeEvent { kind: actual, .. } if *actual == kind)
+                    })
+                };
+                has(then_operations, ProposalKind::Draw)
+                    && has(then_operations, ProposalKind::LifeChange)
+                    && !has(else_operations, ProposalKind::Draw)
+                    && !has(else_operations, ProposalKind::LifeChange)
+            }
+            _ => false,
+        }),
+        "both effects must be in the creature branch: {ops:?}"
+    );
+}

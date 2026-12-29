@@ -58,6 +58,10 @@ pub(super) struct CardSets {
     /// Sets of before a top card left its library. A read of "that card"
     /// keeps what it was; no other read of these sets is exact.
     departed: BTreeSet<u32>,
+    /// Public single library cards that a draw or mill could have moved.
+    /// Their information reads keep the observed incarnation; ordinary set
+    /// reads still select only cards in the original zone.
+    possibly_drawn: BTreeSet<u32>,
     /// The results of the choices whose cards all players saw.
     shown: BTreeSet<u32>,
     /// The hands that an earlier instruction showed, until a draw adds cards.
@@ -201,6 +205,8 @@ impl CardSets {
     /// the other branch, at the same depth, still knows it.
     pub(super) fn leave(&mut self, entry: &Entry, depth: usize) {
         self.sets.retain(|result, _| entry.sets.contains(result));
+        self.possibly_drawn
+            .retain(|result| entry.sets.contains(result));
         self.choices.retain(|result| entry.choices.contains(result));
         self.placed
             .retain(|result, _| entry.placed.contains(result));
@@ -238,6 +244,15 @@ pub(super) fn shown(scope: &Scope, result: u32) -> bool {
 /// has no one zone to test, so no later read of it is exact.
 pub(super) fn left_by_draw(scope: &mut Scope) {
     scope.card_sets.seen_hands.clear();
+    let public_single = scope
+        .card_sets
+        .sets
+        .iter()
+        .filter(|(_, set)| {
+            set.zone == RegionKind::Library && set.owner.is_some() && !set.private && set.single
+        })
+        .map(|(result, _)| *result);
+    scope.card_sets.possibly_drawn.extend(public_single);
     let shared = scope
         .card_sets
         .sets
@@ -255,7 +270,8 @@ pub(super) fn read_one(
     objects: &ir::ObjectSet,
 ) -> Option<Lowered<Register>> {
     if let ir::ObjectSet::Observed(result) = objects
-        && scope.card_sets.departed.contains(&result.0)
+        && (scope.card_sets.departed.contains(&result.0)
+            || scope.card_sets.possibly_drawn.contains(&result.0))
         && !scope.card_sets.spent.contains(&result.0)
     {
         return Some(held(lowering, scope, objects, result.0));
@@ -1824,5 +1840,84 @@ pub(super) fn moved(scope: &mut Scope, objects: &ir::ObjectSet) {
     }
     if let Some(result) = scope.result.filter(|result| *result != u32::MAX) {
         scope.card_sets.placed.insert(result, taken);
+    }
+}
+
+#[cfg(test)]
+mod revealed_draw_tests {
+    use super::*;
+
+    fn observed(scope: &mut Scope, zone: RegionKind, private: bool, single: bool) -> Register {
+        let owner = scope.emitter.parameter(ValueType::Player);
+        let cards = scope.emitter.parameter(ValueType::ObjectSet);
+        scope.card_sets.sets.insert(
+            7,
+            CardSet {
+                owner: Some(owner),
+                zone,
+                cards: Cards::Held(cards),
+                private,
+                single,
+                seen_at: None,
+                walk: None,
+            },
+        );
+        cards
+    }
+
+    #[test]
+    fn single_public_library_card_keeps_its_information_after_draw() {
+        let mut scope = Scope::default();
+        let cards = observed(&mut scope, RegionKind::Library, false, true);
+        let set = ir::ObjectSet::Observed(ir::ResultId(7));
+        let mut lowering = Lowering::default();
+        let before = read_one(&mut lowering, &mut scope, &set).unwrap().unwrap();
+        assert_ne!(
+            before, cards,
+            "before the draw the card must still be in its zone"
+        );
+
+        left_by_draw(&mut scope);
+        let after = read_one(&mut lowering, &mut scope, &set).unwrap().unwrap();
+        assert_eq!(
+            after, cards,
+            "the information read retains the observed card"
+        );
+        let in_library = read(&mut lowering, &mut scope, &set).unwrap().unwrap();
+        assert_ne!(
+            in_library, cards,
+            "ordinary selections still filter by zone"
+        );
+        scope.card_sets.spent.insert(7);
+        assert!(read_one(&mut lowering, &mut scope, &set).unwrap().is_err());
+    }
+
+    #[test]
+    fn draw_does_not_promote_private_multi_card_or_hand_observations() {
+        for (zone, private, single) in [
+            (RegionKind::Library, true, true),
+            (RegionKind::Library, false, false),
+            (RegionKind::Hand, false, true),
+        ] {
+            let mut scope = Scope::default();
+            let cards = observed(&mut scope, zone, private, single);
+            left_by_draw(&mut scope);
+            let set = ir::ObjectSet::Observed(ir::ResultId(7));
+            let value = read_one(&mut Lowering::default(), &mut scope, &set)
+                .unwrap()
+                .unwrap();
+            assert_ne!(value, cards);
+        }
+    }
+
+    #[test]
+    fn draw_marks_of_branch_local_observations_do_not_escape() {
+        let mut scope = Scope::default();
+        let entry = scope.card_sets.enter();
+        observed(&mut scope, RegionKind::Library, false, true);
+        left_by_draw(&mut scope);
+        assert!(scope.card_sets.possibly_drawn.contains(&7));
+        scope.card_sets.leave(&entry, 1);
+        assert!(!scope.card_sets.possibly_drawn.contains(&7));
     }
 }

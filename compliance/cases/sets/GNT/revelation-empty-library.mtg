@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.GNT.revelation-empty-library";
+case = "Scry and reveal with an empty library do not cause a draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GNT", "Nissa's Revelation"];
+covers = ["104.3c", "608.2c", "701.22a"];
+state {
+  mana A = { green: 2, colorless: 5 };
+  card oracle "ba9cd7bc-846f-4b5c-a1dc-9763a60dafc9" as $spell { owner = A; zone = hand; }
+}
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+}
