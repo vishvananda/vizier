@@ -1,0 +1,29 @@
+compliance = 5;
+id = "fault.w95.a_card_exiled_by_another_ability";
+case = "Duplicant has exiled Hill Giant and becomes a copy of Phyrexian Ingester, whose own ability has exiled nothing, so it is a 3/3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["607.2a", "607.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 7 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ec9c35f2-6a68-45e7-a86e-9f5af9fe28fc" as $ingester { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ea86abfa-6cab-4ef0-8463-34136fc25b59" as $exiler { owner = A; zone = hand; }
+  card oracle "14221c18-7801-49c9-a2c8-53b8c5181d63" as $cytoshape { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $exiler;
+  A choose for $exiler choice 0 = $giant;
+  A pass priority; B pass priority;
+  A choose for $exiler choice 0 = true;
+  A cast $cytoshape targeting $exiler;
+  A choose for $cytoshape choice 0 = $ingester;
+}

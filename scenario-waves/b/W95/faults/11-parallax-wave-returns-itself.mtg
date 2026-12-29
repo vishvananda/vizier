@@ -1,0 +1,27 @@
+compliance = 5;
+id = "fault.w95.parallax_wave_returns_itself";
+case = "Under Opalescence, Parallax Wave exiles Grizzly Bears and then itself, and both cards come back";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["607.2a", "603.6c", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "59489b46-9d02-4f3c-bcd0-884e7605e9a5" as $opalescence { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0accfb04-bc8b-4cab-997a-2337ac42db8f" as $wave { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;counters = {"fade": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $wave ability printed 2 hold targeting $bears;
+  A pass priority; B pass priority;
+  A activate $wave ability printed 2 hold targeting $wave;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

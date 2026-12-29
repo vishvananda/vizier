@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w95.primal_surge_and_a_choice_as_it_enters";
+case = "Primal Surge puts Voice of All onto the battlefield, and A chooses a color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["614.12a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 8 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "b1631e9c-a993-4d44-b009-b2624d79560c" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "44b12ccc-81cb-4ec1-891e-4bf706e53aa4" as $surge { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $surge;
+  A choose for $surge choice 0 = true;
+  A choose for $surge choice 0 = 1;
+  A choose for $surge choice 0 = false;
+}
