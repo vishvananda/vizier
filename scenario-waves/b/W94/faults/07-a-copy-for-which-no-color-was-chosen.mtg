@@ -1,0 +1,28 @@
+compliance = 5;
+id = "fault.w94.a_copy_for_which_no_color_was_chosen";
+case = "Cytoshape makes Grizzly Bears a copy of Lurebound Scarecrow, no color was chosen for the copy, and it is not sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["607.5a", "603.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 4 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8353f834-678a-4fa1-857a-8bfdfb8d6378" as $scarecrow { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14221c18-7801-49c9-a2c8-53b8c5181d63" as $cytoshape { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $scarecrow;
+  A choose for $scarecrow choice 0 = 1;
+  A cast $cytoshape targeting $bears;
+  A choose for $cytoshape choice 0 = $scarecrow;
+  A pass priority; B pass priority;
+}

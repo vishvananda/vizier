@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w94.conversion_waits_for_blood_moon";
+case = "Conversion waits until Blood Moon has made Adarkar Wastes a Mountain, and Stomping Ground is only a Plains too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["613.8a", "613.8b", "305.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 2, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "a24e05fb-dffb-4400-b4ca-22fdde45e7a7" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d5ad26cc-2bdb-46b7-b8bf-dd099d5fa09b" as $wastes { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "16052b52-ade1-406f-a06b-ce7ea607fb63" as $ground { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "94fac5fe-97d5-4c12-a80c-8efff9d853ae" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $second;
+}

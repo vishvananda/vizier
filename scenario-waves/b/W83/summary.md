@@ -15,7 +15,7 @@ Ten questions were played as tables with many cards: forbidding cards that are s
 | 05 | Ray of Command ends after A has left, and the creature that A reanimated is exiled | 800.4c | the creature is controlled by A, who has left | A leaves without the Ray |
 | 06 | A exerted the creature of B that A controlled for the turn, and A comes to the next untap step | 701.43a, 502.3 | **the game stops**: `event_apply` | not exerted |
 | 07 | A controls Platinum Emperion and pays for Gut Shot with a Mountain | 107.4f, 119.8 | player view only, **stops**: `no payment` | without the Emperion |
-| 08 | Conversion entered before Prismatic Omen, and a Mountain of A is only a Plains | 613.8a, 613.8b, 305.7 | it has all five types | Conversion entered last |
+| 08 | *withdrawn*, see below | | | |
 | 09 | Conspiracy (Elf) entered before Life and Limb, and the Forest is a Saproling and no Elf | 613.8b | the Forest is an Elf | an Island |
 | 10 | A creature that was cast for its dash cost has phased out and does not go to the hand | 702.26b, 702.109a | it goes to the hand | the sacrifice of Sneak Attack |
 | 11 | B takes Albino Troll, A takes it back in the same turn, and its echo triggers in the next upkeep | 702.30a | it does not trigger | only B takes it |
@@ -39,7 +39,7 @@ Ten questions were played as tables with many cards: forbidding cards that are s
 
 **07:** also *Dismember*. A survey found the same for *Mutagenic Growth, Vault Skirge* and the ability of *Immolating Souleater*. With the mana in the pool it is right.
 
-**08:** also *Dryad of the Ilysian Grove*. *Nightmare* stays alive as a 1/1. *Blood Moon* beside both is right in both orders (survey).
+**08 is withdrawn: the engine is right in that game.** The only land was a *Mountain*. *Conversion* applies to it with and without *Prismatic Omen*, so neither effect depends on the other (613.8a), the timestamps decide, and the *Mountain* has all five types. With a *Forest* beside it, *Omen* changes what *Conversion* applies to, and the engine is wrong: see 02 and 03 of W94.
 
 **09:** the engine gives the same result in both orders, but a dependency loop goes by timestamps. When *Life and Limb* entered first, the Saproling must be a Forest too. *Arcane Adaptation* in one order is right (survey).
 

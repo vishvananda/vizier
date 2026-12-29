@@ -1,0 +1,26 @@
+compliance = 5;
+id = "fault.w94.shadow_and_aether_web_block_nothing";
+case = "Aether Web is on Soltari Foot Soldier, which has shadow, and it cannot block Soltari Priest, which has shadow too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.28b", "609.4", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "6ccb3ac8-0509-431b-a196-d3cbf4fa80ae" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f8c9cb9f-3a37-4004-9cde-f51ca5579e1a" as $priest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "97e7778f-971c-4425-8f6d-f4ff3fae000f" as $web { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $web targeting $blocker;
+  A attack [$priest] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $priest];
+}

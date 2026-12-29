@@ -1,0 +1,27 @@
+compliance = 5;
+id = "fault.w94.a_replaced_draw_comes_before_the_discard";
+case = "Abundance replaces the draw of Merfolk Looter, and A takes Shock before the discard and discards it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["614.6", "608.2c", "121.6b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "67362406-b1ca-49e2-800d-9050bfe8742a" as $looter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "eccc9a54-2b56-4a02-9926-258d5b2e25fb" as $abundance { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $looter ability printed 1 hold;
+  A pass priority; B pass priority;
+  A choose for $abundance choice 0 = true;
+  A choose for $abundance choice 0 = 2;
+  A choose for $looter choice 0 = $top;
+}

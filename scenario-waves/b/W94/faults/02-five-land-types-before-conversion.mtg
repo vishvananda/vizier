@@ -1,6 +1,6 @@
 compliance = 5;
-id = "fault.w82.conversion_depends_on_prismatic_omen";
-case = "Conversion entered before Prismatic Omen, and the Mountain of A is still only a Plains";
+id = "fault.w94.five_land_types_before_conversion";
+case = "Conversion waits until Prismatic Omen has made a Forest a Mountain too, and the Forest is only a Plains";
 rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
@@ -9,16 +9,15 @@ covers = ["613.8a", "613.8b", "305.7"];
 
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
-  mana A = { white: 2, green: 1, colorless: 3 };
+  mana A = { green: 1, white: 2, colorless: 2 };
   mana B = {};
   zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
   zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
-  card oracle "a24e05fb-dffb-4400-b4ca-22fdde45e7a7" as $conversion { owner = A; zone = hand; }
-  card oracle "d90882ae-6572-4214-8d9c-0bdfb75f9be2" as $omen { owner = A; zone = hand; }
-  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a24e05fb-dffb-4400-b4ca-22fdde45e7a7" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d90882ae-6572-4214-8d9c-0bdfb75f9be2" as $second { owner = A; zone = hand; }
 }
 
 actions {
-  A cast $conversion;
-  A cast $omen;
+  A cast $second;
 }
