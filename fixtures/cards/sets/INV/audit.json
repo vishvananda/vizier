@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
+  "compiler_hash": "3c9419849b9e181c3d0742e0c625facfc791314272e17123a320f9e6e620c6c2",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 335,
   "status_counts": {
-    "parsed": 318,
-    "unsupported": 17
+    "parsed": 319,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -280,31 +280,9 @@
     {
       "name": "Blind Seer",
       "oracle_id": "f905b72d-734a-44e8-b118-c8de889994a9",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice in this resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:one change for a spell or a permanent]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Blinding Light",
@@ -3328,55 +3306,6 @@
     {
       "rank": 25,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice in this resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Blind Seer",
-          "oracle_id": "f905b72d-734a-44e8-b118-c8de889994a9"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 26,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:one change for a spell or a permanent]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Blind Seer",
-          "oracle_id": "f905b72d-734a-44e8-b118-c8de889994a9"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 27,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
       "semantic_fragments": [
         "ability:activated"
@@ -3398,7 +3327,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::piles at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no pile choice for each player]",
       "semantic_fragments": [
@@ -3424,7 +3353,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::oneof at abilities[{number}].body.instructions[{number}].then.instructions[{number}].decider [engine:choice of one player from a set on resolution]",
       "semantic_fragments": [
@@ -3447,7 +3376,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].body.instructions[{number}].condition.left.countplayers [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -3470,7 +3399,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -3493,7 +3422,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::damage at abilities[{number}].ability.body.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
       "semantic_fragments": [
@@ -3523,7 +3452,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].ability.body.instructions[{number}].operation.event [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -3570,7 +3499,6 @@
         "operation::bid at abilities[{number}].body.instructions[{number}].operation [engine:no round of bids]",
         "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:attack limited to chosen creatures]",
         "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:block limited to chosen creatures]",
-        "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:one change for a spell or a permanent]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
         "oracle face assembly refused: declaration",
         "playerref::oneof at abilities[{number}].body.instructions[{number}].then.instructions[{number}].decider [engine:choice of one player from a set on resolution]",
@@ -3580,9 +3508,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 15,
+      "blocked_count": 14,
       "complete_unlock_count": 9,
-      "score": 10524,
+      "score": 10423,
       "blocked_cards": [
         {
           "name": "Aether Rift",
@@ -3592,11 +3520,6 @@
         {
           "name": "Bend or Break",
           "oracle_id": "4362efe4-339d-40e1-bd72-3cc9e41bf93f",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Blind Seer",
-          "oracle_id": "f905b72d-734a-44e8-b118-c8de889994a9",
           "remaining_blocker_count": 1
         },
         {
@@ -3707,22 +3630,16 @@
       ],
       "ability_clauses": [
         "instruction::chooseone at abilities[{number}].body.instructions[{number}] [engine:resolution choice inside a mode or a replacement]",
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice in this resolution]"
+        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]"
       ],
       "likely_primitives": [
         "Operation::Choose"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
+      "blocked_count": 2,
       "complete_unlock_count": 1,
-      "score": 1303,
+      "score": 1202,
       "blocked_cards": [
-        {
-          "name": "Blind Seer",
-          "oracle_id": "f905b72d-734a-44e8-b118-c8de889994a9",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Crystal Spray",
           "oracle_id": "fe371e3a-976f-41d8-ad58-4b3b61415d71",

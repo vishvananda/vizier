@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "8f4c29ab8d47647f8e21ed198d59c5618e33b3199c30b0d2f345c30741179cec",
+  "compiler_hash": "3c9419849b9e181c3d0742e0c625facfc791314272e17123a320f9e6e620c6c2",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 132,
-    "unsupported": 11
+    "parsed": 133,
+    "unsupported": 10
   },
   "cards": [
     {
@@ -521,31 +521,9 @@
     {
       "name": "Illusion // Reality",
       "oracle_id": "5af2689d-c45c-4d45-b6a9-f32e8410b336",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice in this resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Index",
@@ -1557,55 +1535,6 @@
     {
       "rank": 14,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice in this resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Illusion // Reality",
-          "oracle_id": "5af2689d-c45c-4d45-b6a9-f32e8410b336"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Illusion // Reality",
-          "oracle_id": "5af2689d-c45c-4d45-b6a9-f32e8410b336"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::flipcoinseries at abilities[{number}].body.instructions[{number}].operation [engine:no series of these coins]",
       "semantic_fragments": [
         "ability:activated"
@@ -1627,7 +1556,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -1650,7 +1579,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::spendcoloras at abilities[{number}].body.instructions[{number}].operation [engine:no payment reads this mana spending permission]",
       "semantic_fragments": [
@@ -1673,7 +1602,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::producemana at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of this mana event]",
       "semantic_fragments": [
@@ -1710,7 +1639,6 @@
         "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.event.others [engine:trigger subscription that tests its subject with a predicate]",
         "objectref::blockpair at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:no record of the opposite creature of a block pair in this frame]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
         "operation::flipcoinseries at abilities[{number}].body.instructions[{number}].operation [engine:no series of these coins]",
         "operation::reorderlibrary at abilities[{number}].body.instructions[{number}].operation [engine:library order chosen by another player]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
@@ -1719,9 +1647,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
+      "blocked_count": 7,
       "complete_unlock_count": 5,
-      "score": 5813,
+      "score": 5712,
       "blocked_cards": [
         {
           "name": "Emblazoned Golem",
@@ -1736,11 +1664,6 @@
         {
           "name": "Guided Passage",
           "oracle_id": "f4b30f6c-09ac-407e-9c72-da64d212ce93",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Illusion // Reality",
-          "oracle_id": "5af2689d-c45c-4d45-b6a9-f32e8410b336",
           "remaining_blocker_count": 1
         },
         {
@@ -1865,26 +1788,20 @@
       ],
       "ability_clauses": [
         "objectset::observed at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:land type choice from this list]",
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice in this resolution]"
+        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:land type choice from this list]"
       ],
       "likely_primitives": [
         "Operation::Choose"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
+      "blocked_count": 2,
       "complete_unlock_count": 0,
-      "score": 303,
+      "score": 202,
       "blocked_cards": [
         {
           "name": "Guided Passage",
           "oracle_id": "f4b30f6c-09ac-407e-9c72-da64d212ce93",
           "remaining_blocker_count": 2
-        },
-        {
-          "name": "Illusion // Reality",
-          "oracle_id": "5af2689d-c45c-4d45-b6a9-f32e8410b336",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Tundra Kavu",

@@ -759,7 +759,7 @@
       "oracle_id": "4f60c0f4-b3c3-503c-9777-437d4fc5a000"
     }
   ],
-  "card_count": 30679,
+  "card_count": 30681,
   "cards": [
     {
       "ability_ast": [
@@ -134883,6 +134883,18 @@
     },
     {
       "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [
+        "DiscardRandom",
+        "RepeatProcess"
+      ],
+      "effect_spec": [],
+      "name": "Kindle the Carnage",
+      "oracle_id": "6562f141-7f57-4218-b873-f2fc0211e124"
+    },
+    {
+      "ability_ast": [
         "StaticEffects"
       ],
       "action_kind": [],
@@ -142984,6 +142996,21 @@
       "effect_spec": [],
       "name": "Mutavault",
       "oracle_id": "6b3cc59a-7ea5-4eb5-9bf9-5a9c07f80e2b"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects",
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "ShuffleLibrary"
+      ],
+      "effect_spec": [
+        "LifeGain"
+      ],
+      "name": "The Eleventh Hour",
+      "oracle_id": "6b3e1aaf-6909-400a-88f2-9e9fde9a0cf7"
     },
     {
       "ability_ast": [
@@ -342446,6 +342473,6 @@
       "oracle_id": "ffff90c3-63c4-4dee-a21d-6b2b113f4f80"
     }
   ],
-  "input_fingerprint": "10242fcb0b974ce853dedd7b785a053644f411ee4dfd496e1859259a833957c8",
+  "input_fingerprint": "dc98c773e1c725b05d6133e89fed7e713537b7134b8aa426948e21f7c0ec50b6",
   "schema_version": 2
 }
