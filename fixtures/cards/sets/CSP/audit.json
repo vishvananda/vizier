@@ -8,8 +8,8 @@
   },
   "card_count": 155,
   "status_counts": {
-    "parsed": 139,
-    "unsupported": 16
+    "parsed": 140,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -270,19 +270,9 @@
     {
       "name": "Darien, King of Kjeldor",
       "oracle_id": "d05336cb-6157-47e7-942f-43becd67a5bf",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::triggered at abilities[{number}] [engine:no producer of this event supplies these inputs]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Dark Depths",
@@ -1433,34 +1423,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::triggered at abilities[{number}] [engine:no producer of this event supplies these inputs]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Darien, King of Kjeldor",
-          "oracle_id": "d05336cb-6157-47e7-942f-43becd67a5bf"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Darien, King of Kjeldor",
-          "oracle_id": "d05336cb-6157-47e7-942f-43becd67a5bf"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}] [engine:branch for a source that is attached to nothing]",
       "semantic_fragments": [
         "ability:activated"
@@ -1487,7 +1449,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::wascastfrom at abilities[{number}].condition [engine:no read of the zone a spell was cast from]",
       "semantic_fragments": [
@@ -1515,7 +1477,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::objectaction at abilities[{number}].ability.cost.parts[{number}] [engine:a cost part that acts on objects]",
       "semantic_fragments": [
@@ -1543,7 +1505,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::singleplayerscards at abilities[{number}].ability.cost.parts[{number}] [engine:a cost part that puts cards into a library]",
       "semantic_fragments": [
@@ -1571,7 +1533,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "damageevent at abilities[{number}] [engine:no damage rule for grouped damage]",
       "semantic_fragments": [
@@ -1604,7 +1566,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].then.instructions[{number}].operation.amount [engine:new object of a move where this instruction reads it]",
       "semantic_fragments": [
@@ -1632,7 +1594,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].condition.filter [engine:card of a cost, a move or a linked exile as a filter operand]",
       "semantic_fragments": [
@@ -1665,7 +1627,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation [engine:creature that another creature attacks or blocks]",
       "semantic_fragments": [
@@ -1691,7 +1653,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.amount.add[{number}] [engine:counters of a source that no reference holds]",
       "semantic_fragments": [
@@ -1714,7 +1676,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaof at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:number of mana symbols that mana has]",
       "semantic_fragments": [
@@ -1737,7 +1699,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaof at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:number of mana symbols that mana has]",
       "semantic_fragments": [
@@ -1760,7 +1722,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectevent::cumulativeupkeeppaid at abilities[{number}].event.object [engine:cumulative upkeep payment observer]",
       "semantic_fragments": [
@@ -1784,7 +1746,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -1807,7 +1769,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:block assigned by a resolving ability]",
       "semantic_fragments": [
@@ -1830,7 +1792,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::retarget at abilities[{number}].ability.body.instructions[{number}] [engine:new targets for this stack object]",
       "semantic_fragments": [
@@ -1856,7 +1818,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:casting a card while its library is searched]",
       "semantic_fragments": [
@@ -1886,7 +1848,6 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::triggered at abilities[{number}] [engine:no producer of this event supplies these inputs]",
         "condition::objectmatches at abilities[{number}].body.instructions[{number}] [engine:branch for a source that is attached to nothing]",
         "condition::wascastfrom at abilities[{number}].condition [engine:no read of the zone a spell was cast from]",
         "costpart::objectaction at abilities[{number}].ability.cost.parts[{number}] [engine:a cost part that acts on objects]",
@@ -1901,9 +1862,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 10,
-      "complete_unlock_count": 7,
-      "score": 8012,
+      "blocked_count": 9,
+      "complete_unlock_count": 6,
+      "score": 6911,
       "blocked_cards": [
         {
           "name": "Balduvian Fallen",
@@ -1914,11 +1875,6 @@
           "name": "Balduvian Warlord",
           "oracle_id": "f73d1525-ab0b-4772-9dfa-66e1c84c3ea4",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Darien, King of Kjeldor",
-          "oracle_id": "d05336cb-6157-47e7-942f-43becd67a5bf",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Haakon, Stromgald Scourge",
@@ -1957,10 +1913,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Darien, King of Kjeldor",
-          "oracle_id": "d05336cb-6157-47e7-942f-43becd67a5bf"
-        },
         {
           "name": "Haakon, Stromgald Scourge",
           "oracle_id": "8f089280-e5da-4fda-8bff-dea2971d0292"
