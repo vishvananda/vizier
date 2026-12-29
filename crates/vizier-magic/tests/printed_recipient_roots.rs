@@ -185,3 +185,6 @@ mod mishra_command_discard;
 
 #[path = "printed_recipient_roots/imperial_mask.rs"]
 mod imperial_mask;
+
+#[path = "printed_recipient_roots/book.rs"]
+mod book;

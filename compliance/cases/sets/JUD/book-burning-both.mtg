@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.JUD.book-burning-both";
+case = "Book Burning: both players choose damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "boundary:recipient-root-order"];
+covers = ["101.4", "608.2c", "701.13"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  card oracle "644a8946-4890-4c2b-978f-02eedc95b5ad" as $book { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top; }
+}
+actions {
+  A cast $book targeting B hold;
+  A pass priority; B pass priority;
+  A choose for $book choice 0 = true;
+  B choose for $book choice 0 = true;
+}
