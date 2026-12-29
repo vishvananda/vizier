@@ -174,10 +174,10 @@ fn assert_subject(game: &MagicEngine) {
 }
 
 // Dispatch the recipient-issued action and show that the other recipient cannot use it.
-fn recipient_choice(game: &mut MagicEngine, id: &mut u64, command: MagicCommand) -> MagicOutcome {
+fn recipient_choice(game: &mut MagicEngine, id: &mut u64, command: &MagicCommand) -> MagicOutcome {
     let mut projection = ViewerProjection::for_player_view(A, 7);
     let action = game
-        .player_view_action_for_command(&mut projection, A, &command)
+        .player_view_action_for_command(&mut projection, A, command)
         .unwrap();
     let bytes = vizier_magic_wire::encode_recipient_action(&action);
     let action = vizier_magic_wire::decode_recipient_action(&bytes).unwrap();
@@ -193,7 +193,7 @@ fn recipient_choice(game: &mut MagicEngine, id: &mut u64, command: MagicCommand)
     let (meta, bound) = game
         .player_view_dispatch(&mut projection, &action, ActorId(101), ClientCommandId(*id))
         .unwrap();
-    assert_eq!(bound, command);
+    assert_eq!(&bound, command);
     let result = game.submit(meta, bound);
     if matches!(result, MagicOutcome::Committed(_)) {
         *id += 1;
@@ -269,7 +269,7 @@ fn printed_removal_choice_does_not_retarget_the_captured_subject() {
     let choice = chooser.pending_target_decision().unwrap();
     let command = choice.choose_single(Target::Object(subject)).unwrap();
     let mut chooser_id = chooser.pending_command_id().unwrap().0;
-    let outcome = recipient_choice(&mut chooser, &mut chooser_id, command);
+    let outcome = recipient_choice(&mut chooser, &mut chooser_id, &command);
     finish_payment(&mut chooser, &mut chooser_id, outcome);
     resolve(&mut chooser, &mut chooser_id);
     let exiled = object_in(&chooser, None, ZoneKind::Exile, DETECTIVE);
@@ -589,7 +589,7 @@ fn printed_face_up_subject_continues_in_both_recipient_roots() {
         panic!("Swords target choice")
     };
     let command = choice.choose_single(Target::Object(creature)).unwrap();
-    let outcome = recipient_choice(&mut game, &mut id, command);
+    let outcome = recipient_choice(&mut game, &mut id, &command);
     finish_payment(&mut game, &mut id, outcome);
     resolve(&mut game, &mut id);
     let exiled = object_in(&game, None, ZoneKind::Exile, CROCODELF);

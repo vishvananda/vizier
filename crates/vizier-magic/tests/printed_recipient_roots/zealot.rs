@@ -320,7 +320,7 @@ fn resolve_offer(game: &mut MagicEngine, id: &mut u64, answer: bool) {
                 .is_err(),
             "stale optional action"
         );
-        assert_eq!(giant_damage(&branch), if answer { 1 } else { 0 });
+        assert_eq!(giant_damage(&branch), i64::from(answer));
         if viewer == A {
             *id = pending.0 + 1;
             continued = Some(branch);
@@ -535,7 +535,7 @@ fn printed_zealot_choice_and_combat_across_recipient_roots() {
             let mut game = root(&initial, A).expect("target root");
             choose_target(&mut game, &mut id);
             resolve_offer(&mut game, &mut id, accepted);
-            assert_eq!(giant_damage(&game), if accepted { 1 } else { 0 });
+            assert_eq!(giant_damage(&game), i64::from(accepted));
             for viewer in [A, B] {
                 let mut branch = root(&game, viewer).expect("post-resolution root");
                 control::assert_attacker_tapped(&branch);

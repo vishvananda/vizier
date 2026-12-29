@@ -91,10 +91,10 @@ fn fixture(hidden: &str) -> MagicEngine {
 }
 
 // Every command here is bound to A's actual issued recipient capability.
-fn dispatch(game: &mut MagicEngine, id: &mut u64, command: MagicCommand) -> MagicOutcome {
+fn dispatch(game: &mut MagicEngine, id: &mut u64, command: &MagicCommand) -> MagicOutcome {
     let mut projection = ViewerProjection::for_player_view(A, 7);
     let action = game
-        .player_view_action_for_command(&mut projection, A, &command)
+        .player_view_action_for_command(&mut projection, A, command)
         .expect("A's issued action");
     let bytes = vizier_magic_wire::encode_recipient_action(&action);
     let action = vizier_magic_wire::decode_recipient_action(&bytes).unwrap();
@@ -110,7 +110,7 @@ fn dispatch(game: &mut MagicEngine, id: &mut u64, command: MagicCommand) -> Magi
     let (meta, bound) = game
         .player_view_dispatch(&mut projection, &action, ActorId(101), ClientCommandId(*id))
         .expect("A can dispatch");
-    assert_eq!(bound, command);
+    assert_eq!(&bound, command);
     let outcome = game.submit(meta, bound);
     match &outcome {
         MagicOutcome::Committed(_) => {
@@ -193,7 +193,7 @@ fn tap(game: &mut MagicEngine, id: &mut u64, oracle: &str) {
     committed(dispatch(
         game,
         id,
-        MagicCommand::ActivateManaAbility {
+        &MagicCommand::ActivateManaAbility {
             activation: ManaAbilityActivation {
                 source,
                 ability_ordinal: 0,
@@ -209,7 +209,7 @@ fn cast(game: &mut MagicEngine, id: &mut u64) {
     tap(game, id, PLAINS);
     tap(game, id, PLAINS);
     let object = object_in(game, Some(A), ZoneKind::Hand, ANIMUS);
-    let outcome = dispatch(game, id, MagicCommand::CastSpell { object });
+    let outcome = dispatch(game, id, &MagicCommand::CastSpell { object });
     match outcome {
         MagicOutcome::SuspendedPayment(payment) => {
             for viewer in [A, B] {
@@ -276,7 +276,7 @@ fn cast(game: &mut MagicEngine, id: &mut u64) {
             committed(dispatch(
                 &mut payer,
                 &mut payer_id,
-                MagicCommand::ChoosePayment {
+                &MagicCommand::ChoosePayment {
                     decision_id: held.id,
                     decision_revision: held.expected_revision,
                     choice: ManaPaymentChoice::Pay(PaymentSelection {
@@ -289,7 +289,7 @@ fn cast(game: &mut MagicEngine, id: &mut u64) {
             committed(dispatch(
                 game,
                 id,
-                MagicCommand::ChoosePayment {
+                &MagicCommand::ChoosePayment {
                     decision_id: payment.id,
                     decision_revision: payment.expected_revision,
                     choice: ManaPaymentChoice::Pay(PaymentSelection {
@@ -325,6 +325,8 @@ fn cast(game: &mut MagicEngine, id: &mut u64) {
 }
 
 fn assert_entry(game: &MagicEngine, expected: i64) {
+    use vizier_content_magic::CounterKind;
+
     let object = object_in(game, None, ZoneKind::Battlefield, ANIMUS);
     let chars = game.current_characteristics(object).unwrap();
     assert_eq!(chars.power.unwrap().get(), expected);
@@ -333,13 +335,12 @@ fn assert_entry(game: &MagicEngine, expected: i64) {
     let state = flow.objects().find(|(id, _)| *id == object).unwrap().1;
     let total: i64 = state.counters.values().map(|n| n.get()).sum();
     assert_eq!(total, if expected == 4 { 3 } else { 0 });
-    use vizier_content_magic::CounterKind;
     for (kind, count) in [
         (
             CounterKind::PlusOnePlusOne,
             if expected == 4 { 2 } else { 0 },
         ),
-        (CounterKind::Lifelink, if expected == 4 { 1 } else { 0 }),
+        (CounterKind::Lifelink, i64::from(expected == 4)),
     ] {
         assert_eq!(
             state

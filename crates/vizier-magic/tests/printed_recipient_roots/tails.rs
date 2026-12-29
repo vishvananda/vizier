@@ -110,12 +110,12 @@ pub(super) fn recipient_submit(
     game: &mut MagicEngine,
     id: &mut u64,
     actor: PlayerId,
-    command: MagicCommand,
+    command: &MagicCommand,
 ) -> MagicOutcome {
     let other = opponent(actor);
     let mut projection = ViewerProjection::for_player_view(actor, 7);
     let action = game
-        .player_view_action_for_command(&mut projection, actor, &command)
+        .player_view_action_for_command(&mut projection, actor, command)
         .expect("actor can bind issued action");
     let bytes = vizier_magic_wire::encode_recipient_action(&action);
     let decoded = vizier_magic_wire::decode_recipient_action(&bytes).unwrap();
@@ -124,7 +124,7 @@ pub(super) fn recipient_submit(
         game.player_view_action_for_command(
             &mut ViewerProjection::for_player_view(other, 7),
             other,
-            &command,
+            command,
         )
         .is_err()
     );
@@ -145,7 +145,7 @@ pub(super) fn recipient_submit(
             ClientCommandId(*id),
         )
         .expect("actor dispatches its issued capability");
-    assert_eq!(bound, command);
+    assert_eq!(&bound, command);
     let outcome = game.submit(meta, bound);
     if matches!(outcome, MagicOutcome::Committed(_)) {
         *id += 1;
@@ -207,7 +207,7 @@ fn activate(
         game,
         id,
         actor,
-        MagicCommand::ActivateAbility {
+        &MagicCommand::ActivateAbility {
             activation: AbilityActivation {
                 source,
                 ability_ordinal: ordinal,
@@ -280,7 +280,7 @@ fn activate(
         .choose_single(Target::Object(target))
         .expect("legal target offered");
     *id = branch.pending_command_id().unwrap().0;
-    let outcome = recipient_submit(&mut branch, id, actor, command);
+    let outcome = recipient_submit(&mut branch, id, actor, &command);
     match outcome {
         MagicOutcome::Committed(_) => {}
         MagicOutcome::SuspendedPayment(_) => {
@@ -300,7 +300,7 @@ fn activate(
                     ..Default::default()
                 }),
             };
-            let outcome = recipient_submit(&mut branch, id, actor, command);
+            let outcome = recipient_submit(&mut branch, id, actor, &command);
             assert!(
                 matches!(outcome, MagicOutcome::Committed(_)),
                 "payment: {outcome:?}"
@@ -424,7 +424,7 @@ fn tails_makes_a_spell_white_before_it_resolves_from_both_roots() {
                 &mut game,
                 &mut id,
                 caster,
-                MagicCommand::CastSpell { object: shock },
+                &MagicCommand::CastSpell { object: shock },
             );
             assert!(
                 matches!(outcome, MagicOutcome::Suspended(_)),
@@ -439,7 +439,7 @@ fn tails_makes_a_spell_white_before_it_resolves_from_both_roots() {
                 .choose_single(Target::Object(bear))
                 .expect("red Shock can target the protected bear");
             id = game.pending_command_id().unwrap().0;
-            let outcome = recipient_submit(&mut game, &mut id, caster, choice);
+            let outcome = recipient_submit(&mut game, &mut id, caster, &choice);
             match outcome {
                 MagicOutcome::Committed(_) => {}
                 MagicOutcome::SuspendedPayment(_) => {
@@ -455,7 +455,7 @@ fn tails_makes_a_spell_white_before_it_resolves_from_both_roots() {
                             ..Default::default()
                         }),
                     };
-                    let out = recipient_submit(&mut game, &mut id, caster, command);
+                    let out = recipient_submit(&mut game, &mut id, caster, &command);
                     assert!(
                         matches!(out, MagicOutcome::Committed(_)),
                         "Shock payment: {out:?}"
@@ -508,7 +508,7 @@ fn tails_permanent_spell_color_follows_the_resolving_spell_from_both_roots() {
             &mut game,
             &mut id,
             A,
-            MagicCommand::CastSpell { object: card },
+            &MagicCommand::CastSpell { object: card },
         );
         match outcome {
             MagicOutcome::Committed(_) => {}
@@ -526,7 +526,7 @@ fn tails_permanent_spell_color_follows_the_resolving_spell_from_both_roots() {
                     }),
                 };
                 assert!(matches!(
-                    recipient_submit(&mut game, &mut id, A, command),
+                    recipient_submit(&mut game, &mut id, A, &command),
                     MagicOutcome::Committed(_)
                 ));
             }

@@ -37,7 +37,7 @@ pub(super) fn run() {
         let result = dispatch(
             &mut game,
             &mut id,
-            MagicCommand::ActivateAbility {
+            &MagicCommand::ActivateAbility {
                 activation: AbilityActivation {
                     source,
                     ability_ordinal: ordinal,
@@ -62,7 +62,7 @@ pub(super) fn run() {
                 committed(dispatch(
                     &mut payer,
                     &mut payer_id,
-                    MagicCommand::ChoosePayment {
+                    &MagicCommand::ChoosePayment {
                         decision_id: held.id,
                         decision_revision: held.expected_revision,
                         choice: ManaPaymentChoice::auto_pay(),
@@ -73,7 +73,7 @@ pub(super) fn run() {
                 committed(dispatch(
                     &mut game,
                     &mut id,
-                    MagicCommand::ChoosePayment {
+                    &MagicCommand::ChoosePayment {
                         decision_id: payment.id,
                         decision_revision: payment.expected_revision,
                         choice: ManaPaymentChoice::auto_pay(),
@@ -199,7 +199,7 @@ pub(super) fn run() {
             let result = dispatch(
                 &mut later,
                 &mut next,
-                MagicCommand::CastSpell { object: exiled },
+                &MagicCommand::CastSpell { object: exiled },
             );
             // Plot's alternative cost is zero; a payment continuation would
             // obscure whether the reconstructed permission actually applies.

@@ -93,10 +93,10 @@ fn private_root(game: &MagicEngine, viewer: PlayerId) -> MagicEngine {
 }
 
 // Dispatch the capability actually issued to A; B must not receive or use it.
-fn issued(game: &mut MagicEngine, id: &mut u64, command: MagicCommand) -> MagicOutcome {
+fn issued(game: &mut MagicEngine, id: &mut u64, command: &MagicCommand) -> MagicOutcome {
     let mut projection = ViewerProjection::for_player_view(A, 7);
     let action = game
-        .player_view_action_for_command(&mut projection, A, &command)
+        .player_view_action_for_command(&mut projection, A, command)
         .expect("owner can bind command");
     let action = vizier_magic_wire::decode_recipient_action(
         &vizier_magic_wire::encode_recipient_action(&action),
@@ -106,7 +106,7 @@ fn issued(game: &mut MagicEngine, id: &mut u64, command: MagicCommand) -> MagicO
         game.player_view_action_for_command(
             &mut ViewerProjection::for_player_view(B, 7),
             B,
-            &command,
+            command,
         )
         .is_err()
     );
@@ -122,7 +122,7 @@ fn issued(game: &mut MagicEngine, id: &mut u64, command: MagicCommand) -> MagicO
     let (meta, bound) = game
         .player_view_dispatch(&mut projection, &action, ActorId(101), ClientCommandId(*id))
         .expect("owner can dispatch capability");
-    assert_eq!(bound, command);
+    assert_eq!(&bound, command);
     let out = game.submit(meta, bound);
     if matches!(out, MagicOutcome::Committed(_)) {
         *id += 1;
@@ -253,7 +253,11 @@ fn pending_from(mut game: MagicEngine) -> MagicEngine {
     let mut id = 1000;
     tap_mana(&mut game, &mut id, A, FOREST, 1);
     let seal = object_in(&game, Some(A), ZoneKind::Hand, SEAL);
-    let payment = issued(&mut game, &mut id, MagicCommand::CastSpell { object: seal });
+    let payment = issued(
+        &mut game,
+        &mut id,
+        &MagicCommand::CastSpell { object: seal },
+    );
     if let MagicOutcome::SuspendedPayment(_) = payment {
         for viewer in [A, B] {
             view_roundtrip_and_root(&game, viewer, "fear-of-infinity", "entry payment");
@@ -301,7 +305,7 @@ fn printed_fear_of_infinity_entry_return_decline_and_recast_recipient_roots() {
             let mut branch = chooser.clone();
             let command = return_choice(&branch, answer);
             let mut id = branch.pending_command_id().unwrap().0;
-            let outcome = issued(&mut branch, &mut id, command);
+            let outcome = issued(&mut branch, &mut id, &command);
             assert!(
                 matches!(outcome, MagicOutcome::Committed(_)),
                 "return choice: {outcome:?}"
@@ -325,7 +329,7 @@ fn printed_fear_of_infinity_entry_return_decline_and_recast_recipient_roots() {
                 let outcome = issued(
                     &mut recast,
                     &mut cast_id,
-                    MagicCommand::CastSpell { object: fear },
+                    &MagicCommand::CastSpell { object: fear },
                 );
                 if let MagicOutcome::SuspendedPayment(_) = outcome {
                     for observer in [A, B] {
@@ -381,7 +385,7 @@ fn printed_fear_of_infinity_recast_concealed_hand_twins() {
     for game in &mut games {
         let command = return_choice(game, true);
         let mut id = game.pending_command_id().unwrap().0;
-        let result = issued(game, &mut id, command);
+        let result = issued(game, &mut id, &command);
         assert!(
             matches!(result, MagicOutcome::Committed(_)),
             "return: {result:?}"
@@ -397,7 +401,7 @@ fn printed_fear_of_infinity_recast_concealed_hand_twins() {
         tap_mana(game, &mut id, A, ISLAND, 1);
         tap_mana(game, &mut id, A, SWAMP, 1);
         let fear = object_in(game, Some(A), ZoneKind::Hand, FEAR);
-        let result = issued(game, &mut id, MagicCommand::CastSpell { object: fear });
+        let result = issued(game, &mut id, &MagicCommand::CastSpell { object: fear });
         if let MagicOutcome::SuspendedPayment(_) = result {
             id = game.pending_command_id().unwrap().0;
             let result = pay_floating(game, &mut id);
@@ -489,7 +493,7 @@ fn unlock(game: &mut MagicEngine, id: &mut u64, ordinal: u32) {
     let out = issued(
         game,
         id,
-        MagicCommand::ActivateAbility {
+        &MagicCommand::ActivateAbility {
             activation: AbilityActivation {
                 source: room,
                 ability_ordinal: ordinal,
@@ -522,7 +526,11 @@ fn printed_fear_of_infinity_full_room_unlock_recipient_roots() {
         // trigger so the later choice can only come from the full unlock.
         tap_mana(&mut game, &mut id, A, PLAINS, 3);
         let room = object_in(&game, Some(A), ZoneKind::Hand, THEATER);
-        let out = issued(&mut game, &mut id, MagicCommand::CastSpell { object: room });
+        let out = issued(
+            &mut game,
+            &mut id,
+            &MagicCommand::CastSpell { object: room },
+        );
         let MagicOutcome::SuspendedModes(modes) = out else {
             panic!("Room face choice: {out:?}")
         };
@@ -530,7 +538,7 @@ fn printed_fear_of_infinity_full_room_unlock_recipient_roots() {
         let out = issued(
             &mut game,
             &mut id,
-            modes
+            &modes
                 .choose_modes(vec![vizier_magic_wire::state::ModeId(2)])
                 .unwrap(),
         );
@@ -568,7 +576,7 @@ fn printed_fear_of_infinity_full_room_unlock_recipient_roots() {
         }
         let command = return_choice(&game, false);
         id = game.pending_command_id().unwrap().0;
-        let out = issued(&mut game, &mut id, command);
+        let out = issued(&mut game, &mut id, &command);
         assert!(
             matches!(out, MagicOutcome::Committed(_)),
             "decline entry: {out:?}"
@@ -604,7 +612,7 @@ fn printed_fear_of_infinity_full_room_unlock_recipient_roots() {
             let mut chooser = root(&game, A).expect("chooser root at Room return");
             let command = return_choice(&chooser, answer);
             let mut choice_id = chooser.pending_command_id().unwrap().0;
-            let out = issued(&mut chooser, &mut choice_id, command);
+            let out = issued(&mut chooser, &mut choice_id, &command);
             assert!(matches!(out, MagicOutcome::Committed(_)), "return: {out:?}");
             object_in(
                 &chooser,

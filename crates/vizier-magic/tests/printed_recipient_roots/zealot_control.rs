@@ -74,7 +74,7 @@ pub(super) fn noncombat_and_combat(game: &MagicEngine, accepted: bool) {
         18,
         "unrelated noncombat damage remains legal"
     );
-    assert_eq!(giant_damage(&branch), if accepted { 1 } else { 0 });
+    assert_eq!(giant_damage(&branch), i64::from(accepted));
     advance(&mut branch, &mut id, |g| {
         g.state().active_flow_context().unwrap().flow().turn.phase == PhaseKind::PostcombatMain
     });

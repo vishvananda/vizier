@@ -96,7 +96,7 @@ fn rooted(game: &MagicEngine, viewer: PlayerId) -> MagicEngine {
     .expect("independent recipient root")
 }
 
-fn issue(game: &mut MagicEngine, id: &mut u64, command: MagicCommand) -> MagicOutcome {
+fn issue(game: &mut MagicEngine, id: &mut u64, command: &MagicCommand) -> MagicOutcome {
     let cursor = ObservationCursor::new(
         StreamScope {
             session: game.match_id().0,
@@ -120,13 +120,13 @@ fn issue(game: &mut MagicEngine, id: &mut u64, command: MagicCommand) -> MagicOu
     })
     .unwrap();
     let action = game
-        .player_view_action_for_command(&mut projection, A, &command)
+        .player_view_action_for_command(&mut projection, A, command)
         .expect("payer action");
     assert!(
         game.player_view_action_for_command(
             &mut ViewerProjection::for_player_view(B, 7),
             B,
-            &command
+            command
         )
         .is_err()
     );
@@ -142,7 +142,7 @@ fn issue(game: &mut MagicEngine, id: &mut u64, command: MagicCommand) -> MagicOu
     let (meta, bound) = game
         .player_view_dispatch(&mut projection, &action, ActorId(101), ClientCommandId(*id))
         .expect("payer dispatch");
-    assert_eq!(bound, command);
+    assert_eq!(&bound, command);
     let outcome = game.submit(meta, bound);
     if matches!(outcome, MagicOutcome::Committed(_)) {
         *id += 1;
@@ -266,7 +266,7 @@ fn meeting_mana_checkpoint_and_both_recipient_roots_keep_exact_color_count() {
             let object = object_in(&branch, Some(A), ZoneKind::Hand, oracle);
             let command = MagicCommand::CastSpell { object };
             let outcome = if allowed {
-                issue(&mut branch, &mut next, command)
+                issue(&mut branch, &mut next, &command)
             } else {
                 submit(&mut branch, &mut next, A, command)
             };

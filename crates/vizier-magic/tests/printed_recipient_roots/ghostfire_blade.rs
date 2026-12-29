@@ -128,8 +128,8 @@ fn equip(game: &mut MagicEngine, id: &mut u64, target_oracle: &str) -> (i64, i64
     // The observer may lack the acting player's private decision. If the
     // graph reconstructs, it must not give the observer that authority.
     match root(game, B) {
-        Ok(observer) => {
-            if let Some(choice) = observer.pending_target_decision() {
+        Ok(other_root) => {
+            if let Some(choice) = other_root.pending_target_decision() {
                 assert_ne!(choice.authority, A);
             }
         }
