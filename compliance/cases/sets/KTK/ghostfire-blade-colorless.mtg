@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.KTK.ghostfire-blade-colorless";
+case = "A colorless target reduces the equip cost to one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Ghostfire Blade", "equip", "cost-reduction"];
+covers = ["118.7", "602.2b", "604.1", "611.3b", "702.6a"];
+
+state {
+  mana A = { colorless: 1 };
+  card oracle "093b1d8d-c836-4e9b-855b-4020361aa6ac" as $blade { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $target { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $blade ability printed 2 targeting $target;
+}

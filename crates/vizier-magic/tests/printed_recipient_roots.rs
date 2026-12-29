@@ -158,3 +158,6 @@ mod graven;
 
 #[path = "printed_recipient_roots/meeting_of_the_five.rs"]
 mod meeting_of_the_five;
+
+#[path = "printed_recipient_roots/ghostfire_blade.rs"]
+mod ghostfire_blade;
