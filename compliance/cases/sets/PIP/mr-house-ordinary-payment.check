@@ -1,0 +1,9 @@
+legal;
+$house.tapped = true;
+$created_token_1.subtypes = ["Treasure"];
+$created_token_2.subtypes = ["Treasure"];
+$created_token_1.controller = A;
+$created_token_2.controller = A;
+A.mana[0].amount = absent;
+$strike1.zone = A.graveyard;
+$strike2.zone = A.graveyard;

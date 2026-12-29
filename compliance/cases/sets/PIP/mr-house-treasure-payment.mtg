@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.PIP.mr-house-treasure-payment";
+case = "Two real Treasures provide two of the four mana for the activated ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Mr. House, President and CEO", "dice", "Treasure"];
+seed = 12;
+covers = ["111.10a", "602.2", "603.2", "706.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "d4e54b48-956f-4467-8485-a5fdb44779fd" as $house { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c34c17c7-3827-49a2-be25-67f44fdfe150" as $strike1 { owner = A; zone = hand; }
+  card oracle "c34c17c7-3827-49a2-be25-67f44fdfe150" as $strike2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $strike1;
+  A cast $strike2;
+  A activate $created_token_2 ability printed 1 producing red;
+  A activate $created_token_1 ability printed 1 producing red;
+  A activate $house ability printed 2 hold;
+}

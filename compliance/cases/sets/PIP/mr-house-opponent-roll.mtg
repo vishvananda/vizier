@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.PIP.mr-house-opponent-roll";
+case = "An opponent rolling does not trigger Mr House";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Mr. House, President and CEO", "dice", "Treasure"];
+seed = 2;
+covers = ["111.10a", "602.2", "603.2", "706.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "d4e54b48-956f-4467-8485-a5fdb44779fd" as $house { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a0aa1aa1-f011-4c65-9886-95521947beef" as $trap { owner = A; zone = hand; }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A cast $trap;
+  B pass priority;
+  A activate $trap ability printed 2 targeting $attacker hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

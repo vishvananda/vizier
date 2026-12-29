@@ -263,3 +263,12 @@ mod solar_array;
 
 #[path = "printed_recipient_roots/mak_fawa.rs"]
 mod mak_fawa;
+
+#[path = "printed_recipient_roots/mr_house.rs"]
+mod mr_house;
+
+#[path = "printed_recipient_roots/mr_house_rolls.rs"]
+mod mr_house_rolls;
+
+#[path = "printed_recipient_roots/mr_house_treasure.rs"]
+mod mr_house_treasure;
