@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w82.a_sacrifice_and_two_replacements";
+case = "B sacrifices Grizzly Bears beside Rest in Peace and Kalitas, and B chooses that Kalitas exiles it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["616.1", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "087f9ad7-e74f-40e2-8102-1ed2925d0418" as $rest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e1cfd1cb-44a5-429f-a5c1-e6d29bad1c71" as $kalitas { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "058917c1-21ab-488a-9f9c-591c55f3c596" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell targeting B;
+  B choose for $kalitas choice 0 = true;
+}

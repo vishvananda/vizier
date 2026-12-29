@@ -1,0 +1,28 @@
+compliance = 5;
+id = "fault.w82.solemnity_lost_its_ability";
+case = "Humility takes the ability of Solemnity, which Opalescence made a creature, and Craw Wurm gets a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["613.1f", "613.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 6, red: 1, green: 1, colorless: 6 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "f0b4331b-ddd3-4f11-ba16-67c651c8954c" as $other { owner = A; zone = hand; }
+  card oracle "ed7bdb3e-5c51-4547-9266-76a791e0b2b0" as $humility { owner = A; zone = hand; }
+  card oracle "59489b46-9d02-4f3c-bcd0-884e7605e9a5" as $opalescence { owner = A; zone = hand; }
+  card oracle "650bf82e-7f83-470c-bf4a-34281bfe9341" as $growth { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $other;
+  A cast $humility;
+  A cast $opalescence;
+  A cast $growth targeting $wurm;
+}

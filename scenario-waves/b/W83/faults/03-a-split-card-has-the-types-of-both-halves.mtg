@@ -1,0 +1,22 @@
+compliance = 5;
+id = "fault.w82.a_split_card_has_the_types_of_both_halves";
+case = "Merchant Scroll finds Spring // Mind, because one of its halves is a blue instant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["709.4", "709.4b", "709.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "6dd7e861-7ae2-49e6-a9ab-8fd761939e22" as $card; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2; }
+  card oracle "86cebe2a-95e7-4f22-99cc-e805aeaf347e" as $scroll { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $scroll;
+  A choose for $scroll choice 0 = $card;
+}
