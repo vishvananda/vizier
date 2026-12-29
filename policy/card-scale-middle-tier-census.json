@@ -759,7 +759,7 @@
       "oracle_id": "4f60c0f4-b3c3-503c-9777-437d4fc5a000"
     }
   ],
-  "card_count": 30676,
+  "card_count": 30679,
   "cards": [
     {
       "ability_ast": [
@@ -48767,6 +48767,15 @@
       "effect_spec": [],
       "name": "Briar Patch",
       "oracle_id": "247793af-be9e-47c7-8887-e99e49478b0b"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Time Beetle",
+      "oracle_id": "247a0c13-c611-4c00-bedf-ecf7ea6bb956"
     },
     {
       "ability_ast": [
@@ -161249,6 +161258,15 @@
     },
     {
       "ability_ast": [
+        "ActivatedEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Selfless Exorcist",
+      "oracle_id": "78e875b1-e621-4bf0-ad81-24ed9e2b43f8"
+    },
+    {
+      "ability_ast": [
         "ActivatedEffects",
         "TriggeredEffects"
       ],
@@ -269547,6 +269565,19 @@
     },
     {
       "ability_ast": [
+        "ActivatedEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "ConjureCards",
+        "CreateContinuousEffect"
+      ],
+      "effect_spec": [],
+      "name": "Ruby Collector",
+      "oracle_id": "ca927d6b-77f7-49fa-a686-12fa981a8bd4"
+    },
+    {
+      "ability_ast": [
         "TriggeredEffects"
       ],
       "action_kind": [
@@ -342415,6 +342446,6 @@
       "oracle_id": "ffff90c3-63c4-4dee-a21d-6b2b113f4f80"
     }
   ],
-  "input_fingerprint": "4bc4cc1eb70dfebf09462e5d60d54a8de882c567192b4a16e9fafb5921768fb8",
+  "input_fingerprint": "10242fcb0b974ce853dedd7b785a053644f411ee4dfd496e1859259a833957c8",
   "schema_version": 2
 }

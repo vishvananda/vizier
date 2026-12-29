@@ -1,16 +1,17 @@
 {
+  "schema": 2,
+  "name": "Time Beetle",
+  "oracle_id": "247a0c13-c611-4c00-bedf-ecf7ea6bb956",
   "collector_numbers": [
     "58",
     "663"
   ],
+  "import_status": "compiled",
+  "verification_status": "verified",
   "foundation_cases": [
     "foundation.skulk.current_blocker_power",
     "foundation.source_combat_counter.unblocked"
   ],
-  "import_status": "compiled",
-  "name": "Time Beetle",
-  "oracle_id": "247a0c13-c611-4c00-bedf-ecf7ea6bb956",
-  "schema": 2,
   "set_cases": [
     "set.WHO.time-beetle-cast",
     "set.WHO.time-beetle-equal-block-legal",
@@ -18,6 +19,5 @@
     "set.WHO.time-beetle-time-decline",
     "set.WHO.time-beetle-time-permanent",
     "set.WHO.time-beetle-time-suspended"
-  ],
-  "verification_status": "verified"
+  ]
 }
