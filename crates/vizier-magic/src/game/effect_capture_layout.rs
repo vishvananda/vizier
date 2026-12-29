@@ -458,6 +458,19 @@ pub(crate) fn delayed_registration_disclosable<O: Ord, C>(
     trigger: &crate::state::DelayedTriggerEffect,
     captured: &[TypedValue<O, C>],
 ) -> bool {
+    if catalog
+        .ability(trigger.ability)
+        .is_some_and(|ability| super::rebound::is_ability_for_catalog(catalog, ability))
+    {
+        return trigger.event_kind
+            == super::schedule::schedule_event_kind(
+                vizier_rules::ScheduleBoundaryKind::controller(vizier_rules::ScheduleStep::Upkeep),
+            )
+            && trigger.source_policy == crate::state::SourceSnapshotPolicy::LastKnownAtTrigger
+            && trigger.predicate.is_none()
+            && trigger.cancellation_cost.is_none()
+            && matches!(captured, [TypedValue::Object(_)]);
+    }
     if let Some(boundary) = catalog
         .program(program)
         .and_then(vizier_content_magic::delayed_arrivals::schedule)
@@ -653,9 +666,16 @@ pub(crate) fn delayed_registration_disclosable<O: Ord, C>(
 pub(in crate::game) fn registration_source_matches<O: PartialEq, C>(
     catalog: &vizier_content_magic::DefinitionCatalog,
     program: vizier_content_magic::ProgramId,
+    trigger: &crate::state::DelayedTriggerEffect,
     source: Option<&O>,
     captured: &[TypedValue<O, C>],
 ) -> bool {
+    if catalog
+        .ability(trigger.ability)
+        .is_some_and(|ability| super::rebound::is_ability_for_catalog(catalog, ability))
+    {
+        return matches!(captured, [TypedValue::Object(card)] if source == Some(card));
+    }
     catalog
         .program(program)
         .and_then(vizier_content_magic::aura_reanimation::enters_tapped)

@@ -145,6 +145,7 @@ fn map(
             ) || !crate::game::effect_capture_layout::registration_source_matches(
                 closure.engine.pack.catalog(),
                 effect.program,
+                delayed,
                 match &effect.source {
                     crate::state::RulesSource::Object(reference) => Some(reference),
                     crate::state::RulesSource::Ability(_)

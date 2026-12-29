@@ -97,6 +97,7 @@ fn local_effect(
         ) || !crate::game::effect_capture_layout::registration_source_matches(
             catalog,
             *program,
+            delayed,
             match source {
                 crate::SemanticCostSource::Object(reference) => Some(reference),
                 crate::SemanticCostSource::Ability(_)

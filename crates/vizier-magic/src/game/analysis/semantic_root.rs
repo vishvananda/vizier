@@ -1071,6 +1071,7 @@ fn install_stack_and_effects(
     resolving::restore_stack_order(setup, graph, binder)?;
     designations::install_current(setup, graph, binder)?;
     install_copy_states(setup, graph, binder)?;
+    validate_rebound_registrations(setup.engine(), graph)?;
     let records = super::reconstruct_effects(setup.engine(), &graph.effects, binder)?;
     setup
         .stage(
@@ -1712,4 +1713,66 @@ fn announce(
         }])
         .map_err(setup_error)?;
     Ok(object)
+}
+
+/// The public occurrence that a rebound registration tracks must be the
+/// actual marked exile successor (or its retained snapshot after it leaves).
+/// Merely retargeting both source and capture to another card is not enough.
+fn validate_rebound_registrations(
+    engine: &MagicEngine,
+    graph: &SemanticReferenceGraph,
+) -> Result<(), SimulationError> {
+    use crate::state::{EffectKind, TypedValue, ZoneKind};
+    let is_exile = |location: &crate::SemanticLocation| {
+        graph.locations.regions.iter().any(|region| {
+            region.handle == location.region && region.configuration.kind == ZoneKind::Exile
+        })
+    };
+    for effect in &graph.effects {
+        let EffectKind::DelayedTrigger(trigger) = &effect.kind else {
+            continue;
+        };
+        if !engine
+            .pack
+            .catalog()
+            .ability(trigger.ability)
+            .is_some_and(|ability| {
+                crate::game::rebound::is_ability_for_catalog(engine.pack.catalog(), ability)
+            })
+        {
+            continue;
+        }
+        let [TypedValue::Object(reference)] = effect.captured.as_slice() else {
+            return Err(SimulationError::InvalidObservation);
+        };
+        let valid = match reference {
+            SemanticObjectReference::Present(handle) => graph
+                .zones
+                .iter()
+                .flat_map(|zone| &zone.cards)
+                .find(|row| row.handle == *handle)
+                .is_some_and(|row| {
+                    is_exile(&row.location)
+                        && effect.controller == Some(row.owner)
+                        && row.representation.known().is_some_and(|card| {
+                            card.face.cast_method == Some(crate::game::rebound::REBOUND_CAST)
+                        })
+                }),
+            SemanticObjectReference::Snapshot(handle) => graph
+                .snapshots
+                .iter()
+                .find(|row| row.handle == *handle)
+                .is_some_and(|row| {
+                    is_exile(&row.location)
+                        && effect.controller == Some(row.owner)
+                        && row.representation.known().is_some_and(|card| {
+                            card.face.cast_method == Some(crate::game::rebound::REBOUND_CAST)
+                        })
+                }),
+        };
+        if !valid {
+            return Err(SimulationError::InvalidObservation);
+        }
+    }
+    Ok(())
 }

@@ -476,3 +476,60 @@ fn announced_x_schedule_refuses_unbound_or_private_scalar_producers() {
         );
     }
 }
+
+#[test]
+fn rebound_registration_requires_exact_successor_and_upkeep() {
+    use crate::state::{DelayedTriggerEffect, SourceSnapshotPolicy};
+    let pack = crate::CardPack::from_json_lines(super::super::rebound_tests::SOURCE).unwrap();
+    let card = pack.id_for_name("Generic Rebound Renewal").unwrap();
+    let ability = pack
+        .abilities(card)
+        .into_iter()
+        .find(|ability| super::super::rebound::is_ability_for_catalog(pack.catalog(), ability))
+        .expect("rebound ability");
+    let program = ability.programs.resolution.unwrap();
+    let event = super::super::schedule::schedule_event_kind(
+        vizier_rules::ScheduleBoundaryKind::controller(vizier_rules::ScheduleStep::Upkeep),
+    );
+    let mut trigger = DelayedTriggerEffect {
+        event_kind: event,
+        ability: ability.id,
+        predicate: None,
+        source_policy: SourceSnapshotPolicy::LastKnownAtTrigger,
+        cancellation_cost: None,
+    };
+    let captures = [TypedValue::<u32, ()>::Object(3)];
+    assert!(delayed_registration_disclosable(
+        pack.catalog(),
+        program,
+        &trigger,
+        &captures
+    ));
+    assert!(registration_source_matches(
+        pack.catalog(),
+        program,
+        &trigger,
+        Some(&3),
+        &captures
+    ));
+    assert!(!registration_source_matches(
+        pack.catalog(),
+        program,
+        &trigger,
+        Some(&4),
+        &captures
+    ));
+    assert!(!delayed_registration_disclosable(
+        pack.catalog(),
+        program,
+        &trigger,
+        &[] as &[TypedValue<u32, ()>]
+    ));
+    trigger.event_kind = crate::state::RuleTag(1);
+    assert!(!delayed_registration_disclosable(
+        pack.catalog(),
+        program,
+        &trigger,
+        &captures
+    ));
+}

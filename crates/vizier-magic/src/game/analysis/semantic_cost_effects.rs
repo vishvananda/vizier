@@ -97,6 +97,7 @@ pub(super) fn admits(engine: &MagicEngine, effect: &SemanticEffectState) -> bool
                 && crate::game::effect_capture_layout::registration_source_matches(
                     engine.pack.catalog(),
                     effect.program,
+                    delayed,
                     match &effect.source {
                         SemanticCostSource::Object(reference) => Some(reference),
                         SemanticCostSource::Ability(_)
