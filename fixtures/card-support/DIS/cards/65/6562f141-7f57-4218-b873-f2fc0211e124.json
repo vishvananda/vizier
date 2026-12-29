@@ -1,12 +1,31 @@
 {
-  "schema": 2,
-  "name": "Kindle the Carnage",
-  "oracle_id": "6562f141-7f57-4218-b873-f2fc0211e124",
   "collector_numbers": [
     "66"
   ],
+  "foundation_cases": [
+    "foundation.casting_cost.magmatic_insight",
+    "foundation.effects.damage_death_rider_lethal_amounts"
+  ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "name": "Kindle the Carnage",
+  "oracle_id": "6562f141-7f57-4218-b873-f2fc0211e124",
+  "schema": 2,
+  "set_cases": [
+    "set.DIS.kindle-the-carnage-cast-prefix",
+    "set.DIS.kindle-the-carnage-decline",
+    "set.DIS.kindle-the-carnage-decline-with-card",
+    "set.DIS.kindle-the-carnage-empty",
+    "set.DIS.kindle-the-carnage-empty-prefix",
+    "set.DIS.kindle-the-carnage-initial-decline",
+    "set.DIS.kindle-the-carnage-initial-two",
+    "set.DIS.kindle-the-carnage-mana",
+    "set.DIS.kindle-the-carnage-mixed",
+    "set.DIS.kindle-the-carnage-recast-stack",
+    "set.DIS.kindle-the-carnage-repeat",
+    "set.DIS.kindle-the-carnage-repeat-two",
+    "set.DIS.kindle-the-carnage-target",
+    "set.DIS.kindle-the-carnage-timing",
+    "set.DIS.kindle-the-carnage-zero"
+  ],
+  "verification_status": "verified"
 }

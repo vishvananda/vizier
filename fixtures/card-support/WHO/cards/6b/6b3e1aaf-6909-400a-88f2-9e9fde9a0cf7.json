@@ -1,13 +1,33 @@
 {
-  "schema": 2,
-  "name": "The Eleventh Hour",
-  "oracle_id": "6b3e1aaf-6909-400a-88f2-9e9fde9a0cf7",
   "collector_numbers": [
     "41",
     "646"
   ],
+  "foundation_cases": [
+    "foundation.effects.grouped_typecycling_mountain",
+    "foundation.library_choices.search_subtype"
+  ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "name": "The Eleventh Hour",
+  "oracle_id": "6b3e1aaf-6909-400a-88f2-9e9fde9a0cf7",
+  "schema": 2,
+  "set_cases": [
+    "set.WHO.the-eleventh-hour-alien-bear",
+    "set.WHO.the-eleventh-hour-decline",
+    "set.WHO.the-eleventh-hour-discount-after-saga",
+    "set.WHO.the-eleventh-hour-doctor-discount",
+    "set.WHO.the-eleventh-hour-food-life",
+    "set.WHO.the-eleventh-hour-food-target-illegal",
+    "set.WHO.the-eleventh-hour-human-removed",
+    "set.WHO.the-eleventh-hour-no-doctor",
+    "set.WHO.the-eleventh-hour-non-doctor",
+    "set.WHO.the-eleventh-hour-non-doctor-cost",
+    "set.WHO.the-eleventh-hour-noncreature-target",
+    "set.WHO.the-eleventh-hour-other-library",
+    "set.WHO.the-eleventh-hour-progression",
+    "set.WHO.the-eleventh-hour-search",
+    "set.WHO.the-eleventh-hour-search-fail-to-find",
+    "set.WHO.the-eleventh-hour-target-decline-illegal"
+  ],
+  "verification_status": "verified"
 }
