@@ -155,3 +155,6 @@ mod consuming_aberration;
 
 #[path = "printed_recipient_roots/graven.rs"]
 mod graven;
+
+#[path = "printed_recipient_roots/meeting_of_the_five.rs"]
+mod meeting_of_the_five;
