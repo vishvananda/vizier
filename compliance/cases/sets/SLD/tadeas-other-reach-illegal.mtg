@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SLD.tadeas-other-reach-illegal";
+case = "Another attacking creature with reach receives the restriction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Tadeas, Juniper Ascendant"];
+covers = ["603.2", "509.1b"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "b4b5b928-8b98-4f65-9f15-212859874fe4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d2766fd7-5cf9-4037-9f34-9ae3982c613a" as $reach { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+actions {
+  A attack [$reach] at B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [$bear -> $reach];
+}

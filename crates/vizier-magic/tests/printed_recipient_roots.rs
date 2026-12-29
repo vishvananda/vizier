@@ -170,3 +170,6 @@ mod dust_animus;
 
 #[path = "printed_recipient_roots/zealot.rs"]
 mod zealot;
+
+#[path = "printed_recipient_roots/tadeas.rs"]
+mod tadeas;
