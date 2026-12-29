@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.WHO.time-beetle-greater-block-illegal";
+case = "Skulk prevents a greater-power creature from blocking Time Beetle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO"];
+covers = ["509.1b", "702.118a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "247a0c13-c611-4c00-bedf-ecf7ea6bb956" as $beetle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$beetle] at B hold;
+  B block [$blocker -> $beetle];
+}

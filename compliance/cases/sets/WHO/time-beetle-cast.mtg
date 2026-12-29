@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.WHO.time-beetle-cast";
+case = "Time Beetle can be cast for its printed mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO"];
+covers = ["601.2", "702.118a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  card oracle "247a0c13-c611-4c00-bedf-ecf7ea6bb956" as $beetle { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $beetle;
+}

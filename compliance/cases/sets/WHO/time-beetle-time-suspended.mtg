@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.WHO.time-beetle-time-suspended";
+case = "Combat damage removes a time counter from a truly suspended card and ignores a non-suspended exile card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO"];
+covers = ["603.2", "701.56a", "702.62b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "247a0c13-c611-4c00-bedf-ecf7ea6bb956" as $beetle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { blue: 1, colorless: 1 };
+  card oracle "c77b89ec-4514-4e62-a508-2012f38a3e15" as $own { owner = A; zone = hand; }
+  card oracle "61834b70-1b3e-49e6-aaf4-ee7d72155e51" as $opponent { owner = B; zone = exile; counters = {"time": 2}; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $ordinary { owner = A; zone = exile; counters = {"time": 2}; }
+}
+
+actions {
+  A activate $own ability printed 2;
+  A attack [$beetle] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $beetle choice 0 = true;
+  A choose for $beetle choice 0 = false;
+}

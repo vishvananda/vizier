@@ -194,3 +194,6 @@ mod telepathy;
 
 #[path = "printed_recipient_roots/fear_of_infinity.rs"]
 mod fear_of_infinity;
+
+#[path = "printed_recipient_roots/beetle.rs"]
+mod beetle;
