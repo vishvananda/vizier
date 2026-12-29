@@ -1,0 +1,26 @@
+compliance = 5;
+id = "fault.w98.djinn_of_wishes_and_a_spell_with_a_sacrifice";
+case = "Djinn of Wishes lets A cast Village Rites without paying its mana cost, and A sacrifices Memnite for it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["118.8", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "a34c3012-f787-4998-93c7-89c4decaa1ba" as $djinn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"wish": 3}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "365548fb-5acc-4a8a-b20b-26d28b7d029f" as $z9 { owner = A; zone = library; }
+}
+
+actions {
+  A activate $djinn ability printed 3;
+  A choose for $djinn choice 0 = $z9;
+  A choose for $z9 choice 0 = [$memnite];
+  A pass priority; B pass priority;
+}

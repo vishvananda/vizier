@@ -1,0 +1,38 @@
+compliance = 5;
+id = "fault.w98.a_paradigm_card_leaves_exile";
+case = "Germination Practicum has resolved, Pull from Eternity puts it into the graveyard, and A still casts a copy in the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.192a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 2, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la4; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb4; }
+  card oracle "c8d22139-7b25-4bb1-b0d9-d4c622401edf" as $practicum { owner = A; zone = hand; }
+  card oracle "2903bd66-6948-445b-a18a-12e2ce1a86c3" as $pull { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $practicum hold;
+  A pass priority; B pass priority;
+  A cast $pull targeting $practicum;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $practicum choice 0 = $created_copy_1;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w98.an_aura_without_a_host_goes_to_the_hand";
+case = "Songbirds' Blessing reveals Spreading Seas, no land is on the battlefield, and the card goes to the hand of A";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["608.2d", "303.4g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "2598294c-a9a7-4bef-a562-23f297a80536" as $blessing { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "af32757c-9d3c-4f6c-a6fa-d5729a440382" as $z9 { owner = A; zone = library; }
+}
+
+actions {
+  A cast $blessing targeting $bears;
+  A attack [$bears] at B hold;
+  A pass priority; B pass priority;
+}

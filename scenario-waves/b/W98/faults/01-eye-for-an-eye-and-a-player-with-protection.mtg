@@ -1,0 +1,27 @@
+compliance = 5;
+id = "fault.w98.eye_for_an_eye_and_a_player_with_protection";
+case = "B has protection from A with Absolute Virtue, and Eye for an Eye deals no damage to B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.16k", "702.16e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "22647b1a-5a7c-41b5-b820-b2e9f49c7aad" as $eye { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorcerer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d4fddf20-6b3a-42c3-a245-002dacbb4725" as $virtue { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $eye hold;
+  A pass priority; B pass priority;
+  A choose for $eye choice 0 = $sorcerer;
+  A pass priority; B activate $sorcerer ability printed 1 hold targeting A;
+  B pass priority; A pass priority;
+}

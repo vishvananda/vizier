@@ -1,0 +1,65 @@
+compliance = 5;
+id = "fault.w98.the_last_room_of_the_dungeon_of_the_mad_mage";
+case = "A enters the Mad Wizard's Lair, the last room of the Dungeon of the Mad Mage, and draws three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["309.4c", "309.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 7, colorless: 14 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la4; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb4; }
+  card oracle "e1e84b14-c521-4eb7-92ed-bde1131e8662" as $gargoyle1 { owner = A; zone = hand; }
+  card oracle "e1e84b14-c521-4eb7-92ed-bde1131e8662" as $gargoyle2 { owner = A; zone = hand; }
+  card oracle "e1e84b14-c521-4eb7-92ed-bde1131e8662" as $gargoyle3 { owner = A; zone = hand; }
+  card oracle "e1e84b14-c521-4eb7-92ed-bde1131e8662" as $gargoyle4 { owner = A; zone = hand; }
+  card oracle "e1e84b14-c521-4eb7-92ed-bde1131e8662" as $gargoyle5 { owner = A; zone = hand; }
+  card oracle "e1e84b14-c521-4eb7-92ed-bde1131e8662" as $gargoyle6 { owner = A; zone = hand; }
+  card oracle "e1e84b14-c521-4eb7-92ed-bde1131e8662" as $gargoyle7 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $gargoyle1 hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $gargoyle1 choice 0 = dungeon "Dungeon of the Mad Mage";
+  A pass priority; B pass priority;
+  A cast $gargoyle2 hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $gargoyle2 choice 0 = 0;
+  A pass priority; B pass priority;
+  A choose for $created_ability_1 choice 0 = [];
+  A cast $gargoyle3 hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $gargoyle3 choice 0 = 0;
+  A pass priority; B pass priority;
+  A cast $gargoyle4 hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $gargoyle4 choice 0 = 0;
+  A pass priority; B pass priority;
+  A choose for $created_ability_1 choice 0 = ordered [];
+  A choose for $created_ability_1 choice 0 = ordered [$la3, $la4];
+  A cast $gargoyle5 hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $gargoyle5 choice 0 = 1;
+  A pass priority; B pass priority;
+  A cast $gargoyle6 hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $gargoyle6 choice 0 = 0;
+  A pass priority; B pass priority;
+  A choose for $created_ability_1 choice 0 = ordered [$la2, $la3, $la4];
+  A cast $gargoyle7 hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $gargoyle7 choice 0 = 0;
+  A pass priority; B pass priority;
+}

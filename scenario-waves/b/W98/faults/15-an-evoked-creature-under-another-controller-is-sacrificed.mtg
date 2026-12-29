@@ -1,0 +1,27 @@
+compliance = 5;
+id = "fault.w98.an_evoked_creature_under_another_controller_is_sacrificed";
+case = "B takes the evoked Walker of the Grove with Ray of Command before its evoke ability resolves, and B sacrifices it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.74a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = { blue: 1, colorless: 3 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "02d69413-e040-46b1-8f58-69bde666329d" as $walker { owner = A; zone = hand; }
+  card oracle "adf41d29-403d-4936-9689-3148d103e700" as $ray { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $walker hold choosing { mode_group 1 = [mode 2]; };
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $ray targeting $walker hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

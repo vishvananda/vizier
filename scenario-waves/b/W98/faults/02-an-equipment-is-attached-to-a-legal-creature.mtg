@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w98.an_equipment_is_attached_to_a_legal_creature";
+case = "A cannot attach Bonesplitter to Tel-Jilad Outrider, which has protection from artifacts, with Stonehewer Giant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["608.2d", "702.16d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "b3d99ea0-d61f-4394-8913-b4057c38ff3e" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d83d784e-e95b-48a1-9b4a-362f4fccc529" as $outrider { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $bonesplitter { owner = A; zone = library; }
+}
+
+actions {
+  A activate $giant ability printed 2;
+  A choose for $giant choice 0 = $bonesplitter;
+  A choose for $giant choice 0 = $outrider;
+}
