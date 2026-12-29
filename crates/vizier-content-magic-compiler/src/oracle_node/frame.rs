@@ -2095,8 +2095,9 @@ fn observes_cast(frame: Frame) -> bool {
     matches!(frame, Frame::Triggered { subject_role, .. } if subject_role.observes_spell())
 }
 
-fn frame_scope(lowering: &Lowering, frame: Frame, modal: bool) -> Scope {
+fn frame_scope(lowering: &Lowering, frame: Frame, modal: bool, whole_spell_form: bool) -> Scope {
     Scope {
+        whole_spell_form,
         event_members: lowering
             .event_group
             .filter(|_| !modal && matches!(frame, Frame::Triggered { .. })),
@@ -2672,15 +2673,8 @@ fn lower_frame_once(
     program: &ir::Program,
     mixed_target: Option<&crate::TargetSpec>,
 ) -> Lowered<NodeBody> {
-    let mut scope = frame_scope(lowering, frame, modal);
-    scope.whole_spell_form = whole_spell_form;
-    let targets = if let Some(target) = mixed_target {
-        scope.bindings.names_members = targets::names_members(program);
-        targets::bind_mixed_object(&mut scope);
-        Ok(vec![target.clone()])
-    } else {
-        announce_targets(lowering, &mut scope, announcement, program)
-    };
+    let mut scope = frame_scope(lowering, frame, modal, whole_spell_form);
+    let targets = announce_targets(lowering, &mut scope, announcement, program, mixed_target);
     if allows_emblem_creation(frame, modal)
         && let Some(operation) = super::emblem::creation(program)
     {
@@ -2933,8 +2927,13 @@ fn announce_targets(
     scope: &mut Scope,
     announcement: &ir::Announcement,
     program: &ir::Program,
+    mixed_target: Option<&crate::TargetSpec>,
 ) -> Lowered<Vec<crate::TargetSpec>> {
     scope.bindings.names_members = targets::names_members(program);
+    if let Some(target) = mixed_target {
+        targets::bind_mixed_object(scope);
+        return Ok(vec![target.clone()]);
+    }
     lowering.field("announcement", |lowering| {
         let variable_x = scope.variable_x;
         targets::lower_announcement_with_object_groups(

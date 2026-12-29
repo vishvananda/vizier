@@ -1,14 +1,43 @@
-//! A controller's optional action covering a whole trigger resolution (CR 603.5).
+//! Optional actions during activated and triggered ability resolution (CR 603.5, 608.2c).
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{ActionKind, Capability, Operation, ProposalKind, choice_prefix};
 
 use super::super::{
-    bindings::{Resolution, Scope},
+    bindings::{Extent, Resolution, Scope},
     body,
     context::{Lowered, Lowering, NodeCapability},
     event_subject::Role,
-    operation,
+    keyword_action, operation,
 };
+
+pub(super) fn staged_tap_state(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    decider: &ir::PlayerRef,
+    body: &ir::Program,
+    sole: bool,
+) -> Option<Lowered<()>> {
+    // An activated ability may reach an optional tap-state instruction after
+    // earlier effects have committed. Scalar choices use the existing staged
+    // resolution cursor, which checks the complete program before admission.
+    if scope.extent == Extent::Whole
+        && scope.resolution == Resolution::Activated
+        && scope.final_step
+        && !sole
+        && matches!(decider, ir::PlayerRef::AbilityController)
+        && let [
+            ir::Instruction::Effect {
+                operation: operation @ ir::Operation::Keyword { actor, action },
+                ..
+            },
+        ] = body.instructions.as_slice()
+    {
+        return keyword_action::lower_staged_optional_tap_state(
+            lowering, scope, operation, actor, action,
+        );
+    }
+    None
+}
 
 fn move_sequence(body: &ir::Program) -> bool {
     body.instructions.len() > 1
