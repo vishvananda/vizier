@@ -1,3 +1,4 @@
+#![forbid(clippy::wildcard_enum_match_arm)]
 //! Cheap trusted-host admission fence. It is not a recipient fact or wire ID.
 
 use vizier_core::{ClientCommandId, DecisionId, EventSeq, Hash256, MatchId, StateRevision};
@@ -34,6 +35,28 @@ struct BoundaryFence {
 }
 
 impl MagicEngine {
+    /// Bind a response using the host position saved when its view was issued.
+    /// The caller checks the delivery and retains its projection and fence.
+    /// Capturing a fresh fence on receipt could rebind a scalar answer to
+    /// another prompt in the same command.
+    ///
+    /// # Errors
+    /// Refuses an expired position before touching the projection. At a live
+    /// position the ordinary recipient and action constraints still apply.
+    pub fn player_view_dispatch_at(
+        &self,
+        issued: &PlayerViewFence,
+        projection: &mut crate::ViewerProjection,
+        action: &crate::SimulationAction,
+        actor: vizier_core::ActorId,
+        command_id: ClientCommandId,
+    ) -> Result<(crate::MagicCommandMeta, crate::MagicCommand), crate::SimulationError> {
+        if &self.player_view_fence() != issued {
+            return Err(crate::SimulationError::InvalidAction);
+        }
+        self.player_view_dispatch(projection, action, actor, command_id)
+    }
+
     /// Capture the position that owns an issued player view. The mutation
     /// epoch distinguishes divergent states at matching command counters.
     /// The existing resume hash accounts for changes to a held decision.

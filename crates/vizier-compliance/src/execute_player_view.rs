@@ -1,4 +1,5 @@
 //! An additive corpus path through production recipient export and dispatch.
+#![forbid(clippy::wildcard_enum_match_arm)]
 use super::{ComplianceError, Driver};
 use prost::Message;
 use std::collections::BTreeMap;
@@ -80,6 +81,13 @@ impl Boundary {
             boundary.observe(engine)?;
         }
         Ok(boundary)
+    }
+
+    fn take_issued_position(&mut self) -> Result<PlayerViewFence, ComplianceError> {
+        self.observation
+            .take()
+            .map(|checked| checked.position)
+            .ok_or_else(|| ComplianceError::fault("missing issued PlayerView position"))
     }
 
     fn observe(
@@ -237,7 +245,7 @@ impl Boundary {
             .ok_or_else(|| ComplianceError::fault("PlayerView fixture player"))?;
         // Binding can mutate projection handles even if dispatch rejects the
         // command. Any subsequent observation must validate them again.
-        self.observation = None;
+        let issued = self.take_issued_position()?;
         let projection = self
             .projections
             .get_mut(&player)
@@ -288,7 +296,7 @@ impl Boundary {
                 }
                 if later {
                     let whole = objects_only_payment(player, handles);
-                    dispatch(engine, projection, &whole, meta)?
+                    dispatch(engine, &issued, projection, &whole, meta)?
                 } else {
                     let selected = offered.into_iter().flatten().collect::<Vec<_>>();
                     let source = vizier_magic::RecipientPaymentFactsSource;
@@ -332,7 +340,7 @@ impl Boundary {
                             "PlayerView autotap did not return one whole payment",
                         ));
                     };
-                    dispatch(engine, projection, action, meta)?
+                    dispatch(engine, &issued, projection, action, meta)?
                 }
             }
             // Match controls and explicit bands use the frontend's public
@@ -341,12 +349,59 @@ impl Boundary {
             MagicCommand::DeclareAttackers { bands, .. } if !bands.is_empty() => {
                 dispatch_manual(projection, view.view(), &command)?
             }
-            _ => {
+            MagicCommand::ChooseValue { .. }
+            | MagicCommand::ChooseTriggerOrder { .. }
+            | MagicCommand::ChooseStartingPlayer { .. }
+            | MagicCommand::PlayLand { .. }
+            | MagicCommand::PlayBackFace { .. }
+            | MagicCommand::ActivateManaAbility { .. }
+            | MagicCommand::ActivateManaAbilityWithTriggeredMana { .. }
+            | MagicCommand::ActivateAbility { .. }
+            | MagicCommand::TakeSpecialAction { .. }
+            | MagicCommand::CastSpell { .. }
+            | MagicCommand::ChooseModes { .. }
+            | MagicCommand::ChooseVariables { .. }
+            | MagicCommand::ChooseTargets { .. }
+            | MagicCommand::ChooseObject { .. }
+            | MagicCommand::ChooseTappedState { .. }
+            | MagicCommand::ChooseBasicLandType { .. }
+            | MagicCommand::ChooseTextWordSubstitution { .. }
+            | MagicCommand::ChooseManaAbility { .. }
+            | MagicCommand::ChooseDamageInterception { .. }
+            | MagicCommand::ChooseReplacement { .. }
+            | MagicCommand::ChooseObjectGroup { .. }
+            | MagicCommand::ChooseVenture { .. }
+            | MagicCommand::ChooseProliferate { .. }
+            | MagicCommand::ChooseComponent { .. }
+            | MagicCommand::ChooseDiscardPlacement { .. }
+            | MagicCommand::DecisionCancellation { .. }
+            | MagicCommand::DeclareBlockers { .. }
+            | MagicCommand::AssignCombatDamage { .. }
+            | MagicCommand::KeepOpeningHand
+            | MagicCommand::Mulligan
+            | MagicCommand::PassPriority
+            | MagicCommand::DeclareAttackers { .. }
+            | MagicCommand::ChoosePayment {
+                choice:
+                    ManaPaymentChoice::Assist { .. }
+                    | ManaPaymentChoice::Contribute { .. }
+                    | ManaPaymentChoice::Pay(_)
+                    | ManaPaymentChoice::Kick
+                    | ManaPaymentChoice::KickSecond
+                    | ManaPaymentChoice::Replicate { .. }
+                    | ManaPaymentChoice::Bargain
+                    | ManaPaymentChoice::Teamwork
+                    | ManaPaymentChoice::Buyback
+                    | ManaPaymentChoice::Splice { .. }
+                    | ManaPaymentChoice::PayLife
+                    | ManaPaymentChoice::Cancel,
+                ..
+            } => {
                 let action = engine
                     .player_view_action_for_command(projection, player, &command)
                     .map_err(|error| boundary_error("action binding", error, Some(&command)))?;
                 prospective::verify_dispatch(engine, projection, view.view(), &command, &action)?;
-                dispatch(engine, projection, &action, meta)?
+                dispatch(engine, &issued, projection, &action, meta)?
             }
         };
         if floating_only
@@ -567,13 +622,13 @@ impl PlayerViewSession {
         kind: vizier_magic::SimulationActionKind,
     ) -> Result<MagicOutcome, ComplianceError> {
         let action = vizier_magic::SimulationAction { player, kind };
+        let issued = self.boundary.take_issued_position()?;
         let projection = self
             .boundary
             .projections
             .get_mut(&player)
             .ok_or_else(|| ComplianceError::fault("missing PlayerView projection"))?;
-        self.boundary.observation = None;
-        let command = dispatch(engine, projection, &action, meta)?;
+        let command = dispatch(engine, &issued, projection, &action, meta)?;
         let outcome = engine.submit(meta, command);
         self.boundary.observe(engine)?;
         Ok(outcome)
@@ -692,6 +747,7 @@ fn objects_only_payment(player: PlayerId, handles: Vec<u64>) -> vizier_magic::Si
 
 fn dispatch(
     engine: &MagicEngine,
+    issued: &PlayerViewFence,
     projection: &mut ViewerProjection,
     action: &vizier_magic::SimulationAction,
     meta: MagicCommandMeta,
@@ -700,7 +756,7 @@ fn dispatch(
     let decoded = decode_recipient_action(&bytes)
         .map_err(|error| ComplianceError::fault(format!("PlayerView action decode: {error:?}")))?;
     let (bound_meta, bound) = engine
-        .player_view_dispatch(projection, &decoded, meta.actor, meta.command_id)
+        .player_view_dispatch_at(issued, projection, &decoded, meta.actor, meta.command_id)
         .map_err(|error| boundary_error("dispatch", error, None))?;
     // The view offers the controller each decision of a controlled player, so
     // a script that names the controller for one names the wrong player.
@@ -725,7 +781,54 @@ fn dispatch_manual(
     let expected = match command {
         MagicCommand::Concede => VisibleActionKind::Concede,
         MagicCommand::DeclareAttackers { .. } => VisibleActionKind::DeclareAttackers,
-        _ => return Err(ComplianceError::fault("PlayerView manual command owner")),
+        MagicCommand::ChooseValue { .. }
+        | MagicCommand::ChooseTriggerOrder { .. }
+        | MagicCommand::ChooseStartingPlayer { .. }
+        | MagicCommand::PlayLand { .. }
+        | MagicCommand::PlayBackFace { .. }
+        | MagicCommand::ActivateManaAbility { .. }
+        | MagicCommand::ActivateManaAbilityWithTriggeredMana { .. }
+        | MagicCommand::ActivateAbility { .. }
+        | MagicCommand::TakeSpecialAction { .. }
+        | MagicCommand::CastSpell { .. }
+        | MagicCommand::ChooseModes { .. }
+        | MagicCommand::ChooseVariables { .. }
+        | MagicCommand::ChooseTargets { .. }
+        | MagicCommand::ChooseObject { .. }
+        | MagicCommand::ChooseTappedState { .. }
+        | MagicCommand::ChooseBasicLandType { .. }
+        | MagicCommand::ChooseTextWordSubstitution { .. }
+        | MagicCommand::ChooseManaAbility { .. }
+        | MagicCommand::ChooseDamageInterception { .. }
+        | MagicCommand::ChooseReplacement { .. }
+        | MagicCommand::ChooseObjectGroup { .. }
+        | MagicCommand::ChooseVenture { .. }
+        | MagicCommand::ChooseProliferate { .. }
+        | MagicCommand::ChooseComponent { .. }
+        | MagicCommand::ChooseDiscardPlacement { .. }
+        | MagicCommand::DecisionCancellation { .. }
+        | MagicCommand::DeclareBlockers { .. }
+        | MagicCommand::AssignCombatDamage { .. }
+        | MagicCommand::KeepOpeningHand
+        | MagicCommand::Mulligan
+        | MagicCommand::PassPriority
+        | MagicCommand::ChoosePayment {
+            choice:
+                ManaPaymentChoice::Assist { .. }
+                | ManaPaymentChoice::Contribute { .. }
+                | ManaPaymentChoice::Pay(_)
+                | ManaPaymentChoice::Kick
+                | ManaPaymentChoice::KickSecond
+                | ManaPaymentChoice::Replicate { .. }
+                | ManaPaymentChoice::Bargain
+                | ManaPaymentChoice::Teamwork
+                | ManaPaymentChoice::Buyback
+                | ManaPaymentChoice::Splice { .. }
+                | ManaPaymentChoice::PayLife
+                | ManaPaymentChoice::Cancel
+                | ManaPaymentChoice::AutoPay { .. },
+            ..
+        } => return Err(ComplianceError::fault("PlayerView manual command owner")),
     };
     if !view.actions.iter().any(|offer| offer.kind == expected) {
         return Err(ComplianceError::recipient_rejected(format!(
