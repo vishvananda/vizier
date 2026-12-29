@@ -293,3 +293,6 @@ mod locket_flashback;
 
 #[path = "printed_recipient_roots/locket_split.rs"]
 mod locket_split;
+
+#[path = "printed_recipient_roots/mythos_of_nethroi.rs"]
+mod mythos_of_nethroi;

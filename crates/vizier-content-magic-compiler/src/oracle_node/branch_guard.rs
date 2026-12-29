@@ -11,10 +11,16 @@ use super::context::{Lowered, Lowering, NodeCapability};
 use super::emit::Emitter;
 use super::{condition_leaf, flow, turn_history};
 
-/// The tests of a branch: all of them must hold, or one of them.
-pub(super) struct Tests {
-    tests: Vec<(Register, bool)>,
-    any: bool,
+/// Bounded Boolean operands evaluated in the current resolution frame.
+pub(super) enum Tests {
+    Flat {
+        tests: Vec<(Register, bool)>,
+        any: bool,
+    },
+    AnyWithAll {
+        all: Vec<(Register, bool)>,
+        alternate: (Register, bool),
+    },
 }
 
 /// A condition in a branch slot can use a bounded conjunction or disjunction
@@ -26,15 +32,18 @@ pub(super) fn lower(
 ) -> Lowered<Tests> {
     // What the card keeps of its cast is one test, not two.
     if let Some(value) = super::held_as_cast::read(lowering, scope, condition) {
-        return Ok(Tests {
+        return Ok(Tests::Flat {
             tests: vec![(value, false)],
             any: false,
         });
     }
+    if let Some(grouped) = grouped_any(lowering, scope, condition) {
+        return grouped;
+    }
     let equivalent = condition_leaf::normalized(condition);
     let condition = equivalent.as_ref().unwrap_or(condition);
     if let Some(holds) = super::object_condition::group_all(lowering, scope, condition) {
-        return holds.map(|(value, inverted)| Tests {
+        return holds.map(|(value, inverted)| Tests::Flat {
             tests: vec![(value, inverted)],
             any: false,
         });
@@ -47,7 +56,7 @@ pub(super) fn lower(
     {
         ("AnyOf", parts, true)
     } else {
-        return flow::lower_condition(lowering, scope, condition).map(|value| Tests {
+        return flow::lower_condition(lowering, scope, condition).map(|value| Tests::Flat {
             tests: vec![(value, false)],
             any: false,
         });
@@ -64,7 +73,67 @@ pub(super) fn lower(
             let (part, inverted) = flow::polarity(part);
             flow::lower_condition(lowering, scope, part).map(|value| (value, inverted))
         })
-        .map(|tests| Tests { tests, any })
+        .map(|tests| Tests::Flat { tests, any })
+}
+
+/// A bounded conjunction and one alternative, limited to initial spell
+/// resolution with one permanent target. Leaf semantics stay with their
+/// ordinary condition owners; this only composes their Boolean results.
+fn grouped_any(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    condition: &ir::Condition,
+) -> Option<Lowered<Tests>> {
+    use super::bindings::{Extent, Resolution};
+    let ir::Condition::AnyOf(parts) = condition else {
+        return None;
+    };
+    let ([ir::Condition::AllOf(all), alternate] | [alternate, ir::Condition::AllOf(all)]) =
+        parts.as_slice()
+    else {
+        return None;
+    };
+    if !(2..=7).contains(&all.len())
+        || scope.resolution != Resolution::Spell
+        || scope.extent != Extent::Branch
+        || !scope.whole_step
+        || !scope.final_step
+        || !scope.emitter.body_is_empty()
+        || !scope.bindings.single_permanent_target()
+    {
+        return None;
+    }
+    // Only current target card-type tests and actual mana-spent tests have
+    // been established in this initial-resolution composition. No other
+    // leaf acquires a new evaluation moment through this owner.
+    let mut saw_payment = false;
+    let mut saw_target = false;
+    for leaf in all.iter().chain(std::iter::once(alternate)) {
+        if super::spent_mana::mana_spent_at_least(leaf).is_some() {
+            saw_payment = true;
+        } else if matches!(leaf, ir::Condition::ObjectMatches {
+            object: ir::ObjectRef::Target { slot, index: 0 },
+            filter: ir::ObjectFilter::CardType(_),
+        } if slot.0 == 0)
+        {
+            saw_target = true;
+        } else {
+            return None;
+        }
+    }
+    if !saw_payment || !saw_target {
+        return None;
+    }
+    Some((|| {
+        let all = lowering.each("AllOf", all, |lowering, leaf| {
+            flow::lower_condition(lowering, scope, leaf).map(|value| (value, false))
+        })?;
+        let alternate = flow::lower_condition(lowering, scope, alternate)?;
+        Ok(Tests::AnyWithAll {
+            all,
+            alternate: (alternate, false),
+        })
+    })())
 }
 
 /// The operations that run `then` where the tests hold and `otherwise` where
@@ -76,16 +145,40 @@ pub(super) fn branches(
     otherwise: Vec<Operation>,
     emitter: &mut Emitter,
 ) -> Vec<Operation> {
-    let any = tests.any;
+    let (tests, any) = match tests {
+        Tests::Flat { tests, any } => (tests, any),
+        Tests::AnyWithAll {
+            all,
+            alternate: (alternate, inverted),
+        } => {
+            let mut alternate_then = then.clone();
+            own_slots(&mut alternate_then, emitter);
+            let otherwise_group = branches(
+                Tests::Flat {
+                    tests: all,
+                    any: false,
+                },
+                then,
+                otherwise,
+                emitter,
+            );
+            return vec![flow::conditional(
+                alternate,
+                inverted,
+                alternate_then,
+                otherwise_group,
+            )];
+        }
+    };
     let (first, repeated) = if any {
         (otherwise, then)
     } else {
         (then, otherwise)
     };
-    let count = tests.tests.len();
+    let count = tests.len();
     let mut repeated = Some(repeated);
     let mut block = first;
-    for (position, (test, inverted)) in tests.tests.into_iter().rev().enumerate() {
+    for (position, (test, inverted)) in tests.into_iter().rev().enumerate() {
         // The last use moves the branch and keeps its slots.
         let copy = if position + 1 == count {
             repeated.take()
@@ -128,5 +221,234 @@ fn own_slots(operations: &mut [Operation], emitter: &mut Emitter) {
         {
             own_slots(operations, emitter);
         }
+    }
+}
+
+#[cfg(test)]
+mod grouped_tests {
+    use super::*;
+    use vizier_rules::{ActionKind, ObjectPredicate, QueryKind, ValueType};
+
+    fn result(ops: &[Operation], bits: [bool; 3]) -> bool {
+        let [op] = ops else {
+            panic!("expected one branch operation")
+        };
+        if let Operation::ConstBool { value, .. } = op {
+            return *value;
+        }
+        let Operation::If {
+            condition,
+            then_operations,
+            else_operations,
+        } = op
+        else {
+            panic!("unexpected branch operation: {op:?}");
+        };
+        result(
+            if bits[usize::from(condition.index)] {
+                then_operations
+            } else {
+                else_operations
+            },
+            bits,
+        )
+    }
+
+    fn slots(ops: &[Operation], out: &mut Vec<u16>) {
+        for operation in ops {
+            if let Operation::ApplyAction {
+                continuation_slot: Some(slot),
+                ..
+            } = operation
+            {
+                out.push(*slot);
+            }
+            for block in vizier_rules::register_flow::blocks(operation) {
+                slots(block, out);
+            }
+        }
+    }
+
+    fn has_destroy(ops: &[Operation]) -> bool {
+        ops.iter().any(|op| {
+            matches!(
+                op,
+                Operation::ApplyAction {
+                    kind: ActionKind::DestroyObject,
+                    ..
+                }
+            ) || vizier_rules::register_flow::blocks(op)
+                .into_iter()
+                .any(has_destroy)
+        })
+    }
+
+    #[test]
+    fn conjunction_or_alternative_has_the_expected_truth_table() {
+        let first = Register::new(0, ValueType::Bool);
+        let second = Register::new(1, ValueType::Bool);
+        let alternate = Register::new(2, ValueType::Bool);
+        let marker = Register::new(3, ValueType::Bool);
+        let yes = vec![Operation::ConstBool {
+            out: marker,
+            value: true,
+        }];
+        let no = vec![Operation::ConstBool {
+            out: marker,
+            value: false,
+        }];
+        let ops = branches(
+            Tests::AnyWithAll {
+                all: vec![(first, false), (second, false)],
+                alternate: (alternate, false),
+            },
+            yes,
+            no,
+            &mut Emitter::default(),
+        );
+        for a in [false, true] {
+            for b in [false, true] {
+                for c in [false, true] {
+                    assert_eq!(result(&ops, [a, b, c]), (a && b) || c);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn repeated_body_gets_distinct_continuation_slots() {
+        let mut emitter = Emitter::default();
+        let original = emitter.continuation();
+        let body = vec![Operation::ApplyAction {
+            kind: ActionKind::DestroyObject,
+            inputs: vec![],
+            continuation_slot: Some(original),
+            item_bound: 1,
+        }];
+        let bits = |index| (Register::new(index, ValueType::Bool), false);
+        let operations = branches(
+            Tests::AnyWithAll {
+                all: vec![bits(0), bits(1)],
+                alternate: bits(2),
+            },
+            body,
+            vec![],
+            &mut emitter,
+        );
+        let mut found = Vec::new();
+        slots(&operations, &mut found);
+        assert_eq!(found.len(), 2);
+        assert_ne!(found[0], found[1]);
+        assert!(found.contains(&original));
+    }
+
+    fn condition() -> ir::Condition {
+        let mana = |color: &str| {
+            serde_json::json!({"kind":"Compare", "args":{
+                "left":{"kind":"ManaSpent", "args":{"object":{"kind":"Source"},
+                    "filter":{"colors":[color], "snow":false}, "aggregation":"Count"}},
+                "test":{"kind":"Compare", "args":{"comparison":"GreaterOrEqual", "value":{"kind":"Constant", "args":1}}}
+            }})
+        };
+        serde_json::from_value(serde_json::json!({
+            "kind":"AnyOf", "args":[{"kind":"AllOf", "args":[mana("Green"), mana("White")]},
+                {"kind":"ObjectMatches", "args":{"object":{"kind":"Target", "args":{"slot":0,"index":0}},
+                    "filter":{"kind":"CardType", "args":"Creature"}}}]
+        })).unwrap()
+    }
+
+    fn spell_scope(permanent: bool) -> Scope {
+        let mut scope = Scope {
+            resolution: super::super::bindings::Resolution::Spell,
+            extent: super::super::bindings::Extent::Branch,
+            whole_step: true,
+            final_step: true,
+            ..Scope::default()
+        };
+        let target = scope.emitter.parameter(ValueType::Target);
+        scope.bindings.bind_target(0, 0, target, permanent);
+        scope
+    }
+
+    #[test]
+    fn grouping_really_lowers_and_rejects_unproven_frames() {
+        let mut good = spell_scope(true);
+        let parameters = good.emitter.parameters().to_vec();
+        assert!(matches!(
+            grouped_any(&mut Lowering::default(), &mut good, &condition()),
+            Some(Ok(_))
+        ));
+        assert_eq!(good.emitter.parameters(), parameters);
+        let mut not_permanent = spell_scope(false);
+        assert!(grouped_any(&mut Lowering::default(), &mut not_permanent, &condition()).is_none());
+        let mut extra = spell_scope(true);
+        let second = extra.emitter.parameter(ValueType::Target);
+        extra.bindings.bind_target(1, 0, second, true);
+        assert!(grouped_any(&mut Lowering::default(), &mut extra, &condition()).is_none());
+        let mut later = spell_scope(true);
+        let r = later.emitter.register(ValueType::Bool);
+        later.emitter.push(Operation::ConstBool {
+            out: r,
+            value: true,
+        });
+        assert!(grouped_any(&mut Lowering::default(), &mut later, &condition()).is_none());
+        let mut nested = spell_scope(true);
+        nested.whole_step = false;
+        assert!(grouped_any(&mut Lowering::default(), &mut nested, &condition()).is_none());
+        let mut activated = spell_scope(true);
+        activated.resolution = super::super::bindings::Resolution::Activated;
+        assert!(grouped_any(&mut Lowering::default(), &mut activated, &condition()).is_none());
+    }
+
+    #[test]
+    fn printed_spell_keeps_paid_colors_target_and_destroy() {
+        let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+            "oracle_id":"16da72a3-d980-4dd8-99f2-8191cce00978", "name":"Mythos of Nethroi",
+            "layout":"normal", "mana_cost":"{2}{B}", "type_line":"Instant", "keywords":[],
+            "oracle_text":"Destroy target nonland permanent if it's a creature or if {G}{W} was spent to cast this spell."
+        })).unwrap();
+        let rules = crate::default_ruleset().unwrap();
+        let (path, result) = crate::OracleGrammarCompiler::shared()
+            .unwrap()
+            .compile_with_path(&source, &rules);
+        assert_eq!(path, super::super::CompilePath::Node, "{result:?}");
+        let card = result.unwrap();
+        let spell = &card.abilities[0];
+        assert!(matches!(&spell.spec.targets[0].predicate,
+            crate::TargetSpecPredicate::ObjectMatching { predicate: ObjectPredicate::Not(inner), .. }
+                if matches!(inner.as_ref(), ObjectPredicate::CardTypes(_))));
+        let operations = &spell.program.operations;
+        let mut masks = Vec::new();
+        for op in operations {
+            let Operation::Query {
+                kind: QueryKind::SpellManaSpent,
+                inputs,
+                ..
+            } = op
+            else {
+                continue;
+            };
+            let [selector] = inputs.as_slice() else {
+                panic!("one selector")
+            };
+            let mask = operations
+                .iter()
+                .find_map(|item| {
+                    let Operation::ConstInt { out, value } = item else {
+                        return None;
+                    };
+                    (out == selector).then_some(*value)
+                })
+                .expect("selector constant");
+            masks.push(mask);
+        }
+        assert_eq!(
+            masks,
+            vec![
+                i64::from(crate::ManaColor::Green.runtime_bit()),
+                i64::from(crate::ManaColor::White.runtime_bit())
+            ]
+        );
+        assert!(has_destroy(operations));
     }
 }
