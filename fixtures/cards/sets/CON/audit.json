@@ -8,8 +8,8 @@
   },
   "card_count": 145,
   "status_counts": {
-    "parsed": 142,
-    "unsupported": 3
+    "parsed": 143,
+    "unsupported": 2
   },
   "cards": [
     {
@@ -400,19 +400,9 @@
     {
       "name": "Hellkite Hatchling",
       "oracle_id": "17b1094f-be67-465c-a91e-4010113bb352",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::state at abilities[{number}].condition.filter [engine:object history]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Hellspark Elemental",
@@ -1091,34 +1081,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::state at abilities[{number}].condition.filter [engine:object history]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Hellkite Hatchling",
-          "oracle_id": "17b1094f-be67-465c-a91e-4010113bb352"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Hellkite Hatchling",
-          "oracle_id": "17b1094f-be67-465c-a91e-4010113bb352"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::delayedunlesspaid at abilities[{number}].body.instructions[{number}].operation [engine:payable delayed trigger with these operands]",
       "semantic_fragments": [
         "ability:activated",
@@ -1153,20 +1115,14 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "expr::earlier at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}] [engine:devoured permanents of one kind only]",
-        "objectfilter::state at abilities[{number}].condition.filter [engine:object history]"
+        "expr::earlier at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}] [engine:devoured permanents of one kind only]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
       "blocked_cards": [
-        {
-          "name": "Hellkite Hatchling",
-          "oracle_id": "17b1094f-be67-465c-a91e-4010113bb352",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Voracious Dragon",
           "oracle_id": "7f39bbae-6c84-4cb3-9a58-d746a723ad35",
@@ -1174,10 +1130,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Hellkite Hatchling",
-          "oracle_id": "17b1094f-be67-465c-a91e-4010113bb352"
-        },
         {
           "name": "Voracious Dragon",
           "oracle_id": "7f39bbae-6c84-4cb3-9a58-d746a723ad35"

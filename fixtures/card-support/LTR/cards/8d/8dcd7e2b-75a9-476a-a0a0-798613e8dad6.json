@@ -1,18 +1,19 @@
 {
+  "schema": 2,
+  "name": "Sauron, the Necromancer",
+  "oracle_id": "8dcd7e2b-75a9-476a-a0a0-798613e8dad6",
   "collector_numbers": [
     "106",
     "310",
     "557",
     "802"
   ],
+  "import_status": "compiled",
+  "verification_status": "verified",
   "foundation_cases": [
     "foundation.fixed-step-counters.combat-qualified-target",
     "foundation.source_count_after_placement.blink"
   ],
-  "import_status": "compiled",
-  "name": "Sauron, the Necromancer",
-  "oracle_id": "8dcd7e2b-75a9-476a-a0a0-798613e8dad6",
-  "schema": 2,
   "set_cases": [
     "set.LTR.sauron-the-necromancer-bearer",
     "set.LTR.sauron-the-necromancer-copy",
@@ -23,6 +24,5 @@
     "set.LTR.sauron-the-necromancer-source-gone-before-trigger",
     "set.LTR.sauron-the-necromancer-theirs",
     "set.LTR.sauron-the-necromancer-unrelated-tokens"
-  ],
-  "verification_status": "verified"
+  ]
 }

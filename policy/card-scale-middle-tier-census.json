@@ -759,7 +759,7 @@
       "oracle_id": "4f60c0f4-b3c3-503c-9777-437d4fc5a000"
     }
   ],
-  "card_count": 30687,
+  "card_count": 30691,
   "cards": [
     {
       "ability_ast": [
@@ -32519,6 +32519,17 @@
       "effect_spec": [],
       "name": "Warpath Ghoul",
       "oracle_id": "17ae652c-b1c7-4dde-ae9e-50b9e286776c"
+    },
+    {
+      "ability_ast": [
+        "StaticEffects"
+      ],
+      "action_kind": [
+        "Devour"
+      ],
+      "effect_spec": [],
+      "name": "Hellkite Hatchling",
+      "oracle_id": "17b1094f-be67-465c-a91e-4010113bb352"
     },
     {
       "ability_ast": [
@@ -174293,6 +174304,17 @@
     },
     {
       "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "ScheduleProgram"
+      ],
+      "effect_spec": [],
+      "name": "Tilonalli's Summoner",
+      "oracle_id": "830d3450-18e7-4bac-b330-3906ef5e4514"
+    },
+    {
+      "ability_ast": [
         "SpellEffects",
         "StaticEffects",
         "TriggeredEffects"
@@ -189331,6 +189353,17 @@
     },
     {
       "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "ScheduleProgram"
+      ],
+      "effect_spec": [],
+      "name": "Sauron, the Necromancer",
+      "oracle_id": "8dcd7e2b-75a9-476a-a0a0-798613e8dad6"
+    },
+    {
+      "ability_ast": [
         "SpellEffects",
         "TriggeredEffects"
       ],
@@ -189548,6 +189581,18 @@
       "effect_spec": [],
       "name": "Secluded Steppe",
       "oracle_id": "8dec6fcf-1254-4b1b-ba23-7a3e492a7241"
+    },
+    {
+      "ability_ast": [
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "Cascade"
+      ],
+      "effect_spec": [],
+      "name": "Abaddon the Despoiler",
+      "oracle_id": "8dedb9a7-0afa-4dff-b124-2344c170f11a"
     },
     {
       "ability_ast": [
@@ -342541,6 +342586,6 @@
       "oracle_id": "ffff90c3-63c4-4dee-a21d-6b2b113f4f80"
     }
   ],
-  "input_fingerprint": "ffb48dbf342ae5ef83eaf90837125152b4a42c58a1db0cb88c8b34510c5fccbe",
+  "input_fingerprint": "822a787509313b270d0a533e02798a16ba494d79126192441ce08e04efeff10f",
   "schema_version": 2
 }
