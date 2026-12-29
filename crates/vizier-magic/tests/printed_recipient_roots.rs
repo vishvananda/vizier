@@ -173,3 +173,6 @@ mod zealot;
 
 #[path = "printed_recipient_roots/tadeas.rs"]
 mod tadeas;
+
+#[path = "printed_recipient_roots/anatomist.rs"]
+mod anatomist;
