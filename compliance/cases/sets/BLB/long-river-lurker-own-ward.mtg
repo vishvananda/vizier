@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BLB.long-river-lurker-own-ward";
+case = "Long River Lurker has ward itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "boundary:recipient-root-order"];
+covers = ["702.21a", "613.1f"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = { red: 1, colorless: 1 };
+  card oracle "c65c4d01-29da-47e6-993c-a265cf1f198c" as $lurker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a927fd33-f183-48d9-b582-55d379d70e13" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+actions {
+  A pass priority;
+  B cast $bolt targeting $lurker hold;
+  B pass priority; A pass priority;
+  B payment cancel;
+}

@@ -1003,3 +1003,6 @@ mod graveyard_exile_foundation_tests;
 
 #[cfg(test)]
 mod graveyard_exile_types_foundation_tests;
+
+#[cfg(test)]
+mod lurker_roots_tests;

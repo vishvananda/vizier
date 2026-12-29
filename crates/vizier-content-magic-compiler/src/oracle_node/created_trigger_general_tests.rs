@@ -109,3 +109,62 @@ fn a_declaration_watcher_is_a_recurring_child() {
         );
     }
 }
+
+#[test]
+fn combat_watcher_binds_its_dealer_for_optional_move_and_return() {
+    check_created(
+        "Creature — Frog Scout",
+        "When this creature enters, target creature you control can't be blocked this turn. Whenever that creature deals combat damage this turn, you may exile it. If you do, return it to the battlefield under its owner's control.",
+        CREATED_WATCH_LINK_ROLE,
+        TriggerEventKind::Damage,
+    );
+}
+
+#[test]
+fn printed_lurker_compiles_with_its_exact_source() {
+    let source: crate::CardSource =
+        serde_json::from_str(include_str!("testdata/long-river-lurker.json")).unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let (path, result) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(
+        path,
+        CompilePath::Node,
+        "{:?}",
+        compiler.audit_nodes(&source)
+    );
+    let card = result.unwrap_or_else(|_| panic!("{:?}", compiler.audit_nodes(&source)));
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+}
+
+#[test]
+fn watched_combat_dealer_is_a_retained_event_operand() {
+    let source = probe_source(
+        "Creature — Frog Scout",
+        "When this creature enters, target creature you control can't be blocked this turn. Whenever that creature deals combat damage this turn, you may exile it. If you do, return it to the battlefield under its owner's control.",
+    );
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let card = compiler.compile(&source, &rules).unwrap();
+    let child = card
+        .abilities
+        .iter()
+        .find(|ability| {
+            ability
+                .link
+                .is_some_and(|link| link.role == CREATED_WATCH_LINK_ROLE)
+        })
+        .unwrap();
+    assert!(
+        vizier_content_magic::event_parameter(
+            &child.program,
+            vizier_content_magic::EventRole::Dealer
+        )
+        .is_some()
+    );
+    let body = format!("{:?}", child.program.operations);
+    assert!(body.contains("Choose"), "{body}");
+    assert!(body.contains("ZoneMove"), "{body}");
+}

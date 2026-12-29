@@ -15,8 +15,8 @@
 //! dealer or the damaged one. An attack can name one announced permanent as
 //! the attacker. The creation records a named permanent, so the watcher sees
 //! only the incarnation it names (rules 400.7 and 603.7c). A
-//! departure body reads it as the event's object. A damage watch stores no
-//! object, so a damage body cannot read it. Damage by any member of a set
+//! departure body reads it as the event's object. A damage-dealer watch
+//! binds that same incarnation as its event dealer. Damage by any member of a set
 //! arms one watcher for each member.
 //!
 //! A delayed trigger that waits for an event is the same watcher, which
@@ -230,6 +230,35 @@ fn create(
                     .all(|declared| declared.slot.0 != slot)
             {
                 body.walk_mut(&mut AsEventSubject { slot, index });
+            }
+            // The matching damage watcher retains its dealer as an event
+            // operand, not as a target of this newly created ability.
+            if matches!(
+                damaged,
+                Some((Watched::Target(_, _), DamageRecorded::Dealer))
+            ) && announcement
+                .targets
+                .iter()
+                .all(|declared| declared.slot.0 != slot)
+            {
+                let mut uses = UsesTarget {
+                    slot,
+                    index,
+                    found: false,
+                };
+                body.walk(&mut uses);
+                if uses.found {
+                    let mut nested = NestedTrigger(false);
+                    body.walk(&mut nested);
+                    if nested.0 {
+                        return Err(refuse(
+                            lowering,
+                            operation,
+                            "created damage body with nested trigger bindings",
+                        ));
+                    }
+                    body.walk_mut(&mut AsDamageDealer { slot, index });
+                }
             }
             Some(target.register)
         }
@@ -579,6 +608,52 @@ impl VisitorMut for AsEventSubject {
     }
 }
 
+/// Whether the body reads this slot of the creator.
+struct UsesTarget {
+    slot: u16,
+    index: u16,
+    found: bool,
+}
+impl Visitor for UsesTarget {
+    fn object_ref(&mut self, object: &ir::ObjectRef) -> bool {
+        self.found |= matches!(object, ir::ObjectRef::Target { slot, index }
+            if slot.0 == self.slot && *index == self.index);
+        !self.found
+    }
+}
+
+/// A nested trigger can introduce its own target slots; the enclosing
+/// watcher cannot rebind them.
+struct NestedTrigger(bool);
+impl Visitor for NestedTrigger {
+    fn operation(&mut self, operation: &ir::Operation) -> bool {
+        if matches!(
+            operation,
+            ir::Operation::CreateTrigger { .. } | ir::Operation::CreateDelayedTrigger { .. }
+        ) {
+            self.0 = true;
+            return false;
+        }
+        true
+    }
+}
+
+/// The watched damage dealer is the matching event incarnation, not a new target.
+struct AsDamageDealer {
+    slot: u16,
+    index: u16,
+}
+
+impl VisitorMut for AsDamageDealer {
+    fn object_ref_end(&mut self, object: &mut ir::ObjectRef) {
+        if matches!(object, ir::ObjectRef::Target { slot, index }
+            if slot.0 == self.slot && *index == self.index)
+        {
+            *object = ir::ObjectRef::Damage(ir::DamageSubject::Source);
+        }
+    }
+}
+
 /// Every event the watcher must observe happens after it exists (rule
 /// 603.7a). A watcher of any object needs the creation to be the last thing
 /// its resolution does, after no state change. A watcher of one object needs
@@ -843,7 +918,7 @@ fn check_watcher(
         || body.scheduled.is_some()
         || !body.emblem.is_empty()
         || body.modes.is_some()
-        || !body.continuous_grants.is_empty()
+        || !body.continuous_grants.is_empty() && !cast_spell_grant(watcher)
         || body.land_return.is_some()
         || body.keyword_actions.contains("Cloak")
     {
@@ -852,6 +927,59 @@ fn check_watcher(
         return Ok(());
     };
     Err(refuse(lowering, operation, slot))
+}
+
+/// A cast watcher may grant one already-lowered ability to the spell of its
+/// event. The created watcher is compiled as a linked child of the printed
+/// ability; its grant companion takes that printed ability's reserved grant
+/// ordinal. `check_grant_links` also rejects another granting body on the
+/// same printed ability, so the companion cannot alias an unrelated grant.
+fn cast_spell_grant(watcher: &NodeTriggered) -> bool {
+    let body = &watcher.body;
+    let Some(spell) = body
+        .event_spell
+        .filter(|spell| body.program.parameters.contains(spell))
+    else {
+        return false;
+    };
+    let mut grants = body
+        .continuous
+        .iter()
+        .filter(|program| crate::compiler_ability_grant::placeholder_index(program) == Some(0));
+    let Some(grant) = grants.next() else {
+        return false;
+    };
+    let Some(affected) = grant.captures.first() else {
+        return false;
+    };
+    // The grant's recipient must be the event spell itself, not a different
+    // object beside an unrelated read of that spell.
+    let captures = body.program.operations.iter().filter(|operation| {
+        matches!(operation, Operation::Capture { capture_tag, .. } if *capture_tag == affected.tag)
+    }).count();
+    let captures_spell = body.program.operations.windows(2).any(|pair| {
+        matches!(pair,
+            [Operation::AsTarget { out, input }, Operation::Capture { capture_tag, value }]
+                if *input == spell && *value == *out && *capture_tag == affected.tag
+        )
+    });
+    watcher.trigger.spec.event == TriggerEventKind::SpellCast
+        && watcher
+            .trigger
+            .captures
+            .as_deref()
+            .unwrap_or(&[])
+            .is_empty()
+        && matches!(body.continuous_grants.as_slice(), [part]
+            if part.role == group::PartRole::ContinuousGrantCompanion)
+        && grants.next().is_none()
+        && body
+            .continuous
+            .iter()
+            .filter_map(crate::compiler_ability_grant::placeholder_index)
+            .eq([0])
+        && captures == 1
+        && captures_spell
 }
 
 /// "Whenever you attack", and "whenever a creature attacks you or a
