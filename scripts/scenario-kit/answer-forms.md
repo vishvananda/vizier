@@ -1695,3 +1695,17 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **Miracle:** `A choose for $card choice 0 = [$card];` reveals, `[]` declines.
 - **A commander that would move:** `A choose for $commander choice 0 = [$commander];`; under a merged permanent `[$materialized_component_1]`.
 - **A combat with an attacker, up to the next upkeep of A:** the attack, one pair of passes, `B block [];`, five pairs (A first), two pairs (B first), `B attack [] at A;`, two pairs (B first).
+- **Dredge:** `A choose for $imp choice 0 = true;` on the card in the graveyard, one line for each draw. The library needs enough cards.
+- **An attack cost with a choice** (*Exalted Dragon, Leviathan, Flooded Woodlands*): `A choose for $dragon choice 0 = [$forest];`. Two *Exalted Dragons* ask once, for a list of two lands.
+- **Two exerted creatures:** one question, `A choose for $x choice 0 = [$x, $z];`, then `A choose for $created_ability_1 choice 0 = ordered [1, 2];`.
+- **"Copy it. You may cast the copy":** `A choose for $x choice 0 = $created_copy_1;`, then a line for `$created_copy_1`: the face (`264001` front, `264002` back or second half), then the target as `choice 0 = B;`, X, or `[$creature]` for a sacrifice.
+- **Tribute:** `A choose for $giant choice 0 = B;`, then `B choose for $giant choice 0 = 1;` pays and `= 0;` does not.
+- **Modal triggers:** `A choose for $source choice 0 = 2;`. The numbers keep their printed places when a mode has been used. Several at once: first `ordered [1, 2, 3];`, then one line for each. `[]` chooses no mode for "up to one".
+- **Cascade:** the card is asked on the creature that was cast, `A choose for $elf choice 0 = $card;`, and `[]` declines. Discovered Adventures and split cards: `70285001` and `70285002`.
+- **Web-slinging:** `choosing { mode_group 1 = [mode 7021882]; sacrifice = $tapped_creature; }`, and `[mode 7021881]` for the mana cost.
+- **Dash and blitz:** `mode_group 1 = [mode 2]`.
+- **Escape:** `choosing { target_group 1 = [$t]; sacrifice = $a; sacrifice = $b; … }`; with *Underworld Breach* `exile = $a; exile = $b; exile = $c;`.
+- **"Tap an untapped creature you control" as a cost:** `choosing { sacrifice = $creature; }`.
+- **Two redirections of damage:** `B choose for $giant choice 0 = 1;`, where the source is the permanent whose effect applies.
+- **Ward with collect evidence:** `A choose for $warded choice 0 = [$card];` pays, `A cancel decision;` declines.
+- **Craft with several materials:** `exile = $a; exile = $b;`.
