@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ECL.soul-immolation-no-payer";
+case = "A positive X cannot be paid when Solemnity prevents counters on creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Soul Immolation"];
+covers = ["601.2h", "701.68a", "101.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "338747e8-bed8-4e60-8b19-5c2b80799477" as $spell { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+  card oracle "b193a6df-da22-4e3c-a086-5b02c604089e" as $highest { owner = A; controller = A; zone = battlefield; }
+  card oracle "f0b4331b-ddd3-4f11-ba16-67c651c8954c" as $solemnity { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $forest ability printed 1;
+  A cast $spell choosing { variable x = 1; sacrifice = $highest; };
+}

@@ -982,6 +982,18 @@ fn bind_variable(
     use crate::compiler_variable_x::{VariableConstraints, syntax::FaceConstraints};
     let mut origin = None;
     for i in 0..lines.len() {
+        // Identical attributed displays on one line were admitted as shared
+        // by printed_lines_with_hexproof. Keep that owner when the source
+        // segmenter joins a casting cost to its following spell.
+        let shared_cost = i.checked_sub(1).is_some_and(|previous| {
+            let cost = &lines[previous];
+            let limit = &lines[i];
+            matches!(&cost.ability, NodeAbility::Group(group)
+                if matches!(group.declaration, Some(oracle_node::NodeDeclaration::AdditionalCosts(_))))
+                && cost.line == limit.line
+                && cost.source == limit.source
+                && cost.display == limit.display
+        });
         let (before, rest) = lines.split_at_mut(i + 1);
         let limit = &mut before[i];
         let NodeAbility::Group(group) = &limit.ability else {
@@ -1037,6 +1049,12 @@ fn bind_variable(
         let clause = *crate::compiler_modal::source_clauses(printed)
             .get(limit.line)
             .ok_or(FaceRefusal::Declaration)?;
+        let clause = if shared_cost {
+            shared_cost_variable_clause(clause, &limit.source, &spell.source)
+                .ok_or(FaceRefusal::Declaration)?
+        } else {
+            clause
+        };
         let context = FaceConstraints::from_oracle(variables, clause, index, limit.line)
             .ok_or(FaceRefusal::Declaration)?;
         body.variables = variables;
@@ -1045,6 +1063,22 @@ fn bind_variable(
         origin = Some((spell.line, context));
     }
     Ok(origin)
+}
+
+// The segmenter's cost rule joins the next line. Both complete lines have
+// already been consumed by their attributed displays; only select the first
+// when the joined source agrees with both owners, including reminder padding.
+fn shared_cost_variable_clause<'a>(
+    (start, clause): (usize, &'a str),
+    declaration: &str,
+    spell: &str,
+) -> Option<(usize, &'a str)> {
+    let (first, second) = clause.split_once('\n')?;
+    let first = first.trim_end();
+    if first != declaration || second.trim() != spell {
+        return None;
+    }
+    Some((start, first))
 }
 
 // The display includes the context line, while the spell and its
@@ -3271,3 +3305,7 @@ fn join_displays(
     ranges[second] = Some(combined_range);
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "oracle_node_card_bounded_cost_tests.rs"]
+mod bounded_cost_tests;

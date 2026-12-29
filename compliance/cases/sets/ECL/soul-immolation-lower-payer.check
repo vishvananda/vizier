@@ -1,0 +1,12 @@
+legal;
+$spell.zone = A.graveyard;
+$payer.zone = A.graveyard;
+$highest.zone = battlefield;
+$highest.toughness = 5;
+$highest.counter["-1/-1"] = absent;
+$highest.damage = 0;
+$opposing_large.zone = battlefield;
+$opposing_large.damage = 3;
+$opposing_small.zone = B.graveyard;
+A.life = 20;
+B.life = 17;

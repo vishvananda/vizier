@@ -82,3 +82,48 @@ pub(in crate::game) fn maximum(
     };
     i64::try_from(count).ok()
 }
+
+#[cfg(test)]
+mod blight_x_tests {
+    use super::*;
+    use crate::state::{GameInt, VariableId};
+
+    fn choices(value: i64) -> StackChoices {
+        let mut choices = StackChoices::default();
+        choices.variables.insert(VariableId(0), GameInt::new(value));
+        choices
+    }
+
+    #[test]
+    fn announced_zero_has_no_counter_payment() {
+        let mut costs = vec![AdditionalCostDefinition::BlightX];
+        assert_eq!(expand(&mut costs, &choices(0)), Some(()));
+        assert!(costs.is_empty());
+    }
+
+    #[test]
+    fn announced_positive_x_expands_to_one_exact_counter_cost() {
+        let mut costs = vec![AdditionalCostDefinition::BlightX];
+        assert_eq!(expand(&mut costs, &choices(5)), Some(()));
+        assert!(matches!(
+            costs.as_slice(),
+            [AdditionalCostDefinition::Blight(5)]
+        ));
+    }
+
+    #[test]
+    fn missing_negative_or_unrepresentable_x_is_refused_without_expansion() {
+        for choices in [
+            StackChoices::default(),
+            choices(-1),
+            choices(i64::from(u16::MAX) + 1),
+        ] {
+            let mut costs = vec![AdditionalCostDefinition::BlightX];
+            assert_eq!(expand(&mut costs, &choices), None);
+            assert!(matches!(
+                costs.as_slice(),
+                [AdditionalCostDefinition::BlightX]
+            ));
+        }
+    }
+}

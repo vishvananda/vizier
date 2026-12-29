@@ -227,3 +227,6 @@ mod biogenic;
 
 #[path = "printed_recipient_roots/revelation.rs"]
 mod revelation;
+
+#[path = "printed_recipient_roots/immolation.rs"]
+mod immolation;

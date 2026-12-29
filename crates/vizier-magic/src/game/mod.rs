@@ -299,6 +299,8 @@ mod rule_query_effect;
 mod self_granted_ability_identity;
 #[cfg(test)]
 mod shroud_tests;
+#[cfg(test)]
+mod soul_immolation_tests;
 mod specialize;
 mod speed;
 #[cfg(test)]
