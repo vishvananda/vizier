@@ -111,6 +111,7 @@ fn before_noun(literal: Literal) -> Option<u8> {
             ManaSpendQuality::Fact(ManaSpendFact::Commander) => 1,
             ManaSpendQuality::Fact(
                 ManaSpendFact::ManaValueAtLeast(_)
+                | ManaSpendFact::ExactColorCount(_)
                 | ManaSpendFact::VariableCost
                 | ManaSpendFact::NoAbilities
                 | ManaSpendFact::ChosenCreatureType,
@@ -195,6 +196,7 @@ fn prefix_word(
             }
             ManaSpendQuality::Fact(
                 ManaSpendFact::ManaValueAtLeast(_)
+                | ManaSpendFact::ExactColorCount(_)
                 | ManaSpendFact::VariableCost
                 | ManaSpendFact::NoAbilities
                 | ManaSpendFact::ChosenCreatureType,
@@ -236,6 +238,15 @@ fn after_noun(words: &mut Vec<ManaWord>, literal: Literal, from_own: bool) -> Op
                 } else {
                     text(words, format!(" with mana value {value} or greater"));
                 }
+            }
+            ManaSpendQuality::Fact(ManaSpendFact::ExactColorCount(value)) => {
+                text(
+                    words,
+                    format!(
+                        " with {}exactly {value} colors",
+                        if literal.negated { "not " } else { "" }
+                    ),
+                );
             }
             ManaSpendQuality::Fact(ManaSpendFact::VariableCost) => {
                 text(words, pick(" with ", " without "));

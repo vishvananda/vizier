@@ -45,6 +45,7 @@ const COMMANDER: u32 = 10;
 const CHOSEN_CREATURE_TYPE: u32 = 11;
 const SUBJECT: u32 = 12;
 const MANA_VALUE_AT_LEAST: u32 = 13;
+const EXACT_COLOR_COUNT: u32 = 14;
 
 /// The atom kind and value of a quality that a literal can hold.
 const fn encode_quality(quality: ManaSpendQuality) -> Option<u32> {
@@ -72,6 +73,10 @@ const fn encode_quality(quality: ManaSpendQuality) -> Option<u32> {
             ManaSpendFact::Commander => (COMMANDER, 0),
             ManaSpendFact::ChosenCreatureType => (CHOSEN_CREATURE_TYPE, 0),
             ManaSpendFact::ManaValueAtLeast(value) => (MANA_VALUE_AT_LEAST, value as u32),
+            ManaSpendFact::ExactColorCount(value) if value <= 5 => {
+                (EXACT_COLOR_COUNT, value as u32)
+            }
+            ManaSpendFact::ExactColorCount(_) => return None,
         },
     };
     if value > VALUE_MASK {
@@ -104,6 +109,15 @@ const fn decode_quality(atom: u32) -> Option<ManaSpendQuality> {
         CHOSEN_CREATURE_TYPE if value == 0 => {
             ManaSpendQuality::Fact(ManaSpendFact::ChosenCreatureType)
         }
+        EXACT_COLOR_COUNT => ManaSpendQuality::Fact(ManaSpendFact::ExactColorCount(match value {
+            0 => 0,
+            1 => 1,
+            2 => 2,
+            3 => 3,
+            4 => 4,
+            5 => 5,
+            _ => return None,
+        })),
         // The value field holds the largest bound a restriction can state.
         MANA_VALUE_AT_LEAST if value != 0 => {
             ManaSpendQuality::Fact(ManaSpendFact::ManaValueAtLeast(value as u16))
@@ -254,5 +268,25 @@ impl ManaRiderId {
                 card_type,
             }),
         })
+    }
+}
+
+#[cfg(test)]
+mod exact_color_count_tests {
+    use super::*;
+
+    #[test]
+    fn exact_color_count_codec_rejects_unknown_and_out_of_range() {
+        for count in 0..=5 {
+            let quality = ManaSpendQuality::Fact(ManaSpendFact::ExactColorCount(count));
+            let bits = encode_quality(quality).unwrap();
+            assert_eq!(decode_quality(bits), Some(quality));
+        }
+        assert!(
+            encode_quality(ManaSpendQuality::Fact(ManaSpendFact::ExactColorCount(6))).is_none()
+        );
+        assert!(decode_quality((EXACT_COLOR_COUNT << KIND_SHIFT) | 6).is_none());
+        assert!(decode_quality((EXACT_COLOR_COUNT << KIND_SHIFT) | 256).is_none());
+        assert!(decode_quality(15 << KIND_SHIFT).is_none());
     }
 }

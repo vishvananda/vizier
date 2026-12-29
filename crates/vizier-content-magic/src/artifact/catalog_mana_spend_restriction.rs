@@ -98,6 +98,7 @@ fn encode_fact(encoder: &mut Encoder, fact: ManaSpendFact) {
     encoder.u8(fact.tag());
     match fact {
         ManaSpendFact::ManaValueAtLeast(value) => encoder.u16(value),
+        ManaSpendFact::ExactColorCount(value) => encoder.u8(value),
         ManaSpendFact::VariableCost
         | ManaSpendFact::NoAbilities
         | ManaSpendFact::Commander
@@ -112,6 +113,13 @@ fn decode_fact(decoder: &mut Decoder<'_>) -> Result<ManaSpendFact, ArtifactError
         4 => ManaSpendFact::NoAbilities,
         5 => ManaSpendFact::Commander,
         6 => ManaSpendFact::ChosenCreatureType,
+        7 => {
+            let count = decoder.u8()?;
+            if count > 5 {
+                return Err(unknown("mana color count", count));
+            }
+            ManaSpendFact::ExactColorCount(count)
+        }
         tag => return Err(unknown("mana spend fact", tag)),
     })
 }
@@ -223,4 +231,26 @@ fn decode_rider(
         None
     };
     Ok(crate::ManaSpendRider { effect, spell })
+}
+
+#[cfg(test)]
+mod exact_color_count_tests {
+    use super::*;
+
+    #[test]
+    fn catalog_color_count_codec_rejects_invalid_and_unknown_tags() {
+        for count in 0..=5 {
+            let mut encoder = Encoder::default();
+            encode_fact(&mut encoder, ManaSpendFact::ExactColorCount(count));
+            let bytes = encoder.finish();
+            assert_eq!(
+                decode_fact(&mut Decoder::new(&bytes).unwrap()).unwrap(),
+                ManaSpendFact::ExactColorCount(count)
+            );
+        }
+        assert!(decode_fact(&mut Decoder::new(&[7, 6]).unwrap()).is_err());
+        assert!(decode_fact(&mut Decoder::new(&[7, 255]).unwrap()).is_err());
+        assert!(decode_fact(&mut Decoder::new(&[7]).unwrap()).is_err());
+        assert!(decode_fact(&mut Decoder::new(&[8]).unwrap()).is_err());
+    }
 }

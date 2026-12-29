@@ -177,6 +177,9 @@ impl SpendTraits {
 
     fn has_fact(&self, fact: ManaSpendFact) -> bool {
         match fact {
+            ManaSpendFact::ExactColorCount(count) => self
+                .colors
+                .is_some_and(|colors| colors.bits().count_ones() == u32::from(count)),
             ManaSpendFact::ManaValueAtLeast(bound) => {
                 self.spell.x_open
                     || self

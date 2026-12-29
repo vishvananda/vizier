@@ -74,6 +74,7 @@ fn hash_quality(hash: &mut CanonicalHasher, quality: ManaSpendQuality) {
             hash.tag(fact.tag());
             match fact {
                 ManaSpendFact::ManaValueAtLeast(value) => hash.u32(u32::from(value)),
+                ManaSpendFact::ExactColorCount(value) => hash.u32(u32::from(value)),
                 ManaSpendFact::VariableCost
                 | ManaSpendFact::NoAbilities
                 | ManaSpendFact::Commander

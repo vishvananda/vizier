@@ -117,7 +117,8 @@ fn color_count_boundaries_are_exact_and_keep_the_non_x_conjunction() {
         (ir::Comparison::GreaterOrEqual, 0),
         (ir::Comparison::Greater, 2),
         (ir::Comparison::GreaterOrEqual, 3),
-        (ir::Comparison::Equal, 1),
+        (ir::Comparison::Equal, 6),
+        (ir::Comparison::Equal, -1),
     ] {
         assert_eq!(spend_restriction(&cast(count(comparison, bound))), None);
     }
@@ -174,5 +175,26 @@ fn an_inexact_alternative_refuses_the_whole_restriction() {
         ManaUse::Either(Vec::new()),
     ] {
         assert_eq!(spend_restriction(&restriction), None, "{restriction:?}");
+    }
+}
+
+#[test]
+fn exact_color_count_is_bounded_and_keeps_the_payment_kind() {
+    for count in 0..=5 {
+        let filter = ObjectFilter::Property {
+            property: ir::Property::ColorCount,
+            test: ir::NumberTest::Compare {
+                comparison: ir::Comparison::Equal,
+                value: ir::Expr::Constant(i64::from(count)),
+            },
+        };
+        assert_eq!(
+            terms(&cast(filter)),
+            [term(
+                0,
+                ManaPayments::CAST,
+                Quality::Fact(crate::ManaSpendFact::ExactColorCount(count))
+            )]
+        );
     }
 }

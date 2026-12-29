@@ -13,6 +13,8 @@ pub const MAXIMUM_MANA_SPEND_VALUE: u16 = 2047;
 pub enum ManaSpendFact {
     /// The chosen value of X counts (CR 202.3e).
     ManaValueAtLeast(u16),
+    /// Exactly this many of the five colors.
+    ExactColorCount(u8),
     /// A spell with {X} in its mana cost.
     VariableCost,
     NoAbilities,
@@ -29,6 +31,7 @@ impl ManaSpendFact {
     pub const fn tag(&self) -> u8 {
         match self {
             Self::ManaValueAtLeast(_) => 2,
+            Self::ExactColorCount(_) => 7,
             Self::VariableCost => 3,
             Self::NoAbilities => 4,
             Self::Commander => 5,
@@ -78,6 +81,7 @@ impl ManaSpendQuality {
             Self::Fact(ManaSpendFact::ManaValueAtLeast(value)) => {
                 (1..=MAXIMUM_MANA_SPEND_VALUE).contains(&value)
             }
+            Self::Fact(ManaSpendFact::ExactColorCount(value)) => value <= 5,
             Self::Fact(
                 ManaSpendFact::VariableCost
                 | ManaSpendFact::NoAbilities

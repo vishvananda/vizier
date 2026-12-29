@@ -307,7 +307,7 @@ fn quality_words(registries: &SemanticRegistries, quality: ManaSpendQuality) -> 
             ManaSpendFact::NoAbilities => "with no abilities",
             ManaSpendFact::Commander => "your commander",
             ManaSpendFact::ChosenCreatureType => "of the chosen type",
-            ManaSpendFact::ManaValueAtLeast(_) => return None,
+            ManaSpendFact::ManaValueAtLeast(_) | ManaSpendFact::ExactColorCount(_) => return None,
         }
         .to_owned(),
     })

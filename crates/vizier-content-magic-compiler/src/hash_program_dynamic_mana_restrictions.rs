@@ -80,6 +80,7 @@ fn hash_quality(hash: &mut CanonicalHasher, quality: crate::ManaSpendQualitySpec
             hash.tag(fact.tag());
             match fact {
                 Fact::ManaValueAtLeast(value) => hash.u32(u32::from(value)),
+                Fact::ExactColorCount(value) => hash.u32(u32::from(value)),
                 Fact::VariableCost
                 | Fact::NoAbilities
                 | Fact::Commander

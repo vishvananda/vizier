@@ -225,6 +225,7 @@ fn admits(payments: u8, literal: Literal) -> bool {
             // A spell fact says nothing of the source of an ability.
             Quality::Fact(
                 Fact::ManaValueAtLeast(_)
+                | Fact::ExactColorCount(_)
                 | Fact::VariableCost
                 | Fact::NoAbilities
                 | Fact::Commander,
@@ -399,6 +400,7 @@ fn literals(filter: &ir::ObjectFilter) -> Option<Conjunction> {
             | Quality::Multicolored
             | Quality::Fact(
                 Fact::ManaValueAtLeast(_)
+                | Fact::ExactColorCount(_)
                 | Fact::VariableCost
                 | Fact::NoAbilities
                 | Fact::Commander
@@ -638,7 +640,9 @@ fn rider_spell(literals: &[Literal]) -> Option<ManaRiderSpell<Quality, RegionCar
             // A rider has no alternative that admits a spell with {X}.
             (!matches!(
                 quality,
-                Quality::Fact(Fact::ChosenCreatureType | Fact::ManaValueAtLeast(_))
+                Quality::Fact(
+                    Fact::ChosenCreatureType | Fact::ManaValueAtLeast(_) | Fact::ExactColorCount(_)
+                )
             ) && admits(ManaPayments::CAST, *literal))
             .then_some(quality)
         } else {
@@ -703,6 +707,19 @@ fn build(mut groups: Vec<Group>, mut riders: Vec<Rider>) -> Option<Restriction> 
 fn fact(filter: &ir::ObjectFilter) -> Option<Fact> {
     use ir::{Comparison, Expr, NumberTest, ObjectFilter, ObjectState, Property, ValueKind};
     if let ObjectFilter::Property {
+        property: Property::ColorCount,
+        test:
+            NumberTest::Compare {
+                comparison: Comparison::Equal,
+                value: Expr::Constant(bound),
+            },
+    } = filter
+    {
+        u8::try_from(*bound)
+            .ok()
+            .filter(|bound| *bound <= 5)
+            .map(Fact::ExactColorCount)
+    } else if let ObjectFilter::Property {
         property: Property::ManaValue,
         test:
             NumberTest::Compare {
