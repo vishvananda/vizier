@@ -6,6 +6,10 @@ use super::{
 };
 use vizier_core::CheckedI64;
 
+#[cfg(test)]
+#[path = "execute_cast_target_tests.rs"]
+mod cast_target_tests;
+
 impl Driver {
     pub(super) fn cast(
         &mut self,
@@ -28,6 +32,14 @@ impl Driver {
                 "permanent has no prepared spell copy".to_owned(),
             ));
         };
+        // The chosen modes determine whether a target decision exists.
+        // Keep the position before an explicit target announcement. A free
+        // cast can commit immediately, before the driver sees any payment.
+        let targeted = cast
+            .choices
+            .as_ref()
+            .is_some_and(|choices| !choices.target_groups.is_empty());
+        let before_targets = targeted.then(|| engine.clone());
         let command_id = self.take_command_id();
         let mut outcome = self.submit(
             engine,
@@ -77,6 +89,18 @@ impl Driver {
             }
             let command = self.target_command(engine, decision, cast.choices.as_ref())?;
             outcome = self.submit(engine, Self::meta(engine, actor, command_id), command)?;
+        } else if let Some(before) = before_targets
+            && matches!(
+                outcome,
+                MagicOutcome::Committed(_) | MagicOutcome::SuspendedPayment(_)
+            )
+        {
+            // This selected form never offered the declared targets (601.2c).
+            // Restore the complete fixture, including the command history.
+            *engine = before;
+            return Ok(ActionStatus::Rejected(
+                "spell did not offer the declared target choice".to_owned(),
+            ));
         }
         if let MagicOutcome::SuspendedPayment(payment) = outcome {
             if nonzero_x(cast.choices.as_ref())
