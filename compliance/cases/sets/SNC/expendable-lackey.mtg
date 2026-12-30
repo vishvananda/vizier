@@ -15,9 +15,7 @@ state {
 }
 
 actions {
-  A activate $lackey ability printed 1 creating $fish choosing {
-    exile = $lackey;
-  };
+  A activate $lackey ability printed 1 creating $fish;
   A pass priority;
   B pass priority;
 }

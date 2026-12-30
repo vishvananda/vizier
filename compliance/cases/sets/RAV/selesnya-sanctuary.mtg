@@ -19,7 +19,7 @@ state {
 
 actions {
   A cast $proof_spell targeting A;
-  A cast "Reach Through Mists" as $draw_spell targeting A;
+  A cast "Reach Through Mists" as $draw_spell;
   A play $entering;
   A pass priority;
   B pass priority;

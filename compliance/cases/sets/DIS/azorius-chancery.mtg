@@ -21,7 +21,7 @@ actions {
   B pass priority;
   A choose for $entered choice 0 = $return_target;
   A pass priority;
-  B cast "Reach Through Mists" as $probe targeting B hold;
+  B cast "Reach Through Mists" as $probe hold;
   B pass priority;
   A activate $mana_source ability printed 3;
   A cast "Dovin's Veto" as $paid_spell targeting $probe;

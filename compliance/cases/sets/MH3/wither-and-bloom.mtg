@@ -16,5 +16,5 @@ state {
 
 actions {
   A cast $spell targeting $victim;
-  A activate $spell ability printed 2 targeting $ally choosing { exile = $spell; };
+  A activate $spell ability printed 2 targeting $ally;
 }
