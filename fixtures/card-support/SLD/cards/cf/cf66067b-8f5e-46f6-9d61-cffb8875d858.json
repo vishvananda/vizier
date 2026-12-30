@@ -1,12 +1,26 @@
 {
-  "schema": 2,
-  "name": "Rose Noble",
-  "oracle_id": "cf66067b-8f5e-46f6-9d61-cffb8875d858",
   "collector_numbers": [
     "1580"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.costs.ward_sacrifice_wrong_object",
+    "foundation.effects.enters_draw_creature"
+  ],
+  "import_status": "compiled",
+  "name": "Rose Noble",
+  "oracle_id": "cf66067b-8f5e-46f6-9d61-cffb8875d858",
+  "schema": 2,
+  "set_cases": [
+    "set.SLD.rose-noble-companion",
+    "set.SLD.rose-noble-countered-doctor",
+    "set.SLD.rose-noble-doctor",
+    "set.SLD.rose-noble-neither",
+    "set.SLD.rose-noble-opponent-companion",
+    "set.SLD.rose-noble-opponent-doctor",
+    "set.SLD.rose-noble-self-cast",
+    "set.SLD.rose-noble-two-casts",
+    "set.SLD.rose-noble-ward-controller",
+    "set.SLD.rose-noble-ward-opponent"
+  ],
+  "verification_status": "verified"
 }

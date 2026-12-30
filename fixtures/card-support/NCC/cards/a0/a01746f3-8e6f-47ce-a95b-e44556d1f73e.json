@@ -1,13 +1,29 @@
 {
-  "schema": 2,
-  "name": "Aven Courier",
-  "oracle_id": "a01746f3-8e6f-47ce-a95b-e44556d1f73e",
   "collector_numbers": [
     "22",
     "123"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.observed-counter-copy.controlled-donor",
+    "foundation.source-entry-target-counters.target-gains-disallowed-keyword"
+  ],
+  "import_status": "compiled",
+  "name": "Aven Courier",
+  "oracle_id": "a01746f3-8e6f-47ce-a95b-e44556d1f73e",
+  "schema": 2,
+  "set_cases": [
+    "set.NCC.aven-courier-already-present",
+    "set.NCC.aven-courier-copy",
+    "set.NCC.aven-courier-empty-donor",
+    "set.NCC.aven-courier-idle",
+    "set.NCC.aven-courier-no-counters",
+    "set.NCC.aven-courier-opponent-donor",
+    "set.NCC.aven-courier-opponent-target",
+    "set.NCC.aven-courier-removed-donor",
+    "set.NCC.aven-courier-removed-target",
+    "set.NCC.aven-courier-self",
+    "set.NCC.aven-courier-wrong-kind",
+    "set.NCC.aven-courier-wrong-player"
+  ],
+  "verification_status": "verified"
 }

@@ -1,12 +1,25 @@
 {
-  "schema": 2,
-  "name": "Takeno, Samurai General",
-  "oracle_id": "f995e0cc-b2bd-41c3-8c08-c8873312cebe",
   "collector_numbers": [
     "46"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.activated_team_boost.late_entry",
+    "foundation.shared_proofs.bushido_adds_damage"
+  ],
+  "import_status": "compiled",
+  "name": "Takeno, Samurai General",
+  "oracle_id": "f995e0cc-b2bd-41c3-8c08-c8873312cebe",
+  "schema": 2,
+  "set_cases": [
+    "set.CHK.takeno-samurai-general-bushido-one",
+    "set.CHK.takeno-samurai-general-bushido-trigger",
+    "set.CHK.takeno-samurai-general-bushido-two",
+    "set.CHK.takeno-samurai-general-no-bushido",
+    "set.CHK.takeno-samurai-general-non-samurai",
+    "set.CHK.takeno-samurai-general-opponent",
+    "set.CHK.takeno-samurai-general-opponent-attack-illegal",
+    "set.CHK.takeno-samurai-general-removed",
+    "set.CHK.takeno-samurai-general-self"
+  ],
+  "verification_status": "verified"
 }

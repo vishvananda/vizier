@@ -1,13 +1,26 @@
 {
-  "schema": 2,
-  "name": "First Responder",
-  "oracle_id": "8f5aed57-d0f3-4fa8-826c-0d94fa143f08",
   "collector_numbers": [
     "60",
     "160"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.death_numeric.sacrifice",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "import_status": "compiled",
+  "name": "First Responder",
+  "oracle_id": "8f5aed57-d0f3-4fa8-826c-0d94fa143f08",
+  "schema": 2,
+  "set_cases": [
+    "set.NCC.first-responder-alone",
+    "set.NCC.first-responder-decline",
+    "set.NCC.first-responder-modified-power",
+    "set.NCC.first-responder-opponent-end-step",
+    "set.NCC.first-responder-owners-hand",
+    "set.NCC.first-responder-reject-land",
+    "set.NCC.first-responder-reject-opponents-creature",
+    "set.NCC.first-responder-reject-self",
+    "set.NCC.first-responder-return"
+  ],
+  "verification_status": "verified"
 }
