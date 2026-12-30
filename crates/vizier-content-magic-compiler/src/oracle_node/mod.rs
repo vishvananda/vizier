@@ -1633,3 +1633,6 @@ mod sets56_tests;
 
 #[cfg(test)]
 mod conformity_tests;
+
+#[cfg(test)]
+mod heliod_modal_catalog_tests;

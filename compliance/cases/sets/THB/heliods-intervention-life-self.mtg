@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.THB.heliods-intervention-life-self";
+case = "The caster can gain twice X life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Heliod's Intervention"];
+covers = ["107.3a", "119.3", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  card oracle "e7564d66-767c-4cd9-a5f0-0f2488a4a74b" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; variable x = 3; target_group 1 = [A]; };
+}

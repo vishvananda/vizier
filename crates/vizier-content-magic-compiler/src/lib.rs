@@ -883,6 +883,7 @@ mod hash;
 mod land_count_contribution;
 mod life_fraction;
 mod middle_tier;
+mod modal_x_targets;
 mod oracle_comparison;
 mod player_life;
 #[cfg(test)]

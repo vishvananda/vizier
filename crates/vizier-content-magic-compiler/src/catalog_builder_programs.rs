@@ -522,6 +522,11 @@ pub(super) fn push_mode_choice(
         .mode_choice
         .as_ref()
         .map(|choice| {
+            let shape = crate::modal_x_targets::ability_shape(ability);
+            if shape == crate::modal_x_targets::Shape::Unsupported {
+                return Err(CatalogError::InvalidReference);
+            }
+            let mixed_x = shape == crate::modal_x_targets::Shape::Mixed;
             let choices = &choice.extension.object_choices;
             let definitions = &choice.extension.tokens;
             if (!choices.is_empty() && choices.len() != ability.modes.len())
@@ -561,7 +566,15 @@ pub(super) fn push_mode_choice(
                             })
                             .collect::<Result<Vec<_>, _>>()?,
                         ordinal: mode.ordinal,
-                        targets: target_groups(catalog.registries(), &mode.targets, &values)?,
+                        targets: if mixed_x {
+                            super::targets::modal_x_target_groups(
+                                catalog.registries(),
+                                &mode.targets,
+                                &values,
+                            )?
+                        } else {
+                            target_groups(catalog.registries(), &mode.targets, &values)?
+                        },
                         program,
                     })
                 })

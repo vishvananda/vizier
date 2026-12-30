@@ -115,6 +115,26 @@ pub(super) fn target_groups(
         .collect()
 }
 
+/// Apply the selected mode's exact-X count without changing fixed groups.
+pub(super) fn modal_x_target_groups(
+    registries: &SemanticRegistries,
+    targets: &[crate::TargetSpec],
+    values: &[ProgramId],
+) -> Result<Vec<TargetGroupDefinition>, CatalogError> {
+    let mut groups = target_groups(registries, targets, values)?;
+    for (target, group) in targets.iter().zip(&mut groups) {
+        if target.count_binding == crate::TargetCountBinding::ExactlyChosenX {
+            group.predicate = TargetPredicate::Related {
+                relation: vizier_content_magic::TargetRelation::ExactCount(
+                    vizier_content_magic::TargetPredicateInput::ChosenX,
+                ),
+                inner: Box::new(group.predicate.clone()),
+            };
+        }
+    }
+    Ok(groups)
+}
+
 fn activated_source_types(
     registries: &SemanticRegistries,
     types: &[crate::PermanentType],

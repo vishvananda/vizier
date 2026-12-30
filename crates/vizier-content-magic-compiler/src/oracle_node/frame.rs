@@ -1798,14 +1798,12 @@ fn lower_modal(
             NodeCapability::Engine("an object choice in one of several modes"),
         ));
     }
-    // All modes share the catalog's target-count trait. The chosen
-    // mode must consume the entire X exactly once.
-    let counts_x = |mode: &NodeBody| {
-        matches!(mode.targets.as_slice(), [target]
-        if target.count_binding == crate::TargetCountBinding::ExactlyChosenX)
-    };
-    if modes.iter().any(counts_x)
-        && ((minimum, maximum, allow_repetition) != (1, 1, false) || !modes.iter().all(counts_x))
+    let groups: Vec<&[crate::TargetSpec]> =
+        modes.iter().map(|mode| mode.targets.as_slice()).collect();
+    if crate::modal_x_targets::classify(
+        &groups,
+        (minimum, maximum, allow_repetition) == (1, 1, false),
+    ) == crate::modal_x_targets::Shape::Unsupported
     {
         return Err(lowering.refuse(
             "ModeSelection",

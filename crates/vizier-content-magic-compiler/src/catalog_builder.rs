@@ -1783,10 +1783,12 @@ fn ability_shape_from_spec(
     if ability.uses_attached_object || spec.uses_attached_object() {
         traits.insert(AbilityTrait::UsesAttachedObject);
     }
-    if matches!(
-        spec.targets.as_slice(),
-        [target] if target.count_binding == crate::TargetCountBinding::ExactlyChosenX
-    ) {
+    if crate::modal_x_targets::ability_shape(ability) != crate::modal_x_targets::Shape::Mixed
+        && matches!(
+            spec.targets.as_slice(),
+            [target] if target.count_binding == crate::TargetCountBinding::ExactlyChosenX
+        )
+    {
         traits.insert(AbilityTrait::TargetsEqualChosenX);
     }
     match spec.variable_definition {

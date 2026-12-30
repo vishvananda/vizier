@@ -323,3 +323,6 @@ mod yrk_commander;
 
 #[path = "printed_recipient_roots/rebellion_of_the_flamekin.rs"]
 mod rebellion_of_the_flamekin;
+
+#[path = "printed_recipient_roots/heliods_intervention.rs"]
+mod heliods_intervention;
