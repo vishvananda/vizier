@@ -115,7 +115,14 @@ pub(in crate::oracle_node) fn lower(
     }
     let read = Read::of(property)
         .map_err(|operand| lowering.refuse("Expr", expr, NodeCapability::Engine(operand)))?;
-    let input = bind(lowering, scope, expr, object, read)?;
+    let input = if matches!(property, ir::Property::ManaValue)
+        && super::super::library_top::controller_top_query(object)
+        && let Some(card) = scope.paid_revealed_top
+    {
+        card
+    } else {
+        bind(lowering, scope, expr, object, read)?
+    };
     // A static value reads under the static guard contract, which states
     // mana value and color count only as aggregates of an object set.
     let aggregate = match read {

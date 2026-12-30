@@ -2199,12 +2199,8 @@ fn payment(
 ) -> Lowered<()> {
     // Only a payment that the program makes records what it took, so a
     // consequence that names those objects needs that owner.
-    let performed = if pair.negated {
-        pair.otherwise
-    } else {
-        pair.then
-    };
-    if super::paid::named_by(performed, pair.receipt)
+    if (accepted_payment::guarded_top_mana(pair)
+        || super::paid::named_by(accepted_payment::outcomes(pair).0, pair.receipt))
         && let Some(result) = accepted_payment::lower(lowering, scope, pair)
     {
         return result;

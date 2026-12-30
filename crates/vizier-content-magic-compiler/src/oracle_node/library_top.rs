@@ -47,6 +47,24 @@ fn top_owner(objects: &ir::ObjectSet) -> Option<&ir::PlayerRef> {
     Some(player)
 }
 
+/// The grammar indexes a single player's library from top to bottom.
+pub(super) fn controller_top_query(object: &ir::ObjectRef) -> bool {
+    let ir::ObjectRef::Query { objects, index: 0 } = object else {
+        return false;
+    };
+    matches!(
+        objects.as_ref(),
+        ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Players {
+                players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                zone: ir::EventZone::Library,
+            },
+            kind: ir::ObjectKind::Card,
+            filter: ir::ObjectFilter::Any,
+        }
+    )
+}
+
 /// A test of the top card of a library, as in "if a land card is revealed
 /// this way" (rule 701.20b). A look or a reveal leaves the card there, so
 /// the program reads it at the place of the test. `None` is another set, or a

@@ -356,6 +356,8 @@ pub struct Scope {
     /// The change of a counter removal that the current payment made, for
     /// the paid branch.
     pub(super) paid_removal: Option<Register>,
+    /// The top card revealed by the immediately enclosing paid continuation.
+    pub(super) paid_revealed_top: Option<Register>,
     /// Ordered typed operands awaiting the named library action.
     pub(super) consultation: Option<super::consultation::Stage>,
     /// Receipt for cards actually put into a graveyard by a bounded mill.

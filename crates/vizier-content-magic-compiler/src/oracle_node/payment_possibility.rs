@@ -813,3 +813,77 @@ fn choice_domain<'a>(scope: &Scope, objects: &'a ir::ObjectSet, count: u16) -> O
         count,
     })
 }
+
+#[cfg(test)]
+mod top_reveal_payment_tests {
+    use super::*;
+
+    fn reveal(count: ir::Expr, zone: ir::EventZone, player: ir::PlayerRef) -> ir::Operation {
+        ir::Operation::Reveal {
+            objects: ir::ObjectSet::Take {
+                objects: Box::new(ir::ObjectSet::Zone {
+                    kind: ir::ObjectKind::Card,
+                    scope: ir::ZoneScope::Players {
+                        zone,
+                        players: ir::PlayerSet::One(player),
+                    },
+                    filter: ir::ObjectFilter::Any,
+                }),
+                count,
+                from: ir::SequenceEnd::Top,
+            },
+        }
+    }
+
+    #[test]
+    fn reveal_one_from_own_library_requires_one_card() {
+        let player = ir::PlayerRef::AbilityController;
+        let terms = Terms {
+            player: &player,
+            optional: true,
+            partial: false,
+        };
+        let operation = reveal(
+            ir::Expr::Constant(1),
+            ir::EventZone::Library,
+            ir::PlayerRef::AbilityController,
+        );
+        let scope = Scope::default();
+        let Some(Requirement::Exists(Need::Library { amount })) =
+            requirement(&scope, terms, &[], &operation)
+        else {
+            panic!("a top-card reveal must require a card in the payer's library");
+        };
+        assert!(matches!(amount.as_ref(), ir::Expr::Constant(1)));
+    }
+
+    #[test]
+    fn reveal_other_prefixes_have_no_top_card_payment_reading() {
+        let player = ir::PlayerRef::AbilityController;
+        let terms = Terms {
+            player: &player,
+            optional: true,
+            partial: false,
+        };
+        let scope = Scope::default();
+        for operation in [
+            reveal(
+                ir::Expr::Constant(2),
+                ir::EventZone::Library,
+                ir::PlayerRef::AbilityController,
+            ),
+            reveal(
+                ir::Expr::Constant(1),
+                ir::EventZone::Graveyard,
+                ir::PlayerRef::AbilityController,
+            ),
+            reveal(
+                ir::Expr::Constant(1),
+                ir::EventZone::Library,
+                ir::PlayerRef::EventSubject,
+            ),
+        ] {
+            assert!(requirement(&scope, terms, &[], &operation).is_none());
+        }
+    }
+}

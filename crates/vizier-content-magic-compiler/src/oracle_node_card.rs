@@ -3309,3 +3309,7 @@ fn join_displays(
 #[cfg(test)]
 #[path = "oracle_node_card_bounded_cost_tests.rs"]
 mod bounded_cost_tests;
+
+#[cfg(test)]
+#[path = "oracle_node_card_omen_tests.rs"]
+mod omen_tests;

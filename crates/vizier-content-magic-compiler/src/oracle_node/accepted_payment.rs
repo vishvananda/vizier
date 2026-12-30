@@ -27,6 +27,9 @@ use vizier_rules::{
     SACRIFICED_OBJECTS_CAPTURE, SELECTED_OBJECTS_CAPTURE, SpellExitZone, choice_prefix,
 };
 
+#[path = "paid_top.rs"]
+mod paid_top;
+
 #[path = "payment_cost.rs"]
 mod payment_cost;
 pub(in crate::oracle_node) use payment_cost::fixed_mana;
@@ -91,7 +94,13 @@ enum Step<'c, 'a> {
     Reveal {
         candidates: Register,
         count: Option<Register>,
+        /// The set is already the exact objects to reveal.
+        exact: bool,
     },
+}
+
+pub(super) fn guarded_top_mana(pair: &Payment<'_>) -> bool {
+    paid_top::guarded(pair)
 }
 
 pub(super) fn lower(
@@ -890,6 +899,7 @@ fn offer(
                     .require(Capability::CoreAction(ActionKind::TakeAbilityAction));
             }
             scope.paid_removal = None;
+            let mut revealed_top = None;
             for (index, (cost, part)) in (0..).zip(costs.iter().zip(parts)) {
                 // An earlier part changed the game, so a later part reads
                 // its objects again. `after_mana` read them after the payment.
@@ -903,7 +913,21 @@ fn offer(
                 };
                 let step = &fresh.as_ref().unwrap_or(*part).step;
                 let ordinal = u32::try_from(index).ok().filter(|_| recorded);
-                carry_out(lowering, scope, player, (pair.receipt, ordinal), step)?;
+                if paid_top::guarded(pair) {
+                    let library =
+                        movement::resolve_region(scope, RegionKind::Library, Some(player));
+                    let top_count = scope.emitter.constant(1);
+                    let selection = objects::top_cards(scope, library, top_count, 1);
+                    let reveal = Step::Reveal {
+                        candidates: selection,
+                        count: None,
+                        exact: true,
+                    };
+                    carry_out(lowering, scope, player, (pair.receipt, ordinal), &reveal)?;
+                    revealed_top = Some(selection);
+                } else {
+                    carry_out(lowering, scope, player, (pair.receipt, ordinal), step)?;
+                }
             }
             let outer_removal = scope.removal;
             if let Some(delta) = scope.paid_removal.take() {
@@ -913,7 +937,9 @@ fn offer(
                     receipt: None,
                 });
             }
+            let outer_top = std::mem::replace(&mut scope.paid_revealed_top, revealed_top);
             let lowered = performed(lowering, scope);
+            scope.paid_revealed_top = outer_top;
             scope.removal = outer_removal;
             scope
                 .paid
@@ -1257,6 +1283,7 @@ fn prepare<'c, 'a>(
                 step: Step::Reveal {
                     candidates: hand.candidates,
                     count: count.map(|_| needed),
+                    exact: false,
                 },
             }
         }
@@ -1826,10 +1853,18 @@ fn carry_out(
             );
         }
         Step::Energy { holder, amount } => pay_energy(scope, *holder, *amount),
-        Step::Reveal { candidates, count } => {
-            let chosen = match count {
-                Some(count) => select(scope, player, *candidates, *count),
-                None => select_up_to(scope, player, *candidates),
+        Step::Reveal {
+            candidates,
+            count,
+            exact,
+        } => {
+            let chosen = if *exact {
+                *candidates
+            } else {
+                match count {
+                    Some(count) => select(scope, player, *candidates, *count),
+                    None => select_up_to(scope, player, *candidates),
+                }
             };
             let viewers = players::turn_order(scope);
             operation::propose(

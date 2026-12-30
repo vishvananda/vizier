@@ -332,3 +332,6 @@ mod aetherborn_marauder;
 
 #[path = "printed_recipient_roots/phyrexian_dreadnought.rs"]
 mod phyrexian_dreadnought;
+
+#[path = "printed_recipient_roots/baneful_omen.rs"]
+mod baneful_omen;

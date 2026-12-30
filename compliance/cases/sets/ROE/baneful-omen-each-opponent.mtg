@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ROE.baneful-omen-each-opponent";
+case = "Each opponent loses life when the controller reveals a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Baneful Omen"];
+covers = ["202.3", "513.1", "603.2", "608.2d", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  card oracle "dc1711cf-c62b-436b-ba35-56bef8ef14d0" as $omen { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $omen choice 0 = true;
+}
