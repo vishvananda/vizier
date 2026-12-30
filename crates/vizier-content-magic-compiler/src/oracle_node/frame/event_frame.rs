@@ -165,6 +165,7 @@ pub(super) fn frame_by_role(
     let damage_amount = captures::event_amount(trigger, unconditional, announcement);
     Frame::Triggered {
         reads_source: trigger.reads_source,
+        clash_outcome: captures::clash_outcome(trigger, unconditional, announcement),
         // A joined observer may see the source enter or the object related
         // to that source die. Both retain the ability source, but the latter
         // does not make it a live battlefield permanent.

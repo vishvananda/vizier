@@ -112,6 +112,8 @@ mod granted_protection_scale_tests;
 mod land_entry_values;
 mod ninjutsu;
 #[cfg(test)]
+mod rebellion_of_the_flamekin_tests;
+#[cfg(test)]
 mod relative_power_tests;
 mod skulk;
 mod sneak;

@@ -2843,7 +2843,9 @@ fn lower_group(
     let outer_pending = scope.emitter.pending_moves();
     let outer_batches: std::collections::BTreeSet<u32> =
         scope.batch_moves.keys().copied().collect();
+    scope.emitter.enter_creation_group();
     let lowered = lowering.field("Group", |lowering| lower_sequence(lowering, scope, program));
+    scope.emitter.leave_creation_group();
     scope
         .batch_moves
         .retain(|result, _| outer_batches.contains(result));

@@ -260,6 +260,12 @@ pub(super) struct Prepared {
     pub(super) read: bool,
 }
 
+/// A clash observed by this trigger. Allocate the parameter on the first read.
+#[derive(Debug, Default)]
+pub(super) struct ClashOutcome {
+    pub(super) amount: Option<Register>,
+}
+
 /// The program under construction and what its references can read.
 #[allow(
     clippy::struct_excessive_bools,
@@ -267,6 +273,8 @@ pub(super) struct Prepared {
 )]
 #[derive(Debug, Default)]
 pub struct Scope {
+    /// Result of this controller's observed clash, if the frame admits it.
+    pub(super) clash_outcome: Option<ClashOutcome>,
     /// The abilities of the emblem that this program creates.
     pub(super) emblem: Vec<super::frame::NodeAbility>,
     /// The body that follows the prevention of a created effect.

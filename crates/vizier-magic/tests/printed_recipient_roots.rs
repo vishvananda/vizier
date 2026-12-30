@@ -320,3 +320,6 @@ mod fighting_chance;
 
 #[path = "printed_recipient_roots/yrk_commander.rs"]
 mod yrk_commander;
+
+#[path = "printed_recipient_roots/rebellion_of_the_flamekin.rs"]
+mod rebellion_of_the_flamekin;

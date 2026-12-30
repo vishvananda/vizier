@@ -1784,6 +1784,7 @@ pub(super) fn unbound_trigger() -> Frame {
         source_subject: false,
         source_dealer: false,
         damage_amount: super::super::bindings::EventAmount::Unavailable,
+        clash_outcome: false,
         observes_object: false,
         attached_tap_source: false,
         pair: None,
@@ -2153,6 +2154,27 @@ fn counts_an_act(spec: &crate::TriggerSpec) -> bool {
         && spec.additional_events.is_empty()
 }
 
+/// Only an unambiguous clash by the ability controller supplies its outcome.
+pub(super) fn clash_outcome(
+    trigger: &trigger::NodeTrigger,
+    unconditional: bool,
+    announcement: &ir::Announcement,
+) -> bool {
+    let mut expected = trigger::spec(
+        crate::TriggerEventKind::PlayerAction(crate::PlayerAction::Clash),
+        crate::TriggerSubject::Any,
+    );
+    expected.controller_scope = crate::TriggerControllerScope::SourceController;
+    unconditional
+        && trigger.spec == expected
+        && trigger.alternatives.is_empty()
+        && trigger.captures.is_none()
+        && announcement.modes.is_none()
+        // The amount is captured without a subsequent targeting decision.
+        // Combining the two requires its own recipient continuation proof.
+        && announcement.targets.is_empty()
+}
+
 /// The trigger's observation determines which amount the resolution can read.
 pub(super) fn event_amount(
     trigger: &trigger::NodeTrigger,
@@ -2337,4 +2359,54 @@ fn casts_alone(spec: &crate::TriggerSpec) -> bool {
         && !spec
             .additional_events
             .contains(&crate::TriggerEventKind::SpellCopied)
+}
+
+#[cfg(test)]
+mod clash_outcome_tests {
+    use super::*;
+    use crate::{PlayerAction, TriggerControllerScope, TriggerEventKind, TriggerSubject};
+
+    #[test]
+    fn only_the_controllers_single_clash_supplies_an_outcome() {
+        let announcement: ir::Announcement = serde_json::from_value(serde_json::json!({
+            "modes": null, "targets": []
+        }))
+        .unwrap();
+        let mut spec = trigger::spec(
+            TriggerEventKind::PlayerAction(PlayerAction::Clash),
+            TriggerSubject::Any,
+        );
+        spec.controller_scope = TriggerControllerScope::SourceController;
+        let original = trigger::NodeTrigger::single(spec, true);
+        assert!(clash_outcome(&original, true, &announcement));
+        assert!(!clash_outcome(&original, false, &announcement));
+        let targeted: ir::Announcement = serde_json::from_value(serde_json::json!({
+            "modes": null,
+            "targets": [{
+                "chooser": null, "constraints": [],
+                "count": {"Exactly": {"args": 1, "kind": "Constant"}},
+                "distribute": null, "filter": {"kind": "Any"},
+                "kind": {"Object": {"kind": "Permanent", "zones": ["Battlefield"]}},
+                "players": null, "slot": 0
+            }]
+        }))
+        .unwrap();
+        assert!(!clash_outcome(&original, true, &targeted));
+
+        let mut changed = original.clone();
+        changed.spec.event = TriggerEventKind::PlayerAction(PlayerAction::WinClash);
+        assert!(!clash_outcome(&changed, true, &announcement));
+        changed = original.clone();
+        changed.spec.controller_scope = TriggerControllerScope::Any;
+        assert!(!clash_outcome(&changed, true, &announcement));
+        changed = original.clone();
+        changed.alternatives.push(original.spec.clone());
+        assert!(!clash_outcome(&changed, true, &announcement));
+        changed = original.clone();
+        changed.spec.additional_events.push(original.spec.event);
+        assert!(!clash_outcome(&changed, true, &announcement));
+        changed = original.clone();
+        changed.captures = Some(Vec::new());
+        assert!(!clash_outcome(&changed, true, &announcement));
+    }
 }

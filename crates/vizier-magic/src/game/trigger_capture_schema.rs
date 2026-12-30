@@ -696,6 +696,10 @@ fn matches_event(
         TriggerEventKind::PlayerAction(vizier_content_magic::PlayerAction::RevealFirstDraw) => {
             matches!(values, [Object(_)])
         }
+        TriggerEventKind::PlayerAction(vizier_content_magic::PlayerAction::Clash) => {
+            values.is_empty()
+                || matches!(values, [Integer(amount)] if (0..=1).contains(&amount.get()))
+        }
         TriggerEventKind::PlayerAction(action) => {
             values.is_empty() || action.has_amount() && matches!(values, [Integer(_)])
         }

@@ -642,6 +642,25 @@ pub(super) fn read(
     {
         return Some(holds);
     }
+    // The outcome belongs to the particular clash that caused this trigger.
+    if matches!(
+        condition,
+        ir::Condition::Outcome(ir::PriorOutcome::WonClash)
+    ) && let Some(clash) = &mut scope.clash_outcome
+    {
+        let amount = *clash
+            .amount
+            .get_or_insert_with(|| scope.emitter.parameter(ValueType::Int));
+        let won = scope.emitter.constant(1);
+        let out = scope.emitter.register(ValueType::Bool);
+        scope.emitter.push(Operation::CompareInt {
+            out,
+            comparison: IntegerComparison::Equal,
+            left: amount,
+            right: won,
+        });
+        return Some(Ok(out));
+    }
     // "Until no one pays life" reads the payers of this pass.
     if matches!(
         condition,
@@ -1241,4 +1260,38 @@ fn attacked_player(
         });
         Ok(out)
     }))
+}
+
+#[cfg(test)]
+mod clash_outcome_tests {
+    use super::*;
+
+    #[test]
+    fn clash_outcome_compares_the_captured_integer_to_one() {
+        let condition = ir::Condition::Outcome(ir::PriorOutcome::WonClash);
+        let mut lowering = Lowering::default();
+        let mut scope = Scope {
+            clash_outcome: Some(super::super::bindings::ClashOutcome::default()),
+            ..Scope::default()
+        };
+        scope.emitter.open_block();
+        let out = read(&mut lowering, &mut scope, &condition)
+            .unwrap()
+            .unwrap();
+        let amount = scope
+            .clash_outcome
+            .as_ref()
+            .and_then(|clash| clash.amount)
+            .unwrap();
+        let operations = scope.emitter.close_block();
+        assert!(matches!(operations.as_slice(), [
+            Operation::ConstInt { out: one, value: 1 },
+            Operation::CompareInt { out: result, comparison: IntegerComparison::Equal, left, right },
+        ] if *left == amount && *right == *one && *result == out));
+        assert!(read(&mut lowering, &mut Scope::default(), &condition).is_none());
+        assert!(
+            super::super::values::lower_int(&mut lowering, &mut scope, &ir::Expr::EventAmount,)
+                .is_err()
+        );
+    }
 }

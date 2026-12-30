@@ -502,21 +502,26 @@ fn performed(
     .into_iter()
     .filter(|(player, _)| view.rules_query().player_is_playing(*player))
     {
-        let won = fixed
-            .unwrap_or_else(|| wins_clash(mana(player), mana(other)))
-            .then_some(PerformedKeywordAction::WinClash);
-        for action in std::iter::once(PerformedKeywordAction::Clash).chain(won) {
+        let won = fixed.unwrap_or_else(|| wins_clash(mana(player), mana(other)));
+        for (action, amount) in clash_actions(won) {
             plan.after.push(MagicEventKind::KeywordActionPerformed {
                 game: view.state.active_game_id(),
                 player,
                 action,
-                amount: 0,
+                amount,
                 object: None,
                 other: None,
             });
         }
     }
     Ok(())
+}
+
+// The Clash event carries this player's result; WinClash remains a separate
+// event with its existing amount. A tie or loss has no WinClash event.
+fn clash_actions(won: bool) -> impl Iterator<Item = (PerformedKeywordAction, u64)> {
+    std::iter::once((PerformedKeywordAction::Clash, u64::from(won)))
+        .chain(won.then_some((PerformedKeywordAction::WinClash, 0)))
 }
 
 pub(in crate::game) fn apply_answer(
@@ -570,6 +575,42 @@ pub(in crate::game) fn resume_opponent(
 pub(crate) mod tests {
     use super::*;
     use crate::state::EvaluationContinuation;
+    #[test]
+    fn clash_events_carry_each_players_result_and_preserve_win_events() {
+        use PerformedKeywordAction::{Clash, WinClash};
+        for (first, second, first_expected, second_expected) in [
+            (
+                Some(5),
+                Some(2),
+                vec![(Clash, 1), (WinClash, 0)],
+                vec![(Clash, 0)],
+            ),
+            (
+                Some(2),
+                Some(5),
+                vec![(Clash, 0)],
+                vec![(Clash, 1), (WinClash, 0)],
+            ),
+            (Some(2), Some(2), vec![(Clash, 0)], vec![(Clash, 0)]),
+            (
+                None,
+                Some(0),
+                vec![(Clash, 0)],
+                vec![(Clash, 1), (WinClash, 0)],
+            ),
+            (None, None, vec![(Clash, 0)], vec![(Clash, 0)]),
+        ] {
+            assert_eq!(
+                clash_actions(wins_clash(first, second)).collect::<Vec<_>>(),
+                first_expected
+            );
+            assert_eq!(
+                clash_actions(wins_clash(second, first)).collect::<Vec<_>>(),
+                second_expected
+            );
+        }
+    }
+
     pub(crate) fn placement_answers_preserve_both_revealed_facts_until_the_last_answer() {
         let program = vizier_rules::Program {
             version: vizier_rules::IR_VERSION,

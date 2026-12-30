@@ -507,7 +507,10 @@ fn listed_event_values(
             }
         }
         TriggerEventKind::PlayerAction(action) => {
-            if action.has_amount() && captures.is_empty() {
+            if captures.is_empty()
+                && (action.has_amount()
+                    || action == crate::PlayerAction::Clash && subject == TriggerSubject::Any)
+            {
                 AMOUNT
             } else {
                 NONE
@@ -788,5 +791,39 @@ mod tests {
                     .holds(EventRole::Amount)
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod clash_event_amount_tests {
+    use super::*;
+
+    #[test]
+    fn clash_alone_supplies_the_outcome_amount() {
+        let values = |action, captures: &[TriggerCapture]| {
+            stored_event_values(
+                TriggerEventKind::PlayerAction(action),
+                TriggerSubject::Any,
+                captures,
+                false,
+                false,
+            )
+        };
+        assert!(values(crate::PlayerAction::Clash, &[]).holds(EventRole::Amount));
+        assert!(!values(crate::PlayerAction::WinClash, &[]).holds(EventRole::Amount));
+        assert!(
+            !stored_event_values(
+                TriggerEventKind::PlayerAction(crate::PlayerAction::Clash),
+                TriggerSubject::Source,
+                &[],
+                false,
+                false,
+            )
+            .holds(EventRole::Amount)
+        );
+        assert!(
+            !values(crate::PlayerAction::Clash, &[TriggerCapture::LifeGained])
+                .holds(EventRole::Amount)
+        );
     }
 }

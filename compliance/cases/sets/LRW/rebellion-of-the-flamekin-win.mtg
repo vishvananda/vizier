@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.LRW.rebellion-of-the-flamekin-win";
+case = "Winning a clash and paying makes a token that can attack immediately";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Rebellion of the Flamekin"];
+covers = ["701.30a", "701.30d", "702.10a", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 6 };
+  mana B = {};
+  card oracle "0e2a283b-c06a-4b54-a627-5b4959318b1a" as $rebellion { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c48ce36d-46c3-4432-8711-1b10f12efc90" as $clash { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_under; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $a_top; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b_under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_top; }
+}
+
+actions {
+  A cast $clash;
+  A choose for $clash choice 0 = [];
+  B choose for $clash choice 0 = [];
+  A pass priority; B pass priority;
+  A payment auto;
+  A attack [$created_token_1] at B;
+}

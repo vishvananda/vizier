@@ -76,7 +76,8 @@ impl Bound {
                 | EventAmount::Counted
                 | EventAmount::SeveralPlayers
                 | EventAmount::Unstored(_) => None,
-            },
+            }
+            .or(scope.clash_outcome.as_ref().and_then(|clash| clash.amount)),
             source_object: scope.bindings.bound_source_object(),
             source_information: scope.bindings.bound_information_target(),
             controller: scope.bindings.bound_controller(),
@@ -84,6 +85,9 @@ impl Bound {
                 frame,
                 Frame::Triggered {
                     damage_amount: EventAmount::Counted | EventAmount::Prevented { .. },
+                    ..
+                } | Frame::Triggered {
+                    clash_outcome: true,
                     ..
                 }
             ),

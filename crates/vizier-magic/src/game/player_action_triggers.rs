@@ -277,7 +277,7 @@ fn performed(
                 }
                 PerformedKeywordAction::SearchLibrary => (PlayerAction::SearchLibrary, None),
                 PerformedKeywordAction::ManifestDread => (PlayerAction::ManifestDread, None),
-                PerformedKeywordAction::Clash => (PlayerAction::Clash, None),
+                PerformedKeywordAction::Clash => (PlayerAction::Clash, count),
                 PerformedKeywordAction::WinClash => (PlayerAction::WinClash, None),
                 PerformedKeywordAction::PayCumulativeUpkeep => {
                     (PlayerAction::PayCumulativeUpkeep, None)

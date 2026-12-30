@@ -109,6 +109,8 @@ pub struct Emitter {
     sole_end: Option<usize>,
     /// Open nested blocks, innermost last. `push` appends to the innermost.
     blocks: Vec<Vec<Operation>>,
+    /// Simultaneous groups cannot publish a creation before the group commits.
+    creation_group_depth: usize,
     capabilities: BTreeSet<Capability>,
     /// The values the program captures for an effect it creates.
     captures: Vec<CaptureSpec>,
@@ -694,6 +696,14 @@ impl Emitter {
                     ..
                 })
             )
+    }
+
+    pub(super) fn enter_creation_group(&mut self) {
+        self.creation_group_depth += 1;
+    }
+
+    pub(super) fn leave_creation_group(&mut self) {
+        self.creation_group_depth -= 1;
     }
 
     /// Start a nested block, such as the body of a loop. Prelude reads
@@ -1565,13 +1575,34 @@ impl Emitter {
         self.token_result(creation, true)
     }
 
+    /// A conditional reads a creation in its immediately enclosing branch.
+    /// The caller verifies that all open blocks are conditional branches.
+    pub(super) fn enclosing_branch_creation_receipt(
+        &mut self,
+        creation: &[Register],
+    ) -> Option<Register> {
+        if self.creation_group_depth != 0 || self.depth() < 2 {
+            return None;
+        }
+        self.token_result_at(creation, self.depth() - 1, true)
+    }
+
     fn token_result(&mut self, creation: &[Register], local: bool) -> Option<Register> {
-        use vizier_rules::ProposalKind;
         let depth = if local { self.depth() } else { 0 };
-        let block = if local {
-            self.current_block()
-        } else {
+        self.token_result_at(creation, depth, local)
+    }
+
+    fn token_result_at(
+        &mut self,
+        creation: &[Register],
+        depth: usize,
+        unique: bool,
+    ) -> Option<Register> {
+        use vizier_rules::ProposalKind;
+        let block = if depth == 0 {
             self.operations.as_slice()
+        } else {
+            &self.blocks[depth - 1]
         };
         let mut matching = block.iter().enumerate().filter(|(_, op)| {
             matches!(op,
@@ -1586,7 +1617,7 @@ impl Emitter {
             } if inputs.as_slice() == creation)
         });
         let (index, maker) = matching.next()?;
-        if local && matching.next().is_some() {
+        if unique && matching.next().is_some() {
             return None;
         }
         if let Operation::ProposeEventWithResult { out, .. } = maker {

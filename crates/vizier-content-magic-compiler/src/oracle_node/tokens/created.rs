@@ -73,7 +73,15 @@ pub(in crate::oracle_node) fn set(
     let out = scope
         .creations
         .get(&receipt)
-        .and_then(|creation| scope.emitter.creation_receipt(creation))
+        .and_then(|creation| {
+            scope.emitter.creation_receipt(creation).or_else(|| {
+                // Only nested conditional blocks dominate this read. A loop,
+                // group or a sibling branch cannot supply its receipt here.
+                (scope.branch_blocks == scope.emitter.depth() && scope.loop_player.is_none())
+                    .then(|| scope.emitter.enclosing_branch_creation_receipt(creation))
+                    .flatten()
+            })
+        })
         .or_else(|| {
             super::super::performed::created(scope, receipt)
                 .then(|| super::super::performed::entries(scope, receipt))
@@ -89,3 +97,7 @@ pub(in crate::oracle_node) fn set(
             )
         })
 }
+
+#[cfg(test)]
+#[path = "created_tests.rs"]
+mod tests;
