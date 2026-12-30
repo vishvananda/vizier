@@ -1850,3 +1850,13 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **A split or Adventure card cast free by an ability** (*Power Pack, Breaching Dragonstorm*): `A choose for $x choice 0 = 264001;` on the card that is cast, then its target.
 - **Eladamri, Korvecdal:** tap the creatures with `choosing { sacrifice = $b; sacrifice = $c; }`.
 - **Meld:** `A choose for $x choice 0 = $partner;`; the melded permanent has the alias of the partner.
+- **Populate:** `A choose for $spell choice 0 = $created_token_1;` names the token, also when there is only one. A question of the new token follows on the same card.
+- **The Master, Gallifrey's End:** `= true;`, `= B;`, then `B choose for $master choice 0 = 2;` for the copy.
+- **A Court of the monarch:** the upkeep comes after `B attack [] at A;` and two pairs of passes; then the target, a pair of passes, `= true;`.
+- **A copy of a copier** (*Clone* on *Quicksilver Gargantuan*): the first answer names the copier, the second the creature behind it, the third belongs to that creature.
+- **Two replacement effects for one event:** `A choose for $one choice 0 = true;` names the source whose effect is applied; `false` is refused.
+- **Drought:** each Swamp is `sacrifice = $swamp;` in `choosing`, after the objects of the card's own cost.
+- **Encore:** the questions of the tokens belong to the encored card, one time for each opponent.
+- **A card's behavior can depend on the card pack.** Run a case that surprises with the published pack too (`fixtures/cardpacks/supported-playtest`).
+- **Isochron Scepter with kicker:** `A choose for $created_copy_1 choice 0 = true;`. **Fire in a cast during a resolution:** the face, then `= division [B: 2];`.
+- **Two identical upkeep triggers:** `= ordered [1, 2];` before their targets.
