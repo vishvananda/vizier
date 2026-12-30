@@ -14,7 +14,9 @@ pub(super) fn evaluate(
 ) -> Result<(), EvaluationError> {
     if matches!(
         action,
-        ActionKind::RemoveChosenCounters | ActionKind::MoveChosenCounters
+        ActionKind::RemoveChosenCounters
+            | ActionKind::MoveChosenCounters
+            | ActionKind::MoveChosenCountersOfKind
     ) {
         return choose(action, inputs, registers, effects);
     }
@@ -155,19 +157,30 @@ fn choose(
     effects: &mut Vec<ProgramEffect>,
 ) -> Result<(), EvaluationError> {
     let invalid = EvaluationError::UnsupportedAction(action);
-    let (player, holders, destination, least, most) = if let [player, holders, least, most] = inputs
-        && action == ActionKind::RemoveChosenCounters
-    {
-        (player, holders, None, least, most)
-    } else if let [player, holders, destination, least, most] = inputs
-        && action == ActionKind::MoveChosenCounters
-    {
-        let TargetRef::Object(object) = target_value(registers, destination.index)? else {
-            return Err(invalid);
-        };
-        (player, holders, Some(*object), least, most)
-    } else {
-        return Err(invalid);
+    let (player, holders, destination, least, most, kind) = match (action, inputs) {
+        (ActionKind::RemoveChosenCounters, [player, holders, least, most]) => {
+            (player, holders, None, least, most, None)
+        }
+        (ActionKind::MoveChosenCounters, [player, holders, destination, least, most]) => {
+            let TargetRef::Object(object) = target_value(registers, destination.index)? else {
+                return Err(invalid);
+            };
+            (player, holders, Some(*object), least, most, None)
+        }
+        (
+            ActionKind::MoveChosenCountersOfKind,
+            [player, holders, destination, least, most, kind],
+        ) => {
+            let TargetRef::Object(object) = target_value(registers, destination.index)? else {
+                return Err(invalid);
+            };
+            let kind = crate::payloads::source_counter_kind_id_from_runtime_tag(int_value(
+                registers, kind.index,
+            )?)
+            .ok_or(EvaluationError::UnsupportedAction(action))?;
+            (player, holders, Some(*object), least, most, Some(kind))
+        }
+        _ => return Err(invalid),
     };
     let holders = object_set_value(registers, holders.index)?;
     if holders.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
@@ -191,6 +204,7 @@ fn choose(
             player: player_value(registers, player.index)?,
             holders,
             destination,
+            kind,
             minimum: bounded(least)?.min(most),
             maximum: most,
             picks: Vec::new(),
@@ -215,4 +229,135 @@ pub(super) fn another_of_each(
         },
     ));
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use vizier_content_magic::CounterKind;
+    use vizier_core::{ObjectId, PlayerId};
+
+    fn fixture() -> (Vec<Register>, RegisterFile, ObjectId, ObjectId) {
+        let donor = ObjectId::from_parts(10, 1);
+        let destination = ObjectId::from_parts(11, 1);
+        let inputs = vec![
+            Register::new(0, ValueType::Player),
+            Register::new(1, ValueType::ObjectSet),
+            Register::new(2, ValueType::Target),
+            Register::new(3, ValueType::Int),
+            Register::new(4, ValueType::Int),
+            Register::new(5, ValueType::Int),
+        ];
+        let mut registers = RegisterFile::new(6);
+        registers.insert(0, RuntimeValue::Player(PlayerId(0)));
+        registers.insert(
+            1,
+            RuntimeValue::ObjectSet(vec![ObjectReference::Live(donor)]),
+        );
+        registers.insert(2, RuntimeValue::Target(TargetRef::Object(destination)));
+        registers.insert(3, RuntimeValue::Int(0));
+        registers.insert(4, RuntimeValue::Int(i64::MAX));
+        registers.insert(
+            5,
+            RuntimeValue::Int(CounterKind::PlusOnePlusOne.runtime_tag()),
+        );
+        (inputs, registers, donor, destination)
+    }
+
+    #[test]
+    fn named_kind_and_legacy_choices_keep_their_bounds_and_holders() {
+        let (inputs, registers, donor, destination) = fixture();
+        for (action, operands, expected_kind) in [
+            (
+                ActionKind::MoveChosenCountersOfKind,
+                &inputs[..],
+                Some(CounterKind::PlusOnePlusOne),
+            ),
+            (ActionKind::MoveChosenCounters, &inputs[..5], None),
+        ] {
+            let mut effects = Vec::new();
+            evaluate(action, operands, &registers, &mut effects).unwrap();
+            let [ProgramEffect::CoreAction(CoreActionEffect::CounterChoice(choice))] =
+                effects.as_slice()
+            else {
+                panic!("expected counter choice");
+            };
+            assert_eq!(choice.player, PlayerId(0));
+            assert_eq!(choice.holders, vec![donor]);
+            assert_eq!(choice.destination, Some(destination));
+            assert_eq!(choice.minimum, 0);
+            assert_eq!(choice.maximum, u32::MAX);
+            assert!(choice.picks.is_empty());
+            assert_eq!(
+                choice.kind,
+                expected_kind.map(vizier_magic_state::counter_kind::kind_id)
+            );
+        }
+    }
+
+    #[test]
+    fn named_kind_accepts_other_known_kinds_but_refuses_a_player_destination() {
+        let (inputs, mut registers, _, _) = fixture();
+        registers.insert(5, RuntimeValue::Int(CounterKind::Oil.runtime_tag()));
+        let mut effects = Vec::new();
+        evaluate(
+            ActionKind::MoveChosenCountersOfKind,
+            &inputs,
+            &registers,
+            &mut effects,
+        )
+        .unwrap();
+        let [ProgramEffect::CoreAction(CoreActionEffect::CounterChoice(choice))] =
+            effects.as_slice()
+        else {
+            panic!("expected counter choice");
+        };
+        assert_eq!(
+            choice.kind,
+            Some(vizier_magic_state::counter_kind::kind_id(CounterKind::Oil))
+        );
+
+        registers.insert(2, RuntimeValue::Target(TargetRef::Player(PlayerId(1))));
+        let mut effects = Vec::new();
+        assert!(
+            evaluate(
+                ActionKind::MoveChosenCountersOfKind,
+                &inputs,
+                &registers,
+                &mut effects
+            )
+            .is_err()
+        );
+        assert!(effects.is_empty());
+    }
+
+    #[test]
+    fn named_kind_rejects_unknown_and_unrestricted_tags_before_emitting() {
+        let (inputs, mut registers, _, _) = fixture();
+        for tag in [vizier_rules::EVERY_COUNTER_KIND, 0, 253, i64::MAX] {
+            registers.insert(5, RuntimeValue::Int(tag));
+            let mut effects = Vec::new();
+            assert!(
+                evaluate(
+                    ActionKind::MoveChosenCountersOfKind,
+                    &inputs,
+                    &registers,
+                    &mut effects
+                )
+                .is_err()
+            );
+            assert!(effects.is_empty());
+        }
+        let mut effects = Vec::new();
+        assert!(
+            evaluate(
+                ActionKind::MoveChosenCountersOfKind,
+                &inputs[..5],
+                &registers,
+                &mut effects
+            )
+            .is_err()
+        );
+        assert!(effects.is_empty());
+    }
 }

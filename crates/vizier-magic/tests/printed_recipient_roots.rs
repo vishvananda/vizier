@@ -326,3 +326,6 @@ mod rebellion_of_the_flamekin;
 
 #[path = "printed_recipient_roots/heliods_intervention.rs"]
 mod heliods_intervention;
+
+#[path = "printed_recipient_roots/aetherborn_marauder.rs"]
+mod aetherborn_marauder;

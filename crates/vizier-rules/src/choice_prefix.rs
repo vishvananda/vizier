@@ -1329,7 +1329,7 @@ fn removes_read_target(read: &Operation, later: &Operation) -> bool {
 }
 
 /// The actions that a rebuild can pause at after other effects.
-const STAGED_ACTIONS: [ActionKind; 27] = [
+const STAGED_ACTIONS: [ActionKind; 28] = [
     // The controller divides the counters while the object resolves.
     ActionKind::DistributeCountersAtResolution,
     // The controller of the copies chooses their new targets (707.10c).
@@ -1359,6 +1359,7 @@ const STAGED_ACTIONS: [ActionKind; 27] = [
     // One number for each counter kind of each permanent (rule 608.2d).
     ActionKind::RemoveChosenCounters,
     ActionKind::MoveChosenCounters,
+    ActionKind::MoveChosenCountersOfKind,
     ActionKind::VentureIntoDungeon,
     ActionKind::OfferPlays,
     // The found card is offered after the exile is committed (rule 701.57a).
@@ -2145,6 +2146,7 @@ const fn changes_object_number(operation: &Operation) -> bool {
                 | ActionKind::TransferChosenCounters
                 | ActionKind::RemoveChosenCounters
                 | ActionKind::MoveChosenCounters
+                | ActionKind::MoveChosenCountersOfKind
                 | ActionKind::DuplicateDepartedCounters
                 | ActionKind::GiveAnotherOfEachCounter
                 | ActionKind::RemoveAllCountersFromObject
@@ -2179,7 +2181,8 @@ fn answers(operation: &Operation, register: Register) -> bool {
                     | ActionKind::PlayersObjectSelection
                     | ActionKind::BindLibrarySelection
                     | ActionKind::RemoveChosenCounters
-                    | ActionKind::MoveChosenCounters,
+                    | ActionKind::MoveChosenCounters
+                    | ActionKind::MoveChosenCountersOfKind,
                 ..
             }
     ) && suspends(operation)
@@ -2477,3 +2480,32 @@ pub fn completes(operation: &Operation) -> bool {
 #[cfg(test)]
 #[path = "choice_prefix_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+mod named_counter_move_tests {
+    use super::*;
+
+    #[test]
+    fn named_kind_choice_stages_and_does_not_write_its_operands() {
+        let inputs = vec![
+            Register::new(0, ValueType::Player),
+            Register::new(1, ValueType::ObjectSet),
+            Register::new(2, ValueType::Target),
+            Register::new(3, ValueType::Int),
+            Register::new(4, ValueType::Int),
+            Register::new(5, ValueType::Int),
+        ];
+        let action = Operation::ApplyAction {
+            kind: ActionKind::MoveChosenCountersOfKind,
+            inputs: inputs.clone(),
+            continuation_slot: None,
+            item_bound: 1,
+        };
+        assert!(STAGED_ACTIONS.contains(&ActionKind::MoveChosenCountersOfKind));
+        assert!(suspends(&action));
+        assert!(changes_object_number(&action));
+        for input in inputs {
+            assert!(!answers(&action, input));
+        }
+    }
+}

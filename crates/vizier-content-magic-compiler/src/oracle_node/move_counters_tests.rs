@@ -187,3 +187,205 @@ fn distinct_target_accepts_a_filtered_permanent() {
     let catalog = crate::build_catalog(vec![card], &linked).unwrap();
     vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
 }
+
+fn named_multi_donor_operation() -> ir::Operation {
+    serde_json::from_value(serde_json::json!({"kind":"MoveCounters", "args": {
+        "actor":{"kind":"One","args":{"kind":"AbilityController"}},
+        "amount":"AnyNumber",
+        "from":{"kind":"Zone","args":{
+            "scope":{"Shared":"Battlefield"},"kind":"Permanent",
+            "filter":{"kind":"AllOf","args":[
+                {"kind":"ControlledBy","args":{"kind":"One","args":{"kind":"AbilityController"}}},
+                {"kind":"Not","args":{"kind":"SameObject","args":{"kind":"Source"}}}
+            ]}
+        }},
+        "kind":{"PowerToughness":[1,1]},
+        "to":{"kind":"One","args":{"kind":"Source"}}
+    }}))
+    .unwrap()
+}
+
+#[test]
+fn named_multi_donor_move_compiles_printed_ability() {
+    use vizier_rules::{ActionKind, CounterKind, ObjectPredicate, RegionKind, SelectorKind};
+    let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+        "oracle_id":"ff6427f6-d2b1-4e33-984d-c06bd15d7c2c",
+        "name":"Aetherborn Marauder", "layout":"normal", "mana_cost":"{3}{B}",
+        "type_line":"Creature — Aetherborn Rogue", "power":"2", "toughness":"2",
+        "oracle_text":"Flying, lifelink\nWhen this creature enters, move any number of +1/+1 counters from other permanents you control onto this creature.",
+        "keywords":["Flying","Lifelink"]
+    })).unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let (path, result) = crate::OracleGrammarCompiler::shared()
+        .unwrap()
+        .compile_with_path(&source, &rules);
+    assert_eq!(path, CompilePath::Node, "{result:?}");
+    let card = result.unwrap();
+    let program = &card
+        .abilities
+        .iter()
+        .find(|ability| {
+            ability.program.operations.iter().any(|op| {
+                matches!(
+                    op,
+                    Operation::ApplyAction {
+                        kind: ActionKind::MoveChosenCountersOfKind,
+                        ..
+                    }
+                )
+            })
+        })
+        .expect("named counter movement")
+        .program;
+    let (inputs, continuation) = program
+        .operations
+        .iter()
+        .find_map(|op| {
+            let Operation::ApplyAction {
+                kind: ActionKind::MoveChosenCountersOfKind,
+                inputs,
+                continuation_slot,
+                item_bound,
+            } = op
+            else {
+                return None;
+            };
+            if *item_bound != vizier_rules::MAXIMUM_BOUNDED_ITEMS {
+                return None;
+            }
+            Some((inputs, continuation_slot))
+        })
+        .unwrap();
+    assert_eq!(inputs.len(), 6);
+    assert!(continuation.is_some());
+    assert_eq!(inputs[0].value_type, ValueType::Player);
+    assert_eq!(inputs[1].value_type, ValueType::ObjectSet);
+    assert_eq!(inputs[2].value_type, ValueType::Target);
+    for (register, value) in [
+        (inputs[3], 0),
+        (inputs[4], i64::from(u32::MAX)),
+        (inputs[5], CounterKind::PlusOnePlusOne.runtime_tag()),
+    ] {
+        assert!(program.operations.iter().any(|op| matches!(op,
+            Operation::ConstInt {out, value: actual} if *out == register && *actual == value)));
+    }
+    let (candidates, predicate, filter_inputs) = program
+        .operations
+        .iter()
+        .find_map(|op| {
+            let Operation::SelectMatching {
+                out,
+                objects,
+                predicate,
+                inputs: filter_inputs,
+                ..
+            } = op
+            else {
+                return None;
+            };
+            if *out != inputs[1] {
+                return None;
+            }
+            Some((objects, predicate, filter_inputs))
+        })
+        .expect("filtered donor set");
+    let region = program
+        .operations
+        .iter()
+        .find_map(|op| {
+            let Operation::Select {
+                out,
+                selector: SelectorKind::ObjectsInRegion,
+                inputs,
+                ..
+            } = op
+            else {
+                return None;
+            };
+            if out != candidates || inputs.len() != 1 {
+                return None;
+            }
+            Some(inputs[0])
+        })
+        .expect("battlefield candidates");
+    assert!(program.operations.iter().any(|op| matches!(op,
+        Operation::ResolveRegion {out, kind: RegionKind::Battlefield, owner: None} if *out == region)));
+    let ObjectPredicate::All(parts) = predicate else {
+        panic!("donor filter: {predicate:?}")
+    };
+    assert!(parts.iter().any(|part| matches!(part,
+        ObjectPredicate::ControlledBy(index) if filter_inputs[usize::from(*index)] == inputs[0])));
+    assert!(parts.iter().any(|part| {
+        let ObjectPredicate::Not(inner) = part else {
+            return false;
+        };
+        let ObjectPredicate::SameObject(index) = inner.as_ref() else {
+            return false;
+        };
+        let source = filter_inputs[usize::from(*index)];
+        source.value_type == ValueType::Object && program.parameters.contains(&source)
+    }));
+    for capability in [
+        Capability::CoreAction(ActionKind::MoveChosenCountersOfKind),
+        Capability::CandidateSelection,
+        Capability::PlayerDecision,
+        Capability::CounterChangeProposal,
+    ] {
+        assert!(
+            program.required_capabilities.contains(&capability),
+            "{capability:?}"
+        );
+    }
+}
+
+fn named_multi_donor_scope() -> super::bindings::Scope {
+    super::bindings::Scope {
+        resolution: super::bindings::Resolution::Triggered,
+        bindings: super::bindings::Bindings::with_source(),
+        ..Default::default()
+    }
+}
+
+#[test]
+fn named_multi_donor_move_refuses_neighboring_shapes() {
+    let valid = named_multi_donor_operation();
+    assert!(
+        super::operation::lower_operation(
+            &mut super::context::Lowering::default(),
+            &mut named_multi_donor_scope(),
+            &valid,
+        )
+        .is_ok()
+    );
+    let original = serde_json::to_value(valid).unwrap();
+    let mutations = [
+        ("actor", serde_json::json!({"kind":"All"})),
+        ("amount", serde_json::json!("One")),
+        ("kind", serde_json::json!({"PowerToughness":[-1,-1]})),
+        (
+            "to",
+            serde_json::json!({"kind":"One","args":{"kind":"Target","args":{"slot":0,"index":0}}}),
+        ),
+        (
+            "from",
+            serde_json::json!({"kind":"Zone","args":{
+                "scope":{"Shared":"Battlefield"}, "kind":"Permanent",
+                "filter":{"kind":"ControlledBy","args":{"kind":"One","args":{"kind":"AbilityController"}}}
+            }}),
+        ),
+    ];
+    for (field, value) in mutations {
+        let mut changed = original.clone();
+        changed["args"][field] = value;
+        let operation: ir::Operation = serde_json::from_value(changed).unwrap();
+        assert!(
+            super::operation::lower_operation(
+                &mut super::context::Lowering::default(),
+                &mut named_multi_donor_scope(),
+                &operation
+            )
+            .is_err(),
+            "{field}"
+        );
+    }
+}

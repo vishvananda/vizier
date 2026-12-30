@@ -391,6 +391,7 @@ pub(super) fn evaluate(
             | ActionKind::TransferChosenCounters
             | ActionKind::RemoveChosenCounters
             | ActionKind::MoveChosenCounters
+            | ActionKind::MoveChosenCountersOfKind
     ) {
         return counter_move::evaluate(kind, inputs, registers, effects);
     }

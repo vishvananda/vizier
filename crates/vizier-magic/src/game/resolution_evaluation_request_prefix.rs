@@ -758,7 +758,9 @@ fn terminal_operation(family: Family, operation: &Operation) -> bool {
         Family::CounterChoice => matches!(
             operation,
             Operation::ApplyAction {
-                kind: ActionKind::RemoveChosenCounters | ActionKind::MoveChosenCounters,
+                kind: ActionKind::RemoveChosenCounters
+                    | ActionKind::MoveChosenCounters
+                    | ActionKind::MoveChosenCountersOfKind,
                 ..
             }
         ),

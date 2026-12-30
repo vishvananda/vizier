@@ -565,6 +565,7 @@ fn counter_choice() -> EvaluationRequest {
         destination: Some(ObjectId::from_parts(54, 1)),
         minimum: 0,
         maximum: 70,
+        kind: Some(CounterKindId(14)),
         picks: vec![crate::state::CounterNumberPick {
             holder: 0,
             kind: CounterKindId(14),
@@ -1102,6 +1103,36 @@ fn every_bound_evaluation_variant_round_trips() {
     assert_covered("draw observation", OBSERVATIONS, &observations);
     assert_covered("damage remainder", REMAINDERS, &remainders);
     assert_covered("damage interception", INTERCEPTIONS, &interceptions);
+}
+
+#[test]
+fn counter_choice_filter_survives_bound_and_work_round_trips() {
+    for kind in [None, Some(CounterKindId(14))] {
+        let mut evaluation = program_evaluation();
+        let request = evaluation
+            .requests
+            .iter_mut()
+            .find_map(|request| {
+                if let EvaluationRequest::CounterChoice(choice) = request {
+                    Some(choice)
+                } else {
+                    None
+                }
+            })
+            .expect("counter choice");
+        request.kind = kind;
+        assert_eq!(decode_bound(encode_bound(&evaluation)).unwrap(), evaluation);
+        let work = EvaluationWork {
+            object: id(60),
+            evaluation: evaluation.clone(),
+            initial_remaining_work: 40,
+            initial_clash_replenished_work: 0,
+            credit: 3,
+            last_decision_revision: Some(StateRevision(6)),
+            resume_hash: Hash256([7; 32]),
+        };
+        assert_eq!(decode_work(encode_work(&work)).unwrap(), work);
+    }
 }
 
 /// Completed simultaneous damage becomes one batch effect; neither group kind

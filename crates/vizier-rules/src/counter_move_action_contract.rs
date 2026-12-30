@@ -120,6 +120,17 @@ pub(super) const fn chosen_move_contract() -> ActionContract {
     ])
 }
 
+pub(super) const fn chosen_move_of_kind_contract() -> ActionContract {
+    chosen_counters_contract(&[
+        ValueType::Player,
+        ValueType::ObjectSet,
+        ValueType::Target,
+        ValueType::Int,
+        ValueType::Int,
+        ValueType::Int,
+    ])
+}
+
 const fn chosen_counters_contract(inputs: &'static [ValueType]) -> ActionContract {
     ActionContract {
         inputs,
@@ -132,5 +143,39 @@ const fn chosen_counters_contract(inputs: &'static [ValueType]) -> ActionContrac
         suspension: ActionSuspension::TypedContinuation,
         base_work: 2,
         per_item_work: 3,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ActionKind;
+
+    #[test]
+    fn named_kind_move_has_stable_tag_and_choice_contract() {
+        let kind = ActionKind::MoveChosenCountersOfKind;
+        assert_eq!(kind.tag(), 1175);
+        assert_eq!(ActionKind::from_tag(1175), Some(kind));
+        let contract = kind.contract();
+        assert_eq!(
+            contract.inputs,
+            &[
+                ValueType::Player,
+                ValueType::ObjectSet,
+                ValueType::Target,
+                ValueType::Int,
+                ValueType::Int,
+                ValueType::Int,
+            ]
+        );
+        assert_eq!(contract.suspension, ActionSuspension::TypedContinuation);
+        assert_eq!(
+            contract.required_capabilities,
+            chosen_move_contract().required_capabilities
+        );
+        assert_eq!(
+            contract.allowed_program_kinds,
+            chosen_move_contract().allowed_program_kinds
+        );
     }
 }

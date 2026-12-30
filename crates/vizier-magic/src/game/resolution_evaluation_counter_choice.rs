@@ -79,6 +79,7 @@ fn pairs(engine: &MagicEngine, request: &CounterChoiceInstruction) -> Vec<Pair> 
         for (&kind, count) in &state.counters {
             let count = u32::try_from(count.get().max(0)).unwrap_or(u32::MAX);
             if count > 0
+                && request.allows_kind(kind)
                 && crate::game::forbidden_change::can_remove(query, object, kind)
                 && request.destination.is_none_or(|destination| {
                     destination != object
@@ -242,6 +243,7 @@ pub(in crate::game) fn current(
     evaluation: &ProgramEvaluation,
 ) -> Option<(CounterChoiceInstruction, Question)> {
     let mut request = front(evaluation)?.clone();
+    validate_instruction(engine, &request).ok()?;
     let question = advance(engine, &mut request).ok()??;
     Some((request, question))
 }
@@ -251,6 +253,7 @@ pub(super) fn validate(
     cursor: &InFlightAction,
     request: &CounterChoiceInstruction,
 ) -> Result<(), EngineFault> {
+    validate_instruction(engine, request)?;
     let mut expected = request.clone();
     let question = advance(engine, &mut expected)?;
     if expected != *request
@@ -274,6 +277,7 @@ pub(super) fn validate_instruction(
     if request.holders.len() > bound
         || request.picks.len() > bound
         || request.minimum > request.maximum
+        || !request.has_valid_pick_kinds()
         || engine.decision_authority(request.player).is_none()
     {
         return Err(EngineFault::InvalidInFlightCursor);
@@ -290,6 +294,7 @@ pub(super) fn step(
     let Some(EvaluationRequest::CounterChoice(request)) = evaluation.requests.front_mut() else {
         return Err(EngineFault::InvalidInFlightCursor);
     };
+    validate_instruction(view, request)?;
     prune(view, request);
     let question = advance(view, request)?;
     let mut prefix = super::resolution_prefix(view, object);
@@ -364,12 +369,36 @@ pub(in crate::game) fn rebuild(
         return Err(EngineFault::InvalidInFlightCursor);
     };
     prune(engine, request);
-    request.picks = picks.to_vec();
     validate_instruction(engine, request)?;
-    let held = request.picks.len();
-    let mut advanced = request.clone();
-    if advance(engine, &mut advanced)?.is_none() || advanced.picks.len() != held {
+    if picks.len() > usize::from(MAXIMUM_BOUNDED_ITEMS)
+        || picks.iter().any(|pick| !request.allows_kind(pick.kind))
+    {
         return Err(EngineFault::InvalidInFlightChoices);
     }
+    // Recover each automatic pick and answer from the verified action and
+    // current public state. The action itself supplies the kind restriction.
+    loop {
+        let question = advance(engine, request)?;
+        let held = request.picks.len();
+        if held > picks.len() || request.picks.as_slice() != &picks[..held] {
+            return Err(EngineFault::InvalidInFlightChoices);
+        }
+        let Some(question) = question else {
+            return Err(EngineFault::InvalidInFlightChoices);
+        };
+        if held == picks.len() {
+            break;
+        }
+        let pick = picks[held];
+        if !question
+            .options()
+            .contains(&DecisionValue::VoteOption(u16::from(pick.number)))
+            || question.pick(pick.number) != pick
+        {
+            return Err(EngineFault::InvalidInFlightChoices);
+        }
+        request.picks.push(pick);
+    }
+    validate_instruction(engine, request)?;
     Ok(evaluation)
 }

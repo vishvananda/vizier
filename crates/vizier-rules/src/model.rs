@@ -107,7 +107,7 @@ pub use selector::{
     SelectorKind,
 };
 
-pub const IR_VERSION: u16 = 146;
+pub const IR_VERSION: u16 = 147;
 pub const CONTINUATION_VERSION: u16 = 2;
 pub const MAXIMUM_BOUNDED_ITEMS: u16 = 1_024;
 /// Reserved target-spec tag for validating a program's live source object.
@@ -1223,6 +1223,8 @@ tagged_kinds! {
         /// The same choice, and each chosen counter goes to one permanent
         /// (rule 122.5).
         MoveChosenCounters = 1091 => super::counter_move_action_contract::chosen_move_contract(),
+        /// Move chosen counters of one named kind, with the same per-holder choice.
+        MoveChosenCountersOfKind = 1175 => super::counter_move_action_contract::chosen_move_of_kind_contract(),
         SimultaneousSacrifice = 276 => crate::object_selection_contract::simultaneous_sacrifice(),
         RequireSourceAttackAtRandomOpponent = 277 => effect_action_contract::contract(kind),
         InspectedLibraryCardToHand = 278 => ordered_zone_contract(kind),

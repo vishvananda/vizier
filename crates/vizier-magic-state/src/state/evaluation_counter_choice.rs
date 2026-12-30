@@ -23,10 +23,57 @@ pub struct CounterChoiceInstruction {
     pub holders: Vec<ObjectId>,
     /// The permanent that each chosen counter goes to. A removal has none.
     pub destination: Option<ObjectId>,
+    /// The only eligible counter kind, or None to allow any kind.
+    pub kind: Option<CounterKindId>,
     /// The least and the most counters of all picks together.
     pub minimum: u32,
     pub maximum: u32,
     /// The answers so far, and the numbers that were not asked. No counter
     /// changes until the last one.
     pub picks: Vec<CounterNumberPick>,
+}
+
+impl CounterChoiceInstruction {
+    /// Whether a counter kind may be included in this instruction.
+    #[must_use]
+    pub fn allows_kind(&self, kind: CounterKindId) -> bool {
+        self.kind.is_none_or(|allowed| allowed == kind)
+    }
+
+    /// Check the kind of every retained answer before using the instruction.
+    #[must_use]
+    pub fn has_valid_pick_kinds(&self) -> bool {
+        self.picks.iter().all(|pick| self.allows_kind(pick.kind))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{CounterChoiceInstruction, CounterKindId, CounterNumberPick};
+    use vizier_core::PlayerId;
+
+    #[test]
+    fn retained_picks_obey_optional_kind_restriction() {
+        let mut request = CounterChoiceInstruction {
+            player: PlayerId(1),
+            holders: vec![],
+            destination: None,
+            kind: Some(CounterKindId(1)),
+            minimum: 0,
+            maximum: 4,
+            picks: vec![CounterNumberPick {
+                holder: 0,
+                kind: CounterKindId(1),
+                number: 2,
+                more: false,
+            }],
+        };
+        assert!(request.has_valid_pick_kinds());
+        assert!(!request.allows_kind(CounterKindId(2)));
+        request.picks[0].kind = CounterKindId(2);
+        assert!(!request.has_valid_pick_kinds());
+        request.kind = None;
+        assert!(request.allows_kind(CounterKindId(2)));
+        assert!(request.has_valid_pick_kinds());
+    }
 }

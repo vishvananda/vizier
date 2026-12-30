@@ -193,6 +193,10 @@ impl CanonicalEncode for super::EvaluationRequest {
                     hash.u32(u32::from(pick.number));
                     hash.bool(pick.more);
                 }
+                if let Some(kind) = request.kind {
+                    hash.bytes(b"resolution-counter-choice-kind-v1");
+                    hash.u32(kind.0);
+                }
             }
             Self::SimultaneousSacrifice(request) => {
                 hash.bytes(b"resolution-simultaneous-sacrifice-v1");
@@ -1073,5 +1077,44 @@ mod revealed_discard_tests {
         for (index, hash) in hashes.iter().enumerate() {
             assert!(!hashes[..index].contains(hash));
         }
+    }
+}
+
+#[cfg(test)]
+mod counter_choice_kind_tests {
+    use super::super::{CounterChoiceInstruction, CounterKindId, EvaluationRequest};
+    use vizier_core::{CanonicalHasher, PlayerId};
+
+    #[test]
+    fn counter_choice_hash_binds_kind_and_preserves_unrestricted_encoding() {
+        let mut request = CounterChoiceInstruction {
+            player: PlayerId(1),
+            holders: vec![],
+            destination: None,
+            kind: None,
+            minimum: 0,
+            maximum: 4,
+            picks: vec![],
+        };
+        let digest = |request: &CounterChoiceInstruction| {
+            let mut hash = CanonicalHasher::new(b"counter-choice-kind-test");
+            hash.value(&EvaluationRequest::CounterChoice(request.clone()));
+            hash.finish()
+        };
+        let unrestricted = digest(&request);
+        let mut prior = CanonicalHasher::new(b"counter-choice-kind-test");
+        prior.bytes(b"resolution-counter-choice-v1");
+        prior.value(&request.player);
+        super::hash_len(&mut prior, 0);
+        prior.bool(false);
+        prior.u32(0);
+        prior.u32(4);
+        super::hash_len(&mut prior, 0);
+        assert_eq!(unrestricted, prior.finish());
+        request.kind = Some(CounterKindId(1));
+        let first = digest(&request);
+        request.kind = Some(CounterKindId(2));
+        assert_ne!(unrestricted, first);
+        assert_ne!(first, digest(&request));
     }
 }

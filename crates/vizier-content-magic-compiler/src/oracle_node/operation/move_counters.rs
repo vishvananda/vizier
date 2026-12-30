@@ -44,6 +44,12 @@ pub(super) fn move_counters(
     if kind.is_none() && matches!(amount, ir::MovedCounters::AnyNumber) {
         return any_number(lowering, scope, operation, from, to);
     }
+    if kind.is_some()
+        && matches!(amount, ir::MovedCounters::AnyNumber)
+        && !matches!(from, ir::ObjectSet::One(_))
+    {
+        return named_from_others(lowering, scope, operation, from, to, kind.as_ref());
+    }
     if kind.is_none() && !matches!(amount, ir::MovedCounters::All) {
         return chosen_kind(lowering, scope, operation, from, to, amount);
     }
@@ -134,6 +140,87 @@ pub(super) fn move_counters(
         // "Up to one target": no target, no move.
         objects::Objects::Set(set, _) => objects::each_optional(lowering, scope, set, emit),
     }
+}
+
+/// A named kind from other controlled permanents to the source. The engine
+/// asks for a separate number on each holder while enforcing the named kind.
+fn named_from_others(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    from: &ir::ObjectSet,
+    to: &ir::ObjectSet,
+    kind: Option<&oracle_ir::counter::CounterKind>,
+) -> Lowered<()> {
+    let ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind: ir::ObjectKind::Permanent,
+        filter: ir::ObjectFilter::AllOf(parts),
+    } = from
+    else {
+        return Err(gap(
+            lowering,
+            operation,
+            "moving counters from several objects at once",
+        ));
+    };
+    let own_permanents = parts.iter().any(|part| {
+        matches!(
+            part,
+            ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController))
+        )
+    });
+    let other = parts.iter().any(|part| {
+        matches!(part,
+        ir::ObjectFilter::Not(inner) if matches!(inner.as_ref(),
+            ir::ObjectFilter::SameObject(ir::ObjectRef::Source)))
+    });
+    if parts.len() != 2
+        || !own_permanents
+        || !other
+        || !matches!(to, ir::ObjectSet::One(ir::ObjectRef::Source))
+        || !matches!(
+            kind,
+            Some(oracle_ir::counter::CounterKind::PowerToughness(1, 1))
+        )
+    {
+        return Err(gap(
+            lowering,
+            operation,
+            "moving counters from several objects at once",
+        ));
+    }
+    let counter = lowering.field("kind", |lowering| {
+        vocabulary::counter_kind(lowering, kind.expect("checked counter kind"))
+    })?;
+    let objects::Objects::Set(holders, _) = lowering.field("from", |lowering| {
+        objects::lower_objects(lowering, scope, from)
+    })?
+    else {
+        return Err(gap(
+            lowering,
+            operation,
+            "moving counters from several objects at once",
+        ));
+    };
+    let destination = lowering.field("to", |lowering| {
+        objects::lower_object(lowering, scope, &ir::ObjectRef::Source)
+    })?;
+    let destination = objects::as_target(scope, destination);
+    let controller = scope.controller();
+    let least = scope.emitter.constant(0);
+    let most = scope.emitter.constant(i64::from(u32::MAX));
+    let tag = scope.emitter.constant(counter.runtime_tag());
+    scope
+        .keywords
+        .extend(crate::GrantedKeyword::from_counter(counter));
+    apply(
+        scope,
+        ActionKind::MoveChosenCountersOfKind,
+        vec![controller, holders, destination, least, most, tag],
+        vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+    );
+    Ok(())
 }
 
 /// "Move any number of counters from among creatures you control onto that
