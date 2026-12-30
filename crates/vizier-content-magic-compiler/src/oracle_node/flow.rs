@@ -58,6 +58,8 @@ mod card_copy_cast_tests;
 mod conversion_payment;
 #[path = "payment.rs"]
 pub(super) mod payment;
+#[path = "payment_distributed_counters.rs"]
+mod payment_distributed_counters;
 #[path = "payment_targets.rs"]
 pub(super) mod payment_targets;
 
@@ -2197,6 +2199,9 @@ fn payment(
     pair: &Payment<'_>,
     sole: bool,
 ) -> Lowered<()> {
+    if let Some(result) = payment_distributed_counters::lower(lowering, scope, pair, sole) {
+        return result;
+    }
     // Only a payment that the program makes records what it took, so a
     // consequence that names those objects needs that owner.
     if (accepted_payment::guarded_top_mana(pair)

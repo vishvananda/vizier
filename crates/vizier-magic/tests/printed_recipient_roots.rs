@@ -335,3 +335,6 @@ mod phyrexian_dreadnought;
 
 #[path = "printed_recipient_roots/baneful_omen.rs"]
 mod baneful_omen;
+
+#[path = "printed_recipient_roots/galloping_lizrog.rs"]
+mod galloping_lizrog;

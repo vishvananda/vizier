@@ -17,6 +17,7 @@ pub(super) fn evaluate(
         ActionKind::RemoveChosenCounters
             | ActionKind::MoveChosenCounters
             | ActionKind::MoveChosenCountersOfKind
+            | ActionKind::RemoveChosenCountersOfKind
     ) {
         return choose(action, inputs, registers, effects);
     }
@@ -161,6 +162,13 @@ fn choose(
         (ActionKind::RemoveChosenCounters, [player, holders, least, most]) => {
             (player, holders, None, least, most, None)
         }
+        (ActionKind::RemoveChosenCountersOfKind, [player, holders, kind, least, most]) => {
+            let kind = crate::payloads::source_counter_kind_id_from_runtime_tag(int_value(
+                registers, kind.index,
+            )?)
+            .ok_or(EvaluationError::UnsupportedAction(action))?;
+            (player, holders, None, least, most, Some(kind))
+        }
         (ActionKind::MoveChosenCounters, [player, holders, destination, least, most]) => {
             let TargetRef::Object(object) = target_value(registers, destination.index)? else {
                 return Err(invalid);
@@ -262,6 +270,35 @@ mod tests {
             RuntimeValue::Int(CounterKind::PlusOnePlusOne.runtime_tag()),
         );
         (inputs, registers, donor, destination)
+    }
+
+    #[test]
+    fn named_removal_uses_the_fixed_kind_without_a_destination() {
+        let (inputs, mut registers, donor, _) = fixture();
+        let action = ActionKind::RemoveChosenCountersOfKind;
+        let args = [inputs[0], inputs[1], inputs[5], inputs[3], inputs[4]];
+        let mut effects = Vec::new();
+        evaluate(action, &args, &registers, &mut effects).unwrap();
+        let [ProgramEffect::CoreAction(CoreActionEffect::CounterChoice(choice))] =
+            effects.as_slice()
+        else {
+            panic!("expected a counter choice");
+        };
+        assert_eq!(choice.player, PlayerId(0));
+        assert_eq!(choice.holders, vec![donor]);
+        assert_eq!(choice.destination, None);
+        assert_eq!(
+            choice.kind,
+            Some(vizier_magic_state::counter_kind::kind_id(
+                CounterKind::PlusOnePlusOne
+            ))
+        );
+        assert_eq!((choice.minimum, choice.maximum), (0, u32::MAX));
+        effects.clear();
+        assert!(evaluate(action, &args[..4], &registers, &mut effects).is_err());
+        registers.insert(5, RuntimeValue::Int(-1));
+        assert!(evaluate(action, &args, &registers, &mut effects).is_err());
+        assert!(effects.is_empty());
     }
 
     #[test]

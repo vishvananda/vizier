@@ -1329,7 +1329,7 @@ fn removes_read_target(read: &Operation, later: &Operation) -> bool {
 }
 
 /// The actions that a rebuild can pause at after other effects.
-const STAGED_ACTIONS: [ActionKind; 28] = [
+const STAGED_ACTIONS: [ActionKind; 29] = [
     // The controller divides the counters while the object resolves.
     ActionKind::DistributeCountersAtResolution,
     // The controller of the copies chooses their new targets (707.10c).
@@ -1359,6 +1359,7 @@ const STAGED_ACTIONS: [ActionKind; 28] = [
     // One number for each counter kind of each permanent (rule 608.2d).
     ActionKind::RemoveChosenCounters,
     ActionKind::MoveChosenCounters,
+    ActionKind::RemoveChosenCountersOfKind,
     ActionKind::MoveChosenCountersOfKind,
     ActionKind::VentureIntoDungeon,
     ActionKind::OfferPlays,
@@ -2146,6 +2147,7 @@ const fn changes_object_number(operation: &Operation) -> bool {
                 | ActionKind::TransferChosenCounters
                 | ActionKind::RemoveChosenCounters
                 | ActionKind::MoveChosenCounters
+                | ActionKind::RemoveChosenCountersOfKind
                 | ActionKind::MoveChosenCountersOfKind
                 | ActionKind::DuplicateDepartedCounters
                 | ActionKind::GiveAnotherOfEachCounter
@@ -2182,6 +2184,7 @@ fn answers(operation: &Operation, register: Register) -> bool {
                     | ActionKind::BindLibrarySelection
                     | ActionKind::RemoveChosenCounters
                     | ActionKind::MoveChosenCounters
+                    | ActionKind::RemoveChosenCountersOfKind
                     | ActionKind::MoveChosenCountersOfKind,
                 ..
             }

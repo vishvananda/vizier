@@ -760,6 +760,7 @@ fn terminal_operation(family: Family, operation: &Operation) -> bool {
             Operation::ApplyAction {
                 kind: ActionKind::RemoveChosenCounters
                     | ActionKind::MoveChosenCounters
+                    | ActionKind::RemoveChosenCountersOfKind
                     | ActionKind::MoveChosenCountersOfKind,
                 ..
             }

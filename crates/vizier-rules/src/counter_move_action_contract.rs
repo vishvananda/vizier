@@ -131,6 +131,17 @@ pub(super) const fn chosen_move_of_kind_contract() -> ActionContract {
     ])
 }
 
+/// Chooser, eligible holders, counter-kind runtime tag, minimum, maximum.
+pub(super) const fn chosen_removal_of_kind_contract() -> ActionContract {
+    chosen_counters_contract(&[
+        ValueType::Player,
+        ValueType::ObjectSet,
+        ValueType::Int,
+        ValueType::Int,
+        ValueType::Int,
+    ])
+}
+
 const fn chosen_counters_contract(inputs: &'static [ValueType]) -> ActionContract {
     ActionContract {
         inputs,
@@ -176,6 +187,51 @@ mod tests {
         assert_eq!(
             contract.allowed_program_kinds,
             chosen_move_contract().allowed_program_kinds
+        );
+    }
+}
+
+#[cfg(test)]
+mod removal_of_kind_tests {
+    use super::*;
+
+    #[test]
+    fn named_removal_has_a_public_bounded_continuation_contract() {
+        let action = crate::ActionKind::RemoveChosenCountersOfKind;
+        assert_eq!(action.tag(), 1176);
+        assert_eq!(crate::ActionKind::from_tag(1176), Some(action));
+        let contract = action.contract();
+        assert_eq!(
+            contract.inputs,
+            &[
+                ValueType::Player,
+                ValueType::ObjectSet,
+                ValueType::Int,
+                ValueType::Int,
+                ValueType::Int,
+            ]
+        );
+        assert_eq!(contract.suspension, ActionSuspension::TypedContinuation);
+        assert_eq!(contract.visibility, ActionVisibility::Public);
+        assert!(
+            contract
+                .required_capabilities
+                .contains(&Capability::PlayerDecision)
+        );
+        assert!(
+            contract
+                .required_capabilities
+                .contains(&Capability::CounterChangeProposal)
+        );
+        assert!(
+            contract
+                .allowed_program_kinds
+                .contains(&ProgramKind::Resolution)
+        );
+        assert!(
+            contract
+                .allowed_program_kinds
+                .contains(&ProgramKind::TriggerResolution)
         );
     }
 }

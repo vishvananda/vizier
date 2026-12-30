@@ -122,6 +122,7 @@ pub(in crate::game) fn action(value: ActionKind) -> bool {
         | ActionKind::ApplySourcePowerDamageToTarget | ActionKind::ApplyObjectPowerDamageToSelf
         | ActionKind::ApplySourceAmountDamageToTarget | ActionKind::AdjustExistingCounters
         | ActionKind::DistributeCountersAtResolution | ActionKind::RemoveChosenCounters
+        | ActionKind::RemoveChosenCountersOfKind
         | ActionKind::MoveChosenCounters | ActionKind::MoveChosenCountersOfKind | ActionKind::SimultaneousSacrifice
         | ActionKind::RequireSourceAttackAtRandomOpponent | ActionKind::InspectedLibraryCardToHand
         | ActionKind::ExchangeLifeTotals | ActionKind::SampleUncalledCoinsPerObject

@@ -20,6 +20,7 @@ pub(super) const fn uses_evaluator(kind: ActionKind) -> bool {
             | ActionKind::AdjustExistingCounters
             | ActionKind::RemoveChosenCounters
             | ActionKind::MoveChosenCounters
+            | ActionKind::RemoveChosenCountersOfKind
             | ActionKind::MoveChosenCountersOfKind
             | ActionKind::BoundedPlayerDraws
             | ActionKind::SimultaneousSacrifice
