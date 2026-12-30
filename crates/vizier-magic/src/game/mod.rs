@@ -650,6 +650,8 @@ mod node_affinity_tests;
 #[cfg(test)]
 mod node_attachment_tests;
 #[cfg(test)]
+mod node_aven_courier_tests;
+#[cfg(test)]
 mod node_becomes_target_tests;
 #[cfg(test)]
 mod node_binding_tests;

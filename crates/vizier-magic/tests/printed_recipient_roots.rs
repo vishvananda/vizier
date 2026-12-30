@@ -356,3 +356,6 @@ mod takeno_samurai_general;
 
 #[path = "printed_recipient_roots/tizerus_charger.rs"]
 mod tizerus_charger;
+
+#[path = "printed_recipient_roots/aven_courier.rs"]
+mod aven_courier;

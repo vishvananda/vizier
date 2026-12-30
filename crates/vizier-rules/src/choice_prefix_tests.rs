@@ -1055,3 +1055,130 @@ fn announced_counter_distribution_precedes_later_number_reads() {
         counter,
     ])));
 }
+
+/// The first answer is a non-targeting object selection. A later counter-kind
+/// question must retain that exact answer rather than select a donor again.
+#[test]
+fn counter_kind_choice_rebuilds_from_the_selected_donor() {
+    let region = Register::new(6, ValueType::Region);
+    let battlefield = Register::new(7, ValueType::ObjectSet);
+    let controlled = Register::new(8, ValueType::ObjectSet);
+    let candidates = Register::new(9, ValueType::ObjectSet);
+    let chosen = Register::new(10, ValueType::ObjectSet);
+    let donor = Register::new(11, ValueType::Object);
+    let donor_ref = Register::new(12, ValueType::Target);
+    let zero = Register::new(13, ValueType::Int);
+    let options = Register::new(14, ValueType::DecisionOptionSet);
+    let kind = Register::new(15, ValueType::CounterKind);
+    let tag = Register::new(16, ValueType::Int);
+    let existing = Register::new(17, ValueType::Int);
+    let absent = Register::new(18, ValueType::Bool);
+    let bound = crate::MAXIMUM_BOUNDED_ITEMS;
+    let program = program(vec![
+        validate(),
+        Operation::ResolveRegion {
+            out: region,
+            kind: crate::RegionKind::Battlefield,
+            owner: None,
+        },
+        Operation::Select {
+            out: battlefield,
+            selector: SelectorKind::ObjectsInRegion,
+            inputs: vec![region],
+            maximum: bound,
+        },
+        Operation::Select {
+            out: controlled,
+            selector: SelectorKind::ObjectsInSetControlledByPlayer,
+            inputs: vec![battlefield, PLAYER],
+            maximum: bound,
+        },
+        Operation::SelectMatching {
+            out: candidates,
+            objects: controlled,
+            predicate: crate::ObjectPredicate::HasCounter,
+            inputs: Vec::new(),
+            maximum: bound,
+        },
+        number(COUNT, 1),
+        Operation::ApplyAction {
+            kind: ActionKind::ObjectSelection,
+            inputs: vec![PLAYER, candidates, COUNT],
+            continuation_slot: Some(0),
+            item_bound: bound,
+        },
+        Operation::LoadCapture {
+            out: chosen,
+            capture_tag: crate::SELECTED_OBJECTS_CAPTURE,
+        },
+        read(donor, QueryKind::SoleObject, chosen),
+        Operation::AsTarget {
+            out: donor_ref,
+            input: donor,
+        },
+        number(zero, 0),
+        Operation::Select {
+            out: options,
+            selector: SelectorKind::CounterKindsToRemove,
+            inputs: vec![donor_ref, COUNT, zero],
+            maximum: bound,
+        },
+        Operation::Choose {
+            out: kind,
+            player: PLAYER,
+            options,
+            kind: DecisionKind::CounterKind,
+            continuation_slot: 1,
+            maximum: 1,
+        },
+        read(tag, QueryKind::CounterKindTag, kind),
+        Operation::Query {
+            out: existing,
+            kind: QueryKind::ObjectCounterCount,
+            inputs: vec![TARGET, tag],
+        },
+        Operation::CompareInt {
+            out: absent,
+            left: existing,
+            right: zero,
+            comparison: crate::IntegerComparison::Equal,
+        },
+        Operation::If {
+            condition: absent,
+            then_operations: vec![Operation::ProposeEvent {
+                kind: ProposalKind::CounterChange,
+                inputs: vec![TARGET, tag, COUNT],
+            }],
+            else_operations: Vec::new(),
+        },
+        Operation::Return,
+    ]);
+
+    assert_eq!(
+        waiting_positions(&program),
+        Some(vec![ChoicePosition::root(6), ChoicePosition::root(12)])
+    );
+    assert!(staged_sequence(&program));
+    let staged = staged_choice(&program, &ChoicePosition::root(12)).unwrap();
+    assert_eq!(
+        staged.selections,
+        [StagedSelection {
+            register: chosen,
+            capture: crate::SELECTED_OBJECTS_CAPTURE,
+        }]
+    );
+    assert!(staged.targets.contains(&TARGET.index));
+    assert!(staged.replay[0].contains(&8));
+    assert!(staged.replay[0].contains(&9));
+    assert!(staged.replay[0].contains(&11));
+    assert!(!staged.replay[0].contains(&4));
+    assert!(!staged.replay[0].contains(&6));
+
+    // A multi-value scalar answer cannot use this single-answer rebuild.
+    let mut invalid = program.clone();
+    let Operation::Choose { maximum, .. } = &mut invalid.operations[12] else {
+        panic!("expected counter-kind choice");
+    };
+    *maximum = 2;
+    assert!(!staged_sequence(&invalid));
+}

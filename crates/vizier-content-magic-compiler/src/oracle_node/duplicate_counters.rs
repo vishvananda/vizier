@@ -6,13 +6,14 @@
 
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    ActionKind, Capability, MAXIMUM_BOUNDED_ITEMS, Operation, ProposalKind, QueryKind, ValueType,
+    ActionKind, Capability, IntegerComparison, MAXIMUM_BOUNDED_ITEMS, ObjectPredicate, Operation,
+    ProposalKind, QueryKind, ValueType,
 };
 
-use super::super::bindings::Scope;
+use super::super::bindings::{Extent, Scope};
 use super::super::context::{Lowered, Lowering, NodeCapability, Refused};
 use super::super::operation::{apply, choose_kind, propose, smaller_number};
-use super::super::{object_refs, objects, vocabulary};
+use super::super::{choose, object_refs, objects, vocabulary};
 
 /// How many counters of the named kind each recipient gets.
 #[derive(Clone, Copy)]
@@ -49,7 +50,10 @@ pub(in crate::oracle_node) fn lower(
         }
         (None, ir::CounterCopies::UpToOne) => Err("choosing which kind of counter to copy"),
         (Some(_), ir::CounterCopies::UpToOne) => Err("an optional copied counter"),
-        (_, ir::CounterCopies::OneMissing) => {
+        (None, ir::CounterCopies::OneMissing) => {
+            return one_missing(lowering, scope, operation, from, to);
+        }
+        (Some(_), ir::CounterCopies::OneMissing) => {
             Err("choosing a counter of a kind that the recipient lacks")
         }
         (_, ir::CounterCopies::OneOfEachKindDistributed) => {
@@ -143,6 +147,128 @@ fn another_of_chosen(
         Capability::CounterChangeProposal,
         &[recipient, tag, delta],
     );
+    Ok(())
+}
+
+/// Choose a counter from a controlled permanent, then add it only when the
+/// announced permanent does not already have that kind. The donor is not a
+/// target, and the recipient can also be the donor.
+fn one_missing(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    from: &ir::CounterSource,
+    to: &ir::Recipients,
+) -> Lowered<()> {
+    let missing = "choosing a counter of a kind that the recipient lacks";
+    let ir::CounterSource::On(ir::Recipients::Objects(
+        donor_set @ ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            kind: ir::ObjectKind::Permanent,
+            filter:
+                ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController)),
+        },
+    )) = from
+    else {
+        return Err(gap(lowering, operation, missing));
+    };
+    let ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::Target {
+        slot: ir::TargetSlot(0),
+        index: 0,
+    })) = to
+    else {
+        return Err(gap(lowering, operation, missing));
+    };
+    let target = scope
+        .bindings
+        .target(0, 0)
+        .filter(|target| target.permanent && target.register.value_type == ValueType::Target)
+        .filter(|_| scope.loop_player.is_none() && !scope.paying_cost)
+        .ok_or_else(|| gap(lowering, operation, missing))?;
+    if scope.emitter.changes_counters() {
+        scope.counts_after_change = true;
+    }
+    let objects::Objects::Set(domain, bound) = lowering.field("from", |lowering| {
+        objects::lower_objects(lowering, scope, donor_set)
+    })?
+    else {
+        return Err(gap(lowering, operation, missing));
+    };
+    let eligible = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.require(Capability::CandidateSelection);
+    scope.emitter.push(Operation::SelectMatching {
+        out: eligible,
+        objects: domain,
+        predicate: ObjectPredicate::CounterCount {
+            kind: None,
+            comparison: IntegerComparison::GreaterThanOrEqual,
+            value: 1,
+        },
+        inputs: Vec::new(),
+        maximum: bound,
+    });
+    let size = scope.emitter.register(ValueType::Int);
+    let zero = scope.emitter.constant(0);
+    let present = scope.emitter.register(ValueType::Bool);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::Query {
+        out: size,
+        kind: QueryKind::ObjectSetSize,
+        inputs: vec![eligible],
+    });
+    scope.emitter.push(Operation::CompareInt {
+        out: present,
+        comparison: IntegerComparison::GreaterThan,
+        left: size,
+        right: zero,
+    });
+    let chooser = scope.controller();
+    let extent = std::mem::replace(&mut scope.extent, Extent::Branch);
+    scope.emitter.open_block();
+    let chosen = choose::select(scope, chooser, eligible, 1, true);
+    let donor = scope.emitter.register(ValueType::Object);
+    scope.emitter.push(Operation::Query {
+        out: donor,
+        kind: QueryKind::SoleObject,
+        inputs: vec![chosen],
+    });
+    let donor = objects::as_target(scope, donor);
+    let one = scope.emitter.constant(1);
+    let place = scope.emitter.constant(0);
+    let tag = choose_kind(scope, donor, one, place);
+    let count = scope.emitter.register(ValueType::Int);
+    scope.emitter.push(Operation::Query {
+        out: count,
+        kind: QueryKind::ObjectCounterCount,
+        inputs: vec![target.register, tag],
+    });
+    let absent = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::CompareInt {
+        out: absent,
+        comparison: IntegerComparison::Equal,
+        left: count,
+        right: zero,
+    });
+    scope.emitter.open_block();
+    propose(
+        scope,
+        ProposalKind::CounterChange,
+        Capability::CounterChangeProposal,
+        &[target.register, tag, one],
+    );
+    let change = scope.emitter.close_block();
+    scope.emitter.push(Operation::If {
+        condition: absent,
+        then_operations: change,
+        else_operations: Vec::new(),
+    });
+    let choice = scope.emitter.close_block();
+    scope.extent = extent;
+    scope.emitter.push(Operation::If {
+        condition: present,
+        then_operations: choice,
+        else_operations: Vec::new(),
+    });
     Ok(())
 }
 
@@ -315,4 +441,251 @@ pub(in crate::oracle_node) fn put_retained(
         vec![donor, recipient],
         MAXIMUM_BOUNDED_ITEMS,
     );
+}
+
+#[cfg(test)]
+mod one_missing_tests {
+    use super::*;
+    use crate::oracle_node::bindings::{Bindings, Resolution};
+    use serde_json::{Value, json};
+    use vizier_rules::{DecisionKind, ProgramKind, SelectorKind};
+
+    fn shape() -> Value {
+        json!({"kind":"DuplicateCounters","args":{
+            "from":{"On":{"kind":"Objects","args":{"kind":"Zone","args":{
+                "scope":{"Shared":"Battlefield"},"kind":"Permanent",
+                "filter":{"kind":"ControlledBy","args":{"kind":"One","args":{"kind":"AbilityController"}}}
+            }}}},
+            "to":{"kind":"Objects","args":{"kind":"One","args":{"kind":"Target","args":{"slot":0,"index":0}}}},
+            "copies":"OneMissing","kind":null
+        }})
+    }
+
+    fn scope(permanent: bool) -> Scope {
+        let mut scope = Scope {
+            resolution: Resolution::Triggered,
+            bindings: Bindings::with_source(),
+            ..Scope::default()
+        };
+        let target = scope.emitter.target(ValueType::Target);
+        scope.bindings.bind_target(0, 0, target, permanent);
+        scope.emitter.require(Capability::TargetValidation);
+        scope.emitter.push(Operation::ValidateTarget {
+            target,
+            target_spec: 0,
+        });
+        scope
+    }
+
+    fn lower_value(value: Value, scope: &mut Scope) -> Lowered<()> {
+        let op = serde_json::from_value(value).expect("typed duplicate operation");
+        lower(&mut Lowering::default(), scope, &op)
+    }
+
+    #[test]
+    fn chooses_donor_and_kind_before_testing_recipient() {
+        let mut scope = scope(true);
+        let recipient = scope.bindings.target(0, 0).unwrap().register;
+        lower_value(shape(), &mut scope).unwrap();
+        let program = scope.emitter.finish(ProgramKind::TriggerResolution);
+        let positions = vizier_rules::choice_prefix::waiting_positions(&program).unwrap();
+        assert_eq!(positions.len(), 2);
+        assert!(vizier_rules::choice_prefix::staged_sequence(&program));
+        let staged = vizier_rules::choice_prefix::staged_choice(&program, &positions[1]).unwrap();
+        assert_eq!(staged.selections.len(), 1);
+        assert_eq!(
+            staged.selections[0].capture,
+            vizier_rules::SELECTED_OBJECTS_CAPTURE
+        );
+        assert!(staged.targets.contains(&recipient.index));
+        let operations = &program.operations;
+        let eligible = operations
+            .iter()
+            .find_map(|op| {
+                let Operation::SelectMatching {
+                    out,
+                    predicate:
+                        ObjectPredicate::CounterCount {
+                            kind: None,
+                            comparison: IntegerComparison::GreaterThanOrEqual,
+                            value: 1,
+                        },
+                    ..
+                } = op
+                else {
+                    return None;
+                };
+                Some(*out)
+            })
+            .expect("positive counter domain");
+        let (size, zero, present) = operations
+            .iter()
+            .find_map(|op| {
+                let Operation::Query {
+                    out,
+                    kind: QueryKind::ObjectSetSize,
+                    inputs,
+                } = op
+                else {
+                    return None;
+                };
+                (inputs.as_slice() == [eligible]).then_some(*out)
+            })
+            .and_then(|size| {
+                operations.iter().find_map(|op| {
+                    let Operation::CompareInt {
+                        out,
+                        comparison: IntegerComparison::GreaterThan,
+                        left,
+                        right,
+                    } = op
+                    else {
+                        return None;
+                    };
+                    (*left == size).then_some((size, *right, *out))
+                })
+            })
+            .expect("nonempty donor guard");
+        assert!(operations.iter().any(|op| matches!(op,
+            Operation::ConstInt { out, value: 0 } if *out == zero)));
+        let _ = size;
+        let choices = operations
+            .iter()
+            .find_map(|op| {
+                let Operation::If {
+                    condition,
+                    then_operations,
+                    else_operations,
+                } = op
+                else {
+                    return None;
+                };
+                (*condition == present && else_operations.is_empty()).then_some(then_operations)
+            })
+            .expect("choices only with a donor");
+        let selection = choices
+            .iter()
+            .position(|op| {
+                matches!(op,
+            Operation::ApplyAction { kind: ActionKind::ObjectSelection, inputs, .. }
+                if inputs.len() == 3 && inputs.get(1) == Some(&eligible))
+            })
+            .unwrap();
+        let Operation::ApplyAction { inputs, .. } = &choices[selection] else {
+            unreachable!();
+        };
+        let chooser = inputs[0];
+        let selected_count = inputs[2];
+        assert!(choices.iter().any(|op| matches!(op,
+            Operation::ConstInt { out, value: 1 } if *out == selected_count)));
+        let donor = choices
+            .iter()
+            .find_map(|op| {
+                let Operation::Query {
+                    out,
+                    kind: QueryKind::SoleObject,
+                    ..
+                } = op
+                else {
+                    return None;
+                };
+                Some(*out)
+            })
+            .unwrap();
+        let donor_target = choices
+            .iter()
+            .find_map(|op| {
+                let Operation::AsTarget { out, input } = op else {
+                    return None;
+                };
+                (*input == donor).then_some(*out)
+            })
+            .unwrap();
+        let kind_select = choices
+            .iter()
+            .position(|op| {
+                matches!(op,
+            Operation::Select { selector: SelectorKind::CounterKindsToRemove, inputs, .. }
+                if inputs.first() == Some(&donor_target))
+            })
+            .unwrap();
+        let kind_choice = choices
+            .iter()
+            .position(|op| {
+                matches!(
+                    op,
+                    Operation::Choose {
+                        player,
+                        kind: DecisionKind::CounterKind,
+                        ..
+                    } if *player == chooser
+                )
+            })
+            .unwrap();
+        let (count_index, tag, count) = choices
+            .iter()
+            .enumerate()
+            .find_map(|(index, op)| {
+                let Operation::Query {
+                    out,
+                    kind: QueryKind::ObjectCounterCount,
+                    inputs,
+                } = op
+                else {
+                    return None;
+                };
+                let [target, tag] = inputs.as_slice() else {
+                    return None;
+                };
+                (*target == recipient).then_some((index, *tag, *out))
+            })
+            .unwrap();
+        assert!(selection < kind_select && kind_select < kind_choice && kind_choice < count_index);
+        assert!(choices.iter().any(|op| matches!(op,
+            Operation::Query { out, kind: QueryKind::CounterKindTag, .. } if *out == tag)));
+        let absent = choices
+            .iter()
+            .find_map(|op| {
+                let Operation::CompareInt {
+                    out,
+                    comparison: IntegerComparison::Equal,
+                    left,
+                    right,
+                } = op
+                else {
+                    return None;
+                };
+                (*left == count && *right == zero).then_some(*out)
+            })
+            .unwrap();
+        assert!(choices.iter().any(|op| matches!(op,
+            Operation::If { condition, then_operations, else_operations }
+                if *condition == absent && else_operations.is_empty() && then_operations.iter().any(|op|
+                    matches!(op, Operation::ProposeEvent { kind: ProposalKind::CounterChange, inputs }
+                        if inputs.first() == Some(&recipient) && inputs.get(1) == Some(&tag))))));
+    }
+
+    #[test]
+    fn refuses_other_donors_recipients_and_kinds() {
+        let mut wrong_control = shape();
+        wrong_control["args"]["from"]["On"]["args"]["args"]["filter"] = json!({"kind":"Any"});
+        let mut wrong_zone = shape();
+        wrong_zone["args"]["from"]["On"]["args"]["args"]["scope"] = json!({"Shared":"Graveyard"});
+        let mut wrong_target = shape();
+        wrong_target["args"]["to"]["args"]["args"]["args"]["slot"] = json!(1);
+        for value in [wrong_control, wrong_zone, wrong_target] {
+            assert!(lower_value(value, &mut scope(true)).is_err());
+        }
+        assert!(lower_value(shape(), &mut scope(false)).is_err());
+        assert!(lower_value(shape(), &mut Scope::default()).is_err());
+        let mut named: ir::Operation = serde_json::from_value(shape()).unwrap();
+        if let ir::Operation::DuplicateCounters { kind, .. } = &mut named {
+            *kind = Some(oracle_ir::counter::CounterKind::Named(
+                oracle_ir::counter::CounterName::QuestCounter,
+            ));
+        } else {
+            panic!("expected duplicate counters");
+        }
+        assert!(lower(&mut Lowering::default(), &mut scope(true), &named).is_err());
+    }
 }
