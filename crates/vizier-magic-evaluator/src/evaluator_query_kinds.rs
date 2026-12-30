@@ -62,6 +62,7 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::ControlledSnowLandCount
             | QueryKind::ControlledCreatureDistinctPowerCount
             | QueryKind::ControlledCreaturesPowerAtLeastCount
+            | QueryKind::DistinctManaCosts
             | QueryKind::ObjectSetManaSymbols
             | QueryKind::ControllerDevotion
             | QueryKind::ControlledPermanentCount

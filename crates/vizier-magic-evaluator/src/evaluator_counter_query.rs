@@ -59,6 +59,13 @@ pub(super) fn evaluate(
         (QueryKind::ControlledCreatureDistinctPowerCount, [player]) => {
             queries.controlled_creature_distinct_power_count(player_value(registers, player.index)?)
         }
+        (QueryKind::DistinctManaCosts, [objects]) => {
+            let objects = super::object_set_value(registers, objects.index)?;
+            if objects.len() > vizier_rules::MAXIMUM_BOUNDED_ITEMS as usize {
+                return Err(EvaluationError::MissingStateQuery(kind));
+            }
+            queries.distinct_mana_costs(objects)
+        }
         (QueryKind::ObjectSetManaSymbols, [objects, color]) => {
             let color = u8::try_from(int_value(registers, color.index)?)
                 .ok()

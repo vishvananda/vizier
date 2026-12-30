@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M20.embodiment-of-agonies-same-cost-different-names";
+case = "Different card names with the same cost count once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Embodiment of Agonies"];
+covers = ["614.1c", "122.1", "704.5f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {  };
+  card oracle "9d6686a0-1648-42f6-a606-16d2a84138a7" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+}

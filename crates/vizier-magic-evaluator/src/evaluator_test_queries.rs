@@ -327,6 +327,10 @@ thread_local! {
 }
 
 impl RuntimeQueries for FixedStateQueries {
+    fn distinct_mana_costs(&self, objects: &[ObjectReference]) -> Option<i64> {
+        (objects.len() != 1).then_some(i64::try_from(objects.len()).ok()?)
+    }
+
     fn resolve_card_name(
         &self,
         hash: vizier_core::Hash256,
@@ -508,4 +512,29 @@ fn name_predicate_binds_once_and_reads_each_live_candidate_once() {
         );
         assert_eq!(NAME_READS.get(), (2, size));
     }
+}
+
+#[test]
+fn distinct_mana_cost_query_delegates_and_refuses_missing_state() {
+    use crate::{EvaluationError, RegisterFile, RuntimeValue, counter_query, int_value};
+    use vizier_rules::{QueryKind, Register, ValueType};
+    let objects = Register::new(0, ValueType::ObjectSet);
+    let out = Register::new(1, ValueType::Int);
+    let kind = QueryKind::DistinctManaCosts;
+    let object = ObjectReference::Live(ObjectId::from_parts(1, 1));
+    let mut registers = RegisterFile::new(2);
+    registers.insert(
+        0,
+        RuntimeValue::ObjectSet(vec![object.clone(), object.clone()]),
+    );
+    assert_eq!(
+        counter_query::evaluate(&FixedStateQueries, out, kind, &[objects], &mut registers),
+        Ok(true)
+    );
+    assert_eq!(int_value(&registers, out.index), Ok(2));
+    registers.insert(0, RuntimeValue::ObjectSet(vec![object]));
+    assert_eq!(
+        counter_query::evaluate(&FixedStateQueries, out, kind, &[objects], &mut registers),
+        Err(EvaluationError::MissingStateQuery(kind))
+    );
 }

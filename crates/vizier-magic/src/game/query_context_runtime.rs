@@ -1865,6 +1865,9 @@ impl RuntimeQueries for RulesQuery<'_> {
         let current = self.as_it_last_was(object)?;
         crate::game::damage_toxic::object_toxic_value(self, current.as_ref())
     }
+    fn distinct_mana_costs(&self, objects: &[ObjectReference]) -> Option<i64> {
+        self.distinct_reference_mana_costs(objects)
+    }
     fn object_mana_value(&self, object: &ObjectReference) -> Option<i64> {
         self.object_reference_mana_value(self.as_it_last_was(object)?.as_ref())
             .map(crate::state::GameInt::get)

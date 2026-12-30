@@ -99,6 +99,69 @@ impl RulesQuery<'_> {
             .is_some_and(|cost| self.pack.cost_contains_x(cost))
     }
 
+    /// Count distinct actual costs, comparing their symbols as multisets.
+    /// An object without a mana cost contributes no cost; {0} does.
+    pub(super) fn distinct_reference_mana_costs(&self, objects: &[ObjectReference]) -> Option<i64> {
+        use vizier_content_magic::ManaSymbol;
+
+        let catalog = self.pack.catalog();
+        let mut distinct = std::collections::BTreeSet::new();
+        for reference in objects {
+            let current = self.as_it_last_was(reference)?;
+            let reference = current.as_ref();
+            let object = self.reference_object(reference)?;
+            let card = object.representation.card_like()?;
+            let mut symbols = Vec::new();
+            if matches!(object.role, ObjectRole::ZoneCard)
+                && card.copy.is_none()
+                && let Some(halves) = card
+                    .card_definition()
+                    .and_then(|definition| self.pack.split_halves(definition))
+            {
+                for face in halves {
+                    let cost = catalog.face(face)?.mana_cost;
+                    symbols.extend(catalog.cost(cost)?.symbols.iter().cloned());
+                }
+            } else if let Some(cost) = self.object_reference_mana_cost(reference) {
+                symbols.extend(catalog.cost(cost)?.symbols.iter().cloned());
+            }
+            if symbols.is_empty() {
+                continue;
+            }
+            // The symbol variant and every operand form the key; no digest
+            // or mana-value reduction can merge unequal costs.
+            let mut key: Vec<_> = symbols
+                .iter()
+                .map(|symbol| match symbol {
+                    ManaSymbol::Generic(n) => (0, *n, None, None),
+                    ManaSymbol::Kind(kind) => (1, 0, Some(*kind), None),
+                    ManaSymbol::Variable => (2, 0, None, None),
+                    ManaSymbol::Snow => (3, 0, None, None),
+                    ManaSymbol::Hybrid(a, b) => (4, 0, Some((*a).min(*b)), Some((*a).max(*b))),
+                    ManaSymbol::Phyrexian(kind) => (5, 0, Some(*kind), None),
+                    ManaSymbol::GenericHybrid(n, kind) => (6, u32::from(*n), Some(*kind), None),
+                    ManaSymbol::PhyrexianHybrid(a, b) => {
+                        (7, 0, Some((*a).min(*b)), Some((*a).max(*b)))
+                    }
+                })
+                .collect();
+            // Split card generic costs combine into one generic amount.
+            let mut generic = None::<u64>;
+            for entry in &key {
+                if entry.0 == 0 {
+                    generic = Some(generic.unwrap_or(0).checked_add(u64::from(entry.1))?);
+                }
+            }
+            key.retain(|entry| entry.0 != 0);
+            key.sort_unstable();
+            if generic == Some(0) && !key.is_empty() {
+                generic = None;
+            }
+            distinct.insert((generic, key));
+        }
+        i64::try_from(distinct.len()).ok()
+    }
+
     /// Whether a printed symbol of the mana cost satisfies `test`. A split
     /// card outside the stack has the symbols of both halves.
     pub(super) fn object_mana_cost_has(
@@ -280,6 +343,69 @@ mod payable_face_tests {
     use crate::state::{Color, ManaRequirement, ZoneKind};
     use vizier_content_magic::{ActivationManaCost, ManaKind, ManaSymbol};
     use vizier_core::{MatchId, PlayerId};
+
+    #[test]
+    fn distinct_costs_compare_symbols_and_ignore_absent_cost() {
+        let ids = [
+            "00000000-0000-4000-8000-00000000a201",
+            "00000000-0000-4000-8000-00000000a202",
+            "00000000-0000-4000-8000-00000000a203",
+            "00000000-0000-4000-8000-00000000a204",
+            "00000000-0000-4000-8000-00000000a205",
+            "00000000-0000-4000-8000-00000000a206",
+        ];
+        let costs = ["{2}{B}", "{B}{2}", "{1}{B}{B}", "{0}", "", "{X}{B}"];
+        let cards = ids
+            .iter()
+            .zip(costs)
+            .enumerate()
+            .map(|(i, (id, cost))| {
+                serde_json::json!({"oracle_id":id,"name":format!("Cost Test {i}"),
+                "layout":"normal","mana_cost":cost,"type_line":"Creature — Demon",
+                "oracle_text":"","power":"1","toughness":"1"})
+                .to_string()
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        let engine =
+            engine_with_card_source_and_opening(MatchId([165; 16]), &cards, &ids, &ids, ids.len());
+        let refs: Vec<_> = ids
+            .iter()
+            .map(|id| {
+                ObjectReference::Live(object_in(&engine, Some(PlayerId(1)), ZoneKind::Hand, id))
+            })
+            .collect();
+        let query = engine.rules_query();
+        assert_eq!(query.distinct_reference_mana_costs(&refs), Some(4));
+        assert_eq!(query.distinct_reference_mana_costs(&refs[..2]), Some(1));
+        assert_eq!(query.distinct_reference_mana_costs(&refs[3..5]), Some(1));
+        assert_eq!(query.distinct_reference_mana_costs(&[]), Some(0));
+    }
+
+    #[test]
+    fn split_cost_combines_generic_symbols() {
+        const SPLIT: &str = "00000000-0000-4000-8000-00000000a211";
+        const WHOLE: &str = "00000000-0000-4000-8000-00000000a212";
+        let cards = [
+            serde_json::json!({"oracle_id":SPLIT,"name":"Split A // Split B","layout":"split",
+                "card_faces":[{"name":"Split A","mana_cost":"{1}{U}","type_line":"Instant","oracle_text":"Draw a card."},
+                    {"name":"Split B","mana_cost":"{1}{R}","type_line":"Sorcery","oracle_text":"You gain 2 life."}]}),
+            serde_json::json!({"oracle_id":WHOLE,"name":"Combined Cost","layout":"normal",
+                "mana_cost":"{2}{U}{R}","type_line":"Creature — Demon","oracle_text":"","power":"1","toughness":"1"}),
+        ].map(|card| card.to_string()).join("\n");
+        let ids = [SPLIT, WHOLE];
+        let engine = engine_with_card_source_and_opening(MatchId([166; 16]), &cards, &ids, &ids, 2);
+        let refs: Vec<_> = ids
+            .iter()
+            .map(|id| {
+                ObjectReference::Live(object_in(&engine, Some(PlayerId(1)), ZoneKind::Hand, id))
+            })
+            .collect();
+        assert_eq!(
+            engine.rules_query().distinct_reference_mana_costs(&refs),
+            Some(1)
+        );
+    }
 
     #[test]
     fn printed_zero_cost_is_payable_but_absent_cost_is_not() {

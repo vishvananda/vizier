@@ -41,7 +41,9 @@ impl ProgramQuery for QueryKind {
             capability,
             maximum_additional_work: if matches!(
                 self,
-                QueryKind::MeldCandidates | QueryKind::PlayerGroupExtreme
+                QueryKind::MeldCandidates
+                    | QueryKind::PlayerGroupExtreme
+                    | QueryKind::DistinctManaCosts
             ) {
                 u64::from(crate::MAXIMUM_BOUNDED_ITEMS) * 4
             } else {
@@ -118,6 +120,7 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
             state_query(&[ValueType::Object, ValueType::Int], ValueType::Int)
         }
         QueryKind::ObjectSetManaSymbols => mana_symbols::signature(),
+        QueryKind::DistinctManaCosts => state_query(&[ValueType::ObjectSet], ValueType::Int),
         QueryKind::ObjectOtherBattlefieldSubtypeCount
         | QueryKind::ObjectOtherControlledSubtypeCount => subtype_count_signature(),
         QueryKind::ObjectStoredInteger => state_query(

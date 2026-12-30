@@ -341,3 +341,6 @@ mod galloping_lizrog;
 
 #[path = "printed_recipient_roots/paragon_of_modernity.rs"]
 mod paragon_of_modernity;
+
+#[path = "printed_recipient_roots/embodiment_of_agonies.rs"]
+mod embodiment_of_agonies;

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M20.embodiment-of-agonies-same-value-different-cost";
+case = "Two black costs with mana value three count separately";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Embodiment of Agonies"];
+covers = ["614.1c", "122.1", "704.5f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {  };
+  card oracle "9d6686a0-1648-42f6-a606-16d2a84138a7" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = graveyard; }
+  card oracle "acdbaa99-18c9-4aa1-8797-69837ca7d8f5" as $regisaur { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+}

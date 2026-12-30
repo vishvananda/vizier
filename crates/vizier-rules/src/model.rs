@@ -606,6 +606,8 @@ tagged_kinds! {
         /// The excess damage dealt to this object this turn (rule 120.10),
         /// read by its last known object after it left.
         ObjectExcessDamageThisTurn = 133,
+        /// Number of different mana costs among the objects in a bounded set.
+        DistinctManaCosts = 126,
     }
 }
 
@@ -1228,7 +1230,7 @@ tagged_kinds! {
         /// Move chosen counters of one named kind, with the same per-holder choice.
         MoveChosenCountersOfKind = 1175 => super::counter_move_action_contract::chosen_move_of_kind_contract(),
         /// Choose a bounded total of one named kind to remove from holders.
-        /// The committed removal contributes to PERFORMED_COUNTERS_TAKEN_CAPTURE.
+        /// The committed removal contributes to `PERFORMED_COUNTERS_TAKEN_CAPTURE`.
         RemoveChosenCountersOfKind = 1176 => super::counter_move_action_contract::chosen_removal_of_kind_contract(),
         SimultaneousSacrifice = 276 => crate::object_selection_contract::simultaneous_sacrifice(),
         RequireSourceAttackAtRandomOpponent = 277 => effect_action_contract::contract(kind),

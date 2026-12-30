@@ -2924,3 +2924,54 @@ fn source_combat_prevention_pump_does_not_admit_other_compositions() {
         assert!(result.is_err(), "unexpected admission: {text}");
     }
 }
+
+#[test]
+fn entry_distinct_nonland_graveyard_mana_costs() {
+    use crate::oracle_node::CompilePath;
+    use vizier_rules::{Operation, QueryKind, ValueType};
+    let ruleset = crate::default_ruleset().unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let source = probe(
+        "Creature — Demon",
+        "Flying, deathtouch\nThis creature enters with a +1/+1 counter on it for each different mana cost among nonland cards in your graveyard. (For example, {2}{B} and {1}{B}{B} are different mana costs.)",
+    );
+    let (path, node) = compiler.compile_with_path(&source, &ruleset);
+    assert_eq!(path, CompilePath::Node);
+    let node = node.unwrap();
+    let program = &node
+        .abilities
+        .iter()
+        .find(|ability| {
+            ability.program.operations.iter().any(|op| {
+                matches!(
+                    op,
+                    Operation::Query {
+                        kind: QueryKind::DistinctManaCosts,
+                        ..
+                    }
+                )
+            })
+        })
+        .unwrap()
+        .program;
+    let mut count = 0;
+    for op in &program.operations {
+        if let Operation::Query {
+            kind: QueryKind::DistinctManaCosts,
+            out,
+            inputs,
+        } = op
+        {
+            count += 1;
+            assert_eq!(out.value_type, ValueType::Int);
+            assert_eq!(inputs.len(), 1);
+            assert_eq!(inputs[0].value_type, ValueType::ObjectSet);
+            assert!(program.operations.iter().any(|action| matches!(action,
+                Operation::ApplyAction { inputs, .. } if inputs.last() == Some(out))));
+        }
+    }
+    assert_eq!(count, 1);
+    let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&node)).unwrap();
+    let catalog = crate::build_catalog(vec![node], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+}

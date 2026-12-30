@@ -564,6 +564,7 @@ fn query_and_proposal_tags_remain_stable() {
         (QueryKind::ObjectTimesMutated, 167),
         (QueryKind::ObjectAsTarget, 132),
         (QueryKind::ObjectExcessDamageThisTurn, 133),
+        (QueryKind::DistinctManaCosts, 126),
     ];
     assert_eq!(QueryKind::ALL.as_slice(), queries.map(|(kind, _)| kind));
     for (kind, tag) in queries {
@@ -966,4 +967,20 @@ fn graveyard_name_cost_reduction_has_its_own_typed_restriction() {
         inputs: vec![boolean],
     };
     assert!(crate::verify(&wrong_type, &registry).is_err());
+}
+
+#[test]
+fn distinct_mana_cost_query_contract() {
+    use crate::{Capability, MAXIMUM_BOUNDED_ITEMS, ProgramQuery, ValueType};
+    let contract = QueryKind::DistinctManaCosts.contract();
+    assert_eq!(contract.inputs, &[ValueType::ObjectSet]);
+    assert_eq!(contract.output, ValueType::Int);
+    assert_eq!(contract.capability, Some(Capability::StateQuery));
+    assert_eq!(
+        contract.maximum_additional_work,
+        u64::from(MAXIMUM_BOUNDED_ITEMS) * 4
+    );
+    assert_eq!(QueryKind::DistinctManaCosts.tag(), 126);
+    assert_eq!(QueryKind::from_tag(126), Some(QueryKind::DistinctManaCosts));
+    assert_eq!(QueryKind::from_tag(u8::MAX), None);
 }

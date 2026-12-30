@@ -347,6 +347,7 @@ const fn query_capability<A: ProgramAction>(query: QueryKind) -> Option<Capabili
         | QueryKind::ControlledSnowLandCount
         | QueryKind::ControlledCreatureDistinctPowerCount
         | QueryKind::ControlledCreaturesPowerAtLeastCount
+        | QueryKind::DistinctManaCosts
         | QueryKind::ObjectSetManaSymbols
         | QueryKind::ControllerDevotion
         | QueryKind::ControlledPermanentCount

@@ -114,6 +114,12 @@ pub trait RuntimeQueries {
         None
     }
 
+    /// Count distinct mana costs in the bounded set. Return None if any
+    /// reference cannot be resolved. Work must be linear in the set size.
+    fn distinct_mana_costs(&self, _objects: &[ObjectReference]) -> Option<i64> {
+        None
+    }
+
     /// The spells on the stack that are copies of one of these cards.
     fn stack_copies_of(&self, _cards: &[ObjectReference]) -> Option<usize> {
         None

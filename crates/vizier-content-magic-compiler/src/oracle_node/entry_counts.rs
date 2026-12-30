@@ -2,7 +2,7 @@
 //! controller pay, and the number of counters that it enters with.
 use oracle_ir_grammar::model::ir;
 use vizier_content_magic::{StaticOperation, decode_static_operation};
-use vizier_rules::{ActionKind, Capability, Operation, ProgramKind, ValueType};
+use vizier_rules::{ActionKind, Capability, Operation, ProgramKind, QueryKind, ValueType};
 
 use super::bindings::{Bindings, Scope};
 use super::context::{Lowered, Lowering, NodeCapability};
@@ -61,7 +61,26 @@ pub(super) fn lower(
     scope.controller();
     scope.source_cast_x = Some(scope.emitter.parameter(ValueType::Int));
     scope.times_kicked = Some(scope.emitter.parameter(ValueType::Int));
-    let count = values::lower_int(lowering, &mut scope, amount)?;
+    let count = if let Some(objects) = distinct_nonland_graveyard_costs(amount) {
+        let selected = lowering.field("objects", |lowering| {
+            super::object_domain::read(
+                lowering,
+                &mut scope,
+                objects,
+                super::object_domain::Reader::Values,
+            )
+        })?;
+        scope.emitter.require(Capability::StateQuery);
+        let out = scope.emitter.register(ValueType::Int);
+        scope.emitter.push(Operation::Query {
+            kind: QueryKind::DistinctManaCosts,
+            out,
+            inputs: vec![selected],
+        });
+        out
+    } else {
+        values::lower_int(lowering, &mut scope, amount)?
+    };
     let kind = scope.emitter.constant(counter.runtime_tag());
     scope
         .emitter
@@ -85,6 +104,28 @@ pub(super) fn lower(
         entry_subtype: None,
         tokens: Vec::new(),
     })
+}
+
+// Only this entry-time read is admitted; other mana-cost reads retain their refusal.
+fn distinct_nonland_graveyard_costs(expr: &ir::Expr) -> Option<&ir::ObjectSet> {
+    let ir::Expr::CountDistinct {
+        objects,
+        property: ir::DistinctProperty::ManaCosts,
+    } = expr
+    else {
+        return None;
+    };
+    if matches!(objects.as_ref(), ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Players { zone: ir::EventZone::Graveyard,
+            players: ir::PlayerSet::One(ir::PlayerRef::AbilityController) },
+        kind: ir::ObjectKind::Card,
+        filter: ir::ObjectFilter::Not(inner),
+    } if matches!(inner.as_ref(), ir::ObjectFilter::CardType(oracle_ir_grammar::model::mtg_types::CardType::Land)))
+    {
+        Some(objects.as_ref())
+    } else {
+        None
+    }
 }
 
 #[cfg(test)]
@@ -111,5 +152,38 @@ mod life_payment_tests {
             filters.push(ir::ObjectFilter::Tapped);
         }
         assert!(life_payment_limit(&expr).is_none());
+    }
+}
+
+#[cfg(test)]
+mod mana_cost_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn entry_mana_cost_read_requires_exact_selection() {
+        let original = json!({"kind":"CountDistinct", "args":{
+            "property":"ManaCosts", "objects":{"kind":"Zone", "args":{
+                "scope":{"Players":{"zone":"Graveyard", "players":{"kind":"One", "args":{"kind":"AbilityController"}}}},
+                "kind":"Card", "filter":{"kind":"Not", "args":{"kind":"CardType", "args":"Land"}}
+            }}
+        }});
+        let accepted: ir::Expr = serde_json::from_value(original.clone()).unwrap();
+        assert!(distinct_nonland_graveyard_costs(&accepted).is_some());
+        for (path, value) in [
+            ("/args/property", json!("ManaValues")),
+            ("/args/objects/args/scope/Players/zone", json!("Hand")),
+            (
+                "/args/objects/args/scope/Players/players",
+                json!({"kind":"OpponentsOf", "args":{"kind":"AbilityController"}}),
+            ),
+            ("/args/objects/args/kind", json!("Permanent")),
+            ("/args/objects/args/filter", json!({"kind":"Any"})),
+        ] {
+            let mut changed = original.clone();
+            *changed.pointer_mut(path).unwrap() = value;
+            let expr: ir::Expr = serde_json::from_value(changed).unwrap();
+            assert!(distinct_nonland_graveyard_costs(&expr).is_none(), "{path}");
+        }
     }
 }

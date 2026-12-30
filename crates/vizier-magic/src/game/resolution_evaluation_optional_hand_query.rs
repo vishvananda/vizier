@@ -10,7 +10,7 @@ pub(in crate::game) fn query(value: QueryKind) -> bool {
         | QueryKind::ObjectInformation | QueryKind::ObjectSetSize
         | QueryKind::TargetMatchesCharacteristics | QueryKind::TargetObject
         => true,
-        QueryKind::Permission | QueryKind::Restrictions
+        QueryKind::DistinctManaCosts | QueryKind::Permission | QueryKind::Restrictions
         | QueryKind::Cost | QueryKind::Characteristics
         | QueryKind::Visibility | QueryKind::Terminal
         | QueryKind::ProposalAffectedIsSource | QueryKind::ProposalDamageAmount
