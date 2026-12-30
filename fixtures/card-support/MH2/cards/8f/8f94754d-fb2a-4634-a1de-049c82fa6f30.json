@@ -1,15 +1,16 @@
 {
+  "schema": 2,
+  "name": "Tizerus Charger",
+  "oracle_id": "8f94754d-fb2a-4634-a1de-049c82fa6f30",
   "collector_numbers": [
     "101"
   ],
+  "import_status": "compiled",
+  "verification_status": "verified",
   "foundation_cases": [
     "foundation.number_readers.entry_count_of_times_kicked",
     "foundation.replacements2.escape_counters"
   ],
-  "import_status": "compiled",
-  "name": "Tizerus Charger",
-  "oracle_id": "8f94754d-fb2a-4634-a1de-049c82fa6f30",
-  "schema": 2,
   "set_cases": [
     "set.MH2.tizerus-charger-duplicate-fifth",
     "set.MH2.tizerus-charger-flying-counter",
@@ -20,6 +21,5 @@
     "set.MH2.tizerus-charger-self-fifth",
     "set.MH2.tizerus-charger-too-few-cards",
     "set.MH2.tizerus-charger-too-little-mana"
-  ],
-  "verification_status": "verified"
+  ]
 }

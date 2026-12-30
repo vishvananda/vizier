@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "3c9419849b9e181c3d0742e0c625facfc791314272e17123a320f9e6e620c6c2",
+  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -1502,7 +1502,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "property::colorsymbolcount at abilities[{number}].body.instructions[{number}].operation.cost.property [engine:a predicate that reads this number of an object]",
+          "ability_clause": "cost at abilities[{number}].body.instructions[{number}].operation [engine:one-object recorded move payment]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2493,6 +2493,34 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "cost at abilities[{number}].body.instructions[{number}].operation [engine:one-object recorded move payment]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Omnath, Locus of All",
+          "oracle_id": "26445dc7-8363-4205-aee8-1cafeb4ba4c0"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Omnath, Locus of All",
+          "oracle_id": "26445dc7-8363-4205-aee8-1cafeb4ba4c0"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation [engine:condition on a spell cast during a resolution]",
       "semantic_fragments": [
         "ability:activated"
@@ -2519,7 +2547,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::history at abilities[{number}].condition.filter [engine:defender of a past attack]",
       "semantic_fragments": [
@@ -2547,7 +2575,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::manaspent at abilities[{number}].intervening_if.filter [engine:record of the mana spent on an object]",
       "semantic_fragments": [
@@ -2575,7 +2603,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::protectedby at abilities[{number}].body.instructions[{number}].operation.recipients.objects.zone.filter.allof[{number}] [engine:battle protector]",
       "semantic_fragments": [
@@ -2603,7 +2631,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
       "semantic_fragments": [
@@ -2631,7 +2659,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.amount.add[{number}].countobjects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2659,7 +2687,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::repeat at abilities[{number}].ability.body.instructions[{number}].operation [engine:a repeat of an instruction by a computed number]",
       "semantic_fragments": [
@@ -2687,7 +2715,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
       "semantic_fragments": [
@@ -2715,7 +2743,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].body [engine:destination of a card that a permission plays]",
       "semantic_fragments": [
@@ -2739,34 +2767,6 @@
         {
           "name": "Quintorius, Loremaster",
           "oracle_id": "c3d38129-b955-4fb5-8486-095f918935b9"
-        }
-      ]
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "property::colorsymbolcount at abilities[{number}].body.instructions[{number}].operation.cost.property [engine:a predicate that reads this number of an object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Omnath, Locus of All",
-          "oracle_id": "26445dc7-8363-4205-aee8-1cafeb4ba4c0"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Omnath, Locus of All",
-          "oracle_id": "26445dc7-8363-4205-aee8-1cafeb4ba4c0"
         }
       ]
     },
@@ -3222,6 +3222,7 @@
         "ability::triggered at abilities[{number}].ability.abilities[{number}] [engine:backup grant of an ability with a companion]",
         "condition::objectmatches at abilities[{number}].ability.body.instructions[{number}].condition [engine:no read of this object test here]",
         "condition::searched at abilities[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
+        "cost at abilities[{number}].body.instructions[{number}].operation [engine:one-object recorded move payment]",
         "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation [engine:condition on a spell cast during a resolution]",
         "objectfilter::history at abilities[{number}].condition.filter [engine:defender of a past attack]",
         "objectfilter::manaspent at abilities[{number}].intervening_if.filter [engine:record of the mana spent on an object]",
@@ -3240,7 +3241,6 @@
         "playerrule::playpermission at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
         "playterms at abilities[{number}].body.instructions[{number}].body [engine:destination of a card that a permission plays]",
         "program at abilities[{number}].body [engine:value that an earlier choice writes]",
-        "property::colorsymbolcount at abilities[{number}].body.instructions[{number}].operation.cost.property [engine:a predicate that reads this number of an object]",
         "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:copy prohibition]"
       ],
       "likely_primitives": [],

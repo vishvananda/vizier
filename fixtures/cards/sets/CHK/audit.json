@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "3c9419849b9e181c3d0742e0c625facfc791314272e17123a320f9e6e620c6c2",
+  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 291,
   "status_counts": {
-    "parsed": 272,
-    "unsupported": 19
+    "parsed": 273,
+    "unsupported": 18
   },
   "cards": [
     {
@@ -2052,28 +2052,9 @@
     {
       "name": "Takeno, Samurai General",
       "oracle_id": "f995e0cc-b2bd-41c3-8c08-c8873312cebe",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::objectproperty at abilities[{number}].changes[{number}].power [engine:bushido value]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::objectproperty at abilities[{number}].changes[{number}].toughness [engine:bushido value]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Tatsumasa, the Dragon's Fang",
@@ -2795,52 +2776,6 @@
     {
       "rank": 17,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::objectproperty at abilities[{number}].changes[{number}].power [engine:bushido value]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Takeno, Samurai General",
-          "oracle_id": "f995e0cc-b2bd-41c3-8c08-c8873312cebe"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::objectproperty at abilities[{number}].changes[{number}].toughness [engine:bushido value]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Takeno, Samurai General",
-          "oracle_id": "f995e0cc-b2bd-41c3-8c08-c8873312cebe"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::paidcountersremoved at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.amount [engine:an x that this program does not hold]",
       "semantic_fragments": [
         "ability:activated"
@@ -2862,7 +2797,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
       "semantic_fragments": [
@@ -2885,7 +2820,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.destination [engine:chosen library order after a library read]",
       "semantic_fragments": [
@@ -2908,7 +2843,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.inset [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -2931,7 +2866,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::union at abilities[{number}].affected.objects [engine:this action on a union of sets]",
       "semantic_fragments": [
@@ -2954,7 +2889,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]",
       "semantic_fragments": [
@@ -2980,7 +2915,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -3003,7 +2938,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::all at abilities[{number}].changes[{number}] [engine:look or play permission for the library of other players]",
       "semantic_fragments": [
@@ -3027,7 +2962,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
       "semantic_fragments": [
@@ -3066,8 +3001,6 @@
         "condition::outcome at abilities[{number}].body.instructions[{number}].condition [engine:no receipt of an earlier optional move]",
         "costpart::removecounters at abilities[{number}].changes[{number}].grantability.cost.parts[{number}] [engine:every counter of several kinds or of other objects]",
         "expr::chosennumber at abilities[{number}].body.instructions[{number}].condition.test.value [engine:number that a player chose]",
-        "expr::objectproperty at abilities[{number}].changes[{number}].power [engine:bushido value]",
-        "expr::objectproperty at abilities[{number}].changes[{number}].toughness [engine:bushido value]",
         "expr::paidcountersremoved at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.amount [engine:an x that this program does not hold]",
         "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
         "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.destination [engine:chosen library order after a library read]",
@@ -3085,9 +3018,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 14,
-      "complete_unlock_count": 13,
-      "score": 14420,
+      "blocked_count": 13,
+      "complete_unlock_count": 12,
+      "score": 13318,
       "blocked_cards": [
         {
           "name": "Hanabi Blast",
@@ -3150,11 +3083,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Takeno, Samurai General",
-          "oracle_id": "f995e0cc-b2bd-41c3-8c08-c8873312cebe",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Tatsumasa, the Dragon's Fang",
           "oracle_id": "ab739c7e-246a-45ac-bbec-ba44d044dd03",
           "remaining_blocker_count": 0
@@ -3204,10 +3132,6 @@
         {
           "name": "Swirl the Mists",
           "oracle_id": "eed742c3-006f-475c-aa62-41f971d328cb"
-        },
-        {
-          "name": "Takeno, Samurai General",
-          "oracle_id": "f995e0cc-b2bd-41c3-8c08-c8873312cebe"
         },
         {
           "name": "Tatsumasa, the Dragon's Fang",

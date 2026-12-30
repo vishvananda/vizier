@@ -759,7 +759,7 @@
       "oracle_id": "4f60c0f4-b3c3-503c-9777-437d4fc5a000"
     }
   ],
-  "card_count": 30717,
+  "card_count": 30722,
   "cards": [
     {
       "ability_ast": [
@@ -191494,6 +191494,17 @@
     },
     {
       "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "ObjectSelection"
+      ],
+      "effect_spec": [],
+      "name": "First Responder",
+      "oracle_id": "8f5aed57-d0f3-4fa8-826c-0d94fa143f08"
+    },
+    {
+      "ability_ast": [
         "ActivatedEffects",
         "TriggeredEffects"
       ],
@@ -191850,6 +191861,17 @@
       "effect_spec": [],
       "name": "Exquisite Blood",
       "oracle_id": "8f933fae-6c0c-42d7-a817-14760d8285cd"
+    },
+    {
+      "ability_ast": [
+        "StaticEffects"
+      ],
+      "action_kind": [
+        "ChooseEntryCounters"
+      ],
+      "effect_spec": [],
+      "name": "Tizerus Charger",
+      "oracle_id": "8f94754d-fb2a-4634-a1de-049c82fa6f30"
     },
     {
       "ability_ast": [
@@ -213691,6 +213713,17 @@
       "effect_spec": [],
       "name": "Jeleva, Nephalia's Scourge",
       "oracle_id": "a014f283-c531-415c-ac00-e6773ea5d64d"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "ObjectSelection"
+      ],
+      "effect_spec": [],
+      "name": "Aven Courier",
+      "oracle_id": "a01746f3-8e6f-47ce-a95b-e44556d1f73e"
     },
     {
       "ability_ast": [
@@ -276708,6 +276741,17 @@
     },
     {
       "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "CounterStackObject"
+      ],
+      "effect_spec": [],
+      "name": "Rose Noble",
+      "oracle_id": "cf66067b-8f5e-46f6-9d61-cffb8875d858"
+    },
+    {
+      "ability_ast": [
         "SpellEffects"
       ],
       "action_kind": [],
@@ -334075,6 +334119,18 @@
     },
     {
       "ability_ast": [
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect"
+      ],
+      "effect_spec": [],
+      "name": "Takeno, Samurai General",
+      "oracle_id": "f995e0cc-b2bd-41c3-8c08-c8873312cebe"
+    },
+    {
+      "ability_ast": [
         "ActivatedEffects",
         "TriggeredEffects"
       ],
@@ -342879,6 +342935,6 @@
       "oracle_id": "ffff90c3-63c4-4dee-a21d-6b2b113f4f80"
     }
   ],
-  "input_fingerprint": "a1cee3661ce2ba2837918eeb94eec805acd17439969aefe3bffc504450724ad1",
+  "input_fingerprint": "691817f7a0e304f0a4e971584daaa6591d6de9474b25636bc19d90201137eab3",
   "schema_version": 2
 }

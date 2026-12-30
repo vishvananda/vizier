@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "3c9419849b9e181c3d0742e0c625facfc791314272e17123a320f9e6e620c6c2",
+  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 158,
   "status_counts": {
-    "parsed": 149,
-    "unsupported": 9
+    "parsed": 150,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -733,19 +733,9 @@
     {
       "name": "Lost in the Woods",
       "oracle_id": "a354b7f3-bfd0-47c6-bb16-1a5f8e26467d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::take at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:library move sequence across steps]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Loyal Cathar // Unhallowed Cathar",
@@ -1345,34 +1335,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:library move sequence across steps]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Lost in the Woods",
-          "oracle_id": "a354b7f3-bfd0-47c6-bb16-1a5f8e26467d"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Lost in the Woods",
-          "oracle_id": "a354b7f3-bfd0-47c6-bb16-1a5f8e26467d"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamagefromeach at abilities[{number}].body.instructions[{number}].operation [engine:damage from sources that can have left the battlefield]",
       "semantic_fragments": [
         "ability:activated",
@@ -1404,7 +1366,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
       "semantic_fragments": [
@@ -1432,7 +1394,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].otherwise [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -1460,7 +1422,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1483,7 +1445,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].instructions[{number}].operation [engine:optional triggered search for this quality]",
       "semantic_fragments": [
@@ -1517,16 +1479,15 @@
         "objectfilter::shares at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
         "objectset::earlier at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.inset [engine:earlier objects that nothing keeps]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::take at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:library move sequence across steps]",
         "operation::search at abilities[{number}].body.instructions[{number}].instructions[{number}].operation [engine:optional triggered search for this quality]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
         "program at abilities[{number}].body.instructions[{number}].otherwise [engine:decision within a sequence]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 7,
-      "complete_unlock_count": 7,
-      "score": 7708,
+      "blocked_count": 6,
+      "complete_unlock_count": 6,
+      "score": 6607,
       "blocked_cards": [
         {
           "name": "Counterlash",
@@ -1551,11 +1512,6 @@
         {
           "name": "Increasing Vengeance",
           "oracle_id": "a5ca7bd9-0964-405f-adb9-7c27153595e6",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Lost in the Woods",
-          "oracle_id": "a354b7f3-bfd0-47c6-bb16-1a5f8e26467d",
           "remaining_blocker_count": 0
         },
         {
@@ -1584,10 +1540,6 @@
         {
           "name": "Increasing Vengeance",
           "oracle_id": "a5ca7bd9-0964-405f-adb9-7c27153595e6"
-        },
-        {
-          "name": "Lost in the Woods",
-          "oracle_id": "a354b7f3-bfd0-47c6-bb16-1a5f8e26467d"
         },
         {
           "name": "Sorin, Lord of Innistrad",

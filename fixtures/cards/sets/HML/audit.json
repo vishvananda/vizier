@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "3c9419849b9e181c3d0742e0c625facfc791314272e17123a320f9e6e620c6c2",
+  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -726,7 +726,34 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::difference at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:difference from a set that is no zone]",
+          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:selection that no choice of this program records]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::unselected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.placements[{number}].recipients.objects [engine:unchosen objects of this choice]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerref::playerorcontrollerof at abilities[{number}].body.instructions[{number}].operation.player [engine:this player reference]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -974,34 +1001,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::difference at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:difference from a set that is no zone]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Retribution",
-          "oracle_id": "2c7b0034-7eb5-4950-b6dc-8e1d07d26899"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Retribution",
-          "oracle_id": "2c7b0034-7eb5-4950-b6dc-8e1d07d26899"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::move at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
         "ability:activated"
@@ -1028,7 +1027,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation [engine:a payment as one step of another owner's sequence]",
       "semantic_fragments": [
@@ -1056,7 +1055,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:tap or untap within a sequence]",
       "semantic_fragments": [
@@ -1089,7 +1088,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].limits [engine:activation condition of this form]",
       "semantic_fragments": [
@@ -1112,7 +1111,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::window at abilities[{number}].limits.condition [engine:no count of the combats or steps of a turn]",
       "semantic_fragments": [
@@ -1135,7 +1134,76 @@
       "unlocked_cards": []
     },
     {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:selection that no choice of this program records]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Retribution",
+          "oracle_id": "2c7b0034-7eb5-4950-b6dc-8e1d07d26899"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
       "rank": 8,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Retribution",
+          "oracle_id": "2c7b0034-7eb5-4950-b6dc-8e1d07d26899"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.placements[{number}].recipients.objects [engine:unchosen objects of this choice]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Retribution",
+          "oracle_id": "2c7b0034-7eb5-4950-b6dc-8e1d07d26899"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger for an untap of the source with these operands]",
       "semantic_fragments": [
@@ -1165,7 +1233,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger duration]",
       "semantic_fragments": [
@@ -1191,7 +1259,30 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 12,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerref::playerorcontrollerof at abilities[{number}].body.instructions[{number}].operation.player [engine:this player reference]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Retribution",
+          "oracle_id": "2c7b0034-7eb5-4950-b6dc-8e1d07d26899"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -1217,7 +1308,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of two captured objects]",
       "semantic_fragments": [
@@ -1250,16 +1341,19 @@
         "activationlimits at abilities[{number}].limits [engine:activation condition of this form]",
         "condition::window at abilities[{number}].limits.condition [engine:no count of the combats or steps of a turn]",
         "objectfilter::namefirstprintedin at abilities[{number}].body.instructions[{number}].operation.objects.zone [engine:no expansion code for this first printing]",
-        "objectset::difference at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:difference from a set that is no zone]",
+        "objectset::selected at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:selection that no choice of this program records]",
+        "objectset::selected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+        "objectset::unselected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.placements[{number}].recipients.objects [engine:unchosen objects of this choice]",
         "operation::move at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation [engine:a payment as one step of another owner's sequence]",
+        "playerref::playerorcontrollerof at abilities[{number}].body.instructions[{number}].operation.player [engine:this player reference]",
         "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of two captured objects]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 5,
       "complete_unlock_count": 4,
-      "score": 4507,
+      "score": 4510,
       "blocked_cards": [
         {
           "name": "Apocalypse Chime",
