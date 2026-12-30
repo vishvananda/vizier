@@ -362,3 +362,6 @@ mod aven_courier;
 
 #[path = "printed_recipient_roots/boreal_outrider.rs"]
 mod boreal_outrider;
+
+#[path = "printed_recipient_roots/lost_in_the_woods.rs"]
+mod lost_in_the_woods;
