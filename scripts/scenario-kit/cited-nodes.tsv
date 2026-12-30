@@ -494,6 +494,7 @@ foundation.layers.flash_test_reads_the_printed_keyword	keyword:Flash	yes	Without
 foundation.layers.group_needs_three_blockers	abilities:Menace	weak	Two blockers satisfy menace; facts do not show its part.
 foundation.layers.group_takes_three_blockers	abilities:Menace	weak	Three blockers satisfy menace anyway; no block is refused.
 foundation.layers.the_top_goblin_lends_its_ability	changes:Visibility	weak	The Goblin grants its ability even if the top card stays hidden.
+foundation.layers53.another-chosen-color-gives-no-hexproof-from-white	changes:HexproofFrom	weak	The white spell still exiles the Sentinel without the grant.
 foundation.layers53.callous_giant_reads_each_source_alone	event:Measured	yes	$giant.damage = 0 after two sources of 2 damage each
 foundation.layers53.divine_presence_before_doubling	event:Measured	yes	B.life = 14: 5 is made 3 and then doubled
 foundation.layers53.invasion-of-dominaria-defense-follows-counters	abilities:Vigilance	no	The Siege remains on its front face and never attacks.
@@ -502,6 +503,8 @@ foundation.layers53.mind-bend-leaves-a-land-without-the-word	operation:BasicLand
 foundation.layers53.mind-bend-leaves-a-land-without-the-word	operation:ColorWord	weak	No color word is chosen.
 foundation.layers53.protection_from_ring_bearers_lets_another_creature_block	changes:Permanent	weak	The non-bearer can block even if the engine ignores protection.
 foundation.layers53.razor-barrier-red-stops-a-bolt	action:ChooseProtection	yes	$bear.zone = battlefield after Lightning Bolt
+foundation.layers53.skrelv-gives-no-hexproof-from-another-color	changes:HexproofFrom	weak	Shock still kills the Bear if the grant is ignored.
+foundation.layers53.skrelv-gives-toxic-with-the-protection	changes:HexproofFrom	weak	Combat demonstrates toxic without testing targeting restrictions.
 foundation.layers57.class_level_top_permission	changes:Visibility	weak	The class permits casting. No observation checks who sees the top card.
 foundation.learn.targeted_composition	action:Learn	yes	Learn brings Inkling Summoning into hand, then lets A discard and draw once.
 foundation.learn.targeted_composition_illegal	action:Learn	weak	The target dies before resolution, so ignoring Learn would also leave the hand unchanged.
@@ -715,6 +718,7 @@ foundation.rules53.forbidding_spirit_paid	action:PlayersAndPlaneswalkers	weak	Th
 foundation.rules53.imperiosaur_basic_lands	abilities:RestrictMana	no	Basic lands pay; the case passes without the restriction.
 foundation.rules53.imperiosaur_creature_mana	abilities:RestrictMana	yes	Three Forests and an Elf could pay; only the restriction refuses the spell.
 foundation.rules53.imperiosaur_hand_paid	abilities:RestrictMana	no	Basic lands pay; the case passes without the restriction.
+foundation.rules53.mana_next_creature	changes:EntersWithCounters	yes	Only the first creature enters with two counters and gains power.
 foundation.rules53.superion_creature_mana	abilities:RestrictMana	no	Only creatures can pay here; the case passes without the restriction.
 foundation.rules53.superion_floated_mana	abilities:RestrictMana	no	The mana is of creatures; the case passes without the restriction.
 foundation.rules53.superion_land_mana	abilities:RestrictMana	yes	A Forest and an Elf could pay {2}; only the restriction refuses the spell.
