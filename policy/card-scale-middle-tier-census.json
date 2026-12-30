@@ -759,7 +759,7 @@
       "oracle_id": "4f60c0f4-b3c3-503c-9777-437d4fc5a000"
     }
   ],
-  "card_count": 30703,
+  "card_count": 30704,
   "cards": [
     {
       "ability_ast": [
@@ -172730,6 +172730,18 @@
     },
     {
       "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect",
+        "CreateObjectCombatDamagePrevention"
+      ],
+      "effect_spec": [],
+      "name": "Subdue",
+      "oracle_id": "81bac4b8-277b-415a-9064-a80a68fd7051"
+    },
+    {
+      "ability_ast": [
         "ActivatedEffects"
       ],
       "action_kind": [],
@@ -342724,6 +342736,6 @@
       "oracle_id": "ffff90c3-63c4-4dee-a21d-6b2b113f4f80"
     }
   ],
-  "input_fingerprint": "24a2a85677772e27ef3ca8139dfaa5ee69545567910d588cff7738f1fb1d9e64",
+  "input_fingerprint": "a4f0c0c310c60307ec0ff2ab86e13efa514dd92b6e103e93dafefd0110ed8097",
   "schema_version": 2
 }
