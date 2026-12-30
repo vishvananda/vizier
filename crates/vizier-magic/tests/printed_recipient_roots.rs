@@ -329,3 +329,6 @@ mod heliods_intervention;
 
 #[path = "printed_recipient_roots/aetherborn_marauder.rs"]
 mod aetherborn_marauder;
+
+#[path = "printed_recipient_roots/phyrexian_dreadnought.rs"]
+mod phyrexian_dreadnought;

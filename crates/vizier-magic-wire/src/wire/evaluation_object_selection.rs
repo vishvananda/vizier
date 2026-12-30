@@ -41,7 +41,9 @@ pub(super) fn encode_test(
         u32::try_from(code(test).code().unsigned_abs()).unwrap_or(u32::MAX)
     });
     let bound = test.map_or(0, |test| match test {
-        SelectionTest::TotalAtMost { bound, .. } | SelectionTest::AtLeast(bound) => *bound,
+        SelectionTest::TotalAtMost { bound, .. }
+        | SelectionTest::EmptyOrTotalAtLeast { bound, .. }
+        | SelectionTest::AtLeast(bound) => *bound,
         SelectionTest::DifferentNames
         | SelectionTest::DifferentControllers
         | SelectionTest::DifferentOwners
@@ -60,7 +62,8 @@ pub(super) fn encode_test(
         | SelectionTest::DifferentOwners
         | SelectionTest::AtLeast(_)
         | SelectionTest::DifferentNumber(_)
-        | SelectionTest::TotalAtMost { .. } => Vec::new(),
+        | SelectionTest::TotalAtMost { .. }
+        | SelectionTest::EmptyOrTotalAtLeast { .. } => Vec::new(),
     });
     (number, bound, groups)
 }
@@ -73,6 +76,9 @@ fn code(test: &SelectionTest) -> SelectionSetTest {
         SelectionTest::AtLeast(_) => SelectionSetTest::AtLeast,
         SelectionTest::DifferentNumber(number) => SelectionSetTest::DifferentNumber(*number),
         SelectionTest::TotalAtMost { number, .. } => SelectionSetTest::TotalAtMost(*number),
+        SelectionTest::EmptyOrTotalAtLeast { number, .. } => {
+            SelectionSetTest::EmptyOrTotalAtLeast(*number)
+        }
         SelectionTest::OneForEach(_) => SelectionSetTest::OneForEach,
     }
 }
@@ -90,10 +96,21 @@ pub(super) fn decode_test(
             Some(SelectionSetTest::from_code(i64::from(code)).ok_or_else(super::super::invalid)?)
         }
     };
-    let reads_bound = matches!(
-        test,
-        Some(SelectionSetTest::TotalAtMost(_) | SelectionSetTest::AtLeast)
-    );
+    let reads_bound = match test {
+        Some(
+            SelectionSetTest::TotalAtMost(_)
+            | SelectionSetTest::EmptyOrTotalAtLeast(_)
+            | SelectionSetTest::AtLeast,
+        ) => true,
+        None
+        | Some(
+            SelectionSetTest::DifferentNames
+            | SelectionSetTest::DifferentControllers
+            | SelectionSetTest::DifferentOwners
+            | SelectionSetTest::DifferentNumber(_)
+            | SelectionSetTest::OneForEach,
+        ) => false,
+    };
     if (bound != 0 && !reads_bound)
         || (test == Some(SelectionSetTest::OneForEach)) == groups.is_empty()
     {
@@ -109,6 +126,9 @@ pub(super) fn decode_test(
         SelectionSetTest::AtLeast => SelectionTest::AtLeast(bound),
         SelectionSetTest::DifferentNumber(number) => SelectionTest::DifferentNumber(number),
         SelectionSetTest::TotalAtMost(number) => SelectionTest::TotalAtMost { number, bound },
+        SelectionSetTest::EmptyOrTotalAtLeast(number) => {
+            SelectionTest::EmptyOrTotalAtLeast { number, bound }
+        }
         SelectionSetTest::OneForEach => SelectionTest::OneForEach(
             groups
                 .into_iter()
@@ -177,10 +197,11 @@ mod tests {
             SelectionTest::DifferentControllers => 4,
             SelectionTest::DifferentOwners => 5,
             SelectionTest::AtLeast(_) => 6,
+            SelectionTest::EmptyOrTotalAtLeast { .. } => 7,
         }
     }
 
-    fn examples() -> [SelectionTest; 7] {
+    fn examples() -> [SelectionTest; 8] {
         let object = vizier_core::ObjectId::from_parts(1, 1);
         [
             SelectionTest::DifferentNames,
@@ -193,6 +214,10 @@ mod tests {
             SelectionTest::DifferentControllers,
             SelectionTest::DifferentOwners,
             SelectionTest::AtLeast(3),
+            SelectionTest::EmptyOrTotalAtLeast {
+                number: vizier_rules::ObjectNumber::Power,
+                bound: 12,
+            },
         ]
     }
 
@@ -233,7 +258,9 @@ mod tests {
         for test in examples() {
             if matches!(
                 test,
-                SelectionTest::TotalAtMost { .. } | SelectionTest::AtLeast(_)
+                SelectionTest::TotalAtMost { .. }
+                    | SelectionTest::EmptyOrTotalAtLeast { .. }
+                    | SelectionTest::AtLeast(_)
             ) {
                 continue;
             }
@@ -245,5 +272,68 @@ mod tests {
             stored.set_bound = 1;
             assert!(decode(stored).is_err(), "{test:?}");
         }
+    }
+
+    #[test]
+    fn empty_or_total_test_round_trips_and_refuses_malformed_fields() {
+        let test = SelectionTest::EmptyOrTotalAtLeast {
+            number: vizier_rules::ObjectNumber::Power,
+            bound: 12,
+        };
+        let private::evaluation_request::Kind::ObjectSelection(stored) =
+            encode(&request(test.clone()))
+        else {
+            panic!("expected object selection");
+        };
+        assert_eq!(stored.set_test, 41);
+        assert_eq!(stored.set_bound, 12);
+        assert!(stored.set_groups.is_empty());
+        let Ok(EvaluationRequest::ObjectSelection(restored)) = decode(stored.clone()) else {
+            panic!("selection refused");
+        };
+        assert_eq!(restored.test, Some(test));
+
+        for tag in [40, 45, 49, 50, u32::MAX] {
+            let mut malformed = stored.clone();
+            malformed.set_test = tag;
+            assert!(decode(malformed).is_err(), "tag {tag}");
+        }
+        let mut malformed = stored;
+        malformed.set_groups.push(private::EvaluationObjectGroup {
+            objects: Vec::new(),
+        });
+        assert!(decode(malformed).is_err());
+    }
+
+    #[test]
+    fn players_selection_preserves_new_test_and_refuses_bad_fields() {
+        let test = SelectionTest::EmptyOrTotalAtLeast {
+            number: vizier_rules::ObjectNumber::Power,
+            bound: 12,
+        };
+        let request = crate::state::PlayersObjectSelectionInstruction {
+            player: vizier_core::PlayerId(1),
+            choosers: vizier_rules::ChoosingPlayers::Opponents,
+            candidates: vec![vizier_core::ObjectId::from_parts(1, 1)],
+            minimum: 0,
+            maximum: 1,
+            hands: false,
+            answers: Vec::new(),
+            descriptions: Vec::new(),
+            test: Some(test.clone()),
+        };
+        let stored = super::super::players_selection::encode(&request);
+        assert_eq!(stored.set_test, 41);
+        assert_eq!(stored.set_bound, 12);
+        let restored = super::super::players_selection::decode(stored.clone()).expect("decode");
+        assert_eq!(restored.test, Some(test));
+        let mut malformed = stored.clone();
+        malformed.set_test = 49;
+        assert!(super::super::players_selection::decode(malformed).is_err());
+        let mut malformed = stored;
+        malformed.set_groups.push(private::EvaluationObjectGroup {
+            objects: Vec::new(),
+        });
+        assert!(super::super::players_selection::decode(malformed).is_err());
     }
 }

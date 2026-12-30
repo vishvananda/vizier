@@ -343,6 +343,8 @@ pub enum SelectionSetTest {
     DifferentNumber(crate::ObjectNumber),
     /// The numbers of the objects add up to the bound at most.
     TotalAtMost(crate::ObjectNumber),
+    /// The answer is empty, or its numbers add up to the bound at least.
+    EmptyOrTotalAtLeast(crate::ObjectNumber),
     /// Each object stands for its own group. A required selection has an
     /// object of every group that offers one.
     OneForEach,
@@ -365,6 +367,7 @@ impl SelectionSetTest {
             Self::AtLeast => 4,
             Self::DifferentNumber(number) => 10 + number.tag() as i64,
             Self::TotalAtMost(number) => 20 + number.tag() as i64,
+            Self::EmptyOrTotalAtLeast(number) => 40 + number.tag() as i64,
             Self::OneForEach => 30,
         }
     }
@@ -384,6 +387,7 @@ impl SelectionSetTest {
             11..=19 => number(10).map(Self::DifferentNumber),
             21..=29 => number(20).map(Self::TotalAtMost),
             30 => Some(Self::OneForEach),
+            41..=49 => number(40).map(Self::EmptyOrTotalAtLeast),
             _ => None,
         }
     }

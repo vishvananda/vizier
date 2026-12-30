@@ -1,4 +1,4 @@
-//! Shared mandatory selection followed by a batch with a committed sacrifice count.
+//! Shared selection and sacrifice of the objects chosen by a resolving program.
 
 use vizier_rules::{
     ActionKind, CaptureKind, CaptureSpec, MAXIMUM_BOUNDED_ITEMS, Operation,
@@ -21,6 +21,56 @@ pub const CAPTURES: [CaptureSpec; 2] = [
 #[must_use]
 pub fn observes_batch(program: &Program) -> bool {
     program.captures.contains(&CAPTURES[1])
+}
+
+/// The selected set pays a sacrifice only on the nonempty branch. Unlike
+/// a counted batch this form does not need a performed-sacrifices receipt.
+#[must_use]
+pub fn pays_with_selection(program: &Program) -> bool {
+    use vizier_rules::{IntegerComparison, QueryKind};
+
+    program.operations.windows(6).any(|steps| {
+        let [
+            Operation::ApplyAction {
+                kind: ActionKind::ObjectSelection,
+                ..
+            },
+            Operation::LoadCapture {
+                out: chosen,
+                capture_tag: SELECTED_OBJECTS_CAPTURE,
+            },
+            Operation::Query {
+                out: size,
+                kind: QueryKind::ObjectSetSize,
+                inputs,
+            },
+            Operation::ConstInt {
+                out: zero,
+                value: 0,
+            },
+            Operation::CompareInt {
+                out: empty,
+                left,
+                right,
+                comparison: IntegerComparison::Equal,
+            },
+            Operation::If {
+                condition,
+                else_operations,
+                ..
+            },
+        ] = steps
+        else {
+            return false;
+        };
+        inputs.as_slice() == [*chosen]
+            && left == size
+            && right == zero
+            && condition == empty
+            && matches!(else_operations.as_slice(),
+                [Operation::ApplyAction { kind: ActionKind::BatchSacrifice, inputs: paid, .. }]
+                if paid.as_slice() == [*chosen])
+    })
 }
 
 #[must_use]

@@ -293,6 +293,8 @@ mod procedure_gaps;
 mod protection_choice;
 mod reinforce_x;
 mod revealed_mana;
+#[cfg(test)]
+mod total_power_sacrifice_tests;
 pub(crate) use earthbend::earthbend_target;
 #[cfg(test)]
 mod counted_cascade_tests;

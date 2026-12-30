@@ -820,3 +820,185 @@ fn triggered_object_cost_builds_an_independent_recipient_root() {
             .expect("original result")
     );
 }
+
+const DREADNOUGHT_CARDS: &str = r#"{"oracle_id":"a7950edb-5670-46fd-a30e-0fe888a5a32b","name":"Phyrexian Dreadnought","layout":"normal","mana_cost":"{1}","type_line":"Artifact Creature — Phyrexian Dreadnought","oracle_text":"Trample\nWhen this creature enters, sacrifice it unless you sacrifice any number of creatures with total power 12 or greater.","power":"12","toughness":"12","keywords":["Trample"]}
+{"oracle_id":"14c8f55d-d177-4c25-a931-ebeb9e6062a0","name":"Grizzly Bears","layout":"normal","mana_cost":"{1}{G}","type_line":"Creature — Bear","oracle_text":"","power":"2","toughness":"2"}
+{"oracle_id":"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6","name":"Forest","layout":"normal","type_line":"Basic Land — Forest","oracle_text":"{T}: Add {G}.","produced_mana":["G"]}"#;
+
+#[test]
+fn tested_sacrifice_choice_rebuilds_and_offers_only_eligible_answers() {
+    let pack = crate::game::test_support::oracle_fixture_pack(DREADNOUGHT_CARDS);
+    let dreadnought = pack.id_for_name("Phyrexian Dreadnought").unwrap();
+    let bears = pack.id_for_name("Grizzly Bears").unwrap();
+    let forest = pack.id_for_name("Forest").unwrap();
+    let mut cards = vec![
+        balance_card(dreadnought, PlayerId(1), ZoneKind::Hand),
+        balance_card(forest, PlayerId(1), ZoneKind::Battlefield),
+        balance_card(bears, PlayerId(1), ZoneKind::Battlefield),
+        balance_card(bears, PlayerId(1), ZoneKind::Battlefield),
+        balance_card(bears, PlayerId(2), ZoneKind::Battlefield),
+    ];
+    for player in [PlayerId(1), PlayerId(2)] {
+        cards.extend((0..10).map(|_| balance_card(forest, player, ZoneKind::Library)));
+    }
+    let mut engine = MagicEngine::new_puzzle(
+        MatchId([211; 16]),
+        [211; 32],
+        pack,
+        &PuzzleSetup {
+            life: [20, 20],
+            cards,
+        },
+    )
+    .unwrap();
+    let spell = engine.objects_in(engine.location(ZoneKind::Hand, Some(PlayerId(1))))[0];
+    assert!(matches!(
+        balance_submit(
+            &mut engine,
+            PlayerId(1),
+            1,
+            MagicCommand::CastSpell { object: spell }
+        ),
+        MagicOutcome::SuspendedPayment(_)
+    ));
+    let payment = engine.pending_payment().unwrap();
+    assert!(matches!(
+        balance_submit(
+            &mut engine,
+            PlayerId(1),
+            1,
+            MagicCommand::ChoosePayment {
+                decision_id: payment.id,
+                decision_revision: payment.expected_revision,
+                choice: ManaPaymentChoice::auto_pay()
+            }
+        ),
+        MagicOutcome::Committed(_)
+    ));
+    for (id, player) in [(2, PlayerId(1)), (3, PlayerId(2)), (4, PlayerId(1))] {
+        assert!(matches!(
+            balance_submit(&mut engine, player, id, MagicCommand::PassPriority),
+            MagicOutcome::Committed(_)
+        ));
+    }
+    assert!(matches!(
+        balance_submit(&mut engine, PlayerId(2), 5, MagicCommand::PassPriority),
+        MagicOutcome::SuspendedObjectGroup(_)
+    ));
+    let viewer = PlayerId(1);
+    // Keep the handles issued in this view for both independent simulations.
+    let mut projection = ViewerProjection::for_player_view(viewer, 7);
+    let view = try_projected_view_with_projection(&engine, viewer, &mut projection).unwrap();
+    let native_bindings = engine
+        .state
+        .objects()
+        .iter()
+        .filter_map(|(object, _)| {
+            projection
+                .issued_handle(object)
+                .map(|handle| (crate::AnalysisHandle(handle), object))
+        })
+        .collect::<BTreeMap<_, _>>();
+    let graph = view.recipient().graph();
+    let choice = graph
+        .pending_object_group
+        .as_ref()
+        .expect("sacrifice group");
+    assert_eq!(
+        choice.kind,
+        crate::ObjectGroupChoiceKind::SacrificePermanents
+    );
+    assert_eq!(choice.candidates.len(), 3);
+    let opponent = projected_view(&engine, PlayerId(2));
+    assert!(opponent.recipient().graph().pending_object_group.is_none());
+    let (root, bindings) = MagicEngine::from_semantic_graph_with_bindings(
+        MatchId([212; 16]),
+        [212; 32],
+        engine.pack.clone(),
+        graph,
+        &truth(&engine, graph),
+    )
+    .expect("independent recipient root");
+    let (context, _) =
+        crate::game::analysis::simulation_actions::Context::semantic_seed(&root, &bindings, viewer)
+            .unwrap();
+    assert_eq!(super::super::export(&root, &context).unwrap(), *graph);
+    let source = *choice
+        .candidates
+        .iter()
+        .find(|handle| root.card_definition(*bindings.get(*handle).unwrap()) == Some(dreadnought))
+        .expect("eligible source");
+    let mut forged = graph.clone();
+    let forged_candidates = &mut forged.pending_object_group.as_mut().unwrap().candidates;
+    forged_candidates.push(forged_candidates[0]);
+    assert!(
+        MagicEngine::from_semantic_graph_with_bindings(
+            MatchId([213; 16]),
+            [213; 32],
+            engine.pack.clone(),
+            &forged,
+            &truth(&engine, graph),
+        )
+        .is_err()
+    );
+    let original = HypotheticalPosition::new(engine, 211, native_bindings);
+    let rebuilt = HypotheticalPosition::new(root, 212, bindings);
+    let answers = original.pending_answers(64).unwrap();
+    assert_eq!(rebuilt.pending_answers(64).unwrap(), answers);
+    for limit in 0..answers.choices.len() {
+        assert_eq!(
+            rebuilt.pending_answers(limit).unwrap(),
+            original.pending_answers(limit).unwrap(),
+            "prefix of {limit} offered answers",
+        );
+    }
+    assert!(answers.choices.iter().any(|answer| matches!(
+        &answer.kind, crate::SemanticDecisionKind::Objects { objects, .. } if objects.is_empty()
+    )));
+    assert!(answers.choices.iter().any(|answer| matches!(
+        &answer.kind, crate::SemanticDecisionKind::Objects { objects, .. } if objects.contains(&source)
+    )));
+    for answer in &answers.choices {
+        if let crate::SemanticDecisionKind::Objects { objects, .. } = &answer.kind {
+            assert!(objects.is_empty() || objects.contains(&source));
+            assert!(
+                objects
+                    .iter()
+                    .all(|handle| choice.candidates.contains(handle))
+            );
+        }
+    }
+    let shortfall = crate::SemanticDecisionAnswer {
+        player: viewer,
+        kind: crate::SemanticDecisionKind::Objects {
+            kind: choice.kind,
+            objects: vec![
+                *choice
+                    .candidates
+                    .iter()
+                    .find(|handle| **handle != source)
+                    .unwrap(),
+            ],
+        },
+    };
+    assert!(original.fork_after_answer(&shortfall, 100_000).is_err());
+    assert!(rebuilt.fork_after_answer(&shortfall, 100_000).is_err());
+    for answer in answers.choices {
+        let SimulationTransition::Complete {
+            position: actual, ..
+        } = original.fork_after_answer(&answer, 100_000).unwrap()
+        else {
+            panic!("native answer")
+        };
+        let SimulationTransition::Complete {
+            position: rebound, ..
+        } = rebuilt.fork_after_answer(&answer, 100_000).unwrap()
+        else {
+            panic!("rebound answer")
+        };
+        assert_eq!(
+            actual.engine.semantic_reference_graph(viewer).unwrap(),
+            rebound.engine.semantic_reference_graph(viewer).unwrap()
+        );
+    }
+}

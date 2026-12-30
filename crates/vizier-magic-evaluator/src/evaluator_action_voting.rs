@@ -206,6 +206,9 @@ fn set_test(
         SelectionSetTest::AtLeast => SelectionTest::AtLeast(bound),
         SelectionSetTest::DifferentNumber(number) => SelectionTest::DifferentNumber(number),
         SelectionSetTest::TotalAtMost(number) => SelectionTest::TotalAtMost { number, bound },
+        SelectionSetTest::EmptyOrTotalAtLeast(number) => {
+            SelectionTest::EmptyOrTotalAtLeast { number, bound }
+        }
         SelectionSetTest::OneForEach => SelectionTest::OneForEach(
             groups
                 .iter()

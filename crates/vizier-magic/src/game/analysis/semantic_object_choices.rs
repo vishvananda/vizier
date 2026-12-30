@@ -20,6 +20,48 @@ pub(super) fn answers(
         .map_err(super::semantic_choices::error)?;
     let mut request = request.clone();
     request.candidates = canonical_candidates(context, &request.candidates)?;
+    if let Some(tested) = &context.tested_selection {
+        let allowed = request
+            .candidates
+            .iter()
+            .map(|candidate| context.handle(*candidate))
+            .collect::<Result<std::collections::BTreeSet<_>, _>>()?;
+        let mut choices = Vec::new();
+        if request.cancelable && limit > 0 {
+            choices.push(SemanticDecisionKind::CancelObjects(request.kind));
+        }
+        for answer in tested {
+            let mut objects = answer
+                .iter()
+                .map(|object| context.bound_object(*object))
+                .collect::<Result<Vec<_>, _>>()?;
+            if !request.ordered {
+                objects.sort_unstable();
+            }
+            if objects.iter().any(|object| !allowed.contains(object))
+                || objects
+                    .iter()
+                    .copied()
+                    .collect::<std::collections::BTreeSet<_>>()
+                    .len()
+                    != objects.len()
+            {
+                return Err(SimulationError::InvalidAction);
+            }
+            let answer = SemanticDecisionKind::Objects {
+                kind: request.kind,
+                objects,
+            };
+            if !choices.contains(&answer) && choices.len() < limit {
+                choices.push(answer);
+            }
+        }
+        // The bounded tested-answer generator does not enumerate every set.
+        return Ok(BoundedDecisionChoices {
+            choices,
+            complete: false,
+        });
+    }
     let selections = request
         .bounded_selections(limit.saturating_sub(usize::from(request.cancelable)))
         .map_err(super::semantic_choices::error)?;

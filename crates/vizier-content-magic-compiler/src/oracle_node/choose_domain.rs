@@ -61,9 +61,9 @@ pub(super) struct Constraints<'a> {
 /// A condition over the chosen set and its printed operands.
 #[derive(Clone, Copy)]
 pub(super) struct SetTest<'a> {
-    kind: SelectionSetTest,
-    bound: Option<&'a ir::Expr>,
-    groups: &'a [ir::ObjectFilter],
+    pub(super) kind: SelectionSetTest,
+    pub(super) bound: Option<&'a ir::Expr>,
+    pub(super) groups: &'a [ir::ObjectFilter],
 }
 
 const fn of_type(card_type: CardType) -> ir::ObjectFilter {

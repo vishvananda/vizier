@@ -41,6 +41,11 @@ pub enum SelectionTest {
         number: vizier_rules::ObjectNumber,
         bound: i64,
     },
+    /// Empty declines; otherwise the total must meet the bound.
+    EmptyOrTotalAtLeast {
+        number: vizier_rules::ObjectNumber,
+        bound: i64,
+    },
     /// The candidates of each group, in the printed order.
     OneForEach(Vec<Vec<vizier_core::ObjectId>>),
     DifferentControllers,
@@ -64,6 +69,11 @@ impl CanonicalEncode for SelectionTest {
             }
             Self::TotalAtMost { number, bound } => {
                 hash.u32(3);
+                hash.u32(u32::from(number.tag()));
+                hash.u64(bound.cast_unsigned());
+            }
+            Self::EmptyOrTotalAtLeast { number, bound } => {
+                hash.u32(8);
                 hash.u32(u32::from(number.tag()));
                 hash.u64(bound.cast_unsigned());
             }

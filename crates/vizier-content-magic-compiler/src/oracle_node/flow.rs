@@ -348,6 +348,9 @@ pub fn lower_at(
                 )),
             );
         }
+        if let Some(lowered) = total_sacrifice_payment::lower(lowering, scope, &pair) {
+            return (2, lowered);
+        }
         let sole = scope.extent == Extent::Whole
             && (instructions.len() == 2
                 || (index == 0
@@ -2173,6 +2176,9 @@ pub(super) struct Payment<'a> {
     /// No instruction of this program follows the payment and its test.
     pub(super) last: bool,
 }
+
+#[path = "total_sacrifice_payment.rs"]
+mod total_sacrifice_payment;
 
 #[path = "flow_stage_costs.rs"]
 mod stage_costs;

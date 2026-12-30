@@ -159,7 +159,7 @@ pub(in crate::game) fn choice(
         let query = engine.rules_query();
         candidates.retain(|equipment| query.can_attach_equipment(*equipment, host));
     }
-    let sacrifice = request.library_owner.is_none() && is_sacrifice_choice(engine, object);
+    let sacrifice = request.library_owner.is_none() && is_sacrifice_choice(engine, object, request);
     // A permanent that can't be sacrificed now is no choice (rule 101.2).
     if sacrifice {
         let query = engine.rules_query();
@@ -167,7 +167,7 @@ pub(in crate::game) fn choice(
     }
     let count = u32::from(request.count)
         .min(u32::try_from(candidates.len()).map_err(|_| EngineFault::InvalidInFlightChoices)?);
-    let count = set_test::most(engine.rules_query(), request, count);
+    let count = set_test::most(engine.rules_query(), request, &candidates, count);
     let optional = !request.policy.require_count
         || (request.library_owner.is_none()
             && (host.is_some() || optional_attachment(engine, object)));
@@ -231,21 +231,43 @@ pub(in crate::game) fn hide_library_order(
 
 /// The answers that the legal-action generator offers for a pending selection
 /// with a condition on the whole answer. `None` leaves the plain subsets.
-pub(in crate::game) fn tested_answers(engine: &MagicEngine) -> Option<Vec<Vec<ObjectId>>> {
+pub(in crate::game) fn tested_answers<K: Ord>(
+    engine: &MagicEngine,
+    key: impl Fn(&ObjectId) -> K,
+) -> Option<Vec<Vec<ObjectId>>> {
     let cursor = engine.in_flight.as_ref()?;
     let request = current(cursor.evaluation.as_ref()?.requests.front()).ok()?;
     let test = request.test.as_ref()?;
-    let selection = choice(engine, cursor.subject.object_opt()?, request).ok()?;
-    Some(set_test::answers(
+    let mut selection = choice(engine, cursor.subject.object_opt()?, request).ok()?;
+    // The sampler breaks ties between equal powers and offers only a bounded
+    // set of answers. Use the recipient's bindings before it picks any prefix.
+    let by_handle = !selection.ordered
+        && matches!(
+            test,
+            crate::state::SelectionTest::EmptyOrTotalAtLeast { .. }
+        );
+    if by_handle {
+        selection.candidates.sort_by_key(&key);
+    }
+    let mut answers = set_test::answers(
         engine.rules_query(),
         test,
         request.policy.require_count,
-        &request.candidates,
+        &selection.candidates,
         (
             usize::try_from(selection.minimum).ok()?,
             usize::try_from(selection.maximum).ok()?,
         ),
-    ))
+    );
+    if by_handle {
+        // The sampler uses object identities to deduplicate sets. Those
+        // identities and their ordering belong to a single engine instance.
+        for answer in &mut answers {
+            answer.sort_by_key(&key);
+        }
+        answers.sort_by(|a, b| a.iter().map(&key).cmp(b.iter().map(&key)));
+    }
+    Some(answers)
 }
 
 pub(in crate::game) fn current_library_choice(
@@ -361,11 +383,22 @@ pub(in crate::game) fn earlier_library_picks(
         .collect()
 }
 
-fn is_sacrifice_choice(engine: &MagicEngine, object: ObjectId) -> bool {
+fn is_sacrifice_choice(
+    engine: &MagicEngine,
+    object: ObjectId,
+    request: &ObjectSelectionInstruction,
+) -> bool {
+    use vizier_content_magic::selected_sacrifice;
     engine
         .stack_ability(object)
         .and_then(|ability| engine.pack.catalog().program(ability.program))
-        .is_some_and(vizier_content_magic::selected_sacrifice::observes_batch)
+        .is_some_and(|program| {
+            selected_sacrifice::observes_batch(program)
+                || (matches!(
+                    request.test,
+                    Some(crate::state::SelectionTest::EmptyOrTotalAtLeast { .. })
+                ) && selected_sacrifice::pays_with_selection(program))
+        })
 }
 pub(in crate::game) fn validate(
     engine: &MagicEngine,

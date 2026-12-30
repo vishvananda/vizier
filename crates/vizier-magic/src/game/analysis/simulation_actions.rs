@@ -356,6 +356,7 @@ impl Context {
             chosen_cards: chosen_cards(engine),
             tested_selection: crate::game::resolution_evaluation::object_selection::tested_answers(
                 engine,
+                |object| handles.get(object).copied(),
             )
             .or_else(|| {
                 crate::game::resolution_evaluation::players_selection::tested_answers(engine)
@@ -490,6 +491,7 @@ impl Context {
             chosen_cards: chosen_cards(engine),
             tested_selection: crate::game::resolution_evaluation::object_selection::tested_answers(
                 engine,
+                |object| handles.get(object).copied(),
             )
             .or_else(|| {
                 crate::game::resolution_evaluation::players_selection::tested_answers(engine)

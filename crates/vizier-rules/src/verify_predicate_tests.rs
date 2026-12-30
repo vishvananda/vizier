@@ -399,6 +399,7 @@ fn controller_counts_are_not_selection_test_codes() {
         for test in [
             SelectionSetTest::DifferentNumber(number),
             SelectionSetTest::TotalAtMost(number),
+            SelectionSetTest::EmptyOrTotalAtLeast(number),
         ] {
             assert_eq!(SelectionSetTest::from_code(test.code()), None);
         }
@@ -412,6 +413,7 @@ fn controller_counts_are_not_selection_test_codes() {
         for test in [
             SelectionSetTest::DifferentNumber(number),
             SelectionSetTest::TotalAtMost(number),
+            SelectionSetTest::EmptyOrTotalAtLeast(number),
         ] {
             assert_eq!(SelectionSetTest::from_code(test.code()), Some(test));
         }
@@ -463,4 +465,15 @@ fn controller_count_measure_space_and_ir_version_are_closed() {
         refusal(&future),
         VerificationErrorKind::UnsupportedIrVersion
     );
+}
+
+#[test]
+fn empty_or_total_at_least_codes_reject_unknown_numbers() {
+    use crate::{ObjectNumber, SelectionSetTest};
+    let test = SelectionSetTest::EmptyOrTotalAtLeast(ObjectNumber::Power);
+    assert_eq!(test.code(), 40 + i64::from(ObjectNumber::Power.tag()));
+    assert_eq!(SelectionSetTest::from_code(test.code()), Some(test));
+    assert_eq!(SelectionSetTest::from_code(40), None);
+    assert_eq!(SelectionSetTest::from_code(49), None);
+    assert_eq!(SelectionSetTest::from_code(50), None);
 }

@@ -34,6 +34,7 @@ pub(in crate::game) fn bounded(test: &SelectionTest) -> bool {
         | SelectionTest::DifferentOwners
         | SelectionTest::DifferentNumber(_)
         | SelectionTest::TotalAtMost { .. }
+        | SelectionTest::EmptyOrTotalAtLeast { .. }
         | SelectionTest::AtLeast(_) => true,
         SelectionTest::OneForEach(groups) => groups.len() <= MAXIMUM_GROUPS,
     }
@@ -45,11 +46,26 @@ pub(in crate::game) fn bounded(test: &SelectionTest) -> bool {
 pub(super) fn most(
     queries: RulesQuery<'_>,
     request: &ObjectSelectionInstruction,
+    offered_candidates: &[ObjectId],
     count: u32,
 ) -> u32 {
     let candidates = &request.candidates;
     let offered = match &request.test {
         None | Some(SelectionTest::AtLeast(_)) => return count,
+        Some(SelectionTest::EmptyOrTotalAtLeast { number, bound }) => {
+            let values = offered_candidates
+                .iter()
+                .map(|object| object_number(&queries, &ObjectReference::Live(*object), *number));
+            return if minimum_total_viable(
+                values,
+                usize::try_from(count).unwrap_or(usize::MAX),
+                *bound,
+            ) {
+                count
+            } else {
+                0
+            };
+        }
         Some(SelectionTest::DifferentNames) => disjoint_names(queries, candidates),
         Some(SelectionTest::DifferentControllers) => distinct(candidates, |object| {
             RuntimeQueries::object_controller(&queries, object)
@@ -73,6 +89,7 @@ pub(super) fn most(
 /// The least objects that a required answer holds, when `most` is the most.
 pub(super) fn least(request: &ObjectSelectionInstruction, most: u32) -> u32 {
     match &request.test {
+        Some(SelectionTest::EmptyOrTotalAtLeast { .. }) => 0,
         // One object can stand for the only member of several groups.
         Some(SelectionTest::OneForEach(_)) => most.min(1),
         Some(SelectionTest::AtLeast(bound)) => {
@@ -185,6 +202,12 @@ pub(in crate::game) fn meets(
         SelectionTest::TotalAtMost { number, bound } => {
             total(&queries, *number, selected).is_some_and(|total| total <= *bound)
         }
+        SelectionTest::EmptyOrTotalAtLeast { number, bound } => empty_or_total_at_least(
+            selected
+                .iter()
+                .map(|object| object_number(&queries, &ObjectReference::Live(*object), *number)),
+            *bound,
+        ),
         SelectionTest::OneForEach(groups) => {
             (!required || covers(groups, selected)) && distinct_groups(groups, selected)
         }
@@ -222,6 +245,31 @@ fn total(queries: &dyn RuntimeQueries, number: ObjectNumber, selected: &[ObjectI
             number,
         )?)
     })
+}
+
+/// The largest values establish whether any nonempty answer can meet the
+/// bound within the choice limit. Missing values cannot be chosen.
+fn minimum_total_viable(
+    values: impl Iterator<Item = Option<i64>>,
+    maximum: usize,
+    bound: i64,
+) -> bool {
+    let mut values = values.flatten().collect::<Vec<_>>();
+    values.sort_unstable_by(|a, b| b.cmp(a));
+    let mut sum = 0_i128;
+    values.into_iter().take(maximum).any(|value| {
+        sum += i128::from(value);
+        sum >= i128::from(bound)
+    })
+}
+
+/// A decline is empty; otherwise every selected object contributes its signed value.
+fn empty_or_total_at_least(mut values: impl Iterator<Item = Option<i64>>, bound: i64) -> bool {
+    values
+        .try_fold((false, 0_i128), |(_, sum), value| {
+            Some((true, sum.checked_add(i128::from(value?))?))
+        })
+        .is_some_and(|(any, sum)| !any || sum >= i128::from(bound))
 }
 
 /// Every group that offers an object has a chosen one.
@@ -315,6 +363,8 @@ impl Partial {
                     .map(|sum| self.sum = sum)
                     .is_some()
             }
+            // This test uses its own largest-first answer generator.
+            SelectionTest::EmptyOrTotalAtLeast { .. } => false,
             SelectionTest::OneForEach(_) => {
                 self.taken.push(candidate);
                 let mut tried = vec![false; members.len()];
@@ -336,6 +386,50 @@ impl Partial {
     }
 }
 
+/// Generate bounded answers without enumerating subsets. The largest values
+/// first find a nonempty payment whenever one fits within the maximum.
+fn minimum_total_answers(
+    candidates: &[ObjectId],
+    minimum: usize,
+    maximum: usize,
+    bound: i64,
+    value: impl Fn(ObjectId) -> Option<i64>,
+) -> Vec<Vec<ObjectId>> {
+    let mut order = candidates
+        .iter()
+        .filter_map(|object| value(*object).map(|value| (*object, value)))
+        .collect::<Vec<_>>();
+    order.sort_by_key(|(_, value)| std::cmp::Reverse(*value));
+    let mut found = BTreeSet::new();
+    if minimum == 0 {
+        found.insert(Vec::new());
+    }
+    for first in 0..order.len().min(ANSWERS) {
+        let mut answer = Vec::new();
+        let mut sum = 0_i128;
+        let mut saved_prefix = false;
+        for offset in 0..order.len() {
+            if answer.len() >= maximum {
+                break;
+            }
+            let (object, value) = order[(first + offset) % order.len()];
+            answer.push(object);
+            sum += i128::from(value);
+            if !saved_prefix && answer.len() >= minimum && sum >= i128::from(bound) {
+                let mut prefix = answer.clone();
+                prefix.sort_unstable();
+                found.insert(prefix);
+                saved_prefix = true;
+            }
+        }
+        if !answer.is_empty() && answer.len() >= minimum && sum >= i128::from(bound) {
+            answer.sort_unstable();
+            found.insert(answer);
+        }
+    }
+    found.into_iter().collect()
+}
+
 /// Legal answers of a tested selection, built greedily and not by listing
 /// subsets: from each of a few first candidates, take each further candidate
 /// that the test still admits. The groups form a matching, so a greedy answer
@@ -348,6 +442,11 @@ pub(in crate::game) fn answers(
     candidates: &[ObjectId],
     (minimum, maximum): (usize, usize),
 ) -> Vec<Vec<ObjectId>> {
+    if let SelectionTest::EmptyOrTotalAtLeast { number, bound } = test {
+        return minimum_total_answers(candidates, minimum, maximum, *bound, |object| {
+            object_number(&queries, &ObjectReference::Live(object), *number)
+        });
+    }
     let mut order = candidates.to_vec();
     // The smallest numbers first give the largest answer under a total.
     if let SelectionTest::TotalAtMost { number, .. } = test {
@@ -427,6 +526,87 @@ mod tests {
         assert!(valid(&request));
         assert_eq!(least(&request, 1_000), 3);
         assert_eq!(least(&request, 2), 2);
+    }
+
+    #[test]
+    fn empty_or_minimum_uses_every_signed_value() {
+        let accepts = |values: &[Option<i64>]| empty_or_total_at_least(values.iter().copied(), 12);
+        assert!(accepts(&[]));
+        assert!(accepts(&[Some(12)]));
+        assert!(accepts(&[Some(7), Some(5)]));
+        assert!(accepts(&[Some(15), Some(-3)]));
+        assert!(!accepts(&[Some(11)]));
+        assert!(!accepts(&[Some(12), Some(-1)]));
+        assert!(!accepts(&[Some(13), None]));
+        assert!(accepts(&[Some(i64::MAX), Some(i64::MAX), Some(i64::MIN)]));
+        assert!(!accepts(&[Some(i64::MIN), Some(i64::MIN), Some(i64::MAX)]));
+    }
+
+    #[test]
+    fn minimum_total_viability_uses_the_best_bounded_nonempty_subset() {
+        let values = [Some(-10), Some(7), None, Some(5)];
+        assert!(minimum_total_viable(values.into_iter(), 2, 12));
+        assert!(minimum_total_viable(values.into_iter(), 3, 12));
+        assert!(!minimum_total_viable(values.into_iter(), 1, 12));
+        assert!(!minimum_total_viable(values.into_iter(), 0, 12));
+        assert!(!minimum_total_viable([None, Some(11)].into_iter(), 2, 12));
+    }
+
+    #[test]
+    fn minimum_total_generator_finds_viable_prefix_and_respects_the_limit() {
+        let [a, b, negative, missing] = [1, 2, 3, 4].map(|slot| ObjectId::from_parts(slot, 1));
+        let candidates = [negative, b, missing, a];
+        let value = |object| {
+            if object == a {
+                Some(7)
+            } else if object == b {
+                Some(5)
+            } else if object == negative {
+                Some(-1)
+            } else {
+                None
+            }
+        };
+        let answers = minimum_total_answers(&candidates, 0, 3, 12, value);
+        assert!(answers.contains(&vec![]));
+        assert!(answers.contains(&vec![a, b]));
+        assert!(!answers.iter().any(|answer| answer.contains(&missing)));
+        assert!(!answers.iter().any(|answer| answer.contains(&negative)));
+        let with_negative = minimum_total_answers(&[a, negative], 0, 2, 12, |object| {
+            if object == a { Some(15) } else { Some(-3) }
+        });
+        assert!(with_negative.contains(&vec![a, negative]));
+        assert_eq!(
+            minimum_total_answers(&candidates, 0, 1, 12, value),
+            vec![vec![]]
+        );
+        assert_eq!(
+            minimum_total_answers(&candidates, 0, 0, 12, value),
+            vec![vec![]]
+        );
+    }
+
+    #[test]
+    fn empty_or_minimum_always_allows_decline() {
+        let request = ObjectSelectionInstruction {
+            player: vizier_core::PlayerId(1),
+            candidates: vec![],
+            library_owner: None,
+            search: false,
+            policy: vizier_rules::LibrarySelectionPolicy {
+                require_count: true,
+                ordered: false,
+            },
+            by_chance: false,
+            test: Some(SelectionTest::EmptyOrTotalAtLeast {
+                number: ObjectNumber::Power,
+                bound: 12,
+            }),
+            count: 3,
+        };
+        assert!(valid(&request));
+        assert_eq!(least(&request, 3), 0);
+        assert_eq!(least(&request, 0), 0);
     }
 
     #[test]
