@@ -81,6 +81,24 @@ fn a_set_of_colors_emits_one_mask() {
 }
 
 #[test]
+fn activated_all_colors_replaces_the_set_without_color_word_snapshot() {
+    let colors = vec![
+        ManaColor::White,
+        ManaColor::Blue,
+        ManaColor::Black,
+        ManaColor::Red,
+        ManaColor::Green,
+    ];
+    let change = set_colors(Resolution::Activated, false, colors).unwrap();
+    assert_eq!(
+        change.kind,
+        Emission::Contribution(ContributionKind::SetColorSet)
+    );
+    assert_eq!(change.constants, Some(vec![0b1_1111]));
+    assert!(change.values.is_empty());
+}
+
+#[test]
 fn an_added_color_is_its_own_contribution_and_colors_stay_literal() {
     // "In addition to its other colors" keeps them (rule 105.3).
     let add = |colors| {

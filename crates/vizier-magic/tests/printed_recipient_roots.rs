@@ -374,3 +374,6 @@ mod retribution_choice;
 
 #[path = "printed_recipient_roots/wonderscape_sage.rs"]
 mod wonderscape_sage;
+
+#[path = "printed_recipient_roots/tam_mindful_first_year.rs"]
+mod tam_mindful_first_year;

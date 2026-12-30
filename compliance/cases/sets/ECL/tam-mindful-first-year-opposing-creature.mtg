@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ECL.tam-mindful-first-year-opposing-creature";
+case = "Tam does not give an opposing creature hexproof from green";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Tam, Mindful First-Year", "hexproof-from", "targeting"];
+covers = ["115.1a", "115.1c", "608.2b", "611.3a", "613.1e", "702.11d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "096a878e-cff0-430a-90b5-031ecb9bfe1b" as $tam { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A cast $growth targeting $bear;
+}

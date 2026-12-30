@@ -702,7 +702,8 @@ fn lower_contributions(
             StaticObjectRelation::CardsInSourceControllerGraveyard
                 | StaticObjectRelation::SpellsCastBySourceController(_)
         )
-        && (protection_grant::of_source(changes)
+        && (protection_grant::own_colors_ability(ability)
+            || protection_grant::of_source(changes)
             || (selector.attached_to_source()
                 && selector.permanent_types == [PermanentType::Creature]
                 && protection_grant::excepting(
