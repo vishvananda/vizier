@@ -1,0 +1,34 @@
+compliance = 5;
+id = "fault.w104.goaded_as_long_as_the_source_remains";
+case = "Hot Pursuit is returned to the hand before its ability resolves, so Craw Wurm is not goaded and may stay at home";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["611.2b", "701.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 2, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb3; }
+  card oracle "00bf9859-d5bf-455a-a4be-965ea4250c7e" as $pursuit { owner = A; zone = hand; }
+  card oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $boomerang { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $pursuit hold;
+  A pass priority; B pass priority;
+  A choose for $pursuit choice 0 = $wurm;
+  A cast $boomerang hold targeting $pursuit;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A hold;
+}

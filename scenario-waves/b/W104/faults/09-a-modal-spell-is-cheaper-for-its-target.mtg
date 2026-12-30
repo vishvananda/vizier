@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w104.a_modal_spell_is_cheaper_for_its_target";
+case = "Heartless Act costs only one black mana because its target is Spellwild Ouphe";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["601.2b", "601.2c", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "3641d572-8335-4804-88ad-edf4dc67a8e4" as $card { owner = A; zone = hand; }
+  card oracle "13979fb6-91ba-4dd2-9bb9-8dbc7307d433" as $ouphe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold choosing { mode_group 1 = [mode 1]; target_group 1 = [$ouphe]; };
+  A pass priority; B pass priority;
+}
