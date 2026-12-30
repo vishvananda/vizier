@@ -314,3 +314,6 @@ mod kumanos_blessing;
 
 #[path = "printed_recipient_roots/war_room.rs"]
 mod war_room;
+
+#[path = "printed_recipient_roots/fighting_chance.rs"]
+mod fighting_chance;

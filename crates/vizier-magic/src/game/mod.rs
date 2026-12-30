@@ -251,6 +251,8 @@ mod event_tallies;
 mod evolve_tests;
 mod face_up_choice;
 #[cfg(test)]
+mod fighting_chance_tests;
+#[cfg(test)]
 mod full_game_tests;
 mod game_action;
 #[cfg(test)]

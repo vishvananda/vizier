@@ -11,6 +11,7 @@ pub(crate) fn issued(
 ) -> MagicOutcome {
     let other = if player == A { B } else { A };
     let mut projection = ViewerProjection::for_player_view(player, 7);
+    let fence = game.player_view_fence();
     let action = game
         .player_view_action_for_command(&mut projection, player, command)
         .expect("issued action");
@@ -18,7 +19,8 @@ pub(crate) fn issued(
     let decoded = vizier_magic_wire::decode_recipient_action(&bytes).expect("action wire");
     assert_eq!(decoded, action);
     assert!(
-        game.player_view_dispatch(
+        game.player_view_dispatch_at(
+            &fence,
             &mut ViewerProjection::for_player_view(other, 7),
             &decoded,
             ActorId(100 + u64::from(other.0)),
@@ -29,36 +31,83 @@ pub(crate) fn issued(
     );
     let actor = ActorId(100 + u64::from(player.0));
     let (meta, bound) = game
-        .player_view_dispatch(&mut projection, &decoded, actor, ClientCommandId(*id))
+        .player_view_dispatch_at(
+            &fence,
+            &mut projection,
+            &decoded,
+            actor,
+            ClientCommandId(*id),
+        )
         .expect("issued dispatch");
     assert_eq!(&bound, command);
     let outcome = game.submit(meta, bound);
     if matches!(outcome, MagicOutcome::Committed(_)) {
         *id += 1;
+        // A scalar answer can also be offered by the next decision. The
+        // position issued with this action must reject it before rebinding.
+        let after = game.state().canonical_hash();
+        assert!(
+            game.player_view_dispatch_at(
+                &fence,
+                &mut projection,
+                &decoded,
+                actor,
+                ClientCommandId(*id)
+            )
+            .is_err()
+        );
+        assert_eq!(game.state().canonical_hash(), after);
         let repeated =
             game.player_view_dispatch(&mut projection, &decoded, actor, ClientCommandId(*id));
         if let Ok((fresh, repeated)) = repeated {
-            // Visible references and empty combat declarations may
-            // still translate. The command must fail on replay.
+            // A visible reference or an encoded decision can still translate.
+            // Neither a stale nor a freshly bound replay may change the game.
             assert!(matches!(
                 command,
                 MagicCommand::ActivateAbility { .. }
                     | MagicCommand::ActivateManaAbility { .. }
                     | MagicCommand::DeclareAttackers { .. }
                     | MagicCommand::DeclareBlockers { .. }
+                    | MagicCommand::ChooseValue { .. }
+                    | MagicCommand::CastSpell { .. }
             ));
-            assert_eq!(&repeated, command);
+            if let (
+                MagicCommand::ChooseValue {
+                    decision_id,
+                    decision_revision,
+                    value,
+                },
+                MagicCommand::ChooseValue {
+                    decision_id: next,
+                    decision_revision: revision,
+                    value: choice,
+                },
+            ) = (command, &repeated)
+            {
+                assert_ne!((decision_id, decision_revision), (next, revision));
+                assert_eq!(value, choice);
+            } else {
+                assert_eq!(&repeated, command);
+            }
             let mut replay = game.clone();
             let before = replay.state().canonical_hash();
             let mut stale = meta;
             stale.command_id = ClientCommandId(*id + 1);
-            assert!(matches!(
-                replay.submit(stale, command.clone()),
-                MagicOutcome::Rejected(vizier_magic_wire::CommandRejection::StaleRevision)
-            ));
+            // A decision resumes its original transaction. A fresh command
+            // ID has no suspended command, even with the earlier revision.
+            let expected = if matches!(command, MagicCommand::ChooseValue { .. }) {
+                vizier_magic_wire::CommandRejection::NoPendingCommand
+            } else {
+                vizier_magic_wire::CommandRejection::StaleRevision
+            };
+            let result = replay.submit(stale, command.clone());
+            assert!(
+                matches!(&result, MagicOutcome::Rejected(reason) if *reason == expected),
+                "stale action: {result:?}"
+            );
             assert_eq!(replay.state().canonical_hash(), before);
             assert!(matches!(
-                replay.submit(fresh, repeated),
+                replay.submit(fresh, command.clone()),
                 MagicOutcome::Rejected(_)
             ));
             assert_eq!(replay.state().canonical_hash(), before);

@@ -285,3 +285,139 @@ pub(super) fn count(
     });
     Ok(out)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn latest_wins() -> ir::Expr {
+        serde_json::from_value(json!({
+            "kind": "CountCoinOutcomes",
+            "args": {"source": "Latest", "outcome": "Won"}
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn called_flip_in_block_asks_before_flip_and_reads_its_receipt() {
+        let mut scope = Scope::default();
+        let mut lowering = Lowering::default();
+        scope.result = Some(u32::MAX);
+        scope.emitter.open_block();
+        one(
+            &mut lowering,
+            &mut scope,
+            &ir::PlayerRef::AbilityController,
+            ir::CoinProtocol::Called,
+        )
+        .unwrap();
+        let wins =
+            super::super::values::lower_int(&mut lowering, &mut scope, &latest_wins()).unwrap();
+        let operations = scope.emitter.close_block();
+        let choice = operations
+            .iter()
+            .position(|op| matches!(op, Operation::Choose { .. }))
+            .unwrap();
+        let flip = operations
+            .iter()
+            .position(|op| {
+                matches!(
+                    op,
+                    Operation::ApplyAction {
+                        kind: ActionKind::FlipCalledCoins,
+                        ..
+                    }
+                )
+            })
+            .unwrap();
+        let load = operations
+            .iter()
+            .position(|op| {
+                matches!(
+                    op,
+                    Operation::LoadCapture {
+                        out,
+                        capture_tag: DIE_RESULT_CAPTURE
+                    } if *out == wins
+                )
+            })
+            .unwrap();
+        assert!(choice < flip && flip < load);
+        let Operation::Choose {
+            out: answer,
+            player,
+            ..
+        } = &operations[choice]
+        else {
+            unreachable!();
+        };
+        let Operation::ApplyAction { inputs, .. } = &operations[flip] else {
+            unreachable!();
+        };
+        assert_eq!(inputs.len(), 3);
+        assert_eq!(inputs[0], *player);
+        assert_eq!(inputs[2], *answer);
+        assert!(operations.iter().any(|op| matches!(
+            op,
+            Operation::ConstInt { out, value: 1 } if *out == inputs[1]
+        )));
+    }
+
+    #[test]
+    fn latest_wins_uses_the_most_recent_called_flip() {
+        let mut scope = Scope::default();
+        let mut lowering = Lowering::default();
+        let expr = latest_wins();
+        scope.result = Some(u32::MAX);
+        one(
+            &mut lowering,
+            &mut scope,
+            &ir::PlayerRef::AbilityController,
+            ir::CoinProtocol::Called,
+        )
+        .unwrap();
+        let first = super::super::values::lower_int(&mut lowering, &mut scope, &expr).unwrap();
+        one(
+            &mut lowering,
+            &mut scope,
+            &ir::PlayerRef::AbilityController,
+            ir::CoinProtocol::Called,
+        )
+        .unwrap();
+        let second = super::super::values::lower_int(&mut lowering, &mut scope, &expr).unwrap();
+        assert_ne!(first, second);
+        assert_eq!(
+            scope
+                .emitter
+                .current_block()
+                .iter()
+                .filter(|op| matches!(
+                    op,
+                    Operation::LoadCapture {
+                        capture_tag: DIE_RESULT_CAPTURE,
+                        ..
+                    }
+                ))
+                .count(),
+            2
+        );
+    }
+
+    #[test]
+    fn latest_wins_requires_a_called_flip() {
+        let mut scope = Scope::default();
+        let mut lowering = Lowering::default();
+        let expr = latest_wins();
+        assert!(super::super::values::lower_int(&mut lowering, &mut scope, &expr).is_err());
+        scope.result = Some(u32::MAX);
+        one(
+            &mut lowering,
+            &mut scope,
+            &ir::PlayerRef::AbilityController,
+            ir::CoinProtocol::Uncalled,
+        )
+        .unwrap();
+        assert!(super::super::values::lower_int(&mut lowering, &mut scope, &expr).is_err());
+    }
+}
