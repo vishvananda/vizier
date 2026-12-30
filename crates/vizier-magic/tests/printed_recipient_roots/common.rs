@@ -108,4 +108,4 @@ pub(crate) fn finish_payment(engine: &mut MagicEngine, id: &mut u64, outcome: Ma
 
 #[path = "issued_payment.rs"]
 mod issued_payment;
-pub(crate) use issued_payment::issued_payment;
+pub(crate) use issued_payment::{issued_payment, issued_payment_with_picks};

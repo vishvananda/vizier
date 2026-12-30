@@ -53,6 +53,54 @@ pub(super) fn check_cost_bindings(
             NodeCapability::Slot("multiple internal abilities"),
         ));
     }
+    if let Some(payment_input::PaidObject::ReturnedActivation(component)) = scope.payment_input
+        && let Some(paid) = scope.paid_object
+    {
+        let valid_frame = matches!(frame, Frame::Activated {
+            cost_object: true,
+            payment_input: Some(payment_input::PaidObject::ReturnedActivation(index)),
+            ..
+        } if index == component);
+        let program_inputs = scope
+            .emitter
+            .clone()
+            .finish(vizier_rules::ProgramKind::Resolution);
+        let source = scope.bindings.bound_source_object();
+        let controller = scope.bindings.bound_controller();
+        let valid_inputs = source.is_some_and(|source| {
+            source != paid
+                && program_inputs
+                    .parameters
+                    .iter()
+                    .filter(|input| **input == source)
+                    .count()
+                    == 1
+                && program_inputs
+                    .parameters
+                    .iter()
+                    .filter(|input| **input == paid)
+                    .count()
+                    == 1
+                && program_inputs
+                    .parameters
+                    .iter()
+                    .all(|input| *input == source || *input == paid || Some(*input) == controller)
+        });
+        if !valid_frame
+            || !targets.is_empty()
+            || scope.object_choice.is_some()
+            || !valid_inputs
+            || !scope
+                .emitter
+                .capture_available(super::super::emit::EXPLICIT_SOURCE.tag)
+        {
+            return Err(lowering.refuse(
+                "Program",
+                program,
+                NodeCapability::Binding("returned activation object"),
+            ));
+        }
+    }
     let casting_mana = frame == Frame::Spell
         && targets.is_empty()
         && matches!(
@@ -87,4 +135,83 @@ pub(super) fn check_cost_bindings(
         ));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod returned_activation_tests {
+    use super::*;
+    use vizier_rules::ValueType;
+
+    #[test]
+    fn returned_input_requires_the_unique_activation_object_binding() {
+        let program = ir::Program {
+            instructions: vec![],
+        };
+        let mut scope = Scope {
+            payment_input: Some(payment_input::PaidObject::ReturnedActivation(1)),
+            ..Scope::default()
+        };
+        scope.bindings = crate::oracle_node::bindings::Bindings::with_source();
+        let paid = payment_input::returned_activation_before(&mut scope).unwrap();
+        let source = scope.bindings.bound_source_object().unwrap();
+        let frame = Frame::Activated {
+            variable_x: false,
+            cost_object: true,
+            payment_input: scope.payment_input,
+            source_stays: false,
+        };
+        assert!(
+            check_cost_bindings(&mut Lowering::default(), frame, &scope, &[], &program).is_ok()
+        );
+        assert!(
+            check_cost_bindings(
+                &mut Lowering::default(),
+                Frame::Spell,
+                &scope,
+                &[],
+                &program
+            )
+            .is_err()
+        );
+        super::super::captures::capture_resolution_source(
+            &mut Lowering::default(),
+            frame,
+            &mut scope,
+            &program,
+        )
+        .unwrap();
+        let emitted = scope
+            .emitter
+            .clone()
+            .finish(vizier_rules::ProgramKind::Resolution);
+        let marker = super::super::super::emit::EXPLICIT_SOURCE;
+        assert!(emitted.captures.contains(&marker));
+        assert!(emitted.operations.iter().any(|op| matches!(op,
+            vizier_rules::Operation::Capture { capture_tag, value }
+                if *capture_tag == marker.tag && *value == source && *value != paid
+        )));
+        // A marker collision and unrelated inputs are refused.
+        assert!(
+            check_cost_bindings(&mut Lowering::default(), frame, &scope, &[], &program).is_err()
+        );
+        let mut scope = Scope {
+            payment_input: Some(payment_input::PaidObject::ReturnedActivation(1)),
+            ..Scope::default()
+        };
+        scope.bindings = crate::oracle_node::bindings::Bindings::with_source();
+        payment_input::returned_activation_before(&mut scope).unwrap();
+        for value_type in [ValueType::Object, ValueType::ObjectSet, ValueType::Int] {
+            let mut extra = Scope {
+                payment_input: scope.payment_input,
+                ..Scope::default()
+            };
+            extra.bindings = crate::oracle_node::bindings::Bindings::with_source();
+            payment_input::returned_activation_before(&mut extra).unwrap();
+            extra.emitter.parameter(value_type);
+            assert!(
+                check_cost_bindings(&mut Lowering::default(), frame, &extra, &[], &program)
+                    .is_err()
+            );
+        }
+    }
 }

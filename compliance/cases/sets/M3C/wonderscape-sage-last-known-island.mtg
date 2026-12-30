@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M3C.wonderscape-sage-last-known-island";
+case = "A Desert made into an Island before payment requires a discard even though the returned card is a Desert";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Wonderscape Sage"];
+covers = ["602.2b", "608.2c", "121.1", "701.8a", "205.3i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 }; mana B = {};
+  card oracle "99994c36-21ec-4a28-b850-d3f2ba8b7f19" as $sage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = A; zone = hand; }
+  card oracle "af32757c-9d3c-4f6c-a6fa-d5729a440382" as $seas { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $below; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $sage_draw; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $seas_draw; }
+}
+
+actions {
+  A cast $seas targeting $land;
+  A activate $sage ability printed 2 choosing { return = [$land]; };
+  A choose for $sage choice 0 = $old;
+}

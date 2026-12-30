@@ -371,3 +371,6 @@ mod bloodhusk_ritualist;
 
 #[path = "printed_recipient_roots/retribution_choice.rs"]
 mod retribution_choice;
+
+#[path = "printed_recipient_roots/wonderscape_sage.rs"]
+mod wonderscape_sage;

@@ -15,6 +15,8 @@ use crate::{ActivationSourceDisposition, AdditionalCostSpec, PermanentType, Targ
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum PaidObject {
     Activation(u32),
+    /// The unique chosen permanent returned by an activation cost.
+    ReturnedActivation(u32),
     SacrificeSet {
         source: u32,
         chosen: u32,
@@ -151,6 +153,21 @@ impl PaidObject {
             if moves.next().is_none() {
                 return Some(Self::ExiledCard(u32::try_from(index).ok()?));
             }
+        }
+        // The planner locks this one selected permanent to its pre-move
+        // last-known reference. Other object-taking parts would make the
+        // ordered input ambiguous, so require the printed cost as well.
+        if matches!(
+            activation.additional_costs.as_slice(),
+            [AdditionalCostSpec::Extension(
+                crate::AdditionalCostExtension::ReturnPermanentsToHand {
+                    count: crate::NumberExpr::Constant(1),
+                    ..
+                }
+            )]
+        ) && let Some(index) = sole_object_part(cost, returned_permanent_part)
+        {
+            return Some(Self::ReturnedActivation(index));
         }
         if let Some(index) = hand_card(activation, cost) {
             return Some(Self::HandCard(index));
@@ -380,6 +397,37 @@ fn sole_object_part(cost: &ir::Cost, takes: impl Fn(&ir::CostPart) -> bool) -> O
     found
 }
 
+/// A single chosen battlefield permanent returned without arrival modifiers.
+fn returned_permanent_part(part: &ir::CostPart) -> bool {
+    matches!(part, ir::CostPart::Move {
+        selections,
+        destination: ir::MovementDestination::OwnersHand(arrival),
+    } if arrival.states.is_empty() && arrival.counters.is_empty()
+        && matches!(selections.as_slice(), [ir::CostObjectSelection {
+            objects: ir::ObjectSet::Zone {
+                scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+                kind: ir::ObjectKind::Permanent, ..
+            },
+            choose: Some(ir::Count::Exactly(ir::Expr::Constant(1))),
+        }]))
+}
+
+/// The last-known input of the single mandatory returned activation object.
+/// The caller must only use it in the activation's unique resolution program.
+pub(super) fn returned_activation_before(scope: &mut Scope) -> Option<Register> {
+    let Some(PaidObject::ReturnedActivation(_)) = scope.payment_input else {
+        return None;
+    };
+    // The runtime distinguishes the source from the paid object by a
+    // source capture emitted when this activated frame is finalized.
+    scope.source_object()?;
+    Some(
+        *scope
+            .paid_object
+            .get_or_insert_with(|| scope.emitter.parameter(ValueType::Object)),
+    )
+}
+
 /// Permanents that the payer sacrifices, other than exactly one: all of them,
 /// or a number that the text or the payer fixes.
 fn sacrificed_set(part: &ir::CostPart) -> bool {
@@ -601,6 +649,7 @@ pub(super) fn object(scope: &mut Scope, object: &ir::ObjectRef) -> Option<Regist
         PaidObject::Discard(_)
         | PaidObject::ValueOnly(_)
         | PaidObject::Activation(_)
+        | PaidObject::ReturnedActivation(_)
         | PaidObject::Casting
         | PaidObject::CastingSacrifice
         | PaidObject::CastingAt(_)
@@ -618,6 +667,7 @@ pub(super) fn object(scope: &mut Scope, object: &ir::ObjectRef) -> Option<Regist
     let index = match (input, payment) {
         (
             PaidObject::Activation(index)
+            | PaidObject::ReturnedActivation(index)
             | PaidObject::Discard(index)
             | PaidObject::ValueOnly(index)
             | PaidObject::ExiledCard(index),
@@ -644,6 +694,7 @@ pub(super) fn object(scope: &mut Scope, object: &ir::ObjectRef) -> Option<Regist
         | (
             PaidObject::ExiledCard(_)
             | PaidObject::Activation(_)
+            | PaidObject::ReturnedActivation(_)
             | PaidObject::Discard(_)
             | PaidObject::ValueOnly(_),
             ir::PaymentRef::Casting { .. },
@@ -663,6 +714,9 @@ pub(super) fn object(scope: &mut Scope, object: &ir::ObjectRef) -> Option<Regist
     };
     if component != [index] {
         return None;
+    }
+    if matches!(input, PaidObject::ReturnedActivation(_)) {
+        return returned_activation_before(scope);
     }
     Some(
         *scope
@@ -1225,5 +1279,96 @@ mod sacrifice_set_tests {
             &set([1, 3], true),
             &ir::ObjectPhase::Before
         ));
+    }
+}
+
+#[cfg(test)]
+mod returned_activation_tests {
+    use super::*;
+
+    fn sample_cost() -> ir::Cost {
+        serde_json::from_value(serde_json::json!({"parts":["TapSymbol", {"Move":{
+            "destination":{"OwnersHand":{"counters":[],"states":[]}},
+            "selections":[{"choose":{"Exactly":{"kind":"Constant","args":1}},
+                "objects":{"kind":"Zone","args":{"scope":{"Shared":"Battlefield"},
+                    "kind":"Permanent","filter":{"kind":"AllOf","args":[{"kind":"CardType","args":"Land"},{"kind":"ControlledBy","args":{"kind":"One","args":{"kind":"AbilityController"}}}]}}}}]
+        }}]})).unwrap()
+    }
+
+    #[test]
+    fn return_input_requires_one_chosen_battlefield_permanent() {
+        let mut cost = sample_cost();
+        assert_eq!(sole_object_part(&cost, returned_permanent_part), Some(1));
+        let ir::CostPart::Move { selections, .. } = &mut cost.parts[1] else {
+            panic!()
+        };
+        selections[0].choose = Some(ir::Count::Exactly(ir::Expr::Constant(2)));
+        assert_eq!(sole_object_part(&cost, returned_permanent_part), None);
+        let mut cost = sample_cost();
+        let repeated = cost.parts[1].clone();
+        cost.parts.push(repeated);
+        assert_eq!(sole_object_part(&cost, returned_permanent_part), None);
+        let mut cost = sample_cost();
+        let ir::CostPart::Move { selections, .. } = &mut cost.parts[1] else {
+            panic!()
+        };
+        selections[0].objects = ir::ObjectSet::One(ir::ObjectRef::Source);
+        selections[0].choose = None;
+        assert_eq!(sole_object_part(&cost, returned_permanent_part), None);
+        let mut cost = sample_cost();
+        let ir::CostPart::Move { selections, .. } = &mut cost.parts[1] else {
+            panic!()
+        };
+        selections[0].choose = None;
+        assert_eq!(sole_object_part(&cost, returned_permanent_part), None);
+    }
+
+    #[test]
+    fn lowered_activation_identifies_the_printed_return_component() {
+        let cost = sample_cost();
+        let limits = ir::ActivationLimits {
+            once: false,
+            once_each_turn: false,
+            sorcery: false,
+            condition: None,
+            activators: None,
+            keyword: None,
+            modifiers: vec![],
+        };
+        let activation = super::super::activation::lower_activation(
+            &mut super::super::context::Lowering::default(),
+            &ir::ActivationOrigin::Ordinary,
+            &cost,
+            &limits,
+        )
+        .unwrap();
+        assert_eq!(
+            PaidObject::activated(&activation, &cost),
+            Some(PaidObject::ReturnedActivation(1))
+        );
+        let mut ambiguous = cost.clone();
+        ambiguous.parts.push(cost.parts[1].clone());
+        assert_eq!(PaidObject::activated(&activation, &ambiguous), None);
+    }
+
+    #[test]
+    fn returned_activation_read_is_specific_and_reuses_the_parameter() {
+        let mut scope = Scope::default();
+        assert_eq!(returned_activation_before(&mut scope), None);
+        scope.payment_input = Some(PaidObject::Activation(1));
+        assert_eq!(returned_activation_before(&mut scope), None);
+        scope.payment_input = Some(PaidObject::ReturnedActivation(1));
+        assert_eq!(returned_activation_before(&mut scope), None);
+        scope.bindings = super::super::bindings::Bindings::with_source();
+        let source = scope.source_object().unwrap();
+        let paid = returned_activation_before(&mut scope).unwrap();
+        assert_eq!(returned_activation_before(&mut scope), Some(paid));
+        assert_eq!(
+            scope
+                .emitter
+                .finish(vizier_rules::ProgramKind::Resolution)
+                .parameters,
+            [source, paid]
+        );
     }
 }

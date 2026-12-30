@@ -743,30 +743,7 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
             property,
             information: ir::Information::CurrentOrLastKnown,
         } => object_property::lower(lowering, scope, expr, object, property),
-        ir::Expr::Earlier {
-            what: ir::EarlierObjects::Revealed,
-            measure:
-                ir::ObjectMeasure::Of(property)
-                | ir::ObjectMeasure::Total(property)
-                | ir::ObjectMeasure::Greatest(property),
-            result: None,
-            filter: None,
-            by: None,
-        } if scope.payment_input == Some(super::payment_input::PaidObject::CastingRevealed) => {
-            object_property::revealed(lowering, scope, expr, property)
-        }
-        ir::Expr::Earlier {
-            what: ir::EarlierObjects::Devoured,
-            measure: ir::ObjectMeasure::Count,
-            result: None,
-            filter,
-            by: None,
-        } => devoured(lowering, scope, expr, filter.as_deref()),
-        ir::Expr::Earlier { .. }
-            if let Some(read) = super::milled_measure::earlier(lowering, scope, expr) =>
-        {
-            read
-        }
+        ir::Expr::Earlier { .. } => earlier_measure(lowering, scope, expr),
         ir::Expr::CountCounters {
             recipients,
             kind,
@@ -981,7 +958,6 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
         | ir::Expr::PartySize(..)
         | ir::Expr::TimesActivatedThisTurn
         | ir::Expr::ChosenPowerToughness { .. }
-        | ir::Expr::Earlier { .. }
         | ir::Expr::Stickers { .. }
         | ir::Expr::Noted { .. }
         | ir::Expr::Game(..)
@@ -1010,6 +986,54 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
         | ir::Expr::CountCreatureTypeMatching { .. }
         | ir::Expr::EntryLifePaid(..) => Err(lowering.refuse("Expr", expr, unlowered::gap(expr))),
     }
+}
+
+fn earlier_measure(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    expr: &ir::Expr,
+) -> Lowered<Register> {
+    if let ir::Expr::Earlier {
+        what: ir::EarlierObjects::Revealed,
+        measure:
+            ir::ObjectMeasure::Of(property)
+            | ir::ObjectMeasure::Total(property)
+            | ir::ObjectMeasure::Greatest(property),
+        result: None,
+        filter: None,
+        by: None,
+    } = expr
+        && scope.payment_input == Some(super::payment_input::PaidObject::CastingRevealed)
+    {
+        return object_property::revealed(lowering, scope, expr, property);
+    }
+    if let ir::Expr::Earlier {
+        what: ir::EarlierObjects::Returned,
+        measure: ir::ObjectMeasure::Count,
+        result: None,
+        filter: Some(filter),
+        by: None,
+    } = expr
+        && matches!(
+            filter.as_ref(),
+            ir::ObjectFilter::State(ir::ObjectState::NonBasicLandType)
+        )
+        && let Some(object) = super::payment_input::returned_activation_before(scope)
+    {
+        return returned_nonbasic_land_type(lowering, scope, expr, object);
+    }
+    if let ir::Expr::Earlier {
+        what: ir::EarlierObjects::Devoured,
+        measure: ir::ObjectMeasure::Count,
+        result: None,
+        filter,
+        by: None,
+    } = expr
+    {
+        return devoured(lowering, scope, expr, filter.as_deref());
+    }
+    super::milled_measure::earlier(lowering, scope, expr)
+        .unwrap_or_else(|| Err(lowering.refuse("Expr", expr, unlowered::gap(expr))))
 }
 
 /// The refusal of a number that nothing in the program states.
@@ -1717,6 +1741,71 @@ fn count(lowering: &mut Lowering, scope: &mut Scope, objects: &ir::ObjectSet) ->
         super::object_domain::Reader::Count,
     )?;
     Ok(query_int(scope, QueryKind::ObjectSetSize, set))
+}
+
+/// Count the one returned payment object if its pre-move characteristics have
+/// any land subtype other than the five basic land types (CR 205.3i).
+fn returned_nonbasic_land_type(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    expr: &ir::Expr,
+    object: Register,
+) -> Lowered<Register> {
+    use vizier_content_magic::LandType;
+    use vizier_rules::SelectorKind;
+
+    let names: Vec<_> = LandType::ALL
+        .into_iter()
+        .filter(|kind| match kind {
+            LandType::Plains
+            | LandType::Island
+            | LandType::Swamp
+            | LandType::Mountain
+            | LandType::Forest => false,
+            LandType::Cave
+            | LandType::Desert
+            | LandType::Gate
+            | LandType::Lair
+            | LandType::Locus
+            | LandType::Mine
+            | LandType::Planet
+            | LandType::PowerPlant
+            | LandType::Sphere
+            | LandType::Tower
+            | LandType::Town
+            | LandType::Urzas => true,
+        })
+        .collect();
+    if !(2..=vizier_rules::MAXIMUM_SUBTYPE_ALTERNATIVES).contains(&names.len()) {
+        return Err(lowering.refuse(
+            "Expr",
+            expr,
+            NodeCapability::Engine("nonbasic land subtype alternatives exceed selector bounds"),
+        ));
+    }
+    let set = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.push(Operation::AsObjectSet {
+        out: set,
+        input: object,
+    });
+    let mut inputs = vec![set];
+    for kind in names {
+        let out = scope.emitter.register(ValueType::Subtype);
+        scope.emitter.push(Operation::ConstSubtype {
+            out,
+            value: kind.oracle_name().to_owned(),
+        });
+        inputs.push(out);
+    }
+    let selected = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.require(Capability::CandidateSelection);
+    scope.emitter.push(Operation::Select {
+        out: selected,
+        selector: SelectorKind::ObjectsInSetWithAnySubtype,
+        inputs,
+        maximum: 1,
+    });
+    Ok(query_int(scope, QueryKind::ObjectSetSize, selected))
 }
 
 pub(super) fn query_int(scope: &mut Scope, kind: QueryKind, input: Register) -> Register {

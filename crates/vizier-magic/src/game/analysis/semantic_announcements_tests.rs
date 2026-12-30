@@ -284,3 +284,42 @@ fn announcement_choices_enforce_bounds_before_binding_targets() {
     };
     assert!(facts.reconstruct(&empty, local, no_object).is_err());
 }
+
+#[test]
+fn activation_cost_selection_rebinds_the_pre_move_snapshot() {
+    use crate::game::analysis::{AnalysisHandle, SemanticObjectReference, SemanticSnapshotHandle};
+    use crate::state::{LastKnownId, ObjectReference};
+
+    let (choices, mut references) = fixture();
+    let facts = export(&choices, true, |_| Err(SimulationError::InvalidObservation)).unwrap();
+    let snapshot = SemanticSnapshotHandle(2);
+    let pre_move = ObjectReference::LastKnown(LastKnownId::from_index(17));
+    let post_move = SemanticObjectReference::Present(AnalysisHandle(3));
+    references.ordered = vec![SemanticReferenceTarget::Object(
+        SemanticObjectReference::Snapshot(snapshot),
+    )];
+
+    let bind = |reference: &SemanticObjectReference| match *reference {
+        SemanticObjectReference::Snapshot(handle) if handle == snapshot => Ok(pre_move.clone()),
+        SemanticObjectReference::Present(_) | SemanticObjectReference::Snapshot(_) => {
+            Err(SimulationError::IncompleteKnowledge)
+        }
+    };
+    let rebuilt = facts.reconstruct(&references, local, bind).unwrap();
+    assert_eq!(rebuilt.ordered_objects, vec![pre_move.clone()]);
+    assert!(matches!(
+        export(&rebuilt, false, |_| Err(
+            SimulationError::InvalidObservation
+        )),
+        Err(SimulationError::IncompleteKnowledge)
+    ));
+    assert!(matches!(
+        facts.reconstruct(&references, local, no_object),
+        Err(SimulationError::IncompleteKnowledge)
+    ));
+    references.ordered[0] = SemanticReferenceTarget::Object(post_move);
+    assert!(matches!(
+        facts.reconstruct(&references, local, bind),
+        Err(SimulationError::IncompleteKnowledge)
+    ));
+}

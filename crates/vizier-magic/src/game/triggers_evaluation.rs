@@ -839,6 +839,31 @@ fn activated_parameters(
         .then(|| crate::game::query::attached_object_for_reference(engine, &ability.source))
         .flatten();
     let source_object_parameter = source_object_parameter(program, || false);
+    let returned_parameter = if definition.targets.is_empty()
+        && definition.mode_choice.is_none()
+        && ability.choices.target_groups.is_empty()
+        && definition.resolution_object_choice.is_none()
+        && definition.resolution_objects.is_empty()
+        && ability
+            .captured
+            .iter()
+            .all(|value| !matches!(value, TypedValue::Object(_)))
+        && granting.is_none()
+    {
+        returned_cost_parameter(program, &definition.additional_costs)
+    } else {
+        None
+    };
+    let returned_object = if returned_parameter.is_some() {
+        if !resolution_choices.ordered_objects.is_empty()
+            && resolution_choices.ordered_objects != ability.choices.ordered_objects
+        {
+            return None;
+        }
+        Some(returned_cost_object(&ability.choices)?)
+    } else {
+        None
+    };
     let mut own = GroupReads::new(program, definition, &ability.choices);
     program
         .parameters
@@ -898,6 +923,8 @@ fn activated_parameters(
                     grantor?.clone()
                 } else if source_object_parameter == Some(*parameter) {
                     ability.source.clone()
+                } else if returned_parameter == Some(*parameter) {
+                    returned_object?.clone()
                 } else {
                     objects
                         .next()
@@ -929,6 +956,55 @@ fn activated_parameters(
             _ => None,
         })
         .collect()
+}
+
+/// One explicitly marked source and one other object form an unambiguous
+/// input for a mandatory return-one cost. The source marker also prevents a
+/// source-only program from accidentally reading its payment as its source.
+fn returned_cost_parameter(
+    program: &vizier_rules::Program,
+    costs: &[vizier_content_magic::AdditionalCostDefinition],
+) -> Option<vizier_rules::Register> {
+    use vizier_content_magic::{AdditionalCostDefinition as Cost, NumberExpr};
+    if !matches!(
+        costs,
+        [Cost::ReturnPermanentsToHand {
+            count: NumberExpr::Constant(1),
+            ..
+        }]
+    ) {
+        return None;
+    }
+    let source = super::super::program_source_parameter::explicit_source_parameter(program)?;
+    if source.value_type != ValueType::Object {
+        return None;
+    }
+    if program
+        .parameters
+        .iter()
+        .any(|parameter| parameter.value_type == ValueType::ObjectSet)
+    {
+        return None;
+    }
+    let objects: Vec<_> = program
+        .parameters
+        .iter()
+        .copied()
+        .filter(|parameter| parameter.value_type == ValueType::Object)
+        .collect();
+    match objects.as_slice() {
+        [first, second] if *first == source && *second != source => Some(*second),
+        [first, second] if *second == source && *first != source => Some(*first),
+        _ => None,
+    }
+}
+
+/// Only the snapshot locked by the completed zone-change cost is eligible.
+fn returned_cost_object(choices: &StackChoices) -> Option<&ObjectReference> {
+    match choices.ordered_objects.as_slice() {
+        [reference @ ObjectReference::LastKnown(_)] => Some(reference),
+        _ => None,
+    }
 }
 
 /// Leading selections that pay a counted cost no effect can name. They must
@@ -1086,3 +1162,84 @@ fn scoped_object_set<'a>(
 #[cfg(test)]
 #[path = "conditional_exile_binding_tests.rs"]
 mod conditional_exile_binding_tests;
+
+#[cfg(test)]
+mod returned_cost_binding_tests {
+    use super::{returned_cost_object, returned_cost_parameter};
+    use crate::state::{LastKnownId, ObjectReference, StackChoices};
+    use vizier_content_magic::{AdditionalCostDefinition, NumberExpr, TargetPredicate};
+    use vizier_rules::{Operation, Program, ProgramKind, Register, ValueType};
+
+    fn program() -> (Program, Register, Register) {
+        let source = Register::new(0, ValueType::Object);
+        let returned = Register::new(1, ValueType::Object);
+        let marker = vizier_content_magic::token_copy_program::EXPLICIT_SOURCE;
+        (
+            Program {
+                version: vizier_rules::IR_VERSION,
+                continuation_version: vizier_rules::CONTINUATION_VERSION,
+                kind: ProgramKind::TriggerResolution,
+                parameters: vec![source, returned],
+                captures: vec![marker],
+                required_capabilities: std::collections::BTreeSet::new(),
+                operations: vec![
+                    Operation::Capture {
+                        capture_tag: marker.tag,
+                        value: source,
+                    },
+                    Operation::Return,
+                ],
+            },
+            source,
+            returned,
+        )
+    }
+
+    fn return_cost(count: i64) -> AdditionalCostDefinition {
+        AdditionalCostDefinition::ReturnPermanentsToHand {
+            predicate: TargetPredicate::Any,
+            count: NumberExpr::Constant(count),
+        }
+    }
+
+    #[test]
+    fn returned_cost_is_the_single_non_source_object_in_either_order() {
+        let (mut program, source, returned) = program();
+        let costs = [return_cost(1)];
+        assert_eq!(returned_cost_parameter(&program, &costs), Some(returned));
+        program.parameters = vec![returned, source];
+        assert_eq!(returned_cost_parameter(&program, &costs), Some(returned));
+    }
+
+    #[test]
+    fn returned_cost_requires_exactly_one_departed_identity() {
+        let departed = ObjectReference::LastKnown(LastKnownId::from_index(7));
+        let mut choices = StackChoices {
+            ordered_objects: vec![departed.clone()],
+            ..StackChoices::default()
+        };
+        assert_eq!(returned_cost_object(&choices), Some(&departed));
+        choices.ordered_objects.push(departed);
+        assert_eq!(returned_cost_object(&choices), None);
+        choices.ordered_objects = vec![ObjectReference::Live(vizier_core::ObjectId::from_parts(
+            1, 1,
+        ))];
+        assert_eq!(returned_cost_object(&choices), None);
+        choices.ordered_objects.clear();
+        assert_eq!(returned_cost_object(&choices), None);
+    }
+
+    #[test]
+    fn ambiguous_or_other_costs_do_not_claim_an_object_parameter() {
+        let (mut program, source, returned) = program();
+        assert_eq!(returned_cost_parameter(&program, &[return_cost(2)]), None);
+        assert_eq!(returned_cost_parameter(&program, &[]), None);
+        program.parameters = vec![source];
+        assert_eq!(returned_cost_parameter(&program, &[return_cost(1)]), None);
+        program.parameters = vec![source, returned, Register::new(2, ValueType::Object)];
+        assert_eq!(returned_cost_parameter(&program, &[return_cost(1)]), None);
+        program.parameters = vec![source, returned];
+        program.captures.clear();
+        assert_eq!(returned_cost_parameter(&program, &[return_cost(1)]), None);
+    }
+}

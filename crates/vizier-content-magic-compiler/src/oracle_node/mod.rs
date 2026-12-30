@@ -1638,3 +1638,9 @@ mod conformity_tests;
 
 #[cfg(test)]
 mod heliod_modal_catalog_tests;
+
+#[cfg(test)]
+mod woods_reveal_tests;
+
+#[cfg(test)]
+mod wonderscape_sage_tests;

@@ -13,6 +13,17 @@ pub(crate) fn issued_payment(
     pending: &vizier_magic_wire::PendingManaPaymentDecision,
     id: ClientCommandId,
 ) -> MagicOutcome {
+    issued_payment_with_picks(engine, pending, id, &[])
+}
+
+/// Select these fixture objects from the corresponding offers in the
+/// decoded view. The planner receives only recipient offer IDs.
+pub(crate) fn issued_payment_with_picks(
+    engine: &mut MagicEngine,
+    pending: &vizier_magic_wire::PendingManaPaymentDecision,
+    id: ClientCommandId,
+    picks: &[vizier_core::ObjectId],
+) -> MagicOutcome {
     use vizier_magic_wire::{
         ManaPaymentChoice, PaymentOutcomeScope, PaymentPlanningLimits, RecipientPaymentFactsSource,
     };
@@ -43,13 +54,20 @@ pub(crate) fn issued_payment(
     let bytes = vizier_magic_wire::encode_player_view(&view).unwrap();
     let restored = vizier_magic_wire::decode_player_view(&bytes, engine.card_pack()).unwrap();
     assert_eq!(restored, view);
-    let authority = restored
-        .view()
-        .payment
-        .as_ref()
-        .expect("payment offer")
-        .authority;
-    assert_eq!(authority, viewer);
+    let offer = restored.view().payment.as_ref().expect("payment offer");
+    assert_eq!(offer.authority, viewer);
+    assert_eq!(offer.sacrifices.len(), pending.sacrifices.len());
+    let selected: Vec<_> = picks
+        .iter()
+        .map(|pick| {
+            let index = pending
+                .sacrifices
+                .iter()
+                .position(|object| object == pick)
+                .expect("specified payment object is offered");
+            offer.sacrifices[index].id
+        })
+        .collect();
     let facts = RecipientPaymentFactsSource;
     let recipient = restored.recipient();
     let request = recipient.search_request(&facts, &[], 1, [0; 32]);
@@ -57,7 +75,7 @@ pub(crate) fn issued_payment(
         engine.card_pack(),
         &request,
         restored.view(),
-        &[],
+        &selected,
         PaymentPlanningLimits {
             outcome_scope: PaymentOutcomeScope::CostBoundary,
             work_per_transition: 4096,
@@ -95,6 +113,16 @@ pub(crate) fn issued_payment(
         matches!(&bound, MagicCommand::ChoosePayment { decision_id, decision_revision, choice: ManaPaymentChoice::Pay(_) }
         if *decision_id == pending.id && *decision_revision == pending.expected_revision)
     );
+    if !picks.is_empty() {
+        let MagicCommand::ChoosePayment {
+            choice: ManaPaymentChoice::Pay(payment),
+            ..
+        } = &bound
+        else {
+            panic!("expected complete payment")
+        };
+        assert_eq!(payment.sacrifices.as_slice(), picks);
+    }
     let outcome = engine.submit(meta, bound);
     assert!(
         matches!(outcome, MagicOutcome::Committed(_)),
