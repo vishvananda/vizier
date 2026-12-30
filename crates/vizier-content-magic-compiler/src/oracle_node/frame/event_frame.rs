@@ -463,3 +463,27 @@ pub(super) fn whole_declaration(trigger: &NodeTrigger) -> bool {
         && trigger.spec.additional_events.is_empty()
         && trigger.spec.observation_condition.is_none()
 }
+
+pub(super) fn clash_outcome(
+    frame: Frame,
+    modal: bool,
+) -> Option<super::super::bindings::ClashOutcome> {
+    matches!(
+        frame,
+        Frame::Triggered {
+            clash_outcome: true,
+            ..
+        }
+    )
+    .then(super::super::bindings::ClashOutcome::default)
+    .filter(|_| !modal)
+}
+
+pub(super) fn reads_amount(scope: &super::Scope) -> bool {
+    scope.damage_amount.is_read()
+        || scope
+            .clash_outcome
+            .as_ref()
+            .and_then(|clash| clash.amount)
+            .is_some()
+}

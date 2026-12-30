@@ -471,6 +471,10 @@ fn called_prevention_operations(
     if left != wins || right != threshold || condition != won || !else_operations.is_empty() {
         return false;
     }
+    prevention_on_won_call(then_operations, item)
+}
+
+fn prevention_on_won_call(operations: &[Operation], item: Register) -> bool {
     let [
         target_op,
         budget_op,
@@ -485,7 +489,7 @@ fn called_prevention_operations(
         recipient_form_op,
         destination_form_op,
         create,
-    ] = then_operations.as_slice()
+    ] = operations
     else {
         return false;
     };

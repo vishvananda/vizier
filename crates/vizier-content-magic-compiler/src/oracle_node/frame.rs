@@ -2099,15 +2099,7 @@ fn observes_cast(frame: Frame) -> bool {
 fn frame_scope(lowering: &Lowering, frame: Frame, modal: bool, whole_spell_form: bool) -> Scope {
     Scope {
         whole_spell_form,
-        clash_outcome: matches!(
-            frame,
-            Frame::Triggered {
-                clash_outcome: true,
-                ..
-            }
-        )
-        .then(super::bindings::ClashOutcome::default)
-        .filter(|_| !modal),
+        clash_outcome: event_frame::clash_outcome(frame, modal),
         event_members: lowering
             .event_group
             .filter(|_| !modal && matches!(frame, Frame::Triggered { .. })),
@@ -2846,6 +2838,7 @@ fn lower_frame_once(
         resume::random_discard_resumes(lowering, program, &resolution, separate)
     })?;
     let event = event_roles::Bound::read(&scope, frame);
+    let event_amount_read = event_frame::reads_amount(&scope);
     let mut body = NodeBody {
         reads_announced_x: scope.bindings.announced_x.is_some(),
         subgame,
@@ -2855,12 +2848,7 @@ fn lower_frame_once(
         reads_noted_mana_kind: scope.reads_noted_mana_kind,
         prior_casts: scope.prior_casts.map(|read| read.casts),
         restores_linked_exile_mana: scope.restores_linked_exile_mana,
-        event_amount_read: scope.damage_amount.is_read()
-            || scope
-                .clash_outcome
-                .as_ref()
-                .and_then(|clash| clash.amount)
-                .is_some(),
+        event_amount_read,
         counts_damaged_players: scope.damage_amount.counts_players(),
         event_successor_read: scope.aura_schedule_complete
             || scope.arrival_paid
