@@ -1,12 +1,25 @@
 {
-  "schema": 2,
-  "name": "Galloping Lizrog",
-  "oracle_id": "3561cd52-961f-4098-9287-58ee43970f0f",
   "collector_numbers": [
     "175"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.cost_parts.counter_removed",
+    "foundation.entry_subject.power"
+  ],
+  "import_status": "compiled",
+  "name": "Galloping Lizrog",
+  "oracle_id": "3561cd52-961f-4098-9287-58ee43970f0f",
+  "schema": 2,
+  "set_cases": [
+    "set.RNA.galloping-lizrog-decline",
+    "set.RNA.galloping-lizrog-excess",
+    "set.RNA.galloping-lizrog-exclusions",
+    "set.RNA.galloping-lizrog-foreign-control",
+    "set.RNA.galloping-lizrog-one-all",
+    "set.RNA.galloping-lizrog-one-partial",
+    "set.RNA.galloping-lizrog-two-all",
+    "set.RNA.galloping-lizrog-two-partial",
+    "set.RNA.galloping-lizrog-zero"
+  ],
+  "verification_status": "verified"
 }

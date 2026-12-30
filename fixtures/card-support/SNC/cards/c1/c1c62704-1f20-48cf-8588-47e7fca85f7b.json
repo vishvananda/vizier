@@ -1,12 +1,27 @@
 {
-  "schema": 2,
-  "name": "Paragon of Modernity",
-  "oracle_id": "c1c62704-1f20-48cf-8588-47e7fca85f7b",
   "collector_numbers": [
     "242"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.death_numeric.sacrifice",
+    "foundation.source-entry-target-counters.target-gains-disallowed-keyword"
+  ],
+  "import_status": "compiled",
+  "name": "Paragon of Modernity",
+  "oracle_id": "c1c62704-1f20-48cf-8588-47e7fca85f7b",
+  "schema": 2,
+  "set_cases": [
+    "set.SNC.paragon-of-modernity-bonus-expires",
+    "set.SNC.paragon-of-modernity-bonus-then-counter-expires",
+    "set.SNC.paragon-of-modernity-colorless",
+    "set.SNC.paragon-of-modernity-counter-and-bonus",
+    "set.SNC.paragon-of-modernity-counter-persists",
+    "set.SNC.paragon-of-modernity-insufficient-after-success",
+    "set.SNC.paragon-of-modernity-one-color",
+    "set.SNC.paragon-of-modernity-stacked-payments",
+    "set.SNC.paragon-of-modernity-three-colors",
+    "set.SNC.paragon-of-modernity-two-colors",
+    "set.SNC.paragon-of-modernity-two-colors-colorless"
+  ],
+  "verification_status": "verified"
 }
