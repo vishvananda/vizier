@@ -759,7 +759,7 @@
       "oracle_id": "4f60c0f4-b3c3-503c-9777-437d4fc5a000"
     }
   ],
-  "card_count": 30706,
+  "card_count": 30710,
   "cards": [
     {
       "ability_ast": [
@@ -19605,6 +19605,17 @@
       "effect_spec": [],
       "name": "Samwise the Stouthearted",
       "oracle_id": "0e26b429-0469-474a-818a-2d4696c38a05"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect"
+      ],
+      "effect_spec": [],
+      "name": "Rebellion of the Flamekin",
+      "oracle_id": "0e2a283b-c06a-4b54-a627-5b4959318b1a"
     },
     {
       "ability_ast": [
@@ -151771,6 +151782,17 @@
     },
     {
       "ability_ast": [
+        "ActivatedEffects"
+      ],
+      "action_kind": [
+        "AddResource"
+      ],
+      "effect_spec": [],
+      "name": "War Room",
+      "oracle_id": "71c52bf5-2a5d-488e-8b15-7ef290e4b77d"
+    },
+    {
+      "ability_ast": [
         "StaticEffects",
         "TriggeredEffects"
       ],
@@ -222668,6 +222690,20 @@
       "effect_spec": [],
       "name": "Blood-Chin Rager",
       "oracle_id": "a7036d08-6ee4-49b1-bbbf-c96a937afa15"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "PutTappedAttacking"
+      ],
+      "effect_spec": [
+        "MoveSource"
+      ],
+      "name": "Yuriko, the Tiger's Shadow",
+      "oracle_id": "a7043fbd-1dfd-42cf-be4b-cc343d0949e5"
     },
     {
       "ability_ast": [
@@ -341163,6 +341199,18 @@
     },
     {
       "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [
+        "CreateDamageEffect",
+        "FlipCalledCoins"
+      ],
+      "effect_spec": [],
+      "name": "Fighting Chance",
+      "oracle_id": "fece632b-d8d5-4d3d-a4a7-643293b67538"
+    },
+    {
+      "ability_ast": [
         "SpellEffects",
         "StaticEffects"
       ],
@@ -342755,6 +342803,6 @@
       "oracle_id": "ffff90c3-63c4-4dee-a21d-6b2b113f4f80"
     }
   ],
-  "input_fingerprint": "2f1ff6d9b72a21d31cf3ad4dcd1a96f74a42cb33e781dcf9cfd29d1ee5213784",
+  "input_fingerprint": "4268caf571fbc813d9397f1599a1ca6ae7f4ce6b63eaa9b31a14f7a5dad2c1ee",
   "schema_version": 2
 }

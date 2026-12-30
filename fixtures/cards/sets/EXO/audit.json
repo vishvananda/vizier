@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 139,
-    "unsupported": 4
+    "parsed": 140,
+    "unsupported": 3
   },
   "cards": [
     {
@@ -279,19 +279,9 @@
     {
       "name": "Fighting Chance",
       "oracle_id": "fece632b-d8d5-4d3d-a4a7-643293b67538",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::foreachobject at abilities[{number}].body.instructions[{number}] [engine:a decision inside a loop over objects]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Flowstone Flood",
@@ -1095,34 +1085,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::foreachobject at abilities[{number}].body.instructions[{number}] [engine:a decision inside a loop over objects]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Fighting Chance",
-          "oracle_id": "fece632b-d8d5-4d3d-a4a7-643293b67538"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Fighting Chance",
-          "oracle_id": "fece632b-d8d5-4d3d-a4a7-643293b67538"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:moving counters from several objects at once]",
       "semantic_fragments": [
         "ability:activated"
@@ -1149,7 +1111,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::repeatedcostsunpaid at abilities[{number}].body.instructions[{number}].amount [engine:unpaid repetitions of a cost]",
       "semantic_fragments": [
@@ -1172,7 +1134,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::playerspayrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
       "semantic_fragments": [
@@ -1204,24 +1166,18 @@
       "ability_clauses": [
         "duration::untilpaid at abilities[{number}].body.instructions[{number}].operation [engine:end payment other than one colored mana]",
         "expr::repeatedcostsunpaid at abilities[{number}].body.instructions[{number}].amount [engine:unpaid repetitions of a cost]",
-        "instruction::foreachobject at abilities[{number}].body.instructions[{number}] [engine:a decision inside a loop over objects]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:moving counters from several objects at once]",
         "operation::playerspayrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 4,
-      "complete_unlock_count": 4,
-      "score": 4405,
+      "blocked_count": 3,
+      "complete_unlock_count": 3,
+      "score": 3304,
       "blocked_cards": [
         {
           "name": "Fade Away",
           "oracle_id": "f92c2d47-f2f7-43d9-acf3-0145bad1977d",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Fighting Chance",
-          "oracle_id": "fece632b-d8d5-4d3d-a4a7-643293b67538",
           "remaining_blocker_count": 0
         },
         {
@@ -1239,10 +1195,6 @@
         {
           "name": "Fade Away",
           "oracle_id": "f92c2d47-f2f7-43d9-acf3-0145bad1977d"
-        },
-        {
-          "name": "Fighting Chance",
-          "oracle_id": "fece632b-d8d5-4d3d-a4a7-643293b67538"
         },
         {
           "name": "Spike Cannibal",
