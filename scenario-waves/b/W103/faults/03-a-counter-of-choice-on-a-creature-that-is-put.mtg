@@ -1,0 +1,26 @@
+compliance = 5;
+id = "fault.w103.a_counter_of_choice_on_a_creature_that_is_put";
+case = "Elvish Piper puts Boot Nipper onto the battlefield, and A chooses a lifelink counter for it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["614.1c", "614.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "872ef617-7cdb-4a7a-85f5-efc9e12bece5" as $piper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e6337404-2978-47a8-a5ae-4a70add2df69" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $piper ability printed 1 hold;
+  A pass priority; B pass priority;
+  A choose for $piper choice 0 = true;
+  A choose for $piper choice 0 = $card;
+  A choose for $piper choice 0 = 1;
+}

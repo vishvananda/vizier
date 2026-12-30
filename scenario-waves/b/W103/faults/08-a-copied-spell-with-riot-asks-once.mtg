@@ -1,0 +1,26 @@
+compliance = 5;
+id = "fault.w103.a_copied_spell_with_riot_asks_once";
+case = "Double Major copies Zhur-Taa Goblin, and A is asked once for the riot of the copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.136a", "614.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 2, blue: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "1003304f-af01-4235-af82-6ef901bd00bf" as $card { owner = A; zone = hand; }
+  card oracle "ece44a82-dcf0-4439-bdd9-a09c99a6f159" as $major { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card hold;
+  A cast $major hold targeting $card;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $created_copy_1 choice 0 = 1;
+}

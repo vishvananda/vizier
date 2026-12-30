@@ -1,0 +1,26 @@
+compliance = 5;
+id = "fault.w103.a_blitz_cast_pays_the_price_of_the_permission";
+case = "Kotis lets A cast Night Clubber from the graveyard for its blitz cost, and three other cards are exiled for it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.152a", "118.8", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "0177b410-b559-491f-b393-ac3ed774653c" as $kotis { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4d2abfe1-f5f8-4ed5-915d-bfe98c6321ee" as $card { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest1 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest2 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest3 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card hold choosing { mode_group 1 = [mode 2]; exile = $forest1; exile = $forest2; exile = $forest3; };
+  A pass priority; B pass priority;
+}

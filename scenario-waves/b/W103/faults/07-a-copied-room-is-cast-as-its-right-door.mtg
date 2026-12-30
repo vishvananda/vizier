@@ -1,0 +1,29 @@
+compliance = 5;
+id = "fault.w103.a_copied_room_is_cast_as_its_right_door";
+case = "Reenact the Crime copies a Room, A casts the copy as Lecture Hall, and the token has only that name";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["709.5", "709.5d", "707.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 3, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "b36286fa-4007-4276-af9c-d8f0da9e94d1" as $card { owner = A; zone = hand; }
+  card oracle "ebb88893-427f-496c-82a8-94d2bafb5e4c" as $reenact { owner = A; zone = hand; }
+  card oracle "f307b5b4-e949-4f69-8dc7-856e33a45a16" as $voice { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $voice hold choosing { discard = $card; };
+  A pass priority; B pass priority;
+  A cast $reenact hold targeting $card;
+  A pass priority; B pass priority;
+  A choose for $reenact choice 0 = $created_copy_1;
+  A choose for $created_copy_1 choice 0 = 264002;
+  A pass priority; B pass priority;
+}

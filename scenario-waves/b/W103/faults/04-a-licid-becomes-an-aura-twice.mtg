@@ -1,0 +1,28 @@
+compliance = 5;
+id = "fault.w103.a_licid_becomes_an_aura_twice";
+case = "Convulsing Licid is activated twice for Hill Giant, and the ability that resolves second leaves it where it is";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["701.3b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "893c88cb-72ba-4f54-809c-bfac4d6efb74" as $licid { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd3226c6-bd47-4246-8ab3-01316c5d1809" as $vitalize { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $licid ability printed 1 hold targeting $giant;
+  A cast $vitalize hold;
+  A pass priority; B pass priority;
+  A activate $licid ability printed 1 hold targeting $giant;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

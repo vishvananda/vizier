@@ -1,0 +1,31 @@
+compliance = 5;
+id = "fault.w103.a_copied_clone_keeps_the_haste_it_was_given";
+case = "Spider-Verse copies Clone and gives the copy haste, the token enters as a copy of Hill Giant and attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["400.7a", "613.1f", "707.10f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "304c194f-fa0b-42e5-93ca-8c587181d33c" as $karador { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7ef7d902-1f05-40b3-8997-dec197b0b678" as $verse { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $card { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority; B pass priority;
+  A choose for $verse choice 0 = true;
+  A pass priority; B pass priority;
+  A choose for $created_copy_1 choice 0 = $giant;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $giant;
+  A attack [$created_token_1] at B hold;
+}
