@@ -1,12 +1,24 @@
 {
-  "schema": 2,
-  "name": "Aetherborn Marauder",
-  "oracle_id": "ff6427f6-d2b1-4e33-984d-c06bd15d7c2c",
   "collector_numbers": [
     "71"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.flow53.bioshift_moves_a_chosen_number_of_counters",
+    "foundation.protection.mana_value_below"
+  ],
+  "import_status": "compiled",
+  "name": "Aetherborn Marauder",
+  "oracle_id": "ff6427f6-d2b1-4e33-984d-c06bd15d7c2c",
+  "schema": 2,
+  "set_cases": [
+    "set.KLD.aetherborn-marauder-choose-part",
+    "set.KLD.aetherborn-marauder-choose-zero",
+    "set.KLD.aetherborn-marauder-illegal-opponent-choice",
+    "set.KLD.aetherborn-marauder-illegal-over-allocation",
+    "set.KLD.aetherborn-marauder-multiple-donors",
+    "set.KLD.aetherborn-marauder-no-donors",
+    "set.KLD.aetherborn-marauder-noncreature-donor",
+    "set.KLD.aetherborn-marauder-opponent-only"
+  ],
+  "verification_status": "verified"
 }
