@@ -371,6 +371,8 @@ tagged_kinds! {
         PlayerSpeed = 58,
         ControlledCreaturesWithCounterCount = 59,
         SpellManaColorsSpent = 60,
+        /// Distinct colors of mana spent to activate the resolving ability.
+        ActivationManaColorsSpent = 254,
         /// Converts a live object target to an information reference to that incarnation.
         TargetObject = 61,
         ControlledCreaturesPowerAtLeastCount = 62,

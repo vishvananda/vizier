@@ -37,7 +37,8 @@ pub(in crate::game) fn query(value: QueryKind) -> bool {
         | QueryKind::AnyPlayerLifeAtMost | QueryKind::SpellWasKicked
         | QueryKind::ControlledBasicLandTypeCount | QueryKind::PlayerAttackedThisTurn
         | QueryKind::PlayerSpeed | QueryKind::ControlledCreaturesWithCounterCount
-        | QueryKind::SpellManaColorsSpent | QueryKind::ControlledCreaturesPowerAtLeastCount
+        | QueryKind::SpellManaColorsSpent | QueryKind::ActivationManaColorsSpent
+        | QueryKind::ControlledCreaturesPowerAtLeastCount
         | QueryKind::GiftWasPromised | QueryKind::GiftRecipient
         | QueryKind::ModeChooser | QueryKind::OpponentsDamageThisTurn
         | QueryKind::OpponentsCardsDrawnThisTurn | QueryKind::ControlledCreatureDistinctPowerCount

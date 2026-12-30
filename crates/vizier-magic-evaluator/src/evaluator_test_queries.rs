@@ -13,6 +13,10 @@ pub struct OrderedPlayers(pub Vec<PlayerId>);
 pub struct FixedStateQueries;
 
 impl RuntimeQueries for NoQueries {
+    fn activation_mana_colors_spent(&self) -> Option<i64> {
+        Some(3)
+    }
+
     fn player_graveyard_card_count(&self, player: PlayerId) -> Option<i64> {
         match player {
             PlayerId(1) => Some(7),

@@ -31,3 +31,15 @@ pub(super) fn evaluate(
     registers.insert(out.index, RuntimeValue::Int(count));
     Ok(())
 }
+
+/// Store the distinct-color count for the payment on the resolving stack object.
+pub(super) fn colors(
+    out: Register,
+    kind: QueryKind,
+    count: Option<i64>,
+    registers: &mut RegisterFile,
+) -> Result<(), EvaluationError> {
+    let count = count.ok_or(EvaluationError::MissingStateQuery(kind))?;
+    registers.insert(out.index, RuntimeValue::Int(count));
+    Ok(())
+}

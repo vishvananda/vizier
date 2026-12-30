@@ -1,4 +1,4 @@
-//! Actual payment of the resolving spell (rules 601.2h and 609.4b).
+//! Actual payment of the resolving spell or activation (rules 601.2h, 602.2b and 609.4b).
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
     CONVOKERS_SELECTOR, Capability, MAXIMUM_BOUNDED_ITEMS, Operation,
@@ -37,6 +37,18 @@ pub(super) fn lower(
         Resolution::Other if scope.entering_source => false,
         Resolution::Spell => false,
         Resolution::Triggered => true,
+        Resolution::Activated
+            if matches!(aggregation, DistinctColors) && colors.is_none() && !*snow =>
+        {
+            scope.emitter.require(Capability::StateQuery);
+            let out = scope.emitter.register(ValueType::Int);
+            scope.emitter.push(Operation::Query {
+                out,
+                kind: QueryKind::ActivationManaColorsSpent,
+                inputs: Vec::new(),
+            });
+            return Ok(out);
+        }
         Resolution::Activated => {
             return Err(lowering.refuse(
                 "Expr",
@@ -295,16 +307,47 @@ fn spent_mana_keeps_count_distinct_and_maximum_separate() {
         Operation::Query{kind:QueryKind::PermanentCastingMana,out,inputs},
         Operation::Return
     ] if inputs.as_slice()==[*selector] && *out==result));
-    assert!(
-        compile(
-            Resolution::Activated,
+    let (ops, result) = compile(
+        Resolution::Activated,
+        DistinctColors,
+        None,
+        false,
+        ir::ObjectRef::Source,
+    )
+    .unwrap();
+    assert!(matches!(ops.as_slice(), [
+        Operation::Query { kind: QueryKind::ActivationManaColorsSpent, inputs, out },
+        Operation::Return
+    ] if inputs.is_empty() && *out == result));
+    for (aggregation, colors, snow, object) in [
+        (Count, None, false, ir::ObjectRef::Source),
+        (MaximumPerColor, None, false, ir::ObjectRef::Source),
+        (
             DistinctColors,
-            None,
+            Some(vec![Red]),
             false,
-            ir::ObjectRef::Source
-        )
-        .is_none()
-    );
+            ir::ObjectRef::Source,
+        ),
+        (DistinctColors, None, true, ir::ObjectRef::Source),
+        (DistinctColors, None, false, ir::ObjectRef::EventSubject),
+    ] {
+        assert!(compile(Resolution::Activated, aggregation, colors, snow, object).is_none());
+    }
+}
+
+#[test]
+fn activated_distinct_colors_printed_card_compiles() {
+    let source = serde_json::json!({
+        "oracle_id": "c1c62704-1f20-48cf-8588-47e7fca85f7b",
+        "name": "Paragon of Modernity", "layout": "normal",
+        "type_line": "Artifact Creature — Angel Warrior", "mana_cost": "{4}",
+        "power": "2", "toughness": "2",
+        "oracle_text": "Flying\n{3}: This creature gets +1/+1 until end of turn. If exactly three colors of mana were spent to activate this ability, put a +1/+1 counter on it instead."
+    }).to_string();
+    let compiled = crate::compile_json_line(&source, &crate::default_ruleset().unwrap()).unwrap();
+    assert!(compiled.abilities.iter().any(|ability| ability.program.operations.iter().any(|op|
+        matches!(op, Operation::Query { kind: QueryKind::ActivationManaColorsSpent, inputs, .. } if inputs.is_empty())
+    )));
 }
 
 pub(crate) fn mana_spent_at_least(

@@ -316,6 +316,7 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
         QueryKind::ConjureMark
         | QueryKind::CreaturesDiedThisTurn
         | QueryKind::SpellManaColorsSpent
+        | QueryKind::ActivationManaColorsSpent
         | QueryKind::SpellTimesKicked
         | QueryKind::AbilityResolutionsThisTurn => {
             (&[], ValueType::Int, Some(Capability::StateQuery))

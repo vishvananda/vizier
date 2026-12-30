@@ -457,6 +457,7 @@ fn query_and_proposal_tags_remain_stable() {
         (QueryKind::PlayerSpeed, 58),
         (QueryKind::ControlledCreaturesWithCounterCount, 59),
         (QueryKind::SpellManaColorsSpent, 60),
+        (QueryKind::ActivationManaColorsSpent, 254),
         (QueryKind::TargetObject, 61),
         (QueryKind::ControlledCreaturesPowerAtLeastCount, 62),
         (QueryKind::GiftWasPromised, 63),

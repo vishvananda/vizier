@@ -338,3 +338,6 @@ mod baneful_omen;
 
 #[path = "printed_recipient_roots/galloping_lizrog.rs"]
 mod galloping_lizrog;
+
+#[path = "printed_recipient_roots/paragon_of_modernity.rs"]
+mod paragon_of_modernity;

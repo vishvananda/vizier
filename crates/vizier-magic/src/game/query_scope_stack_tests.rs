@@ -497,3 +497,119 @@ fn sacrifice_choices_keep_their_game_and_deciding_player() {
         Some(vec![lands[0]])
     );
 }
+
+#[test]
+fn activation_mana_colors_are_scoped_to_the_resolving_payment() {
+    use crate::game::evaluator::RuntimeQueries;
+    use crate::state::{CostComponentId, ManaKind, Payment, PaymentRecord};
+    use vizier_core::EventSeq;
+
+    let mut board = board(960);
+    let stack = stack_objects(&mut board);
+    let child = board.engine.state.active_flow_address();
+    let payment = |kinds: &[(ManaKind, i64)]| PaymentRecord {
+        payments: kinds
+            .iter()
+            .map(|(kind, amount)| Payment {
+                requirement: CostComponentId(0),
+                source: RulesSource::Rule(RuleTag(0)),
+                produced_by: EventSeq(0),
+                amount: (*amount).into(),
+                riders: Vec::new(),
+                kind: *kind,
+                snow: false,
+                restrictions: Vec::new(),
+            })
+            .collect(),
+    };
+    for (id, paid) in [
+        (
+            stack[0],
+            payment(&[
+                (ManaKind::White, 1),
+                (ManaKind::Blue, 1),
+                (ManaKind::Black, 1),
+            ]),
+        ),
+        (
+            stack[1],
+            payment(&[
+                (ManaKind::Green, 2),
+                (ManaKind::Green, 1),
+                (ManaKind::Blue, 1),
+                (ManaKind::Colorless, 3),
+                (ManaKind::Red, 0),
+            ]),
+        ),
+    ] {
+        let ObjectRole::StackAbility(ability) =
+            &mut board.engine.state.objects_mut().get_mut(id).unwrap().role
+        else {
+            panic!("stack ability");
+        };
+        ability.kind = StackAbilityKind::Activated;
+        ability.payment = paid;
+    }
+    for (address, id) in [(board.parent, stack[0]), (child, stack[1])] {
+        board
+            .engine
+            .state
+            .instances
+            .get_mut(address.game)
+            .unwrap()
+            .flows
+            .get_mut(address.flow)
+            .unwrap()
+            .stack
+            .resolving = Some(ObjectReference::Live(id));
+    }
+    assert_eq!(
+        RulesQuery::for_engine_flow(&board.engine, board.parent)
+            .unwrap()
+            .activation_mana_colors_spent(),
+        Some(3),
+    );
+    assert_eq!(
+        board.engine.rules_query().activation_mana_colors_spent(),
+        Some(2)
+    );
+    let explicit = payment(&[(ManaKind::Red, 2), (ManaKind::Colorless, 1)]);
+    assert_eq!(
+        board
+            .engine
+            .rules_query()
+            .of_activation_paid_by(&explicit)
+            .activation_mana_colors_spent(),
+        Some(1),
+    );
+    let ObjectRole::StackAbility(ability) = &mut board
+        .engine
+        .state
+        .objects_mut()
+        .get_mut(stack[1])
+        .unwrap()
+        .role
+    else {
+        panic!("stack ability");
+    };
+    ability.payment = payment(&[(ManaKind::Colorless, 3)]);
+    assert_eq!(
+        board.engine.rules_query().activation_mana_colors_spent(),
+        Some(0)
+    );
+    board
+        .engine
+        .state
+        .instances
+        .get_mut(child.game)
+        .unwrap()
+        .flows
+        .get_mut(child.flow)
+        .unwrap()
+        .stack
+        .resolving = None;
+    assert_eq!(
+        board.engine.rules_query().activation_mana_colors_spent(),
+        None
+    );
+}

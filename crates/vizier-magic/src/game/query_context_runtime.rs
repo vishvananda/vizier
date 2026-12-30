@@ -1313,6 +1313,10 @@ impl RuntimeQueries for RulesQuery<'_> {
         Some(crate::game::converge::source_count(*self, &source))
     }
 
+    fn activation_mana_colors_spent(&self) -> Option<i64> {
+        crate::game::spent_mana_sources::activation_colors(*self)
+    }
+
     fn mana_sources(&self, object: &ObjectReference) -> Option<Vec<ObjectReference>> {
         crate::game::spent_mana_sources::of(*self, object)
     }

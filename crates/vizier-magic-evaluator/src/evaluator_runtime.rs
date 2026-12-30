@@ -288,6 +288,10 @@ pub trait RuntimeQueries {
     fn source_can_transform(&self, _target: &TargetRef) -> Option<bool> {
         None
     }
+    /// Available only during activated ability resolution. Colorless mana adds no color.
+    fn activation_mana_colors_spent(&self) -> Option<i64> {
+        None
+    }
     fn spell_mana_colors_spent(&self) -> Option<i64> {
         None
     }

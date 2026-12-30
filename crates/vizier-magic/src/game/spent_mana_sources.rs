@@ -121,3 +121,26 @@ pub(super) fn of_activation(query: RulesQuery<'_>) -> Option<Vec<ObjectReference
         | ObjectRole::Emblem { .. } => Some(Vec::new()),
     }
 }
+
+/// The distinct colors of actual mana spent to activate the resolving ability.
+/// Other stack objects do not supply an activation receipt.
+pub(super) fn activation_colors(query: RulesQuery<'_>) -> Option<i64> {
+    if let Some(payment) = query.activation_payment() {
+        return Some(super::mana_spent::CastingMana::from_payment(payment).colors());
+    }
+    let resolving = query.active_flow().stack.resolving.as_ref()?;
+    match &query.reference_object(resolving)?.role {
+        ObjectRole::StackAbility(ability) => match ability.kind {
+            crate::state::StackAbilityKind::Activated => {
+                Some(super::mana_spent::CastingMana::from_payment(&ability.payment).colors())
+            }
+            crate::state::StackAbilityKind::Triggered { .. }
+            | crate::state::StackAbilityKind::ReflexiveTriggered { .. } => None,
+        },
+        ObjectRole::Spell(_)
+        | ObjectRole::Permanent(_)
+        | ObjectRole::ZoneCard
+        | ObjectRole::InherentAbility(_)
+        | ObjectRole::Emblem { .. } => None,
+    }
+}

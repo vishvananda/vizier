@@ -380,7 +380,18 @@ fn a_computed_property_bound_tests_the_resolving_target_only() {
     assert!(read(&mut bound().0, 1).is_err());
     let (mut activation, _) = bound();
     activation.resolution = Resolution::Activated;
-    assert!(read(&mut activation, 0).is_err());
+    read(&mut activation, 0).unwrap();
+    let activation_program = activation.emitter.finish(ProgramKind::Resolution);
+    assert!(
+        activation_program
+            .operations
+            .iter()
+            .any(|operation| matches!(
+                operation,
+                Operation::Query { kind: QueryKind::ActivationManaColorsSpent, inputs, .. }
+                    if inputs.is_empty()
+            ))
+    );
 
     // A second test of the target reads the bound through the shared predicate.
     let (mut again, _) = bound();

@@ -24,6 +24,7 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::ObjectIsSuspected
             | QueryKind::SpellManaSpent
             | QueryKind::SpellManaColorsSpent
+            | QueryKind::ActivationManaColorsSpent
             | QueryKind::SpellTimesKicked
             | QueryKind::ConjureMark
             | QueryKind::ConjuredSince
@@ -180,6 +181,7 @@ pub const fn reads_resolution(kind: QueryKind) -> bool {
             | QueryKind::SpellCastDuringOwnMainPhase
             | QueryKind::SpellCastTest
             | QueryKind::SpellManaColorsSpent
+            | QueryKind::ActivationManaColorsSpent
             | QueryKind::SpellTimesKicked
             | QueryKind::ConjureMark
             | QueryKind::ConjuredSince

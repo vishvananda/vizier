@@ -806,12 +806,11 @@ fn evaluate_runtime_query(
             registers.insert(out.index, RuntimeValue::Int(count));
             Ok(())
         }
+        (QueryKind::ActivationManaColorsSpent, []) => {
+            mana_spent::colors(out, kind, queries.activation_mana_colors_spent(), registers)
+        }
         (QueryKind::SpellManaColorsSpent, []) => {
-            let count = queries
-                .spell_mana_colors_spent()
-                .ok_or(EvaluationError::MissingStateQuery(kind))?;
-            registers.insert(out.index, RuntimeValue::Int(count));
-            Ok(())
+            mana_spent::colors(out, kind, queries.spell_mana_colors_spent(), registers)
         }
         (QueryKind::SpellTimesKicked, []) => {
             let count = queries
@@ -1843,3 +1842,25 @@ fn require(
 }
 
 include!("evaluator_register_values.rs");
+
+#[cfg(test)]
+mod activation_mana_colors_spent_tests {
+    use super::*;
+    use crate::test_queries::{FixedStateQueries, NoQueries};
+
+    #[test]
+    fn activation_mana_colors_spent_reads_resolution_or_reports_missing() {
+        let kind = QueryKind::ActivationManaColorsSpent;
+        let out = Register::new(0, ValueType::Int);
+        let mut registers = RegisterFile::new(1);
+        assert_eq!(
+            evaluate_runtime_query(&NoQueries, out, kind, &[], &mut registers),
+            Ok(())
+        );
+        assert_eq!(registers.get(0), Some(&RuntimeValue::Int(3)));
+        assert_eq!(
+            evaluate_runtime_query(&FixedStateQueries, out, kind, &[], &mut registers),
+            Err(EvaluationError::MissingStateQuery(kind))
+        );
+    }
+}
