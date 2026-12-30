@@ -347,3 +347,6 @@ mod embodiment_of_agonies;
 
 #[path = "printed_recipient_roots/first_responder.rs"]
 mod first_responder;
+
+#[path = "printed_recipient_roots/rose_noble.rs"]
+mod rose_noble;

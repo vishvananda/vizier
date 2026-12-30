@@ -15,10 +15,28 @@ pub(super) fn spell_observation(
     lowering: &mut Lowering,
     filter: &ir::ObjectFilter,
 ) -> Lowered<(TargetSpecPredicate, Option<TriggerObservationCondition>)> {
+    spell_observation_for_cast(lowering, filter, false)
+}
+
+pub(super) fn controller_cast_observation(
+    lowering: &mut Lowering,
+    filter: &ir::ObjectFilter,
+) -> Lowered<(TargetSpecPredicate, Option<TriggerObservationCondition>)> {
+    spell_observation_for_cast(lowering, filter, true)
+}
+
+fn spell_observation_for_cast(
+    lowering: &mut Lowering,
+    filter: &ir::ObjectFilter,
+    controller_cast: bool,
+) -> Lowered<(TargetSpecPredicate, Option<TriggerObservationCondition>)> {
     if let Some(observation) = crate::oracle_node::filter::cast_property(filter) {
         return Ok((TargetSpecPredicate::Spell, Some(observation)));
     }
-    Ok((spell_filter(lowering, filter)?, None))
+    Ok((
+        spell_filter_for_cast(lowering, filter, controller_cast)?,
+        None,
+    ))
 }
 
 /// A spell's origin is the zone it was cast from. The hand exclusion
@@ -69,6 +87,14 @@ pub(super) fn own_spell_cast_from_hand(spells: &ir::ObjectFilter) -> bool {
 pub(super) fn spell_filter(
     lowering: &mut Lowering,
     spells: &ir::ObjectFilter,
+) -> Lowered<TargetSpecPredicate> {
+    spell_filter_for_cast(lowering, spells, false)
+}
+
+fn spell_filter_for_cast(
+    lowering: &mut Lowering,
+    spells: &ir::ObjectFilter,
+    controller_cast: bool,
 ) -> Lowered<TargetSpecPredicate> {
     let named = if matches!(spells, ir::ObjectFilter::Any) {
         Some(TargetSpecPredicate::Spell)
@@ -125,6 +151,7 @@ pub(super) fn spell_filter(
         spells,
     )?;
     // The observer of another zone keeps its own refusal of targets.
+    // This fact is supported for the controller cast observer only.
     let on_stack = filter.predicate.as_ref().is_some_and(|predicate| {
         let mut reads_targets = false;
         predicate.visit(&mut |node| {
@@ -135,7 +162,8 @@ pub(super) fn spell_filter(
                     | vizier_rules::ObjectPredicate::OnStack(vizier_rules::StackFact::SingleTarget)
             );
         });
-        observed_quality(predicate) && (!reads_targets || lowering.battlefield_only())
+        observed_quality(predicate, controller_cast)
+            && (!reads_targets || lowering.battlefield_only())
     });
     on_stack
         .then(|| targets::matching(vizier_content_magic::TargetObjectDomain::Spell, filter))
@@ -155,12 +183,18 @@ pub(super) fn spell_filter(
 /// The qualities of a spell that the cast observer reads: those of the
 /// spell itself, and a comparison with the cards that its source exiled,
 /// which the collector reads from the source.
-fn observed_quality(predicate: &vizier_rules::ObjectPredicate) -> bool {
+fn observed_quality(predicate: &vizier_rules::ObjectPredicate, companion: bool) -> bool {
     use vizier_rules::ObjectPredicate as P;
     if let P::All(parts) | P::Any(parts) = predicate {
-        return parts.iter().all(observed_quality);
+        return parts.iter().all(|part| observed_quality(part, companion));
     }
-    matches!(predicate, P::SharesWithExiled { .. }) || filter::spell_quality(predicate)
+    matches!(predicate, P::SharesWithExiled { .. })
+        || (companion
+            && matches!(
+                predicate,
+                P::KeywordFamily(vizier_rules::KeywordFamilyFact::DoctorsCompanion)
+            ))
+        || filter::spell_quality(predicate)
 }
 
 /// A single cast satisfies the disjunction once, including when it has
@@ -266,3 +300,7 @@ pub(super) fn kicked_spell(condition: &ir::Condition, trigger: &mut NodeTrigger)
     });
     true
 }
+
+#[cfg(test)]
+#[path = "spell_companion_tests.rs"]
+mod companion_tests;

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SLD.rose-noble-companion";
+case = "Casting a creature with doctor's companion draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Rose Noble"];
+covers = ["601.2i", "603.2", "702.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "cf66067b-8f5e-46f6-9d61-cffb8875d858" as $rose { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "32c9ce8c-a19d-49e4-bc6d-c7182fa00b51" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $adeep;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $atop;
+  }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bdeep;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $btop;
+  }
+}
+
+actions {
+  A cast $spell;
+}

@@ -2709,6 +2709,13 @@ fn cast(
     let filter = lowering.field("spells", |lowering| {
         if graveyard_origin {
             Ok((TargetSpecPredicate::Spell, None))
+        } else if target.is_none()
+            && matches!(
+                players,
+                ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+            )
+        {
+            spell::controller_cast_observation(lowering, quality)
         } else {
             spell_observation(lowering, quality)
         }

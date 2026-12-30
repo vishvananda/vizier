@@ -132,6 +132,10 @@ mod characteristic_tests;
 #[path = "heroic_trigger_tests.rs"]
 pub(super) mod heroic_tests;
 
+#[cfg(test)]
+#[path = "cast_predicate_tests.rs"]
+mod cast_predicate_tests;
+
 #[derive(Debug, Clone)]
 pub(in crate::game) struct TriggerSource {
     pub(in crate::game) address: crate::state::FlowAddress,
@@ -1330,11 +1334,10 @@ pub(super) fn spell_cast_matches(
             } = predicate
             {
                 return observation.spell
-                    && matches!(observation.reference, ObjectReference::Live(_))
-                    && super::super::query::bound_predicate_holds(
+                    && cast_spell_predicate_holds(
                         query,
                         source_controller,
-                        Some(source),
+                        source,
                         &observation.reference,
                         (predicate, inputs),
                         &super::super::text_words::ability_substitutions(query, source, ability.id),
@@ -1360,6 +1363,32 @@ pub(super) fn spell_cast_matches(
                 object_matches(observation, trigger.to_zone, &predicate)
             }
         }))
+}
+
+/// The predicate reads only a current spell in the active game's stack.
+fn cast_spell_predicate_holds(
+    query: RulesQuery<'_>,
+    controller: PlayerId,
+    source: &ObjectReference,
+    reference: &ObjectReference,
+    definition: (
+        &vizier_rules::ObjectPredicate,
+        &[vizier_content_magic::TargetPredicateInput],
+    ),
+    substitutions: &[crate::state::TextWordSubstitution],
+) -> bool {
+    let ObjectReference::Live(spell) = reference else {
+        return false;
+    };
+    query.stack_spell(*spell).is_some()
+        && super::super::query::bound_predicate_holds(
+            query,
+            controller,
+            Some(source),
+            reference,
+            definition,
+            substitutions,
+        )
 }
 
 pub(super) fn object_matches(
