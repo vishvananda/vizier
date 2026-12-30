@@ -180,11 +180,75 @@ pub(super) fn supports_invocation(
     })
 }
 
+/// A single captured payment count can determine a private discard. The
+/// validated target owns the hand and chooses the cards (rules 603.3d,
+/// 701.9b and 702.33c). No additional instructions may use that capture.
+fn entry_payment_discard(definition: &AbilityDefinition, program: &Program) -> bool {
+    use vizier_content_magic::{
+        AbilityZone, TargetPredicate, TriggerCapture, TriggerEventKind, TriggerSubject,
+    };
+    use vizier_rules::{Operation, ProgramKind, ValueType};
+
+    let Some(trigger) = definition.trigger.as_ref() else {
+        return false;
+    };
+    let [target] = definition.targets.as_slice() else {
+        return false;
+    };
+    let [
+        Operation::ValidateTarget {
+            target: player,
+            target_spec: 1,
+        },
+        Operation::ApplyAction {
+            kind: ActionKind::TargetHandDiscardByChooser,
+            inputs,
+            continuation_slot: Some(0),
+            ..
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    else {
+        return false;
+    };
+    let [hand, chooser, amount] = inputs.as_slice() else {
+        return false;
+    };
+    definition.kind == AbilityKind::Triggered
+        && definition.activation.is_none()
+        && definition.mode_choice.is_none()
+        && definition.resolution_sacrifice.is_none()
+        && definition.resolution_payment.is_none()
+        && definition.resolution_number_choice.is_none()
+        && definition.resolution_object_choice.is_none()
+        && definition.resolution_objects.is_empty()
+        && trigger.event == TriggerEventKind::ZoneChange
+        && trigger.subject == TriggerSubject::Source
+        && trigger.to_zone == Some(AbilityZone::Battlefield)
+        && trigger.intervening_condition.is_none()
+        && trigger.captures == [TriggerCapture::TimesKicked]
+        && target.minimum == 1
+        && target.maximum == 1
+        && target.predicate == TargetPredicate::OpponentPlayer
+        && program.kind == ProgramKind::TriggerResolution
+        && program.captures.is_empty()
+        && program.parameters.len() == 2
+        && program.parameters.contains(player)
+        && program.parameters.contains(amount)
+        && player.value_type == ValueType::Player
+        && hand == player
+        && chooser == player
+        && amount.value_type == ValueType::Int
+}
+
 /// An ordinary ability owns a private counted discard only after announcing and
 /// validating its player target. Captured-player sacrifice procedures retain
 /// their separate owner and cannot bypass their payment by dropping metadata.
 fn targeted_discard_ability(definition: &AbilityDefinition, program: &Program) -> bool {
     use vizier_rules::ValueType;
+    if entry_payment_discard(definition, program) {
+        return true;
+    }
     let [target] = definition.targets.as_slice() else {
         return false;
     };
@@ -408,4 +472,39 @@ fn counted_discard_requires_a_validated_chooser_and_a_bound_amount() {
     let mut unread = computed.to_vec();
     unread.remove(1);
     assert!(!self_discard_inputs(&unread, player, None));
+}
+
+#[test]
+fn entry_discard_rejects_an_unbound_chooser_or_quantity() {
+    use vizier_content_magic::TriggerCapture;
+    use vizier_rules::{Operation, Register, ValueType};
+    let source = r#"{"oracle_id":"93e1d3a6-e12f-4a0a-be0f-fbf568d89f1a","name":"Bloodhusk Ritualist","layout":"normal","type_line":"Creature — Vampire Shaman","mana_cost":"{2}{B}","power":"2","toughness":"2","keywords":["Multikicker"],"oracle_text":"Multikicker {B} (You may pay an additional {B} any number of times as you cast this spell.)\nWhen this creature enters, target opponent discards a card for each time it was kicked."}"#;
+    let pack = crate::CardPack::from_json_lines(source).unwrap();
+    let catalog = pack.catalog();
+    let ability = catalog
+        .abilities
+        .iter()
+        .find(|ability| {
+            ability
+                .trigger
+                .as_ref()
+                .is_some_and(|t| t.captures == [TriggerCapture::TimesKicked])
+        })
+        .unwrap();
+    let original = catalog
+        .program(ability.programs.resolution.unwrap())
+        .unwrap();
+    assert!(entry_payment_discard(ability, original));
+    for (index, ty) in [
+        (0, ValueType::Player),
+        (1, ValueType::Player),
+        (2, ValueType::Int),
+    ] {
+        let mut program = original.clone();
+        let Operation::ApplyAction { inputs, .. } = &mut program.operations[1] else {
+            unreachable!()
+        };
+        inputs[index] = Register::new(u16::MAX, ty);
+        assert!(!entry_payment_discard(ability, &program));
+    }
 }

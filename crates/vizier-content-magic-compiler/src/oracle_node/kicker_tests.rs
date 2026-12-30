@@ -206,8 +206,7 @@ fn multikicker_count_is_captured_at_source_entry() {
     assert!(no_cost.kicker_costs.iter().all(Option::is_none));
 }
 
-#[test]
-fn kicker_count_refuses_a_targeted_discard_decision() {
+fn counted_discard_program() -> (vizier_rules::Program, vizier_rules::Register) {
     let compiler = crate::OracleGrammarCompiler::shared().unwrap();
     let input = serde_json::from_value(serde_json::json!({
         "oracle_id":"93e1d3a6-e12f-4a0a-be0f-fbf568d89f1a","name":"Bloodhusk Ritualist",
@@ -215,14 +214,56 @@ fn kicker_count_refuses_a_targeted_discard_decision() {
         "power":"2","toughness":"2","keywords":["Multikicker"],
         "oracle_text":"Multikicker {B} (You may pay an additional {B} any number of times as you cast this spell.)\nWhen this creature enters, target opponent discards a card for each time it was kicked."
     })).unwrap();
-    let audit = compiler.audit_nodes(&input).unwrap();
-    assert!(
-        audit[1].refusals.iter().any(|r| matches!(
-            r.capability,
-            super::NodeCapability::Engine("entry kick count beside targets, tokens or a condition")
-        )),
-        "{audit:?}"
+    let rules = crate::default_ruleset().unwrap();
+    let (path, result) = compiler.compile_with_path(&input, &rules);
+    assert_eq!(
+        path,
+        CompilePath::Node,
+        "{:?}",
+        compiler.audit_nodes(&input)
     );
+    let card = result.unwrap();
+    assert!(card.kicker_costs[0].as_ref().unwrap().repeatable);
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    let ability = catalog
+        .abilities
+        .iter()
+        .find(|a| {
+            a.trigger
+                .as_ref()
+                .is_some_and(|t| t.captures == [crate::TriggerCapture::TimesKicked])
+        })
+        .unwrap();
+    let program = catalog
+        .program(ability.programs.resolution.unwrap())
+        .unwrap();
+    let count = program
+        .parameters
+        .iter()
+        .find(|p| p.value_type == vizier_rules::ValueType::Int)
+        .unwrap();
+    (program.clone(), *count)
+}
+
+#[test]
+fn multikicker_entry_binds_the_target_and_their_private_discard() {
+    let (program, count) = counted_discard_program();
+    assert!(super::frame::entry_discard::bound(&program, count));
+}
+
+#[test]
+fn kicker_count_refuses_a_targeted_discard_decision() {
+    use super::frame::entry_discard::bound;
+    use vizier_rules::{Operation, Register, ValueType};
+
+    let (mut program, count) = counted_discard_program();
+    assert!(!bound(&program, Register::new(u16::MAX, ValueType::Int)));
+    let Operation::ApplyAction { inputs, .. } = &mut program.operations[1] else {
+        unreachable!()
+    };
+    inputs[1] = Register::new(u16::MAX, ValueType::Player);
+    assert!(!bound(&program, count));
 }
 
 #[test]

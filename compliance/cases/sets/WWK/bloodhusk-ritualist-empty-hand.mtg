@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WWK.bloodhusk-ritualist-empty-hand";
+case = "Kicked twice against an empty hand the trigger resolves without discards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Bloodhusk Ritualist"];
+covers = ["601.2b", "601.2h", "603.3d", "701.9a", "702.33c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 2 };
+  mana B = {};
+  card oracle "93e1d3a6-e12f-4a0a-be0f-fbf568d89f1a" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $own { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card hold choosing { choice 0 = 2; };
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

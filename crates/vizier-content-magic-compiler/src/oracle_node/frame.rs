@@ -3155,6 +3155,7 @@ fn stages_in_branch(operation: &vizier_rules::Operation) -> bool {
 }
 
 mod captures;
+pub(super) mod entry_discard;
 mod event_roles;
 pub(super) mod replaced_event;
 mod resume;

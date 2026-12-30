@@ -2333,9 +2333,10 @@ fn bind_entry_amount(
             || body.modes.is_some()
             || body.event_player.is_some()
             || body.spell_payment.is_some()
-            // A decision inside the resolution has no staged form with the
-            // entry's count yet.
-            || body.program.required_capabilities.contains(&vizier_rules::Capability::PlayerDecision)
+            // The private hand continuation binds its owner, chooser and
+            // quantity before asking the targeted player to discard.
+            || (body.program.required_capabilities.contains(&vizier_rules::Capability::PlayerDecision)
+                && (body.targets.len() != 1 || !super::entry_discard::bound(&body.program, count)))
             || body.program.parameters.iter().any(|parameter| {
                 (parameter.value_type == vizier_rules::ValueType::Int) != (*parameter == count)
                     || parameter.value_type == vizier_rules::ValueType::Object

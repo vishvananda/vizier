@@ -365,3 +365,6 @@ mod boreal_outrider;
 
 #[path = "printed_recipient_roots/lost_in_the_woods.rs"]
 mod lost_in_the_woods;
+
+#[path = "printed_recipient_roots/bloodhusk_ritualist.rs"]
+mod bloodhusk_ritualist;
