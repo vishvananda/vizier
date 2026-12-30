@@ -195,19 +195,7 @@ pub(super) fn check(
     if scope.extent == Extent::Whole
         && scope.source_combat_marker
         && !scope.continuous.is_empty()
-        && !matches!(
-            program.instructions.as_slice(),
-            [
-                ir::Instruction::Effect {
-                    operation: ir::Operation::CreateReplacement { .. },
-                    ..
-                },
-                ir::Instruction::Effect {
-                    operation: ir::Operation::CreateContinuousEffect { .. },
-                    ..
-                },
-            ]
-        )
+        && !combat_prevention_pair(program)
     {
         result = Err(lowering.refuse(
             "Program",
@@ -257,6 +245,22 @@ pub(super) fn check(
         ));
     }
     result
+}
+
+fn combat_prevention_pair(program: &ir::Program) -> bool {
+    matches!(
+        program.instructions.as_slice(),
+        [
+            ir::Instruction::Effect {
+                operation: ir::Operation::CreateReplacement { .. },
+                ..
+            },
+            ir::Instruction::Effect {
+                operation: ir::Operation::CreateContinuousEffect { .. },
+                ..
+            },
+        ]
+    )
 }
 
 /// Whether the operation, or one inside it, asks for a choice of cards. The

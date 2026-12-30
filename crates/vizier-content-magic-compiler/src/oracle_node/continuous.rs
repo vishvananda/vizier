@@ -788,9 +788,9 @@ fn ordinary_effect(
     ordinary_object_effect(lowering, scope, operation, effect, source_shroud)
 }
 
-fn first_object_group(
+fn object_group(
     lowering: &mut Lowering,
-    scope: &Scope,
+    scope: &mut Scope,
     operation: &ir::Operation,
     effect: &Effect<'_>,
     changes: &[Change],
@@ -827,7 +827,24 @@ fn first_object_group(
     if shield_pump {
         creation::check_contributions(lowering, operation, &first.programs, first_capture)?;
     }
-    Ok(first)
+    let group = if !repeated {
+        scope.continuous.clone_from(&first.programs);
+        scope.continuous_repeatable = multiple::repeatable(effect);
+        first
+    } else if scope.continuous_repeatable
+        && multiple::repeatable(effect)
+        && first.programs == scope.continuous
+    {
+        first
+    } else {
+        let own = creation::next(lowering, scope, operation, changes)?;
+        let group = capture_group(changes, capture_source, own);
+        creation::check_contributions(lowering, operation, &group.programs, own)?;
+        scope.continuous.extend_from_slice(&group.programs);
+        scope.continuous_repeatable = false;
+        group
+    };
+    Ok(group)
 }
 
 fn ordinary_object_effect(
@@ -1005,7 +1022,7 @@ fn ordinary_object_effect(
     // Keep this instruction's contribution programs and captures together.
     // A repeat of one pump rebinds the captures of the only creation. Each
     // other later effect has captures of its own.
-    let first = first_object_group(
+    let group = object_group(
         lowering,
         scope,
         operation,
@@ -1014,23 +1031,6 @@ fn ordinary_object_effect(
         capture_source,
         repeated,
     )?;
-    let group = if !repeated {
-        scope.continuous.clone_from(&first.programs);
-        scope.continuous_repeatable = multiple::repeatable(effect);
-        first
-    } else if scope.continuous_repeatable
-        && multiple::repeatable(effect)
-        && first.programs == scope.continuous
-    {
-        first
-    } else {
-        let own = creation::next(lowering, scope, operation, &changes)?;
-        let group = capture_group(&changes, capture_source, own);
-        creation::check_contributions(lowering, operation, &group.programs, own)?;
-        scope.continuous.extend_from_slice(&group.programs);
-        scope.continuous_repeatable = false;
-        group
-    };
     let affected_tag = group.captures[0].tag;
     for spec in group.captures {
         scope.emitter.capture(spec);
