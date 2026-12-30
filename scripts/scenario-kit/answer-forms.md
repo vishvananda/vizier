@@ -1839,3 +1839,14 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **The trigger of an emblem** is `$created_ability_1`; an ability that an emblem has is activated on `$created_emblem_1`.
 - **Energy Vortex:** `= B;` for the opponent, then in the upkeep of B `B payment activate $land; B payment commit;` or `B payment cancel;`.
 - **A cleanup discard with a discard trigger:** `A choose for $h0 choice 0 = [$h0];`, and after two of them `= ordered [1, 2];`.
+- **A permanent that asks as it enters:** when another card puts, returns or blinks it, or creates a token copy, the question belongs to that card (`A choose for $piper choice 0 = ...;`), also the host of an Aura. When it is cast, it belongs to the card; for a copy of the spell to `$created_copy_1`.
+- **An activation or a cast without `hold`** resolves at once. When its resolution asks something, write `hold` and the passes, or the answer cannot be placed.
+- **"Look at an opponent's hand, then choose a card name"** (*Anointed Peacekeeper*): `= B;`, then `= "Shock";`. **A counter of your choice** (*Boot Nipper*): 0 deathtouch, 1 lifelink.
+- **Reenact the Crime:** `A choose for $reenact choice 0 = $created_copy_1;`, then the face on `$created_copy_1`, `= 264001;` or `264002`.
+- **Blitz, emerge and dash** with a price of a permission: `choosing { mode_group 1 = [mode 2]; exile = $a; exile = $b; exile = $c; sacrifice = $d; }` in one block. The normal cast of a blitz card is `mode 1`.
+- **"You may copy it"** (*Spider-Verse*): `= true;`. **"You may pay"** (*Mizzix, Replica Rider*): `A payment auto;`.
+- **Multiversal Passage:** `= island;`, then `= 1;` for the life.
+- **Crew:** `choosing { sacrifice = $creature; }`. **Scry 2:** `= ordered [bottom cards];`. **A declined optional sacrifice:** `= false;`.
+- **A split or Adventure card cast free by an ability** (*Power Pack, Breaching Dragonstorm*): `A choose for $x choice 0 = 264001;` on the card that is cast, then its target.
+- **Eladamri, Korvecdal:** tap the creatures with `choosing { sacrifice = $b; sacrifice = $c; }`.
+- **Meld:** `A choose for $x choice 0 = $partner;`; the melded permanent has the alias of the partner.
