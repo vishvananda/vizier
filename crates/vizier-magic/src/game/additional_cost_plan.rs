@@ -17,6 +17,46 @@ use super::{
 use super::super::random_discard::RandomDiscardInstruction as Random;
 
 impl MagicEngine {
+    fn quoted_printed_objects<'a>(
+        &self,
+        player: PlayerId,
+        subject: super::super::in_flight::InFlightSubject,
+        costs: &[AdditionalCostDefinition],
+        choices: &'a StackChoices,
+    ) -> Option<(usize, &'a [ObjectReference])> {
+        // The commit owner validates completeness before calling this shared
+        // planner. A quote may instead contain only a validated choice prefix.
+        let expected = choice_count::quoted(self, player, subject, costs, choices)?;
+        let printed_count = expected.min(choices.ordered_objects.len());
+        let printed_objects = &choices.ordered_objects[..printed_count];
+        if let [
+            AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard {
+                count,
+                color,
+                exclude_source,
+            },
+        ] = costs
+        {
+            let ordered = self.graveyard_top_colored(
+                player,
+                subject.object(),
+                *count,
+                *color,
+                *exclude_source,
+            )?;
+            if ordered.len() != usize::from(*count)
+                || printed_objects.len() > ordered.len()
+                || !printed_objects
+                    .iter()
+                    .zip(ordered)
+                    .all(|(reference, id)| *reference == ObjectReference::Live(id))
+            {
+                return None;
+            }
+        }
+        Some((expected, printed_objects))
+    }
+
     pub(super) fn plan_printed_additional_cost(
         &self,
         player: PlayerId,
@@ -26,11 +66,9 @@ impl MagicEngine {
         preceding_mutations: &[MagicEventKind],
     ) -> Option<AdditionalCostPlan> {
         let costs = self.additional_costs_for_subject(subject, choices)?;
-        // The commit owner validates completeness before calling this shared
-        // planner. A quote may instead contain only a validated choice prefix.
-        let expected = choice_count::quoted(self, player, subject, &costs, choices)?;
-        let printed_count = expected.min(choices.ordered_objects.len());
-        let printed_objects = &choices.ordered_objects[..printed_count];
+        let (expected, printed_objects) =
+            self.quoted_printed_objects(player, subject, &costs, choices)?;
+        let printed_count = printed_objects.len();
         let (mut mutations, mut requests, mut random_discards) =
             (Vec::new(), Vec::new(), Vec::new());
         let mut locked_choices = paid_flash::timing_choices(self, subject, choices).into_owned();

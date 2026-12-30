@@ -409,10 +409,81 @@ pub(super) fn casting_graveyard_exile(
     selections: &[ir::CostObjectSelection],
     destination: &ir::MovementDestination,
 ) -> Option<AdditionalCostSpec> {
+    if let Some(payment) = casting_top_colored_graveyard_exile(selections, destination) {
+        return Some(payment);
+    }
     let (filter, count) = graveyard_exile(selections, destination)?;
     let (pool, _) = split_another(filter);
     counted_graveyard_exile(pool, count, true)
 }
+
+/// Take cards from the ordered, color-filtered graveyard. The spell
+/// leaves its old zone when announced and cannot pay for itself (601.2a).
+fn casting_top_colored_graveyard_exile(
+    selections: &[ir::CostObjectSelection],
+    destination: &ir::MovementDestination,
+) -> Option<AdditionalCostSpec> {
+    if !matches!(destination, ir::MovementDestination::Exile {
+        visibility: ir::ExileVisibility::FaceUp, arrival,
+    } if arrival.counters.is_empty() && arrival.states.is_empty())
+    {
+        return None;
+    }
+    let [
+        ir::CostObjectSelection {
+            choose: None,
+            objects:
+                ir::ObjectSet::Zone {
+                    kind: ir::ObjectKind::Card,
+                    scope:
+                        ir::ZoneScope::Players {
+                            players: ir::PlayerSet::All,
+                            zone: ir::EventZone::Graveyard,
+                        },
+                    filter: ir::ObjectFilter::InSet(set),
+                },
+        },
+    ] = selections
+    else {
+        return None;
+    };
+    let ir::ObjectSet::Take {
+        objects,
+        count: ir::Expr::Constant(count),
+        from: ir::SequenceEnd::Top,
+    } = set.as_ref()
+    else {
+        return None;
+    };
+    let ir::ObjectSet::Zone {
+        kind: ir::ObjectKind::Card,
+        scope:
+            ir::ZoneScope::Players {
+                players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                zone: ir::EventZone::Graveyard,
+            },
+        filter: ir::ObjectFilter::Color(color),
+    } = objects.as_ref()
+    else {
+        return None;
+    };
+    let count = u16::try_from(*count)
+        .ok()
+        .filter(|count| (1..=vizier_rules::MAXIMUM_BOUNDED_ITEMS).contains(count))?;
+    let color =
+        vocabulary::fixed_color(color).filter(|color| *color != crate::ManaColor::Colorless)?;
+    Some(AdditionalCostSpec::Extension(
+        AdditionalCostExtension::ExileTopColoredCardsFromYourGraveyard {
+            count,
+            color,
+            exclude_source: true,
+        },
+    ))
+}
+
+#[cfg(test)]
+#[path = "cost_top_color_tests.rs"]
+mod top_color_tests;
 
 /// The one-card form of an exile from the payer's graveyard, for an amount
 /// that the payer or the game fixes. A spell is never its own payment.

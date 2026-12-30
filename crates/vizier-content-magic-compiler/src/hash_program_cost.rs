@@ -269,6 +269,16 @@ pub(in crate::hash) fn hash(hash: &mut CanonicalHasher, costs: &[Cost]) {
                 hash.tag(147);
                 hash.bytes(card_type.oracle_name().as_bytes());
             }
+            Cost::Extension(Extension::ExileTopColoredCardsFromYourGraveyard {
+                count,
+                color,
+                exclude_source,
+            }) => {
+                hash.tag(196);
+                hash.u32(u32::from(*count));
+                hash_mana_color(hash, *color);
+                hash.bool(*exclude_source);
+            }
             Cost::Extension(Extension::GraveyardCardsToLibraryBottom { count, source }) => {
                 hash.tag(167);
                 hash.u32(u32::from(*count));

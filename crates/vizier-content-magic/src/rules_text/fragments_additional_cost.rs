@@ -156,6 +156,24 @@ pub(super) fn append(
             super::append_card_type_list(output, &[*card_type], "or");
             output.text(" card of your graveyard");
         }
+        crate::AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard {
+            count,
+            color,
+            ..
+        } => {
+            output.text("Exile the top ");
+            output.token(RulesTextToken::Number(NumberToken {
+                expression: crate::NumberExpr::Constant(i64::from(*count)),
+                style: NumberStyle::Word,
+            }));
+            output.text(" ");
+            output.text(color_name(*color));
+            output.text(if *count == 1 {
+                " card of your graveyard"
+            } else {
+                " cards of your graveyard"
+            });
+        }
         crate::AdditionalCostDefinition::GraveyardCardsToLibraryBottom { count, source } => {
             if *source {
                 output.text("Put this card from your graveyard on the bottom of your library");

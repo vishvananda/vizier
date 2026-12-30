@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.WTH.spinning-darkness-too-few";
+case = "Two black cards and an opposing black card cannot pay the alternative cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Spinning Darkness"];
+covers = ["118.9", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "69eeee95-cc69-41d1-833b-8895ef72df82" as $darkness { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; controller = B; zone = battlefield; }
+  zone A.graveyard bottom_to_top {
+    card oracle "324824cb-f938-401c-b9b5-d8908b431ef0" as $one;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $red;
+    card oracle "324824cb-f938-401c-b9b5-d8908b431ef0" as $two;
+  }
+  zone B.graveyard bottom_to_top { card oracle "324824cb-f938-401c-b9b5-d8908b431ef0" as $foreign; }
+}
+
+actions {
+  A cast $darkness choosing { mode_group 1 = [mode 2]; target_group 1 = [$target]; exile = $two; exile = $one; exile = $foreign; };
+}

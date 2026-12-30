@@ -83,6 +83,12 @@ pub enum AdditionalCostExtension {
     ExileTopCardOfYourGraveyard,
     /// Exile the top card of this type in the payer's graveyard.
     ExileTopTypedCardOfYourGraveyard(crate::PermanentType),
+    /// Exile exactly the topmost matching cards, skipping other colors.
+    ExileTopColoredCardsFromYourGraveyard {
+        count: u16,
+        color: ManaColor,
+        exclude_source: bool,
+    },
     /// Put this many cards of the payer's graveyard on the bottom of the
     /// library, or with `source` this card.
     GraveyardCardsToLibraryBottom {

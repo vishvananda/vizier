@@ -91,7 +91,8 @@ pub(super) fn object_cost_label(
         | AdditionalCostDefinition::ExileCardFromHand { .. }
         | AdditionalCostDefinition::ExileCardsFromSingleGraveyard { .. }
         | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
-        | AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(_) => "Exile",
+        | AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(_)
+        | AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard { .. } => "Exile",
         AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
         | AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { .. } => "Put into graveyard",
         AdditionalCostDefinition::PutHandCardOnLibraryTop
@@ -188,6 +189,28 @@ mod tests {
             "Sacrifice"
         );
         assert_eq!(object_cost_label(None, &choices, 0, None), "Sacrifice");
+    }
+
+    #[test]
+    fn top_colored_graveyard_cards_are_labeled_exile_until_tax_choices() {
+        let costs = [
+            AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard {
+                count: 3,
+                color: vizier_content_magic::ManaColor::Black,
+                exclude_source: false,
+            },
+        ];
+        let mut choices = StackChoices::default();
+        for index in 0..3 {
+            assert_eq!(object_cost_label(Some(&costs), &choices, 0, None), "Exile");
+            choices
+                .ordered_objects
+                .push(ObjectReference::Live(ObjectId::from_parts(index, 1)));
+        }
+        assert_eq!(
+            object_cost_label(Some(&costs), &choices, 0, None),
+            "Sacrifice"
+        );
     }
 
     #[test]

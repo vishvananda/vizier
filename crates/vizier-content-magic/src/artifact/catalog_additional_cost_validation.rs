@@ -302,6 +302,23 @@ pub(super) fn validate_additional_costs(
                     require_id(*card_type, catalog.registries.card_types.entries().len())?;
                 }
             }
+            AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard {
+                count,
+                color,
+                ..
+            } => {
+                let colored = match color {
+                    crate::ManaColor::White
+                    | crate::ManaColor::Blue
+                    | crate::ManaColor::Black
+                    | crate::ManaColor::Red
+                    | crate::ManaColor::Green => true,
+                    crate::ManaColor::Colorless => false,
+                };
+                if *count == 0 || !colored {
+                    return Err(ArtifactError::InvalidReference);
+                }
+            }
             AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(card_type) => {
                 require_id(*card_type, catalog.registries.card_types.entries().len())?;
             }
@@ -373,4 +390,88 @@ fn validate_counted(
         return Err(ArtifactError::InvalidReference);
     }
     validate_additional_costs(catalog, std::slice::from_ref(each))
+}
+
+#[cfg(test)]
+mod colored_graveyard_tests {
+    use super::*;
+
+    #[test]
+    fn colored_graveyard_cost_matches_object_count_policy() {
+        use crate::{CatalogAssembler, SemanticRegistries, SemanticRegistry};
+        use vizier_rules::{RulesetBuilder, SemanticNamespace};
+        // No catalog rows are needed for a count and a printed color.
+        let ruleset = RulesetBuilder::default().freeze().unwrap();
+        let names = std::collections::BTreeSet::new();
+        let catalog = CatalogAssembler::new(SemanticRegistries {
+            supertypes: SemanticRegistry::from_ruleset(
+                &ruleset,
+                SemanticNamespace::Supertype,
+                &names,
+            )
+            .unwrap(),
+            card_types: SemanticRegistry::from_ruleset(
+                &ruleset,
+                SemanticNamespace::CardType,
+                &names,
+            )
+            .unwrap(),
+            subtypes: SemanticRegistry::from_ruleset(&ruleset, SemanticNamespace::Subtype, &names)
+                .unwrap(),
+            keywords: SemanticRegistry::from_ruleset(
+                &ruleset,
+                SemanticNamespace::KeywordAbility,
+                &names,
+            )
+            .unwrap(),
+            mechanics: SemanticRegistry::from_ruleset(
+                &ruleset,
+                SemanticNamespace::Mechanic,
+                &names,
+            )
+            .unwrap(),
+            card_names: SemanticRegistry::from_ruleset(
+                &ruleset,
+                SemanticNamespace::CardName,
+                &names,
+            )
+            .unwrap(),
+        })
+        .finish()
+        .unwrap();
+        for count in [0, 1, 3, u16::MAX] {
+            let existing = AdditionalCostDefinition::ExileCardsFromYourGraveyard {
+                count,
+                card_types: Vec::new(),
+                exclude_source: false,
+            };
+            let expected = validate_additional_costs(&catalog, &[existing]).is_ok();
+            assert_eq!(expected, count > 0);
+            for color in [
+                crate::ManaColor::White,
+                crate::ManaColor::Blue,
+                crate::ManaColor::Black,
+                crate::ManaColor::Red,
+                crate::ManaColor::Green,
+            ] {
+                for exclude_source in [false, true] {
+                    let cost = AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard {
+                        count,
+                        color,
+                        exclude_source,
+                    };
+                    assert_eq!(
+                        validate_additional_costs(&catalog, &[cost]).is_ok(),
+                        expected
+                    );
+                }
+            }
+        }
+        let colorless = AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard {
+            count: 1,
+            color: crate::ManaColor::Colorless,
+            exclude_source: false,
+        };
+        assert!(validate_additional_costs(&catalog, &[colorless]).is_err());
+    }
 }

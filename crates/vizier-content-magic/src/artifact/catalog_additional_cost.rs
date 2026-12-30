@@ -123,26 +123,7 @@ pub(super) fn encode(
             each,
             amount,
             reduces,
-        } => {
-            encoder.u8(57);
-            encoder.u16(*reduces);
-            match amount {
-                crate::CostAmount::ChosenX => encoder.u8(1),
-                crate::CostAmount::All => encoder.u8(2),
-                crate::CostAmount::HalfLife => encoder.u8(4),
-                crate::CostAmount::Optional => encoder.u8(5),
-                crate::CostAmount::AnyNumberBesideX => encoder.u8(6),
-                crate::CostAmount::Chosen { least, most } => {
-                    encoder.u8(3);
-                    encoder.u16(*least);
-                    encoder.option(most.as_ref(), |encoder, most| {
-                        encoder.u16(*most);
-                        Ok(())
-                    })?;
-                }
-            }
-            encode(encoder, each)
-        }
+        } => encode_counted(encoder, each, *amount, *reduces),
         AdditionalCostDefinition::CraftMaterials(recipe) => {
             encoder.u8(30);
             super::craft::encode(encoder, recipe)
@@ -261,6 +242,17 @@ pub(super) fn encode(
         }
         AdditionalCostDefinition::ExileTopCardOfYourGraveyard => {
             encoder.u8(42);
+            Ok(())
+        }
+        AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard {
+            count,
+            color,
+            exclude_source,
+        } => {
+            encoder.u8(196);
+            encoder.u16(*count);
+            encoder.u8(super::values::mana_color_tag(*color));
+            encoder.bool(*exclude_source);
             Ok(())
         }
         AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(card_type) => {
@@ -384,6 +376,40 @@ pub(super) fn encode(
             Ok(())
         }
     }
+}
+
+fn encode_counted(
+    encoder: &mut Encoder,
+    each: &AdditionalCostDefinition,
+    amount: crate::CostAmount,
+    reduces: u16,
+) -> Result<(), ArtifactError> {
+    encoder.u8(57);
+    encoder.u16(reduces);
+    encode_cost_amount(encoder, amount)?;
+    encode(encoder, each)
+}
+
+fn encode_cost_amount(
+    encoder: &mut Encoder,
+    amount: crate::CostAmount,
+) -> Result<(), ArtifactError> {
+    match amount {
+        crate::CostAmount::ChosenX => encoder.u8(1),
+        crate::CostAmount::All => encoder.u8(2),
+        crate::CostAmount::HalfLife => encoder.u8(4),
+        crate::CostAmount::Optional => encoder.u8(5),
+        crate::CostAmount::AnyNumberBesideX => encoder.u8(6),
+        crate::CostAmount::Chosen { least, most } => {
+            encoder.u8(3);
+            encoder.u16(least);
+            encoder.option(most.as_ref(), |encoder, most| {
+                encoder.u16(*most);
+                Ok(())
+            })?;
+        }
+    }
+    Ok(())
 }
 
 /// The bytes of a cost that shows one object. The two forms for a creature
@@ -584,6 +610,11 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<AdditionalCostDefiniti
             card_types: super::values::decode_ids(decoder)?,
         },
         42 => AdditionalCostDefinition::ExileTopCardOfYourGraveyard,
+        196 => AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard {
+            count: decoder.u16()?,
+            color: super::values::decode_mana_color(decoder.u8()?)?,
+            exclude_source: decoder.bool()?,
+        },
         147 => AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(
             super::values::decode_id(decoder)?,
         ),
@@ -699,4 +730,43 @@ fn encode_source_counters(
     encoder.u8(37);
     encoder.u8(super::counter_kind_tag(counter));
     super::values::encode_number(encoder, count, 0)
+}
+
+#[cfg(test)]
+mod colored_graveyard_tests {
+    use super::*;
+
+    #[test]
+    fn colored_graveyard_wire_round_trip_and_refusals() {
+        let colors = [
+            (crate::ManaColor::White, 1),
+            (crate::ManaColor::Blue, 2),
+            (crate::ManaColor::Black, 3),
+            (crate::ManaColor::Red, 4),
+            (crate::ManaColor::Green, 5),
+            (crate::ManaColor::Colorless, 6),
+        ];
+        for (color, tag) in colors {
+            for exclude_source in [false, true] {
+                let cost = AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard {
+                    count: 0x1234,
+                    color,
+                    exclude_source,
+                };
+                let mut encoder = Encoder::default();
+                encode(&mut encoder, &cost).unwrap();
+                let bytes = encoder.finish();
+                assert_eq!(bytes, [196, 0x34, 0x12, tag, u8::from(exclude_source)]);
+                let mut decoder = Decoder::new(&bytes).unwrap();
+                assert_eq!(decode(&mut decoder).unwrap(), cost);
+                decoder.finish().unwrap();
+                for end in 0..bytes.len() {
+                    assert!(decode(&mut Decoder::new(&bytes[..end]).unwrap()).is_err());
+                }
+            }
+        }
+        assert!(decode(&mut Decoder::new(&[196, 3, 0, 255, 0]).unwrap()).is_err());
+        assert!(decode(&mut Decoder::new(&[196, 3, 0, 3, 2]).unwrap()).is_err());
+        assert!(decode(&mut Decoder::new(&[255]).unwrap()).is_err());
+    }
 }

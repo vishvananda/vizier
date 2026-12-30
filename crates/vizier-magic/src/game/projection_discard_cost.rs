@@ -589,6 +589,7 @@ impl MagicEngine {
             | AdditionalCostDefinition::Counted { .. }
             | AdditionalCostDefinition::ExileCardsFromYourGraveyard { .. }
             | AdditionalCostDefinition::ExileCardsFromSingleGraveyard { .. }
+            | AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard { .. }
             | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
             | AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(_)
             | AdditionalCostDefinition::GraveyardCardsToLibraryBottom { .. }
@@ -691,7 +692,8 @@ fn hand_slots(costs: &[AdditionalCostDefinition]) -> Option<Vec<bool>> {
             | AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { .. } => (1, false),
             AdditionalCostDefinition::SacrificePermanents { count, .. }
             | AdditionalCostDefinition::TapPermanentCount { count, .. }
-            | AdditionalCostDefinition::ExileCardsFromYourGraveyard { count, .. } => {
+            | AdditionalCostDefinition::ExileCardsFromYourGraveyard { count, .. }
+            | AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard { count, .. } => {
                 (usize::from(*count), false)
             }
             AdditionalCostDefinition::ReturnPermanentsToHand {
@@ -738,3 +740,26 @@ fn hand_slots(costs: &[AdditionalCostDefinition]) -> Option<Vec<bool>> {
 #[cfg(test)]
 #[path = "projection_discard_cost_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+mod colored_graveyard_cost_tests {
+    use super::*;
+    use vizier_content_magic::ManaColor;
+
+    #[test]
+    fn colored_graveyard_slots_do_not_disclose_hand_cards() {
+        let cost = AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard {
+            count: 3,
+            color: ManaColor::Black,
+            exclude_source: false,
+        };
+        assert_eq!(
+            hand_slots(std::slice::from_ref(&cost)),
+            Some(vec![false; 3])
+        );
+        assert_eq!(
+            hand_slots(&[cost, AdditionalCostDefinition::DiscardChosenCard]),
+            Some(vec![false, false, false, true])
+        );
+    }
+}

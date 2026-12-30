@@ -96,6 +96,7 @@ pub(super) fn permanent_types(cost: &AdditionalCostSpec) -> Vec<PermanentType> {
             | Extension::ExileXCardsFromYourGraveyard
             | Extension::ExileTopCardOfYourGraveyard
             | Extension::ExileTopTypedCardOfYourGraveyard(_)
+            | Extension::ExileTopColoredCardsFromYourGraveyard { .. }
             | Extension::GraveyardCardsToLibraryBottom { .. }
             | Extension::SacrificeGrantingObject
             | Extension::UnattachGrantingObject
@@ -160,6 +161,7 @@ pub(super) fn token_subtype(cost: &AdditionalCostSpec) -> Option<&str> {
             | Extension::ExileCardsFromSingleGraveyard { .. }
             | Extension::ExileTopCardOfYourGraveyard
             | Extension::ExileTopTypedCardOfYourGraveyard(_)
+            | Extension::ExileTopColoredCardsFromYourGraveyard { .. }
             | Extension::GraveyardCardsToLibraryBottom { .. }
             | Extension::SacrificeGrantingObject
             | Extension::UnattachGrantingObject
@@ -252,6 +254,7 @@ pub(super) fn subtypes(cost: &AdditionalCostSpec) -> Vec<&str> {
             Extension::ExileCardsFromSingleGraveyard { .. }
             | Extension::ExileTopCardOfYourGraveyard
             | Extension::ExileTopTypedCardOfYourGraveyard(_)
+            | Extension::ExileTopColoredCardsFromYourGraveyard { .. }
             | Extension::GraveyardCardsToLibraryBottom { .. }
             | Extension::SacrificeGrantingObject
             | Extension::UnattachGrantingObject
@@ -351,6 +354,7 @@ pub(super) fn supertypes(cost: &AdditionalCostSpec) -> Vec<&str> {
             | Extension::DiscardXCards(_)
             | Extension::ExileTopCardOfYourGraveyard
             | Extension::ExileTopTypedCardOfYourGraveyard(_)
+            | Extension::ExileTopColoredCardsFromYourGraveyard { .. }
             | Extension::GraveyardCardsToLibraryBottom { .. }
             | Extension::SacrificeGrantingObject
             | Extension::UnattachGrantingObject
@@ -405,6 +409,7 @@ pub(super) fn keywords(cost: &AdditionalCostSpec) -> Vec<GrantedKeyword> {
             | Extension::CollectEvidence(_)
             | Extension::ExileTopCardOfYourGraveyard
             | Extension::ExileTopTypedCardOfYourGraveyard(_)
+            | Extension::ExileTopColoredCardsFromYourGraveyard { .. }
             | Extension::GraveyardCardsToLibraryBottom { .. }
             | Extension::SacrificeGrantingObject
             | Extension::UnattachGrantingObject

@@ -213,6 +213,29 @@ impl MagicEngine {
                 }
                 super::exiled::candidates(self, player)
             }
+            AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard {
+                count,
+                color,
+                exclude_source,
+            } => {
+                let Some(expected) = self.graveyard_top_colored(
+                    player,
+                    subject.object(),
+                    *count,
+                    *color,
+                    *exclude_source,
+                ) else {
+                    return Vec::new();
+                };
+                if !top_colored_prefix_matches(&expected, &choices.ordered_objects) {
+                    return Vec::new();
+                }
+                expected
+                    .get(choices.ordered_objects.len())
+                    .copied()
+                    .into_iter()
+                    .collect()
+            }
             AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(card_type) => {
                 if !choices.ordered_objects.is_empty() {
                     return Vec::new();
@@ -242,5 +265,59 @@ impl MagicEngine {
                 self.pending_sacrifice_objects(player, subject, choices)
             }
         }
+    }
+}
+
+/// Only the actual ordered live objects named by the cost form a valid prefix.
+pub(super) fn top_colored_prefix_matches(
+    expected: &[ObjectId],
+    prefix: &[ObjectReference],
+) -> bool {
+    prefix.len() <= expected.len()
+        && prefix
+            .iter()
+            .zip(expected)
+            .all(|(reference, object)| *reference == ObjectReference::Live(*object))
+}
+
+#[cfg(test)]
+mod top_colored_tests {
+    use super::top_colored_prefix_matches;
+    use crate::state::{LastKnownId, ObjectReference};
+    use vizier_core::ObjectId;
+
+    #[test]
+    fn only_the_exact_live_prefix_is_accepted() {
+        let expected = [
+            ObjectId::from_parts(1, 1),
+            ObjectId::from_parts(2, 1),
+            ObjectId::from_parts(3, 1),
+        ];
+        let live = expected.map(ObjectReference::Live);
+        assert!(top_colored_prefix_matches(&expected, &[]));
+        assert!(top_colored_prefix_matches(&expected, &live[..1]));
+        assert!(top_colored_prefix_matches(&expected, &live));
+        assert!(!top_colored_prefix_matches(&expected, &[live[1].clone()]));
+        assert!(!top_colored_prefix_matches(
+            &expected,
+            &[live[0].clone(), live[0].clone()]
+        ));
+        assert!(!top_colored_prefix_matches(
+            &expected,
+            &[live[0].clone(), live[2].clone(), live[1].clone()]
+        ));
+        assert!(!top_colored_prefix_matches(
+            &expected,
+            &[
+                live[0].clone(),
+                live[1].clone(),
+                live[2].clone(),
+                live[0].clone()
+            ]
+        ));
+        assert!(!top_colored_prefix_matches(
+            &expected,
+            &[ObjectReference::LastKnown(LastKnownId::from_index(1))]
+        ));
     }
 }

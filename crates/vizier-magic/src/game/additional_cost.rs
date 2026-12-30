@@ -267,6 +267,7 @@ impl MagicEngine {
                             | AdditionalCostDefinition::ExileCardsFromSingleGraveyard { .. }
                             | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
                             | AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(_)
+                            | AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard { .. }
                             | AdditionalCostDefinition::GraveyardCardsToLibraryBottom { .. }
                             | AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
                             | AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { .. }
@@ -362,6 +363,37 @@ impl MagicEngine {
         if choices.ordered_objects.len() >= printed_count {
             return self
                 .complete_static_sacrifices(player, subject, choices, printed_count)
+                .is_some();
+        }
+        if let [
+            AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard {
+                count,
+                color,
+                exclude_source,
+            },
+        ] = costs.as_slice()
+        {
+            let Some(expected) = self.graveyard_top_colored(
+                player,
+                subject.object(),
+                *count,
+                *color,
+                *exclude_source,
+            ) else {
+                return false;
+            };
+            if !candidates::top_colored_prefix_matches(&expected, &choices.ordered_objects) {
+                return false;
+            }
+            let mut complete = choices.clone();
+            complete.ordered_objects.extend(
+                expected[choices.ordered_objects.len()..]
+                    .iter()
+                    .copied()
+                    .map(ObjectReference::Live),
+            );
+            return self
+                .complete_static_sacrifices(player, subject, &complete, printed_count)
                 .is_some();
         }
         let pending = self.pending_additional_cost_objects(player, subject, choices);
@@ -669,6 +701,21 @@ impl MagicEngine {
                 choices,
             ) => self.exile_graveyard_cost_objects_satisfied(*count, card_types, choices, None),
             (
+                [
+                    AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard {
+                        count,
+                        color,
+                        exclude_source,
+                    },
+                ],
+                objects,
+            ) => self
+                .graveyard_top_colored(player, subject.object(), *count, *color, *exclude_source)
+                .is_some_and(|expected| {
+                    objects.len() == expected.len()
+                        && candidates::top_colored_prefix_matches(&expected, objects)
+                }),
+            (
                 [AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard],
                 [ObjectReference::Live(object)],
             ) => exiled::matches(self, player, *object),
@@ -843,6 +890,11 @@ impl MagicEngine {
             return composite::candidates(self, player, subject, &costs, choices);
         }
         let objects = if index < printed_count {
+            if let [cost @ AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard { .. }] =
+                costs.as_slice()
+            {
+                return self.pending_printed_cost_candidates(player, subject, choices, cost);
+            }
             if let [
                 cost @ (AdditionalCostDefinition::RemoveCounters { .. }
                 | AdditionalCostDefinition::RemoveCountersExact { .. }),
@@ -969,7 +1021,20 @@ impl MagicEngine {
         subject: super::in_flight::InFlightSubject,
         choices: &StackChoices,
     ) -> Vec<ObjectId> {
-        let offered = self.objects_that_each_pay(player, subject, choices);
+        let offered = self.objects_that_each_pay(player, subject, choices, false);
+        relation::narrow(self, subject, choices, offered)
+    }
+
+    /// A complete payment names all its objects at once (601.2h). The payer
+    /// needs an offer for every required card. A staged selection still has
+    /// to take the next card in order, and the final plan checks the sequence.
+    pub(super) fn payment_object_offers(
+        &self,
+        player: PlayerId,
+        subject: super::in_flight::InFlightSubject,
+        choices: &StackChoices,
+    ) -> Vec<ObjectId> {
+        let offered = self.objects_that_each_pay(player, subject, choices, true);
         relation::narrow(self, subject, choices, offered)
     }
 
@@ -979,6 +1044,7 @@ impl MagicEngine {
         player: PlayerId,
         subject: super::in_flight::InFlightSubject,
         choices: &StackChoices,
+        whole_payment: bool,
     ) -> Vec<ObjectId> {
         if let Some(objects) = super::graveyard_power_cast::pending(self, player, subject, choices)
         {
@@ -1005,6 +1071,29 @@ impl MagicEngine {
         };
         if choices.ordered_objects.len() >= printed_count {
             return self.pending_sacrifice_objects(player, subject, choices);
+        }
+        if whole_payment
+            && let [
+                AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard {
+                    count,
+                    color,
+                    exclude_source,
+                },
+            ] = costs.as_slice()
+        {
+            let Some(mut expected) = self.graveyard_top_colored(
+                player,
+                subject.object(),
+                *count,
+                *color,
+                *exclude_source,
+            ) else {
+                return Vec::new();
+            };
+            if !candidates::top_colored_prefix_matches(&expected, &choices.ordered_objects) {
+                return Vec::new();
+            }
+            return expected.split_off(choices.ordered_objects.len());
         }
         if composite::owns(self, subject, &costs) {
             return composite::candidates(self, player, subject, &costs, choices);
@@ -1045,6 +1134,11 @@ impl MagicEngine {
                 return Vec::new();
             }
             return exiled::with_source(self, subject.object(), *creature);
+        }
+        if let [cost @ AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard { .. }] =
+            costs.as_slice()
+        {
+            return self.pending_printed_cost_candidates(player, subject, choices, cost);
         }
         if let [AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(card_type)] =
             costs.as_slice()

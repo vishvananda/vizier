@@ -59,7 +59,10 @@ pub(super) fn is_composite(costs: &[AdditionalCostDefinition]) -> bool {
     let several = costs.len() >= 2
         || matches!(
             costs,
-            [AdditionalCostDefinition::ExileCardFromHand { count: 2.., .. }]
+            [
+                AdditionalCostDefinition::ExileCardFromHand { count: 2.., .. }
+                    | AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard { .. }
+            ]
         );
     several && !chosen_discard::is_group(costs) && list(costs).is_some()
 }
@@ -155,6 +158,18 @@ pub(super) fn accepts(
         return false;
     }
     match cost {
+        AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard {
+            count,
+            color,
+            exclude_source,
+        } => {
+            engine
+                .graveyard_top_colored(player, subject.object(), *count, *color, *exclude_source)
+                .is_some_and(|objects| {
+                    objects.len() == usize::from(*count) && objects.contains(&object)
+                })
+                && !engine.selected_mana_activation_disposes(object)
+        }
         AdditionalCostDefinition::DiscardChosenCard => {
             chosen_discard::eligible(engine, player, subject, object)
         }
@@ -205,17 +220,16 @@ fn pools(
 /// One augmenting path of the matching from `slot`.
 fn augment(
     slot: usize,
-    slots: &[usize],
     pools: &[Vec<ObjectId>],
     matched: &mut BTreeMap<ObjectId, usize>,
     seen: &mut BTreeSet<ObjectId>,
 ) -> bool {
-    for &object in &pools[slots[slot]] {
+    for &object in &pools[slot] {
         if !seen.insert(object) {
             continue;
         }
         let taken = matched.get(&object).copied();
-        if taken.is_none_or(|other| augment(other, slots, pools, matched, seen)) {
+        if taken.is_none_or(|other| augment(other, pools, matched, seen)) {
             matched.insert(object, slot);
             return true;
         }
@@ -232,8 +246,8 @@ fn seat(
     held: &mut BTreeMap<usize, ObjectId>,
     seen: &mut BTreeSet<usize>,
 ) -> bool {
-    for (slot, &owner) in slots.iter().enumerate() {
-        if !accepted[owner].contains(&object) || !seen.insert(slot) {
+    for (slot, _) in slots.iter().enumerate() {
+        if !accepted[slot].contains(&object) || !seen.insert(slot) {
             continue;
         }
         let taken = held.get(&slot).copied();
@@ -243,6 +257,11 @@ fn seat(
         }
     }
     false
+}
+
+/// Chosen slots of a deterministic component must be its initial sequence.
+fn ordered_slot_prefix(slots: &[usize], selected: &[usize]) -> bool {
+    slots.starts_with(selected)
 }
 
 /// One distinct object for each slot, with every chosen object among them.
@@ -273,7 +292,40 @@ impl Matched {
                 return None;
             }
         }
-        let pools = pools(engine, player, subject, list, choices);
+        let part_pools = pools(engine, player, subject, list, choices);
+        let mut pools = Vec::with_capacity(list.slots.len());
+        for (slot, &owner) in list.slots.iter().enumerate() {
+            let pool = match &list.costs[owner] {
+                AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard {
+                    count,
+                    color,
+                    exclude_source,
+                } => {
+                    let ordered = engine.graveyard_top_colored(
+                        player,
+                        subject.object(),
+                        *count,
+                        *color,
+                        *exclude_source,
+                    )?;
+                    if ordered.len() != usize::from(*count) {
+                        return None;
+                    }
+                    let offset = list.slots[..slot]
+                        .iter()
+                        .filter(|&&part| part == owner)
+                        .count();
+                    let object = *ordered.get(offset)?;
+                    part_pools[owner]
+                        .iter()
+                        .copied()
+                        .filter(|id| *id == object)
+                        .collect()
+                }
+                _ => part_pools[owner].clone(),
+            };
+            pools.push(pool);
+        }
         let accepted = pools
             .iter()
             .map(|pool| pool.iter().copied().collect::<BTreeSet<_>>())
@@ -297,15 +349,34 @@ impl Matched {
         for slot in 0..list.slots.len() {
             // An augmenting path moves objects and never leaves one unmatched.
             if !held.contains_key(&slot)
-                && !augment(
-                    slot,
-                    &list.slots,
-                    &pools,
-                    &mut slot_of,
-                    &mut BTreeSet::new(),
-                )
+                && !augment(slot, &pools, &mut slot_of, &mut BTreeSet::new())
             {
                 return None;
+            }
+        }
+        // A deterministic component is paid in its own top-to-bottom order,
+        // even when other components' choices are interleaved with it.
+        for (owner, cost) in list.costs.iter().enumerate() {
+            if let AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard { .. } = cost {
+                let slots = list
+                    .slots
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(slot, &part)| (part == owner).then_some(slot))
+                    .collect::<Vec<_>>();
+                let selected = choices
+                    .ordered_objects
+                    .iter()
+                    .take(list.slots.len())
+                    .filter_map(|reference| match reference {
+                        ObjectReference::Live(object) => slot_of.get(object).copied(),
+                        ObjectReference::LastKnown(_) => None,
+                    })
+                    .filter(|slot| list.slots[*slot] == owner)
+                    .collect::<Vec<_>>();
+                if !ordered_slot_prefix(&slots, &selected) {
+                    return None;
+                }
             }
         }
         Some(Self {
@@ -337,9 +408,8 @@ impl Matched {
             for slot in 0..slots.len() {
                 let moves = !open[slot]
                     && held.get(&slot).is_some_and(|object| {
-                        (0..slots.len()).any(|other| {
-                            open[other] && self.accepted[slots[other]].contains(object)
-                        })
+                        (0..slots.len())
+                            .any(|other| open[other] && self.accepted[other].contains(object))
                     });
                 if moves {
                     open[slot] = true;
@@ -348,12 +418,11 @@ impl Matched {
             }
         }
         let mut seen = BTreeSet::new();
-        let mut owners = BTreeSet::new();
         let mut objects = Vec::new();
-        for (slot, &owner) in slots.iter().enumerate() {
-            if open[slot] && owners.insert(owner) {
+        for (slot, _) in slots.iter().enumerate() {
+            if open[slot] {
                 objects.extend(
-                    self.pools[owner]
+                    self.pools[slot]
                         .iter()
                         .copied()
                         .filter(|object| !self.chosen.contains(object) && seen.insert(*object)),
@@ -380,8 +449,24 @@ pub(super) fn candidates(
     if choices.ordered_objects.len() >= list.slots.len() {
         return Vec::new();
     }
-    Matched::new(engine, player, subject, &list, choices)
-        .map_or_else(Vec::new, |matched| matched.open_objects(&list.slots))
+    let candidates = Matched::new(engine, player, subject, &list, choices)
+        .map_or_else(Vec::new, |matched| matched.open_objects(&list.slots));
+    if !costs.iter().any(|cost| {
+        matches!(
+            cost,
+            AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard { .. }
+        )
+    }) {
+        return candidates;
+    }
+    candidates
+        .into_iter()
+        .filter(|object| {
+            let mut next = choices.clone();
+            next.ordered_objects.push(ObjectReference::Live(*object));
+            Matched::new(engine, player, subject, &list, &next).is_some()
+        })
+        .collect()
 }
 
 impl MagicEngine {
@@ -568,6 +653,7 @@ fn resource_mutations(
         | AdditionalCostDefinition::ExileCardsFromYourGraveyard { .. }
         | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
         | AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(_)
+        | AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard { .. }
         | AdditionalCostDefinition::GraveyardCardsToLibraryBottom { .. }
         | AdditionalCostDefinition::SacrificeGrantingObject
         | AdditionalCostDefinition::UnattachGrantingObject
@@ -660,6 +746,14 @@ pub(super) fn plan(
     context: &mut sacrifice::PlanContext<'_>,
 ) -> Option<()> {
     let list = list(costs)?;
+    if costs.iter().any(|cost| {
+        matches!(
+            cost,
+            AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard { .. }
+        )
+    }) {
+        Matched::new(engine, player, subject, &list, choices)?;
+    }
     let mut planned = choices.clone();
     planned.ordered_objects = objects.to_vec();
     let matched = Matched::new(engine, player, subject, &list, &planned)?;
@@ -751,7 +845,8 @@ fn departure(
         | AdditionalCostDefinition::ExileCardFromHand { .. }
         | AdditionalCostDefinition::ExileCardsFromYourGraveyard { .. }
         | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
-        | AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(_) => {
+        | AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(_)
+        | AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard { .. } => {
             engine.additional_cost_exile_move(object)
         }
         AdditionalCostDefinition::GraveyardCardsToLibraryBottom { .. } => {
@@ -887,6 +982,7 @@ fn stay(
         | AdditionalCostDefinition::ExileCardsFromYourGraveyard { .. }
         | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
         | AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(_)
+        | AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard { .. }
         | AdditionalCostDefinition::GraveyardCardsToLibraryBottom { .. }
         | AdditionalCostDefinition::SacrificeGrantingObject
         | AdditionalCostDefinition::UnattachGrantingObject
@@ -895,5 +991,23 @@ fn stay(
         | AdditionalCostDefinition::PutHandCardOnLibraryTop
         | AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
         | AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { .. } => None,
+    }
+}
+
+#[cfg(test)]
+mod ordered_colored_cost_tests {
+    use super::ordered_slot_prefix;
+
+    #[test]
+    fn deterministic_component_accepts_only_an_ordered_prefix() {
+        let slots = [1, 3, 4];
+        assert!(ordered_slot_prefix(&slots, &[]));
+        assert!(ordered_slot_prefix(&slots, &[1]));
+        assert!(ordered_slot_prefix(&slots, &[1, 3]));
+        assert!(ordered_slot_prefix(&slots, &[1, 3, 4]));
+        assert!(!ordered_slot_prefix(&slots, &[3]));
+        assert!(!ordered_slot_prefix(&slots, &[1, 4]));
+        assert!(!ordered_slot_prefix(&slots, &[3, 1]));
+        assert!(!ordered_slot_prefix(&slots, &[1, 3, 4, 4]));
     }
 }

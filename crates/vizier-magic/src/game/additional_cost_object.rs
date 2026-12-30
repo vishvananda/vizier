@@ -13,6 +13,24 @@ impl MagicEngine {
         choices: &StackChoices,
     ) -> bool {
         use crate::state::ObjectReference;
+        if let AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard {
+            count,
+            color,
+            exclude_source,
+        } = cost
+        {
+            return self
+                .graveyard_top_colored(player, subject.object(), *count, *color, *exclude_source)
+                .is_some_and(|ordered| {
+                    ordered.len() == usize::from(*count)
+                        && choices.ordered_objects.len() <= ordered.len()
+                        && choices
+                            .ordered_objects
+                            .iter()
+                            .zip(ordered)
+                            .all(|(reference, id)| *reference == ObjectReference::Live(id))
+                });
+        }
         choices
             .ordered_objects
             .iter()
@@ -111,6 +129,24 @@ impl MagicEngine {
             AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard => {
                 super::exiled::matches(self, player, object)
             }
+            AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard {
+                count,
+                color,
+                exclude_source,
+            } => self
+                .graveyard_top_colored(player, subject.object(), *count, *color, *exclude_source)
+                .is_some_and(|objects| {
+                    objects.len() == usize::from(*count)
+                        && choices.ordered_objects.len() < objects.len()
+                        && choices
+                            .ordered_objects
+                            .iter()
+                            .zip(&objects)
+                            .all(|(reference, id)| {
+                                *reference == crate::state::ObjectReference::Live(*id)
+                            })
+                        && objects.get(choices.ordered_objects.len()) == Some(&object)
+                }),
             AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(card_type) => {
                 self.graveyard_top_of_type(player, *card_type) == Some(object)
             }

@@ -98,7 +98,8 @@ pub fn cost_list_part(cost: &AdditionalCostDefinition) -> Option<CostListPart> {
         Cost::DiscardPermanentsOfType { count, .. } | Cost::DiscardMatching { count, .. } => {
             objects(usize::from(*count), CostListAct::Hand)
         }
-        Cost::ExileCardsFromYourGraveyard { count, .. } => {
+        Cost::ExileCardsFromYourGraveyard { count, .. }
+        | Cost::ExileTopColoredCardsFromYourGraveyard { count, .. } => {
             objects(usize::from(*count), CostListAct::Graveyard)
         }
         Cost::ExileTopCardOfYourGraveyard | Cost::ExileTopTypedCardOfYourGraveyard(_) => {

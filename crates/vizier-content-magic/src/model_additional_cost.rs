@@ -281,6 +281,14 @@ pub enum AdditionalCostDefinition {
     /// Exile the card of this type that is nearest the top of the payer's
     /// graveyard (rules 118.3 and 404.2).
     ExileTopTypedCardOfYourGraveyard(CardTypeId),
+    /// Exile exactly `count` cards of `color` nearest the top of the payer's
+    /// graveyard, skipping other cards without a choice. `count` is positive
+    /// and `color` is one of the five colors. Exclude the source when stated.
+    ExileTopColoredCardsFromYourGraveyard {
+        count: u16,
+        color: ManaColor,
+        exclude_source: bool,
+    },
     /// Put cards from the payer's graveyard on the bottom of the payer's
     /// library (rules 118.3 and 401.4): `count` cards that the payer chooses,
     /// or with `source` the card that has this ability.
@@ -397,6 +405,7 @@ impl AdditionalCostDefinition {
             | Self::ExileCardsFromSingleGraveyard { .. }
             | Self::ExileTopCardOfYourGraveyard
             | Self::ExileTopTypedCardOfYourGraveyard(_)
+            | Self::ExileTopColoredCardsFromYourGraveyard { .. }
             | Self::GraveyardCardsToLibraryBottom { .. }
             | Self::SacrificeGrantingObject
             | Self::UnattachGrantingObject

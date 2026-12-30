@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WTH.spinning-darkness-black-target";
+case = "A black creature is not a legal target even when the alternative cost is available";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Spinning Darkness"];
+covers = ["601.2c", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "69eeee95-cc69-41d1-833b-8895ef72df82" as $darkness { owner = A; zone = hand; }
+  card oracle "8c5298da-6759-444e-8870-6c96d226c940" as $target { owner = B; controller = B; zone = battlefield; }
+  zone A.graveyard bottom_to_top {
+    card oracle "324824cb-f938-401c-b9b5-d8908b431ef0" as $one;
+    card oracle "324824cb-f938-401c-b9b5-d8908b431ef0" as $two;
+    card oracle "324824cb-f938-401c-b9b5-d8908b431ef0" as $three;
+  }
+}
+
+actions {
+  A cast $darkness choosing { mode_group 1 = [mode 2]; target_group 1 = [$target]; exile = $three; exile = $two; exile = $one; };
+}

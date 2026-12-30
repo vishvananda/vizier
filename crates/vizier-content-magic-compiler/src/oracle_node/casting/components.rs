@@ -449,7 +449,8 @@ fn list_part(cost: &AdditionalCostSpec) -> Option<CostListPart> {
             | Extension::ExileCardFromHand { .. } => objects(1, CostListAct::Hand),
             Extension::DiscardPermanentsOfType { count, .. }
             | Extension::DiscardMatching { count, .. } => objects(*count, CostListAct::Hand),
-            Extension::ExileCardsFromYourGraveyard { count, .. } => {
+            Extension::ExileCardsFromYourGraveyard { count, .. }
+            | Extension::ExileTopColoredCardsFromYourGraveyard { count, .. } => {
                 objects(*count, CostListAct::Graveyard)
             }
             Extension::ExileTopCardOfYourGraveyard

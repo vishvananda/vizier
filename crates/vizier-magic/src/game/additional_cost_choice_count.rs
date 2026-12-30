@@ -86,6 +86,9 @@ pub(in crate::game) fn additional_cost_object_choice_count(
             | AdditionalCostDefinition::PayLife(_)
             | AdditionalCostDefinition::GraveyardCardsToLibraryBottom { source: true, .. },
         ] => Some(0),
+        [AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard { count, .. }] => {
+            Some(usize::from(*count))
+        }
         [AdditionalCostDefinition::SacrificePermanents { count, .. }] => Some(usize::from(*count)),
         [AdditionalCostDefinition::ReturnPermanentsToHand { count, .. }] => {
             usize::try_from(evaluate_number(count, choices)?).ok()
@@ -135,6 +138,23 @@ pub(in crate::game) fn additional_cost_object_choice_count(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn top_colored_graveyard_cost_uses_the_full_printed_count() {
+        for count in [0, 1, 3, u16::MAX] {
+            let cost = [
+                AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard {
+                    count,
+                    color: vizier_content_magic::ManaColor::Black,
+                    exclude_source: true,
+                },
+            ];
+            assert_eq!(
+                additional_cost_object_choice_count(&cost, &StackChoices::default(), 2),
+                Some(usize::from(count))
+            );
+        }
+    }
+
     #[test]
     fn exile_x_cost_count_uses_only_the_announced_nonnegative_x() {
         crate::game::resolution_object_choice::tests::sacrificed_activation_object_preserves_search_and_decline_across_checkpoints();

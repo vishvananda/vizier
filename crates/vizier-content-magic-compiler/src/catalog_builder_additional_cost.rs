@@ -116,20 +116,7 @@ pub(crate) fn lower_costs(
             }) => Ok(AdditionalCostDefinition::Behold {
                 hand_only: *hand_only,
                 exiled: *exiled,
-                quality: match quality {
-                    vizier_content_magic::BeholdQuality::Subtype(subtype) => {
-                        vizier_content_magic::BeholdQuality::Subtype(super::registry_id(
-                            &registries.subtypes,
-                            subtype,
-                        )?)
-                    }
-                    vizier_content_magic::BeholdQuality::Creature => {
-                        vizier_content_magic::BeholdQuality::Creature
-                    }
-                    vizier_content_magic::BeholdQuality::CreatureOrWarped => {
-                        vizier_content_magic::BeholdQuality::CreatureOrWarped
-                    }
-                },
+                quality: lower_behold_quality(quality, registries)?,
                 or_pay: *or_pay,
                 grants_flash: *grants_flash,
             }),
@@ -257,6 +244,13 @@ pub(crate) fn lower_costs(
                 super::registry_id(&registries.card_types, card_type.oracle_name())?,
             )),
             AdditionalCostSpec::Extension(
+                crate::AdditionalCostExtension::ExileTopColoredCardsFromYourGraveyard {
+                    count,
+                    color,
+                    exclude_source,
+                },
+            ) => lower_exile_top_colored(*count, *color, *exclude_source),
+            AdditionalCostSpec::Extension(
                 crate::AdditionalCostExtension::GraveyardCardsToLibraryBottom { count, source },
             ) => Ok(AdditionalCostDefinition::GraveyardCardsToLibraryBottom {
                 count: *count,
@@ -319,19 +313,7 @@ pub(crate) fn lower_costs(
                     card_types,
                     exclude_source,
                 },
-            ) => {
-                let mut card_types = card_types
-                    .iter()
-                    .map(|kind| super::registry_id(&registries.card_types, kind.oracle_name()))
-                    .collect::<Result<Vec<_>, _>>()?;
-                card_types.sort_by_key(|kind| kind.index());
-                card_types.dedup();
-                Ok(AdditionalCostDefinition::ExileCardsFromYourGraveyard {
-                    count: *count,
-                    card_types,
-                    exclude_source: *exclude_source,
-                })
-            }
+            ) => lower_exile_graveyard_cards(*count, card_types, *exclude_source, registries),
             AdditionalCostSpec::Extension(crate::AdditionalCostExtension::PayPlayerCounters {
                 counter,
                 count,
@@ -365,6 +347,62 @@ pub(crate) fn lower_costs(
             }),
         })
         .collect()
+}
+
+fn lower_behold_quality(
+    quality: &vizier_content_magic::BeholdQuality<String>,
+    registries: &SemanticRegistries,
+) -> Result<vizier_content_magic::BeholdQuality, CatalogError> {
+    Ok(match quality {
+        vizier_content_magic::BeholdQuality::Subtype(subtype) => {
+            vizier_content_magic::BeholdQuality::Subtype(super::registry_id(
+                &registries.subtypes,
+                subtype,
+            )?)
+        }
+        vizier_content_magic::BeholdQuality::Creature => {
+            vizier_content_magic::BeholdQuality::Creature
+        }
+        vizier_content_magic::BeholdQuality::CreatureOrWarped => {
+            vizier_content_magic::BeholdQuality::CreatureOrWarped
+        }
+    })
+}
+
+fn lower_exile_top_colored(
+    count: u16,
+    color: crate::ManaColor,
+    exclude_source: bool,
+) -> Result<AdditionalCostDefinition, CatalogError> {
+    if count == 0 || color == crate::ManaColor::Colorless {
+        return Err(CatalogError::InvalidReference);
+    }
+    Ok(
+        AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard {
+            count,
+            color,
+            exclude_source,
+        },
+    )
+}
+
+fn lower_exile_graveyard_cards(
+    count: u16,
+    card_types: &[vizier_content_magic::RegionCardType],
+    exclude_source: bool,
+    registries: &SemanticRegistries,
+) -> Result<AdditionalCostDefinition, CatalogError> {
+    let mut card_types = card_types
+        .iter()
+        .map(|kind| super::registry_id(&registries.card_types, kind.oracle_name()))
+        .collect::<Result<Vec<_>, _>>()?;
+    card_types.sort_by_key(|kind| kind.index());
+    card_types.dedup();
+    Ok(AdditionalCostDefinition::ExileCardsFromYourGraveyard {
+        count,
+        card_types,
+        exclude_source,
+    })
 }
 
 fn alternatives(

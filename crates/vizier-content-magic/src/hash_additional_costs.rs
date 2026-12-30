@@ -14,19 +14,7 @@ pub(super) fn hash(hash: &mut CanonicalHasher, costs: &[crate::AdditionalCostDef
             } => {
                 hash.tag(57);
                 hash.u32(u32::from(*reduces));
-                match amount {
-                    crate::CostAmount::ChosenX => hash.tag(1),
-                    crate::CostAmount::All => hash.tag(2),
-                    crate::CostAmount::HalfLife => hash.tag(4),
-                    crate::CostAmount::Optional => hash.tag(5),
-                    crate::CostAmount::AnyNumberBesideX => hash.tag(6),
-                    crate::CostAmount::Chosen { least, most } => {
-                        hash.tag(3);
-                        hash.u32(u32::from(*least));
-                        hash.bool(most.is_some());
-                        hash.u32(u32::from(most.unwrap_or_default()));
-                    }
-                }
+                hash_cost_amount(hash, *amount);
                 self::hash(hash, std::slice::from_ref(each));
             }
             crate::AdditionalCostDefinition::DiscardHand => hash.tag(48),
@@ -106,28 +94,12 @@ pub(super) fn hash(hash: &mut CanonicalHasher, costs: &[crate::AdditionalCostDef
                 grants_flash,
                 hand_only,
                 exiled,
-            } => {
-                if *exiled {
-                    hash.tag(62);
-                }
-                // Absent for a behold, so its hash is unchanged.
-                if *hand_only {
-                    hash.tag(53);
-                }
-                match quality {
-                    crate::BeholdQuality::Subtype(subtype) => {
-                        hash.tag(29);
-                        hash.u32(subtype.index());
-                    }
-                    crate::BeholdQuality::Creature => hash.tag(106),
-                    crate::BeholdQuality::CreatureOrWarped => hash.tag(107),
-                }
-                hash.bool(or_pay.is_some());
-                if let Some(amount) = or_pay {
-                    hash.u32(u32::from(*amount));
-                }
-                hash.bool(*grants_flash);
-            }
+            } => hash_behold(
+                hash,
+                *quality,
+                or_pay.as_ref(),
+                [*grants_flash, *hand_only, *exiled],
+            ),
             crate::AdditionalCostDefinition::CraftMaterials(recipe) => {
                 hash.tag(30);
                 crate::craft::hash_recipe(hash, recipe, |hash, subtype| hash.u32(subtype.index()));
@@ -210,6 +182,16 @@ pub(super) fn hash(hash: &mut CanonicalHasher, costs: &[crate::AdditionalCostDef
             crate::AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(card_type) => {
                 hash.tag(147);
                 hash.u32(card_type.index());
+            }
+            crate::AdditionalCostDefinition::ExileTopColoredCardsFromYourGraveyard {
+                count,
+                color,
+                exclude_source,
+            } => {
+                hash.tag(196);
+                hash.u32(u32::from(*count));
+                hash_mana_color(hash, *color);
+                hash.bool(*exclude_source);
             }
             crate::AdditionalCostDefinition::GraveyardCardsToLibraryBottom { count, source } => {
                 hash.tag(167);
@@ -357,6 +339,50 @@ pub(super) fn hash(hash: &mut CanonicalHasher, costs: &[crate::AdditionalCostDef
                 hash_mana_color(hash, *color);
                 hash.bool(*nonmatching);
             }
+        }
+    }
+}
+
+fn hash_behold(
+    hash: &mut CanonicalHasher,
+    quality: crate::BeholdQuality,
+    or_pay: Option<&u16>,
+    [grants_flash, hand_only, exiled]: [bool; 3],
+) {
+    if exiled {
+        hash.tag(62);
+    }
+    // Absent for a behold, so its hash is unchanged.
+    if hand_only {
+        hash.tag(53);
+    }
+    match quality {
+        crate::BeholdQuality::Subtype(subtype) => {
+            hash.tag(29);
+            hash.u32(subtype.index());
+        }
+        crate::BeholdQuality::Creature => hash.tag(106),
+        crate::BeholdQuality::CreatureOrWarped => hash.tag(107),
+    }
+    hash.bool(or_pay.is_some());
+    if let Some(amount) = or_pay {
+        hash.u32(u32::from(*amount));
+    }
+    hash.bool(grants_flash);
+}
+
+fn hash_cost_amount(hash: &mut CanonicalHasher, amount: crate::CostAmount) {
+    match amount {
+        crate::CostAmount::ChosenX => hash.tag(1),
+        crate::CostAmount::All => hash.tag(2),
+        crate::CostAmount::HalfLife => hash.tag(4),
+        crate::CostAmount::Optional => hash.tag(5),
+        crate::CostAmount::AnyNumberBesideX => hash.tag(6),
+        crate::CostAmount::Chosen { least, most } => {
+            hash.tag(3);
+            hash.u32(u32::from(least));
+            hash.bool(most.is_some());
+            hash.u32(u32::from(most.unwrap_or_default()));
         }
     }
 }

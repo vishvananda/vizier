@@ -284,7 +284,7 @@ impl MagicEngine {
             } else {
                 super::controlled_play::special_mana_sources(self, in_flight)
             },
-            sacrifices: self.pending_additional_cost_objects(
+            sacrifices: self.payment_object_offers(
                 in_flight.decision_player,
                 in_flight.subject,
                 match &in_flight.stage {
