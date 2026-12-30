@@ -759,7 +759,7 @@
       "oracle_id": "4f60c0f4-b3c3-503c-9777-437d4fc5a000"
     }
   ],
-  "card_count": 30722,
+  "card_count": 30729,
   "cards": [
     {
       "ability_ast": [
@@ -13519,6 +13519,18 @@
       "effect_spec": [],
       "name": "Requisition Raid",
       "oracle_id": "09669283-eb14-46a2-b37a-51d7a52da891"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects",
+        "StaticEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect"
+      ],
+      "effect_spec": [],
+      "name": "Tam, Mindful First-Year",
+      "oracle_id": "096a878e-cff0-430a-90b5-031ecb9bfe1b"
     },
     {
       "ability_ast": [
@@ -35653,6 +35665,15 @@
       "effect_spec": [],
       "name": "Kid Loki",
       "oracle_id": "19ef0329-08de-4835-8079-2e791e19f3a6"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Boreal Outrider",
+      "oracle_id": "19ef24b7-25f5-4ae2-b892-3e15ed62d299"
     },
     {
       "ability_ast": [
@@ -58923,6 +58944,18 @@
       "effect_spec": [],
       "name": "Assaultron Dominator",
       "oracle_id": "2c7818f4-a818-4603-9af1-05aee2d56ec8"
+    },
+    {
+      "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [
+        "BatchSacrifice",
+        "PlayersObjectSelection"
+      ],
+      "effect_spec": [],
+      "name": "Retribution",
+      "oracle_id": "2c7b0034-7eb5-4950-b6dc-8e1d07d26899"
     },
     {
       "ability_ast": [
@@ -141618,6 +141651,16 @@
     },
     {
       "ability_ast": [
+        "ActivatedEffects",
+        "SpellEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Spinning Darkness",
+      "oracle_id": "69eeee95-cc69-41d1-833b-8895ef72df82"
+    },
+    {
+      "ability_ast": [
         "SpellEffects"
       ],
       "action_kind": [],
@@ -197986,6 +198029,17 @@
     },
     {
       "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "TargetHandDiscardByChooser"
+      ],
+      "effect_spec": [],
+      "name": "Bloodhusk Ritualist",
+      "oracle_id": "93e1d3a6-e12f-4a0a-be0f-fbf568d89f1a"
+    },
+    {
+      "ability_ast": [
         "ActivatedEffects"
       ],
       "action_kind": [
@@ -205340,6 +205394,17 @@
       "effect_spec": [],
       "name": "Rite of Oblivion",
       "oracle_id": "99957aa7-b654-41b5-9b96-7bce47545d25"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects"
+      ],
+      "action_kind": [
+        "DiscardChosen"
+      ],
+      "effect_spec": [],
+      "name": "Wonderscape Sage",
+      "oracle_id": "99994c36-21ec-4a28-b850-d3f2ba8b7f19"
     },
     {
       "ability_ast": [
@@ -217957,6 +218022,18 @@
       "effect_spec": [],
       "name": "Dwarven Weaponsmith",
       "oracle_id": "a3541870-3dc9-4571-be98-c0a2b6c468fb"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "ChangeCombatMembership",
+        "PlaceTargetAtLibraryBottom"
+      ],
+      "effect_spec": [],
+      "name": "Lost in the Woods",
+      "oracle_id": "a354b7f3-bfd0-47c6-bb16-1a5f8e26467d"
     },
     {
       "ability_ast": [
@@ -342935,6 +343012,6 @@
       "oracle_id": "ffff90c3-63c4-4dee-a21d-6b2b113f4f80"
     }
   ],
-  "input_fingerprint": "691817f7a0e304f0a4e971584daaa6591d6de9474b25636bc19d90201137eab3",
+  "input_fingerprint": "27cf786f2ea4c5fc020cb18a5c44a7bb6dcb180f697a6f81d19d8ac09277f69e",
   "schema_version": 2
 }

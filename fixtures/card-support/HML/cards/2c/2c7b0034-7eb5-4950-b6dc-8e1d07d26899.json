@@ -1,15 +1,16 @@
 {
+  "schema": 2,
+  "name": "Retribution",
+  "oracle_id": "2c7b0034-7eb5-4950-b6dc-8e1d07d26899",
   "collector_numbers": [
     "79"
   ],
+  "import_status": "compiled",
+  "verification_status": "verified",
   "foundation_cases": [
     "foundation.cast_threshold.giant",
     "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
   ],
-  "import_status": "compiled",
-  "name": "Retribution",
-  "oracle_id": "2c7b0034-7eb5-4950-b6dc-8e1d07d26899",
-  "schema": 2,
   "set_cases": [
     "set.HML.retribution-choose-first",
     "set.HML.retribution-choose-second",
@@ -18,6 +19,5 @@
     "set.HML.retribution-own-target",
     "set.HML.retribution-wrong-choice",
     "set.HML.retribution-wrong-chooser"
-  ],
-  "verification_status": "verified"
+  ]
 }

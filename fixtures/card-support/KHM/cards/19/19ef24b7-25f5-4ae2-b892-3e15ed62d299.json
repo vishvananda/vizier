@@ -1,15 +1,16 @@
 {
+  "schema": 2,
+  "name": "Boreal Outrider",
+  "oracle_id": "19ef24b7-25f5-4ae2-b892-3e15ed62d299",
   "collector_numbers": [
     "163"
   ],
+  "import_status": "compiled",
+  "verification_status": "verified",
   "foundation_cases": [
     "foundation.next_spell.granted_cascade_waits",
     "foundation.rules53.mana_next_creature"
   ],
-  "import_status": "compiled",
-  "name": "Boreal Outrider",
-  "oracle_id": "19ef24b7-25f5-4ae2-b892-3e15ed62d299",
-  "schema": 2,
   "set_cases": [
     "set.KHM.boreal-outrider-insufficient-mana",
     "set.KHM.boreal-outrider-matching-snow",
@@ -21,6 +22,5 @@
     "set.KHM.boreal-outrider-source-removed-in-response",
     "set.KHM.boreal-outrider-two-outriders",
     "set.KHM.boreal-outrider-wrong-color"
-  ],
-  "verification_status": "verified"
+  ]
 }
