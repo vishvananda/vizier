@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w102.a_land_that_asks_is_played_from_the_library";
+case = "Watery Grave is played from the top of the library with Bolas's Citadel, and A pays 2 life for it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["614.12", "305.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "2bd111bb-ce02-414c-b5b7-e0e037d8d96b" as $citadel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fc9ec820-4245-4a96-b009-5308a818ca58" as $z9 { owner = A; zone = library; }
+}
+
+actions {
+  A play $z9;
+  A choose for $z9 choice 0 = 2;
+}

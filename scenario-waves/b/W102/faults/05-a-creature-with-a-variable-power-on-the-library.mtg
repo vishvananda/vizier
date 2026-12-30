@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w102.a_creature_with_a_variable_power_on_the_library";
+case = "Tarmogoyf with power 1 is the top card of the library under Assemble the Players, and A casts it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["604.3", "601.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "180ba940-2b11-4953-b7ce-74847e1aebfd" as $assemble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "45900b2f-f6a9-4c42-9642-008f3c1cf6dd" as $z9 { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $z9 hold;
+  A pass priority; B pass priority;
+}

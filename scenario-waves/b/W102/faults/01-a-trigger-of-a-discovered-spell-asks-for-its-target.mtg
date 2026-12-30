@@ -1,0 +1,29 @@
+compliance = 5;
+id = "fault.w102.a_trigger_of_a_discovered_spell_asks_for_its_target";
+case = "Grizzly Bears are cast by the discover ability of Geological Appraiser, and Keeper of Secrets deals 2 damage to B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["701.57a", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "a0a1cd2b-ed7c-4cce-8497-4873e1e5e3df" as $appraiser { owner = A; zone = hand; }
+  card oracle "23f86ee2-b1e3-45c2-bfd5-044919033922" as $keeper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $z9 { owner = A; zone = library; }
+}
+
+actions {
+  A cast $appraiser hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $appraiser choice 0 = $z9;
+  A choose for $keeper choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

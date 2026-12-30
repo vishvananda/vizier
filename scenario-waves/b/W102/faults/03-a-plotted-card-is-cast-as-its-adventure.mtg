@@ -1,0 +1,33 @@
+compliance = 5;
+id = "fault.w102.a_plotted_card_is_cast_as_its_adventure";
+case = "Bonecrusher Giant was plotted, and on a later turn A casts it as Stomp";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.170d", "715.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, white: 1, blue: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "9b3ddd31-c058-4846-8784-25c7a9bbcb31" as $kellan { owner = A; zone = hand; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $giant { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $kellan hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $kellan choice 0 = true;
+  A choose for $kellan choice 0 = $giant;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $giant hold choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A pass priority; B pass priority;
+}
