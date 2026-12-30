@@ -329,6 +329,9 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         Some(self.choices.prowl == crate::state::ProwlCost::Paid)
     }
     fn spell_cast_test(&self, test: vizier_content_magic::CastTest) -> Option<bool> {
+        if test.fact == vizier_content_magic::CastFact::SnowManaOfOwnColorSpent {
+            return None;
+        }
         // The source of a resolving spell's program is that spell or copy.
         let record = crate::game::cast_record::CastRecord::from_role(
             &self.query.reference_object(&self.source)?.role,

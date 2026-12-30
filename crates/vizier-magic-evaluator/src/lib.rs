@@ -913,6 +913,9 @@ fn evaluate_runtime_query(
                 .ok()
                 .and_then(vizier_content_magic::CastTest::from_code)
                 .ok_or(EvaluationError::UnsupportedOperation("cast test"))?;
+            if test.fact == vizier_content_magic::CastFact::SnowManaOfOwnColorSpent {
+                return Err(EvaluationError::UnsupportedOperation("cast test"));
+            }
             let holds = queries
                 .spell_cast_test(test)
                 .ok_or(EvaluationError::MissingStateQuery(kind))?;

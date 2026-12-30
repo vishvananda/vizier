@@ -2052,3 +2052,6 @@ mod node_graveyard_exile_types_tests;
 
 #[cfg(test)]
 mod player_loops2_scale_tests;
+
+#[cfg(test)]
+mod boreal_outrider_tests;

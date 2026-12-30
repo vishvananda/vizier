@@ -1,8 +1,7 @@
 //! One typed fact about how an object was cast (CR 400.7d, 601.2).
 //!
-//! The same value is an intervening condition of an entry trigger and the
-//! operand of a resolving spell's Boolean query. A fact is fixed as the
-//! spell is cast, so every check of it gives the same answer (CR 603.4).
+//! Facts can be operands of an object cast query; some also support entry
+//! trigger conditions. A fact is fixed as the spell is cast (CR 603.4).
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 /// Whose private zone the spell was cast from.
@@ -73,6 +72,9 @@ pub enum CastFact {
     /// Mana was spent to cast the spell that became the permanent (rule
     /// 601.2h). Only the observer of an entry knows it.
     ManaPaid,
+    /// Snow mana of a color of the exact spell was spent to cast it.
+    /// This fact is supported only by an object cast query.
+    SnowManaOfOwnColorSpent,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -107,6 +109,23 @@ impl CastOrigin {
     }
 }
 
+impl CastFact {
+    /// Whether the entry-trigger condition reader supports this fact.
+    pub(crate) fn supports_trigger_condition(self) -> bool {
+        match self {
+            Self::Cast { .. }
+            | Self::CostPaid(_)
+            | Self::Bargained
+            | Self::Foretold
+            | Self::HeldAsCast
+            | Self::HeldOrPaid
+            | Self::Arrived { .. }
+            | Self::ManaPaid => true,
+            Self::SnowManaOfOwnColorSpent => false,
+        }
+    }
+}
+
 impl CastTest {
     /// Stable catalog, hash and program operand code.
     #[must_use]
@@ -128,6 +147,7 @@ impl CastTest {
             CastFact::HeldAsCast => 33,
             CastFact::HeldOrPaid => 34,
             CastFact::ManaPaid => 35,
+            CastFact::SnowManaOfOwnColorSpent => 36,
             CastFact::Arrived {
                 zone,
                 own,
@@ -173,6 +193,7 @@ impl CastTest {
             33 => CastFact::HeldAsCast,
             34 => CastFact::HeldOrPaid,
             35 => CastFact::ManaPaid,
+            36 => CastFact::SnowManaOfOwnColorSpent,
             _ => return None,
         };
         Some(Self {
@@ -188,10 +209,20 @@ mod tests {
 
     #[test]
     fn every_code_roundtrips_and_unknown_codes_are_refused() {
-        for code in 0..72 {
+        for code in 0..74 {
             assert_eq!(CastTest::from_code(code).map(CastTest::code), Some(code));
         }
-        assert_eq!(CastTest::from_code(72), None);
-        assert_eq!(CastTest::from_code(u16::MAX), None);
+        for code in 74..=u16::MAX {
+            assert_eq!(CastTest::from_code(code), None, "code {code}");
+        }
+        for (negated, code) in [(false, 72), (true, 73)] {
+            let test = CastTest {
+                fact: CastFact::SnowManaOfOwnColorSpent,
+                negated,
+            };
+            assert_eq!(test.code(), code);
+            assert_eq!(CastTest::from_code(code), Some(test));
+            assert!(!test.fact.supports_trigger_condition());
+        }
     }
 }

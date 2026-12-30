@@ -170,6 +170,10 @@ impl RuntimeQueries for RulesQuery<'_> {
         object: &ObjectReference,
         test: vizier_content_magic::CastTest,
     ) -> Option<bool> {
+        if test.fact == vizier_content_magic::CastFact::SnowManaOfOwnColorSpent {
+            return crate::game::mana_spent::snow_of_own_color_spent(*self, object)
+                .map(|holds| holds != test.negated);
+        }
         let role = &self.reference_object(object)?.role;
         let record = crate::game::cast_record::CastRecord::from_role(role);
         let Some(record) = record else {

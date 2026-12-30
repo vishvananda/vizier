@@ -362,6 +362,7 @@ fn validate_condition_program(
         .trigger
         .as_ref()
         .and_then(|trigger| trigger.intervening_condition.as_ref());
+    validate_trigger_cast_fact(condition)?;
     if let Some(crate::TriggerConditionDefinition::Program(id)) = condition
         && catalog
             .program(*id)
@@ -370,4 +371,31 @@ fn validate_condition_program(
         return Err(ArtifactError::InvalidReference);
     }
     Ok(())
+}
+
+// Trigger conditions observe an entering object; query-only facts must not
+// become admissible through an in-memory catalog.
+fn validate_trigger_cast_fact(
+    condition: Option<&crate::TriggerConditionDefinition>,
+) -> Result<(), ArtifactError> {
+    if let Some(crate::TriggerConditionDefinition::CastFact(test)) = condition
+        && !test.fact.supports_trigger_condition()
+    {
+        return Err(ArtifactError::InvalidReference);
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+#[test]
+fn trigger_cast_fact_admission_rejects_query_only_fact() {
+    for code in 0..74 {
+        let test = crate::CastTest::from_code(code).unwrap();
+        let condition = crate::TriggerConditionDefinition::CastFact(test);
+        assert_eq!(
+            validate_trigger_cast_fact(Some(&condition)).is_ok(),
+            code < 72
+        );
+    }
+    assert!(validate_trigger_cast_fact(None).is_ok());
 }

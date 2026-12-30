@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.KHM.boreal-outrider-opponent-casts";
+case = "An opponent casting with matching snow mana does not trigger the Outrider";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Boreal Outrider"];
+covers = ["107.4h", "603.2", "603.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "19ef24b7-25f5-4ae2-b892-3e15ed62d299" as $outrider { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $snow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $bear;
+  B payment activate $snow;
+  B payment activate $forest;
+  B payment commit;
+}

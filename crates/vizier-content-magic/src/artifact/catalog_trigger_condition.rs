@@ -43,6 +43,9 @@ pub(super) fn encode(
             Ok(())
         }
         TriggerConditionDefinition::CastFact(test) => {
+            if !test.fact.supports_trigger_condition() {
+                return Err(ArtifactError::InvalidReference);
+            }
             encoder.u8(26);
             encoder.u16(test.code());
             Ok(())
@@ -229,6 +232,7 @@ pub(super) fn decode(
         26 => {
             let code = decoder.u16()?;
             crate::CastTest::from_code(code)
+                .filter(|test| test.fact.supports_trigger_condition())
                 .map(TriggerConditionDefinition::CastFact)
                 .ok_or(ArtifactError::InvalidReference)
         }
@@ -354,5 +358,30 @@ mod tests {
             );
         }
         assert!(decode(&mut Decoder::new(&[u8::MAX]).unwrap()).is_err());
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn cast_fact_trigger_codec_refuses_query_only_and_unknown_operands() {
+    for code in 0..72 {
+        let test = crate::CastTest::from_code(code).unwrap();
+        let condition = TriggerConditionDefinition::CastFact(test);
+        let mut encoder = Encoder::default();
+        encode(&mut encoder, &condition).unwrap();
+        let bytes = encoder.finish();
+        let mut decoder = Decoder::new(&bytes).unwrap();
+        assert_eq!(decode(&mut decoder).unwrap(), condition);
+        decoder.finish().unwrap();
+    }
+    for code in [72_u16, 73, 74, u16::MAX] {
+        if let Some(test) = crate::CastTest::from_code(code) {
+            let mut encoder = Encoder::default();
+            assert!(encode(&mut encoder, &TriggerConditionDefinition::CastFact(test)).is_err());
+        }
+        let [low, high] = code.to_le_bytes();
+        let bytes = [26, low, high];
+        let mut decoder = Decoder::new(&bytes).unwrap();
+        assert!(decode(&mut decoder).is_err());
     }
 }

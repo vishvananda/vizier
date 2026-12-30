@@ -10,8 +10,8 @@
 use oracle_ir_grammar::model::ir;
 use vizier_content_magic::EventRole;
 use vizier_rules::{
-    ObjectPredicate, ObjectRelationKind, ObjectStateFact, Operation, Program, ProgramKind,
-    QueryKind, Register, SelectorKind, ValueType,
+    Capability, ObjectPredicate, ObjectRelationKind, ObjectStateFact, Operation, Program,
+    ProgramKind, QueryKind, Register, SelectorKind, ValueType,
 };
 
 use super::bindings::{Bindings, EventAmount, EventPlayer, Scope};
@@ -846,6 +846,32 @@ fn object_test(
             };
             return Err(lowering.refuse("Condition", condition, NodeCapability::Engine(gap)));
         };
+    // The observer retains this exact cast spell for both checks of the
+    // intervening condition. This is not a condition on an entering source.
+    if frame.general
+        && frame.event_spell
+        && frame.event_object
+        && !is_source
+        && matches!(object, ir::ObjectRef::EventSubject)
+        && matches!(
+            filter,
+            ir::ObjectFilter::State(ir::ObjectState::SnowManaOfOwnColorSpent)
+        )
+    {
+        let test = vizier_content_magic::CastTest {
+            fact: vizier_content_magic::CastFact::SnowManaOfOwnColorSpent,
+            negated: false,
+        };
+        let code = scope.emitter.constant(i64::from(test.code()));
+        let out = scope.emitter.register(ValueType::Bool);
+        scope.emitter.require(Capability::StateQuery);
+        scope.emitter.push(Operation::Query {
+            out,
+            kind: QueryKind::ObjectCastTest,
+            inputs: vec![tested, code],
+        });
+        return Ok(out);
+    }
     if let Some(about) = super::candidate_about::condition(filter, object) {
         return lowering.field("filter", |lowering| {
             leaf(lowering, scope, (frame, source), &about)
@@ -976,4 +1002,190 @@ fn reads_retained_source(operations: &[Operation], source: Register) -> bool {
         !matches!(operation, Operation::Select { selector, inputs, .. }
             if *selector != SelectorKind::ObjectsExiledWithObject && inputs.contains(&source))
     })
+}
+
+#[cfg(test)]
+mod snow_cast_condition_tests {
+    use super::*;
+
+    fn condition(object: ir::ObjectRef) -> ir::Condition {
+        ir::Condition::ObjectMatches {
+            object,
+            filter: ir::ObjectFilter::State(ir::ObjectState::SnowManaOfOwnColorSpent),
+        }
+    }
+
+    fn frame() -> Frame {
+        Frame {
+            slot: "intervening if",
+            general: true,
+            source: true,
+            subject_is_source: false,
+            step_player: false,
+            event_object: true,
+            event_object_present: false,
+            live: false,
+            event_spell: true,
+            source_attacked: false,
+        }
+    }
+
+    #[test]
+    fn snow_cast_test_requires_the_cast_event_subject() {
+        let mut lowering = Lowering::default();
+        assert!(
+            lower(
+                &mut lowering,
+                &condition(ir::ObjectRef::EventSubject),
+                frame()
+            )
+            .is_ok()
+        );
+        for refused in [
+            Frame {
+                event_spell: false,
+                ..frame()
+            },
+            Frame {
+                event_object: false,
+                ..frame()
+            },
+            Frame {
+                general: false,
+                ..frame()
+            },
+            Frame {
+                subject_is_source: true,
+                ..frame()
+            },
+        ] {
+            assert!(
+                lower(
+                    &mut Lowering::default(),
+                    &condition(ir::ObjectRef::EventSubject),
+                    refused
+                )
+                .is_err()
+            );
+        }
+        assert!(
+            lower(
+                &mut Lowering::default(),
+                &condition(ir::ObjectRef::Source),
+                frame()
+            )
+            .is_err()
+        );
+    }
+}
+
+#[cfg(all(test, feature = "oracle-grammar"))]
+mod printed_snow_spell {
+    use crate::{
+        AbilityKind, OracleGrammarCompiler, PermanentType, TargetSpecPredicate,
+        TriggerControllerScope, TriggerEventKind, TriggerSubject, default_ruleset,
+    };
+    use vizier_content_magic::{CastFact, CastTest, EventRole, event_parameter};
+    use vizier_rules::{CounterKind, Operation, ProgramKind, QueryKind, SpellChange, ValueType};
+
+    const BOREAL_OUTRIDER: &str = r#"{"oracle_id":"19ef24b7-25f5-4ae2-b892-3e15ed62d299","name":"Boreal Outrider","layout":"normal","mana_cost":"{2}{G}","type_line":"Snow Creature — Elf Warrior","oracle_text":"Whenever you cast a creature spell, if {S} of any of that spell's colors was spent to cast it, that creature enters with an additional +1/+1 counter on it. ({S} is mana from a snow source.)","power":"3","toughness":"2","keywords":[],"set":"KHM","collector_number":"163"}"#;
+
+    #[test]
+    fn printed_outrider_tests_the_cast_spell_and_changes_that_spell() {
+        let rules = default_ruleset().expect("ruleset");
+        let compiled = OracleGrammarCompiler::shared()
+            .expect("grammar")
+            .compile_json_line(BOREAL_OUTRIDER, &rules)
+            .expect("printed Boreal Outrider compiles");
+        assert_eq!(compiled.abilities.len(), 1);
+        let ability = &compiled.abilities[0];
+        assert_eq!(ability.spec.kind, AbilityKind::Triggered);
+        let trigger = ability.spec.trigger.as_ref().expect("cast trigger");
+        assert_eq!(trigger.event, TriggerEventKind::SpellCast);
+        assert_eq!(trigger.subject, TriggerSubject::Any);
+        assert_eq!(
+            trigger.controller_scope,
+            TriggerControllerScope::SourceController
+        );
+        assert_eq!(
+            trigger.object_filter,
+            Some(TargetSpecPredicate::SpellType(PermanentType::Creature))
+        );
+        assert!(trigger.additional_events.is_empty());
+        assert!(trigger.intervening_condition.is_none());
+
+        let condition = ability.condition_program.as_ref().expect("intervening if");
+        assert_eq!(condition.kind, ProgramKind::TriggerCondition);
+        let spell = event_parameter(condition, EventRole::Object).expect("cast spell role");
+        assert_eq!(spell.value_type, ValueType::Object);
+        let test = CastTest {
+            fact: CastFact::SnowManaOfOwnColorSpent,
+            negated: false,
+        };
+        let code = condition
+            .operations
+            .iter()
+            .find_map(|operation| {
+                let Operation::ConstInt { out, value } = operation else {
+                    return None;
+                };
+                (*value == i64::from(test.code())).then_some(*out)
+            })
+            .expect("typed cast test code");
+        assert!(
+            condition
+                .operations
+                .iter()
+                .any(|operation| matches!(operation,
+                    Operation::Query { kind: QueryKind::ObjectCastTest, inputs, out }
+                        if inputs.as_slice() == [spell, code] && out.value_type == ValueType::Bool
+                ))
+        );
+        assert!(
+            condition
+                .operations
+                .iter()
+                .any(|operation| matches!(operation, Operation::If { .. }))
+        );
+
+        let (inputs, changes) = ability
+            .program
+            .operations
+            .iter()
+            .find_map(|operation| {
+                let Operation::ChangeSpell {
+                    inputs,
+                    next: None,
+                    changes,
+                } = operation
+                else {
+                    return None;
+                };
+                Some((inputs, changes))
+            })
+            .expect("direct change to the observed spell");
+        assert_eq!(inputs.len(), 1);
+        assert_eq!(inputs[0].value_type, ValueType::Object);
+        assert!(ability.program.parameters.contains(&inputs[0]));
+        if let Some(bound) = event_parameter(&ability.program, EventRole::Object) {
+            assert_eq!(bound, inputs[0]);
+        } else {
+            assert_eq!(
+                ability
+                    .program
+                    .parameters
+                    .iter()
+                    .filter(|p| p.value_type == ValueType::Object)
+                    .count(),
+                1
+            );
+        }
+        assert_eq!(
+            changes.as_slice(),
+            [SpellChange::EntersWithCounters {
+                kind: CounterKind::PlusOnePlusOne,
+                count: 1,
+            }]
+        );
+    }
 }

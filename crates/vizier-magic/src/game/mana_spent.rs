@@ -122,11 +122,106 @@ pub(super) fn source_count(
     source_payment(query, source).spent(color)
 }
 
+/// Reads the payment and current colors of this one spell. Missing information
+/// is not a negative result: callers must refuse an unavailable reference.
+/// Copies and objects that are no longer spells have no casting payment.
+#[allow(dead_code, reason = "awaits a typed event-object query binding")]
+pub(super) fn snow_of_own_color_spent(
+    query: RulesQuery<'_>,
+    spell: &ObjectReference,
+) -> Option<bool> {
+    let object = query.reference_object(spell)?;
+    let ObjectRole::Spell(cast) = &object.role else {
+        return Some(false);
+    };
+    if cast.cast_via == CastMethod::Copy {
+        return Some(false);
+    }
+    let colors = match spell {
+        ObjectReference::Live(id) => query.current_characteristics_shared(*id).ok()?.colors,
+        ObjectReference::LastKnown(id) => query.last_known(*id)?.characteristics.colors,
+    };
+    Some(payment_has_snow_of_color(&cast.payment, colors))
+}
+
+/// Tests the provenance and kind on the same positive payment, not separate
+/// snow and color totals. Colorless mana is never one of a spell's colors.
+fn payment_has_snow_of_color(
+    payment: &PaymentRecord,
+    colors: vizier_content_magic::ColorSet,
+) -> bool {
+    payment.payments.iter().any(|paid| {
+        if !paid.snow || paid.amount <= GameInt::ZERO {
+            return false;
+        }
+        let color = match paid.kind {
+            ManaKind::White => ManaColor::White,
+            ManaKind::Blue => ManaColor::Blue,
+            ManaKind::Black => ManaColor::Black,
+            ManaKind::Red => ManaColor::Red,
+            ManaKind::Green => ManaColor::Green,
+            ManaKind::Colorless => return false,
+        };
+        colors.contains(color)
+    })
+}
+
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
     use crate::state::{CostComponentId, Payment, RuleTag, RulesSource};
     use vizier_core::EventSeq;
+    #[test]
+    fn snow_of_spell_color_uses_the_same_positive_payment() {
+        let make = |kind, snow, amount| Payment {
+            requirement: CostComponentId(0),
+            source: RulesSource::Rule(RuleTag(0)),
+            produced_by: EventSeq(0),
+            amount: GameInt::from(amount),
+            riders: Vec::new(),
+            kind,
+            snow,
+            restrictions: Vec::new(),
+        };
+        let mut green = vizier_content_magic::ColorSet::default();
+        green.insert(ManaColor::Green);
+        let payment = |payments| PaymentRecord { payments };
+        assert!(payment_has_snow_of_color(
+            &payment(vec![make(ManaKind::Green, true, 1)]),
+            green,
+        ));
+        assert!(!payment_has_snow_of_color(
+            &payment(vec![
+                make(ManaKind::Green, false, 1),
+                make(ManaKind::Blue, true, 1)
+            ]),
+            green,
+        ));
+        assert!(!payment_has_snow_of_color(
+            &payment(vec![make(ManaKind::Colorless, true, 2)]),
+            green,
+        ));
+        assert!(!payment_has_snow_of_color(
+            &payment(vec![make(ManaKind::Green, true, 0)]),
+            green,
+        ));
+        assert!(!payment_has_snow_of_color(
+            &payment(vec![make(ManaKind::Green, true, 1)]),
+            vizier_content_magic::ColorSet::default(),
+        ));
+        // A different spell's qualifying payment is never part of this one.
+        let first = payment(vec![make(ManaKind::Green, true, 1)]);
+        let second = payment(vec![make(ManaKind::Green, false, 1)]);
+        assert!(payment_has_snow_of_color(&first, green));
+        assert!(!payment_has_snow_of_color(&second, green));
+        let mut blue_green = green;
+        blue_green.insert(ManaColor::Blue);
+        assert!(payment_has_snow_of_color(
+            &payment(vec![make(ManaKind::Blue, true, 1)]),
+            blue_green,
+        ));
+    }
+
     pub(crate) fn actual_mana_thresholds_sum_fragments_and_exclude_colorless() {
         let payments = [
             (ManaKind::Blue, 1),

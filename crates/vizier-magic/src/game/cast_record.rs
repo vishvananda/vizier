@@ -284,6 +284,11 @@ pub(in crate::game) fn holds(
     controller: PlayerId,
     test: CastTest,
 ) -> bool {
+    // This fact needs an exact object reference and cannot be read from a record.
+    // Fail closed here for either polarity; the object query owns its evaluation.
+    if test.fact == CastFact::SnowManaOfOwnColorSpent {
+        return false;
+    }
     if let CastFact::Arrived {
         zone,
         own,
@@ -336,7 +341,7 @@ pub(in crate::game) fn holds(
         CastFact::HeldAsCast => record.held,
         CastFact::HeldOrPaid => record.held || record.additional,
         // The observer of an entry answers this from the payment.
-        CastFact::Arrived { .. } | CastFact::ManaPaid => false,
+        CastFact::Arrived { .. } | CastFact::ManaPaid | CastFact::SnowManaOfOwnColorSpent => false,
     });
     fact != test.negated
 }

@@ -17,6 +17,24 @@ impl RuntimeQueries for NoQueries {
         Some(3)
     }
 
+    #[cfg(test)]
+    fn spell_cast_test(&self, _test: vizier_content_magic::CastTest) -> Option<bool> {
+        Some(true)
+    }
+
+    #[cfg(test)]
+    fn object_cast_test(
+        &self,
+        object: &ObjectReference,
+        test: vizier_content_magic::CastTest,
+    ) -> Option<bool> {
+        if test.fact != vizier_content_magic::CastFact::SnowManaOfOwnColorSpent {
+            return None;
+        }
+        let positive = *object == ObjectReference::Live(ObjectId::from_parts(31, 1));
+        Some(positive != test.negated)
+    }
+
     fn player_graveyard_card_count(&self, player: PlayerId) -> Option<i64> {
         match player {
             PlayerId(1) => Some(7),
@@ -537,4 +555,77 @@ fn distinct_mana_cost_query_delegates_and_refuses_missing_state() {
         counter_query::evaluate(&FixedStateQueries, out, kind, &[objects], &mut registers),
         Err(EvaluationError::MissingStateQuery(kind))
     );
+}
+
+#[test]
+fn cast_test_query_admits_snow_only_for_named_objects() {
+    use crate::{EvaluationError, RegisterFile, RuntimeValue, evaluate_runtime_query};
+    use vizier_content_magic::{CastFact, CastTest};
+    use vizier_rules::{QueryKind, Register, ValueType};
+
+    let object = Register::new(0, ValueType::Object);
+    let code = Register::new(1, ValueType::Int);
+    let out = Register::new(2, ValueType::Bool);
+    let mut registers = RegisterFile::new(3);
+    for negated in [false, true] {
+        let test = CastTest {
+            fact: CastFact::SnowManaOfOwnColorSpent,
+            negated,
+        };
+        registers.insert(code.index, RuntimeValue::Int(i64::from(test.code())));
+        for (id, positive) in [(31, true), (32, false)] {
+            registers.insert(
+                object.index,
+                RuntimeValue::Object(ObjectReference::Live(ObjectId::from_parts(id, 1))),
+            );
+            assert_eq!(
+                evaluate_runtime_query(
+                    &NoQueries,
+                    out,
+                    QueryKind::ObjectCastTest,
+                    &[object, code],
+                    &mut registers
+                ),
+                Ok(())
+            );
+            assert_eq!(
+                registers.get(out.index),
+                Some(&RuntimeValue::Bool(positive != negated))
+            );
+        }
+        assert_eq!(
+            evaluate_runtime_query(
+                &NoQueries,
+                out,
+                QueryKind::SpellCastTest,
+                &[code],
+                &mut registers
+            ),
+            Err(EvaluationError::UnsupportedOperation("cast test"))
+        );
+    }
+    for raw in [-1, 74, i64::from(u16::MAX), i64::from(u16::MAX) + 1] {
+        registers.insert(code.index, RuntimeValue::Int(raw));
+        for (kind, inputs) in [
+            (QueryKind::ObjectCastTest, vec![object, code]),
+            (QueryKind::SpellCastTest, vec![code]),
+        ] {
+            assert_eq!(
+                evaluate_runtime_query(&NoQueries, out, kind, &inputs, &mut registers),
+                Err(EvaluationError::UnsupportedOperation("cast test"))
+            );
+        }
+    }
+    registers.insert(code.index, RuntimeValue::Int(0));
+    assert_eq!(
+        evaluate_runtime_query(
+            &NoQueries,
+            out,
+            QueryKind::SpellCastTest,
+            &[code],
+            &mut registers
+        ),
+        Ok(())
+    );
+    assert_eq!(registers.get(out.index), Some(&RuntimeValue::Bool(true)));
 }

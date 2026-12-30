@@ -359,3 +359,6 @@ mod tizerus_charger;
 
 #[path = "printed_recipient_roots/aven_courier.rs"]
 mod aven_courier;
+
+#[path = "printed_recipient_roots/boreal_outrider.rs"]
+mod boreal_outrider;
