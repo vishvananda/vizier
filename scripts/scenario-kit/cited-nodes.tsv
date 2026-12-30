@@ -2,6 +2,7 @@ case	node	proves	reason
 foundation.ability_kinds.conditional_flash_on_opponent_turn	rule:Flash	yes	$reckoning could not be cast in the turn of B.
 foundation.ability_kinds.unleash_with_counter_cannot_block	keyword:Unleash	yes	The block would be legal.
 foundation.accepted_payment.token_accepted	condition:PaymentChosen	weak	Only the accept path; an unconditional counter also gives power 3.
+foundation.activated_team_boost.late_entry	changes:Pump	yes	Identical creatures show both stat increases on the existing ally and neither on late entry.
 foundation.activated_team_boost.two_white	operation:CreateContinuousEffect	yes	$ally and $borrowed would stay 3/4.
 foundation.activated_team_boost.unpaid	operation:CreateContinuousEffect	no	Activation refused for missing white mana; no effect is created.
 foundation.activation-object-count.tainted-funds-spell	operation:AddMana	yes	"payment spend blue" would be impossible.
