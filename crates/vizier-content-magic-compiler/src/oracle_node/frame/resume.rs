@@ -1095,3 +1095,163 @@ mod counter_guard_tests {
         vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
     }
 }
+
+#[cfg(test)]
+mod target_selection_continuation_tests {
+    use super::*;
+    use vizier_rules::{
+        CaptureKind, CaptureSpec, ChoosingPlayers, IntegerComparison, IterationAuthority,
+        MAXIMUM_BOUNDED_ITEMS, ProgramKind, ProposalKind, QueryKind, Register,
+        SELECTED_OBJECTS_CAPTURE, SelectorKind, UNSELECTED_OBJECTS_CAPTURE, ValueType,
+        choice_prefix::{self, StagedGap},
+    };
+
+    // Model the shared target-choice emitter contract to exercise the
+    // continuation without constructing a game state.
+    fn selection_program() -> Program {
+        let reg = Register::new;
+        let ability = reg(0, ValueType::Ability);
+        let controller = reg(1, ValueType::Player);
+        let group = reg(2, ValueType::Int);
+        let targets = reg(3, ValueType::TargetSet);
+        let candidates = reg(4, ValueType::ObjectSet);
+        let relation = reg(5, ValueType::Int);
+        let one = reg(6, ValueType::Int);
+        let hands = reg(7, ValueType::Int);
+        let selected = reg(8, ValueType::ObjectSet);
+        let unselected = reg(9, ValueType::ObjectSet);
+        let size = reg(10, ValueType::Int);
+        let exactly_one = reg(11, ValueType::Bool);
+        let object = reg(12, ValueType::Object);
+        let counter = reg(13, ValueType::Int);
+        let target = reg(14, ValueType::Target);
+        let captures = [SELECTED_OBJECTS_CAPTURE, UNSELECTED_OBJECTS_CAPTURE]
+            .into_iter()
+            .map(|tag| CaptureSpec {
+                tag,
+                kind: CaptureKind::ChosenValue,
+                value_type: ValueType::ObjectSet,
+            })
+            .collect();
+        Program {
+            version: vizier_rules::IR_VERSION,
+            continuation_version: vizier_rules::CONTINUATION_VERSION,
+            kind: ProgramKind::Resolution,
+            parameters: vec![ability, controller],
+            captures,
+            required_capabilities: std::collections::BTreeSet::default(),
+            operations: vec![
+                Operation::ConstInt {
+                    out: group,
+                    value: 1,
+                },
+                Operation::Select {
+                    out: targets,
+                    selector: SelectorKind::LegalTargetsInGroup,
+                    inputs: vec![ability, group],
+                    maximum: 2,
+                },
+                Operation::Select {
+                    out: candidates,
+                    selector: SelectorKind::ObjectsFromTargets,
+                    inputs: vec![targets],
+                    maximum: 2,
+                },
+                Operation::ConstInt {
+                    out: relation,
+                    value: ChoosingPlayers::All.operand(),
+                },
+                Operation::ConstInt { out: one, value: 1 },
+                Operation::ConstInt {
+                    out: hands,
+                    value: 0,
+                },
+                Operation::ApplyAction {
+                    kind: ActionKind::PlayersObjectSelection,
+                    inputs: vec![controller, relation, candidates, one, one, hands],
+                    continuation_slot: Some(0),
+                    item_bound: MAXIMUM_BOUNDED_ITEMS,
+                },
+                Operation::LoadCapture {
+                    out: selected,
+                    capture_tag: SELECTED_OBJECTS_CAPTURE,
+                },
+                Operation::LoadCapture {
+                    out: unselected,
+                    capture_tag: UNSELECTED_OBJECTS_CAPTURE,
+                },
+                Operation::Query {
+                    out: size,
+                    kind: QueryKind::ObjectSetSize,
+                    inputs: vec![selected],
+                },
+                Operation::CompareInt {
+                    out: exactly_one,
+                    left: size,
+                    right: one,
+                    comparison: IntegerComparison::Equal,
+                },
+                Operation::If {
+                    condition: exactly_one,
+                    then_operations: vec![
+                        Operation::ApplyAction {
+                            kind: ActionKind::BatchSacrifice,
+                            inputs: vec![selected],
+                            continuation_slot: None,
+                            item_bound: MAXIMUM_BOUNDED_ITEMS,
+                        },
+                        Operation::ConstInt {
+                            out: counter,
+                            value: vizier_rules::CounterKind::MinusOneMinusOne.runtime_tag(),
+                        },
+                        Operation::ForEach {
+                            collection: unselected,
+                            item: object,
+                            maximum: 2,
+                            authority: IterationAuthority::FiniteCollection,
+                            operations: vec![
+                                Operation::AsTarget {
+                                    out: target,
+                                    input: object,
+                                },
+                                Operation::ProposeEvent {
+                                    kind: ProposalKind::CounterChange,
+                                    inputs: vec![target, counter, one],
+                                },
+                            ],
+                        },
+                    ],
+                    else_operations: vec![],
+                },
+                Operation::Return,
+            ],
+        }
+    }
+
+    #[test]
+    fn target_selection_rebuilds_the_domain_and_both_choice_captures() {
+        let program = selection_program();
+        assert!(choice_prefix::staged_sequence(&program));
+        let positions = choice_prefix::waiting_positions(&program).unwrap();
+        assert_eq!(positions.len(), 1);
+        let choice = choice_prefix::staged_choice(&program, &positions[0]).unwrap();
+        for index in [0, 1, 2] {
+            assert!(choice.replay[0].contains(&index));
+        }
+        for tag in [SELECTED_OBJECTS_CAPTURE, UNSELECTED_OBJECTS_CAPTURE] {
+            assert!(choice.overwritten.iter().any(|capture| capture.tag == tag));
+        }
+    }
+
+    #[test]
+    fn target_set_parameter_is_not_admitted_as_a_rebuilt_domain() {
+        let mut program = selection_program();
+        let target_set = Register::new(3, ValueType::TargetSet);
+        program.operations.remove(1);
+        program.parameters.push(target_set);
+        assert_eq!(
+            choice_prefix::staged_gap(&program),
+            Some(StagedGap::Parameter)
+        );
+    }
+}

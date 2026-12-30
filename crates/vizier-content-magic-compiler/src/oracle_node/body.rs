@@ -420,6 +420,21 @@ pub fn lower_program(
     scope: &mut Scope,
     program: &ir::Program,
 ) -> Lowered<()> {
+    if let Some((slot, _)) = sequence::choose_sacrifice_counter(program) {
+        return sequence::chosen_pair_emit::emit(
+            scope,
+            slot,
+            1,
+            crate::CounterKind::MinusOneMinusOne,
+        )
+        .ok_or_else(|| {
+            lowering.refuse(
+                "Program",
+                program,
+                NodeCapability::Engine("choice without a shared-controller pair of targets"),
+            )
+        });
+    }
     if super::flow::ownership::conditional_life(scope, program) {
         return Ok(());
     }

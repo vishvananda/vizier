@@ -368,3 +368,6 @@ mod lost_in_the_woods;
 
 #[path = "printed_recipient_roots/bloodhusk_ritualist.rs"]
 mod bloodhusk_ritualist;
+
+#[path = "printed_recipient_roots/retribution_choice.rs"]
+mod retribution_choice;

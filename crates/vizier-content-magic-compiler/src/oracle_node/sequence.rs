@@ -7,6 +7,8 @@
 //! action, `DrawThenDiscardChosen`, which draws and then asks for the
 //! discard.
 
+pub(super) mod chosen_pair_emit;
+
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
     ActionKind, IntegerComparison, MAXIMUM_BOUNDED_ITEMS, Operation, Program, ProgramKind,
@@ -302,4 +304,157 @@ pub(super) fn emit_opponent_drain(
         MAXIMUM_BOUNDED_ITEMS,
     );
     Ok(())
+}
+
+/// Read a complete choice and its two dependent effects without inferring
+/// the unselected set from the result of the sacrifice.
+pub(super) fn choose_sacrifice_counter(program: &ir::Program) -> Option<(u16, u32)> {
+    let [
+        ir::Instruction::Effect {
+            result,
+            operation:
+                ir::Operation::ChooseObjects {
+                    player: ir::PlayerRef::PlayerOrControllerOf(recipients),
+                    objects: ir::ObjectSet::Targets(slot),
+                    count: ir::Count::AsManyAsCan(ir::Expr::Constant(1)),
+                    constraints,
+                },
+        },
+        ir::Instruction::If {
+            condition,
+            then,
+            otherwise,
+        },
+    ] = program.instructions.as_slice()
+    else {
+        return None;
+    };
+    if !constraints.is_empty()
+        || !matches!(recipients.as_ref(), ir::Recipients::Objects(ir::ObjectSet::Targets(other)) if other.0 == slot.0)
+        || !otherwise.instructions.is_empty()
+    {
+        return None;
+    }
+    let ir::Condition::Compare {
+        left: ir::Expr::CountObjects(selected),
+        test:
+            ir::NumberTest::Compare {
+                comparison: ir::Comparison::Equal,
+                value: ir::Expr::Constant(1),
+            },
+    } = condition
+    else {
+        return None;
+    };
+    if !matches!(selected.as_ref(), ir::ObjectSet::Selected(id) if id.0 == result.0) {
+        return None;
+    }
+    let [
+        ir::Instruction::Effect {
+            operation:
+                ir::Operation::Sacrifice {
+                    players: ir::PlayerSet::One(ir::PlayerRef::Performer(performer)),
+                    objects: ir::ObjectSet::Selected(sacrificed),
+                    choose: None,
+                },
+            ..
+        },
+        ir::Instruction::Effect {
+            operation: ir::Operation::PutCounters { placements },
+            ..
+        },
+    ] = then.instructions.as_slice()
+    else {
+        return None;
+    };
+    let [placement] = placements.as_slice() else {
+        return None;
+    };
+    if performer.0 != result.0
+        || sacrificed.0 != result.0
+        || !matches!(&placement.recipients, ir::Recipients::Objects(ir::ObjectSet::Unselected(id)) if id.0 == result.0)
+        || !matches!(
+            placement.kind,
+            oracle_ir::counter::CounterKind::PowerToughness(-1, -1)
+        )
+        || !matches!(placement.amount, ir::Expr::Constant(1))
+        || placement.selection.is_some()
+    {
+        return None;
+    }
+    Some((slot.0, result.0))
+}
+
+#[cfg(test)]
+mod chosen_sacrifice_counter_tests {
+    use oracle_ir_grammar::model::ir;
+    use serde_json::{Value, json};
+
+    fn printed() -> Value {
+        json!({"instructions":[
+            {"kind":"Effect","args":{"result":7,"operation":{"kind":"ChooseObjects","args":{
+                "player":{"kind":"PlayerOrControllerOf","args":{"kind":"Objects","args":{"kind":"Targets","args":3}}},
+                "objects":{"kind":"Targets","args":3},"count":{"AsManyAsCan":{"kind":"Constant","args":1}},"constraints":[]}}}},
+            {"kind":"If","args":{
+                "condition":{"kind":"Compare","args":{"left":{"kind":"CountObjects","args":{"kind":"Selected","args":7}},"test":{"kind":"Compare","args":{"comparison":"Equal","value":{"kind":"Constant","args":1}}}}},
+                "otherwise":{"instructions":[]},"then":{"instructions":[
+                    {"kind":"Effect","args":{"result":9,"operation":{"kind":"Sacrifice","args":{"players":{"kind":"One","args":{"kind":"Performer","args":7}},"objects":{"kind":"Selected","args":7},"choose":null}}}},
+                    {"kind":"Effect","args":{"result":10,"operation":{"kind":"PutCounters","args":{"placements":[{"amount":{"kind":"Constant","args":1},"kind":{"PowerToughness":[-1,-1]},"recipients":{"kind":"Objects","args":{"kind":"Unselected","args":7}},"selection":null}]}}}}
+                ]}
+            }}
+        ]})
+    }
+
+    fn read(value: Value) -> Option<(u16, u32)> {
+        let program: ir::Program = serde_json::from_value(value).unwrap();
+        super::choose_sacrifice_counter(&program)
+    }
+
+    #[test]
+    fn reads_the_complete_shape_without_fixed_slots() {
+        assert_eq!(read(printed()), Some((3, 7)));
+    }
+
+    #[test]
+    fn choice_requires_the_announced_shared_controller_group() {
+        let program: ir::Program = serde_json::from_value(printed()).unwrap();
+        let mut lowering = super::super::context::Lowering::default();
+        let mut scope = super::super::bindings::Scope::default();
+        assert!(super::super::body::lower_program(&mut lowering, &mut scope, &program).is_err());
+    }
+
+    #[test]
+    fn refuses_different_operands_or_relations() {
+        for (path, value) in [
+            ("/instructions/0/args/operation/args/objects/args", json!(4)),
+            (
+                "/instructions/1/args/condition/args/left/args/args",
+                json!(8),
+            ),
+            (
+                "/instructions/1/args/condition/args/test/args/comparison",
+                json!("Greater"),
+            ),
+            (
+                "/instructions/1/args/then/instructions/0/args/operation/args/players/args/args",
+                json!(8),
+            ),
+            (
+                "/instructions/1/args/then/instructions/1/args/operation/args/placements/0/recipients/args/args",
+                json!(8),
+            ),
+            (
+                "/instructions/1/args/then/instructions/1/args/operation/args/placements/0/amount/args",
+                json!(2),
+            ),
+            (
+                "/instructions/1/args/then/instructions/1/args/operation/args/placements/0/kind",
+                json!({"PowerToughness":[1,1]}),
+            ),
+        ] {
+            let mut program = printed();
+            *program.pointer_mut(path).unwrap() = value;
+            assert_eq!(read(program), None, "{path}");
+        }
+    }
 }

@@ -155,6 +155,17 @@ pub(super) fn restore_subject(
                                             program,
                                         )
                                         .is_some()
+                                            // A spell's resolver can wait for a player to
+                                            // select objects. The group importer rebuilds the
+                                            // instruction and validates the exact candidates.
+                                            || (graph.pending_object_group.as_ref().is_some_and(|choice| {
+                                                    choice.subject == subject
+                                                    && choice.kind == crate::ObjectGroupChoiceKind::LibrarySelection
+                                                }) && program.required_capabilities.contains(
+                                                   &vizier_rules::Capability::CoreAction(
+                                                       vizier_rules::ActionKind::PlayersObjectSelection,
+                                                   ),
+                                                ))
                                             // Its controller divides counters
                                             // while the spell resolves.
                                             || program.required_capabilities.contains(
