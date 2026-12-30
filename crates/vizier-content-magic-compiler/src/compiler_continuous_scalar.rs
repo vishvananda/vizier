@@ -37,6 +37,7 @@ pub(super) fn scalar_register(
             | crate::NumberQuery::ControllerAttackingCreatureCount
             | crate::NumberQuery::ControlledColoredCreaturesCount(_)
             | crate::NumberQuery::ControllerHandCardCount
+            | crate::NumberQuery::ControllerCommanderColorCount
             | crate::NumberQuery::ControlledCreatureCount
             | crate::NumberQuery::AdditionalCostObjectPower
             | crate::NumberQuery::GrantingObjectCounterCount(_)

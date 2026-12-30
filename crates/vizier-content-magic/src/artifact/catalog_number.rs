@@ -71,6 +71,7 @@ pub(in crate::artifact::catalog) fn encode_number(
         }
         NumberExpr::Extension(crate::NumberQuery::ControlledCreatureCount) => encoder.u8(15),
         NumberExpr::Extension(crate::NumberQuery::ControllerHandCardCount) => encoder.u8(28),
+        NumberExpr::Extension(crate::NumberQuery::ControllerCommanderColorCount) => encoder.u8(29),
         NumberExpr::Extension(crate::NumberQuery::ControllerNonhandSpellsCastThisTurn) => {
             encoder.u8(14);
         }
@@ -148,6 +149,7 @@ pub(in crate::artifact::catalog) fn decode_number(
         14 => NumberExpr::Extension(crate::NumberQuery::ControllerNonhandSpellsCastThisTurn),
         15 => NumberExpr::Extension(crate::NumberQuery::ControlledCreatureCount),
         28 => NumberExpr::Extension(crate::NumberQuery::ControllerHandCardCount),
+        29 => NumberExpr::Extension(crate::NumberQuery::ControllerCommanderColorCount),
         tag => return Err(unknown("number_expr", tag)),
     })
 }
@@ -170,5 +172,32 @@ pub(crate) mod tests {
         for bytes in [&[18][..], &[18, 255][..], &[255][..]] {
             assert!(decode_number(&mut Decoder::new(bytes).unwrap(), 0).is_err());
         }
+    }
+}
+
+#[cfg(test)]
+mod commander_color_count_tests {
+    use super::*;
+
+    #[test]
+    fn commander_color_count_tag_and_cost_context() {
+        let value = NumberExpr::Extension(crate::NumberQuery::ControllerCommanderColorCount);
+        let mut encoder = Encoder::default();
+        encode_number(&mut encoder, &value, 0).unwrap();
+        let bytes = encoder.finish();
+        assert_eq!(bytes, [29]);
+        let mut decoder = Decoder::new(&bytes).unwrap();
+        assert_eq!(decode_number(&mut decoder, 0).unwrap(), value);
+        decoder.finish().unwrap();
+        for tag in [0, 30, 255] {
+            assert!(decode_number(&mut Decoder::new(&[tag]).unwrap(), 0).is_err());
+        }
+        let previous = NumberExpr::Extension(crate::NumberQuery::ControllerHandCardCount);
+        let mut encoder = Encoder::default();
+        encode_number(&mut encoder, &previous, 0).unwrap();
+        assert_eq!(encoder.finish(), [28]);
+        assert!(crate::artifact::catalog::validation::valid_positive_cost_expression(&value));
+        assert!(!crate::artifact::catalog::validation::valid_nonnegative_cost_expression(&value));
+        assert!(!crate::artifact::catalog::validation::valid_mana_value_expression(&value));
     }
 }

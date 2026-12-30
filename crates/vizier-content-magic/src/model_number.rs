@@ -29,6 +29,8 @@ pub enum NumberQuery {
     ControlledCreatureCount,
     /// Cards in the hand of the payer of a cost.
     ControllerHandCardCount,
+    /// Distinct colors in the union of the cost payer's commanders' color identities.
+    ControllerCommanderColorCount,
     /// Current power of the object selected as an additional cost and preserved as last-known information.
     AdditionalCostObjectPower,
     /// Counters on the specific object that granted this ability.

@@ -23,6 +23,7 @@ pub(super) fn valid_mana_value_expression(value: &NumberExpr) -> bool {
             | crate::NumberQuery::ControllerAttackingCreatureCount
             | crate::NumberQuery::ControlledColoredCreaturesCount(_)
             | crate::NumberQuery::ControllerHandCardCount
+            | crate::NumberQuery::ControllerCommanderColorCount
             | crate::NumberQuery::ControlledCreatureCount
             | crate::NumberQuery::AdditionalCostObjectPower
             | crate::NumberQuery::GrantingObjectCounterCount(_)
@@ -41,7 +42,9 @@ pub(super) fn valid_positive_cost_expression(value: &NumberExpr) -> bool {
         // 601.2f). It can be zero.
         NumberExpr::Variable(NumberVariable::ChosenX)
         | NumberExpr::Extension(
-            crate::NumberQuery::SourceCounterCount(_) | crate::NumberQuery::ControllerHandCardCount,
+            crate::NumberQuery::SourceCounterCount(_)
+            | crate::NumberQuery::ControllerHandCardCount
+            | crate::NumberQuery::ControllerCommanderColorCount,
         ) => true,
         NumberExpr::Variable(
             NumberVariable::Star
@@ -93,6 +96,7 @@ pub(super) fn valid_nonnegative_cost_expression(value: &NumberExpr) -> bool {
             | crate::NumberQuery::ControllerAttackingCreatureCount
             | crate::NumberQuery::ControlledColoredCreaturesCount(_)
             | crate::NumberQuery::ControllerHandCardCount
+            | crate::NumberQuery::ControllerCommanderColorCount
             | crate::NumberQuery::ControlledCreatureCount
             | crate::NumberQuery::AdditionalCostObjectPower
             | crate::NumberQuery::GrantingObjectCounterCount(_)

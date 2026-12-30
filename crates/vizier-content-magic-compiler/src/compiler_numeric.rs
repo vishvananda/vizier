@@ -57,6 +57,7 @@ pub(super) fn targeted_draw(count_value: &NumberExpr, validate_target: bool) -> 
             | crate::NumberQuery::ControllerAttackingCreatureCount
             | crate::NumberQuery::ControlledColoredCreaturesCount(_)
             | crate::NumberQuery::ControllerHandCardCount
+            | crate::NumberQuery::ControllerCommanderColorCount
             | crate::NumberQuery::ControlledCreatureCount
             | crate::NumberQuery::AdditionalCostObjectPower
             | crate::NumberQuery::GrantingObjectCounterCount(_)
@@ -149,6 +150,7 @@ fn life_gain(amount_value: &NumberExpr, validate_target: bool) -> Program {
             | crate::NumberQuery::ControllerAttackingCreatureCount
             | crate::NumberQuery::ControlledColoredCreaturesCount(_)
             | crate::NumberQuery::ControllerHandCardCount
+            | crate::NumberQuery::ControllerCommanderColorCount
             | crate::NumberQuery::ControlledCreatureCount
             | crate::NumberQuery::AdditionalCostObjectPower
             | crate::NumberQuery::GrantingObjectCounterCount(_)

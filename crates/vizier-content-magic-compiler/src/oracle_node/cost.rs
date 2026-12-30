@@ -1857,6 +1857,16 @@ pub fn lower_life(
         Ok(AdditionalCostSpec::PayLife(NumberExpr::Constant(*amount)))
     } else if matches!(amount, ir::Expr::Constant(_) | ir::Expr::AnnouncedX) {
         slot(lowering, part, "life cost amount")
+    } else if matches!(
+        amount,
+        ir::Expr::PlayerNumber {
+            player: ir::PlayerRef::AbilityController,
+            number: ir::PlayerNumber::CommanderColorIdentity,
+        }
+    ) {
+        Ok(AdditionalCostSpec::PayLife(NumberExpr::Extension(
+            NumberQuery::ControllerCommanderColorCount,
+        )))
     } else if let Some(amount) = game_count(amount) {
         Ok(AdditionalCostSpec::PayLife(amount))
     } else {
@@ -2831,5 +2841,75 @@ fn distributed_removal_requires_controlled_permanents_and_positive_minimum() {
         let mut changed = original.clone();
         *changed.pointer_mut(pointer).unwrap() = value;
         assert!(accepted(changed).is_none());
+    }
+}
+
+#[cfg(test)]
+mod commander_color_life_cost_tests {
+    use super::{AdditionalCostSpec, NumberExpr, NumberQuery, game_count, lower_life};
+    use crate::oracle_node::context::Lowering;
+    use oracle_ir_grammar::model::ir;
+
+    fn player_number(player: ir::PlayerRef, number: ir::PlayerNumber) -> ir::Expr {
+        ir::Expr::PlayerNumber { player, number }
+    }
+
+    #[test]
+    fn commander_identity_is_a_controller_life_cost_only() {
+        let amount = player_number(
+            ir::PlayerRef::AbilityController,
+            ir::PlayerNumber::CommanderColorIdentity,
+        );
+        let part = ir::CostPart::Life(amount.clone());
+        assert!(matches!(
+            lower_life(&mut Lowering::default(), &part, &amount),
+            Ok(AdditionalCostSpec::PayLife(NumberExpr::Extension(
+                NumberQuery::ControllerCommanderColorCount
+            )))
+        ));
+        // Other cost amounts cannot acquire this query through game_count.
+        assert!(game_count(&amount).is_none());
+        let multiplied = ir::Expr::Multiply(Box::new(ir::Expr::Constant(2)), Box::new(amount));
+        let part = ir::CostPart::Life(multiplied.clone());
+        assert!(lower_life(&mut Lowering::default(), &part, &multiplied).is_err());
+    }
+
+    #[test]
+    fn other_players_and_other_player_numbers_remain_refused() {
+        for amount in [
+            player_number(
+                ir::PlayerRef::Active,
+                ir::PlayerNumber::CommanderColorIdentity,
+            ),
+            player_number(ir::PlayerRef::AbilityController, ir::PlayerNumber::Life),
+        ] {
+            let part = ir::CostPart::Life(amount.clone());
+            assert!(lower_life(&mut Lowering::default(), &part, &amount).is_err());
+        }
+        let amount = ir::Expr::Constant(2);
+        let part = ir::CostPart::Life(amount.clone());
+        assert!(matches!(
+            lower_life(&mut Lowering::default(), &part, &amount),
+            Ok(AdditionalCostSpec::PayLife(NumberExpr::Constant(2)))
+        ));
+    }
+
+    #[test]
+    fn war_room_printed_cost_lowers_to_commander_color_query() {
+        let source = crate::oracle_node::tests::probe_source(
+            "Land",
+            "{T}: Add {C}.\n{3}, {T}, Pay life equal to the number of colors in your commanders' color identity: Draw a card.",
+        );
+        let (path, result) = crate::OracleGrammarCompiler::shared()
+            .expect("grammar")
+            .compile_with_path(&source, &crate::default_ruleset().expect("ruleset"));
+        assert_eq!(path, crate::oracle_node::CompilePath::Node, "{result:?}");
+        let card = result.expect("commander color life cost");
+        assert!(matches!(
+            card.abilities[1].spec.additional_costs.as_slice(),
+            [AdditionalCostSpec::PayLife(NumberExpr::Extension(
+                NumberQuery::ControllerCommanderColorCount
+            ))]
+        ));
     }
 }

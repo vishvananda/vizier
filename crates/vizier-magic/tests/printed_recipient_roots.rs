@@ -311,3 +311,6 @@ mod zilortha;
 
 #[path = "printed_recipient_roots/kumanos_blessing.rs"]
 mod kumanos_blessing;
+
+#[path = "printed_recipient_roots/war_room.rs"]
+mod war_room;

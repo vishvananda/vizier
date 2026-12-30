@@ -1885,6 +1885,7 @@ fn number_uses_chosen_x(value: &NumberExpr) -> bool {
             | vizier_content_magic::NumberQuery::ControllerAttackingCreatureCount
             | vizier_content_magic::NumberQuery::ControlledColoredCreaturesCount(_)
             | vizier_content_magic::NumberQuery::ControllerHandCardCount
+            | vizier_content_magic::NumberQuery::ControllerCommanderColorCount
             | vizier_content_magic::NumberQuery::ControlledCreatureCount
             | vizier_content_magic::NumberQuery::AdditionalCostObjectPower
             | vizier_content_magic::NumberQuery::GrantingObjectCounterCount(_)

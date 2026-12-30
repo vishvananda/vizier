@@ -373,6 +373,9 @@ fn write_number_expression(output: &mut String, expression: &NumberExpr) {
         NumberExpr::Extension(crate::NumberQuery::ControllerHandCardCount) => {
             output.push_str("the number of cards in your hand");
         }
+        NumberExpr::Extension(crate::NumberQuery::ControllerCommanderColorCount) => {
+            output.push_str("the number of colors in your commanders' color identity");
+        }
         NumberExpr::Extension(crate::NumberQuery::ControlledCreatureCount) => {
             output.push_str("the number of creatures you control");
         }
@@ -564,5 +567,24 @@ impl RulesTextRenderReport {
             .map(|block| block.plain_text(catalog))
             .collect::<Result<Vec<_>, _>>()
             .map(|lines| lines.join("\n"))
+    }
+}
+
+#[cfg(test)]
+mod commander_color_count_tests {
+    use super::*;
+
+    #[test]
+    fn renders_commander_color_identity_count() {
+        let number = NumberToken {
+            expression: NumberExpr::Extension(crate::NumberQuery::ControllerCommanderColorCount),
+            style: NumberStyle::Digits,
+        };
+        let mut text = String::new();
+        write_number(&mut text, &number);
+        assert_eq!(
+            text,
+            "the number of colors in your commanders' color identity"
+        );
     }
 }

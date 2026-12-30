@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMR.war-room-opponent-turn";
+case = "The draw ability can be activated on the opponent turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "War Room"];
+covers = ["602.2b", "118.3", "903.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  player A { life = 20; }
+  mana A = {colorless: 3};
+  mana B = {};
+  card oracle "71c52bf5-2a5d-488e-8b15-7ef290e4b77d" as $room { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $remain; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw; }
+}
+
+actions {
+  B pass priority;
+  A activate $room ability printed 2 hold;
+  A pass priority; B pass priority;
+}

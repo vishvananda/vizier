@@ -202,6 +202,7 @@ pub(super) fn lower_effect(effect: &EffectSpec, kind: AbilityKind) -> Option<Pro
             | crate::NumberQuery::ControllerAttackingCreatureCount
             | crate::NumberQuery::ControlledColoredCreaturesCount(_)
             | crate::NumberQuery::ControllerHandCardCount
+            | crate::NumberQuery::ControllerCommanderColorCount
             | crate::NumberQuery::ControlledCreatureCount
             | crate::NumberQuery::AdditionalCostObjectPower
             | crate::NumberQuery::GrantingObjectCounterCount(_)
@@ -501,6 +502,7 @@ fn lower_trigger_event_player_chosen_discard_count(count: &NumberExpr) -> Progra
             | crate::NumberQuery::ControllerAttackingCreatureCount
             | crate::NumberQuery::ControlledColoredCreaturesCount(_)
             | crate::NumberQuery::ControllerHandCardCount
+            | crate::NumberQuery::ControllerCommanderColorCount
             | crate::NumberQuery::ControlledCreatureCount
             | crate::NumberQuery::AdditionalCostObjectPower
             | crate::NumberQuery::GrantingObjectCounterCount(_)
@@ -571,6 +573,7 @@ fn lower_look_at_hand_and_choose_discard(count: &NumberExpr) -> Program {
             | crate::NumberQuery::ControllerAttackingCreatureCount
             | crate::NumberQuery::ControlledColoredCreaturesCount(_)
             | crate::NumberQuery::ControllerHandCardCount
+            | crate::NumberQuery::ControllerCommanderColorCount
             | crate::NumberQuery::ControlledCreatureCount
             | crate::NumberQuery::AdditionalCostObjectPower
             | crate::NumberQuery::GrantingObjectCounterCount(_)

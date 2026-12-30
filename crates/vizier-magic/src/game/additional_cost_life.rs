@@ -4,7 +4,7 @@ use vizier_content_magic::{NumberExpr, NumberQuery};
 
 /// The amount of a printed life cost. A count of the game is read as the cost
 /// is determined and paid (rule 601.2f): the other cards of the payer's hand
-/// and the counters on the source.
+/// the counters on the source, and the payer's commander color identity.
 pub(super) fn amount(
     engine: &MagicEngine,
     player: PlayerId,
@@ -16,6 +16,19 @@ pub(super) fn amount(
         let hand = engine.location(crate::state::ZoneKind::Hand, Some(player));
         let cards = engine.objects_in(hand).iter();
         u64::try_from(cards.filter(|card| **card != subject.object()).count()).ok()
+    } else if let NumberExpr::Extension(NumberQuery::ControllerCommanderColorCount) = count {
+        use crate::state::ManaKind;
+        let colors = vec![
+            ManaKind::White,
+            ManaKind::Blue,
+            ManaKind::Black,
+            ManaKind::Red,
+            ManaKind::Green,
+        ];
+        u64::try_from(
+            crate::game::mana_colors_among::in_identity(engine.rules_query(), player, colors).len(),
+        )
+        .ok()
     } else if let NumberExpr::Extension(NumberQuery::SourceCounterCount(counter)) = count {
         let source = super::additional_cost_source_object(subject)?;
         let kind = crate::game::source_counter::kind_id(*counter);

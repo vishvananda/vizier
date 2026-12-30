@@ -61,6 +61,7 @@ pub fn hash_number(hash: &mut CanonicalHasher, value: Option<&NumberExpr>) {
         NumberExpr::Extension(crate::NumberQuery::ControlledBasicLandTypeCount) => hash.tag(12),
         NumberExpr::Extension(crate::NumberQuery::ControlledCreatureCount) => hash.tag(15),
         NumberExpr::Extension(crate::NumberQuery::ControllerHandCardCount) => hash.tag(28),
+        NumberExpr::Extension(crate::NumberQuery::ControllerCommanderColorCount) => hash.tag(29),
         NumberExpr::Add(left, right) => {
             hash.tag(3);
             hash_number(hash, Some(left));

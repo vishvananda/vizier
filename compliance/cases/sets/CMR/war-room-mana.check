@@ -1,0 +1,8 @@
+legal;
+$room.tapped = true;
+A.life = 20;
+A.mana[0].kind = colorless;
+A.mana[0].amount = 1;
+A.mana[0].source = $room;
+A.mana[1].amount = absent;
+$draw.zone = A.library;

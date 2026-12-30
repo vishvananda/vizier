@@ -52,6 +52,7 @@ fn shared_numeric_lowering_keeps_magic_register_order_and_early_refusal() {
             Box::new(NumberExpr::Variable(NumberVariable::ChosenX)),
         ),
         NumberExpr::Variable(NumberVariable::ControllerSpeed),
+        NumberExpr::Extension(NumberQuery::ControllerCommanderColorCount),
     ] {
         assert_eq!(
             number_expression_register(

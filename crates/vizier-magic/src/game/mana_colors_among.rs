@@ -84,7 +84,7 @@ pub(super) fn narrow(
 
 /// The kinds of `offered` in the color identity of a card that `player`
 /// designated as a commander (rule 903.4). Without one there is none.
-fn in_identity(
+pub(super) fn in_identity(
     query: RulesQuery<'_>,
     player: vizier_core::PlayerId,
     offered: Vec<ManaKind>,

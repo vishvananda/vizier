@@ -66,6 +66,7 @@ pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
                     | crate::NumberQuery::ControllerAttackingCreatureCount
                     | crate::NumberQuery::ControlledColoredCreaturesCount(_)
                     | crate::NumberQuery::ControllerHandCardCount
+                    | crate::NumberQuery::ControllerCommanderColorCount
                     | crate::NumberQuery::ControlledCreatureCount
                     | crate::NumberQuery::AdditionalCostObjectPower
                     | crate::NumberQuery::GrantingObjectCounterCount(_)
