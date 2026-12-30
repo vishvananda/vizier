@@ -54,6 +54,7 @@ impl CharacteristicCount {
             Self::OtherControlledCreaturesSharingName => 59,
             Self::AttachedEquipment => 60,
             Self::OwnColors => 61,
+            Self::OwnBushidoValue => 63,
         }
     }
 
@@ -138,6 +139,7 @@ impl CharacteristicCount {
             59 => Some(Self::OtherControlledCreaturesSharingName),
             60 => Some(Self::AttachedEquipment),
             61 => Some(Self::OwnColors),
+            63 => Some(Self::OwnBushidoValue),
             _ => None,
         }
     }
@@ -224,6 +226,7 @@ mod tests {
             CharacteristicCount::OtherControlledCreaturesSharingName,
             CharacteristicCount::AttachedEquipment,
             CharacteristicCount::OwnColors,
+            CharacteristicCount::OwnBushidoValue,
         ];
         let mut tags = values
             .map(CharacteristicCount::runtime_tag)
@@ -266,5 +269,16 @@ mod tests {
             Some(CharacteristicCount::AttachedAurasAndEquipment)
         );
         assert_eq!(CharacteristicCount::from_runtime_tag(0), None);
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn own_bushido_value_tag_round_trips_and_unknown_tags_are_refused() {
+    let count = CharacteristicCount::OwnBushidoValue;
+    assert_eq!(count.runtime_tag(), 63);
+    assert_eq!(CharacteristicCount::from_runtime_tag(63), Some(count));
+    for tag in [i64::MIN, -1, 0, 62, 64, i64::MAX] {
+        assert_eq!(CharacteristicCount::from_runtime_tag(tag), None);
     }
 }

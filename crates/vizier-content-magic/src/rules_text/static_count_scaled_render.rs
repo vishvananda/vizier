@@ -132,6 +132,11 @@ pub(super) fn render(
                 };
                 return Ok(vec![RulesTextToken::Text(text.to_owned())]);
             }
+            if count == CharacteristicCount::OwnBushidoValue && !subject_count {
+                return Err(RulesTextErrorKind::InvalidProgramShape(
+                    "bushido count subject",
+                ));
+            }
             if let Some(phrase) = match count {
                 CharacteristicCount::OtherCreaturesSharingCreatureType => {
                     Some("other creature on the battlefield that shares a creature type with it")
@@ -141,6 +146,7 @@ pub(super) fn render(
                 }
                 CharacteristicCount::AttachedEquipment => Some("Equipment attached to it"),
                 CharacteristicCount::OwnColors => Some("of its colors"),
+                CharacteristicCount::OwnBushidoValue => Some("point of bushido it has"),
                 CharacteristicCount::OwnManaSymbols(_)
                 | CharacteristicCount::ControllerGraveyardManaSymbols(_)
                 | CharacteristicCount::ControllerPermanentManaSymbols(_)
@@ -210,4 +216,28 @@ pub(super) fn power_toughness(
         "{prefix}This creature gets {power:+}/{toughness:+} for each {counted}."
     ));
     Ok(output.finish())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn renders_affected_objects_bushido_and_refuses_source_binding() {
+        let catalog =
+            crate::rules_text::static_selected_render::base_power_toughness_tests::catalog();
+        let operation = |subject_count| crate::StaticOperation::ModifyPowerToughnessByCount {
+            count: CharacteristicCount::OwnBushidoValue,
+            subject_count,
+            power: 1,
+            toughness: 1,
+        };
+        assert_eq!(
+            render(&catalog, operation(true), None).unwrap(),
+            vec![RulesTextToken::Text(
+                "+1/+1 for each point of bushido it has".to_owned()
+            )]
+        );
+        assert!(render(&catalog, operation(false), None).is_err());
+    }
 }

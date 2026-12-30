@@ -21,6 +21,8 @@ mod attached_aura_equipment;
 #[path = "static_grant_sources.rs"]
 mod static_grant_sources;
 pub use static_grant_sources::{graveyard_materials, sources as grant_sources};
+#[path = "static_contribution_bushido.rs"]
+mod bushido;
 #[path = "static_contribution_color.rs"]
 pub(super) mod color;
 #[path = "static_contribution_condition.rs"]
@@ -109,6 +111,9 @@ pub fn object_characteristic_count(
         return attached_aura_equipment::count_equipment(state, catalog, rules, source);
     }
     match selector {
+        CharacteristicCount::OwnBushidoValue => {
+            return bushido::count(state, catalog, rules, source);
+        }
         CharacteristicCount::OwnColors => {
             // Layer 5 is complete before layer 7 reads it (rule 613.1).
             let own = derive_before_power_toughness(state, catalog, rules, source)?;
@@ -498,6 +503,7 @@ fn battlefield_characteristic_count(
             | CharacteristicCount::AttachedAurasAndEquipment
             | CharacteristicCount::AttachedEquipment
             | CharacteristicCount::OwnColors
+            | CharacteristicCount::OwnBushidoValue
             | CharacteristicCount::SourceControllerGraveyardInstantOrSorceryCards => {
                 unreachable!("handled above")
             }

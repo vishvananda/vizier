@@ -959,3 +959,234 @@ fn fabricate_makes_counters_or_servos() {
         }
     }
 }
+
+// Printed sources retain their real Oracle identities and complete rules text.
+const TAKENO_BUSHIDO_CARDS: &str = r#"{"oracle_id":"f995e0cc-b2bd-41c3-8c08-c8873312cebe","name":"Takeno, Samurai General","layout":"normal","mana_cost":"{5}{W}","type_line":"Legendary Creature — Human Samurai","oracle_text":"Bushido 2 (Whenever this creature blocks or becomes blocked, it gets +2/+2 until end of turn.)\nEach other Samurai creature you control gets +1/+1 for each point of bushido it has.","power":"3","toughness":"3"}
+{"oracle_id":"54970935-b3d3-4f65-a262-c4975f2787e5","name":"Devoted Retainer","layout":"normal","mana_cost":"{W}","type_line":"Creature — Human Samurai","oracle_text":"Bushido 1 (Whenever this creature blocks or becomes blocked, it gets +1/+1 until end of turn.)","power":"1","toughness":"1"}
+{"oracle_id":"177248b7-f3fd-42f8-b325-2625a2bb28ff","name":"Jade Avenger","layout":"normal","mana_cost":"{1}{G}","type_line":"Creature — Frog Samurai","oracle_text":"Bushido 2 (Whenever this creature blocks or becomes blocked, it gets +2/+2 until end of turn.)","power":"2","toughness":"2"}
+{"oracle_id":"cb9fa34d-1d5f-461c-acad-bc573d41ceb2","name":"Jukai Trainee","layout":"normal","mana_cost":"{1}{G}","type_line":"Creature — Human Samurai","oracle_text":"Whenever this creature blocks or becomes blocked, it gets +1/+1 until end of turn.","power":"2","toughness":"2"}
+{"oracle_id":"14c8f55d-d177-4c25-a931-ebeb9e6062a0","name":"Grizzly Bears","layout":"normal","mana_cost":"{1}{G}","type_line":"Creature — Bear","oracle_text":"","power":"2","toughness":"2"}
+{"oracle_id":"bc71ebf6-2056-41f7-be35-b2e5c34afa99","name":"Plains","layout":"normal","mana_cost":"","type_line":"Basic Land — Plains","oracle_text":"({T}: Add {W}.)","keywords":[],"produced_mana":["W"]}
+{"oracle_id":"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6","name":"Forest","layout":"normal","mana_cost":"","type_line":"Basic Land — Forest","oracle_text":"({T}: Add {G}.)","keywords":[],"produced_mana":["G"]}"#;
+
+const TAKENO_PLAINS: &str = "bc71ebf6-2056-41f7-be35-b2e5c34afa99";
+const TAKENO_FOREST: &str = "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6";
+const TAKENO_RETAINER: &str = "54970935-b3d3-4f65-a262-c4975f2787e5";
+const TAKENO_AVENGER: &str = "177248b7-f3fd-42f8-b325-2625a2bb28ff";
+const TAKENO_TRAINEE: &str = "cb9fa34d-1d5f-461c-acad-bc573d41ceb2";
+const TAKENO_GENERAL: &str = "f995e0cc-b2bd-41c3-8c08-c8873312cebe";
+const TAKENO_BEAR: &str = "14c8f55d-d177-4c25-a931-ebeb9e6062a0";
+
+// Make mana through the printed basic lands and cast the printed spell.
+fn takeno_cast(
+    engine: &mut MagicEngine,
+    driver: &mut super::test_support::Driver,
+    player: PlayerId,
+    oracle: &str,
+    colored_land: &str,
+    total: usize,
+) {
+    let battlefield = engine.location(ZoneKind::Battlefield, None);
+    let colored = engine.pack.id_for_oracle(colored_land).expect("basic land");
+    let plains = engine.pack.id_for_oracle(TAKENO_PLAINS).expect("Plains");
+    let forest = engine.pack.id_for_oracle(TAKENO_FOREST).expect("Forest");
+    let available = engine
+        .objects_in(battlefield)
+        .iter()
+        .copied()
+        .filter(|object| {
+            engine.owner(*object) == Some(player)
+                && [Some(plains), Some(forest)].contains(&engine.card_definition(*object))
+                && matches!(
+                    engine.state.objects().get(*object).map(|state| &state.role),
+                    Some(ObjectRole::Permanent(permanent)) if !permanent.tapped
+                )
+        })
+        .collect::<Vec<_>>();
+    let required = *available
+        .iter()
+        .find(|object| engine.card_definition(**object) == Some(colored))
+        .expect("colored source");
+    let sources = std::iter::once(required)
+        .chain(available.into_iter().filter(|object| *object != required))
+        .take(total)
+        .collect::<Vec<_>>();
+    assert_eq!(sources.len(), total);
+    for source in sources {
+        driver.commit(
+            engine,
+            player,
+            crate::MagicCommand::ActivateManaAbility {
+                activation: super::ManaAbilityActivation {
+                    source,
+                    ability_ordinal: 0,
+                    mana_kind: None,
+                    sacrifice: None,
+                    counters_removed: None,
+                },
+            },
+        );
+    }
+    let spell = super::test_support::object_in(engine, Some(player), ZoneKind::Hand, oracle);
+    driver.commit(
+        engine,
+        player,
+        crate::MagicCommand::CastSpell { object: spell },
+    );
+    settle(engine, driver);
+}
+
+fn takeno_bushido_game(with_takeno: bool) -> (MagicEngine, super::test_support::Driver) {
+    let pack = super::test_support::node_fixture_pack(TAKENO_BUSHIDO_CARDS);
+    let lands = [
+        TAKENO_PLAINS,
+        TAKENO_FOREST,
+        TAKENO_FOREST,
+        TAKENO_PLAINS,
+        TAKENO_PLAINS,
+        TAKENO_PLAINS,
+    ];
+    // The extra library cards let each player draw through the setup turns.
+    let mut first = vec![TAKENO_PLAINS; 20];
+    first.extend([
+        TAKENO_PLAINS,
+        TAKENO_FOREST,
+        TAKENO_FOREST,
+        TAKENO_RETAINER,
+        TAKENO_AVENGER,
+        TAKENO_TRAINEE,
+        TAKENO_GENERAL,
+    ]);
+    let mut second = vec![TAKENO_PLAINS; 20];
+    second.extend([
+        TAKENO_PLAINS,
+        TAKENO_FOREST,
+        TAKENO_FOREST,
+        TAKENO_RETAINER,
+        TAKENO_BEAR,
+        TAKENO_PLAINS,
+        TAKENO_PLAINS,
+    ]);
+    let mut engine = super::test_support::engine_with_cardpack_and_opening(
+        MatchId([104; 16]),
+        pack,
+        &first,
+        &second,
+        7,
+    );
+    let mut driver = super::test_support::Driver::new();
+    for (turn, land) in lands.into_iter().enumerate() {
+        for player in [PLAYER, OPPONENT] {
+            driver.enter_main(&mut engine);
+            assert_eq!(engine.active_player(), Some(player));
+            super::test_support::play_land(&mut engine, &mut driver, player, land);
+            match (turn, player) {
+                (0, _) => takeno_cast(
+                    &mut engine,
+                    &mut driver,
+                    player,
+                    TAKENO_RETAINER,
+                    TAKENO_PLAINS,
+                    1,
+                ),
+                (1, PLAYER) => takeno_cast(
+                    &mut engine,
+                    &mut driver,
+                    player,
+                    TAKENO_AVENGER,
+                    TAKENO_FOREST,
+                    2,
+                ),
+                (1, OPPONENT) => takeno_cast(
+                    &mut engine,
+                    &mut driver,
+                    player,
+                    TAKENO_BEAR,
+                    TAKENO_FOREST,
+                    2,
+                ),
+                (2, PLAYER) => takeno_cast(
+                    &mut engine,
+                    &mut driver,
+                    player,
+                    TAKENO_TRAINEE,
+                    TAKENO_FOREST,
+                    2,
+                ),
+                (5, PLAYER) if with_takeno => takeno_cast(
+                    &mut engine,
+                    &mut driver,
+                    player,
+                    TAKENO_GENERAL,
+                    TAKENO_PLAINS,
+                    6,
+                ),
+                _ => {}
+            }
+            driver.finish_turn(&mut engine);
+        }
+    }
+    driver.enter_main(&mut engine);
+    assert_eq!(engine.active_player(), Some(PLAYER));
+    (engine, driver)
+}
+
+fn takeno_owned(engine: &MagicEngine, owner: PlayerId, name: &str) -> ObjectId {
+    let definition = engine.pack.id_for_name(name).expect("printed definition");
+    engine
+        .objects_in(engine.location(ZoneKind::Battlefield, None))
+        .iter()
+        .copied()
+        .find(|object| {
+            engine.owner(*object) == Some(owner)
+                && engine.card_definition(*object) == Some(definition)
+        })
+        .expect("printed permanent")
+}
+
+#[test]
+fn takeno_values_each_other_controlled_samurais_own_bushido() {
+    for with_takeno in [false, true] {
+        let (engine, _) = takeno_bushido_game(with_takeno);
+        let stats = |owner, name| power_toughness(&engine, takeno_owned(&engine, owner, name));
+        assert_eq!(
+            stats(PLAYER, "Devoted Retainer"),
+            if with_takeno { (2, 2) } else { (1, 1) }
+        );
+        assert_eq!(
+            stats(PLAYER, "Jade Avenger"),
+            if with_takeno { (4, 4) } else { (2, 2) }
+        );
+        // Jukai's similar printed combat trigger is not a bushido ability.
+        assert_eq!(stats(PLAYER, "Jukai Trainee"), (2, 2));
+        assert_eq!(stats(OPPONENT, "Devoted Retainer"), (1, 1));
+        if with_takeno {
+            assert_eq!(stats(PLAYER, "Takeno, Samurai General"), (3, 3));
+        }
+    }
+}
+
+#[test]
+fn takeno_static_bonus_and_printed_bushido_trigger_both_apply_in_combat() {
+    for with_takeno in [false, true] {
+        let (mut engine, mut driver) = takeno_bushido_game(with_takeno);
+        let attacker = takeno_owned(&engine, PLAYER, "Jade Avenger");
+        let blocker = takeno_owned(&engine, OPPONENT, "Grizzly Bears");
+        let before = if with_takeno { (4, 4) } else { (2, 2) };
+        assert_eq!(power_toughness(&engine, attacker), before);
+        declare_attack(&mut engine, &mut driver, attacker);
+        driver.commit(
+            &mut engine,
+            OPPONENT,
+            crate::MagicCommand::DeclareBlockers {
+                blocks: vec![crate::BlockAssignment { blocker, attacker }],
+            },
+        );
+        assert_eq!(power_toughness(&engine, attacker), before);
+        settle(&mut engine, &mut driver);
+        assert_eq!(
+            power_toughness(&engine, attacker),
+            (before.0 + 2, before.1 + 2)
+        );
+    }
+}

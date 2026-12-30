@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CHK.takeno-samurai-general-no-bushido";
+case = "A Samurai without bushido gets no bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Takeno, Samurai General", "bushido", "power-toughness"];
+covers = ["613.1g", "702.45a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1};
+  mana B = {};
+  card oracle "f995e0cc-b2bd-41c3-8c08-c8873312cebe" as $takeno { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "54970935-b3d3-4f65-a262-c4975f2787e5" as $retainer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bedf1dd5-b133-455b-bc3d-c7b1f469d91f" as $subduer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting B;
+}

@@ -163,6 +163,12 @@ mod tests {
                 vec![7, 16],
             ),
             (
+                ResolutionNumberExpression::SourceCharacteristicCount {
+                    count: crate::CharacteristicCount::OwnBushidoValue,
+                },
+                vec![7, 63],
+            ),
+            (
                 ResolutionNumberExpression::Constant(7),
                 vec![1, 7, 0, 0, 0, 0, 0, 0, 0],
             ),
@@ -210,7 +216,7 @@ mod tests {
                 Some(choice)
             );
         }
-        for bytes in [&[6][..], &[5, 255], &[4, 0], &[7, 255]] {
+        for bytes in [&[6][..], &[5, 255], &[4, 0], &[7, 62], &[7, 64], &[7, 255]] {
             assert!(decode_expression(&mut Decoder::new(bytes).expect("decoder")).is_err());
         }
     }

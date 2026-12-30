@@ -248,6 +248,8 @@ pub enum CharacteristicCount {
     AttachedEquipment,
     /// The colors of this object, which layer 5 sets (rules 105.2 and 613.1).
     OwnColors,
+    /// Total bushido value of this object.
+    OwnBushidoValue,
 }
 
 /// A numeric value derived while an object's characteristics are evaluated.

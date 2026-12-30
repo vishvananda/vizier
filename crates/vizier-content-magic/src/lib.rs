@@ -78,6 +78,8 @@ pub mod attached_player_trigger_programs;
 mod test_packs;
 pub use attached_creation::decode_attached_creation_reflexive;
 mod blight;
+mod bushido_amount;
+pub use bushido_amount::{BushidoAmount, BushidoAmountError};
 mod capture_alias;
 mod captured_set_exile;
 mod casting_form_ability;

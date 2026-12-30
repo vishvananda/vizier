@@ -48,7 +48,8 @@ fn characteristic_permanent_types(
                 | CharacteristicCount::SourceControllerHandSize
                 | CharacteristicCount::AttachedAurasAndEquipment
                 | CharacteristicCount::AttachedEquipment
-                | CharacteristicCount::OwnColors => None,
+                | CharacteristicCount::OwnColors
+                | CharacteristicCount::OwnBushidoValue => None,
             };
             if let Some(permanent_type) = permanent_type {
                 types.push(permanent_type);
@@ -105,7 +106,8 @@ fn characteristic_subtypes<'a>(
             | CharacteristicCount::OtherCreaturesSharingCreatureType
             | CharacteristicCount::OtherControlledCreaturesSharingName
             | CharacteristicCount::AttachedEquipment
-            | CharacteristicCount::OwnColors => {}
+            | CharacteristicCount::OwnColors
+            | CharacteristicCount::OwnBushidoValue => {}
         };
         if let Some(power) = power {
             for_each_characteristic_count(power, &mut collect);

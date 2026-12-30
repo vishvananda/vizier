@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CHK.takeno-samurai-general-bushido-trigger";
+case = "A blocked Samurai gets both the static bonus and its bushido trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Takeno, Samurai General", "bushido", "power-toughness"];
+covers = ["613.1g", "702.45a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f995e0cc-b2bd-41c3-8c08-c8873312cebe" as $takeno { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "54970935-b3d3-4f65-a262-c4975f2787e5" as $retainer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $turtle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$retainer] at B hold;
+  B block [$turtle -> $retainer];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

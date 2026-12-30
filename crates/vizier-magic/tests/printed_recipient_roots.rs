@@ -350,3 +350,6 @@ mod first_responder;
 
 #[path = "printed_recipient_roots/rose_noble.rs"]
 mod rose_noble;
+
+#[path = "printed_recipient_roots/takeno_samurai_general.rs"]
+mod takeno_samurai_general;

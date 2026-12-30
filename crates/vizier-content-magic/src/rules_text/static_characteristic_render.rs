@@ -390,5 +390,6 @@ fn render_count(
             output.text("Equipment attached to it");
         }
         CharacteristicCount::OwnColors => output.text("of its colors"),
+        CharacteristicCount::OwnBushidoValue => output.text("points of bushido it has"),
     }
 }

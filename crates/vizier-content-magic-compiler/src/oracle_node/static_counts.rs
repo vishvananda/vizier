@@ -107,6 +107,18 @@ fn measure(expr: &ir::Expr) -> Option<PumpMeasure> {
             CharacteristicCount::OwnColors,
         )));
     }
+    if matches!(
+        expr,
+        ir::Expr::ObjectProperty {
+            object: ir::ObjectRef::Affected,
+            property: ir::Property::BushidoValue,
+            information: ir::Information::CurrentOrLastKnown,
+        }
+    ) {
+        return Some(PumpMeasure::Count(Measure::Subject(
+            CharacteristicCount::OwnBushidoValue,
+        )));
+    }
     if let ir::Expr::CountCounters {
         recipients,
         kind: Some(kind),
@@ -408,7 +420,8 @@ pub(super) fn combine(
                             | CharacteristicCount::OtherCreaturesSharingCreatureType
                             | CharacteristicCount::OtherControlledCreaturesSharingName
                             | CharacteristicCount::AttachedEquipment
-                            | CharacteristicCount::OwnColors,
+                            | CharacteristicCount::OwnColors
+                            | CharacteristicCount::OwnBushidoValue,
                     )) | PumpMeasure::Counters(_, crate::ability_spec::CounterCountSource::Source)
                         | PumpMeasure::OwnCounters(_)
                 ))
@@ -434,6 +447,7 @@ pub(super) fn combine(
                     | CharacteristicCount::OtherControlledCreaturesSharingName
                     | CharacteristicCount::AttachedEquipment
                     | CharacteristicCount::OwnColors
+                    | CharacteristicCount::OwnBushidoValue
             ) && selected.object_relation != StaticObjectRelation::AttachedToSource =>
         {
             return Err(refuse(lowering));
@@ -495,6 +509,76 @@ pub(super) fn combine(
 mod tests {
     use super::*;
     use vizier_content_magic::StaticOperation;
+
+    #[test]
+    fn affected_bushido_count_rejects_source_and_mismatched_axes() {
+        let affected: ir::Expr = serde_json::from_value(serde_json::json!({
+            "kind": "ObjectProperty", "args": {
+                "object": {"kind": "Affected"},
+                "property": "BushidoValue", "information": "CurrentOrLastKnown"
+            }
+        }))
+        .unwrap();
+        let source: ir::Expr = serde_json::from_value(serde_json::json!({
+            "kind": "ObjectProperty", "args": {
+                "object": {"kind": "Source"},
+                "property": "BushidoValue", "information": "CurrentOrLastKnown"
+            }
+        }))
+        .unwrap();
+        let colors: ir::Expr = serde_json::from_value(serde_json::json!({
+            "kind": "ObjectProperty", "args": {
+                "object": {"kind": "Affected"},
+                "property": "ColorCount", "information": "CurrentOrLastKnown"
+            }
+        }))
+        .unwrap();
+        let pump = lower(&mut Lowering::default(), &affected, &affected).unwrap();
+        assert!(matches!(
+            pump.measure,
+            PumpMeasure::Count(Measure::Subject(CharacteristicCount::OwnBushidoValue))
+        ));
+        assert_eq!((pump.power, pump.toughness), (1, 1));
+        assert!(lower(&mut Lowering::default(), &source, &source).is_err());
+        assert!(lower(&mut Lowering::default(), &affected, &source).is_err());
+        assert!(lower(&mut Lowering::default(), &affected, &colors).is_err());
+    }
+
+    #[test]
+    fn takeno_printed_selector_reads_each_affected_samurais_bushido() {
+        use super::super::super::CompilePath;
+        let source = serde_json::from_str(r#"{"oracle_id":"f995e0cc-b2bd-41c3-8c08-c8873312cebe","name":"Takeno, Samurai General","layout":"normal","mana_cost":"{5}{W}","type_line":"Legendary Creature — Human Samurai","oracle_text":"Bushido 2 (Whenever this creature blocks or becomes blocked, it gets +2/+2 until end of turn.)\nEach other Samurai creature you control gets +1/+1 for each point of bushido it has.","power":"3","toughness":"3","keywords":["Bushido"]}"#).unwrap();
+        let rules = crate::default_ruleset().unwrap();
+        let (path, result) = crate::OracleGrammarCompiler::shared()
+            .unwrap()
+            .compile_with_path(&source, &rules);
+        assert_eq!(path, CompilePath::Node, "{result:?}");
+        let card = result.unwrap();
+        let ability = &card.abilities[1];
+        let selector = ability.static_selector.as_ref().unwrap();
+        assert_eq!(selector.permanent_types, [PermanentType::Creature]);
+        assert_eq!(selector.subtypes, ["Samurai"]);
+        assert_eq!(
+            selector.controller,
+            crate::StaticControllerScope::SourceController
+        );
+        assert_eq!(
+            selector.object_relation,
+            StaticObjectRelation::OtherThanSource
+        );
+        assert_eq!(
+            vizier_content_magic::decode_static_operation(&ability.program).unwrap(),
+            StaticOperation::ModifyPowerToughnessByCount {
+                subject_count: true,
+                count: CharacteristicCount::OwnBushidoValue,
+                power: 1,
+                toughness: 1,
+            }
+        );
+        let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+        let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+        vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    }
 
     #[test]
     fn attachment_count_uses_affected_creature_and_rejects_extra_predicates() {
