@@ -8,7 +8,7 @@
     "vizier_magic::game::projection::useful_action_tests::mana_abilities_alone_do_not_make_a_priority_window_useful"
   ],
   "schema_version": 1,
-  "selected_test_count": 11211,
+  "selected_test_count": 11214,
   "selected_tests": [
     "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_feature_context_is_refused",
     "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_theory_is_refused",
@@ -248,6 +248,7 @@
     "printed_recipient_roots::sporeweb::printed_sporeweb_damage_event_and_qualified_targeting_survive_recipient_roots",
     "printed_recipient_roots::stat_doubling::printed_berserk_floors_calculated_negative_power_in_recipient_roots",
     "printed_recipient_roots::stat_doubling::printed_unleash_fury_doubles_negative_power_in_recipient_roots",
+    "printed_recipient_roots::subdue::printed_subdue_mana_value_and_combat_prevention_in_independent_roots",
     "printed_recipient_roots::sword_of_the_meek::printed_sword_of_the_meek_return_and_decline_survive_recipient_roots",
     "printed_recipient_roots::sylvan_primordial::printed_sylvan_primordial_private_search_in_independent_roots",
     "printed_recipient_roots::tadeas::event_attacker_power_restriction_survives_both_recipient_wire_roots",
@@ -5854,6 +5855,8 @@
     "vizier_content_magic_compiler::oracle_node::replacement_tests::printed_conditional_entry_compiles_through_catalog",
     "vizier_content_magic_compiler::oracle_node::replacement_tests::source_combat_and_recipient_shields_keep_their_bindings",
     "vizier_content_magic_compiler::oracle_node::replacement_tests::source_combat_marker_refuses_other_shields_or_capture_writes",
+    "vizier_content_magic_compiler::oracle_node::replacement_tests::source_combat_prevention_and_same_target_mana_value_pump_keep_separate_captures",
+    "vizier_content_magic_compiler::oracle_node::replacement_tests::source_combat_prevention_pump_does_not_admit_other_compositions",
     "vizier_content_magic_compiler::oracle_node::replacement_tests::source_prevention_uses_its_slot_and_keeps_next_occurrence_apart",
     "vizier_content_magic_compiler::oracle_node::replacement_tests::spell_damage_union_compiles_to_decoded_restriction_and_catalog",
     "vizier_content_magic_compiler::oracle_node::replacement_tests::spell_damage_union_refuses_extra_or_narrower_operands",
@@ -11222,7 +11225,7 @@
     "vizier_search::tests::partial_action_sets_and_incomplete_rules_work_are_not_hidden",
     "vizier_search::tests::step_mcts_accepts_game_owned_positions_and_distinct_action_types"
   ],
-  "selected_tests_sha256": "847ae660c184df31bb709e4056074fd2d8972fed65b2d2fa7ede4ee92411ba6b",
+  "selected_tests_sha256": "aa8f80053f7a0f24966a8f6ff9260456cc56e2163b73f01afb47357f13e4de0f",
   "separate_lanes": {
     "bot": [
       "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_feature_context_is_refused",
