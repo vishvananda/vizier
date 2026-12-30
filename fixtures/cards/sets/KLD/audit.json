@@ -8,8 +8,8 @@
   },
   "card_count": 264,
   "status_counts": {
-    "parsed": 261,
-    "unsupported": 3
+    "parsed": 262,
+    "unsupported": 2
   },
   "cards": [
     {
@@ -64,19 +64,9 @@
     {
       "name": "Aetherborn Marauder",
       "oracle_id": "ff6427f6-d2b1-4e33-984d-c06bd15d7c2c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:moving counters from several objects at once]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Aetherflux Reservoir",
@@ -1919,34 +1909,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:moving counters from several objects at once]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Aetherborn Marauder",
-          "oracle_id": "ff6427f6-d2b1-4e33-984d-c06bd15d7c2c"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Aetherborn Marauder",
-          "oracle_id": "ff6427f6-d2b1-4e33-984d-c06bd15d7c2c"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::onstack at abilities[{number}].intervening_if.filter [engine:kind of a spell or ability on the stack as a filter]",
       "semantic_fragments": [
         "ability:activated"
@@ -1968,7 +1930,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1991,7 +1953,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -2017,7 +1979,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::retarget at abilities[{number}].body.instructions[{number}].operation [engine:new targets for this stack object]",
       "semantic_fragments": [
@@ -2051,20 +2013,14 @@
       ],
       "ability_clauses": [
         "objectfilter::onstack at abilities[{number}].intervening_if.filter [engine:kind of a spell or ability on the stack as a filter]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:moving counters from several objects at once]"
+        "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 1,
-      "score": 1303,
+      "blocked_count": 2,
+      "complete_unlock_count": 0,
+      "score": 202,
       "blocked_cards": [
-        {
-          "name": "Aetherborn Marauder",
-          "oracle_id": "ff6427f6-d2b1-4e33-984d-c06bd15d7c2c",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Captured by the Consulate",
           "oracle_id": "da164485-c985-42fa-819e-42f0d33237c5",
@@ -2076,12 +2032,7 @@
           "remaining_blocker_count": 1
         }
       ],
-      "unlocked_cards": [
-        {
-          "name": "Aetherborn Marauder",
-          "oracle_id": "ff6427f6-d2b1-4e33-984d-c06bd15d7c2c"
-        }
-      ]
+      "unlocked_cards": []
     },
     {
       "rank": 2,

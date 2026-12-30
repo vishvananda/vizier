@@ -5,8 +5,21 @@
   "collector_numbers": [
     "81"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.damage_death_rider_later_death",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.THB.heliods-intervention-destroy-too-few",
+    "set.THB.heliods-intervention-destroy-too-many",
+    "set.THB.heliods-intervention-destroy-two",
+    "set.THB.heliods-intervention-destroy-wrong-type",
+    "set.THB.heliods-intervention-destroy-zero",
+    "set.THB.heliods-intervention-life-no-target",
+    "set.THB.heliods-intervention-life-opponent",
+    "set.THB.heliods-intervention-life-self",
+    "set.THB.heliods-intervention-life-zero"
+  ]
 }

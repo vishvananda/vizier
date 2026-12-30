@@ -759,7 +759,7 @@
       "oracle_id": "4f60c0f4-b3c3-503c-9777-437d4fc5a000"
     }
   ],
-  "card_count": 30710,
+  "card_count": 30713,
   "cards": [
     {
       "ability_ast": [
@@ -223354,6 +223354,18 @@
     },
     {
       "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "BatchSacrifice",
+        "ObjectSelection"
+      ],
+      "effect_spec": [],
+      "name": "Phyrexian Dreadnought",
+      "oracle_id": "a7950edb-5670-46fd-a30e-0fe888a5a32b"
+    },
+    {
+      "ability_ast": [
         "ActivatedEffects",
         "StaticEffects",
         "TriggeredEffects"
@@ -308882,6 +308894,17 @@
     },
     {
       "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [
+        "DestroyObjects"
+      ],
+      "effect_spec": [],
+      "name": "Heliod's Intervention",
+      "oracle_id": "e7564d66-767c-4cd9-a5f0-0f2488a4a74b"
+    },
+    {
+      "ability_ast": [
         "TriggeredEffects"
       ],
       "action_kind": [],
@@ -342054,6 +342077,17 @@
     },
     {
       "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "MoveChosenCountersOfKind"
+      ],
+      "effect_spec": [],
+      "name": "Aetherborn Marauder",
+      "oracle_id": "ff6427f6-d2b1-4e33-984d-c06bd15d7c2c"
+    },
+    {
+      "ability_ast": [
         "SpellEffects",
         "StaticEffects"
       ],
@@ -342803,6 +342837,6 @@
       "oracle_id": "ffff90c3-63c4-4dee-a21d-6b2b113f4f80"
     }
   ],
-  "input_fingerprint": "4268caf571fbc813d9397f1599a1ca6ae7f4ce6b63eaa9b31a14f7a5dad2c1ee",
+  "input_fingerprint": "f6683186cccbc3631c50ca900ca34e496786d4c744ef4cb26dba9dc143c72658",
   "schema_version": 2
 }

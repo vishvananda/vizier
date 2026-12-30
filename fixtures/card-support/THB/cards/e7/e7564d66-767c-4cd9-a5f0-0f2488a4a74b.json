@@ -1,16 +1,17 @@
 {
+  "schema": 2,
+  "name": "Heliod's Intervention",
+  "oracle_id": "e7564d66-767c-4cd9-a5f0-0f2488a4a74b",
   "collector_numbers": [
     "19",
     "300"
   ],
+  "import_status": "compiled",
+  "verification_status": "verified",
   "foundation_cases": [
     "foundation.effects.damage_death_rider_later_death",
     "foundation.life.joined_drain_self"
   ],
-  "import_status": "compiled",
-  "name": "Heliod's Intervention",
-  "oracle_id": "e7564d66-767c-4cd9-a5f0-0f2488a4a74b",
-  "schema": 2,
   "set_cases": [
     "set.THB.heliods-intervention-destroy-too-few",
     "set.THB.heliods-intervention-destroy-too-many",
@@ -21,6 +22,5 @@
     "set.THB.heliods-intervention-life-opponent",
     "set.THB.heliods-intervention-life-self",
     "set.THB.heliods-intervention-life-zero"
-  ],
-  "verification_status": "verified"
+  ]
 }
