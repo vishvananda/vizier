@@ -1,4 +1,4 @@
-//! Announcement facts and combat entry for hand-card ninjutsu activations.
+//! Announcement facts and combat entry for ninjutsu activations.
 use super::evaluator::RuntimeValue;
 use super::query::RulesQuery;
 use super::{EngineFault, MagicEngine};
@@ -54,11 +54,30 @@ impl MagicEngine {
         let super::in_flight::InFlightSubject::ActivatedAbility(activation) = subject else {
             return false;
         };
-        self.state
+        let source_allowed = self
+            .state
             .objects()
             .get(activation.source)
-            .is_some_and(|source| source.location == self.location(ZoneKind::Hand, Some(player)))
-            && unblocked_attacker(self.rules_query(), player, object).is_some()
+            .is_some_and(|source| {
+                source.location == self.location(ZoneKind::Hand, Some(player))
+                    || (source.location.container.is_none()
+                        && self.owner(activation.source) == Some(player)
+                        && self.source_ability_zone(activation.source) == Some(ZoneKind::Command)
+                        && self
+                            .effective_activated_ability_definition(
+                                activation.source,
+                                activation.ability_ordinal,
+                            )
+                            .is_some_and(|ability| {
+                                is_ability(ability)
+                                    && ability.active_zones.zones.as_slice()
+                                        == [
+                                            vizier_content_magic::AbilityZone::Hand,
+                                            vizier_content_magic::AbilityZone::Command,
+                                        ]
+                            }))
+            });
+        source_allowed && unblocked_attacker(self.rules_query(), player, object).is_some()
     }
 }
 

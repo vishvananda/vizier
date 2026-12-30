@@ -241,7 +241,19 @@ fn a_player_who_is_not_attacking_gets_no_attacking_creature() {
     assert!(events.is_empty());
 }
 
+fn return_cost_requires_own_hand_source_and_unblocked_attacker() {
+    let (engine, _, attacker, source) = board();
+    let subject = super::super::in_flight::InFlightSubject::ActivatedAbility(AbilityActivation {
+        source,
+        ability_ordinal: 0,
+    });
+    assert!(engine.ninjutsu_cost_matches(PlayerId(1), subject, attacker));
+    assert!(!engine.ninjutsu_cost_matches(PlayerId(2), subject, attacker));
+    assert!(!engine.ninjutsu_cost_matches(PlayerId(1), subject, source));
+}
+
 pub(crate) fn assert_ninjutsu_regressions() {
+    return_cost_requires_own_hand_source_and_unblocked_attacker();
     a_player_who_is_not_attacking_gets_no_attacking_creature();
     cost_reveals_hand_source_and_returns_attacker_before_resolution();
     can_activate_after_damage_and_does_not_deal_damage_again();

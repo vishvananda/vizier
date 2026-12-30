@@ -72,6 +72,33 @@ pub(super) fn decode_ability_zone(tag: u8) -> Result<AbilityZone, ArtifactError>
     })
 }
 
+#[test]
+fn ninjutsu_zone_tags_round_trip_and_unknown_tags_are_refused() {
+    let zones = [AbilityZone::Hand, AbilityZone::Command];
+    let tags: Vec<_> = zones.into_iter().map(ability_zone_tag).collect();
+    assert_eq!(tags, [3, 8]);
+    let round_trip: Vec<_> = tags
+        .into_iter()
+        .map(|tag| decode_ability_zone(tag).unwrap())
+        .collect();
+    assert_eq!(round_trip, zones);
+    let predicate = crate::ZonePredicate {
+        zones: zones.into(),
+    };
+    let mut encoder = super::Encoder::default();
+    super::encode_zones(&mut encoder, &predicate).unwrap();
+    let bytes = encoder.finish();
+    let mut decoder = super::Decoder::new(&bytes).unwrap();
+    assert_eq!(super::decode_zones(&mut decoder).unwrap(), predicate);
+    decoder.finish().unwrap();
+    let mut invalid = bytes;
+    *invalid.last_mut().unwrap() = u8::MAX;
+    assert!(super::decode_zones(&mut super::Decoder::new(&invalid).unwrap()).is_err());
+    assert!(decode_ability_zone(0).is_err());
+    assert!(decode_ability_zone(11).is_err());
+    assert!(decode_ability_zone(u8::MAX).is_err());
+}
+
 pub(super) const fn ability_trait_tag(value: AbilityTrait) -> u8 {
     match value {
         AbilityTrait::ManaAbility => 1,

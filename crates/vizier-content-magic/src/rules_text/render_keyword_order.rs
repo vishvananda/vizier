@@ -108,6 +108,7 @@ pub(super) fn is_intrinsic_keyword(catalog: &DefinitionCatalog, id: KeywordAbili
                 | "Myriad"
                 | "Power-up"
                 | "Ninjutsu"
+                | "Commander ninjutsu"
                 | "Protection"
                 | "Prowess"
                 | "Provoke"

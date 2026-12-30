@@ -148,6 +148,9 @@ fn commit_top(
                 NodeCapability::Engine("library move sequence across steps"),
             )
         })?;
+    if libraries_unchanged(scope) {
+        super::card_sets::mark_public_top_departure(scope, owner);
+    }
     for operation in moves {
         scope.emitter.push(operation);
     }

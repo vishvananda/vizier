@@ -431,6 +431,7 @@ pub(super) fn supported_source_keyword(keyword: &str) -> bool {
                 | "Compleated"
                 | "Suspend"
                 | "Ninjutsu"
+                | "Commander ninjutsu"
                 | "Sneak"
                 | "Madness"
                 | "Miracle"

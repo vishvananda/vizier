@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C18.yuriko-the-tigers-shadow-other-ninja";
+case = "A different Ninja dealing combat damage also triggers Yuriko";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Yuriko, the Tiger's Shadow"];
+covers = ["603.2", "119.3", "510.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "a7043fbd-1dfd-42cf-be4b-cc343d0949e5" as $yuri { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "60ec735d-c9be-4776-beb7-f603ae22edbf" as $ninja { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $remain; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $reveal; }
+}
+
+actions {
+  A attack [$ninja] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

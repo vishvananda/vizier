@@ -118,6 +118,8 @@ mod sneak;
 mod sneak_recipient;
 mod teamwork;
 mod teamwork_announcement;
+#[cfg(test)]
+mod yuriko_the_tigers_shadow_tests;
 
 #[cfg(test)]
 pub(crate) fn assert_coin_flip_life_stakes_contract() {

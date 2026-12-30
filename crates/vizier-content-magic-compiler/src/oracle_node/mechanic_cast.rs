@@ -1422,19 +1422,29 @@ pub(super) fn plot(
 
 /// Ninjutsu: return an unblocked attacker you control to hand, then put this
 /// card onto the battlefield tapped and attacking the same player or
-/// planeswalker (rule 702.49a).
+/// planeswalker (rule 702.49a). Commander ninjutsu also works from the
+/// command zone (rule 702.49d).
 pub(super) fn ninjutsu(
     lowering: &mut Lowering,
     ability: &ir::Ability,
     parameters: Parameters<'_>,
+    commander: bool,
 ) -> Lowered<NodeAbility> {
+    let (keyword, zones) = if commander {
+        (
+            "Commander ninjutsu",
+            vec![AbilityZone::Hand, AbilityZone::Command],
+        )
+    } else {
+        ("Ninjutsu", vec![AbilityZone::Hand])
+    };
     let mut activation = mana_activation(
         lowering,
         ability,
         parameters,
-        Some(vec![AbilityZone::Hand]),
+        Some(zones),
         ActivationTiming::Any,
-        "Ninjutsu",
+        keyword,
         PaidBy::Mana("declared cost component not paid by ninjutsu_cost_matches"),
     )?;
     // The cost reveals this card and returns the unblocked attacker.
@@ -1455,7 +1465,7 @@ pub(super) fn ninjutsu(
         item_bound: 1,
     });
     Ok(listed(
-        "Ninjutsu",
+        keyword,
         activated(
             activation,
             NodeBody::from_program(emitter.finish(ProgramKind::Resolution)),
@@ -1622,7 +1632,7 @@ fn read_effects(keyword: &str, mut parts: Vec<NodePart>) -> Vec<NodePart> {
             )))],
             vec![EffectSpec::WarpExileSource],
         ],
-        "Ninjutsu" => vec![vec![source_to_battlefield()]],
+        "Ninjutsu" | "Commander ninjutsu" => vec![vec![source_to_battlefield()]],
         "Evoke" => vec![vec![EffectSpec::MoveSourceToOwnerGraveyardAsSacrifice]],
         "Cascade" => vec![vec![EffectSpec::Cascade]],
         "Rebound" => vec![vec![EffectSpec::ReboundChoice]],
@@ -2118,5 +2128,188 @@ mod mutate_node_tests {
         let catalog = crate::build_catalog(vec![card], &linked).unwrap();
         assert!(catalog.faces[0].mutate.unwrap().from_graveyard);
         vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod commander_ninjutsu_tests {
+    use super::super::{NodeAbility, tests::audit};
+    use crate::{AbilityZone, AdditionalCostExtension, AdditionalCostSpec, ManaKind, ManaSymbol};
+    use vizier_rules::{ActionKind, Operation};
+
+    #[test]
+    fn commander_and_ordinary_ninjutsu_share_the_cost_and_action_but_not_zones() {
+        let cases = [
+            (
+                "Commander ninjutsu {U}{B} ({U}{B}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand or the command zone tapped and attacking.)",
+                "Commander ninjutsu",
+                vec![AbilityZone::Hand, AbilityZone::Command],
+            ),
+            (
+                "Ninjutsu {U}{B} ({U}{B}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand tapped and attacking.)",
+                "Ninjutsu",
+                vec![AbilityZone::Hand],
+            ),
+        ];
+        let mut programs = Vec::new();
+        for (text, keyword, zones) in cases {
+            let audits = audit("Creature — Human Ninja", text);
+            assert_eq!(audits.len(), 1, "{audits:?}");
+            let Some(NodeAbility::Group(group)) = &audits[0].lowered else {
+                panic!("{audits:?}");
+            };
+            assert_eq!(group.keyword, keyword);
+            assert!(group.listed);
+            assert_eq!(group.parts.len(), 1);
+            let NodeAbility::Activated(ability) = &group.parts[0].ability else {
+                panic!("{group:?}");
+            };
+            assert_eq!(ability.activation.zones, Some(zones));
+            assert_eq!(
+                ability.activation.mana_cost.as_ref().unwrap().symbols,
+                [
+                    ManaSymbol::Kind(ManaKind::Blue),
+                    ManaSymbol::Kind(ManaKind::Black)
+                ]
+            );
+            assert_eq!(
+                ability.activation.additional_costs,
+                [AdditionalCostSpec::Extension(
+                    AdditionalCostExtension::RevealSourceReturnUnblockedAttacker
+                )]
+            );
+            assert!(
+                ability
+                    .body
+                    .program
+                    .operations
+                    .iter()
+                    .any(|operation| matches!(
+                        operation,
+                        Operation::ApplyAction {
+                            kind: ActionKind::PutTappedAttacking,
+                            ..
+                        }
+                    ))
+            );
+            assert!(!group.parts[0].effects.is_empty());
+            programs.push(ability.body.program.clone());
+        }
+        assert_eq!(programs[0], programs[1]);
+    }
+
+    #[test]
+    fn compiled_commander_ninjutsu_keeps_keyword_cost_and_activation_zones() {
+        let mut source = super::super::tests::probe_source(
+            "Creature — Human Ninja",
+            "Commander ninjutsu {U}{B} ({U}{B}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand or the command zone tapped and attacking.)",
+        );
+        source.power = Some("1".into());
+        source.toughness = Some("3".into());
+        source.keywords = vec!["Commander ninjutsu".into()];
+        let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+        let rules = crate::default_ruleset().unwrap();
+        let (path, result) = compiler.compile_with_path(&source, &rules);
+        assert_eq!(path, super::super::CompilePath::Node, "{result:?}");
+        let card = result.unwrap();
+        assert!(
+            card.card
+                .keywords
+                .iter()
+                .any(|keyword| keyword == "Commander ninjutsu")
+        );
+        let ability = card
+            .abilities
+            .iter()
+            .find(|ability| ability.mechanic_id == "combat.ninjutsu")
+            .expect("ninjutsu activation");
+        assert_eq!(
+            ability.spec.active_zones,
+            [AbilityZone::Hand, AbilityZone::Command]
+        );
+        assert_eq!(
+            ability.spec.additional_costs,
+            [AdditionalCostSpec::Extension(
+                AdditionalCostExtension::RevealSourceReturnUnblockedAttacker
+            )]
+        );
+        assert!(ability.program.operations.iter().any(|operation| matches!(
+            operation,
+            Operation::ApplyAction {
+                kind: ActionKind::PutTappedAttacking,
+                ..
+            }
+        )));
+    }
+
+    #[test]
+    fn commander_and_ordinary_ninjutsu_render_only_their_exact_zones() {
+        use crate::{ReminderPolicy, RulesTextRenderer};
+        let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+        let rules = crate::default_ruleset().unwrap();
+        for (label, origin, zones) in [
+            ("Ninjutsu", "your hand", vec![AbilityZone::Hand]),
+            (
+                "Commander ninjutsu",
+                "your hand or the command zone",
+                vec![AbilityZone::Hand, AbilityZone::Command],
+            ),
+        ] {
+            let brief = format!("{label} {{U}}{{B}}");
+            let full = format!(
+                "{brief} ({{U}}{{B}}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from {origin} tapped and attacking.)"
+            );
+            let mut source = super::super::tests::probe_source("Creature — Human Ninja", &full);
+            source.power = Some("1".into());
+            source.toughness = Some("3".into());
+            source.keywords = vec![label.to_owned()];
+            let (path, result) = compiler.compile_with_path(&source, &rules);
+            assert_eq!(path, super::super::CompilePath::Node, "{result:?}");
+            let card = result.unwrap();
+            let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+            let mut catalog = crate::build_catalog(vec![card], &linked).unwrap();
+            vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+            let id = catalog.cards[0].id;
+            let index = catalog
+                .abilities
+                .iter()
+                .position(|ability| ability.activation.is_some())
+                .unwrap();
+            assert_eq!(catalog.abilities[index].active_zones.zones, zones);
+            let printed = RulesTextRenderer::new(&catalog, ReminderPolicy::None).render_card(id);
+            assert!(printed.is_complete(), "{:?}", printed.errors);
+            assert_eq!(printed.plain_text(&catalog).unwrap(), brief);
+            // An attributed display takes precedence over typed rendering.
+            // Exercise the typed cost, action and zones without that override.
+            catalog.abilities[index].display = None;
+            for (policy, expected) in [
+                (ReminderPolicy::None, &brief),
+                (ReminderPolicy::Standard, &full),
+            ] {
+                let rendered = RulesTextRenderer::new(&catalog, policy).render_card(id);
+                assert!(rendered.is_complete(), "{:?}", rendered.errors);
+                assert_eq!(&rendered.plain_text(&catalog).unwrap(), expected);
+            }
+            for invalid in [
+                vec![AbilityZone::Command],
+                vec![AbilityZone::Command, AbilityZone::Hand],
+                vec![AbilityZone::Hand, AbilityZone::Graveyard],
+                vec![
+                    AbilityZone::Hand,
+                    AbilityZone::Command,
+                    AbilityZone::Graveyard,
+                ],
+            ] {
+                catalog.abilities[index].active_zones.zones = invalid;
+                let rendered =
+                    RulesTextRenderer::new(&catalog, ReminderPolicy::Standard).render_card(id);
+                assert!(!rendered.is_complete());
+            }
+            catalog.abilities[index].active_zones.zones = zones;
+            catalog.abilities[index].additional_costs.clear();
+            let rendered =
+                RulesTextRenderer::new(&catalog, ReminderPolicy::Standard).render_card(id);
+            assert!(!rendered.is_complete());
+        }
     }
 }

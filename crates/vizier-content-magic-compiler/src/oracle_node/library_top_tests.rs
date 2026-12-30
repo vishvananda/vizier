@@ -29,6 +29,98 @@ fn program(type_line: &str, oracle_text: &str) -> Program {
     program
 }
 
+fn has_life_change(operations: &[Operation]) -> bool {
+    operations.iter().any(|operation| {
+        matches!(operation, Operation::ProposeEvent { kind: ProposalKind::LifeChange, .. })
+        || matches!(operation, Operation::ForEach { operations, .. } | Operation::Simultaneous { operations, .. } if has_life_change(operations))
+        || matches!(operation, Operation::If { then_operations, else_operations, .. } if has_life_change(then_operations) || has_life_change(else_operations))
+    })
+}
+
+#[test]
+fn revealed_top_card_value_is_read_before_its_move() {
+    let text = "Whenever a Ninja you control deals combat damage to a player, reveal the top card of your library and put that card into your hand. Each opponent loses life equal to that card's mana value.";
+    let program = program("Creature — Human Ninja", text);
+    let source = probe_source("Creature — Human Ninja", text);
+    let rules = crate::default_ruleset().unwrap();
+    let card = crate::OracleGrammarCompiler::shared()
+        .unwrap()
+        .compile(&source, &rules)
+        .unwrap();
+    let trigger = card.abilities[0].spec.trigger.as_ref().unwrap();
+    assert_eq!(trigger.event, crate::TriggerEventKind::Damage);
+    assert_eq!(
+        trigger.object_filter,
+        Some(crate::TargetSpecPredicate::Player)
+    );
+    assert_eq!(
+        trigger.observation_condition,
+        Some(
+            crate::TriggerObservationCondition::ControlledCombatDamageSourceSubtype(
+                "Ninja".to_owned()
+            )
+        )
+    );
+    let reveal = program
+        .operations
+        .iter()
+        .position(|operation| {
+            matches!(
+                operation,
+                Operation::ProposeEvent {
+                    kind: ProposalKind::Reveal,
+                    ..
+                }
+            )
+        })
+        .unwrap();
+    let Operation::ProposeEvent { inputs, .. } = &program.operations[reveal] else {
+        unreachable!()
+    };
+    let revealed = inputs[0];
+    let value = program.operations.iter().position(|operation| {
+        matches!(operation, Operation::AggregateObjects {
+            objects, measure: vizier_rules::ObjectMeasure::Number(vizier_rules::ObjectNumber::ManaValue), ..
+        } if *objects == revealed)
+    }).unwrap();
+    let moved = program
+        .operations
+        .iter()
+        .position(|operation| {
+            matches!(
+                operation,
+                Operation::ProposeEventWithResult {
+                    kind: ProposalKind::ZoneMove,
+                    ..
+                }
+            )
+        })
+        .unwrap();
+    assert!(reveal < value && value < moved, "{revealed:?}: {program:?}");
+    assert!(has_life_change(&program.operations), "{program:?}");
+}
+
+#[test]
+fn ninja_damage_filter_requires_the_ability_controllers_objects() {
+    let filter = |players| -> ir::ObjectFilter {
+        serde_json::from_value(serde_json::json!({"kind":"AllOf","args":[
+            {"kind":"Subtype","args":"Ninja"},
+            {"kind":"ControlledBy","args":players}
+        ]}))
+        .unwrap()
+    };
+    let controlled = filter(serde_json::json!({"kind":"One","args":{"kind":"AbilityController"}}));
+    let any_player = filter(serde_json::json!({"kind":"All"}));
+    assert_eq!(
+        super::vocabulary::controlled_creature_subtype(&controlled),
+        Some("Ninja")
+    );
+    assert_eq!(
+        super::vocabulary::controlled_creature_subtype(&any_player),
+        None
+    );
+}
+
 #[test]
 fn a_looked_at_card_is_offered_and_then_moved() {
     for text in [

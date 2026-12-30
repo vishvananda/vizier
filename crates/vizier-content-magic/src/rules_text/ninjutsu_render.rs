@@ -21,8 +21,12 @@ pub(super) fn render(
         .resolution
         .and_then(|id| catalog.program(id))
         .ok_or(RulesTextErrorKind::InvalidProgramShape("ninjutsu program"))?;
+    let commander = match ability.active_zones.zones.as_slice() {
+        [AbilityZone::Hand] => false,
+        [AbilityZone::Hand, AbilityZone::Command] => true,
+        _ => return Err(RulesTextErrorKind::InvalidProgramShape("ninjutsu shape")),
+    };
     if ability.kind != AbilityKind::Activated
-        || ability.active_zones.zones != [AbilityZone::Hand]
         || activation.taps_source
         || activation.source_disposition.leaves_battlefield()
         || ability.additional_costs
@@ -54,12 +58,22 @@ pub(super) fn render(
     if cost_tokens.is_empty() {
         cost_tokens.push(RulesTextToken::ManaSymbol(crate::ManaSymbol::Generic(0)));
     }
-    let mut tokens = vec![RulesTextToken::Text("Ninjutsu ".to_owned())];
+    let keyword = if commander {
+        "Commander ninjutsu "
+    } else {
+        "Ninjutsu "
+    };
+    let mut tokens = vec![RulesTextToken::Text(keyword.to_owned())];
     tokens.extend(cost_tokens.clone());
     if reminder {
         tokens.push(RulesTextToken::Text(" (".to_owned()));
         tokens.extend(cost_tokens);
-        tokens.push(RulesTextToken::Text(", Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand tapped and attacking.)".to_owned()));
+        let origin = if commander {
+            "your hand or the command zone"
+        } else {
+            "your hand"
+        };
+        tokens.push(RulesTextToken::Text(format!(", Return an unblocked attacker you control to hand: Put this card onto the battlefield from {origin} tapped and attacking.)")));
     }
     Ok(tokens)
 }

@@ -235,6 +235,31 @@ pub(super) fn left_by_top_move(scope: &mut Scope) {
     scope.card_sets.departed.extend(libraries);
 }
 
+/// Bind last-known reads of a publicly revealed top card at the move. The
+/// selector of the move may use a different register from the reveal.
+pub(super) fn mark_public_top_departure(scope: &mut Scope, owner: Register) {
+    let cards: Vec<_> = scope
+        .card_sets
+        .sets
+        .values()
+        .filter_map(|set| {
+            if set.owner == Some(owner)
+                && set.zone == RegionKind::Library
+                && set.single
+                && !set.private
+                && let Cards::Held(cards) = &set.cards
+            {
+                Some(*cards)
+            } else {
+                None
+            }
+        })
+        .collect();
+    for cards in cards {
+        scope.emitter.mark_straight_departure(cards);
+    }
+}
+
 /// Whether all players saw the cards that the choice of this result took.
 pub(super) fn shown(scope: &Scope, result: u32) -> bool {
     scope.card_sets.shown.contains(&result)

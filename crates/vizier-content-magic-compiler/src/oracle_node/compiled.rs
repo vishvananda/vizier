@@ -1296,7 +1296,7 @@ fn cast_mechanic(keyword: &str) -> &'static str {
         "Surge" => "surge",
         "Impending" => "casting.impending",
         "Plot" => "casting.plot",
-        "Ninjutsu" => "combat.ninjutsu",
+        "Ninjutsu" | "Commander ninjutsu" => "combat.ninjutsu",
         "Unearth" => "card_flow.unearth",
         "Dash" => "dash",
         "Warp" => "warp",

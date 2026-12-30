@@ -124,7 +124,12 @@ pub(super) fn declared(
         ir::Mechanic::Disguise => return mechanic_cast::disguise(lowering, ability, parameters),
         ir::Mechanic::Surge => return mechanic_cast::surge(lowering, ability, parameters),
         ir::Mechanic::Plot => return mechanic_cast::plot(lowering, ability, parameters),
-        ir::Mechanic::Ninjutsu => return mechanic_cast::ninjutsu(lowering, ability, parameters),
+        ir::Mechanic::Ninjutsu => {
+            return mechanic_cast::ninjutsu(lowering, ability, parameters, false);
+        }
+        ir::Mechanic::CommanderNinjutsu => {
+            return mechanic_cast::ninjutsu(lowering, ability, parameters, true);
+        }
         ir::Mechanic::SpliceOnto => {
             return mechanic_cast::splice(lowering, ability, parameters);
         }
@@ -379,7 +384,6 @@ pub(super) fn declared(
         | ir::Mechanic::Eternalize
         | ir::Mechanic::WarpX
         | ir::Mechanic::EmergeFromArtifact
-        | ir::Mechanic::CommanderNinjutsu
         | ir::Mechanic::Bushido
         | ir::Mechanic::Firebending
         | ir::Mechanic::Saddle
