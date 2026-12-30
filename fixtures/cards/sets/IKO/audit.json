@@ -8,8 +8,8 @@
   },
   "card_count": 265,
   "status_counts": {
-    "parsed": 258,
-    "unsupported": 7
+    "parsed": 259,
+    "unsupported": 6
   },
   "cards": [
     {
@@ -1984,24 +1984,9 @@
     {
       "name": "Zilortha, Strength Incarnate",
       "oracle_id": "2dba8d8d-891e-482e-8014-879f701d0619",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:lethal damage measured by power]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Zirda, the Dawnwaker",
@@ -2081,39 +2066,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:lethal damage measured by power]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Zilortha, Strength Incarnate",
-          "oracle_id": "2dba8d8d-891e-482e-8014-879f701d0619"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Zilortha, Strength Incarnate",
-          "oracle_id": "2dba8d8d-891e-482e-8014-879f701d0619"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerdid at abilities[{number}].ability.ability.body.instructions[{number}].condition [engine:no record of this act of a player]",
       "semantic_fragments": [
         "ability:activated"
@@ -2135,7 +2087,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordfamily::mutate at abilities[{number}].intervening_if.filter [engine:printed cost of a permanent or spell]",
       "semantic_fragments": [
@@ -2158,7 +2110,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.ability.body.instructions[{number}].otherwise.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -2181,7 +2133,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.ability.body.instructions[{number}].then.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -2204,7 +2156,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2227,7 +2179,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -2253,7 +2205,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of a draw by its cause]",
       "semantic_fragments": [
@@ -2281,7 +2233,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::drawcausedby at abilities[{number}].event [engine:no replacement of a draw by its cause]",
       "semantic_fragments": [
@@ -2309,7 +2261,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]",
       "semantic_fragments": [
@@ -2335,57 +2287,6 @@
   "semantic_clusters": [
     {
       "rank": 1,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "ability::conditional at abilities[{number}] [engine:guarded combat damage rule]",
-        "operation::dealdamagefromeach at abilities[{number}].body.instructions[{number}].operation.recipients [engine:damage from each source to several recipients]",
-        "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:lethal damage measured by power]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "score": 3303,
-      "blocked_cards": [
-        {
-          "name": "Lukka, Coppercoat Outcast",
-          "oracle_id": "1ca97394-4e8c-4698-bea1-554f9b10927b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Solid Footing",
-          "oracle_id": "edc91e1a-a305-4c14-9d85-077a410528fa",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Zilortha, Strength Incarnate",
-          "oracle_id": "2dba8d8d-891e-482e-8014-879f701d0619",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Lukka, Coppercoat Outcast",
-          "oracle_id": "1ca97394-4e8c-4698-bea1-554f9b10927b"
-        },
-        {
-          "name": "Solid Footing",
-          "oracle_id": "edc91e1a-a305-4c14-9d85-077a410528fa"
-        },
-        {
-          "name": "Zilortha, Strength Incarnate",
-          "oracle_id": "2dba8d8d-891e-482e-8014-879f701d0619"
-        }
-      ]
-    },
-    {
-      "rank": 2,
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -2427,6 +2328,47 @@
         {
           "name": "Yidaro, Wandering Monster",
           "oracle_id": "6c0e22f2-f0f3-43e6-87c5-c543032112d8"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:damage"
+      ],
+      "ability_clauses": [
+        "ability::conditional at abilities[{number}] [engine:guarded combat damage rule]",
+        "operation::dealdamagefromeach at abilities[{number}].body.instructions[{number}].operation.recipients [engine:damage from each source to several recipients]"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::DealDamage",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2202,
+      "blocked_cards": [
+        {
+          "name": "Lukka, Coppercoat Outcast",
+          "oracle_id": "1ca97394-4e8c-4698-bea1-554f9b10927b",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Solid Footing",
+          "oracle_id": "edc91e1a-a305-4c14-9d85-077a410528fa",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Lukka, Coppercoat Outcast",
+          "oracle_id": "1ca97394-4e8c-4698-bea1-554f9b10927b"
+        },
+        {
+          "name": "Solid Footing",
+          "oracle_id": "edc91e1a-a305-4c14-9d85-077a410528fa"
         }
       ]
     },

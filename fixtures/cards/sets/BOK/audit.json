@@ -8,8 +8,8 @@
   },
   "card_count": 165,
   "status_counts": {
-    "parsed": 155,
-    "unsupported": 10
+    "parsed": 156,
+    "unsupported": 9
   },
   "cards": [
     {
@@ -515,19 +515,9 @@
     {
       "name": "Kumano's Blessing",
       "oracle_id": "85d81888-8df7-4826-891e-a14fb8bf6549",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::attachedto at abilities[{number}].objects.allof[{number}] [engine:attached permanent as an operand of a stored test]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kyoki, Sanity's Eclipse",
@@ -1403,34 +1393,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::attachedto at abilities[{number}].objects.allof[{number}] [engine:attached permanent as an operand of a stored test]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Kumano's Blessing",
-          "oracle_id": "85d81888-8df7-4826-891e-a14fb8bf6549"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Kumano's Blessing",
-          "oracle_id": "85d81888-8df7-4826-891e-a14fb8bf6549"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}] [engine:a tap or untap choice beside another target]",
       "semantic_fragments": [
         "ability:activated",
@@ -1465,7 +1427,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::splicedonto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.set [engine:spliced cards]",
       "semantic_fragments": [
@@ -1493,7 +1455,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of an event card with this body]",
       "semantic_fragments": [
@@ -1524,7 +1486,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: declaration",
       "semantic_fragments": [
@@ -1552,7 +1514,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:no record of the activation cost object after its payment]",
       "semantic_fragments": [
@@ -1575,7 +1537,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:no record of the activation cost object after its payment]",
       "semantic_fragments": [
@@ -1598,7 +1560,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::couldenchant at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.allof[{number}] [engine:what an aura could enchant]",
       "semantic_fragments": [
@@ -1621,7 +1583,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1644,7 +1606,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -1667,7 +1629,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "subtype::arcane at abilities[{number}].cost.parts[{number}].anyof[{number}].subtype [engine:a subtype of another card type in this place]",
       "semantic_fragments": [
@@ -1703,7 +1665,6 @@
         "movementdestination::library at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:chosen library order inside a loop]",
         "objectfilter::couldenchant at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.allof[{number}] [engine:what an aura could enchant]",
         "objectref::attachedto at abilities[{number}].body.instructions[{number}].body.recipients.objects.one [engine:attached permanent of an object that is not the source]",
-        "objectref::attachedto at abilities[{number}].objects.allof[{number}] [engine:attached permanent as an operand of a stored test]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::splicedonto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.set [engine:spliced cards]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
@@ -1712,18 +1673,13 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
-      "complete_unlock_count": 8,
-      "score": 8812,
+      "blocked_count": 7,
+      "complete_unlock_count": 7,
+      "score": 7711,
       "blocked_cards": [
         {
           "name": "Aura Barbs",
           "oracle_id": "1aa8fdc3-efeb-450d-9540-2ef0efaf270d",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Kumano's Blessing",
-          "oracle_id": "85d81888-8df7-4826-891e-a14fb8bf6549",
           "remaining_blocker_count": 0
         },
         {
@@ -1761,10 +1717,6 @@
         {
           "name": "Aura Barbs",
           "oracle_id": "1aa8fdc3-efeb-450d-9540-2ef0efaf270d"
-        },
-        {
-          "name": "Kumano's Blessing",
-          "oracle_id": "85d81888-8df7-4826-891e-a14fb8bf6549"
         },
         {
           "name": "Minamo's Meddling",
