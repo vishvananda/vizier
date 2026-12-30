@@ -9,13 +9,15 @@ pub(super) fn apply(
     riot_instances: u32,
     designations: &mut Vec<DesignationState>,
     counters: &mut BTreeMap<CounterKindId, GameInt>,
+    escaped: bool,
 ) -> Result<(), EngineFault> {
-    crate::game::entry_counter_choice::apply_entry(
+    crate::game::entry_counter_choice::apply_for_entry(
         pack,
         abilities,
         riot_instances,
         designations,
         counters,
+        escaped,
     )?;
     crate::game::riot::apply_entry(riot_instances, designations, counters)?;
     crate::game::unleash::apply_entry(designations, counters)?;

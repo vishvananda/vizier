@@ -9,6 +9,14 @@ use crate::state::{
 
 const CHOOSE_ENTRY_INTEGER_RULE: RuleTag = RuleTag(53);
 
+/// Only a spell actually cast for its escape cost escaped.
+pub(super) fn escaped(engine: &MagicEngine, object: ObjectId) -> bool {
+    engine.state.objects().get(object).is_some_and(|object| {
+        matches!(&object.role, ObjectRole::Spell(spell)
+            if spell.cast_via == crate::state::CastMethod::Alternative(super::escape::ESCAPE_CAST))
+    })
+}
+
 pub(super) fn choice(
     engine: &MagicEngine,
     stack_object: ObjectId,
@@ -28,7 +36,7 @@ pub(super) fn choice(
         super::modal_dfc_entry::spell_entry_abilities(engine, stack_object, definition, None)?;
     Ok(engine
         .pack
-        .entry_integer_for_abilities(&abilities)
+        .entry_integer_for_cast(&abilities, escaped(engine, stack_object))
         .map(|choice| (spell.controller, choice)))
 }
 

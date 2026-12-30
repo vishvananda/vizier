@@ -194,6 +194,7 @@ pub use static_guard_program::{
     asked_only_at_declaration, asks_guard_where_read, counts_for_power_toughness,
     guards_declared_rule, guards_static_ability, reads_before_type_layer, reads_only,
 };
+pub mod escaped_entry_condition;
 mod source_object_condition;
 mod static_grant_rule;
 pub use static_grant_rule::{

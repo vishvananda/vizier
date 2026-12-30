@@ -34,6 +34,54 @@ fn escape_counters_keep_the_cast_condition() {
 }
 
 #[test]
+fn tizerus_charger_escape_choice_is_a_conditional_entry_replacement() {
+    use vizier_content_magic::CounterKind;
+    use vizier_content_magic::entry_counter_choice::{EntryCounterChoice, decode};
+    use vizier_rules::{ObjectPredicate, ObjectStateFact};
+
+    let source: crate::CardSource = serde_json::from_value(json!({
+        "oracle_id":"8f94754d-fb2a-4634-a1de-049c82fa6f30",
+        "name":"Tizerus Charger", "layout":"normal", "mana_cost":"{2}{B}",
+        "type_line":"Creature — Pegasus", "power":"3", "toughness":"2",
+        "keywords":["Escape"],
+        "oracle_text":"Escape—{4}{B}, Exile five other cards from your graveyard. (You may cast this card from your graveyard for its escape cost.)\nThis creature escapes with your choice of a +1/+1 counter or a flying counter on it."
+    })).unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let (path, card) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(path, CompilePath::Node, "{card:?}");
+    let card = card.unwrap();
+    let ability = card
+        .abilities
+        .iter()
+        .find(|ability| decode(&ability.program).unwrap().is_some())
+        .expect("entry choice");
+    assert_eq!(
+        decode(&ability.program).unwrap(),
+        Some(EntryCounterChoice {
+            count: 1,
+            kinds: [CounterKind::PlusOnePlusOne, CounterKind::Flying],
+            third: None,
+        })
+    );
+    let condition = ability
+        .condition_program
+        .as_ref()
+        .expect("escape condition");
+    assert!(condition.operations.iter().any(|op| matches!(
+        op,
+        Operation::SelectMatching {
+            predicate: ObjectPredicate::State(ObjectStateFact::Escaped),
+            ..
+        }
+    )));
+    assert!(condition.operations.iter().any(|op| matches!(op,
+        Operation::If { then_operations, else_operations, .. }
+        if then_operations.is_empty() && matches!(else_operations.as_slice(), [Operation::Fail { .. }])
+    )));
+}
+
+#[test]
 fn escape_entry_refuses_another_change() {
     // A granted ability under the same condition has no entry program.
     assert!(

@@ -353,3 +353,6 @@ mod rose_noble;
 
 #[path = "printed_recipient_roots/takeno_samurai_general.rs"]
 mod takeno_samurai_general;
+
+#[path = "printed_recipient_roots/tizerus_charger.rs"]
+mod tizerus_charger;

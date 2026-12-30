@@ -1343,10 +1343,12 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
     let static_replacement_valid = ability.kind != AbilityKind::Static
         || ability.programs.replacement.is_none_or(|program| {
             catalog.program(program).is_some_and(|program| {
-                // Only a tapped entry, entry counters, an entry copy and an
-                // entry operation ask the condition of their ability.
+                // A counter choice requires the exact escaped-source condition.
+                // Other conditional entry programs retain their own contracts.
                 if ability.programs.condition.is_some() {
-                    return crate::is_entry_operation_program(program) || matches!(
+                    return (crate::entry_counter_choice::decode(program).is_ok_and(|choice| choice.is_some()) && ability.programs.condition.and_then(|id| catalog.program(id))
+                        .is_some_and(crate::escaped_entry_condition::escaped_entry_condition))
+                        || crate::is_entry_operation_program(program) || matches!(
                         decode_static_operation(program),
                         Ok(crate::StaticOperation::EntersTapped
                             | crate::StaticOperation::EntersAsCopy { .. }
@@ -1906,6 +1908,105 @@ mod tests {
         AbilityLink, AbilityPrograms, ActivationDefinition, StaticContribution,
         TriggerControllerScope, TriggerDefinition, TriggerEventKind, ZonePredicate,
     };
+
+    #[test]
+    fn conditional_counter_choice_requires_canonical_escaped_source() {
+        use vizier_rules::{
+            ActionKind, Capability, ObjectPredicate, ObjectStateFact, Operation, Program,
+            ProgramKind, QueryKind, Register,
+        };
+
+        let source = Register::new(0, ValueType::Object);
+        let controller = Register::new(1, ValueType::Player);
+        let holds = Register::new(2, ValueType::Bool);
+        let singleton = Register::new(3, ValueType::ObjectSet);
+        let matched = Register::new(4, ValueType::ObjectSet);
+        let condition = Program {
+            version: vizier_rules::IR_VERSION,
+            continuation_version: vizier_rules::CONTINUATION_VERSION,
+            kind: ProgramKind::TriggerCondition,
+            parameters: vec![source, controller],
+            captures: vec![],
+            required_capabilities: [Capability::StateQuery, Capability::CandidateSelection].into(),
+            operations: vec![
+                Operation::AsObjectSet {
+                    out: singleton,
+                    input: source,
+                },
+                Operation::SelectMatching {
+                    out: matched,
+                    objects: singleton,
+                    predicate: ObjectPredicate::State(ObjectStateFact::Escaped),
+                    inputs: vec![],
+                    maximum: 1,
+                },
+                Operation::Query {
+                    out: holds,
+                    kind: QueryKind::ObjectInSet,
+                    inputs: vec![source, matched],
+                },
+                Operation::If {
+                    condition: holds,
+                    then_operations: vec![],
+                    else_operations: vec![Operation::Fail { code: 1 }],
+                },
+                Operation::Return,
+            ],
+        };
+        let registers = [0, 1, 2, 3].map(|index| Register::new(index, ValueType::Int));
+        let values = [
+            1,
+            crate::CounterKind::PlusOnePlusOne.runtime_tag(),
+            crate::CounterKind::Flying.runtime_tag(),
+            crate::entry_counter_choice::NO_KIND,
+        ];
+        let mut operations = registers
+            .into_iter()
+            .zip(values)
+            .map(|(out, value)| Operation::ConstInt { out, value })
+            .collect::<Vec<_>>();
+        operations.push(Operation::ApplyAction {
+            kind: ActionKind::ChooseEntryCounters,
+            inputs: registers.to_vec(),
+            continuation_slot: Some(0),
+            item_bound: 1,
+        });
+        operations.push(Operation::Return);
+        let choice = Program {
+            version: vizier_rules::IR_VERSION,
+            continuation_version: vizier_rules::CONTINUATION_VERSION,
+            kind: ProgramKind::Replacement,
+            parameters: vec![],
+            captures: vec![],
+            required_capabilities: [
+                Capability::CandidateSelection,
+                Capability::PlayerDecision,
+                Capability::CoreAction(ActionKind::ChooseEntryCounters),
+            ]
+            .into(),
+            operations,
+        };
+        let mut catalog = crate::test_packs::slice().catalog;
+        catalog.programs = vec![choice, condition.clone()].into();
+        let mut entry = ability(AbilityKind::Static);
+        entry.static_contributions.clear();
+        entry.programs.replacement = Some(crate::ProgramId::from_index(0));
+        entry.programs.condition = Some(crate::ProgramId::from_index(1));
+        assert!(valid_activation_program(&entry, &catalog));
+
+        let mut unrelated = condition.clone();
+        if let Operation::SelectMatching { predicate, .. } = &mut unrelated.operations[1] {
+            *predicate = ObjectPredicate::State(ObjectStateFact::Commander);
+        }
+        let mut malformed = condition;
+        if let Operation::Query { inputs, .. } = &mut malformed.operations[2] {
+            inputs.swap(0, 1);
+        }
+        for rejected in [unrelated, malformed] {
+            catalog.programs[1] = rejected;
+            assert!(!valid_activation_program(&entry, &catalog));
+        }
+    }
 
     #[test]
     fn static_selector_supertype_predicate_refuses_unknown_tags_under_negation() {

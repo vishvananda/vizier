@@ -7,13 +7,30 @@ impl CardPack {
         &self,
         abilities: &[AbilityDefId],
     ) -> Option<StoredIntegerChoice> {
-        self.entry_integer_with_riot(abilities, self.riot_instances(abilities))
+        self.entry_integer_for_cast(abilities, false)
+    }
+
+    pub(crate) fn entry_integer_for_cast(
+        &self,
+        abilities: &[AbilityDefId],
+        escaped: bool,
+    ) -> Option<StoredIntegerChoice> {
+        self.entry_integer_with_riot_for_cast(abilities, self.riot_instances(abilities), escaped)
     }
 
     pub(crate) fn entry_integer_with_riot(
         &self,
         abilities: &[AbilityDefId],
         riot_instances: u32,
+    ) -> Option<StoredIntegerChoice> {
+        self.entry_integer_with_riot_for_cast(abilities, riot_instances, false)
+    }
+
+    fn entry_integer_with_riot_for_cast(
+        &self,
+        abilities: &[AbilityDefId],
+        riot_instances: u32,
+        escaped: bool,
     ) -> Option<StoredIntegerChoice> {
         if crate::game::tribute::amount(self, abilities).is_some() {
             return Some(StoredIntegerChoice {
@@ -23,7 +40,9 @@ impl CardPack {
                 optional: false,
             });
         }
-        if let Some(choice) = crate::game::entry_counter_choice::declaration(self, abilities) {
+        if let Some(choice) =
+            crate::game::entry_counter_choice::declaration_for_entry(self, abilities, escaped)
+        {
             return Some(choice.declaration(riot_instances));
         }
         if riot_instances > 0 {
@@ -35,6 +54,12 @@ impl CardPack {
             .filter_map(|id| self.catalog().ability(*id))
             .filter_map(|ability| ability.programs.replacement)
             .filter_map(|id| self.catalog().program(id))
+            .filter(|program| {
+                matches!(
+                    vizier_content_magic::entry_counter_choice::decode(program),
+                    Ok(None)
+                )
+            })
             .filter_map(|program| {
                 vizier_content_magic::decode_entry_stored_integer(program)
                     .ok()

@@ -640,6 +640,7 @@ impl MagicEngine {
                 self.pack.riot_instances(entry_abilities),
                 &mut designations,
                 counters,
+                super::entry_stored_integer::escaped(self, object),
             )?;
         }
         request.entering_designations = designations;

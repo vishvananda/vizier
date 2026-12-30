@@ -609,6 +609,8 @@ mod object_change;
 mod open_decision;
 mod opponent_marks;
 mod spent_mana_sources;
+#[cfg(test)]
+mod tizerus_charger_tests;
 pub use open_decision::OpenDecision;
 mod epic;
 mod paradigm;

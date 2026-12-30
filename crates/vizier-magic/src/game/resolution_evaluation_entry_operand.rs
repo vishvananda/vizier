@@ -476,12 +476,13 @@ impl EntryOperand<'_> {
             Self::Move(request) => {
                 request.entering_designations.push(designation);
                 if let ZoneDestination::Move { counters, .. } = &mut request.destination {
-                    crate::game::entry_counter_choice::apply_entry(
+                    crate::game::entry_counter_choice::apply_for_entry(
                         &view.pack,
                         &choice.abilities,
                         choice.riot_instances,
                         &mut request.entering_designations,
                         counters,
+                        false,
                     )?;
                     crate::game::tribute::apply_entry(
                         &view.pack,
@@ -507,12 +508,13 @@ impl EntryOperand<'_> {
             }
             Self::Created(object) => {
                 object.designations.push(designation);
-                crate::game::entry_counter_choice::apply_entry(
+                crate::game::entry_counter_choice::apply_for_entry(
                     &view.pack,
                     &choice.abilities,
                     choice.riot_instances,
                     &mut object.designations,
                     &mut object.counters,
+                    false,
                 )?;
                 crate::game::tribute::apply_entry(
                     &view.pack,

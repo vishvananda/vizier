@@ -65,6 +65,7 @@ pub(super) fn declarations(
         },
         |copy| Some(copy.copiable.abilities.to_vec()),
     )?;
+    let escaped = super::entry_stored_integer::escaped(engine, object);
     let mut choices = engine.pack.entry_value_choices(&abilities);
     super::battle::add_protector_choice(engine, spell.controller, &abilities, &mut choices);
     if let Some(copy) = copy
@@ -88,9 +89,14 @@ pub(super) fn declarations(
     // here. Tribute asks an opponent and is not among these.
     if copy.is_some()
         && (engine.pack.riot_instances(&abilities) > 0
-            || super::entry_counter_choice::declaration(&engine.pack, &abilities).is_some())
+            || super::entry_counter_choice::declaration_for_entry(
+                &engine.pack,
+                &abilities,
+                escaped,
+            )
+            .is_some())
         && super::tribute::amount(&engine.pack, &abilities).is_none()
-        && let Some(stored) = engine.pack.entry_integer_for_abilities(&abilities)
+        && let Some(stored) = engine.pack.entry_integer_for_cast(&abilities, escaped)
     {
         choices.push(EntryValueChoice::Stored(stored));
     }
@@ -181,7 +187,13 @@ pub(super) fn current_mode_labels(
     };
     let abilities = copy.copiable.abilities.to_vec();
     let riot = i64::from(engine.pack.riot_instances(&abilities));
-    let counters = super::entry_counter_choice::declaration(&engine.pack, &abilities);
+    let escaped = if let InFlightSubject::ResolutionSpell(object) = in_flight.subject {
+        super::entry_stored_integer::escaped(engine, object)
+    } else {
+        false
+    };
+    let counters =
+        super::entry_counter_choice::declaration_for_entry(&engine.pack, &abilities, escaped);
     (stored.minimum..=stored.maximum)
         .zip(1_u32..)
         .map(|(number, mode)| {

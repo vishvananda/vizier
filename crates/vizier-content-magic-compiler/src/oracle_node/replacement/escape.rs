@@ -1,4 +1,4 @@
-//! "This escapes with ...": counters and tapping that apply to the entry of a
+//! "This escapes with ...": counters, counter choices and tapping on entry of a
 //! permanent only when it escaped (rules 614.1c and 702.138c).
 #![forbid(clippy::wildcard_enum_match_arm)]
 
@@ -31,7 +31,9 @@ pub(super) fn entry(lowering: &mut Lowering, body: &ir::Program) -> Lowered<Node
         return Err(lowering.refuse(
             "Program",
             body,
-            NodeCapability::Engine("no escape entry change but counters or tapping"),
+            NodeCapability::Engine(
+                "no escape entry change but counters, counter choices or tapping",
+            ),
         ));
     }
     let mut scope = Scope::default();
@@ -58,13 +60,18 @@ pub(super) fn entry(lowering: &mut Lowering, body: &ir::Program) -> Lowered<Node
     let program = scope.emitter.finish(ProgramKind::TriggerCondition);
     let mut parts = Vec::new();
     for instruction in &body.instructions {
-        let Some(change @ (ir::EventChange::SetTapped(true) | ir::EventChange::AddCounters { .. })) =
-            super::modification(instruction)
+        let Some(
+            change @ (ir::EventChange::SetTapped(true)
+            | ir::EventChange::AddCounters { .. }
+            | ir::EventChange::Entry(ir::BattlefieldState::CountersOfChoice { .. })),
+        ) = super::modification(instruction)
         else {
             return Err(lowering.refuse(
                 "Instruction",
                 instruction,
-                NodeCapability::Engine("no escape entry change but counters or tapping"),
+                NodeCapability::Engine(
+                    "no escape entry change but counters, counter choices or tapping",
+                ),
             ));
         };
         let change = lowering.field("operation", |lowering| {
@@ -171,5 +178,165 @@ fn escaped_entry(body: ir::Program) -> ir::Ability {
         announcement: ir::Announcement::empty(),
         body,
         resolution_exception: None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::{Value, json};
+    use vizier_rules::{CounterKind, ObjectPredicate, ObjectStateFact, Operation};
+
+    fn choice_body(choice: &Value) -> ir::Program {
+        serde_json::from_value(json!({"instructions":[{"kind":"Effect","args":{
+            "result":u32::MAX,"operation":{"kind":"ModifyEvent","args":{
+                "change":{"Entry":{"CountersOfChoice":choice}}
+            }}
+        }}]}))
+        .unwrap()
+    }
+
+    fn choice() -> Value {
+        json!({"amount":{"kind":"Constant","args":1},"distinct":false,
+            "kinds":[{"PowerToughness":[1,1]},{"Named":"FlyingCounter"}]})
+    }
+
+    #[test]
+    fn escaped_choice_has_the_existing_cast_guard_and_choice_program() {
+        let body = choice_body(&choice());
+        let NodeAbility::Group(group) = entry(&mut Lowering::default(), &body).unwrap() else {
+            panic!("conditional entry group")
+        };
+        let [part] = group.parts.as_slice() else {
+            panic!("one replacement")
+        };
+        let condition = part.condition.as_ref().expect("escaped condition");
+        let (matched, singleton) = condition
+            .operations
+            .iter()
+            .find_map(|op| {
+                let Operation::SelectMatching {
+                    out,
+                    objects,
+                    predicate: ObjectPredicate::State(ObjectStateFact::Escaped),
+                    ..
+                } = op
+                else {
+                    return None;
+                };
+                Some((*out, *objects))
+            })
+            .expect("escaped source test");
+        let source = condition
+            .operations
+            .iter()
+            .find_map(|op| {
+                let Operation::AsObjectSet { out, input } = op else {
+                    return None;
+                };
+                (*out == singleton).then_some(*input)
+            })
+            .expect("singleton source");
+        let result = condition
+            .operations
+            .iter()
+            .find_map(|op| {
+                let Operation::Query {
+                    out,
+                    kind: vizier_rules::QueryKind::ObjectInSet,
+                    inputs,
+                } = op
+                else {
+                    return None;
+                };
+                (inputs.as_slice() == [source, matched]).then_some(*out)
+            })
+            .expect("source membership test");
+        // A false escaped test, as on an ordinary cast or a non-cast entry,
+        // fails the condition before the entry choice can apply.
+        assert!(condition.operations.iter().any(|op| matches!(op,
+            Operation::If { condition, then_operations, else_operations }
+            if *condition == result && then_operations.is_empty()
+                && matches!(else_operations.as_slice(), [Operation::Fail { .. }])
+        )));
+        let NodeAbility::Replacement(replacement) = &part.ability else {
+            panic!("replacement")
+        };
+        let selected = vizier_content_magic::entry_counter_choice::decode(&replacement.program)
+            .unwrap()
+            .unwrap();
+        assert_eq!(selected.count, 1);
+        assert_eq!(
+            selected.kinds,
+            [CounterKind::PlusOnePlusOne, CounterKind::Flying]
+        );
+        assert_eq!(selected.third, None);
+    }
+
+    #[test]
+    fn escaped_choice_refuses_unsupported_declarations() {
+        let mut invalid = Vec::new();
+        let mut duplicate = choice();
+        duplicate["kinds"][1] = duplicate["kinds"][0].clone();
+        invalid.push(duplicate);
+        let mut repeated = choice();
+        repeated["amount"]["args"] = 2.into();
+        invalid.push(repeated);
+        let mut one_kind = choice();
+        one_kind["kinds"].as_array_mut().unwrap().pop();
+        invalid.push(one_kind);
+        let mut unknown = choice();
+        unknown["kinds"][1] = json!({"PowerToughness":[9,9]});
+        invalid.push(unknown);
+        for offered in invalid {
+            assert!(entry(&mut Lowering::default(), &choice_body(&offered)).is_err());
+        }
+    }
+
+    #[test]
+    fn escaped_condition_requires_exactly_the_source_and_escaped_state() {
+        let source = ir::ObjectFilter::SameObject(ir::ObjectRef::Source);
+        let escaped = ir::ObjectFilter::State(ir::ObjectState::Escaped);
+        assert!(own_entry(&ir::ObjectFilter::AllOf(vec![
+            source.clone(),
+            escaped.clone()
+        ])));
+        assert!(own_entry(&ir::ObjectFilter::AllOf(vec![
+            escaped.clone(),
+            source.clone()
+        ])));
+        assert!(!own_entry(&source));
+        assert!(!own_entry(&escaped));
+        assert!(!own_entry(&ir::ObjectFilter::AllOf(vec![
+            source.clone(),
+            source,
+            escaped
+        ])));
+    }
+}
+
+#[cfg(test)]
+mod condition_tests {
+    use super::*;
+
+    #[test]
+    fn emitted_escape_entry_condition_is_recognized() {
+        let body = ir::Program {
+            instructions: vec![ir::Instruction::Effect {
+                result: ir::ResultId(u32::MAX),
+                operation: ir::Operation::ModifyEvent {
+                    change: ir::EventChange::SetTapped(true),
+                },
+            }],
+        };
+        let ability = entry(&mut Lowering::default(), &body).expect("escape entry lowers");
+        let NodeAbility::Group(group) = ability else {
+            panic!("escape entry must produce a group");
+        };
+        let [part] = group.parts.as_slice() else {
+            panic!("one entry change must produce one part");
+        };
+        let condition = part.condition.as_ref().expect("entry condition");
+        assert!(vizier_content_magic::escaped_entry_condition::escaped_entry_condition(condition));
     }
 }
