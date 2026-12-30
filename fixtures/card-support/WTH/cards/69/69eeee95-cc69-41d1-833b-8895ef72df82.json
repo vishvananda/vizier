@@ -1,12 +1,23 @@
 {
-  "schema": 2,
-  "name": "Spinning Darkness",
-  "oracle_id": "69eeee95-cc69-41d1-833b-8895ef72df82",
   "collector_numbers": [
     "81"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.casting_cost.force_of_will",
+    "foundation.life.joined_drain_self"
+  ],
+  "import_status": "compiled",
+  "name": "Spinning Darkness",
+  "oracle_id": "69eeee95-cc69-41d1-833b-8895ef72df82",
+  "schema": 2,
+  "set_cases": [
+    "set.WTH.spinning-darkness-black-target",
+    "set.WTH.spinning-darkness-held",
+    "set.WTH.spinning-darkness-normal",
+    "set.WTH.spinning-darkness-older-refused",
+    "set.WTH.spinning-darkness-order-control",
+    "set.WTH.spinning-darkness-too-few",
+    "set.WTH.spinning-darkness-top-three"
+  ],
+  "verification_status": "verified"
 }

@@ -1,12 +1,25 @@
 {
-  "schema": 2,
-  "name": "Lost in the Woods",
-  "oracle_id": "a354b7f3-bfd0-47c6-bb16-1a5f8e26467d",
   "collector_numbers": [
     "123"
   ],
+  "foundation_cases": [
+    "foundation.library_steps.combat_damage_gains_life",
+    "foundation.target_owner_library.fallow_earth_stolen_land"
+  ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "name": "Lost in the Woods",
+  "oracle_id": "a354b7f3-bfd0-47c6-bb16-1a5f8e26467d",
+  "schema": 2,
+  "set_cases": [
+    "set.DKA.lost-in-the-woods-empty-library",
+    "set.DKA.lost-in-the-woods-forest-block-rejected",
+    "set.DKA.lost-in-the-woods-forest-planeswalker",
+    "set.DKA.lost-in-the-woods-forest-player",
+    "set.DKA.lost-in-the-woods-forest-subtype",
+    "set.DKA.lost-in-the-woods-nonforest-block-allowed",
+    "set.DKA.lost-in-the-woods-nonforest-planeswalker",
+    "set.DKA.lost-in-the-woods-nonforest-player",
+    "set.DKA.lost-in-the-woods-two-attackers"
+  ],
+  "verification_status": "verified"
 }

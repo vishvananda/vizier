@@ -1,13 +1,25 @@
 {
-  "schema": 2,
-  "name": "Wonderscape Sage",
-  "oracle_id": "99994c36-21ec-4a28-b850-d3f2ba8b7f19",
   "collector_numbers": [
     "49",
     "101"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.effects.activated_controller_draws_card",
+    "foundation.reflexive.discarded_nonland_card_deals_its_mana_value"
+  ],
+  "import_status": "compiled",
+  "name": "Wonderscape Sage",
+  "oracle_id": "99994c36-21ec-4a28-b850-d3f2ba8b7f19",
+  "schema": 2,
+  "set_cases": [
+    "set.M3C.wonderscape-sage-cost-before-resolution",
+    "set.M3C.wonderscape-sage-desert",
+    "set.M3C.wonderscape-sage-foreign-owned-gate",
+    "set.M3C.wonderscape-sage-forest-draw-discard",
+    "set.M3C.wonderscape-sage-last-known-island",
+    "set.M3C.wonderscape-sage-legendary-no-land-type",
+    "set.M3C.wonderscape-sage-nonbasic-basic-types",
+    "set.M3C.wonderscape-sage-reject-opponent-land"
+  ],
+  "verification_status": "verified"
 }
