@@ -1,13 +1,25 @@
 {
-  "schema": 2,
-  "name": "War Room",
-  "oracle_id": "71c52bf5-2a5d-488e-8b15-7ef290e4b77d",
   "collector_numbers": [
     "361",
     "716"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.effects.draw_then_discard_chosen",
+    "foundation.life_amount.payment"
+  ],
+  "import_status": "compiled",
+  "name": "War Room",
+  "oracle_id": "71c52bf5-2a5d-488e-8b15-7ef290e4b77d",
+  "schema": 2,
+  "set_cases": [
+    "set.CMR.war-room-life-short",
+    "set.CMR.war-room-mana",
+    "set.CMR.war-room-no-commander",
+    "set.CMR.war-room-one-color",
+    "set.CMR.war-room-opponent-turn",
+    "set.CMR.war-room-tapped-refused",
+    "set.CMR.war-room-two-colors",
+    "set.CMR.war-room-underpaid"
+  ],
+  "verification_status": "verified"
 }
