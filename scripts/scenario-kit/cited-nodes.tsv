@@ -446,6 +446,8 @@ foundation.flow68.a-face-down-play-permission-survives-a-checkpoint	changes:Visi
 foundation.game_actions.additional_combat	action:AdditionalPhase	yes	Second attack and B.life 16 need the extra combat.
 foundation.game_actions.skip_combat_phases	action:Skip	yes	Pass sequence reaches turn.phase = postcombat_main only if combat skipped.
 foundation.game_actions.skip_turn	action:Skip	yes	turn.active_player = B on turn 3 needs the skip.
+foundation.gram61.strong_dies_and_still_gives_rad	changes:Unique	no	Strong dies and grants rad counters without any radiation life change.
+foundation.grammar_027.gatta_counts_damage_to_a_creature_without_prevention	changes:Unique	weak	The Bears take unpreventable damage, but no effect tries to redirect it.
 foundation.granted_abilities.afflict_equipment_destroyed	keyword:Afflict	yes	Life loss comes from afflict.
 foundation.granted_abilities.afterlife_until_end_of_turn	keyword:Afterlife	yes	Spirit token needs afterlife.
 foundation.granted_abilities.persist_from_activation	keyword:Persist	yes	$bears.zone = battlefield with -1/-1 counter needs persist.
@@ -731,6 +733,8 @@ foundation.rules54.cast_bey_does_not_wake_a_tapped_creature	changes:ControlledBy
 foundation.rules54.cast_bey_leaves_no_creature_behind	changes:AttackDrags	yes	The attack would be legal with the second able Bear left behind.
 foundation.rules54.cast_bey_under_an_arbiter_attacks_alone	changes:ControlledBy	weak	Silent Arbiter permits this single attacker even without the Bey's requirement.
 foundation.rules56.colored_spells_three_players	changes:ControlledBy	yes	C's Unsummon fails while A's Unsummon returns the Giant. The spell controller matters.
+foundation.rules59.whippoorwill_stops_the_prevention_of_protection	changes:Unique	weak	The Knight takes damage through protection without testing the separate redirection restriction.
+foundation.rules59.zero_loyalty_after_the_lurker_leaves	changes:Unique	weak	Jace could die at activation and still draw the card before the final check.
 foundation.rules60.the_chooser_of_blocks_declares_for_two_players	changes:Decides	weak	Neither defender has blockers, and Odric stays on the battlefield regardless of who chooses.
 foundation.sacrifice_observer.creature_accept	event:Sacrifices	yes	$beetle would get no +1/+1 counter.
 foundation.scavenge.zero_power	keyword:Scavenge	yes	Activating the granted ability and $source.zone = exile need scavenge.
