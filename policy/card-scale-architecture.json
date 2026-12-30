@@ -1364,9 +1364,10 @@
         "members": [
           "RemoveAllCountersFromObject",
           "RemoveChosenCounters",
+          "RemoveChosenCountersOfKind",
           "RemoveSuspectedObject"
         ],
-        "reason": "RemoveAllCountersFromObject removes each counter of one object and asks nobody. RemoveChosenCounters removes the numbers of counters that a player states as the instruction resolves (rule 608.2d); with a fixed answer it could express the first one, so the first is a candidate to remove. RemoveSuspectedObject ends a status and shares only the word."
+        "reason": "RemoveAllCountersFromObject removes each counter of one object and asks nobody. RemoveChosenCounters asks the player for the quantities as the instruction resolves (rule 608.2d). RemoveChosenCountersOfKind restricts those choices to the specified kind on each donor. A fixed answer could express the first action. RemoveSuspectedObject ends a status and shares only the word."
       },
       {
         "id": "ActionKind::prefix:Repeat",
@@ -1753,6 +1754,7 @@
       "ActionKind::RegionCardSelection",
       "ActionKind::RelocateAttachedObjectWithTapState",
       "ActionKind::RemoveAllCountersFromObject",
+      "ActionKind::RemoveChosenCountersOfKind",
       "ActionKind::ReorderLibraryObjects",
       "ActionKind::RepeatCoinFlipDamage",
       "ActionKind::RepeatProcessCapped",

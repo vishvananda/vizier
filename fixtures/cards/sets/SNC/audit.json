@@ -8,8 +8,8 @@
   },
   "card_count": 266,
   "status_counts": {
-    "parsed": 252,
-    "unsupported": 14
+    "parsed": 253,
+    "unsupported": 13
   },
   "cards": [
     {
@@ -1259,19 +1259,9 @@
     {
       "name": "Paragon of Modernity",
       "oracle_id": "c1c62704-1f20-48cf-8588-47e7fca85f7b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::manaspent at abilities[{number}].body.instructions[{number}].condition.left [engine:mana spent to activate an ability]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Park Heights Pegasus",
@@ -2182,34 +2172,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::manaspent at abilities[{number}].body.instructions[{number}].condition.left [engine:mana spent to activate an ability]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Paragon of Modernity",
-          "oracle_id": "c1c62704-1f20-48cf-8588-47e7fca85f7b"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Paragon of Modernity",
-          "oracle_id": "c1c62704-1f20-48cf-8588-47e7fca85f7b"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.destination [engine:exile until a duration]",
       "semantic_fragments": [
         "ability:activated",
@@ -2241,7 +2203,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].body.instructions[{number}].operation.destination [engine:exile until a duration]",
       "semantic_fragments": [
@@ -2274,7 +2236,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].ability.changes[{number}].grantability.body.instructions[{number}].operation [engine:connive of a permanent without a last known controller here]",
       "semantic_fragments": [
@@ -2302,7 +2264,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:distributing copied counters of each kind]",
       "semantic_fragments": [
@@ -2330,7 +2292,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:a permanent rule for a counted window]",
       "semantic_fragments": [
@@ -2358,7 +2320,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a choice between these payments]",
       "semantic_fragments": [
@@ -2386,7 +2348,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::tokens at abilities[{number}].event [engine:no replacement of token creation]",
       "semantic_fragments": [
@@ -2414,7 +2376,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::gainabilitiesof at abilities[{number}].changes[{number}] [engine:keywords that another object decides]",
       "semantic_fragments": [
@@ -2437,7 +2399,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::optional at abilities[{number}].body.instructions[{number}] [engine:no optional entry change but a plain copy]",
       "semantic_fragments": [
@@ -2460,7 +2422,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].body.instructions[{number}].operation.destination [engine:counters on a moved set in exile]",
       "semantic_fragments": [
@@ -2492,7 +2454,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::exiledby at abilities[{number}].changes[{number}].filter [engine:record of who exiled a card]",
       "semantic_fragments": [
@@ -2520,7 +2482,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].affected.objects [engine:contribution to a referenced object]",
       "semantic_fragments": [
@@ -2555,7 +2517,6 @@
         "cost at abilities[{number}] [engine:a cost part that restricts its mana source]",
         "expr::countobjects at abilities[{number}].ability.body.instructions[{number}].operation [engine:computed connive count]",
         "expr::eventhistory at abilities[{number}].body.instructions[{number}].condition.filter.left [engine:record of this event]",
-        "expr::manaspent at abilities[{number}].body.instructions[{number}].condition.left [engine:mana spent to activate an ability]",
         "instruction::optional at abilities[{number}].body.instructions[{number}] [engine:no optional entry change but a plain copy]",
         "objectref::source at abilities[{number}].ability.changes[{number}].grantability.body.instructions[{number}].operation [engine:connive of a permanent without a last known controller here]",
         "objectset::one at abilities[{number}].affected.objects [engine:contribution to a referenced object]",
@@ -2566,9 +2527,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 11,
-      "complete_unlock_count": 11,
-      "score": 12113,
+      "blocked_count": 10,
+      "complete_unlock_count": 10,
+      "score": 11012,
       "blocked_cards": [
         {
           "name": "Exotic Pets",
@@ -2588,11 +2549,6 @@
         {
           "name": "Luxior, Giada's Gift",
           "oracle_id": "2f9263d7-916f-4535-95d2-888ab73cf339",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Paragon of Modernity",
-          "oracle_id": "c1c62704-1f20-48cf-8588-47e7fca85f7b",
           "remaining_blocker_count": 0
         },
         {
@@ -2642,10 +2598,6 @@
         {
           "name": "Luxior, Giada's Gift",
           "oracle_id": "2f9263d7-916f-4535-95d2-888ab73cf339"
-        },
-        {
-          "name": "Paragon of Modernity",
-          "oracle_id": "c1c62704-1f20-48cf-8588-47e7fca85f7b"
         },
         {
           "name": "Raffine, Scheming Seer",

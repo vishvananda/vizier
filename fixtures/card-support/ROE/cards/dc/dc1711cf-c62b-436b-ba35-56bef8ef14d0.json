@@ -1,15 +1,16 @@
 {
+  "schema": 2,
+  "name": "Baneful Omen",
+  "oracle_id": "dc1711cf-c62b-436b-ba35-56bef8ef14d0",
   "collector_numbers": [
     "96"
   ],
+  "import_status": "compiled",
+  "verification_status": "verified",
   "foundation_cases": [
     "foundation.library_steps.combat_damage_gains_life",
     "foundation.turn.upkeep_life_loss_one"
   ],
-  "import_status": "compiled",
-  "name": "Baneful Omen",
-  "oracle_id": "dc1711cf-c62b-436b-ba35-56bef8ef14d0",
-  "schema": 2,
   "set_cases": [
     "set.ROE.baneful-omen-controller-not-owner",
     "set.ROE.baneful-omen-decline",
@@ -20,6 +21,5 @@
     "set.ROE.baneful-omen-reveal-four",
     "set.ROE.baneful-omen-reveal-land",
     "set.ROE.baneful-omen-reveal-two"
-  ],
-  "verification_status": "verified"
+  ]
 }

@@ -1647,6 +1647,33 @@
         "Aetherborn Marauder moves only +1/+1 counters from among other permanents its controller controls (oracle_node/operation/move_counters.rs).",
         "MoveChosenCounters offers every kind on each donor. Filtering the donors alone still offers other kinds on a permanent with mixed counters. The sixth operand restricts the shared allocation procedure and its resumed choice."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "RemoveChosenCountersOfKind",
+      "operation": "Choose and remove counters of one kind from a bounded set of permanents, retaining the number actually removed (rules 122.1 and 608.2d).",
+      "consumers": [
+        "Galloping Lizrog counts the +1/+1 counters actually removed from creatures its controller controls and uses that count twice.",
+        "RemoveChosenCounters permits choices of other kinds on mixed donors. The kind operand limits the shared choice and removal procedure before the player answers."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "ActivationManaColorsSpent",
+      "operation": "Count the distinct colors of mana spent to activate the resolving ability (rules 106.1a and 602.2b).",
+      "consumers": [
+        "Paragon of Modernity tests the colors spent on this activation when it resolves.",
+        "A spell payment query reads the spell. Multiple abilities of the same source can be on the stack with different payments, so the answer must come from the resolving activation."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "DistinctManaCosts",
+      "operation": "Count distinct mana costs among objects with a mana cost in a bounded set (rules 107.4 and 202.1).",
+      "consumers": [
+        "Embodiment of Agonies counts distinct mana costs among the nonland cards in its controller’s graveyard as it enters.",
+        "Mana value and color can agree for different mana costs. A zero cost also differs from an absent cost. The set aggregate compares the symbols in each cost."
+      ]
     }
   ]
 }

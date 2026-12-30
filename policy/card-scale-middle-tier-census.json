@@ -759,7 +759,7 @@
       "oracle_id": "4f60c0f4-b3c3-503c-9777-437d4fc5a000"
     }
   ],
-  "card_count": 30713,
+  "card_count": 30717,
   "cards": [
     {
       "ability_ast": [
@@ -70927,6 +70927,17 @@
       "effect_spec": [],
       "name": "Damning Verdict",
       "oracle_id": "355ed7ef-bfa6-4538-99fb-a2d203eb7005"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "RemoveChosenCountersOfKind"
+      ],
+      "effect_spec": [],
+      "name": "Galloping Lizrog",
+      "oracle_id": "3561cd52-961f-4098-9287-58ee43970f0f"
     },
     {
       "ability_ast": [
@@ -210431,6 +210442,17 @@
     },
     {
       "ability_ast": [
+        "StaticEffects"
+      ],
+      "action_kind": [
+        "PutEntryCounters"
+      ],
+      "effect_spec": [],
+      "name": "Embodiment of Agonies",
+      "oracle_id": "9d6686a0-1648-42f6-a606-16d2a84138a7"
+    },
+    {
+      "ability_ast": [
         "SpellEffects"
       ],
       "action_kind": [
@@ -258126,6 +258148,17 @@
     },
     {
       "ability_ast": [
+        "ActivatedEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect"
+      ],
+      "effect_spec": [],
+      "name": "Paragon of Modernity",
+      "oracle_id": "c1c62704-1f20-48cf-8588-47e7fca85f7b"
+    },
+    {
+      "ability_ast": [
         "StaticEffects",
         "TriggeredEffects"
       ],
@@ -294150,6 +294183,15 @@
       "effect_spec": [],
       "name": "Surge Conductor",
       "oracle_id": "dc11d9dc-7d18-45dc-955b-d0ba71fc0db8"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Baneful Omen",
+      "oracle_id": "dc1711cf-c62b-436b-ba35-56bef8ef14d0"
     },
     {
       "ability_ast": [
@@ -342837,6 +342879,6 @@
       "oracle_id": "ffff90c3-63c4-4dee-a21d-6b2b113f4f80"
     }
   ],
-  "input_fingerprint": "f6683186cccbc3631c50ca900ca34e496786d4c744ef4cb26dba9dc143c72658",
+  "input_fingerprint": "a1cee3661ce2ba2837918eeb94eec805acd17439969aefe3bffc504450724ad1",
   "schema_version": 2
 }
