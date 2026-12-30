@@ -13,6 +13,18 @@ pub(super) fn render(
     selector: &StaticSelectorDefinition,
     operations: &[StaticOperation],
 ) -> Result<Option<Vec<RulesTextToken>>, RulesTextErrorKind> {
+    if operations == [StaticOperation::LethalDamageUsesPower] {
+        let (subject, singular) = static_subject(catalog, Some(selector), false)?;
+        let mut output = TokenBuilder::default();
+        output.text("Lethal damage dealt to ");
+        output.extend(subject);
+        output.text(if singular {
+            " is determined by its power rather than its toughness."
+        } else {
+            " is determined by their power rather than their toughness."
+        });
+        return Ok(Some(output.finish()));
+    }
     if operations == [StaticOperation::CanBlockAnyNumber] {
         let mut output = TokenBuilder::default();
         output.extend(static_subject(catalog, Some(selector), true)?.0);

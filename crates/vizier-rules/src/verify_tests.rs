@@ -1739,3 +1739,50 @@ fn block_capacity_per_equipment_has_no_operands_and_refuses_unknown_tags() {
         VerificationErrorKind::RestrictionProgramKindMismatch,
     );
 }
+
+#[test]
+fn lethal_damage_uses_power_has_no_operands_and_refuses_unknown_tags() {
+    let kind = RestrictionKind::LethalDamageUsesPower;
+    assert_eq!(kind.tag(), 234);
+    assert_eq!(RestrictionKind::from_tag(234), Some(kind));
+    assert_eq!(RestrictionKind::from_tag(255), None);
+    assert!(kind.inputs().is_empty());
+
+    let input = Register::new(0, ValueType::Int);
+    let mut program = Program {
+        version: IR_VERSION,
+        continuation_version: CONTINUATION_VERSION,
+        kind: ProgramKind::ContinuousContribution,
+        parameters: vec![],
+        captures: vec![],
+        required_capabilities: BTreeSet::new(),
+        operations: vec![
+            Operation::EmitRestriction {
+                kind,
+                inputs: vec![],
+            },
+            Operation::Return,
+        ],
+    };
+    let registry = NativeRegistry::default();
+    assert!(verify(&program, &registry).is_ok());
+    program.parameters.push(input);
+    program.operations[0] = Operation::EmitRestriction {
+        kind,
+        inputs: vec![input],
+    };
+    assert_eq!(
+        verify(&program, &registry).unwrap_err().kind,
+        VerificationErrorKind::ArityMismatch
+    );
+    program.parameters.clear();
+    program.kind = ProgramKind::Resolution;
+    program.operations[0] = Operation::EmitRestriction {
+        kind,
+        inputs: vec![],
+    };
+    assert_eq!(
+        verify(&program, &registry).unwrap_err().kind,
+        VerificationErrorKind::RestrictionProgramKindMismatch
+    );
+}

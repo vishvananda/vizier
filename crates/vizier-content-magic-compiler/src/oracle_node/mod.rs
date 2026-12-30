@@ -1480,6 +1480,8 @@ mod event_history_tests;
 #[cfg(test)]
 mod facts_tests;
 #[cfg(test)]
+mod lethal_power_tests;
+#[cfg(test)]
 #[path = "limits_tests.rs"]
 mod limits_tests;
 #[cfg(test)]

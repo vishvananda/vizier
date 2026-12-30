@@ -141,6 +141,13 @@ pub(super) fn decode(
                 1,
             )))
         }
+        [
+            Operation::EmitRestriction {
+                kind: RestrictionKind::LethalDamageUsesPower,
+                inputs,
+            },
+            ..,
+        ] if inputs.is_empty() => Ok(Some((StaticOperation::LethalDamageUsesPower, 1))),
         [Operation::EmitRestriction { kind, inputs }, ..]
             if inputs.is_empty() && *kind == RestrictionKind::AssignCombatDamageUsingToughness =>
         {
@@ -322,6 +329,22 @@ pub(super) fn decode(
 pub(super) mod tests {
     use super::*;
     use vizier_rules::Register;
+
+    #[test]
+    fn lethal_damage_uses_power_decodes_only_without_operands() {
+        let operation = |inputs| Operation::EmitRestriction {
+            kind: RestrictionKind::LethalDamageUsesPower,
+            inputs,
+        };
+        assert_eq!(
+            decode(&[operation(vec![])]),
+            Ok(Some((StaticOperation::LethalDamageUsesPower, 1)))
+        );
+        assert!(
+            decode(&[operation(vec![Register::new(0, ValueType::Int)])])
+                .map_or(true, |decoded| decoded.is_none())
+        );
+    }
 
     #[test]
     fn selected_max_one_blocker_decodes_only_without_operands() {

@@ -27,6 +27,19 @@ impl RulesQuery<'_> {
         .map_err(|_| EngineFault::Characteristics)
     }
 
+    /// The current characteristic used to determine lethal damage for this object.
+    pub(in crate::game) fn lethal_damage_threshold(
+        &self,
+        object: ObjectId,
+        power: Option<vizier_core::CheckedI64>,
+        toughness: Option<vizier_core::CheckedI64>,
+    ) -> Result<Option<vizier_core::CheckedI64>, EngineFault> {
+        let uses_power = self
+            .contributed_restrictions(object)?
+            .contains(&StaticRestriction::LethalDamageUsesPower);
+        Ok(lethal_threshold(uses_power, power, toughness))
+    }
+
     pub(in crate::game) fn attach_only_to_rules(
         &self,
         object: ObjectId,
@@ -523,5 +536,28 @@ impl RulesQuery<'_> {
             checked,
         )
         .map_err(|_| EngineFault::Proposal)
+    }
+}
+
+fn lethal_threshold(
+    uses_power: bool,
+    power: Option<vizier_core::CheckedI64>,
+    toughness: Option<vizier_core::CheckedI64>,
+) -> Option<vizier_core::CheckedI64> {
+    if uses_power { power } else { toughness }
+}
+
+#[cfg(test)]
+mod lethal_threshold_tests {
+    use super::lethal_threshold;
+    use vizier_core::CheckedI64;
+
+    #[test]
+    fn selected_characteristic_is_not_clamped_or_fabricated() {
+        let power = Some(CheckedI64::new(-1));
+        let toughness = Some(CheckedI64::new(4));
+        assert_eq!(lethal_threshold(true, power, toughness), power);
+        assert_eq!(lethal_threshold(false, power, toughness), toughness);
+        assert_eq!(lethal_threshold(true, None, toughness), None);
     }
 }

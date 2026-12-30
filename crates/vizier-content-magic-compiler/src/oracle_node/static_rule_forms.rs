@@ -22,6 +22,53 @@ pub(super) fn form(
     changes: &[ir::Change],
     host: Option<PermanentType>,
 ) -> Option<Lowered<super::super::NodeAbility>> {
+    // This rule changes lethal-damage evaluation for the selected creatures.
+    // The ordinary selector remains live and includes the source itself.
+    if matches!(kind, ir::StaticKind::Ordinary)
+        && matches!(
+            changes,
+            [ir::Change::Rule(ir::RuleChange::Unique(
+                ir::UniqueObjectRule::LethalDamageUsesPower
+            ))]
+        )
+    {
+        let exact = matches!(affected,
+            ir::EffectSubjects::Objects(ir::ObjectSet::Zone {
+                scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+                kind: ir::ObjectKind::Permanent,
+                filter: ir::ObjectFilter::AllOf(parts),
+            }) if parts.len() == 2
+                && parts.iter().any(|part| matches!(part, ir::ObjectFilter::CardType(CardType::Creature)))
+                && parts.iter().any(|part| matches!(part, ir::ObjectFilter::ControlledBy(
+                    ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+                )))
+        );
+        if !exact {
+            return Some(Err(lowering.refuse(
+                "EffectSubjects",
+                affected,
+                NodeCapability::Slot("lethal damage subject"),
+            )));
+        }
+        return Some(
+            lower_affected(lowering, affected, host, changes).and_then(|subject| {
+                let Affected::Selector(selector) = subject else {
+                    return Err(lowering.refuse(
+                        "EffectSubjects",
+                        affected,
+                        NodeCapability::Slot("lethal damage subject"),
+                    ));
+                };
+                let program = crate::compiler_effects::constant_restriction_program(
+                    Vec::new(),
+                    RestrictionKind::LethalDamageUsesPower,
+                );
+                let node = selected_contribution(*selector, program, Vec::new(), false);
+                super::selection::admit(lowering, ("EffectSubjects", affected), &node)?;
+                Ok(super::super::NodeAbility::Static(node))
+            }),
+        );
+    }
     // The source remains on the battlefield; the restriction describes
     // spells on the stack controlled by that source's controller.
     if matches!(kind, ir::StaticKind::Ordinary)

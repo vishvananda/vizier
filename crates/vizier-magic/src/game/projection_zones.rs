@@ -587,6 +587,7 @@ impl MagicEngine {
                 | StaticRestriction::AttackingPlayerChoosesBlocks
                 | StaticRestriction::DefenderAssignsAttackersDamage
                 | StaticRestriction::AssignCombatDamageUsingToughness
+                | StaticRestriction::LethalDamageUsesPower
                 | StaticRestriction::CantBeBlockedByLowerPower
                 | StaticRestriction::CantBeBlockedByBlockerPowerAtMost { .. }
                 | StaticRestriction::GraveyardExile(_)
@@ -924,6 +925,7 @@ impl<'a> crate::game::query::RulesQuery<'a> {
                 | StaticRestriction::DefenderAssignsAttackersDamage
                 | StaticRestriction::PlayersTopCardsRevealed
                 | StaticRestriction::AssignCombatDamageUsingToughness
+                | StaticRestriction::LethalDamageUsesPower
                 | StaticRestriction::CantBeBlockedByLowerPower
                 | StaticRestriction::CantBeBlockedByBlockerPowerAtMost { .. }
                 | StaticRestriction::GraveyardExile(_)

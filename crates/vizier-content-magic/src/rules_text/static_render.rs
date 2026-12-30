@@ -1427,6 +1427,9 @@ fn render_restriction(
             " attacks each combat if able.",
         )),
         StaticRestriction::AssignCombatDamageUsingToughness => damage_selector_error(),
+        StaticRestriction::LethalDamageUsesPower => Err(RulesTextErrorKind::InvalidProgramShape(
+            "lethal damage rule requires a selected permanent",
+        )),
         StaticRestriction::ProtectionFromArtifacts => Ok(vec![
             RulesTextToken::Text("Protection from ".to_owned()),
             RulesTextToken::Text("artifacts".to_owned()),
@@ -1800,6 +1803,7 @@ fn render_evasion_restriction(
         | StaticRestriction::CantActivateAbilities
         | StaticRestriction::AttacksEachCombatIfAble
         | StaticRestriction::AssignCombatDamageUsingToughness
+        | StaticRestriction::LethalDamageUsesPower
         | StaticRestriction::ProtectionFromArtifacts | StaticRestriction::ProtectionFromInstants => unreachable!("leading restrictions render before evasion dispatch"),
     }
 }

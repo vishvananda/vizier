@@ -166,6 +166,8 @@ tagged_kinds! {
         /// As above, for the creatures of the opponents alone.
         ControllerIgnoresOpponentsCreatureHexproof = 184,
         CantBeBlockedByLowerPower = 122,
+        /// Lethal damage to the selected creature is measured against its power.
+        LethalDamageUsesPower = 234,
         MustBeBlockedIfAble = 124,
         SelfSpellCostReductionIfTargetsTappedCreature = 125,
         MayAssignCombatDamageAsUnblocked = 126,
@@ -546,6 +548,7 @@ impl RestrictionKind {
             | Self::DefenderAssignsAttackersDamage
             | Self::AttacksEachCombatIfAble
             | Self::AssignCombatDamageUsingToughness
+            | Self::LethalDamageUsesPower
             | Self::AttacksAttachedControllerEachCombatIfAble
             | Self::CantBeBlocked
             | Self::CantBeBlockedByLowerPower

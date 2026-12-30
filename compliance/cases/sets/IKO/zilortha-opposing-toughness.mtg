@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.IKO.zilortha-opposing-toughness";
+case = "An opposing six power creature still dies to three damage against one toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Zilortha, Strength Incarnate"];
+covers = ["704.5g", "120.3e", "120.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 3 };
+  mana B = { red: 3, black: 1 };
+  card oracle "2dba8d8d-891e-482e-8014-879f701d0619" as $zil { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $spell { owner = B; zone = hand; }
+  card oracle "7485cf25-eb41-4397-be13-7f0b8c10c70a" as $ally { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+}
+
+actions {
+  A cast $zil;
+  A pass priority;
+  B cast $spell targeting $ally;
+}

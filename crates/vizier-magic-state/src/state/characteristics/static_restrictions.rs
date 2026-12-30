@@ -340,6 +340,9 @@ pub fn combat_participation_restrictions_for_player(
                 Some(vizier_content_magic::StaticRestriction::AttacksEachCombatIfAble)
             }
             StaticOperation::AssignCombatDamageUsingToughness => Some(vizier_content_magic::StaticRestriction::AssignCombatDamageUsingToughness),
+            StaticOperation::LethalDamageUsesPower => Some(
+                vizier_content_magic::StaticRestriction::LethalDamageUsesPower,
+            ),
             StaticOperation::CantAttack => Some(vizier_content_magic::StaticRestriction::CantAttack),
             StaticOperation::CantBlock => Some(vizier_content_magic::StaticRestriction::CantBlock),
             StaticOperation::CantBeBlockedByDescribed {

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.IKO.zilortha-source-leaves-marked-damage";
+case = "A creature with marked damage dies when Zilortha leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Zilortha, Strength Incarnate", "state-based-actions", "lethal-damage"];
+covers = ["704.5g", "120.6", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = { black: 1, colorless: 1 };
+  card oracle "2dba8d8d-891e-482e-8014-879f701d0619" as $zil { owner = A; controller = A; zone = battlefield; }
+  card oracle "7485cf25-eb41-4397-be13-7f0b8c10c70a" as $ball { owner = A; controller = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $first { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = A; zone = hand; }
+  card oracle "59e7f2ae-4535-4191-98be-3e65b6b2befa" as $removal { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $first targeting $ball;
+  A cast $second targeting $ball hold;
+  A pass priority;
+  B cast $removal targeting $zil;
+}

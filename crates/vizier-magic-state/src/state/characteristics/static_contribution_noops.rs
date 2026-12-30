@@ -36,6 +36,7 @@ pub(super) fn is_non_characteristic(operation: &StaticOperation) -> bool {
             | StaticOperation::BlocksEachCombatIfAble
             | StaticOperation::AssignCombatDamageUsingToughness
             | StaticOperation::AttacksAttachedControllerEachCombatIfAble
+            | StaticOperation::LethalDamageUsesPower
             | StaticOperation::CantBlock
             | StaticOperation::CantBeBlockedByMoreThanOne
             | StaticOperation::CantBeBlockedExceptByThreeOrMore
@@ -183,4 +184,16 @@ pub(super) fn is_captured_or_entry(operation: &StaticOperation) -> bool {
             | StaticOperation::SetCapturedBasePowerToughnessToManaValue { .. }
             | StaticOperation::CanAttackAsThoughNoDefenderForTarget { .. }
     )
+}
+
+#[cfg(test)]
+mod lethal_damage_tests {
+    use super::*;
+
+    #[test]
+    fn lethal_damage_rule_is_not_a_characteristic_mutation() {
+        assert!(is_non_characteristic(
+            &StaticOperation::LethalDamageUsesPower
+        ));
+    }
 }

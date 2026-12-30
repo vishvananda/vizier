@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.IKO.zilortha-trample-threshold";
+case = "Trample assigns four after three marked damage against the blockers seven power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Zilortha, Strength Incarnate"];
+covers = ["704.5g", "120.3e", "510.1c", "702.19b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana B = { red: 1 };
+  card oracle "2dba8d8d-891e-482e-8014-879f701d0619" as $zil { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "08c7db90-c0cf-4482-b7ee-bb033e5996d2" as $dino { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bolt targeting $zil;
+  B attack [$dino] at A hold;
+  B pass priority; A pass priority;
+  A block [$zil -> $dino];
+  B pass priority; A pass priority;
+  B assign combat_damage from $dino = [$zil: 4, A: 2];
+}

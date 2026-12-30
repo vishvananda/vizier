@@ -375,6 +375,7 @@ fn restriction_place(
         | R::SnowLandwalkSubtype { .. }
         | R::LandwalkDoesNotApply => Err("guarded evasion restriction"),
         R::AssignCombatDamageUsingToughness
+        | R::LethalDamageUsesPower
         | R::MayAssignCombatDamageAsUnblocked
         | R::RedirectUnblockedCombatDamageToSource
         | R::AttackingPlayerChoosesBlocks

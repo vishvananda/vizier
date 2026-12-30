@@ -83,6 +83,7 @@ pub(super) fn is_selected_permanent_operation(operation: &StaticOperation) -> bo
             | StaticOperation::CantAttackSourceControllerUnlessPaid { .. }
             | StaticOperation::CantBlockSourceControllerUnlessPaid { .. }
             | StaticOperation::AssignCombatDamageUsingToughness
+            | StaticOperation::LethalDamageUsesPower
             | StaticOperation::CantBlock
             | StaticOperation::CantBeBlockedByMoreThanOne
             | StaticOperation::CantBeBlockedByGreaterPower

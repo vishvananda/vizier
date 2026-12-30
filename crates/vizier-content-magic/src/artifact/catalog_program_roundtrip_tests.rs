@@ -65,6 +65,10 @@ pub(super) fn typed_restriction_program_round_trips() {
                 inputs: vec![actual],
             },
             Operation::EmitRestriction {
+                kind: RestrictionKind::LethalDamageUsesPower,
+                inputs: Vec::new(),
+            },
+            Operation::EmitRestriction {
                 kind: RestrictionKind::RedirectUnblockedCombatDamageToSource,
                 inputs: Vec::new(),
             },

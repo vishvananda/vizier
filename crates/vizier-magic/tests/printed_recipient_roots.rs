@@ -305,3 +305,6 @@ mod venerated_teacher;
 
 #[path = "printed_recipient_roots/subdue.rs"]
 mod subdue;
+
+#[path = "printed_recipient_roots/zilortha.rs"]
+mod zilortha;

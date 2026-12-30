@@ -127,8 +127,11 @@ fn excess(
                     })
             },
         );
+        let threshold = query
+            .lethal_damage_threshold(object, characteristics.power, Some(toughness))?
+            .ok_or(EngineFault::Characteristics)?;
         let mut lethal = if permanent.damage.deathtouch_sources.is_empty() {
-            toughness
+            threshold
                 .get()
                 .saturating_sub(permanent.damage.marked.get())
                 .max(0)

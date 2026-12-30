@@ -466,6 +466,8 @@ pub enum StaticOperation {
     BlocksEachCombatIfAble,
     CantAttackSourceController,
     AssignCombatDamageUsingToughness,
+    /// Lethal damage to the selected creature is measured against its power.
+    LethalDamageUsesPower,
     AttacksAttachedControllerEachCombatIfAble,
     CantBlock,
     CantBeBlockedByMoreThanOne,

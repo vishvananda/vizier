@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.IKO.zilortha-zero-power-undamaged";
+case = "An undamaged zero-power creature survives while Zilortha is on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Zilortha, Strength Incarnate", "state-based-actions", "lethal-damage"];
+covers = ["704.5g", "120.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  card oracle "2dba8d8d-891e-482e-8014-879f701d0619" as $zil { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $zero { owner = A; controller = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting B;
+}

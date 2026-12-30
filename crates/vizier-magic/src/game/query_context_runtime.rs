@@ -2489,7 +2489,10 @@ impl RuntimeQueries for RulesQuery<'_> {
             return None;
         };
         let characteristics = self.current_characteristics_shared(object).ok()?;
-        let Some(toughness) = characteristics.toughness else {
+        let Some(threshold) = self
+            .lethal_damage_threshold(object, characteristics.power, characteristics.toughness)
+            .ok()?
+        else {
             return Some(i64::MAX);
         };
         let crate::state::ObjectRole::Permanent(permanent) =
@@ -2497,7 +2500,7 @@ impl RuntimeQueries for RulesQuery<'_> {
         else {
             return None;
         };
-        let remaining = toughness
+        let remaining = threshold
             .get()
             .saturating_sub(permanent.damage.marked.get())
             .max(0);

@@ -390,7 +390,13 @@ pub(super) fn mutations_with_choices(
             continue;
         };
         if toughness.get() > 0 {
-            let destroyed_by_damage = permanent.damage.marked >= toughness
+            let threshold = queries.query(state).lethal_damage_threshold(
+                *object,
+                characteristics.power,
+                characteristics.toughness,
+            )?;
+            let destroyed_by_damage = (permanent.damage.marked > CheckedI64::ZERO
+                && threshold.is_some_and(|threshold| permanent.damage.marked >= threshold))
                 || !permanent.damage.deathtouch_sources.is_empty();
             if !destroyed_by_damage {
                 continue;

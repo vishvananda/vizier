@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.IKO.zilortha-zero-toughness";
+case = "A creature with zero or less toughness still dies even when its power remains positive";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Zilortha, Strength Incarnate"];
+covers = ["704.5f", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 3 };
+  mana B = { red: 3, black: 1 };
+  card oracle "2dba8d8d-891e-482e-8014-879f701d0619" as $zil { owner = A; zone = hand; }
+  card oracle "77eafe49-b9c5-461d-89c5-cec217dd2974" as $spell { owner = B; zone = hand; }
+  card oracle "7485cf25-eb41-4397-be13-7f0b8c10c70a" as $ally { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+}
+
+actions {
+  A cast $zil;
+  A pass priority;
+  B cast $spell targeting $ally;
+}

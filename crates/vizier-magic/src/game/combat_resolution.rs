@@ -809,10 +809,12 @@ impl MagicEngine {
         &self,
         object: ObjectId,
     ) -> Result<CheckedI64, EngineFault> {
-        let toughness = self
+        let characteristics = self
             .current_characteristics_shared(object)
-            .map_err(|_| EngineFault::CombatToughness)?
-            .toughness
+            .map_err(|_| EngineFault::CombatToughness)?;
+        let threshold = self
+            .rules_query()
+            .lethal_damage_threshold(object, characteristics.power, characteristics.toughness)?
             .ok_or(EngineFault::CombatToughness)?;
         let ObjectRole::Permanent(permanent) = &self
             .state
@@ -823,7 +825,7 @@ impl MagicEngine {
         else {
             return Err(EngineFault::CombatBlocker);
         };
-        toughness
+        threshold
             .checked_sub(permanent.damage.marked)
             .map(nonnegative)
             .map_err(|_| EngineFault::CombatDamageStep)
@@ -1137,6 +1139,7 @@ impl MagicEngine {
                 | StaticRestriction::CantBlockAttackerPowerAtLeastUnlessPaid { .. }
                 | StaticRestriction::AttacksEachCombatIfAble
                 | StaticRestriction::AssignCombatDamageUsingToughness
+                | StaticRestriction::LethalDamageUsesPower
                 | StaticRestriction::CantBeBlocked
                 | StaticRestriction::CantBeBlockedUnlessAttackingOwnerOrOwnersPermanent
                 | StaticRestriction::CantBeBlockedByWalls

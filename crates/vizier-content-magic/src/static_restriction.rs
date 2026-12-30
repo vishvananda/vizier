@@ -401,6 +401,8 @@ pub enum StaticRestriction {
     CantActivateAbilities,
     AttacksEachCombatIfAble,
     AssignCombatDamageUsingToughness,
+    /// Lethal damage to this creature is measured against its power.
+    LethalDamageUsesPower,
     CantBeBlocked,
     CantBeBlockedUnlessAttackingOwnerOrOwnersPermanent,
     MayAssignCombatDamageAsUnblocked,
@@ -1886,6 +1888,7 @@ fn decode_empty_restriction(operations: &[Operation]) -> Option<StaticRestrictio
         RestrictionKind::AssignCombatDamageUsingToughness => {
             Some(StaticRestriction::AssignCombatDamageUsingToughness)
         }
+        RestrictionKind::LethalDamageUsesPower => Some(StaticRestriction::LethalDamageUsesPower),
         RestrictionKind::CantBeBlockedExceptByThreeOrMore => {
             Some(StaticRestriction::CantBeBlockedExceptByThreeOrMore)
         }
@@ -2168,3 +2171,28 @@ use values::{basic_land_type, decode_mana_color, decode_mana_colors};
 #[cfg(test)]
 #[path = "static_restriction_block_capacity_tests.rs"]
 mod block_capacity_per_equipment_tests;
+
+#[cfg(test)]
+mod lethal_damage_uses_power_tests {
+    use super::*;
+    use vizier_rules::{Register, ValueType};
+
+    #[test]
+    fn empty_restriction_accepts_only_the_unit_shape() {
+        let make = |inputs| Operation::EmitRestriction {
+            kind: RestrictionKind::LethalDamageUsesPower,
+            inputs,
+        };
+        assert_eq!(
+            decode_empty_restriction(&[make(vec![]), Operation::Return]),
+            Some(StaticRestriction::LethalDamageUsesPower)
+        );
+        assert_eq!(
+            decode_empty_restriction(&[
+                make(vec![Register::new(0, ValueType::Int)]),
+                Operation::Return,
+            ]),
+            None
+        );
+    }
+}

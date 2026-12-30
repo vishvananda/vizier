@@ -2441,3 +2441,29 @@ fn graveyard_name_reduction_refuses_missing_or_extra_operands() {
         );
     }
 }
+
+#[test]
+fn zilortha_printed_lethal_damage_rule_compiles_as_selected_restriction() {
+    use crate::oracle_node::CompilePath;
+    use vizier_content_magic::{StaticRestriction, decode_static_restriction};
+    let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+        "oracle_id":"2dba8d8d-891e-482e-8014-879f701d0619",
+        "name":"Zilortha, Strength Incarnate", "layout":"normal",
+        "mana_cost":"{3}{R}{G}", "type_line":"Legendary Creature — Dinosaur",
+        "colors":["R","G"], "power":"7", "toughness":"3",
+        "keywords":["Trample"],
+        "oracle_text":"Trample\nLethal damage dealt to creatures you control is determined by their power rather than their toughness."
+    })).unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let (path, result) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(path, CompilePath::Node, "{result:?}");
+    let card = result.unwrap();
+    assert!(card.abilities.iter().any(|ability| matches!(
+        decode_static_restriction(&ability.program),
+        Ok(StaticRestriction::LethalDamageUsesPower)
+    )));
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+}

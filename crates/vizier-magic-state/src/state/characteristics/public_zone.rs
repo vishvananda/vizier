@@ -270,6 +270,7 @@ fn perform(
         }
         // The public facts settle no other change.
         StaticOperation::Riot
+        | StaticOperation::LethalDamageUsesPower
         | StaticOperation::Tribute { .. }
         | StaticOperation::Bloodthirst { .. }
         | StaticOperation::PlayersCantCastSpells
