@@ -848,7 +848,22 @@ fn offer(
     refused: Branch<'_>,
 ) -> Lowered<()> {
     let player = players::lower_player(lowering, scope, pair.player)?;
-    let recorded = paid::named_by(outcomes(pair).0, pair.receipt);
+    let recorded_object = paid::recorded_by(outcomes(pair).0, pair.receipt);
+    if recorded_object
+        && (!pair.optional
+            || !matches!(pair.cost.parts.as_slice(),
+            [ir::CostPart::Move { selections, destination: ir::MovementDestination::OwnersHand(arrival) }]
+                if matches!(selections.as_slice(), [ir::CostObjectSelection {
+                    choose: Some(ir::Count::Exactly(ir::Expr::Constant(1))), ..
+                }]) && arrival.counters.is_empty() && arrival.states.is_empty()))
+    {
+        return Err(lowering.refuse(
+            "Cost",
+            pair.cost,
+            NodeCapability::Engine("one-object recorded move payment"),
+        ));
+    }
+    let recorded = recorded_object || paid::named_by(outcomes(pair).0, pair.receipt);
     let prepared = costs
         .iter()
         .map(|cost| prepare(lowering, scope, Payer::of(player, pair), cost))
@@ -926,7 +941,13 @@ fn offer(
                     carry_out(lowering, scope, player, (pair.receipt, ordinal), &reveal)?;
                     revealed_top = Some(selection);
                 } else {
-                    carry_out(lowering, scope, player, (pair.receipt, ordinal), step)?;
+                    let outer_recorded = scope.recorded_payment;
+                    if recorded_object {
+                        scope.recorded_payment = Some(pair.receipt);
+                    }
+                    let carried = carry_out(lowering, scope, player, (pair.receipt, ordinal), step);
+                    scope.recorded_payment = outer_recorded;
+                    carried?;
                 }
             }
             let outer_removal = scope.removal;
@@ -938,7 +959,12 @@ fn offer(
                 });
             }
             let outer_top = std::mem::replace(&mut scope.paid_revealed_top, revealed_top);
+            let outer_recorded = scope.recorded_payment;
+            if recorded_object {
+                scope.recorded_payment = Some(pair.receipt);
+            }
             let lowered = performed(lowering, scope);
+            scope.recorded_payment = outer_recorded;
             scope.paid_revealed_top = outer_top;
             scope.removal = outer_removal;
             scope
@@ -2115,12 +2141,13 @@ fn act_on(
         .selections
         .insert(receipt, (chosen, count.unwrap_or(1)));
     let start = scope.emitter.current_block().len();
+    let mark = scope.emitter.mark();
     let lowered = lowering.field("cost", |lowering| {
         body::lower_program(
             lowering,
             scope,
             &ir::Program {
-                instructions: vec![instruction(operation)],
+                instructions: vec![instruction(operation.clone())],
             },
         )
     });
@@ -2132,6 +2159,44 @@ fn act_on(
     let Act::Move(destination) = act else {
         return Ok(same(paid::Facts::LastKnown));
     };
+    if scope.recorded_payment == Some(receipt) && part == Some(0) {
+        // Read the actual departures across the whole move, including its
+        // per-owner loop. The total is scoped to this instruction.
+        let previous = scope.performed.remove(&receipt);
+        let was_mover = scope.movers.remove(&receipt);
+        let was_unnamed = scope.unnamed.remove(&receipt);
+        crate::oracle_node::performed::note(scope, receipt, &operation, mark);
+        let departed = crate::oracle_node::performed::departed(scope, receipt, None);
+        scope.performed.remove(&receipt);
+        if let Some(previous) = previous {
+            scope.performed.insert(receipt, previous);
+        }
+        scope.movers.remove(&receipt);
+        if was_mover {
+            scope.movers.insert(receipt);
+        }
+        scope.unnamed.remove(&receipt);
+        if was_unnamed {
+            scope.unnamed.insert(receipt);
+        }
+        let departed = departed.ok_or_else(|| {
+            lowering.refuse(
+                "Cost",
+                &operation,
+                NodeCapability::Engine("departure receipt of the recorded payment"),
+            )
+        })?;
+        return Ok(Some(paid::Paid {
+            before: Ok(paid::Side {
+                set: departed,
+                facts: paid::Facts::LastKnown,
+            }),
+            after: Err("new cards of a paid move to hand"),
+            one,
+            exiled: false,
+            entered: false,
+        }));
+    }
     Ok(read.then(|| moved(scope, chosen, start, destination, one)))
 }
 

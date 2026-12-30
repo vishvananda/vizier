@@ -351,6 +351,8 @@ pub struct Scope {
     pub(super) moved_payment_count: Option<(u32, Option<Register>)>,
     /// What each part of an open resolution payment took.
     pub(super) paid: BTreeMap<(u32, u32), super::paid::Paid>,
+    /// The single move payment whose result is read in its paid branch.
+    pub(super) recorded_payment: Option<u32>,
     /// Counters removed by the active resolution payment.
     pub(super) removed_counter_count: Option<(u32, Option<Register>)>,
     /// The change of a counter removal that the current payment made, for

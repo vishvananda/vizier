@@ -112,3 +112,55 @@ fn a_payer_taps_or_moves_the_named_number_of_objects() {
         assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
     }
 }
+
+#[test]
+fn a_recorded_payment_reference_names_only_its_result_and_unqualified_object() {
+    use oracle_ir_grammar::model::ir;
+
+    let program = |id, by| -> ir::Program {
+        serde_json::from_value(serde_json::json!({
+            "instructions": [{"kind":"Effect", "args": {
+                "result": u32::MAX,
+                "operation": {"kind":"PutCounters", "args": {"placements": [{
+                    "amount": {"kind":"ObjectProperty", "args": {
+                        "object": {"kind":"Recorded", "args": {"result":id, "by":by}},
+                        "property":"Power", "information":"CurrentOrLastKnown"
+                    }},
+                    "kind":{"PowerToughness":[1,1]},
+                    "recipients":{"kind":"Objects", "args": {
+                        "kind":"One", "args":{"kind":"Source"}
+                    }},
+                    "selection":null
+                }]}}
+            }}]
+        }))
+        .unwrap()
+    };
+    let unqualified = program(7, serde_json::Value::Null);
+    assert!(super::paid::recorded_by(&unqualified, 7));
+    assert!(!super::paid::recorded_by(&unqualified, 8));
+    let qualified = program(7, serde_json::json!({"kind":"AbilityController"}));
+    assert!(!super::paid::recorded_by(&qualified, 7));
+}
+
+#[test]
+fn returned_payment_object_supplies_its_last_known_power() {
+    let text = "Vigilance\nAt the beginning of your end step, you may return another creature you control to its owner's hand, then put a number of +1/+1 counters equal to that creature's power on this creature.";
+    assert_eq!(
+        refusals("Creature — Ogre Citizen", text),
+        Vec::<String>::new()
+    );
+}
+
+#[test]
+fn a_missing_departure_receipt_cannot_supply_a_recorded_payment_object() {
+    use oracle_ir_grammar::model::ir;
+
+    let object = ir::ObjectRef::Recorded {
+        result: ir::ResultId(7),
+        by: None,
+    };
+    let mut lowering = super::Lowering::default();
+    let scope = super::Scope::default();
+    assert!(super::paid::recorded_one(&mut lowering, &scope, &object, 7).is_err());
+}

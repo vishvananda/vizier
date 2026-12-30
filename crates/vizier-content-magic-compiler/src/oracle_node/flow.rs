@@ -2205,7 +2205,7 @@ fn payment(
     // Only a payment that the program makes records what it took, so a
     // consequence that names those objects needs that owner.
     if (accepted_payment::guarded_top_mana(pair)
-        || super::paid::named_by(accepted_payment::outcomes(pair).0, pair.receipt))
+        || super::paid::uses_receipt(accepted_payment::outcomes(pair).0, pair.receipt))
         && let Some(result) = accepted_payment::lower(lowering, scope, pair)
     {
         return result;

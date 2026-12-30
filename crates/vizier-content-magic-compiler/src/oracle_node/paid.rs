@@ -101,6 +101,35 @@ pub(super) fn named_by(program: &ir::Program, payment: u32) -> bool {
     reads.found
 }
 
+/// Whether resolving this consequence needs the objects or the receipt of the payment.
+pub(super) fn uses_receipt(program: &ir::Program, payment: u32) -> bool {
+    named_by(program, payment) || recorded_by(program, payment)
+}
+
+/// Whether a consequence names the payment itself as one recorded object.
+pub(super) fn recorded_by(program: &ir::Program, payment: u32) -> bool {
+    let mut reads = RecordedReads {
+        payment,
+        found: false,
+    };
+    program.walk(&mut reads);
+    reads.found
+}
+
+struct RecordedReads {
+    payment: u32,
+    found: bool,
+}
+
+impl Visitor for RecordedReads {
+    fn object_ref(&mut self, object: &ir::ObjectRef) -> bool {
+        if let ir::ObjectRef::Recorded { result, by: None } = object {
+            self.found |= result.0 == self.payment;
+        }
+        !self.found
+    }
+}
+
 struct Reads {
     payment: u32,
     found: bool,
@@ -193,6 +222,35 @@ pub(super) fn members(
             selected,
         )
     }))
+}
+
+/// Read the actual departure of the single recorded move payment. A selected
+/// candidate or an unreported move is not a receipt of a departure.
+pub(super) fn recorded_one(
+    lowering: &mut Lowering,
+    scope: &Scope,
+    object: &ir::ObjectRef,
+    result: u32,
+) -> Lowered<Register> {
+    let departure = scope.paid.get(&(result, 0)).filter(|paid| paid.one);
+    match departure.map(|paid| paid.before) {
+        Some(Ok(Side {
+            set,
+            facts: Facts::LastKnown,
+        })) => Ok(set),
+        Some(
+            Ok(Side {
+                facts: Facts::Cards | Facts::Number,
+                ..
+            })
+            | Err(_),
+        )
+        | None => Err(lowering.refuse(
+            "ObjectRef",
+            object,
+            NodeCapability::Engine("departure receipt of the recorded payment"),
+        )),
+    }
 }
 
 /// The objects that an instruction acts on. A departed permanent is not

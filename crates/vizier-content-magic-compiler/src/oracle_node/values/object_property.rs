@@ -563,6 +563,9 @@ fn bind(
                     )
                 })
         }),
+        O::Recorded { result, by: None } if scope.recorded_payment == Some(result.0) => {
+            super::super::paid::recorded_one(lowering, scope, object, result.0)
+        }
         O::Recorded { .. } => referenced(lowering, scope, object).unwrap_or_else(|| {
             let gap = super::super::object_refs::gap_in(scope, object);
             Err(lowering.refuse("Expr", expr, gap))
