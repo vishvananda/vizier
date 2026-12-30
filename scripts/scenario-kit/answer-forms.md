@@ -1828,3 +1828,14 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **A chosen card type** (*Serra's Emissary*, *Arachne*): the word as a value, `= Kindred;`, `= Instant;`; for *Arachne* first the opponent, then `= "instant";`.
 - **A trigger of an emblem:** `A choose for $created_ability_1 choice 0 = B;`.
 - **A creature that costs 0 and starts a modal trigger** (*Memnite* with *Oltec Matterweaver*): the mode stands in the line of the cast, `choosing { mode_group 1 = [mode 1]; }`.
+- **A shock land** (*Watery Grave*): `choice 0 = 2;` pays 2 life, `= 1;` lets it enter tapped. **From the top of the library:** `A play $z9;`, then the same answer.
+- **Treasure Keeper, Plargg:** `A choose for $keeper choice 0 = $card;` names the revealed card that is cast. Put a card that does not qualify above it.
+- **A plotted card on a later turn** (*Kellan Joins Up*): `= true;`, `= $card;`, then `A attack [] at B;`, four pairs of passes and `A cast $card hold;` with the state line `upcoming = [A, B];`.
+- **Camouflage:** `A attack [$x] at B hold;`, `A cast $camouflage hold;`, four passes, then one line for each creature of the pile, `B choose for $camouflage choice 0 = $y;`, and `= [];` ends the pile. The mana comes from a land.
+- **The face of a two-part card that is cast while something resolves:** cascade, discover and *Amped Raptor* `= 70285001;` or `70285002`, hideaway, *Villainous Wealth* and a cast copy `= 264001;` or `264002`, rebound and suspend with a split card `= 1;` or `2`.
+- **A copied card that is cast** (*Renegade Bull*): the card, a pair of passes, `$created_copy_1` on the source, then the face on `$created_copy_1`.
+- **A wrong ability number can pass:** `A activate $x ability printed N targeting $y;` is accepted when ability N has no target. State a fact that only the right ability gives.
+- **Keyword counters and protection by number:** *Razor Barrier* and *Apostle's Blessing* 1 for artifacts, 2 to 6 for white, blue, black, red, green; a Siege with two names 1 or 2 in the printed order.
+- **The trigger of an emblem** is `$created_ability_1`; an ability that an emblem has is activated on `$created_emblem_1`.
+- **Energy Vortex:** `= B;` for the opponent, then in the upkeep of B `B payment activate $land; B payment commit;` or `B payment cancel;`.
+- **A cleanup discard with a discard trigger:** `A choose for $h0 choice 0 = [$h0];`, and after two of them `= ordered [1, 2];`.
