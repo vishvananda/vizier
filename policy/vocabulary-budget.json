@@ -1638,6 +1638,15 @@
         "\"Equal to the number of slime counters on Gutter Grime\" in the ability of a created token (`oracle_node/static_value.rs`).",
         "`ObjectReferenceCounterCount` needs a reference to the creator, and no register of a static value holds one."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "MoveChosenCountersOfKind",
+      "operation": "Move a chosen number of counters of a specified kind from a set of permanents to one recipient (rule 122.5).",
+      "consumers": [
+        "Aetherborn Marauder moves only +1/+1 counters from among other permanents its controller controls (oracle_node/operation/move_counters.rs).",
+        "MoveChosenCounters offers every kind on each donor. Filtering the donors alone still offers other kinds on a permanent with mixed counters. The sixth operand restricts the shared allocation procedure and its resumed choice."
+      ]
     }
   ]
 }
