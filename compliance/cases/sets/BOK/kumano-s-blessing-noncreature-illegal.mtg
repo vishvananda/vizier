@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BOK.kumano-s-blessing-noncreature-illegal";
+case = "A second Blessing cannot target an enchantment after the first Blessing resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK"];
+covers = ["303.4", "614.1a", "700.4", "702.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "85d81888-8df7-4826-891e-a14fb8bf6549" as $first { owner = A; zone = hand; }
+  card oracle "85d81888-8df7-4826-891e-a14fb8bf6549" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $first targeting $bear;
+  A cast $second targeting $first;
+}

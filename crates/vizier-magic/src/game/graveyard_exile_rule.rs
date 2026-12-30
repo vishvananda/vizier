@@ -6,8 +6,8 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_content_magic::{
-    BasicLandType, ColorSet, DamageRuleInput, DefinitionCatalog, GrantedKeyword, RegionCardType,
-    SubtypeId, Supertype,
+    BasicLandType, ColorSet, DefinitionCatalog, GrantedKeyword, GraveyardExileInput,
+    RegionCardType, SubtypeId, Supertype,
 };
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::RegionKind;
@@ -15,7 +15,7 @@ use vizier_rules::RegionKind;
 use super::evaluator::{PredicateInput, RuntimeQueries, predicate_holds};
 use crate::state::{
     CurrentCharacteristics, GameInstanceState, MagicState, ObjectLocation, ObjectReference,
-    TargetRef,
+    ObjectRole, TargetRef,
 };
 
 pub(crate) use vizier_magic_state::graveyard_exile_rule::{
@@ -111,15 +111,38 @@ pub(crate) fn eval_graveyard_exile_match(
         return Some(true);
     };
     let source = ObjectReference::Live(rule.source);
-    let inputs = facts
-        .inputs
-        .iter()
-        .map(|input| match input {
-            DamageRuleInput::Source => Some(PredicateInput::Object(&source)),
-            DamageRuleInput::Controller => rule.controller.map(PredicateInput::Player),
-            DamageRuleInput::Subtype(name) => Some(PredicateInput::SubtypeName(name)),
+    // Resolve the relation in the pre-move state, not when the rule was
+    // created: an attachment can move to a different permanent this turn.
+    let attached = super::query::attached_object_in(state, rule.source)
+        .filter(|attached| {
+            let Some(attachment) = state.objects().get(rule.source) else {
+                return false;
+            };
+            let Some(host) = state.objects().get(*attached) else {
+                return false;
+            };
+            matches!(attachment.role, ObjectRole::Permanent(_))
+                && matches!(host.role, ObjectRole::Permanent(_))
+                && attachment.game == host.game
         })
-        .collect::<Option<Vec<_>>>()?;
+        .map(ObjectReference::Live);
+    let mut inputs = Vec::with_capacity(facts.inputs.len());
+    for input in &facts.inputs {
+        inputs.push(match input {
+            GraveyardExileInput::Source => PredicateInput::Object(&source),
+            GraveyardExileInput::Controller => PredicateInput::Player(rule.controller?),
+            GraveyardExileInput::Subtype(name) => PredicateInput::SubtypeName(name),
+            GraveyardExileInput::AttachedObject => {
+                if !on_battlefield {
+                    return Some(false);
+                }
+                let Some(attached) = attached.as_ref() else {
+                    return Some(false);
+                };
+                PredicateInput::Object(attached)
+            }
+        });
+    }
     let query = MovingQuery {
         state,
         catalog,

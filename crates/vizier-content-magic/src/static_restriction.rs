@@ -745,10 +745,15 @@ pub fn decode_static_restriction(
     {
         return restriction;
     }
-    if program.kind != ProgramKind::ContinuousContribution
-        || !program.captures.is_empty()
-        || !program.required_capabilities.is_empty()
-    {
+    if program.kind != ProgramKind::ContinuousContribution || !program.captures.is_empty() {
+        return Err(StaticRestrictionError);
+    }
+    // A graveyard replacement can query its source's current attachment.
+    // Its decoder checks the exact capabilities for each input shape.
+    if let Some(restriction) = crate::static_graveyard_exile::restriction(program) {
+        return restriction;
+    }
+    if !program.required_capabilities.is_empty() {
         return Err(StaticRestrictionError);
     }
     // A prohibition can bind its source, whose choice its filter reads.
@@ -766,10 +771,6 @@ pub fn decode_static_restriction(
     }
     // A damage rule can bind its controller and its source.
     if let Some(restriction) = crate::static_damage_rule::restriction(program) {
-        return restriction;
-    }
-    // So can a graveyard replacement.
-    if let Some(restriction) = crate::static_graveyard_exile::restriction(program) {
         return restriction;
     }
     if !program.parameters.is_empty() {

@@ -9,6 +9,8 @@ use vizier_rules::{
     PairRole, Register, SelectorKind, SharedQuality, SharedWith, ValueType,
 };
 
+#[path = "filter_attached_damage.rs"]
+mod attached_damage;
 #[path = "filter_attacks.rs"]
 mod attacks;
 #[path = "filter_gaps.rs"]
@@ -975,6 +977,24 @@ pub fn lower_reading(
     finish(lowering, filter, predicate, inputs)
 }
 
+/// Return the host register separately so the replacement can admit
+/// that specific input while refusing other computed values.
+pub(super) fn lower_graveyard_exile(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    filter: &ir::ObjectFilter,
+    from_battlefield: bool,
+) -> Lowered<(Filter, Option<Register>)> {
+    let mut inputs = Inputs::new(Reads {
+        source: true,
+        ..Reads::default()
+    });
+    inputs.graveyard_exile_attached_damage = from_battlefield;
+    let predicate = lower(lowering, scope, &mut inputs, filter)?;
+    let host = inputs.graveyard_exile_attached_source;
+    Ok((finish(lowering, filter, predicate, inputs)?, host))
+}
+
 /// The filter of a target or of a rule about present objects. It can ask
 /// about their places in the current combat.
 pub fn lower_target_reading(
@@ -1044,6 +1064,10 @@ fn finish(
     reason = "each flag is one independent fact about the place of the filter"
 )]
 pub(super) struct Inputs {
+    /// Only a battlefield replacement can query the current attachment
+    /// as the source of damage dealt to a candidate.
+    graveyard_exile_attached_damage: bool,
+    graveyard_exile_attached_source: Option<Register>,
     values: Vec<Input>,
     reads: Reads,
     /// A named zone constrains the whole match. It can only be lifted
@@ -1065,6 +1089,8 @@ impl Inputs {
             values: Vec::new(),
             reads,
             conjunctive: true,
+            graveyard_exile_attached_damage: false,
+            graveyard_exile_attached_source: None,
             zone: None,
             host: false,
             negated: false,
@@ -2146,9 +2172,13 @@ fn candidate_condition(
     condition: &ir::Condition,
 ) -> Lowered<ObjectPredicate> {
     if let ir::Condition::Not(inner) = condition {
+        let attached_damage = inputs.graveyard_exile_attached_damage;
+        inputs.graveyard_exile_attached_damage = false;
         let inner = lowering.field("Not", |lowering| {
             candidate_condition(lowering, scope, inputs, filter, inner)
-        })?;
+        });
+        inputs.graveyard_exile_attached_damage = attached_damage;
+        let inner = inner?;
         return Ok(ObjectPredicate::Not(Box::new(inner)));
     }
     let record = candidate_record(condition)
@@ -2160,7 +2190,8 @@ fn candidate_condition(
             if !inputs.reads.source {
                 return lacks(lowering, filter, SOURCE_UNREAD);
             }
-            let input = object_input(lowering, scope, inputs.reads.computed, source)?;
+            let input =
+                attached_damage::damage_source_input(lowering, scope, inputs, source, condition)?;
             ObjectPredicate::DamagedThisTurnBy(inputs.index(input))
         }
         Record::DamagedPlayer(player) => {

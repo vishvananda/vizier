@@ -344,7 +344,7 @@ mod static_damage_rule;
 mod static_draw_rule;
 pub use static_damage_rule::{DamageRuleInput, StaticDamageRule};
 mod static_graveyard_exile;
-pub use static_graveyard_exile::StaticGraveyardExile;
+pub use static_graveyard_exile::{GraveyardExileInput, StaticGraveyardExile};
 mod player_rule_contribution;
 mod static_block_rule;
 mod static_cost;

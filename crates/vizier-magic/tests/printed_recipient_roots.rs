@@ -308,3 +308,6 @@ mod subdue;
 
 #[path = "printed_recipient_roots/zilortha.rs"]
 mod zilortha;
+
+#[path = "printed_recipient_roots/kumanos_blessing.rs"]
+mod kumanos_blessing;

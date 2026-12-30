@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.BOK.kumanos-blessing-prior-noncombat";
+case = "Earlier noncombat damage by the enchanted creature replaces a later destruction with exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Kumano's Blessing"];
+covers = ["614.1a", "400.7", "120.3", "702.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "85d81888-8df7-4826-891e-a14fb8bf6549" as $blessing { owner = A; zone = hand; }
+  card oracle "153bb46f-ee8a-4da3-aab4-ae884f6ff403" as $kamahl { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $kamahl ability printed 2 targeting $victim;
+  A cast $blessing targeting $kamahl;
+  A payment activate $m1;
+  A payment activate $m2;
+  A payment activate $m3;
+  A payment commit;
+  A cast $murder targeting $victim;
+  A payment activate $s1;
+  A payment activate $s2;
+  A payment activate $s3;
+  A payment commit;
+}

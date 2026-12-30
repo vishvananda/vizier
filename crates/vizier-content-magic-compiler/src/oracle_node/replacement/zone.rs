@@ -346,16 +346,13 @@ fn graveyard_exile(
     };
     let mut scope = Scope::default();
     scope.bindings.source = SourceBinding::Available;
-    let reads = filter::Reads {
-        source: true,
-        ..filter::Reads::default()
-    };
-    let lowered = filter::lower_reading(lowering, &mut scope, reads, &described)?;
+    let (lowered, host) =
+        filter::lower_graveyard_exile(lowering, &mut scope, &described, from_battlefield)?;
     let bound = lowered.inputs.iter().all(|input| match input {
         filter::Input::Source | filter::Input::Controller => true,
         filter::Input::Subtype(name) => !vizier_content_magic::is_land_subtype(name),
-        filter::Input::Register(_)
-        | filter::Input::ChosenX
+        filter::Input::Register(register) => Some(*register) == host,
+        filter::Input::ChosenX
         | filter::Input::Counted(_)
         | filter::Input::SourceSuccessor
         | filter::Input::EventAmount
@@ -393,6 +390,155 @@ mod tests {
     use super::*;
     use crate::oracle_node::{CompilePath, context::Lowering, tests::probe_source};
     use vizier_content_magic::StaticRestriction;
+
+    // The grammar represents prior damage as a turn history condition.
+    fn attached_damage_filter() -> serde_json::Value {
+        serde_json::json!({"kind":"AllOf","args":[
+            {"kind":"CardType","args":"Creature"},
+            {"kind":"Condition","args":{"kind":"Compare","args":{
+                "left":{"kind":"EventHistory","args":{
+                    "event":{"Damage":{
+                        "grouping":"SourceRecipient","kind":"Any",
+                        "recipients":{"Objects":{"kind":"SameObject","args":{"kind":"Candidate"}}},
+                        "source_kind":"Permanent",
+                        "sources":{"kind":"SameObject","args":{"kind":"AttachedTo","args":{"kind":"Source"}}},
+                        "subject":"Recipient"}},
+                    "measure":"Occurrences","window":"ThisTurn"}},
+                "test":{"kind":"Compare","args":{"comparison":"GreaterOrEqual","value":{"kind":"Constant","args":1}}}
+            }}}
+        ]})
+    }
+
+    #[test]
+    fn graveyard_exile_reads_current_attachment_for_damage_participation() {
+        use vizier_rules::{ObjectPredicate, QueryKind, ValueType};
+
+        let objects: ir::ObjectFilter = serde_json::from_value(attached_damage_filter()).unwrap();
+        let program = graveyard_exile(&mut Lowering::default(), true, &objects, None).unwrap();
+        let [source] = program.parameters.as_slice() else {
+            panic!("the replacement binds its source");
+        };
+        assert_eq!(source.value_type, ValueType::Object);
+        let [
+            Operation::Query {
+                out: host,
+                kind: QueryKind::AttachedObject,
+                inputs: query_inputs,
+            },
+            Operation::EmitGraveyardExile {
+                predicate: Some(ObjectPredicate::All(parts)),
+                inputs,
+                cards_only,
+                from_battlefield,
+                counters,
+            },
+            Operation::Return,
+        ] = program.operations.as_slice()
+        else {
+            panic!("expected the attachment query and graveyard replacement: {program:?}");
+        };
+        assert_eq!(query_inputs, &vec![*source]);
+        assert_eq!(host.value_type, ValueType::Object);
+        assert_eq!(inputs, &vec![*host]);
+        assert!(
+            parts
+                .iter()
+                .any(|part| matches!(part, ObjectPredicate::CardTypes(_)))
+        );
+        assert!(
+            parts
+                .iter()
+                .any(|part| matches!(part, ObjectPredicate::DamagedThisTurnBy(0)))
+        );
+        assert_eq!(parts.len(), 2);
+        assert!(!cards_only && *from_battlefield && counters.is_none());
+    }
+
+    #[test]
+    fn graveyard_exile_without_attachment_keeps_existing_program() {
+        let objects: ir::ObjectFilter = serde_json::from_value(serde_json::json!({
+            "kind":"AllOf","args":[
+                {"kind":"AnyOf","args":[
+                    {"kind":"CardType","args":"Instant"},
+                    {"kind":"CardType","args":"Sorcery"}
+                ]},
+                {"kind":"IsCard"}
+            ]
+        }))
+        .unwrap();
+        let program = graveyard_exile(&mut Lowering::default(), false, &objects, None).unwrap();
+        assert_eq!(program, crate::compiler_graveyard_exile::spell_cards());
+        let mut unexpected = program;
+        unexpected
+            .required_capabilities
+            .insert(vizier_rules::Capability::StateQuery);
+        assert!(crate::decode_static_restriction(&unexpected).is_err());
+    }
+
+    #[test]
+    fn graveyard_exile_refuses_other_attachment_damage_readings() {
+        for edit in 0..8 {
+            let mut value = attached_damage_filter();
+            let condition = &mut value["args"][1]["args"];
+            let event = &mut condition["args"]["left"]["args"]["event"]["Damage"];
+            match edit {
+                0 => event["source_kind"] = "Any".into(),
+                1 => event["sources"]["args"]["args"] = serde_json::json!({"kind":"Candidate"}),
+                2 => event["sources"]["args"]["kind"] = "AttachedToCurrentOrLastKnown".into(),
+                3 => event["subject"] = "Source".into(),
+                4 => condition["args"]["left"]["args"]["window"] = "ThisGame".into(),
+                5 => condition["args"]["test"]["args"]["comparison"] = "Equal".into(),
+                6 => {
+                    let original = condition.clone();
+                    *condition = serde_json::json!({"kind":"Not","args":original});
+                }
+                7 => {}
+                _ => unreachable!(),
+            }
+            let objects: ir::ObjectFilter = serde_json::from_value(value).unwrap();
+            let result = graveyard_exile(&mut Lowering::default(), edit != 7, &objects, None);
+            assert!(result.is_err(), "edit {edit}: {result:?}");
+        }
+    }
+
+    #[test]
+    fn graveyard_exile_attachment_is_admitted_as_a_stored_input() {
+        let ability: ir::Ability = serde_json::from_value(serde_json::json!({
+            "kind":"Replacement","args":{
+                "active":"Battlefield",
+                "event":{"ZoneChange":{"from":"Battlefield","to":"Graveyard","objects":attached_damage_filter()}},
+                "body":{"instructions":[{"kind":"Effect","args":{
+                    "operation":{"kind":"ModifyEvent","args":{"change":{"SetDestination":"Exile"}}},
+                    "result":u32::MAX
+                }}]}
+            }
+        })).unwrap();
+        let NodeAbility::Static(ability) =
+            super::super::lower_replacement(&mut Lowering::default(), &ability).unwrap()
+        else {
+            panic!("expected a static replacement");
+        };
+        let StaticRestriction::GraveyardExile(rule) =
+            crate::decode_static_restriction(&ability.program).unwrap()
+        else {
+            panic!("expected a graveyard replacement");
+        };
+        assert_eq!(
+            rule.inputs,
+            vec![vizier_content_magic::GraveyardExileInput::AttachedObject]
+        );
+        assert!(rule.from_battlefield);
+
+        let mut program = ability.program;
+        program.required_capabilities.clear();
+        assert!(crate::decode_static_restriction(&program).is_err());
+        program.required_capabilities = [
+            vizier_rules::Capability::StateQuery,
+            vizier_rules::Capability::CandidateSelection,
+        ]
+        .into();
+        assert!(crate::decode_static_restriction(&program).is_err());
+    }
 
     #[test]
     fn battlefield_zone_replacement_normal_program_and_metadata() {
