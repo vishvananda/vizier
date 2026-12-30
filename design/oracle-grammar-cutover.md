@@ -11,9 +11,19 @@ verified programs from the catalog. The game-independent boundary is
 game. [Architecture](spec.md#6-typed-effect-ir-and-rule-programs) ·
 [Compiler contract](oracle-compiler.md).
 
+## Oracle Grammar 0.36.1
+
+The [pinned release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s248-g0.36.1-r4)
+keeps AST schema 248, Oracle IR 0.25.0, Oracle IR Contract 0.28.0 and
+the December 19 [source snapshot](../research/snapshot-manifest.json).
+
+Retribution identifies the other creature from the opponent’s choice.
+Planetarium of Wan Shi Tong requires the look and limits the optional
+cast to once each turn.
+
 ## Oracle Grammar 0.36.0
 
-The [pinned release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s248-g0.36.0-r4)
+The [previous release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s248-g0.36.0-r4)
 uses AST schema 248, Oracle IR 0.25.0 and Oracle IR Contract 0.28.0.
 The December 19 [source snapshot](../research/snapshot-manifest.json)
 is unchanged. The new grammar changes the readings of 41 of the
