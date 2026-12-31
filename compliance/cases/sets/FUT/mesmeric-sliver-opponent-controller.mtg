@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.FUT.mesmeric-sliver-opponent-controller";
+case = "An opponent controls the entry trigger of their Sliver";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:FUT"];
+covers = ["603.2", "603.6a", "113.8"];
+
+state {
+  card oracle "21c82044-6e16-4e41-a6d0-e4d7cb42f37c" as $grant { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "89d9641c-84a4-41df-af1f-5b552305e895" as $entering { zone = B.hand; owner = B; }
+  mana B = { white: 1 };
+}
+actions {
+  B cast $entering;
+  B choose for $entering choice 0 = false;
+}

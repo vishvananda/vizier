@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.FUT.mesmeric-sliver-nonsliver-prefix";
+case = "A non-Sliver enters with no granted trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:FUT"];
+covers = ["603.2", "603.6a"];
+
+state {
+  card oracle "21c82044-6e16-4e41-a6d0-e4d7cb42f37c" as $grant { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = A.hand; owner = A; }
+  mana A = { green: 2 };
+}
+actions {
+  A cast $bear;
+}

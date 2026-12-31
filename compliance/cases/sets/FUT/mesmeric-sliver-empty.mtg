@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FUT.mesmeric-sliver-empty";
+case = "Fateseal handles an empty library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:FUT"];
+covers = ["603.2", "603.6a", "701.29a"];
+
+state {
+  card oracle "21c82044-6e16-4e41-a6d0-e4d7cb42f37c" as $sliver { zone = A.hand; owner = A; }
+  mana A = { blue: 4 };
+  zone B.library bottom_to_top { }
+}
+actions {
+  A cast $sliver;
+  A choose for $sliver choice 0 = true;
+  A choose for $sliver choice 0 = B;
+}

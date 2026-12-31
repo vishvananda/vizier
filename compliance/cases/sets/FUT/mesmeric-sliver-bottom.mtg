@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FUT.mesmeric-sliver-bottom";
+case = "Self-entry fateseal puts the top card on the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:FUT"];
+covers = ["603.2", "603.6a", "701.29a"];
+
+state {
+  card oracle "21c82044-6e16-4e41-a6d0-e4d7cb42f37c" as $sliver { zone = A.hand; owner = A; }
+  mana A = { blue: 4 };
+  card oracle "ef7b11ab-24e7-4e7c-91a7-920bade6e60b" as $shredder { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top;
+  }
+}
+actions {
+  A cast $sliver;
+  A choose for $sliver choice 0 = true;
+  A choose for $sliver choice 0 = B;
+  A choose for $sliver choice 0 = ordered [1];
+  A activate $shredder ability printed 1 targeting B;
+}

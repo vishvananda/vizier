@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.FUT.mesmeric-sliver-holdout-wrong-controller";
+case = "An opponent cannot answer the entering Sliver controller choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:FUT"];
+covers = ["603.2", "603.6a"];
+
+state {
+  card oracle "21c82044-6e16-4e41-a6d0-e4d7cb42f37c" as $sliver { zone = A.hand; owner = A; }
+  mana A = { blue: 4 };
+}
+actions {
+  A cast $sliver;
+  B choose for $sliver choice 0 = false;
+}
