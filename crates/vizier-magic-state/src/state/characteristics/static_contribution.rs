@@ -130,7 +130,7 @@ pub fn object_characteristic_count(
                 catalog,
                 rules,
                 source,
-                |colors| colors.bits().count_ones() == 1,
+                |colors| colors.bits().is_power_of_two(),
             )?;
             return Ok(CheckedI64::new(i64::from(colors.contains(color))));
         }
