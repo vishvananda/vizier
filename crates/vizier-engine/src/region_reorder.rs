@@ -41,7 +41,7 @@ pub fn apply<Z, K>(
         .copied()
         .collect::<std::collections::BTreeSet<_>>();
     if (region.order == RegionOrder::Unordered && policy == ReorderPolicy::OrderedOnly)
-        || region.loose_objects != change.before
+        || region.loose_objects.as_slice() != change.before
         || region.identity_epoch != change.before_epoch
         || change.before_epoch.checked_add(1) != Some(change.after_epoch)
         || before != after
@@ -51,7 +51,7 @@ pub fn apply<Z, K>(
     {
         return Err(InvalidReorder);
     }
-    region.loose_objects = change.after.to_vec();
+    region.loose_objects = change.after.to_vec().into();
     region.identity_epoch = change.after_epoch;
     Ok(())
 }

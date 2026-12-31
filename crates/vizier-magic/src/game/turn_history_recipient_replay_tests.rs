@@ -179,7 +179,7 @@ impl RecipientReplay {
             "a new view cannot renumber stream anchors"
         );
         // Current identities come from the same projection drawn by the UI.
-        for fact in &*self
+        for fact in &self
             .fold
             .complete_summary_at(self.fold.position(), flow)
             .unwrap()

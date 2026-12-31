@@ -193,12 +193,15 @@ fn game_records_retire_to_history_and_rollback_restores_their_allocations() {
         state.records().get(child_record).unwrap().fields.as_ptr(),
         original_fields
     );
+    let before_owner_bindings = before.owner_bindings.clone();
+    let before_parent_record = before.records().get(parent_record).unwrap().clone();
+    drop(before);
     let mut incremental = IncrementalStateHash::from_state(&state);
     apply_committed_batch(&mut state, &retired).unwrap();
     incremental.refresh_after_batch(&state, &retired);
     assert_eq!(incremental.root(), state.canonical_hash());
     assert!(state.instances.runtime(child.game).is_none());
-    assert_eq!(state.owner_bindings, before.owner_bindings);
+    assert_eq!(state.owner_bindings, before_owner_bindings);
     assert_eq!(
         state.owner_bindings.get(binding).unwrap().effective_owner,
         PlayerId(2)
@@ -210,7 +213,7 @@ fn game_records_retire_to_history_and_rollback_restores_their_allocations() {
     );
     assert_eq!(
         state.records().get(parent_record).unwrap(),
-        before.records().get(parent_record).unwrap()
+        &before_parent_record
     );
     assert_eq!(
         state.records().get(tombstone).unwrap().status,

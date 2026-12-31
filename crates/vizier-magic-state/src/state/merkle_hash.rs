@@ -237,16 +237,20 @@ fn hash_section(state: &MagicState, section: Section) -> Hash256 {
         Section::Participants => hash_participants(&mut hash, &state.participants),
         Section::RootGame => hash.u32(state.root_game.index()),
         Section::Instances => {
-            hash_dense_arena(&mut hash, state.instances.records(), |hash, record| {
+            hash_len(&mut hash, state.instances.records().len());
+            for record in state.instances.records().values() {
                 hash_instance_record_with_day_night(
-                    hash,
+                    &mut hash,
                     record,
                     state.header.state_hash_profile >= 40,
                 );
-            });
+            }
         }
         Section::Components => {
-            hash_dense_arena(&mut hash, &state.components, hash_component);
+            hash_len(&mut hash, state.components.len());
+            for component in state.components.values() {
+                hash_component(&mut hash, component);
+            }
         }
         Section::OwnerBindings => {
             hash_dense_arena(&mut hash, &state.owner_bindings, hash_owner_binding);
@@ -276,7 +280,10 @@ fn hash_section(state: &MagicState, section: Section) -> Hash256 {
             );
         }
         Section::LastKnown => {
-            hash_dense_arena(&mut hash, &state.last_known, hash_last_known);
+            hash_len(&mut hash, state.last_known.len());
+            for snapshot in state.last_known.values() {
+                hash_last_known(&mut hash, snapshot);
+            }
         }
         Section::RecordSchemas => {
             hash_len(&mut hash, state.record_schemas.len());

@@ -285,11 +285,21 @@ pub struct GenerationalArenaSnapshot<T> {
     pub free: Vec<u32>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 pub struct GenerationalArena<K, T> {
     slots: Vec<Slot<T>>,
     free: Vec<u32>,
     marker: PhantomData<fn() -> K>,
+}
+
+impl<K, T: Clone> Clone for GenerationalArena<K, T> {
+    fn clone(&self) -> Self {
+        Self {
+            slots: self.slots.clone(),
+            free: self.free.clone(),
+            marker: PhantomData,
+        }
+    }
 }
 
 impl<K, T> Default for GenerationalArena<K, T> {

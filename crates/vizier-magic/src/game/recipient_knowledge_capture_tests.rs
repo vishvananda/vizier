@@ -38,7 +38,7 @@ fn create(engine: &MagicEngine, zone: ZoneKind, placement: RegionPlacement) -> M
             role: ObjectRole::ZoneCard,
             keyword_counter_stamps: None,
             counters: BTreeMap::new(),
-            designations: Vec::new(),
+            designations: Vec::new().into(),
             provenance: ObjectProvenance {
                 created_by: engine.state.next_event,
                 prior_object: None,

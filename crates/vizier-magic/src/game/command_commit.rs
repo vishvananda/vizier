@@ -79,6 +79,21 @@ impl MagicEngine {
         &mut self,
         meta: MagicCommandMeta,
         source: RulesSource,
+        mut plan: BoundaryPlan,
+        priority_holder: Option<PlayerId>,
+    ) -> MagicOutcome {
+        if let Some(outcome) =
+            self.try_commit_settled_boundary_plan(meta, &source, &mut plan, priority_holder)
+        {
+            return outcome;
+        }
+        self.commit_replacement_plan_slow(meta, source, plan, priority_holder)
+    }
+
+    pub(in crate::game) fn commit_replacement_plan_slow(
+        &mut self,
+        meta: MagicCommandMeta,
+        source: RulesSource,
         plan: BoundaryPlan,
         priority_holder: Option<PlayerId>,
     ) -> MagicOutcome {

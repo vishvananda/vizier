@@ -6,11 +6,55 @@
 //! track an object through a shuffle. The game module decides which locations
 //! carry identity epochs; this module keeps the map.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
+use std::hash::{BuildHasherDefault, Hasher};
 
 use vizier_core::{ObjectId, PlayerId};
 
 use crate::ids::{GameInstanceId, RegionContainerId, RegionId};
+
+/// Fast non-cryptographic hasher for per-projection entity/slot tables.
+#[derive(Clone)]
+struct ProjectionHasher(u64);
+
+impl Default for ProjectionHasher {
+    fn default() -> Self {
+        Self(0x9e37_79b9_7f4a_7c15)
+    }
+}
+
+impl Hasher for ProjectionHasher {
+    #[inline]
+    fn finish(&self) -> u64 {
+        let mut value = self.0;
+        value ^= value >> 29;
+        value = value.wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        value ^ (value >> 32)
+    }
+
+    fn write(&mut self, bytes: &[u8]) {
+        for chunk in bytes.chunks(8) {
+            let mut word = [0; 8];
+            word[..chunk.len()].copy_from_slice(chunk);
+            self.write_u64(u64::from_le_bytes(word));
+        }
+        self.write_u64(bytes.len() as u64);
+    }
+
+    #[inline]
+    fn write_u32(&mut self, value: u32) {
+        self.write_u64(u64::from(value));
+    }
+
+    #[inline]
+    fn write_u64(&mut self, value: u64) {
+        let mixed = (self.0 ^ value).wrapping_mul(0x9e37_79b9_7f4a_7c15);
+        self.0 = mixed ^ (mixed >> 32);
+    }
+}
+
+type FastMap<K, V> = HashMap<K, V, BuildHasherDefault<ProjectionHasher>>;
+type FastSet<T> = HashSet<T, BuildHasherDefault<ProjectionHasher>>;
 
 /// One hidden location whose identity epoch the projection tracks: a region,
 /// or one container within it, in one game instance.
@@ -35,19 +79,49 @@ pub enum ProjectionPurpose {
     Evaluation,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub struct ViewerProjection {
     viewer: PlayerId,
     purpose: ProjectionPurpose,
     epoch: u64,
     next_handle: u64,
+    base_handle: u64,
     next_lineage: u64,
-    objects: BTreeMap<ObjectId, u64>,
-    lineages: BTreeMap<u64, u64>,
-    handles: BTreeMap<u64, ObjectId>,
-    seen: BTreeSet<ObjectId>,
+    /// Maps each live object to `(handle, last_seen_pass)`.
+    objects: FastMap<ObjectId, (u64, u64)>,
+    /// Maps each visible card slot to its per-viewer lineage handle.
+    lineages: FastMap<u32, u64>,
+    /// Dense reverse table indexed by `handle - base_handle`.
+    handles: Vec<Option<ObjectId>>,
+    pass: u64,
+    seen_count: usize,
+    last_handled: Option<ObjectId>,
+    lineages_may_be_unseen: bool,
+    tracks_epochs: bool,
     identity_epochs: Option<BTreeMap<IdentityBoundary, u64>>,
 }
+
+impl PartialEq for ViewerProjection {
+    fn eq(&self, other: &Self) -> bool {
+        self.viewer == other.viewer
+            && self.purpose == other.purpose
+            && self.epoch == other.epoch
+            && self.next_handle == other.next_handle
+            && self.next_lineage == other.next_lineage
+            && self.tracks_epochs == other.tracks_epochs
+            && self.identity_epochs == other.identity_epochs
+            && self.lineages == other.lineages
+            && self.objects.len() == other.objects.len()
+            && self.objects.iter().all(|(object, (handle, _))| {
+                other
+                    .objects
+                    .get(object)
+                    .is_some_and(|(other_handle, _)| other_handle == handle)
+            })
+    }
+}
+
+impl Eq for ViewerProjection {}
 
 impl ViewerProjection {
     /// Starts a new projection epoch for one viewer.
@@ -70,6 +144,19 @@ impl ViewerProjection {
         Self::with_purpose(viewer, epoch, ProjectionPurpose::Search)
     }
 
+    /// A one-shot search projection that is never refreshed across transitions
+    /// and therefore skips building hidden-identity epoch tables.
+    ///
+    /// # Panics
+    ///
+    /// Panics when `epoch` is zero.
+    #[must_use]
+    pub fn for_search_oneshot(viewer: PlayerId, epoch: u64) -> Self {
+        let mut projection = Self::with_purpose(viewer, epoch, ProjectionPurpose::Search);
+        projection.tracks_epochs = false;
+        projection
+    }
+
     /// A single client export whose text is assembled from typed recipes.
     ///
     /// # Panics
@@ -81,18 +168,32 @@ impl ViewerProjection {
 
     fn with_purpose(viewer: PlayerId, epoch: u64, purpose: ProjectionPurpose) -> Self {
         assert!(epoch > 0, "projection epoch must be positive");
+        let initial_cap = match purpose {
+            ProjectionPurpose::Search | ProjectionPurpose::Evaluation => 48,
+            ProjectionPurpose::Presentation | ProjectionPurpose::PlayerView => 0,
+        };
         Self {
             viewer,
             purpose,
             epoch,
             next_handle: 1,
-            objects: BTreeMap::new(),
-            handles: BTreeMap::new(),
-            seen: BTreeSet::new(),
+            base_handle: 1,
+            objects: FastMap::with_capacity_and_hasher(initial_cap, BuildHasherDefault::default()),
+            handles: Vec::with_capacity(initial_cap),
+            pass: 1,
+            seen_count: 0,
+            last_handled: None,
+            lineages_may_be_unseen: false,
+            tracks_epochs: purpose != ProjectionPurpose::Evaluation,
             next_lineage: 1,
-            lineages: BTreeMap::new(),
+            lineages: FastMap::with_capacity_and_hasher(initial_cap, BuildHasherDefault::default()),
             identity_epochs: None,
         }
+    }
+
+    #[must_use]
+    pub const fn tracks_epochs(&self) -> bool {
+        self.tracks_epochs
     }
 
     #[must_use]
@@ -148,8 +249,13 @@ impl ViewerProjection {
     /// Panics when the handle space of one epoch is exhausted, which no legal
     /// match reaches.
     pub fn handle(&mut self, object: ObjectId) -> u64 {
-        self.seen.insert(object);
-        if let Some(handle) = self.objects.get(&object) {
+        self.last_handled = Some(object);
+        let pass = self.pass;
+        if let Some((handle, seen_pass)) = self.objects.get_mut(&object) {
+            if *seen_pass != pass {
+                *seen_pass = pass;
+                self.seen_count += 1;
+            }
             return *handle;
         }
         let handle = self.next_handle;
@@ -157,8 +263,9 @@ impl ViewerProjection {
             .next_handle
             .checked_add(1)
             .expect("viewer handle space");
-        self.objects.insert(object, handle);
-        self.handles.insert(handle, object);
+        self.objects.insert(object, (handle, pass));
+        self.handles.push(Some(object));
+        self.seen_count += 1;
         handle
     }
 
@@ -177,7 +284,10 @@ impl ViewerProjection {
     /// Panics when the lineage space of one epoch is exhausted, which no legal
     /// match reaches.
     pub fn lineage(&mut self, object: ObjectId) -> u64 {
-        if let Some(lineage) = self.lineages.get(&u64::from(object.slot)) {
+        if self.last_handled != Some(object) {
+            self.lineages_may_be_unseen = true;
+        }
+        if let Some(lineage) = self.lineages.get(&object.slot) {
             return *lineage;
         }
         let lineage = self.next_lineage;
@@ -185,19 +295,20 @@ impl ViewerProjection {
             .next_lineage
             .checked_add(1)
             .expect("viewer lineage space");
-        self.lineages.insert(u64::from(object.slot), lineage);
+        self.lineages.insert(object.slot, lineage);
         lineage
     }
 
     #[must_use]
     pub fn resolve(&self, handle: u64) -> Option<ObjectId> {
-        self.handles.get(&handle).copied()
+        let index = usize::try_from(handle.checked_sub(self.base_handle)?).ok()?;
+        self.handles.get(index).copied().flatten()
     }
 
     /// Returns the handle already issued for an object in this epoch.
     #[must_use]
     pub fn issued_handle(&self, object: ObjectId) -> Option<u64> {
-        self.objects.get(&object).copied()
+        self.objects.get(&object).map(|(handle, _)| *handle)
     }
 
     /// Seed only recipient-permitted root correlations in an independent UI
@@ -210,11 +321,12 @@ impl ViewerProjection {
             if lineage == 0 {
                 continue;
             }
-            let slot = u64::from(object.slot);
+            let slot = object.slot;
             if self.lineages.get(&slot).is_some_and(|old| *old != lineage) {
                 return None;
             }
             self.lineages.insert(slot, lineage);
+            self.lineages_may_be_unseen = true;
             self.next_lineage = self.next_lineage.max(lineage.checked_add(1)?);
         }
         Some(())
@@ -229,36 +341,60 @@ impl ViewerProjection {
             self.rotate();
         }
         self.identity_epochs = Some(identity_epochs);
-        self.seen.clear();
+        self.pass = self.pass.wrapping_add(1);
+        if self.pass == 0 {
+            self.pass = 1;
+            for (_, seen_pass) in self.objects.values_mut() {
+                *seen_pass = 0;
+            }
+        }
+        self.seen_count = 0;
+        self.last_handled = None;
     }
 
     pub fn finish_projection(&mut self) {
-        let seen = &self.seen;
-        self.objects.retain(|object, handle| {
-            if seen.contains(object) {
-                true
-            } else {
-                self.handles.remove(handle);
-                false
-            }
-        });
+        let removed_any = self.seen_count < self.objects.len();
+        if removed_any {
+            let pass = self.pass;
+            let base = self.base_handle;
+            let handles = &mut self.handles;
+            self.objects.retain(|_, (handle, seen_pass)| {
+                if *seen_pass == pass {
+                    true
+                } else {
+                    if let Some(index) = handle
+                        .checked_sub(base)
+                        .and_then(|offset| usize::try_from(offset).ok())
+                        && let Some(slot) = handles.get_mut(index)
+                    {
+                        *slot = None;
+                    }
+                    false
+                }
+            });
+        }
         // Lineages are observable correlations too. Once an object disappears,
         // a later card in the same private arena slot must not recover its link.
-        // Both maps are ordered by slot (ObjectId orders slot before generation).
-        // Merge their keys rather than allocating a temporary set per projection.
-        let mut visible = self.objects.keys().peekable();
-        self.lineages.retain(|slot, _| {
-            while visible
-                .peek()
-                .is_some_and(|object| u64::from(object.slot) < *slot)
-            {
-                visible.next();
+        if !self.lineages.is_empty() && (removed_any || self.lineages_may_be_unseen) {
+            let mut visible_slots = FastSet::with_capacity_and_hasher(
+                self.objects.len(),
+                BuildHasherDefault::default(),
+            );
+            for object in self.objects.keys() {
+                visible_slots.insert(object.slot);
             }
-            visible
-                .peek()
-                .is_some_and(|object| u64::from(object.slot) == *slot)
-        });
-        self.seen.clear();
+            self.lineages.retain(|slot, _| visible_slots.contains(slot));
+            self.lineages_may_be_unseen = false;
+        }
+        self.pass = self.pass.wrapping_add(1);
+        if self.pass == 0 {
+            self.pass = 1;
+            for (_, seen_pass) in self.objects.values_mut() {
+                *seen_pass = 0;
+            }
+        }
+        self.seen_count = 0;
+        self.last_handled = None;
     }
 
     /// Invalidates all handles and starts the next connection epoch.
@@ -268,10 +404,13 @@ impl ViewerProjection {
     /// Panics only after exhausting the positive `u64` epoch space.
     pub fn rotate(&mut self) {
         self.epoch = self.epoch.checked_add(1).expect("projection epoch space");
+        self.base_handle = self.next_handle;
         self.objects.clear();
         self.handles.clear();
         self.lineages.clear();
-        self.seen.clear();
+        self.seen_count = 0;
+        self.last_handled = None;
+        self.lineages_may_be_unseen = false;
     }
 }
 
@@ -480,21 +619,26 @@ mod tests {
                 }
             }
             let mut expected = projection.clone();
-            expected.objects.retain(|object, handle| {
-                if expected.seen.contains(object) {
+            let pass = expected.pass;
+            let base = expected.base_handle;
+            let handles = &mut expected.handles;
+            expected.objects.retain(|_, (handle, seen_pass)| {
+                if *seen_pass == pass {
                     true
                 } else {
-                    expected.handles.remove(handle);
+                    if let Some(index) = handle
+                        .checked_sub(base)
+                        .and_then(|offset| usize::try_from(offset).ok())
+                        && let Some(slot) = handles.get_mut(index)
+                    {
+                        *slot = None;
+                    }
                     false
                 }
             });
-            let slots: std::collections::BTreeSet<_> = expected
-                .objects
-                .keys()
-                .map(|object| u64::from(object.slot))
-                .collect();
+            let slots: std::collections::BTreeSet<_> =
+                expected.objects.keys().map(|object| object.slot).collect();
             expected.lineages.retain(|slot, _| slots.contains(slot));
-            expected.seen.clear();
             projection.finish_projection();
             assert_eq!(projection, expected, "visibility mask {mask}");
         }

@@ -100,7 +100,7 @@ fn payment(engine: &MagicEngine, player: &crate::PlayerView) -> MagicEngine {
 fn multiplayer_roots_preserve_noncanonical_seats_and_ring_for_every_viewer() {
     for count in [3, 4] {
         let engine = game(count, false, false);
-        for viewer in engine.active_game().player_ring.clone() {
+        for &viewer in &engine.active_game().player_ring {
             let player = projected_view(&engine, viewer);
             let graph = player.recipient().graph();
             for candidate in [complete(&engine, graph), payment(&engine, &player)] {

@@ -41,6 +41,33 @@ pub(super) fn for_units(
     Some((restrictions, riders))
 }
 
+/// Producer-kind restrictions for a simple permanent mana source whose printed
+/// basic-land and creature flags are unchanged on an observer-free board.
+pub(super) fn simple_producer_restrictions(
+    is_basic_land: bool,
+    is_creature: bool,
+) -> Option<Vec<ManaRestrictionId>> {
+    static BASIC_LAND: std::sync::OnceLock<Option<ManaRestrictionId>> = std::sync::OnceLock::new();
+    static CREATURE: std::sync::OnceLock<Option<ManaRestrictionId>> = std::sync::OnceLock::new();
+    let cap = usize::from(is_basic_land) + usize::from(is_creature);
+    let mut restrictions = Vec::with_capacity(cap);
+    if is_basic_land {
+        restrictions.push(
+            (*BASIC_LAND.get_or_init(|| {
+                ManaRestrictionId::from_definition(Restriction::ProducedBy(ManaProducer::BasicLand))
+            }))?,
+        );
+    }
+    if is_creature {
+        restrictions.push(
+            (*CREATURE.get_or_init(|| {
+                ManaRestrictionId::from_definition(Restriction::ProducedBy(ManaProducer::Creature))
+            }))?,
+        );
+    }
+    Some(restrictions)
+}
+
 /// What the producing permanent is. One that is gone, such as a creature that
 /// sacrificed itself for the mana, is read as it last was on the battlefield
 /// (rules 113.7a and 608.2h). A card elsewhere is no permanent, so its mana

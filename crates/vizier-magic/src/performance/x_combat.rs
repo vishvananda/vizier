@@ -178,44 +178,47 @@ fn build_fixture(pack: &CardPack) -> Result<Fixture, PerformanceError> {
         .unwrap();
     current.turn.phase = PhaseKind::Combat;
     current.turn.step = Some(StepKind::DeclareBlockers);
-    current.combat = Some(CombatState {
-        id: CombatId(1),
-        phase_owner: PlayerId(1),
-        attacking_players: vec![PlayerId(1)],
-        defending_players: vec![PlayerId(2)],
-        player_attacks: std::collections::BTreeSet::new(),
-        declared_defenders: std::collections::BTreeSet::new(),
-        had_attackers: true,
-        stage: CombatStage::BlockersDeclared,
-        damage_step: None,
-        attackers: attackers
-            .iter()
-            .zip(blockers)
-            .map(|(attacker, blocker)| AttackerAssignment {
-                attacker: *attacker,
-                controller: PlayerId(1),
-                origin: AttackOrigin::PutAttacking,
-                declared_defender: DefenderRef::Player(PlayerId(2)),
-                current_defender: Some(DefenderRef::Player(PlayerId(2))),
-                defending_player: PlayerId(2),
-                declared_at: EventSeq(7),
-                block_status: BlockStatus::BecameBlocked { event: EventSeq(8) },
-                band: None,
-                blockers_seen: BTreeSet::from([ObjectReference::Live(*blocker)]),
-            })
-            .collect(),
-        blockers: blockers
-            .iter()
-            .zip(attackers)
-            .map(|(blocker, attacker)| BlockerAssignment {
-                blocker: *blocker,
-                controller: PlayerId(2),
-                attackers: vec![*attacker],
-                origin: BlockOrigin::EffectMadeBlocking,
-                declared_at: EventSeq(8),
-            })
-            .collect(),
-    });
+    current.combat = Some(
+        CombatState {
+            id: CombatId(1),
+            phase_owner: PlayerId(1),
+            attacking_players: vec![PlayerId(1)],
+            defending_players: vec![PlayerId(2)],
+            player_attacks: std::collections::BTreeSet::new(),
+            declared_defenders: std::collections::BTreeSet::new(),
+            had_attackers: true,
+            stage: CombatStage::BlockersDeclared,
+            damage_step: None,
+            attackers: attackers
+                .iter()
+                .zip(blockers)
+                .map(|(attacker, blocker)| AttackerAssignment {
+                    attacker: *attacker,
+                    controller: PlayerId(1),
+                    origin: AttackOrigin::PutAttacking,
+                    declared_defender: DefenderRef::Player(PlayerId(2)),
+                    current_defender: Some(DefenderRef::Player(PlayerId(2))),
+                    defending_player: PlayerId(2),
+                    declared_at: EventSeq(7),
+                    block_status: BlockStatus::BecameBlocked { event: EventSeq(8) },
+                    band: None,
+                    blockers_seen: BTreeSet::from([ObjectReference::Live(*blocker)]),
+                })
+                .collect(),
+            blockers: blockers
+                .iter()
+                .zip(attackers)
+                .map(|(blocker, attacker)| BlockerAssignment {
+                    blocker: *blocker,
+                    controller: PlayerId(2),
+                    attackers: vec![*attacker],
+                    origin: BlockOrigin::EffectMadeBlocking,
+                    declared_at: EventSeq(8),
+                })
+                .collect(),
+        }
+        .into(),
+    );
     let created_at = engine.state.next_timestamp;
     for index in 0..EFFECTS {
         engine
@@ -256,7 +259,7 @@ fn current_combat(state: &MagicState) -> Result<&CombatState, PerformanceError> 
         .instances
         .get(state.root_game)
         .and_then(|game| game.flows.iter().next())
-        .and_then(|(_, flow)| flow.combat.as_ref())
+        .and_then(|(_, flow)| flow.combat.as_deref())
         .ok_or_else(|| workload_error("combat fixture has no combat"))
 }
 

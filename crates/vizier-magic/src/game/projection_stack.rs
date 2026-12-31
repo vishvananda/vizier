@@ -37,7 +37,7 @@ impl MagicEngine {
         let query = self.rules_query();
         let entry = query.object(object)?;
         let definition = crate::state::emblem::object_template(&self.pack, entry)?;
-        self.visible_region_objects(entry.location.region, viewer)
+        self.visible_region_objects_cow(entry.location.region, viewer)
             .contains(&object)
             .then_some((object, definition))
     }
@@ -76,7 +76,7 @@ impl MagicEngine {
                 let region = query.active_game().regions.get(state.location.region)?;
                 if state.location.container.is_some()
                     || !self
-                        .visible_region_objects(region.id, viewer)
+                        .visible_region_objects_cow(region.id, viewer)
                         .contains(object)
                 {
                     return None;

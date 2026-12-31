@@ -1,4 +1,588 @@
+/// Reusable cost context for walking simple zero-cost mana sources against a
+/// single payment prompt without rebuilding payment views or cloning the
+/// engine at every staged source.
+pub(in crate::game) struct SimpleHandCast {
+    pub(in crate::game) subject: super::in_flight::InFlightSubject,
+    pub(in crate::game) target_group: Option<super::PendingTargetGroup>,
+    pub(in crate::game) sources: Vec<(ManaAbilityActivation, ManaUnit)>,
+}
+
+pub(in crate::game) struct SimpleActivatedAbility {
+    pub(in crate::game) subject: super::in_flight::InFlightSubject,
+    pub(in crate::game) target_group: Option<super::PendingTargetGroup>,
+    pub(in crate::game) free: bool,
+    pub(in crate::game) sources: Vec<(ManaAbilityActivation, ManaUnit)>,
+}
+
+pub(in crate::game) struct SimplePaymentCostContext {
+    alternatives: Vec<Vec<ManaRequirement>>,
+    spend_kind: super::mana::ManaSpendKind,
+    permissions: super::mana::ManaSpendPermissions,
+    unlimited: super::mana::UnlimitedMana,
+}
+
+impl SimplePaymentCostContext {
+    pub(in crate::game) fn remaining(&self, pool: &[ManaUnit]) -> Vec<ManaRequirement> {
+        let mut first = None;
+        for requirements in &self.alternatives {
+            let remaining = super::mana::remaining_requirements(
+                pool,
+                requirements,
+                &self.spend_kind,
+                &self.permissions,
+                self.unlimited,
+            );
+            if remaining.is_empty() {
+                return remaining;
+            }
+            first.get_or_insert(remaining);
+        }
+        first.unwrap_or_default()
+    }
+}
+
 impl MagicEngine {
+    pub(in crate::game) fn has_counted_mana_sources(
+        &self,
+        player: PlayerId,
+        subject: super::in_flight::InFlightSubject,
+        available: &[ManaAbilityActivation],
+    ) -> bool {
+        sources::CountedPlanProbe::for_offers(self, player, subject, available).is_some()
+    }
+
+    pub(in crate::game) fn simple_payment_cost_context(&self) -> Option<SimplePaymentCostContext> {
+        let in_flight = self.in_flight.as_ref()?;
+        let super::in_flight::InFlightStage::Payment(choices) = &in_flight.stage else {
+            return None;
+        };
+        if super::teamwork_announcement::offer(self, in_flight.subject, choices).precedes_targets()
+        {
+            return None;
+        }
+        if super::draw_choose_cards_pay_life::payment_life(self, in_flight.subject).is_some()
+            || super::destruction_life_payment::payment_life(self, in_flight.subject).is_some()
+            || super::counter_unless_paid::life_payment_amount(self, in_flight.subject).is_some()
+        {
+            return None;
+        }
+        if super::payment::assist::pending_cost(self).is_some() {
+            return None;
+        }
+        let is_cast = matches!(
+            in_flight.subject,
+            super::in_flight::InFlightSubject::Cast(_)
+                | super::in_flight::InFlightSubject::CastBack(_)
+        );
+        let alternatives = if is_cast {
+            self.player(in_flight.decision_player)?;
+            self.spell_payment_options_with_static_modifiers(in_flight.subject, choices)?
+                .into_iter()
+                .filter_map(|(mana, _, life)| {
+                    let life = u64::from(life);
+                    super::life_paid_mana::can_pay_life(
+                        self.rules_query(),
+                        in_flight.decision_player,
+                        life,
+                    )
+                    .then_some(mana)
+                })
+                .collect::<Vec<_>>()
+        } else {
+            super::payment_requirement::alternatives_for_subject(self, in_flight.subject, choices)?
+        };
+        let alternatives = alternatives
+            .into_iter()
+            .filter_map(|cost| super::payment::assist::adjust(self, in_flight.subject, &cost))
+            .collect::<Vec<_>>();
+        if alternatives.is_empty() {
+            return None;
+        }
+        let permissions = if is_cast {
+            self.pending_cast_mana_spend_permissions(in_flight)?
+        } else {
+            self.mana_spend_permissions_for_subject(in_flight.decision_player, in_flight.subject)
+        };
+        let spend_kind = self.mana_spend_kind_for_subject(in_flight.subject);
+        let unlimited = self.unlimited_mana_for(in_flight.decision_player);
+        Some(SimplePaymentCostContext {
+            alternatives,
+            spend_kind,
+            permissions,
+            unlimited,
+        })
+    }
+
+    /// Whether playing `object` as a land from `player`'s hand is guaranteed
+    /// to complete in a single step without opening an entry choice or
+    /// replacement prompt.
+    pub(in crate::game) fn can_defer_simple_play_land(
+        &self,
+        player: PlayerId,
+        object: vizier_core::ObjectId,
+    ) -> bool {
+        if self.in_flight.is_some()
+            || self.decision_authority(player) != Some(player)
+            || self.priority_holder() != Some(player)
+            || !self.sorcery_timing(player)
+            || !self.object_in_player_region(object, crate::state::ZoneKind::Hand, player)
+        {
+            return false;
+        }
+        let Some(definition) = self.card_definition(object) else {
+            return false;
+        };
+        let Some(card) = self.pack.catalog().card(definition) else {
+            return false;
+        };
+        if card.faces.len() != 1 || !self.pack.is_land(definition) {
+            return false;
+        }
+        let Some(face) = self.pack.default_face(definition) else {
+            return false;
+        };
+        let catalog = self.pack.catalog();
+        if face.abilities.iter().any(|&ability_id| {
+            catalog.ability(ability_id).is_some_and(|ability| {
+                matches!(ability.kind, vizier_content_magic::AbilityKind::Static)
+            })
+        }) {
+            return false;
+        }
+        if super::land_entry_values::choices(self, object, None, player, &[])
+            .is_some_and(|choices| !choices.is_empty())
+        {
+            return false;
+        }
+        let game = self.state.active_game_id();
+        self.state
+            .proposal_effect_candidates(game, vizier_rules::ProposalKind::ZoneMove)
+            .is_empty()
+    }
+
+    /// Prepares an analytical description of a simple hand cast (`Cast(object)`
+    /// with zero or one simple undivided target group and pure zero-cost tap
+    /// mana sources) so search enumeration can emit complete decisions without
+    /// forking and committing every announcement eagerly.
+    pub(in crate::game) fn prepare_simple_hand_cast(
+        &self,
+        player: PlayerId,
+        object: vizier_core::ObjectId,
+    ) -> Option<SimpleHandCast> {
+        if self.in_flight.is_some()
+            || self.decision_authority(player) != Some(player)
+            || self.priority_holder() != Some(player)
+            || !self.object_in_player_region(object, crate::state::ZoneKind::Hand, player)
+            || !self
+                .player(player)
+                .is_some_and(|state| state.mana.is_empty())
+        {
+            return None;
+        }
+        let definition = self.card_definition(object)?;
+        let subject = super::in_flight::InFlightSubject::Cast(object);
+        let empty = crate::state::StackChoices::default();
+        let plain_fixed = self
+            .plain_hand_spell_info(Some(player), object)
+            .is_some_and(|info| info.has_fixed_mana_cost);
+        // Exclude alternate/optional/modal/variable/additional/exotic forms.
+        if plain_fixed {
+            if self
+                .pack
+                .get(definition)
+                .is_none_or(|card| !card.casting_restrictions.is_empty())
+                || super::triggers::destroy_unless_paid::payable_life(self, subject).is_some()
+                || super::draw_choose_cards_pay_life::payment_life(self, subject).is_some()
+                || super::destruction_life_payment::payment_life(self, subject).is_some()
+                || super::counter_unless_paid::life_payment_amount(self, subject).is_some()
+            {
+                return None;
+            }
+        } else if self.pack.split_halves(definition).is_some()
+            || super::offered_cost::election(self, player, subject).is_some()
+            || super::blitz::can_elect(self, object, player)
+            || super::freerunning::can_elect(self, object, player)
+            || super::prowl::can_elect(self, object, player)
+            || super::spectacle::can_elect(self, object, player)
+            || super::dash::can_elect(self, object, player)
+            || super::casualty::cost(self, object).is_some()
+            || super::offspring::cost(self, object).is_some()
+            || super::warp::can_elect(self, object, player)
+            || super::sneak::can_elect(self, object, player)
+            || super::web_slinging::can_elect(self, object, player)
+            || super::surge::can_elect(self, object, player)
+            || super::emerge::can_elect(self, object, player)
+            || super::evoke::can_elect(self, object, player)
+            || super::mutate::definition(self.rules_query(), object).is_some()
+            || super::adventure_layout::spell_face(&self.pack, definition).is_some()
+            || super::bestow::cost_id(self, object).is_some()
+            || super::casting_form::cost_id(self, subject).is_some()
+            || super::spree::has_cost(self, subject)
+            || self.subject_has_variable_cost(subject)
+            || self
+                .selected_spell_face(object)
+                .and_then(|face| self.pack.catalog().face(face))
+                .is_some_and(|face| face.gift.is_some())
+            || super::teamwork_announcement::offer(self, subject, &empty).is_available()
+            || super::casting_branch::has_cost(self, subject)
+            || self
+                .ability_for_subject(subject)
+                .and_then(vizier_content_magic::AbilityDefinition::announcement_mode_choice)
+                .is_some()
+            || super::payment::delve::applies(self, player, subject)
+            || super::controlled_play::is_instructed_cast(self, subject)
+            || self.pack.has_keyword(definition, "Assist")
+            || super::bargain::available(self, subject)
+            || self.buyback_cost(subject).is_some()
+            || !super::replicate::available(self, subject).is_empty()
+            || self
+                .pack
+                .default_face(definition)
+                .is_some_and(|face| face.kicker_cost.is_some())
+            || self.subject_requires_cost_choice(subject)
+            || self
+                .additional_costs_for_subject(subject, &empty)
+                .is_some_and(|costs| !costs.is_empty())
+            || !self
+                .pending_additional_cost_objects(player, subject, &empty)
+                .is_empty()
+            || !self
+                .pending_counter_picks(player, subject, &empty)
+                .is_empty()
+            || !super::life_paid_mana::payment_sources(self, player, &[]).is_empty()
+            || self.pack.has_phyrexian_costs
+                && self
+                    .phyrexian_life_only_options(subject, &empty)
+                    .is_some_and(|opts| !opts.is_empty())
+            || super::triggers::destroy_unless_paid::payable_life(self, subject).is_some()
+            || super::draw_choose_cards_pay_life::payment_life(self, subject).is_some()
+            || super::destruction_life_payment::payment_life(self, subject).is_some()
+            || super::counter_unless_paid::life_payment_amount(self, subject).is_some()
+        {
+            return None;
+        }
+        if self.ability_for_subject(subject).is_some_and(|ability| {
+            ability
+                .targets
+                .iter()
+                .any(|spec| spec.chooser != vizier_content_magic::TargetChooser::AbilityController)
+        }) {
+            return None;
+        }
+        let target_groups = self.legal_target_groups_for_subject_with_choices(subject, &empty);
+        let single_target_group = match target_groups.as_slice() {
+            [] => None,
+            [group]
+                if group.minimum == 1
+                    && group.maximum == 1
+                    && !group.ordered
+                    && !group.allow_repeated
+                    && self.target_division_total(subject, &empty).is_none()
+                    && group.candidate_partitions.is_empty()
+                    && group.relations.is_empty()
+                    && !group.legal_targets.is_empty() =>
+            {
+                Some(group.clone())
+            }
+            _ => return None,
+        };
+        // Collect payable mana sources for this cast subject and require every
+        // source to be a simple zero-cost single-unit tap permanent.
+        let mut sources = self.payable_mana_abilities_for_subject(player, subject, &[]);
+        sources.retain(|source| {
+            !self
+                .mana_production(*source)
+                .is_ok_and(|production| production.units().is_empty())
+        });
+        if sources.is_empty() {
+            return None;
+        }
+        let full_candidates = self.payment_mana_candidates(player, subject, true);
+        if full_candidates.len() != sources.len()
+            || !full_candidates.iter().all(|cand| sources.contains(cand))
+            || self.has_counted_mana_sources(player, subject, &sources)
+        {
+            return None;
+        }
+        let mut units = Vec::with_capacity(sources.len());
+        for &activation in &sources {
+            if activation.sacrifice.is_some()
+                || activation.counters_removed.is_some()
+                || super::payment::delve::is_delve(activation)
+                || super::payment::convoke::is_tapping(activation)
+                || self.is_zone_card(activation.source)
+                || self.mana_activation_disposes_object(activation, activation.source)
+                || self.mana_source_life_cost(activation) != 0
+                || !self
+                    .mana_activation_requirements(activation)
+                    .is_some_and(|reqs| reqs.is_empty())
+                || !self
+                    .optional_triggered_mana_selections(activation)
+                    .is_ok_and(|opts| opts.is_empty())
+            {
+                return None;
+            }
+            let Ok(super::payment::ManaProductionQuery::Single(unit)) =
+                self.mana_production(activation)
+            else {
+                return None;
+            };
+            units.push((activation, unit));
+        }
+        Some(SimpleHandCast {
+            subject,
+            target_group: single_target_group,
+            sources: units,
+        })
+    }
+
+    /// Builds a [`SimplePaymentCostContext`] for a simple hand cast with the
+    /// chosen `choices` (empty for untargeted spells, or the selected target
+    /// for targeted spells). Returns `None` if the spell is free, requires
+    /// life, or cannot be represented as pure mana requirements.
+    pub(in crate::game) fn simple_cast_payment_cost_context(
+        &self,
+        player: PlayerId,
+        subject: super::in_flight::InFlightSubject,
+        choices: &crate::state::StackChoices,
+    ) -> Option<SimplePaymentCostContext> {
+        let options = self.spell_payment_options_with_static_modifiers(subject, choices)?;
+        if options.is_empty() || options.iter().any(|(_, _, life)| *life != 0) {
+            return None;
+        }
+        let alternatives: Vec<Vec<ManaRequirement>> =
+            options.into_iter().map(|(mana, _, _)| mana).collect();
+        if alternatives.iter().any(Vec::is_empty) {
+            return None;
+        }
+        let permissions = self.mana_spend_permissions_for_subject(player, subject);
+        let spend_kind = self.mana_spend_kind_for_subject(subject);
+        let unlimited = self.unlimited_mana_for(player);
+        Some(SimplePaymentCostContext {
+            alternatives,
+            spend_kind,
+            permissions,
+            unlimited,
+        })
+    }
+
+    /// Prepares an analytical description of a simple battlefield activated
+    /// ability (free mana cost or pure zero-cost tap mana sources, zero or one
+    /// simple target group) so search enumeration can emit complete decisions
+    /// without forking and executing every announcement eagerly.
+    pub(in crate::game) fn prepare_simple_activated_ability(
+        &self,
+        player: PlayerId,
+        activation: super::AbilityActivation,
+    ) -> Option<SimpleActivatedAbility> {
+        let ability = self.effective_activated_ability_definition(
+            activation.source,
+            activation.ability_ordinal,
+        )?;
+        self.prepare_simple_activated_ability_with_def(player, activation, ability, false)
+    }
+
+    pub(in crate::game) fn prepare_simple_activated_ability_with_def(
+        &self,
+        player: PlayerId,
+        activation: super::AbilityActivation,
+        ability: &vizier_content_magic::AbilityDefinition,
+        already_checked_can_pay: bool,
+    ) -> Option<SimpleActivatedAbility> {
+        if self.in_flight.is_some()
+            || self.decision_authority(player) != Some(player)
+            || self.priority_holder() != Some(player)
+            || self.source_ability_zone(activation.source)
+                != Some(crate::state::ZoneKind::Battlefield)
+        {
+            return None;
+        }
+        let state = self.state.objects().get(activation.source)?;
+        let card = state.representation.card_like()?;
+        if card.face.face_down.is_some() {
+            return None;
+        }
+        let activation_def = ability.activation.as_ref()?;
+        if activation_def.is_mana_ability {
+            return None;
+        }
+        if super::web_slinging::ability(self, activation.source)
+            .is_some_and(|cost| cost.id == ability.id)
+            || super::surge::ability(self, activation.source)
+                .is_some_and(|surge| surge.id == ability.id)
+            || super::emerge::ability(self, activation.source)
+                .is_some_and(|emerge| emerge.id == ability.id)
+            || super::attached_restriction_ignore::ability(self, activation).is_some()
+        {
+            return None;
+        }
+        if !already_checked_can_pay && !self.activation_source_can_pay(player, activation, ability)
+        {
+            return None;
+        }
+        let subject = super::in_flight::InFlightSubject::ActivatedAbility(activation);
+        let empty = crate::state::StackChoices::default();
+        if self.subject_has_variable_cost(subject)
+            || ability.announcement_mode_choice().is_some()
+            || ability
+                .targets
+                .iter()
+                .any(|spec| spec.chooser != vizier_content_magic::TargetChooser::AbilityController)
+            || self.subject_requires_cost_choice(subject)
+            || self
+                .additional_costs_for_subject(subject, &empty)
+                .is_some_and(|costs| !costs.is_empty())
+            || !self
+                .pending_additional_cost_objects(player, subject, &empty)
+                .is_empty()
+            || !self
+                .pending_counter_picks(player, subject, &empty)
+                .is_empty()
+            || super::teamwork_announcement::offer(self, subject, &empty).is_available()
+            || super::payment::delve::applies(self, player, subject)
+            || !super::life_paid_mana::payment_sources(self, player, &[]).is_empty()
+            || (self.pack.has_phyrexian_costs
+                && self
+                    .phyrexian_life_payment_plan(player, activation, &empty, &[], &[], &[])
+                    .is_some())
+            || super::triggers::destroy_unless_paid::payable_life(self, subject).is_some()
+            || super::draw_choose_cards_pay_life::payment_life(self, subject).is_some()
+            || super::destruction_life_payment::payment_life(self, subject).is_some()
+            || super::counter_unless_paid::life_payment_amount(self, subject).is_some()
+        {
+            return None;
+        }
+        if activation_def.source_disposition.leaves_battlefield()
+            && !self
+                .state
+                .proposal_effect_candidates(
+                    self.state.active_game_id(),
+                    vizier_rules::ProposalKind::ZoneMove,
+                )
+                .is_empty()
+        {
+            return None;
+        }
+        let target_groups = self.legal_target_groups_for_subject_with_choices(subject, &empty);
+        let single_target_group = match target_groups.as_slice() {
+            [] => None,
+            [group]
+                if group.minimum == 1
+                    && group.maximum == 1
+                    && !group.ordered
+                    && !group.allow_repeated
+                    && self.target_division_total(subject, &empty).is_none()
+                    && group.candidate_partitions.is_empty()
+                    && group.relations.is_empty()
+                    && !group.legal_targets.is_empty() =>
+            {
+                Some(group.clone())
+            }
+            _ => return None,
+        };
+        let fast_free = !crate::state::verifying_memos()
+            && self.rules_query().has_static_free_battlefield()
+            && activation_def.mana_cost.is_none()
+            && activation_def.dynamic_mana_cost.is_none()
+            && activation_def.variable_mana_cost_counter.is_none()
+            && ability.additional_costs.is_empty()
+            && ability.target_count_cost_increase.is_none();
+        let free = fast_free || self.subject_cost_is_free(player, subject, &empty);
+        if free {
+            return Some(SimpleActivatedAbility {
+                subject,
+                target_group: single_target_group,
+                free: true,
+                sources: Vec::new(),
+            });
+        }
+        if !self
+            .player(player)
+            .is_some_and(|state| state.mana.is_empty())
+        {
+            return None;
+        }
+        let mut sources = self.payable_mana_abilities_for_subject(player, subject, &[]);
+        sources.retain(|source| {
+            !self
+                .mana_production(*source)
+                .is_ok_and(|production| production.units().is_empty())
+        });
+        if sources.is_empty() {
+            return None;
+        }
+        let conflicts_with_self = activation_def.taps_source
+            || activation_def.untaps_source
+            || activation_def.source_disposition.leaves_battlefield();
+        if conflicts_with_self
+            && sources
+                .iter()
+                .any(|source| source.source == activation.source)
+        {
+            return None;
+        }
+        let full_candidates = self.payment_mana_candidates(player, subject, true);
+        if full_candidates.len() != sources.len()
+            || !full_candidates.iter().all(|cand| sources.contains(cand))
+            || self.has_counted_mana_sources(player, subject, &sources)
+        {
+            return None;
+        }
+        let mut units = Vec::with_capacity(sources.len());
+        for &source_activation in &sources {
+            if source_activation.sacrifice.is_some()
+                || source_activation.counters_removed.is_some()
+                || super::payment::delve::is_delve(source_activation)
+                || super::payment::convoke::is_tapping(source_activation)
+                || self.is_zone_card(source_activation.source)
+                || self.mana_activation_disposes_object(source_activation, source_activation.source)
+                || self.mana_source_life_cost(source_activation) != 0
+                || !self
+                    .mana_activation_requirements(source_activation)
+                    .is_some_and(|reqs| reqs.is_empty())
+                || !self
+                    .optional_triggered_mana_selections(source_activation)
+                    .is_ok_and(|opts| opts.is_empty())
+            {
+                return None;
+            }
+            let Ok(super::payment::ManaProductionQuery::Single(unit)) =
+                self.mana_production(source_activation)
+            else {
+                return None;
+            };
+            units.push((source_activation, unit));
+        }
+        Some(SimpleActivatedAbility {
+            subject,
+            target_group: single_target_group,
+            free: false,
+            sources: units,
+        })
+    }
+
+    pub(in crate::game) fn simple_activation_payment_cost_context(
+        &self,
+        player: PlayerId,
+        subject: super::in_flight::InFlightSubject,
+        choices: &crate::state::StackChoices,
+    ) -> Option<SimplePaymentCostContext> {
+        let alternatives =
+            super::payment_requirement::alternatives_for_subject(self, subject, choices)?;
+        if alternatives.is_empty() || alternatives.iter().any(Vec::is_empty) {
+            return None;
+        }
+        let permissions = self.mana_spend_permissions_for_subject(player, subject);
+        let spend_kind = self.mana_spend_kind_for_subject(subject);
+        let unlimited = self.unlimited_mana_for(player);
+        Some(SimplePaymentCostContext {
+            alternatives,
+            spend_kind,
+            permissions,
+            unlimited,
+        })
+    }
+
     /// The announced cost and its still-unpaid part for the current payment.
     /// Both the display and recipient graph use this one rules calculation.
     pub(in crate::game) fn pending_payment_requirements(
@@ -178,9 +762,8 @@ impl MagicEngine {
         // the graph must use the same ordered resource offers. Keep query
         // failures visible to the checked boundary instead of treating them
         // as a proven empty production.
-        let stable_simple_mana = !crate::state::verifying_memos()
-            && self.characteristic_rules.no_rooms
-            && self.rules_query().has_stable_battlefield();
+        let stable_simple_mana =
+            !crate::state::verifying_memos() && self.rules_query().has_static_free_battlefield();
         sources.retain(|source| {
             if stable_simple_mana
                 && source.mana_kind.is_none()

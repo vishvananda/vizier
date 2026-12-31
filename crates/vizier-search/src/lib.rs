@@ -137,6 +137,10 @@ pub struct SearchActions<A> {
     pub enumeration_complete: bool,
 }
 
+/// Number of actions offered up to the requested limit, including the
+/// retained prefix, and the additional actions in producer order.
+pub type SearchActionTail<A> = (usize, SearchActions<A>);
+
 pub enum SearchTransition<P> {
     Complete {
         position: P,
@@ -190,6 +194,13 @@ pub trait SearchPosition: Sized {
     /// It must never be supplied from the authoritative game's private hash.
     fn transposition_key(&self) -> Hash256;
 
+    /// Fast transposition key for a single search's in-memory table, where
+    /// cross-search canonical memo identity is not required. Defaults to
+    /// [`Self::transposition_key`].
+    fn fast_transposition_key(&self) -> Hash256 {
+        self.transposition_key()
+    }
+
     /// Future belief/MCTS policies may group worlds with the same actor view.
     fn information_key(&self, viewer: PlayerId) -> Hash256;
 
@@ -237,6 +248,22 @@ pub trait SearchPosition: Sized {
     /// # Errors
     /// Reports a rules/coverage failure, rather than inventing a pass action.
     fn legal_actions(&self, limit: usize) -> Result<SearchActions<Self::Action>, Self::Error>;
+
+    /// Prefix-preserving tail of [`Self::legal_actions`] when the caller
+    /// already retains the first `already` actions from an earlier call on
+    /// this position and only needs the new part of the bounded list.
+    /// Returns `Ok(None)` when the position cannot guarantee strict prefix
+    /// stability or does not implement fast tail slicing.
+    ///
+    /// # Errors
+    /// As [`Self::legal_actions`].
+    fn legal_actions_after(
+        &self,
+        _already: usize,
+        _limit: usize,
+    ) -> Result<Option<SearchActionTail<Self::Action>>, Self::Error> {
+        Ok(None)
+    }
 
     /// The actions a horizon completion may take: the continuations of the
     /// exchange in progress, such as passing, blocking and answering what the
@@ -303,6 +330,13 @@ pub trait SearchEvaluator<O> {
     /// evaluators with one tag value every position the same. `None`, the
     /// default, files nothing.
     fn memo_tag(&self) -> Option<Hash256> {
+        None
+    }
+
+    /// Optional runtime identity for position adapters that can score a
+    /// position directly with bit-for-bit identical results without
+    /// materializing a full observation `O`.
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
         None
     }
 }

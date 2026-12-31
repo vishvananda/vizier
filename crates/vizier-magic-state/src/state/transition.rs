@@ -600,7 +600,8 @@ fn build_transition(
                 designations: super::perpetual::carried(
                     &old.designations,
                     request.entering_designations.clone(),
-                ),
+                )
+                .into(),
                 provenance: super::ObjectProvenance {
                     created_by: event,
                     prior_object: Some(request.object),
@@ -1050,9 +1051,17 @@ pub fn capture_visibility_scope(
                 .containers
                 .get(container)
                 .ok_or(ZoneChangeError::UnknownContainer)?;
-            (container.visibility, container.order, &container.objects)
+            (
+                container.visibility,
+                container.order,
+                container.objects.as_slice(),
+            )
         }
-        None => (region.visibility, region.order, &region.loose_objects),
+        None => (
+            region.visibility,
+            region.order,
+            region.loose_objects.as_slice(),
+        ),
     };
     let baseline = match visibility {
         VisibilityPolicy::Public => VisibilityScope::Public,

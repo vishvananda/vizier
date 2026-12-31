@@ -14,6 +14,69 @@ impl MagicEngine {
         &self,
         object: ObjectId,
     ) -> Result<CheckedI64, EngineFault> {
+        if self.rules_query().has_vanilla_combat_battlefield()
+            && let Some(direct) = self.direct_vanilla_combat_power(object)
+        {
+            let value = nonnegative(CheckedI64::new(direct));
+            if !crate::state::verifying_memos() {
+                return Ok(value);
+            }
+            let full = self.combat_damage_assignment_amount_slow(object)?;
+            assert_eq!(
+                value, full,
+                "direct vanilla combat power disagreed with full derivation"
+            );
+            return Ok(value);
+        }
+        self.combat_damage_assignment_amount_slow(object)
+    }
+
+    fn direct_vanilla_combat_power(&self, object: ObjectId) -> Option<i64> {
+        let state = self.state.objects().get(object)?;
+        let ObjectRole::Permanent(perm) = &state.role else {
+            return None;
+        };
+        let card = state.representation.card_like()?;
+        if card.copy.is_some() || card.face.face_down.is_some() {
+            return None;
+        }
+        let face = self.pack.catalog().face(card.face.face)?;
+        let Some(vizier_content_magic::NumberExpr::Constant(mut power)) = face.power else {
+            return None;
+        };
+        let game = self.state.active_game_id();
+        let pt_effects = crate::state::summarize_pure_layer7_pt_effects(
+            &self.state,
+            game,
+            &self.characteristic_rules,
+        )?;
+        let delta = self.state.with_layer7_anthems(
+            game,
+            self.pack.catalog(),
+            &self.characteristic_rules,
+            |anthems| {
+                let mut sum = 0_i64;
+                for anthem in anthems {
+                    if anthem.matches(object, perm.base_controller, &face.type_line, face.colors) {
+                        sum = sum.checked_add(anthem.dp)?;
+                    }
+                }
+                Some(sum)
+            },
+        )??;
+        power = power.checked_add(delta)?;
+        for eff in &pt_effects {
+            if eff.target == object {
+                power = power.checked_add(eff.dp)?;
+            }
+        }
+        Some(power)
+    }
+
+    fn combat_damage_assignment_amount_slow(
+        &self,
+        object: ObjectId,
+    ) -> Result<CheckedI64, EngineFault> {
         if self.assigns_no_combat_damage(object) {
             return Ok(CheckedI64::ZERO);
         }
@@ -84,8 +147,8 @@ impl MagicEngine {
         mutations.push(MagicEventKind::CombatChanged {
             game: self.state.active_game_id(),
             flow: self.active_flow_id(),
-            before: before_combat.map(Box::new),
-            after: after_combat.map(Box::new),
+            before: before_combat,
+            after: after_combat,
         });
         if !settled && let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations)
         {
@@ -109,6 +172,7 @@ impl MagicEngine {
         let sources = self.combat_damage_sources(combat)?;
         let phase = assignment_phase(combat)?;
         let mut authorities = BTreeMap::new();
+        let vanilla = self.rules_query().has_vanilla_combat_battlefield();
         for attacker in combat
             .attackers
             .iter()
@@ -118,6 +182,14 @@ impl MagicEngine {
                 continue;
             }
             let blockers = blockers_for_attacker(combat, attacker.attacker);
+            if vanilla {
+                if blockers.len() > 1
+                    && self.combat_damage_assignment_amount(attacker.attacker)? > CheckedI64::ZERO
+                {
+                    authorities.insert(attacker.attacker, attacker.controller);
+                }
+                continue;
+            }
             let power = self.combat_damage_assignment_amount(attacker.attacker)?;
             // Damage of another attacker can be the lethal damage of the one
             // blocker (rule 702.19b), so the whole power can trample over.
@@ -155,7 +227,9 @@ impl MagicEngine {
                 authorities.insert(attacker.attacker, attacker.controller);
             }
         }
-        self.defenders_assign(combat, &mut authorities);
+        if !vanilla {
+            self.defenders_assign(combat, &mut authorities);
+        }
         for blocker in combat
             .blockers
             .iter()
@@ -165,15 +239,19 @@ impl MagicEngine {
                 && blocker.attackers.len() > 1
                 && self.combat_damage_assignment_amount(blocker.blocker)? > CheckedI64::ZERO
             {
-                let authority = combat
-                    .attackers
-                    .iter()
-                    .find(|attacker| {
-                        blocker.attackers.contains(&attacker.attacker)
-                            && (self.object_has_keyword(attacker.attacker, "Banding")
-                                || self.bands_with_other_damage_authority(&blocker.attackers))
-                    })
-                    .map_or(blocker.controller, |attacker| attacker.controller);
+                let authority = if vanilla {
+                    blocker.controller
+                } else {
+                    combat
+                        .attackers
+                        .iter()
+                        .find(|attacker| {
+                            blocker.attackers.contains(&attacker.attacker)
+                                && (self.object_has_keyword(attacker.attacker, "Banding")
+                                    || self.bands_with_other_damage_authority(&blocker.attackers))
+                        })
+                        .map_or(blocker.controller, |attacker| attacker.controller)
+                };
                 authorities.insert(blocker.blocker, authority);
             }
         }
@@ -638,6 +716,31 @@ impl MagicEngine {
     }
 
     pub(in crate::game) fn object_has_keyword(&self, object: ObjectId, keyword: &str) -> bool {
+        if self.rules_query().has_vanilla_combat_battlefield()
+            && self
+                .state
+                .objects()
+                .get(object)
+                .is_some_and(|state| matches!(state.role, ObjectRole::Permanent(_)))
+        {
+            if crate::state::verifying_memos() {
+                let full = self
+                    .pack
+                    .catalog()
+                    .registries
+                    .keywords
+                    .id_for(keyword)
+                    .is_some_and(|id| {
+                        self.current_characteristics_shared(object)
+                            .is_ok_and(|characteristics| characteristics.keywords.contains(&id))
+                    });
+                assert!(
+                    !full,
+                    "vanilla-combat permanent unexpectedly had keyword {keyword}"
+                );
+            }
+            return false;
+        }
         let Some(keyword) = self.pack.catalog().registries.keywords.id_for(keyword) else {
             return false;
         };
@@ -734,6 +837,15 @@ impl MagicEngine {
         blockers: &[ObjectId],
         power: CheckedI64,
     ) -> Result<(), EngineFault> {
+        if let [only] = blockers {
+            record_combat_division(
+                assignments,
+                attacker,
+                CombatDamageRecipient::Object(ObjectReference::Live(*only)),
+                power,
+            );
+            return Ok(());
+        }
         let (division, _) =
             vizier_engine::combat::ordered_damage(blockers, power.get(), true, |blocker| {
                 self.lethal_damage_from(attacker, blocker)
@@ -873,6 +985,23 @@ impl MagicEngine {
                     .any(|target| self.can_attack_target(object, player, target)))
     }
 
+    pub(in crate::game) fn is_plain_creature(&self, object: ObjectId) -> bool {
+        let Some(creature_type) = self.pack.creature_type() else {
+            return false;
+        };
+        self.state.objects().get(object).is_some_and(|state| {
+            state.representation.card_like().is_some_and(|card| {
+                card.copy.is_none()
+                    && card.face.face_down.is_none()
+                    && self
+                        .pack
+                        .catalog()
+                        .face(card.face.face)
+                        .is_some_and(|face| face.type_line.card_types.contains(&creature_type))
+            })
+        })
+    }
+
     pub(in crate::game) fn can_attack_target(
         &self,
         object: ObjectId,
@@ -883,6 +1012,9 @@ impl MagicEngine {
         else {
             return false;
         };
+        if !crate::state::verifying_memos() && self.rules_query().has_vanilla_combat_battlefield() {
+            return self.can_attack_base(object, player);
+        }
         self.can_attack_base(object, player)
             && self.static_restrictions_allow_attack(object, defender, target)
             // "You can't be attacked" protects the player alone, not their
@@ -908,9 +1040,15 @@ impl MagicEngine {
         let ObjectRole::Permanent(permanent) = &state.role else {
             return false;
         };
-        !permanent.tapped
-            && !permanent.phased_out
-            && self.controller(object) == Some(player)
+        if permanent.tapped || permanent.phased_out {
+            return false;
+        }
+        if !crate::state::verifying_memos() && self.rules_query().has_vanilla_combat_battlefield() {
+            return permanent.base_controller == player
+                && self.continuously_controlled_since_controllers_turn(object, player)
+                && self.is_plain_creature(object);
+        }
+        self.controller(object) == Some(player)
             && !super::super::rule_query_effect::attack_prohibited(self, object)
             && (self.continuously_controlled_since_controllers_turn(object, player)
                 || self.object_has_keyword(object, "Haste")
@@ -954,6 +1092,9 @@ impl MagicEngine {
         if permanent.tapped || permanent.phased_out {
             return false;
         }
+        if !crate::state::verifying_memos() && self.rules_query().has_vanilla_combat_battlefield() {
+            return permanent.base_controller == player && self.is_plain_creature(object);
+        }
         let Some(controller) = self.controller(object) else {
             return false;
         };
@@ -979,6 +1120,9 @@ impl MagicEngine {
     }
 
     pub(in crate::game) fn block_capacity(&self, blocker: ObjectId) -> usize {
+        if !crate::state::verifying_memos() && self.rules_query().has_vanilla_combat_battlefield() {
+            return 1;
+        }
         if super::super::forced_blocking::grants_unlimited_block_capacity(self, blocker)
             || crate::state::can_block_any_number(
                 &self.state,
@@ -1047,6 +1191,21 @@ impl MagicEngine {
         blocker: ObjectId,
         attacker: ObjectId,
     ) -> bool {
+        if !crate::state::verifying_memos()
+            && self.rules_query().has_vanilla_combat_battlefield()
+            && self
+                .state
+                .objects()
+                .get(blocker)
+                .is_some_and(|object| matches!(object.role, ObjectRole::Permanent(_)))
+            && self
+                .state
+                .objects()
+                .get(attacker)
+                .is_some_and(|object| matches!(object.role, ObjectRole::Permanent(_)))
+        {
+            return true;
+        }
         self.block_oracle().can_block(blocker, attacker)
     }
 
@@ -1269,7 +1428,15 @@ impl MagicEngine {
     ) -> Option<Vec<StaticRestriction>> {
         // An emblem is no permanent and has no rule about itself (rule
         // 114.3).
-        if self.emblem_source(object).is_some() {
+        if self.emblem_source(object).is_some()
+            || (!crate::state::verifying_memos()
+                && self.rules_query().has_static_free_battlefield()
+                && self
+                    .state
+                    .objects()
+                    .get(object)
+                    .is_some_and(|state| matches!(state.role, ObjectRole::Permanent(_))))
+        {
             return Some(Vec::new());
         }
         let characteristics = self.current_characteristics_shared(object).ok()?;

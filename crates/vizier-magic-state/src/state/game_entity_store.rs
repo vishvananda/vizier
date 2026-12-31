@@ -1,7 +1,6 @@
 //! Game-owned payloads backed by the existing match-level ID allocator.
 
-use std::cell::OnceCell;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use vizier_core::{ArenaError, EntityId};
 
@@ -11,7 +10,7 @@ use super::GameInstanceId;
 mod payloads;
 use payloads::Payloads;
 
-const RECENT_CHANGES: usize = 8;
+const RECENT_CHANGES: usize = 32;
 
 #[path = "game_entity_directory.rs"]
 mod directory;
@@ -23,12 +22,16 @@ pub struct GameEntityStore<K: Ord, T> {
     entries: Payloads<(EntityId<K>, T)>,
     /// Lazy canonical ID order built only when ordered iteration is requested
     /// and shared across forks until this store mutates.
-    order: OnceCell<Arc<Vec<usize>>>,
+    order: OnceLock<Arc<Vec<usize>>>,
     /// True while every stored entry was appended in strictly ascending ID order.
     ascending: bool,
     /// Local cache version, excluded from equality and serialization.
     mutation: u64,
-    recent_changes: [Option<EntityId<K>>; RECENT_CHANGES],
+    recent_changes: Option<Arc<[Option<EntityId<K>>; RECENT_CHANGES]>>,
+    /// Separate version for static-source / battlefield-flag caches so pure
+    /// tap/attack and combat-block history writes never force index refreshes.
+    static_mutation: u64,
+    recent_static_changes: Option<Arc<[Option<EntityId<K>>; RECENT_CHANGES]>>,
 }
 
 impl<K: Ord, T: PartialEq> PartialEq for GameEntityStore<K, T> {
@@ -45,16 +48,23 @@ impl<K: Ord, T> GameEntityStore<K, T> {
         Self {
             game,
             entries: Payloads::new(),
-            order: OnceCell::new(),
+            order: OnceLock::new(),
             ascending: true,
             mutation: 0,
-            recent_changes: [None; RECENT_CHANGES],
+            recent_changes: None,
+            static_mutation: 0,
+            recent_static_changes: None,
         }
     }
 
     #[inline]
     pub const fn mutation(&self) -> u64 {
         self.mutation
+    }
+
+    #[inline]
+    pub const fn static_mutation(&self) -> u64 {
+        self.static_mutation
     }
 
     /// The changed identities when the complete interval still fits in the
@@ -66,12 +76,30 @@ impl<K: Ord, T> GameEntityStore<K, T> {
         if count > retained {
             return None;
         }
+        let log = self.recent_changes.as_deref();
         Some((version..self.mutation).filter_map(move |version| {
-            self.recent_changes[usize::try_from(version % retained).expect("change slot")]
+            log?[usize::try_from(version % retained).expect("change slot")]
         }))
     }
 
-    fn changed(&mut self, id: EntityId<K>) {
+    /// The static-source-relevant changed identities since `version`.
+    #[inline]
+    pub fn static_changes_since(
+        &self,
+        version: u64,
+    ) -> Option<impl Iterator<Item = EntityId<K>> + '_> {
+        let count = self.static_mutation.checked_sub(version)?;
+        let retained = u64::try_from(RECENT_CHANGES).expect("small change log");
+        if count > retained {
+            return None;
+        }
+        let log = self.recent_static_changes.as_deref();
+        Some((version..self.static_mutation).filter_map(move |version| {
+            log?[usize::try_from(version % retained).expect("change slot")]
+        }))
+    }
+
+    fn changed_markers_only(&mut self, id: EntityId<K>) {
         let slot = usize::try_from(
             self.mutation % u64::try_from(RECENT_CHANGES).expect("small change log"),
         )
@@ -80,7 +108,26 @@ impl<K: Ord, T> GameEntityStore<K, T> {
             .mutation
             .checked_add(1)
             .expect("entity mutation version");
-        self.recent_changes[slot] = Some(id);
+        let log = self
+            .recent_changes
+            .get_or_insert_with(|| Arc::new([None; RECENT_CHANGES]));
+        Arc::make_mut(log)[slot] = Some(id);
+    }
+
+    fn changed(&mut self, id: EntityId<K>) {
+        self.changed_markers_only(id);
+        let slot = usize::try_from(
+            self.static_mutation % u64::try_from(RECENT_CHANGES).expect("small change log"),
+        )
+        .expect("change slot");
+        self.static_mutation = self
+            .static_mutation
+            .checked_add(1)
+            .expect("entity static mutation version");
+        let log = self
+            .recent_static_changes
+            .get_or_insert_with(|| Arc::new([None; RECENT_CHANGES]));
+        Arc::make_mut(log)[slot] = Some(id);
     }
 
     #[inline]
@@ -106,6 +153,43 @@ impl<K: Ord, T> GameEntityStore<K, T> {
             return None;
         }
         self.changed(id);
+        let (stored, value) = self.entries.get_mut(location.position)?;
+        (*stored == id).then_some(value)
+    }
+
+    /// Mutates a payload whose change only affects marker indexes (e.g. pure
+    /// combat-block history designations) and cannot affect static sources.
+    #[inline]
+    pub fn get_at_mut_markers_only(
+        &mut self,
+        id: EntityId<K>,
+        location: GameEntityLocation,
+    ) -> Option<&mut T>
+    where
+        T: Clone,
+    {
+        if location.game != self.game {
+            return None;
+        }
+        self.changed_markers_only(id);
+        let (stored, value) = self.entries.get_mut(location.position)?;
+        (*stored == id).then_some(value)
+    }
+
+    /// Mutates a payload whose change affects neither marker nor static-source
+    /// indexes (e.g. pure tap/untap/attacker-turn updates).
+    #[inline]
+    pub fn get_at_mut_unchanged(
+        &mut self,
+        id: EntityId<K>,
+        location: GameEntityLocation,
+    ) -> Option<&mut T>
+    where
+        T: Clone,
+    {
+        if location.game != self.game {
+            return None;
+        }
         let (stored, value) = self.entries.get_mut(location.position)?;
         (*stored == id).then_some(value)
     }

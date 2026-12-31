@@ -361,7 +361,7 @@ fn move_opening_hands_to_battlefield(
             .and_then(|instance| instance.regions.get(hand))
             .expect("C4 hand")
             .loose_objects
-            .clone();
+            .to_vec();
         let mut moving = Vec::new();
         for object in objects {
             let definition = engine

@@ -42,7 +42,7 @@ pub(super) fn plan(
         target,
         amount,
         designation,
-        before,
+        before: before.to_vec(),
         mutations,
     })?;
     Ok(())
@@ -88,8 +88,8 @@ impl CounterDesignationHooks for Hooks<'_, '_> {
         self.mutations
             .push(MagicEventKind::ObjectDesignationsChanged {
                 object: super::object_target(self.target)?,
-                before: self.before.clone(),
-                after,
+                before: self.before.clone().into(),
+                after: after.into(),
             });
         Ok(())
     }

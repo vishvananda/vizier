@@ -108,16 +108,24 @@ pub fn static_selector_matches(
             source_controller,
             current.controller,
         )
-        && selector
-            .tapped
-            .is_none_or(|tapped| target.is_some_and(|target| target.tapped == tapped))
+        && selector.tapped.is_none_or(|tapped| {
+            crate::state::note_read(crate::state::MemoReads::TAP_DAMAGE);
+            target.is_some_and(|target| target.tapped == tapped)
+        })
         && selector.source_tapped.is_none_or(|tapped| {
+            crate::state::note_read(crate::state::MemoReads::TAP_DAMAGE);
             state.objects().get(source).is_some_and(|source| {
                 matches!(&source.role, ObjectRole::Permanent(permanent) if permanent.tapped == tapped)
             })
         })
-        && (!selector.attacking || object_is_attacking(state, object))
-        && (!selector.blocking || combat_state::object_is_blocking(state, object))
+        && (!selector.attacking || {
+            crate::state::note_read(crate::state::MemoReads::COMBAT);
+            object_is_attacking(state, object)
+        })
+        && (!selector.blocking || {
+            crate::state::note_read(crate::state::MemoReads::COMBAT);
+            combat_state::object_is_blocking(state, object)
+        })
         && match selector.object_relation {
             StaticObjectRelation::InZones(domain) => {
                 super::static_zones::describes(state, object, source, domain)

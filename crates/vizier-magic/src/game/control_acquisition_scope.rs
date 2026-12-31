@@ -69,6 +69,14 @@ pub(in crate::game) fn select(
     rules: &CharacteristicRules,
     kind: &MagicEventKind,
 ) -> Result<Option<Before>, EngineFault> {
+    if state.instances.len() == 1
+        && state.has_static_free_battlefield(state.active_game_id(), pack.catalog(), rules)
+    {
+        if !state.control_dependent_boundary(kind) {
+            return Ok(None);
+        }
+        return without_modifiers(state, pack, rules, kind);
+    }
     if !state.effects().is_empty() {
         return snapshot(state, pack, rules, kind);
     }

@@ -40,11 +40,52 @@ impl Before {
         battlefield: ObjectLocation,
     ) -> Result<Self, EngineFault> {
         let mut result = Self::default();
+        let static_free = query.has_static_free_battlefield();
         for &object in query.battlefield_ability_sources(battlefield) {
             let Some(state) = query.object(object) else {
                 continue;
             };
-            if matches!(&state.role, ObjectRole::Permanent(permanent) if permanent.phased_out) {
+            let ObjectRole::Permanent(permanent) = &state.role else {
+                continue;
+            };
+            if permanent.phased_out {
+                continue;
+            }
+            if static_free && let Some((face, _)) = query.plain_static_free_face(object) {
+                let mut counted = BTreeSet::new();
+                let mut abilities = Vec::new();
+                for ability in face
+                    .abilities
+                    .iter()
+                    .filter_map(|id| query.pack.catalog().ability(*id))
+                    .filter(|ability| {
+                        looks_back(ability)
+                            && !trigger_once_each_turn::observes_departure(ability)
+                            && !observation::waits_in_graveyard(ability)
+                    })
+                {
+                    if !counted.insert(ability.id) {
+                        continue;
+                    }
+                    let count = if trigger_once_each_turn::uses_limit(ability) {
+                        trigger_once_each_turn::unused_origins(query, object, ability.id)?.len()
+                    } else {
+                        face.abilities
+                            .iter()
+                            .filter(|&&id| id == ability.id)
+                            .count()
+                    };
+                    abilities.push((ability.id, count));
+                }
+                if !abilities.is_empty() {
+                    result.permanents.insert(
+                        object,
+                        Permanent {
+                            controller: Some(permanent.base_controller),
+                            abilities,
+                        },
+                    );
+                }
                 continue;
             }
             let current = query

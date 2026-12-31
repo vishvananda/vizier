@@ -160,7 +160,7 @@ pub(super) fn plan(
         middle.push(MagicEventKind::RegionReordered(RegionReorderEvent {
             game: staged.state.active_game_id(),
             region: exile.region,
-            before: region.loose_objects.clone(),
+            before: region.loose_objects.to_vec(),
             after: order,
             affected: pile,
             before_identity_epoch: region.identity_epoch,

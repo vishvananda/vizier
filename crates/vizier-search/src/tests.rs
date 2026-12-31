@@ -18,6 +18,7 @@ struct Position {
     nodes: Arc<Vec<Node>>,
     current: usize,
     work: u32,
+    tail_calls: Option<std::rc::Rc<std::cell::Cell<usize>>>,
 }
 
 struct Evaluator;
@@ -61,6 +62,27 @@ impl SearchPosition for Position {
             enumeration_complete: children.len() <= limit,
         })
     }
+    fn legal_actions_after(
+        &self,
+        already: usize,
+        limit: usize,
+    ) -> Result<Option<SearchActionTail<usize>>, ()> {
+        let Some(calls) = &self.tail_calls else {
+            return Ok(None);
+        };
+        calls.set(calls.get() + 1);
+        let children = &self.nodes[self.current].children;
+        let end = limit.min(children.len());
+        assert!(already <= end);
+        Ok(Some((
+            end,
+            SearchActions {
+                actions: children[already..end].to_vec(),
+                complete: end == children.len(),
+                enumeration_complete: end == children.len(),
+            },
+        )))
+    }
     fn fork_after(&self, action: &usize, budget: u32) -> Result<SearchTransition<Self>, ()> {
         if !self.nodes[self.current].children.contains(action) {
             return Err(());
@@ -92,6 +114,7 @@ fn position(nodes: Vec<Node>) -> Position {
         nodes: Arc::new(nodes),
         current: 0,
         work: 1,
+        tail_calls: None,
     }
 }
 
@@ -511,4 +534,36 @@ fn step_mcts_accepts_game_owned_positions_and_distinct_action_types() {
     assert_eq!(report.action, Some(2));
     assert_eq!(report.samples, 1);
     assert!(report.stats.nodes <= 128);
+}
+
+#[test]
+fn widening_with_a_stable_action_prefix_matches_full_enumeration() {
+    // A wide reply makes the tree widen several times. The best reply for
+    // the opponent is late enough to be absent from the first prefix.
+    let replies: Vec<_> = (3..19).collect();
+    let mut nodes = vec![node(1, 0, &[1, 2]), node(2, 100, &replies), node(2, 0, &[])];
+    nodes.extend((0..16).map(|i| node(1, if i == 15 { -500 } else { 100 }, &[])));
+    let mut world = position(nodes);
+    let search = |world: &Position| {
+        belief_mcts(
+            std::slice::from_ref(world),
+            &Evaluator,
+            PlayerId(1),
+            SearchLimits {
+                max_nodes: 512,
+                ..SearchLimits::default()
+            },
+        )
+        .unwrap()
+    };
+    let full = search(&world);
+    let calls = std::rc::Rc::new(std::cell::Cell::new(0));
+    world.tail_calls = Some(calls.clone());
+    let incremental = search(&world);
+    assert!(calls.get() > 1);
+    assert_eq!(incremental.action, full.action);
+    assert_eq!(incremental.candidates, full.candidates);
+    assert_eq!(incremental.stats, full.stats);
+    assert_eq!(incremental.completed_depth, full.completed_depth);
+    assert_eq!(incremental.truncated_actions, full.truncated_actions);
 }

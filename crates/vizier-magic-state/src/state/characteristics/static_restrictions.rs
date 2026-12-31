@@ -12,12 +12,28 @@ use super::{
 };
 use crate::state::MagicState;
 
+fn observer_free_permanent(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object: ObjectId,
+) -> bool {
+    !crate::state::verifying_memos()
+        && state.objects().get(object).is_some_and(|value| {
+            matches!(value.role, crate::state::ObjectRole::Permanent(_))
+                && state.has_static_free_battlefield(value.game, catalog, rules)
+        })
+}
+
 pub fn cant_be_blocked_by_permanent_types(
     state: &MagicState,
     catalog: &DefinitionCatalog,
     rules: &CharacteristicRules,
     object: ObjectId,
 ) -> Result<Vec<Vec<PermanentType>>, CharacteristicError> {
+    if observer_free_permanent(state, catalog, rules, object) {
+        return Ok(Vec::new());
+    }
     let current = derive_without_static(state, catalog, rules, object)?;
     Ok(
         rule_contributions(state, catalog, rules, object, &current, |operation| {
@@ -53,6 +69,9 @@ pub fn attack_land_sacrifice_requirements(
     rules: &CharacteristicRules,
     object: ObjectId,
 ) -> Result<Vec<AttackLandSacrificeRequirement>, CharacteristicError> {
+    if observer_free_permanent(state, catalog, rules, object) {
+        return Ok(Vec::new());
+    }
     let current = derive_without_static(state, catalog, rules, object)?;
     Ok(
         rule_contributions(state, catalog, rules, object, &current, |operation| {
@@ -108,6 +127,9 @@ pub fn attack_controller_mana_cost(
     rules: &CharacteristicRules,
     object: ObjectId,
 ) -> Result<u32, CharacteristicError> {
+    if observer_free_permanent(state, catalog, rules, object) {
+        return Ok(0);
+    }
     let current = derive_characteristics_shared(state, catalog, rules, object)?;
     let mut query = super::CharacteristicQuery::reference(state, catalog, rules);
     let mut total = 0_u32;
@@ -144,6 +166,9 @@ pub fn attack_defender_mana_cost(
     defending_player: PlayerId,
     planeswalker: bool,
 ) -> Result<u32, CharacteristicError> {
+    if observer_free_permanent(state, catalog, rules, object) {
+        return Ok(0);
+    }
     let current = derive_characteristics_shared(state, catalog, rules, object)?;
     let mut query = super::CharacteristicQuery::reference(state, catalog, rules);
     let mut total = 0_u32;
@@ -181,6 +206,9 @@ pub fn block_controller_mana_cost(
     rules: &CharacteristicRules,
     object: ObjectId,
 ) -> Result<u32, CharacteristicError> {
+    if observer_free_permanent(state, catalog, rules, object) {
+        return Ok(0);
+    }
     let current = derive_characteristics_shared(state, catalog, rules, object)?;
     let mut query = super::CharacteristicQuery::reference(state, catalog, rules);
     let mut total = 0_u32;
@@ -216,6 +244,9 @@ pub fn block_source_controller_charge(
     object: ObjectId,
     blocked_controllers: &BTreeSet<PlayerId>,
 ) -> Result<CombatCharge, CharacteristicError> {
+    if observer_free_permanent(state, catalog, rules, object) {
+        return Ok(CombatCharge::default());
+    }
     let current = derive_characteristics_shared(state, catalog, rules, object)?;
     let mut query = super::CharacteristicQuery::reference(state, catalog, rules);
     let mut total = CombatCharge::default();
@@ -247,6 +278,9 @@ pub fn attacks_alone(
     rules: &CharacteristicRules,
     object: ObjectId,
 ) -> Result<bool, CharacteristicError> {
+    if observer_free_permanent(state, catalog, rules, object) {
+        return Ok(false);
+    }
     let current = derive_without_static(state, catalog, rules, object)?;
     Ok(
         rule_contributions(state, catalog, rules, object, &current, |operation| {
@@ -310,7 +344,7 @@ pub fn combat_participation_restrictions_for_player(
     if !crate::state::verifying_memos()
         && let Some(value) = state.objects().get(object)
         && matches!(value.role, crate::state::ObjectRole::Permanent(_))
-        && state.has_stable_battlefield(value.game, catalog, rules)
+        && state.has_static_free_battlefield(value.game, catalog, rules)
     {
         return Ok(Vec::new());
     }

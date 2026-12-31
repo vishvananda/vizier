@@ -70,11 +70,18 @@ fn materialize_boundary_triggers(
     }
     if transaction.validates_indexes()
         || (queries.pack.has_state_triggers()
-            && !transaction.state().has_stable_battlefield(
-                transaction.state().active_game_id(),
-                queries.pack.catalog(),
-                queries.rules,
-            ))
+            && !transaction
+                .state()
+                .battlefield_trigger_mask(
+                    transaction.state().active_game_id(),
+                    queries.pack.catalog(),
+                    queries.rules,
+                )
+                .is_some_and(|mask| {
+                    mask & (crate::state::battlefield_trigger_bits::STATE_TRIGGER
+                        | crate::state::battlefield_trigger_bits::OTHER)
+                        == 0
+                }))
     {
         triggers::collect_state_triggers(
             queries.query(transaction.state()),

@@ -146,6 +146,7 @@ pub fn settled_object_state(
             Some(entered_this_turn(state, record))
         }
         ObjectStateFact::Blocked | ObjectStateFact::Unblocked => {
+            super::note_read(super::MemoReads::COMBAT);
             Some(state.instances.get(record.game).is_some_and(|game| {
                 game.flows
                     .iter()
@@ -175,6 +176,7 @@ pub fn settled_object_state(
         // Rule 506.5. A creature that left combat is not among the
         // attackers.
         ObjectStateFact::AttackingAlone => {
+            super::note_read(super::MemoReads::COMBAT);
             Some(state.instances.get(record.game).is_some_and(|game| {
                 game.flows
                     .iter()

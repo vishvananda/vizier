@@ -42,7 +42,7 @@ pub(super) fn plan(
                 None
             }
         })
-        .unwrap_or_else(|| engine.active_flow().combat.as_ref());
+        .unwrap_or_else(|| engine.active_flow().combat.as_deref());
     // A creature that does not attack this player, one of its planeswalkers
     // or a battle that it protects is not blocked (rules 506.3e and 509.4a).
     let Some(before) = combat.filter(|combat| {
@@ -133,8 +133,8 @@ pub(super) fn plan(
     let mut events = vec![MagicEventKind::CombatChanged {
         game: engine.state.active_game_id(),
         flow: engine.active_flow_id(),
-        before: Some(Box::new(before.clone())),
-        after: Some(Box::new(after.clone())),
+        before: Some(vizier_core::Shared::new(before.clone())),
+        after: Some(vizier_core::Shared::new(after.clone())),
     }];
     events.extend(view.combat_block_history_mutations(&after)?);
     events.extend(super::combat_opponents::record(&view, &after)?);

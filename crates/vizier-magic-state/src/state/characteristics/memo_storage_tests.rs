@@ -9,13 +9,13 @@ fn profile_counts_cache_hits_invalidations_and_parent_work() {
     let board = ObjectId::from_parts(1, 1);
     let absent = ObjectId::from_parts(2, 1);
     begin_transition_counts();
-    memos.keep(1, isolated, (Some(PlayerId(1)), None), Reads::Isolated);
-    memos.keep(1, board, (Some(PlayerId(2)), None), Reads::Board);
+    memos.keep(1, isolated, (Some(PlayerId(1)), None), Reads::ISOLATED);
+    memos.keep(1, board, (Some(PlayerId(2)), None), Reads::ALL);
     assert_eq!(
         memos.find::<Controller>(1, isolated),
         Some((Some(PlayerId(1)), None))
     );
-    memos.inherit(2, 1, Change::Objects(ChangedObjects::new()));
+    memos.inherit(2, 1, Change::board(Reads::ALL));
     assert!(memos.find::<Controller>(2, board).is_none());
     assert_eq!(
         memos.find::<Controller>(2, isolated),
@@ -26,11 +26,11 @@ fn profile_counts_cache_hits_invalidations_and_parent_work() {
         Some((Some(PlayerId(1)), None))
     );
     assert!(memos.find::<Controller>(2, absent).is_none());
-    memos.inherit(3, 2, Change::Objects(smallvec::smallvec![isolated]));
+    memos.inherit(3, 2, Change::objects_all(smallvec::smallvec![isolated]));
     assert!(memos.find::<Controller>(3, isolated).is_none());
     assert!(memos.find::<Controller>(999, absent).is_none());
     memos.flatten(2);
-    memos.inherit(40, 999, Change::Objects(ChangedObjects::new()));
+    memos.inherit(40, 999, Change::board(Reads::ALL));
     let counts = finish_transition_counts();
     assert_eq!(counts.memo_lookup_calls, 7);
     assert_eq!(counts.memo_lookup_probes, 10);
@@ -60,7 +60,7 @@ fn a_state_that_returns_to_a_thread_does_not_read_its_old_answers() {
         MEMOS.with_borrow_mut(|memos| {
             for id in [object, bystander] {
                 let value: Controller = (Some(PlayerId(player)), None);
-                memos.keep(epoch.characteristics(), id, value, Reads::Isolated);
+                memos.keep(epoch.characteristics(), id, value, Reads::ISOLATED);
             }
         });
     };
@@ -74,7 +74,7 @@ fn a_state_that_returns_to_a_thread_does_not_read_its_old_answers() {
                 epoch.derived(),
                 epoch.characteristics(),
                 epoch.is_shared(),
-                Change::Objects(smallvec::smallvec![object]),
+                Change::objects_all(smallvec::smallvec![object]),
             );
             assert!(find(object).is_none());
             assert_eq!(find(bystander), Some((Some(PlayerId(1)), None)));
@@ -109,9 +109,9 @@ fn evicted_tables_release_every_answer_before_reusing_capacity() {
     });
     let references = Arc::strong_count(&value);
     let mut memos = Memos::default();
-    memos.keep(1, object, value.clone(), Reads::Board);
-    memos.keep(1, object, WithoutStatic(value.clone()), Reads::Isolated);
-    memos.keep(1, object, EarlyWithoutStatic(value.clone()), Reads::Board);
+    memos.keep(1, object, value.clone(), Reads::ALL);
+    memos.keep(1, object, WithoutStatic(value.clone()), Reads::ISOLATED);
+    memos.keep(1, object, EarlyWithoutStatic(value.clone()), Reads::ALL);
     memos.keep(
         1,
         object,
@@ -123,9 +123,9 @@ fn evicted_tables_release_every_answer_before_reusing_capacity() {
             controller: value.controller,
             keywords: value.keywords.clone(),
         },
-        Reads::Board,
+        Reads::ALL,
     );
-    memos.keep(1, object, (Some(PlayerId(1)), None), Reads::Isolated);
+    memos.keep(1, object, (Some(PlayerId(1)), None), Reads::ISOLATED);
     let key = (PlayerId(1), 9);
     memos
         .ensure(1)
@@ -138,7 +138,7 @@ fn evicted_tables_release_every_answer_before_reusing_capacity() {
         memos.ensure(epoch);
     }
     let next = u64::try_from(KEPT_EPOCHS).unwrap() + 1;
-    memos.inherit(next, next - 1, Change::Objects(ChangedObjects::new()));
+    memos.inherit(next, next - 1, Change::board(Reads::ALL));
     assert!(memos.get(1).is_none());
     assert_eq!(Arc::strong_count(&value), references);
     assert_eq!(memos.get(next).unwrap().derived.capacity(), capacity);
@@ -162,7 +162,7 @@ fn evicted_tables_release_every_answer_before_reusing_capacity() {
     let memo = memos.get(next).unwrap();
     assert_eq!(memo.parent.as_ref().unwrap().epoch, next - 1);
     assert_eq!(memo.depth, 1);
-    memos.keep(next, object, (Some(PlayerId(2)), None), Reads::Isolated);
+    memos.keep(next, object, (Some(PlayerId(2)), None), Reads::ISOLATED);
     assert_eq!(
         memos.find::<Controller>(next, object),
         Some((Some(PlayerId(2)), None))
@@ -213,10 +213,9 @@ fn checked_derivation_reuses_proof_and_checks_inherited_answers_again() {
         assert_eq!(read(state), value);
     }
     let child = state.clone();
-    child.memo_epoch.renew_after(
-        state.memo_epoch.characteristics(),
-        Change::Objects(ChangedObjects::new()),
-    );
+    child
+        .memo_epoch
+        .renew_after(state.memo_epoch.derived(), Change::board(Reads::ALL));
     for _ in 0..128 {
         assert_eq!(read(&child), value);
     }
@@ -244,10 +243,9 @@ fn checked_derivation_refuses_a_stale_inherited_answer() {
     })
     .unwrap();
     let child = state.clone();
-    child.memo_epoch.renew_after(
-        state.memo_epoch.characteristics(),
-        Change::Objects(ChangedObjects::new()),
-    );
+    child
+        .memo_epoch
+        .renew_after(state.memo_epoch.derived(), Change::board(Reads::ALL));
     derive::<Controller>(&child, object, "test controller", || {
         Ok((Some(PlayerId(2)), None))
     })
@@ -261,13 +259,13 @@ fn skipping_empty_layers_keeps_forks_and_object_exclusions_separate() {
     let changed = ObjectId::from_parts(0, 1);
     let other = ObjectId::from_parts(0, 2);
     let answer: Controller = (Some(PlayerId(1)), None);
-    memos.keep(1, changed, answer, Reads::Isolated);
-    memos.keep(1, other, answer, Reads::Isolated);
-    memos.inherit(2, 1, Change::Objects(ChangedObjects::new()));
-    memos.inherit(3, 2, Change::Objects(smallvec::smallvec![changed]));
+    memos.keep(1, changed, answer, Reads::ISOLATED);
+    memos.keep(1, other, answer, Reads::ISOLATED);
+    memos.inherit(2, 1, Change::board(Reads::ALL));
+    memos.inherit(3, 2, Change::objects_all(smallvec::smallvec![changed]));
     assert_eq!(memos.get(3).unwrap().depth, 1);
-    memos.inherit(4, 3, Change::Objects(ChangedObjects::new()));
-    memos.inherit(5, 2, Change::Objects(ChangedObjects::new()));
+    memos.inherit(4, 3, Change::board(Reads::ALL));
+    memos.inherit(5, 2, Change::board(Reads::ALL));
     memos.flatten(4);
     assert_eq!(memos.find::<Controller>(4, changed), None);
     assert_eq!(memos.find::<Controller>(4, other), Some(answer));

@@ -584,8 +584,8 @@ pub enum MagicEventKind {
     },
     ObjectDesignationsChanged {
         object: ObjectId,
-        before: Vec<super::DesignationState>,
-        after: Vec<super::DesignationState>,
+        before: super::SharedDesignationSet,
+        after: super::SharedDesignationSet,
     },
     ParticipationChanged {
         game: GameInstanceId,
@@ -705,8 +705,8 @@ pub enum MagicEventKind {
     CombatChanged {
         game: GameInstanceId,
         flow: FlowId,
-        before: Option<Box<CombatState>>,
-        after: Option<Box<CombatState>>,
+        before: Option<vizier_core::Shared<CombatState>>,
+        after: Option<vizier_core::Shared<CombatState>>,
     },
     PendingTriggersChanged {
         game: GameInstanceId,
@@ -938,10 +938,10 @@ fn apply_event_kind(
             after,
         } => mutate_flow(state, *game, *flow, |value| {
             validate_combat_history(before.as_deref(), after.as_deref())?;
-            if value.combat.as_ref() != before.as_deref() {
+            if value.combat != *before {
                 return Err(EventApplyError::Precondition);
             }
-            value.combat = after.as_deref().cloned();
+            value.combat.clone_from(after);
             Ok(())
         }),
         MagicEventKind::StackResolvingChanged {
@@ -993,8 +993,7 @@ fn apply_event_kind(
                 .get_mut(*game)
                 .ok_or(EventApplyError::UnknownGame)?
                 .rules_history;
-            let facts = Arc::make_mut(&mut history.facts);
-            facts.extend(added.iter().cloned());
+            history.facts.extend(added.iter().cloned());
             Ok(())
         }
         MagicEventKind::ManaChanged { .. }
@@ -1245,25 +1244,67 @@ fn apply_player_mutation(
             player,
             before,
             after,
-        } => mutate_player(state, *game, *player, |value| {
-            replace_checked(&mut value.mana, before, after)
-        }),
+        } => {
+            if before == after {
+                let current = state
+                    .instances
+                    .get(*game)
+                    .and_then(|instance| instance.players.get(player))
+                    .ok_or(EventApplyError::UnknownPlayer)?;
+                return if current.mana == *before {
+                    Ok(())
+                } else {
+                    Err(EventApplyError::Precondition)
+                };
+            }
+            mutate_player(state, *game, *player, |value| {
+                replace_checked(&mut value.mana, before, after)
+            })
+        }
         MagicEventKind::LifeChanged {
             game,
             player,
             before,
             after,
-        } => mutate_player(state, *game, *player, |value| {
-            replace_copy_checked(&mut value.life, *before, *after)
-        }),
+        } => {
+            if before == after {
+                let current = state
+                    .instances
+                    .get(*game)
+                    .and_then(|instance| instance.players.get(player))
+                    .ok_or(EventApplyError::UnknownPlayer)?;
+                return if current.life == *before {
+                    Ok(())
+                } else {
+                    Err(EventApplyError::Precondition)
+                };
+            }
+            mutate_player(state, *game, *player, |value| {
+                replace_copy_checked(&mut value.life, *before, *after)
+            })
+        }
         MagicEventKind::TurnUsageChanged {
             game,
             player,
             before,
             after,
-        } => mutate_player(state, *game, *player, |value| {
-            replace_checked(&mut value.turn_usage, before, after)
-        }),
+        } => {
+            if before == after {
+                let current = state
+                    .instances
+                    .get(*game)
+                    .and_then(|instance| instance.players.get(player))
+                    .ok_or(EventApplyError::UnknownPlayer)?;
+                return if current.turn_usage == *before {
+                    Ok(())
+                } else {
+                    Err(EventApplyError::Precondition)
+                };
+            }
+            mutate_player(state, *game, *player, |value| {
+                replace_checked(&mut value.turn_usage, before, after)
+            })
+        }
         MagicEventKind::FailedDrawAttemptsChanged {
             game,
             player,
@@ -1296,14 +1337,38 @@ fn apply_player_mutation(
 fn apply_object_designations(
     state: &mut MagicState,
     object: ObjectId,
-    before: &Vec<super::DesignationState>,
-    after: &Vec<super::DesignationState>,
+    before: &super::SharedDesignationSet,
+    after: &super::SharedDesignationSet,
 ) -> Result<(), EventApplyError> {
-    let designations = &mut state
-        .objects_mut()
-        .get_mut(object)
-        .ok_or(EventApplyError::UnknownObject)?
-        .designations;
+    let is_combat_history = |d: &super::DesignationState| {
+        matches!(
+            d.kind,
+            super::COULD_ATTACK
+                | super::DECLARED_DEFENDER
+                | super::ATTACKED_PLAYER
+                | super::BLOCKED_SINCE_UPKEEP_DESIGNATION
+                | super::BLOCKED_THIS_TURN_DESIGNATION
+        )
+    };
+    let only_combat_history_diff = (after.len() >= before.len()
+        && after[..before.len()] == before[..]
+        && after[before.len()..].iter().all(is_combat_history))
+        || (before.len() >= after.len()
+            && before[..after.len()] == after[..]
+            && before[after.len()..].iter().all(is_combat_history));
+    let designations = if only_combat_history_diff {
+        &mut state
+            .objects_mut()
+            .get_mut_markers_only(object)
+            .ok_or(EventApplyError::UnknownObject)?
+            .designations
+    } else {
+        &mut state
+            .objects_mut()
+            .get_mut(object)
+            .ok_or(EventApplyError::UnknownObject)?
+            .designations
+    };
     super::exile_record::replace_beside_record(designations, before, after)
 }
 
@@ -1594,10 +1659,22 @@ fn mutate_permanent(
     after: &PermanentState,
 ) -> Result<(), EventApplyError> {
     super::object_information::validate_phase_change(state, object, before, after)?;
-    let object = state
-        .objects_mut()
-        .get_mut(object)
-        .ok_or(EventApplyError::UnknownObject)?;
+    let tap_or_attack_only = before.base_controller == after.base_controller
+        && before.controlled_since == after.controlled_since
+        && before.phased_out == after.phased_out
+        && before.battlefield_timestamp == after.battlefield_timestamp
+        && before.damage == after.damage;
+    let object = if tap_or_attack_only {
+        state
+            .objects_mut()
+            .get_mut_unchanged(object)
+            .ok_or(EventApplyError::UnknownObject)?
+    } else {
+        state
+            .objects_mut()
+            .get_mut(object)
+            .ok_or(EventApplyError::UnknownObject)?
+    };
     let ObjectRole::Permanent(permanent) = &mut object.role else {
         return Err(EventApplyError::WrongObjectRole);
     };

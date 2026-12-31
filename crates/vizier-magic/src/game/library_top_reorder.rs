@@ -948,7 +948,7 @@ fn reorder_event(
     Ok(Some(MagicEventKind::RegionReordered(RegionReorderEvent {
         game: query.address().game,
         region: choice.region,
-        before: before.clone(),
+        before: before.to_vec(),
         after,
         affected: choice.top.clone(),
         before_identity_epoch: region.identity_epoch,
@@ -1270,7 +1270,7 @@ fn finish_move_one(
     mutations.push(MagicEventKind::RegionReordered(RegionReorderEvent {
         game: query.address().game,
         region: choice.region,
-        before,
+        before: before.to_vec(),
         after,
         affected: choice.top.clone(),
         before_identity_epoch: region.identity_epoch,

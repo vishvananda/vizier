@@ -8,7 +8,7 @@
     "vizier_magic::game::projection::useful_action_tests::mana_abilities_alone_do_not_make_a_priority_window_useful"
   ],
   "schema_version": 1,
-  "selected_test_count": 11452,
+  "selected_test_count": 11457,
   "selected_tests": [
     "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_feature_context_is_refused",
     "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_theory_is_refused",
@@ -7395,6 +7395,8 @@
     "vizier_core::rng::tests::subsystem_domains_are_reproducible_and_separate",
     "vizier_core::rng::tests::zero_domain_does_not_advance",
     "vizier_core::scalar::tests::arithmetic_fails_instead_of_wrapping",
+    "vizier_core::shared::tests::sharing_preserves_partial_comparisons",
+    "vizier_core::shared::tests::writing_a_fork_detaches_only_the_mutated_value",
     "vizier_core::transaction::exchange_tests::exchange_failure_precedes_mutation_and_rolls_back_prior_entries",
     "vizier_core::transaction::exchange_tests::exchange_retains_nonclone_payload_until_commit",
     "vizier_core::transaction::exchange_tests::failed_or_dropped_exchange_restores_original_allocation",
@@ -8287,6 +8289,7 @@
     "vizier_magic::game::analysis::simulation_tests::node_cost::explores_verify_every_memo_entry",
     "vizier_magic::game::analysis::simulation_tests::node_cost::the_flow_names_the_actor_the_projection_offers",
     "vizier_magic::game::analysis::simulation_tests::objective::turn_objective_ends_the_game_once_its_turn_has_passed",
+    "vizier_magic::game::analysis::simulation_tests::objective::turn_objective_preserves_search_keys_and_action_prefixes",
     "vizier_magic::game::analysis::simulation_tests::opening::memory::simulation_evaluation_opening_facts_are_public_and_preserve_recipient_view",
     "vizier_magic::game::analysis::simulation_tests::opening::memory::simulation_memory_belongs_to_the_sampled_world_not_the_real_opponent",
     "vizier_magic::game::analysis::simulation_tests::opening::memory::simulation_memory_forged_or_missing_bottom_positions_are_not_silently_completed",
@@ -10448,7 +10451,7 @@
     "vizier_magic::state::state_tests::characteristics::memo_tests::a_fork_and_its_parent_keep_their_own_entries",
     "vizier_magic::state::state_tests::characteristics::memo_tests::an_aborted_transaction_inherits_nothing",
     "vizier_magic::state::state_tests::characteristics::memo_tests::an_object_event_drops_its_own_object_only",
-    "vizier_magic::state::state_tests::characteristics::memo_tests::board_dependent_entries_drop_on_any_object_event",
+    "vizier_magic::state::state_tests::characteristics::memo_tests::board_dependent_entries_survive_unrelated_events_and_drop_on_structural_change",
     "vizier_magic::state::state_tests::characteristics::memo_tests::cursor_events_expire_event_bounded_effects_without_changing_the_parent",
     "vizier_magic::state::state_tests::characteristics::memo_tests::cursor_events_reuse_board_answers_without_aliasing_full_state_identity",
     "vizier_magic::state::state_tests::characteristics::memo_tests::event_deadlines_expire_designations_on_cursor_and_object_changes",
@@ -10498,6 +10501,7 @@
     "vizier_magic::state::state_tests::instance_access_tests::scheduler_selection_is_replayed_and_invalid_selection_rolls_back",
     "vizier_magic::state::state_tests::instance_access_tests::scheduler_selection_rejects_missing_and_suspended_flows",
     "vizier_magic::state::state_tests::static_contribution_source_refresh_tests::combat_history_preserves_stability_and_deadlines_follow_forks",
+    "vizier_magic::state::state_tests::static_contribution_source_refresh_tests::observer_free_battlefield_admits_pure_pt_anthem_and_rejects_observers",
     "vizier_magic::state::state_tests::static_contribution_source_refresh_tests::one_source_write_visits_one_object_at_each_library_size",
     "vizier_magic::state::state_tests::static_contribution_source_refresh_tests::removing_the_last_ability_removal_source_clears_the_candidate_flag",
     "vizier_magic::state::state_tests::static_contribution_source_refresh_tests::source_refresh_isolates_forks_and_restores_membership_order",
@@ -11461,9 +11465,10 @@
     "vizier_search::tests::minimax_reports_what_each_root_candidate_returned",
     "vizier_search::tests::minimax_uses_the_actual_actor_for_consecutive_choices",
     "vizier_search::tests::partial_action_sets_and_incomplete_rules_work_are_not_hidden",
-    "vizier_search::tests::step_mcts_accepts_game_owned_positions_and_distinct_action_types"
+    "vizier_search::tests::step_mcts_accepts_game_owned_positions_and_distinct_action_types",
+    "vizier_search::tests::widening_with_a_stable_action_prefix_matches_full_enumeration"
   ],
-  "selected_tests_sha256": "90693b96ca5e91aa459245561ec95c713d1a4fc9f5e516e467d57d6357c4ebbb",
+  "selected_tests_sha256": "e1e032ea7849a4551658c2c42ae132040d207044dae55379a8f2a2a47e13f2e7",
   "separate_lanes": {
     "bot": [
       "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_feature_context_is_refused",

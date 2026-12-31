@@ -2,7 +2,22 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 use super::{Duration, LastKnownState, ObjectReference};
 pub(super) fn freeze_self_lifetimes(snapshot: &mut LastKnownState) {
-    for record in &mut snapshot.object.designations {
+    let target = ObjectReference::Live(snapshot.object.id);
+    let needs_freeze = snapshot.object.designations.iter().any(|record| {
+        matches!(
+            &record.duration,
+            Duration::ForecastReveal { source, .. }
+                | Duration::MiracleReveal { source, .. }
+                | Duration::WhileSource(source)
+                | Duration::WhileSourceControlled(source)
+                | Duration::WhileSourceRemainsTapped { source, .. }
+                if *source == target
+        )
+    });
+    if !needs_freeze {
+        return;
+    }
+    for record in snapshot.object.designations.make_vec_mut() {
         match &mut record.duration {
             Duration::ForecastReveal {
                 source: reference, ..

@@ -219,7 +219,11 @@ pub(in crate::state) fn apply_transition(
     // commit.
     let mut record = transition.last_known.clone();
     super::super::object_information_designations::freeze_self_lifetimes(&mut record);
-    rebind_designation_set(&mut record.object.designations, transition);
+    if !record.object.designations.is_empty()
+        && designation_set_mentions(&record.object.designations, transition.old_object)
+    {
+        rebind_designation_set(record.object.designations.make_vec_mut(), transition);
+    }
     let lki = Arc::make_mut(&mut state.last_known)
         .insert(record)
         .map_err(|_| ZoneChangeError::IdentityExhausted)?;
@@ -229,34 +233,92 @@ pub(in crate::state) fn apply_transition(
     Ok(())
 }
 
+fn designation_set_mentions(
+    designations: &[super::super::DesignationState],
+    old: ObjectId,
+) -> bool {
+    designations.iter().any(|d| {
+        matches!(
+            &d.duration,
+            Duration::WhileSource(ObjectReference::Live(o))
+                | Duration::WhileSourceControlled(ObjectReference::Live(o))
+                | Duration::WhileSourceRemainsTapped {
+                    source: ObjectReference::Live(o),
+                    ..
+                } if *o == old
+        ) || matches!(d.source, RulesSource::Object(ObjectReference::Live(o)) if o == old)
+            || matches!(
+                d.value,
+                super::super::TypedValue::Object(ObjectReference::Live(o)) if o == old
+            )
+    })
+}
+
 fn update_designations(state: &mut MagicState, transition: &ZoneTransition) {
-    if state
-        .components
-        .iter()
-        .any(|(_, component)| !component.designations.is_empty())
+    let old = transition.old_object;
+    if state.components.has_designations()
+        && state
+            .components
+            .values()
+            .any(|component| designation_set_mentions(&component.designations, old))
     {
         for (_, component) in Arc::make_mut(&mut state.components).iter_mut() {
-            update_designation_set(&mut component.designations, transition);
+            if designation_set_mentions(&component.designations, old) {
+                update_designation_set(&mut component.designations, transition);
+            }
         }
     }
     if state.has_objects_with_designations() {
         for id in state.objects_with_designations() {
+            let needs_update = state
+                .objects()
+                .get(id)
+                .is_some_and(|obj| designation_set_mentions(&obj.designations, old));
+            if !needs_update {
+                continue;
+            }
             let object = state
                 .objects_mut()
                 .get_mut(id)
                 .expect("indexed live object");
-            update_designation_set(&mut object.designations, transition);
+            update_designation_set(object.designations.make_vec_mut(), transition);
+            object.designations.normalize();
         }
+    }
+    let Some(game_ref) = state.instances.get(transition.last_known.game) else {
+        return;
+    };
+    let game_needs = designation_set_mentions(&game_ref.designations, old);
+    let players_need = game_ref
+        .players
+        .values()
+        .any(|player| designation_set_mentions(&player.designations, old));
+    let teams_need = game_ref
+        .teams
+        .values()
+        .any(|team| designation_set_mentions(&team.designations, old));
+    if !game_needs && !players_need && !teams_need {
+        return;
     }
     let Some(game) = state.instances.get_mut(transition.last_known.game) else {
         return;
     };
-    update_designation_set(&mut game.designations, transition);
-    for player in game.players.values_mut() {
-        update_designation_set(&mut player.designations, transition);
+    if game_needs {
+        update_designation_set(&mut game.designations, transition);
     }
-    for team in game.teams.values_mut() {
-        update_designation_set(&mut team.designations, transition);
+    if players_need {
+        for player in game.players.values_mut() {
+            if designation_set_mentions(&player.designations, old) {
+                update_designation_set(&mut player.designations, transition);
+            }
+        }
+    }
+    if teams_need {
+        for team in game.teams.values_mut() {
+            if designation_set_mentions(&team.designations, old) {
+                update_designation_set(&mut team.designations, transition);
+            }
+        }
     }
 }
 
@@ -359,7 +421,62 @@ fn rebind_object_information(object: &mut ObjectState, transition: &ZoneTransiti
     }
 }
 
+fn object_information_mentions(object: &ObjectState, old: ObjectId) -> bool {
+    let live = ObjectReference::Live(old);
+    if let Representation::Ability { source, .. } = &object.representation
+        && *source == live
+    {
+        return true;
+    }
+    if let Representation::CardLike(card_like) = &object.representation {
+        if let Some(copy) = card_like.copy.as_ref()
+            && (copy.copied_from == live
+                || copy.creator.as_ref() == Some(&live)
+                || copy.beneath.iter().any(|layer| {
+                    layer.copied_from == live || layer.creator.as_ref() == Some(&live)
+                }))
+        {
+            return true;
+        }
+        if let CardSubstrate::Token { created_by, .. } = &card_like.substrate
+            && *created_by == live
+        {
+            return true;
+        }
+    }
+    match &object.role {
+        super::super::ObjectRole::Spell(spell) => {
+            spell
+                .payment
+                .payments
+                .iter()
+                .any(|entry| matches!(&entry.source, RulesSource::Object(s) if *s == live))
+                || spell.choices.ordered_objects.contains(&live)
+                || matches!(
+                    spell
+                        .choices
+                        .extras
+                        .as_deref()
+                        .and_then(|extras| extras.sneak_defender.as_ref()),
+                    Some((
+                        super::super::DefenderRef::Planeswalker(r)
+                            | super::super::DefenderRef::Battle(r),
+                        _,
+                    )) if *r == live
+                )
+        }
+        super::super::ObjectRole::StackAbility(_) => true,
+        super::super::ObjectRole::InherentAbility(ability) => {
+            ability.subject.as_ref() == Some(&live)
+        }
+        super::super::ObjectRole::ZoneCard
+        | super::super::ObjectRole::Permanent(_)
+        | super::super::ObjectRole::Emblem { .. } => false,
+    }
+}
+
 fn update_object_references(state: &mut MagicState, transition: &ZoneTransition) {
+    let old = transition.old_object;
     if crate::state::verifying_memos() || state.has_object_information_references() {
         let candidates = state.object_information_reference_candidates();
         if crate::state::verifying_memos() {
@@ -376,6 +493,23 @@ fn update_object_references(state: &mut MagicState, transition: &ZoneTransition)
             }
         }
         for id in candidates {
+            let mentions = state
+                .objects()
+                .get(id)
+                .is_some_and(|obj| object_information_mentions(obj, old));
+            if !mentions {
+                if crate::state::verifying_memos()
+                    && let Some(obj) = state.objects().get(id)
+                {
+                    let mut reference = obj.clone();
+                    rebind_object_information(&mut reference, transition);
+                    assert_eq!(
+                        &reference, obj,
+                        "object_information_mentions missed a changed object"
+                    );
+                }
+                continue;
+            }
             let object = state
                 .objects_mut()
                 .get_mut(id)
@@ -383,26 +517,39 @@ fn update_object_references(state: &mut MagicState, transition: &ZoneTransition)
             rebind_object_information(object, transition);
         }
     }
+    let Some(game_ref) = state.instances.get(transition.last_known.game) else {
+        return;
+    };
+    let flows_need = game_ref.flows.iter().any(|(_, flow)| {
+        flow.stack.resolving == Some(ObjectReference::Live(old))
+            || !flow.pending_triggers.is_empty()
+    });
+    let subgame_needs = matches!(
+        game_ref.execution,
+        super::super::ExecutionState::SuspendedBySubgame { .. }
+    );
+    if !flows_need && !subgame_needs {
+        return;
+    }
     let Some(game) = state.instances.get_mut(transition.last_known.game) else {
         return;
     };
-    for (_, flow) in game.flows.iter_mut() {
-        if let Some(reference) = &mut flow.stack.resolving {
-            update_object_reference(reference, transition);
-        }
-        for trigger in &mut flow.pending_triggers {
-            if let Some(source) = trigger.origin.source_mut() {
-                update_object_reference(source, transition);
+    if flows_need {
+        for (_, flow) in game.flows.iter_mut() {
+            if let Some(reference) = &mut flow.stack.resolving {
+                update_object_reference(reference, transition);
             }
-            for value in &mut trigger.captured {
-                update_typed_reference(value, transition.old_object, transition.last_known.id);
+            for trigger in &mut flow.pending_triggers {
+                if let Some(source) = trigger.origin.source_mut() {
+                    update_object_reference(source, transition);
+                }
+                for value in &mut trigger.captured {
+                    update_typed_reference(value, old, transition.last_known.id);
+                }
             }
         }
     }
-    if matches!(
-        game.execution,
-        super::super::ExecutionState::SuspendedBySubgame { .. }
-    ) {
+    if subgame_needs {
         rebind_suspended_subgame(game, transition);
     }
 }
@@ -460,6 +607,23 @@ fn update_payment_references(
 }
 
 fn update_mana_sources(state: &mut MagicState, transition: &ZoneTransition) {
+    let old = transition.old_object;
+    let Some(game_ref) = state.instances.get(transition.last_known.game) else {
+        return;
+    };
+    let needs = game_ref.players.values().any(|player| {
+        player.mana.iter().any(|mana| {
+            mana.source == ObjectReference::Live(old)
+                || mana
+                    .cast_only
+                    .as_ref()
+                    .and_then(|r| r.spell.as_ref())
+                    .is_some_and(|s| *s == ObjectReference::Live(old))
+        })
+    });
+    if !needs {
+        return;
+    }
     let Some(game) = state.instances.get_mut(transition.last_known.game) else {
         return;
     };
@@ -478,6 +642,16 @@ fn update_mana_sources(state: &mut MagicState, transition: &ZoneTransition) {
 }
 
 fn update_scheduled_sources(state: &mut MagicState, transition: &ZoneTransition) {
+    let Some(game_ref) = state.instances.get(transition.last_known.game) else {
+        return;
+    };
+    if !game_ref
+        .flows
+        .iter()
+        .any(|(_, flow)| flow.turn.schedule.is_some())
+    {
+        return;
+    }
     let Some(game) = state.instances.get_mut(transition.last_known.game) else {
         return;
     };
@@ -635,6 +809,43 @@ pub(in crate::state) fn successor_matches(transition: &ZoneTransition) -> bool {
     if transition.successors.is_empty() {
         return true;
     }
+    if let [successor] = transition.successors.as_slice() {
+        if successor.object.provenance.prior_object != Some(transition.old_object)
+            || successor.object.provenance.lineage
+                != transition.last_known.object.provenance.lineage
+            || successor.object.location != successor.to.location
+        {
+            return false;
+        }
+        let expected_slice: &[super::super::CardComponentId] =
+            match &transition.last_known.object.representation {
+                Representation::CardLike(card) => match &card.substrate {
+                    CardSubstrate::Components { components, .. } => components.as_slice(),
+                    CardSubstrate::Token { .. }
+                    | CardSubstrate::Virtual { .. }
+                    | CardSubstrate::Opaque { .. } => &[],
+                },
+                Representation::Ability { .. }
+                | Representation::InherentAbility(_)
+                | Representation::Emblem { .. } => &[],
+            };
+        let actual_slice: &[super::super::CardComponentId] = match &successor.object.representation
+        {
+            Representation::CardLike(card) => match &card.substrate {
+                CardSubstrate::Components { components, .. } => components.as_slice(),
+                CardSubstrate::Token { .. }
+                | CardSubstrate::Virtual { .. }
+                | CardSubstrate::Opaque { .. } => &[],
+            },
+            Representation::Ability { .. }
+            | Representation::InherentAbility(_)
+            | Representation::Emblem { .. } => &[],
+        };
+        if expected_slice.len() <= 1 && actual_slice.len() <= 1 {
+            return successor.component_lineage.as_slice() == actual_slice
+                && actual_slice == expected_slice;
+        }
+    }
     let expected = component_lineage(&transition.last_known.object)
         .into_iter()
         .collect::<BTreeSet<_>>();
@@ -760,13 +971,15 @@ pub(in crate::state) fn update_components(
             .find(|successor| successor.component_lineage.contains(component))
             .map(|successor| successor.object.id);
         let component_id = *component;
-        let component = Arc::make_mut(&mut state.components)
-            .get_mut(component_id)
-            .ok_or(ZoneChangeError::MissingCardComponent)?;
-        if component.current_object != Some(old.id) {
-            return Err(ZoneChangeError::ComponentMismatch);
+        match Arc::make_mut(&mut state.components).update_current_object(
+            component_id,
+            Some(old.id),
+            new_id,
+        ) {
+            Ok(()) => {}
+            Err(false) => return Err(ZoneChangeError::MissingCardComponent),
+            Err(true) => return Err(ZoneChangeError::ComponentMismatch),
         }
-        component.current_object = new_id;
         if new_id.is_none() {
             add_outside_membership(state, component_id)?;
         }
@@ -963,7 +1176,55 @@ pub(in crate::state) fn update_typed_reference(
     }
 }
 
+fn knowledge_grant_affected(
+    source: &RulesSource,
+    duration: &super::super::Duration,
+    old: ObjectId,
+    subject_left: bool,
+) -> bool {
+    subject_left
+        || matches!(
+            duration,
+            super::super::Duration::WhileSource(ObjectReference::Live(object))
+                | super::super::Duration::WhileSourceControlled(ObjectReference::Live(object))
+                | super::super::Duration::WhileSourceRemainsTapped {
+                    source: ObjectReference::Live(object),
+                    ..
+                }
+                if *object == old
+        )
+        || matches!(
+            source,
+            RulesSource::Object(ObjectReference::Live(object)) if *object == old
+        )
+}
+
 pub(in crate::state) fn update_knowledge(state: &mut MagicState, transition: &ZoneTransition) {
+    let Some(game_ref) = state.instances.get(transition.last_known.game) else {
+        return;
+    };
+    let old = transition.old_object;
+    let any_affected = game_ref.knowledge.viewers.values().any(|knowledge| {
+        knowledge
+            .controlled_player_grants
+            .iter()
+            .any(|g| knowledge_grant_affected(&g.source, &g.duration, old, false))
+            || knowledge
+                .object_grants
+                .iter()
+                .any(|g| knowledge_grant_affected(&g.source, &g.duration, old, g.object == old))
+            || knowledge
+                .component_grants
+                .iter()
+                .any(|g| knowledge_grant_affected(&g.source, &g.duration, old, false))
+            || knowledge
+                .region_grants
+                .iter()
+                .any(|g| knowledge_grant_affected(&g.source, &g.duration, old, false))
+    });
+    if !any_affected {
+        return;
+    }
     let Some(game) = state.instances.get_mut(transition.last_known.game) else {
         return;
     };
@@ -1017,6 +1278,12 @@ pub(in crate::state) fn retain_knowledge_grant(
 }
 
 pub(in crate::state) fn update_combat(state: &mut MagicState, transition: &ZoneTransition) {
+    let Some(game_ref) = state.instances.get(transition.last_known.game) else {
+        return;
+    };
+    if !game_ref.flows.iter().any(|(_, flow)| flow.combat.is_some()) {
+        return;
+    }
     let old = transition.old_object;
     for (_, flow) in state
         .instances

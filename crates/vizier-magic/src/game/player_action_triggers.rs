@@ -89,7 +89,11 @@ pub(super) fn collect(
         || event.provenance.source == RulesSource::Rule(super::puzzle::SETUP_RULE)
         || (!crate::state::verifying_memos()
             && super::graveyard_watchers::none_waits(state, pack)
-            && state.has_stable_battlefield(state.active_game_id(), pack.catalog(), queries.rules))
+            && state.has_observer_free_battlefield(
+                state.active_game_id(),
+                pack.catalog(),
+                queries.rules,
+            ))
     {
         return Ok(());
     }

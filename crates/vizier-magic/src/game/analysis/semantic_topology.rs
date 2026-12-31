@@ -36,7 +36,7 @@ pub(super) fn export(engine: &MagicEngine) -> Result<SemanticTopology, Simulatio
                 .copied()
                 .collect(),
         },
-        player_ring: game.player_ring.clone(),
+        player_ring: game.player_ring.to_vec(),
     })
 }
 

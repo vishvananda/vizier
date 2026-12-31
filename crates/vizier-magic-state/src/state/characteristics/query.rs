@@ -72,12 +72,21 @@ impl<'a> CharacteristicQuery<'a> {
         super::derive_in_query_shared(self, object)
     }
 
-    /// The characteristics `object` keeps past this turn.
+    /// The characteristics `object` keeps past this turn, sharing the memo
+    /// entry when no turn-scoped continuous effect is active.
     pub fn derive_settled(
         &mut self,
         object: ObjectId,
-    ) -> Result<CurrentCharacteristics, CharacteristicError> {
-        super::derive_settled(self, object)
+    ) -> Result<std::sync::Arc<CurrentCharacteristics>, CharacteristicError> {
+        super::derive_settled_shared(self, object)
+    }
+
+    /// Alias kept for internal search callers.
+    pub fn derive_settled_shared(
+        &mut self,
+        object: ObjectId,
+    ) -> Result<std::sync::Arc<CurrentCharacteristics>, CharacteristicError> {
+        super::derive_settled_shared(self, object)
     }
 
     pub fn condition_holds(

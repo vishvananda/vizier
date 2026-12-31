@@ -78,7 +78,7 @@ pub(super) fn plan(
         sink.mutations.push(MagicEventKind::CombatChanged {
             game,
             flow,
-            before: Some(Box::new(combat.clone())),
+            before: Some(combat.clone()),
             after: None,
         });
     }

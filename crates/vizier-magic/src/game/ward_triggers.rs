@@ -114,7 +114,11 @@ pub(super) fn collect(
     }
     if !crate::state::verifying_memos()
         && state.instances.len() == 1
-        && state.has_stable_battlefield(state.active_game_id(), pack.catalog(), rules)
+        && state
+            .battlefield_trigger_mask(state.active_game_id(), pack.catalog(), rules)
+            .is_some_and(|mask| {
+                (mask & crate::state::battlefield_trigger_bits::WARD_OR_TARGET) == 0
+            })
     {
         return Ok(());
     }
@@ -129,7 +133,11 @@ pub(super) fn collect(
         let query = RulesQuery::for_flow(state, flow.address(), pack, rules)
             .map_err(|_| EngineFault::ZoneTriggerRegion)?;
         // Both observers read triggered abilities of permanents in this game.
-        if !crate::state::verifying_memos() && query.has_stable_battlefield() {
+        if !crate::state::verifying_memos()
+            && query.battlefield_trigger_mask().is_some_and(|mask| {
+                (mask & crate::state::battlefield_trigger_bits::WARD_OR_TARGET) == 0
+            })
+        {
             continue;
         }
         subjects::collect(query, &observed, event, output)?;

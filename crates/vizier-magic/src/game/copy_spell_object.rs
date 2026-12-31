@@ -160,7 +160,7 @@ pub(super) fn card_copy(
         role: ObjectRole::ZoneCard,
         keyword_counter_stamps: None,
         counters: BTreeMap::new(),
-        designations: Vec::new(),
+        designations: crate::state::SharedDesignationSet::new(),
         provenance: ObjectProvenance::created(copy, event),
         created_at: timestamp,
         entered_location_at: timestamp,

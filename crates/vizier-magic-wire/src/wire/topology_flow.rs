@@ -149,7 +149,7 @@ pub(crate) fn encode_flow(value: &GameFlowState) -> wire::GameFlowState {
             }),
         }),
         priority: Some(encode_priority(priority)),
-        combat: combat.as_ref().map(encode_combat),
+        combat: combat.as_deref().map(encode_combat),
         pending_triggers: pending_triggers
             .iter()
             .map(encode_pending_trigger)
@@ -199,7 +199,11 @@ pub(crate) fn decode_flow(value: wire::GameFlowState) -> Result<GameFlowState, W
                 .transpose()?,
         },
         priority: decode_priority(required(value.priority, "flow.priority")?)?,
-        combat: value.combat.map(decode_combat).transpose()?,
+        combat: value
+            .combat
+            .map(decode_combat)
+            .transpose()?
+            .map(vizier_core::Shared::new),
         pending_triggers: value
             .pending_triggers
             .into_iter()
@@ -216,7 +220,8 @@ pub(crate) fn decode_flow(value: wire::GameFlowState) -> Result<GameFlowState, W
             captured_at: StateRevision(
                 required(influence.captured_at, "influence.revision")?.value,
             ),
-        },
+        }
+        .into(),
     })
 }
 

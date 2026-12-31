@@ -279,7 +279,7 @@ fn native_checkpoint_fact_bounds_do_not_install_partial_handles() {
         .get_mut(game)
         .unwrap()
         .rules_history
-        .facts = std::sync::Arc::new(vec![fact; MAX_HISTORY_FACTS + 1]);
+        .facts = crate::state::HistoryFacts::from(vec![fact; MAX_HISTORY_FACTS + 1]);
     let mut projection = ViewerProjection::for_player_view(PlayerId(1), 17);
     let before = projection.clone();
     assert!(matches!(

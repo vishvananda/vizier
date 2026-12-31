@@ -421,8 +421,14 @@ fn authoritative_state_snapshot_keeps_hidden_rules_history_without_a_journal() {
     let restored = crate::decode_snapshot_bytes(&bytes, &pack).expect("state snapshot");
     assert_eq!(restored, state);
     assert_eq!(
-        restored.active_instance().rules_history.facts.as_slice(),
-        &[fact]
+        restored
+            .active_instance()
+            .rules_history
+            .facts
+            .iter()
+            .cloned()
+            .collect::<Vec<_>>(),
+        vec![fact]
     );
 }
 

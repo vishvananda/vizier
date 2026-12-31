@@ -449,7 +449,7 @@ fn place(
             .regions
             .get(region_id)
             .ok_or(EngineFault::InvalidInFlightCursor)?;
-        let before = region.loose_objects.clone();
+        let before = region.loose_objects.to_vec();
         if before.last() != Some(&card.object) {
             return Err(EngineFault::InvalidInFlightCursor);
         }

@@ -250,7 +250,7 @@ fn assert_departed_banded_attacker_still_selects_its_surviving_bandmate() {
         .flows
         .get_mut(address.flow)
         .expect("active flow")
-        .combat = Some(CombatState {
+        .combat = Some(vizier_core::Shared::new(CombatState {
         id: CombatId(1),
         phase_owner: PlayerId(1),
         attacking_players: vec![PlayerId(1)],
@@ -287,7 +287,7 @@ fn assert_departed_banded_attacker_still_selects_its_surviving_bandmate() {
         ],
         blockers: Vec::new(),
         damage_step: None,
-    });
+    }));
     let batch = engine
         .zone_batch(&[ZoneChangeRequest::move_to(
             source,

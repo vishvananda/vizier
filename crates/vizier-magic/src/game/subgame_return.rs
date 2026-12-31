@@ -143,7 +143,7 @@ fn pending(state: &MagicState) -> Result<Option<ReturnContext>, EngineFault> {
         source: source.clone(),
         program: continuation.program,
         players,
-        participants: child.player_ring.clone(),
+        participants: child.player_ring.to_vec(),
     }))
 }
 

@@ -123,7 +123,7 @@ fn designate(engine: &mut MagicEngine, object: ObjectId, after: Vec<DesignationS
         vec![MagicEventKind::ObjectDesignationsChanged {
             object,
             before,
-            after,
+            after: after.into(),
         }],
     );
 }
@@ -222,7 +222,7 @@ fn upkeep_retains_other_players_and_unrelated_markers_in_object_order() {
         };
         assert_eq!(*object, expected);
         assert_eq!(
-            before,
+            before.as_slice(),
             &[
                 other.clone(),
                 matching.clone(),
@@ -230,7 +230,7 @@ fn upkeep_retains_other_players_and_unrelated_markers_in_object_order() {
                 matching_again.clone()
             ]
         );
-        assert_eq!(after, &[other.clone(), unrelated.clone()]);
+        assert_eq!(after.as_slice(), &[other.clone(), unrelated.clone()]);
     }
     commit(&mut f.engine, mutations);
     assert!(f.engine.clear_upkeep_combat_history(PlayerId(1)).is_empty());

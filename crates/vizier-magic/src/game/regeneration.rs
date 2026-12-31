@@ -35,7 +35,7 @@ impl CombatProgress {
     /// The record as it stands, read from the state the first time.
     fn current(&mut self, query: RulesQuery<'_>) -> Option<&CombatState> {
         if !self.read {
-            self.combat.clone_from(&query.active_flow().combat);
+            self.combat = query.active_flow().combat.as_deref().cloned();
             self.read = true;
         }
         self.combat.as_ref()
@@ -231,8 +231,8 @@ pub(super) fn combat_without(
     Some(MagicEventKind::CombatChanged {
         game: query.address().game,
         flow,
-        before: Some(Box::new(before)),
-        after: Some(Box::new(after)),
+        before: Some(vizier_core::Shared::new(before)),
+        after: Some(vizier_core::Shared::new(after)),
     })
 }
 

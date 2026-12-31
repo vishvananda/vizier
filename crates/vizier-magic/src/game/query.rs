@@ -177,20 +177,27 @@ impl MagicEngine {
                 .is_some_and(|ability| query.object_reference_matches(&ability.source, source))
     }
 
+    #[inline]
     pub(super) fn active_game(&self) -> &GameInstanceState {
-        self.rules_query().active_game()
+        self.state.active_instance()
     }
 
+    #[inline]
     pub(super) fn active_flow(&self) -> &GameFlowState {
-        self.rules_query().active_flow()
+        self.state
+            .active_flow_context()
+            .expect("active flow invariant")
+            .flow()
     }
 
+    #[inline]
     pub(super) fn active_flow_id(&self) -> crate::state::FlowId {
-        self.rules_query().active_flow_id()
+        self.state.active_flow_address().flow
     }
 
+    #[inline]
     pub(super) fn player(&self, player: PlayerId) -> Option<&PlayerState> {
-        self.rules_query().player(player)
+        self.state.active_instance().players.get(&player)
     }
 
     pub(super) fn decision_authority(&self, subject: PlayerId) -> Option<PlayerId> {
@@ -203,18 +210,26 @@ impl MagicEngine {
         }
     }
 
+    #[inline]
     pub(super) fn location(&self, kind: ZoneKind, player: Option<PlayerId>) -> ObjectLocation {
-        self.rules_query().location(kind, player)
+        self.state
+            .active_location(kind, player)
+            .expect("required region invariant")
     }
 
+    #[inline]
     pub(super) fn objects_in(&self, location: ObjectLocation) -> &[ObjectId] {
-        self.rules_query().objects_in(location)
+        self.state
+            .active_objects_in(location)
+            .expect("region and container invariant")
     }
 
+    #[inline]
     pub(super) fn card_definition(&self, object: ObjectId) -> Option<CardDefId> {
         self.rules_query().card_definition(object)
     }
 
+    #[inline]
     pub(super) fn is_card_like(&self, object: ObjectId) -> bool {
         self.state
             .active_object(object)
@@ -222,6 +237,7 @@ impl MagicEngine {
             .is_some()
     }
 
+    #[inline]
     pub(super) fn controller(&self, object: ObjectId) -> Option<PlayerId> {
         self.rules_query().controller(object)
     }
@@ -235,6 +251,7 @@ impl MagicEngine {
             .continuously_controlled_since_controllers_turn(object, player)
     }
 
+    #[inline]
     pub(super) fn owner(&self, object: ObjectId) -> Option<PlayerId> {
         self.rules_query().owner(object)
     }

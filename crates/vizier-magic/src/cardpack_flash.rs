@@ -12,7 +12,13 @@ impl CardPack {
     }
 
     /// Flash on the card's front face permits casting at instant speed.
+    #[inline]
     pub(crate) fn can_cast_at_instant_speed(&self, id: CardDefId) -> bool {
+        if let Some(face_id) = self.catalog.card(id).and_then(|c| c.faces.first().copied())
+            && let Some(info) = self.runtime_index.face_spell_info(face_id)
+        {
+            return info.can_cast_at_instant_speed;
+        }
         self.is_instant(id)
             || self.has_keyword(id, "Flash")
             || self.iter_abilities(id).any(|a| self.has_cleanup_flash(a))

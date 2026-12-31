@@ -132,7 +132,7 @@ pub(super) fn captures(
         events.push(MagicEventKind::ObjectDesignationsChanged {
             object: host,
             before: object.designations.clone(),
-            after,
+            after: after.into(),
         });
     }
     Ok(events)

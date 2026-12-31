@@ -123,18 +123,21 @@ pub(crate) fn decode_execution(
         Kind::Ready(_) => Ok(ExecutionState::Ready),
         Kind::Running(value) => Ok(ExecutionState::Running {
             flow: decode_entity(required(value.flow, "execution.running.flow")?)?,
-            transaction: decode_transaction(
+            transaction: Box::new(decode_transaction(
                 required(value.transaction, "execution.running.transaction")?,
                 match_id,
-            )?,
+            )?),
         }),
         Kind::Awaiting(value) => Ok(ExecutionState::AwaitingDecision {
             flow: decode_entity(required(value.flow, "execution.awaiting.flow")?)?,
-            transaction: decode_transaction(
+            transaction: Box::new(decode_transaction(
                 required(value.transaction, "execution.awaiting.transaction")?,
                 match_id,
-            )?,
-            decision: decode_decision(required(value.decision, "execution.awaiting.decision")?)?,
+            )?),
+            decision: Box::new(decode_decision(required(
+                value.decision,
+                "execution.awaiting.decision",
+            )?)?),
             continuation: Box::new(decode_continuation(required(
                 value.continuation,
                 "execution.awaiting.continuation",

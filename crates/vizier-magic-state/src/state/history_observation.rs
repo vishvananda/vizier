@@ -154,9 +154,11 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
         }
         let mut added = Vec::with_capacity(observations.len());
         let push_fact = |added: &mut Vec<HistoryFact<R, T, F>>, fact: HistoryFact<R, T, F>| {
-            let repeated = |kept: &HistoryFact<R, T, F>| fact.repeats(kept);
-            if self.facts.iter().any(repeated) || added.iter().any(repeated) {
-                return;
+            if fact.can_repeat() {
+                let repeated = |kept: &HistoryFact<R, T, F>| fact.repeats(kept);
+                if self.facts.iter().any(repeated) || added.iter().any(repeated) {
+                    return;
+                }
             }
             added.push(fact);
         };
@@ -610,7 +612,7 @@ impl<R: Clone, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                 )
         };
         if self.facts.iter().any(of_combat) {
-            Arc::make_mut(&mut self.facts).retain(|fact| !of_combat(fact));
+            self.facts.retain(|fact| !of_combat(fact));
         }
     }
 }

@@ -288,16 +288,24 @@ impl CharacteristicRules {
     pub fn rule_host(&self) -> Option<&dyn crate::StateRuleHost> {
         self.rule_host.as_deref()
     }
-    /// Declaration history has no intrinsic effect on characteristics.
+    /// Declaration and cast history has no intrinsic effect on characteristics.
     /// A ruleset that assigns it a power/toughness delta needs derivation.
-    pub(super) fn history_only(&self, kind: DesignationKindId) -> bool {
+    #[inline]
+    pub fn history_only(&self, kind: DesignationKindId) -> bool {
         matches!(
             kind,
             crate::state::COULD_ATTACK
                 | crate::state::DECLARED_DEFENDER
+                | crate::state::ATTACKED_PLAYER
+                | crate::state::PLAYER_ATTACKED_DESIGNATION
+                | crate::state::COMBAT_OPPONENTS_DESIGNATION
+                | crate::state::SPECTACLE_ENTITLEMENT_DESIGNATION
+                | crate::state::PROWL_ENTITLEMENT_DESIGNATION
                 | crate::state::BLOCKED_SINCE_UPKEEP_DESIGNATION
                 | crate::state::BLOCKED_THIS_TURN_DESIGNATION
-        ) && !self.designation_deltas.contains_key(&kind)
+                | crate::state::CAST_ORIGIN_DESIGNATION
+                | crate::state::CASTING_MANA_DESIGNATION
+        ) && (self.designation_deltas.is_empty() || !self.designation_deltas.contains_key(&kind))
     }
 
     /// Registers the characteristic contribution of one counter kind.
@@ -431,7 +439,10 @@ pub fn derive_characteristics_shared(
     rules: &CharacteristicRules,
     object_id: ObjectId,
 ) -> Result<std::sync::Arc<CurrentCharacteristics>, CharacteristicError> {
-    CharacteristicQuery::reference(state, catalog, rules).derive_shared(object_id)
+    memo::derived(state, object_id, || {
+        let mut query = CharacteristicQuery::reference(state, catalog, rules);
+        derive_fresh(&mut query, object_id)
+    })
 }
 
 // Share immutable condition results across callers without retaining derived
@@ -461,12 +472,29 @@ fn derive_fresh(
 
 /// The characteristics an object keeps past this turn: derived as the
 /// current ones are, without the effects that end with the turn, its combat
-/// or a step of it. Never remembered: the memo holds what the rules see.
-pub(super) fn derive_settled(
+/// or a step of it. When no retained effect expires with the turn, this is
+/// identical to the current characteristics and reuses the memo directly.
+pub(super) fn derive_settled_shared(
     query: &mut CharacteristicQuery<'_>,
     object_id: ObjectId,
-) -> Result<CurrentCharacteristics, CharacteristicError> {
-    derive_fresh_kept(query, object_id, false)
+) -> Result<std::sync::Arc<CurrentCharacteristics>, CharacteristicError> {
+    let effects = query.state.effects();
+    let has_turn_effect = !effects.is_empty()
+        && effects
+            .iter()
+            .any(|(_, effect)| !lasts_past_this_turn(&effect.duration));
+    if !has_turn_effect {
+        let shared = derive_in_query_shared(query, object_id)?;
+        if memo::verifying() {
+            memo::check(
+                "settled characteristics",
+                &*shared,
+                &derive_fresh_kept(query, object_id, false)?,
+            );
+        }
+        return Ok(shared);
+    }
+    derive_fresh_kept(query, object_id, false).map(std::sync::Arc::new)
 }
 
 fn derive_fresh_kept(
@@ -486,11 +514,20 @@ fn derive_fresh_kept(
         .controller
         .or_else(|| crate::state::variant_deck::face_up_controller(state, catalog, object_id));
     defined_choices::apply(state, object_id, catalog, rules, &mut current)?;
-    if !memo::verifying() && unmodified::applies(query, object, &current)? {
-        #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
-        super::profile::record_unmodified_characteristic_derivation();
-        power_toughness::finish(catalog, &mut current);
-        return Ok(current);
+    if !memo::verifying() {
+        if unmodified::applies(query, object, &current)? {
+            #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
+            super::profile::record_unmodified_characteristic_derivation();
+            power_toughness::finish(catalog, &mut current);
+            return Ok(current);
+        }
+        let base = Some((current.power, current.toughness));
+        if unmodified::try_apply_layer7_anthems(query, object, include_turn_effects, &mut current)?
+        {
+            power_toughness::finish(catalog, &mut current);
+            power_toughness::record_base(&mut current, base);
+            return Ok(current);
+        }
     }
     derive_modified_layers(query, object, object_id, include_turn_effects, current)
 }
@@ -593,9 +630,9 @@ pub fn verify_remembered(
     checked
 }
 pub use memo::{
-    Change as MemoChange, Remembered, check as check_memo, invalidate as forget_derived,
-    note_board_read, present_bound, remember_variable_range, variable_range,
-    verifying as verifying_memos,
+    Change as MemoChange, Reads as MemoReads, Remembered, check as check_memo,
+    invalidate as forget_derived, note_board_read, note_read, present_bound,
+    remember_variable_range, variable_range, verifying as verifying_memos,
 };
 
 /// Derives only the current controller of a live object.

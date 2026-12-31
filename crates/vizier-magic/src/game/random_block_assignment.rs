@@ -446,8 +446,8 @@ fn finish(
     mutations.push(MagicEventKind::CombatChanged {
         game: engine.state.active_game_id(),
         flow: engine.active_flow_id(),
-        before: Some(Box::new(before)),
-        after: Some(Box::new(after.clone())),
+        before: Some(before),
+        after: Some(after.clone()),
     });
     match super::combat_opponents::record(engine, &after) {
         Ok(events) => mutations.extend(events),

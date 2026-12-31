@@ -195,19 +195,26 @@ fn an_object_event_drops_its_own_object_only() {
 }
 
 #[test]
-fn board_dependent_entries_drop_on_any_object_event() {
+fn board_dependent_entries_survive_unrelated_events_and_drop_on_structural_change() {
     super::living_metal_tests::living_metal_turn_guard_uses_control_without_recursing_into_its_type_layer();
     let mut board = board("lord");
     board.derive_all();
     let permanents = board.permanents().len();
     assert_eq!(board.remembered(), permanents);
 
+    // Crusade only reads structural board state; a life change leaves its entries valid.
     board.apply(vec![board.life_change()]);
+    assert_eq!(board.remembered(), permanents);
+    assert_eq!(board.derivations_deriving_all(), 0);
+    assert!(board.verify() >= permanents);
 
+    // A structural object event (counter change) drops structural board reads.
+    let creature = board.a_creature();
+    board.apply(vec![counter_on(creature)]);
     assert_eq!(
         board.remembered(),
         0,
-        "every entry under a Crusade read its source"
+        "every entry under a Crusade read its structural source"
     );
     assert!(board.derivations_deriving_all() >= permanents);
     assert!(board.verify() >= permanents);
@@ -329,7 +336,15 @@ fn cursor_events_reuse_board_answers_without_aliasing_full_state_identity() {
 
     board.apply(vec![board.life_change()]);
     assert_ne!(board.state.memo_epoch.derived(), derived_epoch);
-    assert_eq!(board.remembered(), 0, "board-dependent answers expire");
+    assert_eq!(
+        board.remembered(),
+        board.permanents().len(),
+        "structural Crusade entries survive a player life change"
+    );
+    assert!(board.verify() >= board.permanents().len());
+    let creature = board.a_creature();
+    board.apply(vec![counter_on(creature)]);
+    assert_eq!(board.remembered(), 0, "structural board answers expire");
     assert!(!memo::remembered_objects(&parent)[0].is_empty());
 }
 

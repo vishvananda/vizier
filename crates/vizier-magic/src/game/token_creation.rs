@@ -803,7 +803,7 @@ fn create_token(
                 timestamp,
             ),
             counters: entry.map_or(own_counters, |entry| &entry.counters).clone(),
-            designations: Vec::new(),
+            designations: crate::state::SharedDesignationSet::new(),
             provenance: ObjectProvenance::created(id, engine.state.next_event),
             created_at: timestamp,
             entered_location_at: timestamp,

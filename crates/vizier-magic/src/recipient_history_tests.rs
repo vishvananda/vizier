@@ -328,10 +328,7 @@ fn checkpoint_plus_tail_and_copy_on_write_children_keep_the_parent() {
             ..baseline(HistoryStart::Game)
         })],
     );
-    assert!(Arc::ptr_eq(
-        game_parent,
-        &unrelated.flows[&HistoryFlowHandle(1)].summary.facts
-    ));
+    assert!(game_parent.shares_storage(&unrelated.flows[&HistoryFlowHandle(1)].summary.facts));
 }
 
 #[test]
@@ -339,14 +336,15 @@ fn reconciliation_is_multiset_scoped_and_never_replaces_evidence() {
     let mut kept = fold(HistoryStart::Game);
     apply(&mut kept, vec![damage(), damage()]);
     let before = kept.clone();
-    let mut summary = kept
+    let mut summary: Vec<_> = kept
         .checkpoint()
         .flows
         .remove(0)
         .summary
         .facts
-        .as_ref()
-        .clone();
+        .iter()
+        .cloned()
+        .collect();
     summary.reverse();
     assert_eq!(
         kept.reconcile(kept.position(), HistoryFlowHandle(1), &summary),
@@ -443,10 +441,11 @@ fn checkpoint_rejects_facts_in_unknown_families_and_noncanonical_draws() {
         Err(HistoryError::Coverage)
     );
     let mut checkpoint = kept.checkpoint();
-    let draws = Arc::make_mut(&mut checkpoint.flows[0].summary.facts);
+    let mut draws: Vec<_> = checkpoint.flows[0].summary.facts.iter().cloned().collect();
     if let HistoryFactKind::Drew { ordinal, .. } = &mut draws.last_mut().unwrap().kind {
         *ordinal = 2;
     }
+    checkpoint.flows[0].summary.facts = crate::state::HistoryFacts::from(draws);
     assert_eq!(
         RulesHistoryFold::restore(checkpoint),
         Err(HistoryError::Fact)

@@ -235,7 +235,7 @@ impl<'state> FlowContext<'state> {
 
     #[must_use]
     #[inline]
-    pub const fn instance(&self) -> &'state GameInstanceState {
+    pub fn instance(&self) -> &'state GameInstanceState {
         &self.runtime.state
     }
 

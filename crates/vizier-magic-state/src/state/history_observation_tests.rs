@@ -1,5 +1,3 @@
-use std::sync::Arc;
-
 use super::*;
 
 type Evidence = HistoryObservation<u32, u32, u32>;
@@ -246,18 +244,18 @@ fn rollout_children_share_unchanged_summaries_and_preserve_the_parent() {
         .observe(&damage(10, HistoryRecipient::Player(PlayerId(2))))
         .expect("baseline");
     let mut child = parent.clone();
-    assert!(Arc::ptr_eq(&parent.facts, &child.facts));
+    assert!(parent.facts.shares_storage(&child.facts));
     child
         .observe(&event(HistoryObservationKind::Departed {
             old: 99,
             snapshot: 199,
         }))
         .expect("unrelated departure");
-    assert!(Arc::ptr_eq(&parent.facts, &child.facts));
+    assert!(parent.facts.shares_storage(&child.facts));
     child
         .observe(&damage(11, HistoryRecipient::Player(PlayerId(2))))
         .expect("child delta");
-    assert!(!Arc::ptr_eq(&parent.facts, &child.facts));
+    assert!(!parent.facts.shares_storage(&child.facts));
     assert_eq!(parent.facts.len(), 2);
     assert_eq!(child.facts.len(), 4);
 }
@@ -305,7 +303,7 @@ fn invalid_evidence_leaves_the_summary_unchanged() {
     for (kind, error) in invalid {
         assert_eq!(history.observe(&event(kind)), Err(error));
         assert_eq!(history, before);
-        assert!(Arc::ptr_eq(&history.facts, &before.facts));
+        assert!(history.facts.shares_storage(&before.facts));
     }
 }
 

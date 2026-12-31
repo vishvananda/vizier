@@ -82,6 +82,9 @@ pub(super) fn offer(
     player: PlayerId,
     activation: AbilityActivation,
 ) -> Option<Offer> {
+    if engine.rules_query().has_static_free_battlefield() {
+        return None;
+    }
     let catalog = engine.pack.catalog();
     let candidates =
         engine.static_ability_source_candidates(|ability| stated(engine, ability.id).is_some());

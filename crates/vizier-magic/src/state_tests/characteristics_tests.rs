@@ -181,7 +181,7 @@ fn derives_power_toughness_in_sublayer_order() {
             }),
             keyword_counter_stamps: None,
             counters: BTreeMap::from([(counter, CheckedI64::new(2))]),
-            designations: Vec::new(),
+            designations: Vec::new().into(),
             provenance: ObjectProvenance {
                 created_by: EventSeq(1),
                 prior_object: None,

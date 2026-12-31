@@ -457,7 +457,7 @@ pub(super) fn contains_opaque(state: &crate::state::MagicState) -> bool {
         .objects()
         .iter()
         .map(|(_, object)| object)
-        .chain(state.last_known.values().iter().map(|known| &known.object))
+        .chain(state.last_known.values().map(|known| &known.object))
         .any(|object| {
             object.representation.card_like().is_some_and(|card| {
                 matches!(card.substrate, crate::state::CardSubstrate::Opaque { .. })

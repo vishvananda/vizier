@@ -656,14 +656,25 @@ pub(super) fn excess_damage(
         };
         let query = RulesQuery::for_flow(state, context.address(), pack, rules)
             .map_err(|_| EngineFault::ZoneTriggerRegion)?;
-        let current = query
-            .current_characteristics_shared(*object)
-            .map_err(|_| EngineFault::Characteristics)?;
-        let counted = [pack.creature_type(), pack.planeswalker_type()]
-            .into_iter()
-            .flatten()
-            .any(|kind| current.type_line.card_types.contains(&kind));
-        let Some(player) = query.controller(*object).filter(|_| counted) else {
+        let (counted, player) = if let Some((face, st)) = query.plain_static_free_face(*object)
+            && let ObjectRole::Permanent(perm) = &st.role
+        {
+            let counted = [pack.creature_type(), pack.planeswalker_type()]
+                .into_iter()
+                .flatten()
+                .any(|kind| face.type_line.card_types.contains(&kind));
+            (counted, Some(perm.base_controller))
+        } else {
+            let current = query
+                .current_characteristics_shared(*object)
+                .map_err(|_| EngineFault::Characteristics)?;
+            let counted = [pack.creature_type(), pack.planeswalker_type()]
+                .into_iter()
+                .flatten()
+                .any(|kind| current.type_line.card_types.contains(&kind));
+            (counted, query.controller(*object))
+        };
+        let Some(player) = player.filter(|_| counted) else {
             continue;
         };
         facts.push(
@@ -883,15 +894,23 @@ fn descents(
         {
             continue;
         }
-        let characteristics = query
-            .current_characteristics_shared(successor.object.id)
-            .map_err(|_| EngineFault::Characteristics)?;
-        let types = &characteristics.type_line.card_types;
-        let permanent = PermanentType::ALL
-            .into_iter()
-            .filter_map(|kind| pack.permanent_type_id(kind))
-            .chain(pack.damageable_types()[2])
-            .any(|kind| types.contains(&kind));
+        let permanent = if let Some((face, _)) = query.plain_static_free_face(successor.object.id) {
+            PermanentType::ALL
+                .into_iter()
+                .filter_map(|kind| pack.permanent_type_id(kind))
+                .chain(pack.damageable_types()[2])
+                .any(|kind| face.type_line.card_types.contains(&kind))
+        } else {
+            let characteristics = query
+                .current_characteristics_shared(successor.object.id)
+                .map_err(|_| EngineFault::Characteristics)?;
+            let types = &characteristics.type_line.card_types;
+            PermanentType::ALL
+                .into_iter()
+                .filter_map(|kind| pack.permanent_type_id(kind))
+                .chain(pack.damageable_types()[2])
+                .any(|kind| types.contains(&kind))
+        };
         count += usize::from(permanent);
     }
     Ok(count)

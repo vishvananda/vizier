@@ -22,7 +22,7 @@ struct RecordLocation {
 #[doc(hidden)]
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct GameRecordDirectory {
-    locations: DenseArena<RecordKey, RecordLocation>,
+    locations: vizier_core::Shared<DenseArena<RecordKey, RecordLocation>>,
 }
 
 #[doc(hidden)]

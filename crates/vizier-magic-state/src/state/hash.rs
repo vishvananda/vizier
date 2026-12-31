@@ -55,10 +55,16 @@ impl CanonicalEncode for MagicState {
         hash_match_header(hash, &self.header);
         hash_participants(hash, &self.participants);
         hash.u32(self.root_game.index());
-        hash_dense_arena(hash, self.instances.records(), |hash, record| {
+        hash_len(hash, self.instances.records().len());
+        for record in self.instances.records().values() {
             hash_instance_record_with_day_night(hash, record, true);
-        });
-        hash_dense_arena(hash, &self.components, hash_component);
+        }
+        hash_len_and_values(
+            hash,
+            self.components.len(),
+            self.components.values(),
+            hash_component,
+        );
         hash_dense_arena(hash, &self.owner_bindings, hash_owner_binding);
         hash_generational_slots(
             hash,
@@ -78,7 +84,12 @@ impl CanonicalEncode for MagicState {
             self.relation_directory.free_stack(),
             hash_relation,
         );
-        hash_dense_arena(hash, &self.last_known, hash_last_known);
+        hash_len_and_values(
+            hash,
+            self.last_known.len(),
+            self.last_known.values(),
+            hash_last_known,
+        );
         hash_len(hash, self.record_schemas.len());
         for (id, schema) in self.record_schemas.iter() {
             hash.u32(id.0);
@@ -129,6 +140,18 @@ pub fn hash_dense_arena<H: StateHasher, K, T>(
 ) {
     hash_len(hash, arena.len());
     for value in arena.values() {
+        hash_value(hash, value);
+    }
+}
+
+pub fn hash_len_and_values<'a, H: StateHasher, T: 'a>(
+    hash: &mut H,
+    len: usize,
+    values: impl IntoIterator<Item = &'a T>,
+    mut hash_value: impl FnMut(&mut H, &T),
+) {
+    hash_len(hash, len);
+    for value in values {
         hash_value(hash, value);
     }
 }
@@ -486,7 +509,7 @@ fn hash_flow<H: StateHasher>(hash: &mut H, value: &GameFlowState) {
             .for_each(|slot| hash.u32(*slot));
     }
     hash_priority(hash, &value.priority);
-    hash_combat(hash, value.combat.as_ref());
+    hash_combat(hash, value.combat.as_deref());
     hash_len(hash, value.pending_triggers.len());
     for trigger in &value.pending_triggers {
         hash.sequence(SequenceClass::Trigger, trigger.id.0);

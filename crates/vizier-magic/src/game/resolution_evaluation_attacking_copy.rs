@@ -363,8 +363,8 @@ fn plan(
         plan.before.push(MagicEventKind::CombatChanged {
             game: engine.state.active_game_id(),
             flow: engine.active_flow_id(),
-            before: before.map(Box::new),
-            after: after.map(Box::new),
+            before,
+            after,
         });
     }
     let id = engine

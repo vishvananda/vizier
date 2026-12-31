@@ -219,7 +219,7 @@ fn rebind_rejects_foreign_flow_and_unknown_turn_without_inventing_facts() {
         bridge.from_stream(position, &summary),
         Err(HistorySourceError::UnsupportedFlow)
     );
-    summary.facts = std::sync::Arc::new(vec![HistoryFact {
+    summary.facts = crate::state::HistoryFacts::from(vec![HistoryFact {
         flow: baseline.flow,
         turn: crate::recipient::history::HistoryTurnHandle(999),
         span: HistorySpan::Game,

@@ -70,7 +70,8 @@ pub(super) fn permanent_mutations(
     checked: bool,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     if pack.ascend_keyword.is_none()
-        || (!checked && state.has_stable_battlefield(state.active_game_id(), pack.catalog(), rules))
+        || (!checked
+            && state.has_static_free_battlefield(state.active_game_id(), pack.catalog(), rules))
     {
         return Ok(Vec::new());
     }

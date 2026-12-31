@@ -330,7 +330,7 @@ pub(super) fn apply_answer(
         before: vec![MagicEventKind::RegionReordered(RegionReorderEvent {
             game: engine.state.active_game_id(),
             region: region_id,
-            before,
+            before: before.to_vec(),
             after,
             affected: inspected,
             before_identity_epoch: region.identity_epoch,

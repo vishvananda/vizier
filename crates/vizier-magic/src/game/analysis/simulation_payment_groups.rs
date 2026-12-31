@@ -142,6 +142,91 @@ impl HypotheticalPosition {
             groups: result,
         }))
     }
+
+    /// Internal fast path for `payment_choices` when `context` and `candidates`
+    /// were already derived from `legal_actions` at this payment prompt.
+    pub(super) fn basic_payment_options_in_context(
+        &self,
+        context: &Context,
+        candidates: &[SimulationAction],
+    ) -> Result<Option<SimulationBasicPaymentOptions>, SimulationError> {
+        if candidates.len() > MAX_SIMULATION_ACTIONS {
+            return Err(SimulationError::InvalidAction);
+        }
+        if !certified(self) {
+            return Ok(None);
+        }
+        let Some(payment) = &context.view.payment else {
+            return Ok(None);
+        };
+        let mut admitted = BTreeMap::new();
+        let battlefield = context.battlefield_by_handle()?;
+        let mut groups: BTreeMap<SourceFacts, Vec<SimulationAction>> = BTreeMap::new();
+        for action in candidates {
+            if let Some(facts) = source_facts(self, context, action, &mut admitted, &battlefield)? {
+                groups.entry(facts).or_default().push(action.clone());
+            }
+        }
+        let mut result = groups
+            .into_iter()
+            .map(|(facts, mut actions)| {
+                actions.sort();
+                SimulationBasicPaymentGroup {
+                    actions,
+                    output: facts.output,
+                }
+            })
+            .collect::<Vec<_>>();
+        result.sort_by(|left, right| left.actions.cmp(&right.actions));
+        Ok(Some(SimulationBasicPaymentOptions {
+            remaining: payment.remaining.clone(),
+            groups: result,
+        }))
+    }
+
+    /// Assigns each candidate in `candidates` its certified basic-land
+    /// equivalence group index (`0..group_count`), or `None` for non-basic or
+    /// uncertified sources. Computed once at the root of a simple mana payment
+    /// walk so recursive staging steps need only a bitmask.
+    pub(super) fn basic_payment_source_group_ids(
+        &self,
+        context: &Context,
+        candidates: &[SimulationAction],
+    ) -> Result<(Vec<Option<usize>>, usize), SimulationError> {
+        if !certified(self) || context.view.payment.is_none() {
+            return Ok((vec![None; candidates.len()], 0));
+        }
+        self.basic_payment_source_group_ids_in_context(context, candidates)
+    }
+
+    /// Assigns certified basic-land equivalence group indices directly from
+    /// `context` without requiring an open payment view (for analytical
+    /// priority-window payment planning).
+    pub(super) fn basic_payment_source_group_ids_in_context(
+        &self,
+        context: &Context,
+        candidates: &[SimulationAction],
+    ) -> Result<(Vec<Option<usize>>, usize), SimulationError> {
+        if !certified(self) {
+            return Ok((vec![None; candidates.len()], 0));
+        }
+        let mut admitted = BTreeMap::new();
+        let battlefield = context.battlefield_by_handle()?;
+        let mut fact_to_id: BTreeMap<SourceFacts, usize> = BTreeMap::new();
+        let mut ids = Vec::with_capacity(candidates.len());
+        for action in candidates {
+            let id = if let Some(facts) =
+                source_facts(self, context, action, &mut admitted, &battlefield)?
+            {
+                let next = fact_to_id.len();
+                Some(*fact_to_id.entry(facts).or_insert(next))
+            } else {
+                None
+            };
+            ids.push(id);
+        }
+        Ok((ids, fact_to_id.len()))
+    }
 }
 
 impl HypotheticalPosition {
@@ -216,7 +301,7 @@ impl Context {
     }
 }
 
-fn certified(position: &HypotheticalPosition) -> bool {
+pub(super) fn certified(position: &HypotheticalPosition) -> bool {
     position.planning_certified
         && position.semantic_pending.is_none()
         && match position.profile {
@@ -323,7 +408,7 @@ fn source_facts(
         .is_some_and(|creature| {
             position
                 .engine
-                .current_characteristics(object)
+                .current_characteristics_shared(object)
                 .is_ok_and(|current| current.type_line.card_types.contains(&creature))
         });
     Ok(Some(SourceFacts {

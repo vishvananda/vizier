@@ -125,7 +125,7 @@ pub(super) fn two_player_permanents(
                 role: ObjectRole::Permanent(permanent(controller, tapped)),
                 keyword_counter_stamps: None,
                 counters: BTreeMap::new(),
-                designations: Vec::new(),
+                designations: crate::state::SharedDesignationSet::default(),
                 provenance: ObjectProvenance::created(id, EventSeq(0)),
                 created_at: Timestamp(1),
                 entered_location_at: Timestamp(1),

@@ -34,6 +34,14 @@ impl SearchPosition for HypotheticalPosition {
         self.observe_for_evaluation(viewer)
     }
 
+    fn evaluate<E: super::SearchEvaluator<Self::Observation> + ?Sized>(
+        &self,
+        evaluator: &E,
+        perspective: PlayerId,
+    ) -> SearchScore {
+        super::evaluation::evaluate_hypothetical(self, evaluator, perspective)
+    }
+
     fn transposition_key(&self) -> Hash256 {
         Self::transposition_key(self)
     }
@@ -122,6 +130,21 @@ pub(super) fn advance_forced_until_step(
         } else {
             None
         };
+        if offered.is_none() && forced_pass_fast() && position.vanilla_combat_choice_not_forced() {
+            if cfg!(test) || forced_pass_verified() {
+                let actions = position.legal_actions(2)?;
+                assert!(
+                    !actions.complete || actions.actions.len() > 1,
+                    "vanilla combat non-forced shortcut saw a singleton: {:?}",
+                    actions.actions
+                );
+            }
+            return Ok(SearchTransition::Complete {
+                position,
+                work_used: used,
+                horizon_cost,
+            });
+        }
         if offered == Some(false) {
             if cfg!(test) || forced_pass_verified() {
                 let actions = position.legal_actions(crate::MAX_SIMULATION_ACTIONS)?;

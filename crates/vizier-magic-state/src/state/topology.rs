@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use vizier_core::{
     ClientCommandId, DecisionId, DenseArena, EventSeq, GenerationalArena, Hash256, MatchId,
-    ObjectId, PlayerId, RngAlgorithm, RngSnapshot, StateRevision,
+    ObjectId, PlayerId, RngAlgorithm, RngSnapshot, Shared, StateRevision,
 };
 
 use super::turn_structure::{PhaseKind, StepKind};
@@ -23,7 +23,7 @@ pub struct MagicState {
     pub participants: Arc<ParticipantState>,
     pub root_game: GameInstanceId,
     pub instances: super::GameInstances,
-    pub components: Arc<DenseArena<CardComponentKey, CardComponentState>>,
+    pub components: Arc<super::ComponentStore>,
     pub owner_bindings: Arc<DenseArena<OwnerBindingKey, OwnerBindingState>>,
     pub object_directory: super::GameEntityDirectory<vizier_core::ObjectKey>,
     pub effect_directory: super::GameEntityDirectory<EffectKey>,
@@ -164,7 +164,7 @@ impl MagicState {
             participants: ParticipantState::clone(participants),
             root_game: *root_game,
             instances: instances.without_indexes(),
-            components: DenseArena::clone(components),
+            components: components.record(),
             owner_bindings: DenseArena::clone(owner_bindings),
             object_directory: object_directory.clone(),
             effect_directory: effect_directory.clone(),
@@ -192,7 +192,7 @@ impl MagicState {
             participants: Arc::new(value.participants),
             root_game: value.root_game,
             instances: value.instances,
-            components: Arc::new(value.components),
+            components: Arc::new(value.components.into()),
             owner_bindings: Arc::new(value.owner_bindings),
             object_directory: value.object_directory,
             effect_directory: value.effect_directory,
@@ -276,20 +276,20 @@ pub struct GameInstanceState {
     pub parent: Option<SuspendedParent>,
     pub status: GameInstanceStatus,
     pub day_night: super::DayNight,
-    pub dungeons: BTreeMap<PlayerId, super::DungeonProgress>,
-    pub players: BTreeMap<PlayerId, PlayerState>,
-    pub teams: BTreeMap<TeamId, TeamState>,
-    pub player_ring: Vec<PlayerId>,
-    pub team_ring: Vec<TeamId>,
-    pub decision_authority: BTreeMap<PlayerId, DecisionAuthority>,
-    pub regions: DenseArena<RegionKey, RegionState>,
-    pub flows: GenerationalArena<FlowKey, GameFlowState>,
-    pub designations: DesignationSet,
-    pub knowledge: KnowledgeState,
+    pub dungeons: Shared<BTreeMap<PlayerId, super::DungeonProgress>>,
+    pub players: Shared<BTreeMap<PlayerId, PlayerState>>,
+    pub teams: Shared<BTreeMap<TeamId, TeamState>>,
+    pub player_ring: Shared<Vec<PlayerId>>,
+    pub team_ring: Shared<Vec<TeamId>>,
+    pub decision_authority: Shared<BTreeMap<PlayerId, DecisionAuthority>>,
+    pub regions: Shared<DenseArena<RegionKey, RegionState>>,
+    pub flows: Shared<GenerationalArena<FlowKey, GameFlowState>>,
+    pub designations: Shared<DesignationSet>,
+    pub knowledge: Shared<KnowledgeState>,
     pub execution: ExecutionState,
     /// What the rules read of the game's past.
     pub rules_history: super::RulesHistory,
-    pub commander_history: super::commander::CommanderHistory,
+    pub commander_history: Shared<super::commander::CommanderHistory>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -319,9 +319,9 @@ pub struct GameFlowState {
     pub turn: TurnMachineState,
     pub stack: StackState,
     pub priority: PriorityState,
-    pub combat: Option<CombatState>,
+    pub combat: Option<Shared<CombatState>>,
     pub pending_triggers: VecDeque<PendingTrigger>,
-    pub influence: InfluenceSnapshot,
+    pub influence: Shared<InfluenceSnapshot>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -343,7 +343,7 @@ pub struct FlowScheduler {
     /// Selected rules context, retained while its flow waits for a decision.
     /// `current` only identifies work executing in the runnable scheduler.
     pub active: FlowAddress,
-    pub runnable: VecDeque<FlowAddress>,
+    pub runnable: Shared<VecDeque<FlowAddress>>,
     pub current: Option<FlowAddress>,
     pub next_ticket: u64,
 }
@@ -905,6 +905,40 @@ impl CombatState {
     }
 
     pub fn preserves_blocker_history(&self, before: Option<&Self>) -> bool {
+        let before_has_seen = before
+            .filter(|before| before.id == self.id)
+            .is_some_and(|before| {
+                before
+                    .attackers
+                    .iter()
+                    .any(|attacker| !attacker.blockers_seen.is_empty())
+            });
+        if !before_has_seen {
+            if self.blockers.is_empty() {
+                return self
+                    .attackers
+                    .iter()
+                    .all(|attacker| attacker.blockers_seen.is_empty());
+            }
+            return self.attackers.iter().all(|attacker| {
+                let id = attacker.attacker;
+                for blocker in &self.blockers {
+                    if blocker.attackers.contains(&id)
+                        && !attacker
+                            .blockers_seen
+                            .contains(&ObjectReference::Live(blocker.blocker))
+                    {
+                        return false;
+                    }
+                }
+                attacker.blockers_seen.iter().all(|seen| {
+                    matches!(seen, ObjectReference::Live(blocker_id)
+                    if self.blockers.iter().any(|blocker| {
+                        blocker.blocker == *blocker_id && blocker.attackers.contains(&id)
+                    }))
+                })
+            });
+        }
         let mut expected = before
             .filter(|before| before.id == self.id)
             .map(|before| {
@@ -1089,12 +1123,12 @@ pub enum ExecutionState {
     Ready,
     Running {
         flow: FlowId,
-        transaction: TransactionState,
+        transaction: Box<TransactionState>,
     },
     AwaitingDecision {
         flow: FlowId,
-        transaction: TransactionState,
-        decision: DecisionState,
+        transaction: Box<TransactionState>,
+        decision: Box<DecisionState>,
         continuation: Box<ContinuationState>,
     },
     /// Resolution waits across child commands, independently of their

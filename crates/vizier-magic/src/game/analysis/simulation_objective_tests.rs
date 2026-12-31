@@ -54,6 +54,39 @@ fn passes_until_decided(mut world: ObjectivePosition, player: PlayerId) -> Optio
 }
 
 #[test]
+fn turn_objective_preserves_search_keys_and_action_prefixes() {
+    let objective = Some(TurnObjective {
+        player: PlayerId(1),
+        last_turn: 1,
+    });
+    let pack = crate::game::test_support::supported_playtest_pack();
+    let root = crate::bench_boards::position(&pack, "t25");
+    // Settling announcements files a canonical key for the result.
+    // Use local ordering here so the list remains eligible for slicing.
+    let decision = DecisionPosition::new(root.clone()).with_quick_order();
+    let world = ObjectivePosition::new(decision.clone(), objective);
+    let local = decision.fast_transposition_key();
+    assert_eq!(world.fast_transposition_key(), local);
+
+    let full = world.legal_actions(16).unwrap();
+    assert!(full.actions.len() > 1);
+    let first = world.legal_actions(1).unwrap();
+    let (count, tail) = world.legal_actions_after(1, 16).unwrap().unwrap();
+    assert_eq!(count, full.actions.len());
+    assert_eq!(first.actions, full.actions[..1]);
+    assert_eq!(tail.actions, full.actions[1..]);
+    assert_eq!(tail.complete, full.complete);
+    assert_eq!(tail.enumeration_complete, full.enumeration_complete);
+
+    // Once a canonical key has been filed, the action memo owns the list.
+    assert_eq!(world.transposition_key(), decision.transposition_key());
+    assert!(world.legal_actions_after(1, 16).unwrap().is_none());
+    let shared = DecisionPosition::new(root).sharing_memo(crate::bot_search::SearchMemo::default());
+    let shared = ObjectivePosition::new(shared, objective);
+    assert_eq!(shared.fast_transposition_key(), shared.transposition_key());
+}
+
+#[test]
 fn turn_objective_ends_the_game_once_its_turn_has_passed() {
     let objective = Some(TurnObjective {
         player: PlayerId(1),

@@ -35,7 +35,7 @@ const STEP_WORK: u32 = 4_096;
 
 /// The edges enumerated so far: how many were asked for, and the
 /// decisions or the error the enumeration gave.
-type EdgeCache = Mutex<Option<(usize, Result<Arc<SimulationDecisions>, SimulationError>)>>;
+type EdgeCache = Mutex<Option<(usize, Result<Rc<SimulationDecisions>, SimulationError>)>>;
 
 /// A position a decision reached, with the loop step the decision was.
 type Arrived = (HypotheticalPosition, Option<(u64, u32)>);
@@ -76,6 +76,9 @@ struct Node {
     /// asks for it and the memo files this position's facts under it. Read
     /// from the memo when the decision that reached it has reached it before.
     key: OnceLock<Hash256>,
+    /// Fast single-search transposition key used when the memo is not shared
+    /// across searches and the canonical `key` has not yet been requested.
+    fast_key: OnceLock<Hash256>,
     /// Where this position was reached from, by what decision, with the
     /// work and horizon that took: under them the memo files where the
     /// decision leads once this position's key is computed.
@@ -91,10 +94,12 @@ struct Node {
 #[cfg(feature = "runtime-profiling")]
 impl Drop for Node {
     fn drop(&mut self) {
-        let Some((_, Ok(edges))) = self.edges.get_mut().expect("edge cache").take() else {
+        let Ok(Some((_, Ok(edges)))) = self.edges.get_mut().map(Option::take) else {
             return;
         };
-        let taken = self.taken.get_mut().expect("taken edges");
+        let Ok(taken) = self.taken.get_mut() else {
+            return;
+        };
         for (index, edge) in edges.edges.iter().enumerate() {
             if edge.position.is_some() && !taken.contains(&index) {
                 crate::state::search_profile::count("built edge never taken");
@@ -120,6 +125,7 @@ impl Node {
             memo,
             memo_shared: false,
             key: OnceLock::new(),
+            fast_key: OnceLock::new(),
             origin: None,
             #[cfg(feature = "runtime-profiling")]
             taken: Mutex::default(),
@@ -331,6 +337,11 @@ impl DecisionPosition {
             }
             let _ = key.set(known.key);
         }
+        let position = if self.node.memo_shared {
+            position
+        } else {
+            position.with_direct_handles()
+        };
         let mut node = Node::new(OnceLock::from(position), Arc::clone(&self.node.memo));
         node.arrival = reached.arrival;
         node.step_horizon = self.node.step_horizon;
@@ -372,22 +383,51 @@ impl DecisionPosition {
     /// offers thousands of declarations, and a search reads its own bound
     /// of them. A later call with a larger bound enumerates again only if
     /// the first stopped short.
-    fn edges(&self, limit: usize) -> Result<Arc<SimulationDecisions>, SimulationError> {
+    fn edges(&self, limit: usize) -> Result<Rc<SimulationDecisions>, SimulationError> {
+        self.edges_with_hit(limit).map(|(edges, _)| edges)
+    }
+
+    fn edges_with_hit(
+        &self,
+        limit: usize,
+    ) -> Result<(Rc<SimulationDecisions>, bool), SimulationError> {
         let bound = limit.saturating_add(1).min(MAX_SIMULATION_ACTIONS);
         let mut cached = self.node.edges.lock().expect("edge cache");
         if let Some((enumerated, result)) = cached.as_ref()
             && (*enumerated >= bound || result.as_ref().is_ok_and(|decisions| decisions.exhaustive))
         {
-            return result.clone();
+            return result.clone().map(|edges| (edges, true));
         }
-        let result = self.enumerate(bound);
-        *cached = Some((bound, result.clone()));
-        result
+        // When a pure-deferred combat declaration node is enumerated under
+        // single-search MCTS, enumerate a modest batch upfront (and grow
+        // geometrically on any further widening) so widening hits the cache
+        // without re-scanning the battlefield.
+        let fetch_bound = if self.position().is_combat_declaration_window() {
+            if cached.as_ref().is_some_and(|(_, prev)| {
+                prev.as_ref()
+                    .is_ok_and(|d| d.edges.iter().all(|e| e.position.is_none()))
+            }) {
+                bound.saturating_mul(2).clamp(24, MAX_SIMULATION_ACTIONS)
+            } else if cached.is_none()
+                && self.node.key.get().is_none()
+                && !self.node.memo_shared
+                && self.position().uses_direct_handles()
+            {
+                bound.clamp(16, MAX_SIMULATION_ACTIONS)
+            } else {
+                bound
+            }
+        } else {
+            bound
+        };
+        let result = self.enumerate(fetch_bound);
+        *cached = Some((fetch_bound, result.clone()));
+        result.map(|edges| (edges, false))
     }
 
     /// The decisions that announce nothing, under `limit` as
     /// [`Self::edges`] bounds them.
-    fn quiet_edges(&self, limit: usize) -> Result<Arc<SimulationDecisions>, SimulationError> {
+    fn quiet_edges(&self, limit: usize) -> Result<Rc<SimulationDecisions>, SimulationError> {
         let bound = limit.saturating_add(1).min(MAX_SIMULATION_ACTIONS);
         let mut cached = self.node.quiet_edges.lock().expect("edge cache");
         if let Some((enumerated, result)) = cached.as_ref()
@@ -399,14 +439,14 @@ impl DecisionPosition {
             let _activity = crate::state::search_profile::activity("enumerate");
             crate::state::search_profile::count("quiet enumeration");
             self.position()
-                .quiet_decisions(bound, STEP_WORK)
-                .map(Arc::new)
+                .quiet_decisions_direct(bound, STEP_WORK)
+                .map(Rc::new)
         };
         *cached = Some((bound, result.clone()));
         result
     }
 
-    fn enumerate(&self, bound: usize) -> Result<Arc<SimulationDecisions>, SimulationError> {
+    fn enumerate(&self, bound: usize) -> Result<Rc<SimulationDecisions>, SimulationError> {
         let position = self.position();
         let activity = crate::state::search_profile::activity("enumerate");
         crate::state::search_profile::count("enumeration");
@@ -420,7 +460,65 @@ impl DecisionPosition {
                 SearchPosition::transposition_key(self),
             );
         }
-        let decisions = position.decisions(bound, STEP_WORK);
+        let actor = position.actor();
+        if !position.uses_direct_handles()
+            && float_mana_pruned()
+            && !(self.node.settled_order && settle_order())
+            && bound >= 1
+            && position.priority_window_open()
+            && !position.has_cached_context()
+            && position.engine().priority_only_pass_ignoring_mana(actor)
+        {
+            let pass_edge = crate::SimulationDecisionEdge {
+                decision: SimulationDecision {
+                    steps: vec![crate::SimulationAction {
+                        player: actor,
+                        kind: crate::SimulationActionKind::Pass,
+                    }],
+                },
+                position: None,
+                work_used: 0,
+            };
+            if crate::state::verifying_memos() {
+                let mut ref_decisions =
+                    position.decisions_for_search(MAX_SIMULATION_ACTIONS, STEP_WORK)?;
+                if ref_decisions
+                    .edges
+                    .iter()
+                    .any(|edge| !floats_mana(&edge.decision))
+                {
+                    ref_decisions
+                        .edges
+                        .retain(|edge| !floats_mana(&edge.decision));
+                }
+                assert_eq!(
+                    ref_decisions.edges.len(),
+                    1,
+                    "priority_only_pass_ignoring_mana disagreed on edge count: {:?}",
+                    ref_decisions
+                        .edges
+                        .iter()
+                        .map(|e| &e.decision)
+                        .collect::<Vec<_>>()
+                );
+                assert_eq!(
+                    ref_decisions.edges[0].decision, pass_edge.decision,
+                    "priority_only_pass_ignoring_mana disagreed on decision"
+                );
+            }
+            drop(activity);
+            crate::state::search_profile::count_n("edge", 1);
+            return Ok(Rc::new(SimulationDecisions {
+                edges: vec![pass_edge],
+                complete: true,
+                exhaustive: true,
+            }));
+        }
+        let decisions = if self.node.settled_order && settle_order() {
+            position.decisions(bound, STEP_WORK)
+        } else {
+            position.decisions_for_search_direct(bound, STEP_WORK, float_mana_pruned())
+        };
         drop(activity);
         if let Ok(decisions) = &decisions {
             let built = decisions
@@ -445,18 +543,37 @@ impl DecisionPosition {
                 {
                     decisions.edges.retain(|edge| !floats_mana(&edge.decision));
                 }
-                let actor = position.actor();
+                if decisions.edges.len() <= 1 {
+                    return decisions;
+                }
                 // An edge whose position waits for the search is read
                 // as this position: a declaration or a pass shows
                 // nothing of itself until the rules act on it.
                 let _span = crate::state::profile::span("edge_order");
                 let _activity = crate::state::search_profile::activity("order");
+                if decisions.edges.iter().all(|edge| edge.position.is_none()) {
+                    // All edges are deferred: `here.0` and `here.1` are
+                    // constant offsets across every edge, so sorting by
+                    // relative deltas produces the identical order without
+                    // deriving `position.progress(actor)`.
+                    decisions.edges.sort_by_cached_key(|edge| {
+                        let (delta_progress, delta_stack) =
+                            deferred_quick_order_delta(&edge.decision);
+                        (std::cmp::Reverse(delta_progress), delta_stack)
+                    });
+                    return decisions;
+                }
                 let here = (position.progress(actor), position.stack_size());
                 // Ties go to the edge that leaves less on the stack:
                 // resolving what is pending before adding to it.
                 decisions.edges.sort_by_cached_key(|edge| {
-                    let Some(reached) = &edge.position else {
-                        return (std::cmp::Reverse(here.0), here.1);
+                    let Some(reached) = edge.position.as_deref() else {
+                        let (delta_progress, delta_stack) =
+                            deferred_quick_order_delta(&edge.decision);
+                        return (
+                            std::cmp::Reverse(here.0 + delta_progress),
+                            here.1 + delta_stack,
+                        );
                     };
                     let progress = reached.progress(actor);
                     let resolved =
@@ -470,7 +587,7 @@ impl DecisionPosition {
                 });
                 decisions
             })
-            .map(Arc::new)
+            .map(Rc::new)
     }
 
     /// The actions offered under `limit`, all of them or only the quiescent
@@ -501,15 +618,21 @@ impl DecisionPosition {
             });
         }
         let offered = self.offered(limit, quiescent)?;
-        let actions = SearchActions {
-            actions: offered.actions.clone(),
-            complete: offered.complete,
-            enumeration_complete: offered.enumeration_complete,
-        };
         if let Some(key) = self.node.key.get() {
+            let actions = SearchActions {
+                actions: offered.actions.clone(),
+                complete: offered.complete,
+                enumeration_complete: offered.enumeration_complete,
+            };
             self.memo().offer(*key, bound, Arc::new(offered));
+            Ok(actions)
+        } else {
+            Ok(SearchActions {
+                actions: offered.actions,
+                complete: offered.complete,
+                enumeration_complete: offered.enumeration_complete,
+            })
         }
-        Ok(actions)
     }
 
     /// The enumerated decisions a search takes, as the memo files them.
@@ -524,21 +647,23 @@ impl DecisionPosition {
         let position = self.position();
         let within = edges.edges.len() <= limit;
         let excluded = position.assumed_loop_steps(position.actor());
+        let mut actions = Vec::with_capacity(edges.edges.len().min(limit));
+        for edge in edges.edges.iter().take(limit) {
+            let decision = &edge.decision;
+            if quiescent && decision.announces() {
+                continue;
+            }
+            if !excluded.is_empty()
+                && position
+                    .loop_step_of(decision)
+                    .is_some_and(|step| excluded.contains(&step))
+            {
+                continue;
+            }
+            actions.push(decision.clone());
+        }
         Ok(Offered {
-            actions: edges
-                .edges
-                .iter()
-                .take(limit)
-                .map(|edge| &edge.decision)
-                .filter(|decision| !quiescent || !decision.announces())
-                .filter(|decision| {
-                    excluded.is_empty()
-                        || position
-                            .loop_step_of(decision)
-                            .is_none_or(|step| !excluded.contains(&step))
-                })
-                .cloned()
-                .collect(),
+            actions,
             complete: edges.complete && edges.exhaustive && within,
             enumeration_complete: edges.exhaustive && within,
         })
@@ -556,10 +681,12 @@ impl DecisionPosition {
         // is forked here rather than looked up among hundreds of edges. An
         // announcement's position is read from the edges when this position
         // enumerated them, and taken again when its actions were read back.
-        let enumerated = if action.waits_for_the_search() || !self.enumerated() {
+        let enumerated = if action.waits_for_the_search() {
             None
         } else {
-            self.edges(MAX_SIMULATION_ACTIONS).ok().and_then(|edges| {
+            let cached = self.node.edges.lock().expect("edge cache");
+            cached.as_ref().and_then(|(_, result)| {
+                let edges = result.as_ref().ok()?;
                 let (index, edge) = edges
                     .edges
                     .iter()
@@ -569,7 +696,7 @@ impl DecisionPosition {
                 self.node.taken.lock().expect("taken edges").insert(index);
                 #[cfg(not(feature = "runtime-profiling"))]
                 let _ = index;
-                Some((edge.position.clone()?, edge.work_used))
+                Some((edge.position.as_deref()?.clone(), edge.work_used))
             })
         };
         if enumerated.is_some() {
@@ -663,6 +790,45 @@ fn floats_mana(decision: &SimulationDecision) -> bool {
     )
 }
 
+/// Quick-order `(progress_delta, stack_delta)` estimate for an edge whose
+/// position was deferred analytically until search expands it, matching
+/// [`HypotheticalPosition::progress`] on basic land drops, simple spells, and
+/// simple activations without executing `submit_once`.
+fn deferred_quick_order_delta(decision: &SimulationDecision) -> (i64, usize) {
+    match decision.steps.first().map(|step| &step.kind) {
+        // Basic land from hand: -1 hand card (+20) and +1 untapped land (+10).
+        Some(crate::SimulationActionKind::PlayLand(_)) => (30, 0),
+        // Simple spell from hand: -1 hand card (+20), -10 per tapped source,
+        // +1 spell on stack.
+        Some(crate::SimulationActionKind::Cast(_)) => {
+            let tapped = decision
+                .steps
+                .last()
+                .map_or(0_i64, |step| match &step.kind {
+                    crate::SimulationActionKind::Pay(sel) => {
+                        i64::try_from(sel.sources.len()).unwrap_or(0)
+                    }
+                    _ => 0,
+                });
+            (20 - tapped * 10, 1)
+        }
+        // Simple activated ability: -10 per tapped mana source, +1 ability on stack.
+        Some(crate::SimulationActionKind::ActivateAbility { .. }) => {
+            let tapped = decision
+                .steps
+                .last()
+                .map_or(0_i64, |step| match &step.kind {
+                    crate::SimulationActionKind::Pay(sel) => {
+                        i64::try_from(sel.sources.len()).unwrap_or(0)
+                    }
+                    _ => 0,
+                });
+            (-tapped * 10, 1)
+        }
+        _ => (0, 0),
+    }
+}
+
 fn horizon_completion(position: &HypotheticalPosition) -> bool {
     match position.horizon_completion() {
         Some(
@@ -720,10 +886,6 @@ fn target_pruning() -> bool {
 /// while anything remains on the stack and it still holds priority. `None`
 /// when someone else gets to decide first, or the work runs out.
 fn settled(position: &HypotheticalPosition, actor: PlayerId) -> Option<HypotheticalPosition> {
-    let pass = crate::SimulationAction {
-        player: actor,
-        kind: crate::SimulationActionKind::Pass,
-    };
     let mut current = position.clone();
     for _ in 0..8 {
         if current.terminal().is_some() || current.stack_size() == 0 {
@@ -734,7 +896,7 @@ fn settled(position: &HypotheticalPosition, actor: PlayerId) -> Option<Hypotheti
         }
         let SimulationTransition::Complete {
             position: passed, ..
-        } = current.fork_after(&pass, STEP_WORK).ok()?
+        } = current.advance_pass(STEP_WORK).ok()?
         else {
             return None;
         };
@@ -832,11 +994,15 @@ impl SearchPosition for DecisionPosition {
         evaluator: &E,
         perspective: PlayerId,
     ) -> SearchScore {
-        let Some(tag) = evaluator
-            .memo_tag()
-            .filter(|_| self.node.memo_shared || self.node.key.get().is_some())
+        let Some(tag) = (self.node.memo_shared || self.node.key.get().is_some())
+            .then(|| evaluator.memo_tag())
+            .flatten()
         else {
-            return evaluator.evaluate(&self.observe(perspective), perspective);
+            return super::evaluation::evaluate_hypothetical(
+                self.position(),
+                evaluator,
+                perspective,
+            );
         };
         let filed = (SearchPosition::transposition_key(self), perspective, tag);
         let known = self.memo().value(filed);
@@ -846,7 +1012,8 @@ impl SearchPosition for DecisionPosition {
             crate::state::search_profile::count("value read back");
             return value;
         }
-        let value = evaluator.evaluate(&self.observe(perspective), perspective);
+        let value =
+            super::evaluation::evaluate_hypothetical(self.position(), evaluator, perspective);
         if let Some(known) = known {
             assert_eq!(
                 known, value,
@@ -867,6 +1034,15 @@ impl SearchPosition for DecisionPosition {
             self.file_facts(key, position);
             key
         })
+    }
+    fn fast_transposition_key(&self) -> Hash256 {
+        if self.node.memo_shared || self.node.key.get().is_some() {
+            return SearchPosition::transposition_key(self);
+        }
+        *self
+            .node
+            .fast_key
+            .get_or_init(|| self.position().fast_transposition_key())
     }
     fn proof_key(&self) -> Hash256 {
         self.position().proof_key()
@@ -921,6 +1097,42 @@ impl SearchPosition for DecisionPosition {
 
     fn legal_actions(&self, limit: usize) -> Result<SearchActions<Self::Action>, Self::Error> {
         self.actions(limit, false)
+    }
+
+    fn legal_actions_after(
+        &self,
+        already: usize,
+        limit: usize,
+    ) -> Result<Option<vizier_search::SearchActionTail<Self::Action>>, Self::Error> {
+        if already == 0 || self.built().is_none() || self.node.key.get().is_some() {
+            return Ok(None);
+        }
+        let position = self.position();
+        if !position.assumed_loop_steps(position.actor()).is_empty() {
+            return Ok(None);
+        }
+        let (edges, cache_hit) = self.edges_with_hit(limit)?;
+        if !(cache_hit
+            || (position.is_combat_declaration_window()
+                && edges.edges.iter().all(|edge| edge.position.is_none())))
+        {
+            return Ok(None);
+        }
+        let total = edges.edges.len().min(limit);
+        let within = edges.edges.len() <= limit;
+        let skip = already.min(total);
+        let mut actions = Vec::with_capacity(total - skip);
+        for edge in &edges.edges[skip..total] {
+            actions.push(edge.decision.clone());
+        }
+        Ok(Some((
+            total,
+            SearchActions {
+                actions,
+                complete: edges.complete && edges.exhaustive && within,
+                enumeration_complete: edges.exhaustive && within,
+            },
+        )))
     }
 
     fn quiescent_actions(&self, limit: usize) -> Result<SearchActions<Self::Action>, Self::Error> {

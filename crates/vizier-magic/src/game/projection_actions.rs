@@ -66,25 +66,65 @@ impl MagicEngine {
     /// the cheapest offer besides a pass to find, read exactly as
     /// [`Self::project_actions`] reads it, so that a search asking only
     /// whether anything but a pass is offered need not build every offer.
-    pub(super) fn priority_mana_offer(&self, viewer: PlayerId) -> bool {
-        matches!(self.state.status, MatchStatus::InProgress)
-            && self.in_flight.is_none()
-            && matches!(self.active_game().execution, ExecutionState::Ready)
-            && !crate::game::turn::opening_hands_pending(&self.state)
-            && self
-                .priority_holder()
-                .filter(|holder| self.authority_over(*holder) == viewer)
-                .is_some_and(|holder| {
-                    self.available_priority_mana_abilities(holder)
-                        .into_iter()
-                        .any(|activation| {
-                            self.can_offer_mana_source(holder, activation.source)
-                                && self.mana_production(activation).is_ok_and(|production| {
-                                    production
-                                        != crate::game::payment::ManaProductionQuery::UnavailableChoice
-                                })
-                        })
-                })
+    pub(in crate::game) fn priority_mana_offer(&self, viewer: PlayerId) -> bool {
+        if !matches!(self.state.status, MatchStatus::InProgress)
+            || self.in_flight.is_some()
+            || !matches!(self.active_game().execution, ExecutionState::Ready)
+            || crate::game::turn::opening_hands_pending(&self.state)
+        {
+            return false;
+        }
+        let Some(holder) = self
+            .priority_holder()
+            .filter(|holder| self.authority_over(*holder) == viewer)
+        else {
+            return false;
+        };
+        if !crate::state::verifying_memos() && self.rules_query().has_static_free_battlefield() {
+            let query = self.rules_query();
+            for &obj in self.objects_in(self.location(ZoneKind::Battlefield, None)) {
+                let Some(state) = self.state.objects().get(obj) else {
+                    continue;
+                };
+                let ObjectRole::Permanent(perm) = &state.role else {
+                    continue;
+                };
+                if perm.tapped || perm.phased_out || perm.base_controller != holder {
+                    continue;
+                }
+                if !state.counters.is_empty()
+                    || state
+                        .designations
+                        .iter()
+                        .any(|d| !self.characteristic_rules.history_only(d.kind))
+                {
+                    continue;
+                }
+                let Some(card) = state.representation.card_like() else {
+                    continue;
+                };
+                if card.copy.is_some() || card.face.face_down.is_some() {
+                    continue;
+                }
+                if let Some(tap) = self
+                    .pack
+                    .face_spell_info(card.face.face)
+                    .and_then(|info| info.simple_tap_mana)
+                    && (!tap.is_creature
+                        || query.continuously_controlled_since_controllers_turn(obj, holder))
+                {
+                    return true;
+                }
+            }
+        }
+        self.available_priority_mana_abilities(holder)
+            .into_iter()
+            .any(|activation| {
+                self.can_offer_mana_source(holder, activation.source)
+                    && self.mana_production(activation).is_ok_and(|production| {
+                        production != crate::game::payment::ManaProductionQuery::UnavailableChoice
+                    })
+            })
     }
 
     fn project_concession_action(&self, viewer: PlayerId, builder: &mut OfferBuilder) {
@@ -102,6 +142,67 @@ impl MagicEngine {
         builder: &mut OfferBuilder,
         query: &mut crate::game::query::ScopedCharacteristicQuery<'_>,
     ) {
+        self.project_priority_actions_inner(viewer, projection, builder, query, true);
+    }
+
+    /// Whether `viewer`, holding priority in a ready game, has no non-mana
+    /// action other than passing priority. Skips standalone mana-ability
+    /// enumeration, which search prunes when floating mana is pruned.
+    pub(crate) fn priority_only_pass_ignoring_mana(&self, viewer: PlayerId) -> bool {
+        let _span = crate::state::profile::span("priority_only_pass_no_mana");
+        if !matches!(self.state.status, MatchStatus::InProgress)
+            || self.in_flight.is_some()
+            || self.cost_query_regions.is_some()
+            || !matches!(self.active_game().execution, ExecutionState::Ready)
+            || crate::game::opening_start::chooser(self).is_some()
+            || crate::game::turn::opening_hands_pending(&self.state)
+            || self.priority_holder() != Some(viewer)
+        {
+            return false;
+        }
+        if let Some(only_pass) =
+            crate::game::direct_search::try_direct_priority_only_pass_ignoring_mana(self, viewer)
+        {
+            if crate::state::verifying_memos() {
+                let mut projection = ViewerProjection::for_search_oneshot(viewer, 1);
+                let mut builder = OfferBuilder::new(self.state.revision, priority_grant(self));
+                let mut query = self.characteristic_query();
+                self.project_priority_actions_inner(
+                    viewer,
+                    &mut projection,
+                    &mut builder,
+                    &mut query,
+                    false,
+                );
+                assert_eq!(
+                    only_pass,
+                    builder.offers.len() == 1,
+                    "direct priority_only_pass_ignoring_mana disagreed with project_priority_actions_inner"
+                );
+            }
+            return only_pass;
+        }
+        let mut projection = ViewerProjection::for_search_oneshot(viewer, 1);
+        let mut builder = OfferBuilder::new(self.state.revision, priority_grant(self));
+        let mut query = self.characteristic_query();
+        self.project_priority_actions_inner(
+            viewer,
+            &mut projection,
+            &mut builder,
+            &mut query,
+            false,
+        );
+        builder.offers.len() == 1
+    }
+
+    fn project_priority_actions_inner(
+        &self,
+        viewer: PlayerId,
+        projection: &mut ViewerProjection,
+        builder: &mut OfferBuilder,
+        query: &mut crate::game::query::ScopedCharacteristicQuery<'_>,
+        include_mana: bool,
+    ) {
         builder.push(VisibleActionKind::PassPriority, None, "Pass priority");
         let prohibited_expansions = {
             let _span = crate::state::profile::span("offers_expansions");
@@ -114,6 +215,10 @@ impl MagicEngine {
         let hand = self.objects_in(self.location(ZoneKind::Hand, Some(viewer)));
         let extra = self.extra_playable_cards(viewer);
         drop(span_playable);
+        let observer_free = self.rules_query().has_static_free_battlefield();
+        let can_cache_hand_cast =
+            projection.is_search() && !projection.needs_host_payment_plan() && observer_free;
+        let mut hand_cast_cache: Vec<(vizier_content_magic::CardDefId, bool)> = Vec::new();
         for object in hand.iter().copied().chain(extra) {
             let _span_card = crate::state::profile::span("offers_hand_card");
             let Some(definition) = self.card_definition(object) else {
@@ -132,6 +237,7 @@ impl MagicEngine {
                     builder,
                 );
             }
+            let in_own_hand = self.object_in_player_region(object, ZoneKind::Hand, viewer);
             if is_land
                 && super::super::exile_play_permission::land_origin_allowed(self, viewer, object)
                 && lands_allowed
@@ -154,7 +260,62 @@ impl MagicEngine {
                             self, viewer, object, prohibited,
                         )
                 } else {
-                    self.can_offer_cast_with(viewer, object, prohibited)
+                    let cacheable = can_cache_hand_cast
+                        && in_own_hand
+                        && self.state.active_object(object).is_some_and(|state| {
+                            state
+                                .designations
+                                .iter()
+                                .all(|d| self.characteristic_rules.history_only(d.kind))
+                                && state.counters.is_empty()
+                                && state.representation.card_like().is_some_and(|card| {
+                                    card.face.face_down.is_none()
+                                        && card.copy.is_none()
+                                        && match &card.substrate {
+                                            crate::state::CardSubstrate::Components {
+                                                arrangement:
+                                                    crate::state::ComponentArrangement::Single {
+                                                        ..
+                                                    },
+                                                ..
+                                            } => true,
+                                            crate::state::CardSubstrate::Components {
+                                                arrangement:
+                                                    crate::state::ComponentArrangement::Merged {
+                                                        ..
+                                                    }
+                                                    | crate::state::ComponentArrangement::Melded {
+                                                        ..
+                                                    }
+                                                    | crate::state::ComponentArrangement::Mutated {
+                                                        ..
+                                                    },
+                                                ..
+                                            }
+                                            | crate::state::CardSubstrate::Token { .. }
+                                            | crate::state::CardSubstrate::Virtual { .. }
+                                            | crate::state::CardSubstrate::Opaque { .. } => false,
+                                        }
+                                })
+                        });
+                    if cacheable
+                        && let Some(&(_, cached)) =
+                            hand_cast_cache.iter().find(|&&(def, _)| def == definition)
+                    {
+                        if crate::state::verifying_memos() {
+                            assert_eq!(
+                                cached,
+                                self.can_offer_cast_with(viewer, object, prohibited),
+                                "cached hand cast offer disagreed with full evaluation"
+                            );
+                        }
+                        return cached;
+                    }
+                    let offered = self.can_offer_cast_with(viewer, object, prohibited);
+                    if cacheable {
+                        hand_cast_cache.push((definition, offered));
+                    }
+                    offered
                 }
             }) {
                 // Search and the recipient client plan their own payments;
@@ -178,55 +339,57 @@ impl MagicEngine {
             self.project_hand_special_actions(viewer, object, projection, builder);
         }
         drop(span_hand);
-        let span_mana = crate::state::profile::span("offers_mana");
-        for activation in self.available_priority_mana_abilities(viewer) {
-            if self.can_offer_mana_source(viewer, activation.source) {
-                let production = {
-                    let _span = crate::state::profile::span("mana_unit");
-                    self.mana_production(activation).ok()
-                };
-                // Producing no mana is still a legal activation. Its costs can
-                // matter independently of the amount, such as tapping a source.
-                let Some(production) = production else {
-                    continue;
-                };
-                if production == crate::game::payment::ManaProductionQuery::UnavailableChoice {
-                    continue;
-                }
-                let _span = crate::state::profile::span("mana_push");
-                let label = match production.units() {
-                    [] => std::borrow::Cow::Borrowed("Add no mana"),
-                    [unit] if unit.amount.get() == 1 => {
-                        std::borrow::Cow::Borrowed(mana_add_label(unit.kind))
+        if include_mana {
+            let span_mana = crate::state::profile::span("offers_mana");
+            for activation in self.available_priority_mana_abilities(viewer) {
+                if self.can_offer_mana_source(viewer, activation.source) {
+                    let production = {
+                        let _span = crate::state::profile::span("mana_unit");
+                        self.mana_production(activation).ok()
+                    };
+                    // Producing no mana is still a legal activation. Its costs can
+                    // matter independently of the amount, such as tapping a source.
+                    let Some(production) = production else {
+                        continue;
+                    };
+                    if production == crate::game::payment::ManaProductionQuery::UnavailableChoice {
+                        continue;
                     }
-                    units => std::borrow::Cow::Owned(format!(
-                        "Add {}",
-                        units
-                            .iter()
-                            .map(|unit| mana_output_label(unit.kind, unit.amount.get()))
-                            .collect::<Vec<_>>()
-                            .join(" + ")
-                    )),
-                };
-                builder.push(
-                    VisibleActionKind::ActivateManaAbility,
-                    Some(projection.handle(activation.source)),
-                    &label,
-                );
-                let offer = builder.offers.last_mut().expect("inserted offer");
-                offer.ability_ordinal = Some(activation.ability_ordinal);
-                offer.ability_definition = self
-                    .effective_mana_ability_definition(
-                        activation.source,
-                        activation.ability_ordinal,
-                    )
-                    .map(|ability| ability.id);
-                offer.mana_kind = activation.mana_kind;
-                offer.triggered_mana_options =
-                    self.project_optional_triggered_mana(activation, projection);
+                    let _span = crate::state::profile::span("mana_push");
+                    let label = match production.units() {
+                        [] => std::borrow::Cow::Borrowed("Add no mana"),
+                        [unit] if unit.amount.get() == 1 => {
+                            std::borrow::Cow::Borrowed(mana_add_label(unit.kind))
+                        }
+                        units => std::borrow::Cow::Owned(format!(
+                            "Add {}",
+                            units
+                                .iter()
+                                .map(|unit| mana_output_label(unit.kind, unit.amount.get()))
+                                .collect::<Vec<_>>()
+                                .join(" + ")
+                        )),
+                    };
+                    builder.push(
+                        VisibleActionKind::ActivateManaAbility,
+                        Some(projection.handle(activation.source)),
+                        &label,
+                    );
+                    let offer = builder.offers.last_mut().expect("inserted offer");
+                    offer.ability_ordinal = Some(activation.ability_ordinal);
+                    offer.ability_definition = self
+                        .effective_mana_ability_definition(
+                            activation.source,
+                            activation.ability_ordinal,
+                        )
+                        .map(|ability| ability.id);
+                    offer.mana_kind = activation.mana_kind;
+                    offer.triggered_mana_options =
+                        self.project_optional_triggered_mana(activation, projection);
+                }
             }
+            drop(span_mana);
         }
-        drop(span_mana);
         self.project_activated_ability_actions(viewer, projection, builder, query);
         super::morph::project_turn_up_actions(self, viewer, projection, builder);
         super::morph::project_agenda_actions(self, viewer, projection, builder);
@@ -270,7 +433,12 @@ impl MagicEngine {
         if self.rules_query().has_effects() {
             extra.extend(super::super::play_grant::in_other_graveyards(self, viewer));
         }
-        extra.extend(super::super::commander_cast::castable_cards(self, viewer));
+        if !self
+            .objects_in(self.location(ZoneKind::Command, None))
+            .is_empty()
+        {
+            extra.extend(super::super::commander_cast::castable_cards(self, viewer));
+        }
         extra
     }
 
@@ -425,6 +593,34 @@ impl MagicEngine {
         }
     }
 
+    fn can_fast_skip_non_mana_ability_source(&self, source: ObjectId) -> bool {
+        self.state.active_object(source).is_some_and(|state| {
+            state.representation.card_like().is_some_and(|card| {
+                card.face.face_down.is_none()
+                    && card.copy.is_none()
+                    && match &card.substrate {
+                        crate::state::CardSubstrate::Components {
+                            definition,
+                            arrangement: crate::state::ComponentArrangement::Single { .. },
+                            ..
+                        }
+                        | crate::state::CardSubstrate::Virtual { definition, .. } => !self
+                            .pack
+                            .card_may_have_non_mana_activated_ability(*definition),
+                        crate::state::CardSubstrate::Components {
+                            arrangement:
+                                crate::state::ComponentArrangement::Merged { .. }
+                                | crate::state::ComponentArrangement::Melded { .. }
+                                | crate::state::ComponentArrangement::Mutated { .. },
+                            ..
+                        }
+                        | crate::state::CardSubstrate::Token { .. }
+                        | crate::state::CardSubstrate::Opaque { .. } => false,
+                    }
+            })
+        })
+    }
+
     #[inline(never)]
     fn project_activated_ability_actions(
         &self,
@@ -434,6 +630,8 @@ impl MagicEngine {
         query: &mut crate::game::query::ScopedCharacteristicQuery<'_>,
     ) {
         let _span = crate::state::profile::span("offers_abilities");
+        let verifying = crate::state::verifying_memos();
+        let observer_free = self.rules_query().has_static_free_battlefield();
         let battlefield_sources = self.objects_in(self.location(ZoneKind::Battlefield, None));
         let graveyard_sources = self.objects_in(self.location(ZoneKind::Graveyard, Some(viewer)));
         let hand_sources = self.objects_in(self.location(ZoneKind::Hand, Some(viewer)));
@@ -466,6 +664,10 @@ impl MagicEngine {
             .chain(super::super::commander_cast::castable_cards(self, viewer))
             .chain(emblem_sources(self, viewer))
         {
+            let fast_skip = observer_free && self.can_fast_skip_non_mana_ability_source(source);
+            if fast_skip && !verifying {
+                continue;
+            }
             let span_derive = crate::state::profile::span("offers_abilities_derive");
             let Some(current) = self
                 .emblem_source(source)
@@ -474,11 +676,17 @@ impl MagicEngine {
             else {
                 continue;
             };
-            let Some(abilities) = self.effective_activated_abilities_with_query(source, query)
+            let Some(abilities) = self.effective_activated_abilities_from_current(source, &current)
             else {
                 continue;
             };
             drop(span_derive);
+            if fast_skip && verifying {
+                assert!(
+                    abilities.is_empty(),
+                    "fast non-mana ability skip disagreed with derived abilities for {source:?}"
+                );
+            }
             for (ability_ordinal, ability) in abilities {
                 let activation = crate::game::AbilityActivation {
                     source,
@@ -526,9 +734,7 @@ impl MagicEngine {
                 }
                 drop(span_costs);
                 let span_targets = crate::state::profile::span("offers_abilities_targets");
-                if !super::super::actions::target_groups_have_completion(
-                    &self.legal_target_groups_for_subject(subject),
-                ) {
+                if !self.subject_target_groups_have_completion(subject) {
                     continue;
                 }
                 drop(span_targets);
@@ -575,10 +781,11 @@ impl MagicEngine {
                             // Announcement precedes target selection. A legal
                             // target-dependent reduction can make the chosen
                             // cost payable even when the unchosen cost is not.
-                            self.has_legal_targeted_cost_reduction(
-                                subject,
-                                &self.legal_target_groups_for_subject(subject),
-                            )
+                            (self.may_have_targeted_cost_reduction(subject)
+                                && self.has_legal_targeted_cost_reduction(
+                                    subject,
+                                    &self.legal_target_groups_for_subject(subject),
+                                ))
                             .then(Vec::new)
                         })
                         .map(|plan| {
@@ -680,6 +887,7 @@ impl MagicEngine {
             && self.active_flow().turn.step == Some(StepKind::DeclareAttackers)
             && combat.stage == CombatStage::Beginning
         {
+            let vanilla_combat = self.rules_query().has_vanilla_combat_battlefield();
             let candidates = self
                 .creatures()
                 .into_iter()
@@ -692,20 +900,22 @@ impl MagicEngine {
                 candidates,
                 combat.defending_players.clone(),
             );
-            builder
-                .offers
-                .last_mut()
-                .expect("inserted offer")
-                .banding_candidates = self
-                .creatures()
-                .into_iter()
-                .filter(|object| {
-                    self.can_attack(*object, viewer)
-                        && (self.object_has_keyword(*object, "Banding")
-                            || self.object_has_bands_with_other(*object))
-                })
-                .map(|object| projection.handle(object))
-                .collect();
+            if !vanilla_combat {
+                builder
+                    .offers
+                    .last_mut()
+                    .expect("inserted offer")
+                    .banding_candidates = self
+                    .creatures()
+                    .into_iter()
+                    .filter(|object| {
+                        self.can_attack(*object, viewer)
+                            && (self.object_has_keyword(*object, "Banding")
+                                || self.object_has_bands_with_other(*object))
+                    })
+                    .map(|object| projection.handle(object))
+                    .collect();
+            }
         } else if self.active_flow().turn.step == Some(StepKind::DeclareBlockers)
             && combat.stage == CombatStage::AttackersDeclared
             && let covered = self.blocks_declarable_by(combat, viewer)
@@ -810,6 +1020,23 @@ impl MagicEngine {
         object: ObjectId,
         prohibited: &[vizier_content_magic::ExpansionCode],
     ) -> bool {
+        if let Some(fast) = self.can_offer_plain_hand_spell_with(viewer, object, prohibited) {
+            if crate::state::verifying_memos() {
+                let slow = self.can_offer_cast_form_with(viewer, object, prohibited)
+                    || super::super::sneak::can_offer(self, viewer, object, prohibited)
+                    || super::super::bestow::can_offer(self, viewer, object, prohibited)
+                    || super::super::mutate::can_offer(self, viewer, object, prohibited)
+                    || super::super::adventure_layout::can_offer_adventure_spell(
+                        self, viewer, object, prohibited,
+                    )
+                    || self.can_offer_split_spell(viewer, object, prohibited);
+                assert_eq!(
+                    fast, slow,
+                    "fast plain hand spell offer disagreed with full evaluation for {object:?}"
+                );
+            }
+            return fast;
+        }
         self.can_offer_cast_form_with(viewer, object, prohibited)
             || super::super::sneak::can_offer(self, viewer, object, prohibited)
             || super::super::bestow::can_offer(self, viewer, object, prohibited)
@@ -818,6 +1045,88 @@ impl MagicEngine {
                 self, viewer, object, prohibited,
             )
             || self.can_offer_split_spell(viewer, object, prohibited)
+    }
+
+    fn can_offer_plain_hand_spell_with(
+        &self,
+        viewer: PlayerId,
+        object: ObjectId,
+        prohibited: &[vizier_content_magic::ExpansionCode],
+    ) -> Option<bool> {
+        use crate::state::{Color, ManaRequirement};
+        use vizier_content_magic::{ManaKind, ManaSymbol};
+
+        if self.in_flight.is_some() {
+            return None;
+        }
+        let info = self.plain_hand_spell_info(Some(viewer), object)?;
+        if !info.has_fixed_mana_cost
+            || self
+                .pack
+                .get(info.card)
+                .is_none_or(|card| !card.casting_restrictions.is_empty())
+        {
+            return None;
+        }
+        if !prohibited.is_empty()
+            && !self
+                .original_expansion_action_allowed_with(info.card, prohibited)
+                .unwrap_or(false)
+        {
+            return Some(false);
+        }
+        let instant_speed = self.pack.can_cast_at_instant_speed(info.card);
+        if !instant_speed && !self.sorcery_timing(viewer) {
+            return Some(false);
+        }
+        let face = self.pack.default_face(info.card)?;
+        let cost = self.pack.catalog().cost(face.mana_cost)?;
+        let mut requirements = Vec::with_capacity(cost.symbols.len());
+        for sym in &cost.symbols {
+            match *sym {
+                ManaSymbol::Generic(n) => {
+                    if n > 0 {
+                        requirements.push(ManaRequirement::Generic(i64::from(n).into()));
+                    }
+                }
+                ManaSymbol::Kind(kind) => {
+                    let req = match kind {
+                        ManaKind::White => ManaRequirement::Colored(Color::White, 1_i64.into()),
+                        ManaKind::Blue => ManaRequirement::Colored(Color::Blue, 1_i64.into()),
+                        ManaKind::Black => ManaRequirement::Colored(Color::Black, 1_i64.into()),
+                        ManaKind::Red => ManaRequirement::Colored(Color::Red, 1_i64.into()),
+                        ManaKind::Green => ManaRequirement::Colored(Color::Green, 1_i64.into()),
+                        ManaKind::Colorless => ManaRequirement::Colorless(1_i64.into()),
+                    };
+                    requirements.push(req);
+                }
+                ManaSymbol::Variable
+                | ManaSymbol::Snow
+                | ManaSymbol::Hybrid(..)
+                | ManaSymbol::Phyrexian(_)
+                | ManaSymbol::GenericHybrid(..)
+                | ManaSymbol::PhyrexianHybrid(..) => return None,
+            }
+        }
+        let player = self.player(viewer)?;
+        let subject = crate::game::in_flight::InFlightSubject::Cast(object);
+        let payable = super::super::mana::spend_mana(
+            &player.mana,
+            &requirements,
+            &self.mana_spend_kind_for_subject(subject),
+            &self.mana_spend_permissions_for_subject(viewer, subject),
+            self.unlimited_mana_for(viewer),
+        )
+        .is_some()
+            || self.subject_has_plan(viewer, subject, &requirements);
+        if !payable {
+            return Some(false);
+        }
+        if info.has_spell_targets {
+            Some(self.subject_target_groups_have_completion(subject))
+        } else {
+            Some(true)
+        }
     }
 
     pub(in crate::game) fn can_offer_cast_form_with(
@@ -1043,10 +1352,11 @@ impl MagicEngine {
                 self, viewer, subject, choices,
             )
             || super::super::bargain::has_payable_election(self, viewer, subject, choices)
-            || self.has_legal_targeted_cost_reduction(
-                subject,
-                &self.legal_target_groups_for_subject(subject),
-            ))
+            || (self.may_have_targeted_cost_reduction(subject)
+                && self.has_legal_targeted_cost_reduction(
+                    subject,
+                    &self.legal_target_groups_for_subject(subject),
+                )))
             && if let Some(completion) = super::super::teamwork_announcement::target_completion(
                 self, viewer, subject, choices,
             )
@@ -1060,9 +1370,7 @@ impl MagicEngine {
             {
                 self.modal_ability_has_completion(subject)
             } else {
-                super::super::actions::target_groups_have_completion(
-                    &self.legal_target_groups_for_subject(subject),
-                )
+                self.subject_target_groups_have_completion(subject)
             }
     }
 
@@ -1335,6 +1643,32 @@ impl MagicEngine {
 
 /// A graveyard card some casting or play permission lets the viewer use.
 fn graveyard_play_allowed(engine: &MagicEngine, object: ObjectId, viewer: PlayerId) -> bool {
+    if !crate::state::verifying_memos()
+        && engine.rules_query().has_static_free_battlefield()
+        && engine.state.active_object(object).is_some_and(|state| {
+            state
+                .designations
+                .iter()
+                .all(|d| engine.characteristic_rules.history_only(d.kind))
+                && state.representation.card_like().is_some_and(|card| {
+                    card.copy.is_none()
+                        && card.face.face_down.is_none()
+                        && matches!(
+                            &card.substrate,
+                            crate::state::CardSubstrate::Components {
+                                definition,
+                                arrangement: crate::state::ComponentArrangement::Single { .. },
+                                ..
+                            } if engine.pack.face_spell_info(card.face.face).is_some_and(|info| {
+                                info.card == *definition
+                                    && (info.is_plain_hand_spell || info.is_plain_land)
+                            })
+                        )
+                })
+        })
+    {
+        return false;
+    }
     crate::game::graveyard_land_play::allows(engine, viewer, object)
         || graveyard_cast_allowed(engine, object, viewer)
         || crate::game::play_grant::names(engine, viewer, object)

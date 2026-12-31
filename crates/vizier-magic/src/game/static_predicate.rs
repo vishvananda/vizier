@@ -39,7 +39,7 @@ pub(crate) fn selector_predicate_holds(
     (source, controller): (ObjectId, PlayerId),
     definition: &SelectionPredicateDefinition,
 ) -> Result<bool, CharacteristicError> {
-    crate::state::note_board_read();
+    crate::state::note_read(crate::state::MemoReads::STRUCTURE);
     let game = state
         .objects()
         .get(object)
@@ -268,6 +268,7 @@ impl RuntimeQueries for LayerView<'_> {
         self.raw.object_owner(object)
     }
     fn players_are_opponents(&self, left: PlayerId, right: PlayerId) -> Option<bool> {
+        crate::state::note_read(crate::state::MemoReads::PLAYER_STATE);
         Some(self.raw.players_are_opponents(left, right))
     }
     fn object_is_token(&self, object: &ObjectReference) -> Option<bool> {
@@ -275,13 +276,16 @@ impl RuntimeQueries for LayerView<'_> {
         Some(object.is_token())
     }
     fn object_is_tapped(&self, object: &ObjectReference) -> Option<bool> {
+        crate::state::note_read(crate::state::MemoReads::TAP_DAMAGE);
         let object = self.state.objects().get(Self::live(object)?)?;
         Some(matches!(&object.role, ObjectRole::Permanent(permanent) if permanent.tapped))
     }
     fn object_is_attacking(&self, object: &ObjectReference) -> Option<bool> {
+        crate::state::note_read(crate::state::MemoReads::COMBAT);
         self.raw.object_is_attacking(object)
     }
     fn object_is_blocking(&self, object: &ObjectReference) -> Option<bool> {
+        crate::state::note_read(crate::state::MemoReads::COMBAT);
         self.raw.object_is_blocking(object)
     }
     // Which creature blocks which is a fact of the combat, which no layer
@@ -295,6 +299,7 @@ impl RuntimeQueries for LayerView<'_> {
         defender: vizier_rules::AttackedKind,
         player: PlayerId,
     ) -> Option<bool> {
+        crate::state::note_read(crate::state::MemoReads::COMBAT);
         self.raw.object_attacks_player(object, defender, player)
     }
     // No layer changes the card that represents an object or its printed
@@ -342,12 +347,14 @@ impl RuntimeQueries for LayerView<'_> {
         object: &ObjectReference,
         role: vizier_rules::BlockRole,
     ) -> Option<Vec<ObjectReference>> {
+        crate::state::note_read(crate::state::MemoReads::COMBAT);
         self.raw.object_block_partners(object, role)
     }
     fn object_paired_partner(&self, object: &ObjectReference) -> Option<Option<ObjectReference>> {
         self.raw.object_paired_partner(object)
     }
     fn mana_sources(&self, object: &ObjectReference) -> Option<Vec<ObjectReference>> {
+        crate::state::note_board_read();
         self.raw.mana_sources(object)
     }
     fn object_attachments(&self, object: &ObjectReference) -> Option<Vec<ObjectReference>> {
@@ -471,6 +478,7 @@ impl RuntimeQueries for LayerView<'_> {
         None
     }
     fn players_in_turn_order(&self) -> Vec<PlayerId> {
+        crate::state::note_read(crate::state::MemoReads::TURN_FLOW);
         self.raw.players_in_turn_order()
     }
     fn players_of_the_game(&self) -> Option<Vec<PlayerId>> {

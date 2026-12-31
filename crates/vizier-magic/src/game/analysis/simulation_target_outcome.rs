@@ -32,21 +32,32 @@ pub(super) fn target_outcomes(engine: &MagicEngine) -> BTreeMap<u32, TargetOutco
     let InFlightStage::Targets { groups, .. } = &cursor.stage else {
         return BTreeMap::new();
     };
-    let Some(ability) = engine.ability_for_subject(cursor.subject) else {
+    target_outcomes_for_subject(engine, cursor.decision_player, cursor.subject, groups)
+}
+
+/// The outcome of each group of `subject` from `player`'s view, without
+/// requiring an open `in_flight` target decision.
+pub(super) fn target_outcomes_for_subject(
+    engine: &MagicEngine,
+    player: vizier_core::PlayerId,
+    subject: InFlightSubject,
+    groups: &[crate::PendingTargetGroup],
+) -> BTreeMap<u32, TargetOutcome> {
+    let Some(ability) = engine.ability_for_subject(subject) else {
         return BTreeMap::new();
     };
     if ability.mode_choice.is_some() {
         return BTreeMap::new();
     }
     let catalog = engine.pack.catalog();
-    let auras = match cursor.subject {
+    let auras = match subject {
         InFlightSubject::Cast(object) => engine
             .card_definition(object)
             .map(|card| card_abilities(&engine.pack, card))
             .unwrap_or_default(),
         _ => Vec::new(),
     };
-    let board = Board::read(engine, cursor.decision_player);
+    let board = Board::read(engine, player);
     groups
         .iter()
         .map(|group| {
@@ -83,99 +94,41 @@ impl Board {
             harm_triggers: false,
         };
         let battlefield = query.objects_in(query.location(ZoneKind::Battlefield, None));
+        for &object in battlefield {
+            let Some(card) = engine.card_definition(object) else {
+                continue;
+            };
+            if !board.size_matters && engine.pack.card_reads_size(card) {
+                board.size_matters = true;
+            }
+            if !board.harm_triggers
+                && query.controller(object) == Some(player)
+                && engine.pack.card_triggers_on_harm(card)
+            {
+                board.harm_triggers = true;
+            }
+            if board.size_matters && board.harm_triggers {
+                return board;
+            }
+        }
+        if board.size_matters {
+            return board;
+        }
         let stack = query.objects_in(query.location(ZoneKind::Stack, None));
         let hand = query
             .optional_location(ZoneKind::Hand, Some(player))
             .map_or(&[][..], |hand| query.objects_in(hand));
-        for object in battlefield.iter().chain(stack).chain(hand) {
-            let Some(card) = engine.card_definition(*object) else {
+        for &object in stack.iter().chain(hand) {
+            let Some(card) = engine.card_definition(object) else {
                 continue;
             };
-            let own_permanent =
-                battlefield.contains(object) && query.controller(*object) == Some(player);
-            for ability in card_abilities(&engine.pack, card) {
-                board.size_matters |= reads_size(engine.pack.catalog(), ability);
-                board.harm_triggers |= own_permanent && triggers_on_harm(ability);
+            if engine.pack.card_reads_size(card) {
+                board.size_matters = true;
+                break;
             }
         }
         board
     }
-}
-
-/// Whether `ability` compares a creature's power or toughness with a lower
-/// bound, so that growing an opponent's creature can bring it within reach:
-/// Meekstone's untap restriction, a block restriction on power, a query of a
-/// target's size. An upper bound on what may be targeted (Dwarven Warriors'
-/// "power 2 or less") only puts a grown creature out of reach.
-fn reads_size(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
-    ability
-        .programs
-        .resolution
-        .into_iter()
-        .chain(ability.programs.condition)
-        .chain(ability.programs.continuous.iter().copied())
-        .chain(
-            ability
-                .static_contributions
-                .iter()
-                .map(|contribution| contribution.program),
-        )
-        .filter_map(|program| catalog.program(program))
-        .any(|program| program.operations.iter().any(compares_size))
-}
-
-fn compares_size(operation: &Operation) -> bool {
-    use vizier_rules::{QueryKind, RestrictionKind};
-    match operation {
-        Operation::Query { kind, .. } => {
-            matches!(kind, QueryKind::TargetPower | QueryKind::TargetToughness)
-        }
-        Operation::EmitRestriction { kind, .. } => matches!(
-            kind,
-            RestrictionKind::DoesNotUntapCreaturePowerAtLeast
-                | RestrictionKind::CantBlockAttackerPowerAtLeast
-                | RestrictionKind::CantBlockAttackerPowerAtLeastUnlessPaid
-                | RestrictionKind::CantBlockAttackerColorPowerAtLeast
-                | RestrictionKind::CantBeBlockedByBlockerPowerAtLeast
-                | RestrictionKind::CantBeBlockedByLowerPower
-                | RestrictionKind::CantBeBlockedByGreaterPower
-                | RestrictionKind::CantBeBlockedByBlockerPowerAtMost
-                | RestrictionKind::CantBeBlockedByPowerAtLeastIfDefenderControlsSnowLand
-                | RestrictionKind::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast
-        ),
-        Operation::If {
-            then_operations,
-            else_operations,
-            ..
-        } => then_operations
-            .iter()
-            .chain(else_operations)
-            .any(compares_size),
-        Operation::ForEach { operations, .. }
-        | Operation::Simultaneous { operations, .. }
-        | Operation::ProposeZoneMoveThen { operations, .. } => operations.iter().any(compares_size),
-        _ => false,
-    }
-}
-
-/// Whether `ability` triggers on something leaving the battlefield or being
-/// dealt damage.
-fn triggers_on_harm(ability: &AbilityDefinition) -> bool {
-    use vizier_content_magic::{AbilityZone, TriggerEventKind};
-    ability.trigger.as_ref().is_some_and(|trigger| {
-        std::iter::once(trigger.event)
-            .chain(trigger.additional_events.iter().copied())
-            .any(|event| match event {
-                TriggerEventKind::Damage => true,
-                TriggerEventKind::ZoneChange => {
-                    matches!(
-                        trigger.from_zone,
-                        Some(AbilityZone::Battlefield | AbilityZone::Any)
-                    )
-                }
-                _ => false,
-            })
-    })
 }
 
 /// Every ability of every face of `card`.
@@ -233,9 +186,7 @@ pub(super) fn card_reads_size(
     pack: &crate::CardPack,
     card: vizier_content_magic::CardDefId,
 ) -> bool {
-    card_abilities(pack, card)
-        .into_iter()
-        .any(|ability| reads_size(pack.catalog(), ability))
+    pack.card_reads_size(card)
 }
 
 /// A register's value, as far as its sign.
