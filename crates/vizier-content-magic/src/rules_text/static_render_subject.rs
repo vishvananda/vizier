@@ -241,6 +241,7 @@ fn static_quantified_subject(
             output.token(RulesTextToken::Counter(kind));
             output.text(" on it");
         }
+        Some(StaticObjectFilter::HasToxic) => output.text(" with toxic"),
         Some(StaticObjectFilter::HasKeyword(keyword)) => {
             output.text(" with ");
             output.text(keyword.oracle_name().to_ascii_lowercase());

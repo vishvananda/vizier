@@ -1329,7 +1329,7 @@ struct MatchingStaticContribution<'a> {
     value: Option<vizier_content_magic::StaticContributionValue>,
     /// A keyword that the recipient of a keyword grant must still have when
     /// layer 6 has applied its other effects (rule 613.8a).
-    required_keyword: Option<KeywordAbilityId>,
+    required_keyword: Option<static_matching::RequiredKeyword>,
 }
 
 pub fn substitute_static_operation(

@@ -1440,6 +1440,8 @@ pub enum StaticObjectFilter {
     Counter(crate::CounterKind),
     Modified,
     HasKeyword(crate::GrantedKeyword),
+    /// Any instance of toxic, independent of its numeric value (rule 702.164).
+    HasToxic,
     /// A state that layers 1 to 5 settle.
     State(vizier_rules::ObjectStateFact),
 }
@@ -1457,6 +1459,7 @@ impl StaticObjectFilter {
             Self::Counter(kind) => kind.runtime_tag(),
             Self::Modified => -1,
             Self::HasKeyword(keyword) => -1 - keyword.runtime_tag(),
+            Self::HasToxic => -900,
             Self::State(fact) => STATE_FILTER_TAG - fact.tag() as i64,
         }
     }
@@ -1466,6 +1469,7 @@ impl StaticObjectFilter {
         match tag {
             0 => Some(Self::AnyCounter),
             -1 => Some(Self::Modified),
+            -900 => Some(Self::HasToxic),
             ..STATE_FILTER_TAG => u8::try_from(STATE_FILTER_TAG - tag)
                 .ok()
                 .and_then(vizier_rules::ObjectStateFact::from_tag)

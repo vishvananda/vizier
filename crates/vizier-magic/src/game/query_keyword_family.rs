@@ -145,7 +145,7 @@ impl RulesQuery<'_> {
                     == Some(crate::game::morph::DISGUISE_FACE_DOWN)
             }),
             KeywordFamilyFact::Toxic => self.has_ability(&reference, |ability| {
-                crate::game::damage_toxic::toxic_amount(self.pack, ability) > 0
+                self.pack.catalog().toxic_values(ability).next().is_some()
             }),
             KeywordFamilyFact::LevelUp => {
                 let mechanic = self

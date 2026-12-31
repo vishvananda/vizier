@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.ONE.skrelvs-hive-opposing";
+case = "Skrelv's Hive does not grant lifelink to an opposing toxic attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ONE"];
+covers = ["611.3a", "613.1f", "702.15b", "702.164b", "120.3f"];
+
+state {
+  card oracle "06d219ff-0083-4c2a-b5b3-2b84bb58f57e" as $hive { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  player A { life = 20; counters = { poison: 3 }; }
+  card oracle "ae685a9b-4cb8-4a8a-935d-378102431c51" as $stalker { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$stalker] at B;
+}

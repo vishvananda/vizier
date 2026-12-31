@@ -425,3 +425,6 @@ mod tidus_guardian;
 
 #[path = "printed_recipient_roots/emissary_of_soulfire.rs"]
 mod emissary_of_soulfire;
+
+#[path = "printed_recipient_roots/skrelvs_hive.rs"]
+mod skrelvs_hive;

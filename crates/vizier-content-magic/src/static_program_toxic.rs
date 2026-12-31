@@ -27,6 +27,29 @@ pub(super) fn decode(program: &Program) -> Result<Option<StaticOperation>, Stati
     Ok(Some(StaticOperation::Toxic { amount }))
 }
 
+impl crate::DefinitionCatalog {
+    /// Numeric instances of toxic on one ability. Membership is independent
+    /// of the sum used by the damage rule (702.164).
+    pub fn toxic_values<'a>(
+        &'a self,
+        ability: &'a crate::AbilityDefinition,
+    ) -> impl Iterator<Item = i64> + 'a {
+        ability
+            .programs
+            .continuous
+            .iter()
+            .filter_map(|program| self.static_operations(*program).ok())
+            .flatten()
+            .filter_map(|operation| {
+                if let StaticOperation::Toxic { amount } = operation {
+                    Some(i64::from(*amount))
+                } else {
+                    None
+                }
+            })
+    }
+}
+
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
