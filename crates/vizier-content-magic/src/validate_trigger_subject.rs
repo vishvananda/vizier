@@ -47,10 +47,30 @@ fn targeted_player(trigger: &crate::TriggerDefinition) -> bool {
             || trigger.captures == [crate::TriggerCapture::ActivatedStackAbility])
 }
 
+fn valid_craft_departure(ability: &AbilityDefinition, trigger: &crate::TriggerDefinition) -> bool {
+    trigger.event == crate::TriggerEventKind::ZoneChange
+        && trigger.additional_events.is_empty()
+        && trigger.subject == crate::TriggerSubject::Source
+        && trigger.from_zone == Some(AbilityZone::Battlefield)
+        && trigger.to_zone == Some(AbilityZone::Exile)
+        && ability.active_zones.zones == [AbilityZone::Battlefield]
+        && trigger.controller_scope == crate::TriggerControllerScope::Any
+        && trigger.activation_kind_filter == crate::TriggerActivationKindFilter::Any
+        && trigger.activation_cost_filter == crate::TriggerActivationCostFilter::Any
+        && !trigger.exclude_source
+        && trigger.object_filter.is_none()
+        && trigger.observation_condition.is_none()
+}
+
 pub(super) fn valid_trigger_subject(
     ability: &AbilityDefinition,
     trigger: &crate::TriggerDefinition,
 ) -> bool {
+    if trigger.zone_change_reason == crate::ZoneChangeReasonFilter::WhileControllerActivatesCraft
+        && !valid_craft_departure(ability, trigger)
+    {
+        return false;
+    }
     if SOURCE_EVENTS
         .into_iter()
         .any(|event| trigger.observes(event))

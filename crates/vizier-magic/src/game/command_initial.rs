@@ -13,6 +13,8 @@ use super::{
 use crate::game::query_environment::RulesEnvironment;
 use crate::state::{MagicEventKind, RulesSource, ZoneChangeRequest};
 
+#[path = "command_initial_activation.rs"]
+mod activation;
 #[path = "named_library_consultation.rs"]
 mod consultation;
 #[path = "command_initial_exile_return.rs"]
@@ -410,8 +412,13 @@ pub(super) fn stage_initial_mutations_with_buffer(
             }
             InitialMutation::ZoneChanges(requests) => {
                 let disclosed = std::mem::take(&mut disclosed);
+                // Only the payment window of this activation qualifies. A later
+                // exile with that ability on the stack has no such context.
+                context.queries.craft_activator =
+                    activation::craft_payer(context.queries.pack, initial.back());
                 let mut staged =
                     stage_zone_changes(transaction, &mut context, cause, parent, &requests)?;
+                context.queries.craft_activator = None;
                 reveal_continuity::follow(transaction, &mut context, &mut staged, &disclosed)?;
                 staged
             }

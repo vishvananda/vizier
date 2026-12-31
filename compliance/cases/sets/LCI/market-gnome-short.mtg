@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.LCI.market-gnome-short";
+case = "Four mana cannot activate the five mana craft ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:LCI"];
+covers = ["702.167a", "602.2b", "601.2h"];
+
+state {
+  card oracle "12fa17b2-158e-4d53-897f-81111f912b00" as $gnome { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "883a4180-9ede-4249-a4b8-3a29c998fb63" as $blade { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top { zone = A.library; owner = A; }
+  mana A = { black: 4 };
+}
+
+actions {
+  A activate $blade ability printed 2 choosing { exile = $gnome; };
+}

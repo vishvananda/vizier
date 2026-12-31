@@ -852,7 +852,13 @@ pub(super) fn trigger_matches(
         (!animate_dead_departure || observation.to != Some(AbilityZone::Battlefield))
             && zone_matches(trigger.from_zone, observation.from)
             && zone_matches(trigger.to_zone, observation.to)
-            && zone_change_filter_matches(trigger.zone_change_reason, observation)
+            && source_reason_matches(
+                trigger.zone_change_reason,
+                query.craft_activator,
+                source,
+                excluded_source,
+                observation,
+            )
             && (trigger.zone_change_reason
                 != vizier_content_magic::ZoneChangeReasonFilter::ExploitedBySource
                 || observation.reason == ZoneMoveReason::Exploit(source.old_object))
@@ -1024,6 +1030,41 @@ pub(super) fn delayed_zone_trigger_matches(
             .is_none_or(|predicate| object_matches(observation, trigger.to_zone, predicate)))
 }
 
+fn source_reason_matches(
+    filter: vizier_content_magic::ZoneChangeReasonFilter,
+    activator: Option<PlayerId>,
+    source: &TriggerSource,
+    same: bool,
+    observation: &ObservedZoneChange,
+) -> bool {
+    if filter == vizier_content_magic::ZoneChangeReasonFilter::WhileControllerActivatesCraft {
+        craft_departure(
+            activator,
+            source.controller,
+            source.last_known && same,
+            observation.from,
+            observation.to,
+        )
+    } else {
+        zone_change_filter_matches(filter, observation)
+    }
+}
+
+/// Only the departing object's own ability uses this activation window.
+/// Its controller comes from the last known characteristics (603.10a).
+fn craft_departure(
+    activator: Option<PlayerId>,
+    controller: PlayerId,
+    same_departure: bool,
+    from: Option<AbilityZone>,
+    to: Option<AbilityZone>,
+) -> bool {
+    same_departure
+        && activator == Some(controller)
+        && from == Some(AbilityZone::Battlefield)
+        && to == Some(AbilityZone::Exile)
+}
+
 fn zone_change_filter_matches(
     filter: vizier_content_magic::ZoneChangeReasonFilter,
     observation: &ObservedZoneChange,
@@ -1044,7 +1085,8 @@ fn reason_matches(
 ) -> bool {
     match filter {
         vizier_content_magic::ZoneChangeReasonFilter::Any => true,
-        vizier_content_magic::ZoneChangeReasonFilter::DiesOrExiled => false,
+        vizier_content_magic::ZoneChangeReasonFilter::DiesOrExiled
+        | vizier_content_magic::ZoneChangeReasonFilter::WhileControllerActivatesCraft => false,
         vizier_content_magic::ZoneChangeReasonFilter::ExploitedBySource => {
             matches!(reason, ZoneMoveReason::Exploit(_))
         }
@@ -1667,6 +1709,31 @@ mod reason_tests {
     use super::reason_matches;
     use crate::state::{DiscardCause, ZoneMoveReason};
     use vizier_content_magic::ZoneChangeReasonFilter;
+
+    #[test]
+    fn craft_departure_checks_player_identity_and_actual_zones() {
+        use vizier_content_magic::AbilityZone::{Battlefield, Exile, Graveyard};
+        use vizier_core::PlayerId;
+        let a = PlayerId(1);
+        let b = PlayerId(2);
+        for (payer, same, from, to, expected) in [
+            (Some(a), true, Battlefield, Exile, true),
+            (Some(b), true, Battlefield, Exile, false),
+            (None, true, Battlefield, Exile, false),
+            (Some(a), false, Battlefield, Exile, false),
+            (Some(a), true, Graveyard, Exile, false),
+            (Some(a), true, Battlefield, Graveyard, false),
+        ] {
+            assert_eq!(
+                super::craft_departure(payer, a, same, Some(from), Some(to)),
+                expected
+            );
+        }
+        assert!(!reason_matches(
+            ZoneChangeReasonFilter::WhileControllerActivatesCraft,
+            ZoneMoveReason::Ordinary,
+        ));
+    }
 
     #[test]
     fn nonsacrifice_filter_accepts_ordinary_and_discard_but_not_sacrifice() {

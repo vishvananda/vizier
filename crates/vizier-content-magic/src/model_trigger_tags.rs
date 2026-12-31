@@ -15,6 +15,7 @@ impl ZoneChangeReasonFilter {
             Self::Cycling => 7,
             Self::Mill => 8,
             Self::MillByEachPlayer => 9,
+            Self::WhileControllerActivatesCraft => 10,
         }
     }
 }

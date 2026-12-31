@@ -18,6 +18,8 @@ pub(in crate::game) struct RulesEnvironment<'a> {
     counts_exempt: bool,
     /// The orders that players stated for the rules of their mills.
     mill_answers: &'a [RuleReplacementSelection],
+    /// The player currently paying for a craft activation.
+    pub(in crate::game) craft_activator: Option<vizier_core::PlayerId>,
 }
 
 impl<'a> RulesEnvironment<'a> {
@@ -34,6 +36,7 @@ impl<'a> RulesEnvironment<'a> {
             count_order: &[],
             counts_exempt: false,
             mill_answers: &[],
+            craft_activator: None,
         }
     }
 
@@ -81,6 +84,9 @@ impl<'a> RulesEnvironment<'a> {
         let mut query = RulesQuery::for_flow(state, address, self.pack, self.rules)?;
         query.cost_regions = self.cost_regions;
         query.mill_answers = self.mill_answers;
+        if address == state.active_flow_address() {
+            query.craft_activator = self.craft_activator;
+        }
         Ok(query)
     }
 

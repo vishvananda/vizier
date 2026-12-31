@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.LCI.market-gnome-ability";
+case = "Exiling Market Gnome to pay for City of Shadows is a different activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:LCI"];
+covers = ["602.2b", "603.2", "603.10a"];
+
+state {
+  card oracle "12fa17b2-158e-4d53-897f-81111f912b00" as $gnome { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "043192d8-6077-46c3-b43f-b7caf6762869" as $city { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top { zone = A.library; owner = A; }
+}
+
+actions {
+  A activate $city ability printed 1 choosing { exile = $gnome; };
+}

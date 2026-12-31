@@ -776,6 +776,9 @@ pub(super) fn lower_event(lowering: &mut Lowering, event: &ir::EventSpec) -> Low
     Ok(trigger)
 }
 
+#[path = "trigger/while_activating.rs"]
+mod while_activating;
+
 fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTrigger> {
     let host = lowering.host_type() == Some(PermanentType::Creature);
     if let Some((kind, subject, predicate)) =
@@ -809,6 +812,11 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
             ]));
             Ok(NodeTrigger::single(death, false))
         }
+        ir::EventSpec::WhileActivating {
+            event: observed,
+            players,
+            abilities,
+        } => while_activating::lower(lowering, event, observed, players, abilities),
         ir::EventSpec::ZoneChange { objects, from, to } => {
             lowering.field("ZoneChange", |lowering| {
                 if source_from_controller_graveyard(objects, from.as_ref(), to) {
@@ -1125,7 +1133,6 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
         | ir::EventSpec::SpellTargeting { .. }
         | ir::EventSpec::SpellOrActivation { .. }
         | ir::EventSpec::PaysToActivate { .. }
-        | ir::EventSpec::WhileActivating { .. }
         | ir::EventSpec::StateWithPlayer { .. }
         | ir::EventSpec::WithOtherObject { .. }
         | ir::EventSpec::OptionalCostUnpaid { .. } => {

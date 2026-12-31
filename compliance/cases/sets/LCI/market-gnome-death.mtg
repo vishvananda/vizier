@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.LCI.market-gnome-death";
+case = "Lethal damage rewards the last controller of Market Gnome";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:LCI"];
+covers = ["704.5g", "700.4", "603.10a", "603.3a", "119.3", "121.1"];
+
+state {
+  card oracle "12fa17b2-158e-4d53-897f-81111f912b00" as $gnome { zone = battlefield; role = permanent; owner = B; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top { zone = A.library; owner = A; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { zone = B.hand; owner = B; }
+  mana B = { red: 1 };
+}
+
+actions {
+  B cast $bolt targeting $gnome;
+}

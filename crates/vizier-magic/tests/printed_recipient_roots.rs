@@ -452,3 +452,6 @@ mod fickle_efreet;
 
 #[path = "printed_recipient_roots/obsidian_charmaw.rs"]
 mod obsidian_charmaw;
+
+#[path = "printed_recipient_roots/market_gnome.rs"]
+mod market_gnome;

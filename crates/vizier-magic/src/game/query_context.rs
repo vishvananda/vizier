@@ -25,6 +25,8 @@ pub(in crate::game) struct RulesQuery<'a> {
     /// The orders that players stated for the rules of their mills, while the
     /// resolving instruction is read again with the answers.
     pub(in crate::game) mill_answers: &'a [crate::game::in_flight::RuleReplacementSelection],
+    /// The player paying for craft in this zone-change boundary, if any.
+    pub(in crate::game) craft_activator: Option<PlayerId>,
     /// Set while the guard of a static ability is read: the text changes of
     /// its source. Every characteristic then stops before layer 6, so the
     /// guard cannot depend on what it guards.
@@ -342,6 +344,7 @@ impl<'a> RulesQuery<'a> {
             characteristic_rules,
             cost_regions: None,
             mill_answers: &[],
+            craft_activator: None,
             guard: None,
             declared: false,
             counting: false,

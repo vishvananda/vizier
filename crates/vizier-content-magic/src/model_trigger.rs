@@ -1028,6 +1028,9 @@ pub enum ZoneChangeReasonFilter {
     /// "A player mills one or more cards": a mill that is one occurrence for
     /// each player who mills (rule 603.2c), not one for the whole event.
     MillByEachPlayer,
+    /// The source leaves the battlefield for exile during its controller's
+    /// activation of a craft ability (rules 602.2b and 702.167).
+    WhileControllerActivatesCraft,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
