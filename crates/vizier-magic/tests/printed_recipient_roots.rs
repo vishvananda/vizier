@@ -455,3 +455,6 @@ mod obsidian_charmaw;
 
 #[path = "printed_recipient_roots/market_gnome.rs"]
 mod market_gnome;
+
+#[path = "printed_recipient_roots/quest_for_ulas_temple.rs"]
+mod quest_for_ulas_temple;

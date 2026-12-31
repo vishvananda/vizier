@@ -51,6 +51,31 @@ pub(crate) fn pass(engine: &mut MagicEngine, id: &mut u64) -> MagicOutcome {
     submit(engine, id, holder, MagicCommand::PassPriority)
 }
 
+/// Allow a quiet turn to advance through the declaration of no attackers.
+pub(crate) fn advance_quietly(game: &mut MagicEngine, id: &mut u64) -> MagicOutcome {
+    let context = game.state().active_flow_context().unwrap();
+    let flow = context.flow();
+    if matches!(flow.priority, PriorityState::Window { .. }) {
+        return pass(game, id);
+    }
+    assert_eq!(
+        flow.turn.step,
+        Some(vizier_magic_wire::state::StepKind::DeclareAttackers)
+    );
+    let actor = flow.turn.normal_turn_player;
+    submit(
+        game,
+        id,
+        actor,
+        MagicCommand::DeclareAttackers {
+            attacker_defenders: vec![],
+            attackers: vec![],
+            defender: if actor == A { B } else { A },
+            bands: vec![],
+        },
+    )
+}
+
 pub(crate) fn region(engine: &MagicEngine, player: PlayerId, kind: ZoneKind) -> Vec<ObjectId> {
     let context = engine.state().active_flow_context().unwrap();
     context

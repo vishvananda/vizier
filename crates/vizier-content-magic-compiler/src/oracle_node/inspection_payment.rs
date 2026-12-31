@@ -4,6 +4,7 @@
 
 use super::{Extent, Lowered, Lowering, NodeCapability, Payment, Resolution, Scope, body, objects};
 use oracle_ir_grammar::model::ir;
+use vizier_content_magic::inspection::{self, Test};
 use vizier_rules::{
     ActionKind, Capability, Operation, Program, Register, ValueType, choice_prefix,
 };
@@ -11,8 +12,9 @@ use vizier_rules::{
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::oracle_node) enum Stage {
     Looked,
-    SharesType,
+    Matched(Test),
     Revealed,
+    RevealedCardType(vizier_content_magic::RegionCardType),
 }
 
 fn paid_action(cost: &ir::Cost) -> Option<&ir::Operation> {
@@ -61,7 +63,13 @@ pub(super) fn pay(
                 objects,
             },
         ) => (objects, Stage::Looked),
-        (Some(Stage::SharesType), ir::Operation::Reveal { objects }) => (objects, Stage::Revealed),
+        (Some(Stage::Matched(test)), ir::Operation::Reveal { objects }) => {
+            let revealed = match test {
+                Test::SharesSourceCreatureType => Stage::Revealed,
+                Test::CardType(kind) => Stage::RevealedCardType(kind),
+            };
+            (objects, revealed)
+        }
         _ => return None,
     };
     if !matches!(
@@ -81,7 +89,10 @@ fn continue_paid(lowering: &mut Lowering, scope: &mut Scope, program: &ir::Progr
     });
     scope.extent = previous;
     result?;
-    if scope.inspection != Some(Stage::Revealed) {
+    if !matches!(
+        scope.inspection,
+        Some(Stage::Revealed | Stage::RevealedCardType(_))
+    ) {
         return Err(lowering.refuse(
             "Program",
             program,
@@ -103,11 +114,7 @@ pub(super) fn guard(
         && otherwise.instructions.is_empty()
         && let ir::Condition::ObjectMatches {
             object: ir::ObjectRef::Query { objects, index: 0 },
-            filter:
-                ir::ObjectFilter::Shares {
-                    property: ir::DistinctProperty::CreatureTypes,
-                    with: ir::ObjectRef::Source,
-                },
+            filter,
         } = condition
         && matches!(
             objects.as_ref(),
@@ -121,8 +128,22 @@ pub(super) fn guard(
             }
         )
     {
-        scope.inspection = Some(Stage::SharesType);
-        return continue_paid(lowering, scope, then);
+        let test = if let ir::ObjectFilter::CardType(kind) = filter {
+            super::super::vocabulary::card_type(kind).map(Test::CardType)
+        } else {
+            matches!(
+                filter,
+                ir::ObjectFilter::Shares {
+                    property: ir::DistinctProperty::CreatureTypes,
+                    with: ir::ObjectRef::Source,
+                }
+            )
+            .then_some(Test::SharesSourceCreatureType)
+        };
+        if let Some(test) = test {
+            scope.inspection = Some(Stage::Matched(test));
+            return continue_paid(lowering, scope, then);
+        }
     }
     Err(lowering.refuse(
         "Condition",
@@ -146,20 +167,26 @@ pub(in crate::oracle_node) fn finish(
             NodeCapability::Engine("private look and reveal"),
         )
     };
-    if scope.inspection != Some(Stage::Revealed)
-        || scope.optional_resolution
-        || scope.payment.is_some()
-        || scope.scheduled.is_some()
-    {
+    let test = match scope.inspection {
+        Some(Stage::Revealed) => Test::SharesSourceCreatureType,
+        Some(Stage::RevealedCardType(kind)) => Test::CardType(kind),
+        None | Some(Stage::Looked | Stage::Matched(_)) => return Err(invalid(lowering)),
+    };
+    if scope.optional_resolution || scope.payment.is_some() || scope.scheduled.is_some() {
         return Err(invalid(lowering));
     }
-    let composed = compose(resolution.clone()).ok_or_else(|| invalid(lowering))?;
+    let prefix = inspection::prefix(test);
+    let size = prefix.len();
+    let composed = with_prefix(resolution.clone(), prefix).ok_or_else(|| invalid(lowering))?;
     // The replayed forms keep no capture. The cursor captures again what a
     // payoff such as a pump takes after the last wait.
-    *resolution = if resolution.captures.is_empty() && replayed(&composed, resolution) {
+    *resolution = if test == Test::SharesSourceCreatureType
+        && resolution.captures.is_empty()
+        && replayed(&composed, resolution)
+    {
         composed
     } else {
-        staged(composed).ok_or_else(|| invalid(lowering))?
+        staged(composed, size).ok_or_else(|| invalid(lowering))?
     };
     Ok(())
 }
@@ -191,8 +218,7 @@ fn is_live_source(program: &Program, input: Register) -> bool {
 /// choice, and the instruction cursor cannot pass such an end. So each rest of
 /// the program goes inside the branch that reaches it, and every wait is then
 /// one that the cursor rebuilds (rule 608.2c).
-fn staged(mut composed: Program) -> Option<Program> {
-    let prefix = vizier_content_magic::kinship::prefix().len();
+fn staged(mut composed: Program, prefix: usize) -> Option<Program> {
     // A rebuild validates an input before the first wait. A source that left
     // only makes its own instructions do nothing (rule 400.7).
     let (mut operations, mut block): (Vec<_>, Vec<_>) = composed
@@ -226,7 +252,11 @@ fn staged(mut composed: Program) -> Option<Program> {
     .then_some(composed)
 }
 
-pub(crate) fn compose(mut payoff: Program) -> Option<Program> {
+pub(crate) fn compose(payoff: Program) -> Option<Program> {
+    with_prefix(payoff, vizier_content_magic::kinship::prefix())
+}
+
+fn with_prefix(mut payoff: Program, mut operations: Vec<Operation>) -> Option<Program> {
     let source = Register::new(0, ValueType::Object);
     let player = Register::new(1, ValueType::Player);
     let map = |register: Register| {
@@ -261,7 +291,6 @@ pub(crate) fn compose(mut payoff: Program) -> Option<Program> {
         .collect::<Vec<_>>();
     let mut body = payoff.operations.clone();
     crate::compiler_program_remap::operations(&mut body, &map, 2);
-    let mut operations = vizier_content_magic::kinship::prefix();
     operations.extend(body);
     let has_ability = payoff
         .parameters
@@ -285,4 +314,91 @@ pub(crate) fn compose(mut payoff: Program) -> Option<Program> {
         Capability::RevealProposal,
     ]);
     Some(payoff)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use vizier_content_magic::{PermanentType, RegionCardType};
+    use vizier_rules::{ObjectPredicate, ProgramKind, ProposalKind, QueryKind, SelectorKind};
+
+    #[test]
+    fn inspected_card_type_gates_a_second_resumable_election() {
+        for kind in [
+            RegionCardType::Permanent(PermanentType::Creature),
+            RegionCardType::Instant,
+        ] {
+            let prefix = inspection::prefix(Test::CardType(kind));
+            let [
+                _,
+                Operation::Choose {
+                    continuation_slot: 0,
+                    ..
+                },
+                Operation::If { .. },
+                _,
+                Operation::ApplyAction {
+                    kind: ActionKind::InspectLibraryTop,
+                    ..
+                },
+                Operation::ResolveRegion { .. },
+                Operation::Select {
+                    out: top,
+                    selector: SelectorKind::TopObjectsInRegion,
+                    maximum: 1,
+                    ..
+                },
+                Operation::SelectMatching {
+                    out: matching,
+                    objects,
+                    predicate: ObjectPredicate::CardTypes(mask),
+                    maximum: 1,
+                    ..
+                },
+                Operation::Query {
+                    kind: QueryKind::ObjectSetSize,
+                    inputs,
+                    out: count,
+                },
+                Operation::CompareInt {
+                    left, out: passed, ..
+                },
+                Operation::If { condition, .. },
+                _,
+                Operation::Choose {
+                    continuation_slot: 1,
+                    out: answer,
+                    ..
+                },
+                Operation::If {
+                    condition: elected, ..
+                },
+                Operation::Select {
+                    selector: SelectorKind::PlayersInTurnOrder,
+                    out: viewers,
+                    ..
+                },
+                Operation::ProposeEvent {
+                    kind: ProposalKind::Reveal,
+                    inputs: reveal,
+                },
+            ] = prefix.as_slice()
+            else {
+                panic!("expected two guarded choices and one reveal")
+            };
+            assert_eq!(*mask, kind.runtime_bit());
+            assert_eq!(objects, top);
+            assert_eq!(inputs.as_slice(), &[*matching]);
+            assert_eq!(left, count);
+            assert_eq!(condition, passed);
+            assert_eq!(elected, answer);
+            assert_eq!(reveal.as_slice(), &[*top, *viewers]);
+            let length = prefix.len();
+            let mut scope = Scope::default();
+            scope.emitter.begin_body();
+            let payoff = scope.emitter.finish(ProgramKind::TriggerResolution);
+            let composed = with_prefix(payoff, prefix).unwrap();
+            assert!(staged(composed, length).is_some());
+        }
+    }
 }

@@ -231,6 +231,7 @@ pub use replicate_cost::ReplicateCost;
 pub use squad_cost::SquadCost;
 pub mod bounded_player_draws;
 pub mod counted_reveal;
+pub mod inspection;
 pub mod kinship;
 pub mod land_entry_return;
 mod learn;
