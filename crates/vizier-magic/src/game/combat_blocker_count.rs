@@ -15,18 +15,27 @@ pub(super) fn maximum(engine: &MagicEngine, attacker: ObjectId) -> Option<usize>
         })
 }
 
-/// Zero blockers is always permitted; restrictions combine by the strongest minimum.
-pub(super) fn minimum(engine: &MagicEngine, attacker: ObjectId) -> usize {
-    if engine
-        .static_restrictions(attacker)
-        .is_some_and(|rules| rules.contains(&StaticRestriction::CantBeBlockedExceptByThreeOrMore))
-    {
+/// Zero blockers is always permitted. Restrictions combine by the strongest minimum.
+pub(super) fn minimum(engine: &MagicEngine, attacker: ObjectId, defender: PlayerId) -> usize {
+    let rules = engine.static_restrictions(attacker).unwrap_or_default();
+    let minimum = if rules.contains(&StaticRestriction::CantBeBlockedExceptByThreeOrMore) {
         3
     } else if engine.object_has_keyword(attacker, "Menace") {
         2
     } else {
         1
+    };
+    if !rules.contains(&StaticRestriction::BlockedOnlyByAll) {
+        return minimum;
     }
+    // CR 509.1a already limits a block to distinct creatures of this defender.
+    // Count even tapped creatures and those forbidden to block (CR 509.1b).
+    let all = super::query::active_permanents(&engine.state, crate::state::verifying_memos())
+        .filter(|object| {
+            engine.controller(*object) == Some(defender) && engine.is_current_creature(*object)
+        })
+        .count();
+    minimum.max(all)
 }
 
 pub(super) fn count_allowed(count: usize, minimum: usize) -> bool {
@@ -38,11 +47,11 @@ pub(super) fn declaration_allowed(engine: &MagicEngine, combat: &CombatState) ->
     let mut counts = BTreeMap::<_, usize>::new();
     for block in &combat.blockers {
         for attacker in &block.attackers {
-            *counts.entry(*attacker).or_default() += 1;
+            *counts.entry((*attacker, block.controller)).or_default() += 1;
         }
     }
-    counts.into_iter().all(|(attacker, count)| {
-        count_allowed(count, minimum(engine, attacker))
+    counts.into_iter().all(|((attacker, defender), count)| {
+        count_allowed(count, minimum(engine, attacker, defender))
             && maximum(engine, attacker).is_none_or(|maximum| count <= maximum)
     })
 }

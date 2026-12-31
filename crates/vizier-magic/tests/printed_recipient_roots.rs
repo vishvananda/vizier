@@ -392,3 +392,6 @@ mod nexus_mentality;
 
 #[path = "printed_recipient_roots/chandra_legacy_of_fire.rs"]
 mod chandra_legacy_of_fire;
+
+#[path = "printed_recipient_roots/tromokratis.rs"]
+mod tromokratis;

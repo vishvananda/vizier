@@ -408,6 +408,7 @@ pub enum StaticRestriction {
     MayAssignCombatDamageAsUnblocked,
     CantBeBlockedByLowerPower,
     CantBeBlockedExceptByThreeOrMore,
+    BlockedOnlyByAll,
     CantBeBlockedByMoreThanOne,
     CantBeBlockedByGreaterPower,
     CantBeBlockedByWalls,
@@ -1890,6 +1891,7 @@ fn decode_empty_restriction(operations: &[Operation]) -> Option<StaticRestrictio
             Some(StaticRestriction::AssignCombatDamageUsingToughness)
         }
         RestrictionKind::LethalDamageUsesPower => Some(StaticRestriction::LethalDamageUsesPower),
+        RestrictionKind::BlockedOnlyByAll => Some(StaticRestriction::BlockedOnlyByAll),
         RestrictionKind::CantBeBlockedExceptByThreeOrMore => {
             Some(StaticRestriction::CantBeBlockedExceptByThreeOrMore)
         }

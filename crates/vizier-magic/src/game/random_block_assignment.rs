@@ -387,7 +387,7 @@ fn finish(
     let mut groups = BTreeMap::<ObjectId, Vec<ObjectId>>::new();
     let attacks = super::combat_blocker_count::AttackIndex::new(&before);
     for (mut pile, attacker) in piles.into_iter().zip(randomized_attackers) {
-        let Some((_, band)) = attacks.get(attacker) else {
+        let Some((defender, band)) = attacks.get(attacker) else {
             return faulted(EngineFault::InvalidInFlightCursor);
         };
         pile.retain(|&blocker| {
@@ -396,7 +396,9 @@ fn finish(
                 // This replacement provides no window to pay a cost to block.
                 && engine.block_is_free(blocker, band)
         });
-        if pile.len() < super::combat_blocker_count::minimum(engine, attacker) {
+        if band.iter().any(|member| {
+            pile.len() < super::combat_blocker_count::minimum(engine, *member, defender)
+        }) {
             continue;
         }
         for blocker in pile {

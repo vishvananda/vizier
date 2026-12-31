@@ -732,6 +732,7 @@ fn scan_static_restrictions(static_restrictions: &CatalogTable<Option<StaticRest
                 flags |= HAS_FORCED_BLOCKING;
             }
             StaticRestriction::CantBeBlockedByMoreThanOne
+            | StaticRestriction::BlockedOnlyByAll
             | StaticRestriction::CantBeBlockedExceptByThreeOrMore => {
                 flags |= HAS_BLOCKER_COUNT_RULES;
             }

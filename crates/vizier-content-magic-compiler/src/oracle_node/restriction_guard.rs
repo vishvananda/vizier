@@ -361,6 +361,7 @@ fn restriction_place(
         | R::CantBeBlockedByLowerPower
         | R::CantBeBlockedByGreaterPower
         | R::CantBeBlockedExceptByThreeOrMore
+        | R::BlockedOnlyByAll
         | R::CantBeBlockedByWalls
         | R::BlockableOnlyByWallsOrFlying
         | R::ProtectionFromArtifacts

@@ -1147,6 +1147,7 @@ impl MagicEngine {
                 | StaticRestriction::ProtectionFromArtifacts
                 | StaticRestriction::ProtectionFromInstants
                 | StaticRestriction::CantBeBlockedByBlockerPowerAtLeast { .. }
+                | StaticRestriction::BlockedOnlyByAll
                 | StaticRestriction::CantBeBlockedExceptByThreeOrMore
                 | StaticRestriction::CantBeBlockedByMoreThanOne
                 | StaticRestriction::CantBeBlockedByGreaterPower

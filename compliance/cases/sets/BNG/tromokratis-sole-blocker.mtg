@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.BNG.tromokratis-sole-blocker";
+case = "One creature suffices if it is the only creature the defender controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:BNG"];
+covers = ["509.1b", "510.1c"];
+
+state {
+  card oracle "9aa2f27b-4c00-44c1-8bc4-014350f05b6d" as $kraken {
+    owner = A;
+    controller = A;
+    zone = battlefield;
+    role = permanent;
+    controlled_since = before_current_turn;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear {
+    owner = B;
+    controller = B;
+    zone = battlefield;
+    role = permanent;
+    controlled_since = before_current_turn;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest {
+    owner = B;
+    controller = B;
+    zone = battlefield;
+    role = permanent;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$kraken] at B hold;
+  B block [$bear -> $kraken];
+}

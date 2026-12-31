@@ -562,6 +562,10 @@ impl MagicEngine {
                     "Can't be blocked by creatures with {}",
                     keyword.oracle_name().to_ascii_lowercase()
                 )),
+                StaticRestriction::BlockedOnlyByAll => labels.push(
+                    "Can't be blocked unless all creatures defending player controls block it"
+                        .to_owned(),
+                ),
                 StaticRestriction::CantBeBlockedExceptByThreeOrMore => {
                     labels.push("Can't be blocked except by three or more creatures".to_owned());
                 }
@@ -917,6 +921,7 @@ impl<'a> crate::game::query::RulesQuery<'a> {
                     ..
                 }
                 | StaticRestriction::CantActivateAbilities
+                | StaticRestriction::BlockedOnlyByAll
                 | StaticRestriction::CantBeBlockedExceptByThreeOrMore
                 | StaticRestriction::CantBeBlockedByMoreThanOne
                 | StaticRestriction::CantBeBlockedByGreaterPower

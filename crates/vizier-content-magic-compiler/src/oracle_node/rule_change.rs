@@ -111,6 +111,7 @@ pub(super) enum Rule {
     BlockersMustBeCreatures,
     /// The second half: at least three blockers.
     AtLeastThreeBlockers,
+    BlockedOnlyByAll,
     /// "Can't block" (rule 509.1b).
     CantBlock,
     /// A blocker is prohibited from blocking the source.
@@ -599,6 +600,9 @@ pub(super) fn lower(lowering: &mut Lowering, rule: &ir::RuleChange) -> Lowered<R
                 ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController)),
             keyword: ir::TargetingKeyword::Hexproof,
         } => Ok(Rule::Prohibit(vizier_rules::ProhibitedAct::IgnoredHexproof)),
+        ir::RuleChange::Unique(ir::UniqueObjectRule::BlockedOnlyByAll) => {
+            Ok(Rule::BlockedOnlyByAll)
+        }
         ir::RuleChange::LegendRuleExempt => {
             Ok(Rule::Prohibit(vizier_rules::ProhibitedAct::LegendRule))
         }
@@ -1779,6 +1783,7 @@ impl Rule {
                 )]
             }
             Self::CantBeBlockedByMoreThanOne => none(RestrictionKind::CantBeBlockedByMoreThanOne),
+            Self::BlockedOnlyByAll => none(RestrictionKind::BlockedOnlyByAll),
             Self::BlockersMustBeCreatures | Self::AtLeastThreeBlockers => {
                 none(RestrictionKind::CantBeBlockedExceptByThreeOrMore)
             }
@@ -2013,6 +2018,7 @@ impl Rule {
             | Self::CantBeBlockedByColor(..)
             | Self::BlockersMustBeCreatures
             | Self::AtLeastThreeBlockers
+            | Self::BlockedOnlyByAll
             | Self::CantAttack
             | Self::CantAttackOwner
             | Self::CantAttackOwnerOrPlaneswalkers
@@ -2141,6 +2147,7 @@ impl Rule {
             | Self::CantBeBlockedByMoreThanOne
             | Self::BlockersMustBeCreatures
             | Self::AtLeastThreeBlockers
+            | Self::BlockedOnlyByAll
             | Self::CantBlockPowerAtLeast(..)
             | Self::CantBlockColorPowerAtLeast(..)
             | Self::CanBlockOnlyFlying

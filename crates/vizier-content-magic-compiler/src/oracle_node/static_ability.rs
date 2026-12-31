@@ -2839,6 +2839,7 @@ fn combine_contributions(
                     | Rule::CantBlockPowerUnlessPaid(..)
                     | Rule::IgnoreSummoningSickness
                     | Rule::UnlimitedBlockCapacity
+                    | Rule::BlockedOnlyByAll
                     | Rule::MayAssignAsUnblocked
                     | Rule::CombatDamageUsingToughness
                     | Rule::Prohibit(..)]

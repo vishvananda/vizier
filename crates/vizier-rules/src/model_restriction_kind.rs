@@ -181,6 +181,8 @@ tagged_kinds! {
         AdditionalVote = 129,
         IncreaseLifeGain = 130,
         CantBeBlockedExceptByThreeOrMore = 131,
+        /// Any block must include every creature the defending player controls.
+        BlockedOnlyByAll = 232,
         PlayersCantGainLife = 132,
         AuraSacrificeForIndestructible = 133,
         CantBlockUnlessControllerPays = 134,
@@ -554,6 +556,7 @@ impl RestrictionKind {
             | Self::CantBeBlockedByLowerPower
             | Self::CantBeBlockedByGreaterPower
             | Self::CantBeBlockedExceptByThreeOrMore
+            | Self::BlockedOnlyByAll
             | Self::CantBeBlockedByMoreThanOne
             | Self::CantBeBlockedByWalls
             | Self::DoesNotUntapSource

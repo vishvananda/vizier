@@ -1446,6 +1446,12 @@ fn defender_assigns(catalog: &DefinitionCatalog, face: AbilitySource<'_>) -> Vec
     render_source_rule(catalog, face, text)
 }
 
+fn invalid_restriction_shape(
+    reason: &'static str,
+) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
+    Err(RulesTextErrorKind::InvalidProgramShape(reason))
+}
+
 fn render_evasion_restriction(
     catalog: &DefinitionCatalog,
     face: AbilitySource<'_>,
@@ -1453,32 +1459,22 @@ fn render_evasion_restriction(
     restriction: StaticRestriction,
     reminders: bool,
 ) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
+    let source_rule = |face, suffix: &str| Ok(render_source_rule(catalog, face, suffix));
     match restriction {
-        StaticRestriction::CantBeBlocked => {
-            Ok(render_source_rule(catalog, face, " can't be blocked."))
-        }
-        StaticRestriction::CantBeBlockedUnlessAttackingOwnerOrOwnersPermanent => Ok(render_source_rule(catalog, face, owner_bound_evasion::SUFFIX)),
-        StaticRestriction::AttackingPlayerChoosesBlocks => Ok(render_source_rule(
-            catalog,
-            face,
-            ": the attacking player chooses how each creature blocks each combat.",
-        )),
+        StaticRestriction::CantBeBlocked => source_rule(face, " can't be blocked."),
+        StaticRestriction::CantBeBlockedUnlessAttackingOwnerOrOwnersPermanent => source_rule(face, owner_bound_evasion::SUFFIX),
+        StaticRestriction::AttackingPlayerChoosesBlocks => source_rule(face, ": the attacking player chooses how each creature blocks each combat."),
         StaticRestriction::DefenderAssignsAttackersDamage => Ok(defender_assigns(catalog, face)),
         StaticRestriction::MayAssignCombatDamageAsUnblocked => Ok(super::static_assign_as_unblocked_render::render()),
         StaticRestriction::CantBeBlockedByLowerPower => Ok(super::static_blocker_power_render::lower_power()),
-        StaticRestriction::CantBeBlockedExceptByThreeOrMore => Ok(render_source_rule(catalog, face, " can't be blocked except by three or more creatures.")),
-        StaticRestriction::CantBeBlockedByMoreThanOne => {
-            Ok(render_source_rule(catalog, face, " can't be blocked by more than one creature."))
-        }
-        StaticRestriction::CantBeBlockedByGreaterPower => {
-            Ok(render_source_rule(catalog, face, " can't be blocked by creatures with greater power."))
-        }
-        StaticRestriction::CantBeBlockedByWalls => {
-            Ok(render_source_rule(catalog, face, " can't be blocked by Walls."))
-        }
-        StaticRestriction::BlockableOnlyByWallsOrFlying => Ok(render_source_rule(catalog, face, " can't be blocked except by Walls and/or creatures with flying.")),
-        StaticRestriction::CantBlock => Ok(render_source_rule(catalog, face, " can't block.")),
-        StaticRestriction::CanBlockOnlyFlying => Ok(render_source_rule(catalog, face, " can block only creatures with flying.")),
+        StaticRestriction::CantBeBlockedExceptByThreeOrMore => source_rule(face, " can't be blocked except by three or more creatures."),
+        StaticRestriction::BlockedOnlyByAll => source_rule(face, " can't be blocked unless all creatures defending player controls block it."),
+        StaticRestriction::CantBeBlockedByMoreThanOne => source_rule(face, " can't be blocked by more than one creature."),
+        StaticRestriction::CantBeBlockedByGreaterPower => source_rule(face, " can't be blocked by creatures with greater power."),
+        StaticRestriction::CantBeBlockedByWalls => source_rule(face, " can't be blocked by Walls."),
+        StaticRestriction::BlockableOnlyByWallsOrFlying => source_rule(face, " can't be blocked except by Walls and/or creatures with flying."),
+        StaticRestriction::CantBlock => source_rule(face, " can't block."),
+        StaticRestriction::CanBlockOnlyFlying => source_rule(face, " can block only creatures with flying."),
         StaticRestriction::CantBlockAttackerPowerAtLeast { minimum_power } => {
             Ok(render_block_power_restriction(catalog, face, minimum_power))
         }
@@ -1602,40 +1598,22 @@ fn render_evasion_restriction(
             "If this permanent would be destroyed, regenerate it.".to_owned(),
         )]),
         StaticRestriction::SplitSecond => Ok(split_second::render(reminders)),
-        StaticRestriction::TriggerRule => Err(RulesTextErrorKind::InvalidProgramShape(
-            "trigger rule",
-        )),
-        StaticRestriction::CastOnlyIf => Err(RulesTextErrorKind::InvalidProgramShape(
-            "casting condition",
-        )),
-        StaticRestriction::HeldAsCast => Err(RulesTextErrorKind::InvalidProgramShape(
-            "condition kept as cast",
-        )),
-        StaticRestriction::FlashIfCondition => Err(RulesTextErrorKind::InvalidProgramShape(
-            "conditional flash",
-        )),
+        StaticRestriction::TriggerRule => invalid_restriction_shape("trigger rule"),
+        StaticRestriction::CastOnlyIf => invalid_restriction_shape("casting condition"),
+        StaticRestriction::HeldAsCast => invalid_restriction_shape("condition kept as cast"),
+        StaticRestriction::FlashIfCondition => invalid_restriction_shape("conditional flash"),
         StaticRestriction::OpponentsCantCastSpellsWithManaValueAtMost { maximum } => Ok(vec![RulesTextToken::Text(format!("Your opponents can't cast spells with mana value {maximum} or less."))]),
         StaticRestriction::Prohibition { .. }
         | StaticRestriction::DescribedBlock { .. }
-        | StaticRestriction::ByPlayer { .. } => Err(RulesTextErrorKind::InvalidProgramShape(
-            "described prohibition",
-        )),
-        StaticRestriction::SpellRule { .. } => Err(RulesTextErrorKind::InvalidProgramShape(
-            "described spell rule",
-        )),
+        | StaticRestriction::ByPlayer { .. } => invalid_restriction_shape("described prohibition"),
+        StaticRestriction::SpellRule { .. } => invalid_restriction_shape("described spell rule"),
         StaticRestriction::CastingAbility(grant) => Ok(vec![RulesTextToken::Text(format!(
             "{}.",
             grant.keyword_name()
         ))]),
-        StaticRestriction::DamageRule(_) => Err(RulesTextErrorKind::InvalidProgramShape(
-            "described damage rule",
-        )),
-        StaticRestriction::DrawRule(_) => Err(RulesTextErrorKind::InvalidProgramShape(
-            "described draw rule",
-        )),
-        StaticRestriction::CountRule(_) => Err(RulesTextErrorKind::InvalidProgramShape(
-            "described count rule",
-        )),
+        StaticRestriction::DamageRule(_) => invalid_restriction_shape("described damage rule"),
+        StaticRestriction::DrawRule(_) => invalid_restriction_shape("described draw rule"),
+        StaticRestriction::CountRule(_) => invalid_restriction_shape("described count rule"),
         StaticRestriction::OpponentsCantCastSpellsDuringControllersTurn => Ok(vec![RulesTextToken::Text(
             "Your opponents can't cast spells during your turn.".to_owned(),
         )]),

@@ -266,6 +266,7 @@ fn restriction(rule: Rule) -> Option<Program> {
         | Rule::CombatDamageUsingToughness
         | Rule::AdditionalBlockCapacity(..)
         | Rule::AtLeastThreeBlockers
+        | Rule::BlockedOnlyByAll
         | Rule::MayAssignAsUnblocked
         | Rule::CantAttackUnlessControllerPays(..)
         | Rule::CantBlockUnlessControllerPays(..)

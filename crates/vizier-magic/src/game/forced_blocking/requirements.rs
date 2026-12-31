@@ -102,7 +102,7 @@ fn groups(engine: &MagicEngine, player: PlayerId, combat: &CombatState) -> Vec<G
             seen.extend(members.iter().copied());
             let minimum = members
                 .iter()
-                .map(|member| crate::game::combat_blocker_count::minimum(engine, *member))
+                .map(|member| crate::game::combat_blocker_count::minimum(engine, *member, player))
                 .max()
                 .unwrap_or(1);
             let maximum = members

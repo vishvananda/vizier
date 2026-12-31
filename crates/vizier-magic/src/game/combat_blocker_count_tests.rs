@@ -98,3 +98,49 @@ pub(super) fn mandatory_blocks_maximize_only_legal_declarations() {
         );
     }
 }
+
+#[test]
+fn all_defending_creatures_constrains_each_attackers_blocks_separately() {
+    let evader = serde_json::json!({
+        "oracle_id": LIMITED, "name": "Generic Group Evader", "layout": "normal",
+        "mana_cost": "{2}", "type_line": "Creature", "power": "2", "toughness": "5",
+        "oracle_text": "This creature can't be blocked unless all creatures defending player controls block it."
+    });
+    let (mut engine, _, mut driver, attackers, blockers) = setup_battlefield(
+        MatchId([73; 16]),
+        &format!("{CARDS}\n{evader}"),
+        &[LIMITED, BEARS],
+        &[BEARS, BEARS, BEARS],
+    );
+    driver.enter_attack_declaration(&mut engine);
+    driver.commit(
+        &mut engine,
+        PlayerId(1),
+        MagicCommand::DeclareAttackers {
+            attacker_defenders: Vec::new(),
+            attackers: attackers.clone(),
+            defender: PlayerId(2),
+            bands: Vec::new(),
+        },
+    );
+    driver.pass_window(&mut engine);
+    let declare = |count| MagicCommand::DeclareBlockers {
+        blocks: blockers
+            .iter()
+            .enumerate()
+            .map(|(index, blocker)| BlockAssignment {
+                blocker: *blocker,
+                attacker: attackers[usize::from(index >= count)],
+            })
+            .collect(),
+    };
+    for count in [1, 2] {
+        driver.rejected(
+            &mut engine,
+            PlayerId(2),
+            declare(count),
+            CommandRejection::IllegalBlocker,
+        );
+    }
+    driver.commit(&mut engine, PlayerId(2), declare(3));
+}

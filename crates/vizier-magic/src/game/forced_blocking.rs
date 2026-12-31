@@ -261,7 +261,7 @@ pub(super) fn has_joint_restrictions(engine: &MagicEngine, combat: &CombatState)
         || combat.attackers.iter().any(|attack| required_block_count(engine, &[attack.attacker]) != 0
         || two_blocker_count(engine, &[attack.attacker]) != 0
         || described::requirements(engine, &[attack.attacker]).iter().any(|rule| !rule.each)
-        || engine.object_has_keyword(attack.attacker, "Menace")
+        || super::combat_blocker_count::minimum(engine, attack.attacker, attack.defending_player) > 1
         || super::combat_blocker_count::maximum(engine, attack.attacker).is_some())
         || engine.creatures().iter().any(|blocker| {
             engine.static_restrictions(*blocker).unwrap_or_default().iter().any(|restriction| {
@@ -277,39 +277,41 @@ pub(super) fn has_joint_restrictions(engine: &MagicEngine, combat: &CombatState)
         })
 }
 
-/// Requirements (CR 509.1c) cannot demand an assignment forbidden by menace.
-/// Count distinct available creatures, including ones able to block another
-/// member of a band, rather than creatures unable to block this group.
+/// A preview must allow enough distinct legal blockers for every member of
+/// the band. A creature may block the band through any of its members.
 pub(super) fn group_has_enough_blockers(
     engine: &MagicEngine,
     defender: PlayerId,
     group: &[ObjectId],
 ) -> bool {
+    let minimum = group
+        .iter()
+        .map(|member| super::combat_blocker_count::minimum(engine, *member, defender))
+        .max()
+        .unwrap_or(1);
+    if minimum <= 1 {
+        return true;
+    }
     if group
         .iter()
-        .any(|member| engine.object_has_keyword(*member, "Menace"))
-        && group
-            .iter()
-            .any(|member| super::combat_blocker_count::maximum(engine, *member).is_some())
+        .filter_map(|member| super::combat_blocker_count::maximum(engine, *member))
+        .any(|maximum| maximum < minimum)
     {
         return false;
     }
-    !group
-        .iter()
-        .any(|member| engine.object_has_keyword(*member, "Menace"))
-        || engine
-            .creatures()
-            .into_iter()
-            .filter(|blocker| {
-                engine.can_block(*blocker, defender)
-                    && engine.block_capacity(*blocker) != 0
-                    && group
-                        .iter()
-                        .any(|member| engine.can_block_attacker(*blocker, *member))
-            })
-            .take(2)
-            .count()
-            == 2
+    engine
+        .creatures()
+        .into_iter()
+        .filter(|blocker| {
+            engine.can_block(*blocker, defender)
+                && engine.block_capacity(*blocker) != 0
+                && group
+                    .iter()
+                    .any(|member| engine.can_block_attacker(*blocker, *member))
+        })
+        .take(minimum)
+        .count()
+        == minimum
 }
 
 fn query_targets(
