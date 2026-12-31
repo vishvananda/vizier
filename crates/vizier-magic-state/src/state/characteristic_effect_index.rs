@@ -301,7 +301,10 @@ impl MagicState {
             }
             return Ok(read(&EMPTY_CHARACTERISTIC_INDEX));
         }
-        if !matches!(&*cache.index.borrow(), CharacteristicIndexSlot::Populated(_)) {
+        if !matches!(
+            &*cache.index.borrow(),
+            CharacteristicIndexSlot::Populated(_)
+        ) {
             let index = CharacteristicEffectIndex::build(self, game, false)?;
             *cache.index.borrow_mut() = CharacteristicIndexSlot::Populated(Arc::new(index));
         }

@@ -622,14 +622,7 @@ impl MagicEngine {
         let empty_excess = crate::game::turn_history::Excess::new();
         let queued = crate::game::triggers::enqueue_triggers(journal.state(), observed_triggers)?;
         for kind in queued {
-            let _ = sink.stage(
-                journal,
-                &sba_source,
-                cause,
-                parent,
-                kind,
-                combined_change,
-            )?;
+            let _ = sink.stage(journal, &sba_source, cause, parent, kind, combined_change)?;
         }
         loop {
             let mutations = trigger_placement::next_events(journal.state(), queries)?;

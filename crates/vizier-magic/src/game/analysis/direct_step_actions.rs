@@ -13,6 +13,7 @@ use smallvec::SmallVec;
 use vizier_content_magic::NumberExpr;
 use vizier_core::{Hash256, ObjectId, PlayerId};
 
+use super::HypotheticalPosition;
 use super::direct_search::{
     card_has_non_battlefield_activated_ability, collect_stack_named, collect_turn_starts,
     decode_direct_handle, direct_creature_pt, direct_lands_allowed_static_free,
@@ -27,7 +28,6 @@ use super::simulation_combat_actions::{
     Attacker, BlockOption, block_assignments, class_subsets, distributions,
 };
 use super::simulation_decisions::SimpleManaCandidate;
-use super::HypotheticalPosition;
 use crate::state::{
     CardSubstrate, CombatStage, ComponentArrangement, ExecutionState, Layer7Anthem, Layer7PtEffect,
     MatchStatus, ObjectReference, ObjectRole, PriorityState, RegionScope, StackChoices, StepKind,
@@ -76,8 +76,7 @@ fn plain_mana_can_pay_requirements(
     for req in requirements {
         match req {
             ManaRequirement::Generic(n) => {
-                total_needed =
-                    total_needed.saturating_add(usize::try_from(n.get().max(0)).ok()?);
+                total_needed = total_needed.saturating_add(usize::try_from(n.get().max(0)).ok()?);
             }
             ManaRequirement::Colored(color, n) => {
                 let need = usize::try_from(n.get().max(0)).ok()?;
@@ -597,18 +596,17 @@ pub(super) fn try_enumerate_step_actions_direct(
                 &handles,
             )
         }
-        (
-            Some(StepKind::FirstStrikeCombatDamage | StepKind::CombatDamage),
-            CombatStage::Damage,
-        ) => try_direct_damage_step_actions(
-            engine,
-            actor,
-            combat,
-            limit,
-            anthems_slice,
-            &pt_effects,
-            &handles,
-        ),
+        (Some(StepKind::FirstStrikeCombatDamage | StepKind::CombatDamage), CombatStage::Damage) => {
+            try_direct_damage_step_actions(
+                engine,
+                actor,
+                combat,
+                limit,
+                anthems_slice,
+                &pt_effects,
+                &handles,
+            )
+        }
         _ => None,
     }
 }
@@ -701,9 +699,7 @@ fn collect_simple_mana_pool_for_step(
         if perm.tapped || exclude.iter().any(|used| used.source == obj) {
             continue;
         }
-        if tap.is_creature
-            && !query.continuously_controlled_since_controllers_turn(obj, actor)
-        {
+        if tap.is_creature && !query.continuously_controlled_since_controllers_turn(obj, actor) {
             continue;
         }
         let handle = handles.encode(obj)?;
@@ -774,7 +770,9 @@ fn try_direct_priority_step_actions(
         let CardSubstrate::Components { definition, .. } = &card.substrate else {
             return None;
         };
-        if engine.pack.card_may_have_non_mana_activated_ability(*definition)
+        if engine
+            .pack
+            .card_may_have_non_mana_activated_ability(*definition)
             && card_has_non_battlefield_activated_ability(engine, card.face.face)
         {
             return None;
@@ -829,7 +827,9 @@ fn try_direct_priority_step_actions(
         }
         let face_info = engine.pack.face_spell_info(card.face.face)?;
         if face_info.is_plain_land {
-            if engine.pack.card_may_have_non_mana_activated_ability(*definition)
+            if engine
+                .pack
+                .card_may_have_non_mana_activated_ability(*definition)
                 && card_has_non_battlefield_activated_ability(engine, card.face.face)
             {
                 return None;
@@ -852,12 +852,11 @@ fn try_direct_priority_step_actions(
                 engine,
                 crate::game::in_flight::InFlightSubject::Cast(obj),
             )
-            || engine.pack.card_may_have_non_mana_activated_ability(*definition)
+            || engine
+                .pack
+                .card_may_have_non_mana_activated_ability(*definition)
         {
             return None;
-        }
-        if position.inert_hand == Some(actor) {
-            continue;
         }
         if !spells_allowed || (!sorcery && !info.can_cast_at_instant_speed) {
             continue;
@@ -883,7 +882,7 @@ fn try_direct_priority_step_actions(
                     return None;
                 };
                 if pt_effects.len() >= 2
-        || group.minimum != 1
+                    || group.minimum != 1
                     || group.maximum != 1
                     || group.ordered
                     || group.allow_repeated
@@ -907,16 +906,19 @@ fn try_direct_priority_step_actions(
 
     if !engine.rules_query().has_no_activated_permanents() {
         append_direct_step_activated_abilities(
-            engine,
-            actor,
-            floating,
-            &mana_pool,
-            &handles,
-            &mut kinds,
+            engine, actor, floating, &mana_pool, &handles, &mut kinds,
         )?;
     }
 
-    Some(finalize_sorted_actions(actor, kinds, limit, true))
+    let mut actions = finalize_sorted_actions(actor, kinds, limit, true);
+    // Context bounds the offer before applying the inert-hand policy. All
+    // casts on this path come from hand. Keep the original coverage flags.
+    if position.inert_hand == Some(actor) {
+        actions
+            .actions
+            .retain(|action| !matches!(action.kind, SimulationActionKind::Cast(_)));
+    }
+    Some(actions)
 }
 
 fn append_direct_step_activated_abilities(
@@ -948,7 +950,10 @@ fn append_direct_step_activated_abilities(
         else {
             return None;
         };
-        if !engine.pack.card_may_have_non_mana_activated_ability(*definition) {
+        if !engine
+            .pack
+            .card_may_have_non_mana_activated_ability(*definition)
+        {
             continue;
         }
         let abilities = engine.effective_activated_abilities(obj)?;
@@ -960,12 +965,8 @@ fn append_direct_step_activated_abilities(
             if !engine.activation_source_can_pay(actor, activation, ability) {
                 continue;
             }
-            let spec = engine.prepare_simple_activated_ability_with_def(
-                actor,
-                activation,
-                ability,
-                true,
-            )?;
+            let spec = engine
+                .prepare_simple_activated_ability_with_def(actor, activation, ability, true)?;
             if spec
                 .target_group
                 .as_ref()
@@ -1046,14 +1047,8 @@ fn try_direct_attacker_step_actions(
             continue;
         }
         let handle = handles.encode(obj)?;
-        let class = direct_permanent_class(
-            engine,
-            obj,
-            anthems,
-            pt_effects,
-            &stack_named,
-            &turn_starts,
-        );
+        let class =
+            direct_permanent_class(engine, obj, anthems, pt_effects, &stack_named, &turn_starts);
         match classes
             .iter_mut()
             .find(|(key, _)| key.is_some() && *key == class)
@@ -1138,14 +1133,8 @@ fn try_direct_blocker_step_actions(
             continue;
         }
         let blocker = handles.encode(obj)?;
-        let class = direct_permanent_class(
-            engine,
-            obj,
-            anthems,
-            pt_effects,
-            &stack_named,
-            &turn_starts,
-        );
+        let class =
+            direct_permanent_class(engine, obj, anthems, pt_effects, &stack_named, &turn_starts);
         options.push(BlockOption {
             blocker,
             attackers: std::borrow::Cow::Borrowed(&all_attacker_handles),
@@ -1209,12 +1198,13 @@ fn try_direct_damage_step_actions(
             let tramples = recipients.iter().zip(amounts).any(|((target, _), amount)| {
                 matches!(target, SimulationTarget::Player(_)) && *amount > 0
             });
-            let blockers_lethal = recipients
-                .iter()
-                .zip(amounts)
-                .all(|((target, lethal), amount)| {
-                    matches!(target, SimulationTarget::Player(_)) || amount >= lethal
-                });
+            let blockers_lethal =
+                recipients
+                    .iter()
+                    .zip(amounts)
+                    .all(|((target, lethal), amount)| {
+                        matches!(target, SimulationTarget::Player(_)) || amount >= lethal
+                    });
             if tramples && !blockers_lethal {
                 return false;
             }
@@ -1262,7 +1252,9 @@ fn try_direct_in_flight_targets(
         || !group.relations.is_empty()
         || crate::game::resolution_evaluation::region_card_move::selected_aura(in_flight).is_some()
         || crate::game::resolution_evaluation::counter_distribution::total(in_flight).is_some()
-        || engine.target_division_total(in_flight.subject, choices).is_some()
+        || engine
+            .target_division_total(in_flight.subject, choices)
+            .is_some()
     {
         return None;
     }
@@ -1308,15 +1300,10 @@ fn try_direct_in_flight_targets(
     let mut kinds = Vec::with_capacity(surviving.len() + 1);
     for (raw, sim) in surviving {
         let keep = match raw {
-            crate::Target::Object(obj) => direct_permanent_class(
-                engine,
-                obj,
-                anthems,
-                pt_effects,
-                &stack_named,
-                &turn_starts,
-            )
-            .is_none_or(|class| seen_classes.insert(class)),
+            crate::Target::Object(obj) => {
+                direct_permanent_class(engine, obj, anthems, pt_effects, &stack_named, &turn_starts)
+                    .is_none_or(|class| seen_classes.insert(class))
+            }
             crate::Target::Player(_) => true,
         };
         if keep {
@@ -1604,9 +1591,7 @@ pub(super) fn try_direct_step_command(
                 assignments.push(crate::CombatDamageChoice {
                     source: resolve(choice.source)?,
                     recipient: match choice.target {
-                        SimulationTarget::Card(h) => {
-                            crate::CombatDamageTarget::Object(resolve(h)?)
-                        }
+                        SimulationTarget::Card(h) => crate::CombatDamageTarget::Object(resolve(h)?),
                         SimulationTarget::Player(p) => crate::CombatDamageTarget::Player(p),
                     },
                     amount: choice.amount,
@@ -1705,7 +1690,14 @@ mod tests {
             let next = acts
                 .actions
                 .iter()
-                .find(|a| matches!(a.kind, SimulationActionKind::Keep | SimulationActionKind::Pass | SimulationActionKind::ChooseStartingPlayer { on_play: true }))
+                .find(|a| {
+                    matches!(
+                        a.kind,
+                        SimulationActionKind::Keep
+                            | SimulationActionKind::Pass
+                            | SimulationActionKind::ChooseStartingPlayer { on_play: true }
+                    )
+                })
                 .unwrap();
             let SimulationTransition::Complete { position, .. } =
                 pos.fork_after(next, 4096).unwrap()
@@ -1735,6 +1727,22 @@ mod tests {
         // 2. Priority with Cast + ActivateMana: must fire direct path.
         let cast_acts = pos.legal_actions(64).unwrap();
         assert!(try_enumerate_step_actions_direct(&pos, 64).is_some());
+        // A removed cast must not pull a later action into a bounded prefix.
+        let inert = pos.clone().with_inert_hand(pos.actor());
+        assert!(cast_acts.complete);
+        assert!(
+            cast_acts
+                .actions
+                .iter()
+                .any(|action| matches!(action.kind, SimulationActionKind::Cast(_)))
+        );
+        for limit in 0..=cast_acts.actions.len() {
+            let direct = try_enumerate_step_actions_direct(&inert, limit).unwrap();
+            let projected = inert.legal_actions(limit).unwrap();
+            assert_eq!(direct.actions, projected.actions);
+            assert_eq!(direct.complete, projected.complete);
+            assert_eq!(direct.enumeration_complete, projected.enumeration_complete);
+        }
         // 3. Tap Mountain for floating mana, then re-enumerate with floating mana!
         let tap_mana = cast_acts
             .actions

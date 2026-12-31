@@ -308,6 +308,14 @@ when the index cannot establish every precondition.
 - Before committing a settled transition, check its pending choices,
   observers, history, and state-based actions. Compare event order and
   the resulting decisions with the general transition.
+- When direct step enumeration applies, keep the projected handle order,
+  the action prefix at each limit and both completeness flags. Apply the
+  inert-hand filter after bounding the offer. Clear the direct handle table
+  with the action context whenever a fork changes.
+- Discard event records only for disposable, unhashed search transactions.
+  Preserve the event cursor, rules history, priority cause and turn end.
+  Compare both players’ views after payment and resolution. Reversible
+  journals still need their records.
 - Implement `legal_actions_after` only when widening retains exactly
   the ordered prefix and the same decision identities. Otherwise return
   `Ok(None)` and let search enumerate the actions again.

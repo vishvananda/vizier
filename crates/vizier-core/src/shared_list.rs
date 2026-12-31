@@ -123,7 +123,10 @@ impl SharedObjectList {
     /// Panics if `index >= self.len()`.
     #[inline]
     pub fn remove(&mut self, index: usize) -> ObjectId {
-        assert!(index < self.len, "SharedObjectList::remove index out of bounds");
+        assert!(
+            index < self.len,
+            "SharedObjectList::remove index out of bounds"
+        );
         if index + 1 == self.len {
             return self.pop().expect("non-empty list");
         }
@@ -202,7 +205,10 @@ impl SharedObjectList {
     /// Panics if `a >= self.len()` or `b >= self.len()`.
     #[inline]
     pub fn swap(&mut self, a: usize, b: usize) {
-        assert!(a < self.len && b < self.len, "SharedObjectList::swap index out of bounds");
+        assert!(
+            a < self.len && b < self.len,
+            "SharedObjectList::swap index out of bounds"
+        );
         if a == b {
             return;
         }

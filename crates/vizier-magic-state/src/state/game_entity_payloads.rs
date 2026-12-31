@@ -194,7 +194,10 @@ impl<T: Clone> Payloads<T> {
                 let popped = chunks.pop().expect("occupied final chunk");
                 match Arc::try_unwrap(popped) {
                     Ok(mut chunk) => chunk.slots[0].take().expect("singleton chunk slot"),
-                    Err(shared) => shared.slots[0].as_ref().expect("singleton chunk slot").clone(),
+                    Err(shared) => shared.slots[0]
+                        .as_ref()
+                        .expect("singleton chunk slot")
+                        .clone(),
                 }
             } else {
                 Arc::make_mut(chunks.last_mut().expect("occupied payloads"))
@@ -305,5 +308,36 @@ mod tests {
         assert_eq!(payloads.last(), None);
         payloads.push(9);
         assert_eq!(payloads.last(), Some(&9));
+    }
+
+    #[test]
+    fn swap_removal_and_regrowth_match_a_dense_vector() {
+        let mut payloads = Payloads::new();
+        let mut reference = Vec::new();
+        for cycle in 0..3 {
+            for value in 0..=CHUNK_SIZE * 3 {
+                payloads.push(value + cycle * 100);
+                reference.push(value + cycle * 100);
+            }
+            let parent = payloads.clone();
+            let mut discarded = parent.clone();
+            while !reference.is_empty() {
+                let index = reference.len() / 3;
+                assert_eq!(payloads.swap_remove(index), reference.swap_remove(index));
+                discarded.swap_remove_discard(index);
+                assert_eq!(payloads.len(), reference.len());
+                assert_eq!(discarded.len(), reference.len());
+                assert!(discarded.iter().eq(&reference));
+                for (index, value) in reference.iter().enumerate() {
+                    assert_eq!(payloads[index], *value);
+                }
+                assert!(payloads.get(payloads.len()).is_none());
+            }
+            assert!(payloads.is_empty());
+            assert!(discarded.is_empty());
+            for index in 0..parent.len() {
+                assert_eq!(parent[index], index + cycle * 100);
+            }
+        }
     }
 }

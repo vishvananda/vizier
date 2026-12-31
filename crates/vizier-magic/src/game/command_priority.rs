@@ -28,10 +28,7 @@ pub(super) enum SettledEventSink {
 
 impl SettledEventSink {
     #[inline]
-    pub(super) fn new(
-        mode: ExecutionMode,
-        journal: &crate::state::EventTransaction<'_>,
-    ) -> Self {
+    pub(super) fn new(mode: ExecutionMode, journal: &crate::state::EventTransaction<'_>) -> Self {
         if mode == ExecutionMode::Search
             && search_history::suppressing_search_events()
             && journal.is_disposable()

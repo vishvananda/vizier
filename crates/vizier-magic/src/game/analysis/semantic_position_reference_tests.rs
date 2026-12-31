@@ -596,7 +596,8 @@ fn semantic_reference_graph_distinguishes_snapshot_from_source_departure() {
         panic!("ability")
     };
     ability.source = crate::state::ObjectReference::LastKnown(id);
-    let constructed = crate::game::stack_object::ability(&engine.state, stack, ability.into_inner());
+    let constructed =
+        crate::game::stack_object::ability(&engine.state, stack, ability.into_inner());
     *engine.state.objects_mut().get_mut(stack).unwrap() = constructed;
     vizier_core::ValidateDomain::validate(&engine.state).unwrap();
     let graph = engine.semantic_reference_graph(PlayerId(1)).unwrap();

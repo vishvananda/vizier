@@ -336,8 +336,9 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
         if observations.is_empty() {
             return Ok(false);
         }
-        let append_only = !observations.iter().any(|observation| {
-            match &observation.kind {
+        let append_only = !observations
+            .iter()
+            .any(|observation| match &observation.kind {
                 HistoryObservationKind::TurnBegan { .. }
                 | HistoryObservationKind::CombatEnded
                 | HistoryObservationKind::Departed { .. } => true,
@@ -359,8 +360,7 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                 | HistoryObservationKind::NonlandPermanentEntered { .. }
                 | HistoryObservationKind::CardsDrawn { .. }
                 | HistoryObservationKind::AbilityCostTapped { .. } => false,
-            }
-        });
+            });
         if append_only {
             let before_len = self.facts.len();
             for observation in observations {

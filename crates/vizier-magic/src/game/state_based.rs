@@ -418,11 +418,9 @@ pub(super) fn mutations_with_choices(
         && state.has_static_free_battlefield(state.active_game_id(), pack.catalog(), rules);
     let direct_layer7 = if direct_static_free {
         let game = state.active_game_id();
-        state
-            .layer7_anthems_slice(game, pack.catalog(), rules)
-            .zip(crate::state::summarize_pure_layer7_pt_effects(
-                state, game, rules,
-            ))
+        state.layer7_anthems_slice(game, pack.catalog(), rules).zip(
+            crate::state::summarize_pure_layer7_pt_effects(state, game, rules),
+        )
     } else {
         None
     };

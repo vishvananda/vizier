@@ -160,8 +160,7 @@ impl MagicState {
                         || g.game != game.id
                         || g.source != super::RulesSource::Rule(super::RuleTag(103))
                         || g.duration != Duration::Permanent
-                })
-                    || !k.object_grants.is_empty()
+                }) || !k.object_grants.is_empty()
                     || !k.component_grants.is_empty()
                     || !k.region_grants.is_empty()
             })

@@ -8,7 +8,7 @@
     "vizier_magic::game::projection::useful_action_tests::mana_abilities_alone_do_not_make_a_priority_window_useful"
   ],
   "schema_version": 1,
-  "selected_test_count": 11459,
+  "selected_test_count": 11465,
   "selected_tests": [
     "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_feature_context_is_refused",
     "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_theory_is_refused",
@@ -7397,6 +7397,9 @@
     "vizier_core::scalar::tests::arithmetic_fails_instead_of_wrapping",
     "vizier_core::shared::tests::sharing_preserves_partial_comparisons",
     "vizier_core::shared::tests::writing_a_fork_detaches_only_the_mutated_value",
+    "vizier_core::shared_list::tests::prefix_pop_preserves_parent_without_cloning",
+    "vizier_core::shared_list::tests::remove_id_tail_pop_is_zero_clone_and_empty_drops_arc",
+    "vizier_core::shared_list::tests::swap_reverse_and_splice_preserve_parent",
     "vizier_core::transaction::exchange_tests::exchange_failure_precedes_mutation_and_rolls_back_prior_entries",
     "vizier_core::transaction::exchange_tests::exchange_retains_nonclone_payload_until_commit",
     "vizier_core::transaction::exchange_tests::failed_or_dropped_exchange_restores_original_allocation",
@@ -7772,6 +7775,7 @@
     "vizier_magic::game::adventure_inventory::tests::simultaneous_production_loss_returns_both_original_stakes",
     "vizier_magic::game::aftermath::tests::concurrent_aftermath_casts_exile_only_their_own_objects",
     "vizier_magic::game::aftermath::tests::departure_replacement_is_bound_to_each_stack_incarnation",
+    "vizier_magic::game::analysis::direct_step_actions::tests::direct_step_actions_fire_and_match_context_across_priority_floating_targets_payment",
     "vizier_magic::game::analysis::fixed_damage_profile::tests::simulation_fixed_damage_profile_admits_compiled_prodigal_without_name_dispatch",
     "vizier_magic::game::analysis::fixed_damage_profile::tests::simulation_fixed_damage_profile_rejects_different_damage_operand_and_extra_cost",
     "vizier_magic::game::analysis::fixed_damage_profile::tests::simulation_fixed_damage_profile_rejects_target_authority_and_tracking_changes",
@@ -8675,6 +8679,7 @@
     "vizier_magic::game::command::boundary_work::priority::tests::handoff_matches_checked_and_obeys_non_effect_deadlines",
     "vizier_magic::game::command::boundary_work::priority::tests::settled_land_phase_draw_and_turn_advance_match_checked",
     "vizier_magic::game::command::boundary_work::priority::tests::settled_mana_tap_matches_checked_and_falls_back",
+    "vizier_magic::game::command::boundary_work::priority::tests::settled_paths_with_suppressed_search_events_match_checked",
     "vizier_magic::game::command::boundary_work::trigger_program_tests::yielded_triggers_retain_the_selected_resolution_program",
     "vizier_magic::game::command::initial::consultation::count_tests::named_consultation_compatibility_replays_composed_consumers",
     "vizier_magic::game::command::initial::consultation::count_tests::named_consultation_count_composes_between_life_changes",
@@ -10630,6 +10635,7 @@
     "vizier_magic_state::state::event::room::tests::unlock_designations_reject_noop_relock_and_unrelated_changes",
     "vizier_magic_state::state::game_entity_store::payloads::tests::forks_copy_only_changed_chunks_and_preserve_the_parent",
     "vizier_magic_state::state::game_entity_store::payloads::tests::swap_removal_and_regrowth_match_a_dense_vector",
+    "vizier_magic_state::state::game_entity_store::payloads::tests::swap_remove_empties_payloads_and_allows_refill",
     "vizier_magic_state::state::hash_entity::tests::colors_and_stack_choices_have_frozen_canonical_vectors",
     "vizier_magic_state::state::hash_entity::tests::empty_mode_election_is_distinct_and_disallows_mixed_elections",
     "vizier_magic_state::state::hash_entity::tests::stored_mana_and_landwalk_facts_change_characteristic_hashes",
@@ -11470,7 +11476,7 @@
     "vizier_search::tests::step_mcts_accepts_game_owned_positions_and_distinct_action_types",
     "vizier_search::tests::widening_with_a_stable_action_prefix_matches_full_enumeration"
   ],
-  "selected_tests_sha256": "a1b11bde85bbd1370b432afc3e3dff92f8a2095e681378376cbd7c3fb5e6bd93",
+  "selected_tests_sha256": "4378fda2909e85777dbc343a05ac66f579ada2cee231ab2e0c8549d2b993d631",
   "separate_lanes": {
     "bot": [
       "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_feature_context_is_refused",
