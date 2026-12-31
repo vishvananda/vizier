@@ -599,15 +599,26 @@ mod tests {
         assert_eq!(live.header.state_hash_profile, MTG_STATE_HASH_PROFILE);
         assert_eq!(live.header.state_codec_version, MTG_STATE_CODEC_VERSION);
         assert_eq!(live.header.event_codec_version, MTG_EVENT_CODEC_VERSION);
-        // State 167, event 125 (delta RulesHistoryAppended), and profile 132
-        // (chunked Objects/Components/LastKnown and sub-sectioned per-region
-        // Instances Merkle trees).
+        // State 168, event 125, profile 133 includes the pending counter choice.
         let expected = Hash256([
-            253, 146, 26, 56, 174, 57, 102, 184, 23, 164, 137, 32, 128, 94, 86, 228, 119, 15, 94,
-            172, 52, 18, 183, 168, 110, 191, 81, 36, 232, 239, 121, 30,
+            236, 205, 102, 222, 47, 210, 101, 227, 7, 95, 199, 44, 90, 202, 34, 94, 70, 156, 170,
+            163, 170, 15, 178, 182, 65, 34, 153, 168, 165, 158, 42, 195,
         ]);
         assert_eq!(live.canonical_hash(), expected);
         assert_eq!(IncrementalStateHash::from_state(&live).root(), expected);
+
+        // The last profile keeps its original encoding but is no longer admitted.
+        let mut record = live.serialization_record();
+        record.header.state_codec_version = crate::state::CodecVersion(167);
+        record.header.event_codec_version = crate::state::CodecVersion(125);
+        record.header.state_hash_profile = 132;
+        let old = MagicState::from_serialization_record(record);
+        let frozen = Hash256([
+            253, 146, 26, 56, 174, 57, 102, 184, 23, 164, 137, 32, 128, 94, 86, 228, 119, 15, 94,
+            172, 52, 18, 183, 168, 110, 191, 81, 36, 232, 239, 121, 30,
+        ]);
+        assert_eq!(old.canonical_hash(), frozen);
+        assert!(old.validate().is_err());
     }
 
     #[test]
