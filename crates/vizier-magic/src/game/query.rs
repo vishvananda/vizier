@@ -72,7 +72,7 @@ mod teamwork;
 mod zone_card_characteristics;
 pub(super) use expansion::object_has_original_expansion;
 pub(super) use state_access::{
-    active_flow_id, active_game, active_permanents, location, objects_in, owner,
+    active_flow_id, active_game, active_permanents, location, objects_in, owner, owner_of_object,
     players_are_opponents,
 };
 pub(super) use target_helpers::permanent_characteristics_match;

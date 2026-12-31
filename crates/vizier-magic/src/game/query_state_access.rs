@@ -91,11 +91,10 @@ fn counts_as_permanent(object: &crate::state::ObjectState) -> bool {
     matches!(&object.role, crate::state::ObjectRole::Permanent(permanent) if !permanent.phased_out)
 }
 
-pub(in crate::game) fn owner(
+pub(in crate::game) fn owner_of_object(
     state: &crate::state::MagicState,
-    object: ObjectId,
+    object: &crate::state::ObjectState,
 ) -> Option<PlayerId> {
-    let object = state.objects().get(object)?;
     if let crate::state::ObjectRole::StackAbility(ability) = &object.role {
         return Some(ability.owner);
     }
@@ -117,6 +116,13 @@ pub(in crate::game) fn owner(
         Representation::Emblem { owner, .. } => Some(*owner),
         Representation::Ability { source, .. } => reference_owner(state, source),
     }
+}
+
+pub(in crate::game) fn owner(
+    state: &crate::state::MagicState,
+    object: ObjectId,
+) -> Option<PlayerId> {
+    owner_of_object(state, state.objects().get(object)?)
 }
 
 pub(in crate::game) fn reference_owner(

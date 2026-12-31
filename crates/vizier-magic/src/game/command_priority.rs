@@ -28,10 +28,14 @@ pub(super) enum SettledEventSink {
 
 impl SettledEventSink {
     #[inline]
-    pub(super) fn new(mode: ExecutionMode) -> Self {
+    pub(super) fn new(
+        mode: ExecutionMode,
+        journal: &crate::state::EventTransaction<'_>,
+    ) -> Self {
         if mode == ExecutionMode::Search
             && search_history::suppressing_search_events()
-            && !cfg!(feature = "search-journal-experiment")
+            && journal.is_disposable()
+            && !journal.hashes_events()
         {
             Self::Discard {
                 first_event: None,
@@ -533,7 +537,7 @@ impl MagicEngine {
         );
         let before_memo = journal.begin_settled();
         let mut combined_change = crate::state::MemoChange::Cursor;
-        let mut sink = SettledEventSink::new(self.execution_mode);
+        let mut sink = SettledEventSink::new(self.execution_mode, &journal);
         let mut cause = CauseRef::Command(meta.command_id);
         let mut parent = None;
         if let Err(err) = sink.stage(
@@ -733,7 +737,7 @@ impl MagicEngine {
         );
         let before_memo = journal.begin_settled();
         let mut combined_change = crate::state::MemoChange::Cursor;
-        let mut sink = SettledEventSink::new(self.execution_mode);
+        let mut sink = SettledEventSink::new(self.execution_mode, &journal);
         let mut cause = CauseRef::Command(meta.command_id);
         let mut parent = None;
         if let Err(err) = sink.stage(
@@ -1055,7 +1059,7 @@ impl MagicEngine {
         );
         let before_memo = journal.begin_settled();
         let mut combined_change = crate::state::MemoChange::Cursor;
-        let mut sink = SettledEventSink::new(self.execution_mode);
+        let mut sink = SettledEventSink::new(self.execution_mode, &journal);
         let mut cause = CauseRef::Command(meta.command_id);
         let mut parent = None;
         let empty_excess = crate::game::turn_history::Excess::new();
@@ -1338,7 +1342,7 @@ impl MagicEngine {
         );
         let before_memo = journal.begin_settled();
         let mut combined_change = crate::state::MemoChange::Cursor;
-        let mut sink = SettledEventSink::new(self.execution_mode);
+        let mut sink = SettledEventSink::new(self.execution_mode, &journal);
         let mut cause = CauseRef::Command(meta.command_id);
         let mut parent = None;
         for kind in mutations {
@@ -1464,7 +1468,7 @@ impl MagicEngine {
         );
         let before_memo = journal.begin_settled();
         let mut combined_change = crate::state::MemoChange::Cursor;
-        let mut sink = SettledEventSink::new(self.execution_mode);
+        let mut sink = SettledEventSink::new(self.execution_mode, &journal);
         let mut cause = CauseRef::Command(meta.command_id);
         let mut parent = None;
         let empty_excess = crate::game::turn_history::Excess::new();
@@ -1524,7 +1528,7 @@ impl MagicEngine {
         );
         let before_memo = journal.begin_settled();
         let mut combined_change = crate::state::MemoChange::Cursor;
-        let mut sink = SettledEventSink::new(self.execution_mode);
+        let mut sink = SettledEventSink::new(self.execution_mode, &journal);
         let mut cause = CauseRef::Command(meta.command_id);
         let mut parent = None;
         for kind in mutations {
@@ -1636,7 +1640,7 @@ impl MagicEngine {
         );
         let before_memo = journal.begin_settled();
         let mut combined_change = crate::state::MemoChange::Cursor;
-        let mut sink = SettledEventSink::new(self.execution_mode);
+        let mut sink = SettledEventSink::new(self.execution_mode, &journal);
         let mut cause = CauseRef::Command(meta.command_id);
         let mut parent = None;
         for kind in prefix {
@@ -1846,7 +1850,7 @@ impl MagicEngine {
         );
         let before_memo = journal.begin_settled();
         let mut combined_change = crate::state::MemoChange::Cursor;
-        let mut sink = SettledEventSink::new(self.execution_mode);
+        let mut sink = SettledEventSink::new(self.execution_mode, &journal);
         let mut cause = CauseRef::Command(meta.command_id);
         let mut parent = None;
 

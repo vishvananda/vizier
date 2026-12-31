@@ -735,7 +735,7 @@ impl MagicEngine {
         );
         let before_memo = journal.begin_settled();
         let mut combined_change = crate::state::MemoChange::Cursor;
-        let mut sink = SettledEventSink::new(self.execution_mode);
+        let mut sink = SettledEventSink::new(self.execution_mode, &journal);
         let mut observed_triggers = Vec::new();
         let mut cause = CauseRef::Command(meta.command_id);
         let mut parent = None;

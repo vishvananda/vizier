@@ -1068,8 +1068,7 @@ impl<'a> RulesQuery<'a> {
     }
 
     pub(in crate::game) fn owner(&self, object: ObjectId) -> Option<PlayerId> {
-        self.object(object)?;
-        super::owner(self.state, object)
+        super::owner_of_object(self.state, self.object(object)?)
     }
     /// An emblem's abilities and controller, its only characteristics
     /// (rule 114.3).

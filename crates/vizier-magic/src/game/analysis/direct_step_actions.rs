@@ -220,13 +220,26 @@ impl DirectHandleTable {
             let face = engine.pack.catalog().face(card.face.face)?;
             let (power, toughness) = match (&face.power, &face.toughness) {
                 (None, None) => (None, None),
-                (Some(NumberExpr::Constant(_)), Some(NumberExpr::Constant(_))) => {
-                    let (p, t) = direct_creature_pt(engine, obj, anthems, pt_effects)?;
-                    (Some(p), Some(t))
+                (Some(NumberExpr::Constant(p)), Some(NumberExpr::Constant(t))) => {
+                    let mut power = *p;
+                    let mut toughness = *t;
+                    for anthem in anthems {
+                        if anthem.matches(obj, perm.base_controller, &face.type_line, face.colors) {
+                            power = power.checked_add(anthem.dp)?;
+                            toughness = toughness.checked_add(anthem.dt)?;
+                        }
+                    }
+                    for eff in pt_effects {
+                        if eff.target == obj {
+                            power = power.checked_add(eff.dp)?;
+                            toughness = toughness.checked_add(eff.dt)?;
+                        }
+                    }
+                    (Some(power), Some(toughness))
                 }
                 _ => return None,
             };
-            let owner = engine.owner(obj)?;
+            let owner = crate::game::query::owner_of_object(&engine.state, st)?;
             let tapped = perm.tapped || staged_taps.iter().any(|act| act.source == obj);
             cards.push((
                 BindingFacts {
@@ -294,7 +307,7 @@ impl DirectHandleTable {
                 else {
                     return None;
                 };
-                let owner = engine.owner(obj)?;
+                let owner = crate::game::query::owner_of_object(&engine.state, st)?;
                 cards.push((
                     BindingFacts {
                         location: BindingLocation::Zone(region.kind, region_owner),
@@ -321,7 +334,11 @@ impl DirectHandleTable {
                         return None;
                     }
                     let def = card.card_definition()?;
-                    (def, engine.owner(obj)?, spell.controller)
+                    (
+                        def,
+                        crate::game::query::owner_of_object(&engine.state, st)?,
+                        spell.controller,
+                    )
                 }
                 ObjectRole::StackAbility(ability) => {
                     let src_def = match ability.source {
