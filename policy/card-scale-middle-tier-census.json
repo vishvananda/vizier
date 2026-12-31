@@ -759,7 +759,7 @@
       "oracle_id": "4f60c0f4-b3c3-503c-9777-437d4fc5a000"
     }
   ],
-  "card_count": 30729,
+  "card_count": 30734,
   "cards": [
     {
       "ability_ast": [
@@ -143978,6 +143978,18 @@
     },
     {
       "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [
+        "RemoveAllCountersFromObject",
+        "TransferCounters"
+      ],
+      "effect_spec": [],
+      "name": "Nexus Mentality",
+      "oracle_id": "6bdbe36f-b46d-4746-baf2-04f0977bb532"
+    },
+    {
+      "ability_ast": [
         "ActivatedEffects",
         "TriggeredEffects"
       ],
@@ -187763,6 +187775,17 @@
     },
     {
       "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "ObjectSelection"
+      ],
+      "effect_spec": [],
+      "name": "Garnet, Princess of Alexandria",
+      "oracle_id": "8c709873-84b5-46c2-bb29-85b041a6df88"
+    },
+    {
+      "ability_ast": [
         "SpellEffects"
       ],
       "action_kind": [
@@ -189898,6 +189921,19 @@
       ],
       "name": "Party Dude",
       "oracle_id": "8df7a58c-053f-4ead-a778-2747718e5f10"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "AddResource",
+        "ObjectSelection"
+      ],
+      "effect_spec": [],
+      "name": "Chandra, Legacy of Fire",
+      "oracle_id": "8dfa789d-ae1c-4f18-a55c-f49a363a5e33"
     },
     {
       "ability_ast": [
@@ -275823,6 +275859,18 @@
     },
     {
       "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [
+        "AttachObjects",
+        "ObjectSelection"
+      ],
+      "effect_spec": [],
+      "name": "Reckless Crew",
+      "oracle_id": "ced584a8-7548-4b4e-8ccf-04b66d255539"
+    },
+    {
+      "ability_ast": [
         "TriggeredEffects"
       ],
       "action_kind": [
@@ -276222,6 +276270,20 @@
       "effect_spec": [],
       "name": "Conscripted Infantry",
       "oracle_id": "cf0f3aee-78b6-4a98-8e09-8861b73c2e74"
+    },
+    {
+      "ability_ast": [
+        "SpellEffects",
+        "StaticEffects"
+      ],
+      "action_kind": [
+        "AttachObjects",
+        "CreateContinuousEffect",
+        "ObjectSelection"
+      ],
+      "effect_spec": [],
+      "name": "Goldwardens' Gambit",
+      "oracle_id": "cf113674-f809-4b97-9e8d-e22385446ddb"
     },
     {
       "ability_ast": [
@@ -343012,6 +343074,6 @@
       "oracle_id": "ffff90c3-63c4-4dee-a21d-6b2b113f4f80"
     }
   ],
-  "input_fingerprint": "27cf786f2ea4c5fc020cb18a5c44a7bb6dcb180f697a6f81d19d8ac09277f69e",
+  "input_fingerprint": "5753302d0d8c09759fd44fc0088f9793120320f7a25bb31d1325212473a9e94e",
   "schema_version": 2
 }
