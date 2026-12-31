@@ -18,7 +18,7 @@ const FOREST: &str = "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6";
 enum Combat {
     Attacking,
     Blocking,
-    DiesInCombat,
+    AttackerDies,
 }
 
 impl Combat {
@@ -52,7 +52,7 @@ fn fixture(combat: Combat) -> MagicEngine {
     match combat {
         Combat::Attacking => {}
         Combat::Blocking => add(A, MEMNITE, ZoneKind::Battlefield),
-        Combat::DiesInCombat => add(B, BEARS, ZoneKind::Battlefield),
+        Combat::AttackerDies => add(B, BEARS, ZoneKind::Battlefield),
     }
     for player in [A, B] {
         for _ in 0..3 {
@@ -71,7 +71,7 @@ fn fixture(combat: Combat) -> MagicEngine {
     .unwrap()
 }
 
-fn committed(outcome: MagicOutcome) {
+fn committed(outcome: &MagicOutcome) {
     assert!(matches!(outcome, MagicOutcome::Committed(_)), "{outcome:?}");
 }
 
@@ -82,13 +82,13 @@ fn declaration(game: &mut MagicEngine, id: &mut u64, step: StepKind) {
             assert_eq!(context.flow().turn.step, Some(step));
             return;
         }
-        committed(pass(game, id));
+        committed(&pass(game, id));
     }
     panic!("missing combat declaration");
 }
 
 fn check_source(game: &MagicEngine, combat: Combat, controller: PlayerId) {
-    if combat == Combat::DiesInCombat {
+    if combat == Combat::AttackerDies {
         object_in(game, Some(A), ZoneKind::Graveyard, EFREET);
     } else {
         let creature = game
@@ -124,11 +124,11 @@ fn declare(game: &mut MagicEngine, id: &mut u64, combat: Combat) {
         attacker_defenders: Vec::new(),
         bands: Vec::new(),
     };
-    committed(issued(game, id, A, &attack));
+    committed(&issued(game, id, A, &attack));
     declaration(game, id, StepKind::DeclareBlockers);
     let blocks = match combat {
         Combat::Attacking => Vec::new(),
-        Combat::Blocking | Combat::DiesInCombat => {
+        Combat::Blocking | Combat::AttackerDies => {
             let blocker = permanent(
                 game,
                 if combat == Combat::Blocking {
@@ -140,7 +140,7 @@ fn declare(game: &mut MagicEngine, id: &mut u64, combat: Combat) {
             vec![BlockAssignment { blocker, attacker }]
         }
     };
-    committed(issued(
+    committed(&issued(
         game,
         id,
         B,
@@ -154,7 +154,7 @@ fn declare(game: &mut MagicEngine, id: &mut u64, combat: Combat) {
             check_source(game, combat, combat.caller());
             return;
         }
-        committed(pass(game, id));
+        committed(&pass(game, id));
     }
     panic!("missing damage step");
 }
@@ -198,13 +198,13 @@ fn branches(game: &MagicEngine, combat: Combat) {
             "{outcome:?}"
         );
         let recorded = flips(&branch);
-        let [(player, called, result)] = recorded.as_slice() else {
+        let [(player, prediction, result)] = recorded.as_slice() else {
             panic!("the call must commit one flip");
         };
-        assert_eq!((*player, *called), (caller, heads));
+        assert_eq!((*player, *prediction), (caller, heads));
         assert_eq!(*landed.get_or_insert(*result), *result);
         let controller = if heads == *result {
-            committed(outcome);
+            committed(&outcome);
             caller
         } else {
             let pending = branch
@@ -213,7 +213,11 @@ fn branches(game: &MagicEngine, combat: Combat) {
             assert_eq!(pending.candidates, [DecisionValue::Player(opponent)]);
             check_source(&branch, combat, caller);
             branch = choice_root(&branch, combat, "opponent");
-            committed(answer(&mut branch, caller, DecisionValue::Player(opponent)));
+            committed(&answer(
+                &mut branch,
+                caller,
+                DecisionValue::Player(opponent),
+            ));
             opponent
         };
         assert!(branch.open_decision().is_none());
@@ -221,8 +225,8 @@ fn branches(game: &MagicEngine, combat: Combat) {
         for viewer in [A, B] {
             let mut after = root(&branch, viewer).expect("resolved control");
             let mut id = 500;
-            committed(pass(&mut after, &mut id));
-            committed(pass(&mut after, &mut id));
+            committed(&pass(&mut after, &mut id));
+            committed(&pass(&mut after, &mut id));
             check_source(&after, combat, controller);
         }
     }
@@ -275,5 +279,5 @@ fn blocker_calls_and_selects_attacking_player_only_on_loss() {
 
 #[test]
 fn departed_attacker_still_flips_without_transferring_the_card() {
-    exercise(Combat::DiesInCombat);
+    exercise(Combat::AttackerDies);
 }
