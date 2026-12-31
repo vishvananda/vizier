@@ -551,6 +551,39 @@ impl MagicEngine {
             }
             return Some(AppliedStaticCostModifiers::default());
         }
+        if sources.is_empty()
+            && let InFlightSubject::ActivatedAbility(activation) = subject
+            && choices.ordered_objects.is_empty()
+            && self.rules_query().has_static_free_battlefield()
+            && let Some((face, _)) = self.rules_query().plain_static_free_face(activation.source)
+            && self
+                .pack
+                .face_spell_info(face.id)
+                .is_some_and(|info| info.has_distinct_printed_ordinals)
+            && let Some(ability) =
+                self.effective_activated_ability_definition(activation.source, activation.ability_ordinal)
+            && ability.activation.as_ref().is_some_and(|def| {
+                def.cost_adjustment.is_none()
+                    && def.tracking != vizier_content_magic::ActivationTracking::PowerUp
+            })
+            && ability.target_count_cost_increase.is_none()
+        {
+            if crate::state::verifying_memos() {
+                assert_eq!(
+                    self.apply_static_cost_modifiers_slow(
+                        subject,
+                        choices,
+                        &mut requirements.clone(),
+                        sources,
+                        caster,
+                        target_choices,
+                    ),
+                    Some(AppliedStaticCostModifiers::default()),
+                    "a plain static-free activated ability keeps its printed cost",
+                );
+            }
+            return Some(AppliedStaticCostModifiers::default());
+        }
         self.apply_static_cost_modifiers_slow(
             subject,
             choices,

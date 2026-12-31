@@ -82,9 +82,8 @@ impl MagicEngine {
         plan: BoundaryPlan,
         priority_holder: Option<PlayerId>,
     ) -> MagicOutcome {
-        if let Some(holder) = priority_holder
-            && let Some(outcome) =
-                self.try_commit_settled_boundary_plan(meta, &source, &plan, holder)
+        if let Some(outcome) =
+            self.try_commit_settled_boundary_plan(meta, &source, &plan, priority_holder)
         {
             return outcome;
         }

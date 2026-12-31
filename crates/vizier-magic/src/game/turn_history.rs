@@ -497,9 +497,21 @@ fn permanent_type_bits(query: RulesQuery<'_>, object: &ObjectReference) -> u8 {
         bits
     };
     match object {
-        ObjectReference::Live(id) => query
-            .current_characteristics_shared(*id)
-            .map_or(0, |current| bits_of(&current.type_line.card_types)),
+        ObjectReference::Live(id) => {
+            if let Some((face, _)) = query.plain_static_free_face(*id) {
+                let fast = bits_of(&face.type_line.card_types);
+                if crate::state::verifying_memos() {
+                    let slow = query
+                        .current_characteristics_shared(*id)
+                        .map_or(0, |current| bits_of(&current.type_line.card_types));
+                    assert_eq!(fast, slow, "fast static-free permanent_type_bits disagreed");
+                }
+                return fast;
+            }
+            query
+                .current_characteristics_shared(*id)
+                .map_or(0, |current| bits_of(&current.type_line.card_types))
+        }
         ObjectReference::LastKnown(id) => query.last_known(*id).map_or(0, |known| {
             bits_of(&known.characteristics.type_line.card_types)
         }),

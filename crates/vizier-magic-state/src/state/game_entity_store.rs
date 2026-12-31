@@ -11,7 +11,7 @@ use super::GameInstanceId;
 mod payloads;
 use payloads::Payloads;
 
-const RECENT_CHANGES: usize = 8;
+const RECENT_CHANGES: usize = 32;
 
 #[path = "game_entity_directory.rs"]
 mod directory;

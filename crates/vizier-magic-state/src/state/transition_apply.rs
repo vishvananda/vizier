@@ -803,6 +803,43 @@ pub(in crate::state) fn successor_matches(transition: &ZoneTransition) -> bool {
     if transition.successors.is_empty() {
         return true;
     }
+    if let [successor] = transition.successors.as_slice() {
+        if successor.object.provenance.prior_object != Some(transition.old_object)
+            || successor.object.provenance.lineage
+                != transition.last_known.object.provenance.lineage
+            || successor.object.location != successor.to.location
+        {
+            return false;
+        }
+        let expected_slice: &[super::super::CardComponentId] =
+            match &transition.last_known.object.representation {
+                Representation::CardLike(card) => match &card.substrate {
+                    CardSubstrate::Components { components, .. } => components.as_slice(),
+                    CardSubstrate::Token { .. }
+                    | CardSubstrate::Virtual { .. }
+                    | CardSubstrate::Opaque { .. } => &[],
+                },
+                Representation::Ability { .. }
+                | Representation::InherentAbility(_)
+                | Representation::Emblem { .. } => &[],
+            };
+        let actual_slice: &[super::super::CardComponentId] = match &successor.object.representation
+        {
+            Representation::CardLike(card) => match &card.substrate {
+                CardSubstrate::Components { components, .. } => components.as_slice(),
+                CardSubstrate::Token { .. }
+                | CardSubstrate::Virtual { .. }
+                | CardSubstrate::Opaque { .. } => &[],
+            },
+            Representation::Ability { .. }
+            | Representation::InherentAbility(_)
+            | Representation::Emblem { .. } => &[],
+        };
+        if expected_slice.len() <= 1 && actual_slice.len() <= 1 {
+            return successor.component_lineage.as_slice() == actual_slice
+                && actual_slice == expected_slice;
+        }
+    }
     let expected = component_lineage(&transition.last_known.object)
         .into_iter()
         .collect::<BTreeSet<_>>();

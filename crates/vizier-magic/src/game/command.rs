@@ -1006,7 +1006,7 @@ impl MagicEngine {
                 ..BoundaryPlan::default()
             };
             if let Some(outcome) =
-                self.try_commit_settled_boundary_plan(meta, &source, &plan, priority_holder)
+                self.try_commit_settled_boundary_plan(meta, &source, &plan, Some(priority_holder))
             {
                 return outcome;
             }

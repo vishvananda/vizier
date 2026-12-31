@@ -141,6 +141,15 @@ impl MagicEngine {
             });
         }
         let _fences = UnhashedFences::enter();
+        if let Some(outcome) = self.try_commit_fast_plain_hand_cast(
+            meta,
+            object,
+            info,
+            choices.clone(),
+            sources,
+        ) {
+            return Some(outcome);
+        }
         Some(self.finish_cast_with_payment(
             meta,
             subject,
@@ -149,6 +158,276 @@ impl MagicEngine {
             super::phyrexian_payment::LifePayment::ManaFirst,
             None,
         ))
+    }
+
+    /// Direct fast cast builder for plain fixed-cost hand spells paid purely
+    /// with untapped `SimpleTapMana` permanents on a settled static-free board.
+    /// Bypasses `finish_cast_with_payment`'s multi-helper planning pipeline and
+    /// commits directly through `try_commit_settled_boundary_plan`.
+    fn try_commit_fast_plain_hand_cast(
+        &mut self,
+        meta: MagicCommandMeta,
+        object: ObjectId,
+        info: crate::cardpack::runtime_index::FaceSpellInfo,
+        mut choices: StackChoices,
+        sources: &[ManaAbilityActivation],
+    ) -> Option<MagicOutcome> {
+        use crate::state::{
+            CardSubstrate, ComponentArrangement, LockedCost, MagicCost as _, MagicEventKind,
+            ObjectReference, ObjectRole, RegionPlacement, RulesSource, SpellState,
+            ZoneChangeRequest, ZoneKind,
+        };
+        if sources.is_empty()
+            || info.is_split
+            || info.has_adventure
+            || info.has_bestow
+            || info.has_self_cost_modifier
+            || info.has_affinity_or_undaunted
+            || info.has_counted_additional_cost
+            || !self
+                .objects_in(self.location(ZoneKind::Command, None))
+                .is_empty()
+        {
+            return None;
+        }
+        let stack_all_plain = self.stack_objects().iter().all(|&obj| {
+            self.state.objects().get(obj).is_some_and(|st| {
+                matches!(
+                    st.role,
+                    ObjectRole::StackAbility(_) | ObjectRole::InherentAbility(_)
+                ) || st.representation.card_like().is_some_and(|card| {
+                    card.copy.is_none()
+                        && card.face.face_down.is_none()
+                        && self
+                            .pack
+                            .face_spell_info(card.face.face)
+                            .is_some_and(|i| i.is_plain_hand_spell)
+                })
+            })
+        });
+        if !stack_all_plain {
+            return None;
+        }
+        let card_obj = self.state.objects().get(object)?;
+        let old_location = card_obj.location;
+        if old_location != self.location(ZoneKind::Hand, Some(meta.player))
+            || !card_obj.counters.is_empty()
+            || !card_obj.designations.is_empty()
+        {
+            return None;
+        }
+        let card_like = card_obj.representation.card_like()?;
+        if card_like.copy.is_some()
+            || card_like.face.face_down.is_some()
+            || card_like.face.cast_method.is_some()
+        {
+            return None;
+        }
+        let CardSubstrate::Components {
+            definition,
+            arrangement: ComponentArrangement::Single { .. },
+            ..
+        } = &card_like.substrate
+        else {
+            return None;
+        };
+        if *definition != info.card
+            || self.pack.default_face(*definition).map(|f| f.id) != Some(card_like.face.face)
+        {
+            return None;
+        }
+        let face = self.pack.catalog().face(card_like.face.face)?;
+        if let Some(spell_ab_id) = info.spell_ability {
+            let spell_ab = self.pack.catalog().ability(spell_ab_id)?;
+            if !spell_ab.additional_costs.is_empty()
+                || spell_ab.target_count_cost_increase.is_some()
+            {
+                return None;
+            }
+        }
+        if face.abilities.iter().any(|id| {
+            self.pack
+                .catalog()
+                .ability(*id)
+                .is_none_or(|ab| self.pack.ability_held_condition(ab).is_some())
+        }) {
+            return None;
+        }
+        let options = self
+            .pack
+            .locked_card_cost_payment_options(*definition, &choices.variables)?;
+        let [option] = options.as_slice() else {
+            return None;
+        };
+        if option.life != 0 || option.phyrexian != 0 || option.requirements.is_empty() {
+            return None;
+        }
+        let requirements = option.requirements.clone();
+        let (mut mutations, payable) = self.plan_fast_simple_tap_mana(meta.player, sources)?;
+        let subject = InFlightSubject::Cast(object);
+        let spend_kind = self.mana_spend_kind_as_elected(subject, &choices);
+        let payment = super::mana::spend_mana_with_assignments(
+            &payable,
+            &requirements,
+            &spend_kind,
+            &super::mana::ManaSpendPermissions::default(),
+            self.unlimited_mana_for(meta.player),
+            &[],
+        )?;
+        let spell_program = self.spell_program_for_cast_subject(subject, &choices);
+        choices.set_main_phase_caster(super::addendum::capture(self, meta.player, spell_program));
+        choices.cast_outside_sorcery_timing =
+            super::flash_cleanup::capture(self, card_like.face.face, meta.player);
+        let locked_cost = LockedCost::spell(requirements, 0);
+        let next_event = self.state.next_event;
+        let spell = SpellState {
+            controller: meta.player,
+            cast_from: old_location,
+            cast_via: crate::state::CastMethod::Normal,
+            program: spell_program,
+            choices: choices.clone(),
+            cost: locked_cost,
+            payment: payment.record,
+            cast_event: next_event,
+        };
+        let game = self.state.active_game_id();
+        let spell_request = ZoneChangeRequest::move_to(
+            object,
+            game,
+            self.location(ZoneKind::Stack, None),
+            RegionPlacement::Top,
+            ObjectRole::Spell(Box::new(spell)),
+        )
+        .with_face_down(None)
+        .with_completed_cast();
+        mutations.push(MagicEventKind::ManaChanged {
+            game,
+            player: meta.player,
+            before: Vec::new(),
+            after: payment.remaining,
+        });
+        let plan = super::command::BoundaryPlan {
+            before: mutations,
+            zone_change_batches: vec![vec![spell_request]],
+            after: vec![self.reset_priority_mutation(meta.player)],
+            ..super::command::BoundaryPlan::default()
+        };
+        let mut reference_engine = crate::state::verifying_memos().then(|| self.clone());
+        let outcome = self.try_commit_settled_boundary_plan(
+            meta,
+            &RulesSource::Object(ObjectReference::Live(object)),
+            &plan,
+            None,
+        )?;
+        if let Some(ref mut expected) = reference_engine {
+            let _ = expected.finish_cast_with_payment(
+                meta,
+                subject,
+                &choices,
+                sources,
+                super::phyrexian_payment::LifePayment::ManaFirst,
+                None,
+            );
+            assert_eq!(
+                self.state.canonical_hash(),
+                expected.state.canonical_hash(),
+                "fast plain hand cast disagreed with finish_cast_with_payment"
+            );
+        }
+        Some(outcome)
+    }
+
+    fn plan_fast_simple_tap_mana(
+        &self,
+        player: vizier_core::PlayerId,
+        sources: &[ManaAbilityActivation],
+    ) -> Option<(Vec<crate::state::MagicEventKind>, Vec<crate::state::ManaUnit>)> {
+        use crate::state::{
+            CardSubstrate, ComponentArrangement, MagicEventKind, ManaExpiry, ManaUnit,
+            ObjectReference, ObjectRole, ZoneKind,
+        };
+        let battlefield = self.location(ZoneKind::Battlefield, None);
+        let ts = self.state.next_timestamp;
+        let next_event = self.state.next_event;
+        let marks_producers = self.pack.marks_mana_producers();
+        let query = self.rules_query();
+        let mut mutations = Vec::with_capacity(sources.len() + 1);
+        let mut payable = Vec::with_capacity(sources.len());
+        for (idx, act) in sources.iter().enumerate() {
+            if act.mana_kind.is_some()
+                || act.sacrifice.is_some()
+                || act.counters_removed.is_some()
+                || sources[..idx].iter().any(|prev| prev.source == act.source)
+            {
+                return None;
+            }
+            let st = self.state.objects().get(act.source)?;
+            if st.location != battlefield
+                || !st.counters.is_empty()
+                || st
+                    .designations
+                    .iter()
+                    .any(|d| !self.characteristic_rules.history_only(d.kind))
+            {
+                return None;
+            }
+            let ObjectRole::Permanent(before_perm) = &st.role else {
+                return None;
+            };
+            if before_perm.phased_out
+                || before_perm.tapped
+                || before_perm.base_controller != player
+            {
+                return None;
+            }
+            let src_card = st.representation.card_like()?;
+            if src_card.copy.is_some() || src_card.face.face_down.is_some() {
+                return None;
+            }
+            let CardSubstrate::Components {
+                arrangement: ComponentArrangement::Single { .. },
+                ..
+            } = &src_card.substrate
+            else {
+                return None;
+            };
+            let tap = self.pack.face_spell_info(src_card.face.face)?.simple_tap_mana?;
+            if tap.ordinal != act.ability_ordinal
+                || tap.amount != 1
+                || (tap.is_creature
+                    && !query.continuously_controlled_since_controllers_turn(act.source, player))
+            {
+                return None;
+            }
+            let restrictions = if marks_producers {
+                super::mana_unit_restrictions::simple_producer_restrictions(
+                    tap.is_basic_land,
+                    tap.is_creature,
+                )?
+            } else {
+                Vec::new()
+            };
+            let mut after_perm = before_perm.clone();
+            after_perm.set_tapped(true, ts);
+            mutations.push(MagicEventKind::PermanentChanged {
+                object: act.source,
+                before: before_perm.clone(),
+                after: after_perm,
+                tapped_by: Some(player),
+            });
+            payable.push(ManaUnit {
+                kind: tap.kind,
+                amount: crate::state::GameInt::new(1),
+                source: ObjectReference::Live(act.source),
+                produced_by: next_event,
+                restrictions,
+                cast_only: None,
+                riders: Vec::new(),
+                snow: tap.is_snow,
+                expires: ManaExpiry::Step,
+            });
+        }
+        Some((mutations, payable))
     }
 
     /// Executes a simple battlefield activated ability together with its

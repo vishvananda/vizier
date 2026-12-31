@@ -250,6 +250,7 @@ fn is_pure_pt_or_plain_activated_ability(
     if ability.kind == AbilityKind::Activated
         && ability.programs.continuous.is_empty()
         && ability.static_contributions.is_empty()
+        && ability.trigger_rule.is_none()
     {
         return true;
     }
@@ -258,6 +259,7 @@ fn is_pure_pt_or_plain_activated_ability(
         && ability.programs.continuous.is_empty()
         && ability.programs.replacement.is_none()
         && ability.static_contributions.is_empty()
+        && ability.trigger_rule.is_none()
     {
         return true;
     }

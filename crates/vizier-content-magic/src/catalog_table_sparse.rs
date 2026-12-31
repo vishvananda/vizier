@@ -1,6 +1,52 @@
 //! Compact resident rows keyed by their unchanged release-wide indices.
 use super::{Arc, CatalogTable};
 
+/// Compact O(len) open-addressed index-to-position map for sparse tables.
+/// Never allocated proportional to the maximum ID.
+#[derive(Clone)]
+pub(super) struct SparseIndexMap {
+    mask: usize,
+    /// `(key, position + 1)` with `0` marking an empty slot (`position` is
+    /// always `< usize::MAX`, so `position + 1` is non-zero).
+    slots: Box<[(usize, usize)]>,
+}
+
+impl SparseIndexMap {
+    pub(super) fn build(indices: &[usize]) -> Self {
+        let cap = (indices.len().saturating_mul(2).max(4)).next_power_of_two();
+        let mask = cap - 1;
+        let mut slots = vec![(0_usize, 0_usize); cap].into_boxed_slice();
+        for (pos, &key) in indices.iter().enumerate() {
+            let mut slot = Self::hash(key) & mask;
+            while slots[slot].1 != 0 {
+                slot = (slot + 1) & mask;
+            }
+            slots[slot] = (key, pos + 1);
+        }
+        Self { mask, slots }
+    }
+
+    #[inline]
+    const fn hash(key: usize) -> usize {
+        key.wrapping_mul(0x9e37_79b9_7f4a_7c15_u64 as usize) >> 16
+    }
+
+    #[inline]
+    pub(super) fn get(&self, key: usize) -> Option<usize> {
+        let mut slot = Self::hash(key) & self.mask;
+        loop {
+            let (k, v) = self.slots[slot];
+            if v == 0 {
+                return None;
+            }
+            if k == key {
+                return Some(v - 1);
+            }
+            slot = (slot + 1) & self.mask;
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CatalogTableError {
     NonCanonicalIndices,

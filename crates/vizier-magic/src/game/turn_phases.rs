@@ -499,16 +499,7 @@ impl MagicEngine {
         let leaves_combat = before_turn.phase == PhaseKind::Combat;
         let transition = self.push_turn_transition(&mut mutations, before_turn, after_turn);
         if leaves_combat {
-            if settled_phase {
-                mutations.push(MagicEventKind::CombatChanged {
-                    game: self.state.active_game_id(),
-                    flow: self.active_flow_id(),
-                    before: self.active_flow().combat.clone().map(Box::new),
-                    after: None,
-                });
-            } else {
-                self.leave_combat(&transition, &mut mutations);
-            }
+            self.leave_combat(&transition, &mut mutations);
         } else if !settled_phase && matches!(next, PhaseKind::Ending | PhaseKind::Beginning) {
             // "Until your next end step" or upkeep ends as that step begins.
             self.append_duration_expirations(&self.state, &transition, &mut mutations);

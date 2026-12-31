@@ -2020,36 +2020,43 @@ impl DefinitionCatalog {
             && self.printings.is_dense()
     }
 
+    #[inline]
     #[must_use]
     pub fn card(&self, id: CardDefId) -> Option<&CardDefinition> {
         self.cards.get(usize::try_from(id.index()).ok()?)
     }
 
+    #[inline]
     #[must_use]
     pub fn face(&self, id: FaceDefId) -> Option<&FaceDefinition> {
         self.faces.get(usize::try_from(id.index()).ok()?)
     }
 
+    #[inline]
     #[must_use]
     pub fn ability(&self, id: AbilityDefId) -> Option<&AbilityDefinition> {
         self.abilities.get(usize::try_from(id.index()).ok()?)
     }
 
+    #[inline]
     #[must_use]
     pub fn token(&self, id: TokenDefId) -> Option<&TokenDefinition> {
         self.tokens.get(usize::try_from(id.index()).ok()?)
     }
 
+    #[inline]
     #[must_use]
     pub fn cost(&self, id: CostExprId) -> Option<&ManaCostExpr> {
         self.costs.get(usize::try_from(id.index()).ok()?)
     }
 
+    #[inline]
     #[must_use]
     pub fn program(&self, id: ProgramId) -> Option<&Program> {
         self.programs.get(usize::try_from(id.index()).ok()?)
     }
 
+    #[inline]
     #[must_use]
     pub fn component(&self, id: ComponentDefId) -> Option<&ComponentDefinition> {
         self.components.get(usize::try_from(id.index()).ok()?)

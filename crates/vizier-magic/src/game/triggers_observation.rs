@@ -222,25 +222,44 @@ pub(super) fn trigger_sources(
         .optional_location(ZoneKind::Battlefield, None)
         .ok_or(EngineFault::ZoneTriggerRegion)?;
     let mut sources = Vec::new();
+    let static_free = query.has_static_free_battlefield();
     for object in query.battlefield_ability_sources(battlefield) {
         let Some(object_state) = query.object(*object) else {
             continue;
         };
-        if matches!(&object_state.role, ObjectRole::Permanent(permanent) if permanent.phased_out) {
+        let ObjectRole::Permanent(permanent) = &object_state.role else {
+            continue;
+        };
+        if permanent.phased_out {
             continue;
         }
-        let current = query
-            .current_characteristics_shared(*object)
-            .map_err(|_| EngineFault::Characteristics)?;
-        let abilities = source_abilities(
-            query,
-            &current.abilities,
-            &[
-                TriggerEventKind::ZoneChange,
-                TriggerEventKind::SpellCast,
-                TriggerEventKind::SpellCopied,
-            ],
-        );
+        let (controller, abilities) =
+            if static_free && let Some((face, _)) = query.plain_static_free_face(*object) {
+                let abilities = source_abilities(
+                    query,
+                    &face.abilities,
+                    &[
+                        TriggerEventKind::ZoneChange,
+                        TriggerEventKind::SpellCast,
+                        TriggerEventKind::SpellCopied,
+                    ],
+                );
+                (Some(permanent.base_controller), abilities)
+            } else {
+                let current = query
+                    .current_characteristics_shared(*object)
+                    .map_err(|_| EngineFault::Characteristics)?;
+                let abilities = source_abilities(
+                    query,
+                    &current.abilities,
+                    &[
+                        TriggerEventKind::ZoneChange,
+                        TriggerEventKind::SpellCast,
+                        TriggerEventKind::SpellCopied,
+                    ],
+                );
+                (current.controller, abilities)
+            };
         if abilities.is_empty() {
             continue;
         }
@@ -249,7 +268,7 @@ pub(super) fn trigger_sources(
             reference: ObjectReference::Live(*object),
             old_object: *object,
             abilities,
-            controller: current.controller.ok_or(EngineFault::CreatureOwner)?,
+            controller: controller.ok_or(EngineFault::CreatureOwner)?,
             last_known: false,
             stack_source: false,
         });

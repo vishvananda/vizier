@@ -572,11 +572,33 @@ impl MagicEngine {
         allow_same_turn_history_player_designations: bool,
         allow_until_end_of_combat: bool,
     ) -> bool {
-        let duration_ok = |duration: &crate::state::Duration| {
+        self.settled_single_game_with_combat_flags(
+            forbidden_triggers,
+            allow_same_turn_history_player_designations,
+            allow_until_end_of_combat,
+            allow_until_end_of_combat,
+        )
+    }
+
+    fn settled_single_game_with_combat_flags(
+        &self,
+        forbidden_triggers: u32,
+        allow_same_turn_history_player_designations: bool,
+        allow_combat_effects: bool,
+        allow_combat_player_designations: bool,
+    ) -> bool {
+        let effect_duration_ok = |duration: &crate::state::Duration| {
             matches!(
                 duration,
                 crate::state::Duration::Permanent | crate::state::Duration::UntilEndOfTurn(_)
-            ) || (allow_until_end_of_combat
+            ) || (allow_combat_effects
+                && matches!(duration, crate::state::Duration::UntilEndOfCombat(_)))
+        };
+        let player_duration_ok = |duration: &crate::state::Duration| {
+            matches!(
+                duration,
+                crate::state::Duration::Permanent | crate::state::Duration::UntilEndOfTurn(_)
+            ) || (allow_combat_player_designations
                 && matches!(duration, crate::state::Duration::UntilEndOfCombat(_)))
         };
         let effects_ok = if allow_same_turn_history_player_designations {
@@ -585,7 +607,7 @@ impl MagicEngine {
                     .state
                     .effects()
                     .iter()
-                    .all(|(_, effect)| duration_ok(&effect.duration))
+                    .all(|(_, effect)| effect_duration_ok(&effect.duration))
         } else {
             self.state.effects().is_empty()
         };
@@ -608,7 +630,8 @@ impl MagicEngine {
             && self.state.active_instance().players.values().all(|player| {
                 let designations_ok = if allow_same_turn_history_player_designations {
                     player.designations.iter().all(|d| {
-                        self.characteristic_rules.history_only(d.kind) && duration_ok(&d.duration)
+                        self.characteristic_rules.history_only(d.kind)
+                            && player_duration_ok(&d.duration)
                     })
                 } else {
                     player.designations.is_empty()
@@ -790,9 +813,9 @@ impl MagicEngine {
         let forbidden = battlefield_trigger_bits::STEP_OR_PHASE
             | battlefield_trigger_bits::STATE_TRIGGER
             | battlefield_trigger_bits::OTHER;
-        let allow_combat_duration =
+        let allow_combat_effects =
             self.active_flow().turn.step != Some(crate::state::StepKind::EndOfCombat);
-        self.settled_single_game_with_triggers(forbidden, true, allow_combat_duration)
+        self.settled_single_game_with_combat_flags(forbidden, true, allow_combat_effects, true)
             && !self.has_live_non_battlefield_step_triggers()
             && !crate::game::turn::in_opening_setup(&self.state)
     }
@@ -1460,15 +1483,30 @@ impl MagicEngine {
                     *enters_battlefield = true;
                     return false;
                 }
+                let dest_kind = self
+                    .active_game()
+                    .regions
+                    .get(location.region)
+                    .map(|r| r.kind);
+                if matches!(
+                    dest_kind,
+                    None | Some(crate::state::ZoneKind::Hand | crate::state::ZoneKind::Library)
+                ) {
+                    return false;
+                }
                 true
             }
-            ZoneDestination::Retire => false,
+            ZoneDestination::Retire => {
+                obj.location == self.location(crate::state::ZoneKind::Stack, None)
+                    && matches!(obj.role, ObjectRole::StackAbility(_))
+            }
         }
     }
 
     fn plan_settled_boundary_sba(
         &self,
         plan: &crate::game::command::BoundaryPlan,
+        run_sba: bool,
     ) -> Option<(
         std::collections::BTreeMap<vizier_core::ObjectId, i64>,
         Vec<vizier_core::ObjectId>,
@@ -1537,12 +1575,20 @@ impl MagicEngine {
             || self.non_battlefield_cards_have(CardPack::card_has_non_battlefield_trigger)
             || crate::game::turn::in_opening_setup(&self.state)
             || !self.state.relations().is_empty()
-            || !self.state.no_other_state_based_candidates(
-                game,
-                crate::game::prepared::PREPARED_COPY,
-                &self.characteristic_rules,
-            )
         {
+            return None;
+        }
+        if !run_sba {
+            if has_damage {
+                return None;
+            }
+            return Some((std::collections::BTreeMap::new(), Vec::new()));
+        }
+        if !self.state.no_other_state_based_candidates(
+            game,
+            crate::game::prepared::PREPARED_COPY,
+            &self.characteristic_rules,
+        ) {
             return None;
         }
         if has_damage {
@@ -1591,14 +1637,15 @@ impl MagicEngine {
         meta: MagicCommandMeta,
         source: &RulesSource,
         plan: &crate::game::command::BoundaryPlan,
-        priority_holder: vizier_core::PlayerId,
+        priority_holder: Option<vizier_core::PlayerId>,
     ) -> Option<MagicOutcome> {
         use crate::state::{
             ObjectRole, PriorityState, RegionPlacement, ZoneChangeContext, ZoneChangeRequest,
             ZoneKind,
         };
         let game = self.state.active_game_id();
-        let (excess, dead_creatures) = self.plan_settled_boundary_sba(plan)?;
+        let (excess, dead_creatures) =
+            self.plan_settled_boundary_sba(plan, priority_holder.is_some())?;
         let mut reference_engine = crate::state::verifying_memos().then(|| self.clone());
         let history_source = RulesSource::Rule(crate::game::turn_history::RULES_HISTORY);
         let sba_source = RulesSource::Rule(crate::game::state_based::STATE_BASED_RULE);
@@ -1830,37 +1877,39 @@ impl MagicEngine {
                 }
             }
         }
-        let flow = crate::game::query::active_flow_id(journal.state());
-        let before_priority = journal
-            .state()
-            .active_flow_context()
-            .expect("active flow")
-            .flow()
-            .priority
-            .clone();
-        let after_priority = PriorityState::Window {
-            holder: priority_holder,
-            started_with: priority_holder,
-            passed: Vec::new(),
-            revision: next_revision,
-        };
-        if before_priority != after_priority {
-            let p_event = boundary_event(
-                journal.state(),
-                sba_source,
-                cause,
-                parent,
-                MagicEventKind::PriorityChanged {
-                    game,
-                    flow,
-                    before: before_priority,
-                    after: after_priority,
-                },
-            );
-            if let Err(error) = journal.stage_settled(&p_event, &mut combined_change) {
-                return Some(faulted(event_apply(error)));
+        if let Some(priority_holder) = priority_holder {
+            let flow = crate::game::query::active_flow_id(journal.state());
+            let before_priority = journal
+                .state()
+                .active_flow_context()
+                .expect("active flow")
+                .flow()
+                .priority
+                .clone();
+            let after_priority = PriorityState::Window {
+                holder: priority_holder,
+                started_with: priority_holder,
+                passed: Vec::new(),
+                revision: next_revision,
+            };
+            if before_priority != after_priority {
+                let p_event = boundary_event(
+                    journal.state(),
+                    sba_source,
+                    cause,
+                    parent,
+                    MagicEventKind::PriorityChanged {
+                        game,
+                        flow,
+                        before: before_priority,
+                        after: after_priority,
+                    },
+                );
+                if let Err(error) = journal.stage_settled(&p_event, &mut combined_change) {
+                    return Some(faulted(event_apply(error)));
+                }
+                events.push(p_event);
             }
-            events.push(p_event);
         }
         if let Err(error) = journal.commit_settled(before_memo, combined_change) {
             return Some(faulted(event_apply(error)));
@@ -1871,7 +1920,7 @@ impl MagicEngine {
                 meta,
                 source.clone(),
                 plan.clone(),
-                Some(priority_holder),
+                priority_holder,
             );
             if self.state.canonical_hash() != expected.state.canonical_hash() {
                 panic!(

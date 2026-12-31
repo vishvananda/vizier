@@ -125,6 +125,55 @@ impl<'a> RulesQuery<'a> {
         )
     }
 
+    /// Returns the printed face and object state of a plain, face-up,
+    /// single-face, non-copy object without counters or characteristic-bearing
+    /// designations on a static-free battlefield. Guarantees that type line,
+    /// colors, printed keywords, abilities, and controller are unmodified by
+    /// continuous effects (at most Layer-7 P/T anthems or P/T effects apply).
+    #[inline]
+    pub(in crate::game) fn plain_static_free_face(
+        &self,
+        object: ObjectId,
+    ) -> Option<(
+        &'a vizier_content_magic::FaceDefinition,
+        &'a crate::state::ObjectState,
+    )> {
+        if !self.has_static_free_battlefield() || !self.state.relations().is_empty() {
+            return None;
+        }
+        let state = self.state.objects().get(object)?;
+        if state.game != self.address().game
+            || !state.counters.is_empty()
+            || state
+                .designations
+                .iter()
+                .any(|d| !self.characteristic_rules.history_only(d.kind))
+        {
+            return None;
+        }
+        if matches!(&state.role, crate::state::ObjectRole::Permanent(p) if p.phased_out) {
+            return None;
+        }
+        let card = state.representation.card_like()?;
+        if card.copy.is_some() || card.face.face_down.is_some() || card.face.cast_method.is_some() {
+            return None;
+        }
+        let crate::state::CardSubstrate::Components {
+            definition,
+            arrangement: crate::state::ComponentArrangement::Single { .. },
+            ..
+        } = &card.substrate
+        else {
+            return None;
+        };
+        let catalog = self.pack.catalog();
+        if catalog.card(*definition).is_none_or(|c| c.faces.len() != 1) {
+            return None;
+        }
+        let face = catalog.face(card.face.face)?;
+        Some((face, state))
+    }
+
     pub(in crate::game) fn has_vanilla_combat_battlefield(&self) -> bool {
         self.state.has_vanilla_combat_battlefield(
             self.address().game,
@@ -265,6 +314,7 @@ impl<'a> RulesQuery<'a> {
         .expect("active flow invariant")
     }
 
+    #[inline]
     pub(in crate::game) fn for_flow(
         state: &'a MagicState,
         address: FlowAddress,

@@ -154,12 +154,15 @@ impl MagicEngine {
         let definition = card_like.card_definition()?;
         let card_owner = query.owner(object)?;
         if matches!(subject, super::in_flight::InFlightSubject::Cast(_))
-            && self.state.effects().is_empty()
+            && query.has_static_free_battlefield()
             && self.active_flow().stack.resolving.is_none()
             && card.location == query.location(ZoneKind::Hand, Some(card_owner))
             && card_like.copy.is_none()
             && card_like.face.face_down.is_none()
-            && !self.state.has_objects_with_designations()
+            && card
+                .designations
+                .iter()
+                .all(|d| self.characteristic_rules.history_only(d.kind))
             && choices.has_no_cost_elections()
             && self.in_flight.as_ref().is_none_or(|cursor| {
                 cursor.evaluation.is_none()

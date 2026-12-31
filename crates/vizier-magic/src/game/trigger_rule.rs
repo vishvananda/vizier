@@ -228,6 +228,9 @@ fn live(query: RulesQuery<'_>) -> Result<Vec<ActiveRule>, EngineFault> {
     if !query.pack.has_trigger_rules() {
         return Ok(rules);
     }
+    if !crate::state::verifying_memos() && query.has_static_free_battlefield() {
+        return Ok(rules);
+    }
     let Some(battlefield) = query.optional_location(ZoneKind::Battlefield, None) else {
         return Ok(rules);
     };
