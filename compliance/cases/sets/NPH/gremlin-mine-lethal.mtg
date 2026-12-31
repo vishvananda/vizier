@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.NPH.gremlin-mine-lethal";
+case = "Gremlin Mine kills an opposing Memnite";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:NPH"];
+covers = ["704.5g", "602.2b"];
+
+state {
+  card oracle "33510024-b1ff-428a-8ccd-2ca2a332d53c" as $mine {
+    zone = battlefield;
+    role = permanent;
+    owner = A;
+    controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $target {
+    zone = battlefield;
+    role = permanent;
+    owner = B;
+    controller = B;
+    controlled_since = before_current_turn;
+  }
+  mana A = { white: 1 };
+}
+
+actions {
+  A activate $mine ability printed 1 targeting $target;
+}

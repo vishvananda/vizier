@@ -398,3 +398,6 @@ mod tromokratis;
 
 #[path = "printed_recipient_roots/altar_devotion.rs"]
 mod altar_devotion;
+
+#[path = "printed_recipient_roots/gremlin_mine.rs"]
+mod gremlin_mine;

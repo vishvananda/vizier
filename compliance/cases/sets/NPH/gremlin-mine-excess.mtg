@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.NPH.gremlin-mine-excess";
+case = "Gremlin Mine cannot remove five even when six are present";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:NPH"];
+covers = ["608.2d", "602.2b"];
+
+state {
+  card oracle "33510024-b1ff-428a-8ccd-2ca2a332d53c" as $mine {
+    zone = battlefield;
+    role = permanent;
+    owner = A;
+    controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "3b30f043-aa79-4262-b13f-6cd794b1920b" as $target {
+    zone = battlefield;
+    role = permanent;
+    owner = B;
+    controller = B;
+    controlled_since = before_current_turn;
+    counters = { charge: 6, ice: 2 };
+  }
+  mana A = { white: 1 };
+}
+
+actions {
+  A activate $mine ability printed 2 targeting $target;
+  A choose for $mine choice 0 = 6;
+}

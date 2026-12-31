@@ -262,11 +262,31 @@ fn counter_removals_that_need_more_are_refused() {
         "Choose one or more —\n• Destroy all creatures.\n• Destroy all planeswalkers.\n• Destroy all battles.\n• Exile all graveyards.\n• Each opponent loses all counters.",
         "removing all counters from a player",
     );
-    refused_for(
+}
+
+#[test]
+fn named_removal_offers_a_count_bounded_by_the_target() {
+    let program = program(
         "Instant",
         "Remove up to four charge counters from target noncreature artifact.",
-        "choosing how many counters to remove",
     );
+    let operations = &program.operations;
+    assert!(contains(operations, &reads_counters));
+    assert!(contains(operations, &|operation| matches!(
+        operation,
+        Operation::Select {
+            selector: vizier_rules::SelectorKind::NumberRangeOptions,
+            ..
+        }
+    )));
+    assert!(contains(operations, &changes_counters));
+    assert!(!contains(operations, &|operation| matches!(
+        operation,
+        Operation::Choose {
+            kind: vizier_rules::DecisionKind::CounterKind,
+            ..
+        }
+    )));
 }
 
 #[test]

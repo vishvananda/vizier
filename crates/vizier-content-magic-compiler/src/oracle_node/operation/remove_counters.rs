@@ -181,6 +181,31 @@ pub(super) fn remove_counters(
     {
         return result;
     }
+    // Rule 608.2d. Ask as this instruction resolves, after target legality
+    // is checked. Only numbers the target can actually supply are options.
+    if !scope.paying_cost
+        && scope.loop_player.is_none()
+        && let (
+            Some(kind),
+            ir::CounterAmount::Count(ir::Count::UpTo(ir::Expr::Constant(limit))),
+            ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::Target { slot, index })),
+        ) = (kind, amount, recipients)
+        && (1..=i64::from(vizier_rules::NUMBER_RANGE_MAX)).contains(limit)
+    {
+        let target = permanent_target(lowering, scope, operation, slot.0, *index)?;
+        let counter =
+            lowering.field("kind", |lowering| vocabulary::counter_kind(lowering, kind))?;
+        let tag = scope.emitter.constant(counter.runtime_tag());
+        mark_count_query(scope);
+        let available = present(scope, target, tag);
+        let limit = scope.emitter.constant(*limit);
+        let most = super::smaller_number(scope, available, limit);
+        let chosen = super::counted_number(scope, most);
+        let delta = negate(scope, chosen);
+        change(scope, target, tag, delta);
+        keep_receipt(scope, delta);
+        return Ok(());
+    }
     let missing = match (kind, amount) {
         (Some(kind), ir::CounterAmount::Count(ir::Count::Exactly(amount))) => {
             return remove_number(lowering, scope, recipients, kind, amount);
@@ -464,11 +489,7 @@ fn remove_one_kind(
     recipients: &ir::Recipients,
     kind: &oracle_ir::counter::CounterKind,
 ) -> Lowered<()> {
-    // Only the resolution cursor commits an earlier counter change before
-    // the count is read. The body check refuses a program without it.
-    if scope.emitter.changes_counters() {
-        scope.counts_after_change = true;
-    }
+    mark_count_query(scope);
     let single = match recipients {
         ir::Recipients::Objects(ir::ObjectSet::One(object)) => {
             if let ir::ObjectRef::Target { slot, index } = object {
@@ -645,16 +666,29 @@ fn remove_all(scope: &mut Scope, target: Register) {
 
 /// Read the recipient's count of one kind and remove exactly that many.
 fn remove_present(scope: &mut Scope, recipient: Register, tag: Register) -> Register {
+    let count = present(scope, recipient, tag);
+    let delta = negate(scope, count);
+    change(scope, recipient, tag, delta);
+    delta
+}
+
+fn mark_count_query(scope: &mut Scope) {
+    // Only the resolution cursor commits an earlier counter change before
+    // the count is read. The body check refuses a program without it.
+    if scope.emitter.changes_counters() {
+        scope.counts_after_change = true;
+    }
+}
+
+fn present(scope: &mut Scope, recipient: Register, tag: Register) -> Register {
     let count = scope.emitter.register(ValueType::Int);
     scope.emitter.require(Capability::StateQuery);
     scope.emitter.push(Operation::Query {
         out: count,
-        kind: vizier_rules::QueryKind::ObjectCounterCount,
+        kind: QueryKind::ObjectCounterCount,
         inputs: vec![recipient, tag],
     });
-    let delta = negate(scope, count);
-    change(scope, recipient, tag, delta);
-    delta
+    count
 }
 
 fn negate(scope: &mut Scope, input: Register) -> Register {
