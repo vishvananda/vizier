@@ -8,7 +8,7 @@
     "vizier_magic::game::projection::useful_action_tests::mana_abilities_alone_do_not_make_a_priority_window_useful"
   ],
   "schema_version": 1,
-  "selected_test_count": 11465,
+  "selected_test_count": 11466,
   "selected_tests": [
     "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_feature_context_is_refused",
     "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_theory_is_refused",
@@ -7776,6 +7776,7 @@
     "vizier_magic::game::aftermath::tests::concurrent_aftermath_casts_exile_only_their_own_objects",
     "vizier_magic::game::aftermath::tests::departure_replacement_is_bound_to_each_stack_incarnation",
     "vizier_magic::game::analysis::direct_step_actions::tests::direct_step_actions_fire_and_match_context_across_priority_floating_targets_payment",
+    "vizier_magic::game::analysis::direct_step_actions::tests::plain_payments_reserve_each_mana_symbol_once",
     "vizier_magic::game::analysis::fixed_damage_profile::tests::simulation_fixed_damage_profile_admits_compiled_prodigal_without_name_dispatch",
     "vizier_magic::game::analysis::fixed_damage_profile::tests::simulation_fixed_damage_profile_rejects_different_damage_operand_and_extra_cost",
     "vizier_magic::game::analysis::fixed_damage_profile::tests::simulation_fixed_damage_profile_rejects_target_authority_and_tracking_changes",
@@ -11476,7 +11477,7 @@
     "vizier_search::tests::step_mcts_accepts_game_owned_positions_and_distinct_action_types",
     "vizier_search::tests::widening_with_a_stable_action_prefix_matches_full_enumeration"
   ],
-  "selected_tests_sha256": "4378fda2909e85777dbc343a05ac66f579ada2cee231ab2e0c8549d2b993d631",
+  "selected_tests_sha256": "543b6ba3956f1c5b3d5170d2fbb20236ed4e40ad5688f27f2cbf80ce3d11a7b2",
   "separate_lanes": {
     "bot": [
       "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_feature_context_is_refused",

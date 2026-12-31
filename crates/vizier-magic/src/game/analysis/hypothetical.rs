@@ -30,7 +30,7 @@ pub const MANA_KINDS: [ManaKind; 6] = [
     ManaKind::Colorless,
 ];
 
-const fn mana_kind_index(kind: ManaKind) -> usize {
+pub(super) const fn mana_kind_index(kind: ManaKind) -> usize {
     match kind {
         ManaKind::White => 0,
         ManaKind::Blue => 1,

@@ -64,65 +64,40 @@ fn plain_mana_can_pay_requirements(
     pool: &[SimpleManaCandidate],
     requirements: &[crate::state::ManaRequirement],
 ) -> Option<bool> {
-    use crate::state::ManaRequirement;
-    let mut total_avail: usize = pool.len();
-    for unit in floating {
+    use super::hypothetical::{MANA_KINDS, mana_kind_index};
+    use crate::state::{ManaKind, ManaRequirement};
+
+    let mut available = [0_u64; MANA_KINDS.len()];
+    for unit in floating
+        .iter()
+        .chain(pool.iter().map(|source| &source.unit))
+    {
         if !floating_unit_is_unrestricted(unit) {
             return None;
         }
-        total_avail = total_avail.saturating_add(usize::try_from(unit.amount.get().max(0)).ok()?);
+        let count = &mut available[mana_kind_index(unit.kind)];
+        *count = count.checked_add(u64::try_from(unit.amount.get()).ok()?)?;
     }
-    let mut total_needed: usize = 0;
-    for req in requirements {
-        match req {
+    // Costs may repeat a symbol. Reserve each matching unit exactly once
+    // before offering the rest of the pool for generic requirements.
+    let mut generic = 0_u64;
+    for requirement in requirements {
+        let (kind, amount) = match requirement {
             ManaRequirement::Generic(n) => {
-                total_needed = total_needed.saturating_add(usize::try_from(n.get().max(0)).ok()?);
+                generic = generic.checked_add(u64::try_from(n.get()).ok()?)?;
+                continue;
             }
-            ManaRequirement::Colored(color, n) => {
-                let need = usize::try_from(n.get().max(0)).ok()?;
-                total_needed = total_needed.saturating_add(need);
-                let target_kind = match color {
-                    crate::state::Color::White => crate::state::ManaKind::White,
-                    crate::state::Color::Blue => crate::state::ManaKind::Blue,
-                    crate::state::Color::Black => crate::state::ManaKind::Black,
-                    crate::state::Color::Red => crate::state::ManaKind::Red,
-                    crate::state::Color::Green => crate::state::ManaKind::Green,
-                };
-                let mut have = pool.iter().filter(|c| c.unit.kind == target_kind).count();
-                for unit in floating {
-                    if unit.kind == target_kind {
-                        have = have
-                            .saturating_add(usize::try_from(unit.amount.get().max(0)).unwrap_or(0));
-                    }
-                }
-                if have < need {
-                    return Some(false);
-                }
-            }
-            ManaRequirement::Colorless(n) => {
-                let need = usize::try_from(n.get().max(0)).ok()?;
-                total_needed = total_needed.saturating_add(need);
-                let mut have = pool
-                    .iter()
-                    .filter(|c| c.unit.kind == crate::state::ManaKind::Colorless)
-                    .count();
-                for unit in floating {
-                    if unit.kind == crate::state::ManaKind::Colorless {
-                        have = have
-                            .saturating_add(usize::try_from(unit.amount.get().max(0)).unwrap_or(0));
-                    }
-                }
-                if have < need {
-                    return Some(false);
-                }
-            }
+            ManaRequirement::Colored(color, n) => (crate::game::mana::color_kind(*color), n),
+            ManaRequirement::Colorless(n) => (ManaKind::Colorless, n),
             ManaRequirement::Hybrid(_, _, _) | ManaRequirement::Snow(_) => return None,
-        }
-        if total_avail < total_needed {
+        };
+        let count = &mut available[mana_kind_index(kind)];
+        let Some(left) = count.checked_sub(u64::try_from(amount.get()).ok()?) else {
             return Some(false);
-        }
+        };
+        *count = left;
     }
-    Some(true)
+    Some(available.into_iter().try_fold(0_u64, u64::checked_add)? >= generic)
 }
 
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
@@ -1637,6 +1612,55 @@ mod tests {
     use crate::game::analysis::SimulationTransition;
     use crate::{CardPack, ExecutionMode, MagicEngine};
     use vizier_core::MatchId;
+
+    #[test]
+    fn plain_payments_reserve_each_mana_symbol_once() {
+        use crate::state::{Color, ManaExpiry, ManaKind, ManaRequirement, ManaUnit};
+
+        let unit = |kind, amount: i64| ManaUnit {
+            kind,
+            amount: amount.into(),
+            source: ObjectReference::Live(ObjectId::from_parts(0, 1)),
+            produced_by: vizier_core::EventSeq(1),
+            restrictions: Vec::new(),
+            riders: Vec::new(),
+            snow: false,
+            cast_only: None,
+            expires: ManaExpiry::Step,
+        };
+        for (kind, symbol) in [
+            (
+                ManaKind::Black,
+                ManaRequirement::Colored(Color::Black, 1_i64.into()),
+            ),
+            (
+                ManaKind::Colorless,
+                ManaRequirement::Colorless(1_i64.into()),
+            ),
+        ] {
+            let other = unit(ManaKind::Red, 1);
+            let one = unit(kind, 1);
+            let two = unit(kind, 2);
+            let repeated = [symbol, symbol];
+            let mixed = [ManaRequirement::Generic(1_i64.into()), symbol, symbol];
+            assert_eq!(
+                plain_mana_can_pay_requirements(&[one, other.clone()], &[], &repeated),
+                Some(false)
+            );
+            assert_eq!(
+                plain_mana_can_pay_requirements(std::slice::from_ref(&two), &[], &repeated),
+                Some(true)
+            );
+            assert_eq!(
+                plain_mana_can_pay_requirements(std::slice::from_ref(&two), &[], &mixed),
+                Some(false)
+            );
+            assert_eq!(
+                plain_mana_can_pay_requirements(&[two, other], &[], &mixed),
+                Some(true)
+            );
+        }
+    }
 
     #[test]
     fn direct_step_actions_fire_and_match_context_across_priority_floating_targets_payment() {
