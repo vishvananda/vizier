@@ -1,12 +1,31 @@
 {
-  "schema": 2,
-  "name": "Gremlin Mine",
-  "oracle_id": "33510024-b1ff-428a-8ccd-2ca2a332d53c",
   "collector_numbers": [
     "136"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.activation_source.power_spell",
+    "foundation.counter_objects.remove_one_from_target"
+  ],
+  "import_status": "compiled",
+  "name": "Gremlin Mine",
+  "oracle_id": "33510024-b1ff-428a-8ccd-2ca2a332d53c",
+  "schema": 2,
+  "set_cases": [
+    "set.NPH.gremlin-mine-authority",
+    "set.NPH.gremlin-mine-damage",
+    "set.NPH.gremlin-mine-empty",
+    "set.NPH.gremlin-mine-empty-excess",
+    "set.NPH.gremlin-mine-excess",
+    "set.NPH.gremlin-mine-land",
+    "set.NPH.gremlin-mine-lethal",
+    "set.NPH.gremlin-mine-lost-target",
+    "set.NPH.gremlin-mine-maximum",
+    "set.NPH.gremlin-mine-partial",
+    "set.NPH.gremlin-mine-requires-artifact",
+    "set.NPH.gremlin-mine-requires-creature",
+    "set.NPH.gremlin-mine-requires-noncreature",
+    "set.NPH.gremlin-mine-tapped",
+    "set.NPH.gremlin-mine-zero"
+  ],
+  "verification_status": "verified"
 }

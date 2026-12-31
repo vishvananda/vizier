@@ -1,13 +1,29 @@
 {
-  "schema": 2,
-  "name": "Dragonkin Berserker",
-  "oracle_id": "06b77a80-4968-4385-960a-fb66bb4faa94",
   "collector_numbers": [
     "131",
     "357"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.effects.channel_first_strike_expires",
+    "foundation.perms53.dash_cost_less"
+  ],
+  "import_status": "compiled",
+  "name": "Dragonkin Berserker",
+  "oracle_id": "06b77a80-4968-4385-960a-fb66bb4faa94",
+  "schema": 2,
+  "set_cases": [
+    "set.KHM.dragonkin-berserker-before-attack",
+    "set.KHM.dragonkin-berserker-controlled",
+    "set.KHM.dragonkin-berserker-equip",
+    "set.KHM.dragonkin-berserker-equip-short",
+    "set.KHM.dragonkin-berserker-floor",
+    "set.KHM.dragonkin-berserker-full-price",
+    "set.KHM.dragonkin-berserker-once",
+    "set.KHM.dragonkin-berserker-once-prefix",
+    "set.KHM.dragonkin-berserker-opposing",
+    "set.KHM.dragonkin-berserker-other-boast",
+    "set.KHM.dragonkin-berserker-requires-red",
+    "set.KHM.dragonkin-berserker-stack"
+  ],
+  "verification_status": "verified"
 }
