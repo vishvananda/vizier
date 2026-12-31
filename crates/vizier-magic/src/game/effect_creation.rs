@@ -619,7 +619,17 @@ fn simple_continuous_mutation(
             effect_id,
             context,
             target.ok_or(EngineFault::Characteristics)?,
-            captured_int(captures, land_type_capture)?,
+            // General land choices already carry a LandType tag. A basic
+            // choice carries the type itself, whose mana bit is not a tag.
+            if program.captures.iter().any(|capture| {
+                capture.tag == land_type_capture
+                    && capture.value_type == vizier_rules::ValueType::BasicLandType
+            }) {
+                let land = captured_basic_land_type(captures, land_type_capture)?;
+                i64::from(LandType::from(land).tag())
+            } else {
+                captured_int(captures, land_type_capture)?
+            },
             super::command::LAND_TYPE_LANDWALK_EFFECT,
         )?)),
         StaticOperation::GrantCapturedSnowLandTypeLandwalk {

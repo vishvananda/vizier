@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BLC.sword-of-the-squeak-opposing-entry";
+case = "Sword of the Squeak does not trigger when the opponent casts a Rat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:BLC"];
+covers = ["603.2", "603.3a"];
+
+state {
+  mana B = { black: 1 };
+  card oracle "6ede28a7-57ea-47d6-a5fb-b0f061da2689" as $sword {
+    owner = A; controller = A; zone = battlefield;
+    role = permanent; controlled_since = before_current_turn;
+  }
+  card oracle "d6ee6cc1-902d-4f56-afa5-6fa4813bfbbc" as $rat { owner = B; zone = B.hand; }
+}
+
+actions {
+  B cast $rat;
+}

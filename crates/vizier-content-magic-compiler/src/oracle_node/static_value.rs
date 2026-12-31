@@ -3,7 +3,7 @@
 //! The count program reads the source and its controller and nothing about an
 //! affected permanent, so one value serves every permanent that the ability
 //! affects. The change applies in layer 7c (rule 613.4c), so the program may
-//! read only what layers 1 to 6 settle. A deployed characteristic measure
+//! also compare base numbers settled through 7b. A characteristic measure
 //! keeps its program where it serves the recipient.
 
 use crate::gather::Gather as _;
@@ -61,9 +61,15 @@ pub(super) fn one_axis(
 ) -> Lowered<Scaled> {
     let zero = ir::Expr::Constant(0);
     let (axis, mut scaled) = if let (Some(power), None) = (power, toughness) {
-        (Axis::Power, scaled(lowering, power, &zero)?)
+        (
+            Axis::Power,
+            scaled(lowering, power, &zero, ValueReads::Keywords)?,
+        )
     } else if let (None, Some(toughness)) = (power, toughness) {
-        (Axis::Toughness, scaled(lowering, &zero, toughness)?)
+        (
+            Axis::Toughness,
+            scaled(lowering, &zero, toughness, ValueReads::Keywords)?,
+        )
     } else {
         return Err(lowering.refuse("Expr", &zero, NodeCapability::Slot("static count")));
     };
@@ -151,9 +157,9 @@ pub(super) fn lower(
 ) -> Lowered<Counted> {
     let measured = lowering.trial(|lowering| counts::lower(lowering, power, toughness));
     let scaled = if measured.is_some() {
-        lowering.trial(|lowering| scaled(lowering, power, toughness))
+        lowering.trial(|lowering| scaled(lowering, power, toughness, ValueReads::Base))
     } else {
-        Some(scaled(lowering, power, toughness)?)
+        Some(scaled(lowering, power, toughness, ValueReads::Base)?)
     };
     Ok(Counted { measured, scaled })
 }
@@ -203,7 +209,7 @@ pub(super) fn base(
     power: &ir::Expr,
     toughness: &ir::Expr,
 ) -> Lowered<Scaled> {
-    scaled(lowering, power, toughness)
+    scaled(lowering, power, toughness, ValueReads::Keywords)
 }
 
 /// "Power and toughness are each equal to" can state each axis in its own
@@ -301,6 +307,15 @@ pub(super) fn combine(
             NodeCapability::Engine("counted change for this recipient or count"),
         ));
     };
+    if !keywords.is_empty()
+        && !vizier_content_magic::counts_for_power_toughness(&scaled.value.program)
+    {
+        return Err(lowering.refuse(
+            "Ability",
+            ability,
+            NodeCapability::Engine("keyword grant reading a later layer"),
+        ));
+    }
     let program = contribution_program(scaled, ContributionKind::ModifyPowerToughness, &keywords);
     valued(lowering, ability, affected, scaled, program, keywords)
 }
@@ -493,12 +508,17 @@ fn axis(expr: &ir::Expr) -> (i64, Option<&ir::Expr>, i64) {
     (1, Some(expr), 0)
 }
 
-fn scaled(lowering: &mut Lowering, power: &ir::Expr, toughness: &ir::Expr) -> Lowered<Scaled> {
+fn scaled(
+    lowering: &mut Lowering,
+    power: &ir::Expr,
+    toughness: &ir::Expr,
+    reads: ValueReads,
+) -> Lowered<Scaled> {
     let mut reads_attached = false;
     let mut operand = |lowering: &mut Lowering, expr: &ir::Expr| -> Lowered<Operand> {
         let (factor, value, fixed) = axis(expr);
         let value = value
-            .map(|value| counted(lowering, value, ValueReads::Keywords, &mut reads_attached))
+            .map(|value| counted(lowering, value, reads, &mut reads_attached))
             .transpose()?;
         Ok((factor, value, fixed))
     };
@@ -547,6 +567,8 @@ enum ValueReads {
     Settled,
     /// Also the keywords, for a value that layer 7 uses.
     Keywords,
+    /// Also base numbers for modifications in 7c.
+    Base,
 }
 
 /// The read-only program of the source and its controller that leaves the
@@ -606,6 +628,7 @@ fn compiled(
     if !match reads {
         ValueReads::Settled => vizier_content_magic::guards_static_ability(&program),
         ValueReads::Keywords => vizier_content_magic::counts_for_power_toughness(&program),
+        ValueReads::Base => vizier_content_magic::counts_for_modifier(&program),
     } {
         return Err(lowering.refuse(
             "Expr",
@@ -980,4 +1003,38 @@ fn defined_program(axes: [Option<Linear<'_>>; 2]) -> Program {
         inputs,
     });
     emitter.finish(ProgramKind::ContinuousContribution)
+}
+
+#[test]
+fn base_predicates_lower_only_for_modifier_counts() {
+    use ir::{ObjectFilter as Filter, Property};
+    use oracle_ir_grammar::model::mtg_types::CardType;
+
+    let one = |property| Filter::Property {
+        property,
+        test: ir::NumberTest::Compare {
+            comparison: ir::Comparison::Equal,
+            value: ir::Expr::Constant(1),
+        },
+    };
+    let count = |second| {
+        ir::Expr::CountObjects(Box::new(ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            kind: ir::ObjectKind::Permanent,
+            filter: Filter::AllOf(vec![
+                Filter::CardType(CardType::Creature),
+                Filter::AnyOf(vec![one(Property::BasePower), one(second)]),
+                Filter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController)),
+            ]),
+        }))
+    };
+    let value = count(Property::BaseToughness);
+    let pump = lower(&mut Lowering::default(), &value, &value).unwrap();
+    let program = pump.scaled.unwrap().value.program;
+    assert!(vizier_content_magic::counts_for_modifier(&program));
+    assert!(!vizier_content_magic::counts_for_power_toughness(&program));
+    assert!(base(&mut Lowering::default(), &value, &value).is_err());
+    assert!(one_axis(&mut Lowering::default(), Some(&value), None).is_err());
+    let current = count(Property::Toughness);
+    assert!(lower(&mut Lowering::default(), &current, &current).is_err());
 }

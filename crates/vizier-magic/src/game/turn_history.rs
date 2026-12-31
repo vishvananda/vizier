@@ -522,7 +522,7 @@ fn damage_facts(
                 HistoryRecipient::Player(_) => 0,
             };
             if let (Some(source), HistoryRecipient::Object(object)) = (&source, &recipient) {
-                let act = (source, object);
+                let act = (source, object, assignment.combat);
                 super::pair_history::damaged(state, pack, rules, game, act, facts)?;
             }
             facts.push(

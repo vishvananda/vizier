@@ -359,6 +359,7 @@ mod tests {
             StaticObjectFilter::AnyCounter,
             StaticObjectFilter::HasKeyword(crate::GrantedKeyword::Flying),
             StaticObjectFilter::HasKeyword(crate::GrantedKeyword::Defender),
+            StaticObjectFilter::HasToxic,
             StaticObjectFilter::Modified,
             StaticObjectFilter::State(vizier_rules::ObjectStateFact::Commander),
             StaticObjectFilter::State(vizier_rules::ObjectStateFact::FaceDown),
@@ -375,7 +376,7 @@ mod tests {
             );
             decoder.finish().unwrap();
         }
-        for unknown in [-999_999, i64::MIN, i64::MAX] {
+        for unknown in [-899, -901, -999_999, i64::MIN, i64::MAX] {
             assert_eq!(StaticObjectFilter::from_runtime_tag(unknown), None);
         }
     }

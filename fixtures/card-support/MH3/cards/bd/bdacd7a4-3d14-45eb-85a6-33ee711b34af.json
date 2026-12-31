@@ -5,8 +5,22 @@
   "collector_numbers": [
     "183"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_threshold.giant",
+    "foundation.cost_parts.energy_paid"
+  ],
+  "set_cases": [
+    "set.MH3.emissary-of-soulfire-another-attacks",
+    "set.MH3.emissary-of-soulfire-combat-timing",
+    "set.MH3.emissary-of-soulfire-duplicate-order",
+    "set.MH3.emissary-of-soulfire-entry",
+    "set.MH3.emissary-of-soulfire-multiple-attackers",
+    "set.MH3.emissary-of-soulfire-noncreature",
+    "set.MH3.emissary-of-soulfire-one-trigger",
+    "set.MH3.emissary-of-soulfire-opponent",
+    "set.MH3.emissary-of-soulfire-short-energy",
+    "set.MH3.emissary-of-soulfire-two-counters"
+  ]
 }

@@ -178,13 +178,18 @@ pub(super) fn damaged(
     pack: &CardPack,
     rules: &CharacteristicRules,
     game: crate::state::GameInstanceId,
-    (source, recipient): (&ObjectReference, &ObjectReference),
+    (source, recipient, combat): (&ObjectReference, &ObjectReference, bool),
     facts: &mut GameObservations,
 ) -> Result<(), EngineFault> {
     let Some(query) = query(state, pack, rules, game)? else {
         return Ok(());
     };
-    push(query, game, PairAct::Damages, (source, recipient), facts)
+    let act = if combat {
+        PairAct::CombatDamage
+    } else {
+        PairAct::Damages
+    };
+    push(query, game, act, (source, recipient), facts)
 }
 
 const fn declares(before: &CombatState, after: &CombatState) -> bool {

@@ -775,10 +775,10 @@ pub(super) fn event_object(scope: &mut Scope) -> Register {
 /// A test on the object of the event, on the source, or on the permanent that
 /// the source is attached to. An Aura
 /// always has a host when it is observed (rule 704.5m). Another source can
-/// have none, so its test runs as a branch that no host skips, and only while
-/// the source is in its zone. The second check of an intervening "if" can read
-/// a source that has left (rule 608.2h), so the test reads only retained
-/// characteristics.
+/// have none, so a missing host skips the branch, including when the
+/// predicate on that host is negative. The second check of an intervening
+/// "if" can read a source that has left (rule 608.2h), so the test reads only
+/// retained characteristics.
 fn object_test(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -821,7 +821,10 @@ fn object_test(
             event_object(scope)
         } else if let ir::ObjectRef::AttachedTo(attachment)
         | ir::ObjectRef::AttachedToCurrentOrLastKnown(attachment) = object
-            && (matches!(lowering.host, Some(Host::Typed(_) | Host::AnyPermanent)) || frame.live)
+            && (matches!(
+                lowering.host,
+                Some(Host::Typed(_) | Host::AnyPermanent | Host::EquippedCreature)
+            ) || frame.live)
         {
             attachment::attached_host_object(lowering, scope, object, attachment)?
         } else if is_source {
@@ -1002,6 +1005,71 @@ fn reads_retained_source(operations: &[Operation], source: Register) -> bool {
         !matches!(operation, Operation::Select { selector, inputs, .. }
             if *selector != SelectorKind::ObjectsExiledWithObject && inputs.contains(&source))
     })
+}
+
+#[cfg(test)]
+mod equipment_host_tests {
+    use super::*;
+    use vizier_rules::{PairAct, PairRole};
+
+    #[test]
+    fn negative_damage_predicate_is_inside_the_host_test() {
+        let condition: ir::Condition = serde_json::from_value(serde_json::json!({
+            "kind":"ObjectMatches", "args":{
+                "object":{"kind":"AttachedTo","args":{"kind":"Source"}},
+                "filter":{"kind":"Condition","args":{"kind":"Not","args":{
+                    "kind":"Compare","args":{
+                        "left":{"kind":"EventHistory","args":{
+                            "event":{"Damage":{
+                                "grouping":"SourceRecipient","kind":"Combat",
+                                "recipients":{"Objects":{"kind":"CardType","args":"Creature"}},
+                                "source_kind":"Permanent","subject":"Source",
+                                "sources":{"kind":"SameObject","args":{"kind":"Candidate"}}
+                            }},
+                            "measure":"Occurrences","window":"ThisTurn"
+                        }},
+                        "test":{"kind":"Compare","args":{
+                            "comparison":"GreaterOrEqual","value":{"kind":"Constant","args":1}
+                        }}
+                    }
+                }}}
+            }
+        }))
+        .unwrap();
+        let frame = Frame {
+            slot: "intervening if",
+            general: true,
+            source: true,
+            subject_is_source: false,
+            step_player: true,
+            event_object: false,
+            event_object_present: false,
+            live: false,
+            event_spell: false,
+            source_attacked: false,
+        };
+        let mut lowering = Lowering::default();
+        lowering.host = Some(Host::EquippedCreature);
+        let program = lower(&mut lowering, &condition, frame).unwrap();
+        assert!(program.operations.iter().any(|op| matches!(
+            op,
+            Operation::Query {
+                kind: QueryKind::AttachedObject,
+                ..
+            }
+        )));
+        assert!(program.operations.iter().any(|op| matches!(
+            op,
+            Operation::SelectMatching { predicate: ObjectPredicate::Not(inner), .. }
+                if matches!(inner.as_ref(), ObjectPredicate::ActedWith {
+                    act: PairAct::CombatDamage,
+                    role: PairRole::Actor,
+                    ..
+                })
+        )));
+        let inverted = ir::Condition::Not(Box::new(condition));
+        assert!(lower(&mut lowering, &inverted, frame).is_err());
+    }
 }
 
 #[cfg(test)]

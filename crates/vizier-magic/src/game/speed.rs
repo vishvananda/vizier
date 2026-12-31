@@ -205,6 +205,32 @@ pub(super) fn stack_object(
     }
 }
 
+/// A floor cannot start an engine or raise a player's speed. Retain the
+/// once-per-turn record when a player drops below maximum speed.
+fn reduced(before: PlayerSpeed, amount: i64, floor: i64) -> Option<PlayerSpeed> {
+    let current = i64::from(before.value);
+    let next = current.saturating_sub(amount).max(floor).max(1);
+    (next < current).then(|| PlayerSpeed {
+        value: u8::try_from(next).expect("positive speed below the previous u8"),
+        ..before
+    })
+}
+
+pub(super) fn reduce_event(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+    amount: i64,
+    floor: i64,
+) -> Option<MagicEventKind> {
+    let before = query.player(player)?.speed;
+    Some(MagicEventKind::SpeedChanged {
+        game: query.address().game,
+        player,
+        before,
+        after: reduced(before, amount, floor)?,
+    })
+}
+
 pub(super) fn increase_event(query: RulesQuery<'_>, player: PlayerId) -> Option<MagicEventKind> {
     let before = query.player(player)?.speed;
     (before.value > 0 && before.value < 4).then_some(MagicEventKind::SpeedChanged {
@@ -369,4 +395,31 @@ fn retirement_events_slow(
     }
     *requests = kept;
     Ok(events)
+}
+
+#[cfg(test)]
+mod reduction_tests {
+    use super::{PlayerSpeed, reduced};
+    use crate::state::TurnId;
+
+    #[test]
+    fn reduction_preserves_trigger_and_respects_lower_bound() {
+        let before = PlayerSpeed {
+            value: 4,
+            triggered_turn: Some(TurnId(7)),
+        };
+        assert_eq!(
+            reduced(before, 1, 1),
+            Some(PlayerSpeed { value: 3, ..before })
+        );
+        assert_eq!(
+            reduced(before, i64::MAX, 2),
+            Some(PlayerSpeed { value: 2, ..before })
+        );
+        assert_eq!(reduced(before, 0, 1), None);
+        assert_eq!(reduced(before, 4, 5), None);
+        assert_eq!(reduced(PlayerSpeed::default(), 1, 1), None);
+        let one = PlayerSpeed { value: 1, ..before };
+        assert_eq!(reduced(one, 1, 1), None);
+    }
 }

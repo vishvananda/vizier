@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.THB.bronzehide-lion-single-host";
+case = "Bronzehide Lion can enchant a single controlled artifact creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:THB"];
+covers = ["603.10a","611.2e","303.4f","702.12b"];
+
+state {
+  object oracle "0db3b29e-e21c-4240-8e5e-959ba6bcf706" as $lion { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  object oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = A.hand; }
+  object oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  object oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  object oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = A.hand; }
+  mana A = { white: 1, red: 2, green: 1 };
+}
+
+actions {
+  A cast $bolt targeting $lion;
+  A activate $lion ability granted $lion slot 1;
+  A cast $shock targeting $memnite;
+}

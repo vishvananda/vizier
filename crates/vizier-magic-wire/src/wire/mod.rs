@@ -221,7 +221,7 @@ pub(crate) use topology::*;
 // reconstructed from private replay data or guessed during checkpoint import.
 mod cast_timing;
 
-pub const MTG_WIRE_SCHEMA_VERSION: u32 = 160;
+pub const MTG_WIRE_SCHEMA_VERSION: u32 = 161;
 pub const MTG_HASH_PROFILE: u32 = 17;
 pub const MAXIMUM_CHECKPOINT_BYTES: usize = 16 * 1024 * 1024;
 pub const MAXIMUM_REPLAY_BATCHES: usize = 1_000_000;

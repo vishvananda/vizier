@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ONE.skrelvs-hive-threshold";
+case = "Skrelv's Hive grants lifelink to toxic one and toxic two but not a Bear";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ONE"];
+covers = ["611.3a", "613.1f", "702.15b", "702.164b", "120.3f", "601.2h"];
+
+state {
+  card oracle "06d219ff-0083-4c2a-b5b3-2b84bb58f57e" as $hive { owner = A; zone = A.hand; }
+  mana A = { white: 2 };
+  player B { life = 20; counters = { poison: 3 }; }
+  card oracle "ae685a9b-4cb8-4a8a-935d-378102431c51" as $stalker { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "1b27303b-756e-45b9-956f-6bbbd83d31ab" as $syphoner { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $hive;
+  A attack [$stalker, $syphoner, $bear] at B;
+}

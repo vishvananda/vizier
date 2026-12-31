@@ -469,9 +469,18 @@ pub enum PairAct {
     /// A creature is declared as an attacker in the present combat (rule
     /// 508.1). It acts on itself.
     AttacksThisCombat,
+    /// A permanent deals combat damage to another object (rule 510.2).
+    CombatDamage,
 }
 
 impl PairAct {
+    /// Each damage pair is stored once. An unqualified damage test
+    /// includes combat damage as well (rule 120.2).
+    #[must_use]
+    pub fn accepts(self, recorded: Self) -> bool {
+        self == recorded || (self == Self::Damages && recorded == Self::CombatDamage)
+    }
+
     #[must_use]
     pub const fn tag(self) -> u8 {
         match self {
@@ -481,6 +490,7 @@ impl PairAct {
             Self::Damages => 4,
             Self::BlocksThisCombat => 5,
             Self::AttacksThisCombat => 6,
+            Self::CombatDamage => 7,
         }
     }
 
@@ -493,6 +503,7 @@ impl PairAct {
             4 => Some(Self::Damages),
             5 => Some(Self::BlocksThisCombat),
             6 => Some(Self::AttacksThisCombat),
+            7 => Some(Self::CombatDamage),
             _ => None,
         }
     }
@@ -1114,5 +1125,23 @@ impl ObjectPredicate {
         for child in self.children() {
             child.visit(visit);
         }
+    }
+}
+
+#[cfg(test)]
+mod damage_pair_tests {
+    use super::PairAct;
+
+    #[test]
+    fn combat_damage_is_a_damage_pair_with_its_own_tag() {
+        let combat = PairAct::CombatDamage;
+        assert!(PairAct::Damages.accepts(combat));
+        assert!(combat.accepts(combat));
+        assert!(!combat.accepts(PairAct::Damages));
+        assert!(!combat.accepts(PairAct::Blocks));
+        assert_eq!(PairAct::from_tag(4), Some(PairAct::Damages));
+        assert_eq!(PairAct::from_tag(7), Some(combat));
+        assert_eq!(PairAct::from_tag(combat.tag()), Some(combat));
+        assert_eq!(PairAct::from_tag(u8::MAX), None);
     }
 }

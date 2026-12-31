@@ -90,6 +90,7 @@ fn life_gain_evidence_has_an_amount_and_rejects_retired_or_invalid_payloads() {
         version(RECIPIENT_HISTORY_CODEC_VERSION - 1),
         Err(Error::UnsupportedVersion)
     );
+    assert_eq!(version(3), Err(Error::UnsupportedVersion));
     assert!(version(RECIPIENT_HISTORY_CODEC_VERSION).is_ok());
     let record = observed(
         1,
@@ -143,7 +144,7 @@ fn life_gain_evidence_has_an_amount_and_rejects_retired_or_invalid_payloads() {
         },
     ));
     assert!(facts::decode(invalid).is_err());
-    assert_eq!(RECIPIENT_HISTORY_CODEC_VERSION, 4);
+    assert_eq!(RECIPIENT_HISTORY_CODEC_VERSION, 5);
 }
 
 fn batch(records: Vec<HistoryRecord>) -> HistoryBatch {

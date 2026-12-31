@@ -191,8 +191,9 @@ mod evolve;
 pub mod player_counter_payment;
 pub use source_object_condition::tests_source_object;
 pub use static_guard_program::{
-    asked_only_at_declaration, asks_guard_where_read, counts_for_power_toughness,
-    guards_declared_rule, guards_static_ability, reads_before_type_layer, reads_only,
+    asked_only_at_declaration, asks_guard_where_read, counts_for_modifier,
+    counts_for_power_toughness, guards_declared_rule, guards_static_ability,
+    reads_before_type_layer, reads_only,
 };
 pub mod escaped_entry_condition;
 mod source_object_condition;
@@ -463,7 +464,7 @@ pub use cycling_shape::decode_cycling;
 pub use discard_followup::{decode_discard_followup, discard_followup_program};
 pub use equip_shape::{EquipPump, decode_equip_pump};
 pub use evolve::{evolve_condition_program, is_evolve_keyword};
-pub use exalted::is_exalted_keyword;
+pub use exalted::{EXALTED_COUNTER_ORDINAL, is_exalted_keyword};
 pub use expansion_code::{ExpansionCode, ExpansionCodeError};
 pub use increment::{increment_condition_program, is_increment_keyword};
 pub use learn::{

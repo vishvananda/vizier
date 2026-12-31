@@ -6,7 +6,7 @@ use crate::CardPack;
 use crate::state::{
     DamageEvent, DamageRecipient, GameInt, MagicEventKind, MagicState, ObjectReference,
 };
-use vizier_content_magic::{AbilityDefinition, StaticOperation, decode_static_operations};
+use vizier_content_magic::AbilityDefinition;
 
 pub(super) fn counter_events(
     state: &MagicState,
@@ -132,19 +132,5 @@ fn toxic_value<'a>(
 }
 
 pub(super) fn toxic_amount(pack: &CardPack, ability: &AbilityDefinition) -> i64 {
-    ability
-        .programs
-        .continuous
-        .iter()
-        .filter_map(|program| pack.catalog().program(*program))
-        .filter_map(|program| decode_static_operations(program).ok())
-        .flatten()
-        .filter_map(|operation| {
-            if let StaticOperation::Toxic { amount } = operation {
-                Some(i64::from(amount))
-            } else {
-                None
-            }
-        })
-        .sum()
+    pack.catalog().toxic_values(ability).sum()
 }

@@ -207,16 +207,135 @@ fn only_the_counter_of_the_affected_object_bounds_its_effect() {
     assert!(!admitted("Affected", 3));
 }
 
-/// Rule 701.47a. The engine makes the Army choice of an amass outside the
-/// program, so no other choice of the same resolution stands in it.
+/// A listed keyword and an Army choice can share the spell cursor.
+/// An activated ability with the same instructions still needs its own cursor.
 #[test]
 fn a_listed_keyword_beside_an_amass_names_the_gap() {
     let keyword =
         "Target creature gains your choice of lifelink or indestructible until end of turn.";
     lowers(&[("Instant", keyword)]);
     refuses(
-        "Instant",
-        &format!("{keyword}\nAmass Orcs 1."),
+        "Creature — Orc",
+        &format!("{{2}}: {keyword} Amass Orcs 1."),
         "choice beside a resolution object choice",
     );
+}
+
+/// Rules 608.2c-d and 701.47a. The keyword and Army have different waits.
+/// Only the latter takes a selected-object capture.
+#[test]
+fn listed_keyword_then_amass_uses_two_ordered_choices() {
+    use vizier_rules::ActionKind;
+    let keyword =
+        "Target creature gains your choice of lifelink or indestructible until end of turn.";
+    lowers(&[("Instant", keyword)]);
+    let text = format!("{keyword}\nAmass Orcs 1.");
+    let card = crate::OracleGrammarCompiler::shared()
+        .expect("grammar")
+        .compile(
+            &probe_source("Instant", &text),
+            &crate::default_ruleset().expect("ruleset"),
+        )
+        .expect("compiles");
+    let program = &card.abilities[0].program;
+    assert!(vizier_rules::choice_prefix::staged_sequence(program));
+    let waits = vizier_rules::choice_prefix::waiting_positions(program).unwrap();
+    let [branch, selection] = waits.as_slice() else {
+        panic!("expected keyword and Army");
+    };
+    assert!(matches!(
+        program.operations[branch.at],
+        Operation::Choose {
+            kind: DecisionKind::Branch,
+            continuation_slot: 0,
+            ..
+        }
+    ));
+    assert!(matches!(
+        program.operations[selection.at],
+        Operation::ApplyAction {
+            kind: ActionKind::ObjectSelection,
+            continuation_slot: Some(1),
+            ..
+        }
+    ));
+    assert_eq!(
+        program.operations[branch.at + 1..selection.at]
+            .iter()
+            .filter(|op| matches!(op, Operation::If { .. }))
+            .count(),
+        2
+    );
+    assert!(program.operations[selection.at + 1..].iter().any(|op| {
+        matches!(op, Operation::ApplyAction {
+            kind: ActionKind::Amass,
+            inputs,
+            ..
+        } if inputs.len() == 4)
+    }));
+}
+
+#[test]
+fn delayed_landwalk_captures_the_resolution_choice_only() {
+    use vizier_rules::{ScheduleBoundaryKind, ScheduleStep};
+
+    let text = "{5}: At the beginning of your next upkeep, choose a basic land type. This creature gains landwalk of the chosen type until the end of that turn. (It can't be blocked as long as defending player controls a land of that type.)";
+    let rules = crate::default_ruleset().expect("ruleset");
+    let card = crate::OracleGrammarCompiler::shared()
+        .expect("grammar")
+        .compile(&probe_source("Creature — Slug", text), &rules)
+        .expect("compiles");
+    let creator = &card.abilities[0];
+    let payload = &card.abilities[1].program;
+    assert!(creator.program.operations.iter().any(|op| matches!(
+        op, Operation::ConstScheduleBoundary { value, .. }
+        if *value == ScheduleBoundaryKind::controller(ScheduleStep::Upkeep)
+    )));
+    assert!(
+        !creator
+            .program
+            .operations
+            .iter()
+            .any(|op| matches!(op, Operation::Choose { .. }))
+    );
+    let program = &creator.continuous_programs[0];
+    let answer = program.captures[1];
+    assert_eq!(answer.value_type, ValueType::BasicLandType);
+    let register = payload
+        .operations
+        .iter()
+        .find_map(|op| {
+            if let Operation::Choose {
+                kind: DecisionKind::BasicLandType,
+                out,
+                ..
+            } = op
+            {
+                Some(*out)
+            } else {
+                None
+            }
+        })
+        .expect("delayed answer");
+    assert!(payload.operations.iter().any(|op| matches!(
+        op, Operation::Capture { capture_tag, value }
+        if *capture_tag == answer.tag && *value == register
+    )));
+    assert!(matches!(
+        vizier_content_magic::decode_static_operation(program),
+        Ok(StaticOperation::GrantCapturedLandTypeLandwalk { .. })
+    ));
+    for invalid in [ValueType::Int, ValueType::Subtype, ValueType::Color] {
+        let mut wrong = program.clone();
+        wrong.captures[1].value_type = invalid;
+        assert!(vizier_content_magic::decode_static_operation(&wrong).is_err());
+    }
+    assert_eq!(
+        ContributionKind::from_tag(63),
+        Some(ContributionKind::GrantChosenLandwalk)
+    );
+    assert_eq!(ContributionKind::from_tag(255), None);
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).expect("linked");
+    let catalog = crate::build_catalog(vec![card], &linked).expect("catalog");
+    vizier_content_magic::validate_catalog(&catalog, &linked).expect("valid");
 }

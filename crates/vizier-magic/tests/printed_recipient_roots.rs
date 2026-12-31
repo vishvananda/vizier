@@ -407,3 +407,45 @@ mod dragonkin_berserker;
 
 #[path = "printed_recipient_roots/tarnation_vista.rs"]
 mod tarnation_vista;
+
+#[path = "printed_recipient_roots/thirsting_axe.rs"]
+mod thirsting_axe;
+
+#[path = "printed_recipient_roots/giant_slug.rs"]
+mod giant_slug;
+
+#[path = "printed_recipient_roots/sword_of_the_squeak.rs"]
+mod sword_of_the_squeak;
+
+#[path = "printed_recipient_roots/agents_toolkit.rs"]
+mod agents_toolkit;
+
+#[path = "printed_recipient_roots/tidus_guardian.rs"]
+mod tidus_guardian;
+
+#[path = "printed_recipient_roots/emissary_of_soulfire.rs"]
+mod emissary_of_soulfire;
+
+#[path = "printed_recipient_roots/skrelvs_hive.rs"]
+mod skrelvs_hive;
+
+#[path = "printed_recipient_roots/orcish_medicine.rs"]
+mod orcish_medicine;
+
+#[path = "printed_recipient_roots/old_growth_troll.rs"]
+mod old_growth_troll;
+
+#[path = "printed_recipient_roots/harold_and_bob.rs"]
+mod harold_and_bob;
+
+#[path = "printed_recipient_roots/lich_entry.rs"]
+mod lich_entry;
+
+#[path = "printed_recipient_roots/bronzehide_lion.rs"]
+mod bronzehide_lion;
+
+#[path = "printed_recipient_roots/speed_reduction.rs"]
+mod speed_reduction;
+
+#[path = "printed_recipient_roots/fickle_efreet.rs"]
+mod fickle_efreet;

@@ -25,8 +25,8 @@ use super::{players, values};
 mod become_copy;
 #[path = "continuous_arrival.rs"]
 mod entry;
-pub(super) use entry::arrival as arrival_changes;
 pub(super) use entry::this_turn as entry_rule_this_turn;
+pub(super) use entry::{arrival as arrival_changes, aura_arrival};
 #[path = "continuous_characteristics.rs"]
 mod characteristic;
 #[path = "continuous_color_set.rs"]
@@ -1951,6 +1951,26 @@ fn lower_double(
     })
 }
 
+fn grant_chosen_landwalk(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    change: &ir::Change,
+) -> Lowered<Change> {
+    let answer = scope.chosen_basic_land.ok_or_else(|| {
+        lowering.refuse(
+            "Change",
+            change,
+            NodeCapability::Binding("landwalk without a resolved basic land type"),
+        )
+    })?;
+    super::listed_choice::read(scope, answer);
+    Ok(Change {
+        kind: Emission::Captured(ContributionKind::GrantChosenLandwalk),
+        values: vec![answer],
+        constants: None,
+    })
+}
+
 /// A characteristic change and the values it reads, lowered where the
 /// spell resolves.
 fn lower_change(
@@ -2147,6 +2167,14 @@ fn lower_change(
         }
         ir::Change::GainAbilitiesOf { .. } => {
             Err(crate::oracle_node::acquired::refusal(lowering, change))
+        }
+        ir::Change::GrantKeyword(ir::Keyword::Landwalk(filter))
+            if matches!(
+                filter.as_ref(),
+                ir::ObjectFilter::Chosen(ir::ValueKind::LandType | ir::ValueKind::BasicLandType)
+            ) =>
+        {
+            grant_chosen_landwalk(lowering, scope, change)
         }
         ir::Change::GrantKeyword(..) | ir::Change::GrantAbility(..) | ir::Change::ChosenAbility => {
             let keyword = if let ir::Change::GrantKeyword(keyword) = change {

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH3.emissary-of-soulfire-one-trigger";
+case = "Emissary of Soulfire resolves only the first of two ordered triggers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MH3"];
+covers = ["603.3b", "702.83a", "122.1b"];
+
+state {
+  card oracle "bdacd7a4-3d14-45eb-85a6-33ee711b34af" as $emissary { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  player A { life = 20; counters = { energy: 5 }; }
+}
+
+actions {
+  A activate $emissary ability printed 2 targeting $bear;
+  A activate $emissary ability printed 2 targeting $bear;
+  A attack [$bear] at B hold;
+  A choose for $bear choice 0 = ordered [2, 1];
+  A pass priority;
+  B pass priority;
+}

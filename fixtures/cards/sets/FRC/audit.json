@@ -3,13 +3,13 @@
   "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 108,
+    "cardpack_artifact": 109,
     "evidence_manifest": 1
   },
   "card_count": 87,
   "status_counts": {
-    "parsed": 79,
-    "unsupported": 8
+    "parsed": 80,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -504,19 +504,9 @@
     {
       "name": "Skrelv's Hive",
       "oracle_id": "06d219ff-0083-4c2a-b5b3-2b84bb58f57e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::haskeywordfamily at abilities[{number}].ability.then[{number}].affected.objects.zone.filter [engine:static selector that reads a keyword family]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Sol Ring",
@@ -829,34 +819,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::haskeywordfamily at abilities[{number}].ability.then[{number}].affected.objects.zone.filter [engine:static selector that reads a keyword family]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Skrelv's Hive",
-          "oracle_id": "06d219ff-0083-4c2a-b5b3-2b84bb58f57e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Skrelv's Hive",
-          "oracle_id": "06d219ff-0083-4c2a-b5b3-2b84bb58f57e"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
         "ability:activated"
@@ -883,7 +845,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.one [engine:record of an earlier object]",
       "semantic_fragments": [
@@ -911,7 +873,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.changes [engine:attack restriction toward these defenders for a duration]",
       "semantic_fragments": [
@@ -939,7 +901,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -962,7 +924,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.count.countobjects [engine:record of the objects that this instruction changed]",
       "semantic_fragments": [
@@ -993,7 +955,6 @@
       ],
       "ability_clauses": [
         "duration::untilnextturn at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that ends on another player's turn]",
-        "objectfilter::haskeywordfamily at abilities[{number}].ability.then[{number}].affected.objects.zone.filter [engine:static selector that reads a keyword family]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectref::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.one [engine:record of an earlier object]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
@@ -1002,9 +963,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 6,
-      "complete_unlock_count": 6,
-      "score": 6607,
+      "blocked_count": 5,
+      "complete_unlock_count": 5,
+      "score": 5506,
       "blocked_cards": [
         {
           "name": "Dack Fayden, Helping Hand",
@@ -1019,11 +980,6 @@
         {
           "name": "Path of Ancestry",
           "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Skrelv's Hive",
-          "oracle_id": "06d219ff-0083-4c2a-b5b3-2b84bb58f57e",
           "remaining_blocker_count": 0
         },
         {
@@ -1049,10 +1005,6 @@
         {
           "name": "Path of Ancestry",
           "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
-        },
-        {
-          "name": "Skrelv's Hive",
-          "oracle_id": "06d219ff-0083-4c2a-b5b3-2b84bb58f57e"
         },
         {
           "name": "Synthetic Destiny",

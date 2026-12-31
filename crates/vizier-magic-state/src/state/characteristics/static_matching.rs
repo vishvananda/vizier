@@ -168,15 +168,24 @@ fn takes_contributions(target: &ObjectState) -> bool {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum RequiredKeyword {
+    Named(vizier_content_magic::KeywordAbilityId),
+    Toxic,
+}
+
 /// The keyword that a selector asks of the objects it describes.
 fn filtered_keyword(
     catalog: &DefinitionCatalog,
     filter: Option<&StaticObjectFilter>,
-) -> Option<vizier_content_magic::KeywordAbilityId> {
+) -> Option<RequiredKeyword> {
     match filter {
-        Some(StaticObjectFilter::HasKeyword(keyword)) => {
-            catalog.registries.keywords.id_for(keyword.oracle_name())
-        }
+        Some(StaticObjectFilter::HasToxic) => Some(RequiredKeyword::Toxic),
+        Some(StaticObjectFilter::HasKeyword(keyword)) => catalog
+            .registries
+            .keywords
+            .id_for(keyword.oracle_name())
+            .map(RequiredKeyword::Named),
         Some(
             StaticObjectFilter::AnyCounter
             | StaticObjectFilter::Counter(_)

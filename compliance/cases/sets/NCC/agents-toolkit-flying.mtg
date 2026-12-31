@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.NCC.agents-toolkit-flying";
+case = "Move only the flying counter to the entering creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:NCC"];
+covers = ["122.5", "603.5", "608.2d"];
+
+state {
+  card oracle "a87abe7a-fee9-45fd-b3d8-896e43ed6b3c" as $kit { owner = A; zone = A.hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bot { owner = A; zone = A.hand; }
+  mana A = { green: 1, blue: 1, colorless: 1 };
+}
+
+actions {
+  A cast $kit;
+  A cast $bot;
+  A choose for $kit choice 0 = true;
+  A choose for $kit choice 0 = flying;
+}

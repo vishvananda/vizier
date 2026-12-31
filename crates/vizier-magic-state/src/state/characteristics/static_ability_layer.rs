@@ -3,6 +3,7 @@ use super::super::{
     CharacteristicEffectApplication, CharacteristicError, CharacteristicQuery,
     CurrentCharacteristics, MatchingStaticContribution, layer_order,
 };
+use super::super::{static_matching::RequiredKeyword, static_selector};
 use super::{Phase, apply_one};
 use crate::state::ContinuousLayer;
 use vizier_content_magic::KeywordAbilityId;
@@ -28,7 +29,10 @@ pub(super) fn apply(
     if conditional == 0 {
         return run(query, object, current, contributions, effects, None);
     }
-    let mut kept = Vec::new();
+    let reads_toxic = contributions
+        .iter()
+        .any(|entry| entry.required_keyword == Some(RequiredKeyword::Toxic));
+    let mut kept = Kept::default();
     for pass in 0..=conditional {
         let mut trial = current.clone();
         run(
@@ -39,7 +43,10 @@ pub(super) fn apply(
             effects,
             Some(&kept),
         )?;
-        let left: Vec<_> = trial.keywords.iter().copied().collect();
+        let left = Kept {
+            named: trial.keywords.iter().copied().collect(),
+            toxic: reads_toxic && static_selector::has_toxic(query.catalog, &trial),
+        };
         if left == kept || pass == conditional {
             *current = trial;
             break;
@@ -47,6 +54,21 @@ pub(super) fn apply(
         kept = left;
     }
     Ok(())
+}
+
+#[derive(Default, PartialEq, Eq)]
+struct Kept {
+    named: Vec<KeywordAbilityId>,
+    toxic: bool,
+}
+
+impl Kept {
+    fn contains(&self, required: RequiredKeyword) -> bool {
+        match required {
+            RequiredKeyword::Named(id) => self.named.contains(&id),
+            RequiredKeyword::Toxic => self.toxic,
+        }
+    }
 }
 
 /// One pass of the layer. `kept` holds the keywords that the pass without the
@@ -57,7 +79,7 @@ fn run(
     current: &mut CurrentCharacteristics,
     contributions: &[MatchingStaticContribution<'_>],
     effects: Option<&[layer_order::ApplicableEffectPart<'_>]>,
-    kept: Option<&[KeywordAbilityId]>,
+    kept: Option<&Kept>,
 ) -> Result<(), CharacteristicError> {
     let fallback;
     let effects = if let Some(effects) = effects {
@@ -89,7 +111,7 @@ fn run(
         pending.grant_before(Some(contribution.timestamp), query.catalog, current);
         if contribution
             .required_keyword
-            .is_some_and(|required| !kept.is_some_and(|kept| kept.contains(&required)))
+            .is_some_and(|required| !kept.is_some_and(|kept| kept.contains(required)))
         {
             continue;
         }

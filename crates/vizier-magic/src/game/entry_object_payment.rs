@@ -1,4 +1,5 @@
-//! An entry offer paid with objects: discard or reveal cards from hand,
+//! As a permanent enters, place a counter on a controlled permanent or
+//! pay an entry offer with objects: discard or reveal cards from hand,
 //! behold, put exiled cards into their owners' graveyards, or return
 //! permanents to their owners' hands (CR 614.1c, 614.12a). The payer names
 //! the objects before the permanent enters, and they move with the entry.
@@ -6,7 +7,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use vizier_content_magic::{EntryAct, EntryInput, EntryObjects};
+use vizier_content_magic::{CounterKind, EntryAct, EntryInput, EntryObjects};
 use vizier_core::{CheckedI64, ObjectId, PlayerId};
 
 use super::evaluator::{PredicateInput, predicate_holds};
@@ -16,7 +17,7 @@ use crate::state::{
     ZoneChangeRequest, ZoneKind, ZoneMoveReason,
 };
 
-/// The most objects one question names: each is one bit of the recorded
+/// The most objects a multiple-selection offer names: each is one bit of the recorded
 /// number. Later objects, in object order, are not offered.
 const MOST_CANDIDATES: usize = 62;
 
@@ -81,7 +82,7 @@ pub(super) fn candidates(
     let mut found = match objects.act {
         EntryAct::Discard | EntryAct::Reveal => hand().filter(matches).collect::<Vec<_>>(),
         EntryAct::Behold => controlled().chain(hand()).filter(matches).collect(),
-        EntryAct::ReturnToHand => controlled().filter(matches).collect(),
+        EntryAct::ReturnToHand | EntryAct::PutCounter(_) => controlled().filter(matches).collect(),
         EntryAct::ExiledToGraveyard => engine
             .objects_in(engine.location(ZoneKind::Exile, None))
             .iter()
@@ -90,7 +91,10 @@ pub(super) fn candidates(
             .collect(),
     };
     found.sort_unstable();
-    found.truncate(MOST_CANDIDATES);
+    // Single compulsory choices record an ordinal, not a bit mask.
+    if !matches!(objects.act, EntryAct::PutCounter(_)) {
+        found.truncate(MOST_CANDIDATES);
+    }
     found
 }
 
@@ -115,6 +119,7 @@ pub(super) fn skips(engine: &MagicEngine, by: Payer<'_>, objects: &EntryObjects)
     };
     match objects.act {
         EntryAct::Discard | EntryAct::Reveal => empty_hand(),
+        EntryAct::PutCounter(_) => options() == 0,
         EntryAct::Behold => empty_hand() && options() == 0,
         EntryAct::ExiledToGraveyard | EntryAct::ReturnToHand => !payable(objects, options()),
     }
@@ -131,6 +136,9 @@ fn named(value: i64, count: Option<u8>) -> Option<u32> {
 /// Whether a recorded answer can be taken. A recipient root cannot read the
 /// cards of a hidden hand, so it keeps the recorded one.
 pub(super) fn admits(objects: &EntryObjects, options: u32, hidden: bool, value: i64) -> bool {
+    if matches!(objects.act, EntryAct::PutCounter(_)) {
+        return (1..=i64::from(options)).contains(&value);
+    }
     named(value, objects.count).is_some()
         && ((hidden
             && matches!(
@@ -142,6 +150,9 @@ pub(super) fn admits(objects: &EntryObjects, options: u32, hidden: bool, value: 
 
 /// The smallest and largest number of modes, and the modes.
 pub(super) fn modes(objects: &EntryObjects, options: u32) -> (u32, u32, Vec<ModeId>) {
+    if matches!(objects.act, EntryAct::PutCounter(_)) {
+        return (1, 1, (1..=options).map(ModeId).collect());
+    }
     if !payable(objects, options) {
         return (1, 1, vec![ModeId(DECLINE)]);
     }
@@ -164,6 +175,14 @@ pub(super) fn answer(
     options: u32,
     modes: &[ModeId],
 ) -> Option<Option<TypedValue>> {
+    if matches!(objects.act, EntryAct::PutCounter(_)) {
+        let [mode] = modes else {
+            return None;
+        };
+        let value = i64::from(mode.0);
+        return admits(objects, options, false, value)
+            .then_some(Some(TypedValue::Integer(CheckedI64::new(value))));
+    }
     if matches!(modes, [mode] if mode.0 == DECLINE) {
         return Some(None);
     }
@@ -229,6 +248,7 @@ pub(super) fn labels(
         Some(name.external_id.clone())
     };
     let verb = |card: ObjectId| match objects.act {
+        EntryAct::PutCounter(_) => "Choose",
         EntryAct::Discard => "Discard",
         EntryAct::Reveal => "Reveal",
         EntryAct::Behold => {
@@ -246,6 +266,17 @@ pub(super) fn labels(
         EntryAct::ExiledToGraveyard => "Move",
         EntryAct::ReturnToHand => "Return",
     };
+    if let EntryAct::PutCounter(counter) = objects.act {
+        return (1..)
+            .zip(candidates(engine, by, objects))
+            .filter_map(|(mode, card)| {
+                let noun = counter.source_phrase();
+                let name = name(card)?;
+                let article = counter.source_article();
+                Some((mode, format!("Put {article}{noun} on {name}")))
+            })
+            .collect();
+    }
     std::iter::once((DECLINE, "Decline".to_owned()))
         .chain(
             (DECLINE + 1..)
@@ -261,6 +292,7 @@ pub(super) struct ObjectPayments {
     pub discards: Vec<ObjectId>,
     pub unexiled: Vec<ObjectId>,
     pub returned: Vec<ObjectId>,
+    pub placements: Vec<(ObjectId, CounterKind)>,
 }
 
 /// Pay with the recorded objects. Returns how many were named.
@@ -274,9 +306,19 @@ pub(super) fn take(
 ) -> Result<u32, EngineFault> {
     let (player, _, _) = by;
     let candidates = candidates(engine, by, objects);
+    if let EntryAct::PutCounter(counter) = objects.act {
+        let card = usize::try_from(value)
+            .ok()
+            .and_then(|ordinal| ordinal.checked_sub(1))
+            .and_then(|index| candidates.get(index))
+            .ok_or(EngineFault::InvalidInFlightChoices)?;
+        payments.placements.push((*card, counter));
+        return Ok(1);
+    }
     let picked = picked(&candidates, objects.count, value)?;
     let number = u32::try_from(picked.len()).map_err(|_| EngineFault::InvalidInFlightChoices)?;
     match objects.act {
+        EntryAct::PutCounter(_) => return Err(EngineFault::InvalidInFlightChoices),
         EntryAct::Discard => payments.discards.extend(picked),
         EntryAct::Reveal => reveals.extend(picked),
         EntryAct::Behold => {
@@ -294,6 +336,25 @@ pub(super) fn take(
         EntryAct::ReturnToHand => payments.returned.extend(picked),
     }
     Ok(number)
+}
+
+/// Put the counters on existing permanents before the entry commits. The
+/// shared counter writer accumulates prior placements on the same object.
+pub(super) fn place(
+    engine: &MagicEngine,
+    payments: &ObjectPayments,
+    events: &mut Vec<crate::state::MagicEventKind>,
+) -> Result<(), EngineFault> {
+    for (object, counter) in &payments.placements {
+        super::source_counter::change(
+            engine.rules_query(),
+            &ObjectReference::Live(*object),
+            counter.runtime_tag(),
+            1,
+            events,
+        )?;
+    }
+    Ok(())
 }
 
 /// The movements of the accepted payments, each into a zone of its owner.
@@ -333,4 +394,28 @@ pub(super) fn requests(
             })
         })
         .collect()
+}
+
+#[cfg(test)]
+mod placement_tests {
+    use super::{CounterKind, EntryAct, EntryObjects, ModeId, admits, answer, modes};
+
+    #[test]
+    fn placement_requires_one_public_ordinal_including_beyond_mask_width() {
+        let objects = EntryObjects {
+            act: EntryAct::PutCounter(CounterKind::Phylactery),
+            predicate: vizier_rules::ObjectPredicate::All(Vec::new()),
+            inputs: Vec::new(),
+            count: Some(1),
+            otherwise_graveyard: false,
+        };
+        assert_eq!(modes(&objects, 1), (1, 1, vec![ModeId(1)]));
+        assert_eq!(answer(&objects, 1, &[]), None);
+        assert_eq!(answer(&objects, 2, &[ModeId(1), ModeId(2)]), None);
+        assert_eq!(answer(&objects, 2, &[ModeId(3)]), None);
+        assert!(!admits(&objects, 0, true, 1));
+        assert!(!admits(&objects, 2, true, 3));
+        assert!(!admits(&objects, 2, false, 0));
+        assert!(answer(&objects, 64, &[ModeId(64)]).flatten().is_some());
+    }
 }

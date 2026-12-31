@@ -3,13 +3,13 @@
   "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 108,
+    "cardpack_artifact": 109,
     "evidence_manifest": 1
   },
   "card_count": 305,
   "status_counts": {
-    "parsed": 280,
-    "unsupported": 25
+    "parsed": 281,
+    "unsupported": 24
   },
   "cards": [
     {
@@ -1494,22 +1494,9 @@
     {
       "name": "Old-Growth Troll",
       "oracle_id": "11e3f1d3-9d78-4c00-b965-e14407fd5210",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation [engine:grant of a static ability that is more than a rule about its holder]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Open the Omenpaths",
@@ -2697,37 +2684,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation [engine:grant of a static ability that is more than a rule about its holder]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Old-Growth Troll",
-          "oracle_id": "11e3f1d3-9d78-4c00-b965-e14407fd5210"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Old-Growth Troll",
-          "oracle_id": "11e3f1d3-9d78-4c00-b965-e14407fd5210"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no entry rule but one for this turn]",
       "semantic_fragments": [
         "ability:activated",
@@ -2757,7 +2713,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger creation value]",
       "semantic_fragments": [
@@ -2788,7 +2744,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:an ability or a permission for an exiled card]",
       "semantic_fragments": [
@@ -2821,7 +2777,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: ability",
       "semantic_fragments": [
@@ -2849,7 +2805,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:entry change of a cast that a resolution permits]",
       "semantic_fragments": [
@@ -2877,7 +2833,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:spending rule for one kind of mana]",
       "semantic_fragments": [
@@ -2905,7 +2861,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::activationseachturn at abilities[{number}].then[{number}].changes[{number}].rule [engine:per-turn activation limit that a static rule raises]",
       "semantic_fragments": [
@@ -2933,7 +2889,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggers at abilities[{number}] [engine:one ability with an event and effect for each]",
       "semantic_fragments": [
@@ -2961,7 +2917,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no change of an entry copy but tapping, counters and haste]",
       "semantic_fragments": [
@@ -2993,7 +2949,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::mechanic at abilities[{number}].ability [engine:announced x of an alternative cost whose mana cost has none]",
       "semantic_fragments": [
@@ -3016,7 +2972,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::manacostreduced at abilities[{number}].ability.changes[{number}].grantability.cost.parts[{number}] [engine:a mana cost that payment reduces]",
       "semantic_fragments": [
@@ -3039,7 +2995,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
       "semantic_fragments": [
@@ -3062,7 +3018,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::add at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
       "semantic_fragments": [
@@ -3085,7 +3041,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::add at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
       "semantic_fragments": [
@@ -3108,7 +3064,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].amount [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -3131,7 +3087,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.amount [engine:number that a player chose]",
       "semantic_fragments": [
@@ -3154,7 +3110,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no emblem made as a permanent enters]",
       "semantic_fragments": [
@@ -3180,7 +3136,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].ability.chapters[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
       "semantic_fragments": [
@@ -3203,7 +3159,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
       "semantic_fragments": [
@@ -3226,7 +3182,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::library at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.destination [engine:shuffle of a moved set]",
       "semantic_fragments": [
@@ -3249,7 +3205,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].ability.affected.objects [engine:static selector that reads a keyword family]",
       "semantic_fragments": [
@@ -3272,7 +3228,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::targetsany at abilities[{number}].intervening_if.filter [engine:targets of an object that is not on the stack]",
       "semantic_fragments": [
@@ -3298,7 +3254,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].announcement.targets[{number}].filter.not [engine:the event's object as an operand of this test]",
       "semantic_fragments": [
@@ -3324,7 +3280,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:object that no operand of this test names]",
       "semantic_fragments": [
@@ -3347,7 +3303,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -3370,7 +3326,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3393,7 +3349,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targetsof at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].objects.zone [engine:targets of a stack object]",
       "semantic_fragments": [
@@ -3419,7 +3375,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:private look at these objects]",
       "semantic_fragments": [
@@ -3442,7 +3398,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseatrandom at abilities[{number}].body.instructions[{number}].operation [engine:player chosen at random for a later instruction]",
       "semantic_fragments": [
@@ -3470,7 +3426,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordaccess at abilities[{number}].changes[{number}] [engine:keyword action from another zone]",
       "semantic_fragments": [
@@ -3493,7 +3449,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no cost change of this keyword action]",
       "semantic_fragments": [
@@ -3516,7 +3472,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -3745,56 +3701,6 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "action:create-token"
-      ],
-      "ability_clauses": [
-        "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation [engine:grant of a static ability that is more than a rule about its holder]",
-        "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no entry rule but one for this turn]",
-        "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger creation value]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "score": 3303,
-      "blocked_cards": [
-        {
-          "name": "Mystic Reflection",
-          "oracle_id": "491dc110-b459-412e-8a0b-45e5744ee8d1",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Niko Aris",
-          "oracle_id": "781162c4-9c0f-436c-b9a5-214e60e009e4",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Old-Growth Troll",
-          "oracle_id": "11e3f1d3-9d78-4c00-b965-e14407fd5210",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Mystic Reflection",
-          "oracle_id": "491dc110-b459-412e-8a0b-45e5744ee8d1"
-        },
-        {
-          "name": "Niko Aris",
-          "oracle_id": "781162c4-9c0f-436c-b9a5-214e60e009e4"
-        },
-        {
-          "name": "Old-Growth Troll",
-          "oracle_id": "11e3f1d3-9d78-4c00-b965-e14407fd5210"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "selection:target"
       ],
       "ability_clauses": [
@@ -3830,6 +3736,46 @@
         {
           "name": "Toralf, God of Fury // Toralf's Hammer",
           "oracle_id": "fffcb71f-e802-436e-917d-eaa6607ab74f"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no entry rule but one for this turn]",
+        "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger creation value]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2202,
+      "blocked_cards": [
+        {
+          "name": "Mystic Reflection",
+          "oracle_id": "491dc110-b459-412e-8a0b-45e5744ee8d1",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Niko Aris",
+          "oracle_id": "781162c4-9c0f-436c-b9a5-214e60e009e4",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Mystic Reflection",
+          "oracle_id": "491dc110-b459-412e-8a0b-45e5744ee8d1"
+        },
+        {
+          "name": "Niko Aris",
+          "oracle_id": "781162c4-9c0f-436c-b9a5-214e60e009e4"
         }
       ]
     },

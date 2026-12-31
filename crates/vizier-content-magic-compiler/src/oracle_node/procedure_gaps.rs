@@ -151,8 +151,6 @@ pub(super) fn unrun(operation: &ir::Operation) -> Option<&'static str> {
         "no instruction repeated for each number of a range"
     } else if let O::Populate { .. } = operation {
         "populate with a change to how the token enters"
-    } else if let O::ReduceSpeed { .. } = operation {
-        "no reduction of speed"
     } else if let O::ChooseDefender { .. } = operation {
         "no choice of a defending player or planeswalker by an effect"
     } else if let O::CreateTriggerRule { .. } = operation {

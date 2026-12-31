@@ -848,13 +848,6 @@ impl ColorChange {
     }
 }
 
-/// A change that only gives the object an ability.
-fn grants_an_ability(change: &ir::Change) -> bool {
-    matches!(change, ir::Change::GrantAbility(..))
-        || matches!(change, ir::Change::GrantKeyword(keyword)
-            if !matches!(keyword, ir::Keyword::Protection(..)))
-}
-
 /// One change of a static ability.
 #[derive(Clone)]
 enum Change {
@@ -1163,42 +1156,7 @@ fn lower_affected(
             }
             let mut atoms = Atoms::default();
             lowering.field("filter", |lowering| atoms.add(lowering, filter, false))?;
-            // The filter is resolved in the layer of the contribution. A
-            // keyword test must follow grants and removals, never grant itself.
-            let permitted = match atoms.object_filter {
-                // A grant of layer 6 waits for the keywords that the layer
-                // leaves each object.
-                Some(StaticObjectFilter::HasKeyword(_)) => {
-                    changes.iter().all(grants_an_ability)
-                        || (atoms.types == [PermanentType::Creature]
-                            && matches!(
-                                changes,
-                                [ir::Change::Pump {
-                                    power: ir::Expr::Constant(_),
-                                    toughness: ir::Expr::Constant(_)
-                                }]
-                            ))
-                }
-                Some(StaticObjectFilter::Modified) => {
-                    atoms.types == [PermanentType::Creature]
-                        && matches!(
-                            changes,
-                            [ir::Change::GrantKeyword(
-                                ir::Keyword::Lifelink
-                                    | ir::Keyword::Haste
-                                    | ir::Keyword::Trample
-                                    | ir::Keyword::Vigilance
-                            )]
-                        )
-                }
-                None
-                | Some(
-                    StaticObjectFilter::AnyCounter
-                    | StaticObjectFilter::Counter(_)
-                    | StaticObjectFilter::State(_),
-                ) => true,
-            };
-            if !permitted {
+            if !selection::permits_changes(&atoms, changes) {
                 return Err(lowering.refuse(
                     "ObjectFilter",
                     filter,
@@ -1642,6 +1600,16 @@ impl Atoms {
                     None => StaticObjectFilter::AnyCounter,
                 };
                 if self.object_filter.replace(counter).is_some() {
+                    return Err(repeated(lowering));
+                }
+                Ok(())
+            }
+            ir::ObjectFilter::HasKeywordFamily(ir::KeywordFamily::Toxic) if !negated => {
+                if self
+                    .object_filter
+                    .replace(StaticObjectFilter::HasToxic)
+                    .is_some()
+                {
                     return Err(repeated(lowering));
                 }
                 Ok(())

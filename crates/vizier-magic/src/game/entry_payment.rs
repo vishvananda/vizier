@@ -271,6 +271,11 @@ pub(super) fn options(
     }
 }
 
+pub(super) fn mandatory_placement(payment: &EntryPayment) -> bool {
+    matches!(payment, EntryPayment::Objects(objects)
+        if matches!(objects.act, vizier_content_magic::EntryAct::PutCounter(_)))
+}
+
 /// Whether the continuation passes this declaration without a question: there
 /// is no opponent to choose, the life cannot be paid (CR 118.3), or the hand
 /// is empty. A reveal is asked whenever the hand holds a card, even when none
@@ -908,6 +913,7 @@ pub(super) fn pay(
         .map(|card| (player, *card))
         .collect::<Vec<_>>();
     let mut events = reveal_events(engine, entrant, &reveals)?;
+    object_payment::place(engine, &settlement.payments, &mut events)?;
     let requests = payment_requests(engine, &settlement.sacrifices, &settlement.payments)?;
     if requests.is_empty() {
         return Ok(Payment {

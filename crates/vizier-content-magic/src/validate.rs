@@ -98,6 +98,7 @@ pub(crate) fn ability_shapes_from(
             || !valid_equivalent_grants(ability, catalog)
             || !valid_activation_program(ability, catalog)
             || !valid_ability_link(ability, catalog)
+            || !crate::exalted::valid_counter_payload(catalog, ability)
             || !crate::combat_pair_keyword::valid_if_pair(catalog, ability)
             || !valid_room_door_trigger_owner(ability, catalog)
             || !valid_watch_condition(ability, catalog)
@@ -838,6 +839,41 @@ fn changes_shared_characteristic(operation: &crate::StaticOperation) -> bool {
     )
 }
 
+/// A single keyword grant can be encoded directly or as a zero modifier.
+/// Only this shape can wait for the toxic family in layer 6.
+fn pure_keyword_grant(operations: &[crate::StaticOperation]) -> bool {
+    use crate::StaticOperation;
+    matches!(
+        operations,
+        [StaticOperation::GrantSelectedKeyword(_)
+            | StaticOperation::ModifyPowerToughness {
+                power: 0,
+                toughness: 0,
+                keyword: Some(_),
+            }]
+    )
+}
+
+fn grants_in_ability_layer(operations: &[crate::StaticOperation]) -> bool {
+    use crate::StaticOperation;
+    !operations.is_empty()
+        && operations.iter().all(|operation| {
+            matches!(
+                operation,
+                StaticOperation::GrantSelectedKeyword(_)
+                    | StaticOperation::ModifyPowerToughness {
+                        keyword: Some(_),
+                        ..
+                    }
+                    | StaticOperation::GrantAbility {
+                        independent: false,
+                        only_if_no_rampage: false,
+                        ..
+                    }
+            )
+        })
+}
+
 fn valid_untyped_selected_effects(
     ability: &AbilityDefinition,
     catalog: &DefinitionCatalog,
@@ -916,6 +952,11 @@ fn valid_untyped_selected_effects(
                     matches!(operations, [StaticOperation::CantBeTargetedBy { .. }])
                 });
         }
+        if selector.object_filter == Some(StaticObjectFilter::HasToxic) {
+            return catalog
+                .static_operations(contribution.program)
+                .is_ok_and(pure_keyword_grant);
+        }
         // A grant of layer 6 that selects by a keyword waits for what the
         // layer leaves each object (rule 613.8a), so any set can take it.
         if matches!(
@@ -923,24 +964,7 @@ fn valid_untyped_selected_effects(
             Some(StaticObjectFilter::HasKeyword(_))
         ) && catalog
             .static_operations(contribution.program)
-            .is_ok_and(|operations| {
-                !operations.is_empty()
-                    && operations.iter().all(|operation| {
-                        matches!(
-                            operation,
-                            StaticOperation::GrantSelectedKeyword(_)
-                                | StaticOperation::ModifyPowerToughness {
-                                    keyword: Some(_),
-                                    ..
-                                }
-                                | StaticOperation::GrantAbility {
-                                    independent: false,
-                                    only_if_no_rampage: false,
-                                    ..
-                                }
-                        )
-                    })
-            })
+            .is_ok_and(grants_in_ability_layer)
         {
             return true;
         }
@@ -963,17 +987,9 @@ fn valid_untyped_selected_effects(
                         operations,
                         [StaticOperation::ModifyPowerToughness { keyword: None, .. }]
                     ),
-                    StaticObjectFilter::Modified => matches!(
-                        operations,
-                        [StaticOperation::GrantSelectedKeyword(_)
-                            | StaticOperation::ModifyPowerToughness {
-                                power: 0,
-                                toughness: 0,
-                                keyword: Some(_),
-                                ..
-                            }]
-                    ),
-                    StaticObjectFilter::Counter(_)
+                    StaticObjectFilter::Modified => pure_keyword_grant(operations),
+                    StaticObjectFilter::HasToxic
+                    | StaticObjectFilter::Counter(_)
                     | StaticObjectFilter::AnyCounter
                     | StaticObjectFilter::State(_) => false,
                 });

@@ -29,11 +29,14 @@ use super::{
 const INCOMING: Register = Register::new(0, ValueType::Target);
 const CONTROLLER: Register = Register::new(1, ValueType::Player);
 
-/// Whether this entry body makes its controller an offer.
+/// Whether the entry body needs the object or cost continuation.
 pub(super) fn offers(body: &ir::Program) -> bool {
-    body.instructions
-        .iter()
-        .any(|instruction| payment(instruction).is_some())
+    matches!(body.instructions.as_slice(), [instruction]
+        if payment_cost::counter_choice(instruction).is_some())
+        || body
+            .instructions
+            .iter()
+            .any(|instruction| payment(instruction).is_some())
 }
 
 /// Whether the filter names lands, untapped ones or any, of one subtype or of
@@ -128,7 +131,7 @@ struct Steps {
     keyword: Option<crate::GrantedKeyword>,
 }
 
-/// Lower an entry body that makes an offer.
+/// Lower entry questions and changes in instruction order.
 pub(super) fn lower(lowering: &mut Lowering, body: &ir::Program) -> Lowered<NodeReplacement> {
     let mut steps = Steps {
         operations: Vec::new(),
@@ -149,6 +152,13 @@ pub(super) fn lower(lowering: &mut Lowering, body: &ir::Program) -> Lowered<Node
         for (index, instruction) in body.instructions.iter().enumerate() {
             lowering.at(PathStep::Field("instructions"), |lowering| {
                 lowering.at(PathStep::Index(index), |lowering| {
+                    if body.instructions.len() == 1
+                        && let Some((placement, filter)) = payment_cost::counter_choice(instruction)
+                    {
+                        let counter = vocabulary::counter_kind(lowering, &placement.kind)?;
+                        steps.keyword = crate::GrantedKeyword::from_counter(counter);
+                        return steps.place_counter(lowering, filter, counter);
+                    }
                     steps.step(lowering, instruction)
                 })
             })?;

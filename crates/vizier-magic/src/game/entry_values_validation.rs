@@ -48,6 +48,19 @@ pub(in crate::game) fn validate(
     {
         return Err(EngineFault::InvalidInFlightCursor);
     }
+    let current = &choices[progress.chosen.len()];
+    if let EntryValueChoice::Payment(payment) = current
+        && crate::game::entry_payment::mandatory_placement(payment)
+        && crate::game::entry_payment::skips(
+            engine,
+            player,
+            object,
+            current,
+            &crate::game::entry_payment::Reserved::default(),
+        )
+    {
+        return Err(EngineFault::InvalidInFlightCursor);
+    }
     validate_answers(
         engine,
         player,
@@ -155,7 +168,12 @@ pub(in crate::game) fn validate_answers(
         if let EntryValueChoice::Payment(payment) = choice {
             // Declined and untaken offers both hold no value.
             let taken = match chosen {
-                None => true,
+                None => {
+                    !crate::game::entry_payment::mandatory_placement(payment)
+                        || crate::game::entry_payment::skips(
+                            engine, player, object, choice, reserved,
+                        )
+                }
                 Some(TypedValue::Integer(ordinal)) => crate::game::entry_payment::admits(
                     engine,
                     player,

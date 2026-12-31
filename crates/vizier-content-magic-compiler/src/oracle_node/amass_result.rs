@@ -89,8 +89,9 @@ pub(super) fn emit(
             scope.emitter.require(*capability);
         }
     }
+    let slot = scope.emitter.continuation();
     let (operations, armies, chosen) =
-        super::staged_actions::amass(&mut scope.emitter, player, (amount, subtype), 0);
+        super::staged_actions::amass(&mut scope.emitter, player, (amount, subtype), slot);
     for operation in operations {
         scope.emitter.push(operation);
     }

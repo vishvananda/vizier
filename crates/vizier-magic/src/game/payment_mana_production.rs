@@ -651,6 +651,9 @@ impl MagicEngine {
                         target: TargetRef::Object(object),
                         ..
                     } if *object == activation.source)
+                || matches!(effect, ProgramEffect::CounterChange {
+                        target: TargetRef::Player(player), amount, ..
+                    } if *player == controller && *amount > 0)
                 || matches!(effect, ProgramEffect::Damage {
                         target: crate::state::TargetRef::Player(recipient), amount,
                     } if *recipient == controller && *amount > 0)
@@ -878,19 +881,27 @@ impl MagicEngine {
             .ok_or(EngineFault::ManaAbilityEffect)?;
         for effect in effects {
             let ProgramEffect::CounterChange {
-                target: TargetRef::Object(object),
+                target,
                 counter_kind,
                 amount,
             } = effect
             else {
                 continue;
             };
-            if object != activation.source {
+            let valid = match &target {
+                TargetRef::Object(object) => *object == activation.source,
+                TargetRef::Player(player) => {
+                    amount > 0
+                        && self.rules_query().mana_source_player(activation.source) == Some(*player)
+                }
+                TargetRef::Team(_) => false,
+            };
+            if !valid {
                 return Err(crate::game::EngineFault::ManaAbilityEffect);
             }
-            crate::game::source_counter::change(
+            crate::game::source_counter::change_target(
                 self.rules_query(),
-                &ObjectReference::Live(activation.source),
+                &target,
                 counter_kind,
                 amount,
                 mutations,

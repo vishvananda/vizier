@@ -1,6 +1,53 @@
 use super::*;
 
 #[test]
+fn toxic_family_is_a_deferred_keyword_grant_with_a_separate_guard() {
+    let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+        "oracle_id":"06d219ff-0083-4c2a-b5b3-2b84bb58f57e", "name":"Skrelv's Hive",
+        "layout":"normal", "mana_cost":"{1}{W}", "type_line":"Enchantment",
+        "colors":["W"], "keywords":["Corrupted"],
+        "oracle_text":"At the beginning of your upkeep, you lose 1 life and create a 1/1 colorless Phyrexian Mite artifact creature token with toxic 1 and \"This token can't block.\"\nCorrupted — As long as an opponent has three or more poison counters, creatures you control with toxic have lifelink."
+    }))
+    .unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let (path, result) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(path, crate::oracle_node::CompilePath::Node, "{result:?}");
+    let card = result.unwrap();
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    let mut grants = catalog
+        .abilities
+        .iter()
+        .flat_map(|ability| &ability.static_contributions)
+        .filter(|entry| entry.selector.object_filter == Some(StaticObjectFilter::HasToxic));
+    let grant = grants.next().unwrap();
+    assert!(grants.next().is_none());
+    assert!(grant.condition.is_some());
+    assert!(grant.selector.predicate.is_none());
+    assert_eq!(
+        grant.selector.controller,
+        vizier_content_magic::StaticControllerScope::SourceController
+    );
+    assert_eq!(
+        grant.selector.permanent_types,
+        [catalog.registries.card_types.id_for("Creature").unwrap()]
+    );
+}
+
+#[test]
+fn toxic_family_does_not_become_a_negative_or_duplicate_atom() {
+    let toxic = ir::ObjectFilter::HasKeywordFamily(ir::KeywordFamily::Toxic);
+    let mut atoms = Atoms::default();
+    let mut lowering = Lowering::default();
+    assert!(atoms.add(&mut lowering, &toxic, true).is_err());
+    let mut lowering = Lowering::default();
+    atoms.add(&mut lowering, &toxic, false).unwrap();
+    assert!(atoms.add(&mut lowering, &toxic, false).is_err());
+}
+
+#[test]
 fn ghostly_flame_normal_compilation_decodes_damage_override() {
     use crate::oracle_node::CompilePath;
     use vizier_content_magic::{ManaColor, StaticRestriction, decode_static_restriction};

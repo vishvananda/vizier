@@ -778,12 +778,20 @@ pub fn granted_display(display: &SourceDisplay) -> Option<SourceDisplay> {
 
 /// Extract each quoted ability separately, preserving attributed tokens.
 pub(crate) fn granted_displays(display: &SourceDisplay) -> Vec<SourceDisplay> {
+    quoted_displays(display, '"')
+}
+
+pub(super) fn inner_display(display: &SourceDisplay, index: usize) -> Option<SourceDisplay> {
+    quoted_displays(display, '\'').into_iter().nth(index)
+}
+
+fn quoted_displays(display: &SourceDisplay, delimiter: char) -> Vec<SourceDisplay> {
     let mut result = Vec::new();
     let mut current = Vec::new();
     let mut inside = false;
     for token in &display.tokens {
         if let SourceToken::Fixed(RulesTextToken::Text(text)) = token {
-            for (index, part) in text.split('"').enumerate() {
+            for (index, part) in text.split(delimiter).enumerate() {
                 if index > 0 {
                     if inside {
                         if current.is_empty() {

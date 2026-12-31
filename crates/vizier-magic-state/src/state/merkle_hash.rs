@@ -606,26 +606,41 @@ mod tests {
         assert_eq!(live.header.state_hash_profile, MTG_STATE_HASH_PROFILE);
         assert_eq!(live.header.state_codec_version, MTG_STATE_CODEC_VERSION);
         assert_eq!(live.header.event_codec_version, MTG_EVENT_CODEC_VERSION);
-        // State 168, event 125, profile 133 includes the pending counter choice.
+        // State 169, event 125, profile 134.
         let expected = Hash256([
-            236, 205, 102, 222, 47, 210, 101, 227, 7, 95, 199, 44, 90, 202, 34, 94, 70, 156, 170,
-            163, 170, 15, 178, 182, 65, 34, 153, 168, 165, 158, 42, 195,
+            154, 7, 208, 52, 23, 213, 89, 232, 176, 40, 159, 182, 48, 168, 206, 99, 165, 213, 157,
+            58, 26, 92, 3, 104, 116, 114, 74, 108, 5, 102, 205, 0,
         ]);
         assert_eq!(live.canonical_hash(), expected);
         assert_eq!(IncrementalStateHash::from_state(&live).root(), expected);
 
-        // The last profile keeps its original encoding but is no longer admitted.
-        let mut record = live.serialization_record();
-        record.header.state_codec_version = crate::state::CodecVersion(167);
-        record.header.event_codec_version = crate::state::CodecVersion(125);
-        record.header.state_hash_profile = 132;
-        let old = MagicState::from_serialization_record(record);
-        let frozen = Hash256([
-            253, 146, 26, 56, 174, 57, 102, 184, 23, 164, 137, 32, 128, 94, 86, 228, 119, 15, 94,
-            172, 52, 18, 183, 168, 110, 191, 81, 36, 232, 239, 121, 30,
-        ]);
-        assert_eq!(old.canonical_hash(), frozen);
-        assert!(old.validate().is_err());
+        // Keep prior answers frozen even though these profiles are rejected.
+        for (codec, profile, frozen) in [
+            (
+                168,
+                133,
+                Hash256([
+                    236, 205, 102, 222, 47, 210, 101, 227, 7, 95, 199, 44, 90, 202, 34, 94, 70,
+                    156, 170, 163, 170, 15, 178, 182, 65, 34, 153, 168, 165, 158, 42, 195,
+                ]),
+            ),
+            (
+                167,
+                132,
+                Hash256([
+                    253, 146, 26, 56, 174, 57, 102, 184, 23, 164, 137, 32, 128, 94, 86, 228, 119,
+                    15, 94, 172, 52, 18, 183, 168, 110, 191, 81, 36, 232, 239, 121, 30,
+                ]),
+            ),
+        ] {
+            let mut record = live.serialization_record();
+            record.header.state_codec_version = crate::state::CodecVersion(codec);
+            record.header.event_codec_version = crate::state::CodecVersion(125);
+            record.header.state_hash_profile = profile;
+            let old = MagicState::from_serialization_record(record);
+            assert_eq!(old.canonical_hash(), frozen);
+            assert!(old.validate().is_err());
+        }
     }
 
     #[test]

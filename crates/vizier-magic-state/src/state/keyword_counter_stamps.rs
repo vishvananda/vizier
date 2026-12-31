@@ -14,12 +14,19 @@ pub fn keyword(kind: CounterKindId) -> Option<GrantedKeyword> {
         .find_map(|&(counter, keyword)| (kind_id(counter) == kind).then_some(keyword))
 }
 
+/// Triggered keywords carry a catalog ability instead of a keyword bit.
+pub const KIND_COUNT: usize = GrantedKeyword::COUNTERS.len() + 1;
+
+fn grants_ability(kind: CounterKindId) -> bool {
+    kind == crate::counter_kind::EXALTED_COUNTER || keyword(kind).is_some()
+}
+
 /// The stamp domain and counter bag must name the same live keyword kinds.
 #[must_use]
 pub fn matches_bag<T>(stamps: &KeywordCounterStamps<T>, counters: &CounterBag) -> bool {
     let mut expected = counters
         .iter()
-        .filter(|(kind, amount)| **amount > GameInt::ZERO && keyword(**kind).is_some())
+        .filter(|(kind, amount)| **amount > GameInt::ZERO && grants_ability(**kind))
         .map(|(kind, _)| kind);
     match stamps {
         Some(stamps) => !stamps.is_empty() && stamps.keys().eq(expected),
@@ -54,7 +61,7 @@ pub fn valid_at(
 pub fn initial(counters: &CounterBag, timestamp: Timestamp) -> KeywordCounterStamps {
     let stamps: BTreeMap<_, _> = counters
         .iter()
-        .filter(|(kind, amount)| **amount > GameInt::ZERO && keyword(**kind).is_some())
+        .filter(|(kind, amount)| **amount > GameInt::ZERO && grants_ability(**kind))
         .map(|(&kind, _)| (kind, timestamp))
         .collect();
     (!stamps.is_empty()).then(|| Box::new(stamps))
@@ -67,7 +74,7 @@ pub(super) fn apply_change(
     after: GameInt,
     timestamp: Timestamp,
 ) {
-    if after > before && keyword(kind).is_some() {
+    if after > before && grants_ability(kind) {
         stamps
             .get_or_insert_with(Box::default)
             .insert(kind, timestamp);

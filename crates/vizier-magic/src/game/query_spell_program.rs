@@ -126,7 +126,7 @@ impl<'a> RulesQuery<'a> {
         self.enchant_ability_among(&face.abilities)
     }
 
-    fn enchant_ability_among(
+    pub(super) fn enchant_ability_among(
         &self,
         abilities: &[vizier_content_magic::AbilityDefId],
     ) -> Option<&'a AbilityDefinition> {

@@ -315,8 +315,108 @@ pub(in crate::oracle_node) fn smaller(
     out
 }
 
-/// A kind that the controller chooses. The engine admits the choice only at
-/// one point of a linear program, between two announced targets.
+/// Both the optional instruction and the later choice read these same
+/// incarnations. No permanent is selected again on resolution (CR 608.2b).
+fn triggered_choice(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    from: &ir::ObjectSet,
+    to: &ir::ObjectSet,
+) -> Lowered<()> {
+    use super::super::{event_subject, object_refs};
+    let target = |set: &ir::ObjectSet, slot: u16| {
+        let ir::ObjectSet::One(ir::ObjectRef::Target {
+            slot: found,
+            index: 0,
+        }) = set
+        else {
+            return None;
+        };
+        scope
+            .bindings
+            .sole_target(slot)
+            .filter(|binding| found.0 == slot && binding.permanent)
+            .map(|binding| binding.register)
+    };
+    let endpoints = if let (Some(donor), Some(recipient)) = (target(from, 0), target(to, 1)) {
+        Some((donor, recipient))
+    } else if matches!(from, ir::ObjectSet::One(ir::ObjectRef::Source))
+        && let ir::ObjectSet::One(subject @ ir::ObjectRef::EventSubject) = to
+        && let Some(recipient) = object_refs::event_object(scope, subject)
+        && event_subject::names_permanent(scope, subject)
+    {
+        scope.source().map(|donor| (donor, recipient))
+    } else {
+        None
+    };
+    let Some((donor, recipient)) = endpoints else {
+        return Err(gap(
+            lowering,
+            operation,
+            "counter move without two permanent references",
+        ));
+    };
+    scope.optional_counter_transfer = Some((donor, recipient));
+    let recipient = objects::as_target(scope, recipient);
+    let player = scope.controller();
+    let count = scope.emitter.constant(1);
+    let options = scope.emitter.register(ValueType::DecisionOptionSet);
+    let chosen = scope.emitter.register(ValueType::CounterKind);
+    scope.emitter.require(Capability::CandidateSelection);
+    scope.emitter.require(Capability::PlayerDecision);
+    scope.emitter.push(Operation::Select {
+        out: options,
+        selector: SelectorKind::CounterKindsForTransfer,
+        inputs: vec![donor, recipient],
+        maximum: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+    });
+    let continuation_slot = scope.emitter.continuation();
+    scope.emitter.push(Operation::Choose {
+        out: chosen,
+        player,
+        options,
+        kind: DecisionKind::CounterKind,
+        continuation_slot,
+        maximum: 1,
+    });
+    apply(
+        scope,
+        ActionKind::TransferChosenCounters,
+        vec![donor, recipient, chosen, count],
+        1,
+    );
+    Ok(())
+}
+
+/// CR 122.5, 608.2d. The validated donor must have counters and the
+/// recipient must be present. A last-known recipient cannot receive a counter.
+pub(in crate::oracle_node) fn transfer_conditions(
+    scope: &mut Scope,
+    (donor, recipient): (Register, Register),
+) -> [Register; 2] {
+    let zero = scope.emitter.constant(0);
+    let total = present(scope, donor, zero);
+    let has_counters = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::CompareInt {
+        out: has_counters,
+        comparison: vizier_rules::IntegerComparison::GreaterThan,
+        left: total,
+        right: zero,
+    });
+    let recipient = super::super::object_refs::object_of(scope, recipient);
+    let battlefield =
+        super::movement::resolve_region(scope, vizier_rules::RegionKind::Battlefield, None);
+    let present = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::Query {
+        out: present,
+        kind: QueryKind::ObjectInRegion,
+        inputs: vec![recipient, battlefield],
+    });
+    [has_counters, present]
+}
+
+/// A kind that the controller chooses from the donor at resolution.
 fn chosen_kind(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -335,6 +435,14 @@ fn chosen_kind(
     };
     if let Some(missing) = missing {
         return Err(gap(lowering, operation, missing));
+    }
+    if scope.resolution == super::super::bindings::Resolution::Triggered
+        && scope.optional_payment_context
+        && scope.branch_blocks == 1
+        && scope.extent == Extent::Whole
+        && scope.emitter.nothing_precedes()
+    {
+        return triggered_choice(lowering, scope, operation, from, to);
     }
     if scope.resolution != super::super::bindings::Resolution::Activated
         || scope.extent != Extent::Whole

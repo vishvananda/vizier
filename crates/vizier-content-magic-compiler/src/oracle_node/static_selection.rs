@@ -294,6 +294,55 @@ pub(super) fn or_predicate(
     })
 }
 
+/// A change that only gives the object an ability.
+fn grants_an_ability(change: &ir::Change) -> bool {
+    matches!(change, ir::Change::GrantAbility(..))
+        || matches!(change, ir::Change::GrantKeyword(keyword)
+            if !matches!(keyword, ir::Keyword::Protection(..)))
+}
+
+/// A keyword test must follow grants and removals in layer 6. The affected
+/// set cannot depend on a fact that its own contribution changes.
+pub(super) fn permits_changes(atoms: &Atoms, changes: &[ir::Change]) -> bool {
+    match atoms.object_filter {
+        // A grant of layer 6 waits for the keywords that the layer
+        // leaves each object.
+        Some(StaticObjectFilter::HasKeyword(_)) => {
+            changes.iter().all(grants_an_ability)
+                || (atoms.types == [super::PermanentType::Creature]
+                    && matches!(
+                        changes,
+                        [ir::Change::Pump {
+                            power: ir::Expr::Constant(_),
+                            toughness: ir::Expr::Constant(_)
+                        }]
+                    ))
+        }
+        Some(StaticObjectFilter::HasToxic) => {
+            matches!(changes, [ir::Change::GrantKeyword(_)])
+                && changes.iter().all(grants_an_ability)
+        }
+        Some(StaticObjectFilter::Modified) => {
+            atoms.types == [super::PermanentType::Creature]
+                && matches!(
+                    changes,
+                    [ir::Change::GrantKeyword(
+                        ir::Keyword::Lifelink
+                            | ir::Keyword::Haste
+                            | ir::Keyword::Trample
+                            | ir::Keyword::Vigilance
+                    )]
+                )
+        }
+        None
+        | Some(
+            StaticObjectFilter::AnyCounter
+            | StaticObjectFilter::Counter(_)
+            | StaticObjectFilter::State(_),
+        ) => true,
+    }
+}
+
 /// The conjuncts that the selector states, and the others. `None` is a filter
 /// with no other conjunct, which the predicate cannot help.
 fn split(

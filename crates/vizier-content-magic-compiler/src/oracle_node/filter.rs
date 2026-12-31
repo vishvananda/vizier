@@ -2389,8 +2389,8 @@ fn pair_record<'a>(
 }
 
 /// "Was dealt damage this turn", "dealt damage this turn", and the same with
-/// one named source or recipient. The history does not say whether damage was
-/// combat damage, and these atoms do not add amounts.
+/// one named source or recipient. Object pairs also distinguish combat
+/// damage. These atoms do not add amounts.
 fn damage_record(damage: &ir::DamageEvent) -> Result<Record<'_>, &'static str> {
     use ir::{DamageRecipients as To, ObjectFilter as F, ObjectRef as R};
     let ir::DamageEvent {
@@ -2401,11 +2401,19 @@ fn damage_record(damage: &ir::DamageEvent) -> Result<Record<'_>, &'static str> {
         grouping,
         subject,
     } = damage;
-    if !matches!(kind, ir::DamageKind::Any) {
-        return Err("combat, noncombat or excess damage record");
-    }
     if !matches!(grouping, ir::DamageGrouping::SourceRecipient) {
         return Err("damage grouping");
+    }
+    if matches!(kind, ir::DamageKind::Combat)
+        && matches!(subject, ir::DamageSubject::Source)
+        && matches!(source_kind, ir::ObjectKind::Permanent)
+        && matches!(sources, F::SameObject(R::Candidate))
+        && let To::Objects(partner @ F::CardType(_)) = recipients
+    {
+        return Ok(acted(PairAct::CombatDamage, PairRole::Actor, Some(partner)));
+    }
+    if !matches!(kind, ir::DamageKind::Any) {
+        return Err("combat, noncombat or excess damage record");
     }
     let unnamed = Err("damage between an object and a named source or recipient");
     let candidate_damaged = matches!(recipients, To::Objects(F::SameObject(R::Candidate)));

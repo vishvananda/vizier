@@ -5,7 +5,7 @@ use crate::{
 
 /// A contribution's program has a canonical shape. It names a value program
 /// exactly when it multiplies by a counted value or reads a set of objects,
-/// and that program reads only what layers 1 to 5 settle.
+/// and that program reads only what earlier layers settle.
 pub(crate) fn valid(contribution: &StaticContribution, catalog: &DefinitionCatalog) -> bool {
     let Some(program) = catalog.program(contribution.program) else {
         return false;
@@ -48,6 +48,15 @@ pub(crate) fn valid(contribution: &StaticContribution, catalog: &DefinitionCatal
             )
         })
     });
+    // A value shared with an earlier operation cannot depend on 7b.
+    let only_modifiers = operations.as_ref().is_ok_and(|operations| {
+        operations.iter().all(|operation| {
+            matches!(
+                operation,
+                StaticOperation::ModifyPowerToughnessByValue { .. }
+            )
+        })
+    });
     let reads_a_value = operations.is_ok_and(|operations| {
         operations.iter().any(|operation| {
             matches!(
@@ -72,7 +81,11 @@ pub(crate) fn valid(contribution: &StaticContribution, catalog: &DefinitionCatal
                     crate::guards_static_ability(program)
                         || !charges
                             && only_power_toughness
-                            && crate::counts_for_power_toughness(program)
+                            && if only_modifiers {
+                                crate::counts_for_modifier(program)
+                            } else {
+                                crate::counts_for_power_toughness(program)
+                            }
                 })
         }
     }

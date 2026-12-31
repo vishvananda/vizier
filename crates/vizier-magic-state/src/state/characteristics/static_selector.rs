@@ -44,6 +44,16 @@ use super::{
 use crate::state::{RelationEndpoint, RelationKind};
 use vizier_core::{ObjectId, PlayerId};
 
+/// Inspect only the supplied layer snapshot. Re-deriving the object here
+/// would re-enter the selector, and the printed face omits grants and tokens.
+pub(super) fn has_toxic(catalog: &DefinitionCatalog, current: &CurrentCharacteristics) -> bool {
+    current
+        .abilities
+        .iter()
+        .filter_map(|id| catalog.ability(*id))
+        .any(|ability| catalog.toxic_values(ability).next().is_some())
+}
+
 /// The atoms of a selector that read only types and colors. A recipient reads
 /// the same atoms of a card outside the battlefield.
 pub(super) fn settled_atoms_match(
@@ -241,6 +251,7 @@ pub fn static_selector_matches(
             .objects()
             .get(object)
             .is_some_and(|o| crate::primitives::has_counter(o, kind)),
+        Some(StaticObjectFilter::HasToxic) => has_toxic(catalog, current),
         Some(StaticObjectFilter::HasKeyword(keyword)) => catalog
             .registries
             .keywords

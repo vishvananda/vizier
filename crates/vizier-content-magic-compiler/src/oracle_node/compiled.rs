@@ -44,7 +44,30 @@ pub(crate) fn compiled_ability(
         source,
         display,
     };
-    let abilities = compiled_node(printed, ability, &[], None, ruleset)?;
+    let mut abilities = compiled_node(printed.clone(), ability, &[], None, ruleset)?;
+    if abilities.iter().any(|part| {
+        std::iter::once(&part.program)
+            .chain(part.modes.iter().map(|mode| &mode.program))
+            .chain(part.payment_alternate_program.iter())
+            .chain(part.event_body.iter())
+            .any(places_exalted_counter)
+    }) {
+        let mut payload = compiled_node(
+            printed,
+            super::mechanic_trigger::exalted_ability(),
+            &[],
+            None,
+            ruleset,
+        )?;
+        let [trigger] = payload.as_mut_slice() else {
+            return Err(RulesetError::InvalidSemantic);
+        };
+        trigger.ordinal = vizier_content_magic::EXALTED_COUNTER_ORDINAL
+            + u32::from(u16::try_from(ordinal).map_err(|_| RulesetError::InvalidSemantic)?);
+        trigger.intrinsic = false;
+        trigger.display = None;
+        abilities.extend(payload);
+    }
     // A conjure reads the definition that its own ability links, so a program
     // that a frame built without the name, or beside the ability's resolution,
     // is no program.
@@ -55,6 +78,27 @@ pub(crate) fn compiled_ability(
         return Err(RulesetError::UnlinkedFollowUp);
     }
     Ok(abilities)
+}
+
+// Inspect the typed kind operand, never the amount or the printed text.
+fn places_exalted_counter(program: &Program) -> bool {
+    use vizier_rules::{Operation, ProposalKind};
+    program.operations.iter().enumerate().any(|(index, op)| {
+        let Operation::ProposeEvent {
+            kind: ProposalKind::CounterChange,
+            inputs,
+        } = op
+        else {
+            return false;
+        };
+        let [_, kind, _] = inputs.as_slice() else {
+            return false;
+        };
+        program.operations[..index].iter().any(|op| {
+            matches!(op, Operation::ConstInt { out, value }
+                if out == kind && *value == crate::CounterKind::Exalted.runtime_tag())
+        })
+    })
 }
 
 /// Whether an ability arms a delayed or reflexive ability that its link group
@@ -1038,7 +1082,14 @@ fn group_abilities(
         if part.role == PartRole::ContinuousGrantCompanion
             && matches!(&part.ability, NodeAbility::Static(node) if node.grant.is_some())
         {
-            part_printed.ordinal += NESTED_GRANT_PLACE;
+            part_printed.ordinal += NESTED_GRANT_PLACE + granted_before * NESTED_GRANT_PLACE;
+            // An inner quotation belongs to the activated companion.
+            if let Some(outer) = super::attachment::granted_display(&printed.display)
+                && let Some(index) = granted_before.checked_sub(1)
+                && let Some(inner) = super::attachment::inner_display(&outer, index)
+            {
+                part_printed.display = inner;
+            }
         }
         let abilities = compiled_node(
             part_printed,

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.EMN.thirsting-axe-other-turn";
+case = "Thirsting Axe does not trigger during the opposing end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:EMN"];
+covers = ["513.1", "603.4", "301.5d"];
+
+state {
+  turn { number = 3; active = B; phase = postcombat_main; step = none; }
+  priority { holder = B; started_with = B; }
+  card oracle "e024870c-af13-4ef3-be27-cdd84dab7d7d" as $axe { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "9b22cc97-003f-4227-acdc-7a0857674b67" as $theft { zone = B.hand; owner = B; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { zone = battlefield; role = permanent; owner = B; controller = B; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $theft choosing {
+    target_group 1 = [$axe];
+    target_group 2 = [$bear];
+  }
+  B pass priority;
+  A pass priority;
+}

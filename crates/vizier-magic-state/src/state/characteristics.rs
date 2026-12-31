@@ -467,7 +467,7 @@ fn derive_fresh(
     query: &mut CharacteristicQuery<'_>,
     object_id: ObjectId,
 ) -> Result<CurrentCharacteristics, CharacteristicError> {
-    derive_fresh_kept(query, object_id, true)
+    derive_fresh_kept(query, object_id, Derivation::Current)
 }
 
 /// The characteristics an object keeps past this turn: derived as the
@@ -489,18 +489,42 @@ pub(super) fn derive_settled_shared(
             memo::check(
                 "settled characteristics",
                 &*shared,
-                &derive_fresh_kept(query, object_id, false)?,
+                &derive_fresh_kept(query, object_id, Derivation::Settled)?,
             );
         }
         return Ok(shared);
     }
-    derive_fresh_kept(query, object_id, false).map(std::sync::Arc::new)
+    derive_fresh_kept(query, object_id, Derivation::Settled).map(std::sync::Arc::new)
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Derivation {
+    Current,
+    Settled,
+    ThroughBase,
+}
+
+/// Read a candidate's base power and toughness for a layer 7c count.
+/// Stop before any modifier, even if the candidate is the object receiving
+/// the modifier itself. A partial derivation must never enter the final memo.
+///
+/// # Errors
+/// Returns the characteristic error of a layer through 7b.
+pub fn derive_base_power_toughness(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object_id: ObjectId,
+) -> Result<(i64, i64), CharacteristicError> {
+    let mut query = CharacteristicQuery::reference(state, catalog, rules);
+    let current = derive_fresh_kept(&mut query, object_id, Derivation::ThroughBase)?;
+    Ok(current.base_power_toughness())
 }
 
 fn derive_fresh_kept(
     query: &mut CharacteristicQuery<'_>,
     object_id: ObjectId,
-    include_turn_effects: bool,
+    derivation: Derivation,
 ) -> Result<CurrentCharacteristics, CharacteristicError> {
     let (state, catalog, rules) = (query.state, query.catalog, query.rules);
     #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
@@ -521,15 +545,22 @@ fn derive_fresh_kept(
             power_toughness::finish(catalog, &mut current);
             return Ok(current);
         }
+        // A base-value query stops at layer 7b, before any anthem.
         let base = Some((current.power, current.toughness));
-        if unmodified::try_apply_layer7_anthems(query, object, include_turn_effects, &mut current)?
+        if derivation != Derivation::ThroughBase
+            && unmodified::try_apply_layer7_anthems(
+                query,
+                object,
+                derivation != Derivation::Settled,
+                &mut current,
+            )?
         {
             power_toughness::finish(catalog, &mut current);
             power_toughness::record_base(&mut current, base);
             return Ok(current);
         }
     }
-    derive_modified_layers(query, object, object_id, include_turn_effects, current)
+    derive_modified_layers(query, object, object_id, derivation, current)
 }
 
 #[inline(never)]
@@ -537,7 +568,7 @@ fn derive_modified_layers(
     query: &mut CharacteristicQuery<'_>,
     object: &ObjectState,
     object_id: ObjectId,
-    include_turn_effects: bool,
+    derivation: Derivation,
     mut current: CurrentCharacteristics,
 ) -> Result<CurrentCharacteristics, CharacteristicError> {
     let (state, catalog, rules) = (query.state, query.catalog, query.rules);
@@ -551,10 +582,16 @@ fn derive_modified_layers(
         rules,
         object: object_id,
     };
-    let effects = layer_order::ordered_applicable_effects_kept(state, object_id, |duration| {
+    let include_turn_effects = derivation != Derivation::Settled;
+    let mut effects = layer_order::ordered_applicable_effects_kept(state, object_id, |duration| {
         include_turn_effects || lasts_past_this_turn(duration)
     })?;
     apply_characteristic_defining_power_toughness(state, catalog, rules, object_id, &mut current)?;
+    if derivation == Derivation::ThroughBase {
+        use crate::state::{ContinuousLayer, PowerToughnessLayer};
+        let set = ContinuousLayer::PowerToughness(PowerToughnessLayer::Set);
+        effects.truncate(effects.partition_point(|effect| effect.layer <= set));
+    }
     let mut base = None;
     let counter_boundary = effect_application.apply_with_static_base_before_counters(
         query,
@@ -563,6 +600,10 @@ fn derive_modified_layers(
         include_turn_effects,
         &mut base,
     )?;
+    if derivation == Derivation::ThroughBase {
+        power_toughness::finish(catalog, &mut current);
+        return Ok(current);
+    }
     // A layer-7c modifier can depend on a keyword lost in layer 6.
     keyword_removal::apply(state, catalog, rules, object_id, &mut current, &effects);
     static_contribution::apply(
@@ -1335,7 +1376,7 @@ struct MatchingStaticContribution<'a> {
     value: Option<vizier_content_magic::StaticContributionValue>,
     /// A keyword that the recipient of a keyword grant must still have when
     /// layer 6 has applied its other effects (rule 613.8a).
-    required_keyword: Option<KeywordAbilityId>,
+    required_keyword: Option<static_matching::RequiredKeyword>,
 }
 
 pub fn substitute_static_operation(

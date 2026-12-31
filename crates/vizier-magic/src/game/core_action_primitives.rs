@@ -65,6 +65,9 @@ pub(super) fn plan(
             )?;
         }
         CoreActionEffect::TakeInitiative { player } => super::initiative::plan_take(game, *player, sink.mutations)?,
+        CoreActionEffect::ReduceSpeed { player, amount, floor } => sink
+            .mutations
+            .extend(super::speed::reduce_event(engine, *player, *amount, *floor)),
         CoreActionEffect::IncreaseSpeed { player } => sink
             .mutations
             .extend(super::speed::increase_event(engine, *player)),

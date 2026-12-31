@@ -420,6 +420,12 @@ pub fn lower_program(
     scope: &mut Scope,
     program: &ir::Program,
 ) -> Lowered<()> {
+    if scope.resolution == super::bindings::Resolution::Triggered
+        && scope.extent == Extent::Whole
+        && let Some(arrival) = super::continuous::aura_arrival(program)
+    {
+        return lower_program(lowering, scope, &arrival);
+    }
     if let Some((slot, _)) = sequence::choose_sacrifice_counter(program) {
         return sequence::chosen_pair_emit::emit(
             scope,

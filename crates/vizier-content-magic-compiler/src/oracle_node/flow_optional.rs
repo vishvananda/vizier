@@ -279,7 +279,11 @@ fn ask_when_able(
     } else {
         None
     };
-    if able.is_some() {
+    let mut conditions: Vec<_> = able.into_iter().collect();
+    if let Some(endpoints) = scope.optional_counter_transfer.take() {
+        conditions.extend(operation::transfer_conditions(scope, endpoints));
+    }
+    for _ in &conditions {
         scope.emitter.open_block();
     }
     let player = scope.controller();
@@ -287,7 +291,7 @@ fn ask_when_able(
     scope
         .emitter
         .push(super::conditional(accepted, false, operations, Vec::new()));
-    if let Some(able) = able {
+    for able in conditions.into_iter().rev() {
         let offer = scope.emitter.close_block();
         scope
             .emitter

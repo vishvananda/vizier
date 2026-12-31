@@ -198,6 +198,15 @@ fn chosen_on_recipient(program: &Program) -> Option<crate::StaticOperation> {
             subtype_capture: value.tag,
         });
     }
+    if *kind == ContributionKind::GrantChosenLandwalk
+        && value.value_type == ValueType::BasicLandType
+        && recipient.tag != value.tag
+    {
+        return Some(crate::StaticOperation::GrantCapturedLandTypeLandwalk {
+            target_capture: recipient.tag,
+            land_type_capture: value.tag,
+        });
+    }
     (*kind == ContributionKind::SetChosenBasicLandType
         && value.value_type == ValueType::BasicLandType)
         .then_some(crate::StaticOperation::SetCapturedBasicLandType {

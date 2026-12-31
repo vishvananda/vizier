@@ -47,6 +47,132 @@ fn chosen_counter_move_emits_the_program_and_renders() {
     }
 }
 
+#[test]
+fn triggered_counter_choice_requires_one_counter_and_the_controller() {
+    let mut wrong_player = move_operation();
+    if let ir::Operation::MoveCounters { actor, .. } = &mut wrong_player {
+        *actor = ir::PlayerSet::All;
+    }
+    let mut wrong_count = move_operation();
+    if let ir::Operation::MoveCounters { amount, .. } = &mut wrong_count {
+        *amount = ir::MovedCounters::Exactly(ir::Expr::Constant(2));
+    }
+    for operation in [wrong_player, wrong_count] {
+        let mut frame = scope();
+        frame.resolution = super::bindings::Resolution::Triggered;
+        frame.optional_payment_context = true;
+        frame.branch_blocks = 1;
+        frame.emitter.open_block();
+        assert!(
+            super::operation::lower_operation(
+                &mut super::context::Lowering::default(),
+                &mut frame,
+                &operation
+            )
+            .is_err()
+        );
+        assert!(frame.optional_counter_transfer.is_none());
+    }
+}
+
+#[test]
+fn triggered_counter_choice_uses_the_announced_or_observed_pair() {
+    use vizier_rules::{ActionKind, DecisionKind, QueryKind, SelectorKind};
+
+    fn collect<'a>(ops: &'a [Operation], out: &mut Vec<&'a Operation>) {
+        for op in ops {
+            out.push(op);
+            if let Operation::If {
+                then_operations,
+                else_operations,
+                ..
+            } = op
+            {
+                collect(then_operations, out);
+                collect(else_operations, out);
+            }
+        }
+    }
+
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    for (targets, json) in [
+        (
+            false,
+            r#"{"oracle_id":"a87abe7a-fee9-45fd-b3d8-896e43ed6b3c","name":"Agent's Toolkit","mana_cost":"{1}{G}{U}","layout":"normal","type_line":"Artifact — Clue","oracle_text":"This artifact enters with a +1/+1 counter, a flying counter, a deathtouch counter, and a shield counter on it. (If it would be dealt damage or destroyed, remove a shield counter from it instead.)\nWhenever a creature you control enters, you may move a counter from this artifact onto that creature.\n{2}, Sacrifice this artifact: Draw a card.","keywords":[],"power":null,"toughness":null}"#,
+        ),
+        (
+            true,
+            r#"{"oracle_id":"e8fbcafd-3617-4cd7-b55d-457fb7b60162","name":"Tidus, Yuna's Guardian","mana_cost":"{G}{W}{U}","layout":"normal","type_line":"Legendary Creature — Human Warrior","oracle_text":"At the beginning of combat on your turn, you may move a counter from target creature you control onto a second target creature you control.\nCheer — Whenever one or more creatures you control with counters on them deal combat damage to a player, you may draw a card and proliferate. Do this only once each turn.","keywords":["Proliferate","Cheer"],"power":"3","toughness":"3"}"#,
+        ),
+    ] {
+        let source: crate::CardSource = serde_json::from_str(json).unwrap();
+        let (path, result) = compiler.compile_with_path(&source, &rules);
+        assert_eq!(path, CompilePath::Node, "{result:?}");
+        let card = result.unwrap();
+        let mut operations = Vec::new();
+        for ability in &card.abilities {
+            collect(&ability.program.operations, &mut operations);
+        }
+        let mut transfers = 0;
+        for triple in operations.windows(3) {
+            if let [
+                Operation::Select {
+                    selector: SelectorKind::CounterKindsForTransfer,
+                    out,
+                    inputs,
+                    ..
+                },
+                Operation::Choose {
+                    kind: DecisionKind::CounterKind,
+                    options,
+                    out: chosen,
+                    player,
+                    ..
+                },
+                Operation::ApplyAction {
+                    kind: ActionKind::TransferChosenCounters,
+                    inputs: action,
+                    ..
+                },
+            ] = triple
+            {
+                assert_eq!(out, options);
+                assert_eq!(player.value_type, ValueType::Player);
+                assert_eq!(&action[..2], inputs.as_slice());
+                assert_eq!(&action[2], chosen);
+                assert_ne!(inputs[0], inputs[1]);
+                transfers += 1;
+            }
+        }
+        assert_eq!(transfers, 1);
+        assert!(operations.iter().any(|op| matches!(
+            op,
+            Operation::Choose {
+                kind: DecisionKind::Boolean,
+                ..
+            }
+        )));
+        if targets {
+            assert!(operations.iter().any(|op| matches!(
+                op,
+                Operation::Query {
+                    kind: QueryKind::AbilityActionUntaken,
+                    ..
+                }
+            )));
+            for expected in [ActionKind::TakeAbilityAction, ActionKind::Proliferate] {
+                assert!(operations.iter().any(|op| matches!(
+                    op, Operation::ApplyAction { kind, .. } if *kind == expected
+                )));
+            }
+        }
+        let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+        let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+        vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    }
+}
+
 fn move_operation() -> ir::Operation {
     serde_json::from_value(serde_json::json!({"kind":"MoveCounters", "args":{
         "actor":{"kind":"One","args":{"kind":"AbilityController"}},

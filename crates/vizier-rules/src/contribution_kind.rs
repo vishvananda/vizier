@@ -120,10 +120,12 @@ pub enum ContributionKind {
     /// The affected object gains the creature type or the basic land type
     /// that its creation captured, and keeps its other types (rule 205.1b).
     AddChosenSubtype,
+    /// The recipient gains landwalk of the captured basic land type (702.14).
+    GrantChosenLandwalk,
 }
 
 impl ContributionKind {
-    pub const ALL: [Self; 66] = [
+    pub const ALL: [Self; 67] = [
         Self::ModifyPowerToughness,
         Self::GrantKeyword,
         Self::RemoveKeyword,
@@ -190,6 +192,7 @@ impl ContributionKind {
         Self::GrantNonManaActivatedAbilitiesFromSet,
         Self::GrantOnceActivatedAbilitiesFromSet,
         Self::AddChosenSubtype,
+        Self::GrantChosenLandwalk,
     ];
 
     #[must_use]
@@ -261,6 +264,7 @@ impl ContributionKind {
             Self::GrantNonManaActivatedAbilitiesFromSet => 60,
             Self::GrantOnceActivatedAbilitiesFromSet => 61,
             Self::AddChosenSubtype => 182,
+            Self::GrantChosenLandwalk => 63,
         }
     }
 
@@ -333,6 +337,7 @@ impl ContributionKind {
             60 => Some(Self::GrantNonManaActivatedAbilitiesFromSet),
             61 => Some(Self::GrantOnceActivatedAbilitiesFromSet),
             182 => Some(Self::AddChosenSubtype),
+            63 => Some(Self::GrantChosenLandwalk),
             _ => None,
         }
     }
@@ -397,6 +402,7 @@ impl ContributionKind {
             | Self::SetControllerToMonarch
             | Self::SwitchPowerToughness
             | Self::SetChosenBasicLandType
+            | Self::GrantChosenLandwalk
             | Self::AddChosenSubtype => &[],
             Self::GrantAbility | Self::GrantAbilityInstance => &[ValueType::Int, ValueType::Bool],
             Self::ProtectionFromColor | Self::AnimateNoncreatureArtifactManaValue => {

@@ -1108,7 +1108,13 @@ fn amass(
     }
     scope.keyword_actions.insert("Amass");
     let read = scope.amass_read;
-    let late = !first && !counters;
+    // A listed keyword binds its answer inside the program. Keep the
+    // following Army selection on that same cursor, after the grant.
+    let after_keyword = scope.resolution == super::bindings::Resolution::Spell
+        && scope.listed_keywords.is_some()
+        && scope.unread_choice.is_none()
+        && scope.placed_choices == 1;
+    let late = !first && (!counters || after_keyword);
     // The cursor reads the player after the earlier instructions, and the
     // controller of an object that they removed is no longer read there.
     if late && !matches!(actor, ir::PlayerSet::One(ir::PlayerRef::AbilityController)) {

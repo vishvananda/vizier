@@ -273,6 +273,11 @@ impl MagicEngine {
                 let (payment, options) = entry_values::current_payment(self, in_flight)?;
                 let (minimum, maximum, modes) =
                     crate::game::entry_payment::modes(&payment, options);
+                let prompt = if crate::game::entry_payment::mandatory_placement(&payment) {
+                    "Choose a permanent to receive a counter"
+                } else {
+                    "Pay as this permanent enters?"
+                };
                 (
                     minimum,
                     maximum,
@@ -284,7 +289,7 @@ impl MagicEngine {
                         payment,
                         &entry_values::current_reservation(self, in_flight)?,
                     ),
-                    "Pay as this permanent enters?",
+                    prompt,
                     false,
                 )
             }

@@ -4,6 +4,29 @@ use vizier_rules::{Capability, Ruleset, RulesetError, SemanticDescriptor, Semant
 
 use crate::{CompiledCard, TextWordDomain};
 
+// A counter can grant a keyword even when no card in the pack prints it (122.1b).
+// A caller linking against a frozen ruleset can only use its declared vocabulary.
+// Printed and program requirements are collected separately and remain mandatory.
+pub(super) fn collect_counter_keywords(
+    cards: &[CompiledCard],
+    keywords: &mut BTreeSet<String>,
+    frozen: Option<&Ruleset>,
+) {
+    if cards.is_empty() {
+        return;
+    }
+    for &(_, keyword) in vizier_content_magic::GrantedKeyword::COUNTERS {
+        let name = keyword.oracle_name();
+        if frozen.is_none_or(|rules| {
+            rules
+                .semantic(SemanticNamespace::KeywordAbility, name)
+                .is_some()
+        }) {
+            keywords.insert(name.to_owned());
+        }
+    }
+}
+
 /// Extends a frozen engine ruleset with the semantic vocabulary required by
 /// compiled cards, then freezes a new content-addressed ruleset.
 ///
@@ -12,6 +35,7 @@ use crate::{CompiledCard, TextWordDomain};
 /// Returns a typed conflict, capacity, dependency, or registry error.
 pub fn ruleset_for_cards(base: &Ruleset, cards: &[CompiledCard]) -> Result<Ruleset, RulesetError> {
     let mut names = SemanticNames::default();
+    collect_counter_keywords(cards, &mut names.keywords, None);
     for card in cards {
         names.card_names.insert(card.card.name.clone());
         names
@@ -211,6 +235,10 @@ impl SemanticNames {
         match ability.mechanic_id.as_str() {
             "keyword.increment" => {
                 self.keywords.insert("Increment".to_owned());
+            }
+            // A counter can grant exalted even when no face prints it.
+            "keyword.exalted" => {
+                self.keywords.insert("Exalted".to_owned());
             }
             "keyword.extort" => {
                 self.keywords.insert("Extort".to_owned());

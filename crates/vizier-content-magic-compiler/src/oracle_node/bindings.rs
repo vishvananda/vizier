@@ -1026,6 +1026,8 @@ pub struct Scope {
     pub payment: Option<crate::ResolutionPaymentSpec>,
     /// The optional instruction owns a payment decision and its result.
     pub(super) optional_payment_context: bool,
+    /// The two permanent references that must still permit an optional counter move.
+    pub(super) optional_counter_transfer: Option<(Register, Register)>,
     pub(super) evidence_receipt: Option<u32>,
     /// What each noted effect instruction did, by its result.
     pub(super) receipts: BTreeMap<u32, super::receipt::Receipt>,

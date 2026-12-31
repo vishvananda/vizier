@@ -166,6 +166,11 @@ pub enum CoreActionEffect {
     IncreaseSpeed {
         player: PlayerId,
     },
+    ReduceSpeed {
+        player: PlayerId,
+        amount: i64,
+        floor: i64,
+    },
     Incubate {
         definition: TokenDefId,
         controller: PlayerId,

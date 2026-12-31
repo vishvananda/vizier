@@ -107,7 +107,7 @@ pub use selector::{
     SelectorKind,
 };
 
-pub const IR_VERSION: u16 = 151;
+pub const IR_VERSION: u16 = 152;
 pub const CONTINUATION_VERSION: u16 = 2;
 pub const MAXIMUM_BOUNDED_ITEMS: u16 = 1_024;
 /// Reserved target-spec tag for validating a program's live source object.
@@ -1001,6 +1001,8 @@ tagged_kinds! {
         Unearth = 148 => effect_action_contract::contract(kind),
         PrepareObject = 149 => effect_action_contract::contract(kind),
         IncreaseSpeed = 150 => simple_action_contract(kind),
+        /// Decrease a player's speed by an amount, subject to a lower bound.
+        ReduceSpeed = 1202 => simple_action_contract(kind),
         Cascade = 151 => cascade_contract::contract(),
         PlotCard = 152 => effect_action_contract::contract(kind),
         PlotLibraryTop = 153 => effect_action_contract::contract(kind),

@@ -11,7 +11,7 @@ use crate::vizier::{core::v1 as core, mtg::v2 as mtg, protocol::v1 as protocol};
 /// Public MTG command, decision and projection meaning.
 ///
 /// Version 116 retains whether a creature participated as an attacker this combat.
-pub const MTG_SCHEMA_VERSION: u32 = 160;
+pub const MTG_SCHEMA_VERSION: u32 = 161;
 /// Existing public scalar encoding for a Boolean false, not a printed name.
 pub const BOOLEAN_FALSE_CARD_NAME: u32 = u32::MAX - 1;
 /// Existing public scalar encoding for a Boolean true, not a printed name.

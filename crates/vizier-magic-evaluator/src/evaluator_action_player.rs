@@ -36,6 +36,7 @@ pub(super) fn evaluate(
         ActionKind::Ascend => Some(crate::payloads::evaluate_ascend_action(
             inputs, registers, effects,
         )),
+        ActionKind::ReduceSpeed => Some(reduce_speed(inputs, registers, effects)),
         ActionKind::IncreaseSpeed => Some(crate::payloads::evaluate_speed_action(
             inputs, registers, effects,
         )),
@@ -44,6 +45,29 @@ pub(super) fn evaluate(
         )),
         _ => None,
     }
+}
+
+fn reduce_speed(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let [player, amount, floor] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(ActionKind::ReduceSpeed));
+    };
+    let amount = super::int_value(registers, amount.index)?;
+    let floor = super::int_value(registers, floor.index)?;
+    if amount < 0 || floor < 0 {
+        return Err(EvaluationError::UnsupportedAction(ActionKind::ReduceSpeed));
+    }
+    effects.push(ProgramEffect::CoreAction(
+        super::CoreActionEffect::ReduceSpeed {
+            player: super::player_value(registers, player.index)?,
+            amount,
+            floor,
+        },
+    ));
+    Ok(())
 }
 
 /// Rule 701.51: the number is how many Attractions the player opens.

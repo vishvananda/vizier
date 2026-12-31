@@ -373,6 +373,7 @@ impl Reference {
         lowering: &mut Lowering,
         scope: &mut Scope,
         operation: &ir::Operation,
+        payload_has_contributions: bool,
     ) -> Lowered<()> {
         // A move that the program has proposed would leave the capture with
         // the object that no longer exists when the trigger is created.
@@ -442,7 +443,10 @@ impl Reference {
         // apart from the values of the continuous effects.
         // A watched hit adds the capture of its own object, so the damaged
         // creature takes the tag that only the schedule receives.
-        let tag = if scope.emitter.has_no_captures()
+        // The payload writes its own recipient at zero. Its contribution
+        // shares the creator's capture schema, even before it resolves.
+        let tag = if !payload_has_contributions
+            && scope.emitter.has_no_captures()
             && scope.final_step
             && self.named != Some(Named::Captured(Captured::Damaged))
         {

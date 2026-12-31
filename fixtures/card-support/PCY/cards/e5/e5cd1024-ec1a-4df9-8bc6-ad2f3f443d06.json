@@ -5,8 +5,19 @@
   "collector_numbers": [
     "89"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.fixed_modifier_when_blocking",
+    "foundation.replacement_bodies.coin_outcome_bodies"
+  ],
+  "set_cases": [
+    "set.PCY.fickle-efreet-attack-call",
+    "set.PCY.fickle-efreet-attack-damage",
+    "set.PCY.fickle-efreet-block-call",
+    "set.PCY.fickle-efreet-block-damage",
+    "set.PCY.fickle-efreet-invalid-call",
+    "set.PCY.fickle-efreet-stays-home",
+    "set.PCY.fickle-efreet-wrong-caller"
+  ]
 }

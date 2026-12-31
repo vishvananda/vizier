@@ -1952,11 +1952,7 @@ impl RuntimeQueries for RulesQuery<'_> {
 
     fn object_base_power_toughness(&self, object: &ObjectReference) -> Option<(i64, i64)> {
         match object {
-            ObjectReference::Live(object) => Some(
-                self.measured_characteristics(*object)
-                    .ok()?
-                    .base_power_toughness(),
-            ),
+            ObjectReference::Live(object) => self.base_numbers(*object).ok(),
             ObjectReference::LastKnown(last_known) => Some(
                 self.last_known(*last_known)?
                     .characteristics

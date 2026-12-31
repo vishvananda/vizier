@@ -453,7 +453,7 @@ pub(super) fn lower(
         .iter()
         .all(|parameter| parameter.value_type == ValueType::Player);
     if let Some(reference) = reference.filter(|_| captures_source) {
-        reference.capture(lowering, scope, operation)?;
+        reference.capture(lowering, scope, operation, !continuous.is_empty())?;
     } else if !established
         && !scope.emitter.has_no_captures()
         // The engine gives no capture of the creator to a payload that reads

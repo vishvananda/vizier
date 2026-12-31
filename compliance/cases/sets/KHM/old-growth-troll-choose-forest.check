@@ -1,0 +1,11 @@
+legal;
+$hero.zone = battlefield;
+$hero.card_types = ["Enchantment"];
+$hero.subtypes = ["Aura"];
+$hero.colors = [green];
+$hero.controller = A;
+$second.tapped = true;
+A.mana[0].kind = green;
+A.mana[0].amount = 2;
+A.mana[0].source = $second;
+$land.tapped = false;
