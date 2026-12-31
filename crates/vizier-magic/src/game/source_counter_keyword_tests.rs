@@ -20,9 +20,21 @@ pub(in crate::game) fn keyword_counters_derive_and_remove_only_their_named_abili
         "name": "Generic Keyword Counter Subject", "layout": "normal",
         "type_line": "Creature", "mana_cost": "{0}", "power": "2", "toughness": "3",
     });
+    check_counter_keywords(&format!(
+        "{}\n{keyword_definitions}\n{source}",
+        test_support::CARDS
+    ));
+    let forest = test_support::CARDS
+        .lines()
+        .find(|line| line.contains(test_support::FOREST))
+        .expect("basic Forest for battlefield setup");
+    check_counter_keywords(&format!("{forest}\n{source}"));
+}
+
+fn check_counter_keywords(cards: &str) {
     let (mut engine, _, mut driver, subjects, _) = test_support::setup_battlefield(
         MatchId([209; 16]),
-        &format!("{}\n{keyword_definitions}\n{source}", test_support::CARDS),
+        cards,
         &["00000000-0000-4000-8000-00000000c209"],
         &[],
     );

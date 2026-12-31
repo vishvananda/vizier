@@ -419,3 +419,6 @@ mod sword_of_the_squeak;
 
 #[path = "printed_recipient_roots/agents_toolkit.rs"]
 mod agents_toolkit;
+
+#[path = "printed_recipient_roots/tidus_guardian.rs"]
+mod tidus_guardian;
