@@ -63,8 +63,8 @@ pub(in crate::oracle_node) fn aura_arrival(program: &ir::Program) -> Option<ir::
     })
 }
 
-/// Only an ordered loss followed by enchant and the host grants is
-/// admitted. The type owner still validates the complete type operands.
+/// Any loss precedes enchant and the other granted ability. The latter
+/// may be activated on the Aura or grant abilities to its host.
 pub(super) fn grants(changes: &[ir::Change]) -> Option<(&ir::Ability, &ir::Ability)> {
     let [
         prefix @ ..,
@@ -91,6 +91,16 @@ pub(super) fn grants(changes: &[ir::Change]) -> Option<(&ir::Ability, &ir::Abili
     {
         return None;
     }
+    if let ir::Ability::Activated {
+        origin: ir::ActivationOrigin::Ordinary,
+        announcement,
+        ..
+    } = rule.as_ref()
+        && announcement.targets.is_empty()
+        && announcement.modes.is_none()
+    {
+        return Some((enchant, rule));
+    }
     let ir::Ability::Static {
         kind: ir::StaticKind::Ordinary,
         affected: ir::EffectSubjects::Objects(ir::ObjectSet::One(ir::ObjectRef::AttachedTo(host))),
@@ -112,10 +122,19 @@ pub(super) fn lower(
     changes: &[ir::Change],
 ) -> Lowered<Vec<Change>> {
     let (enchant, rule) = grants(changes).expect("checked entry grant");
-    let (change, prefix) = changes.split_last().expect("has a static grant");
+    let (change, prefix) = changes.split_last().expect("has an ability grant");
     let mut result = lower_changes(lowering, scope, prefix, None, false)?;
     // The companion's selector is that of the new enchant ability.
     let host = static_ability::enchant_host(std::slice::from_ref(enchant));
+    if matches!(rule, ir::Ability::Activated { .. }) {
+        // The Aura activates this ability. Resolve its AttachedTo(Source)
+        // against the current attachment, without adding an announced target.
+        let previous = std::mem::replace(&mut lowering.host, host);
+        let activation = multiple::activated_grant(lowering, scope, change, rule);
+        lowering.host = previous;
+        result.push(activation?);
+        return Ok(result);
+    }
     let node = lowering.on_recipient(|lowering| {
         lowering.host = host;
         lowering.field("GrantAbility", |lowering| {
@@ -157,6 +176,48 @@ pub(super) fn lower(
 #[cfg(test)]
 mod tests {
     use crate::oracle_node::CompilePath;
+
+    #[test]
+    fn arrival_activation_belongs_to_aura_and_reads_live_host() {
+        use vizier_rules::{Operation, QueryKind};
+
+        let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+            "name": "Bronzehide Lion", "layout": "normal",
+            "oracle_id": "0db3b29e-e21c-4240-8e5e-959ba6bcf706",
+            "type_line": "Creature — Cat", "mana_cost": "{G}{W}",
+            "power": "3", "toughness": "3", "colors": ["G", "W"],
+            "oracle_text": "{G}{W}: This creature gains indestructible until end of turn.\nWhen this creature dies, return it to the battlefield. It's an Aura enchantment with enchant creature you control and \"{G}{W}: Enchanted creature gains indestructible until end of turn,\" and it loses all other abilities."
+        })).unwrap();
+        let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+        let rules = crate::default_ruleset().unwrap();
+        let (path, compiled) = grammar.compile_with_path(&source, &rules);
+        assert_eq!(path, CompilePath::Node);
+        let card = compiled.unwrap();
+        let activated: Vec<_> = card
+            .abilities
+            .iter()
+            .filter(|ability| ability.spec.activation.is_some())
+            .collect();
+        assert_eq!(activated.len(), 2);
+        let original = activated.iter().find(|a| a.intrinsic).unwrap();
+        let granted = activated.iter().find(|a| !a.intrinsic).unwrap();
+        assert_eq!(original.spec.activation, granted.spec.activation);
+        assert_ne!(original.ordinal, granted.ordinal);
+        assert!(granted.spec.targets.is_empty());
+        assert_eq!(granted.continuous_programs.len(), 1);
+        assert!(granted.program.operations.iter().any(|op| {
+            matches!(
+                op,
+                Operation::Query {
+                    kind: QueryKind::AttachedObject,
+                    ..
+                }
+            )
+        }));
+        let rules = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+        let catalog = crate::build_catalog(vec![card], &rules).unwrap();
+        vizier_content_magic::validate_catalog(&catalog, &rules).unwrap();
+    }
 
     #[test]
     fn returning_aura_separates_activated_companions_from_face() {

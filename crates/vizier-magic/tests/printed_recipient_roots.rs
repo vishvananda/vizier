@@ -440,3 +440,6 @@ mod harold_and_bob;
 
 #[path = "printed_recipient_roots/lich_entry.rs"]
 mod lich_entry;
+
+#[path = "printed_recipient_roots/bronzehide_lion.rs"]
+mod bronzehide_lion;

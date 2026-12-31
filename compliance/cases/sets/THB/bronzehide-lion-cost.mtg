@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.THB.bronzehide-lion-cost";
+case = "Bronzehide Lion requires white mana for the new activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:THB"];
+covers = ["602.2","601.2h"];
+
+state {
+  object oracle "0db3b29e-e21c-4240-8e5e-959ba6bcf706" as $lion { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  object oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = A.hand; }
+  object oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  mana A = { red: 1, green: 2 };
+}
+
+actions {
+  A cast $bolt targeting $lion;
+  A activate $lion ability granted $lion slot 1;
+}
