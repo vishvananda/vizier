@@ -1175,17 +1175,53 @@ pub(in crate::state) fn update_typed_reference(
     }
 }
 
+fn knowledge_grant_affected(
+    source: &RulesSource,
+    duration: &super::super::Duration,
+    old: ObjectId,
+    subject_left: bool,
+) -> bool {
+    subject_left
+        || matches!(
+            duration,
+            super::super::Duration::WhileSource(ObjectReference::Live(object))
+                | super::super::Duration::WhileSourceControlled(ObjectReference::Live(object))
+                | super::super::Duration::WhileSourceRemainsTapped {
+                    source: ObjectReference::Live(object),
+                    ..
+                }
+                if *object == old
+        )
+        || matches!(
+            source,
+            RulesSource::Object(ObjectReference::Live(object)) if *object == old
+        )
+}
+
 pub(in crate::state) fn update_knowledge(state: &mut MagicState, transition: &ZoneTransition) {
     let Some(game_ref) = state.instances.get(transition.last_known.game) else {
         return;
     };
-    let has_grants = game_ref.knowledge.viewers.values().any(|knowledge| {
-        !knowledge.controlled_player_grants.is_empty()
-            || !knowledge.object_grants.is_empty()
-            || !knowledge.component_grants.is_empty()
-            || !knowledge.region_grants.is_empty()
+    let old = transition.old_object;
+    let any_affected = game_ref.knowledge.viewers.values().any(|knowledge| {
+        knowledge
+            .controlled_player_grants
+            .iter()
+            .any(|g| knowledge_grant_affected(&g.source, &g.duration, old, false))
+            || knowledge
+                .object_grants
+                .iter()
+                .any(|g| knowledge_grant_affected(&g.source, &g.duration, old, g.object == old))
+            || knowledge
+                .component_grants
+                .iter()
+                .any(|g| knowledge_grant_affected(&g.source, &g.duration, old, false))
+            || knowledge
+                .region_grants
+                .iter()
+                .any(|g| knowledge_grant_affected(&g.source, &g.duration, old, false))
     });
-    if !has_grants {
+    if !any_affected {
         return;
     }
     let Some(game) = state.instances.get_mut(transition.last_known.game) else {

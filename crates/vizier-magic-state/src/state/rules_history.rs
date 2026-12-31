@@ -11,11 +11,323 @@
 //! through the object's snapshot.
 
 #![forbid(clippy::wildcard_enum_match_arm)]
+use std::ops::Index;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
+use smallvec::SmallVec;
 use vizier_core::PlayerId;
 use vizier_rules::PairAct;
 
 use super::{FlowId, GameInt, HistoryMove, ObjectReference, PlayerTally, TurnId, ZoneTransition};
+
+const HISTORY_CHUNK_SIZE: usize = 8;
+
+static NEXT_HISTORY_VERSION: AtomicU64 = AtomicU64::new(1);
+
+#[inline]
+fn next_history_version() -> u64 {
+    NEXT_HISTORY_VERSION.fetch_add(1, Ordering::Relaxed)
+}
+
+/// Chunked copy-on-write sequence of [`HistoryFact`] entries so appending
+/// turn-history facts on search forks never clones or drops prior pages.
+#[derive(Debug, Clone)]
+pub struct HistoryFacts<R = ObjectReference, T = TurnId, F = FlowId> {
+    chunks: Vec<Arc<SmallVec<[HistoryFact<R, T, F>; HISTORY_CHUNK_SIZE]>>>,
+    len: usize,
+    version: u64,
+}
+
+impl<R, T, F> Default for HistoryFacts<R, T, F> {
+    #[inline]
+    fn default() -> Self {
+        Self {
+            chunks: Vec::new(),
+            len: 0,
+            version: 0,
+        }
+    }
+}
+
+impl<R: PartialEq, T: PartialEq, F: PartialEq> PartialEq for HistoryFacts<R, T, F> {
+    fn eq(&self, other: &Self) -> bool {
+        if self.len != other.len {
+            return false;
+        }
+        if self.chunks.len() == other.chunks.len()
+            && self
+                .chunks
+                .iter()
+                .zip(&other.chunks)
+                .all(|(a, b)| Arc::ptr_eq(a, b) || a == b)
+        {
+            return true;
+        }
+        self.iter().eq(other.iter())
+    }
+}
+
+impl<R: Eq, T: Eq, F: Eq> Eq for HistoryFacts<R, T, F> {}
+
+impl<R, T, F> From<Vec<HistoryFact<R, T, F>>> for HistoryFacts<R, T, F> {
+    fn from(values: Vec<HistoryFact<R, T, F>>) -> Self {
+        let len = values.len();
+        if len == 0 {
+            return Self::default();
+        }
+        let mut chunks = Vec::with_capacity(len.div_ceil(HISTORY_CHUNK_SIZE));
+        let mut iter = values.into_iter();
+        loop {
+            let mut chunk: SmallVec<[HistoryFact<R, T, F>; HISTORY_CHUNK_SIZE]> = SmallVec::new();
+            for _ in 0..HISTORY_CHUNK_SIZE {
+                let Some(item) = iter.next() else {
+                    break;
+                };
+                chunk.push(item);
+            }
+            if chunk.is_empty() {
+                break;
+            }
+            chunks.push(Arc::new(chunk));
+        }
+        Self {
+            chunks,
+            len,
+            version: next_history_version(),
+        }
+    }
+}
+
+impl<R, T, F> HistoryFacts<R, T, F> {
+    #[must_use]
+    #[inline]
+    pub const fn new() -> Self {
+        Self {
+            chunks: Vec::new(),
+            len: 0,
+            version: 0,
+        }
+    }
+
+    #[must_use]
+    #[inline]
+    pub const fn version(&self) -> u64 {
+        self.version
+    }
+
+    #[must_use]
+    #[inline]
+    pub const fn len(&self) -> usize {
+        self.len
+    }
+
+    #[must_use]
+    #[inline]
+    pub const fn is_empty(&self) -> bool {
+        self.len == 0
+    }
+
+    #[must_use]
+    #[inline]
+    pub fn first(&self) -> Option<&HistoryFact<R, T, F>> {
+        self.chunks.first()?.first()
+    }
+
+    #[must_use]
+    #[inline]
+    pub fn get(&self, index: usize) -> Option<&HistoryFact<R, T, F>> {
+        if index >= self.len {
+            return None;
+        }
+        let mut rem = index;
+        for chunk in &self.chunks {
+            if rem < chunk.len() {
+                return Some(&chunk[rem]);
+            }
+            rem -= chunk.len();
+        }
+        None
+    }
+
+    #[inline]
+    pub fn iter(&self) -> impl Iterator<Item = &HistoryFact<R, T, F>> + Clone {
+        self.chunks.iter().flat_map(|chunk| chunk.iter())
+    }
+
+    #[must_use]
+    pub fn shares_storage(&self, other: &Self) -> bool {
+        self.len == other.len
+            && self.chunks.len() == other.chunks.len()
+            && self
+                .chunks
+                .iter()
+                .zip(&other.chunks)
+                .all(|(a, b)| Arc::ptr_eq(a, b))
+    }
+}
+
+impl<R: Clone, T: Clone, F: Clone> HistoryFacts<R, T, F> {
+    #[must_use]
+    pub fn to_vec(&self) -> Vec<HistoryFact<R, T, F>> {
+        let mut out = Vec::with_capacity(self.len);
+        for chunk in &self.chunks {
+            out.extend_from_slice(chunk);
+        }
+        out
+    }
+
+    #[inline]
+    pub fn push(&mut self, value: HistoryFact<R, T, F>) {
+        if self
+            .chunks
+            .last()
+            .is_none_or(|chunk| chunk.len() >= HISTORY_CHUNK_SIZE)
+        {
+            let mut chunk = SmallVec::new();
+            chunk.push(value);
+            self.chunks.push(Arc::new(chunk));
+        } else {
+            Arc::make_mut(self.chunks.last_mut().expect("non-empty chunks")).push(value);
+        }
+        self.len += 1;
+        self.version = next_history_version();
+    }
+
+    pub fn extend<I: IntoIterator<Item = HistoryFact<R, T, F>>>(&mut self, iter: I) {
+        for item in iter {
+            self.push(item);
+        }
+    }
+
+    pub fn truncate(&mut self, new_len: usize) {
+        if new_len >= self.len {
+            return;
+        }
+        let mut drop_count = self.len - new_len;
+        while drop_count > 0 {
+            let last_len = self.chunks.last().expect("chunk for truncate").len();
+            if drop_count >= last_len {
+                self.chunks.pop();
+                drop_count -= last_len;
+            } else {
+                let keep = last_len - drop_count;
+                Arc::make_mut(self.chunks.last_mut().expect("chunk for truncate")).truncate(keep);
+                drop_count = 0;
+            }
+        }
+        self.len = new_len;
+        self.version = if new_len == 0 {
+            0
+        } else {
+            next_history_version()
+        };
+    }
+
+    pub fn retain(&mut self, mut predicate: impl FnMut(&HistoryFact<R, T, F>) -> bool) {
+        let mut new_len = 0_usize;
+        let mut chunk_idx = 0_usize;
+        let mut mutated = false;
+        while chunk_idx < self.chunks.len() {
+            if self.chunks[chunk_idx].iter().all(&mut predicate) {
+                new_len += self.chunks[chunk_idx].len();
+                chunk_idx += 1;
+                continue;
+            }
+            mutated = true;
+            let chunk = Arc::make_mut(&mut self.chunks[chunk_idx]);
+            chunk.retain(|item| predicate(item));
+            if chunk.is_empty() {
+                self.chunks.remove(chunk_idx);
+            } else {
+                new_len += chunk.len();
+                chunk_idx += 1;
+            }
+        }
+        self.len = new_len;
+        if mutated {
+            self.version = if new_len == 0 {
+                0
+            } else {
+                next_history_version()
+            };
+        }
+    }
+
+    pub fn retain_mut(&mut self, mut predicate: impl FnMut(&mut HistoryFact<R, T, F>) -> bool) {
+        let mut new_len = 0_usize;
+        let mut chunk_idx = 0_usize;
+        while chunk_idx < self.chunks.len() {
+            let chunk = Arc::make_mut(&mut self.chunks[chunk_idx]);
+            chunk.retain_mut(&mut predicate);
+            if chunk.is_empty() {
+                self.chunks.remove(chunk_idx);
+            } else {
+                new_len += chunk.len();
+                chunk_idx += 1;
+            }
+        }
+        self.len = new_len;
+        self.version = if new_len == 0 {
+            0
+        } else {
+            next_history_version()
+        };
+    }
+
+    pub fn remove(&mut self, index: usize) -> HistoryFact<R, T, F> {
+        let mut rem = index;
+        for chunk_idx in 0..self.chunks.len() {
+            if rem < self.chunks[chunk_idx].len() {
+                let chunk = Arc::make_mut(&mut self.chunks[chunk_idx]);
+                let removed = chunk.remove(rem);
+                if chunk.is_empty() {
+                    self.chunks.remove(chunk_idx);
+                }
+                self.len -= 1;
+                self.version = if self.len == 0 {
+                    0
+                } else {
+                    next_history_version()
+                };
+                return removed;
+            }
+            rem -= self.chunks[chunk_idx].len();
+        }
+        panic!("history fact index {index} out of bounds for len {}", self.len);
+    }
+
+    pub fn iter_mut(&mut self) -> impl Iterator<Item = &mut HistoryFact<R, T, F>> {
+        self.version = next_history_version();
+        self.chunks
+            .iter_mut()
+            .flat_map(|chunk| Arc::make_mut(chunk).iter_mut())
+    }
+}
+
+impl<R, T, F> Index<usize> for HistoryFacts<R, T, F> {
+    type Output = HistoryFact<R, T, F>;
+
+    #[inline]
+    fn index(&self, index: usize) -> &Self::Output {
+        self.get(index).expect("history fact index out of bounds")
+    }
+}
+
+impl<'a, R, T, F> IntoIterator for &'a HistoryFacts<R, T, F> {
+    type Item = &'a HistoryFact<R, T, F>;
+    type IntoIter = std::iter::FlatMap<
+        std::slice::Iter<'a, Arc<SmallVec<[HistoryFact<R, T, F>; HISTORY_CHUNK_SIZE]>>>,
+        std::slice::Iter<'a, HistoryFact<R, T, F>>,
+        fn(
+            &'a Arc<SmallVec<[HistoryFact<R, T, F>; HISTORY_CHUNK_SIZE]>>,
+        ) -> std::slice::Iter<'a, HistoryFact<R, T, F>>,
+    >;
+
+    #[inline]
+    fn into_iter(self) -> Self::IntoIter {
+        self.chunks.iter().flat_map(|chunk| chunk.iter())
+    }
+}
 
 /// The bit of a player in a set of players kept as one number. A game has
 /// far fewer players than a number has bits.
@@ -31,13 +343,13 @@ pub fn player_bit(player: i64) -> i64 {
 /// The facts of a game's past that its rules read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RulesHistory<R = ObjectReference, T = TurnId, F = FlowId> {
-    pub facts: Arc<Vec<HistoryFact<R, T, F>>>,
+    pub facts: HistoryFacts<R, T, F>,
 }
 
 impl<R, T, F> Default for RulesHistory<R, T, F> {
     fn default() -> Self {
         Self {
-            facts: Arc::new(Vec::new()),
+            facts: HistoryFacts::new(),
         }
     }
 }
@@ -522,7 +834,7 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
     /// before.
     pub fn record(&mut self, fact: HistoryFact<R, T, F>) {
         if let HistoryFactKind::TurnEnded { player } = fact.kind {
-            Arc::make_mut(&mut self.facts).retain(|kept| {
+            self.facts.retain(|kept| {
                 kept.flow != fact.flow
                     || !matches!(kept.kind, HistoryFactKind::TurnEnded { player: ended } if ended == player)
             });
@@ -530,7 +842,7 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
             && tally.is_game_total()
         {
             // The newest total replaces the one before it.
-            Arc::make_mut(&mut self.facts).retain(|kept| {
+            self.facts.retain(|kept| {
                 kept.flow != fact.flow || kept.kind.tally_amount(player, tally).is_none()
             });
         } else if let HistoryFactKind::Happened {
@@ -573,14 +885,13 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
             if let HistoryFactKind::Happened { happening, .. } = &mut summed.kind {
                 *happening = Happening::ExcessDamaged(sum);
             }
-            let facts = Arc::make_mut(&mut self.facts);
-            facts.retain(|kept| earlier(kept).is_none());
-            facts.push(summed);
+            self.facts.retain(|kept| earlier(kept).is_none());
+            self.facts.push(summed);
             return;
         } else if self.facts.iter().any(|kept| fact.repeats(kept)) {
             return;
         }
-        Arc::make_mut(&mut self.facts).push(fact);
+        self.facts.push(fact);
     }
 
     /// This history with `old` gone: a reference the rules
@@ -629,7 +940,7 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                 *reference = None;
             }
         };
-        Arc::make_mut(&mut self.facts).retain_mut(|fact| {
+        self.facts.retain_mut(|fact| {
             match &mut fact.kind {
                 HistoryFactKind::Damage {
                     source, recipient, ..
@@ -762,7 +1073,7 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
 
     /// Forget the attacks of the last turn of `player`.
     pub(super) fn forget_attacks(&mut self, flow: &F, player: PlayerId) {
-        Arc::make_mut(&mut self.facts).retain(|fact| {
+        self.facts.retain(|fact| {
             &fact.flow != flow
                 || fact
                     .kind
@@ -775,17 +1086,11 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
     /// that last a turn are gone.
     #[must_use]
     pub fn at_turn(&self, flow: &F, turn: &T) -> Self {
-        Self {
-            facts: self
-                .facts
-                .iter()
-                .filter(|fact| {
-                    fact.span == HistorySpan::Game || &fact.flow != flow || &fact.turn == turn
-                })
-                .cloned()
-                .collect::<Vec<_>>()
-                .into(),
-        }
+        let mut kept = self.facts.clone();
+        kept.retain(|fact| {
+            fact.span == HistorySpan::Game || &fact.flow != flow || &fact.turn == turn
+        });
+        Self { facts: kept }
     }
 }
 

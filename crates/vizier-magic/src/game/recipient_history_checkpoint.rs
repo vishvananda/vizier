@@ -3,7 +3,6 @@
 
 use std::cell::Cell;
 use std::collections::BTreeSet;
-use std::sync::Arc;
 
 use super::{HistorySourceError, MagicEngine, RecipientHistoryBindings, ViewerProjection};
 use crate::recipient::history::{
@@ -75,7 +74,7 @@ impl RecipientHistoryBindings {
                 baseline,
                 coverage: RulesHistoryFamily::ALL.map(|_| HistoryCoverage::Complete),
                 summary: StreamRulesHistory {
-                    facts: Arc::new(facts),
+                    facts: facts.into(),
                 },
             }],
         })

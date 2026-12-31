@@ -1460,7 +1460,7 @@ impl MagicEngine {
         )))
     }
 
-    pub(super) fn validate_in_flight_variables(
+    pub(in crate::game) fn validate_in_flight_variables(
         &self,
         subject: super::super::in_flight::InFlightSubject,
         caster: vizier_core::PlayerId,
@@ -1647,7 +1647,7 @@ impl MagicEngine {
             .is_some_and(|value| allowed.binary_search(value).is_ok()))
     }
 
-    pub(super) fn validate_in_flight_modes(
+    pub(in crate::game) fn validate_in_flight_modes(
         &self,
         subject: super::super::in_flight::InFlightSubject,
         choices: &StackChoices,

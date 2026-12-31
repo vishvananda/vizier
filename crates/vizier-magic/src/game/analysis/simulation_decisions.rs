@@ -219,7 +219,7 @@ impl HypotheticalPosition {
         let attacks = engine
             .active_flow()
             .combat
-            .as_ref()
+            .as_deref()
             .map(crate::game::combat_blocker_count::AttackIndex::new);
         let may_cost = own.iter().any(|object| {
             super::super::combat_attack_payment::attack_may_cost_mana(engine, actor, *object)

@@ -132,6 +132,10 @@ struct Tree<'a, P: SearchPosition, E> {
     /// a terminal or a cycle grows nothing, and a winning line would
     /// otherwise be chosen forever.
     playouts: u64,
+    /// Reusable per-playout scratch buffers so playouts do not reallocate.
+    playout_entered: Vec<usize>,
+    playout_edges: Vec<(usize, usize)>,
+    playout_ancestors: std::collections::BTreeSet<vizier_core::Hash256>,
 }
 
 impl<'a, P: SearchPosition, E: SearchEvaluator<P::Observation>> Tree<'a, P, E> {
@@ -141,6 +145,8 @@ impl<'a, P: SearchPosition, E: SearchEvaluator<P::Observation>> Tree<'a, P, E> {
         perspective: PlayerId,
         limits: SearchLimits,
     ) -> Self {
+        let mut runner_limits = limits;
+        runner_limits.table_entries = limits.table_entries.min(256);
         Self {
             nodes: vec![Node {
                 position: Some(root),
@@ -153,7 +159,7 @@ impl<'a, P: SearchPosition, E: SearchEvaluator<P::Observation>> Tree<'a, P, E> {
                 visits: 0,
                 value: 0.0,
             }],
-            runner: Runner::new(evaluator, perspective, limits),
+            runner: Runner::new(evaluator, perspective, runner_limits),
             evaluator,
             perspective,
             limits,
@@ -161,6 +167,9 @@ impl<'a, P: SearchPosition, E: SearchEvaluator<P::Observation>> Tree<'a, P, E> {
             cache: std::collections::VecDeque::new(),
             capacity: cache_capacity(),
             playouts: 0,
+            playout_entered: Vec::with_capacity(32),
+            playout_edges: Vec::with_capacity(32),
+            playout_ancestors: std::collections::BTreeSet::new(),
         }
     }
 
@@ -169,7 +178,10 @@ impl<'a, P: SearchPosition, E: SearchEvaluator<P::Observation>> Tree<'a, P, E> {
     /// the action no longer replays.
     fn hold(&mut self, index: usize) -> Result<bool, SearchError<P::Error>> {
         if self.nodes[index].position.is_some() {
-            if let Some(slot) = self.cache.iter().position(|held| *held == index) {
+            if self.cache.len() >= self.capacity
+                && self.cache.back() != Some(&index)
+                && let Some(slot) = self.cache.iter().position(|held| *held == index)
+            {
                 self.cache.remove(slot);
                 self.cache.push_back(index);
             }
@@ -236,24 +248,42 @@ impl<'a, P: SearchPosition, E: SearchEvaluator<P::Observation>> Tree<'a, P, E> {
             available.actions.into_iter().take(width).collect()
         };
         self.nodes[index].width = width;
-        let weights: Vec<f64> = (0..actions.len())
+        let count = actions.len();
+        let total = (0..count)
             .map(|rank| {
                 1.0 / f64::from(u32::try_from(rank).unwrap_or(u32::MAX))
                     .add(1.0)
                     .sqrt()
             })
-            .collect();
-        let total = weights.iter().sum::<f64>().max(f64::MIN_POSITIVE);
+            .sum::<f64>()
+            .max(f64::MIN_POSITIVE);
         let node = &mut self.nodes[index];
-        for (action, weight) in actions.into_iter().zip(weights) {
+        let existing_len = node.children.len();
+        if count > existing_len {
+            node.children.reserve(count - existing_len);
+        }
+        for (rank, action) in actions.into_iter().enumerate() {
+            let weight = 1.0
+                / f64::from(u32::try_from(rank).unwrap_or(u32::MAX))
+                    .add(1.0)
+                    .sqrt();
             let prior = weight / total;
-            if let Some(child) = node
-                .children
-                .iter_mut()
-                .find(|child| child.action == action)
+            if rank < existing_len && node.children[rank].action == action {
+                node.children[rank].prior = prior;
+            } else if existing_len > 0
+                && let Some(child) = node.children[..existing_len]
+                    .iter_mut()
+                    .find(|child| child.action == action)
             {
                 child.prior = prior;
-            } else {
+            } else if node.children[existing_len..]
+                .iter_mut()
+                .find(|child| child.action == action)
+                .map(|child| {
+                    child.prior = prior;
+                })
+                .is_none()
+            {
                 node.children.push(Child {
                     action,
                     prior,
@@ -322,9 +352,13 @@ impl<'a, P: SearchPosition, E: SearchEvaluator<P::Observation>> Tree<'a, P, E> {
             return Ok(None);
         }
         self.playouts += 1;
-        let mut entered = vec![0_usize];
-        let mut edges: Vec<(usize, usize)> = Vec::new();
-        let mut ancestors = std::collections::BTreeSet::new();
+        let mut entered = std::mem::take(&mut self.playout_entered);
+        let mut edges = std::mem::take(&mut self.playout_edges);
+        let mut ancestors = std::mem::take(&mut self.playout_ancestors);
+        entered.clear();
+        entered.push(0);
+        edges.clear();
+        ancestors.clear();
         let mut index = 0;
         let value = loop {
             if let Some(fixed) = self.nodes[index].fixed {
@@ -362,6 +396,9 @@ impl<'a, P: SearchPosition, E: SearchEvaluator<P::Observation>> Tree<'a, P, E> {
                 continue;
             }
             if self.spent() {
+                self.playout_entered = entered;
+                self.playout_edges = edges;
+                self.playout_ancestors = ancestors;
                 return Ok(None);
             }
             let action = self.nodes[index].children[chosen].action.clone();
@@ -381,6 +418,9 @@ impl<'a, P: SearchPosition, E: SearchEvaluator<P::Observation>> Tree<'a, P, E> {
             };
             let Some(value) = leaf(&mut self.runner, self.evaluator, self.perspective, &child)?
             else {
+                self.playout_entered = entered;
+                self.playout_edges = edges;
+                self.playout_ancestors = ancestors;
                 return Ok(None);
             };
             let terminal = child.terminal_score(self.perspective).is_some();
@@ -402,15 +442,18 @@ impl<'a, P: SearchPosition, E: SearchEvaluator<P::Observation>> Tree<'a, P, E> {
             entered.push(created);
             break value;
         };
-        for node in entered {
+        for &node in &entered {
             self.nodes[node].visits += 1;
             self.nodes[node].value += value;
         }
-        for (parent, chosen) in edges {
+        for &(parent, chosen) in &edges {
             let child = &mut self.nodes[parent].children[chosen];
             child.visits += 1;
             child.value += value;
         }
+        self.playout_entered = entered;
+        self.playout_edges = edges;
+        self.playout_ancestors = ancestors;
         Ok(Some(value))
     }
 }

@@ -412,7 +412,7 @@ impl MagicEngine {
                 mutations.push(MagicEventKind::CombatChanged {
                     game: self.state.active_game_id(),
                     flow: self.active_flow_id(),
-                    before: Some(Box::new(combat.clone())),
+                    before: Some(combat.clone()),
                     after: None,
                 });
             }

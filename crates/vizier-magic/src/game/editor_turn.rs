@@ -131,8 +131,8 @@ pub(super) fn apply(
     events.push(MagicEventKind::CombatChanged {
         game: engine.state.active_game_id(),
         flow: engine.active_flow_id(),
-        before: engine.active_flow().combat.clone().map(Box::new),
-        after: (empty_combat(engine, player, boundary)?).map(Box::new),
+        before: engine.active_flow().combat.clone(),
+        after: (empty_combat(engine, player, boundary)?).map(vizier_core::Shared::new),
     });
     events.push(MagicEventKind::PriorityChanged {
         game: engine.state.active_game_id(),
@@ -221,7 +221,7 @@ fn close_turn(setup: &mut SemanticSetup) -> Result<(), PositionEditError> {
     events.push(MagicEventKind::CombatChanged {
         game: engine.state.active_game_id(),
         flow: engine.active_flow_id(),
-        before: engine.active_flow().combat.clone().map(Box::new),
+        before: engine.active_flow().combat.clone(),
         after: None,
     });
     setup

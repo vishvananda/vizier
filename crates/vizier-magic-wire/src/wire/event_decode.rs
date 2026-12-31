@@ -884,8 +884,16 @@ pub(super) fn decode_flow_change(
         Values::Combat(value) => Ok(MagicEventKind::CombatChanged {
             game,
             flow,
-            before: value.before.map(decode_combat).transpose()?.map(Box::new),
-            after: value.after.map(decode_combat).transpose()?.map(Box::new),
+            before: value
+                .before
+                .map(decode_combat)
+                .transpose()?
+                .map(vizier_core::Shared::new),
+            after: value
+                .after
+                .map(decode_combat)
+                .transpose()?
+                .map(vizier_core::Shared::new),
         }),
         Values::PendingTriggers(value) => Ok(MagicEventKind::PendingTriggersChanged {
             game,

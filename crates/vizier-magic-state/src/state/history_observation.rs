@@ -610,7 +610,7 @@ impl<R: Clone, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                 )
         };
         if self.facts.iter().any(of_combat) {
-            Arc::make_mut(&mut self.facts).retain(|fact| !of_combat(fact));
+            self.facts.retain(|fact| !of_combat(fact));
         }
     }
 }

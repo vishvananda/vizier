@@ -254,7 +254,7 @@ impl MagicEngine {
         mutations.push(MagicEventKind::CombatChanged {
             game: self.state.active_game_id(),
             flow: self.active_flow_id(),
-            before: self.active_flow().combat.clone().map(Box::new),
+            before: self.active_flow().combat.clone(),
             after: None,
         });
     }
@@ -542,7 +542,7 @@ impl MagicEngine {
                         blockers: Vec::new(),
                         damage_step: None,
                     })
-                    .map(Box::new),
+                    .map(vizier_core::Shared::new),
             });
         }
         if !settled_phase

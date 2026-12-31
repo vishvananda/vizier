@@ -369,7 +369,7 @@ fn priority_and_triggers(
             events.push(MagicEventKind::CombatChanged {
                 game,
                 flow,
-                before: value.combat.clone().map(Box::new),
+                before: value.combat.clone(),
                 after: None,
             });
             priority = if let Some(holder) = recipient(value.turn.player.id()) {

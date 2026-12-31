@@ -245,7 +245,7 @@ fn blocks(
         attackers.dedup();
         options.push(BlockOption {
             blocker,
-            attackers,
+            attackers: std::borrow::Cow::Owned(attackers),
             required,
             class: context.classes.get(&blocker).copied(),
         });
@@ -302,9 +302,9 @@ pub(super) struct Attacker {
 
 /// One potential blocker: the attackers it may block, and whether a block
 /// requirement leaves it no choice about blocking at all.
-pub(super) struct BlockOption {
+pub(super) struct BlockOption<'a> {
     pub(super) blocker: AnalysisHandle,
-    pub(super) attackers: Vec<AnalysisHandle>,
+    pub(super) attackers: std::borrow::Cow<'a, [AnalysisHandle]>,
     pub(super) required: bool,
     /// The blocker's permanent class; `None` for one the rules can tell
     /// from every other.
@@ -314,34 +314,36 @@ pub(super) struct BlockOption {
 /// Blockers the rules cannot tell apart with the same attackers to block
 /// and the same requirement: interchangeable in a declaration.
 struct BlockClass<'a> {
-    members: Vec<AnalysisHandle>,
+    class: Option<vizier_core::Hash256>,
+    members: smallvec::SmallVec<[AnalysisHandle; 8]>,
     attackers: &'a [AnalysisHandle],
     required: bool,
 }
 
-fn block_classes(options: &[BlockOption]) -> Vec<BlockClass<'_>> {
-    let mut classes: Vec<(Option<vizier_core::Hash256>, BlockClass<'_>)> =
-        Vec::with_capacity(options.len().min(8));
+fn block_classes<'a>(options: &'a [BlockOption<'a>]) -> smallvec::SmallVec<[BlockClass<'a>; 8]> {
+    let mut classes: smallvec::SmallVec<[BlockClass<'a>; 8]> = smallvec::SmallVec::new();
     for option in options {
-        let same = classes.iter_mut().find(|(class, existing)| {
-            class.is_some()
-                && *class == option.class
-                && existing.attackers == option.attackers.as_slice()
+        let same = classes.iter_mut().find(|existing| {
+            existing.class.is_some()
+                && existing.class == option.class
+                && existing.attackers == option.attackers.as_ref()
                 && existing.required == option.required
         });
         match same {
-            Some((_, existing)) => existing.members.push(option.blocker),
-            None => classes.push((
-                option.class,
-                BlockClass {
-                    members: vec![option.blocker],
-                    attackers: &option.attackers,
+            Some(existing) => existing.members.push(option.blocker),
+            None => {
+                let mut members = smallvec::SmallVec::new();
+                members.push(option.blocker);
+                classes.push(BlockClass {
+                    class: option.class,
+                    members,
+                    attackers: option.attackers.as_ref(),
                     required: option.required,
-                },
-            )),
+                });
+            }
         }
     }
-    classes.into_iter().map(|(_, class)| class).collect()
+    classes
 }
 
 /// Every distinct block declaration from `options`, blockers and attackers
@@ -358,7 +360,7 @@ fn block_classes(options: &[BlockOption]) -> Vec<BlockClass<'_>> {
 /// would. Each declaration is built once. Returns false only when a
 /// valid bounded prefix omitted further declarations.
 pub(super) fn block_assignments<F: FnMut(Vec<(AnalysisHandle, AnalysisHandle)>)>(
-    options: &[BlockOption],
+    options: &[BlockOption<'_>],
     attackers: &[Attacker],
     limit: usize,
     mut emit: F,
@@ -408,8 +410,10 @@ pub(super) fn block_assignments<F: FnMut(Vec<(AnalysisHandle, AnalysisHandle)>)>
     }
     // Attackers by class, in the order given: the first of a class carries
     // the largest pattern.
-    let mut groups: Vec<Vec<usize>> = Vec::new();
-    let mut keys: Vec<Option<vizier_core::Hash256>> = Vec::new();
+    let mut groups: smallvec::SmallVec<[smallvec::SmallVec<[usize; 8]>; 8]> =
+        smallvec::SmallVec::new();
+    let mut keys: smallvec::SmallVec<[Option<vizier_core::Hash256>; 8]> =
+        smallvec::SmallVec::new();
     for (index, attacker) in attackers.iter().enumerate() {
         if let Some(group) = keys
             .iter()
@@ -418,11 +422,13 @@ pub(super) fn block_assignments<F: FnMut(Vec<(AnalysisHandle, AnalysisHandle)>)>
             groups[group].push(index);
         } else {
             keys.push(attacker.class);
-            groups.push(vec![index]);
+            let mut g = smallvec::SmallVec::new();
+            g.push(index);
+            groups.push(g);
         }
     }
-    let members: Vec<usize> = groups.iter().flatten().copied().collect();
-    let group_starts: Vec<bool> = groups
+    let members: smallvec::SmallVec<[usize; 16]> = groups.iter().flatten().copied().collect();
+    let group_starts: smallvec::SmallVec<[bool; 16]> = groups
         .iter()
         .flat_map(|group| group.iter().enumerate().map(|(index, _)| index == 0))
         .collect();
@@ -432,15 +438,19 @@ pub(super) fn block_assignments<F: FnMut(Vec<(AnalysisHandle, AnalysisHandle)>)>
         .filter(|class| class.required)
         .map(|class| class.members.len())
         .sum();
-    let mut patterns = vec![vec![0_usize; classes.len()]; attackers.len()];
-    let mut scratch = (0..attackers.len())
+    let num_classes = classes.len();
+    let mut patterns: smallvec::SmallVec<[smallvec::SmallVec<[usize; 8]>; 16]> =
+        (0..attackers.len())
+            .map(|_| smallvec::smallvec![0_usize; num_classes])
+            .collect();
+    let mut scratch: smallvec::SmallVec<[Scratch; 16]> = (0..attackers.len())
         .map(|_| Scratch {
-            pattern: vec![0; classes.len()],
-            allowed: vec![0; classes.len()],
+            pattern: smallvec::smallvec![0; num_classes],
+            allowed: smallvec::smallvec![0; num_classes],
         })
-        .collect::<Vec<_>>();
-    let mut taken = vec![0; classes.len()];
-    let mut declare = |patterns: &[Vec<usize>]| -> bool {
+        .collect();
+    let mut taken: smallvec::SmallVec<[usize; 8]> = smallvec::smallvec![0; num_classes];
+    let mut declare = |patterns: &[smallvec::SmallVec<[usize; 8]>]| -> bool {
         taken.fill(0);
         // Class by class, so the pairs come in one order whatever the
         // patterns: the spread is then a plain comparison away.
@@ -461,11 +471,10 @@ pub(super) fn block_assignments<F: FnMut(Vec<(AnalysisHandle, AnalysisHandle)>)>
         }
         push(assignments)
     };
+    let mut budget: smallvec::SmallVec<[usize; 8]> = smallvec::SmallVec::with_capacity(num_classes);
     for total in least.max(1)..=most {
-        let mut budget = classes
-            .iter()
-            .map(|class| class.members.len())
-            .collect::<Vec<_>>();
+        budget.clear();
+        budget.extend(classes.iter().map(|class| class.members.len()));
         let placed = place_patterns(
             &Placement {
                 classes: &classes,
@@ -499,8 +508,8 @@ struct Placement<'a> {
 
 /// One placement level's working space, kept across the levels it revisits.
 struct Scratch {
-    pattern: Vec<usize>,
-    allowed: Vec<usize>,
+    pattern: smallvec::SmallVec<[usize; 8]>,
+    allowed: smallvec::SmallVec<[usize; 8]>,
 }
 
 /// Every way `placement.members[at..]` can carry patterns using `remaining`
@@ -512,9 +521,9 @@ fn place_patterns(
     at: usize,
     remaining: usize,
     budget: &mut [usize],
-    patterns: &mut [Vec<usize>],
+    patterns: &mut [smallvec::SmallVec<[usize; 8]>],
     scratch: &mut [Scratch],
-    declare: &mut impl FnMut(&[Vec<usize>]) -> bool,
+    declare: &mut impl FnMut(&[smallvec::SmallVec<[usize; 8]>]) -> bool,
 ) -> bool {
     if at == placement.members.len() {
         let required_left = placement
@@ -534,9 +543,12 @@ fn place_patterns(
     };
     let ceiling_total = previous.map_or(remaining, |previous| patterns[previous].iter().sum());
     let (level, rest) = scratch.split_at_mut(1);
-    let level = &mut level[0];
+    let Scratch {
+        pattern: level_pattern,
+        allowed: level_allowed,
+    } = &mut level[0];
     for (class, blockers) in placement.classes.iter().enumerate() {
-        level.allowed[class] = if blockers.attackers.contains(&handle) {
+        level_allowed[class] = if blockers.attackers.contains(&handle) {
             let ceiling = previous.map_or(usize::MAX, |previous| patterns[previous][class]);
             budget[class].min(ceiling)
         } else {
@@ -560,12 +572,12 @@ fn place_patterns(
             above
         }
     });
-    let mut tried = vec![false; most + 1];
+    let mut tried: smallvec::SmallVec<[bool; 32]> = smallvec::smallvec![false; most + 1];
     for size in sizes {
         if std::mem::replace(&mut tried[size], true) {
             continue;
         }
-        level.pattern.iter_mut().for_each(|count| *count = 0);
+        level_pattern.fill(0);
         let mut keep = |pattern: &[usize]| -> bool {
             if let Some(previous) = previous {
                 // Within a class, patterns descend: the same size compares
@@ -595,17 +607,16 @@ fn place_patterns(
             kept
         };
         if size == 0 {
-            if !keep(&level.pattern) {
+            if !keep(level_pattern) {
                 return false;
             }
             continue;
         }
-        let allowed = level.allowed.clone();
-        if !distribute(&allowed, 0, size, &mut level.pattern, &mut keep) {
+        if !distribute(level_allowed, 0, size, level_pattern, &mut keep) {
             return false;
         }
     }
-    patterns[attacker].iter_mut().for_each(|count| *count = 0);
+    patterns[attacker].fill(0);
     true
 }
 
@@ -750,7 +761,7 @@ mod tests {
 
     /// The attackers the options name, biggest first by handle order here,
     /// each a class of its own.
-    fn attackers_of(options: &[BlockOption]) -> Vec<Attacker> {
+    fn attackers_of(options: &[BlockOption<'_>]) -> Vec<Attacker> {
         let mut handles = options
             .iter()
             .flat_map(|option| option.attackers.iter().copied())
@@ -827,7 +838,7 @@ mod tests {
         let options = (1..=10)
             .map(|id| BlockOption {
                 blocker: AnalysisHandle(id),
-                attackers: attackers.clone(),
+                attackers: std::borrow::Cow::Borrowed(&attackers),
                 required: false,
                 class: None,
             })
@@ -863,7 +874,7 @@ mod tests {
         let options = (1..=3)
             .map(|id| BlockOption {
                 blocker: AnalysisHandle(id),
-                attackers: attackers.clone(),
+                attackers: std::borrow::Cow::Borrowed(&attackers),
                 required: false,
                 class,
             })
@@ -895,7 +906,7 @@ mod tests {
         let distinct_options = (1..=3)
             .map(|id| BlockOption {
                 blocker: AnalysisHandle(id),
-                attackers: attackers.clone(),
+                attackers: std::borrow::Cow::Borrowed(&attackers),
                 required: false,
                 class: None,
             })
@@ -929,7 +940,7 @@ mod tests {
         let options = (1..=2)
             .map(|id| BlockOption {
                 blocker: AnalysisHandle(id),
-                attackers: vec![AnalysisHandle(100), AnalysisHandle(101)],
+                attackers: std::borrow::Cow::Owned(vec![AnalysisHandle(100), AnalysisHandle(101)]),
                 required: false,
                 class: blockers,
             })
@@ -956,13 +967,13 @@ mod tests {
         let options = vec![
             BlockOption {
                 blocker: AnalysisHandle(1),
-                attackers: vec![lured],
+                attackers: std::borrow::Cow::Owned(vec![lured]),
                 required: true,
                 class: None,
             },
             BlockOption {
                 blocker: AnalysisHandle(2),
-                attackers: vec![lured, AnalysisHandle(101)],
+                attackers: std::borrow::Cow::Owned(vec![lured, AnalysisHandle(101)]),
                 required: false,
                 class: None,
             },

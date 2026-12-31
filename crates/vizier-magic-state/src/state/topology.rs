@@ -319,7 +319,7 @@ pub struct GameFlowState {
     pub turn: TurnMachineState,
     pub stack: StackState,
     pub priority: PriorityState,
-    pub combat: Option<CombatState>,
+    pub combat: Option<Shared<CombatState>>,
     pub pending_triggers: VecDeque<PendingTrigger>,
     pub influence: Shared<InfluenceSnapshot>,
 }
@@ -1089,12 +1089,12 @@ pub enum ExecutionState {
     Ready,
     Running {
         flow: FlowId,
-        transaction: TransactionState,
+        transaction: Box<TransactionState>,
     },
     AwaitingDecision {
         flow: FlowId,
-        transaction: TransactionState,
-        decision: DecisionState,
+        transaction: Box<TransactionState>,
+        decision: Box<DecisionState>,
         continuation: Box<ContinuationState>,
     },
     /// Resolution waits across child commands, independently of their

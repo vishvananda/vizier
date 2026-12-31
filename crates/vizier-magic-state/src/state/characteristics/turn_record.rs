@@ -12,23 +12,22 @@
 
 use std::cell::RefCell;
 use std::collections::BTreeSet;
-use std::sync::{Arc, Weak};
 
 use vizier_core::PlayerId;
 use vizier_rules::HistoryZone;
 
 use crate::state::{
-    FlowId, Happening, HistoryFact, HistoryFactKind, HistoryRecipient, HistorySpan,
+    FlowId, Happening, HistoryFactKind, HistoryFacts, HistoryRecipient, HistorySpan,
     ObjectReference, TurnId,
 };
 
 /// The index of one version of one history, for one turn of one flow. It is a
 /// memo and not part of the state.
 struct Index {
-    /// Holding this keeps the allocation from being reused, and a change of a
-    /// shared history moves the facts to another one. Equal addresses are then
-    /// equal facts.
-    facts: Weak<Vec<HistoryFact>>,
+    /// Monotonic version of the [`HistoryFacts`] buffer this index was built
+    /// from; every mutation assigns a fresh version so equal versions imply
+    /// identical facts.
+    version: u64,
     flow: FlowId,
     turn: TurnId,
     damaged: BTreeSet<ObjectReference>,
@@ -47,7 +46,7 @@ struct Index {
 }
 
 impl Index {
-    fn build(facts: &Arc<Vec<HistoryFact>>, flow: FlowId, turn: TurnId) -> Self {
+    fn build(facts: &HistoryFacts, flow: FlowId, turn: TurnId) -> Self {
         let mut damaged = BTreeSet::new();
         let mut dealers = BTreeSet::new();
         let mut damaged_by = BTreeSet::new();
@@ -119,7 +118,7 @@ impl Index {
             }
         }
         Self {
-            facts: Arc::downgrade(facts),
+            version: facts.version(),
             flow,
             turn,
             damaged,
@@ -134,10 +133,8 @@ impl Index {
         }
     }
 
-    fn covers(&self, facts: &Arc<Vec<HistoryFact>>, flow: FlowId, turn: TurnId) -> bool {
-        std::ptr::eq(self.facts.as_ptr(), Arc::as_ptr(facts))
-            && self.flow == flow
-            && self.turn == turn
+    fn covers(&self, facts: &HistoryFacts, flow: FlowId, turn: TurnId) -> bool {
+        self.version == facts.version() && self.flow == flow && self.turn == turn
     }
 }
 
@@ -146,7 +143,7 @@ thread_local! {
 }
 
 fn read<T>(
-    facts: &Arc<Vec<HistoryFact>>,
+    facts: &HistoryFacts,
     flow: FlowId,
     turn: TurnId,
     answer: impl FnOnce(&Index) -> T,
@@ -164,7 +161,7 @@ fn read<T>(
 
 /// Whether any source dealt damage to `object` in this turn.
 pub(super) fn was_dealt_damage(
-    facts: &Arc<Vec<HistoryFact>>,
+    facts: &HistoryFacts,
     flow: FlowId,
     turn: TurnId,
     object: &ObjectReference,
@@ -174,7 +171,7 @@ pub(super) fn was_dealt_damage(
 
 /// Whether the permanent `object` has dealt damage since it entered.
 pub(super) fn has_dealt_damage(
-    facts: &Arc<Vec<HistoryFact>>,
+    facts: &HistoryFacts,
     flow: FlowId,
     turn: TurnId,
     object: &ObjectReference,
@@ -186,7 +183,7 @@ pub(super) fn has_dealt_damage(
 
 /// Whether the permanent `object` dealt damage in this turn.
 pub(super) fn dealt_damage(
-    facts: &Arc<Vec<HistoryFact>>,
+    facts: &HistoryFacts,
     flow: FlowId,
     turn: TurnId,
     object: &ObjectReference,
@@ -196,7 +193,7 @@ pub(super) fn dealt_damage(
 
 /// Whether `source` dealt damage to `object` in this turn.
 pub(super) fn was_dealt_damage_by(
-    facts: &Arc<Vec<HistoryFact>>,
+    facts: &HistoryFacts,
     flow: FlowId,
     turn: TurnId,
     object: &ObjectReference,
@@ -209,7 +206,7 @@ pub(super) fn was_dealt_damage_by(
 
 /// Whether the permanent `object` dealt damage to `player` in this turn.
 pub(super) fn dealt_damage_to(
-    facts: &Arc<Vec<HistoryFact>>,
+    facts: &HistoryFacts,
     flow: FlowId,
     turn: TurnId,
     object: &ObjectReference,
@@ -222,7 +219,7 @@ pub(super) fn dealt_damage_to(
 
 /// Whether the graveyard card `object` was put there in this turn.
 pub(super) fn put_into_graveyard(
-    facts: &Arc<Vec<HistoryFact>>,
+    facts: &HistoryFacts,
     flow: FlowId,
     turn: TurnId,
     object: &ObjectReference,
@@ -233,7 +230,7 @@ pub(super) fn put_into_graveyard(
 /// Whether the card `object` came where it is in this turn in the way that
 /// `how` names: by a mill or a discard.
 pub(super) fn arrived(
-    facts: &Arc<Vec<HistoryFact>>,
+    facts: &HistoryFacts,
     flow: FlowId,
     turn: TurnId,
     object: &ObjectReference,
@@ -247,7 +244,7 @@ pub(super) fn arrived(
 /// Whether the graveyard card `object` was put there from a library in this
 /// turn.
 pub(super) fn put_into_graveyard_from_library(
-    facts: &Arc<Vec<HistoryFact>>,
+    facts: &HistoryFacts,
     flow: FlowId,
     turn: TurnId,
     object: &ObjectReference,
@@ -260,7 +257,7 @@ pub(super) fn put_into_graveyard_from_library(
 /// Whether the graveyard card `object` was put there from the battlefield in
 /// this turn.
 pub(super) fn put_into_graveyard_from_battlefield(
-    facts: &Arc<Vec<HistoryFact>>,
+    facts: &HistoryFacts,
     flow: FlowId,
     turn: TurnId,
     object: &ObjectReference,

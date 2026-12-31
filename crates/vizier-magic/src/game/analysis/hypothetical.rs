@@ -161,6 +161,30 @@ impl HypotheticalPosition {
         super::direct_search::vanilla_combat_choice_not_forced(&self.engine)
     }
 
+    /// Whether this position sits at a settled `DeclareAttackers` or
+    /// `DeclareBlockers` declaration window whose enumerated decisions form a
+    /// strict prefix independent of the requested bound.
+    #[must_use]
+    pub(crate) fn is_combat_declaration_window(&self) -> bool {
+        use crate::state::{CombatStage, PriorityState, StepKind};
+        if self.engine.in_flight.is_some()
+            || !matches!(self.engine.active_flow().priority, PriorityState::Unavailable)
+        {
+            return false;
+        }
+        let Some(combat) = self.engine.active_flow().combat.as_ref() else {
+            return false;
+        };
+        matches!(
+            (self.engine.active_flow().turn.step, combat.stage),
+            (Some(StepKind::DeclareAttackers), CombatStage::Beginning)
+                | (
+                    Some(StepKind::DeclareBlockers),
+                    CombatStage::AttackersDeclared
+                )
+        )
+    }
+
     /// This position, and every position reached from it, offering no
     /// target an ability plainly wastes itself on: a harmful ability's own
     /// targets, a helpful one's opposing targets, unless the board makes

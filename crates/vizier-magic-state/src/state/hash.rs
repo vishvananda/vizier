@@ -498,7 +498,7 @@ fn hash_flow<H: StateHasher>(hash: &mut H, value: &GameFlowState) {
             .for_each(|slot| hash.u32(*slot));
     }
     hash_priority(hash, &value.priority);
-    hash_combat(hash, value.combat.as_ref());
+    hash_combat(hash, value.combat.as_deref());
     hash_len(hash, value.pending_triggers.len());
     for trigger in &value.pending_triggers {
         hash.sequence(SequenceClass::Trigger, trigger.id.0);

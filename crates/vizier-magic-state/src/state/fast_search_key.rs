@@ -15,7 +15,7 @@ use super::fast_hash::{FastHasher, FastMap};
 use super::{
     AttackOrigin, BlockStatus, CardSubstrate, CastMethod, CombatStage, CombatState,
     ComponentArrangement, ComponentOwner, DefenderRef, DesignationState, Duration, EndReason,
-    ExecutionState, GameInstanceState, GameInstanceStatus, HistoryFact, HistoryFactKind,
+    ExecutionState, GameInstanceState, GameInstanceStatus, HistoryFactKind,
     HistoryMove, HistoryRecipient, HistorySpan, MagicState, ManaExpiry, ManaKind, MatchStatus,
     ObjectReference, ObjectRole, ObjectState, OpeningHandStatus, PlayerOutcome,
     PlayerParticipation, PlayerState, PriorityState, RegionScope, Representation, StackAbilityKind,
@@ -231,7 +231,7 @@ impl MagicState {
         }
         hash_turn(&mut key, &flow.turn);
         hash_priority(&mut key, &flow.priority);
-        hash_combat(&mut key, self, flow.combat.as_ref(), &sigs)?;
+        hash_combat(&mut key, self, flow.combat.as_deref(), &sigs)?;
         hash_players(&mut key, self, game, &sigs)?;
         hash_regions(self, &mut key, game, &sigs)?;
         hash_simple_effects(&mut key, self, &sigs)?;
@@ -1138,7 +1138,7 @@ fn hash_simple_effects(
 fn hash_rules_history_fast(
     h: &mut FastKey4,
     state: &MagicState,
-    facts: &[HistoryFact],
+    facts: &super::HistoryFacts,
     sigs: &FastMap<ObjectId, [u64; 4]>,
 ) -> Option<()> {
     let mut acc = MultisetAcc::default();

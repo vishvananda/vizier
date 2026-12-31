@@ -132,6 +132,7 @@ impl MagicState {
             static_free: updated.is_static_free(),
             sba_safe: updated.is_sba_safe(),
             vanilla_combat: updated.is_vanilla_combat(),
+            no_activated_permanents: updated.is_no_activated_permanents(),
             trigger_mask: updated.trigger_mask,
         }));
         *cache = Some(updated);
@@ -164,6 +165,7 @@ impl StaticContributionSourceIndex {
             && self.static_rule_sources.is_empty()
             && self.sba_unsafe_sources.is_empty()
             && self.keyworded_permanents.is_empty()
+            && self.activated_permanents.is_empty()
             && self.zone_supplier_cards.is_empty()
             && self.static_granters.is_empty()
             && self.zone_reaching.is_empty()
@@ -183,6 +185,7 @@ impl StaticContributionSourceIndex {
         targets::remove_id(&mut self.static_rule_sources, object);
         targets::remove_id(&mut self.sba_unsafe_sources, object);
         targets::remove_id(&mut self.keyworded_permanents, object);
+        targets::remove_id(&mut self.activated_permanents, object);
         targets::remove_id(&mut self.zone_supplier_cards, object);
         targets::remove_id(&mut self.static_granters, object);
         targets::remove_id(&mut self.ability_removal_sources, object);
@@ -224,6 +227,9 @@ impl StaticContributionSourceIndex {
         }
         if super::anthems::permanent_has_combat_keywords(state, catalog, object) {
             targets::insert_id(&mut self.keyworded_permanents, object);
+        }
+        if super::anthems::permanent_has_activated_ability(state, catalog, object) {
+            targets::insert_id(&mut self.activated_permanents, object);
         }
         if targets::supplies_from_a_zone(state, catalog, object) {
             targets::insert_id(&mut self.zone_supplier_cards, object);

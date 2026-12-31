@@ -570,6 +570,45 @@ impl MagicState {
             .unwrap_or(false)
     }
 
+    /// Proves that `has_static_free_battlefield()` holds and no battlefield
+    /// permanent carries any printed activated ability, copy, face-down state,
+    /// or split/multi-face layout.
+    #[inline]
+    pub fn has_no_activated_permanents(
+        &self,
+        game: GameInstanceId,
+        catalog: &DefinitionCatalog,
+        rules: &CharacteristicRules,
+    ) -> bool {
+        if !self.relations().is_empty()
+            || (!self.effects().is_empty()
+                && super::anthems::summarize_pure_layer7_pt_effects(self, game, rules).is_none())
+        {
+            return false;
+        }
+        let Some(runtime) = self.instances.runtime(game) else {
+            return false;
+        };
+        if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
+            && flags.mutation == runtime.objects.static_mutation()
+        {
+            return !flags.has_variant_deck && flags.no_activated_permanents;
+        }
+        if runtime
+            .state
+            .regions
+            .values()
+            .iter()
+            .any(crate::state::variant_deck::is_variant_deck)
+        {
+            return false;
+        }
+        self.with_static_source_index(game, catalog, rules, |index| {
+            index.is_no_activated_permanents()
+        })
+        .unwrap_or(false)
+    }
+
     /// Returns the bitmask of trigger event categories present on the
     /// battlefield when `has_static_free_battlefield()` holds, or `None` when
     /// static/granted/copy/effect observers require a full scan.

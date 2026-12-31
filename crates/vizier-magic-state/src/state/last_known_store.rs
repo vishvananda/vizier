@@ -5,25 +5,38 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use smallvec::SmallVec;
 use vizier_core::{ArenaError, DenseArena, ObjectId};
 
 use super::{LastKnownId, LastKnownKey, LastKnownState};
 
-const CHUNK_SIZE: usize = 8;
+const CHUNK_SIZE: usize = 4;
 const DELTA_FLUSH_THRESHOLD: usize = 16;
+
+type SnapshotChunk = SmallVec<[Arc<LastKnownState>; CHUNK_SIZE]>;
+type PreviousChunk = SmallVec<[Option<LastKnownId>; CHUNK_SIZE]>;
 
 #[derive(Debug, Clone, Default)]
 pub struct LastKnownStore {
-    chunks: Vec<Arc<Vec<LastKnownState>>>,
+    chunks: Vec<Arc<SnapshotChunk>>,
     len: usize,
     base_latest: Arc<BTreeMap<ObjectId, LastKnownId>>,
     delta_latest: Vec<(ObjectId, LastKnownId)>,
-    previous_chunks: Vec<Arc<Vec<Option<LastKnownId>>>>,
+    previous_chunks: Vec<Arc<PreviousChunk>>,
 }
 
 impl PartialEq for LastKnownStore {
     fn eq(&self, other: &Self) -> bool {
-        self.len == other.len && self.values().eq(other.values())
+        if self.len != other.len {
+            return false;
+        }
+        self.chunks.iter().zip(&other.chunks).all(|(a, b)| {
+            Arc::ptr_eq(a, b)
+                || (a.len() == b.len()
+                    && a.iter()
+                        .zip(b.iter())
+                        .all(|(x, y)| Arc::ptr_eq(x, y) || x == y))
+        })
     }
 }
 
@@ -72,11 +85,16 @@ impl LastKnownStore {
         if index >= self.len {
             return None;
         }
-        self.chunks.get(index / CHUNK_SIZE)?.get(index % CHUNK_SIZE)
+        self.chunks
+            .get(index / CHUNK_SIZE)?
+            .get(index % CHUNK_SIZE)
+            .map(Arc::as_ref)
     }
 
     pub fn values(&self) -> impl Iterator<Item = &LastKnownState> {
-        self.chunks.iter().flat_map(|chunk| chunk.iter())
+        self.chunks
+            .iter()
+            .flat_map(|chunk| chunk.iter().map(Arc::as_ref))
     }
 
     pub fn iter(&self) -> impl Iterator<Item = (LastKnownId, &LastKnownState)> {
@@ -121,11 +139,10 @@ impl LastKnownStore {
 
     fn push_raw(&mut self, value: LastKnownState, prev: Option<LastKnownId>) {
         if self.len.is_multiple_of(CHUNK_SIZE) {
-            self.chunks.push(Arc::new(Vec::with_capacity(CHUNK_SIZE)));
-            self.previous_chunks
-                .push(Arc::new(Vec::with_capacity(CHUNK_SIZE)));
+            self.chunks.push(Arc::new(SmallVec::new()));
+            self.previous_chunks.push(Arc::new(SmallVec::new()));
         }
-        Arc::make_mut(self.chunks.last_mut().expect("snapshot chunk")).push(value);
+        Arc::make_mut(self.chunks.last_mut().expect("snapshot chunk")).push(Arc::new(value));
         Arc::make_mut(self.previous_chunks.last_mut().expect("previous chunk")).push(prev);
         self.len += 1;
     }
@@ -158,9 +175,11 @@ impl LastKnownStore {
         if id.index() as usize != expected {
             return Err(ArenaError::InvalidSnapshot("rollback_append requires the last appended id"));
         }
-        let value = Arc::make_mut(self.chunks.last_mut().expect("occupied chunk"))
-            .pop()
-            .expect("occupied chunk element");
+        let value = Arc::unwrap_or_clone(
+            Arc::make_mut(self.chunks.last_mut().expect("occupied chunk"))
+                .pop()
+                .expect("occupied chunk element"),
+        );
         let prev = Arc::make_mut(self.previous_chunks.last_mut().expect("occupied prev chunk"))
             .pop()
             .expect("occupied prev element");
@@ -193,9 +212,11 @@ impl LastKnownStore {
     #[cfg(any(test, feature = "test-support"))]
     pub fn edit(&mut self, id: LastKnownId, edit: impl FnOnce(&mut LastKnownState)) {
         let index = id.index() as usize;
-        let entry = Arc::make_mut(&mut self.chunks[index / CHUNK_SIZE])
-            .get_mut(index % CHUNK_SIZE)
-            .expect("test snapshot");
+        let entry = Arc::make_mut(
+            Arc::make_mut(&mut self.chunks[index / CHUNK_SIZE])
+                .get_mut(index % CHUNK_SIZE)
+                .expect("test snapshot"),
+        );
         edit(entry);
         // Test corruption may change identity, not only presentation fields.
         let arena = self.record();

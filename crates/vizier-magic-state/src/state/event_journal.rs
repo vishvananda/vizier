@@ -800,7 +800,7 @@ fn prepare_undo(
                     .get_mut(id)
                     .expect("undo game")
                     .rules_history;
-                Arc::make_mut(&mut history.facts).truncate(previous_len);
+                history.facts.truncate(previous_len);
             })))
         }
         MagicEventKind::DungeonProgressChanged { game, .. } => {

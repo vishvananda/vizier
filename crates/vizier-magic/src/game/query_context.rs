@@ -183,6 +183,15 @@ impl<'a> RulesQuery<'a> {
     }
 
     #[inline]
+    pub(in crate::game) fn has_no_activated_permanents(&self) -> bool {
+        self.state.has_no_activated_permanents(
+            self.address().game,
+            self.pack.catalog(),
+            self.characteristic_rules,
+        )
+    }
+
+    #[inline]
     pub(in crate::game) fn battlefield_trigger_mask(&self) -> Option<u32> {
         self.state.battlefield_trigger_mask(
             self.address().game,

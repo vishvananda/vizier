@@ -49,6 +49,7 @@ pub(super) struct BattlefieldFlags {
     pub(super) static_free: bool,
     pub(super) sba_safe: bool,
     pub(super) vanilla_combat: bool,
+    pub(super) no_activated_permanents: bool,
     pub(super) trigger_mask: u32,
 }
 
@@ -105,6 +106,7 @@ pub struct StaticContributionSourceIndex {
     static_rule_sources: Vec<ObjectId>,
     sba_unsafe_sources: Vec<ObjectId>,
     keyworded_permanents: Vec<ObjectId>,
+    activated_permanents: Vec<ObjectId>,
     layer7_anthems: Option<Vec<Layer7Anthem>>,
     trigger_mask: u32,
     /// Cards that can affect other objects from outside the battlefield. One
@@ -320,6 +322,10 @@ impl StaticContributionSourceIndex {
         self.keyworded_permanents.is_empty() && self.is_static_free()
     }
 
+    pub(super) fn is_no_activated_permanents(&self) -> bool {
+        self.activated_permanents.is_empty() && self.is_static_free()
+    }
+
     pub(super) fn recompute_summaries(
         &mut self,
         state: &MagicState,
@@ -370,6 +376,7 @@ impl StaticContributionSourceIndex {
         let mut static_rule_sources = Vec::new();
         let mut sba_unsafe_sources = Vec::new();
         let mut keyworded_permanents = Vec::new();
+        let mut activated_permanents = Vec::new();
         let mut zone_supplier_cards = Vec::new();
         let mut static_granters = Vec::new();
         let mut zone_reaching = Vec::new();
@@ -407,6 +414,9 @@ impl StaticContributionSourceIndex {
             }
             if anthems::permanent_has_combat_keywords(state, catalog, object) {
                 keyworded_permanents.push(object);
+            }
+            if anthems::permanent_has_activated_ability(state, catalog, object) {
+                activated_permanents.push(object);
             }
             if entry.supplies_from_a_zone {
                 zone_supplier_cards.push(object);
@@ -448,6 +458,7 @@ impl StaticContributionSourceIndex {
         static_rule_sources.sort_unstable();
         sba_unsafe_sources.sort_unstable();
         keyworded_permanents.sort_unstable();
+        activated_permanents.sort_unstable();
         zone_supplier_cards.sort_unstable();
         ability_removal_sources.sort_unstable();
         keyword_removal_sources.sort_unstable();
@@ -470,6 +481,7 @@ impl StaticContributionSourceIndex {
             static_rule_sources,
             sba_unsafe_sources,
             keyworded_permanents,
+            activated_permanents,
             layer7_anthems: None,
             trigger_mask: u32::MAX,
             zone_supplier_cards,
@@ -499,6 +511,7 @@ impl StaticContributionSourceIndex {
         let mut static_rule_sources = Vec::new();
         let mut sba_unsafe_sources = Vec::new();
         let mut keyworded_permanents = Vec::new();
+        let mut activated_permanents = Vec::new();
         let mut zone_supplier_cards = Vec::new();
         let mut static_granters = Vec::new();
         let mut zone_reaching = Vec::new();
@@ -528,6 +541,9 @@ impl StaticContributionSourceIndex {
             }
             if anthems::permanent_has_combat_keywords(state, catalog, object) {
                 keyworded_permanents.push(object);
+            }
+            if anthems::permanent_has_activated_ability(state, catalog, object) {
+                activated_permanents.push(object);
             }
             if targets::supplies_from_a_zone(state, catalog, object) {
                 zone_supplier_cards.push(object);
@@ -590,6 +606,7 @@ impl StaticContributionSourceIndex {
             static_rule_sources,
             sba_unsafe_sources,
             keyworded_permanents,
+            activated_permanents,
             layer7_anthems: None,
             trigger_mask: u32::MAX,
             zone_supplier_cards,

@@ -391,8 +391,20 @@ impl DecisionPosition {
         {
             return result.clone();
         }
-        let result = self.enumerate(bound);
-        *cached = Some((bound, result.clone()));
+        // When a pure-deferred combat declaration node widens repeatedly under
+        // MCTS, enumerate a modest geometric batch so subsequent widenings hit
+        // the cache without changing the strict prefix order.
+        let fetch_bound = if cached.as_ref().is_some_and(|(_, prev)| {
+            prev.as_ref()
+                .is_ok_and(|d| d.edges.iter().all(|e| e.position.is_none()))
+        }) && self.position().is_combat_declaration_window()
+        {
+            bound.saturating_mul(2).max(24).min(MAX_SIMULATION_ACTIONS)
+        } else {
+            bound
+        };
+        let result = self.enumerate(fetch_bound);
+        *cached = Some((fetch_bound, result.clone()));
         result
     }
 
@@ -589,15 +601,21 @@ impl DecisionPosition {
             });
         }
         let offered = self.offered(limit, quiescent)?;
-        let actions = SearchActions {
-            actions: offered.actions.clone(),
-            complete: offered.complete,
-            enumeration_complete: offered.enumeration_complete,
-        };
         if let Some(key) = self.node.key.get() {
+            let actions = SearchActions {
+                actions: offered.actions.clone(),
+                complete: offered.complete,
+                enumeration_complete: offered.enumeration_complete,
+            };
             self.memo().offer(*key, bound, Arc::new(offered));
+            Ok(actions)
+        } else {
+            Ok(SearchActions {
+                actions: offered.actions,
+                complete: offered.complete,
+                enumeration_complete: offered.enumeration_complete,
+            })
         }
-        Ok(actions)
     }
 
     /// The enumerated decisions a search takes, as the memo files them.

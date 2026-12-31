@@ -306,6 +306,38 @@ fn try_direct_plain_creature_sba(
     })
 }
 
+fn initial_state_based_requests(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+    battlefield: crate::state::ObjectLocation,
+    checked: bool,
+    waiting: &[ObservedTrigger],
+) -> Result<Vec<ZoneChangeRequest>, ActionError> {
+    let has_tokens = checked || state.has_tokens_in(state.active_game_id());
+    let mut requests = if has_tokens {
+        token_retirements(state, battlefield, checked)
+    } else {
+        Vec::new()
+    };
+    if state.has_objects_cast_with(super::prepared::PREPARED_COPY) {
+        requests.extend(super::prepared::unlinked_copies(state));
+    }
+    if state
+        .active_flow_context()
+        .ok()
+        .and_then(|flow| flow.location(ZoneKind::Command, None))
+        .is_some_and(|command| !objects_in(state, command).is_empty())
+    {
+        requests.extend(scheme_requests(state, queries, waiting)?);
+    }
+    if has_tokens {
+        requests.extend(super::token_role::state_based_requests(
+            state, queries, checked,
+        )?);
+    }
+    Ok(requests)
+}
+
 pub(super) fn mutations_with_choices(
     state: &MagicState,
     queries: RulesEnvironment<'_>,
@@ -344,28 +376,7 @@ pub(super) fn mutations_with_choices(
     let saga_type = pack.saga_subtype();
     let mut cancellations = Vec::new();
     let mut worlds = Vec::new();
-    let has_tokens = checked || state.has_tokens_in(state.active_game_id());
-    let mut requests = if has_tokens {
-        token_retirements(state, battlefield, checked)
-    } else {
-        Vec::new()
-    };
-    if state.has_objects_cast_with(super::prepared::PREPARED_COPY) {
-        requests.extend(super::prepared::unlinked_copies(state));
-    }
-    if state
-        .active_flow_context()
-        .ok()
-        .and_then(|flow| flow.location(ZoneKind::Command, None))
-        .is_some_and(|command| !objects_in(state, command).is_empty())
-    {
-        requests.extend(scheme_requests(state, queries, waiting)?);
-    }
-    if has_tokens {
-        requests.extend(super::token_role::state_based_requests(
-            state, queries, checked,
-        )?);
-    }
+    let mut requests = initial_state_based_requests(state, queries, battlefield, checked, waiting)?;
     let mut query = CharacteristicQuery::cached(state, pack.catalog(), rules, checked);
     // One record for the whole pass: every regeneration in it removes its
     // creature from the same combat, and each event must follow the last.

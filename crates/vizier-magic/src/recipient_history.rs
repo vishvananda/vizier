@@ -297,7 +297,7 @@ impl RulesHistoryFold {
             .iter()
             .any(|coverage| *coverage != HistoryCoverage::Complete)
         {
-            Arc::make_mut(&mut flow.summary.facts).retain(|fact| {
+            flow.summary.facts.retain(|fact| {
                 flow.coverage[fact.kind.family().index()] == HistoryCoverage::Complete
             });
         }
@@ -325,7 +325,7 @@ impl RulesHistoryFold {
         let mut complete = true;
         for family in RulesHistoryFamily::ALL {
             if kept.coverage[family.index()] == HistoryCoverage::Complete {
-                if hash::family_digest(kept.summary.facts.as_slice(), family)
+                if hash::family_digest(&kept.summary.facts.to_vec(), family)
                     != hash::family_digest(facts, family)
                 {
                     return Err(HistoryError::SummaryMismatch(family));

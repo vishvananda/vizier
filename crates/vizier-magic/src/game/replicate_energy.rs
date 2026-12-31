@@ -22,6 +22,9 @@ pub(in crate::game) fn plan(
             quantities.push(u64::from(each).checked_mul(u64::from(*count))?);
         }
     }
+    if quantities.is_empty() {
+        return Some(Vec::new());
+    }
     super::super::player_counter_cost::plan(
         engine,
         player,

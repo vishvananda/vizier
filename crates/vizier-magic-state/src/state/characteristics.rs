@@ -290,6 +290,7 @@ impl CharacteristicRules {
     }
     /// Declaration and cast history has no intrinsic effect on characteristics.
     /// A ruleset that assigns it a power/toughness delta needs derivation.
+    #[inline]
     pub fn history_only(&self, kind: DesignationKindId) -> bool {
         matches!(
             kind,
@@ -304,7 +305,7 @@ impl CharacteristicRules {
                 | crate::state::BLOCKED_THIS_TURN_DESIGNATION
                 | crate::state::CAST_ORIGIN_DESIGNATION
                 | crate::state::CASTING_MANA_DESIGNATION
-        ) && !self.designation_deltas.contains_key(&kind)
+        ) && (self.designation_deltas.is_empty() || !self.designation_deltas.contains_key(&kind))
     }
 
     /// Registers the characteristic contribution of one counter kind.

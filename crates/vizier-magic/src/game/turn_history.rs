@@ -7,7 +7,6 @@
 //! none.
 
 use std::collections::BTreeMap;
-use std::sync::Arc;
 
 use smallvec::SmallVec;
 use vizier_content_magic::PermanentType;
@@ -141,7 +140,7 @@ pub(super) fn record(
                             return Some(Err(EngineFault::ProgramEvaluation));
                         }
                     }
-                    (!Arc::ptr_eq(&after.facts, &before.facts) && after != before).then_some(Ok(
+                    (!after.facts.shares_storage(&before.facts) && after != before).then_some(Ok(
                         MagicEventKind::RulesHistoryChanged {
                             game,
                             before,

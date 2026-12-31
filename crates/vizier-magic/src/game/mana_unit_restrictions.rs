@@ -47,16 +47,23 @@ pub(super) fn simple_producer_restrictions(
     is_basic_land: bool,
     is_creature: bool,
 ) -> Option<Vec<ManaRestrictionId>> {
-    let mut restrictions = Vec::new();
+    static BASIC_LAND: std::sync::OnceLock<Option<ManaRestrictionId>> = std::sync::OnceLock::new();
+    static CREATURE: std::sync::OnceLock<Option<ManaRestrictionId>> = std::sync::OnceLock::new();
+    let cap = usize::from(is_basic_land) + usize::from(is_creature);
+    let mut restrictions = Vec::with_capacity(cap);
     if is_basic_land {
-        restrictions.push(ManaRestrictionId::from_definition(
-            Restriction::ProducedBy(ManaProducer::BasicLand),
-        )?);
+        restrictions.push(
+            (*BASIC_LAND.get_or_init(|| {
+                ManaRestrictionId::from_definition(Restriction::ProducedBy(ManaProducer::BasicLand))
+            }))?,
+        );
     }
     if is_creature {
-        restrictions.push(ManaRestrictionId::from_definition(
-            Restriction::ProducedBy(ManaProducer::Creature),
-        )?);
+        restrictions.push(
+            (*CREATURE.get_or_init(|| {
+                ManaRestrictionId::from_definition(Restriction::ProducedBy(ManaProducer::Creature))
+            }))?,
+        );
     }
     Some(restrictions)
 }

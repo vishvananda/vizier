@@ -198,6 +198,52 @@ pub(super) fn permanent_has_combat_keywords(
     !face.keywords.is_empty()
 }
 
+/// Whether `object` is a battlefield permanent that may carry any activated
+/// ability (or a non-plain representation such as copy, face-down, or split).
+pub(super) fn permanent_has_activated_ability(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    object: ObjectId,
+) -> bool {
+    let Some(state_obj) = state.objects().get(object) else {
+        return false;
+    };
+    let ObjectRole::Permanent(permanent) = &state_obj.role else {
+        return false;
+    };
+    if permanent.phased_out {
+        return false;
+    }
+    let Some(card) = state_obj.representation.card_like() else {
+        return true;
+    };
+    if card.copy.is_some() || card.face.face_down.is_some() {
+        return true;
+    }
+    let crate::state::CardSubstrate::Components {
+        definition,
+        arrangement: crate::state::ComponentArrangement::Single { .. },
+        ..
+    } = &card.substrate
+    else {
+        return true;
+    };
+    let Some(card_def) = catalog.card(*definition) else {
+        return true;
+    };
+    if card_def.layout == vizier_content_magic::Layout::Split || card_def.faces.len() != 1 {
+        return true;
+    }
+    let Some(face) = catalog.face(card.face.face) else {
+        return true;
+    };
+    face.abilities.iter().any(|id| {
+        catalog
+            .ability(*id)
+            .is_none_or(|a| a.kind == AbilityKind::Activated)
+    })
+}
+
 impl Layer7Anthem {
     #[inline]
     #[must_use]

@@ -25,6 +25,7 @@ use super::{SearchEvaluator, SearchScore};
 pub struct MaterialEvaluator {
     pack: CardPack,
     weights: MaterialWeights,
+    memo_tag: std::sync::OnceLock<vizier_core::Hash256>,
 }
 
 impl MaterialEvaluator {
@@ -34,13 +35,18 @@ impl MaterialEvaluator {
         Self {
             pack,
             weights: MaterialWeights::DEFAULT,
+            memo_tag: std::sync::OnceLock::new(),
         }
     }
 
     /// The same reading of a board, priced by fitted numbers.
     #[must_use]
     pub const fn with_weights(pack: CardPack, weights: MaterialWeights) -> Self {
-        Self { pack, weights }
+        Self {
+            pack,
+            weights,
+            memo_tag: std::sync::OnceLock::new(),
+        }
     }
 
     #[must_use]
@@ -115,11 +121,13 @@ impl SearchEvaluator<SimulationEvaluationObservation> for MaterialEvaluator {
     }
 
     fn memo_tag(&self) -> Option<vizier_core::Hash256> {
-        let mut hash = vizier_core::CanonicalHasher::new(b"vizier-material-evaluator-v1");
-        for weight in self.weights.values() {
-            hash.i64(*weight);
-        }
-        Some(hash.finish())
+        Some(*self.memo_tag.get_or_init(|| {
+            let mut hash = vizier_core::CanonicalHasher::new(b"vizier-material-evaluator-v1");
+            for weight in self.weights.values() {
+                hash.i64(*weight);
+            }
+            hash.finish()
+        }))
     }
 
     fn as_any(&self) -> Option<&dyn std::any::Any> {

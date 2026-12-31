@@ -28,11 +28,11 @@ pub struct GameEntityStore<K: Ord, T> {
     ascending: bool,
     /// Local cache version, excluded from equality and serialization.
     mutation: u64,
-    recent_changes: [Option<EntityId<K>>; RECENT_CHANGES],
+    recent_changes: Option<Arc<[Option<EntityId<K>>; RECENT_CHANGES]>>,
     /// Separate version for static-source / battlefield-flag caches so pure
     /// tap/attack and combat-block history writes never force index refreshes.
     static_mutation: u64,
-    recent_static_changes: [Option<EntityId<K>>; RECENT_CHANGES],
+    recent_static_changes: Option<Arc<[Option<EntityId<K>>; RECENT_CHANGES]>>,
 }
 
 impl<K: Ord, T: PartialEq> PartialEq for GameEntityStore<K, T> {
@@ -52,9 +52,9 @@ impl<K: Ord, T> GameEntityStore<K, T> {
             order: OnceCell::new(),
             ascending: true,
             mutation: 0,
-            recent_changes: [None; RECENT_CHANGES],
+            recent_changes: None,
             static_mutation: 0,
-            recent_static_changes: [None; RECENT_CHANGES],
+            recent_static_changes: None,
         }
     }
 
@@ -77,8 +77,9 @@ impl<K: Ord, T> GameEntityStore<K, T> {
         if count > retained {
             return None;
         }
+        let log = self.recent_changes.as_deref();
         Some((version..self.mutation).filter_map(move |version| {
-            self.recent_changes[usize::try_from(version % retained).expect("change slot")]
+            log?[usize::try_from(version % retained).expect("change slot")]
         }))
     }
 
@@ -93,8 +94,9 @@ impl<K: Ord, T> GameEntityStore<K, T> {
         if count > retained {
             return None;
         }
+        let log = self.recent_static_changes.as_deref();
         Some((version..self.static_mutation).filter_map(move |version| {
-            self.recent_static_changes[usize::try_from(version % retained).expect("change slot")]
+            log?[usize::try_from(version % retained).expect("change slot")]
         }))
     }
 
@@ -107,7 +109,10 @@ impl<K: Ord, T> GameEntityStore<K, T> {
             .mutation
             .checked_add(1)
             .expect("entity mutation version");
-        self.recent_changes[slot] = Some(id);
+        let log = self
+            .recent_changes
+            .get_or_insert_with(|| Arc::new([None; RECENT_CHANGES]));
+        Arc::make_mut(log)[slot] = Some(id);
     }
 
     fn changed(&mut self, id: EntityId<K>) {
@@ -120,7 +125,10 @@ impl<K: Ord, T> GameEntityStore<K, T> {
             .static_mutation
             .checked_add(1)
             .expect("entity static mutation version");
-        self.recent_static_changes[slot] = Some(id);
+        let log = self
+            .recent_static_changes
+            .get_or_insert_with(|| Arc::new([None; RECENT_CHANGES]));
+        Arc::make_mut(log)[slot] = Some(id);
     }
 
     #[inline]

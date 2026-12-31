@@ -152,8 +152,8 @@ pub(crate) fn mutations(
                 events.push(MagicEventKind::CombatChanged {
                     game: *game,
                     flow,
-                    before: Some(Box::new(before.clone())),
-                    after: Some(Box::new(after)),
+                    before: Some(before.clone()),
+                    after: Some(after),
                 });
             }
         }

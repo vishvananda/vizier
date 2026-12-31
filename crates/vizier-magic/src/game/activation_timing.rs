@@ -341,6 +341,9 @@ impl MagicEngine {
         let Some(activation) = &ability.activation else {
             return false;
         };
+        if activation.tracking == ActivationTracking::None && activation.loyalty_cost.is_none() {
+            return true;
+        }
         let source = selected.source;
         let granted = super::activation::activation_grant(self, selected, ability);
         // With two loyalty activations each turn, the same ability can be

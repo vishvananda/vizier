@@ -76,19 +76,20 @@ pub(super) fn available(
     activation: AbilityActivation,
     ability: &AbilityDefinition,
 ) -> bool {
+    let Some(host) = engine.state.active_object(activation.source) else {
+        return true;
+    };
+    if !host.designations.iter().any(|d| d.kind == USED) {
+        return true;
+    }
     let Some(donor) = donor(engine, activation, ability) else {
         return true;
     };
-    !engine
-        .state
-        .active_object(activation.source)
-        .is_some_and(|host| {
-            host.designations.iter().any(|designation| {
-                designation.kind == USED
-                    && designation.source == RulesSource::Object(donor.clone())
-                    && designation.value == TypedValue::AbilityDefinition(ability.id)
-            })
-        })
+    !host.designations.iter().any(|designation| {
+        designation.kind == USED
+            && designation.source == RulesSource::Object(donor.clone())
+            && designation.value == TypedValue::AbilityDefinition(ability.id)
+    })
 }
 
 pub(super) fn append(

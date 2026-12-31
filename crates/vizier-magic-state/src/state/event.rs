@@ -705,8 +705,8 @@ pub enum MagicEventKind {
     CombatChanged {
         game: GameInstanceId,
         flow: FlowId,
-        before: Option<Box<CombatState>>,
-        after: Option<Box<CombatState>>,
+        before: Option<vizier_core::Shared<CombatState>>,
+        after: Option<vizier_core::Shared<CombatState>>,
     },
     PendingTriggersChanged {
         game: GameInstanceId,
@@ -938,10 +938,10 @@ fn apply_event_kind(
             after,
         } => mutate_flow(state, *game, *flow, |value| {
             validate_combat_history(before.as_deref(), after.as_deref())?;
-            if value.combat.as_ref() != before.as_deref() {
+            if value.combat != *before {
                 return Err(EventApplyError::Precondition);
             }
-            value.combat = after.as_deref().cloned();
+            value.combat = after.clone();
             Ok(())
         }),
         MagicEventKind::StackResolvingChanged {
@@ -993,8 +993,7 @@ fn apply_event_kind(
                 .get_mut(*game)
                 .ok_or(EventApplyError::UnknownGame)?
                 .rules_history;
-            let facts = Arc::make_mut(&mut history.facts);
-            facts.extend(added.iter().cloned());
+            history.facts.extend(added.iter().cloned());
             Ok(())
         }
         MagicEventKind::ManaChanged { .. }

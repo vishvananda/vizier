@@ -304,7 +304,7 @@ pub(crate) mod token_attacking {
                     None
                 }
             })
-            .unwrap_or_else(|| query.active_flow().combat.as_ref());
+            .unwrap_or_else(|| query.active_flow().combat.as_deref());
         let Some(combat) = combat else {
             return Ok(Vec::new());
         };
@@ -367,8 +367,8 @@ pub(crate) mod token_attacking {
         Ok(vec![MagicEventKind::CombatChanged {
             game: query.address().game,
             flow: query.active_flow_id(),
-            before: Some(Box::new(combat.clone())),
-            after: Some(Box::new(after)),
+            before: Some(vizier_core::Shared::new(combat.clone())),
+            after: Some(vizier_core::Shared::new(after)),
         }])
     }
 }

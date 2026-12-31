@@ -67,7 +67,7 @@ impl SemanticSetup {
             (
                 std::mem::replace(&mut flow.turn, turn),
                 std::mem::replace(&mut flow.priority, priority),
-                flow.combat.replace(combat),
+                flow.combat.replace(vizier_core::Shared::new(combat)),
             )
         };
         if let Err(error) = self.engine.state.validate() {

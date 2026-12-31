@@ -321,12 +321,16 @@ fn try_for_each_static_free_permanent(
         catalog,
         &engine.characteristic_rules,
         |anthems| {
+            enum FastPermanentKind {
+                Land,
+                Other(i64),
+                Creature(i64, i64),
+            }
             let mut total_creatures = 0_u32;
             let mut creatures_by_player: smallvec::SmallVec<[(PlayerId, u32); 4]> =
                 smallvec::SmallVec::new();
-            let mut entries: smallvec::SmallVec<
-                [(ObjectId, PlayerId, bool, EvaluationPermanentKind); 32],
-            > = smallvec::SmallVec::with_capacity(battlefield.len());
+            let mut entries: smallvec::SmallVec<[(ObjectId, PlayerId, bool, FastPermanentKind); 64]> =
+                smallvec::SmallVec::with_capacity(battlefield.len());
             for &object in battlefield {
                 let state = query.object(object)?;
                 let ObjectRole::Permanent(permanent) = &state.role else {
@@ -363,42 +367,47 @@ fn try_for_each_static_free_permanent(
                         } else {
                             creatures_by_player.push((controller, 1));
                         }
-                        EvaluationPermanentKind::Creature(EvaluationCreature {
-                            power,
-                            toughness,
-                            untaps_normally: true,
-                            blockers: 0,
-                            opposing_creatures: 0,
-                            keywords: EvaluationKeywords::default(),
-                        })
+                        FastPermanentKind::Creature(power, toughness)
                     }
                     (Some(_), _) | (_, Some(_)) => return None,
                     (None, None) => {
                         if pack.land_type().is_some_and(|land| {
                             face.type_line.card_types.contains(&land)
                         }) {
-                            EvaluationPermanentKind::Land
+                            FastPermanentKind::Land
                         } else {
                             let mana_value = pack
                                 .mana_value(face.id, &BTreeMap::new())
                                 .map_or(0, vizier_core::CheckedI64::get);
-                            EvaluationPermanentKind::Other { mana_value }
+                            FastPermanentKind::Other(mana_value)
                         }
                     }
                 };
                 entries.push((object, controller, permanent.tapped, kind));
             }
             let emitted = entries.len();
-            for (object, controller, tapped, mut kind) in entries {
-                if let EvaluationPermanentKind::Creature(creature) = &mut kind {
-                    let own = creatures_by_player
-                        .iter()
-                        .find_map(|(player, count)| (*player == controller).then_some(*count))
-                        .unwrap_or(0);
-                    let opposing = total_creatures.saturating_sub(own);
-                    creature.opposing_creatures = opposing;
-                    creature.blockers = opposing;
-                }
+            for (object, controller, tapped, fast_kind) in entries {
+                let kind = match fast_kind {
+                    FastPermanentKind::Land => EvaluationPermanentKind::Land,
+                    FastPermanentKind::Other(mana_value) => {
+                        EvaluationPermanentKind::Other { mana_value }
+                    }
+                    FastPermanentKind::Creature(power, toughness) => {
+                        let own = creatures_by_player
+                            .iter()
+                            .find_map(|(player, count)| (*player == controller).then_some(*count))
+                            .unwrap_or(0);
+                        let opposing = total_creatures.saturating_sub(own);
+                        EvaluationPermanentKind::Creature(EvaluationCreature {
+                            power,
+                            toughness,
+                            untaps_normally: true,
+                            blockers: opposing,
+                            opposing_creatures: opposing,
+                            keywords: EvaluationKeywords::default(),
+                        })
+                    }
+                };
                 visit(
                     object,
                     EvaluationPermanent {

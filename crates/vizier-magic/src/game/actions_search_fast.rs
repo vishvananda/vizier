@@ -458,9 +458,9 @@ impl MagicEngine {
             return None;
         }
         let _span = crate::state::profile::span("submit_once");
+        let static_free = self.rules_query().has_static_free_battlefield();
         let ability = self
-            .effective_activated_ability_definition(activation.source, activation.ability_ordinal)?
-            .clone();
+            .effective_activated_ability_definition(activation.source, activation.ability_ordinal)?;
         if super::web_slinging::ability(self, activation.source)
             .is_some_and(|cost| cost.id == ability.id)
             || super::surge::ability(self, activation.source)
@@ -468,9 +468,9 @@ impl MagicEngine {
             || super::emerge::ability(self, activation.source)
                 .is_some_and(|emerge| emerge.id == ability.id)
             || ability.activation.as_ref().is_none_or(|def| {
-                def.is_mana_ability && !super::activation::mana_ability_needs_activation(&ability)
+                def.is_mana_ability && !super::activation::mana_ability_needs_activation(ability)
             })
-            || !self.activation_source_can_pay(meta.player, activation, &ability)
+            || !self.activation_source_can_pay(meta.player, activation, ability)
         {
             return None;
         }
@@ -485,6 +485,11 @@ impl MagicEngine {
         }
         let empty = StackChoices::default();
         if self.pack.has_phyrexian_costs
+            && (!static_free
+                || ability
+                    .activation
+                    .as_ref()
+                    .is_some_and(|def| def.mana_cost.is_some()))
             && self
                 .phyrexian_life_payment_plan(meta.player, activation, &empty, &[], &[], &[])
                 .is_some()
@@ -492,12 +497,12 @@ impl MagicEngine {
             return None;
         }
         let mut choices = StackChoices::default();
-        let static_free = self.rules_query().has_static_free_battlefield();
+        let mut target_validated_fast = false;
         if let Some(target_ref) = target {
             let fast_group = (static_free && self.target_division_total(subject, &empty).is_none())
                 .then(|| {
                     self.rules_query().try_fast_single_target_legal(
-                        &ability,
+                        ability,
                         meta.player,
                         &crate::state::ObjectReference::Live(activation.source),
                         &target_ref,
@@ -511,6 +516,7 @@ impl MagicEngine {
                         restriction: TargetSpecId(group_id),
                         targets: vec![target_ref],
                     });
+                    target_validated_fast = true;
                 }
                 Some(Err(())) => return None,
                 None => {
@@ -550,15 +556,33 @@ impl MagicEngine {
                     {
                         return None;
                     }
+                    target_validated_fast = true;
                 }
             }
-        } else if !ability.targets.is_empty() && !self.legal_target_groups_for_subject(subject).is_empty() {
+        } else if ability.targets.is_empty() {
+            target_validated_fast = self.target_division_total(subject, &empty).is_none();
+        } else if !self.legal_target_groups_for_subject(subject).is_empty() {
             return None;
         }
-        if self
-            .validate_in_flight_choices(subject, meta.player, &choices)
-            .is_err()
-        {
+        let choices_ok = if target_validated_fast {
+            let ok = self
+                .validate_in_flight_variables(subject, meta.player, &choices)
+                .is_ok()
+                && self.validate_in_flight_modes(subject, &choices).is_ok();
+            if crate::state::verifying_memos() {
+                assert_eq!(
+                    ok,
+                    self.validate_in_flight_choices(subject, meta.player, &choices)
+                        .is_ok(),
+                    "fast simple activation choice validation disagreed with full validation"
+                );
+            }
+            ok
+        } else {
+            self.validate_in_flight_choices(subject, meta.player, &choices)
+                .is_ok()
+        };
+        if !choices_ok {
             return Some(rejected(CommandRejection::CannotPay));
         }
         if !self.additional_costs_have_completion(meta.player, subject, &choices) {

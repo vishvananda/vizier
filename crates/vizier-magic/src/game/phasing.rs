@@ -185,8 +185,8 @@ pub(super) fn phase_out_mutations_for_state(
                     snapshots.push(MagicEventKind::CombatChanged {
                         game,
                         flow,
-                        before: Some(Box::new(before.clone())),
-                        after: Some(Box::new(after)),
+                        before: Some(before.clone()),
+                        after: Some(after),
                     });
                 }
             }
