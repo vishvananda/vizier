@@ -266,6 +266,8 @@ foundation.effects.attack_grants_flying_to_attacking_humans	abilities:Flying	yes
 foundation.effects.attack_grants_flying_to_attacking_humans	changes:Flying	yes	Plummet could not target $human without the flying grant
 foundation.effects.attack_pump_flying_loss_power	changes:LosesAbility	weak	Only power is checked; flying loss is never observed.
 foundation.effects.aura_activation_lock_rejects_nonmana	changes:Activate	yes	Untap activation is illegal only because of the Aura's lock.
+foundation.effects.aura_player_rivalry	operation:AttachEach	yes	Without reattachment C stays at 20 and A misses the second draw.
+foundation.effects.aura_player_rivalry_decline	operation:AttachEach	weak	Declining the move leaves the same attachment even if the engine ignores it.
 foundation.effects.bloodrush_rejects_underpayment	parts:Discard	no	Refused for too little mana; the discard cost never happens.
 foundation.effects.cantrip_illegal_target_skips_draw	operation:Draw	yes	$draw.zone = A.hand needs the resolving Repulse to draw
 foundation.effects.cda_pestilence_rats	changes:SetBasePowerToughness	yes	$rats.power = 2 needs the power-defining ability.
