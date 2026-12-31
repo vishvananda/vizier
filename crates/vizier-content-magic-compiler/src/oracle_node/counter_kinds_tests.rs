@@ -26,6 +26,7 @@ fn counters_with_a_known_rule_or_none_compile() {
         ("Instant", "Put a finality counter on target creature."),
         ("Instant", "Put a shadow counter on target creature."),
         ("Instant", "Put a haste counter on target creature."),
+        ("Instant", "Put an exalted counter on target creature."),
         ("Instant", "Put an acorn counter on target creature."),
         ("Sorcery", "Target player gets two rad counters."),
         ("Sorcery", "Each player gets a rad counter."),
@@ -49,12 +50,8 @@ fn counters_with_a_known_rule_or_none_compile() {
 fn counters_with_a_rule_that_does_not_run_are_refused() {
     let compiler = crate::OracleGrammarCompiler::shared().unwrap();
     let rules = crate::default_ruleset().unwrap();
-    for (type_line, text) in [
-        ("Instant", "Put a decayed counter on target creature."),
-        ("Instant", "Put an exalted counter on target creature."),
-    ] {
-        let card = source(type_line, text);
-        let (_, result) = compiler.compile_with_path(&card, &rules);
-        assert!(result.is_err(), "{text}");
-    }
+    let text = "Put a decayed counter on target creature.";
+    let card = source("Instant", text);
+    let (_, result) = compiler.compile_with_path(&card, &rules);
+    assert!(result.is_err(), "{text}");
 }
