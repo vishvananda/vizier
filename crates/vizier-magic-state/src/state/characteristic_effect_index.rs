@@ -51,12 +51,53 @@ pub enum CharacteristicIndexDirtyReason {
     Rollback,
 }
 
+/// Three-state cache slot avoiding `Arc` atomic operations when a game has no
+/// continuous effects (the `Empty` state is plain data).
+#[derive(Debug, Default)]
+enum CharacteristicIndexSlot {
+    #[default]
+    Unpopulated,
+    Empty,
+    Populated(Arc<CharacteristicEffectIndex>),
+}
+
+impl Clone for CharacteristicIndexSlot {
+    #[inline]
+    fn clone(&self) -> Self {
+        match self {
+            Self::Unpopulated => Self::Unpopulated,
+            Self::Empty => Self::Empty,
+            Self::Populated(arc) => Self::Populated(Arc::clone(arc)),
+        }
+    }
+}
+
+impl CharacteristicIndexSlot {
+    #[inline]
+    fn is_populated(&self) -> bool {
+        !matches!(self, Self::Unpopulated)
+    }
+
+    #[inline]
+    fn take(&mut self) {
+        *self = Self::Unpopulated;
+    }
+
+    #[cfg(test)]
+    fn as_mut(&mut self) -> Option<&mut Arc<CharacteristicEffectIndex>> {
+        match self {
+            Self::Populated(arc) => Some(arc),
+            Self::Unpopulated | Self::Empty => None,
+        }
+    }
+}
+
 /// The index behind a shared pointer: a clone of the state shares its
 /// parent's index until either invalidates its own, which replaces the
 /// pointer and never touches the other's.
 #[derive(Debug, Default)]
 pub struct CharacteristicEffectIndexCache {
-    index: RefCell<Option<Arc<CharacteristicEffectIndex>>>,
+    index: RefCell<CharacteristicIndexSlot>,
     attachments: OnceCell<Arc<Attachments>>,
 }
 
@@ -64,11 +105,12 @@ pub struct CharacteristicEffectIndexCache {
 impl CharacteristicEffectIndexCache {
     #[inline]
     pub fn is_populated(&self) -> bool {
-        self.index.borrow().is_some()
+        self.index.borrow().is_populated()
     }
 }
 
 impl Clone for CharacteristicEffectIndexCache {
+    #[inline]
     fn clone(&self) -> Self {
         Self {
             index: RefCell::new(self.index.borrow().clone()),
@@ -254,23 +296,20 @@ impl MagicState {
             .ok_or(CharacteristicError::UnknownObject)?;
         let cache = &runtime.indexes.characteristics;
         if runtime.effects.is_empty() {
-            if cache.index.borrow().is_none() {
-                *cache.index.borrow_mut() = Some(Arc::clone(&EMPTY_CHARACTERISTIC_INDEX));
+            if !cache.index.borrow().is_populated() {
+                *cache.index.borrow_mut() = CharacteristicIndexSlot::Empty;
             }
             return Ok(read(&EMPTY_CHARACTERISTIC_INDEX));
         }
-        if cache
-            .index
-            .borrow()
-            .as_ref()
-            .is_none_or(|index| Arc::ptr_eq(index, &EMPTY_CHARACTERISTIC_INDEX))
-        {
+        if !matches!(&*cache.index.borrow(), CharacteristicIndexSlot::Populated(_)) {
             let index = CharacteristicEffectIndex::build(self, game, false)?;
-            *cache.index.borrow_mut() = Some(Arc::new(index));
+            *cache.index.borrow_mut() = CharacteristicIndexSlot::Populated(Arc::new(index));
         }
-        Ok(read(
-            cache.index.borrow().as_deref().expect("initialized index"),
-        ))
+        let borrowed = cache.index.borrow();
+        let CharacteristicIndexSlot::Populated(index) = &*borrowed else {
+            unreachable!("initialized characteristic effect index");
+        };
+        Ok(read(index))
     }
 
     #[cfg(any(test, feature = "performance-harness", feature = "test-support"))]
@@ -335,16 +374,24 @@ impl MagicState {
                 .characteristics
                 .index
                 .borrow_mut();
-            if let Some(index) = cached.as_ref() {
-                if Arc::ptr_eq(index, &EMPTY_CHARACTERISTIC_INDEX)
-                    && complete != **EMPTY_CHARACTERISTIC_INDEX
-                {
-                    *cached = Some(Arc::new(complete));
-                } else if **index != complete {
-                    return Ok(false);
+            match &*cached {
+                CharacteristicIndexSlot::Populated(index) => {
+                    if **index != complete {
+                        return Ok(false);
+                    }
                 }
-            } else {
-                *cached = Some(Arc::new(complete));
+                CharacteristicIndexSlot::Empty => {
+                    if complete != **EMPTY_CHARACTERISTIC_INDEX {
+                        *cached = CharacteristicIndexSlot::Populated(Arc::new(complete));
+                    }
+                }
+                CharacteristicIndexSlot::Unpopulated => {
+                    *cached = if complete == **EMPTY_CHARACTERISTIC_INDEX {
+                        CharacteristicIndexSlot::Empty
+                    } else {
+                        CharacteristicIndexSlot::Populated(Arc::new(complete))
+                    };
+                }
             }
         }
         Ok(true)

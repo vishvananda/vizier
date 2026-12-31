@@ -20,9 +20,46 @@ struct RecordLocation {
 }
 
 #[doc(hidden)]
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, Eq)]
 pub struct GameRecordDirectory {
-    locations: vizier_core::Shared<DenseArena<RecordKey, RecordLocation>>,
+    locations: Option<std::sync::Arc<DenseArena<RecordKey, RecordLocation>>>,
+}
+
+impl PartialEq for GameRecordDirectory {
+    #[inline]
+    fn eq(&self, other: &Self) -> bool {
+        match (&self.locations, &other.locations) {
+            (None, None) => true,
+            (Some(a), Some(b)) => std::sync::Arc::ptr_eq(a, b) || *a == *b,
+            (Some(arena), None) | (None, Some(arena)) => arena.is_empty(),
+        }
+    }
+}
+
+impl GameRecordDirectory {
+    #[inline]
+    fn get(&self, id: RecordId) -> Option<&RecordLocation> {
+        self.locations.as_deref()?.get(id)
+    }
+
+    #[inline]
+    fn len(&self) -> usize {
+        self.locations.as_deref().map_or(0, DenseArena::len)
+    }
+
+    #[inline]
+    fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    #[inline]
+    fn insert(&mut self, location: RecordLocation) -> Result<RecordId, ArenaError> {
+        std::sync::Arc::make_mut(
+            self.locations
+                .get_or_insert_with(|| std::sync::Arc::new(DenseArena::new())),
+        )
+        .insert(location)
+    }
 }
 
 #[doc(hidden)]
@@ -38,7 +75,7 @@ impl<'a> GameRecords<'a> {
         game: GameInstanceId,
         id: RecordId,
     ) -> Option<&'a ExtensionRecord> {
-        if self.directory.locations.get(id)?.game != game {
+        if self.directory.get(id)?.game != game {
             return None;
         }
         self.get(id)
@@ -48,7 +85,7 @@ impl<'a> GameRecords<'a> {
     #[must_use]
     #[inline]
     pub fn get(self, id: RecordId) -> Option<&'a ExtensionRecord> {
-        let location = self.directory.locations.get(id)?;
+        let location = self.directory.get(id)?;
         let record = self
             .instances
             .record_payloads(location.game)?
@@ -68,7 +105,9 @@ impl<'a> GameRecords<'a> {
         let rows = self
             .directory
             .locations
-            .iter()
+            .as_deref()
+            .into_iter()
+            .flat_map(DenseArena::iter)
             .map(move |(id, _)| (id, self.get(id).expect("validated record directory")));
         #[cfg(feature = "scan-profiling")]
         let rows = super::scan_profile::track(
@@ -107,13 +146,13 @@ impl<'a> GameRecords<'a> {
     #[must_use]
     #[inline]
     pub fn len(self) -> usize {
-        self.directory.locations.len()
+        self.directory.len()
     }
 
     #[must_use]
     #[inline]
     pub fn is_empty(self) -> bool {
-        self.directory.locations.is_empty()
+        self.directory.is_empty()
     }
 
     pub(super) fn validate(self) -> Result<(), StateValidationError> {
@@ -124,7 +163,7 @@ impl<'a> GameRecords<'a> {
             for (position, record) in records.entries.iter().enumerate() {
                 if record.game != instance.id()
                     || previous.is_some_and(|id| id >= record.id)
-                    || self.directory.locations.get(record.id)
+                    || self.directory.get(record.id)
                         != Some(&RecordLocation {
                             game: record.game,
                             position,
@@ -155,7 +194,7 @@ impl<'a> GameRecordsMut<'a> {
     #[must_use]
     #[inline]
     pub fn get_mut(self, id: RecordId) -> Option<&'a mut ExtensionRecord> {
-        let location = self.directory.locations.get(id)?;
+        let location = self.directory.get(id)?;
         let record = self
             .instances
             .runtime_mut(location.game)?
@@ -175,7 +214,6 @@ impl<'a> GameRecordsMut<'a> {
     ) -> Result<RecordId, ArenaError> {
         let id = RecordId::from_index(
             self.directory
-                .locations
                 .len()
                 .try_into()
                 .map_err(|_| ArenaError::CapacityExceeded)?,
@@ -188,7 +226,7 @@ impl<'a> GameRecordsMut<'a> {
             .instances
             .runtime_mut(record.game)
             .ok_or(ArenaError::StaleId)?;
-        self.directory.locations.insert(RecordLocation {
+        self.directory.insert(RecordLocation {
             game: record.game,
             position: runtime.records.entries.len(),
         })?;
@@ -252,7 +290,7 @@ impl GameInstances {
         }
         let mut directory = GameRecordDirectory::default();
         for record in records {
-            if usize::try_from(record.id.index()).ok() != Some(directory.locations.len()) {
+            if usize::try_from(record.id.index()).ok() != Some(directory.len()) {
                 return Err(ArenaError::InvalidSnapshot("record identity mismatch"));
             }
             let store = match self.record_mut(record.game).ok_or(ArenaError::StaleId)? {
@@ -266,7 +304,7 @@ impl GameInstances {
                     return Err(ArenaError::InvalidSnapshot("live record in retired game"));
                 }
             };
-            directory.locations.insert(RecordLocation {
+            directory.insert(RecordLocation {
                 game: record.game,
                 position: store.entries.len(),
             })?;

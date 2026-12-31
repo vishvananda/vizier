@@ -765,7 +765,7 @@ fn library_shuffle_events(
                 .get_mut(shuffled.game)
                 .and_then(|instance| instance.regions.get_mut(shuffled.region))
             {
-                region.loose_objects.make_mut().clone_from(&shuffled.after);
+                region.loose_objects.replace_from_slice(&shuffled.after);
                 region.identity_epoch = shuffled.after_identity_epoch;
             }
             scratch.rng = shuffled.rng_after;

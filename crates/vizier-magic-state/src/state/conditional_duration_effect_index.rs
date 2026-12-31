@@ -1,27 +1,64 @@
 use std::cell::RefCell;
-use std::sync::{Arc, LazyLock};
+use std::sync::Arc;
 
 use super::{EffectId, EffectKind, EffectState, GameInstanceId, MagicState};
 
-static EMPTY_CONDITIONAL_DURATION_INDEX: LazyLock<Arc<Vec<EffectId>>> =
-    LazyLock::new(|| Arc::new(Vec::new()));
+#[derive(Debug, Default)]
+enum ConditionalIndexSlot {
+    #[default]
+    Unpopulated,
+    Empty,
+    Populated(Arc<Vec<EffectId>>),
+}
+
+impl Clone for ConditionalIndexSlot {
+    #[inline]
+    fn clone(&self) -> Self {
+        match self {
+            Self::Unpopulated => Self::Unpopulated,
+            Self::Empty => Self::Empty,
+            Self::Populated(arc) => Self::Populated(Arc::clone(arc)),
+        }
+    }
+}
+
+impl ConditionalIndexSlot {
+    #[inline]
+    fn is_populated(&self) -> bool {
+        !matches!(self, Self::Unpopulated)
+    }
+
+    #[inline]
+    fn take(&mut self) {
+        *self = Self::Unpopulated;
+    }
+
+    #[cfg(test)]
+    fn as_mut(&mut self) -> Option<&mut Arc<Vec<EffectId>>> {
+        match self {
+            Self::Populated(arc) => Some(arc),
+            Self::Unpopulated | Self::Empty => None,
+        }
+    }
+}
 
 /// The index behind a shared pointer, as the characteristic index is: a
 /// clone shares it, an incremental update copies it first.
 #[derive(Debug, Default)]
 pub struct ConditionalDurationEffectIndexCache {
-    index: RefCell<Option<Arc<Vec<EffectId>>>>,
+    index: RefCell<ConditionalIndexSlot>,
 }
 
 #[cfg(feature = "test-support")]
 impl ConditionalDurationEffectIndexCache {
     #[inline]
     pub fn is_populated(&self) -> bool {
-        self.index.borrow().is_some()
+        self.index.borrow().is_populated()
     }
 }
 
 impl Clone for ConditionalDurationEffectIndexCache {
+    #[inline]
     fn clone(&self) -> Self {
         Self {
             index: RefCell::new(self.index.borrow().clone()),
@@ -40,12 +77,17 @@ impl Eq for ConditionalDurationEffectIndexCache {}
 impl MagicState {
     pub fn populate_conditional_duration_effect_index(&self) {
         for runtime in self.instances.live_runtimes() {
-            let index = if runtime.effects.is_empty() {
-                Arc::clone(&EMPTY_CONDITIONAL_DURATION_INDEX)
+            let slot = if runtime.effects.is_empty() {
+                ConditionalIndexSlot::Empty
             } else {
-                Arc::new(build_index(self, runtime.state.id))
+                let built = build_index(self, runtime.state.id);
+                if built.is_empty() {
+                    ConditionalIndexSlot::Empty
+                } else {
+                    ConditionalIndexSlot::Populated(Arc::new(built))
+                }
             };
-            *runtime.indexes.conditional_durations.index.borrow_mut() = Some(index);
+            *runtime.indexes.conditional_durations.index.borrow_mut() = slot;
         }
     }
 
@@ -57,26 +99,21 @@ impl MagicState {
         };
         let cache = &runtime.indexes.conditional_durations;
         if runtime.effects.is_empty() {
-            if cache.index.borrow().is_none() {
-                *cache.index.borrow_mut() = Some(Arc::clone(&EMPTY_CONDITIONAL_DURATION_INDEX));
+            if !cache.index.borrow().is_populated() {
+                *cache.index.borrow_mut() = ConditionalIndexSlot::Empty;
             }
             #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
             super::profile::record_conditional_duration_candidates(0);
             return Vec::new();
         }
-        if cache
-            .index
-            .borrow()
-            .as_ref()
-            .is_none_or(|index| Arc::ptr_eq(index, &EMPTY_CONDITIONAL_DURATION_INDEX))
-        {
-            *cache.index.borrow_mut() = Some(Arc::new(build_index(self, game)));
+        if !matches!(&*cache.index.borrow(), ConditionalIndexSlot::Populated(_)) {
+            let built = build_index(self, game);
+            *cache.index.borrow_mut() = ConditionalIndexSlot::Populated(Arc::new(built));
         }
-        let candidates = cache
-            .index
-            .borrow()
-            .as_ref()
-            .map_or_else(Vec::new, |index| index.to_vec());
+        let candidates = match &*cache.index.borrow() {
+            ConditionalIndexSlot::Populated(index) => index.to_vec(),
+            ConditionalIndexSlot::Empty | ConditionalIndexSlot::Unpopulated => Vec::new(),
+        };
         #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
         super::profile::record_conditional_duration_candidates(candidates.len());
         candidates
@@ -84,31 +121,30 @@ impl MagicState {
 
     #[inline]
     pub fn conditional_duration_effect_created(&mut self, effect: &EffectState) {
-        if let Some(index) = self.instances.runtime_mut(effect.game).and_then(|runtime| {
-            runtime
-                .indexes
-                .conditional_durations
-                .index
-                .get_mut()
-                .as_mut()
-                .map(Arc::make_mut)
-        }) {
-            add(index, effect);
+        if let Some(runtime) = self.instances.runtime_mut(effect.game) {
+            let slot = runtime.indexes.conditional_durations.index.get_mut();
+            match slot {
+                ConditionalIndexSlot::Unpopulated => {}
+                ConditionalIndexSlot::Empty => {
+                    if is_conditional(effect) {
+                        *slot = ConditionalIndexSlot::Populated(Arc::new(vec![effect.id]));
+                    }
+                }
+                ConditionalIndexSlot::Populated(index) => add(Arc::make_mut(index), effect),
+            }
         }
     }
 
     #[inline]
     pub fn conditional_duration_effect_removed(&mut self, effect: &EffectState) {
-        if let Some(index) = self.instances.runtime_mut(effect.game).and_then(|runtime| {
-            runtime
-                .indexes
-                .conditional_durations
-                .index
-                .get_mut()
-                .as_mut()
-                .map(Arc::make_mut)
-        }) {
-            remove(index, effect);
+        if let Some(runtime) = self.instances.runtime_mut(effect.game) {
+            let slot = runtime.indexes.conditional_durations.index.get_mut();
+            if let ConditionalIndexSlot::Populated(index) = slot {
+                remove(Arc::make_mut(index), effect);
+                if index.is_empty() {
+                    *slot = ConditionalIndexSlot::Empty;
+                }
+            }
         }
     }
 
@@ -148,16 +184,22 @@ impl MagicState {
                 .conditional_durations
                 .index
                 .borrow_mut();
-            if let Some(actual) = cached.as_ref() {
-                if Arc::ptr_eq(actual, &EMPTY_CONDITIONAL_DURATION_INDEX) && !expected.is_empty() {
-                    *cached = Some(Arc::new(expected));
+            match &*cached {
+                ConditionalIndexSlot::Populated(actual) => **actual == expected,
+                ConditionalIndexSlot::Empty => {
+                    if !expected.is_empty() {
+                        *cached = ConditionalIndexSlot::Populated(Arc::new(expected));
+                    }
                     true
-                } else {
-                    **actual == expected
                 }
-            } else {
-                *cached = Some(Arc::new(expected));
-                true
+                ConditionalIndexSlot::Unpopulated => {
+                    *cached = if expected.is_empty() {
+                        ConditionalIndexSlot::Empty
+                    } else {
+                        ConditionalIndexSlot::Populated(Arc::new(expected))
+                    };
+                    true
+                }
             }
         })
     }

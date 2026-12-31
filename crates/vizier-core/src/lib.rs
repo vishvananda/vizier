@@ -7,6 +7,7 @@ mod disposable_transaction;
 mod rng;
 mod scalar;
 mod shared;
+mod shared_list;
 mod transaction;
 mod validate;
 
@@ -20,6 +21,7 @@ pub use disposable_transaction::DisposableJournal;
 pub use rng::{DeterministicRng, RngAlgorithm, RngDraw, RngError, RngSnapshot};
 pub use scalar::{CheckedI64, NumericOverflow};
 pub use shared::Shared;
+pub use shared_list::SharedObjectList;
 pub use transaction::{JournalError, Undo, UndoJournal};
 pub use validate::ValidateDomain;
 

@@ -1,6 +1,6 @@
 use std::cell::RefCell;
 use std::collections::BTreeMap;
-use std::sync::{Arc, LazyLock};
+use std::sync::Arc;
 
 use vizier_rules::ProposalKind;
 
@@ -11,22 +11,62 @@ use super::{
     PLAY_GRANTED_CARD, RuleTag, TypedValue,
 };
 
+#[derive(Debug, Default)]
+enum ProposalIndexSlot {
+    #[default]
+    Unpopulated,
+    Empty,
+    Populated(Arc<ProposalEffectIndex>),
+}
+
+impl Clone for ProposalIndexSlot {
+    #[inline]
+    fn clone(&self) -> Self {
+        match self {
+            Self::Unpopulated => Self::Unpopulated,
+            Self::Empty => Self::Empty,
+            Self::Populated(arc) => Self::Populated(Arc::clone(arc)),
+        }
+    }
+}
+
+impl ProposalIndexSlot {
+    #[inline]
+    fn is_populated(&self) -> bool {
+        !matches!(self, Self::Unpopulated)
+    }
+
+    #[inline]
+    fn take(&mut self) {
+        *self = Self::Unpopulated;
+    }
+
+    #[cfg(test)]
+    fn as_mut(&mut self) -> Option<&mut Arc<ProposalEffectIndex>> {
+        match self {
+            Self::Populated(arc) => Some(arc),
+            Self::Unpopulated | Self::Empty => None,
+        }
+    }
+}
+
 /// The index behind a shared pointer, as the characteristic index is: a
 /// clone shares it, an incremental update copies it first.
 #[derive(Debug, Default)]
 pub struct ProposalEffectIndexCache {
-    index: RefCell<Option<Arc<ProposalEffectIndex>>>,
+    index: RefCell<ProposalIndexSlot>,
 }
 
 #[cfg(feature = "test-support")]
 impl ProposalEffectIndexCache {
     #[inline]
     pub fn is_populated(&self) -> bool {
-        self.index.borrow().is_some()
+        self.index.borrow().is_populated()
     }
 }
 
 impl Clone for ProposalEffectIndexCache {
+    #[inline]
     fn clone(&self) -> Self {
         Self {
             index: RefCell::new(self.index.borrow().clone()),
@@ -60,18 +100,20 @@ struct ProposalEffectIndex {
     by_kind: BTreeMap<Subscription, Vec<EffectId>>,
 }
 
-static EMPTY_PROPOSAL_INDEX: LazyLock<Arc<ProposalEffectIndex>> =
-    LazyLock::new(|| Arc::new(ProposalEffectIndex::default()));
-
 impl MagicState {
     pub fn populate_proposal_effect_index(&self) {
         for runtime in self.instances.live_runtimes() {
-            let index = if runtime.effects.is_empty() {
-                Arc::clone(&EMPTY_PROPOSAL_INDEX)
+            let slot = if runtime.effects.is_empty() {
+                ProposalIndexSlot::Empty
             } else {
-                Arc::new(ProposalEffectIndex::build(self, runtime.state.id))
+                let built = ProposalEffectIndex::build(self, runtime.state.id);
+                if built.by_kind.is_empty() {
+                    ProposalIndexSlot::Empty
+                } else {
+                    ProposalIndexSlot::Populated(Arc::new(built))
+                }
             };
-            *runtime.indexes.proposals.index.borrow_mut() = Some(index);
+            *runtime.indexes.proposals.index.borrow_mut() = slot;
         }
     }
 
@@ -107,49 +149,52 @@ impl MagicState {
         };
         let cache = &runtime.indexes.proposals;
         if runtime.effects.is_empty() {
-            if cache.index.borrow().is_none() {
-                *cache.index.borrow_mut() = Some(Arc::clone(&EMPTY_PROPOSAL_INDEX));
+            if !cache.index.borrow().is_populated() {
+                *cache.index.borrow_mut() = ProposalIndexSlot::Empty;
             }
             return Vec::new();
         }
-        if cache
-            .index
-            .borrow()
-            .as_ref()
-            .is_none_or(|index| Arc::ptr_eq(index, &EMPTY_PROPOSAL_INDEX))
-        {
-            *cache.index.borrow_mut() = Some(Arc::new(ProposalEffectIndex::build(self, game)));
+        if !matches!(&*cache.index.borrow(), ProposalIndexSlot::Populated(_)) {
+            let built = ProposalEffectIndex::build(self, game);
+            *cache.index.borrow_mut() = ProposalIndexSlot::Populated(Arc::new(built));
         }
-        cache
-            .index
-            .borrow()
-            .as_ref()
-            .and_then(|index| index.by_kind.get(&kind))
-            .cloned()
-            .unwrap_or_default()
+        match &*cache.index.borrow() {
+            ProposalIndexSlot::Populated(index) => {
+                index.by_kind.get(&kind).cloned().unwrap_or_default()
+            }
+            ProposalIndexSlot::Empty | ProposalIndexSlot::Unpopulated => Vec::new(),
+        }
     }
 
     #[inline]
     pub fn proposal_effect_created(&mut self, effect: &EffectState) {
-        if let Some(index) = self
-            .instances
-            .runtime_mut(effect.game)
-            .and_then(|runtime| runtime.indexes.proposals.index.get_mut().as_mut())
-            .map(Arc::make_mut)
-        {
-            index.add(effect);
+        if let Some(runtime) = self.instances.runtime_mut(effect.game) {
+            let slot = runtime.indexes.proposals.index.get_mut();
+            match slot {
+                ProposalIndexSlot::Unpopulated => {}
+                ProposalIndexSlot::Empty => {
+                    if subscription(effect).is_some() {
+                        let mut index = ProposalEffectIndex::default();
+                        index.add(effect);
+                        *slot = ProposalIndexSlot::Populated(Arc::new(index));
+                    }
+                }
+                ProposalIndexSlot::Populated(index) => Arc::make_mut(index).add(effect),
+            }
         }
     }
 
     #[inline]
     pub fn proposal_effect_removed(&mut self, effect: &EffectState) {
-        if let Some(index) = self
-            .instances
-            .runtime_mut(effect.game)
-            .and_then(|runtime| runtime.indexes.proposals.index.get_mut().as_mut())
-            .map(Arc::make_mut)
-        {
-            index.remove(effect);
+        if let Some(runtime) = self.instances.runtime_mut(effect.game) {
+            let slot = runtime.indexes.proposals.index.get_mut();
+            if let ProposalIndexSlot::Populated(index) = slot {
+                let inner = Arc::make_mut(index);
+                inner.remove(effect);
+                if inner.by_kind.is_empty() {
+                    *slot = ProposalIndexSlot::Empty;
+                }
+            }
         }
     }
 

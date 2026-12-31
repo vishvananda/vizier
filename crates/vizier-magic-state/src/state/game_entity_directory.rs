@@ -1,14 +1,14 @@
 //! Match-level allocator metadata for game-owned payloads, stored in
 //! chunked copy-on-write blocks so forked zone changes copy only the modified
-//! 16-slot chunk rather than the entire directory.
+//! 16-slot chunk rather than the entire directory, and cloning/dropping an
+//! unchanged directory takes at most one atomic reference count operation.
 
 use std::collections::BTreeSet;
 use std::marker::PhantomData;
 use std::sync::Arc;
 
-use smallvec::SmallVec;
 use vizier_core::{
-    ArenaError, ArenaSlotRef, ArenaSlotSnapshot, EntityId, GenerationalArenaSnapshot, Shared,
+    ArenaError, ArenaSlotRef, ArenaSlotSnapshot, EntityId, GenerationalArenaSnapshot,
 };
 
 use super::GameInstanceId;
@@ -29,13 +29,68 @@ struct DirectorySlot {
     value: Option<GameEntityLocation>,
 }
 
+impl DirectorySlot {
+    const EMPTY: Self = Self {
+        generation: 0,
+        value: None,
+    };
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct DirectoryChunk {
+    slots: [DirectorySlot; DIR_CHUNK_SIZE],
+    len: u8,
+}
+
+impl DirectoryChunk {
+    const EMPTY: Self = Self {
+        slots: [DirectorySlot::EMPTY; DIR_CHUNK_SIZE],
+        len: 0,
+    };
+
+    #[inline]
+    const fn len(&self) -> usize {
+        self.len as usize
+    }
+
+    #[inline]
+    const fn is_empty(&self) -> bool {
+        self.len == 0
+    }
+
+    #[inline]
+    fn as_slice(&self) -> &[DirectorySlot] {
+        &self.slots[..self.len()]
+    }
+
+    #[inline]
+    fn get(&self, offset: usize) -> Option<&DirectorySlot> {
+        (offset < self.len()).then(|| &self.slots[offset])
+    }
+
+    #[inline]
+    fn push(&mut self, slot: DirectorySlot) {
+        let idx = self.len();
+        self.slots[idx] = slot;
+        self.len += 1;
+    }
+
+    #[inline]
+    fn pop(&mut self) {
+        if self.len > 0 {
+            self.len -= 1;
+            self.slots[self.len()] = DirectorySlot::EMPTY;
+        }
+    }
+}
+
 #[doc(hidden)]
 #[derive(Debug)]
 pub struct GameEntityDirectory<K> {
-    chunks: Vec<Arc<SmallVec<[DirectorySlot; DIR_CHUNK_SIZE]>>>,
+    chunks: Option<Arc<Vec<Arc<DirectoryChunk>>>>,
     slot_count: usize,
     live_count: usize,
-    free: Shared<Vec<u32>>,
+    free: Option<Arc<Vec<u32>>>,
     marker: PhantomData<fn() -> K>,
 }
 
@@ -56,20 +111,28 @@ impl<K> PartialEq for GameEntityDirectory<K> {
     fn eq(&self, other: &Self) -> bool {
         if self.slot_count != other.slot_count
             || self.live_count != other.live_count
-            || self.free != other.free
+            || self.free_stack() != other.free_stack()
         {
             return false;
         }
-        debug_assert_eq!(self.chunks.len(), other.chunks.len());
-        self.chunks
+        match (&self.chunks, &other.chunks) {
+            (None, None) => return true,
+            (Some(a), Some(b)) if Arc::ptr_eq(a, b) => return true,
+            _ => {}
+        }
+        let left_chunks = self.chunks_slice();
+        let right_chunks = other.chunks_slice();
+        debug_assert_eq!(left_chunks.len(), right_chunks.len());
+        left_chunks
             .iter()
-            .zip(&other.chunks)
+            .zip(right_chunks.iter())
             .all(|(left_chunk, right_chunk)| {
                 Arc::ptr_eq(left_chunk, right_chunk)
-                    || (left_chunk.len() == right_chunk.len()
+                    || (left_chunk.len == right_chunk.len
                         && left_chunk
+                            .as_slice()
                             .iter()
-                            .zip(right_chunk.iter())
+                            .zip(right_chunk.as_slice().iter())
                             .all(|(left, right)| {
                                 left.generation == right.generation
                                     && match (&left.value, &right.value) {
@@ -88,17 +151,17 @@ impl<K> Default for GameEntityDirectory<K> {
     #[inline]
     fn default() -> Self {
         Self {
-            chunks: Vec::new(),
+            chunks: None,
             slot_count: 0,
             live_count: 0,
-            free: Shared::new(Vec::new()),
+            free: None,
             marker: PhantomData,
         }
     }
 }
 
 pub struct DirectorySlots<'a> {
-    chunks: &'a [Arc<SmallVec<[DirectorySlot; DIR_CHUNK_SIZE]>>],
+    chunks: &'a [Arc<DirectoryChunk>],
     index: usize,
     end: usize,
 }
@@ -113,7 +176,7 @@ impl<'a> Iterator for DirectorySlots<'a> {
         }
         let idx = self.index;
         self.index += 1;
-        let slot = &self.chunks[idx / DIR_CHUNK_SIZE][idx % DIR_CHUNK_SIZE];
+        let slot = &self.chunks[idx / DIR_CHUNK_SIZE].slots[idx % DIR_CHUNK_SIZE];
         Some(match &slot.value {
             Some(value) => ArenaSlotRef::Occupied {
                 generation: slot.generation,
@@ -137,15 +200,41 @@ impl ExactSizeIterator for DirectorySlots<'_> {}
 impl<K> GameEntityDirectory<K> {
     #[must_use]
     #[inline]
-    pub fn new() -> Self {
-        Self::default()
+    pub const fn new() -> Self {
+        Self {
+            chunks: None,
+            slot_count: 0,
+            live_count: 0,
+            free: None,
+            marker: PhantomData,
+        }
+    }
+
+    #[inline]
+    fn chunks_slice(&self) -> &[Arc<DirectoryChunk>] {
+        self.chunks.as_deref().map_or(&[], Vec::as_slice)
     }
 
     #[inline]
     fn slot_ref(&self, index: usize) -> Option<&DirectorySlot> {
-        self.chunks
+        self.chunks_slice()
             .get(index / DIR_CHUNK_SIZE)?
             .get(index % DIR_CHUNK_SIZE)
+    }
+
+    #[inline]
+    fn free_push(&mut self, slot: u32) {
+        Arc::make_mut(self.free.get_or_insert_with(|| Arc::new(Vec::new()))).push(slot);
+    }
+
+    #[inline]
+    fn free_pop(&mut self) -> Option<u32> {
+        let arc = self.free.as_mut()?;
+        let popped = Arc::make_mut(arc).pop();
+        if arc.is_empty() {
+            self.free = None;
+        }
+        popped
     }
 
     #[must_use]
@@ -167,13 +256,14 @@ impl<K> GameEntityDirectory<K> {
                 return None;
             }
         }
-        let chunk = Arc::make_mut(&mut self.chunks[index / DIR_CHUNK_SIZE]);
-        chunk[index % DIR_CHUNK_SIZE].value.as_mut()
+        let chunks = Arc::make_mut(self.chunks.as_mut()?);
+        let chunk = Arc::make_mut(&mut chunks[index / DIR_CHUNK_SIZE]);
+        chunk.slots[index % DIR_CHUNK_SIZE].value.as_mut()
     }
 
     #[inline]
     pub fn insert(&mut self, location: GameEntityLocation) -> Result<EntityId<K>, ArenaError> {
-        if let Some(&slot_index) = self.free.last() {
+        if let Some(&slot_index) = self.free_stack().last() {
             let index = usize::try_from(slot_index)
                 .map_err(|_| ArenaError::InvalidSnapshot("free slot is out of bounds"))?;
             let generation = {
@@ -185,9 +275,10 @@ impl<K> GameEntityDirectory<K> {
                 }
                 slot.generation
             };
-            self.free.pop();
-            let chunk = Arc::make_mut(&mut self.chunks[index / DIR_CHUNK_SIZE]);
-            chunk[index % DIR_CHUNK_SIZE].value = Some(location);
+            self.free_pop();
+            let chunks = Arc::make_mut(self.chunks.as_mut().expect("chunk exists for free slot"));
+            let chunk = Arc::make_mut(&mut chunks[index / DIR_CHUNK_SIZE]);
+            chunk.slots[index % DIR_CHUNK_SIZE].value = Some(location);
             self.live_count += 1;
             return Ok(EntityId::from_parts(slot_index, generation));
         }
@@ -196,19 +287,19 @@ impl<K> GameEntityDirectory<K> {
             return Err(ArenaError::CapacityExceeded);
         }
         let slot = u32::try_from(self.slot_count).map_err(|_| ArenaError::CapacityExceeded)?;
-        if self
-            .chunks
+        let chunks = Arc::make_mut(self.chunks.get_or_insert_with(|| Arc::new(Vec::new())));
+        if chunks
             .last()
             .is_none_or(|chunk| chunk.len() == DIR_CHUNK_SIZE)
         {
-            let mut chunk = SmallVec::new();
+            let mut chunk = DirectoryChunk::EMPTY;
             chunk.push(DirectorySlot {
                 generation: 1,
                 value: Some(location),
             });
-            self.chunks.push(Arc::new(chunk));
+            chunks.push(Arc::new(chunk));
         } else {
-            let last = self.chunks.last_mut().expect("non-empty chunks");
+            let last = chunks.last_mut().expect("non-empty chunks");
             Arc::make_mut(last).push(DirectorySlot {
                 generation: 1,
                 value: Some(location),
@@ -236,11 +327,12 @@ impl<K> GameEntityDirectory<K> {
                 .checked_add(1)
                 .ok_or(ArenaError::GenerationExhausted { slot: id.slot })?
         };
-        let chunk = Arc::make_mut(&mut self.chunks[index / DIR_CHUNK_SIZE]);
-        let slot = &mut chunk[index % DIR_CHUNK_SIZE];
+        let chunks = Arc::make_mut(self.chunks.as_mut().ok_or(ArenaError::StaleId)?);
+        let chunk = Arc::make_mut(&mut chunks[index / DIR_CHUNK_SIZE]);
+        let slot = &mut chunk.slots[index % DIR_CHUNK_SIZE];
         let value = slot.value.take().ok_or(ArenaError::Vacant)?;
         slot.generation = next_generation;
-        self.free.push(id.slot);
+        self.free_push(id.slot);
         self.live_count -= 1;
         Ok(value)
     }
@@ -257,22 +349,32 @@ impl<K> GameEntityDirectory<K> {
                 return Err(ArenaError::Vacant);
             }
         }
-        let chunk = Arc::make_mut(&mut self.chunks[index / DIR_CHUNK_SIZE]);
-        let value = chunk[index % DIR_CHUNK_SIZE]
-            .value
-            .take()
-            .ok_or(ArenaError::Vacant)?;
-        self.live_count -= 1;
-        if id.generation == 1 && index + 1 == self.slot_count {
-            chunk.pop();
-            if chunk.is_empty() {
-                self.chunks.pop();
+        let popped_empty = {
+            let chunks = Arc::make_mut(self.chunks.as_mut().ok_or(ArenaError::StaleId)?);
+            let chunk = Arc::make_mut(&mut chunks[index / DIR_CHUNK_SIZE]);
+            let value = chunk.slots[index % DIR_CHUNK_SIZE]
+                .value
+                .take()
+                .ok_or(ArenaError::Vacant)?;
+            self.live_count -= 1;
+            if id.generation == 1 && index + 1 == self.slot_count {
+                chunk.pop();
+                if chunk.is_empty() {
+                    chunks.pop();
+                }
+                self.slot_count -= 1;
+                (value, chunks.is_empty(), false)
+            } else {
+                (value, false, true)
             }
-            self.slot_count -= 1;
-        } else {
-            self.free.push(id.slot);
+        };
+        if popped_empty.1 {
+            self.chunks = None;
         }
-        Ok(value)
+        if popped_empty.2 {
+            self.free_push(id.slot);
+        }
+        Ok(popped_empty.0)
     }
 
     #[inline]
@@ -281,7 +383,7 @@ impl<K> GameEntityDirectory<K> {
         id: EntityId<K>,
         value: GameEntityLocation,
     ) -> Result<(), ArenaError> {
-        if self.free.last().copied() != Some(id.slot) {
+        if self.free_stack().last().copied() != Some(id.slot) {
             return Err(ArenaError::InvalidSnapshot(
                 "removed slot is not the free-stack frontier",
             ));
@@ -293,9 +395,10 @@ impl<K> GameEntityDirectory<K> {
                 return Err(ArenaError::StaleId);
             }
         }
-        self.free.pop();
-        let chunk = Arc::make_mut(&mut self.chunks[index / DIR_CHUNK_SIZE]);
-        let slot = &mut chunk[index % DIR_CHUNK_SIZE];
+        self.free_pop();
+        let chunks = Arc::make_mut(self.chunks.as_mut().ok_or(ArenaError::StaleId)?);
+        let chunk = Arc::make_mut(&mut chunks[index / DIR_CHUNK_SIZE]);
+        let slot = &mut chunk.slots[index % DIR_CHUNK_SIZE];
         slot.generation = id.generation;
         slot.value = Some(value);
         self.live_count += 1;
@@ -306,16 +409,20 @@ impl<K> GameEntityDirectory<K> {
     #[inline]
     pub fn iter(&self) -> impl Iterator<Item = (EntityId<K>, &GameEntityLocation)> {
         let rows = self
-            .chunks
+            .chunks_slice()
             .iter()
             .enumerate()
             .flat_map(|(chunk_idx, chunk)| {
                 let base = chunk_idx * DIR_CHUNK_SIZE;
-                chunk.iter().enumerate().filter_map(move |(offset, entry)| {
-                    let value = entry.value.as_ref()?;
-                    let slot = u32::try_from(base + offset).ok()?;
-                    Some((EntityId::from_parts(slot, entry.generation), value))
-                })
+                chunk
+                    .as_slice()
+                    .iter()
+                    .enumerate()
+                    .filter_map(move |(offset, entry)| {
+                        let value = entry.value.as_ref()?;
+                        let slot = u32::try_from(base + offset).ok()?;
+                        Some((EntityId::from_parts(slot, entry.generation), value))
+                    })
             });
         #[cfg(feature = "scan-profiling")]
         let rows = crate::state::scan_profile::track(
@@ -358,7 +465,8 @@ impl<K> GameEntityDirectory<K> {
         if count > maximum_live.saturating_sub(self.live_count) {
             return Err(ArenaError::CapacityExceeded);
         }
-        let reused = self.free.len().min(count);
+        let free = self.free_stack();
+        let reused = free.len().min(count);
         let appended = count - reused;
         let maximum_slots = usize::try_from(u32::MAX).unwrap_or(usize::MAX);
         if appended > maximum_slots.saturating_sub(self.slot_count) {
@@ -368,7 +476,7 @@ impl<K> GameEntityDirectory<K> {
         result
             .try_reserve_exact(count)
             .map_err(|_| ArenaError::CapacityExceeded)?;
-        for &slot in self.free.iter().rev().take(count) {
+        for &slot in free.iter().rev().take(count) {
             let index = usize::try_from(slot).map_err(|_| ArenaError::StaleId)?;
             let entry = self.slot_ref(index).ok_or(ArenaError::StaleId)?;
             result.push(EntityId::from_parts(slot, entry.generation));
@@ -409,7 +517,7 @@ impl<K> GameEntityDirectory<K> {
     #[inline]
     pub fn slots(&self) -> impl ExactSizeIterator<Item = ArenaSlotRef<'_, GameEntityLocation>> {
         let rows = DirectorySlots {
-            chunks: &self.chunks,
+            chunks: self.chunks_slice(),
             index: 0,
             end: self.slot_count,
         };
@@ -426,7 +534,7 @@ impl<K> GameEntityDirectory<K> {
     #[must_use]
     #[inline]
     pub fn free_stack(&self) -> &[u32] {
-        &self.free
+        self.free.as_deref().map_or(&[], Vec::as_slice)
     }
 
     /// # Errors
@@ -465,7 +573,7 @@ impl<K> GameEntityDirectory<K> {
         let mut chunks = Vec::with_capacity(slot_count.div_ceil(DIR_CHUNK_SIZE));
         let mut iter = snapshot.slots.into_iter();
         while iter.len() > 0 {
-            let mut chunk = SmallVec::new();
+            let mut chunk = DirectoryChunk::EMPTY;
             for slot in iter.by_ref().take(DIR_CHUNK_SIZE) {
                 match slot {
                     ArenaSlotSnapshot::Vacant { generation } => {
@@ -485,11 +593,13 @@ impl<K> GameEntityDirectory<K> {
             }
             chunks.push(Arc::new(chunk));
         }
+        let free = (!snapshot.free.is_empty()).then(|| Arc::new(snapshot.free));
+        let chunks = (!chunks.is_empty()).then(|| Arc::new(chunks));
         Ok(Self {
             chunks,
             slot_count,
             live_count,
-            free: Shared::new(snapshot.free),
+            free,
             marker: PhantomData,
         })
     }

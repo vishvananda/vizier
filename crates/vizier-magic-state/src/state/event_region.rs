@@ -37,7 +37,7 @@ pub(super) fn apply_region_shuffle(
         .get_mut(shuffle.game)
         .and_then(|game| game.regions.get_mut(shuffle.region))
         .ok_or(EventApplyError::InvalidShuffle)?;
-    region.loose_objects.make_mut().clone_from(&shuffle.after);
+    region.loose_objects.replace_from_slice(&shuffle.after);
     region.identity_epoch = shuffle.after_identity_epoch;
     let shuffled = shuffle
         .before

@@ -277,7 +277,7 @@ pub struct GameInstanceState {
     pub status: GameInstanceStatus,
     pub day_night: super::DayNight,
     pub dungeons: Shared<BTreeMap<PlayerId, super::DungeonProgress>>,
-    pub players: Shared<BTreeMap<PlayerId, PlayerState>>,
+    pub players: Shared<super::PlayerMap>,
     pub teams: Shared<BTreeMap<TeamId, TeamState>>,
     pub player_ring: Shared<Vec<PlayerId>>,
     pub team_ring: Shared<Vec<TeamId>>,

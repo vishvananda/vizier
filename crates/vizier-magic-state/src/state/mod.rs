@@ -46,6 +46,8 @@ pub use dungeon_progress::DungeonProgress;
 mod entity;
 pub mod keyword_counter_stamps;
 mod player_control;
+mod player_map;
+pub use player_map::PlayerMap;
 pub use keyword_counter_stamps::KeywordCounterStamps;
 pub use player_control::authority_as_turn_begins;
 pub use player_control::{ControlSpan, PlayerControl};

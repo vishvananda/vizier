@@ -335,7 +335,7 @@ fn build_instance(
             id: game,
             parent: None,
             status: GameInstanceStatus::Running,
-            players: player_states.into(),
+            players: super::PlayerMap::from(player_states).into(),
             teams: teams.into(),
             player_ring: players.clone().into(),
             team_ring: topology

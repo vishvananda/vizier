@@ -893,21 +893,25 @@ pub(in crate::state) fn remove_membership(
         .get_mut(object.game)
         .and_then(|game| game.regions.get_mut(object.location.region))
         .ok_or(ZoneChangeError::UnknownRegion)?;
-    let objects = match object.location.container {
+    match object.location.container {
         Some(container) => {
-            &mut region
+            let objects = &mut region
                 .containers
                 .get_mut(container)
                 .ok_or(ZoneChangeError::UnknownContainer)?
-                .objects
+                .objects;
+            let index = objects
+                .iter()
+                .position(|candidate| *candidate == object.id)
+                .ok_or(ZoneChangeError::MissingRegionMembership)?;
+            objects.remove(index);
         }
-        None => &mut region.loose_objects,
-    };
-    let index = objects
-        .iter()
-        .position(|candidate| *candidate == object.id)
-        .ok_or(ZoneChangeError::MissingRegionMembership)?;
-    objects.remove(index);
+        None => {
+            if !region.loose_objects.remove_id(object.id) {
+                return Err(ZoneChangeError::MissingRegionMembership);
+            }
+        }
+    }
     Ok(())
 }
 
@@ -931,18 +935,21 @@ pub(in crate::state) fn add_membership(
         }
         None => region.order,
     };
-    let objects = match object.location.container {
+    match object.location.container {
         Some(container) => {
-            &mut region
+            let objects = &mut region
                 .containers
                 .get_mut(container)
                 .ok_or(ZoneChangeError::UnknownContainer)?
-                .objects
+                .objects;
+            let index = placement_index(order, placement, objects.len())?;
+            objects.insert(index, object.id);
         }
-        None => &mut region.loose_objects,
-    };
-    let index = placement_index(order, placement, objects.len())?;
-    objects.insert(index, object.id);
+        None => {
+            let index = placement_index(order, placement, region.loose_objects.len())?;
+            region.loose_objects.insert(index, object.id);
+        }
+    }
     Ok(())
 }
 

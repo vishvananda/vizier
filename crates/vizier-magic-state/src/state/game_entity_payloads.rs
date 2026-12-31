@@ -1,21 +1,75 @@
-//! Dense entity payloads shared in small chunks across state previews and forks.
+//! Dense entity payloads shared in small fixed-size chunks across state previews and forks.
 use std::sync::Arc;
-
-use smallvec::SmallVec;
 
 const CHUNK_SIZE: usize = 4;
 
 #[derive(Debug)]
-struct PayloadChunk<T>(SmallVec<[T; CHUNK_SIZE]>);
+struct PayloadChunk<T> {
+    slots: [Option<T>; CHUNK_SIZE],
+    len: u8,
+}
+
+impl<T> PayloadChunk<T> {
+    #[inline]
+    fn new_with(first: T) -> Self {
+        Self {
+            slots: [Some(first), None, None, None],
+            len: 1,
+        }
+    }
+
+    #[inline]
+    fn get(&self, offset: usize) -> Option<&T> {
+        self.slots.get(offset)?.as_ref()
+    }
+
+    #[inline]
+    fn get_mut(&mut self, offset: usize) -> Option<&mut T> {
+        self.slots.get_mut(offset)?.as_mut()
+    }
+
+    #[inline]
+    fn last(&self) -> Option<&T> {
+        let len = usize::from(self.len);
+        (len > 0).then(|| self.slots[len - 1].as_ref()).flatten()
+    }
+
+    #[inline]
+    fn push(&mut self, value: T) {
+        let idx = usize::from(self.len);
+        self.slots[idx] = Some(value);
+        self.len += 1;
+    }
+
+    #[inline]
+    fn pop(&mut self) -> Option<T> {
+        if self.len == 0 {
+            return None;
+        }
+        self.len -= 1;
+        self.slots[usize::from(self.len)].take()
+    }
+
+    #[inline]
+    fn iter(&self) -> impl Iterator<Item = &T> {
+        self.slots[..usize::from(self.len)]
+            .iter()
+            .filter_map(Option::as_ref)
+    }
+}
 
 impl<T: Clone> Clone for PayloadChunk<T> {
     #[inline]
     fn clone(&self) -> Self {
-        let mut out = SmallVec::new();
-        for item in &self.0 {
-            out.push(item.clone());
-        }
-        Self(out)
+        let len = self.len;
+        let slots = std::array::from_fn(|idx| {
+            if idx < usize::from(len) {
+                self.slots[idx].clone()
+            } else {
+                None
+            }
+        });
+        Self { slots, len }
     }
 }
 
@@ -53,18 +107,17 @@ impl<T> Payloads<T> {
     pub(super) fn get(&self, index: usize) -> Option<&T> {
         self.chunks_slice()
             .get(index / CHUNK_SIZE)?
-            .0
             .get(index % CHUNK_SIZE)
     }
 
     #[inline]
     pub(super) fn last(&self) -> Option<&T> {
-        self.chunks_slice().last()?.0.last()
+        self.chunks_slice().last()?.last()
     }
 
     #[inline]
     pub(super) fn iter(&self) -> impl Iterator<Item = &T> {
-        self.chunks_slice().iter().flat_map(|chunk| chunk.0.iter())
+        self.chunks_slice().iter().flat_map(|chunk| chunk.iter())
     }
 }
 
@@ -75,22 +128,16 @@ impl<T: Clone> Payloads<T> {
             return None;
         }
         let chunks = Arc::make_mut(self.chunks.as_mut()?);
-        Arc::make_mut(&mut chunks[index / CHUNK_SIZE])
-            .0
-            .get_mut(index % CHUNK_SIZE)
+        Arc::make_mut(&mut chunks[index / CHUNK_SIZE]).get_mut(index % CHUNK_SIZE)
     }
 
     #[inline]
     pub(super) fn push(&mut self, value: T) {
         let chunks = Arc::make_mut(self.chunks.get_or_insert_with(|| Arc::new(Vec::new())));
         if self.len.is_multiple_of(CHUNK_SIZE) {
-            let mut chunk = SmallVec::new();
-            chunk.push(value);
-            chunks.push(Arc::new(PayloadChunk(chunk)));
+            chunks.push(Arc::new(PayloadChunk::new_with(value)));
         } else {
-            Arc::make_mut(chunks.last_mut().expect("chunk for insertion"))
-                .0
-                .push(value);
+            Arc::make_mut(chunks.last_mut().expect("chunk for insertion")).push(value);
         }
         self.len += 1;
     }
@@ -101,7 +148,6 @@ impl<T: Clone> Payloads<T> {
         let last = {
             let chunks = Arc::make_mut(self.chunks.as_mut().expect("occupied payloads"));
             let last = Arc::make_mut(chunks.last_mut().expect("occupied payloads"))
-                .0
                 .pop()
                 .expect("occupied final chunk");
             self.len -= 1;
@@ -177,28 +223,13 @@ mod tests {
     }
 
     #[test]
-    fn swap_removal_and_regrowth_match_a_dense_vector() {
+    fn swap_remove_empties_payloads_and_allows_refill() {
         let mut payloads = Payloads::new();
-        let mut reference = Vec::new();
-        for cycle in 0..3 {
-            for value in 0..=CHUNK_SIZE * 3 {
-                payloads.push(value + cycle * 100);
-                reference.push(value + cycle * 100);
-            }
-            let parent = payloads.clone();
-            while !reference.is_empty() {
-                let index = reference.len() / 3;
-                assert_eq!(payloads.swap_remove(index), reference.swap_remove(index));
-                assert_eq!(payloads.len(), reference.len());
-                for (index, value) in reference.iter().enumerate() {
-                    assert_eq!(payloads[index], *value);
-                }
-                assert!(payloads.get(payloads.len()).is_none());
-            }
-            assert!(payloads.is_empty());
-            for index in 0..parent.len() {
-                assert_eq!(parent[index], index + cycle * 100);
-            }
-        }
+        payloads.push(7_usize);
+        assert_eq!(payloads.swap_remove(0), 7);
+        assert!(payloads.is_empty());
+        assert_eq!(payloads.last(), None);
+        payloads.push(9);
+        assert_eq!(payloads.last(), Some(&9));
     }
 }

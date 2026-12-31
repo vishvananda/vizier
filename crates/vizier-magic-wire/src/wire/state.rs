@@ -662,7 +662,7 @@ pub(crate) fn decode_instance(
         day_night: super::day_night::decode(value.day_night)?,
         dungeons: super::dungeon::decode_entries(value.dungeons)?.into(),
         commander_history: commander::decode(value.commander_casts, value.commander_damage)?.into(),
-        players: players.into(),
+        players: vizier_magic::state::PlayerMap::from(players).into(),
         teams: teams.into(),
         player_ring: value
             .player_ring
