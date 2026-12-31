@@ -428,3 +428,6 @@ mod emissary_of_soulfire;
 
 #[path = "printed_recipient_roots/skrelvs_hive.rs"]
 mod skrelvs_hive;
+
+#[path = "printed_recipient_roots/orcish_medicine.rs"]
+mod orcish_medicine;

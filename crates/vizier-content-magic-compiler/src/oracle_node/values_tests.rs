@@ -207,18 +207,72 @@ fn only_the_counter_of_the_affected_object_bounds_its_effect() {
     assert!(!admitted("Affected", 3));
 }
 
-/// Rule 701.47a. The engine makes the Army choice of an amass outside the
-/// program, so no other choice of the same resolution stands in it.
+/// A listed keyword and an Army choice can share the spell cursor.
+/// An activated ability with the same instructions still needs its own cursor.
 #[test]
 fn a_listed_keyword_beside_an_amass_names_the_gap() {
     let keyword =
         "Target creature gains your choice of lifelink or indestructible until end of turn.";
     lowers(&[("Instant", keyword)]);
     refuses(
-        "Instant",
-        &format!("{keyword}\nAmass Orcs 1."),
+        "Creature — Orc",
+        &format!("{{2}}: {keyword} Amass Orcs 1."),
         "choice beside a resolution object choice",
     );
+}
+
+/// Rules 608.2c-d and 701.47a. The keyword and Army have different waits.
+/// Only the latter takes a selected-object capture.
+#[test]
+fn listed_keyword_then_amass_uses_two_ordered_choices() {
+    use vizier_rules::ActionKind;
+    let keyword =
+        "Target creature gains your choice of lifelink or indestructible until end of turn.";
+    lowers(&[("Instant", keyword)]);
+    let text = format!("{keyword}\nAmass Orcs 1.");
+    let card = crate::OracleGrammarCompiler::shared()
+        .expect("grammar")
+        .compile(
+            &probe_source("Instant", &text),
+            &crate::default_ruleset().expect("ruleset"),
+        )
+        .expect("compiles");
+    let program = &card.abilities[0].program;
+    assert!(vizier_rules::choice_prefix::staged_sequence(program));
+    let waits = vizier_rules::choice_prefix::waiting_positions(program).unwrap();
+    let [branch, selection] = waits.as_slice() else {
+        panic!("expected keyword and Army");
+    };
+    assert!(matches!(
+        program.operations[branch.at],
+        Operation::Choose {
+            kind: DecisionKind::Branch,
+            continuation_slot: 0,
+            ..
+        }
+    ));
+    assert!(matches!(
+        program.operations[selection.at],
+        Operation::ApplyAction {
+            kind: ActionKind::ObjectSelection,
+            continuation_slot: Some(1),
+            ..
+        }
+    ));
+    assert_eq!(
+        program.operations[branch.at + 1..selection.at]
+            .iter()
+            .filter(|op| matches!(op, Operation::If { .. }))
+            .count(),
+        2
+    );
+    assert!(program.operations[selection.at + 1..].iter().any(|op| {
+        matches!(op, Operation::ApplyAction {
+            kind: ActionKind::Amass,
+            inputs,
+            ..
+        } if inputs.len() == 4)
+    }));
 }
 
 #[test]

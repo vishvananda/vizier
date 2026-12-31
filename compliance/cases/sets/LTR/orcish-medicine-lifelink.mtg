@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LTR.orcish-medicine-lifelink";
+case = "Orcish Medicine grants lifelink to an unblocked attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:LTR"];
+covers = ["608.2d", "702.15b", "701.47a"];
+
+state {
+  mana A = { black: 2 };
+  card oracle "2f9a5e7c-f463-4773-bf67-a07339ce9b5d" as $spell { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $spell targeting $bear;
+  A choose for $spell choice 0 = 1;
+  A attack [$bear] at B;
+}
