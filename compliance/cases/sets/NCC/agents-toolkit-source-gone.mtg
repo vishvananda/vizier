@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.NCC.agents-toolkit-source-gone";
+case = "Sacrifice the donor before its entry trigger resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:NCC"];
+covers = ["122.5", "603.5", "608.2d"];
+
+state {
+  card oracle "a87abe7a-fee9-45fd-b3d8-896e43ed6b3c" as $kit { owner = A; zone = A.hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bot { owner = A; zone = A.hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top { owner = A; zone = A.library; }
+  mana A = { green: 1, blue: 1, colorless: 3 };
+}
+
+actions {
+  A cast $kit;
+  A cast $bot hold;
+  A pass priority;
+  B pass priority;
+  A activate $kit ability printed 3;
+}

@@ -416,3 +416,6 @@ mod giant_slug;
 
 #[path = "printed_recipient_roots/sword_of_the_squeak.rs"]
 mod sword_of_the_squeak;
+
+#[path = "printed_recipient_roots/agents_toolkit.rs"]
+mod agents_toolkit;

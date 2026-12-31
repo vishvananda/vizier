@@ -2503,6 +2503,7 @@ mod counter_totals;
 mod double_counters;
 mod move_counters;
 pub(super) use move_counters::chosen as counted_number;
+pub(super) use move_counters::transfer_conditions;
 #[cfg(test)]
 mod removal_count_tests;
 mod remove_counters;
