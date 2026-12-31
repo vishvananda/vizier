@@ -17,8 +17,8 @@ use super::HypotheticalPosition;
 use super::direct_search::{
     card_has_non_battlefield_activated_ability, collect_stack_named, collect_turn_starts,
     decode_direct_handle, direct_creature_pt, direct_lands_allowed_static_free,
-    direct_permanent_class, encode_direct_handle, has_extra_playable_or_face_down,
-    lookup_turn_start, stack_all_plain_hand_spells,
+    direct_permanent_class, has_extra_playable_or_face_down, lookup_turn_start,
+    stack_all_plain_hand_spells,
 };
 use super::simulation_actions::{
     MAX_SIMULATION_ACTIONS, SimulationAction, SimulationActionKind, SimulationActions,
@@ -419,33 +419,18 @@ impl DirectHandleTable {
     }
 }
 
-enum StepHandleMapper<'a> {
-    Direct,
-    Table(&'a DirectHandleTable),
-}
-
-impl StepHandleMapper<'_> {
-    #[inline]
-    fn encode(&self, object: ObjectId) -> Option<AnalysisHandle> {
-        match self {
-            Self::Direct => encode_direct_handle(object),
-            Self::Table(table) => table.handle_for_object(object),
-        }
-    }
-}
-
+// A full decision may use internal object IDs. The stepwise fallback
+// joins offers to Context's hand, battlefield and payment bindings, so
+// even at an internal node its steps need the projected handle order.
 fn ensure_handle_table<'a>(
     position: &'a HypotheticalPosition,
     actor: PlayerId,
     anthems: &[Layer7Anthem],
     pt_effects: &[Layer7PtEffect],
-) -> Option<StepHandleMapper<'a>> {
-    if position.direct_handles {
-        return Some(StepHandleMapper::Direct);
-    }
+) -> Option<&'a DirectHandleTable> {
     if let Some(table) = position.step_handles.get() {
         if table.viewer() == actor {
-            return Some(StepHandleMapper::Table(table));
+            return Some(table);
         }
         return None;
     }
@@ -458,7 +443,7 @@ fn ensure_handle_table<'a>(
     )?);
     let _ = position.step_handles.set(table);
     let stored = position.step_handles.get()?;
-    (stored.viewer() == actor).then_some(StepHandleMapper::Table(stored))
+    (stored.viewer() == actor).then_some(stored)
 }
 
 /// Attempts direct step-action enumeration for `HypotheticalPosition::legal_actions`
@@ -579,7 +564,7 @@ pub(super) fn try_enumerate_step_actions_direct(
                 limit,
                 anthems_slice,
                 &pt_effects,
-                &handles,
+                handles,
             )
         }
         (Some(StepKind::DeclareBlockers), CombatStage::AttackersDeclared)
@@ -593,7 +578,7 @@ pub(super) fn try_enumerate_step_actions_direct(
                 limit,
                 anthems_slice,
                 &pt_effects,
-                &handles,
+                handles,
             )
         }
         (Some(StepKind::FirstStrikeCombatDamage | StepKind::CombatDamage), CombatStage::Damage) => {
@@ -604,7 +589,7 @@ pub(super) fn try_enumerate_step_actions_direct(
                 limit,
                 anthems_slice,
                 &pt_effects,
-                &handles,
+                handles,
             )
         }
         _ => None,
@@ -655,7 +640,7 @@ fn collect_simple_mana_pool_for_step(
     engine: &MagicEngine,
     actor: PlayerId,
     exclude: &[crate::ManaAbilityActivation],
-    handles: &StepHandleMapper<'_>,
+    handles: &DirectHandleTable,
 ) -> Option<Vec<SimpleManaCandidate>> {
     let query = engine.rules_query();
     let battlefield = engine.objects_in(engine.location(ZoneKind::Battlefield, None));
@@ -702,7 +687,7 @@ fn collect_simple_mana_pool_for_step(
         if tap.is_creature && !query.continuously_controlled_since_controllers_turn(obj, actor) {
             continue;
         }
-        let handle = handles.encode(obj)?;
+        let handle = handles.handle_for_object(obj)?;
         let activation = crate::ManaAbilityActivation {
             source: obj,
             ability_ordinal: tap.ordinal,
@@ -779,7 +764,7 @@ fn try_direct_priority_step_actions(
         }
     }
     let handles = ensure_handle_table(position, actor, anthems, pt_effects)?;
-    let mana_pool = collect_simple_mana_pool_for_step(engine, actor, &[], &handles)?;
+    let mana_pool = collect_simple_mana_pool_for_step(engine, actor, &[], handles)?;
 
     let mut kinds = Vec::with_capacity(mana_pool.len() + 8);
     kinds.push(SimulationActionKind::Pass);
@@ -837,7 +822,9 @@ fn try_direct_priority_step_actions(
             let lands_allowed = *lands_allowed_cache
                 .get_or_insert_with(|| direct_lands_allowed_static_free(engine, actor, sorcery));
             if lands_allowed {
-                kinds.push(SimulationActionKind::PlayLand(handles.encode(obj)?));
+                kinds.push(SimulationActionKind::PlayLand(
+                    handles.handle_for_object(obj)?,
+                ));
             }
             continue;
         }
@@ -900,13 +887,13 @@ fn try_direct_priority_step_actions(
             payable && targetable
         };
         if castable {
-            kinds.push(SimulationActionKind::Cast(handles.encode(obj)?));
+            kinds.push(SimulationActionKind::Cast(handles.handle_for_object(obj)?));
         }
     }
 
     if !engine.rules_query().has_no_activated_permanents() {
         append_direct_step_activated_abilities(
-            engine, actor, floating, &mana_pool, &handles, &mut kinds,
+            engine, actor, floating, &mana_pool, handles, &mut kinds,
         )?;
     }
 
@@ -926,7 +913,7 @@ fn append_direct_step_activated_abilities(
     actor: PlayerId,
     floating: &[crate::state::ManaUnit],
     mana_pool: &[SimpleManaCandidate],
-    handles: &StepHandleMapper<'_>,
+    handles: &DirectHandleTable,
     kinds: &mut Vec<SimulationActionKind>,
 ) -> Option<()> {
     let battlefield = engine.objects_in(engine.location(ZoneKind::Battlefield, None));
@@ -985,7 +972,7 @@ fn append_direct_step_activated_abilities(
                 }
             }
             kinds.push(SimulationActionKind::ActivateAbility {
-                source: handles.encode(obj)?,
+                source: handles.handle_for_object(obj)?,
                 ordinal,
             });
         }
@@ -1000,7 +987,7 @@ fn try_direct_attacker_step_actions(
     limit: usize,
     anthems: &[Layer7Anthem],
     pt_effects: &[Layer7PtEffect],
-    handles: &StepHandleMapper<'_>,
+    handles: &DirectHandleTable,
 ) -> Option<SimulationActions> {
     let battlefield = engine.objects_in(engine.location(ZoneKind::Battlefield, None));
     let pw = engine.pack.planeswalker_type();
@@ -1046,7 +1033,7 @@ fn try_direct_attacker_step_actions(
         if !engine.pack.is_creature(*definition) {
             continue;
         }
-        let handle = handles.encode(obj)?;
+        let handle = handles.handle_for_object(obj)?;
         let class =
             direct_permanent_class(engine, obj, anthems, pt_effects, &stack_named, &turn_starts);
         match classes
@@ -1080,7 +1067,7 @@ fn try_direct_blocker_step_actions(
     limit: usize,
     anthems: &[Layer7Anthem],
     pt_effects: &[Layer7PtEffect],
-    handles: &StepHandleMapper<'_>,
+    handles: &DirectHandleTable,
 ) -> Option<SimulationActions> {
     let battlefield = engine.objects_in(engine.location(ZoneKind::Battlefield, None));
     let stack_named = collect_stack_named(engine);
@@ -1091,7 +1078,7 @@ fn try_direct_blocker_step_actions(
         if assignment.band.is_some() || assignment.defending_player != actor {
             return None;
         }
-        let handle = handles.encode(assignment.attacker)?;
+        let handle = handles.handle_for_object(assignment.attacker)?;
         let (power, _) = direct_creature_pt(engine, assignment.attacker, anthems, pt_effects)?;
         let class = direct_permanent_class(
             engine,
@@ -1132,7 +1119,7 @@ fn try_direct_blocker_step_actions(
         if !engine.pack.is_creature(*definition) {
             continue;
         }
-        let blocker = handles.encode(obj)?;
+        let blocker = handles.handle_for_object(obj)?;
         let class =
             direct_permanent_class(engine, obj, anthems, pt_effects, &stack_named, &turn_starts);
         options.push(BlockOption {
@@ -1157,7 +1144,7 @@ fn try_direct_damage_step_actions(
     limit: usize,
     anthems: &[Layer7Anthem],
     pt_effects: &[Layer7PtEffect],
-    handles: &StepHandleMapper<'_>,
+    handles: &DirectHandleTable,
 ) -> Option<SimulationActions> {
     let sources = engine.remaining_combat_damage_sources(combat, actor).ok()?;
     if sources.is_empty() {
@@ -1171,7 +1158,7 @@ fn try_direct_damage_step_actions(
             complete = false;
             break;
         }
-        let source_handle = handles.encode(source)?;
+        let source_handle = handles.handle_for_object(source)?;
         let (power, _) = direct_creature_pt(engine, source, anthems, pt_effects)?;
         let (obj_recipients, player_recipients) = engine.combat_damage_recipients(combat, source);
         let mut recipients: Vec<(SimulationTarget, i64)> =
@@ -1183,7 +1170,10 @@ fn try_direct_damage_step_actions(
             };
             let (_, toughness) = direct_creature_pt(engine, obj, anthems, pt_effects)?;
             let lethal = toughness.saturating_sub(perm.damage.marked.get()).max(0);
-            recipients.push((SimulationTarget::Card(handles.encode(obj)?), lethal));
+            recipients.push((
+                SimulationTarget::Card(handles.handle_for_object(obj)?),
+                lethal,
+            ));
         }
         for player in player_recipients {
             recipients.push((SimulationTarget::Player(player), 0));
@@ -1275,7 +1265,7 @@ fn try_direct_in_flight_targets(
     for &raw_target in &group.legal_targets {
         let sim_target = match raw_target {
             crate::Target::Player(p) => SimulationTarget::Player(p),
-            crate::Target::Object(obj) => SimulationTarget::Card(handles.encode(obj)?),
+            crate::Target::Object(obj) => SimulationTarget::Card(handles.handle_for_object(obj)?),
         };
         mapped.push((raw_target, sim_target));
     }
@@ -1358,7 +1348,7 @@ fn try_direct_in_flight_payment(
         engine,
         actor,
         &in_flight.activated_mana_abilities,
-        &handles,
+        handles,
     )?;
     let mut kinds = Vec::with_capacity(pool.len() + floating.len() + 2);
     for cand in &pool {
@@ -1727,6 +1717,11 @@ mod tests {
         // 2. Priority with Cast + ActivateMana: must fire direct path.
         let cast_acts = pos.legal_actions(64).unwrap();
         assert!(try_enumerate_step_actions_direct(&pos, 64).is_some());
+        let internal = pos.clone().with_direct_handles();
+        let steps = try_enumerate_step_actions_direct(&internal, 64).unwrap();
+        assert_eq!(steps.actions, cast_acts.actions);
+        assert_eq!(steps.complete, cast_acts.complete);
+        assert_eq!(steps.enumeration_complete, cast_acts.enumeration_complete);
         // A removed cast must not pull a later action into a bounded prefix.
         let inert = pos.clone().with_inert_hand(pos.actor());
         assert!(cast_acts.complete);

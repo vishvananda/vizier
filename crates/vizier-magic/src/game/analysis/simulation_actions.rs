@@ -739,18 +739,10 @@ pub(super) fn legal_actions(
         });
     }
     if let Some(direct) = direct_check {
-        if position.direct_handles {
-            assert_eq!(
-                direct.actions.len(),
-                actions.actions.len(),
-                "direct step legal_actions count disagreed with Context projection"
-            );
-        } else {
-            assert_eq!(
-                direct.actions, actions.actions,
-                "direct step legal_actions disagreed with Context projection"
-            );
-        }
+        assert_eq!(
+            direct.actions, actions.actions,
+            "direct step legal_actions disagreed with Context projection"
+        );
         assert_eq!(
             (direct.complete, direct.enumeration_complete),
             (actions.complete, actions.enumeration_complete),
