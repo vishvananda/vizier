@@ -5,9 +5,23 @@ use smallvec::SmallVec;
 
 const CHUNK_SIZE: usize = 4;
 
+#[derive(Debug)]
+struct PayloadChunk<T>(SmallVec<[T; CHUNK_SIZE]>);
+
+impl<T: Clone> Clone for PayloadChunk<T> {
+    #[inline]
+    fn clone(&self) -> Self {
+        let mut out = SmallVec::new();
+        for item in self.0.iter() {
+            out.push(item.clone());
+        }
+        Self(out)
+    }
+}
+
 #[derive(Debug, Clone)]
 pub(super) struct Payloads<T> {
-    chunks: Vec<Arc<SmallVec<[T; CHUNK_SIZE]>>>,
+    chunks: Option<Arc<Vec<Arc<PayloadChunk<T>>>>>,
     len: usize,
 }
 
@@ -15,7 +29,7 @@ impl<T> Payloads<T> {
     #[inline]
     pub(super) const fn new() -> Self {
         Self {
-            chunks: Vec::new(),
+            chunks: None,
             len: 0,
         }
     }
@@ -31,18 +45,28 @@ impl<T> Payloads<T> {
     }
 
     #[inline]
+    fn chunks_slice(&self) -> &[Arc<PayloadChunk<T>>] {
+        self.chunks.as_deref().map_or(&[], Vec::as_slice)
+    }
+
+    #[inline]
     pub(super) fn get(&self, index: usize) -> Option<&T> {
-        self.chunks.get(index / CHUNK_SIZE)?.get(index % CHUNK_SIZE)
+        self.chunks_slice()
+            .get(index / CHUNK_SIZE)?
+            .0
+            .get(index % CHUNK_SIZE)
     }
 
     #[inline]
     pub(super) fn last(&self) -> Option<&T> {
-        self.chunks.last()?.last()
+        self.chunks_slice().last()?.0.last()
     }
 
     #[inline]
     pub(super) fn iter(&self) -> impl Iterator<Item = &T> {
-        self.chunks.iter().flat_map(|chunk| chunk.iter())
+        self.chunks_slice()
+            .iter()
+            .flat_map(|chunk| chunk.0.iter())
     }
 }
 
@@ -52,17 +76,23 @@ impl<T: Clone> Payloads<T> {
         if index >= self.len {
             return None;
         }
-        Arc::make_mut(&mut self.chunks[index / CHUNK_SIZE]).get_mut(index % CHUNK_SIZE)
+        let chunks = Arc::make_mut(self.chunks.as_mut()?);
+        Arc::make_mut(&mut chunks[index / CHUNK_SIZE])
+            .0
+            .get_mut(index % CHUNK_SIZE)
     }
 
     #[inline]
     pub(super) fn push(&mut self, value: T) {
+        let chunks = Arc::make_mut(self.chunks.get_or_insert_with(|| Arc::new(Vec::new())));
         if self.len.is_multiple_of(CHUNK_SIZE) {
             let mut chunk = SmallVec::new();
             chunk.push(value);
-            self.chunks.push(Arc::new(chunk));
+            chunks.push(Arc::new(PayloadChunk(chunk)));
         } else {
-            Arc::make_mut(self.chunks.last_mut().expect("chunk for insertion")).push(value);
+            Arc::make_mut(chunks.last_mut().expect("chunk for insertion"))
+                .0
+                .push(value);
         }
         self.len += 1;
     }
@@ -70,12 +100,20 @@ impl<T: Clone> Payloads<T> {
     #[inline]
     pub(super) fn swap_remove(&mut self, index: usize) -> T {
         assert!(index < self.len, "payload index in bounds");
-        let last = Arc::make_mut(self.chunks.last_mut().expect("occupied payloads"))
-            .pop()
-            .expect("occupied final chunk");
-        self.len -= 1;
-        if self.len.is_multiple_of(CHUNK_SIZE) {
-            self.chunks.pop();
+        let last = {
+            let chunks = Arc::make_mut(self.chunks.as_mut().expect("occupied payloads"));
+            let last = Arc::make_mut(chunks.last_mut().expect("occupied payloads"))
+                .0
+                .pop()
+                .expect("occupied final chunk");
+            self.len -= 1;
+            if self.len.is_multiple_of(CHUNK_SIZE) {
+                chunks.pop();
+            }
+            last
+        };
+        if self.len == 0 {
+            self.chunks = None;
         }
         if index == self.len {
             last

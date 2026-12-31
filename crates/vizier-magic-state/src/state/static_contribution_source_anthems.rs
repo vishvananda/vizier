@@ -1,17 +1,48 @@
 //! Cached pure Layer-7 anthem summaries and battlefield trigger-kind masks
 //! for static-free boards.
+use std::sync::Arc;
+
 use vizier_content_magic::{
-    AbilityKind, AbilityZone, CardTypeId, ColorSet, DefinitionCatalog, ManaColor,
-    StaticControllerScope, StaticObjectRelation, StaticOperation, SubtypeId, TriggerEventKind,
-    TypeLine,
+    AbilityKind, AbilityTrait, AbilityZone, ActivationTiming, CardTypeId, ColorSet,
+    DefinitionCatalog, ManaColor, StaticControllerScope, StaticObjectRelation, StaticOperation,
+    SubtypeId, TriggerEventKind, TypeLine,
 };
 use vizier_core::{ObjectId, PlayerId};
 
 use super::super::{
-    AffectedSetPolicy, CharacteristicEffectOperation, CharacteristicRules, ContinuousLayer,
-    EffectKind, GameInstanceId, MagicState, ObjectReference, ObjectRole, PowerToughnessLayer,
-    TypedValue,
+    AffectedSetPolicy, CardSubstrate, CharacteristicEffectOperation, CharacteristicRules,
+    ComponentArrangement, ContinuousLayer, EffectKind, GameInstanceId, MagicState,
+    ObjectReference, ObjectRole, PowerToughnessLayer, TypedValue, ZoneKind,
 };
+
+/// Lightweight shared slice of pure Layer-7 P/T anthems (16 bytes inline,
+/// zero allocation when empty, O(1) `Arc::clone` when non-empty).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub enum Layer7AnthemSlice {
+    #[default]
+    Empty,
+    Shared(Arc<[Layer7Anthem]>),
+}
+
+impl Layer7AnthemSlice {
+    #[inline]
+    #[must_use]
+    pub fn as_slice(&self) -> &[Layer7Anthem] {
+        match self {
+            Self::Empty => &[],
+            Self::Shared(slice) => slice,
+        }
+    }
+
+    #[inline]
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        match self {
+            Self::Empty => true,
+            Self::Shared(slice) => slice.is_empty(),
+        }
+    }
+}
 
 /// Bitmask of printed trigger categories present on the battlefield when
 /// `has_static_free_battlefield()` holds.
@@ -198,8 +229,9 @@ pub(super) fn permanent_has_combat_keywords(
     !face.keywords.is_empty()
 }
 
-/// Whether `object` is a battlefield permanent that may carry any activated
-/// ability (or a non-plain representation such as copy, face-down, or split).
+/// Whether `object` is a battlefield permanent that may carry any non-mana
+/// activated ability (or a mana ability that requires ordinary activation, or
+/// a non-plain representation such as copy, face-down, or split/multi-face).
 pub(super) fn permanent_has_activated_ability(
     state: &MagicState,
     catalog: &DefinitionCatalog,
@@ -220,9 +252,9 @@ pub(super) fn permanent_has_activated_ability(
     if card.copy.is_some() || card.face.face_down.is_some() {
         return true;
     }
-    let crate::state::CardSubstrate::Components {
+    let CardSubstrate::Components {
         definition,
-        arrangement: crate::state::ComponentArrangement::Single { .. },
+        arrangement: ComponentArrangement::Single { .. },
         ..
     } = &card.substrate
     else {
@@ -238,10 +270,161 @@ pub(super) fn permanent_has_activated_ability(
         return true;
     };
     face.abilities.iter().any(|id| {
-        catalog
-            .ability(*id)
-            .is_none_or(|a| a.kind == AbilityKind::Activated)
+        catalog.ability(*id).is_none_or(|a| {
+            if a.kind != AbilityKind::Activated {
+                return false;
+            }
+            let is_plain_mana = a.traits.contains(&AbilityTrait::ManaAbility)
+                && a.activation.as_ref().is_some_and(|act| {
+                    act.is_mana_ability
+                        && a.additional_costs.is_empty()
+                        && a.mode_choice.is_none()
+                        && a.activation_time_source_counter_payment().is_none()
+                        && act.timing != ActivationTiming::Instant
+                });
+            !is_plain_mana
+        })
     })
+}
+
+/// Whether `object` resides in a non-battlefield, non-library region of `game`
+/// and may carry a non-battlefield triggered ability (or a non-plain/non-card
+/// representation that requires full scanning).
+pub(super) fn object_has_non_battlefield_trigger(
+    state: &MagicState,
+    game: GameInstanceId,
+    catalog: &DefinitionCatalog,
+    object: ObjectId,
+) -> bool {
+    let Some(state_obj) = state.objects().get(object) else {
+        return false;
+    };
+    let Some(runtime) = state.instances.runtime(game) else {
+        return true;
+    };
+    let Some(region) = runtime.state.regions.get(state_obj.location.region) else {
+        return true;
+    };
+    if matches!(region.kind, ZoneKind::Battlefield | ZoneKind::Library) {
+        return false;
+    }
+    if matches!(
+        state_obj.role,
+        ObjectRole::StackAbility(_) | ObjectRole::InherentAbility(_)
+    ) {
+        return false;
+    }
+    let Some(card) = state_obj.representation.card_like() else {
+        return true;
+    };
+    if card.copy.is_some() || card.face.face_down.is_some() {
+        return true;
+    }
+    let CardSubstrate::Components {
+        definition,
+        arrangement: ComponentArrangement::Single { .. },
+        ..
+    } = &card.substrate
+    else {
+        return true;
+    };
+    let Some(card_def) = catalog.card(*definition) else {
+        return true;
+    };
+    card_def.faces.iter().any(|face_id| {
+        catalog.face(*face_id).is_none_or(|face| {
+            face.abilities.iter().any(|ability_id| {
+                catalog.ability(*ability_id).is_none_or(|ability| {
+                    ability.trigger.is_some()
+                        && ability.kind == AbilityKind::Triggered
+                        && ability.traits.contains(&AbilityTrait::TriggeredAbility)
+                        && ability.programs.resolution.is_some()
+                        && ability
+                            .active_zones
+                            .zones
+                            .iter()
+                            .any(|zone| *zone != AbilityZone::Battlefield)
+                })
+            })
+        })
+    })
+}
+
+/// Whether `observer_sources` on a static-free battlefield contain at most one
+/// simple untargeted, unconditional `ZoneChange` triggered ability on plain
+/// single-face permanents (e.g., Dingus Egg).
+pub(super) fn is_simple_zone_change_triggers_only(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    observer_sources: &[ObjectId],
+) -> bool {
+    let mut zone_change_abilities = 0_usize;
+    for &id in observer_sources {
+        let Some(object) = state.objects().get(id) else {
+            return false;
+        };
+        let ObjectRole::Permanent(permanent) = &object.role else {
+            return false;
+        };
+        if permanent.phased_out
+            || !object.counters.is_empty()
+            || object.keyword_counter_stamps.is_some()
+            || object
+                .designations
+                .iter()
+                .any(|d| !rules.history_only(d.kind))
+        {
+            return false;
+        }
+        let Some(card) = object.representation.card_like() else {
+            return false;
+        };
+        if card.copy.is_some() || card.face.face_down.is_some() || card.face.cast_method.is_some() {
+            return false;
+        }
+        let CardSubstrate::Components {
+            definition,
+            arrangement: ComponentArrangement::Single { .. },
+            ..
+        } = &card.substrate
+        else {
+            return false;
+        };
+        if catalog.card(*definition).is_none_or(|c| c.faces.len() != 1) {
+            return false;
+        }
+        let Some(face) = catalog.face(card.face.face) else {
+            return false;
+        };
+        for &ability_id in &face.abilities {
+            let Some(ability) = catalog.ability(ability_id) else {
+                return false;
+            };
+            let Some(trigger) = &ability.trigger else {
+                continue;
+            };
+            if trigger.event != TriggerEventKind::ZoneChange {
+                continue;
+            }
+            if ability.kind != AbilityKind::Triggered
+                || !ability.targets.is_empty()
+                || ability.announcement_mode_choice().is_some()
+                || ability.trigger_rule.is_some()
+                || ability.programs.event_body.is_some()
+                || trigger.intervening_condition.is_some()
+                || trigger.observation_condition.is_some()
+                || vizier_content_magic::trigger_use_limit(ability).is_some()
+            {
+                return false;
+            }
+            zone_change_abilities += 1;
+            if zone_change_abilities > 1 {
+                return false;
+            }
+        }
+    }
+    zone_change_abilities <= 1
 }
 
 impl Layer7Anthem {
@@ -290,9 +473,9 @@ pub(super) fn summarize_layer7_anthems(
     state: &MagicState,
     catalog: &DefinitionCatalog,
     sources: &[ObjectId],
-) -> Option<Vec<Layer7Anthem>> {
+) -> Option<Layer7AnthemSlice> {
     if sources.is_empty() {
-        return Some(Vec::new());
+        return Some(Layer7AnthemSlice::Empty);
     }
     let mut anthems = Vec::with_capacity(sources.len());
     for &source in sources {
@@ -377,7 +560,11 @@ pub(super) fn summarize_layer7_anthems(
             }
         }
     }
-    Some(anthems)
+    if anthems.is_empty() {
+        Some(Layer7AnthemSlice::Empty)
+    } else {
+        Some(Layer7AnthemSlice::Shared(Arc::from(anthems)))
+    }
 }
 
 /// Computes the bitmask of trigger categories on a static-free battlefield.

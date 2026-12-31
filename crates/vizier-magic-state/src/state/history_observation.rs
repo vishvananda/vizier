@@ -154,9 +154,11 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
         }
         let mut added = Vec::with_capacity(observations.len());
         let push_fact = |added: &mut Vec<HistoryFact<R, T, F>>, fact: HistoryFact<R, T, F>| {
-            let repeated = |kept: &HistoryFact<R, T, F>| fact.repeats(kept);
-            if self.facts.iter().any(repeated) || added.iter().any(repeated) {
-                return;
+            if fact.can_repeat() {
+                let repeated = |kept: &HistoryFact<R, T, F>| fact.repeats(kept);
+                if self.facts.iter().any(repeated) || added.iter().any(repeated) {
+                    return;
+                }
             }
             added.push(fact);
         };

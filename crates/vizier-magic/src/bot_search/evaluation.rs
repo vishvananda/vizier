@@ -121,13 +121,19 @@ impl SearchEvaluator<SimulationEvaluationObservation> for MaterialEvaluator {
     }
 
     fn memo_tag(&self) -> Option<vizier_core::Hash256> {
-        Some(*self.memo_tag.get_or_init(|| {
+        static DEFAULT_MEMO_TAG: std::sync::OnceLock<vizier_core::Hash256> =
+            std::sync::OnceLock::new();
+        let compute = || {
             let mut hash = vizier_core::CanonicalHasher::new(b"vizier-material-evaluator-v1");
             for weight in self.weights.values() {
                 hash.i64(*weight);
             }
             hash.finish()
-        }))
+        };
+        if self.weights == MaterialWeights::DEFAULT {
+            return Some(*DEFAULT_MEMO_TAG.get_or_init(compute));
+        }
+        Some(*self.memo_tag.get_or_init(compute))
     }
 
     fn as_any(&self) -> Option<&dyn std::any::Any> {

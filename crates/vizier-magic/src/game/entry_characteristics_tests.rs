@@ -110,7 +110,8 @@ fn stored_integer_queries_and_characteristics_share_last_matching_value() {
                 TypedValue::Integer(99.into()),
             ),
             (INTEGER, 0, TypedValue::Player(PlayerId(1))),
-        ]);
+        ])
+        .into();
         assert_eq!(
             engine.rules_query().object_stored_integer(&reference, 0, 9),
             Some(value)
@@ -148,7 +149,8 @@ fn stored_integer_queries_and_characteristics_share_last_matching_value() {
             TypedValue::Integer(99.into()),
         ),
         (INTEGER, 0, TypedValue::Player(PlayerId(1))),
-    ]);
+    ])
+    .into();
     assert_eq!(
         engine.rules_query().object_stored_integer(&reference, 0, 9),
         Some(9)
@@ -177,7 +179,8 @@ fn stored_integer_queries_preserve_snapshot_and_invalid_reference_contracts() {
         .get_mut(object)
         .unwrap()
         .designations =
-        stored_designations(&[(CHOSEN_INTEGER_DESIGNATION, 0, TypedValue::Integer(6.into()))]);
+        stored_designations(&[(CHOSEN_INTEGER_DESIGNATION, 0, TypedValue::Integer(6.into()))])
+            .into();
     let mut snapshot = crate::state::capture_object_information(
         &engine.state,
         engine.pack.catalog(),

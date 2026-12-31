@@ -905,6 +905,40 @@ impl CombatState {
     }
 
     pub fn preserves_blocker_history(&self, before: Option<&Self>) -> bool {
+        let before_has_seen = before
+            .filter(|before| before.id == self.id)
+            .is_some_and(|before| {
+                before
+                    .attackers
+                    .iter()
+                    .any(|attacker| !attacker.blockers_seen.is_empty())
+            });
+        if !before_has_seen {
+            if self.blockers.is_empty() {
+                return self
+                    .attackers
+                    .iter()
+                    .all(|attacker| attacker.blockers_seen.is_empty());
+            }
+            return self.attackers.iter().all(|attacker| {
+                let id = attacker.attacker;
+                for blocker in &self.blockers {
+                    if blocker.attackers.contains(&id)
+                        && !attacker
+                            .blockers_seen
+                            .contains(&ObjectReference::Live(blocker.blocker))
+                    {
+                        return false;
+                    }
+                }
+                attacker.blockers_seen.iter().all(|seen| {
+                    matches!(seen, ObjectReference::Live(blocker_id)
+                        if self.blockers.iter().any(|blocker| {
+                            blocker.blocker == *blocker_id && blocker.attackers.contains(&id)
+                        }))
+                })
+            });
+        }
         let mut expected = before
             .filter(|before| before.id == self.id)
             .map(|before| {

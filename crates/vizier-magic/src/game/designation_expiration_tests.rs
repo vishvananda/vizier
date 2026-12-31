@@ -81,17 +81,17 @@ fn expiration_includes_new_planned_designations_and_uses_the_last_change() {
         .objects_mut()
         .get_mut(objects[0])
         .unwrap()
-        .designations = vec![existing.clone()];
+        .designations = vec![existing.clone()].into();
     let mut mutations = vec![
         MagicEventKind::ObjectDesignationsChanged {
             object: objects[1],
-            before: vec![],
-            after: vec![permanent.clone()],
+            before: vec![].into(),
+            after: vec![permanent.clone()].into(),
         },
         MagicEventKind::ObjectDesignationsChanged {
             object: objects[1],
-            before: vec![permanent.clone()],
-            after: vec![added.clone(), permanent.clone()],
+            before: vec![permanent.clone()].into(),
+            after: vec![added.clone(), permanent.clone()].into(),
         },
         MagicEventKind::PlayerDesignationsChanged {
             game,
@@ -104,13 +104,13 @@ fn expiration_includes_new_planned_designations_and_uses_the_last_change() {
     expected.extend([
         MagicEventKind::ObjectDesignationsChanged {
             object: objects[0],
-            before: vec![existing],
-            after: vec![],
+            before: vec![existing].into(),
+            after: vec![].into(),
         },
         MagicEventKind::ObjectDesignationsChanged {
             object: objects[1],
-            before: vec![added, permanent.clone()],
-            after: vec![permanent],
+            before: vec![added, permanent.clone()].into(),
+            after: vec![permanent].into(),
         },
         MagicEventKind::PlayerDesignationsChanged {
             game,
@@ -135,17 +135,17 @@ fn a_planned_clear_and_permanent_designations_add_no_expiration() {
         .objects_mut()
         .get_mut(objects[0])
         .unwrap()
-        .designations = vec![expiring.clone()];
+        .designations = vec![expiring.clone()].into();
     engine
         .state
         .objects_mut()
         .get_mut(objects[1])
         .unwrap()
-        .designations = vec![permanent];
+        .designations = vec![permanent].into();
     let mut mutations = vec![MagicEventKind::ObjectDesignationsChanged {
         object: objects[0],
-        before: vec![expiring],
-        after: vec![],
+        before: vec![expiring].into(),
+        after: vec![].into(),
     }];
     let expected = mutations.clone();
     append(&engine, &transition, &mut mutations);

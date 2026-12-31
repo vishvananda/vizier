@@ -399,12 +399,13 @@ impl MagicEngine {
     fn settled_simple_zone_change_trigger_ready(&self) -> bool {
         let game = self.state.active_game_id();
         let catalog = self.pack.catalog();
-        let Some(sources) =
-            self.state
-                .non_pt_observer_candidates(game, catalog, &self.characteristic_rules)
-        else {
+        if !self.state.has_simple_zone_change_triggers_only(
+            game,
+            catalog,
+            &self.characteristic_rules,
+        ) {
             return false;
-        };
+        }
         if self.stack_objects().iter().any(|&obj| {
             self.state.objects().get(obj).is_some_and(|st| {
                 let crate::state::ObjectRole::StackAbility(ability) = &st.role else {
@@ -417,39 +418,48 @@ impl MagicEngine {
         }) {
             return false;
         }
-        let mut zone_change_abilities = 0_usize;
-        for id in sources {
-            let Some((face, _)) = self.rules_query().plain_static_free_face(id) else {
-                return false;
+        if crate::state::verifying_memos() {
+            let Some(sources) =
+                self.state
+                    .non_pt_observer_candidates(game, catalog, &self.characteristic_rules)
+            else {
+                panic!("cached simple_zone_change_triggers_only disagreed: missing candidates");
             };
-            for ability_id in &face.abilities {
-                let Some(ability) = catalog.ability(*ability_id) else {
-                    return false;
+            let mut zone_change_abilities = 0_usize;
+            for id in sources {
+                let Some((face, _)) = self.rules_query().plain_static_free_face(id) else {
+                    panic!("cached simple_zone_change_triggers_only disagreed: non-plain face");
                 };
-                let Some(trigger) = &ability.trigger else {
-                    continue;
-                };
-                if trigger.event != vizier_content_magic::TriggerEventKind::ZoneChange {
-                    continue;
-                }
-                if ability.kind != vizier_content_magic::AbilityKind::Triggered
-                    || !ability.targets.is_empty()
-                    || ability.announcement_mode_choice().is_some()
-                    || ability.trigger_rule.is_some()
-                    || ability.programs.event_body.is_some()
-                    || trigger.intervening_condition.is_some()
-                    || trigger.observation_condition.is_some()
-                    || vizier_content_magic::trigger_use_limit(ability).is_some()
-                {
-                    return false;
-                }
-                zone_change_abilities += 1;
-                if zone_change_abilities > 1 {
-                    return false;
+                for ability_id in &face.abilities {
+                    let Some(ability) = catalog.ability(*ability_id) else {
+                        panic!("cached simple_zone_change_triggers_only disagreed: missing ability");
+                    };
+                    let Some(trigger) = &ability.trigger else {
+                        continue;
+                    };
+                    if trigger.event != vizier_content_magic::TriggerEventKind::ZoneChange {
+                        continue;
+                    }
+                    assert!(
+                        ability.kind == vizier_content_magic::AbilityKind::Triggered
+                            && ability.targets.is_empty()
+                            && ability.announcement_mode_choice().is_none()
+                            && ability.trigger_rule.is_none()
+                            && ability.programs.event_body.is_none()
+                            && trigger.intervening_condition.is_none()
+                            && trigger.observation_condition.is_none()
+                            && vizier_content_magic::trigger_use_limit(ability).is_none(),
+                        "cached simple_zone_change_triggers_only disagreed on trigger shape"
+                    );
+                    zone_change_abilities += 1;
                 }
             }
+            assert!(
+                zone_change_abilities <= 1,
+                "cached simple_zone_change_triggers_only disagreed on trigger count"
+            );
         }
-        zone_change_abilities <= 1
+        true
     }
 
     fn plan_settled_boundary_sba(
@@ -517,8 +527,19 @@ impl MagicEngine {
             | tb::LIFE_CHANGE
             | tb::STATE_TRIGGER
             | tb::OTHER;
+        let no_non_bf_triggers = self.state.has_no_non_battlefield_triggers(
+            game,
+            self.pack.catalog(),
+            &self.characteristic_rules,
+        );
+        if crate::state::verifying_memos() && no_non_bf_triggers {
+            assert!(
+                !self.non_battlefield_cards_have(CardPack::card_has_non_battlefield_trigger),
+                "cached has_no_non_battlefield_triggers disagreed with full scan"
+            );
+        }
         if !self.settled_single_game_with_triggers(forbidden, true, true)
-            || self.non_battlefield_cards_have(CardPack::card_has_non_battlefield_trigger)
+            || !no_non_bf_triggers
             || crate::game::turn::in_opening_setup(&self.state)
             || !self.state.relations().is_empty()
         {
@@ -707,7 +728,7 @@ impl MagicEngine {
         &mut self,
         meta: MagicCommandMeta,
         source: &RulesSource,
-        plan: &crate::game::command::BoundaryPlan,
+        plan: &mut crate::game::command::BoundaryPlan,
         priority_holder: Option<vizier_core::PlayerId>,
     ) -> Option<MagicOutcome> {
         use crate::state::{
@@ -716,7 +737,12 @@ impl MagicEngine {
         let game = self.state.active_game_id();
         let (excess, dead_creatures, observe_zone_triggers) =
             self.plan_settled_boundary_sba(plan, priority_holder.is_some())?;
-        let mut reference_engine = crate::state::verifying_memos().then(|| self.clone());
+        let reference_engine = crate::state::verifying_memos().then(|| self.clone());
+        let reference_plan = crate::state::verifying_memos().then(|| plan.clone());
+        let plan_before = std::mem::take(&mut plan.before);
+        let plan_middle = std::mem::take(&mut plan.middle);
+        let plan_zone_change_batches = std::mem::take(&mut plan.zone_change_batches);
+        let plan_after = std::mem::take(&mut plan.after);
         let history_source = RulesSource::Rule(crate::game::turn_history::RULES_HISTORY);
         let sba_source = RulesSource::Rule(crate::game::state_based::STATE_BASED_RULE);
         let empty_excess = crate::game::turn_history::Excess::new();
@@ -749,12 +775,12 @@ impl MagicEngine {
             history_source: &history_source,
             observe_zone_triggers,
         };
-        for kind in plan.before.iter().chain(&plan.middle) {
+        for kind in plan_before.into_iter().chain(plan_middle) {
             if let Err(err) = stage_settled_boundary_event(
                 &ctx,
                 &mut journal,
                 source,
-                kind.clone(),
+                kind,
                 None,
                 &mut cause,
                 &mut parent,
@@ -765,7 +791,7 @@ impl MagicEngine {
                 return Some(faulted(err));
             }
         }
-        for requests in &plan.zone_change_batches {
+        for requests in &plan_zone_change_batches {
             if requests.is_empty() {
                 continue;
             }
@@ -799,12 +825,12 @@ impl MagicEngine {
                 return Some(faulted(err));
             }
         }
-        for kind in &plan.after {
+        for kind in plan_after {
             if let Err(err) = stage_settled_boundary_event(
                 &ctx,
                 &mut journal,
                 source,
-                kind.clone(),
+                kind,
                 None,
                 &mut cause,
                 &mut parent,
@@ -922,8 +948,8 @@ impl MagicEngine {
             return Some(faulted(event_apply(error)));
         }
         let outcome = self.accept_events(meta, revision, events);
-        if let Some(ref mut expected) = reference_engine {
-            self.verify_settled_boundary_plan(expected, meta, source, plan, priority_holder);
+        if let (Some(ref mut expected), Some(ref ref_plan)) = (reference_engine, reference_plan) {
+            self.verify_settled_boundary_plan(expected, meta, source, ref_plan, priority_holder);
         }
         Some(outcome)
     }

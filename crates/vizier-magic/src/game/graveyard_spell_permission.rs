@@ -545,8 +545,8 @@ pub(super) fn can_start(
     back: bool,
     choices: &crate::state::StackChoices,
 ) -> bool {
-    let observer_free = engine.rules_query().has_observer_free_battlefield();
-    if observer_free && !crate::state::verifying_memos() {
+    let static_free = engine.rules_query().has_static_free_battlefield();
+    if static_free && !crate::state::verifying_memos() {
         return false;
     }
     let allowed = engine.object_in_player_region(card, crate::state::ZoneKind::Graveyard, player)
@@ -555,10 +555,10 @@ pub(super) fn can_start(
             grants.allows_one() && payable_with_added_costs(engine, face, &grants)
                 || permission_choice_only(engine, player, card, face, choices)
         });
-    if observer_free && crate::state::verifying_memos() {
+    if static_free && crate::state::verifying_memos() {
         assert!(
             !allowed,
-            "observer-free battlefield should never grant graveyard spell permission"
+            "static-free battlefield should never grant graveyard spell permission"
         );
     }
     allowed

@@ -956,76 +956,83 @@ impl MagicEngine {
         }));
         participated.sort_unstable();
         participated.dedup();
+        let game = self.state.active_game_id();
+        let flow = self.active_flow_id();
+        let turn = self.active_flow().turn.turn;
+        let timestamp = self.state.next_timestamp;
         let players = self
             .active_game()
             .players
             .keys()
             .copied()
             .collect::<smallvec::SmallVec<[PlayerId; 4]>>();
-        participated
-            .into_iter()
-            .filter_map(|object| {
-                let state = self.state.objects().get(object)?;
-                matches!(state.role, ObjectRole::Permanent(_)).then_some((object, state))
-            })
-            .filter_map(|(object, state)| {
-                let before = state.designations.clone();
-                let mut after = before.clone();
-                let mut next_id = after
-                    .iter()
-                    .map(|designation| designation.id.0)
-                    .max()
-                    .unwrap_or(0);
-                for player in &players {
-                    if after.iter().any(|designation| {
-                        designation.kind == BLOCKED_SINCE_UPKEEP_DESIGNATION
-                            && designation.value == TypedValue::Player(*player)
-                    }) {
-                        continue;
-                    }
-                    next_id = match next_id.checked_add(1) {
-                        Some(value) => value,
-                        None => return Some(Err(EngineFault::ProgramEvaluation)),
-                    };
-                    after.push(DesignationState {
-                        id: DesignationOccurrenceId(next_id),
-                        kind: BLOCKED_SINCE_UPKEEP_DESIGNATION,
-                        slot: 0,
-                        value: TypedValue::Player(*player),
-                        source: RulesSource::Rule(RuleTag(31)),
-                        created_at: self.state.next_timestamp,
-                        duration: Duration::Permanent,
-                    });
+        let mut out = Vec::with_capacity(participated.len());
+        for object in participated {
+            let Some(state) = self.state.objects().get(object) else {
+                continue;
+            };
+            if !matches!(state.role, ObjectRole::Permanent(_)) {
+                continue;
+            }
+            let existing = state.designations.as_slice();
+            let mut missing_players = smallvec::SmallVec::<[PlayerId; 4]>::new();
+            for &player in &players {
+                if !existing.iter().any(|designation| {
+                    designation.kind == BLOCKED_SINCE_UPKEEP_DESIGNATION
+                        && designation.value == TypedValue::Player(player)
+                }) {
+                    missing_players.push(player);
                 }
-                if !after
-                    .iter()
-                    .any(|designation| designation.kind == BLOCKED_THIS_TURN_DESIGNATION)
-                {
-                    next_id = match next_id.checked_add(1) {
-                        Some(value) => value,
-                        None => return Some(Err(EngineFault::ProgramEvaluation)),
-                    };
-                    after.push(DesignationState {
-                        id: DesignationOccurrenceId(next_id),
-                        kind: BLOCKED_THIS_TURN_DESIGNATION,
-                        slot: 0,
-                        value: TypedValue::Bool(true),
-                        source: RulesSource::Rule(RuleTag(31)),
-                        created_at: self.state.next_timestamp,
-                        duration: Duration::UntilEndOfTurn(TurnIdRef {
-                            game: self.state.active_game_id(),
-                            flow: self.active_flow_id(),
-                            turn: self.active_flow().turn.turn,
-                        }),
-                    });
-                }
-                (after != before).then_some(Ok(MagicEventKind::ObjectDesignationsChanged {
-                    object,
-                    before,
-                    after,
-                }))
-            })
-            .collect()
+            }
+            let missing_this_turn = !existing
+                .iter()
+                .any(|designation| designation.kind == BLOCKED_THIS_TURN_DESIGNATION);
+            let missing = missing_players.len() + usize::from(missing_this_turn);
+            if missing == 0 {
+                continue;
+            }
+            let mut next_id = existing
+                .iter()
+                .map(|designation| designation.id.0)
+                .max()
+                .unwrap_or(0);
+            let mut after = Vec::with_capacity(existing.len() + missing);
+            after.extend_from_slice(existing);
+            for player in missing_players {
+                next_id = next_id
+                    .checked_add(1)
+                    .ok_or(EngineFault::ProgramEvaluation)?;
+                after.push(DesignationState {
+                    id: DesignationOccurrenceId(next_id),
+                    kind: BLOCKED_SINCE_UPKEEP_DESIGNATION,
+                    slot: 0,
+                    value: TypedValue::Player(player),
+                    source: RulesSource::Rule(RuleTag(31)),
+                    created_at: timestamp,
+                    duration: Duration::Permanent,
+                });
+            }
+            if missing_this_turn {
+                next_id = next_id
+                    .checked_add(1)
+                    .ok_or(EngineFault::ProgramEvaluation)?;
+                after.push(DesignationState {
+                    id: DesignationOccurrenceId(next_id),
+                    kind: BLOCKED_THIS_TURN_DESIGNATION,
+                    slot: 0,
+                    value: TypedValue::Bool(true),
+                    source: RulesSource::Rule(RuleTag(31)),
+                    created_at: timestamp,
+                    duration: Duration::UntilEndOfTurn(TurnIdRef { game, flow, turn }),
+                });
+            }
+            out.push(MagicEventKind::ObjectDesignationsChanged {
+                object,
+                before: state.designations.clone(),
+                after: crate::state::SharedDesignationSet::from_vec(after),
+            });
+        }
+        Ok(out)
     }
 
     pub(super) fn validate_attack_bands(

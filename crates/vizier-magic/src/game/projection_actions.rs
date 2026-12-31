@@ -66,7 +66,7 @@ impl MagicEngine {
     /// the cheapest offer besides a pass to find, read exactly as
     /// [`Self::project_actions`] reads it, so that a search asking only
     /// whether anything but a pass is offered need not build every offer.
-    pub(super) fn priority_mana_offer(&self, viewer: PlayerId) -> bool {
+    pub(in crate::game) fn priority_mana_offer(&self, viewer: PlayerId) -> bool {
         if !matches!(self.state.status, MatchStatus::InProgress)
             || self.in_flight.is_some()
             || !matches!(self.active_game().execution, ExecutionState::Ready)
@@ -159,6 +159,28 @@ impl MagicEngine {
             || self.priority_holder() != Some(viewer)
         {
             return false;
+        }
+        if let Some(only_pass) =
+            crate::game::direct_search::try_direct_priority_only_pass_ignoring_mana(self, viewer)
+        {
+            if crate::state::verifying_memos() {
+                let mut projection = ViewerProjection::for_search_oneshot(viewer, 1);
+                let mut builder = OfferBuilder::new(self.state.revision, priority_grant(self));
+                let mut query = self.characteristic_query();
+                self.project_priority_actions_inner(
+                    viewer,
+                    &mut projection,
+                    &mut builder,
+                    &mut query,
+                    false,
+                );
+                assert_eq!(
+                    only_pass,
+                    builder.offers.len() == 1,
+                    "direct priority_only_pass_ignoring_mana disagreed with project_priority_actions_inner"
+                );
+            }
+            return only_pass;
         }
         let mut projection = ViewerProjection::for_search_oneshot(viewer, 1);
         let mut builder = OfferBuilder::new(self.state.revision, priority_grant(self));

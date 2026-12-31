@@ -276,21 +276,31 @@ fn acquisition_marker_requires_primitive_control_change() {
         .iter_mut()
         .find(|event| acquisition::is_marker(event))
         .unwrap();
-    let facts = match &mut marker.kind {
+    match &mut marker.kind {
         MagicEventKind::RulesHistoryChanged { after, .. } => {
-            std::sync::Arc::make_mut(&mut after.facts).as_mut_slice()
+            let mut updated: Vec<_> = after.facts.iter().cloned().collect();
+            let receipt = updated
+                .iter_mut()
+                .find(|fact| matches!(fact.kind, HistoryFactKind::PermanentAcquired { .. }))
+                .unwrap();
+            let HistoryFactKind::PermanentAcquired { controller, .. } = &mut receipt.kind else {
+                unreachable!();
+            };
+            *controller = PlayerId(1);
+            after.facts = crate::state::HistoryFacts::from(updated);
         }
-        MagicEventKind::RulesHistoryAppended { added, .. } => added.as_mut_slice(),
+        MagicEventKind::RulesHistoryAppended { added, .. } => {
+            let receipt = added
+                .iter_mut()
+                .find(|fact| matches!(fact.kind, HistoryFactKind::PermanentAcquired { .. }))
+                .unwrap();
+            let HistoryFactKind::PermanentAcquired { controller, .. } = &mut receipt.kind else {
+                unreachable!();
+            };
+            *controller = PlayerId(1);
+        }
         _ => panic!("acquisition marker must change rules history"),
     };
-    let receipt = facts
-        .iter_mut()
-        .find(|fact| matches!(fact.kind, HistoryFactKind::PermanentAcquired { .. }))
-        .unwrap();
-    let HistoryFactKind::PermanentAcquired { controller, .. } = &mut receipt.kind else {
-        unreachable!();
-    };
-    *controller = PlayerId(1);
     let mut forged_bindings = bindings.clone();
     let mut forged_projection = projection.clone();
     assert_eq!(

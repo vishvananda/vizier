@@ -576,7 +576,7 @@ impl<'a> UntapQuery<'a> {
         if !self.checked
             && restrictions.is_empty()
             && !crate::state::verifying_memos()
-            && self.rules.has_observer_free_battlefield()
+            && self.rules.has_static_free_battlefield()
         {
             return Ok(true);
         }

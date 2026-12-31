@@ -320,8 +320,8 @@ fn child_zone_return_uses_current_owners_and_discards_child_counters() {
         &mut command,
         MagicEventKind::ObjectDesignationsChanged {
             object: permanent,
-            before: vec![],
-            after: vec![designation.clone()],
+            before: vec![].into(),
+            after: vec![designation.clone()].into(),
         },
     );
     let mutations = super::super::phasing::phase_out_mutations(&engine, &[permanent]).unwrap();

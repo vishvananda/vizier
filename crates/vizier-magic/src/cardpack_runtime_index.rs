@@ -133,8 +133,10 @@ pub(crate) struct FaceSpellInfo {
     pub(crate) has_spell_targets: bool,
     pub(crate) is_plain_hand_spell: bool,
     pub(crate) is_plain_land: bool,
+    pub(crate) can_cast_at_instant_speed: bool,
     pub(crate) has_distinct_printed_ordinals: bool,
     pub(crate) has_mana_ability: bool,
+    pub(crate) plain_mana_value: Option<i64>,
     pub(crate) simple_tap_mana: Option<SimpleTapMana>,
 }
 
@@ -160,7 +162,7 @@ impl PackRuntimeIndex {
         if !static_goads.is_empty() || catalog.programs.iter().any(goads) {
             flags |= HAS_GOADERS | HAS_ATTACK_REQUIREMENTS;
         }
-        let face_spell_info = build_face_spell_info(catalog, &mut flags);
+        let face_spell_info = build_face_spell_info(catalog, static_restrictions, &mut flags);
         let land_type = catalog.registries.card_types.id_for("Land");
         let card_ability_flags = catalog.cards.map(|card| {
             let mut card_flags = 0_u16;
@@ -1081,13 +1083,16 @@ fn collect_static_goads(catalog: &DefinitionCatalog) -> Vec<AbilityDefId> {
 
 fn build_face_spell_info(
     catalog: &DefinitionCatalog,
+    static_restrictions: &CatalogTable<Option<StaticRestriction>>,
     flags: &mut u64,
 ) -> CatalogTable<FaceSpellInfo> {
     let undaunted = catalog.registries.keywords.id_for("Undaunted");
+    let flash_keyword = catalog.registries.keywords.id_for("Flash");
     let snow_supertype = catalog.registries.supertypes.id_for("Snow");
     let basic_supertype = catalog.registries.supertypes.id_for("Basic");
     let legendary_supertype = catalog.registries.supertypes.id_for("Legendary");
     let creature_type = catalog.registries.card_types.id_for("Creature");
+    let instant_type = catalog.registries.card_types.id_for("Instant");
     let land_type = catalog.registries.card_types.id_for("Land");
     let basic_land_subtypes = [
         (
@@ -1149,12 +1154,15 @@ fn build_face_spell_info(
         }
         build_single_face_spell_info(
             catalog,
+            static_restrictions,
             face,
             undaunted,
+            flash_keyword,
             snow_supertype,
             basic_supertype,
             legendary_supertype,
             creature_type,
+            instant_type,
             land_type,
             &basic_land_subtypes,
             &safe_evergreen_keywords,
@@ -1196,12 +1204,15 @@ fn ability_has_waterbend(ability: &AbilityDefinition) -> bool {
 )]
 fn build_single_face_spell_info(
     catalog: &DefinitionCatalog,
+    static_restrictions: &CatalogTable<Option<StaticRestriction>>,
     face: &FaceDefinition,
     undaunted: Option<vizier_content_magic::KeywordAbilityId>,
+    flash_keyword: Option<vizier_content_magic::KeywordAbilityId>,
     snow_supertype: Option<vizier_content_magic::SupertypeId>,
     basic_supertype: Option<vizier_content_magic::SupertypeId>,
     legendary_supertype: Option<vizier_content_magic::SupertypeId>,
     creature_type: Option<vizier_content_magic::CardTypeId>,
+    instant_type: Option<vizier_content_magic::CardTypeId>,
     land_type: Option<vizier_content_magic::CardTypeId>,
     basic_land_subtypes: &[(Option<vizier_content_magic::SubtypeId>, crate::state::ManaKind); 5],
     safe_evergreen_keywords: &[vizier_content_magic::KeywordAbilityId],
@@ -1394,6 +1405,22 @@ fn build_single_face_spell_info(
     } else {
         None
     };
+    let can_cast_at_instant_speed = instant_type
+        .is_some_and(|instant| face.type_line.card_types.contains(&instant))
+        || flash_keyword.is_some_and(|flash| face.keywords.contains(&flash))
+        || face.abilities.iter().any(|id| {
+            catalog.ability(*id).is_some_and(|ability| {
+                ability.programs.continuous.iter().any(|program| {
+                    usize::try_from(program.index())
+                        .ok()
+                        .and_then(|idx| static_restrictions.get(idx))
+                        .and_then(Option::as_ref)
+                        .is_some_and(|rule| {
+                            *rule == StaticRestriction::FlashWithCleanupSacrifice
+                        })
+                })
+            })
+        });
     FaceSpellInfo {
         card: face.card,
         spell_ability,
@@ -1408,8 +1435,10 @@ fn build_single_face_spell_info(
         has_spell_targets,
         is_plain_hand_spell,
         is_plain_land,
+        can_cast_at_instant_speed,
         has_distinct_printed_ordinals,
         has_mana_ability,
+        plain_mana_value: catalog.cost_mana_value(face.mana_cost, 0),
         simple_tap_mana,
     }
 }

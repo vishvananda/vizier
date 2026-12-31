@@ -21,9 +21,9 @@ use super::simulation_decisions::{
 };
 use super::{HypotheticalPosition, SimulationError};
 use crate::state::{
-    CardSubstrate, CombatStage, ComponentArrangement, ExecutionState, Layer7Anthem, Layer7PtEffect,
-    MatchStatus, ObjectReference, ObjectRole, PriorityState, StackChoices, StepKind, TargetGroup,
-    TargetOccurrenceId, TargetRef, TargetSpecId, ZoneKind,
+    CardSubstrate, CombatStage, ComponentArrangement, ExecutionState, Layer7Anthem,
+    Layer7AnthemSlice, Layer7PtEffect, MatchStatus, ObjectReference, ObjectRole, PriorityState,
+    StackChoices, StepKind, TargetGroup, TargetOccurrenceId, TargetRef, TargetSpecId, ZoneKind,
 };
 use crate::{AnalysisHandle, BlockAssignment, MagicCommand, MagicEngine};
 
@@ -280,7 +280,7 @@ pub(super) fn try_enumerate_quiet_decisions_direct(
         return None;
     }
     if engine.priority_holder() == Some(actor) {
-        if has_extra_playable_or_face_down(engine, actor) {
+        if has_extra_playable_or_face_down(engine, actor, true) {
             return None;
         }
         return Some(SimulationDecisions {
@@ -493,13 +493,34 @@ fn hash_typed_value(
     feed_u64(h0, h1, payload);
 }
 
+#[inline]
+fn collect_turn_starts(
+    map: &std::collections::BTreeMap<PlayerId, crate::state::Timestamp>,
+) -> SmallVec<[(PlayerId, crate::state::Timestamp); 4]> {
+    let mut out = SmallVec::with_capacity(map.len());
+    for (&player, &ts) in map {
+        out.push((player, ts));
+    }
+    out
+}
+
+#[inline]
+fn lookup_turn_start(
+    turn_starts: &[(PlayerId, crate::state::Timestamp)],
+    player: PlayerId,
+) -> Option<crate::state::Timestamp> {
+    turn_starts
+        .iter()
+        .find_map(|&(p, ts)| (p == player).then_some(ts))
+}
+
 fn direct_permanent_class(
     engine: &MagicEngine,
     object: ObjectId,
     anthems: &[Layer7Anthem],
     pt_effects: &[Layer7PtEffect],
     stack_named: &[ObjectId],
-    player_turn_starts: &std::collections::BTreeMap<PlayerId, crate::state::Timestamp>,
+    turn_starts: &[(PlayerId, crate::state::Timestamp)],
 ) -> Option<Hash256> {
     if stack_named.contains(&object) || pt_effects.iter().any(|eff| eff.target == object) {
         return None;
@@ -561,9 +582,8 @@ fn direct_permanent_class(
                 .map(|b| b.effective_owner),
         })
         .map_or(u64::MAX, |p| u64::from(p.0));
-    let controlled_since_turn = player_turn_starts
-        .get(&perm.base_controller)
-        .is_some_and(|&turn_start| perm.controlled_since <= turn_start);
+    let controlled_since_turn = lookup_turn_start(turn_starts, perm.base_controller)
+        .is_some_and(|turn_start| perm.controlled_since <= turn_start);
     let mut h0 = crate::state::fast_hash::FastHasher::new(0x517c_c1b7_2722_0a95);
     let mut h1 = crate::state::fast_hash::FastHasher::new(0x2545_f491_4f6c_dd1d);
     feed_u64(&mut h0, &mut h1, u64::from(definition.index()));
@@ -649,15 +669,15 @@ fn try_enumerate_direct_attackers(
             }
         }
     }
-    let anthems: SmallVec<[Layer7Anthem; 4]> = engine.state.with_layer7_anthems(
+    let anthems = engine.state.layer7_anthems_slice(
         game,
         engine.pack.catalog(),
         &engine.characteristic_rules,
-        SmallVec::from_slice,
     )?;
+    let anthems_slice = anthems.as_slice();
     let stack_named = collect_stack_named(engine);
-    let player_turn_starts = &engine.active_flow().turn.player_turn_starts;
-    let turn_start = player_turn_starts.get(&actor).copied();
+    let turn_starts = collect_turn_starts(&engine.active_flow().turn.player_turn_starts);
+    let turn_start = lookup_turn_start(&turn_starts, actor);
     let mut classes: Vec<(Option<Hash256>, Vec<AnalysisHandle>)> = Vec::new();
     for &obj in battlefield {
         let Some(st) = engine.state.objects().get(obj) else {
@@ -686,10 +706,10 @@ fn try_enumerate_direct_attackers(
         let class = direct_permanent_class(
             engine,
             obj,
-            &anthems,
+            anthems_slice,
             &pt_effects,
             &stack_named,
-            player_turn_starts,
+            &turn_starts,
         );
         match classes
             .iter_mut()
@@ -742,14 +762,14 @@ fn try_enumerate_direct_blockers(
         game,
         &engine.characteristic_rules,
     )?;
-    let anthems: SmallVec<[Layer7Anthem; 4]> = engine.state.with_layer7_anthems(
+    let anthems = engine.state.layer7_anthems_slice(
         game,
         engine.pack.catalog(),
         &engine.characteristic_rules,
-        SmallVec::from_slice,
     )?;
+    let anthems_slice = anthems.as_slice();
     let stack_named = collect_stack_named(engine);
-    let player_turn_starts = &engine.active_flow().turn.player_turn_starts;
+    let turn_starts = collect_turn_starts(&engine.active_flow().turn.player_turn_starts);
     let mut attackers = Vec::with_capacity(combat.attackers.len());
     let mut all_attacker_handles = Vec::with_capacity(combat.attackers.len());
     for assignment in &combat.attackers {
@@ -757,14 +777,15 @@ fn try_enumerate_direct_blockers(
             return None;
         }
         let handle = handles.encode(assignment.attacker)?;
-        let (power, _) = direct_creature_pt(engine, assignment.attacker, &anthems, &pt_effects)?;
+        let (power, _) =
+            direct_creature_pt(engine, assignment.attacker, anthems_slice, &pt_effects)?;
         let class = direct_permanent_class(
             engine,
             assignment.attacker,
-            &anthems,
+            anthems_slice,
             &pt_effects,
             &stack_named,
-            player_turn_starts,
+            &turn_starts,
         );
         all_attacker_handles.push(handle);
         attackers.push(Attacker {
@@ -801,10 +822,10 @@ fn try_enumerate_direct_blockers(
         let class = direct_permanent_class(
             engine,
             obj,
-            &anthems,
+            anthems_slice,
             &pt_effects,
             &stack_named,
-            player_turn_starts,
+            &turn_starts,
         );
         options.push(BlockOption {
             blocker,
@@ -834,8 +855,12 @@ fn try_enumerate_direct_blockers(
     })
 }
 
-fn has_extra_playable_or_face_down(engine: &MagicEngine, actor: PlayerId) -> bool {
-    has_extra_playable_or_face_down_inner(engine, actor)
+fn has_extra_playable_or_face_down(
+    engine: &MagicEngine,
+    actor: PlayerId,
+    static_free: bool,
+) -> bool {
+    has_extra_playable_or_face_down_inner(engine, actor, static_free)
 }
 
 fn stack_all_plain_hand_spells(engine: &MagicEngine) -> bool {
@@ -957,6 +982,25 @@ pub(in crate::game) fn try_direct_priority_only_pass(
     engine: &MagicEngine,
     viewer: PlayerId,
 ) -> Option<bool> {
+    try_direct_priority_only_pass_inner(engine, viewer, true)
+}
+
+/// Fast path for [`MagicEngine::priority_only_pass_ignoring_mana`] without
+/// building a `ViewerProjection`. Returns `Some(true)` if passing priority is
+/// the only non-mana move, `Some(false)` if a plain land play is offered, or
+/// `None` to fall back to `project_priority_actions_inner`.
+pub(in crate::game) fn try_direct_priority_only_pass_ignoring_mana(
+    engine: &MagicEngine,
+    viewer: PlayerId,
+) -> Option<bool> {
+    try_direct_priority_only_pass_inner(engine, viewer, false)
+}
+
+fn try_direct_priority_only_pass_inner(
+    engine: &MagicEngine,
+    viewer: PlayerId,
+    assume_no_mana: bool,
+) -> Option<bool> {
     if !matches!(engine.state.status, MatchStatus::InProgress)
         || engine.in_flight.is_some()
         || engine.cost_query_regions.is_some()
@@ -978,7 +1022,7 @@ pub(in crate::game) fn try_direct_priority_only_pass(
     if seats.next() != Some(viewer) || seats.next().is_some() {
         return None;
     }
-    if has_extra_playable_or_face_down(engine, viewer) {
+    if has_extra_playable_or_face_down(engine, viewer, true) {
         return None;
     }
     for &obj in engine.objects_in(engine.location(ZoneKind::Graveyard, Some(viewer))) {
@@ -993,10 +1037,12 @@ pub(in crate::game) fn try_direct_priority_only_pass(
             return None;
         }
     }
-    let lands_allowed = engine.sorcery_timing(viewer)
+    let sorcery = engine.sorcery_timing(viewer);
+    let lands_allowed = sorcery
         && engine.land_play_allowed(viewer)
         && engine.players_can_play_lands().unwrap_or(false)
         && engine.lands_can_enter_battlefield().unwrap_or(false);
+    let mut no_mana_offer: Option<bool> = assume_no_mana.then_some(true);
     for &obj in engine.objects_in(engine.location(ZoneKind::Hand, Some(viewer))) {
         let st = engine.state.active_object(obj)?;
         if !st.counters.is_empty()
@@ -1032,19 +1078,28 @@ pub(in crate::game) fn try_direct_priority_only_pass(
             continue;
         }
         if face_info.is_plain_hand_spell
-            && face_info.has_fixed_mana_cost
             && !crate::game::controlled_play::is_instructed_cast(
                 engine,
                 crate::game::in_flight::InFlightSubject::Cast(obj),
             )
             && !engine.pack.card_may_have_non_mana_activated_ability(*definition)
         {
-            continue;
+            if !sorcery && !face_info.can_cast_at_instant_speed {
+                continue;
+            }
+            if face_info.has_fixed_mana_cost
+                && *no_mana_offer.get_or_insert_with(|| !engine.priority_mana_offer(viewer))
+            {
+                continue;
+            }
         }
         return None;
     }
     if engine.rules_query().has_no_activated_permanents() {
         return Some(true);
+    }
+    if !assume_no_mana {
+        return None;
     }
     for &obj in engine.objects_in(engine.location(ZoneKind::Battlefield, None)) {
         let Some(st) = engine.state.objects().get(obj) else {
@@ -1102,9 +1157,14 @@ pub(in crate::game) fn try_direct_priority_only_pass(
     Some(true)
 }
 
-fn has_extra_playable_or_face_down_inner(engine: &MagicEngine, actor: PlayerId) -> bool {
+fn has_extra_playable_or_face_down_inner(
+    engine: &MagicEngine,
+    actor: PlayerId,
+    static_free: bool,
+) -> bool {
     let active_objects = engine.state.objects();
     let skip_battlefield_face_down = engine.rules_query().has_vanilla_combat_battlefield();
+    let skip_library_top = static_free && !crate::state::verifying_memos();
     for region in engine.active_game().regions.values() {
         match (region.kind, region.scope) {
             (ZoneKind::Exile | ZoneKind::Command, crate::state::RegionScope::Shared) => {
@@ -1112,7 +1172,9 @@ fn has_extra_playable_or_face_down_inner(engine: &MagicEngine, actor: PlayerId) 
                     return true;
                 }
             }
-            (ZoneKind::Library, crate::state::RegionScope::Player(owner)) if owner == actor => {
+            (ZoneKind::Library, crate::state::RegionScope::Player(owner))
+                if owner == actor && !skip_library_top =>
+            {
                 if region.loose_objects.last().is_some_and(|&top| {
                     crate::game::library_top_permission::can_play_land(engine, actor, top)
                         || crate::game::library_top_permission::can_cast(engine, actor, top, false)
@@ -1343,7 +1405,7 @@ fn select_direct_target_branches(
     } else {
         mapped
     };
-    let player_turn_starts = &engine.active_flow().turn.player_turn_starts;
+    let turn_starts = collect_turn_starts(&engine.active_flow().turn.player_turn_starts);
     let mut seen_classes = BTreeSet::new();
     let mut chosen = Vec::with_capacity(surviving.len());
     for (raw, sim) in surviving {
@@ -1356,7 +1418,7 @@ fn select_direct_target_branches(
                     anthems,
                     pt_effects,
                     stack_named,
-                    player_turn_starts,
+                    &turn_starts,
                 )
                 .is_none_or(|class| seen_classes.insert(class))
             }
@@ -1406,7 +1468,7 @@ fn append_direct_hand_spell_edges(
     info: crate::cardpack::runtime_index::FaceSpellInfo,
     limit: usize,
     mana_pool: &[SimpleManaCandidate],
-    anthems_cache: &mut Option<SmallVec<[Layer7Anthem; 4]>>,
+    anthems_cache: &mut Option<Layer7AnthemSlice>,
     stack_named_cache: &mut Option<SmallVec<[ObjectId; 8]>>,
     pt_effects: &[Layer7PtEffect],
     handles: &DirectHandleMapper,
@@ -1454,11 +1516,10 @@ fn append_direct_hand_spell_edges(
         let anthems = match anthems_cache {
             Some(a) => a.as_slice(),
             None => anthems_cache
-                .insert(engine.state.with_layer7_anthems(
+                .insert(engine.state.layer7_anthems_slice(
                     game,
                     engine.pack.catalog(),
                     &engine.characteristic_rules,
-                    SmallVec::from_slice,
                 )?)
                 .as_slice(),
         };
@@ -1522,12 +1583,13 @@ fn try_enumerate_direct_priority(
     handles: &DirectHandleMapper,
 ) -> Option<SimulationDecisions> {
     let engine = &position.engine;
+    let stack_empty = engine.stack_objects().is_empty();
     if !engine.player(actor).is_some_and(|p| p.mana.is_empty())
-        || has_extra_playable_or_face_down(engine, actor)
+        || has_extra_playable_or_face_down(engine, actor, true)
         || !engine
             .prohibited_original_expansions()
             .is_ok_and(|p| p.is_empty())
-        || !stack_all_plain_hand_spells(engine)
+        || (!stack_empty && !stack_all_plain_hand_spells(engine))
     {
         return None;
     }
@@ -1539,14 +1601,15 @@ fn try_enumerate_direct_priority(
     )?;
     let group_basics = super::simulation_payment_groups::certified(position);
     let mut mana_pool_cache: Option<Vec<SimpleManaCandidate>> = None;
-    let mut stack_named_cache: Option<SmallVec<[ObjectId; 8]>> = None;
-    let mut anthems_cache: Option<SmallVec<[Layer7Anthem; 4]>> = None;
-    let sorcery = engine.sorcery_timing(actor);
+    let mut stack_named_cache: Option<SmallVec<[ObjectId; 8]>> =
+        stack_empty.then(SmallVec::new);
+    let mut anthems_cache: Option<Layer7AnthemSlice> = None;
+    let sorcery = stack_empty && engine.sorcery_timing(actor);
     let mut lands_allowed_cache: Option<bool> = None;
     let spells_allowed = crate::game::spell_casting_prohibition::allowed(engine.rules_query())
         && crate::game::spell_casting_prohibition::within_spell_limit(engine, actor);
 
-    let mut edges = Vec::with_capacity(8);
+    let mut edges = Vec::with_capacity(4);
     edges.push(SimulationDecisionEdge {
         decision: SimulationDecision {
             steps: vec![SimulationAction {
@@ -1584,7 +1647,7 @@ fn try_enumerate_direct_priority(
         if face_info.is_plain_land {
             let lands_allowed = *lands_allowed_cache
                 .get_or_insert_with(|| direct_lands_allowed_static_free(engine, actor, sorcery));
-            if lands_allowed && engine.original_expansion_action_allowed(*definition) == Ok(true) {
+            if lands_allowed {
                 if edges.len() >= limit {
                     exhaustive = false;
                     continue;
@@ -1613,17 +1676,10 @@ fn try_enumerate_direct_priority(
                 .get(info.card)
                 .is_some_and(|c| c.casting_restrictions.is_empty())
             || crate::game::offered_cost::declined(engine, obj)
-            || crate::game::controlled_play::is_instructed_cast(
-                engine,
-                crate::game::in_flight::InFlightSubject::Cast(obj),
-            )
         {
             return None;
         }
-        if !spells_allowed
-            || engine.original_expansion_action_allowed(info.card) != Ok(true)
-            || (!sorcery && !engine.pack.can_cast_at_instant_speed(info.card))
-        {
+        if !spells_allowed || (!sorcery && !info.can_cast_at_instant_speed) {
             continue;
         }
         let mana_pool = match &mana_pool_cache {
@@ -1662,11 +1718,10 @@ fn try_enumerate_direct_priority(
         let anthems = match &anthems_cache {
             Some(a) => a.as_slice(),
             None => anthems_cache
-                .insert(engine.state.with_layer7_anthems(
+                .insert(engine.state.layer7_anthems_slice(
                     game,
                     engine.pack.catalog(),
                     &engine.characteristic_rules,
-                    SmallVec::from_slice,
                 )?)
                 .as_slice(),
         };
@@ -1752,7 +1807,9 @@ fn append_direct_activated_abilities(
             if !engine.activation_source_can_pay(actor, activation, ability) {
                 continue;
             }
-            let Some(spec) = engine.prepare_simple_activated_ability(actor, activation) else {
+            let Some(spec) =
+                engine.prepare_simple_activated_ability_with_def(actor, activation, ability, true)
+            else {
                 return false;
             };
             let Some(source_handle) = handles.encode(obj) else {
@@ -1818,7 +1875,17 @@ fn append_direct_activated_abilities(
                         );
                     }
                     if spec.free {
-                        if !engine.subject_cost_is_free(actor, spec.subject, &choices) {
+                        let skip_free_recheck = !crate::state::verifying_memos()
+                            && ability.activation.as_ref().is_some_and(|a| {
+                                a.mana_cost.is_none()
+                                    && a.dynamic_mana_cost.is_none()
+                                    && a.variable_mana_cost_counter.is_none()
+                            })
+                            && ability.additional_costs.is_empty()
+                            && ability.target_count_cost_increase.is_none();
+                        if !skip_free_recheck
+                            && !engine.subject_cost_is_free(actor, spec.subject, &choices)
+                        {
                             return false;
                         }
                         if edges.len() >= limit {
@@ -1839,33 +1906,6 @@ fn append_direct_activated_abilities(
                             work_used: 0,
                         });
                     } else {
-                        let Some(mana_pool) = (match mana_pool_cache {
-                            Some(pool) => Some(pool.as_slice()),
-                            None => collect_direct_simple_mana_pool(
-                                engine,
-                                actor,
-                                group_basics,
-                                handles,
-                            )
-                            .map(|pool| mana_pool_cache.insert(pool).as_slice()),
-                        }) else {
-                            return false;
-                        };
-                        let Some(cost_ctx) = engine.simple_activation_payment_cost_context(
-                            actor,
-                            spec.subject,
-                            &choices,
-                        ) else {
-                            return false;
-                        };
-                        let initial = cost_ctx.remaining(&[]);
-                        if initial.is_empty()
-                            || !mana_pool
-                                .iter()
-                                .any(|c| pays_something_req(c.unit.kind, &initial))
-                        {
-                            continue;
-                        }
                         let base_steps = [
                             act_step.clone(),
                             SimulationAction {
@@ -1873,18 +1913,22 @@ fn append_direct_activated_abilities(
                                 kind: SimulationActionKind::ChooseTarget(sim_target),
                             },
                         ];
-                        walk_simple_mana_deferred_into(
-                            limit,
-                            exhaustive,
+                        if !append_direct_paid_activation(
+                            engine,
                             actor,
-                            &cost_ctx,
-                            mana_pool,
+                            spec.subject,
+                            &choices,
                             &base_steps,
-                            &initial,
-                            AnalysisHandle(0),
+                            limit,
+                            group_basics,
+                            mana_pool_cache,
+                            handles,
                             scratch,
                             edges,
-                        );
+                            exhaustive,
+                        ) {
+                            return false;
+                        }
                     }
                 }
             } else if spec.free {
@@ -1900,43 +1944,79 @@ fn append_direct_activated_abilities(
                     work_used: 0,
                 });
             } else {
-                let Some(mana_pool) = (match mana_pool_cache {
-                    Some(pool) => Some(pool.as_slice()),
-                    None => collect_direct_simple_mana_pool(engine, actor, group_basics, handles)
-                        .map(|pool| mana_pool_cache.insert(pool).as_slice()),
-                }) else {
-                    return false;
-                };
                 let empty = StackChoices::default();
-                let Some(cost_ctx) =
-                    engine.simple_activation_payment_cost_context(actor, spec.subject, &empty)
-                else {
-                    return false;
-                };
-                let initial = cost_ctx.remaining(&[]);
-                if initial.is_empty()
-                    || !mana_pool
-                        .iter()
-                        .any(|c| pays_something_req(c.unit.kind, &initial))
-                {
-                    continue;
-                }
                 let base_steps = [act_step];
-                walk_simple_mana_deferred_into(
-                    limit,
-                    exhaustive,
+                if !append_direct_paid_activation(
+                    engine,
                     actor,
-                    &cost_ctx,
-                    mana_pool,
+                    spec.subject,
+                    &empty,
                     &base_steps,
-                    &initial,
-                    AnalysisHandle(0),
+                    limit,
+                    group_basics,
+                    mana_pool_cache,
+                    handles,
                     scratch,
                     edges,
-                );
+                    exhaustive,
+                ) {
+                    return false;
+                }
             }
         }
     }
+    true
+}
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "walks deferred mana payment edges for one non-free activated ability"
+)]
+fn append_direct_paid_activation(
+    engine: &MagicEngine,
+    actor: PlayerId,
+    subject: crate::game::in_flight::InFlightSubject,
+    choices: &StackChoices,
+    base_steps: &[SimulationAction],
+    limit: usize,
+    group_basics: bool,
+    mana_pool_cache: &mut Option<Vec<SimpleManaCandidate>>,
+    handles: &DirectHandleMapper,
+    scratch: &mut SimpleManaScratch,
+    edges: &mut Vec<SimulationDecisionEdge>,
+    exhaustive: &mut bool,
+) -> bool {
+    let Some(mana_pool) = (match mana_pool_cache {
+        Some(pool) => Some(pool.as_slice()),
+        None => collect_direct_simple_mana_pool(engine, actor, group_basics, handles)
+            .map(|pool| mana_pool_cache.insert(pool).as_slice()),
+    }) else {
+        return false;
+    };
+    let Some(cost_ctx) = engine.simple_activation_payment_cost_context(actor, subject, choices)
+    else {
+        return false;
+    };
+    let initial = cost_ctx.remaining(&[]);
+    if initial.is_empty()
+        || !mana_pool
+            .iter()
+            .any(|c| pays_something_req(c.unit.kind, &initial))
+    {
+        return true;
+    }
+    walk_simple_mana_deferred_into(
+        limit,
+        exhaustive,
+        actor,
+        &cost_ctx,
+        mana_pool,
+        base_steps,
+        &initial,
+        AnalysisHandle(0),
+        scratch,
+        edges,
+    );
     true
 }
 
@@ -1957,12 +2037,12 @@ fn try_enumerate_direct_damage(
         game,
         &engine.characteristic_rules,
     )?;
-    let anthems: SmallVec<[Layer7Anthem; 4]> = engine.state.with_layer7_anthems(
+    let anthems = engine.state.layer7_anthems_slice(
         game,
         engine.pack.catalog(),
         &engine.characteristic_rules,
-        SmallVec::from_slice,
     )?;
+    let anthems_slice = anthems.as_slice();
     let mut edges = Vec::new();
     let mut exhaustive = true;
     for source in sources {
@@ -1972,7 +2052,7 @@ fn try_enumerate_direct_damage(
             break;
         }
         let source_handle = handles.encode(source)?;
-        let (power, _) = direct_creature_pt(engine, source, &anthems, &pt_effects)?;
+        let (power, _) = direct_creature_pt(engine, source, anthems_slice, &pt_effects)?;
         let (obj_recipients, player_recipients) = engine.combat_damage_recipients(combat, source);
         let mut recipients: Vec<(SimulationTarget, i64)> =
             Vec::with_capacity(obj_recipients.len() + player_recipients.len());
@@ -1981,7 +2061,7 @@ fn try_enumerate_direct_damage(
             let ObjectRole::Permanent(perm) = &state.role else {
                 return None;
             };
-            let (_, toughness) = direct_creature_pt(engine, obj, &anthems, &pt_effects)?;
+            let (_, toughness) = direct_creature_pt(engine, obj, anthems_slice, &pt_effects)?;
             let lethal = toughness.saturating_sub(perm.damage.marked.get()).max(0);
             recipients.push((SimulationTarget::Card(handles.encode(obj)?), lethal));
         }

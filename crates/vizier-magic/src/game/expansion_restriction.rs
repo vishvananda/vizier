@@ -9,12 +9,21 @@ impl MagicEngine {
         &self,
         definition: CardDefId,
     ) -> Result<bool, EngineFault> {
+        if !crate::state::verifying_memos()
+            && (!self.pack.prohibits_expansions()
+                || self.rules_query().has_static_free_battlefield())
+        {
+            return Ok(true);
+        }
         let prohibited = self.prohibited_original_expansions()?;
         self.original_expansion_action_allowed_with(definition, &prohibited)
     }
 
     pub(super) fn prohibited_original_expansions(&self) -> Result<Vec<ExpansionCode>, EngineFault> {
-        if !self.pack.prohibits_expansions() {
+        if !self.pack.prohibits_expansions()
+            || (!crate::state::verifying_memos()
+                && self.rules_query().has_static_free_battlefield())
+        {
             return Ok(Vec::new());
         }
         let mut prohibited = self

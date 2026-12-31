@@ -384,28 +384,45 @@ impl DecisionPosition {
     /// of them. A later call with a larger bound enumerates again only if
     /// the first stopped short.
     fn edges(&self, limit: usize) -> Result<Arc<SimulationDecisions>, SimulationError> {
+        self.edges_with_hit(limit).map(|(edges, _)| edges)
+    }
+
+    fn edges_with_hit(
+        &self,
+        limit: usize,
+    ) -> Result<(Arc<SimulationDecisions>, bool), SimulationError> {
         let bound = limit.saturating_add(1).min(MAX_SIMULATION_ACTIONS);
         let mut cached = self.node.edges.lock().expect("edge cache");
         if let Some((enumerated, result)) = cached.as_ref()
             && (*enumerated >= bound || result.as_ref().is_ok_and(|decisions| decisions.exhaustive))
         {
-            return result.clone();
+            return result.clone().map(|edges| (edges, true));
         }
-        // When a pure-deferred combat declaration node widens repeatedly under
-        // MCTS, enumerate a modest geometric batch so subsequent widenings hit
-        // the cache without changing the strict prefix order.
-        let fetch_bound = if cached.as_ref().is_some_and(|(_, prev)| {
-            prev.as_ref()
-                .is_ok_and(|d| d.edges.iter().all(|e| e.position.is_none()))
-        }) && self.position().is_combat_declaration_window()
-        {
-            bound.saturating_mul(2).max(24).min(MAX_SIMULATION_ACTIONS)
+        // When a pure-deferred combat declaration node is enumerated under
+        // single-search MCTS, enumerate a modest batch upfront (and grow
+        // geometrically on any further widening) so widening hits the cache
+        // without re-scanning the battlefield.
+        let fetch_bound = if self.position().is_combat_declaration_window() {
+            if cached.as_ref().is_some_and(|(_, prev)| {
+                prev.as_ref()
+                    .is_ok_and(|d| d.edges.iter().all(|e| e.position.is_none()))
+            }) {
+                bound.saturating_mul(2).max(24).min(MAX_SIMULATION_ACTIONS)
+            } else if cached.is_none()
+                && self.node.key.get().is_none()
+                && !self.node.memo_shared
+                && self.position().uses_direct_handles()
+            {
+                bound.max(16).min(MAX_SIMULATION_ACTIONS)
+            } else {
+                bound
+            }
         } else {
             bound
         };
         let result = self.enumerate(fetch_bound);
         *cached = Some((fetch_bound, result.clone()));
-        result
+        result.map(|edges| (edges, false))
     }
 
     /// The decisions that announce nothing, under `limit` as
@@ -550,7 +567,7 @@ impl DecisionPosition {
                 // Ties go to the edge that leaves less on the stack:
                 // resolving what is pending before adding to it.
                 decisions.edges.sort_by_cached_key(|edge| {
-                    let Some(reached) = &edge.position else {
+                    let Some(reached) = edge.position.as_deref() else {
                         let (delta_progress, delta_stack) =
                             deferred_quick_order_delta(&edge.decision);
                         return (
@@ -679,7 +696,7 @@ impl DecisionPosition {
                 self.node.taken.lock().expect("taken edges").insert(index);
                 #[cfg(not(feature = "runtime-profiling"))]
                 let _ = index;
-                Some((edge.position.clone()?, edge.work_used))
+                Some((edge.position.as_deref()?.clone(), edge.work_used))
             })
         };
         if enumerated.is_some() {
@@ -977,9 +994,9 @@ impl SearchPosition for DecisionPosition {
         evaluator: &E,
         perspective: PlayerId,
     ) -> SearchScore {
-        let Some(tag) = evaluator
-            .memo_tag()
-            .filter(|_| self.node.memo_shared || self.node.key.get().is_some())
+        let Some(tag) = (self.node.memo_shared || self.node.key.get().is_some())
+            .then(|| evaluator.memo_tag())
+            .flatten()
         else {
             return super::evaluation::evaluate_hypothetical(
                 self.position(),
@@ -1080,6 +1097,42 @@ impl SearchPosition for DecisionPosition {
 
     fn legal_actions(&self, limit: usize) -> Result<SearchActions<Self::Action>, Self::Error> {
         self.actions(limit, false)
+    }
+
+    fn legal_actions_after(
+        &self,
+        already: usize,
+        limit: usize,
+    ) -> Result<Option<(usize, SearchActions<Self::Action>)>, Self::Error> {
+        if already == 0 || self.built().is_none() || self.node.key.get().is_some() {
+            return Ok(None);
+        }
+        let position = self.position();
+        if !position.assumed_loop_steps(position.actor()).is_empty() {
+            return Ok(None);
+        }
+        let (edges, cache_hit) = self.edges_with_hit(limit)?;
+        if !cache_hit
+            && !(position.is_combat_declaration_window()
+                && edges.edges.iter().all(|edge| edge.position.is_none()))
+        {
+            return Ok(None);
+        }
+        let total = edges.edges.len().min(limit);
+        let within = edges.edges.len() <= limit;
+        let skip = already.min(total);
+        let mut actions = Vec::with_capacity(total - skip);
+        for edge in &edges.edges[skip..total] {
+            actions.push(edge.decision.clone());
+        }
+        Ok(Some((
+            total,
+            SearchActions {
+                actions,
+                complete: edges.complete && edges.exhaustive && within,
+                enumeration_complete: edges.exhaustive && within,
+            },
+        )))
     }
 
     fn quiescent_actions(&self, limit: usize) -> Result<SearchActions<Self::Action>, Self::Error> {

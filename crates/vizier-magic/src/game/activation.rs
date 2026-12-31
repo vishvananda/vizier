@@ -55,7 +55,11 @@ impl MagicEngine {
         &self,
         source: vizier_core::ObjectId,
     ) -> Option<Vec<(u32, &vizier_content_magic::AbilityDefinition)>> {
-        if let Some(emblem) = self.emblem_source(source) {
+        let state = self.state.active_object(source)?;
+        if matches!(state.role, ObjectRole::Emblem { .. })
+            && let Some(emblem) =
+                crate::state::emblem::retained_metadata(self.pack.catalog(), state)
+        {
             return self.emblem_activated_abilities(&emblem, source);
         }
         let zone = match self.source_ability_zone(source)? {

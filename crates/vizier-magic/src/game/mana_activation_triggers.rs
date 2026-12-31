@@ -295,7 +295,14 @@ pub(super) fn additional_mana_units(
     let player = query
         .mana_source_player(activation.source)
         .ok_or(EngineFault::ManaAbilityPlayer)?;
-    if !crate::state::verifying_memos() && query.has_observer_free_battlefield() {
+    if !crate::state::verifying_memos()
+        && query.battlefield_trigger_mask().is_some_and(|mask| {
+            mask & (crate::state::battlefield_trigger_bits::SPELL_OR_ABILITY
+                | crate::state::battlefield_trigger_bits::PERMANENT_TAP
+                | crate::state::battlefield_trigger_bits::OTHER)
+                == 0
+        })
+    {
         return Ok(Vec::new());
     }
     let mut units = Vec::new();
@@ -357,7 +364,14 @@ pub(super) fn optional_selections(
     let player = query
         .mana_source_player(activation.source)
         .ok_or(EngineFault::ManaAbilityPlayer)?;
-    if !crate::state::verifying_memos() && query.has_observer_free_battlefield() {
+    if !crate::state::verifying_memos()
+        && query.battlefield_trigger_mask().is_some_and(|mask| {
+            mask & (crate::state::battlefield_trigger_bits::SPELL_OR_ABILITY
+                | crate::state::battlefield_trigger_bits::PERMANENT_TAP
+                | crate::state::battlefield_trigger_bits::OTHER)
+                == 0
+        })
+    {
         return Ok(Vec::new());
     }
     let mut offers = Vec::new();

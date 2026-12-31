@@ -302,6 +302,7 @@ impl<'a> RulesQuery<'a> {
         }
     }
 
+    #[inline]
     pub(in crate::game) fn for_engine_flow(
         engine: &'a MagicEngine,
         address: FlowAddress,
@@ -309,6 +310,7 @@ impl<'a> RulesQuery<'a> {
         engine.query_environment().for_flow(&engine.state, address)
     }
 
+    #[inline]
     pub(in crate::game) fn new(
         state: &'a MagicState,
         pack: &'a CardPack,
@@ -828,6 +830,7 @@ impl<'a> RulesQuery<'a> {
         })
     }
 
+    #[inline]
     pub(in crate::game) fn active_game(&self) -> &'a GameInstanceState {
         self.context.instance()
     }
@@ -852,14 +855,17 @@ impl<'a> RulesQuery<'a> {
             .collect()
     }
 
+    #[inline]
     pub(in crate::game) fn active_flow(&self) -> &'a GameFlowState {
         self.context.flow()
     }
 
+    #[inline]
     pub(in crate::game) fn active_flow_id(&self) -> crate::state::FlowId {
         self.address().flow
     }
 
+    #[inline]
     pub(in crate::game) fn player(&self, player: PlayerId) -> Option<&'a PlayerState> {
         self.active_game().players.get(&player)
     }
@@ -936,6 +942,7 @@ impl<'a> RulesQuery<'a> {
             .filter(move |player| self.player_is_playing(*player))
     }
 
+    #[inline]
     pub(in crate::game) fn location(
         &self,
         kind: ZoneKind,
@@ -945,6 +952,7 @@ impl<'a> RulesQuery<'a> {
             .expect("required region invariant")
     }
 
+    #[inline]
     pub(in crate::game) fn optional_location(
         &self,
         kind: ZoneKind,
@@ -953,6 +961,7 @@ impl<'a> RulesQuery<'a> {
         self.context.location(kind, player)
     }
 
+    #[inline]
     pub(in crate::game) fn objects_in(&self, location: ObjectLocation) -> &'a [ObjectId] {
         self.context
             .objects_in(location)
@@ -971,10 +980,11 @@ impl<'a> RulesQuery<'a> {
         })
     }
 
+    #[inline]
     pub(in crate::game) fn controller(&self, object: ObjectId) -> Option<PlayerId> {
         match &self.object(object)?.role {
             ObjectRole::Permanent(permanent)
-                if !crate::state::verifying_memos() && self.has_observer_free_battlefield() =>
+                if !crate::state::verifying_memos() && self.has_static_free_battlefield() =>
             {
                 Some(permanent.base_controller)
             }

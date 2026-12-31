@@ -46,7 +46,7 @@ pub(in crate::game) struct BlockOracle<'a> {
 impl<'a> BlockOracle<'a> {
     pub(in crate::game) fn new(engine: &'a MagicEngine) -> Self {
         Self {
-            observer_free: engine.rules_query().has_observer_free_battlefield(),
+            observer_free: engine.rules_query().has_vanilla_combat_battlefield(),
             engine,
             unblockable: RefCell::default(),
             keywords: RefCell::default(),

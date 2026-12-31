@@ -1244,25 +1244,67 @@ fn apply_player_mutation(
             player,
             before,
             after,
-        } => mutate_player(state, *game, *player, |value| {
-            replace_checked(&mut value.mana, before, after)
-        }),
+        } => {
+            if before == after {
+                let current = state
+                    .instances
+                    .get(*game)
+                    .and_then(|instance| instance.players.get(player))
+                    .ok_or(EventApplyError::UnknownPlayer)?;
+                return if current.mana == *before {
+                    Ok(())
+                } else {
+                    Err(EventApplyError::Precondition)
+                };
+            }
+            mutate_player(state, *game, *player, |value| {
+                replace_checked(&mut value.mana, before, after)
+            })
+        }
         MagicEventKind::LifeChanged {
             game,
             player,
             before,
             after,
-        } => mutate_player(state, *game, *player, |value| {
-            replace_copy_checked(&mut value.life, *before, *after)
-        }),
+        } => {
+            if before == after {
+                let current = state
+                    .instances
+                    .get(*game)
+                    .and_then(|instance| instance.players.get(player))
+                    .ok_or(EventApplyError::UnknownPlayer)?;
+                return if current.life == *before {
+                    Ok(())
+                } else {
+                    Err(EventApplyError::Precondition)
+                };
+            }
+            mutate_player(state, *game, *player, |value| {
+                replace_copy_checked(&mut value.life, *before, *after)
+            })
+        }
         MagicEventKind::TurnUsageChanged {
             game,
             player,
             before,
             after,
-        } => mutate_player(state, *game, *player, |value| {
-            replace_checked(&mut value.turn_usage, before, after)
-        }),
+        } => {
+            if before == after {
+                let current = state
+                    .instances
+                    .get(*game)
+                    .and_then(|instance| instance.players.get(player))
+                    .ok_or(EventApplyError::UnknownPlayer)?;
+                return if current.turn_usage == *before {
+                    Ok(())
+                } else {
+                    Err(EventApplyError::Precondition)
+                };
+            }
+            mutate_player(state, *game, *player, |value| {
+                replace_checked(&mut value.turn_usage, before, after)
+            })
+        }
         MagicEventKind::FailedDrawAttemptsChanged {
             game,
             player,
@@ -1298,17 +1340,23 @@ fn apply_object_designations(
     before: &super::SharedDesignationSet,
     after: &super::SharedDesignationSet,
 ) -> Result<(), EventApplyError> {
-    let is_combat_block_history = |d: &super::DesignationState| {
-        d.kind == super::BLOCKED_SINCE_UPKEEP_DESIGNATION
-            || d.kind == super::BLOCKED_THIS_TURN_DESIGNATION
+    let is_combat_history = |d: &super::DesignationState| {
+        matches!(
+            d.kind,
+            super::COULD_ATTACK
+                | super::DECLARED_DEFENDER
+                | super::ATTACKED_PLAYER
+                | super::BLOCKED_SINCE_UPKEEP_DESIGNATION
+                | super::BLOCKED_THIS_TURN_DESIGNATION
+        )
     };
-    let only_combat_block_diff = (after.len() >= before.len()
+    let only_combat_history_diff = (after.len() >= before.len()
         && after[..before.len()] == before[..]
-        && after[before.len()..].iter().all(is_combat_block_history))
+        && after[before.len()..].iter().all(is_combat_history))
         || (before.len() >= after.len()
             && before[..after.len()] == after[..]
-            && before[after.len()..].iter().all(is_combat_block_history));
-    let designations = if only_combat_block_diff {
+            && before[after.len()..].iter().all(is_combat_history));
+    let designations = if only_combat_history_diff {
         &mut state
             .objects_mut()
             .get_mut_markers_only(object)

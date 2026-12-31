@@ -311,7 +311,7 @@ impl RulesQuery<'_> {
             && self
                 .object(target)
                 .is_some_and(|object| matches!(object.role, ObjectRole::Permanent(_)))
-            && self.has_observer_free_battlefield()
+            && self.has_static_free_battlefield()
         {
             // A plain permanent has no protection, shroud, hexproof or
             // targeting restriction, and no external source can grant one.

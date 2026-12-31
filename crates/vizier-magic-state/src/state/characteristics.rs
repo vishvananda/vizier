@@ -514,19 +514,24 @@ fn derive_fresh_kept(
         .controller
         .or_else(|| crate::state::variant_deck::face_up_controller(state, catalog, object_id));
     defined_choices::apply(state, object_id, catalog, rules, &mut current)?;
-    if !memo::verifying()
-        && (unmodified::applies(query, object, &current)?
-            || unmodified::try_apply_layer7_anthems(
-                query,
-                object,
-                include_turn_effects,
-                &mut current,
-            )?)
-    {
-        #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
-        super::profile::record_unmodified_characteristic_derivation();
-        power_toughness::finish(catalog, &mut current);
-        return Ok(current);
+    if !memo::verifying() {
+        if unmodified::applies(query, object, &current)? {
+            #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
+            super::profile::record_unmodified_characteristic_derivation();
+            power_toughness::finish(catalog, &mut current);
+            return Ok(current);
+        }
+        let base = Some((current.power, current.toughness));
+        if unmodified::try_apply_layer7_anthems(
+            query,
+            object,
+            include_turn_effects,
+            &mut current,
+        )? {
+            power_toughness::finish(catalog, &mut current);
+            power_toughness::record_base(&mut current, base);
+            return Ok(current);
+        }
     }
     derive_modified_layers(query, object, object_id, include_turn_effects, current)
 }

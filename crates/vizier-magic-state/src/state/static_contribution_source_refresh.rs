@@ -98,7 +98,7 @@ impl MagicState {
                     index_mut.remove_non_empty(object);
                 }
                 if store.get(&self.object_directory, object).is_some() {
-                    index_mut.refresh_object(self, catalog, rules, object)?;
+                    index_mut.refresh_object(self, game, catalog, rules, object)?;
                 }
                 #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
                 {
@@ -106,7 +106,7 @@ impl MagicState {
                 }
             }
             index_mut.mutation = store.static_mutation();
-            index_mut.recompute_summaries(self, catalog);
+            index_mut.recompute_summaries(self, catalog, rules);
             #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
             super::super::profile::record_static_contribution_source_refresh(visited);
             index
@@ -133,6 +133,9 @@ impl MagicState {
             sba_safe: updated.is_sba_safe(),
             vanilla_combat: updated.is_vanilla_combat(),
             no_activated_permanents: updated.is_no_activated_permanents(),
+            layer7_anthems_empty: updated.is_layer7_anthems_empty(),
+            no_non_battlefield_triggers: updated.is_no_non_battlefield_triggers(),
+            simple_zone_change_triggers_only: updated.simple_zone_change_triggers_only,
             trigger_mask: updated.trigger_mask,
         }));
         *cache = Some(updated);
@@ -166,6 +169,7 @@ impl StaticContributionSourceIndex {
             && self.sba_unsafe_sources.is_empty()
             && self.keyworded_permanents.is_empty()
             && self.activated_permanents.is_empty()
+            && self.non_battlefield_trigger_objects.is_empty()
             && self.zone_supplier_cards.is_empty()
             && self.static_granters.is_empty()
             && self.zone_reaching.is_empty()
@@ -186,6 +190,7 @@ impl StaticContributionSourceIndex {
         targets::remove_id(&mut self.sba_unsafe_sources, object);
         targets::remove_id(&mut self.keyworded_permanents, object);
         targets::remove_id(&mut self.activated_permanents, object);
+        targets::remove_id(&mut self.non_battlefield_trigger_objects, object);
         targets::remove_id(&mut self.zone_supplier_cards, object);
         targets::remove_id(&mut self.static_granters, object);
         targets::remove_id(&mut self.ability_removal_sources, object);
@@ -196,6 +201,7 @@ impl StaticContributionSourceIndex {
     fn refresh_object(
         &mut self,
         state: &MagicState,
+        game: GameInstanceId,
         catalog: &DefinitionCatalog,
         rules: &CharacteristicRules,
         object: ObjectId,
@@ -230,6 +236,9 @@ impl StaticContributionSourceIndex {
         }
         if super::anthems::permanent_has_activated_ability(state, catalog, object) {
             targets::insert_id(&mut self.activated_permanents, object);
+        }
+        if super::anthems::object_has_non_battlefield_trigger(state, game, catalog, object) {
+            targets::insert_id(&mut self.non_battlefield_trigger_objects, object);
         }
         if targets::supplies_from_a_zone(state, catalog, object) {
             targets::insert_id(&mut self.zone_supplier_cards, object);

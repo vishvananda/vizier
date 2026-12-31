@@ -183,7 +183,7 @@ fn add_virtual(state: &mut EditableState, player: PlayerId, location: ObjectLoca
             role: ObjectRole::ZoneCard,
             keyword_counter_stamps: None,
             counters: BTreeMap::new(),
-            designations: Vec::new(),
+            designations: Vec::new().into(),
             provenance: ObjectProvenance {
                 created_by: EventSeq(0),
                 prior_object: None,
@@ -384,8 +384,10 @@ fn temporary_absence_snapshot_and_reference_round_trip() {
         "initial absence need not invent pre-game information"
     );
     let mut malformed = state.clone();
-    malformed.objects_mut().get_mut(id).unwrap().designations[0].value =
-        TypedValue::Integer(0_i64.into());
+    let malformed_object = malformed.objects_mut().get_mut(id).unwrap();
+    let mut malformed_designations = malformed_object.designations.to_vec();
+    malformed_designations[0].value = TypedValue::Integer(0_i64.into());
+    malformed_object.designations = crate::state::SharedDesignationSet::from_vec(malformed_designations);
     assert_wire_invalid(&malformed);
     let object = state.objects_mut().get_mut(id).unwrap();
     object.designations.clear();
@@ -508,7 +510,7 @@ fn state_with_complete_combat() -> EditableState {
         .expect("flow");
     flow.turn.phase = crate::state::PhaseKind::Combat;
     flow.turn.step = Some(crate::state::StepKind::FirstStrikeCombatDamage);
-    flow.combat = Some(combat);
+    flow.combat = Some(combat.into());
     state
 }
 
@@ -816,7 +818,7 @@ fn blocker_history_codec_rejects_noncanonical_and_missing_participation() {
         .as_ref()
         .unwrap();
     let encoded = super::encode_combat(combat);
-    assert_eq!(super::decode_combat(encoded.clone()).unwrap(), *combat);
+    assert_eq!(super::decode_combat(encoded.clone()).unwrap(), **combat);
     let references = encoded.attackers[0].blockers_seen.clone();
     assert_eq!(references.len(), 2);
     for invalid in [
@@ -886,7 +888,7 @@ fn knowledge_grants_preserve_scope_provenance_and_lifetime() {
                 slot: 0,
             },
             current_object: Some(object),
-            designations: Vec::new(),
+            designations: Vec::new().into(),
         })
         .expect("component");
     let Representation::CardLike(card) = &mut state

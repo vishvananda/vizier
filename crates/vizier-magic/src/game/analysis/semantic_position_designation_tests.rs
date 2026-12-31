@@ -123,8 +123,8 @@ fn reconstruct_with_source(
     setup
         .stage(vec![MagicEventKind::ObjectDesignationsChanged {
             object,
-            before: vec![],
-            after: vec![local],
+            before: vec![].into(),
+            after: vec![local].into(),
         }])
         .unwrap();
     setup.finish().unwrap()
@@ -257,13 +257,16 @@ fn semantic_designations_ignore_private_occurrence_ids_and_reject_bad_records() 
     for case in 0..5 {
         let mut bad = (**engine).clone();
         std::sync::Arc::make_mut(&mut bad.state.last_known).edit(id, |snapshot| {
-            let record = &mut snapshot.object.designations[0];
+            let record = snapshot.object.designations[0].clone();
             match case {
-                0 => record.kind = crate::state::DesignationKindId(u32::MAX),
-                1 => record.value = TypedValue::Bool(true),
-                2 => record.duration = Duration::UntilEvent(vizier_core::EventSeq(9000)),
-                3 => snapshot.object.designations = vec![record.clone(); 2],
-                _ => snapshot.object.designations = vec![record.clone(); 1025],
+                0 => snapshot.object.designations[0].kind = crate::state::DesignationKindId(u32::MAX),
+                1 => snapshot.object.designations[0].value = TypedValue::Bool(true),
+                2 => {
+                    snapshot.object.designations[0].duration =
+                        Duration::UntilEvent(vizier_core::EventSeq(9000))
+                }
+                3 => snapshot.object.designations = vec![record; 2].into(),
+                _ => snapshot.object.designations = vec![record; 1025].into(),
             }
         });
         let result = bad.semantic_reference_graph(PlayerId(1));

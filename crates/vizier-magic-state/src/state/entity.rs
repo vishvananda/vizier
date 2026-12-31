@@ -123,6 +123,16 @@ impl Clone for SharedDesignationSet {
     }
 }
 
+impl std::ops::DerefMut for SharedDesignationSet {
+    #[inline]
+    fn deref_mut(&mut self) -> &mut [DesignationState] {
+        match &mut self.0 {
+            None => &mut [],
+            Some(arc) => Arc::make_mut(arc).as_mut_slice(),
+        }
+    }
+}
+
 impl PartialEq for SharedDesignationSet {
     #[inline]
     fn eq(&self, other: &Self) -> bool {

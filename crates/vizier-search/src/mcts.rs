@@ -114,6 +114,9 @@ struct Node<'a, P: SearchPosition> {
     fixed: Option<f64>,
     visits: u32,
     value: f64,
+    lru_prev: Option<usize>,
+    lru_next: Option<usize>,
+    lru_in: bool,
 }
 
 struct Tree<'a, P: SearchPosition, E> {
@@ -123,10 +126,12 @@ struct Tree<'a, P: SearchPosition, E> {
     perspective: PlayerId,
     limits: SearchLimits,
     expansions: u64,
-    /// Nodes holding a reached position, least recently used first. A
-    /// tree's positions are whole games, and holding all of them took
-    /// gigabytes on a late board; a dropped one is rebuilt from its parent.
-    cache: std::collections::VecDeque<usize>,
+    /// Intrusive O(1) doubly-linked LRU list of nodes holding a reached
+    /// position, least recently used at `lru_head` and most recent at
+    /// `lru_tail`.
+    lru_head: Option<usize>,
+    lru_tail: Option<usize>,
+    lru_len: usize,
     capacity: usize,
     /// Playouts run, each counted against the budget too: one that reaches
     /// a terminal or a cycle grows nothing, and a winning line would
@@ -158,13 +163,18 @@ impl<'a, P: SearchPosition, E: SearchEvaluator<P::Observation>> Tree<'a, P, E> {
                 fixed: None,
                 visits: 0,
                 value: 0.0,
+                lru_prev: None,
+                lru_next: None,
+                lru_in: false,
             }],
             runner: Runner::new(evaluator, perspective, runner_limits),
             evaluator,
             perspective,
             limits,
             expansions: 0,
-            cache: std::collections::VecDeque::new(),
+            lru_head: None,
+            lru_tail: None,
+            lru_len: 0,
             capacity: cache_capacity(),
             playouts: 0,
             playout_entered: Vec::with_capacity(32),
@@ -173,18 +183,70 @@ impl<'a, P: SearchPosition, E: SearchEvaluator<P::Observation>> Tree<'a, P, E> {
         }
     }
 
+    #[inline]
+    fn lru_push_back(&mut self, index: usize) {
+        let prev = self.lru_tail;
+        self.nodes[index].lru_prev = prev;
+        self.nodes[index].lru_next = None;
+        self.nodes[index].lru_in = true;
+        if let Some(tail) = prev {
+            self.nodes[tail].lru_next = Some(index);
+        } else {
+            self.lru_head = Some(index);
+        }
+        self.lru_tail = Some(index);
+        self.lru_len += 1;
+    }
+
+    #[inline]
+    fn lru_touch(&mut self, index: usize) {
+        if !self.nodes[index].lru_in || self.lru_tail == Some(index) {
+            return;
+        }
+        let prev = self.nodes[index].lru_prev;
+        let next = self.nodes[index].lru_next;
+        if let Some(p) = prev {
+            self.nodes[p].lru_next = next;
+        } else {
+            self.lru_head = next;
+        }
+        if let Some(n) = next {
+            self.nodes[n].lru_prev = prev;
+        }
+        let tail = self.lru_tail;
+        self.nodes[index].lru_prev = tail;
+        self.nodes[index].lru_next = None;
+        if let Some(t) = tail {
+            self.nodes[t].lru_next = Some(index);
+        } else {
+            self.lru_head = Some(index);
+        }
+        self.lru_tail = Some(index);
+    }
+
+    #[inline]
+    fn lru_pop_front(&mut self) -> Option<usize> {
+        let head = self.lru_head?;
+        let next = self.nodes[head].lru_next;
+        self.lru_head = next;
+        if let Some(n) = next {
+            self.nodes[n].lru_prev = None;
+        } else {
+            self.lru_tail = None;
+        }
+        self.nodes[head].lru_prev = None;
+        self.nodes[head].lru_next = None;
+        self.nodes[head].lru_in = false;
+        self.lru_len -= 1;
+        Some(head)
+    }
+
     /// Makes sure the node at `index` holds its position, rebuilding it
     /// from its parent's by its action. A rebuild spends a node. False when
     /// the action no longer replays.
     fn hold(&mut self, index: usize) -> Result<bool, SearchError<P::Error>> {
         if self.nodes[index].position.is_some() {
-            if self.cache.len() >= self.capacity
-                && self.cache.back() != Some(&index)
-                && let Some(slot) = self.cache.iter().position(|held| *held == index)
-            {
-                self.cache.remove(slot);
-                self.cache.push_back(index);
-            }
+            self.lru_touch(index);
             return Ok(true);
         }
         let Some((parent, chosen)) = self.nodes[index].parent else {
@@ -210,9 +272,13 @@ impl<'a, P: SearchPosition, E: SearchEvaluator<P::Observation>> Tree<'a, P, E> {
     /// position past the cache's capacity.
     fn keep(&mut self, index: usize, position: P) {
         self.nodes[index].position = Some(Held::Reached(position));
-        self.cache.push_back(index);
-        while self.cache.len() > self.capacity {
-            if let Some(dropped) = self.cache.pop_front() {
+        if self.nodes[index].lru_in {
+            self.lru_touch(index);
+        } else {
+            self.lru_push_back(index);
+        }
+        while self.lru_len > self.capacity {
+            if let Some(dropped) = self.lru_pop_front() {
                 self.nodes[dropped].position = None;
             }
         }
@@ -236,6 +302,59 @@ impl<'a, P: SearchPosition, E: SearchEvaluator<P::Observation>> Tree<'a, P, E> {
         only: Option<&[P::Action]>,
     ) -> Result<(), SearchError<P::Error>> {
         let width = widening(self.nodes[index].visits).min(self.limits.actions_per_node);
+        let existing_len = self.nodes[index].children.len();
+        if only.is_none()
+            && existing_len > 0
+            && let Some((total_count, tail)) = position_of(&self.nodes, index)
+                .legal_actions_after(existing_len, width)
+                .map_err(SearchError::Position)?
+        {
+            let count = total_count.min(width);
+            self.nodes[index].complete = tail.enumeration_complete && total_count <= width;
+            self.nodes[index].width = width;
+            let total = (0..count)
+                .map(|rank| {
+                    1.0 / f64::from(u32::try_from(rank).unwrap_or(u32::MAX))
+                        .add(1.0)
+                        .sqrt()
+                })
+                .sum::<f64>()
+                .max(f64::MIN_POSITIVE);
+            let node = &mut self.nodes[index];
+            for rank in 0..existing_len.min(count) {
+                let weight = 1.0
+                    / f64::from(u32::try_from(rank).unwrap_or(u32::MAX))
+                        .add(1.0)
+                        .sqrt();
+                node.children[rank].prior = weight / total;
+            }
+            if count > existing_len {
+                node.children.reserve(count - existing_len);
+                for (offset, action) in tail
+                    .actions
+                    .into_iter()
+                    .take(count - existing_len)
+                    .enumerate()
+                {
+                    let rank = existing_len + offset;
+                    let weight = 1.0
+                        / f64::from(u32::try_from(rank).unwrap_or(u32::MAX))
+                            .add(1.0)
+                            .sqrt();
+                    let prior = weight / total;
+                    node.children.push(Child {
+                        action,
+                        prior,
+                        visits: 0,
+                        value: 0.0,
+                        node: None,
+                        dead: false,
+                    });
+                }
+            }
+            node.expanded = true;
+            return Ok(());
+        }
         let actions: Vec<P::Action> = if let Some(only) = only {
             self.nodes[index].complete = true;
             only.to_vec()
@@ -258,7 +377,6 @@ impl<'a, P: SearchPosition, E: SearchEvaluator<P::Observation>> Tree<'a, P, E> {
             .sum::<f64>()
             .max(f64::MIN_POSITIVE);
         let node = &mut self.nodes[index];
-        let existing_len = node.children.len();
         if count > existing_len {
             node.children.reserve(count - existing_len);
         }
@@ -434,6 +552,9 @@ impl<'a, P: SearchPosition, E: SearchEvaluator<P::Observation>> Tree<'a, P, E> {
                 fixed: terminal.then_some(value),
                 visits: 0,
                 value: 0.0,
+                lru_prev: None,
+                lru_next: None,
+                lru_in: false,
             });
             let created = self.nodes.len() - 1;
             self.keep(created, child);

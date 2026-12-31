@@ -1047,7 +1047,7 @@ impl MagicEngine {
     fn static_cost_source_candidates_uncached(&self) -> Vec<ObjectId> {
         if !self.pack.has_static_cost_modifiers()
             || (!crate::state::verifying_memos()
-                && self.rules_query().has_observer_free_battlefield())
+                && self.rules_query().has_static_free_battlefield())
         {
             return Vec::new();
         }

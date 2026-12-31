@@ -150,8 +150,8 @@ fn assert_primitive_replay(engine: &MagicEngine, baseline: &MagicState) {
             recipient.commit(&replay, &histories[&game]);
         }
         assert_eq!(
-            *histories[&game].facts,
-            *replay
+            histories[&game].facts,
+            replay
                 .instances
                 .get(game)
                 .expect("game")

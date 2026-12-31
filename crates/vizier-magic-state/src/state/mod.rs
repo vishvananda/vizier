@@ -331,7 +331,7 @@ pub use static_contribution_source_index::{
     PrintedSourceCache, StaticContributionSourceIndex, base_static_contribution_scopes,
 };
 pub use static_contribution_source_index::{
-    Layer7Anthem, Layer7PtEffect, StaticContributionSourceIndexCache,
+    Layer7Anthem, Layer7AnthemSlice, Layer7PtEffect, StaticContributionSourceIndexCache,
     StaticContributionSourceScope, battlefield_trigger_bits,
     is_nonnegative_pure_layer7_pt_effect, summarize_pure_layer7_pt_effects,
 };

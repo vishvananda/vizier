@@ -375,6 +375,20 @@ impl MagicEngine {
         player: PlayerId,
         activation: super::AbilityActivation,
     ) -> Option<SimpleActivatedAbility> {
+        let ability = self.effective_activated_ability_definition(
+            activation.source,
+            activation.ability_ordinal,
+        )?;
+        self.prepare_simple_activated_ability_with_def(player, activation, ability, false)
+    }
+
+    pub(in crate::game) fn prepare_simple_activated_ability_with_def(
+        &self,
+        player: PlayerId,
+        activation: super::AbilityActivation,
+        ability: &vizier_content_magic::AbilityDefinition,
+        already_checked_can_pay: bool,
+    ) -> Option<SimpleActivatedAbility> {
         if self.in_flight.is_some()
             || self.decision_authority(player) != Some(player)
             || self.priority_holder() != Some(player)
@@ -388,10 +402,6 @@ impl MagicEngine {
         if card.face.face_down.is_some() {
             return None;
         }
-        let ability = self.effective_activated_ability_definition(
-            activation.source,
-            activation.ability_ordinal,
-        )?;
         let activation_def = ability.activation.as_ref()?;
         if activation_def.is_mana_ability {
             return None;
@@ -406,7 +416,8 @@ impl MagicEngine {
         {
             return None;
         }
-        if !self.activation_source_can_pay(player, activation, ability) {
+        if !already_checked_can_pay && !self.activation_source_can_pay(player, activation, ability)
+        {
             return None;
         }
         let subject = super::in_flight::InFlightSubject::ActivatedAbility(activation);
@@ -469,7 +480,14 @@ impl MagicEngine {
             }
             _ => return None,
         };
-        let free = self.subject_cost_is_free(player, subject, &empty);
+        let fast_free = !crate::state::verifying_memos()
+            && self.rules_query().has_static_free_battlefield()
+            && activation_def.mana_cost.is_none()
+            && activation_def.dynamic_mana_cost.is_none()
+            && activation_def.variable_mana_cost_counter.is_none()
+            && ability.additional_costs.is_empty()
+            && ability.target_count_cost_increase.is_none();
+        let free = fast_free || self.subject_cost_is_free(player, subject, &empty);
         if free {
             return Some(SimpleActivatedAbility {
                 subject,

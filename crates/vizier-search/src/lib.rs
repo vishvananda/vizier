@@ -245,6 +245,22 @@ pub trait SearchPosition: Sized {
     /// Reports a rules/coverage failure, rather than inventing a pass action.
     fn legal_actions(&self, limit: usize) -> Result<SearchActions<Self::Action>, Self::Error>;
 
+    /// Prefix-preserving tail of [`Self::legal_actions`] when the caller
+    /// already retains the first `already` actions from an earlier call on
+    /// this position and only needs `(total_count, actions[already..])`.
+    /// Returns `Ok(None)` when the position cannot guarantee strict prefix
+    /// stability or does not implement fast tail slicing.
+    ///
+    /// # Errors
+    /// As [`Self::legal_actions`].
+    fn legal_actions_after(
+        &self,
+        _already: usize,
+        _limit: usize,
+    ) -> Result<Option<(usize, SearchActions<Self::Action>)>, Self::Error> {
+        Ok(None)
+    }
+
     /// The actions a horizon completion may take: the continuations of the
     /// exchange in progress, such as passing, blocking and answering what the
     /// rules ask, never a new announcement. Every legal action by default.

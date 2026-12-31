@@ -825,7 +825,7 @@ fn a_later_defending_player_is_offered_no_blocks_before_their_turn() {
         .flows
         .get_mut(address.flow)
         .unwrap();
-    flow.combat = Some(combat);
+    flow.combat = Some(combat.into());
     flow.turn.step = Some(StepKind::DeclareBlockers);
     flow.priority = PriorityState::Unavailable;
     let offered = |player| {
@@ -925,7 +925,7 @@ fn defending_permanent_target_keeps_the_attackers_defender_after_combat_loss() {
         .flows
         .get_mut(address.flow)
         .unwrap()
-        .combat = Some(combat);
+        .combat = Some(combat.into());
     let predicate = vizier_content_magic::TargetPredicate::DefendingPlayerPermanentTypes(vec![
         engine.pack.land_type().unwrap(),
     ]);

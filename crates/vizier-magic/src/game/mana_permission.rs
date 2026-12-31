@@ -37,7 +37,7 @@ impl MagicEngine {
     ) -> super::mana::ManaSpendPermissions {
         if !self.pack.has_static_mana_permissions()
             || (!crate::state::verifying_memos()
-                && self.rules_query().has_observer_free_battlefield())
+                && self.rules_query().has_static_free_battlefield())
         {
             return ManaSpendPermissions::default();
         }

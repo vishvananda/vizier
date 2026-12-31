@@ -134,7 +134,7 @@ fn source_refresh_rebuilds_after_the_write_log_overflows() {
     let original = index(&engine);
     let object = original.sources.all[0];
     copy_without_abilities(&mut engine, object);
-    for _ in 0..9 {
+    for _ in 0..33 {
         let value = engine.state.objects_mut().get_mut(object).unwrap();
         let ObjectRole::Permanent(permanent) = &mut value.role else {
             panic!("permanent")

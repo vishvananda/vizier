@@ -1043,9 +1043,10 @@ fn walk_with<H: StateHasher>(
     hash_participants(hash, &state.participants);
     hash.u32(state.root_game.index());
     hash.note("instances");
-    hash_dense_arena(hash, state.instances.records(), |hash, record| {
+    hash_len(hash, state.instances.records().len());
+    for record in state.instances.records().values() {
         hash_instance_record_with_day_night(hash, record, false);
-    });
+    }
     hash.note("components");
     match labels {
         Some(labels) => {

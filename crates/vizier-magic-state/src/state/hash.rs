@@ -55,9 +55,10 @@ impl CanonicalEncode for MagicState {
         hash_match_header(hash, &self.header);
         hash_participants(hash, &self.participants);
         hash.u32(self.root_game.index());
-        hash_dense_arena(hash, self.instances.records(), |hash, record| {
+        hash_len(hash, self.instances.records().len());
+        for record in self.instances.records().values() {
             hash_instance_record_with_day_night(hash, record, true);
-        });
+        }
         hash_len_and_values(hash, self.components.len(), self.components.values(), hash_component);
         hash_dense_arena(hash, &self.owner_bindings, hash_owner_binding);
         hash_generational_slots(

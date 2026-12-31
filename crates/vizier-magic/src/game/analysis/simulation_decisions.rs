@@ -48,7 +48,7 @@ fn announces(kind: &SimulationActionKind) -> bool {
 /// is a small share of the thousands of declarations enumerated.
 pub struct SimulationDecisionEdge {
     pub decision: SimulationDecision,
-    pub position: Option<HypotheticalPosition>,
+    pub position: Option<Box<HypotheticalPosition>>,
     pub work_used: u32,
 }
 
@@ -65,7 +65,7 @@ impl SimulationDecisionEdge {
         work_budget: u32,
     ) -> Result<Option<(HypotheticalPosition, u32)>, SimulationError> {
         match &self.position {
-            Some(position) => Ok(Some((position.clone(), self.work_used))),
+            Some(position) => Ok(Some(((**position).clone(), self.work_used))),
             None => root.advance_decision(&self.decision, work_budget),
         }
     }
@@ -959,7 +959,7 @@ impl Enumeration {
         if !self.payment_only && !position.announcement_pending() {
             edges.push(SimulationDecisionEdge {
                 decision: SimulationDecision { steps },
-                position: Some(position),
+                position: Some(Box::new(position)),
                 work_used: work,
             });
             return Ok(());
@@ -1073,7 +1073,7 @@ impl Enumeration {
                         if self.payment_only {
                             edges.push(SimulationDecisionEdge {
                                 decision: SimulationDecision { steps: next },
-                                position: Some(child),
+                                position: Some(Box::new(child)),
                                 work_used: work.saturating_add(used),
                             });
                         } else {
@@ -1095,7 +1095,7 @@ impl Enumeration {
             if self.payment_only {
                 edges.push(SimulationDecisionEdge {
                     decision: SimulationDecision { steps: next },
-                    position: Some(child),
+                    position: Some(Box::new(child)),
                     work_used: work.saturating_add(used),
                 });
                 continue;
@@ -1373,7 +1373,7 @@ impl Enumeration {
             if self.payment_only {
                 edges.push(SimulationDecisionEdge {
                     decision: SimulationDecision { steps: next },
-                    position: Some(child),
+                    position: Some(Box::new(child)),
                     work_used: total_work,
                 });
             } else {

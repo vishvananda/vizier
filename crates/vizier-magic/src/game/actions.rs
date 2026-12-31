@@ -1805,10 +1805,21 @@ impl MagicEngine {
         })
     }
 
+    #[inline]
     pub(super) fn stack_objects(&self) -> &[ObjectId] {
-        self.objects_in(self.location(ZoneKind::Stack, None))
+        let context = self
+            .state
+            .active_flow_context()
+            .expect("active flow invariant");
+        let location = context
+            .location(ZoneKind::Stack, None)
+            .expect("required region invariant");
+        context
+            .objects_in(location)
+            .expect("region and container invariant")
     }
 
+    #[inline]
     pub(super) fn active_player(&self) -> Option<PlayerId> {
         self.active_flow().turn.player.active()
     }
@@ -1819,6 +1830,7 @@ impl MagicEngine {
         self.rules_query().priority_starter()
     }
 
+    #[inline]
     pub(super) fn priority_holder(&self) -> Option<PlayerId> {
         match self.active_flow().priority {
             PriorityState::Window { holder, .. } => Some(holder),

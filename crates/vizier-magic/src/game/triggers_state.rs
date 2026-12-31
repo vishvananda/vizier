@@ -17,7 +17,12 @@ pub(in crate::game) fn collect_state_triggers(
 ) -> Result<(), EngineFault> {
     // Copies and grants can change the live ability list, but every trigger
     // definition still comes from the admitted catalog. Checked walks it all.
-    if !checked && (!query.pack.has_state_triggers() || query.has_observer_free_battlefield()) {
+    if !checked
+        && (!query.pack.has_state_triggers()
+            || query
+                .battlefield_trigger_mask()
+                .is_some_and(|mask| (mask & crate::state::battlefield_trigger_bits::STATE_TRIGGER) == 0))
+    {
         return Ok(());
     }
     let mut characteristics_query = query.characteristic_query(checked);

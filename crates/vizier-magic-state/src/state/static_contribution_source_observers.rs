@@ -671,6 +671,9 @@ impl MagicState {
             if flags.has_variant_deck {
                 return None;
             }
+            if flags.layer7_anthems_empty {
+                return Some(read(&[]));
+            }
         } else if runtime
             .state
             .regions
@@ -681,10 +684,124 @@ impl MagicState {
             return None;
         }
         self.with_static_source_index(game, catalog, rules, |index| {
-            index.layer7_anthems.as_deref().map(read)
+            index
+                .layer7_anthems
+                .as_ref()
+                .map(|slice| read(slice.as_slice()))
         })
         .ok()
         .flatten()
+    }
+
+    /// Returns a lightweight 16-byte shared handle to the cached pure Layer-7
+    /// P/T anthems on a static-free battlefield, avoiding large `SmallVec`
+    /// copies when empty or shared.
+    #[inline]
+    pub fn layer7_anthems_slice(
+        &self,
+        game: GameInstanceId,
+        catalog: &DefinitionCatalog,
+        rules: &CharacteristicRules,
+    ) -> Option<super::Layer7AnthemSlice> {
+        if !self.relations().is_empty()
+            || (!self.effects().is_empty()
+                && super::anthems::summarize_pure_layer7_pt_effects(self, game, rules).is_none())
+        {
+            return None;
+        }
+        let runtime = self.instances.runtime(game)?;
+        if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
+            && flags.mutation == runtime.objects.static_mutation()
+        {
+            if flags.has_variant_deck {
+                return None;
+            }
+            if flags.layer7_anthems_empty {
+                return Some(super::Layer7AnthemSlice::Empty);
+            }
+        } else if runtime
+            .state
+            .regions
+            .values()
+            .iter()
+            .any(crate::state::variant_deck::is_variant_deck)
+        {
+            return None;
+        }
+        self.with_static_source_index(game, catalog, rules, |index| index.layer7_anthems.clone())
+            .ok()
+            .flatten()
+    }
+
+    /// Proves in O(1) via `flags_cache` that no non-battlefield, non-library
+    /// region in `game` contains a card with a non-battlefield triggered
+    /// ability (nor containers or non-plain/non-card objects).
+    #[inline]
+    pub fn has_no_non_battlefield_triggers(
+        &self,
+        game: GameInstanceId,
+        catalog: &DefinitionCatalog,
+        rules: &CharacteristicRules,
+    ) -> bool {
+        let Some(runtime) = self.instances.runtime(game) else {
+            return false;
+        };
+        if runtime.state.regions.values().iter().any(|region| {
+            !matches!(
+                region.kind,
+                crate::state::ZoneKind::Battlefield | crate::state::ZoneKind::Library
+            ) && !region.containers.is_empty()
+        }) {
+            return false;
+        }
+        if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
+            && flags.mutation == runtime.objects.static_mutation()
+        {
+            return flags.no_non_battlefield_triggers;
+        }
+        self.with_static_source_index(game, catalog, rules, |index| {
+            index.is_no_non_battlefield_triggers()
+        })
+        .unwrap_or(false)
+    }
+
+    /// Proves in O(1) via `flags_cache` that the battlefield is static-free
+    /// with no effects/relations and carries at most one simple untargeted,
+    /// unconditional `ZoneChange` triggered ability on plain single-face
+    /// permanents.
+    #[inline]
+    pub fn has_simple_zone_change_triggers_only(
+        &self,
+        game: GameInstanceId,
+        catalog: &DefinitionCatalog,
+        rules: &CharacteristicRules,
+    ) -> bool {
+        if !self.effects().is_empty() || !self.relations().is_empty() {
+            return false;
+        }
+        let Some(runtime) = self.instances.runtime(game) else {
+            return false;
+        };
+        if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
+            && flags.mutation == runtime.objects.static_mutation()
+        {
+            return !flags.has_variant_deck
+                && flags.static_free
+                && flags.simple_zone_change_triggers_only;
+        }
+        if runtime
+            .state
+            .regions
+            .values()
+            .iter()
+            .any(crate::state::variant_deck::is_variant_deck)
+        {
+            return false;
+        }
+        self.with_static_source_index(game, catalog, rules, |index| {
+            index.is_static_free() && index.simple_zone_change_triggers_only
+        })
+        .unwrap_or(false)
     }
 
     /// Returns the exact set of battlefield permanents that can fail a
@@ -717,8 +834,8 @@ impl MagicState {
                     && index.base_power_toughness.all.is_empty()
                     && index
                         .layer7_anthems
-                        .as_deref()
-                        .is_some_and(|anthems| anthems.iter().all(|a| a.dt >= 0)))
+                        .as_ref()
+                        .is_some_and(|anthems| anthems.as_slice().iter().all(|a| a.dt >= 0)))
                 .then(|| index.sba_unsafe_sources.clone())
             })
             .ok()

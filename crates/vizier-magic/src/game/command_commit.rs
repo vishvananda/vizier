@@ -79,11 +79,11 @@ impl MagicEngine {
         &mut self,
         meta: MagicCommandMeta,
         source: RulesSource,
-        plan: BoundaryPlan,
+        mut plan: BoundaryPlan,
         priority_holder: Option<PlayerId>,
     ) -> MagicOutcome {
         if let Some(outcome) =
-            self.try_commit_settled_boundary_plan(meta, &source, &plan, priority_holder)
+            self.try_commit_settled_boundary_plan(meta, &source, &mut plan, priority_holder)
         {
             return outcome;
         }

@@ -7,8 +7,8 @@ use vizier_core::ObjectId;
 #[path = "static_contribution_source_anthems.rs"]
 mod anthems;
 pub use anthems::{
-    Layer7Anthem, Layer7PtEffect, battlefield_trigger_bits, is_nonnegative_pure_layer7_pt_effect,
-    summarize_pure_layer7_pt_effects,
+    Layer7Anthem, Layer7AnthemSlice, Layer7PtEffect, battlefield_trigger_bits,
+    is_nonnegative_pure_layer7_pt_effect, summarize_pure_layer7_pt_effects,
 };
 #[path = "static_contribution_source_index_base.rs"]
 mod base;
@@ -50,6 +50,9 @@ pub(super) struct BattlefieldFlags {
     pub(super) sba_safe: bool,
     pub(super) vanilla_combat: bool,
     pub(super) no_activated_permanents: bool,
+    pub(super) layer7_anthems_empty: bool,
+    pub(super) no_non_battlefield_triggers: bool,
+    pub(super) simple_zone_change_triggers_only: bool,
     pub(super) trigger_mask: u32,
 }
 
@@ -107,7 +110,9 @@ pub struct StaticContributionSourceIndex {
     sba_unsafe_sources: Vec<ObjectId>,
     keyworded_permanents: Vec<ObjectId>,
     activated_permanents: Vec<ObjectId>,
-    layer7_anthems: Option<Vec<Layer7Anthem>>,
+    non_battlefield_trigger_objects: Vec<ObjectId>,
+    layer7_anthems: Option<Layer7AnthemSlice>,
+    simple_zone_change_triggers_only: bool,
     trigger_mask: u32,
     /// Cards that can affect other objects from outside the battlefield. One
     /// of them can reach such a zone with no change to the battlefield.
@@ -326,19 +331,35 @@ impl StaticContributionSourceIndex {
         self.activated_permanents.is_empty() && self.is_static_free()
     }
 
+    pub(super) fn is_layer7_anthems_empty(&self) -> bool {
+        matches!(self.layer7_anthems, Some(Layer7AnthemSlice::Empty))
+    }
+
+    pub(super) fn is_no_non_battlefield_triggers(&self) -> bool {
+        self.non_battlefield_trigger_objects.is_empty()
+    }
+
     pub(super) fn recompute_summaries(
         &mut self,
         state: &MagicState,
         catalog: &DefinitionCatalog,
+        rules: &CharacteristicRules,
     ) {
         if self.is_static_free() {
             self.layer7_anthems =
                 anthems::summarize_layer7_anthems(state, catalog, &self.sources.all);
             self.trigger_mask =
                 anthems::compute_trigger_mask(state, catalog, &self.non_pt_observer_sources);
+            self.simple_zone_change_triggers_only = anthems::is_simple_zone_change_triggers_only(
+                state,
+                catalog,
+                rules,
+                &self.non_pt_observer_sources,
+            );
         } else {
             self.layer7_anthems = None;
             self.trigger_mask = u32::MAX;
+            self.simple_zone_change_triggers_only = false;
         }
     }
 
@@ -377,6 +398,7 @@ impl StaticContributionSourceIndex {
         let mut sba_unsafe_sources = Vec::new();
         let mut keyworded_permanents = Vec::new();
         let mut activated_permanents = Vec::new();
+        let mut non_battlefield_trigger_objects = Vec::new();
         let mut zone_supplier_cards = Vec::new();
         let mut static_granters = Vec::new();
         let mut zone_reaching = Vec::new();
@@ -417,6 +439,9 @@ impl StaticContributionSourceIndex {
             }
             if anthems::permanent_has_activated_ability(state, catalog, object) {
                 activated_permanents.push(object);
+            }
+            if anthems::object_has_non_battlefield_trigger(state, game, catalog, object) {
+                non_battlefield_trigger_objects.push(object);
             }
             if entry.supplies_from_a_zone {
                 zone_supplier_cards.push(object);
@@ -459,6 +484,7 @@ impl StaticContributionSourceIndex {
         sba_unsafe_sources.sort_unstable();
         keyworded_permanents.sort_unstable();
         activated_permanents.sort_unstable();
+        non_battlefield_trigger_objects.sort_unstable();
         zone_supplier_cards.sort_unstable();
         ability_removal_sources.sort_unstable();
         keyword_removal_sources.sort_unstable();
@@ -482,13 +508,15 @@ impl StaticContributionSourceIndex {
             sba_unsafe_sources,
             keyworded_permanents,
             activated_permanents,
+            non_battlefield_trigger_objects,
             layer7_anthems: None,
+            simple_zone_change_triggers_only: false,
             trigger_mask: u32::MAX,
             zone_supplier_cards,
             static_granters,
             zone_reaching,
         };
-        built.recompute_summaries(state, catalog);
+        built.recompute_summaries(state, catalog, rules);
         Ok(built)
     }
 
@@ -512,6 +540,7 @@ impl StaticContributionSourceIndex {
         let mut sba_unsafe_sources = Vec::new();
         let mut keyworded_permanents = Vec::new();
         let mut activated_permanents = Vec::new();
+        let mut non_battlefield_trigger_objects = Vec::new();
         let mut zone_supplier_cards = Vec::new();
         let mut static_granters = Vec::new();
         let mut zone_reaching = Vec::new();
@@ -544,6 +573,9 @@ impl StaticContributionSourceIndex {
             }
             if anthems::permanent_has_activated_ability(state, catalog, object) {
                 activated_permanents.push(object);
+            }
+            if anthems::object_has_non_battlefield_trigger(state, game, catalog, object) {
+                non_battlefield_trigger_objects.push(object);
             }
             if targets::supplies_from_a_zone(state, catalog, object) {
                 zone_supplier_cards.push(object);
@@ -607,13 +639,15 @@ impl StaticContributionSourceIndex {
             sba_unsafe_sources,
             keyworded_permanents,
             activated_permanents,
+            non_battlefield_trigger_objects,
             layer7_anthems: None,
+            simple_zone_change_triggers_only: false,
             trigger_mask: u32::MAX,
             zone_supplier_cards,
             static_granters,
             zone_reaching,
         };
-        built.recompute_summaries(state, catalog);
+        built.recompute_summaries(state, catalog, rules);
         Ok(built)
     }
 }

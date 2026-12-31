@@ -129,7 +129,7 @@ pub(super) fn decode_instances(
         .map(|value| decode_instance(value, match_id).map(GameInstanceRecord::live));
     let retired = retired
         .into_iter()
-        .map(|value| decode_history(value).map(GameInstanceRecord::Retired));
+        .map(|value| decode_history(value).map(|h| GameInstanceRecord::Retired(Box::new(h))));
     for record in live.chain(retired) {
         let record = record?;
         if records.insert(record.id(), record).is_some() {

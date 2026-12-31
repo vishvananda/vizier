@@ -237,13 +237,14 @@ fn hash_section(state: &MagicState, section: Section) -> Hash256 {
         Section::Participants => hash_participants(&mut hash, &state.participants),
         Section::RootGame => hash.u32(state.root_game.index()),
         Section::Instances => {
-            hash_dense_arena(&mut hash, state.instances.records(), |hash, record| {
+            hash_len(&mut hash, state.instances.records().len());
+            for record in state.instances.records().values() {
                 hash_instance_record_with_day_night(
-                    hash,
+                    &mut hash,
                     record,
                     state.header.state_hash_profile >= 40,
                 );
-            });
+            }
         }
         Section::Components => {
             hash_len(&mut hash, state.components.len());

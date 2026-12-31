@@ -18,12 +18,12 @@ impl MagicEngine {
         &self,
         matches_ability: impl Fn(&AbilityDefinition) -> bool,
     ) -> StaticAbilitySourceCandidates {
-        if self.rules_query().has_observer_free_battlefield() {
+        if self.rules_query().has_static_free_battlefield() {
             if crate::state::verifying_memos() {
                 let full = self.static_ability_source_candidates_full(&matches_ability);
                 assert!(
                     full.sources.is_empty(),
-                    "observer-free battlefield disagreed with static ability source candidates"
+                    "static-free battlefield disagreed with static ability source candidates"
                 );
             }
             return StaticAbilitySourceCandidates {

@@ -502,6 +502,18 @@ fn try_fast_static_free_characteristics(
         }
     }
     let owner = query.owner(id)?;
+    let mana_value = if !matches!(row.role, ObjectRole::Spell(_))
+        && let Some(mv) = query
+            .pack
+            .face_spell_info(face.id)
+            .and_then(|info| info.plain_mana_value)
+    {
+        mv
+    } else {
+        query
+            .object_reference_mana_value(object)
+            .map_or(0, crate::state::GameInt::get)
+    };
     Some(HistoryMove {
         from: None,
         to: None,
@@ -510,9 +522,7 @@ fn try_fast_static_free_characteristics(
         supertypes,
         subtypes,
         colors: face.colors.bits(),
-        mana_value: query
-            .object_reference_mana_value(object)
-            .map_or(0, crate::state::GameInt::get),
+        mana_value,
         power,
         toughness,
         token: row.is_token(),

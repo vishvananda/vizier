@@ -293,7 +293,7 @@ pub(in crate::game) fn evaluation_permanents_with<I: Copy, T>(
     mut output: impl FnMut(I, EvaluationPermanent) -> T,
 ) -> Vec<T> {
     let mut results = Vec::new();
-    let _ = for_each_evaluation_permanent(engine, |object, permanent| {
+    let _ = for_each_evaluation_permanent_slow(engine, |object, permanent| {
         results.push(output(identity(object), permanent));
     });
     results
@@ -321,16 +321,12 @@ fn try_for_each_static_free_permanent(
         catalog,
         &engine.characteristic_rules,
         |anthems| {
-            enum FastPermanentKind {
-                Land,
-                Other(i64),
-                Creature(i64, i64),
-            }
             let mut total_creatures = 0_u32;
             let mut creatures_by_player: smallvec::SmallVec<[(PlayerId, u32); 4]> =
                 smallvec::SmallVec::new();
-            let mut entries: smallvec::SmallVec<[(ObjectId, PlayerId, bool, FastPermanentKind); 64]> =
-                smallvec::SmallVec::with_capacity(battlefield.len());
+            let mut creatures: smallvec::SmallVec<[(ObjectId, PlayerId, i32, i32, bool); 32]> =
+                smallvec::SmallVec::new();
+            let mut emitted = 0_usize;
             for &object in battlefield {
                 let state = query.object(object)?;
                 let ObjectRole::Permanent(permanent) = &state.role else {
@@ -342,7 +338,7 @@ fn try_for_each_static_free_permanent(
                 let card = state.representation.card_like()?;
                 let face = catalog.face(card.face.face)?;
                 let controller = permanent.base_controller;
-                let kind = match (&face.power, &face.toughness) {
+                match (&face.power, &face.toughness) {
                     (Some(NumberExpr::Constant(p)), Some(NumberExpr::Constant(t))) => {
                         let mut power = *p;
                         let mut toughness = *t;
@@ -358,6 +354,8 @@ fn try_for_each_static_free_permanent(
                                 toughness = toughness.checked_add(eff.dt)?;
                             }
                         }
+                        let power_i32 = i32::try_from(power).ok()?;
+                        let toughness_i32 = i32::try_from(toughness).ok()?;
                         total_creatures += 1;
                         if let Some((_, count)) = creatures_by_player
                             .iter_mut()
@@ -367,53 +365,53 @@ fn try_for_each_static_free_permanent(
                         } else {
                             creatures_by_player.push((controller, 1));
                         }
-                        FastPermanentKind::Creature(power, toughness)
+                        creatures.push((object, controller, power_i32, toughness_i32, permanent.tapped));
                     }
                     (Some(_), _) | (_, Some(_)) => return None,
                     (None, None) => {
-                        if pack.land_type().is_some_and(|land| {
-                            face.type_line.card_types.contains(&land)
-                        }) {
-                            FastPermanentKind::Land
+                        let kind = if pack
+                            .land_type()
+                            .is_some_and(|land| face.type_line.card_types.contains(&land))
+                        {
+                            EvaluationPermanentKind::Land
                         } else {
                             let mana_value = pack
                                 .mana_value(face.id, &BTreeMap::new())
                                 .map_or(0, vizier_core::CheckedI64::get);
-                            FastPermanentKind::Other(mana_value)
-                        }
+                            EvaluationPermanentKind::Other { mana_value }
+                        };
+                        visit(
+                            object,
+                            EvaluationPermanent {
+                                controller,
+                                tapped: permanent.tapped,
+                                kind,
+                            },
+                        );
+                        emitted += 1;
                     }
-                };
-                entries.push((object, controller, permanent.tapped, kind));
+                }
             }
-            let emitted = entries.len();
-            for (object, controller, tapped, fast_kind) in entries {
-                let kind = match fast_kind {
-                    FastPermanentKind::Land => EvaluationPermanentKind::Land,
-                    FastPermanentKind::Other(mana_value) => {
-                        EvaluationPermanentKind::Other { mana_value }
-                    }
-                    FastPermanentKind::Creature(power, toughness) => {
-                        let own = creatures_by_player
-                            .iter()
-                            .find_map(|(player, count)| (*player == controller).then_some(*count))
-                            .unwrap_or(0);
-                        let opposing = total_creatures.saturating_sub(own);
-                        EvaluationPermanentKind::Creature(EvaluationCreature {
-                            power,
-                            toughness,
-                            untaps_normally: true,
-                            blockers: opposing,
-                            opposing_creatures: opposing,
-                            keywords: EvaluationKeywords::default(),
-                        })
-                    }
-                };
+            emitted += creatures.len();
+            for &(object, controller, power, toughness, tapped) in &creatures {
+                let own = creatures_by_player
+                    .iter()
+                    .find_map(|(player, count)| (*player == controller).then_some(*count))
+                    .unwrap_or(0);
+                let opposing = total_creatures.saturating_sub(own);
                 visit(
                     object,
                     EvaluationPermanent {
                         controller,
                         tapped,
-                        kind,
+                        kind: EvaluationPermanentKind::Creature(EvaluationCreature {
+                            power: i64::from(power),
+                            toughness: i64::from(toughness),
+                            untaps_normally: true,
+                            blockers: opposing,
+                            opposing_creatures: opposing,
+                            keywords: EvaluationKeywords::default(),
+                        }),
                     },
                 );
             }
@@ -450,7 +448,9 @@ pub(in crate::game) fn for_each_evaluation_permanent(
         visit(id, perm);
     };
     let result = for_each_evaluation_permanent_slow(engine, &mut visit_slow);
-    if let (Some(fast), Some(slow)) = (fast_check, verified_slow) {
+    if let (Some(mut fast), Some(mut slow)) = (fast_check, verified_slow) {
+        fast.sort_by_key(|(id, _)| *id);
+        slow.sort_by_key(|(id, _)| *id);
         assert_eq!(
             fast, slow,
             "fast static-free evaluation permanents disagreed with full derivation"
@@ -679,7 +679,7 @@ pub(crate) fn visit_material_board<S>(
             .objects_in(query.location(ZoneKind::Hand, Some(player_id)))
             .len();
         let hand_size = u32::try_from(hand_len).unwrap_or(u32::MAX);
-        let opening = engine.project_opening_hand_state(player_id);
+        let opening = Some(player_state.opening_hand);
         let floating = player_state
             .mana
             .iter()

@@ -306,7 +306,7 @@ impl MagicEngine {
             before: Vec::new(),
             after: payment.remaining,
         });
-        let plan = super::command::BoundaryPlan {
+        let mut plan = super::command::BoundaryPlan {
             before: mutations,
             zone_change_batches: vec![vec![spell_request]],
             after: vec![self.reset_priority_mutation(meta.player)],
@@ -316,7 +316,7 @@ impl MagicEngine {
         let outcome = self.try_commit_settled_boundary_plan(
             meta,
             &RulesSource::Object(ObjectReference::Live(object)),
-            &plan,
+            &mut plan,
             None,
         )?;
         if let Some(ref mut expected) = reference_engine {
