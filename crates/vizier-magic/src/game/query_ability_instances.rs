@@ -83,6 +83,21 @@ impl<'a> RulesQuery<'a> {
         ability: AbilityDefId,
         current: &[AbilityDefId],
     ) -> Result<usize, CharacteristicError> {
+        // The nonintrinsic counter payload has one instance per counter.
+        // Printed exalted and other grants have their own definition IDs.
+        if let Some(count) = self.object(source).and_then(|object| {
+            object
+                .counters
+                .get(&crate::game::counter_kind::EXALTED_COUNTER)
+        }) && self.pack.catalog().exalted_counter_ability() == Some(ability)
+        {
+            // Check the ready-queue limit before expanding a scalar into
+            // individual occurrences (the recipient root uses this limit).
+            return usize::try_from(count.get())
+                .ok()
+                .filter(|count| *count <= crate::MAX_ENUMERATED_OBJECT_CANDIDATES)
+                .ok_or(CharacteristicError::NumericOverflow);
+        }
         let grants = crate::state::static_grant_instance_count(
             self.state,
             self.pack.catalog(),

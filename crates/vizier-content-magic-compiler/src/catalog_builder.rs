@@ -1133,6 +1133,7 @@ pub(super) fn collect_registries(
     let mut card_types = BTreeSet::new();
     let mut subtypes = BTreeSet::new();
     let mut keywords = BTreeSet::new();
+    crate::semantics::collect_counter_keywords(cards, &mut keywords, Some(ruleset));
     let mut mechanics = BTreeSet::new();
     let mut card_names = BTreeSet::new();
     for card in cards {
@@ -1183,6 +1184,9 @@ pub(super) fn collect_registries(
                     ]
                     .map(str::to_owned),
                 );
+            }
+            if ability.mechanic_id == "keyword.exalted" {
+                keywords.insert("Exalted".to_owned());
             }
             card_names.extend(ability.referenced_tokens().map(|token| token.name.clone()));
             keywords.extend(

@@ -149,3 +149,61 @@ pub(in crate::game) fn exalted_does_not_follow_an_attacker_into_a_new_incarnatio
     assert_eq!(stats.power, Some(2.into()));
     assert_eq!(stats.toughness, Some(2.into()));
 }
+
+#[test]
+fn exalted_counters_follow_live_count_and_preserve_printed_instances() {
+    use super::super::test_support::{node_fixture_pack, setup_battlefield_with_pack};
+
+    let printed = serde_json::json!({
+        "oracle_id": EXALTED, "name": "Generic Exalted Creature", "layout": "normal",
+        "type_line": "Creature", "mana_cost": "{0}", "power": "1", "toughness": "1",
+        "oracle_text": "Exalted", "keywords": ["Exalted"]
+    });
+    let rows = include_str!("../../tests/printed_recipient_roots/emissary_of_soulfire.jsonl");
+    let pack = node_fixture_pack(&format!("{rows}{printed}"));
+    let (mut game, _, mut driver, allies, opponents) =
+        setup_battlefield_with_pack(MatchId([183; 16]), pack, &[EXALTED, BEARS], &[BEARS]);
+    let [host, attacker] = allies[..] else {
+        panic!("two allies")
+    };
+    let observe = |game: &super::MagicEngine, attackers: &[vizier_core::ObjectId]| {
+        observe_attackers(game, attackers, PlayerId(2), game.state.next_event).unwrap()
+    };
+    let printed = observe(&game, &[attacker])[0].ability.id;
+    let grant = game.pack.catalog().exalted_counter_ability().unwrap();
+    assert_ne!(printed, grant);
+    for (before, after) in [(0_i64, 2_i64), (2, 1), (1, 0)] {
+        let event = MagicEventKind::ObjectCounterChanged {
+            object: host,
+            kind: super::super::counter_kind::EXALTED_COUNTER,
+            before: before.into(),
+            after: after.into(),
+            by: None,
+        };
+        let outcome = game.commit(
+            driver.meta(&game, PlayerId(1)),
+            RulesSource::Rule(RuleTag(997)),
+            vec![event],
+        );
+        assert!(matches!(outcome, super::MagicOutcome::Committed(_)));
+        driver.next_command += 1;
+        for lone in [host, attacker] {
+            let observed = observe(&game, &[lone]);
+            assert_eq!(observed.len(), usize::try_from(after).unwrap() + 1);
+            assert_eq!(
+                observed.iter().filter(|t| t.ability.id == printed).count(),
+                1
+            );
+            assert_eq!(
+                observed.iter().filter(|t| t.ability.id == grant).count(),
+                usize::try_from(after).unwrap()
+            );
+            assert!(observed.iter().all(|t| {
+                t.source == ObjectReference::Live(host)
+                    && t.captured == [TypedValue::Object(ObjectReference::Live(lone))]
+            }));
+        }
+        assert!(observe(&game, &[host, attacker]).is_empty());
+        assert!(observe(&game, &opponents).is_empty());
+    }
+}

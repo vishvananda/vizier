@@ -23,6 +23,7 @@ pub const DOUBLE_STRIKE_COUNTER: CounterKindId = CounterKindId(38);
 pub const PLUS_ONE_PLUS_ONE_COUNTER: CounterKindId = CounterKindId(1);
 pub const MIRE_COUNTER: CounterKindId = CounterKindId(2);
 pub const PLUS_ONE_PLUS_ZERO_COUNTER: CounterKindId = CounterKindId(3);
+pub const EXALTED_COUNTER: CounterKindId = CounterKindId(253);
 pub const HONE_COUNTER: CounterKindId = CounterKindId(251);
 pub const CORPSE_COUNTER: CounterKindId = CounterKindId(4);
 pub const VITALITY_COUNTER: CounterKindId = CounterKindId(5);
@@ -322,6 +323,7 @@ pub const fn kind_id(counter: vizier_content_magic::CounterKind) -> CounterKindI
         CounterKind::Voyage => CounterKindId(249),
         CounterKind::Defense => crate::state::DEFENSE_COUNTER,
         CounterKind::Hone => HONE_COUNTER,
+        CounterKind::Exalted => EXALTED_COUNTER,
         CounterKind::MinusTwoMinusOne => MINUS_TWO_MINUS_ONE_COUNTER,
     }
 }

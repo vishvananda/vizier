@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.MH3.emissary-of-soulfire-entry";
+case = "Emissary of Soulfire earns three energy on entry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MH3"];
+covers = ["603.2", "603.6a", "107.14"];
+
+state {
+  card oracle "bdacd7a4-3d14-45eb-85a6-33ee711b34af" as $emissary { zone = A.hand; owner = A; }
+  mana A = { white: 1, blue: 1, colorless: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $emissary;
+}

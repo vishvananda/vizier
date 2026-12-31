@@ -19,6 +19,7 @@ pub(crate) struct CatalogIndexes {
     owner_ordinals: BTreeMap<(AbilityOwner, u32), AbilityDefId>,
     pairs: BTreeMap<(AbilityOwner, u32), AbilityDefId>,
     link_groups: BTreeMap<(AbilityOwner, u32), Vec<AbilityDefId>>,
+    pub(crate) exalted_counter: Option<AbilityDefId>,
     conjurable_definitions: BTreeSet<CardDefId>,
 }
 
@@ -28,6 +29,7 @@ impl PartialEq for CatalogIndexes {
         self.identities.same_lookup(&other.identities)
             && self.names == other.names
             && self.owner_ordinals == other.owner_ordinals
+            && self.exalted_counter == other.exalted_counter
             && self.pairs == other.pairs
             && self.link_groups == other.link_groups
             && self.conjurable_definitions == other.conjurable_definitions
@@ -78,6 +80,9 @@ impl CatalogIndexes {
         start: usize,
     ) -> Result<(), CatalogError> {
         for ability in abilities.iter().skip(start) {
+            if crate::exalted::is_counter_ordinal(ability.ordinal) {
+                self.exalted_counter.get_or_insert(ability.id);
+            }
             self.conjurable_definitions
                 .extend(ability.named_conjure_definitions.iter().copied());
             self.owner_ordinals

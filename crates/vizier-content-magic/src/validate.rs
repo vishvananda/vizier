@@ -98,6 +98,7 @@ pub(crate) fn ability_shapes_from(
             || !valid_equivalent_grants(ability, catalog)
             || !valid_activation_program(ability, catalog)
             || !valid_ability_link(ability, catalog)
+            || !crate::exalted::valid_counter_payload(catalog, ability)
             || !crate::combat_pair_keyword::valid_if_pair(catalog, ability)
             || !valid_room_door_trigger_owner(ability, catalog)
             || !valid_watch_condition(ability, catalog)

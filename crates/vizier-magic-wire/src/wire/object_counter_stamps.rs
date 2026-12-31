@@ -1,4 +1,5 @@
 //! The checked counter-kind and placement-time rows shared by object codecs.
+#![forbid(clippy::wildcard_enum_match_arm)]
 use std::collections::BTreeMap;
 
 use crate::state::{CounterBag, CounterKindId, KeywordCounterStamps, keyword_counter_stamps};
@@ -28,7 +29,7 @@ pub(crate) fn decode_keyword_counter_stamps<T>(
     timestamp: impl Fn(u64) -> Result<T, WireError>,
 ) -> Result<KeywordCounterStamps<T>, WireError> {
     let invalid = || WireError::new(WireErrorKind::InvalidDomain, FIELD);
-    if values.len() > vizier_content_magic::GrantedKeyword::COUNTERS.len() {
+    if values.len() > keyword_counter_stamps::KIND_COUNT {
         return Err(invalid());
     }
     let mut decoded = BTreeMap::new();
@@ -47,4 +48,21 @@ pub(crate) fn decode_keyword_counter_stamps<T>(
         return Err(invalid());
     }
     Ok(stamps)
+}
+
+#[test]
+fn exalted_stamps_require_live_known_counters() {
+    use crate::state::GameInt;
+    let stamp = |kind| KeywordCounterStamp {
+        kind: Some(encode_counter_kind_id(kind)),
+        timestamp: 1,
+    };
+    let exalted = crate::counter_kind_id(vizier_content_magic::CounterKind::Exalted);
+    let mut bag = CounterBag::default();
+    bag.insert(exalted, GameInt::new(2));
+    let decode = |rows| decode_keyword_counter_stamps(rows, &bag, Ok);
+    assert!(decode(vec![stamp(exalted)]).is_ok());
+    assert!(decode(Vec::new()).is_err());
+    assert!(decode(vec![stamp(exalted), stamp(exalted)]).is_err());
+    assert!(decode(vec![stamp(exalted), stamp(CounterKindId(255))]).is_err());
 }

@@ -12,6 +12,7 @@ use vizier_core::ObjectId;
 pub(super) struct Pending {
     suspect: Option<Timestamp>,
     riot: Option<Timestamp>,
+    exalted: Option<Timestamp>,
     counter_grants: Vec<(Timestamp, GrantedKeyword)>,
     perpetual: Vec<(Timestamp, AbilityChange)>,
 }
@@ -37,6 +38,12 @@ impl Pending {
         Self {
             suspect: suspect::timestamp(state, object),
             riot: riot_timestamp(state, object),
+            exalted: state
+                .objects()
+                .get(object)
+                .and_then(|object| object.keyword_counter_stamps.as_deref())
+                .and_then(|stamps| stamps.get(&crate::counter_kind::EXALTED_COUNTER))
+                .copied(),
             counter_grants,
             perpetual,
         }
@@ -96,6 +103,19 @@ impl Pending {
         // A counter that has the timestamp of an effect was put on after it
         // (rule 613.7c): one ability takes all abilities from a creature and
         // then puts a keyword counter on it.
+        // Membership follows layer six. The instance query reads the live
+        // number only while this grant survives ability removal.
+        if self
+            .exalted
+            .is_some_and(|time| limit.is_none_or(|limit| time < limit))
+        {
+            self.exalted = None;
+            if let Some(id) = catalog.exalted_counter_ability()
+                && let Err(index) = current.abilities.binary_search(&id)
+            {
+                current.abilities.insert(index, id);
+            }
+        }
         while let Some(&(timestamp, keyword)) = self.counter_grants.last()
             && limit.is_none_or(|limit| timestamp < limit)
         {

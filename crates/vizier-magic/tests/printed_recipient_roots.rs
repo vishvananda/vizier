@@ -422,3 +422,6 @@ mod agents_toolkit;
 
 #[path = "printed_recipient_roots/tidus_guardian.rs"]
 mod tidus_guardian;
+
+#[path = "printed_recipient_roots/emissary_of_soulfire.rs"]
+mod emissary_of_soulfire;

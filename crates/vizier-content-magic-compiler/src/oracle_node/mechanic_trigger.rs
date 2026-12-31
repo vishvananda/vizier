@@ -1964,6 +1964,10 @@ fn exalted(
     parameters: Parameters<'_>,
 ) -> Lowered<NodeAbility> {
     bare(lowering, ability, parameters)?;
+    Ok(exalted_ability())
+}
+
+pub(super) fn exalted_ability() -> NodeAbility {
     let mut trigger = spec(
         TriggerEventKind::AttackersDeclared,
         TriggerSubject::LoneAttacker,
@@ -1985,7 +1989,7 @@ fn exalted(
         }],
         locked,
     );
-    Ok(mechanic(
+    mechanic(
         Some("Exalted"),
         vec![triggered_part(
             triggered(trigger, Vec::new(), program, continuous, None),
@@ -1994,7 +1998,7 @@ fn exalted(
             "keyword.exalted",
             "keyword.exalted",
         )],
-    ))
+    )
 }
 
 /// Rule 702.144a: demonstrate. When the spell is cast, its controller may

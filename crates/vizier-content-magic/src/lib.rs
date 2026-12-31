@@ -464,7 +464,7 @@ pub use cycling_shape::decode_cycling;
 pub use discard_followup::{decode_discard_followup, discard_followup_program};
 pub use equip_shape::{EquipPump, decode_equip_pump};
 pub use evolve::{evolve_condition_program, is_evolve_keyword};
-pub use exalted::is_exalted_keyword;
+pub use exalted::{EXALTED_COUNTER_ORDINAL, is_exalted_keyword};
 pub use expansion_code::{ExpansionCode, ExpansionCodeError};
 pub use increment::{increment_condition_program, is_increment_keyword};
 pub use learn::{

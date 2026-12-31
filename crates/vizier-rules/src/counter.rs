@@ -316,6 +316,8 @@ counter_kinds! {
     // +1/+0 for the creature that the Equipment is attached to (CR 122.1j).
     Hone = 251 => "hone",
     MinusTwoMinusOne = 252 => "-2/-1",
+    // Each counter grants a separate triggered ability (CR 122.1b, 702.83).
+    Exalted = 253 => "exalted",
 }
 
 impl CounterKind {

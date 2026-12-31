@@ -7,6 +7,35 @@ use crate::{
 };
 use vizier_rules::{ActionKind, DurationKind, Operation, ProgramKind, ValueType};
 
+/// Nonintrinsic rules payloads use this range plus the producing ability ordinal.
+pub const EXALTED_COUNTER_ORDINAL: u32 = 0x0e00_0000;
+
+pub(crate) fn is_counter_ordinal(ordinal: u32) -> bool {
+    ordinal & 0xffff_0000 == EXALTED_COUNTER_ORDINAL
+}
+
+pub(crate) fn valid_counter_payload(
+    catalog: &DefinitionCatalog,
+    ability: &AbilityDefinition,
+) -> bool {
+    !is_counter_ordinal(ability.ordinal)
+        || (catalog
+            .intrinsic_abilities(ability.owner)
+            .is_some_and(|ids| !ids.contains(&ability.id))
+            && is_exalted_keyword(catalog, ability))
+}
+
+impl DefinitionCatalog {
+    /// A counter grants the same trigger independently of which object put it
+    /// there. Only a verified, nonprinted exalted program can supply it.
+    #[must_use]
+    pub fn exalted_counter_ability(&self) -> Option<crate::AbilityDefId> {
+        let id = self.indexes.exalted_counter?;
+        let ability = self.ability(id)?;
+        valid_counter_payload(self, ability).then_some(id)
+    }
+}
+
 #[must_use]
 pub fn is_exalted_keyword(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
     let expected = TriggerDefinition {
