@@ -660,17 +660,23 @@ pub(crate) fn decode_instance(
         parent: value.parent.map(decode_parent).transpose()?,
         status: decode_instance_status(required(value.status, "instance.status")?)?,
         day_night: super::day_night::decode(value.day_night)?,
-        dungeons: super::dungeon::decode_entries(value.dungeons)?,
-        commander_history: commander::decode(value.commander_casts, value.commander_damage)?,
-        players,
-        teams,
-        player_ring: value.player_ring.into_iter().map(decode_player).collect(),
+        dungeons: super::dungeon::decode_entries(value.dungeons)?.into(),
+        commander_history: commander::decode(value.commander_casts, value.commander_damage)?.into(),
+        players: players.into(),
+        teams: teams.into(),
+        player_ring: value
+            .player_ring
+            .into_iter()
+            .map(decode_player)
+            .collect::<Vec<_>>()
+            .into(),
         team_ring: value
             .team_ring
             .into_iter()
             .map(|value| decode_team_id(Some(value), "instance.team_ring"))
-            .collect::<Result<_, _>>()?,
-        decision_authority,
+            .collect::<Result<Vec<_>, _>>()?
+            .into(),
+        decision_authority: decision_authority.into(),
         regions: dense(
             value
                 .regions
@@ -678,7 +684,8 @@ pub(crate) fn decode_instance(
                 .map(decode_region)
                 .collect::<Result<_, _>>()?,
             "instance.regions",
-        )?,
+        )?
+        .into(),
         flows: GenerationalArena::from_snapshot(GenerationalArenaSnapshot {
             slots: value
                 .flow_slots
@@ -687,13 +694,15 @@ pub(crate) fn decode_instance(
                 .collect::<Result<_, _>>()?,
             free: value.flow_free,
         })
-        .map_err(|_| WireError::new(super::WireErrorKind::InvalidArena, "instance.flows"))?,
+        .map_err(|_| WireError::new(super::WireErrorKind::InvalidArena, "instance.flows"))?
+        .into(),
         designations: value
             .designations
             .into_iter()
             .map(decode_designation)
-            .collect::<Result<_, _>>()?,
-        knowledge: KnowledgeState { viewers },
+            .collect::<Result<Vec<_>, _>>()?
+            .into(),
+        knowledge: KnowledgeState { viewers }.into(),
         execution: decode_execution(required(value.execution, "instance.execution")?, match_id)?,
         rules_history: value
             .rules_history

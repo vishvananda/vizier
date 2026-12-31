@@ -87,7 +87,7 @@ pub(in crate::game) fn plan(
         mutations.push(MagicEventKind::RegionReordered(RegionReorderEvent {
             game: query.address().game,
             region: library,
-            before,
+            before: before.to_vec(),
             after,
             affected: top.to_vec(),
             before_identity_epoch: region.identity_epoch,

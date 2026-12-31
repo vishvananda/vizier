@@ -21,6 +21,7 @@ pub(in crate::game) struct RulesEnvironment<'a> {
 }
 
 impl<'a> RulesEnvironment<'a> {
+    #[inline]
     pub(in crate::game) const fn new(
         pack: &'a CardPack,
         rules: &'a CharacteristicRules,
@@ -65,11 +66,13 @@ impl<'a> RulesEnvironment<'a> {
         self.counts_exempt
     }
 
+    #[inline]
     pub(in crate::game) fn query(self, state: &'a MagicState) -> RulesQuery<'a> {
         self.for_flow(state, state.active_flow_address())
             .expect("active flow invariant")
     }
 
+    #[inline]
     pub(in crate::game) fn for_flow(
         self,
         state: &'a MagicState,
@@ -149,6 +152,7 @@ impl<'a> RulesEnvironment<'a> {
 }
 
 impl MagicEngine {
+    #[inline]
     pub(in crate::game) fn query_environment(&self) -> RulesEnvironment<'_> {
         RulesEnvironment::new(
             &self.pack,

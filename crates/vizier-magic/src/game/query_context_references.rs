@@ -113,17 +113,21 @@ impl<'a> RulesQuery<'a> {
         let Some(snow) = self.pack.snow_type() else {
             return Ok(false);
         };
-        let current = match source {
-            ObjectReference::Live(object) => self
-                .current_characteristics(*object)
-                .map_err(|_| crate::EngineFault::Characteristics)?,
-            ObjectReference::LastKnown(known) => self
+        match source {
+            ObjectReference::Live(object) => Ok(self
+                .current_characteristics_shared(*object)
+                .map_err(|_| crate::EngineFault::Characteristics)?
+                .type_line
+                .supertypes
+                .contains(&snow)),
+            ObjectReference::LastKnown(known) => Ok(self
                 .last_known(*known)
                 .ok_or(crate::EngineFault::Characteristics)?
                 .characteristics
-                .clone(),
-        };
-        Ok(current.type_line.supertypes.contains(&snow))
+                .type_line
+                .supertypes
+                .contains(&snow)),
+        }
     }
 
     pub(in crate::game) fn object_is_snow(

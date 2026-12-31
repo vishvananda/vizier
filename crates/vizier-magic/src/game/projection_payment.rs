@@ -32,6 +32,7 @@ impl MagicEngine {
         }
         let (requirements, remaining, life) = self.pending_payment_quote()?;
         let pending = self.pending_payment()?;
+        let search = projection.is_search();
         let object_cost_label = if pending.sacrifices.is_empty() {
             ""
         } else {
@@ -75,7 +76,7 @@ impl MagicEngine {
             .collect();
         let assist_players = crate::game::payment::assist::available(self);
         let assist_stage = crate::game::payment::assist::current_stage(self);
-        let assist_prompt = if assist_stage.is_some() || !assist_players.is_empty() {
+        let assist_prompt = if !search && (assist_stage.is_some() || !assist_players.is_empty()) {
             let name = self
                 .card_definition(in_flight.subject.object())
                 .and_then(|card| self.pack.name_for_definition(card))?;
@@ -112,7 +113,11 @@ impl MagicEngine {
                 Some(VisibleSacrificeOffer {
                     id,
                     object: projection.handle(pick.object),
-                    label: labels::counter_label(pick.kind),
+                    label: if search {
+                        String::new()
+                    } else {
+                        labels::counter_label(pick.kind)
+                    },
                     counter: Some(pick.kind),
                 })
             })
@@ -141,7 +146,9 @@ impl MagicEngine {
             subject: in_flight.decision_player,
             authority,
             cancelable: pending.cancelable,
-            prompt: if let Some(prompt) = assist_prompt {
+            prompt: if search {
+                String::new()
+            } else if let Some(prompt) = assist_prompt {
                 prompt
             } else if crate::game::payment::assist::awaiting(self) {
                 "Contribute generic mana or decline".to_owned()
@@ -297,6 +304,7 @@ impl MagicEngine {
         special_sources: &[crate::state::EffectId],
         projection: &mut ViewerProjection,
     ) -> Vec<VisibleManaSourceOffer> {
+        let search = projection.is_search();
         let mut offers = sources
             .iter()
             .copied()
@@ -308,9 +316,41 @@ impl MagicEngine {
                 if units.is_empty() {
                     return None;
                 }
-                let (output, restriction) = self.project_mana_production_labels(units)?;
                 let ordinal = u64::try_from(index).ok()?.checked_add(1)?;
                 let id = revision.0.checked_mul(1_000_000)?.checked_add(ordinal)?;
+                let (ability, output, restriction, cost) = if search {
+                    (String::new(), String::new(), String::new(), String::new())
+                } else {
+                    let (output, restriction) = self.project_mana_production_labels(units)?;
+                    let ability = if crate::game::payment::delve::is_delve(activation) {
+                        "Exile for delve".to_owned()
+                    } else if crate::game::payment::improvise::is_improvise(activation) {
+                        "Tap artifact for improvise".to_owned()
+                    } else if crate::game::payment::waterbend::is_waterbend(activation) {
+                        "Tap artifact or creature for waterbend".to_owned()
+                    } else {
+                        self.mana_source_ability_label(activation)
+                    };
+                    let output = if crate::game::payment::delve::is_delve(activation)
+                        || crate::game::payment::improvise::is_improvise(activation)
+                        || crate::game::payment::waterbend::is_waterbend(activation)
+                    {
+                        "Pay {1}".to_owned()
+                    } else {
+                        output
+                    };
+                    let cost = match self.mana_source_life_cost(activation) {
+                        0 if activation.sacrifice.is_some() => {
+                            "Sacrifice chosen permanent".to_owned()
+                        }
+                        0 if counter_payment_limit.is_some() => {
+                            "Choose counters to remove".to_owned()
+                        }
+                        0 => String::new(),
+                        life => format!("Pay {life} life"),
+                    };
+                    (ability, output, restriction, cost)
+                };
                 Some(VisibleManaSourceOffer {
                     id,
                     source: Some(projection.handle(activation.source)),
@@ -324,34 +364,10 @@ impl MagicEngine {
                         .map_or(0, |_| self.mana_counter_payment_base(activation)),
                     triggered_mana_options: self
                         .project_payment_triggered_mana(activation, units, projection),
-                    ability: if crate::game::payment::delve::is_delve(activation) {
-                        "Exile for delve".to_owned()
-                    } else if crate::game::payment::improvise::is_improvise(activation) {
-                        "Tap artifact for improvise".to_owned()
-                    } else if crate::game::payment::waterbend::is_waterbend(activation) {
-                        "Tap artifact or creature for waterbend".to_owned()
-                    } else {
-                        self.mana_source_ability_label(activation)
-                    },
-                    output: if crate::game::payment::delve::is_delve(activation)
-                        || crate::game::payment::improvise::is_improvise(activation)
-                        || crate::game::payment::waterbend::is_waterbend(activation)
-                    {
-                        "Pay {1}".to_owned()
-                    } else {
-                        output
-                    },
+                    ability,
+                    output,
                     restriction,
-                    cost: match self.mana_source_life_cost(activation) {
-                        0 if activation.sacrifice.is_some() => {
-                            "Sacrifice chosen permanent".to_owned()
-                        }
-                        0 if counter_payment_limit.is_some() => {
-                            "Choose counters to remove".to_owned()
-                        }
-                        0 => String::new(),
-                        life => format!("Pay {life} life"),
-                    },
+                    cost,
                 })
             })
             .collect::<Vec<_>>();
@@ -364,6 +380,15 @@ impl MagicEngine {
                     let permission = crate::game::life_paid_mana::permission(self, effect)?;
                     let ordinal = u64::try_from(index).ok()?.checked_add(250_001)?;
                     let id = revision.0.checked_mul(1_000_000)?.checked_add(ordinal)?;
+                    let (ability, output, cost) = if search {
+                        (String::new(), String::new(), String::new())
+                    } else {
+                        (
+                            crate::game::life_paid_mana::ability_label().to_owned(),
+                            crate::game::life_paid_mana::output_label(&permission),
+                            crate::game::life_paid_mana::cost_label(&permission),
+                        )
+                    };
                     Some(VisibleManaSourceOffer {
                         id,
                         source: None,
@@ -375,10 +400,10 @@ impl MagicEngine {
                         sacrifice: None,
                         counter_payment_base: 0,
                         triggered_mana_options: Vec::new(),
-                        ability: crate::game::life_paid_mana::ability_label().to_owned(),
-                        output: crate::game::life_paid_mana::output_label(&permission),
+                        ability,
+                        output,
                         restriction: String::new(),
-                        cost: crate::game::life_paid_mana::cost_label(&permission),
+                        cost,
                     })
                 }),
         );

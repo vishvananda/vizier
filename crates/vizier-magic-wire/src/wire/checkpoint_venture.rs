@@ -399,7 +399,7 @@ pub(in crate::wire) mod dungeon {
             )
             .unwrap();
             let mut record = state.serialization_record();
-            record.instances.get_mut(record.root_game).unwrap().dungeons = values;
+            record.instances.get_mut(record.root_game).unwrap().dungeons = values.into();
             let state = MagicState::from_serialization_record(record);
             // Unchecked decoding tests the codec alone. Public admission independently
             // requires a real command-zone source and a matching pinned diagram.

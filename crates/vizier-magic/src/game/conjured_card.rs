@@ -302,7 +302,7 @@ pub(super) fn plan_duplicates(
         for id in new_ids(engine, pending, usize::from(count))? {
             let mut object = card(engine, id, definition, player, location)
                 .ok_or(EngineFault::AbilityDefinition)?;
-            object.designations.clone_from(&record);
+            object.designations.replace_from_vec(&record);
             pending.push(MagicEventKind::ObjectCreated {
                 object: Box::new(object),
                 placement: RegionPlacement::Top,
@@ -361,7 +361,7 @@ pub(super) fn card(
         role: ObjectRole::ZoneCard,
         keyword_counter_stamps: None,
         counters: BTreeMap::new(),
-        designations: Vec::new(),
+        designations: crate::state::SharedDesignationSet::new(),
         provenance: ObjectProvenance::created(id, event),
         created_at: timestamp,
         entered_location_at: timestamp,

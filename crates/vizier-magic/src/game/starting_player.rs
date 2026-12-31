@@ -69,7 +69,7 @@ pub(super) fn record_setup(state: &mut MagicState, player: PlayerId) {
 /// started.
 pub(super) fn forget_setup(history: &mut RulesHistory) {
     if recorded(history).is_some() {
-        std::sync::Arc::make_mut(&mut history.facts).remove(0);
+        history.facts.remove(0);
     }
     // The turn changes of a rebuilt root began no turn of the game.
     let began = |fact: &HistoryFact<_, _, _>| {
@@ -82,7 +82,7 @@ pub(super) fn forget_setup(history: &mut RulesHistory) {
         )
     };
     if history.facts.iter().any(began) {
-        std::sync::Arc::make_mut(&mut history.facts).retain(|fact| !began(fact));
+        history.facts.retain(|fact| !began(fact));
     }
 }
 

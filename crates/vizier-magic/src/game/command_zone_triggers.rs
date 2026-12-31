@@ -204,10 +204,8 @@ fn collect_damage_counter_removals(
 }
 
 fn may_have_rare_boundary_triggers(context: &BoundaryContext<'_>, event: &CommittedEvent) -> bool {
-    if context.pack.has_rooms() {
-        return true;
-    }
     match &event.kind {
+        MagicEventKind::RoomFullyUnlocked { .. } => context.pack.has_rooms(),
         MagicEventKind::DayNightChanged { .. }
         | MagicEventKind::EvidenceCollected { .. }
         | MagicEventKind::FaceStateChanged { .. }
@@ -459,15 +457,25 @@ pub(super) fn snapshot_departure_limits(
     context: &BoundaryContext<'_>,
     event: &CommittedEvent,
 ) -> Result<DepartureLimits, EngineFault> {
+    use crate::state::battlefield_trigger_bits as tb;
     match zone_trigger_input(&event.kind) {
         Some((batch, _)) => {
             if !transaction.validates_indexes()
-                && !context.pack.has_trigger_rules()
-                && transaction.state().has_stable_battlefield(
+                && !crate::state::verifying_memos()
+                && ((transaction.state().has_static_free_battlefield(
                     batch.game,
                     context.pack.catalog(),
                     context.rules,
-                )
+                ) && transaction
+                    .state()
+                    .battlefield_trigger_mask(batch.game, context.pack.catalog(), context.rules)
+                    .is_some_and(|mask| mask & (tb::ZONE_CHANGE | tb::OTHER) == 0))
+                    || (!context.pack.has_trigger_rules()
+                        && transaction.state().has_stable_battlefield(
+                            batch.game,
+                            context.pack.catalog(),
+                            context.rules,
+                        )))
             {
                 return Ok(DepartureLimits::default());
             }

@@ -15,7 +15,6 @@ use crate::{
     PlayerViewHistorySession as Session, PlayerViewHistorySummary as Summary,
     RecipientHistoryBindings, RecipientHistoryRebind,
 };
-use std::sync::Arc;
 
 #[path = "player_view_history_transaction_tests.rs"]
 mod transactions;
@@ -573,7 +572,7 @@ fn bootstrap_rollback_or_same_head_summary_fork_is_rejected() {
         Error::CheckpointConflict
     );
     let mut fork = advanced.checkpoint();
-    Arc::make_mut(&mut fork.flows[0].summary.facts).clear();
+    fork.flows[0].summary.facts = crate::state::HistoryFacts::new();
     assert_eq!(
         assert_rejected(
             &mut session,

@@ -28,6 +28,7 @@ pub fn player_is_playing(
     game: crate::state::GameInstanceId,
     player: PlayerId,
 ) -> bool {
+    crate::state::note_read(crate::state::MemoReads::PLAYER_STATE);
     state.instances.get(game).is_some_and(|instance| {
         instance.players.get(&player).is_some_and(|player| {
             matches!(

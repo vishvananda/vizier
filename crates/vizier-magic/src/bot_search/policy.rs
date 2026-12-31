@@ -140,6 +140,14 @@ impl SearchPosition for PrototypePolicyPosition {
     fn observe(&self, viewer: PlayerId) -> Self::Observation {
         self.position.observe_for_evaluation(viewer)
     }
+
+    fn evaluate<E: super::SearchEvaluator<Self::Observation> + ?Sized>(
+        &self,
+        evaluator: &E,
+        perspective: PlayerId,
+    ) -> SearchScore {
+        super::evaluation::evaluate_hypothetical(&self.position, evaluator, perspective)
+    }
     fn transposition_key(&self) -> Hash256 {
         let mut hash = CanonicalHasher::new(b"vizier-minimax-prototype-policy-v6");
         hash.hash(self.position.transposition_key());

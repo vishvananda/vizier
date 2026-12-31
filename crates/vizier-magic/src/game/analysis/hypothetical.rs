@@ -50,11 +50,17 @@ pub struct HypotheticalPosition {
     /// The rules key of the state, computed once per position.
     /// The rules key, and the label each root binding's object has in it.
     rules_key: OnceLock<(Hash256, Vec<Option<u32>>)>,
+    /// Fast single-search transposition key, computed once per position.
+    fast_rules_key: OnceLock<Hash256>,
     /// The rules key without the random number generator, for proofs.
     proof_rules_key: OnceLock<Hash256>,
     /// Who decides here, computed once per position.
     actor: OnceLock<PlayerId>,
     pub(super) planning_certified: bool,
+    /// Whether internal search nodes may emit direct `ObjectId`-encoded
+    /// handles and bypass `ViewerProjection` / `MagicView`. Never enabled on
+    /// roots, `SearchMemo`-shared trees, or external API positions.
+    pub(super) direct_handles: bool,
     /// Whether target choices leave out the targets an ability plainly
     /// wastes itself on; see [`Self::with_target_pruning`].
     pub(super) prune_targets: bool,
@@ -115,9 +121,11 @@ impl HypotheticalPosition {
             engine: Box::new(engine),
             state_hash: OnceLock::new(),
             rules_key: OnceLock::new(),
+            fast_rules_key: OnceLock::new(),
             proof_rules_key: OnceLock::new(),
             actor: OnceLock::new(),
             planning_certified: false,
+            direct_handles: false,
             prune_targets: false,
             inert_hand: None,
             id,
@@ -129,6 +137,52 @@ impl HypotheticalPosition {
             prior_commitment: None,
             semantic_pending: None,
         }
+    }
+
+    /// Enables `ObjectId`-native direct handle encoding for internal search
+    /// tree nodes (never used on root positions or shared-memo searches).
+    #[must_use]
+    pub(crate) const fn with_direct_handles(mut self) -> Self {
+        self.direct_handles = true;
+        self
+    }
+
+    /// Whether this position uses `ObjectId`-native direct handles.
+    #[must_use]
+    pub(crate) const fn uses_direct_handles(&self) -> bool {
+        self.direct_handles
+    }
+
+    /// Fast O(1) proof that a vanilla-combat `DeclareAttackers` or
+    /// `DeclareBlockers` window has at least two legal declarations, avoiding
+    /// `Context::new` and `preview_block_groups` inside `advance_forced`.
+    #[must_use]
+    pub(crate) fn vanilla_combat_choice_not_forced(&self) -> bool {
+        super::direct_search::vanilla_combat_choice_not_forced(&self.engine)
+    }
+
+    /// Whether this position sits at a settled `DeclareAttackers` or
+    /// `DeclareBlockers` declaration window whose enumerated decisions form a
+    /// strict prefix independent of the requested bound.
+    #[must_use]
+    pub(crate) fn is_combat_declaration_window(&self) -> bool {
+        use crate::state::{CombatStage, PriorityState, StepKind};
+        if self.engine.in_flight.is_some()
+            || !matches!(self.engine.active_flow().priority, PriorityState::Unavailable)
+        {
+            return false;
+        }
+        let Some(combat) = self.engine.active_flow().combat.as_ref() else {
+            return false;
+        };
+        matches!(
+            (self.engine.active_flow().turn.step, combat.stage),
+            (Some(StepKind::DeclareAttackers), CombatStage::Beginning)
+                | (
+                    Some(StepKind::DeclareBlockers),
+                    CombatStage::AttackersDeclared
+                )
+        )
     }
 
     /// This position, and every position reached from it, offering no
@@ -165,6 +219,7 @@ impl HypotheticalPosition {
         self.inert_hand = Some(player);
         self.action_context.take();
         self.rules_key.take();
+        self.fast_rules_key.take();
         self
     }
 
@@ -373,8 +428,12 @@ impl HypotheticalPosition {
             SimulationActionKind::ActivateAbility { source, ordinal } => (source, ordinal, false),
             _ => return None,
         };
-        let context = super::simulation_actions::Context::new(self, self.actor()).ok()?;
-        let object = context.object(source).ok()?;
+        let object = if let Some(direct) = super::direct_search::decode_direct_handle(source) {
+            direct
+        } else {
+            let context = super::simulation_actions::Context::new(self, self.actor()).ok()?;
+            context.object(source).ok()?
+        };
         let identity = (u64::from(object.generation) << 32) | u64::from(object.slot);
         Some((identity, if mana { ordinal | (1 << 31) } else { ordinal }))
     }
@@ -517,6 +576,38 @@ impl HypotheticalPosition {
         let _span = crate::state::profile::span("transposition_key");
         crate::state::search_profile::count("key");
         self.position_key(true)
+    }
+
+    /// Fast single-search transposition key using non-cryptographic hashing
+    /// on settled single-game states, falling back to [`Self::transposition_key`]
+    /// when any complex feature is present.
+    #[must_use]
+    pub fn fast_transposition_key(&self) -> Hash256 {
+        let _span = crate::state::profile::span("transposition_key");
+        crate::state::search_profile::count("key");
+        *self.fast_rules_key.get_or_init(|| {
+            if self.engine.in_flight.is_none()
+                && self.engine.assumed_unbounded_mana.is_empty()
+                && self.semantic_pending.is_none()
+                && self.prior_commitment.is_none()
+                && self.engine.rules_query().has_static_free_battlefield()
+            {
+                let bound: Vec<(u64, ObjectId)> = self
+                    .root_bindings
+                    .iter()
+                    .map(|(handle, obj)| (handle.0, *obj))
+                    .collect();
+                if let Some(state_key) = self.engine.state.try_fast_search_key(&bound, true) {
+                    return mix_fast_position_key(
+                        self.id,
+                        self.planning_certified,
+                        self.inert_hand,
+                        state_key,
+                    );
+                }
+            }
+            self.position_key(true)
+        })
     }
 
     /// Whether this position's key is the same whatever route reached it.
@@ -804,6 +895,7 @@ impl HypotheticalPosition {
         let mut position = self.fork();
         position.action_context.take();
         position.rules_key.take();
+        position.fast_rules_key.take();
         position.proof_rules_key.take();
         position.state_hash.take();
         position.actor.take();
@@ -850,13 +942,15 @@ impl HypotheticalPosition {
         let Some(position) = self.staged(action)? else {
             return Ok(SimulationTransition::Illegal { work_used: 1 });
         };
-        let outcome = crate::MagicOutcome::SuspendedPayment(
-            position
-                .engine
-                .pending_payment()
-                .ok_or(SimulationError::Rules)?,
-        );
-        let horizon_cost = origin.horizon_cost(&position, &outcome, false);
+        if !position.engine.in_flight.as_ref().is_some_and(|cursor| {
+            matches!(
+                cursor.stage,
+                crate::game::in_flight::InFlightStage::Payment(_)
+            )
+        }) {
+            return Err(SimulationError::Rules);
+        }
+        let horizon_cost = origin.horizon_cost_for_staged_payment(&position);
         Ok(SimulationTransition::Complete {
             position,
             work_used: 1,
@@ -905,6 +999,11 @@ impl HypotheticalPosition {
         self.engine.priority_offers(self.actor())
     }
 
+    /// Whether this position already has a cached actor action context.
+    pub(crate) fn has_cached_context(&self) -> bool {
+        self.action_context.get().is_some()
+    }
+
     /// Whether the actor holds priority and nothing else is asked of anyone:
     /// a window whose one continuation that announces nothing is to pass.
     /// Read from the flow, without a view.
@@ -941,6 +1040,11 @@ impl HypotheticalPosition {
         if action.player != self.actor() {
             return Err(SimulationError::InvalidAction);
         }
+        if self.semantic_pending.is_none()
+            && let Some(cmd) = super::direct_search::try_direct_command(&self.engine, action)
+        {
+            return Ok(Some(cmd));
+        }
         super::simulation_actions::command(self, action).map(Some)
     }
 
@@ -960,6 +1064,7 @@ impl HypotheticalPosition {
         // No projection or issued handle may cross a production transition.
         position.action_context.take();
         position.rules_key.take();
+        position.fast_rules_key.take();
         position.proof_rules_key.take();
         position.state_hash.take();
         position.actor.take();
@@ -1018,7 +1123,7 @@ impl HypotheticalPosition {
             }
             crate::game::mulligan_choice::execute_semantic_choice(engine, meta, &command)
         } else {
-            engine.submit_tracked(meta, command).outcome
+            engine.submit_search_command(meta, command)
         };
         drop(span_submit);
         let _span_after = crate::state::profile::span("advance_after");
@@ -1059,6 +1164,96 @@ impl HypotheticalPosition {
             }
         }
     }
+
+    pub(super) fn advance_fused_simple_decision(
+        &self,
+        player: PlayerId,
+        work_budget: u32,
+        steps: u32,
+        run: impl FnOnce(&mut MagicEngine, MagicCommandMeta) -> Option<MagicOutcome>,
+    ) -> Result<Option<Option<(Self, u32)>>, SimulationError> {
+        if work_budget < steps
+            || self.engine.execution_mode != crate::ExecutionMode::Search
+            || self.engine.in_flight.is_some()
+            || self.engine.boundary_work.is_some()
+            || self.semantic_pending.is_some()
+        {
+            return Ok(None);
+        }
+        let mut position = self.clone();
+        position.action_context.take();
+        position.rules_key.take();
+        position.fast_rules_key.take();
+        position.proof_rules_key.take();
+        position.state_hash.take();
+        position.actor.take();
+        let command_number = position
+            .next_command
+            .checked_add(1)
+            .ok_or(SimulationError::Rules)?;
+        let final_command = position
+            .next_command
+            .checked_add(u64::from(steps))
+            .ok_or(SimulationError::Rules)?;
+        let remaining_after_announcement = work_budget.saturating_sub(steps.saturating_sub(1));
+        position
+            .engine
+            .set_work_budget(remaining_after_announcement)
+            .map_err(|_| SimulationError::WorkBudget)?;
+        let meta = MagicCommandMeta {
+            match_id: position.engine.match_id(),
+            command_id: ClientCommandId(command_number),
+            actor: ActorId(u64::from(player.0)),
+            player,
+            base_revision: position.engine.state.revision,
+            origin: CommandOrigin::Player,
+        };
+        let Some(outcome) = run(&mut position.engine, meta) else {
+            return Ok(None);
+        };
+        position.next_command = final_command;
+        match outcome {
+            MagicOutcome::WorkYield(_) | MagicOutcome::Rejected(_) => Ok(Some(None)),
+            MagicOutcome::Faulted(fault) => Err(SimulationError::RulesFault(fault)),
+            _ => {
+                if position.engine.in_flight.is_some() {
+                    return Ok(None);
+                }
+                position.engine.discard_search_history();
+                Ok(Some(Some((position, steps))))
+            }
+        }
+    }
+}
+
+fn mix_fast_position_key(
+    id: u64,
+    planning_certified: bool,
+    inert_hand: Option<PlayerId>,
+    state_key: Hash256,
+) -> Hash256 {
+    use std::hash::Hasher;
+    const SEEDS: [u64; 4] = [
+        0x243f_6a88_85a3_08d3,
+        0x1319_8a2e_0370_7344,
+        0xa409_3822_299f_31d0,
+        0x082e_fa98_ec4e_6c89,
+    ];
+    let mut out = [0_u8; 32];
+    for (lane, seed) in SEEDS.iter().enumerate() {
+        let mut h = crate::state::fast_hash::FastHasher::new(*seed);
+        h.write_u64(id);
+        h.write_u8(u8::from(planning_certified));
+        if let Some(player) = inert_hand {
+            h.write_u8(1);
+            h.write_u32(player.0);
+        } else {
+            h.write_u8(0);
+        }
+        h.write(&state_key.0);
+        out[lane * 8..(lane + 1) * 8].copy_from_slice(&h.finish().to_le_bytes());
+    }
+    Hash256(out)
 }
 
 /// Whether `action` is a part of a payment, which a hypothetical position
@@ -1131,6 +1326,16 @@ fn declaring_player(engine: &MagicEngine) -> Option<PlayerId> {
         (StepKind::DeclareBlockers, CombatStage::AttackersDeclared) => engine
             .next_block_declaration(combat)
             .map(|defender| crate::game::rule_query_effect::block_declarer(engine, defender)),
+        (StepKind::FirstStrikeCombatDamage | StepKind::CombatDamage, CombatStage::Damage) => {
+            let assigned = &combat.damage_step.as_ref()?.assignments;
+            let authorities = engine.combat_damage_authorities(combat).ok()?;
+            engine.players_in_apnap_order().into_iter().find(|player| {
+                authorities.iter().any(|(source, authority)| {
+                    authority == player
+                        && !assigned.iter().any(|existing| existing.source == *source)
+                })
+            })
+        }
         _ => None,
     }
 }

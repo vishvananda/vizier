@@ -351,7 +351,7 @@ fn assert_membership_selection(engine: &MagicEngine, attackers: &[ObjectId], blo
     else {
         panic!("membership changes must share the staged combat graph");
     };
-    assert_eq!(staged_before.as_ref(), &before);
+    assert_eq!(staged_before, &before);
     assert!(after.blockers.is_empty());
     assert_eq!(
         after.attackers[0].block_status,

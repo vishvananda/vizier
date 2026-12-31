@@ -1,4 +1,5 @@
 mod actions;
+mod actions_search_fast;
 mod engine_record;
 mod state_rule_host;
 pub use engine_record::{MagicEngineRecord, StoredOutcome, StoredResume};
@@ -1139,6 +1140,7 @@ pub use adventure_inventory::{
 pub use adventure_ownership::{
     AdventureCardOwnership, AdventureOwnership, AdventureTerminalOwnership,
 };
+pub(crate) use analysis::visit_material_board;
 pub use analysis::*;
 pub use analysis_observation::*;
 pub use decision_enumeration::{

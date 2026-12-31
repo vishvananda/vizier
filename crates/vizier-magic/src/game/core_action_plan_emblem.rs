@@ -60,7 +60,7 @@ pub(super) fn plan(
             role: ObjectRole::Emblem { controller: player },
             keyword_counter_stamps: None,
             counters: BTreeMap::new(),
-            designations: Vec::new(),
+            designations: crate::state::SharedDesignationSet::new(),
             provenance: ObjectProvenance::created(id, engine.state.next_event),
             created_at: timestamp,
             entered_location_at: timestamp,

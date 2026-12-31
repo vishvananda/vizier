@@ -261,7 +261,7 @@ pub(super) fn object<H>(
         counters: row.counters.clone(),
         keyword_counter_stamps:
             super::super::retained_construction::restore_keyword_counter_stamps(row, binder)?,
-        designations: root_designations(engine, &row.designations, binder, None)?,
+        designations: root_designations(engine, &row.designations, binder, None)?.into(),
         provenance: ObjectProvenance::created(id, engine.state.next_event),
         created_at: engine.state.next_timestamp,
         entered_location_at: engine.state.next_timestamp,

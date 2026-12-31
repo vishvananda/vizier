@@ -95,11 +95,11 @@ impl Pending {
     }
 }
 
-fn rows(state: &MagicState, object: ObjectId) -> Option<&crate::state::DesignationSet> {
+fn rows(state: &MagicState, object: ObjectId) -> Option<&[crate::state::DesignationState]> {
     state
         .objects()
         .get(object)
-        .map(|object| &object.designations)
+        .map(|object| object.designations.as_slice())
 }
 
 fn apply(change: Change, catalog: &DefinitionCatalog, current: &mut CurrentCharacteristics) {

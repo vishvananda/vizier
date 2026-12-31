@@ -151,7 +151,7 @@ fn skip_to_next_postcombat_main(engine: &mut MagicEngine, driver: &mut Driver) {
         MagicEventKind::CombatChanged {
             game,
             flow,
-            before: engine.active_flow().combat.clone().map(Box::new),
+            before: engine.active_flow().combat.clone(),
             after: None,
         },
         MagicEventKind::TurnChanged {

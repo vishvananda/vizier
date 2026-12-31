@@ -395,6 +395,22 @@ fn cast_facts(
 ) -> Result<(), EngineFault> {
     change.kicked = super::kicker_record::times_kicked(spell) > 0;
     change.face_down = face_down(spell);
+    if let Some((face, _)) = query.plain_static_free_face(spell.id) {
+        let mut keywords: SmallVec<[_; 4]> = face.keywords.iter().copied().collect();
+        keywords.sort_unstable();
+        keywords.dedup();
+        if crate::state::verifying_memos() {
+            let current = query
+                .current_characteristics_shared(spell.id)
+                .map_err(|_| EngineFault::Characteristics)?;
+            let mut slow: SmallVec<[_; 4]> = current.keywords.iter().copied().collect();
+            slow.sort_unstable();
+            slow.dedup();
+            assert_eq!(keywords, slow, "fast static-free cast_facts disagreed");
+        }
+        change.keywords = keywords;
+        return Ok(());
+    }
     let current = query
         .current_characteristics_shared(spell.id)
         .map_err(|_| EngineFault::Characteristics)?;
@@ -404,9 +420,143 @@ fn cast_facts(
     Ok(())
 }
 
+fn try_fast_static_free_characteristics(
+    query: RulesQuery<'_>,
+    id: ObjectId,
+    object: &ObjectReference,
+) -> Option<HistoryMove> {
+    use vizier_content_magic::NumberExpr;
+    let (face, row) = query.plain_static_free_face(id)?;
+    let (controller, is_permanent) = match &row.role {
+        ObjectRole::Permanent(perm) => (Some(perm.base_controller), true),
+        ObjectRole::Spell(spell) => (Some(spell.controller), false),
+        ObjectRole::ZoneCard => (None, false),
+        _ => return None,
+    };
+    let (power, toughness) = match (&face.power, &face.toughness) {
+        (None, None) => (0, 0),
+        (Some(NumberExpr::Constant(p)), Some(NumberExpr::Constant(t))) => {
+            if is_permanent {
+                let game = query.address().game;
+                let pt_effects = crate::state::summarize_pure_layer7_pt_effects(
+                    query.magic_state(),
+                    game,
+                    query.characteristic_rules,
+                )?;
+                let mut power = *p;
+                let mut toughness = *t;
+                let ctrl = controller?;
+                let applied = query.magic_state().with_layer7_anthems(
+                    game,
+                    query.pack.catalog(),
+                    query.characteristic_rules,
+                    |anthems| {
+                        for anthem in anthems {
+                            if anthem.matches(id, ctrl, &face.type_line, face.colors) {
+                                power = power.checked_add(anthem.dp)?;
+                                toughness = toughness.checked_add(anthem.dt)?;
+                            }
+                        }
+                        Some(())
+                    },
+                )??;
+                let () = applied;
+                for eff in &pt_effects {
+                    if eff.target == id {
+                        power = power.checked_add(eff.dp)?;
+                        toughness = toughness.checked_add(eff.dt)?;
+                    }
+                }
+                (power, toughness)
+            } else {
+                (*p, *t)
+            }
+        }
+        _ => return None,
+    };
+    let type_line = &face.type_line;
+    let kindred = query
+        .pack
+        .kindred_type()
+        .is_some_and(|kind| type_line.card_types.contains(&kind));
+    let mut subtypes = type_line
+        .subtypes
+        .iter()
+        .copied()
+        .collect::<SmallVec<[_; 4]>>();
+    if subtypes.len() > 1 {
+        subtypes.sort_unstable();
+        subtypes.dedup();
+    }
+    let card_types = type_line_region_card_types(query.pack, type_line);
+    let mut supertypes = 0;
+    if !type_line.supertypes.is_empty() {
+        for supertype in Supertype::ALL {
+            if query
+                .pack
+                .supertype_id(supertype)
+                .is_some_and(|sup_id| type_line.supertypes.contains(&sup_id))
+            {
+                supertypes |= supertype_bit(supertype);
+            }
+        }
+    }
+    let owner = query.owner(id)?;
+    let mana_value = if !matches!(row.role, ObjectRole::Spell(_))
+        && let Some(mv) = query
+            .pack
+            .face_spell_info(face.id)
+            .and_then(|info| info.plain_mana_value)
+    {
+        mv
+    } else {
+        query
+            .object_reference_mana_value(object)
+            .map_or(0, crate::state::GameInt::get)
+    };
+    Some(HistoryMove {
+        from: None,
+        to: None,
+        departed: false,
+        card_types,
+        supertypes,
+        subtypes,
+        colors: face.colors.bits(),
+        mana_value,
+        power,
+        toughness,
+        token: row.is_token(),
+        attacked: false,
+        kindred,
+        sacrificed: false,
+        kicked: false,
+        face_down: false,
+        keywords: SmallVec::new(),
+        damage: None,
+        controller,
+        owner,
+    })
+}
+
 /// The public characteristics of `object` now, or as its snapshot keeps them.
 /// The caller sets the zones.
 pub(super) fn characteristics(
+    query: RulesQuery<'_>,
+    object: &ObjectReference,
+) -> Result<HistoryMove, EngineFault> {
+    if let ObjectReference::Live(id) = object
+        && let Some(fast) = try_fast_static_free_characteristics(query, *id, object)
+    {
+        if crate::state::verifying_memos() {
+            let slow = characteristics_slow(query, object)?;
+            assert_eq!(fast, slow, "fast static-free HistoryMove disagreed");
+        }
+        return Ok(fast);
+    }
+    characteristics_slow(query, object)
+}
+
+fn characteristics_slow(
     query: RulesQuery<'_>,
     object: &ObjectReference,
 ) -> Result<HistoryMove, EngineFault> {

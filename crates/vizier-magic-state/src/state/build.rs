@@ -8,7 +8,7 @@ use vizier_core::{
 };
 
 use super::{
-    CardComponentKey, DecisionAuthority, DesignationSet, EffectKey, ExecutionState, FlowAddress,
+    DecisionAuthority, DesignationSet, EffectKey, ExecutionState, FlowAddress,
     FlowKey, FlowScheduler, FlowStatus, GameFlowState, GameInstanceState, GameInstanceStatus,
     InfluenceSnapshot, KnowledgeState, MTG_EVENT_CODEC_VERSION, MTG_STATE_CODEC_VERSION,
     MTG_STATE_HASH_PROFILE, MagicState, MatchHeader, MatchStatus, OwnerBindingKey,
@@ -145,7 +145,7 @@ impl MagicState {
             participants: Arc::new(participants),
             root_game,
             instances,
-            components: Arc::new(DenseArena::<CardComponentKey, _>::new()),
+            components: Arc::new(super::ComponentStore::new()),
             owner_bindings: Arc::new(DenseArena::<OwnerBindingKey, _>::new()),
             object_directory: super::GameEntityDirectory::<vizier_core::ObjectKey>::new(),
             effect_directory: super::GameEntityDirectory::<EffectKey>::new(),
@@ -161,7 +161,8 @@ impl MagicState {
                 runnable: VecDeque::from([FlowAddress {
                     game: root_game,
                     flow,
-                }]),
+                }])
+                .into(),
                 current: None,
                 next_ticket: 2,
             },
@@ -334,23 +335,29 @@ fn build_instance(
             id: game,
             parent: None,
             status: GameInstanceStatus::Running,
-            players: player_states,
-            teams,
-            player_ring: players.clone(),
-            team_ring: topology.teams.iter().map(|team| team.team).collect(),
+            players: player_states.into(),
+            teams: teams.into(),
+            player_ring: players.clone().into(),
+            team_ring: topology
+                .teams
+                .iter()
+                .map(|team| team.team)
+                .collect::<Vec<_>>()
+                .into(),
             decision_authority: players
                 .iter()
                 .map(|player| (*player, DecisionAuthority::SelfControlled))
-                .collect(),
-            regions,
-            flows,
+                .collect::<BTreeMap<_, _>>()
+                .into(),
+            regions: regions.into(),
+            flows: flows.into(),
             day_night: super::DayNight::Neither,
-            dungeons: BTreeMap::new(),
-            designations: DesignationSet::new(),
-            knowledge: new_knowledge(game, &players),
+            dungeons: BTreeMap::new().into(),
+            designations: DesignationSet::new().into(),
+            knowledge: new_knowledge(game, &players).into(),
             execution: ExecutionState::Ready,
             rules_history: super::RulesHistory::default(),
-            commander_history: super::commander::CommanderHistory::default(),
+            commander_history: super::commander::CommanderHistory::default().into(),
         },
         flow,
     ))
@@ -444,7 +451,8 @@ fn new_flow(
             teams: teams.keys().copied().collect(),
             policy: RuleTag(0),
             captured_at: StateRevision(0),
-        },
+        }
+        .into(),
     }
 }
 

@@ -25,7 +25,7 @@ use crate::state::{
 
 /// The slot of the record names the kind of mana, slot 6 the snow mana and
 /// slot 7 a source of the mana.
-pub(crate) const MARKER: DesignationKindId = DesignationKindId(400_007);
+pub(crate) const MARKER: DesignationKindId = crate::state::CASTING_MANA_DESIGNATION;
 pub(crate) const RULE: RuleTag = RuleTag(400_007);
 /// The slot of a record that names a source of the mana.
 pub(crate) const SOURCE_SLOT: u16 = 7;

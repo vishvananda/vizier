@@ -541,7 +541,7 @@ pub(super) fn build_engine(
         .and_then(|instance| instance.regions.get(hand))
         .expect("P32 hand")
         .loose_objects
-        .clone();
+        .to_vec();
     let mut sources = Vec::new();
     let mut subject = None;
     for object in objects {

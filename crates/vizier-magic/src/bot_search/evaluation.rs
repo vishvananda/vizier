@@ -25,6 +25,7 @@ use super::{SearchEvaluator, SearchScore};
 pub struct MaterialEvaluator {
     pack: CardPack,
     weights: MaterialWeights,
+    memo_tag: std::sync::OnceLock<vizier_core::Hash256>,
 }
 
 impl MaterialEvaluator {
@@ -34,18 +35,50 @@ impl MaterialEvaluator {
         Self {
             pack,
             weights: MaterialWeights::DEFAULT,
+            memo_tag: std::sync::OnceLock::new(),
         }
     }
 
     /// The same reading of a board, priced by fitted numbers.
     #[must_use]
     pub const fn with_weights(pack: CardPack, weights: MaterialWeights) -> Self {
-        Self { pack, weights }
+        Self {
+            pack,
+            weights,
+            memo_tag: std::sync::OnceLock::new(),
+        }
     }
 
     #[must_use]
     pub const fn weights(&self) -> &MaterialWeights {
         &self.weights
+    }
+
+    /// Evaluates `position` directly from its rules state without constructing
+    /// a `MagicView`, matching [`SearchEvaluator::evaluate`] over
+    /// [`crate::HypotheticalPosition::observe_for_evaluation`] bit-for-bit.
+    #[must_use]
+    pub fn evaluate_position(
+        &self,
+        position: &crate::HypotheticalPosition,
+        perspective: PlayerId,
+    ) -> SearchScore {
+        if let Some(terminal) = position.terminal() {
+            return if terminal.winners.is_empty() {
+                SearchScore::DRAW
+            } else if terminal.winners.contains(&perspective) {
+                SearchScore::WIN
+            } else {
+                SearchScore::LOSS
+            };
+        }
+        let Some(features) = MaterialFeatures::of_engine(position.engine(), perspective) else {
+            return self.evaluate(&position.observe_for_evaluation(perspective), perspective);
+        };
+        let difference = features
+            .value(&self.weights)
+            .clamp(i64::from(i32::MIN), i64::from(i32::MAX));
+        SearchScore::heuristic(i32::try_from(difference).expect("clamped heuristic"))
     }
 
     fn score(
@@ -88,12 +121,52 @@ impl SearchEvaluator<SimulationEvaluationObservation> for MaterialEvaluator {
     }
 
     fn memo_tag(&self) -> Option<vizier_core::Hash256> {
-        let mut hash = vizier_core::CanonicalHasher::new(b"vizier-material-evaluator-v1");
-        for weight in self.weights.values() {
-            hash.i64(*weight);
+        static DEFAULT_MEMO_TAG: std::sync::OnceLock<vizier_core::Hash256> =
+            std::sync::OnceLock::new();
+        let compute = || {
+            let mut hash = vizier_core::CanonicalHasher::new(b"vizier-material-evaluator-v1");
+            for weight in self.weights.values() {
+                hash.i64(*weight);
+            }
+            hash.finish()
+        };
+        if self.weights == MaterialWeights::DEFAULT {
+            return Some(*DEFAULT_MEMO_TAG.get_or_init(compute));
         }
-        Some(hash.finish())
+        Some(*self.memo_tag.get_or_init(compute))
     }
+
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        Some(self)
+    }
+}
+
+/// Evaluates `position` with `evaluator`, using [`MaterialEvaluator`]'s direct
+/// rules-state path when applicable and asserting bit-for-bit parity against
+/// view projection under [`crate::state::verifying_memos`].
+pub(super) fn evaluate_hypothetical<
+    E: SearchEvaluator<SimulationEvaluationObservation> + ?Sized,
+>(
+    position: &crate::HypotheticalPosition,
+    evaluator: &E,
+    perspective: PlayerId,
+) -> SearchScore {
+    if let Some(material) = evaluator
+        .as_any()
+        .and_then(|any| any.downcast_ref::<MaterialEvaluator>())
+    {
+        let score = material.evaluate_position(position, perspective);
+        if crate::state::verifying_memos() {
+            let full =
+                evaluator.evaluate(&position.observe_for_evaluation(perspective), perspective);
+            assert_eq!(
+                score, full,
+                "direct MaterialEvaluator disagreed with observe_for_evaluation"
+            );
+        }
+        return score;
+    }
+    evaluator.evaluate(&position.observe_for_evaluation(perspective), perspective)
 }
 
 #[cfg(test)]

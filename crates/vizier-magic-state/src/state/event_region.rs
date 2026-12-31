@@ -14,7 +14,7 @@ pub(super) fn apply_region_shuffle(
         .and_then(|game| game.regions.get(shuffle.region))
         .ok_or(EventApplyError::InvalidShuffle)?;
     if region.order == RegionOrder::Unordered
-        || region.loose_objects != shuffle.before
+        || region.loose_objects.as_slice() != shuffle.before.as_slice()
         || region.identity_epoch != shuffle.before_identity_epoch
         || shuffle.before_identity_epoch.checked_add(1) != Some(shuffle.after_identity_epoch)
         || state.rng != shuffle.rng_before
@@ -37,7 +37,7 @@ pub(super) fn apply_region_shuffle(
         .get_mut(shuffle.game)
         .and_then(|game| game.regions.get_mut(shuffle.region))
         .ok_or(EventApplyError::InvalidShuffle)?;
-    region.loose_objects.clone_from(&shuffle.after);
+    region.loose_objects.make_mut().clone_from(&shuffle.after);
     region.identity_epoch = shuffle.after_identity_epoch;
     let shuffled = shuffle
         .before

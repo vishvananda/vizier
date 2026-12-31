@@ -167,8 +167,8 @@ impl MagicEngine {
     fn block_exchange_mutations(
         &self,
         stack_object: ObjectId,
-        before: CombatState,
-        mut after: CombatState,
+        before: vizier_core::Shared<CombatState>,
+        mut after: vizier_core::Shared<CombatState>,
         removed: &[ObjectId],
     ) -> Result<Vec<MagicEventKind>, EngineFault> {
         let mut mutations = vec![start_resolving(self, stack_object)];
@@ -234,8 +234,8 @@ impl MagicEngine {
         mutations.push(MagicEventKind::CombatChanged {
             game: self.state.active_game_id(),
             flow: self.active_flow_id(),
-            before: Some(Box::new(before)),
-            after: Some(Box::new(after)),
+            before: Some(before),
+            after: Some(after),
         });
         mutations.extend(history);
         mutations.extend(super::triggers::enqueue_triggers(&self.state, observed)?);
@@ -473,8 +473,8 @@ impl MagicEngine {
             mutations.push(MagicEventKind::CombatChanged {
                 game: self.state.active_game_id(),
                 flow: self.active_flow_id(),
-                before: Some(Box::new(before)),
-                after: Some(Box::new(after.clone())),
+                before: Some(before),
+                after: Some(after.clone()),
             });
             match super::combat_opponents::record(self, &after) {
                 Ok(events) => mutations.extend(events),

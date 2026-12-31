@@ -91,7 +91,7 @@ fn semantic_setup_initializes_retained_combat_without_replaying_declarations() {
             .initialize_combat(turn.clone(), priority.clone(), combat)
             .unwrap();
         let mut engine = setup.finish().unwrap();
-        assert_eq!(engine.active_flow().combat.as_ref(), Some(&expected));
+        assert_eq!(engine.active_flow().combat.as_deref(), Some(&expected));
         assert!(
             engine
                 .batches()
@@ -160,7 +160,7 @@ fn normal_events_still_cannot_invent_blocker_history() {
             game,
             flow,
             before: None,
-            after: Some(Box::new(combat)),
+            after: Some(combat.into()),
         },
     ];
     let before = setup.engine().serialization_record();
@@ -218,7 +218,7 @@ fn owned_fresh_engine_can_finish_an_initial_combat() {
     *revision = seed.state.revision;
     let expected = combat.clone();
     let engine = seed.with_initial_combat(turn, priority, combat).unwrap();
-    assert_eq!(engine.active_flow().combat.as_ref(), Some(&expected));
+    assert_eq!(engine.active_flow().combat.as_deref(), Some(&expected));
     assert!(engine.boundary_work.is_none());
 }
 

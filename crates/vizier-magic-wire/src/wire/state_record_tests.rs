@@ -63,7 +63,7 @@ fn state_with_retired_game_record() -> EditableState {
     records.push(historical);
     let mut instances = GameInstances::from_records(vec![
         GameInstanceRecord::live(root),
-        GameInstanceRecord::Retired(history),
+        GameInstanceRecord::Retired(Box::new(history)),
     ])
     .unwrap();
     state.object_directory = instances.load_objects(state.objects().snapshot()).unwrap();

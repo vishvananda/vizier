@@ -55,6 +55,7 @@ pub(super) fn mutations(
     }
     let mut after = before.clone();
     if let Some(value) = after
+        .make_vec_mut()
         .iter_mut()
         .find(|value| value.kind == ROOM_DOORS_DESIGNATION)
     {
@@ -79,8 +80,8 @@ pub(super) fn mutations(
             game: query.address().game,
             room: *id,
             player,
-            before,
-            after,
+            before: before.to_vec(),
+            after: after.to_vec(),
         }
     } else {
         MagicEventKind::ObjectDesignationsChanged {

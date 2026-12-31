@@ -36,7 +36,8 @@ impl MagicEngine {
         player: PlayerId,
     ) -> super::mana::ManaSpendPermissions {
         if !self.pack.has_static_mana_permissions()
-            || (!crate::state::verifying_memos() && self.rules_query().has_stable_battlefield())
+            || (!crate::state::verifying_memos()
+                && self.rules_query().has_static_free_battlefield())
         {
             return ManaSpendPermissions::default();
         }

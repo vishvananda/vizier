@@ -229,7 +229,7 @@ impl EntryOperand<'_> {
     pub(in crate::game) fn designations(&mut self) -> &mut Vec<DesignationState> {
         match self {
             Self::Move(request) => &mut request.entering_designations,
-            Self::Created(object) => &mut object.designations,
+            Self::Created(object) => object.designations.make_vec_mut(),
             Self::Meld(crate::state::ConditionalZoneMovePlan::Meld {
                 entry_designations, ..
             }) => entry_designations,
@@ -512,7 +512,7 @@ impl EntryOperand<'_> {
                     &view.pack,
                     &choice.abilities,
                     choice.riot_instances,
-                    &mut object.designations,
+                    object.designations.make_vec_mut(),
                     &mut object.counters,
                     false,
                 )?;
@@ -525,10 +525,11 @@ impl EntryOperand<'_> {
                 if let Some(instances) = choice.riot_instances() {
                     crate::game::riot::apply_entry(
                         instances,
-                        &mut object.designations,
+                        object.designations.make_vec_mut(),
                         &mut object.counters,
                     )?;
                 }
+                object.designations.normalize();
                 crate::game::saga::read_ahead_lore(
                     &view.pack,
                     &choice.abilities,

@@ -194,4 +194,23 @@ impl PlanningOrigin {
             SimulationHorizonCost::Committed
         }
     }
+
+    /// Horizon cost for staging one payment part without building a full
+    /// `PendingManaPaymentDecision`.
+    pub(super) fn horizon_cost_for_staged_payment(
+        &self,
+        after: &HypotheticalPosition,
+    ) -> SimulationHorizonCost {
+        if self.certified
+            && after.planning_certified
+            && self.actor == after.actor()
+            && !self.semantic_pending
+            && after.semantic_pending.is_none()
+            && after.requires_planning_completion()
+        {
+            SimulationHorizonCost::ReversiblePlanning
+        } else {
+            SimulationHorizonCost::Committed
+        }
+    }
 }

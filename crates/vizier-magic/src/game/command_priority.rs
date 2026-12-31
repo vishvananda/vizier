@@ -8,6 +8,102 @@ use crate::game::{
 };
 use crate::state::{CauseRef, MagicEventKind, MagicState, RuleTag, RulesSource};
 
+#[path = "command_priority_settled.rs"]
+mod settled;
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "shared settled priority-window grant helper"
+)]
+fn stage_settled_priority_window(
+    journal: &mut crate::state::EventTransaction<'_>,
+    game: crate::state::GameInstanceId,
+    source: RulesSource,
+    cause: CauseRef,
+    parent: Option<vizier_core::EventSeq>,
+    priority_holder: vizier_core::PlayerId,
+    next_revision: vizier_core::StateRevision,
+    combined_change: &mut crate::state::MemoChange,
+    events: &mut Vec<crate::state::CommittedEvent>,
+) -> Result<(), crate::EngineFault> {
+    let flow = crate::game::query::active_flow_id(journal.state());
+    let before_priority = journal
+        .state()
+        .active_flow_context()
+        .expect("active flow")
+        .flow()
+        .priority
+        .clone();
+    let after_priority = crate::state::PriorityState::Window {
+        holder: priority_holder,
+        started_with: priority_holder,
+        passed: Vec::new(),
+        revision: next_revision,
+    };
+    if before_priority != after_priority {
+        let p_event = boundary_event(
+            journal.state(),
+            source,
+            cause,
+            parent,
+            MagicEventKind::PriorityChanged {
+                game,
+                flow,
+                before: before_priority,
+                after: after_priority,
+            },
+        );
+        journal
+            .stage_settled(&p_event, combined_change)
+            .map_err(event_apply)?;
+        events.push(p_event);
+    }
+    Ok(())
+}
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "shared settled tap-history recording helper"
+)]
+fn stage_settled_tap_history(
+    journal: &mut crate::state::EventTransaction<'_>,
+    game: crate::state::GameInstanceId,
+    object: vizier_core::ObjectId,
+    tap_history_ctx: Option<(crate::state::FlowId, crate::state::TurnId)>,
+    cause: &mut CauseRef,
+    parent: &mut Option<vizier_core::EventSeq>,
+    combined_change: &mut crate::state::MemoChange,
+    events: &mut Vec<crate::state::CommittedEvent>,
+) -> Result<(), crate::EngineFault> {
+    let Some((flow, turn)) = tap_history_ctx else {
+        return Ok(());
+    };
+    let obs = crate::state::HistoryObservation {
+        flow,
+        turn,
+        kind: crate::state::HistoryObservationKind::Happened {
+            object: crate::state::ObjectReference::Live(object),
+            happening: crate::state::Happening::Tapped,
+        },
+    };
+    if let Some(history_kind) = plan_single_history_event(journal.state(), game, &obs) {
+        let history_event = boundary_event(
+            journal.state(),
+            RulesSource::Rule(crate::game::turn_history::RULES_HISTORY),
+            *cause,
+            *parent,
+            history_kind,
+        );
+        journal
+            .stage_settled(&history_event, combined_change)
+            .map_err(event_apply)?;
+        *cause = CauseRef::Event(history_event.sequence);
+        *parent = Some(history_event.sequence);
+        events.push(history_event);
+    }
+    Ok(())
+}
+
 /// A cursor can expire a rules input even on an empty stack. Retained
 /// effects can also cause disclosure, and these keywords have observers
 /// that run at every event. Preserve the full path in all those cases.
@@ -18,12 +114,152 @@ pub(super) fn isolated(
     kind: &MagicEventKind,
 ) -> bool {
     matches!(kind, MagicEventKind::PriorityChanged { .. })
-        && state.effects().is_empty()
+        && (state.effects().is_empty()
+            || (!state.expires_rules_input()
+                && crate::state::summarize_pure_layer7_pt_effects(
+                    state,
+                    state.active_game_id(),
+                    rules,
+                )
+                .is_some()))
         && ((pack.bound_keywords == [None; 2]
             && pack.ascend_keyword.is_none()
             && pack.storied_keyword.is_none())
-            || state.has_stable_battlefield(state.active_game_id(), pack.catalog(), rules))
+            || state.has_static_free_battlefield(state.active_game_id(), pack.catalog(), rules))
         && !state.control_dependent_boundary(kind)
+}
+
+fn stage_settled_control_acquisition(
+    journal: &mut crate::state::EventTransaction<'_>,
+    game: crate::state::GameInstanceId,
+    batch: &crate::state::ZoneChangeBatch,
+    cause: &mut CauseRef,
+    parent: &mut Option<vizier_core::EventSeq>,
+    combined_change: &mut crate::state::MemoChange,
+) -> Result<Vec<crate::state::CommittedEvent>, crate::EngineFault> {
+    let mut acq_obs = Vec::new();
+    for transition in &batch.transitions {
+        for successor in &transition.successors {
+            if let crate::state::ObjectRole::Permanent(perm) = &successor.object.role
+                && let Some(ctx) = journal
+                    .state()
+                    .active_or_enclosing_flow(successor.object.game)
+            {
+                acq_obs.push(crate::state::HistoryObservation {
+                    flow: ctx.address().flow,
+                    turn: ctx.flow().turn.turn,
+                    kind: crate::state::HistoryObservationKind::PermanentAcquired {
+                        permanent: crate::state::ObjectReference::Live(successor.object.id),
+                        controller: perm.base_controller,
+                    },
+                });
+            }
+        }
+    }
+    if acq_obs.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut map = std::collections::BTreeMap::new();
+    map.insert(game, acq_obs);
+    let acq_changes =
+        crate::game::control_continuity::acquisition::changes(journal.state(), map)?;
+    let acq_source = RulesSource::Rule(crate::game::control_continuity::acquisition::RULE);
+    let mut out = Vec::with_capacity(acq_changes.len());
+    for acq_kind in acq_changes {
+        let acq_event = boundary_event(
+            journal.state(),
+            acq_source.clone(),
+            *cause,
+            *parent,
+            acq_kind,
+        );
+        journal
+            .stage_settled(&acq_event, combined_change)
+            .map_err(event_apply)?;
+        *cause = CauseRef::Event(acq_event.sequence);
+        *parent = Some(acq_event.sequence);
+        out.push(acq_event);
+    }
+    Ok(out)
+}
+
+type SettledDamageSnapshot = (
+    Vec<(vizier_core::PlayerId, vizier_core::CheckedI64)>,
+    Option<crate::game::prowl_history::DamageTypes>,
+    Vec<MagicEventKind>,
+);
+
+fn snapshot_settled_damage_observations(
+    state: &MagicState,
+    pack: &CardPack,
+    rules: &crate::state::CharacteristicRules,
+    event_source: &RulesSource,
+    kind: &MagicEventKind,
+) -> Result<SettledDamageSnapshot, crate::EngineFault> {
+    let MagicEventKind::DamageDealt(damage) = kind else {
+        return Ok((Vec::new(), None, Vec::new()));
+    };
+    let lt = if *event_source != RulesSource::Rule(crate::game::puzzle::SETUP_RULE) {
+        crate::game::spectacle::life_totals(state, kind)
+    } else {
+        Vec::new()
+    };
+    let pr = if pack.has_prowl() {
+        crate::game::prowl_history::snapshot(state, pack, rules, damage, false)?
+    } else {
+        None
+    };
+    let fr = if pack.has_assassin_subtype() {
+        crate::game::freerunning::after_damage(state, pack, rules, damage, false)?
+    } else {
+        Vec::new()
+    };
+    Ok((lt, pr, fr))
+}
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "stages spectacle, prowl, and freerunning observations for a settled damage event"
+)]
+fn stage_settled_damage_observations(
+    journal: &mut crate::state::EventTransaction<'_>,
+    event_source: &RulesSource,
+    (life_totals, prowl, freerunning): SettledDamageSnapshot,
+    cause: &mut CauseRef,
+    parent: &mut Option<vizier_core::EventSeq>,
+    combined_change: &mut crate::state::MemoChange,
+) -> Result<Vec<crate::state::CommittedEvent>, crate::EngineFault> {
+    let mut obs = freerunning;
+    if !life_totals.is_empty() {
+        obs.extend(crate::game::spectacle::record_losses(
+            journal.state(),
+            &life_totals,
+            &mut None,
+        ));
+    }
+    if let Some(prowl) = prowl {
+        obs.extend(crate::game::prowl_history::record(journal.state(), prowl)?);
+    }
+    if obs.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut out = Vec::with_capacity(obs.len());
+    for obs_kind in obs {
+        let obs_event = boundary_event(
+            journal.state(),
+            event_source.clone(),
+            *cause,
+            *parent,
+            obs_kind,
+        );
+        journal
+            .stage_settled(&obs_event, combined_change)
+            .map_err(event_apply)?;
+        *cause = CauseRef::Event(obs_event.sequence);
+        *parent = Some(obs_event.sequence);
+        out.push(obs_event);
+    }
+    Ok(out)
 }
 
 impl MagicEngine {
@@ -38,7 +274,15 @@ impl MagicEngine {
         let source = RulesSource::Rule(RuleTag(2));
         if self.execution_mode == ExecutionMode::Checked
             || self.work_budget == 0
-            || (self.pack.has_state_triggers() && !self.rules_query().has_stable_battlefield())
+            || (self.pack.has_state_triggers()
+                && !self
+                    .rules_query()
+                    .battlefield_trigger_mask()
+                    .is_some_and(|mask| {
+                        mask & (crate::state::battlefield_trigger_bits::STATE_TRIGGER
+                            | crate::state::battlefield_trigger_bits::OTHER)
+                            == 0
+                    }))
             || !isolated(&self.state, &self.pack, &self.characteristic_rules, &kind)
             || trigger_placement::has_pending(&self.state, &self.pack)
             || has_pending_return(&self.state, &self.pack)
@@ -97,15 +341,23 @@ impl MagicEngine {
             || self.priority_holder() != Some(meta.player)
             || self.state.instances.len() != 1
             || self.state.expires_rules_input()
-            // This path records no tap in the history of the turn.
-            || self.pack.watches_tap_ordinals()
-            || !self.rules_query().has_stable_battlefield()
+            || !self.rules_query().has_static_free_battlefield()
             || !self
-                .state
-                .active_instance()
-                .players
-                .values()
-                .all(|player| player.designations.is_empty())
+                .rules_query()
+                .battlefield_trigger_mask()
+                .is_some_and(|mask| {
+                    mask & (crate::state::battlefield_trigger_bits::PERMANENT_TAP
+                        | crate::state::battlefield_trigger_bits::SPELL_OR_ABILITY
+                        | crate::state::battlefield_trigger_bits::STATE_TRIGGER
+                        | crate::state::battlefield_trigger_bits::OTHER)
+                        == 0
+                })
+            || !self.state.active_instance().players.values().all(|player| {
+                player
+                    .designations
+                    .iter()
+                    .all(|d| self.characteristic_rules.history_only(d.kind))
+            })
             || trigger_placement::has_pending(&self.state, &self.pack)
             || has_pending_return(&self.state, &self.pack)
         {
@@ -115,7 +367,10 @@ impl MagicEngine {
         let object_state = self.state.active_object(object)?;
         if object_state.location != self.location(ZoneKind::Battlefield, None)
             || !object_state.counters.is_empty()
-            || !object_state.designations.is_empty()
+            || object_state
+                .designations
+                .iter()
+                .any(|d| !self.characteristic_rules.history_only(d.kind))
         {
             return None;
         }
@@ -140,7 +395,15 @@ impl MagicEngine {
         else {
             return None;
         };
-        if !self.pack.is_land(*definition) || self.pack.is_creature(*definition) {
+        let is_creature = self.pack.is_creature(*definition);
+        if !self.pack.is_land(*definition) && !is_creature {
+            return None;
+        }
+        if is_creature
+            && !self
+                .rules_query()
+                .continuously_controlled_since_controllers_turn(object, meta.player)
+        {
             return None;
         }
         let ability = self.effective_mana_ability_definition(object, selected.ability_ordinal)?;
@@ -217,6 +480,13 @@ impl MagicEngine {
         after_mana.extend(produced_mana.iter().cloned());
         let source = RulesSource::Object(ObjectReference::Live(object));
         let game = self.state.active_game_id();
+        let record_tap_happening = self.pack.watches_object_happenings()
+            && self.pack.watches_tap_ordinals()
+            && !crate::game::happenings::happened(self.rules_query(), object, |known| {
+                known == crate::state::Happening::Tapped
+            });
+        let tap_history_ctx = record_tap_happening
+            .then(|| (self.active_flow_id(), self.active_flow().turn.turn));
 
         self.invalidate_changed_commit_hash();
         let revision = self.state.revision;
@@ -227,6 +497,7 @@ impl MagicEngine {
         );
         let before_memo = journal.begin_settled();
         let mut combined_change = crate::state::MemoChange::Cursor;
+        let mut events = search_history::take_event_buffer(self.execution_mode);
         let tap_event = boundary_event(
             journal.state(),
             source.clone(),
@@ -242,11 +513,26 @@ impl MagicEngine {
         if let Err(error) = journal.stage_settled(&tap_event, &mut combined_change) {
             return Some(faulted(event_apply(error)));
         }
+        let mut cause = CauseRef::Event(tap_event.sequence);
+        let mut parent = Some(tap_event.sequence);
+        events.push(tap_event);
+        if let Err(err) = stage_settled_tap_history(
+            &mut journal,
+            game,
+            object,
+            tap_history_ctx,
+            &mut cause,
+            &mut parent,
+            &mut combined_change,
+            &mut events,
+        ) {
+            return Some(faulted(err));
+        }
         let mana_event = boundary_event(
             journal.state(),
             source.clone(),
-            CauseRef::Event(tap_event.sequence),
-            Some(tap_event.sequence),
+            cause,
+            parent,
             MagicEventKind::ManaChanged {
                 game,
                 player: meta.player,
@@ -273,32 +559,174 @@ impl MagicEngine {
         if let Err(error) = journal.commit_settled(before_memo, combined_change) {
             return Some(faulted(event_apply(error)));
         }
-        let mut events = search_history::take_event_buffer(self.execution_mode);
-        events.push(tap_event);
         events.push(mana_event);
         events.push(priority_event);
         Some(self.accept_events(meta, revision, events))
     }
 
+    /// Whether any object in the active game holds a designation that can
+    /// expire at upkeep/cleanup or affect characteristics beyond history-only
+    /// permanent markers (such as cast origin or casting mana).
+    pub(in crate::game) fn has_expirable_object_designations(&self) -> bool {
+        if !self.state.has_objects_with_designations() {
+            return false;
+        }
+        let game = self.state.active_game_id();
+        self.state
+            .objects_with_designations_in(game)
+            .into_iter()
+            .any(|object| {
+                self.state.active_object(object).is_some_and(|state| {
+                    state.designations.iter().any(|designation| {
+                        designation.kind == crate::state::BLOCKED_SINCE_UPKEEP_DESIGNATION
+                            || designation.duration != crate::state::Duration::Permanent
+                            || !self.characteristic_rules.history_only(designation.kind)
+                    })
+                })
+            })
+    }
+
+    /// Whether any non-battlefield zone in the active game holds an object
+    /// whose card definition satisfies `pred` (or a non-card object).
+    fn non_battlefield_cards_have(
+        &self,
+        pred: impl Fn(&CardPack, vizier_content_magic::CardDefId) -> bool,
+    ) -> bool {
+        use crate::state::{CardSubstrate, ComponentArrangement, ZoneKind};
+        let active_game = self.active_game();
+        for region in active_game.regions.values() {
+            if matches!(region.kind, ZoneKind::Battlefield | ZoneKind::Library) {
+                continue;
+            }
+            if !region.containers.is_empty() {
+                return true;
+            }
+            for &object in region.loose_objects.iter() {
+                let Some(state) = self.state.active_object(object) else {
+                    continue;
+                };
+                if matches!(
+                    state.role,
+                    crate::state::ObjectRole::StackAbility(_)
+                        | crate::state::ObjectRole::InherentAbility(_)
+                ) {
+                    continue;
+                }
+                let Some(card) = state.representation.card_like() else {
+                    return true;
+                };
+                if card.copy.is_some() || card.face.face_down.is_some() {
+                    return true;
+                }
+                let CardSubstrate::Components {
+                    definition,
+                    arrangement: ComponentArrangement::Single { .. },
+                    ..
+                } = &card.substrate
+                else {
+                    return true;
+                };
+                if pred(&self.pack, *definition) {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
+    fn has_live_non_battlefield_step_triggers(&self) -> bool {
+        self.pack.has_non_battlefield_step_triggers()
+            && self.non_battlefield_cards_have(CardPack::card_has_non_battlefield_step_trigger)
+    }
+
+    fn has_live_non_battlefield_etb_triggers(&self) -> bool {
+        self.pack.has_non_battlefield_etb_triggers()
+            && self.non_battlefield_cards_have(CardPack::card_has_non_battlefield_etb_trigger)
+    }
+
+    fn has_live_draw_card_triggers(&self) -> bool {
+        self.pack.has_draw_card_triggers()
+            && self.non_battlefield_cards_have(CardPack::card_has_draw_card_trigger)
+    }
+
+    #[cfg(test)]
+    fn settled_single_game(&self) -> bool {
+        self.settled_single_game_with_triggers(!0, false, false)
+    }
+
     /// Common O(1) guard shared by settled single-game fast paths.
     /// `ExecutionMode::Checked` always returns `false` to preserve full-path verification.
-    fn settled_single_game(&self) -> bool {
+    fn settled_single_game_with_triggers(
+        &self,
+        forbidden_triggers: u32,
+        allow_same_turn_history_player_designations: bool,
+        allow_until_end_of_combat: bool,
+    ) -> bool {
+        self.settled_single_game_with_combat_flags(
+            forbidden_triggers,
+            allow_same_turn_history_player_designations,
+            allow_until_end_of_combat,
+            allow_until_end_of_combat,
+        )
+    }
+
+    fn settled_single_game_with_combat_flags(
+        &self,
+        forbidden_triggers: u32,
+        allow_same_turn_history_player_designations: bool,
+        allow_combat_effects: bool,
+        allow_combat_player_designations: bool,
+    ) -> bool {
+        let effect_duration_ok = |duration: &crate::state::Duration| {
+            matches!(
+                duration,
+                crate::state::Duration::Permanent | crate::state::Duration::UntilEndOfTurn(_)
+            ) || (allow_combat_effects
+                && matches!(duration, crate::state::Duration::UntilEndOfCombat(_)))
+        };
+        let player_duration_ok = |duration: &crate::state::Duration| {
+            matches!(
+                duration,
+                crate::state::Duration::Permanent | crate::state::Duration::UntilEndOfTurn(_)
+            ) || (allow_combat_player_designations
+                && matches!(duration, crate::state::Duration::UntilEndOfCombat(_)))
+        };
+        let effects_ok = if allow_same_turn_history_player_designations {
+            self.state.effects().is_empty()
+                || self
+                    .state
+                    .effects()
+                    .iter()
+                    .all(|(_, effect)| effect_duration_ok(&effect.duration))
+        } else {
+            self.state.effects().is_empty()
+        };
         self.execution_mode != ExecutionMode::Checked
             && self.work_budget != 0
             && self.in_flight.is_none()
             && self.boundary_work.is_none()
             && self.state.instances.len() == 1
             && !self.state.expires_rules_input()
-            && self.characteristic_rules.no_rooms
-            && self.rules_query().has_stable_battlefield()
+            && effects_ok
+            && self.rules_query().has_static_free_battlefield()
+            && self
+                .rules_query()
+                .battlefield_trigger_mask()
+                .is_some_and(|mask| mask & forbidden_triggers == 0)
             && self
                 .objects_in(self.location(crate::state::ZoneKind::Command, None))
                 .is_empty()
             && self.state.active_instance().designations.is_empty()
             && self.state.active_instance().players.values().all(|player| {
-                player.designations.is_empty()
-                    && player.counters.is_empty()
-                    && player.speed.value == 0
+                let designations_ok = if allow_same_turn_history_player_designations {
+                    player.designations.iter().all(|d| {
+                        self.characteristic_rules.history_only(d.kind)
+                            && player_duration_ok(&d.duration)
+                    })
+                } else {
+                    player.designations.is_empty()
+                };
+                designations_ok && player.counters.is_empty() && player.speed.value == 0
             })
             && !trigger_placement::has_pending(&self.state, &self.pack)
             && !has_pending_return(&self.state, &self.pack)
@@ -313,14 +741,16 @@ impl MagicEngine {
     ) -> Option<MagicOutcome> {
         use crate::state::{
             CardSubstrate, ComponentArrangement, ObjectReference, RegionPlacement, Timestamp,
-            TurnUsageKind, ZoneChangeContext, ZoneChangeRequest, ZoneKind, propose_zone_changes,
+            TurnUsageKind, ZoneChangeContext, ZoneChangeRequest, ZoneKind,
+            battlefield_trigger_bits, propose_zone_changes,
         };
 
-        if !self.settled_single_game()
-            || self.pack.has_non_battlefield_etb_triggers()
-            || self.pack.tracks_player_acts()
-            || self.pack.tracks_moves()
-            || self.pack.watches_object_happenings()
+        let forbidden = battlefield_trigger_bits::ZONE_CHANGE
+            | battlefield_trigger_bits::LAND_PLAYED
+            | battlefield_trigger_bits::STATE_TRIGGER
+            | battlefield_trigger_bits::OTHER;
+        if !self.settled_single_game_with_triggers(forbidden, true, true)
+            || self.has_live_non_battlefield_etb_triggers()
         {
             return None;
         }
@@ -392,6 +822,7 @@ impl MagicEngine {
         );
         let before_memo = journal.begin_settled();
         let mut combined_change = crate::state::MemoChange::Cursor;
+        let mut events = search_history::take_event_buffer(self.execution_mode);
         let zone_event = boundary_event(
             journal.state(),
             source.clone(),
@@ -402,11 +833,40 @@ impl MagicEngine {
         if let Err(error) = journal.stage_settled(&zone_event, &mut combined_change) {
             return Some(faulted(event_apply(error)));
         }
+        let mut cause = CauseRef::Event(zone_event.sequence);
+        let mut parent = Some(zone_event.sequence);
+        let zone_history = match crate::game::turn_history::record(
+            journal.state(),
+            &self.pack,
+            &self.characteristic_rules,
+            (&zone_event.kind, &crate::game::turn_history::Excess::new()),
+            false,
+        ) {
+            Ok(list) => list,
+            Err(error) => return Some(faulted(error)),
+        };
+        events.push(zone_event);
+        let history_source = RulesSource::Rule(crate::game::turn_history::RULES_HISTORY);
+        for history_kind in zone_history {
+            let history_event = boundary_event(
+                journal.state(),
+                history_source.clone(),
+                cause,
+                parent,
+                history_kind,
+            );
+            if let Err(error) = journal.stage_settled(&history_event, &mut combined_change) {
+                return Some(faulted(event_apply(error)));
+            }
+            cause = CauseRef::Event(history_event.sequence);
+            parent = Some(history_event.sequence);
+            events.push(history_event);
+        }
         let usage_event = boundary_event(
             journal.state(),
             source.clone(),
-            CauseRef::Event(zone_event.sequence),
-            Some(zone_event.sequence),
+            cause,
+            parent,
             MagicEventKind::TurnUsageChanged {
                 game,
                 player: meta.player,
@@ -430,8 +890,6 @@ impl MagicEngine {
         if let Err(error) = journal.commit_settled(before_memo, combined_change) {
             return Some(faulted(event_apply(error)));
         }
-        let mut events = search_history::take_event_buffer(self.execution_mode);
-        events.push(zone_event);
         events.push(usage_event);
         events.push(priority_event);
         Some(self.accept_events(meta, revision, events))
@@ -441,10 +899,432 @@ impl MagicEngine {
     /// `ManaChanged`, `CombatChanged`, and `PriorityChanged` events can commit
     /// directly without running state-based or trigger collection passes.
     pub(in crate::game) fn settled_isolated_phase_ready(&self) -> bool {
-        self.settled_single_game()
-            && !self.pack.has_non_battlefield_step_triggers()
-            && !self.pack.tracks_player_acts()
-            && !self.pack.watches_object_happenings()
+        use crate::state::battlefield_trigger_bits;
+        let forbidden = battlefield_trigger_bits::STEP_OR_PHASE
+            | battlefield_trigger_bits::STATE_TRIGGER
+            | battlefield_trigger_bits::OTHER;
+        let allow_combat_effects =
+            self.active_flow().turn.step != Some(crate::state::StepKind::EndOfCombat);
+        self.settled_single_game_with_combat_flags(forbidden, true, allow_combat_effects, true)
+            && !self.has_live_non_battlefield_step_triggers()
+            && !crate::game::turn::in_opening_setup(&self.state)
+    }
+
+    /// Whether a same-turn combat declaration (`DeclareAttackers` or
+    /// `DeclareBlockers`) can commit directly through `EventTransaction`
+    /// without running SBA or trigger scans.
+    pub(in crate::game) fn settled_isolated_combat_ready(&self) -> bool {
+        use crate::state::battlefield_trigger_bits;
+        let forbidden = battlefield_trigger_bits::COMBAT
+            | battlefield_trigger_bits::PERMANENT_TAP
+            | battlefield_trigger_bits::STATE_TRIGGER
+            | battlefield_trigger_bits::OTHER;
+        self.settled_single_game_with_triggers(forbidden, true, true)
+            && !self.non_battlefield_cards_have(CardPack::card_has_non_battlefield_trigger)
+            && !crate::game::turn::in_opening_setup(&self.state)
+    }
+
+    /// Whether a vanilla combat damage step (`start_combat_damage_step` or
+    /// `assign_combat_damage`) can commit directly through `EventTransaction`
+    /// with targeted lethal-damage SBA and zero trigger/prevention scans.
+    pub(in crate::game) fn settled_isolated_combat_damage_ready(&self) -> bool {
+        use crate::state::battlefield_trigger_bits;
+        let forbidden = battlefield_trigger_bits::COMBAT
+            | battlefield_trigger_bits::DAMAGE
+            | battlefield_trigger_bits::LIFE_CHANGE
+            | battlefield_trigger_bits::ZONE_CHANGE
+            | battlefield_trigger_bits::STEP_OR_PHASE
+            | battlefield_trigger_bits::STATE_TRIGGER
+            | battlefield_trigger_bits::OTHER;
+        self.settled_single_game_with_triggers(forbidden, true, true)
+            && self.rules_query().has_vanilla_combat_battlefield()
+            && !self.non_battlefield_cards_have(CardPack::card_has_non_battlefield_trigger)
+            && !crate::game::turn::in_opening_setup(&self.state)
+            && self.state.relations().is_empty()
+            && self.state.no_other_state_based_candidates(
+                self.state.active_game_id(),
+                crate::game::prepared::PREPARED_COPY,
+                &self.characteristic_rules,
+            )
+    }
+
+    /// Precomputes direct excess damage and lethal creature deaths for a
+    /// settled vanilla combat damage transaction. Returns `None` when any
+    /// player reaches lethal life loss, an anthem permanent would die, or any
+    /// non-vanilla object participates.
+    fn plan_settled_combat_damage_sba(
+        &self,
+        mutations: &[MagicEventKind],
+    ) -> Option<(
+        std::collections::BTreeMap<vizier_core::ObjectId, i64>,
+        Vec<vizier_core::ObjectId>,
+    )> {
+        use crate::state::{DamageRecipient, ObjectRole, ZoneKind};
+        let game = self.state.active_game_id();
+        let instance = self.state.active_instance();
+        let mut life_deltas: smallvec::SmallVec<[(vizier_core::PlayerId, i64); 2]> =
+            smallvec::SmallVec::new();
+        for (&player_id, player) in &instance.players {
+            if !matches!(
+                player.participation,
+                crate::state::PlayerParticipation::Playing
+            ) || player.life.get() <= 0
+                || player.failed_draw_attempts > 0
+                || !player.counters.is_empty()
+            {
+                return None;
+            }
+            life_deltas.push((player_id, 0));
+        }
+        let pt_effects = crate::state::summarize_pure_layer7_pt_effects(
+            &self.state,
+            game,
+            &self.characteristic_rules,
+        )?;
+        let anthems: smallvec::SmallVec<[crate::state::Layer7Anthem; 4]> =
+            self.state.with_layer7_anthems(
+                game,
+                self.pack.catalog(),
+                &self.characteristic_rules,
+                smallvec::SmallVec::from_slice,
+            )?;
+        let mut damage_to_object: std::collections::BTreeMap<vizier_core::ObjectId, i64> =
+            std::collections::BTreeMap::new();
+        for kind in mutations {
+            if let MagicEventKind::DamageDealt(damage) = kind {
+                for assignment in &damage.assignments {
+                    if assignment.deathtouch
+                        || assignment.infect.is_some()
+                        || !assignment.exceptions.is_empty()
+                    {
+                        return None;
+                    }
+                    for recipient in &assignment.recipients {
+                        match *recipient {
+                            DamageRecipient::Player {
+                                game: target_game,
+                                player,
+                                amount,
+                            } => {
+                                if target_game != game {
+                                    return None;
+                                }
+                                let (_, delta) =
+                                    life_deltas.iter_mut().find(|(id, _)| *id == player)?;
+                                *delta = delta.checked_add(amount.get())?;
+                            }
+                            DamageRecipient::Object { object, amount } => {
+                                let entry = damage_to_object.entry(object).or_default();
+                                *entry = entry.checked_add(amount.get())?;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        for &(player_id, dealt) in &life_deltas {
+            let before = instance.players.get(&player_id)?.life.get();
+            if before.checked_sub(dealt)? <= 0 {
+                return None;
+            }
+        }
+        let battlefield = self.location(ZoneKind::Battlefield, None);
+        let creature_type = self.pack.creature_type()?;
+        let watches_excess = self.pack.watches_excess_damage();
+        let mut excess = std::collections::BTreeMap::new();
+        let mut dead_creatures = Vec::new();
+        let existing_unsafe = self.state.sba_unsafe_permanent_candidates(
+            game,
+            self.pack.catalog(),
+            &self.characteristic_rules,
+        )?;
+        for &obj in self.objects_in(battlefield) {
+            let dealt = damage_to_object.get(&obj).copied().unwrap_or(0);
+            if dealt == 0 && !existing_unsafe.contains(&obj) {
+                continue;
+            }
+            let st = self.state.objects().get(obj)?;
+            let ObjectRole::Permanent(perm) = &st.role else {
+                return None;
+            };
+            if perm.phased_out
+                || !perm.damage.deathtouch_sources.is_empty()
+                || !st.counters.is_empty()
+            {
+                return None;
+            }
+            let card = st.representation.card_like()?;
+            if card.copy.is_some() || card.face.face_down.is_some() {
+                return None;
+            }
+            let face = self.pack.catalog().face(card.face.face)?;
+            if !face.type_line.card_types.contains(&creature_type) {
+                return None;
+            }
+            let Some(vizier_content_magic::NumberExpr::Constant(mut toughness)) = face.toughness
+            else {
+                return None;
+            };
+            for anthem in &anthems {
+                if anthem.matches(obj, perm.base_controller, &face.type_line, face.colors) {
+                    toughness = toughness.checked_add(anthem.dt)?;
+                }
+            }
+            for eff in &pt_effects {
+                if eff.target == obj {
+                    toughness = toughness.checked_add(eff.dt)?;
+                }
+            }
+            let before_marked = perm.damage.marked.get();
+            if dealt > 0 && watches_excess {
+                let lethal_needed = toughness.saturating_sub(before_marked).max(0);
+                excess.insert(obj, dealt.saturating_sub(lethal_needed).max(0));
+            }
+            let total_marked = before_marked.checked_add(dealt)?;
+            if toughness <= 0 || total_marked >= toughness {
+                if !face.abilities.iter().all(|id| {
+                    self.pack
+                        .catalog()
+                        .ability(*id)
+                        .is_some_and(|a| a.programs.continuous.is_empty())
+                }) {
+                    return None;
+                }
+                dead_creatures.push(obj);
+            }
+        }
+        Some((excess, dead_creatures))
+    }
+
+    /// Directly commits a vanilla combat damage transaction (damage + targeted
+    /// lethal-damage creature deaths + priority handoff) via `stage_settled()`,
+    /// returning `None` if any player reaches lethal life loss or an anthem
+    /// creature dies so the full `commit_with_state_based` path handles it.
+    pub(in crate::game) fn try_commit_settled_combat_damage(
+        &mut self,
+        meta: MagicCommandMeta,
+        source: RulesSource,
+        mutations: &[MagicEventKind],
+        priority_holder: vizier_core::PlayerId,
+    ) -> Option<MagicOutcome> {
+        let game = self.state.active_game_id();
+        let (excess, dead_creatures) = self.plan_settled_combat_damage_sba(mutations)?;
+        let mut reference_engine = crate::state::verifying_memos().then(|| self.clone());
+        let history_source = RulesSource::Rule(crate::game::turn_history::RULES_HISTORY);
+        let sba_source = RulesSource::Rule(crate::game::state_based::STATE_BASED_RULE);
+        let empty_excess = crate::game::turn_history::Excess::new();
+        self.invalidate_changed_commit_hash();
+        let revision = self.state.revision;
+        let next_revision = vizier_core::StateRevision(revision.0.checked_add(1)?);
+        let mut journal = transaction(
+            &mut self.state,
+            MAXIMUM_EVENT_TRANSACTION_ENTRIES,
+            self.execution_mode,
+        );
+        let before_memo = journal.begin_settled();
+        let mut combined_change = crate::state::MemoChange::Cursor;
+        let mut events = search_history::take_event_buffer(self.execution_mode);
+        let mut cause = CauseRef::Command(meta.command_id);
+        let mut parent = None;
+        for kind in mutations {
+            let is_damage = matches!(kind, MagicEventKind::DamageDealt(_));
+            let skip_history = matches!(
+                kind,
+                MagicEventKind::PriorityChanged { .. }
+                    | MagicEventKind::ObjectDesignationsChanged { .. }
+                    | MagicEventKind::PermanentChanged { .. }
+            );
+            let damage_snapshot = match snapshot_settled_damage_observations(
+                journal.state(),
+                &self.pack,
+                &self.characteristic_rules,
+                &source,
+                kind,
+            ) {
+                Ok(v) => v,
+                Err(err) => return Some(faulted(err)),
+            };
+            let event = boundary_event(
+                journal.state(),
+                source.clone(),
+                cause,
+                parent,
+                kind.clone(),
+            );
+            if let Err(error) = journal.stage_settled(&event, &mut combined_change) {
+                return Some(faulted(event_apply(error)));
+            }
+            cause = CauseRef::Event(event.sequence);
+            parent = Some(event.sequence);
+            let damage_obs = if is_damage {
+                match stage_settled_damage_observations(
+                    &mut journal,
+                    &source,
+                    damage_snapshot,
+                    &mut cause,
+                    &mut parent,
+                    &mut combined_change,
+                ) {
+                    Ok(v) => v,
+                    Err(err) => return Some(faulted(err)),
+                }
+            } else {
+                Vec::new()
+            };
+            let history = if skip_history {
+                Vec::new()
+            } else {
+                let ex = if is_damage { &excess } else { &empty_excess };
+                match crate::game::turn_history::record(
+                    journal.state(),
+                    &self.pack,
+                    &self.characteristic_rules,
+                    (&event.kind, ex),
+                    false,
+                ) {
+                    Ok(list) => list,
+                    Err(error) => return Some(faulted(error)),
+                }
+            };
+            events.push(event);
+            events.extend(damage_obs);
+            for history_kind in history {
+                let h = boundary_event(
+                    journal.state(),
+                    history_source.clone(),
+                    cause,
+                    parent,
+                    history_kind,
+                );
+                if let Err(error) = journal.stage_settled(&h, &mut combined_change) {
+                    return Some(faulted(event_apply(error)));
+                }
+                cause = CauseRef::Event(h.sequence);
+                parent = Some(h.sequence);
+                events.push(h);
+            }
+        }
+        if !dead_creatures.is_empty()
+            && let Err(err) = stage_settled_combat_damage_dead(
+                &self.pack,
+                &self.characteristic_rules,
+                &mut journal,
+                game,
+                &dead_creatures,
+                &sba_source,
+                &history_source,
+                &empty_excess,
+                &mut cause,
+                &mut parent,
+                &mut combined_change,
+                &mut events,
+            )
+        {
+            return Some(faulted(err));
+        }
+        if let Err(err) = stage_settled_priority_window(
+            &mut journal,
+            game,
+            sba_source,
+            cause,
+            parent,
+            priority_holder,
+            next_revision,
+            &mut combined_change,
+            &mut events,
+        ) {
+            return Some(faulted(err));
+        }
+        if let Err(error) = journal.commit_settled(before_memo, combined_change) {
+            return Some(faulted(event_apply(error)));
+        }
+        let outcome = self.accept_events(meta, revision, events);
+        if let Some(ref mut expected) = reference_engine {
+            let _ = expected.commit_with_state_based_slow(
+                meta,
+                source,
+                mutations.to_vec(),
+                priority_holder,
+            );
+            assert_eq!(
+                self.state.canonical_hash(),
+                expected.state.canonical_hash(),
+                "settled combat damage disagreed with full commit_with_state_based"
+            );
+        }
+        Some(outcome)
+    }
+
+    /// Commits a pre-validated sequence of combat-declaration events directly
+    /// through `EventTransaction`, recording `turn_history` observations for
+    /// each staged event while skipping SBA and trigger collection.
+    pub(in crate::game) fn commit_settled_combat_events(
+        &mut self,
+        meta: MagicCommandMeta,
+        source: &RulesSource,
+        mutations: Vec<MagicEventKind>,
+    ) -> MagicOutcome {
+        let history_source = RulesSource::Rule(crate::game::turn_history::RULES_HISTORY);
+        self.invalidate_changed_commit_hash();
+        let revision = self.state.revision;
+        let mut journal = transaction(
+            &mut self.state,
+            MAXIMUM_EVENT_TRANSACTION_ENTRIES,
+            self.execution_mode,
+        );
+        let before_memo = journal.begin_settled();
+        let mut combined_change = crate::state::MemoChange::Cursor;
+        let mut events = search_history::take_event_buffer(self.execution_mode);
+        let mut cause = CauseRef::Command(meta.command_id);
+        let mut parent = None;
+        let empty_excess = crate::game::turn_history::Excess::new();
+        for kind in mutations {
+            let skip_history = matches!(
+                kind,
+                MagicEventKind::PriorityChanged { .. }
+                    | MagicEventKind::ObjectDesignationsChanged { .. }
+            );
+            let event = boundary_event(journal.state(), source.clone(), cause, parent, kind);
+            if let Err(error) = journal.stage_settled(&event, &mut combined_change) {
+                return faulted(event_apply(error));
+            }
+            cause = CauseRef::Event(event.sequence);
+            parent = Some(event.sequence);
+            let history = if skip_history {
+                Vec::new()
+            } else {
+                match crate::game::turn_history::record(
+                    journal.state(),
+                    &self.pack,
+                    &self.characteristic_rules,
+                    (&event.kind, &empty_excess),
+                    false,
+                ) {
+                    Ok(list) => list,
+                    Err(error) => return faulted(error),
+                }
+            };
+            events.push(event);
+            for history_kind in history {
+                let h = boundary_event(
+                    journal.state(),
+                    history_source.clone(),
+                    cause,
+                    parent,
+                    history_kind,
+                );
+                if let Err(error) = journal.stage_settled(&h, &mut combined_change) {
+                    return faulted(event_apply(error));
+                }
+                cause = CauseRef::Event(h.sequence);
+                parent = Some(h.sequence);
+                events.push(h);
+            }
+        }
+        if let Err(error) = journal.commit_settled(before_memo, combined_change) {
+            return faulted(event_apply(error));
+        }
+        self.accept_events(meta, revision, events)
     }
 
     /// Commits a pre-validated sequence of isolated phase-transition events
@@ -455,6 +1335,9 @@ impl MagicEngine {
         source: &RulesSource,
         mutations: Vec<MagicEventKind>,
     ) -> MagicOutcome {
+        let tracks_player_acts = self.pack.tracks_player_acts();
+        let watches_happenings = self.pack.watches_object_happenings();
+        let history_source = RulesSource::Rule(crate::game::turn_history::RULES_HISTORY);
         self.invalidate_changed_commit_hash();
         let revision = self.state.revision;
         let mut journal = transaction(
@@ -468,6 +1351,12 @@ impl MagicEngine {
         let mut cause = CauseRef::Command(meta.command_id);
         let mut parent = None;
         for kind in mutations {
+            let obs = isolated_phase_history_observation(
+                journal.state(),
+                &kind,
+                tracks_player_acts,
+                watches_happenings,
+            );
             let event = boundary_event(journal.state(), source.clone(), cause, parent, kind);
             if let Err(error) = journal.stage_settled(&event, &mut combined_change) {
                 return faulted(event_apply(error));
@@ -475,6 +1364,23 @@ impl MagicEngine {
             cause = CauseRef::Event(event.sequence);
             parent = Some(event.sequence);
             events.push(event);
+            if let Some((game, obs)) = obs
+                && let Some(history_kind) = plan_single_history_event(journal.state(), game, &obs)
+            {
+                let h = boundary_event(
+                    journal.state(),
+                    history_source.clone(),
+                    cause,
+                    parent,
+                    history_kind,
+                );
+                if let Err(error) = journal.stage_settled(&h, &mut combined_change) {
+                    return faulted(event_apply(error));
+                }
+                cause = CauseRef::Event(h.sequence);
+                parent = Some(h.sequence);
+                events.push(h);
+            }
         }
         if let Err(error) = journal.commit_settled(before_memo, combined_change) {
             return faulted(event_apply(error));
@@ -488,29 +1394,40 @@ impl MagicEngine {
         meta: MagicCommandMeta,
     ) -> Option<MagicOutcome> {
         use crate::state::{
-            HistoryObservation, HistoryObservationKind, ObjectReference, PhaseKind, PriorityState,
-            StepKind, TurnUsageKind, ZoneKind,
+            CardSubstrate, ComponentArrangement, GameInt, HistoryObservation,
+            HistoryObservationKind, ObjectReference, PhaseKind, PlayerTally, PriorityState,
+            StepKind, TurnUsageKind, ZoneKind, battlefield_trigger_bits,
         };
         use vizier_core::{CheckedI64, StateRevision};
 
-        if !self.settled_single_game()
+        let forbidden = battlefield_trigger_bits::STEP_OR_PHASE
+            | battlefield_trigger_bits::STATE_TRIGGER
+            | battlefield_trigger_bits::OTHER;
+        if !self.settled_single_game_with_triggers(forbidden, true, false)
             || self.active_flow().turn.schedule.is_some()
-            || self.state.has_objects_with_designations()
-            || self.pack.has_miracle()
-            || self.pack.has_draw_card_triggers()
-            || self.pack.has_non_battlefield_step_triggers()
-            || self.pack.reveals_first_draws()
-            || self.pack.has_first_draw_exceptions()
-            || self.pack.tracks_player_acts()
-            || self.pack.tracks_moves()
-            || self.pack.watches_object_happenings()
+            || self.has_expirable_object_designations()
+            || self.has_live_non_battlefield_step_triggers()
+            || self.has_live_draw_card_triggers()
         {
             return None;
         }
         let active = self.active_player()?;
         let library = self.location(ZoneKind::Library, Some(active));
-        if self.objects_in(library).is_empty() {
-            return None;
+        let &top_card = self.objects_in(library).last()?;
+        if self.pack.has_miracle() {
+            let top_state = self.state.active_object(top_card)?;
+            let card = top_state.representation.card_like()?;
+            let CardSubstrate::Components {
+                definition,
+                arrangement: ComponentArrangement::Single { .. },
+                ..
+            } = &card.substrate
+            else {
+                return None;
+            };
+            if self.pack.card_has_miracle(*definition) {
+                return None;
+            }
         }
         let game = self.state.active_game_id();
         let flow = self.active_flow_id();
@@ -526,6 +1443,10 @@ impl MagicEngine {
         after_usage
             .record(TurnUsageKind::Draw, CheckedI64::new(1))
             .ok()?;
+        if self.pack.has_first_draw_exceptions() && !after_usage.drew_in_draw_step {
+            after_usage.drew_in_draw_step = true;
+        }
+        let tracks_player_acts = self.pack.tracks_player_acts();
 
         let source = RulesSource::Rule(RuleTag(12));
         let history_source = RulesSource::Rule(crate::game::turn_history::RULES_HISTORY);
@@ -598,15 +1519,27 @@ impl MagicEngine {
         parent = Some(draw_event.sequence);
         events.push(draw_event);
 
-        let obs = HistoryObservation {
+        let mut draw_obs = smallvec::SmallVec::<[HistoryObservation; 2]>::new();
+        if tracks_player_acts {
+            draw_obs.push(HistoryObservation {
+                flow,
+                turn: turn_id,
+                kind: HistoryObservationKind::Tallied {
+                    player: active,
+                    tally: PlayerTally::CardDrawn,
+                    amount: GameInt::new(1),
+                },
+            });
+        }
+        draw_obs.push(HistoryObservation {
             flow,
             turn: turn_id,
             kind: HistoryObservationKind::CardsDrawn {
                 player: active,
                 cards: vec![Some(ObjectReference::Live(drawn_id))],
             },
-        };
-        if let Some(history_kind) = plan_single_history_event(journal.state(), game, &obs) {
+        });
+        if let Some(history_kind) = plan_history_events(journal.state(), game, &draw_obs) {
             let history_event =
                 boundary_event(journal.state(), history_source, cause, parent, history_kind);
             if let Err(error) = journal.stage_settled(&history_event, &mut combined_change) {
@@ -663,18 +1596,18 @@ impl MagicEngine {
     ) -> Option<MagicOutcome> {
         use crate::state::{
             HistoryObservation, HistoryObservationKind, PhaseKind, PriorityState, StepKind, TurnId,
-            TurnPlayer, ZoneKind,
+            TurnPlayer, ZoneKind, battlefield_trigger_bits,
         };
         use vizier_core::StateRevision;
 
-        if !self.settled_single_game()
+        let forbidden = battlefield_trigger_bits::STEP_OR_PHASE
+            | battlefield_trigger_bits::STATE_TRIGGER
+            | battlefield_trigger_bits::OTHER;
+        if !self.settled_single_game_with_triggers(forbidden, false, false)
             || self.active_flow().turn.schedule.is_some()
             || self.active_flow().turn.step != Some(StepKind::End)
-            || self.state.has_objects_with_designations()
-            || self.pack.has_non_battlefield_step_triggers()
-            || self.pack.tracks_player_acts()
-            || self.pack.tracks_moves()
-            || self.pack.watches_object_happenings()
+            || self.has_expirable_object_designations()
+            || self.has_live_non_battlefield_step_triggers()
             || self.state.active_instance().day_night != crate::state::DayNight::Neither
             || !self
                 .state
@@ -798,16 +1731,20 @@ impl MagicEngine {
         parent = Some(e2.sequence);
         events.push(e2);
 
-        // 3. TurnBegan history observation
-        let obs = HistoryObservation {
+        // 3. TurnBegan (+ optional TurnsBegunInGame) history observation
+        let mut turn_obs = smallvec::SmallVec::<[HistoryObservation; 2]>::new();
+        turn_obs.push(HistoryObservation {
             flow,
             turn: turn_id,
             kind: HistoryObservationKind::TurnBegan {
                 ending: ending_turn,
                 player: ending_player,
             },
-        };
-        if let Some(history_kind) = plan_single_history_event(journal.state(), game, &obs) {
+        });
+        if let Some(fact) = crate::game::player_facts::turn_began(&self.pack, flow, turn_id, next) {
+            turn_obs.push(fact);
+        }
+        if let Some(history_kind) = plan_history_events(journal.state(), game, &turn_obs) {
             let h = boundary_event(journal.state(), history_source, cause, parent, history_kind);
             if let Err(error) = journal.stage_settled(&h, &mut combined_change) {
                 return Some(faulted(event_apply(error)));
@@ -934,21 +1871,219 @@ impl MagicEngine {
     }
 }
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "stages dead-creature zone transitions and combat-membership updates for settled combat damage"
+)]
+fn stage_settled_combat_damage_dead(
+    pack: &CardPack,
+    characteristic_rules: &crate::state::CharacteristicRules,
+    journal: &mut crate::state::EventTransaction<'_>,
+    game: crate::state::GameInstanceId,
+    dead_creatures: &[vizier_core::ObjectId],
+    sba_source: &RulesSource,
+    history_source: &RulesSource,
+    empty_excess: &crate::game::turn_history::Excess,
+    cause: &mut CauseRef,
+    parent: &mut Option<vizier_core::EventSeq>,
+    combined_change: &mut crate::state::MemoChange,
+    events: &mut Vec<crate::state::CommittedEvent>,
+) -> Result<(), crate::EngineFault> {
+    use crate::state::{
+        ObjectRole, RegionPlacement, ZoneChangeContext, ZoneChangeRequest, ZoneKind,
+    };
+    let mut requests = Vec::with_capacity(dead_creatures.len());
+    for &dead in dead_creatures {
+        let owner = crate::game::query::owner(journal.state(), dead)
+            .ok_or(crate::EngineFault::ZoneChange)?;
+        let graveyard =
+            crate::game::query::location(journal.state(), ZoneKind::Graveyard, Some(owner));
+        requests.push(ZoneChangeRequest::move_to(
+            dead,
+            game,
+            graveyard,
+            RegionPlacement::Top,
+            ObjectRole::ZoneCard,
+        ));
+    }
+    let batch = crate::state::record_zone_changes(
+        journal.state(),
+        &ZoneChangeContext {
+            catalog: pack.catalog(),
+            characteristic_rules,
+        },
+        &requests,
+    )
+    .map_err(|_| crate::EngineFault::ZoneChange)?;
+    let sba_event = boundary_event(
+        journal.state(),
+        sba_source.clone(),
+        *cause,
+        *parent,
+        MagicEventKind::ZoneChanged(batch),
+    );
+    journal
+        .stage_settled(&sba_event, combined_change)
+        .map_err(event_apply)?;
+    *cause = CauseRef::Event(sba_event.sequence);
+    *parent = Some(sba_event.sequence);
+    let history = crate::game::turn_history::record(
+        journal.state(),
+        pack,
+        characteristic_rules,
+        (&sba_event.kind, empty_excess),
+        false,
+    )?;
+    events.push(sba_event);
+    for history_kind in history {
+        let h = boundary_event(
+            journal.state(),
+            history_source.clone(),
+            *cause,
+            *parent,
+            history_kind,
+        );
+        journal
+            .stage_settled(&h, combined_change)
+            .map_err(event_apply)?;
+        *cause = CauseRef::Event(h.sequence);
+        *parent = Some(h.sequence);
+        events.push(h);
+    }
+    if journal
+        .state()
+        .active_flow_context()
+        .is_ok_and(|f| f.flow().combat.is_some())
+    {
+        let cm_source = RulesSource::Rule(crate::game::combat_membership::COMBAT_MEMBERSHIP_RULE);
+        let cm_mutations = crate::game::combat_membership::mutations(
+            journal.state(),
+            pack,
+            characteristic_rules,
+            &[game],
+        )?;
+        for cm_kind in cm_mutations {
+            let cm_event =
+                boundary_event(journal.state(), cm_source.clone(), *cause, *parent, cm_kind);
+            journal
+                .stage_settled(&cm_event, combined_change)
+                .map_err(event_apply)?;
+            *cause = CauseRef::Event(cm_event.sequence);
+            *parent = Some(cm_event.sequence);
+            let cm_hist = crate::game::turn_history::record(
+                journal.state(),
+                pack,
+                characteristic_rules,
+                (&cm_event.kind, empty_excess),
+                false,
+            )?;
+            events.push(cm_event);
+            for hk in cm_hist {
+                let h = boundary_event(
+                    journal.state(),
+                    history_source.clone(),
+                    *cause,
+                    *parent,
+                    hk,
+                );
+                journal
+                    .stage_settled(&h, combined_change)
+                    .map_err(event_apply)?;
+                *cause = CauseRef::Event(h.sequence);
+                *parent = Some(h.sequence);
+                events.push(h);
+            }
+        }
+    }
+    Ok(())
+}
+
+fn isolated_phase_history_observation(
+    state: &MagicState,
+    kind: &MagicEventKind,
+    tracks_player_acts: bool,
+    watches_happenings: bool,
+) -> Option<(
+    crate::state::GameInstanceId,
+    crate::state::HistoryObservation,
+)> {
+    use crate::state::{
+        GameInt, HistoryObservation, HistoryObservationKind, PlayerTally, StepKind,
+    };
+    if tracks_player_acts
+        && let MagicEventKind::TurnChanged {
+            game,
+            flow,
+            before,
+            after,
+        } = kind
+        && before.turn == after.turn
+        && before.step_ordinal != after.step_ordinal
+    {
+        let tally = match after.step {
+            Some(StepKind::BeginningOfCombat) => PlayerTally::CombatPhaseBegun,
+            Some(StepKind::End) => PlayerTally::EndStepBegun,
+            _ => return None,
+        };
+        return Some((
+            *game,
+            HistoryObservation {
+                flow: *flow,
+                turn: after.turn,
+                kind: HistoryObservationKind::Tallied {
+                    player: after.player.id(),
+                    tally,
+                    amount: GameInt::new(1),
+                },
+            },
+        ));
+    }
+    if watches_happenings
+        && let MagicEventKind::CombatChanged {
+            game,
+            flow,
+            after: None,
+            ..
+        } = kind
+    {
+        let turn = state.active_or_enclosing_flow(*game)?.flow().turn.turn;
+        return Some((
+            *game,
+            HistoryObservation {
+                flow: *flow,
+                turn,
+                kind: HistoryObservationKind::CombatEnded,
+            },
+        ));
+    }
+    None
+}
+
 fn plan_single_history_event(
     state: &MagicState,
     game: crate::state::GameInstanceId,
     obs: &crate::state::HistoryObservation,
 ) -> Option<MagicEventKind> {
+    plan_history_events(state, game, std::slice::from_ref(obs))
+}
+
+fn plan_history_events(
+    state: &MagicState,
+    game: crate::state::GameInstanceId,
+    obs: &[crate::state::HistoryObservation],
+) -> Option<MagicEventKind> {
     let current = &state.instances.get(game)?.rules_history;
-    match current.plan_append(std::slice::from_ref(obs)) {
+    match current.plan_append(obs) {
         Ok(Some(added)) => {
             (!added.is_empty()).then_some(MagicEventKind::RulesHistoryAppended { game, added })
         }
         Ok(None) => {
             let before = current.clone();
             let mut after = before.clone();
-            after.observe(obs).ok()?;
-            (!std::sync::Arc::ptr_eq(&after.facts, &before.facts) && after != before).then_some(
+            for item in obs {
+                after.observe(item).ok()?;
+            }
+            (!after.facts.shares_storage(&before.facts) && after != before).then_some(
                 MagicEventKind::RulesHistoryChanged {
                     game,
                     before,

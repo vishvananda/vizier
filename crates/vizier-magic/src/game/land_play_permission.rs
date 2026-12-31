@@ -121,7 +121,7 @@ pub(super) fn entry_events(
         .ok_or(EngineFault::ZoneChange)?;
     let successor_id = successor.object.id;
     successor.object.designations =
-        crate::state::perpetual::carried(&successor.object.designations, designations);
+        crate::state::perpetual::carried(&successor.object.designations, designations).into();
     let before = engine
         .player(player)
         .expect("validated player")

@@ -466,7 +466,7 @@ pub(super) fn grants_while_cast(
         return false;
     };
     let query = engine.rules_query();
-    if !crate::state::verifying_memos() && query.has_stable_battlefield() {
+    if !crate::state::verifying_memos() && query.has_observer_free_battlefield() {
         return false;
     }
     let granted = SpellChange::GrantAbility(ability.clone());
@@ -632,7 +632,7 @@ fn standing_cost_modifications(
         return Some(());
     }
     let query = engine.rules_query();
-    if !crate::state::verifying_memos() && query.has_stable_battlefield() {
+    if !crate::state::verifying_memos() && query.has_observer_free_battlefield() {
         return Some(());
     }
     let live = engine.live_static_restrictions().unwrap_or_default();

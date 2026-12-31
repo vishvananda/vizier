@@ -67,7 +67,7 @@ impl MagicEngine {
                     RegionScope::Player(player) => Some(player),
                     RegionScope::Shared | RegionScope::Team(_) | RegionScope::Flow(_) => None,
                 };
-                let visible = self.visible_region_objects(region.id, viewer);
+                let visible = self.visible_region_objects_cow(region.id, viewer);
                 VisibleZone {
                     kind: region.kind,
                     owner,
@@ -116,97 +116,97 @@ impl MagicEngine {
         region: crate::state::RegionId,
         viewer: PlayerId,
     ) -> Vec<ObjectId> {
-        let query = self.rules_query();
-        let Some(region) = query.active_game().regions.get(region) else {
-            return Vec::new();
-        };
-        if query.player(viewer).is_none() {
-            return Vec::new();
-        }
-        let owner = match region.scope {
-            RegionScope::Player(player) => Some(player),
-            RegionScope::Shared | RegionScope::Team(_) | RegionScope::Flow(_) => None,
-        };
-        if region.kind == ZoneKind::Library
-            && let Some(objects) = self.cards_looked_at(region.id, viewer)
+        self.visible_region_objects_cow(region, viewer).into_owned()
+    }
+
+    fn in_flight_visible_library_objects(
+        &self,
+        query: crate::game::query::RulesQuery<'_>,
+        region: &crate::state::RegionState,
+        viewer: PlayerId,
+        owner: Option<PlayerId>,
+    ) -> Option<Vec<ObjectId>> {
+        let in_flight = self.in_flight.as_ref()?;
+        if matches!(
+            in_flight.stage,
+            crate::game::in_flight::InFlightStage::Payment(_)
+                | crate::game::in_flight::InFlightStage::Targets { .. }
+                | crate::game::in_flight::InFlightStage::Variables { .. }
+                | crate::game::in_flight::InFlightStage::Modes { .. }
+        ) || in_flight.address != query.address()
+            || self.decision_authority(in_flight.decision_player) != Some(viewer)
         {
-            return objects;
+            return None;
         }
-        if region.kind == ZoneKind::Library
-            && let Some(in_flight) = self.in_flight.as_ref()
-            && in_flight.address == query.address()
-            && self.decision_authority(in_flight.decision_player) == Some(viewer)
-            && let Some((searching_player, candidates)) = in_flight
-                .subject
-                .object_opt()
-                // The question of an entry offers no card of the library, also
-                // after a search of it.
-                .filter(|subject| {
-                    !crate::game::optional_resolution::is_pending(self, *subject)
-                        && crate::game::resolution_evaluation::recorded_entry_cards(self, viewer)
-                            .is_none()
+        let subject = in_flight.subject.object_opt()?;
+        if let Some(objects) =
+            crate::game::library_top_reorder::visible_region_objects(self, subject, region.id)
+                .or_else(|| {
+                    crate::game::library_top_exile::visible_region_objects(self, subject, region.id)
+                        .or_else(|| {
+                            crate::game::plot_library::visible_region_objects(
+                                self, subject, region.id,
+                            )
+                        })
                 })
-                .and_then(|subject| {
-                    crate::game::resolution_object_set_choice::current_library_choice(self, subject)
-                        .or_else(|| {
-                            crate::game::resolution_evaluation::object_selection::current_library_choice(self, subject)
-                                .filter(|(owner, _)| region.scope == RegionScope::Player(*owner))
-                                // A search of several zones also offers cards
-                                // that this region does not hold.
-                                .map(|(_, mut candidates)| {
-                                    candidates.extend(
-                                        crate::game::resolution_evaluation::object_selection::earlier_library_picks(
-                                            self, subject,
-                                        ),
-                                    );
-                                    candidates.retain(|object| {
-                                        query.object(*object).is_some_and(|object| {
-                                            object.location.region == region.id
-                                        })
-                                    });
-                                    (in_flight.decision_player, candidates)
-                                })
-                        })
-                        .or_else(|| crate::game::library_search::current_choice(self, subject))
-                        .or_else(|| {
-                            crate::game::resolution_object_choice::current_library_choice(
+        {
+            return Some(objects);
+        }
+        if let Some((searching_player, candidates)) = (!crate::game::optional_resolution::is_pending(
+            self, subject,
+        ) && crate::game::resolution_evaluation::recorded_entry_cards(self, viewer).is_none())
+        .then_some(subject)
+        .and_then(|subject| {
+            crate::game::resolution_object_set_choice::current_library_choice(self, subject)
+                .or_else(|| {
+                    crate::game::resolution_evaluation::object_selection::current_library_choice(
+                        self, subject,
+                    )
+                    .filter(|(owner, _)| region.scope == RegionScope::Player(*owner))
+                    .map(|(_, mut candidates)| {
+                        candidates.extend(
+                            crate::game::resolution_evaluation::object_selection::earlier_library_picks(
                                 self, subject,
-                            )
-                        })
-                        .or_else(|| {
-                            crate::game::resolution_staged_spell::current_object_choice(
-                                self, subject,
-                            )
-                            .map(|(player, candidates, _)| (player, candidates))
-                            .filter(|(_, candidates)| {
-                                candidates.iter().all(|object| {
-                                    query
-                                        .object(*object)
-                                        .is_some_and(|object| object.location.region == region.id)
-                                })
+                            ),
+                        );
+                        candidates.retain(|object| {
+                            query
+                                .object(*object)
+                                .is_some_and(|object| object.location.region == region.id)
+                        });
+                        (in_flight.decision_player, candidates)
+                    })
+                })
+                .or_else(|| crate::game::library_search::current_choice(self, subject))
+                .or_else(|| {
+                    crate::game::resolution_object_choice::current_library_choice(self, subject)
+                })
+                .or_else(|| {
+                    crate::game::resolution_staged_spell::current_object_choice(self, subject)
+                        .map(|(player, candidates, _)| (player, candidates))
+                        .filter(|(_, candidates)| {
+                            candidates.iter().all(|object| {
+                                query
+                                    .object(*object)
+                                    .is_some_and(|object| object.location.region == region.id)
                             })
                         })
                 })
-            && searching_player == in_flight.decision_player
+        }) && searching_player == in_flight.decision_player
             && candidates.iter().all(|object| {
                 query
                     .object(*object)
                     .is_some_and(|object| object.location.region == region.id)
             })
         {
-            return candidates;
+            return Some(candidates);
         }
-        if region.kind == ZoneKind::Library
-            && let Some(in_flight) = self.in_flight.as_ref()
-            && in_flight.address == query.address()
-            && self.decision_authority(in_flight.decision_player) == Some(viewer)
-            && let Some(subject) = in_flight.subject.object_opt()
-            && let Some((searched, candidates)) =
-                crate::game::target_hand_search::current_group_choice(self, subject)
-                    .map(|(player, candidates)| (player, candidates.to_vec()))
-                    .or_else(|| {
-                        crate::game::resolution_evaluation::basic_land_search_choice(self, subject)
-                    })
+        if let Some((searched, candidates)) =
+            crate::game::target_hand_search::current_group_choice(self, subject)
+                .map(|(player, candidates)| (player, candidates.to_vec()))
+                .or_else(|| {
+                    crate::game::resolution_evaluation::basic_land_search_choice(self, subject)
+                })
             && owner == Some(searched)
             && candidates.iter().all(|object| {
                 query
@@ -214,18 +214,62 @@ impl MagicEngine {
                     .is_some_and(|object| object.location.region == region.id)
             })
         {
-            return candidates;
+            return Some(candidates);
         }
-        if region.kind == ZoneKind::Hand && self.hand_revealed_to_all(owner) {
-            return region.loose_objects.clone();
+        None
+    }
+
+    pub(in crate::game) fn visible_region_objects_cow(
+        &self,
+        region: crate::state::RegionId,
+        viewer: PlayerId,
+    ) -> std::borrow::Cow<'_, [ObjectId]> {
+        use std::borrow::Cow;
+        let query = self.rules_query();
+        let Some(region) = query.active_game().regions.get(region) else {
+            return Cow::Borrowed(&[]);
+        };
+        if query.player(viewer).is_none() || region.loose_objects.is_empty() {
+            return Cow::Borrowed(&[]);
+        }
+        let owner = match region.scope {
+            RegionScope::Player(player) => Some(player),
+            RegionScope::Shared | RegionScope::Team(_) | RegionScope::Flow(_) => None,
+        };
+        if region.visibility == VisibilityPolicy::Public
+            && matches!(
+                region.kind,
+                ZoneKind::Battlefield
+                    | ZoneKind::Graveyard
+                    | ZoneKind::Stack
+                    | ZoneKind::Command
+                    | ZoneKind::Ante
+            )
+        {
+            return Cow::Borrowed(region.loose_objects.as_slice());
+        }
+        if region.kind == ZoneKind::Library {
+            if let Some(objects) = self.cards_looked_at(region.id, viewer) {
+                return Cow::Owned(objects);
+            }
+            if let Some(objects) =
+                self.in_flight_visible_library_objects(query, region, viewer, owner)
+            {
+                return Cow::Owned(objects);
+            }
         }
         // A currently controlled decision may expose the subject's hand even
         // before its resolution commits an object knowledge grant. Keep that
         // temporary access in the current view, outside committed memory.
+        // Check owner control before `hand_revealed_to_all` so viewer's own
+        // hand avoids querying static restrictions.
         if owner.is_some_and(|player| self.viewer_controls_player(viewer, player))
             && region.visibility == VisibilityPolicy::OwnerOnly
         {
-            return region.loose_objects.clone();
+            return Cow::Borrowed(region.loose_objects.as_slice());
+        }
+        if region.kind == ZoneKind::Hand && self.hand_revealed_to_all(owner) {
+            return Cow::Borrowed(region.loose_objects.as_slice());
         }
         let mut visible = self.retained_region_objects(region.id, viewer);
         if let Some(object) = crate::game::land_entry_values::announced(self)
@@ -282,7 +326,7 @@ impl MagicEngine {
                 .filter(|object| visible.contains(object) || offered.contains(object))
                 .collect();
         }
-        if region.kind == ZoneKind::Library {
+        if region.kind == ZoneKind::Library && !visible.is_empty() {
             // Retained knowledge may know a member's identity without its
             // position. Keep that fact in the knowledge export, but never
             // render the card as an ordered library row.
@@ -347,7 +391,7 @@ impl MagicEngine {
         {
             visible.push(object);
         }
-        visible
+        Cow::Owned(visible)
     }
 
     /// The card of the cast that another player assists with.
@@ -412,6 +456,12 @@ impl MagicEngine {
             RegionScope::Player(player) => Some(player),
             RegionScope::Shared | RegionScope::Team(_) | RegionScope::Flow(_) => None,
         };
+        if region.loose_objects.is_empty() {
+            return Vec::new();
+        }
+        if region.visibility == VisibilityPolicy::Public {
+            return region.loose_objects.to_vec();
+        }
         if owner.is_some_and(|player| {
             viewer == player
                 || query.has_controlled_player_knowledge(viewer, player)
@@ -420,34 +470,42 @@ impl MagicEngine {
                         if *controller == viewer)
         }) && region.visibility == VisibilityPolicy::OwnerOnly
         {
-            return region.loose_objects.clone();
+            return region.loose_objects.to_vec();
         }
         let baseline = region_policy_objects(self, region, owner, viewer);
-        if baseline.len() == region.loose_objects.len() || region.loose_objects.is_empty() {
-            return region.loose_objects.clone();
+        if baseline.len() == region.loose_objects.len() {
+            return region.loose_objects.to_vec();
         }
         let required = KnowledgeMask(KnowledgeMask::EXISTENCE.0 | KnowledgeMask::DEFINITION.0);
-        let region_visible = self
-            .active_game()
-            .knowledge
-            .viewers
-            .get(&viewer)
-            .is_some_and(|knowledge| {
-                knowledge.region_grants.iter().any(|grant| {
-                    grant.region == region.id
-                        && grant.container.is_none()
-                        && grant.identity_epoch == region.identity_epoch
-                        && grant.facts.contains(required)
-                        && query.duration_active(&grant.duration)
-                })
-            });
+        let viewer_knowledge = self.active_game().knowledge.viewers.get(&viewer);
+        let region_visible = viewer_knowledge.is_some_and(|knowledge| {
+            knowledge.region_grants.iter().any(|grant| {
+                grant.region == region.id
+                    && grant.container.is_none()
+                    && grant.identity_epoch == region.identity_epoch
+                    && grant.facts.contains(required)
+                    && query.duration_active(&grant.duration)
+            })
+        });
+        if region_visible {
+            return region.loose_objects.to_vec();
+        }
+        let has_object_grants = viewer_knowledge.is_some_and(|knowledge| {
+            !knowledge.object_grants.is_empty() || !knowledge.component_grants.is_empty()
+        });
+        if baseline.is_empty()
+            && !has_object_grants
+            && region.kind != ZoneKind::Battlefield
+            && crate::game::mode_chooser::shown_card(self, viewer).is_none()
+        {
+            return Vec::new();
+        }
         region
             .loose_objects
             .iter()
             .copied()
             .filter(|object| {
-                region_visible
-                    || baseline.contains(object)
+                baseline.contains(object)
                     || self.object_knowledge(viewer, *object).contains(required)
             })
             .collect()
@@ -460,10 +518,14 @@ impl MagicEngine {
         projection: &mut ViewerProjection,
         query: &mut crate::game::query::ScopedCharacteristicQuery<'_>,
     ) -> Vec<VisiblePermanentDetail> {
+        let rules_query = self.rules_query();
+        let vanilla = rules_query.has_vanilla_combat_battlefield()
+            && self.state.relations().is_empty();
+        let creature_type = self.pack.creature_type();
         self.objects_in(self.location(ZoneKind::Battlefield, None))
             .iter()
             .filter_map(|object| {
-                let state = self.rules_query().object(*object)?;
+                let state = rules_query.object(*object)?;
                 let ObjectRole::Permanent(permanent) = &state.role else {
                     return None;
                 };
@@ -471,6 +533,100 @@ impl MagicEngine {
                     self.project_rules_text_with_query(*object, state, None, query)
                 } else {
                     (Vec::new(), false)
+                };
+                let (
+                    summoning_sick,
+                    cant_be_blocked,
+                    blocking_restrictions,
+                    protection_colors,
+                    attachments,
+                ) = if vanilla
+                    && let Some((face, _)) = rules_query.plain_static_free_face(*object)
+                {
+                    let is_creature = creature_type
+                        .is_some_and(|t| face.type_line.card_types.contains(&t));
+                    let sick = is_creature
+                        && !rules_query.continuously_controlled_since_controllers_turn(
+                            *object,
+                            permanent.base_controller,
+                        );
+                    let fast = (
+                        sick,
+                        false,
+                        Vec::new(),
+                        Some(vizier_content_magic::ColorSet::default()),
+                        Vec::new(),
+                    );
+                    if crate::state::verifying_memos() {
+                        let slow_sick = self.is_current_creature(*object)
+                            && self.controller(*object).is_some_and(|controller| {
+                                !self.symbol_costs_ready(*object, controller, None)
+                            });
+                        let slow_unblock =
+                            crate::game::unblockable::cant_be_blocked(self, *object);
+                        let slow_restr = self.project_blocking_restrictions(*object);
+                        let slow_prot = crate::state::protection_grants(
+                            &self.state,
+                            self.pack.catalog(),
+                            &self.characteristic_rules,
+                            *object,
+                        )
+                        .ok()
+                        .map(|grants| {
+                            let mut colors = vizier_content_magic::ColorSet::default();
+                            for grant in grants {
+                                match grant.quality {
+                                    crate::state::ProtectionQuality::Color(color) => {
+                                        colors.insert(color);
+                                    }
+                                    crate::state::ProtectionQuality::Multicolored
+                                    | crate::state::ProtectionQuality::Artifacts
+                                    | crate::state::ProtectionQuality::Instants
+                                    | crate::state::ProtectionQuality::Objects(_) => {}
+                                }
+                            }
+                            colors
+                        });
+                        let slow_att = self.project_attachments(*object, projection);
+                        assert_eq!(
+                            fast,
+                            (slow_sick, slow_unblock, slow_restr, slow_prot, slow_att),
+                            "vanilla project_permanent_details disagreed with full path"
+                        );
+                    }
+                    fast
+                } else {
+                    (
+                        self.is_current_creature(*object)
+                            && self.controller(*object).is_some_and(|controller| {
+                                !self.symbol_costs_ready(*object, controller, None)
+                            }),
+                        crate::game::unblockable::cant_be_blocked(self, *object),
+                        self.project_blocking_restrictions(*object),
+                        crate::state::protection_grants(
+                            &self.state,
+                            self.pack.catalog(),
+                            &self.characteristic_rules,
+                            *object,
+                        )
+                        .ok()
+                        .map(|grants| {
+                            let mut colors = vizier_content_magic::ColorSet::default();
+                            for grant in grants {
+                                match grant.quality {
+                                    crate::state::ProtectionQuality::Color(color) => {
+                                        colors.insert(color);
+                                    }
+                                    crate::state::ProtectionQuality::Multicolored
+                                    | crate::state::ProtectionQuality::Artifacts
+                                    | crate::state::ProtectionQuality::Instants
+                                    | crate::state::ProtectionQuality::Objects(_) => {}
+                                }
+                            }
+                            colors
+                        }),
+                        self.project_attachments(*object, projection),
+                    )
                 };
                 Some(VisiblePermanentDetail {
                     handle: projection.handle(*object),
@@ -483,35 +639,11 @@ impl MagicEngine {
                         })
                         .collect(),
                     phased_out: permanent.phased_out,
-                    summoning_sick: self.is_current_creature(*object)
-                        && self.controller(*object).is_some_and(|controller| {
-                            !self.symbol_costs_ready(*object, controller, None)
-                        }),
-                    cant_be_blocked: crate::game::unblockable::cant_be_blocked(self, *object),
-                    blocking_restrictions: self.project_blocking_restrictions(*object),
-                    protection_colors: crate::state::protection_grants(
-                        &self.state,
-                        self.pack.catalog(),
-                        &crate::game::command::characteristic_rules(&self.pack),
-                        *object,
-                    )
-                    .ok()
-                    .map(|grants| {
-                        let mut colors = vizier_content_magic::ColorSet::default();
-                        for grant in grants {
-                            match grant.quality {
-                                crate::state::ProtectionQuality::Color(color) => {
-                                    colors.insert(color);
-                                }
-                                crate::state::ProtectionQuality::Multicolored
-                                | crate::state::ProtectionQuality::Artifacts
-                                | crate::state::ProtectionQuality::Instants
-                                | crate::state::ProtectionQuality::Objects(_) => {}
-                            }
-                        }
-                        colors
-                    }),
-                    attachments: self.project_attachments(*object, projection),
+                    summoning_sick,
+                    cant_be_blocked,
+                    blocking_restrictions,
+                    protection_colors,
+                    attachments,
                     rules_text,
                     rules_text_complete,
                 })

@@ -314,13 +314,13 @@ pub(super) fn restore_graveyard_order(
         if region.order == crate::state::RegionOrder::TopAtStart {
             after.reverse();
         }
-        if region.loose_objects == after {
+        if region.loose_objects.as_slice() == after.as_slice() {
             continue;
         }
         mutations.push(MagicEventKind::RegionReordered(RegionReorderEvent {
             game: engine.state.active_game_id(),
             region: region.id,
-            before: region.loose_objects.clone(),
+            before: region.loose_objects.to_vec(),
             affected: after.clone(),
             after,
             before_identity_epoch: region.identity_epoch,

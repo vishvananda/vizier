@@ -749,13 +749,14 @@ fn wire_reconcile_detects_summary_mismatch_without_replacing_evidence() {
     let summary = base
         .complete_summary_at(base.position(), HistoryFlowHandle(1))
         .expect("summary");
+    let summary_facts: Vec<_> = summary.facts.iter().cloned().collect();
     restored
-        .reconcile(restored.position(), HistoryFlowHandle(1), &summary.facts)
+        .reconcile(restored.position(), HistoryFlowHandle(1), &summary_facts)
         .expect("reconcile");
-    let mut wrong = summary.clone();
-    Arc::make_mut(&mut wrong.facts).remove(0);
+    let mut wrong_facts = summary_facts;
+    wrong_facts.remove(0);
     assert!(matches!(
-        restored.reconcile(restored.position(), HistoryFlowHandle(1), &wrong.facts),
+        restored.reconcile(restored.position(), HistoryFlowHandle(1), &wrong_facts),
         Err(HistoryError::SummaryMismatch(_))
     ));
     assert_eq!(restored, base);
@@ -800,7 +801,7 @@ fn permanent_acquisition_preserves_exact_snapshot() {
         }
     )));
 
-    let mut forged = facts.as_ref().clone();
+    let mut forged: Vec<_> = facts.iter().cloned().collect();
     let receipt = forged
         .iter_mut()
         .find(|fact| {

@@ -73,14 +73,23 @@ pub(in crate::game) fn qualifiers(
     query: RulesQuery<'_>,
     object: ObjectId,
 ) -> Result<impl Iterator<Item = SpellCastQualifier>, EngineFault> {
-    let current = query
-        .current_characteristics_shared(object)
-        .map_err(|_| EngineFault::Characteristics)?;
+    let live_current;
+    let (card_types, color_bits) = if let Some((face, _)) = query.plain_static_free_face(object) {
+        (face.type_line.card_types.as_slice(), face.colors.bits())
+    } else {
+        live_current = query
+            .current_characteristics_shared(object)
+            .map_err(|_| EngineFault::Characteristics)?;
+        (
+            live_current.type_line.card_types.as_slice(),
+            live_current.colors.bits(),
+        )
+    };
     let registry = &query.pack.catalog().registries.card_types;
     let has_type = |name| {
         registry
             .id_for(name)
-            .is_some_and(|kind| current.type_line.card_types.contains(&kind))
+            .is_some_and(|kind| card_types.contains(&kind))
     };
     let instant = has_type("Instant");
     Ok([
@@ -93,7 +102,7 @@ pub(in crate::game) fn qualifiers(
         ),
         (
             SpellCastQualifier::Multicolored,
-            current.colors.bits().count_ones() > 1,
+            color_bits.count_ones() > 1,
         ),
         (
             SpellCastQualifier::ManaCostContainsX,

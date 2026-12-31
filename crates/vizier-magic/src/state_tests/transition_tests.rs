@@ -529,7 +529,7 @@ fn add_card(
             role: ObjectRole::ZoneCard,
             keyword_counter_stamps: None,
             counters: BTreeMap::from([(super::CounterKindId(1), CheckedI64::new(2))]),
-            designations: Vec::new(),
+            designations: Vec::new().into(),
             provenance: ObjectProvenance {
                 created_by: EventSeq(0),
                 prior_object: None,
@@ -674,7 +674,7 @@ fn zone_change_rewrites_stack_and_pending_trigger_captures_to_lki() {
             })),
             keyword_counter_stamps: None,
             counters: BTreeMap::new(),
-            designations: Vec::new(),
+            designations: Vec::new().into(),
             provenance: ObjectProvenance {
                 created_by: EventSeq(0),
                 prior_object: None,
@@ -829,7 +829,8 @@ fn zone_change_snapshots_combat_opponents_for_last_known_queries() {
             declared_at: EventSeq(0),
         }],
         damage_step: None,
-    });
+    }
+    .into());
 
     let batch = propose_zone_changes(
         &state,

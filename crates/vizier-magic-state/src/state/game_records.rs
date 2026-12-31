@@ -22,7 +22,7 @@ struct RecordLocation {
 #[doc(hidden)]
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct GameRecordDirectory {
-    locations: DenseArena<RecordKey, RecordLocation>,
+    locations: vizier_core::Shared<DenseArena<RecordKey, RecordLocation>>,
 }
 
 #[doc(hidden)]
@@ -256,7 +256,7 @@ impl GameInstances {
                 return Err(ArenaError::InvalidSnapshot("record identity mismatch"));
             }
             let store = match self.record_mut(record.game).ok_or(ArenaError::StaleId)? {
-                GameInstanceRecord::Live(runtime) => &mut runtime.records,
+                GameInstanceRecord::Live(runtime) => &mut std::sync::Arc::make_mut(runtime).records,
                 GameInstanceRecord::Retired(history)
                     if matches!(record.status, RecordStatus::Tombstone { .. }) =>
                 {

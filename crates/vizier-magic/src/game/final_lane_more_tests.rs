@@ -305,7 +305,7 @@ fn settled_keyword_removal_ignores_a_later_temporary_grant() {
     let mut characteristics = engine.characteristic_query();
     assert!(
         !characteristics
-            .derive_settled(target)
+            .derive_settled_shared(target)
             .unwrap()
             .keywords
             .contains(&flying)

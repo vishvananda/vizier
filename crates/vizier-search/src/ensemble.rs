@@ -317,11 +317,17 @@ pub(super) fn common_actions<P: SearchPosition>(
     perspective: PlayerId,
     limits: SearchLimits,
 ) -> Result<SearchActions<P::Action>, SearchError<P::Error>> {
-    let key = worlds[0].information_key(perspective);
+    if worlds[0].actor() != perspective || worlds[0].terminal_score(perspective).is_some() {
+        return Err(SearchError::InformationMismatch);
+    }
     let initial = actions(&worlds[0], limits.actions_per_node)?;
+    if worlds.len() == 1 {
+        return Ok(initial);
+    }
+    let key = worlds[0].information_key(perspective);
     let mut complete = initial.complete;
     let mut enumeration_complete = initial.enumeration_complete;
-    for world in worlds {
+    for world in &worlds[1..] {
         if world.actor() != perspective
             || world.terminal_score(perspective).is_some()
             || world.information_key(perspective) != key

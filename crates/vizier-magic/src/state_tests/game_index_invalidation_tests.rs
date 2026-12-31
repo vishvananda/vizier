@@ -521,7 +521,7 @@ fn shuffle_and_reorder_rollback_preserve_all_entity_indexes() {
         .regions
         .get(f.state.objects().get(card).unwrap().location.region)
         .unwrap();
-    let before = region.loose_objects.clone();
+    let before = region.loose_objects.to_vec();
     let mut after = before.clone();
     after.reverse();
     let mut rng = vizier_core::DeterministicRng::from_snapshot(f.state.rng);

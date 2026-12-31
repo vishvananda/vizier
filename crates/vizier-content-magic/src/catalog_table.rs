@@ -23,6 +23,8 @@ struct Storage<T> {
     len: usize,
     // Present only for sparse tables; physical rows stay compact.
     indices: Option<Arc<Vec<usize>>>,
+    // O(len) open-addressed lookup table for sparse `indices`, never sized by max ID.
+    sparse_map: Option<Arc<sparse::SparseIndexMap>>,
 }
 
 impl<T: Clone> Clone for Storage<T> {
@@ -31,6 +33,7 @@ impl<T: Clone> Clone for Storage<T> {
             chunks: self.chunks.clone(),
             len: self.len,
             indices: self.indices.clone(),
+            sparse_map: self.sparse_map.clone(),
         }
     }
 }
@@ -89,10 +92,14 @@ impl<T> From<Vec<T>> for CatalogTable<T> {
 }
 impl<T> CatalogTable<T> {
     fn from_rows(rows: Vec<T>, indices: Option<Arc<Vec<usize>>>) -> Self {
+        let sparse_map = indices
+            .as_deref()
+            .map(|ids| Arc::new(sparse::SparseIndexMap::build(ids)));
         Self {
             storage: Arc::new(Storage {
                 len: rows.len(),
                 indices,
+                sparse_map,
                 chunks: vec![Chunk {
                     start: 0,
                     rows: Arc::new(rows),
@@ -102,10 +109,12 @@ impl<T> CatalogTable<T> {
         }
     }
     /// Number of resident rows, not the upper bound of the definition IDs.
+    #[inline]
     #[must_use]
     pub fn len(&self) -> usize {
         self.storage.len
     }
+    #[inline]
     #[must_use]
     pub fn is_empty(&self) -> bool {
         self.len() == 0
@@ -114,15 +123,26 @@ impl<T> CatalogTable<T> {
     pub fn iter(&self) -> Iter<'_, T> {
         Iter::new(&self.storage.chunks, self.len())
     }
+    #[inline]
     #[must_use]
     pub fn get(&self, index: usize) -> Option<&T> {
-        self.row_at(self.position(index)?)
+        let pos = match &self.storage.sparse_map {
+            None => index,
+            Some(map) => map.get(index)?,
+        };
+        self.row_at(pos)
     }
+    #[inline]
     fn row_at(&self, index: usize) -> Option<&T> {
         let first = &self.storage.chunks[0];
         if index < first.rows.len() {
             return first.rows.get(index);
         }
+        self.row_at_slow(index)
+    }
+    #[cold]
+    #[inline(never)]
+    fn row_at_slow(&self, index: usize) -> Option<&T> {
         if index >= self.len() {
             return None;
         }
@@ -193,6 +213,9 @@ impl<T: Clone> CatalogTable<T> {
             Arc::make_mut(indices).truncate(len);
             if indices.last().is_none_or(|last| *last == storage.len - 1) {
                 storage.indices = None;
+                storage.sparse_map = None;
+            } else {
+                storage.sparse_map = Some(Arc::new(sparse::SparseIndexMap::build(indices)));
             }
         }
     }
@@ -228,6 +251,7 @@ impl<T: Clone> CatalogTable<T> {
             let start = indices.last().copied().map_or(0, |i| i + 1);
             let end = start.checked_add(count).expect("catalog index capacity");
             Arc::make_mut(indices).extend(start..end);
+            storage.sparse_map = Some(Arc::new(sparse::SparseIndexMap::build(indices)));
         }
         let last = storage.chunks.last().unwrap();
         if Arc::strong_count(&last.rows) > 1 && last.rows.len() >= COPY_TAIL_LIMIT {

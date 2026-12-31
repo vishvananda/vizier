@@ -96,9 +96,13 @@ pub(super) fn current_candidates(
 }
 
 pub(super) fn actions(engine: &MagicEngine, player: PlayerId) -> Vec<AbilityActivation> {
+    if engine.state.relations().is_empty() {
+        return Vec::new();
+    }
     engine
         .objects_in(engine.location(ZoneKind::Battlefield, None))
         .iter()
+        .filter(|source| engine.rules_query().attached_object(**source).is_some())
         .flat_map(|source| {
             engine
                 .rules_query()

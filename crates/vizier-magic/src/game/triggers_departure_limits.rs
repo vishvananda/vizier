@@ -61,18 +61,39 @@ impl DepartureLimits {
             return Ok(result);
         }
 
+        let static_free = query.has_static_free_battlefield();
         for &object in query.battlefield_ability_sources(battlefield) {
             let Some(state) = query.object(object) else {
                 continue;
             };
-            if matches!(&state.role, ObjectRole::Permanent(permanent) if permanent.phased_out) {
+            let ObjectRole::Permanent(permanent) = &state.role else {
+                continue;
+            };
+            if permanent.phased_out {
                 continue;
             }
-            let current = query
-                .current_characteristics_shared(object)
-                .map_err(|_| EngineFault::Characteristics)?;
-            for ability in current
-                .abilities
+            let (controller, live_abilities);
+            let ability_ids: &[AbilityDefId] =
+                if static_free && let Some((face, _)) = query.plain_static_free_face(object) {
+                    if !face.abilities.iter().any(|id| {
+                        query
+                            .pack
+                            .catalog()
+                            .ability(*id)
+                            .is_some_and(trigger_once_each_turn::observes_departure)
+                    }) {
+                        continue;
+                    }
+                    controller = Some(permanent.base_controller);
+                    &face.abilities
+                } else {
+                    live_abilities = query
+                        .current_characteristics_shared(object)
+                        .map_err(|_| EngineFault::Characteristics)?;
+                    controller = live_abilities.controller;
+                    &live_abilities.abilities
+                };
+            for ability in ability_ids
                 .iter()
                 .filter_map(|id| query.pack.catalog().ability(*id))
                 .filter(|ability| trigger_once_each_turn::observes_departure(ability))
@@ -93,7 +114,7 @@ impl DepartureLimits {
                             reference: reference.clone(),
                             old_object: object,
                             abilities: Vec::new(),
-                            controller: current.controller.ok_or(EngineFault::CreatureOwner)?,
+                            controller: controller.ok_or(EngineFault::CreatureOwner)?,
                             stack_source: false,
                         },
                         ability: ability.id,

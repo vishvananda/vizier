@@ -1732,7 +1732,7 @@ impl RuntimeQueries for RulesQuery<'_> {
     }
 
     fn players_of_the_game(&self) -> Option<Vec<PlayerId>> {
-        let ring = self.active_game().player_ring.clone();
+        let ring = self.active_game().player_ring.to_vec();
         Some(from_active(ring, self.active_player()))
     }
 

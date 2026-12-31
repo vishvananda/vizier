@@ -442,8 +442,8 @@ fn stand_cards<'a>(
             setup
                 .stage(vec![MagicEventKind::ObjectDesignationsChanged {
                     object,
-                    before: Vec::new(),
-                    after: designations,
+                    before: crate::state::SharedDesignationSet::new(),
+                    after: designations.into(),
                 }])
                 .map_err(setup_error)?;
         }

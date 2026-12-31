@@ -68,8 +68,8 @@ fn append_for_objects(
         }) {
             mutations.push(MagicEventKind::ObjectDesignationsChanged {
                 object,
-                before: before.to_vec(),
-                after,
+                before: before.to_vec().into(),
+                after: after.into(),
             });
         }
     }

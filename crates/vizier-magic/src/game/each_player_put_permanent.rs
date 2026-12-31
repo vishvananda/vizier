@@ -167,7 +167,7 @@ fn seats_from_controller(
     engine: &MagicEngine,
     controller: PlayerId,
 ) -> Result<Vec<PlayerId>, EngineFault> {
-    let mut seats = engine.active_game().player_ring.clone();
+    let mut seats = engine.active_game().player_ring.to_vec();
     let first = seats
         .iter()
         .position(|player| *player == controller)

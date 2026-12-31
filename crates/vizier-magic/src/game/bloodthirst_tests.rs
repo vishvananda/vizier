@@ -7,7 +7,6 @@ use crate::state::{
     HistoryFact, HistoryFactKind, HistoryRecipient, HistorySpan, TeamId, TeamParticipation,
     TeamState,
 };
-use std::sync::Arc;
 use vizier_core::MatchId;
 const SUBJECT: &str = "00000000-0000-4000-8000-00000000b701";
 
@@ -32,7 +31,7 @@ fn record(engine: &mut MagicEngine, recipient: PlayerId, amount: i64) {
         .instances
         .get_mut(engine.state.root_game)
         .unwrap();
-    Arc::make_mut(&mut game.rules_history.facts).push(HistoryFact {
+    game.rules_history.facts.push(HistoryFact {
         flow,
         turn,
         span: HistorySpan::Turn,
@@ -146,9 +145,11 @@ pub(crate) fn entry_counts_damage_not_life_and_survives_snapshot_without_journal
         .instances
         .get_mut(engine.state.root_game)
         .unwrap();
-    for fact in Arc::make_mut(&mut game.rules_history.facts) {
+    let mut updated: Vec<_> = game.rules_history.facts.iter().cloned().collect();
+    for fact in &mut updated {
         fact.span = HistorySpan::Game;
     }
+    game.rules_history.facts = crate::state::HistoryFacts::from(updated);
     assert_eq!(
         counters(&engine, PlayerId(1)),
         0,

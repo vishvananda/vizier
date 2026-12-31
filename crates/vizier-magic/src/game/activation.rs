@@ -55,13 +55,13 @@ impl MagicEngine {
         &self,
         source: vizier_core::ObjectId,
     ) -> Option<Vec<(u32, &vizier_content_magic::AbilityDefinition)>> {
-        if let Some(emblem) = self.emblem_source(source) {
+        let state = self.state.active_object(source)?;
+        if matches!(state.role, ObjectRole::Emblem { .. })
+            && let Some(emblem) =
+                crate::state::emblem::retained_metadata(self.pack.catalog(), state)
+        {
             return self.emblem_activated_abilities(&emblem, source);
         }
-        let intrinsic = super::effective_ability_identity::intrinsic_ability_ids(
-            self.pack.catalog(),
-            &self.state.active_object(source)?.representation,
-        )?;
         let zone = match self.source_ability_zone(source)? {
             ZoneKind::Battlefield => vizier_content_magic::AbilityZone::Battlefield,
             ZoneKind::Graveyard => vizier_content_magic::AbilityZone::Graveyard,
@@ -72,6 +72,48 @@ impl MagicEngine {
             ZoneKind::Command => vizier_content_magic::AbilityZone::Command,
             ZoneKind::Ante => vizier_content_magic::AbilityZone::Ante,
         };
+        if let Some((face, _)) = self.rules_query().plain_static_free_face(source)
+            && self
+                .pack
+                .face_spell_info(face.id)
+                .is_some_and(|info| info.has_distinct_printed_ordinals)
+        {
+            let fast: Vec<_> = face
+                .abilities
+                .iter()
+                .filter_map(|id| self.pack.catalog().ability(*id))
+                .filter(|ability| {
+                    ability.kind == vizier_content_magic::AbilityKind::Activated
+                        && ability.active_zones.zones.contains(&zone)
+                        && ability.activation.as_ref().is_some_and(|activation| {
+                            !activation.is_mana_ability || mana_ability_needs_activation(ability)
+                        })
+                        && ability.programs.resolution.is_some()
+                })
+                .map(|ability| (ability.ordinal, ability))
+                .collect();
+            if crate::state::verifying_memos() {
+                let intrinsic = super::effective_ability_identity::intrinsic_ability_ids(
+                    self.pack.catalog(),
+                    &self.state.active_object(source)?.representation,
+                )?;
+                let current = self.current_characteristics_shared(source).ok()?;
+                let mut slow = self.activated_abilities_from_characteristics_in_zone(
+                    &current, zone, &intrinsic, source,
+                )?;
+                slow.extend(self.face_down_morph_activated_abilities(source, zone));
+                assert_eq!(
+                    fast.iter().map(|(o, a)| (*o, a.id)).collect::<Vec<_>>(),
+                    slow.iter().map(|(o, a)| (*o, a.id)).collect::<Vec<_>>(),
+                    "fast static-free effective_activated_abilities disagreed"
+                );
+            }
+            return Some(fast);
+        }
+        let intrinsic = super::effective_ability_identity::intrinsic_ability_ids(
+            self.pack.catalog(),
+            &self.state.active_object(source)?.representation,
+        )?;
         let current = self.current_characteristics_shared(source).ok()?;
         let mut abilities = self
             .activated_abilities_from_characteristics_in_zone(&current, zone, &intrinsic, source)?;
@@ -79,18 +121,15 @@ impl MagicEngine {
         Some(abilities)
     }
 
-    pub(super) fn effective_activated_abilities_with_query(
+    pub(super) fn effective_activated_abilities_from_current(
         &self,
         source: vizier_core::ObjectId,
-        query: &mut crate::game::query::ScopedCharacteristicQuery<'_>,
+        current: &crate::state::CurrentCharacteristics,
     ) -> Option<Vec<(u32, &vizier_content_magic::AbilityDefinition)>> {
         if let Some(emblem) = self.emblem_source(source) {
             return self.emblem_activated_abilities(&emblem, source);
         }
-        let intrinsic = super::effective_ability_identity::intrinsic_ability_ids(
-            self.pack.catalog(),
-            &self.state.active_object(source)?.representation,
-        )?;
+        let state = self.state.active_object(source)?;
         let zone = match self.source_ability_zone(source)? {
             ZoneKind::Battlefield => vizier_content_magic::AbilityZone::Battlefield,
             ZoneKind::Graveyard => vizier_content_magic::AbilityZone::Graveyard,
@@ -101,15 +140,27 @@ impl MagicEngine {
             ZoneKind::Command => vizier_content_magic::AbilityZone::Command,
             ZoneKind::Ante => vizier_content_magic::AbilityZone::Ante,
         };
-        let current = query.derive_shared(source).ok()?;
+        let is_face_down = state
+            .representation
+            .card_like()
+            .is_some_and(|card| card.face.face_down.is_some());
+        if current.abilities.is_empty() && !is_face_down {
+            return Some(Vec::new());
+        }
+        let intrinsic = super::effective_ability_identity::intrinsic_ability_ids(
+            self.pack.catalog(),
+            &state.representation,
+        )?;
         let mut abilities = self
-            .activated_abilities_from_characteristics_in_zone(&current, zone, &intrinsic, source)?;
-        abilities.extend(self.face_down_morph_activated_abilities(source, zone));
+            .activated_abilities_from_characteristics_in_zone(current, zone, &intrinsic, source)?;
+        if is_face_down {
+            abilities.extend(self.face_down_morph_activated_abilities(source, zone));
+        }
         Some(abilities)
     }
 
     /// A card, a token or an emblem (rule 114.4).
-    fn may_have_activation(&self, source: vizier_core::ObjectId) -> bool {
+    pub(super) fn may_have_activation(&self, source: vizier_core::ObjectId) -> bool {
         self.is_card_like(source) || self.emblem_source(source).is_some()
     }
 
@@ -297,6 +348,58 @@ impl MagicEngine {
         source: vizier_core::ObjectId,
         ordinal: u32,
     ) -> Option<&vizier_content_magic::AbilityDefinition> {
+        if let Some((face, _)) = self.rules_query().plain_static_free_face(source)
+            && let Some(zone) = self.source_ability_zone(source)
+            && self
+                .pack
+                .face_spell_info(face.id)
+                .is_some_and(|info| info.has_distinct_printed_ordinals)
+        {
+            let ability_zone = match zone {
+                ZoneKind::Battlefield => vizier_content_magic::AbilityZone::Battlefield,
+                ZoneKind::Graveyard => vizier_content_magic::AbilityZone::Graveyard,
+                ZoneKind::Library => vizier_content_magic::AbilityZone::Library,
+                ZoneKind::Hand => vizier_content_magic::AbilityZone::Hand,
+                ZoneKind::Stack => vizier_content_magic::AbilityZone::Stack,
+                ZoneKind::Exile => vizier_content_magic::AbilityZone::Exile,
+                ZoneKind::Command => vizier_content_magic::AbilityZone::Command,
+                ZoneKind::Ante => vizier_content_magic::AbilityZone::Ante,
+            };
+            if let Some(found) = face
+                .abilities
+                .iter()
+                .filter_map(|id| self.pack.catalog().ability(*id))
+                .find(|ability| {
+                    ability.ordinal == ordinal
+                        && ability.kind == vizier_content_magic::AbilityKind::Activated
+                        && ability.active_zones.zones.contains(&ability_zone)
+                        && ability.activation.is_some()
+                        && ability.programs.resolution.is_some()
+                })
+            {
+                if crate::state::verifying_memos() {
+                    let slow = self
+                        .effective_activated_abilities(source)
+                        .and_then(|list| {
+                            list.into_iter()
+                                .find_map(|(eff, ab)| (eff == ordinal).then_some(ab))
+                        })
+                        .or_else(|| {
+                            self.effective_mana_ability_definition(source, ordinal)
+                                .filter(|ab| !mana_ability_needs_activation(ab))
+                        });
+                    assert_eq!(
+                        slow.map(|a| a.id),
+                        Some(found.id),
+                        "fast static-free effective_activated_ability_definition disagreed"
+                    );
+                }
+                return Some(found);
+            }
+            if !self.pack.is_land(face.card) {
+                return None;
+            }
+        }
         self.effective_activated_abilities(source)?
             .into_iter()
             .find_map(|(effective, ability)| (effective == ordinal).then_some(ability))

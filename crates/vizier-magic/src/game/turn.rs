@@ -353,7 +353,7 @@ impl MagicEngine {
                 Some(MagicEventKind::ObjectDesignationsChanged {
                     object,
                     before: state.designations.clone(),
-                    after,
+                    after: after.into(),
                 })
             })
             .collect::<Vec<_>>();
@@ -412,7 +412,7 @@ impl MagicEngine {
                 mutations.push(MagicEventKind::CombatChanged {
                     game: self.state.active_game_id(),
                     flow: self.active_flow_id(),
-                    before: Some(Box::new(combat.clone())),
+                    before: Some(combat.clone()),
                     after: None,
                 });
             }
@@ -448,9 +448,11 @@ impl MagicEngine {
             Ok(value) => value,
             Err(code) => return faulted(code),
         };
+        let settled = self.settled_isolated_phase_ready();
         let mut mutations = Vec::new();
         let transition = self.push_turn_transition(&mut mutations, before_turn, after_turn);
-        if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {
+        if !settled && let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations)
+        {
             return faulted(error);
         }
         mutations.push(MagicEventKind::PriorityChanged {
@@ -463,6 +465,9 @@ impl MagicEngine {
         let combat = self.active_flow().combat.as_ref();
         if combat.is_some_and(|combat| !self.blocks_awaited(combat, None)) {
             return self.end_block_declaration(meta, source, mutations);
+        }
+        if settled {
+            return self.commit_settled_isolated_events(meta, &source, mutations);
         }
         self.commit(meta, source, mutations)
     }

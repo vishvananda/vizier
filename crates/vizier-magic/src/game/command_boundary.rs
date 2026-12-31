@@ -59,6 +59,24 @@ pub(super) fn observe_damage(
     if !observe_damage_triggers && !observe_life_loss {
         return Ok(());
     }
+    if !crate::state::verifying_memos()
+        && state.instances.len() == 1
+        && state
+            .battlefield_trigger_mask(state.active_game_id(), context.pack.catalog(), context.rules)
+            .is_some_and(|mask| {
+                mask & (crate::state::battlefield_trigger_bits::DAMAGE
+                    | crate::state::battlefield_trigger_bits::LIFE_CHANGE
+                    | crate::state::battlefield_trigger_bits::OTHER)
+                    == 0
+            })
+        && state
+            .active_instance()
+            .players
+            .values()
+            .all(|player| player.designations.is_empty())
+    {
+        return Ok(());
+    }
     let mut address = state.active_flow_address();
     loop {
         let query = context
@@ -409,33 +427,86 @@ fn isolated_update(
     if matches!(&event.kind, MagicEventKind::PriorityChanged { .. }) {
         return priority::isolated(state, context.pack, context.rules, &event.kind);
     }
-    let isolated = match &event.kind {
-        MagicEventKind::CombatChanged { .. }
-        | MagicEventKind::TurnUsageChanged { .. }
+    if state.instances.len() != 1 || state.expires_rules_input() {
+        return false;
+    }
+    let Some(mask) =
+        state.battlefield_trigger_mask(state.active_game_id(), context.pack.catalog(), context.rules)
+    else {
+        return false;
+    };
+    use crate::state::battlefield_trigger_bits as tb;
+    match &event.kind {
+        MagicEventKind::TurnUsageChanged { .. }
         | MagicEventKind::RulesHistoryChanged { .. }
         | MagicEventKind::RulesHistoryAppended { .. }
         | MagicEventKind::ManaChanged { .. }
         | MagicEventKind::StackResolvingChanged { after: None, .. } => true,
+        MagicEventKind::CombatChanged { .. } => mask & (tb::COMBAT | tb::OTHER) == 0,
         // Same-turn transitions do not roll over history. Their inherent
         // abilities and the boundary's step triggers still run separately.
-        MagicEventKind::TurnChanged { before, after, .. } => before.turn == after.turn,
+        MagicEventKind::TurnChanged { before, after, .. } => {
+            before.turn == after.turn && mask & (tb::STEP_OR_PHASE | tb::OTHER) == 0
+        }
         // A tap or untap cannot introduce a source. Phasing can also
         // release an attachment or restore a prepared permanent.
         MagicEventKind::PermanentChanged { before, after, .. } => {
             before.base_controller == after.base_controller
                 && before.phased_out == after.phased_out
                 && before.damage == after.damage
+                && mask & (tb::PERMANENT_TAP | tb::OTHER) == 0
         }
         _ => false,
+    }
+}
+
+fn pre_stage_damage_observations(
+    state: &MagicState,
+    context: &BoundaryContext<'_>,
+    event: &CommittedEvent,
+    checked: bool,
+) -> Result<(Vec<MagicEventKind>, Option<crate::game::prowl_history::DamageTypes>), EngineFault> {
+    let MagicEventKind::DamageDealt(damage) = &event.kind else {
+        return Ok((Vec::new(), None));
     };
-    isolated
-        && state.instances.len() == 1
-        && !state.expires_rules_input()
-        && state.has_stable_battlefield(
-            state.active_game_id(),
-            context.pack.catalog(),
-            context.rules,
-        )
+    let freerunning =
+        if context.pack.has_assassin_subtype() || state.has_objects_with_designations() {
+            crate::game::freerunning::after_damage(
+                state,
+                context.pack,
+                context.rules,
+                damage,
+                checked,
+            )?
+        } else {
+            Vec::new()
+        };
+    let prowl = if context.pack.has_prowl() {
+        crate::game::prowl_history::snapshot(state, context.pack, context.rules, damage, checked)?
+    } else {
+        None
+    };
+    Ok((freerunning, prowl))
+}
+
+fn event_may_change_control(kind: &MagicEventKind) -> bool {
+    matches!(
+        kind,
+        MagicEventKind::ObjectCreated { .. }
+            | MagicEventKind::ZoneChanged(_)
+            | MagicEventKind::CardsDrawn { .. }
+            | MagicEventKind::EffectCreated(_)
+            | MagicEventKind::EffectChanged { .. }
+            | MagicEventKind::CopyStateChanged { .. }
+            | MagicEventKind::FaceStateChanged { .. }
+            | MagicEventKind::CardSpecialized(_)
+            | MagicEventKind::ObjectsMerged { .. }
+            | MagicEventKind::GameInstanceCreated(_)
+    ) || matches!(
+        kind,
+        MagicEventKind::PermanentChanged { before, after, .. }
+            if before.base_controller != after.base_controller
+    )
 }
 
 /// Stages one boundary event, then queues any delayed ability that the event
@@ -448,24 +519,22 @@ pub(super) fn stage_with_controller_change_watch(
 ) -> Result<Vec<CommittedEvent>, EngineFault> {
     use crate::game::control_continuity::{Observation, acquisition};
     let control_timestamp = transaction.state().next_timestamp;
-    let may_change_control = transaction.validates_indexes()
-        || !transaction.state().effects().is_empty()
-        || context.pack.has_static_control_sources()
-        || context.pack.tracks_control_acquisition()
-        || matches!(
-            &event.kind,
-            MagicEventKind::EffectCreated(_)
-                | MagicEventKind::EffectChanged { .. }
-                | MagicEventKind::CopyStateChanged { .. }
-                | MagicEventKind::FaceStateChanged { .. }
-                | MagicEventKind::CardSpecialized(_)
-                | MagicEventKind::ObjectsMerged { .. }
-        )
-        || matches!(
-            &event.kind,
-            MagicEventKind::PermanentChanged { before, after, .. }
-                if before.base_controller != after.base_controller
+    let observer_free_before = !transaction.validates_indexes()
+        && transaction.state().instances.len() == 1
+        && transaction.state().has_static_free_battlefield(
+            transaction.state().active_game_id(),
+            context.pack.catalog(),
+            context.rules,
         );
+    let may_change_control = if observer_free_before {
+        event_may_change_control(&event.kind)
+    } else {
+        transaction.validates_indexes()
+            || !transaction.state().effects().is_empty()
+            || context.pack.has_static_control_sources()
+            || context.pack.tracks_control_acquisition()
+            || event_may_change_control(&event.kind)
+    };
     let (control_snapshot, snapshot) = if may_change_control {
         let control_snapshot = crate::game::control_continuity::snapshot(
             transaction.state(),
@@ -496,36 +565,12 @@ pub(super) fn stage_with_controller_change_watch(
         Vec::new()
     };
     // Both histories read the damage source before applying the event.
-    let (mut observations, prowl) = if let MagicEventKind::DamageDealt(damage) = &event.kind {
-        let state = transaction.state();
-        let checked = transaction.validates_indexes();
-        let freerunning =
-            if context.pack.has_assassin_subtype() || state.has_objects_with_designations() {
-                crate::game::freerunning::after_damage(
-                    state,
-                    context.pack,
-                    context.rules,
-                    damage,
-                    checked,
-                )?
-            } else {
-                Vec::new()
-            };
-        let prowl = if context.pack.has_prowl() {
-            crate::game::prowl_history::snapshot(
-                state,
-                context.pack,
-                context.rules,
-                damage,
-                checked,
-            )?
-        } else {
-            None
-        };
-        (freerunning, prowl)
-    } else {
-        (Vec::new(), None)
-    };
+    let (mut observations, prowl) = pre_stage_damage_observations(
+        transaction.state(),
+        context,
+        event,
+        transaction.validates_indexes(),
+    )?;
     // An authored position establishes current life without inventing prior loss.
     let life_totals = if event.provenance.source
         != RulesSource::Rule(crate::game::puzzle::SETUP_RULE)
@@ -537,7 +582,12 @@ pub(super) fn stage_with_controller_change_watch(
     } else {
         Vec::new()
     };
-    let mut staged = if control_snapshot.is_none() && !context.pack.has_rooms() {
+    let room_door_event = context.pack.has_rooms()
+        && matches!(
+            event.kind,
+            MagicEventKind::RoomDoorsUnlocked { .. } | MagicEventKind::ZoneChanged(_)
+        );
+    let mut staged = if control_snapshot.is_none() && !room_door_event {
         transaction
             .stage(event)
             .map_err(|error| event_apply((error, &event.kind)))?;
@@ -566,15 +616,23 @@ pub(super) fn stage_with_controller_change_watch(
             append_observation_events(transaction, context, event, &mut staged, control_changes)?;
         }
     }
+    let observer_free_after = !transaction.validates_indexes()
+        && transaction.state().has_static_free_battlefield(
+            transaction.state().active_game_id(),
+            context.pack.catalog(),
+            context.rules,
+        );
     // A continuously revealed hand is observed as soon as it becomes public
     // and whenever a card enters it. Capture the current incarnations before
     // a later event can remove the visibility rule.
-    while let Some(grant) = crate::game::query::RulesQuery::next_revealed_hand_grant(
-        transaction.state(),
-        context.pack,
-        context.rules,
-    )? {
-        append_observation_events(transaction, context, event, &mut staged, vec![grant])?;
+    if !observer_free_after {
+        while let Some(grant) = crate::game::query::RulesQuery::next_revealed_hand_grant(
+            transaction.state(),
+            context.pack,
+            context.rules,
+        )? {
+            append_observation_events(transaction, context, event, &mut staged, vec![grant])?;
+        }
     }
     if !life_totals.is_empty() {
         observations.extend(crate::game::spectacle::record_losses(
@@ -585,12 +643,7 @@ pub(super) fn stage_with_controller_change_watch(
     }
     let observe_permanents = (context.pack.storied_keyword.is_some()
         || context.pack.ascend_keyword.is_some())
-        && (transaction.validates_indexes()
-            || !transaction.state().has_stable_battlefield(
-                transaction.state().active_game_id(),
-                context.pack.catalog(),
-                context.rules,
-            ));
+        && !observer_free_after;
     let observe_ascend_resolving = context.pack.ascend_keyword.is_some()
         && matches!(
             event.kind,
@@ -600,8 +653,9 @@ pub(super) fn stage_with_controller_change_watch(
                 ..
             }
         );
+    let check_exile_look = !observer_free_after && context.pack.looks_at_exile_record();
     if !transaction.state().effects().is_empty()
-        || context.pack.looks_at_exile_record()
+        || check_exile_look
         || (transaction
             .state()
             .active_flow_context()
@@ -616,7 +670,7 @@ pub(super) fn stage_with_controller_change_watch(
             transaction,
             context,
             event,
-            (observe_permanents, observe_ascend_resolving),
+            (observe_permanents, observe_ascend_resolving, check_exile_look),
             observations,
             prowl,
             &mut staged,
@@ -691,7 +745,7 @@ fn stage_rare_watch_observations(
     transaction: &mut EventTransaction<'_>,
     context: &mut BoundaryContext<'_>,
     event: &CommittedEvent,
-    (observe_permanents, observe_ascend_resolving): (bool, bool),
+    (observe_permanents, observe_ascend_resolving, check_exile_look): (bool, bool, bool),
     mut observations: Vec<MagicEventKind>,
     prowl: Option<crate::game::prowl_history::DamageTypes>,
     staged: &mut Vec<CommittedEvent>,
@@ -707,7 +761,7 @@ fn stage_rare_watch_observations(
             append_observation_events(transaction, context, event, staged, vec![grant])?;
         }
     }
-    if context.pack.looks_at_exile_record() {
+    if check_exile_look {
         // Rule 406.3: a player who may look at a face-down exiled card goes on
         // looking at it. Each grant removes a pair of the finite set of players
         // and recorded cards.

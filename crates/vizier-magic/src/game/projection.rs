@@ -192,7 +192,7 @@ impl MagicEngine {
     /// Panics when the viewer is not a player of this match.
     #[must_use]
     pub fn project_for_search(&self, viewer: PlayerId) -> MagicView {
-        let mut projection = ViewerProjection::for_search(viewer, 1);
+        let mut projection = ViewerProjection::for_search_oneshot(viewer, 1);
         self.project_with(&mut projection)
     }
 
@@ -223,8 +223,30 @@ impl MagicEngine {
         if self.priority_mana_offer(viewer) {
             return Some(false);
         }
-        let mut projection = ViewerProjection::for_search(viewer, 1);
-        projection.begin_projection(self.hidden_identity_epochs());
+        if let Some(only_pass) =
+            super::analysis::direct_search::try_direct_priority_only_pass(self, viewer)
+        {
+            if crate::state::verifying_memos() {
+                let mut projection = ViewerProjection::for_search_oneshot(viewer, 1);
+                let mut characteristics = self.characteristic_query();
+                let reference = self
+                    .project_actions(viewer, &mut projection, &mut characteristics)
+                    .iter()
+                    .all(|offer| {
+                        matches!(
+                            offer.kind,
+                            super::VisibleActionKind::PassPriority
+                                | super::VisibleActionKind::Concede
+                        )
+                    });
+                assert_eq!(
+                    only_pass, reference,
+                    "direct priority_only_pass disagreed with project_actions"
+                );
+            }
+            return Some(only_pass);
+        }
+        let mut projection = ViewerProjection::for_search_oneshot(viewer, 1);
         let mut characteristics = self.characteristic_query();
         Some(
             self.project_actions(viewer, &mut projection, &mut characteristics)
@@ -264,7 +286,9 @@ impl MagicEngine {
         );
         {
             let _span = crate::state::profile::span("project_begin");
-            projection.begin_projection(self.hidden_identity_epochs());
+            if projection.tracks_epochs() {
+                projection.begin_projection(self.hidden_identity_epochs());
+            }
         }
         let mut characteristics = self.characteristic_query();
         // A search reading its own announcement in progress can only answer
@@ -501,7 +525,11 @@ impl MagicEngine {
                 || query.has_controlled_player_knowledge(viewer, player))
     }
 
-    fn object_knowledge(&self, viewer: PlayerId, object: ObjectId) -> crate::state::KnowledgeMask {
+    pub(in crate::game) fn object_knowledge(
+        &self,
+        viewer: PlayerId,
+        object: ObjectId,
+    ) -> crate::state::KnowledgeMask {
         self.recipient_object_knowledge(viewer, object)
     }
 
@@ -511,11 +539,14 @@ impl MagicEngine {
         projection: &mut ViewerProjection,
         query: &mut ScopedCharacteristicQuery<'_>,
     ) -> Vec<VisiblePermanent> {
-        self.objects_in(self.location(ZoneKind::Battlefield, None))
-            .iter()
-            .copied()
-            .filter_map(|object| self.project_permanent(viewer, object, projection, query))
-            .collect()
+        let battlefield = self.objects_in(self.location(ZoneKind::Battlefield, None));
+        let mut out = Vec::with_capacity(battlefield.len());
+        for &object in battlefield {
+            if let Some(card) = self.project_permanent(viewer, object, projection, query) {
+                out.push(card);
+            }
+        }
+        out
     }
 
     fn project_permanent(

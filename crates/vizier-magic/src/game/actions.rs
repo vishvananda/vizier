@@ -202,7 +202,7 @@ impl MagicEngine {
     ) -> Option<crate::cardpack::runtime_index::FaceSpellInfo> {
         if self.active_flow().stack.resolving.is_some()
             || !self.state.active_instance().designations.is_empty()
-            || !self.rules_query().has_stable_battlefield()
+            || !self.rules_query().has_static_free_battlefield()
             || !self
                 .objects_in(self.location(ZoneKind::Command, None))
                 .is_empty()
@@ -210,7 +210,11 @@ impl MagicEngine {
             return None;
         }
         let state = self.state.active_object(object)?;
-        if !state.designations.is_empty() {
+        if state
+            .designations
+            .iter()
+            .any(|d| !self.characteristic_rules.history_only(d.kind))
+        {
             return None;
         }
         let region = self
@@ -1538,6 +1542,71 @@ impl MagicEngine {
                 })
     }
 
+    pub(super) fn subject_target_groups_have_completion(
+        &self,
+        subject: super::in_flight::InFlightSubject,
+    ) -> bool {
+        if self.in_flight.is_none()
+            && matches!(
+                subject,
+                super::in_flight::InFlightSubject::Cast(_)
+                    | super::in_flight::InFlightSubject::CastBack(_)
+                    | super::in_flight::InFlightSubject::ActivatedAbility(_)
+            )
+            && !(matches!(subject, super::in_flight::InFlightSubject::Cast(obj)
+                if super::mutate::definition(self.rules_query(), obj).is_some()))
+            && !matches!(
+                subject,
+                super::in_flight::InFlightSubject::Cast(obj)
+                    | super::in_flight::InFlightSubject::CastBack(obj)
+                    if self.card_definition(obj).is_some_and(|def| {
+                        self.pack.has_casting_restriction(
+                            def,
+                            vizier_content_magic::CardCastingRestriction::NoUntappedPermanentTargets,
+                        ) || self.pack.has_casting_restriction(
+                            def,
+                            vizier_content_magic::CardCastingRestriction::NoUntappedCreatureTargets,
+                        )
+                    })
+            )
+            && let Some(ability) = self.ability_for_subject(subject)
+        {
+            if ability.targets.is_empty() && ability.announcement_mode_choice().is_none() {
+                if crate::state::verifying_memos() {
+                    assert!(
+                        target_groups_have_completion(
+                            &self.legal_target_groups_for_subject(subject)
+                        ),
+                        "empty target group fast path disagreed with full target enumeration"
+                    );
+                }
+                return true;
+            }
+            let object = subject.object();
+            if let Some(source_controller) = super::delayed_free_cast::casting_player(self, subject)
+                .or_else(|| self.controller(object))
+                .or_else(|| self.owner(object))
+                && let Some(fast) = self.rules_query().simple_single_group_has_legal_target(
+                    ability,
+                    source_controller,
+                    &ObjectReference::Live(object),
+                )
+            {
+                if crate::state::verifying_memos() {
+                    let expected = target_groups_have_completion(
+                        &self.legal_target_groups_for_subject(subject),
+                    );
+                    assert_eq!(
+                        fast, expected,
+                        "short-circuit target completion disagreed with full target enumeration"
+                    );
+                }
+                return fast;
+            }
+        }
+        target_groups_have_completion(&self.legal_target_groups_for_subject(subject))
+    }
+
     pub(super) fn legal_target_groups_for_ability(
         &self,
         ability: &vizier_content_magic::AbilityDefinition,
@@ -1736,10 +1805,21 @@ impl MagicEngine {
         })
     }
 
+    #[inline]
     pub(super) fn stack_objects(&self) -> &[ObjectId] {
-        self.objects_in(self.location(ZoneKind::Stack, None))
+        let context = self
+            .state
+            .active_flow_context()
+            .expect("active flow invariant");
+        let location = context
+            .location(ZoneKind::Stack, None)
+            .expect("required region invariant");
+        context
+            .objects_in(location)
+            .expect("region and container invariant")
     }
 
+    #[inline]
     pub(super) fn active_player(&self) -> Option<PlayerId> {
         self.active_flow().turn.player.active()
     }
@@ -1750,6 +1830,7 @@ impl MagicEngine {
         self.rules_query().priority_starter()
     }
 
+    #[inline]
     pub(super) fn priority_holder(&self) -> Option<PlayerId> {
         match self.active_flow().priority {
             PriorityState::Window { holder, .. } => Some(holder),

@@ -467,7 +467,347 @@ impl RulesQuery<'_> {
         }
     }
 
+    fn try_fast_static_free_targets(
+        &self,
+        predicate: &TargetPredicate,
+        source_controller: PlayerId,
+        source: &ObjectReference,
+        excluded_targets: &[crate::state::TargetRef],
+    ) -> Option<Vec<Target>> {
+        use vizier_content_magic::{RegionCardType, TargetObjectDomain};
+        use vizier_rules::ObjectPredicate;
+        if !excluded_targets.is_empty()
+            || !self.has_static_free_battlefield()
+            || self.reference_object(source).is_none()
+            || !self.active_game().players.values().all(|player| {
+                player
+                    .designations
+                    .iter()
+                    .all(|d| self.characteristic_rules.history_only(d.kind))
+            })
+        {
+            return None;
+        }
+        let check_plain_perm =
+            |object: vizier_core::ObjectId| -> Option<&vizier_content_magic::TypeLine> {
+            let state = self.object(object)?;
+            let crate::state::ObjectRole::Permanent(perm) = &state.role else {
+                return None;
+            };
+            if perm.phased_out {
+                return None;
+            }
+            let card = state.representation.card_like()?;
+            if card.copy.is_some() || card.face.face_down.is_some() {
+                return None;
+            }
+            self.pack.catalog().face(card.face.face).map(|f| &f.type_line)
+        };
+        let battlefield = self.objects_in(self.location(ZoneKind::Battlefield, None));
+        let mut out = Vec::new();
+        match predicate {
+            TargetPredicate::Any => {
+                for &player in &self.active_game().player_ring {
+                    if self.player_is_playing(player) {
+                        out.push(Target::Player(player));
+                    }
+                }
+                let damageable = self.pack.damageable_types();
+                for &object in battlefield {
+                    let type_line = check_plain_perm(object)?;
+                    if damageable
+                        .iter()
+                        .flatten()
+                        .any(|ct| type_line.card_types.contains(ct))
+                    {
+                        out.push(Target::Object(object));
+                    }
+                }
+                Some(out)
+            }
+            TargetPredicate::PermanentTypes(types) => {
+                for &object in battlefield {
+                    let type_line = check_plain_perm(object)?;
+                    if types.iter().any(|ct| type_line.card_types.contains(ct)) {
+                        out.push(Target::Object(object));
+                    }
+                }
+                Some(out)
+            }
+            TargetPredicate::Permanent => {
+                for &object in battlefield {
+                    let _ = check_plain_perm(object)?;
+                    out.push(Target::Object(object));
+                }
+                Some(out)
+            }
+            TargetPredicate::Player => {
+                for &player in &self.active_game().player_ring {
+                    if self.player_is_playing(player) {
+                        out.push(Target::Player(player));
+                    }
+                }
+                Some(out)
+            }
+            TargetPredicate::OpponentPlayer => {
+                for &player in &self.active_game().player_ring {
+                    if self.player_is_playing(player)
+                        && self.players_are_opponents(source_controller, player)
+                    {
+                        out.push(Target::Player(player));
+                    }
+                }
+                Some(out)
+            }
+            TargetPredicate::CreatureOrPlaneswalker => {
+                let creature = self.pack.creature_type();
+                let pw = self.pack.planeswalker_type();
+                for &object in battlefield {
+                    let type_line = check_plain_perm(object)?;
+                    if creature.is_some_and(|c| type_line.card_types.contains(&c))
+                        || pw.is_some_and(|p| type_line.card_types.contains(&p))
+                    {
+                        out.push(Target::Object(object));
+                    }
+                }
+                Some(out)
+            }
+            TargetPredicate::ObjectMatching {
+                domain: domain @ (TargetObjectDomain::Permanent | TargetObjectDomain::PermanentOrPlayer),
+                predicate: ObjectPredicate::CardTypes(mask),
+                inputs,
+            } if inputs.is_empty() => {
+                if *domain == TargetObjectDomain::PermanentOrPlayer {
+                    for &player in &self.active_game().player_ring {
+                        if self.player_is_playing(player) {
+                            out.push(Target::Player(player));
+                        }
+                    }
+                }
+                let damageable = self.pack.damageable_types();
+                for &object in battlefield {
+                    let type_line = check_plain_perm(object)?;
+                    if *domain == TargetObjectDomain::PermanentOrPlayer
+                        && !damageable
+                            .iter()
+                            .flatten()
+                            .any(|ct| type_line.card_types.contains(ct))
+                    {
+                        continue;
+                    }
+                    if RegionCardType::ALL
+                        .into_iter()
+                        .filter(|kind| kind.runtime_bit() & mask != 0)
+                        .filter_map(|kind| self.pack.region_card_type_id(kind))
+                        .any(|ct| type_line.card_types.contains(&ct))
+                    {
+                        out.push(Target::Object(object));
+                    }
+                }
+                Some(out)
+            }
+            _ => None,
+        }
+    }
+
+    /// Fast O(1) legality validation of one chosen target for a single-group
+    /// simple targeting ability on a static-free battlefield. Returns
+    /// `Some(Ok(group_id))` when legal, `Some(Err(()))` when illegal, or `None`
+    /// to fall back to full `legal_target_groups_for_subject_with_choices`.
+    pub(super) fn try_fast_single_target_legal(
+        &self,
+        ability: &vizier_content_magic::AbilityDefinition,
+        source_controller: PlayerId,
+        source: &ObjectReference,
+        target: &crate::state::TargetRef,
+    ) -> Option<Result<u32, ()>> {
+        use vizier_content_magic::{RegionCardType, TargetObjectDomain};
+        use vizier_rules::ObjectPredicate;
+        if ability.announcement_mode_choice().is_some()
+            || chosen_target_count(ability, None).is_some()
+            || ability.trigger.is_some()
+            || !self.has_static_free_battlefield()
+            || self.reference_object(source).is_none()
+            || !self.active_game().players.values().all(|player| {
+                player
+                    .designations
+                    .iter()
+                    .all(|d| self.characteristic_rules.history_only(d.kind))
+            })
+        {
+            return None;
+        }
+        let [group] = ability.targets.as_slice() else {
+            return None;
+        };
+        if group.chooser != vizier_content_magic::TargetChooser::AbilityController
+            || group.minimum != 1
+            || group.maximum != 1
+            || !group.distinct
+            || group.maximum_source_counter.is_some()
+            || matches!(group.predicate, TargetPredicate::UpToCount { .. })
+            || relations::stated(&group.predicate).next().is_some()
+            || shared_player(&group.predicate).is_some()
+        {
+            return None;
+        }
+        let predicate = group.predicate.individual();
+        let battlefield = self.location(ZoneKind::Battlefield, None);
+        let perm_type_line =
+            |object: vizier_core::ObjectId| -> Option<Option<&vizier_content_magic::TypeLine>> {
+            let Some(state) = self.object(object) else {
+                return Some(None);
+            };
+            if state.location != battlefield {
+                return Some(None);
+            }
+            let crate::state::ObjectRole::Permanent(perm) = &state.role else {
+                return Some(None);
+            };
+            if perm.phased_out {
+                return Some(None);
+            }
+            let card = state.representation.card_like()?;
+            if card.copy.is_some() || card.face.face_down.is_some() {
+                return None;
+            }
+            Some(self.pack.catalog().face(card.face.face).map(|f| &f.type_line))
+        };
+        let legal = match (predicate, target) {
+            (TargetPredicate::Any, crate::state::TargetRef::Player(p)) => {
+                self.player_is_playing(*p)
+            }
+            (TargetPredicate::Any, crate::state::TargetRef::Object(o)) => {
+                let Some(tl) = perm_type_line(*o)? else {
+                    return Some(Err(()));
+                };
+                self.pack
+                    .damageable_types()
+                    .iter()
+                    .flatten()
+                    .any(|ct| tl.card_types.contains(ct))
+            }
+            (TargetPredicate::PermanentTypes(types), crate::state::TargetRef::Object(o)) => {
+                let Some(tl) = perm_type_line(*o)? else {
+                    return Some(Err(()));
+                };
+                types.iter().any(|ct| tl.card_types.contains(ct))
+            }
+            (TargetPredicate::PermanentTypes(_), crate::state::TargetRef::Player(_)) => false,
+            (TargetPredicate::Permanent, crate::state::TargetRef::Object(o)) => {
+                perm_type_line(*o)?.is_some()
+            }
+            (TargetPredicate::Permanent, crate::state::TargetRef::Player(_)) => false,
+            (TargetPredicate::Player, crate::state::TargetRef::Player(p)) => {
+                self.player_is_playing(*p)
+            }
+            (TargetPredicate::Player, crate::state::TargetRef::Object(_)) => false,
+            (TargetPredicate::OpponentPlayer, crate::state::TargetRef::Player(p)) => {
+                self.player_is_playing(*p) && self.players_are_opponents(source_controller, *p)
+            }
+            (TargetPredicate::OpponentPlayer, crate::state::TargetRef::Object(_)) => false,
+            (
+                TargetPredicate::ObjectMatching {
+                    domain: TargetObjectDomain::Permanent,
+                    predicate: ObjectPredicate::CardTypes(mask),
+                    inputs,
+                },
+                crate::state::TargetRef::Object(o),
+            ) if inputs.is_empty() => {
+                let Some(tl) = perm_type_line(*o)? else {
+                    return Some(Err(()));
+                };
+                RegionCardType::ALL
+                    .into_iter()
+                    .filter(|kind| kind.runtime_bit() & mask != 0)
+                    .filter_map(|kind| self.pack.region_card_type_id(kind))
+                    .any(|ct| tl.card_types.contains(&ct))
+            }
+            (
+                TargetPredicate::ObjectMatching {
+                    domain: TargetObjectDomain::Permanent,
+                    predicate: ObjectPredicate::CardTypes(_),
+                    inputs,
+                },
+                crate::state::TargetRef::Player(_),
+            ) if inputs.is_empty() => false,
+            (
+                TargetPredicate::ObjectMatching {
+                    domain: TargetObjectDomain::PermanentOrPlayer,
+                    predicate: ObjectPredicate::CardTypes(_),
+                    inputs,
+                },
+                crate::state::TargetRef::Player(p),
+            ) if inputs.is_empty() => self.player_is_playing(*p),
+            (
+                TargetPredicate::ObjectMatching {
+                    domain: TargetObjectDomain::PermanentOrPlayer,
+                    predicate: ObjectPredicate::CardTypes(mask),
+                    inputs,
+                },
+                crate::state::TargetRef::Object(o),
+            ) if inputs.is_empty() => {
+                let Some(tl) = perm_type_line(*o)? else {
+                    return Some(Err(()));
+                };
+                self.pack
+                    .damageable_types()
+                    .iter()
+                    .flatten()
+                    .any(|ct| tl.card_types.contains(ct))
+                    && RegionCardType::ALL
+                        .into_iter()
+                        .filter(|kind| kind.runtime_bit() & mask != 0)
+                        .filter_map(|kind| self.pack.region_card_type_id(kind))
+                        .any(|ct| tl.card_types.contains(&ct))
+            }
+            _ => return None,
+        };
+        Some(if legal { Ok(1) } else { Err(()) })
+    }
+
     pub(super) fn targets_for_predicate(
+        &self,
+        predicate: &TargetPredicate,
+        source_controller: PlayerId,
+        source: &ObjectReference,
+        variables: Option<
+            &std::collections::BTreeMap<crate::state::VariableId, crate::state::GameInt>,
+        >,
+        context: super::query::TargetingContext,
+        excluded_targets: &[crate::state::TargetRef],
+    ) -> Vec<Target> {
+        if let Some(fast) =
+            self.try_fast_static_free_targets(predicate, source_controller, source, excluded_targets)
+        {
+            if !crate::state::verifying_memos() {
+                return fast;
+            }
+            let reference = self.targets_for_predicate_slow(
+                predicate,
+                source_controller,
+                source,
+                variables,
+                context,
+                excluded_targets,
+            );
+            assert_eq!(
+                fast, reference,
+                "fast static-free target enumeration disagreed with full predicate scan"
+            );
+            return fast;
+        }
+        self.targets_for_predicate_slow(
+            predicate,
+            source_controller,
+            source,
+            variables,
+            context,
+            excluded_targets,
+        )
+    }
+
+    fn targets_for_predicate_slow(
         &self,
         predicate: &TargetPredicate,
         source_controller: PlayerId,
@@ -645,7 +985,7 @@ impl RulesQuery<'_> {
                 ..
             } => {
                 let players = context.target_player.map_or_else(
-                    || self.active_game().player_ring.clone(),
+                    || self.active_game().player_ring.to_vec(),
                     |player| vec![player],
                 );
                 for player in players {
@@ -688,6 +1028,108 @@ impl RulesQuery<'_> {
                     )
             })
             .collect()
+    }
+
+    /// Short-circuiting existence check for a single simple mandatory target
+    /// group (`minimum == 1`, no relations/partitions/bounds), avoiding full
+    /// battlefield scans when the first matching player or permanent suffices.
+    pub(super) fn simple_single_group_has_legal_target(
+        &self,
+        ability: &vizier_content_magic::AbilityDefinition,
+        source_controller: PlayerId,
+        source: &ObjectReference,
+    ) -> Option<bool> {
+        if ability.announcement_mode_choice().is_some()
+            || chosen_target_count(ability, None).is_some()
+            || ability.trigger.is_some()
+        {
+            return None;
+        }
+        let [group] = ability.targets.as_slice() else {
+            return None;
+        };
+        if group.chooser != vizier_content_magic::TargetChooser::AbilityController
+            || group.minimum != 1
+            || group.maximum == 0
+            || group.maximum_source_counter.is_some()
+            || matches!(group.predicate, TargetPredicate::UpToCount { .. })
+            || relations::stated(&group.predicate).next().is_some()
+            || shared_player(&group.predicate).is_some()
+        {
+            return None;
+        }
+        let predicate = group.predicate.individual();
+        if matches!(
+            predicate,
+            TargetPredicate::PermanentOtherThanTarget { .. }
+                | TargetPredicate::PermanentTypesOtherThanTarget { .. }
+                | TargetPredicate::CapturedCombatDamageGraveyardSpell
+                | TargetPredicate::AnteCard
+                | TargetPredicate::ObjectMatching { .. }
+                | TargetPredicate::SourceControllerGraveyardCreatureWithMutate
+                | TargetPredicate::SourceControllerZoneCreatureCardsWithAnySubtype { .. }
+                | TargetPredicate::SourceControllerZoneCardsWithAnySubtype { .. }
+                | TargetPredicate::SourceControllerZoneCardsWithTypesAndManaValue { .. }
+                | TargetPredicate::SourceControllerZoneCardsWithSubtypesAndManaValue { .. }
+                | TargetPredicate::SourceControllerZoneCards { .. }
+                | TargetPredicate::SourceControllerZoneCardsWithColors { .. }
+                | TargetPredicate::ZoneCards { .. }
+                | TargetPredicate::TargetPlayerZoneCards { .. }
+        ) {
+            return None;
+        }
+        let bounded = super::query_target_bounds::read(
+            *self,
+            predicate,
+            source_controller,
+            source,
+            None,
+            super::query::TargetObservation::default(),
+        );
+        let predicate = bounded.as_ref().unwrap_or(predicate);
+        let context = super::query::TargetingContext {
+            teamwork_paid: false,
+            observation: super::query::TargetObservation::default(),
+            gift_promised: false,
+            ability_kind: Some(ability.kind),
+            source_colors: None,
+            source_controller: Some(source_controller),
+            target_player: None,
+            matching_target: None,
+        };
+        for &player in &self.active_game().player_ring {
+            let target = crate::state::TargetRef::Player(player);
+            if super::query::target_matches_with_context(
+                *self,
+                predicate,
+                source_controller,
+                source,
+                None,
+                &target,
+                context,
+            ) {
+                return Some(true);
+            }
+        }
+        for &object in self
+            .objects_in(self.location(ZoneKind::Battlefield, None))
+            .iter()
+            .chain(self.stack_objects().iter())
+        {
+            let target = crate::state::TargetRef::Object(object);
+            if super::query::target_matches_with_context(
+                *self,
+                predicate,
+                source_controller,
+                source,
+                None,
+                &target,
+                context,
+            ) {
+                return Some(true);
+            }
+        }
+        Some(false)
     }
 }
 

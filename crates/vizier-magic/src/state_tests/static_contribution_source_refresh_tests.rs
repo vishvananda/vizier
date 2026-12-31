@@ -134,7 +134,7 @@ fn source_refresh_rebuilds_after_the_write_log_overflows() {
     let original = index(&engine);
     let object = original.sources.all[0];
     copy_without_abilities(&mut engine, object);
-    for _ in 0..9 {
+    for _ in 0..33 {
         let value = engine.state.objects_mut().get_mut(object).unwrap();
         let ObjectRole::Permanent(permanent) = &mut value.role else {
             panic!("permanent")
@@ -338,4 +338,39 @@ fn combat_history_preserves_stability_and_deadlines_follow_forks() {
         .designations[0]
         .kind = RIOT_HASTE_DESIGNATION;
     assert!(!stable(&history));
+}
+
+#[test]
+fn observer_free_battlefield_admits_pure_pt_anthem_and_rejects_observers() {
+    let _verify = MemoVerification::enter();
+    let pack = crate::bench_boards::pack();
+    let lord = crate::bench_boards::engine(&pack, "lord");
+    let game = lord.state.active_game_id();
+    assert!(
+        !stable(&lord),
+        "Crusade is a static P/T modifier, not SBA-stable"
+    );
+    assert!(
+        lord.state
+            .has_observer_free_battlefield(game, pack.catalog(), &lord.characteristic_rules),
+        "Crusade is a pure unconditional Layer-7 P/T anthem with no observers"
+    );
+    assert!(
+        lord.state
+            .validate_static_contribution_source_index(pack.catalog(), &lord.characteristic_rules)
+            .unwrap()
+    );
+    // Boards with triggered abilities (Dingus Egg in t25) or keywords (Defender
+    // in t26) are neither stable nor observer-free.
+    for name in ["t25", "t26"] {
+        let board = crate::bench_boards::engine(&pack, name);
+        assert!(
+            !board.state.has_observer_free_battlefield(
+                board.state.active_game_id(),
+                board.pack.catalog(),
+                &board.characteristic_rules,
+            ),
+            "{name} has observers and must not be observer-free"
+        );
+    }
 }

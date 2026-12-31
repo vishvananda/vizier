@@ -107,6 +107,99 @@ impl<'a> RulesQuery<'a> {
         )
     }
 
+    #[inline]
+    pub(in crate::game) fn has_observer_free_battlefield(&self) -> bool {
+        self.state.has_observer_free_battlefield(
+            self.address().game,
+            self.pack.catalog(),
+            self.characteristic_rules,
+        )
+    }
+
+    #[inline]
+    pub(in crate::game) fn has_static_free_battlefield(&self) -> bool {
+        self.state.has_static_free_battlefield(
+            self.address().game,
+            self.pack.catalog(),
+            self.characteristic_rules,
+        )
+    }
+
+    /// Returns the printed face and object state of a plain, face-up,
+    /// single-face, non-copy object without counters or characteristic-bearing
+    /// designations on a static-free battlefield. Guarantees that type line,
+    /// colors, printed keywords, abilities, and controller are unmodified by
+    /// continuous effects (at most Layer-7 P/T anthems or P/T effects apply).
+    #[inline]
+    pub(in crate::game) fn plain_static_free_face(
+        &self,
+        object: ObjectId,
+    ) -> Option<(
+        &'a vizier_content_magic::FaceDefinition,
+        &'a crate::state::ObjectState,
+    )> {
+        if !self.has_static_free_battlefield() || !self.state.relations().is_empty() {
+            return None;
+        }
+        let state = self.state.objects().get(object)?;
+        if state.game != self.address().game
+            || !state.counters.is_empty()
+            || state
+                .designations
+                .iter()
+                .any(|d| !self.characteristic_rules.history_only(d.kind))
+        {
+            return None;
+        }
+        if matches!(&state.role, crate::state::ObjectRole::Permanent(p) if p.phased_out) {
+            return None;
+        }
+        let card = state.representation.card_like()?;
+        if card.copy.is_some() || card.face.face_down.is_some() || card.face.cast_method.is_some() {
+            return None;
+        }
+        let crate::state::CardSubstrate::Components {
+            definition,
+            arrangement: crate::state::ComponentArrangement::Single { .. },
+            ..
+        } = &card.substrate
+        else {
+            return None;
+        };
+        let catalog = self.pack.catalog();
+        if catalog.card(*definition).is_none_or(|c| c.faces.len() != 1) {
+            return None;
+        }
+        let face = catalog.face(card.face.face)?;
+        Some((face, state))
+    }
+
+    pub(in crate::game) fn has_vanilla_combat_battlefield(&self) -> bool {
+        self.state.has_vanilla_combat_battlefield(
+            self.address().game,
+            self.pack.catalog(),
+            self.characteristic_rules,
+        )
+    }
+
+    #[inline]
+    pub(in crate::game) fn has_no_activated_permanents(&self) -> bool {
+        self.state.has_no_activated_permanents(
+            self.address().game,
+            self.pack.catalog(),
+            self.characteristic_rules,
+        )
+    }
+
+    #[inline]
+    pub(in crate::game) fn battlefield_trigger_mask(&self) -> Option<u32> {
+        self.state.battlefield_trigger_mask(
+            self.address().game,
+            self.pack.catalog(),
+            self.characteristic_rules,
+        )
+    }
+
     /// Candidate permanents for triggered and continuous abilities. This
     /// filter never applies to activated abilities or other zones.
     pub(in crate::game) fn battlefield_ability_sources(
@@ -114,7 +207,7 @@ impl<'a> RulesQuery<'a> {
         battlefield: ObjectLocation,
     ) -> &'a [ObjectId] {
         debug_assert_eq!(battlefield, self.location(ZoneKind::Battlefield, None));
-        if !crate::state::verifying_memos() && self.has_stable_battlefield() {
+        if !crate::state::verifying_memos() && self.has_observer_free_battlefield() {
             &[]
         } else {
             self.objects_in(battlefield)
@@ -209,6 +302,7 @@ impl<'a> RulesQuery<'a> {
         }
     }
 
+    #[inline]
     pub(in crate::game) fn for_engine_flow(
         engine: &'a MagicEngine,
         address: FlowAddress,
@@ -216,6 +310,7 @@ impl<'a> RulesQuery<'a> {
         engine.query_environment().for_flow(&engine.state, address)
     }
 
+    #[inline]
     pub(in crate::game) fn new(
         state: &'a MagicState,
         pack: &'a CardPack,
@@ -230,6 +325,7 @@ impl<'a> RulesQuery<'a> {
         .expect("active flow invariant")
     }
 
+    #[inline]
     pub(in crate::game) fn for_flow(
         state: &'a MagicState,
         address: FlowAddress,
@@ -734,6 +830,7 @@ impl<'a> RulesQuery<'a> {
         })
     }
 
+    #[inline]
     pub(in crate::game) fn active_game(&self) -> &'a GameInstanceState {
         self.context.instance()
     }
@@ -758,14 +855,17 @@ impl<'a> RulesQuery<'a> {
             .collect()
     }
 
+    #[inline]
     pub(in crate::game) fn active_flow(&self) -> &'a GameFlowState {
         self.context.flow()
     }
 
+    #[inline]
     pub(in crate::game) fn active_flow_id(&self) -> crate::state::FlowId {
         self.address().flow
     }
 
+    #[inline]
     pub(in crate::game) fn player(&self, player: PlayerId) -> Option<&'a PlayerState> {
         self.active_game().players.get(&player)
     }
@@ -842,6 +942,7 @@ impl<'a> RulesQuery<'a> {
             .filter(move |player| self.player_is_playing(*player))
     }
 
+    #[inline]
     pub(in crate::game) fn location(
         &self,
         kind: ZoneKind,
@@ -851,6 +952,7 @@ impl<'a> RulesQuery<'a> {
             .expect("required region invariant")
     }
 
+    #[inline]
     pub(in crate::game) fn optional_location(
         &self,
         kind: ZoneKind,
@@ -859,6 +961,7 @@ impl<'a> RulesQuery<'a> {
         self.context.location(kind, player)
     }
 
+    #[inline]
     pub(in crate::game) fn objects_in(&self, location: ObjectLocation) -> &'a [ObjectId] {
         self.context
             .objects_in(location)
@@ -877,10 +980,11 @@ impl<'a> RulesQuery<'a> {
         })
     }
 
+    #[inline]
     pub(in crate::game) fn controller(&self, object: ObjectId) -> Option<PlayerId> {
         match &self.object(object)?.role {
             ObjectRole::Permanent(permanent)
-                if !crate::state::verifying_memos() && self.has_stable_battlefield() =>
+                if !crate::state::verifying_memos() && self.has_static_free_battlefield() =>
             {
                 Some(permanent.base_controller)
             }
@@ -947,7 +1051,7 @@ impl<'a> RulesQuery<'a> {
         };
         if let ObjectRole::Permanent(permanent) = &record.role
             && !crate::state::verifying_memos()
-            && self.has_stable_battlefield()
+            && self.has_static_free_battlefield()
         {
             return Ok((permanent.base_controller == player).then_some(permanent.controlled_since));
         }
@@ -1173,14 +1277,14 @@ impl ScopedCharacteristicQuery<'_> {
 
     /// The characteristics `object` keeps past this turn: what it is once
     /// the effects that end with the turn are gone.
-    pub(in crate::game) fn derive_settled(
+    pub(in crate::game) fn derive_settled_shared(
         &mut self,
         object: ObjectId,
-    ) -> Result<CurrentCharacteristics, CharacteristicError> {
+    ) -> Result<std::sync::Arc<CurrentCharacteristics>, CharacteristicError> {
         self.context
             .object(object)
             .ok_or(CharacteristicError::UnknownObject)?;
-        self.query.derive_settled(object)
+        self.query.derive_settled_shared(object)
     }
 
     pub(in crate::game) fn condition_holds(

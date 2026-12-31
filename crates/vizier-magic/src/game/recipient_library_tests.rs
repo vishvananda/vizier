@@ -249,7 +249,7 @@ fn moves_and_reorders_keep_the_opponents_knowledge_sound() {
     // A concealed reorder of the top two forgets only their positions.
     let region = engine.active_game().players[&PlayerId(1)].regions.library;
     let state = engine.active_game().regions.get(region).expect("library");
-    let before = state.loose_objects.clone();
+    let before = state.loose_objects.to_vec();
     let mut after = before.clone();
     let size = after.len();
     after.swap(size - 1, size - 2);

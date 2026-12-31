@@ -254,7 +254,7 @@ impl MagicEngine {
         mutations.push(MagicEventKind::CombatChanged {
             game: self.state.active_game_id(),
             flow: self.active_flow_id(),
-            before: self.active_flow().combat.clone().map(Box::new),
+            before: self.active_flow().combat.clone(),
             after: None,
         });
     }
@@ -488,7 +488,7 @@ impl MagicEngine {
             && before_turn.schedule.is_none()
             && self.settled_isolated_phase_ready()
             && (before_turn.step != Some(StepKind::Upkeep)
-                || !self.state.has_objects_with_designations());
+                || !self.has_expirable_object_designations());
         let mut mutations = along;
         if before_turn.step == Some(StepKind::Upkeep)
             && !settled_phase
@@ -499,16 +499,7 @@ impl MagicEngine {
         let leaves_combat = before_turn.phase == PhaseKind::Combat;
         let transition = self.push_turn_transition(&mut mutations, before_turn, after_turn);
         if leaves_combat {
-            if settled_phase {
-                mutations.push(MagicEventKind::CombatChanged {
-                    game: self.state.active_game_id(),
-                    flow: self.active_flow_id(),
-                    before: self.active_flow().combat.clone().map(Box::new),
-                    after: None,
-                });
-            } else {
-                self.leave_combat(&transition, &mut mutations);
-            }
+            self.leave_combat(&transition, &mut mutations);
         } else if !settled_phase && matches!(next, PhaseKind::Ending | PhaseKind::Beginning) {
             // "Until your next end step" or upkeep ends as that step begins.
             self.append_duration_expirations(&self.state, &transition, &mut mutations);
@@ -551,7 +542,7 @@ impl MagicEngine {
                         blockers: Vec::new(),
                         damage_step: None,
                     })
-                    .map(Box::new),
+                    .map(vizier_core::Shared::new),
             });
         }
         if !settled_phase

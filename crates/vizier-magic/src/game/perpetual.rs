@@ -170,7 +170,7 @@ pub(super) fn plan(
     let mut edited = BTreeMap::<ObjectId, DesignationSet>::new();
     for mutation in mutations.iter() {
         if let MagicEventKind::ObjectDesignationsChanged { object, after, .. } = mutation {
-            edited.insert(*object, after.clone());
+            edited.insert(*object, after.to_vec());
         }
     }
     let mut seen = BTreeSet::new();
@@ -187,7 +187,7 @@ pub(super) fn plan(
         }
         let before = edited
             .remove(&object)
-            .unwrap_or_else(|| state.designations.clone());
+            .unwrap_or_else(|| state.designations.to_vec());
         let mut after = before.clone();
         change
             .record(&mut after, engine.state.next_timestamp)
@@ -195,8 +195,8 @@ pub(super) fn plan(
         if after != before {
             mutations.push(MagicEventKind::ObjectDesignationsChanged {
                 object,
-                before,
-                after,
+                before: before.into(),
+                after: after.into(),
             });
         }
     }

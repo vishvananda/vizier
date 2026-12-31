@@ -56,7 +56,7 @@ pub(super) fn checkpoint(value: &HistoryCheckpoint) -> Result<(), HistoryError> 
                 return Err(HistoryError::Coverage);
             }
         }
-        facts(flow.summary.facts.as_slice(), &flow.baseline)?;
+        facts(&flow.summary.facts.to_vec(), &flow.baseline)?;
         if flow
             .summary
             .facts

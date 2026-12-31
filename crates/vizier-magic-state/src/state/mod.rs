@@ -58,6 +58,7 @@ mod locked_cost;
 pub use locked_cost::MagicCost;
 mod entity_resource_requirement;
 pub mod fast_hash;
+mod fast_search_key;
 pub use entity_combat_mapping::{CombatMapError, CombatMapper, CombatMappingResult, MappedCombat};
 mod entity_duration_mapping;
 mod entity_effect_mapping;
@@ -179,6 +180,8 @@ mod interception_layout;
 pub use interception_layout::{
     CaptureLayout, CaptureSlot, interception_captures_match, interception_layout,
 };
+mod component_store;
+pub use component_store::ComponentStore;
 mod last_known_store;
 mod meld_join;
 pub use meld_join::{MeldJoinPlan, propose_meld_join};
@@ -328,7 +331,9 @@ pub use static_contribution_source_index::{
     PrintedSourceCache, StaticContributionSourceIndex, base_static_contribution_scopes,
 };
 pub use static_contribution_source_index::{
-    StaticContributionSourceIndexCache, StaticContributionSourceScope,
+    Layer7Anthem, Layer7AnthemSlice, Layer7PtEffect, StaticContributionSourceIndexCache,
+    StaticContributionSourceScope, battlefield_trigger_bits,
+    is_nonnegative_pure_layer7_pt_effect, summarize_pure_layer7_pt_effects,
 };
 pub use topology::*;
 pub use transition::*;

@@ -105,6 +105,7 @@ fn segment<T: Clone>(table: &mut CatalogTable<T>) {
         ],
         len,
         indices: None,
+        sparse_map: None,
     });
     table.prefix = None;
 }

@@ -72,8 +72,9 @@ impl MagicEngine {
         check_count: bool,
     ) -> Vec<ManaAbilityActivation> {
         let _span = crate::state::profile::span("mana_structural_uncached");
-        let stable =
-            !crate::state::verifying_memos() && self.rules_query().has_stable_battlefield();
+        let verifying = crate::state::verifying_memos();
+        let observer_free = self.rules_query().has_static_free_battlefield();
+        let stable = !verifying && observer_free;
         // One read for all sources. A stable battlefield has no such rule. If
         // the rules cannot be read, each activation is prohibited.
         let rules = if stable {
@@ -85,7 +86,6 @@ impl MagicEngine {
             rules
         };
         let creature = self.pack.creature_type();
-        let no_rooms = self.characteristic_rules.no_rooms;
         let mut query = self.characteristic_query();
         let battlefield = self.objects_in(self.location(crate::state::ZoneKind::Battlefield, None));
         let mut result = Vec::new();
@@ -99,12 +99,15 @@ impl MagicEngine {
             if permanent.phased_out {
                 continue;
             }
-            if stable {
+            if observer_free {
                 if permanent.base_controller != player {
                     continue;
                 }
-                if no_rooms
-                    && state.designations.is_empty()
+                if !verifying
+                    && state
+                        .designations
+                        .iter()
+                        .all(|d| self.characteristic_rules.history_only(d.kind))
                     && let Some(card) = state.representation.card_like()
                     && card.copy.is_none()
                     && card.face.face_down.is_none()
@@ -114,6 +117,7 @@ impl MagicEngine {
                     | crate::state::CardSubstrate::Virtual { definition, .. } = &top.substrate
                         && let Some(face_info) = self.pack.face_spell_info(top.face.face)
                         && face_info.card == *definition
+                        && !face_info.is_split
                     {
                         if !face_info.has_mana_ability {
                             continue;
@@ -135,9 +139,34 @@ impl MagicEngine {
                         }
                     }
                 }
-            } else if self.controller(source) != Some(player)
-                || self.activated_abilities_prohibited(source, player)
-                || self.activation_prohibited_under(&rules, player, source, None)
+            } else if self.controller(source) != Some(player) {
+                continue;
+            }
+            let fast_skip = observer_free
+                && state.representation.card_like().is_some_and(|card| {
+                    card.face.face_down.is_none()
+                        && card.copy.is_none()
+                        && match &card.substrate {
+                            crate::state::CardSubstrate::Components {
+                                definition,
+                                arrangement: crate::state::ComponentArrangement::Single { .. },
+                                ..
+                            }
+                            | crate::state::CardSubstrate::Virtual { definition, .. } => {
+                                !self.pack.card_may_have_mana_ability(*definition)
+                                    || (permanent.tapped
+                                        && self.pack.card_mana_only_tap(*definition))
+                            }
+                            _ => false,
+                        }
+                });
+            if fast_skip && !verifying {
+                continue;
+            }
+            let before_len = result.len();
+            if !observer_free
+                && (self.activated_abilities_prohibited(source, player)
+                    || self.activation_prohibited_under(&rules, player, source, None))
             {
                 continue;
             }
@@ -152,80 +181,90 @@ impl MagicEngine {
             ) else {
                 continue;
             };
-            for (ability_ordinal, ability) in self
-                .mana_abilities_with_ordinals(&current, &intrinsic)
+            for (ability_ordinal, ability) in
+                self.mana_abilities_with_ordinals(&current, &intrinsic)
+            {
                 // An ability functions only in its zones (rule 113.6).
-                .filter(|(_, ability)| {
-                    ability
-                        .active_zones
-                        .zones
-                        .contains(&AbilityZone::Battlefield)
-                })
-                .filter(|(ordinal, ability)| {
-                    if sacrifice_costs && !super::payment::nested_sacrifice::supported(ability) {
-                        return false;
-                    }
-                    if !super::craft_activated::available(
-                        self,
+                if !ability
+                    .active_zones
+                    .zones
+                    .contains(&AbilityZone::Battlefield)
+                {
+                    continue;
+                }
+                if sacrifice_costs && !super::payment::nested_sacrifice::supported(ability) {
+                    continue;
+                }
+                if !super::craft_activated::available(
+                    self,
+                    super::AbilityActivation {
+                        source,
+                        ability_ordinal,
+                    },
+                    ability,
+                ) || (needs_announcement(ability) && !sacrifice_costs)
+                    || !self.activation_limits_hold_with_count(
+                        player,
                         super::AbilityActivation {
                             source,
-                            ability_ordinal: *ordinal,
+                            ability_ordinal,
                         },
                         ability,
-                    ) || (needs_announcement(ability) && !sacrifice_costs)
-                        || !self.activation_limits_hold_with_count(
-                            player,
-                            super::AbilityActivation {
-                                source,
-                                ability_ordinal: *ordinal,
-                            },
-                            ability,
-                            check_count,
-                        )
-                    {
-                        return false;
-                    }
-                    let Some(activation) = &ability.activation else {
-                        return false;
-                    };
-                    if let Some(cost) = activation.source_counter_cost
-                        && !super::source_counter::cost_is_payable(self, source, cost)
-                    {
-                        return false;
-                    }
-                    // Rules 101.2 and 119.4: a rule can forbid a cost.
-                    if !stable && self.mana_cost_prohibited(player, source, *ordinal, ability) {
-                        return false;
-                    }
-                    let symbol = activation.source_symbol_tap_state();
-                    if symbol.is_none() {
-                        return true;
-                    }
-                    super::activation::source_symbol_is_ready(symbol, permanent.tapped, || {
+                        check_count,
+                    )
+                {
+                    continue;
+                }
+                let Some(activation) = &ability.activation else {
+                    continue;
+                };
+                if let Some(cost) = activation.source_counter_cost
+                    && !super::source_counter::cost_is_payable(self, source, cost)
+                {
+                    continue;
+                }
+                // Rules 101.2 and 119.4: a rule can forbid a cost.
+                if !observer_free && self.mana_cost_prohibited(player, source, ability_ordinal, ability) {
+                    continue;
+                }
+                let symbol = activation.source_symbol_tap_state();
+                if symbol.is_some()
+                    && !super::activation::source_symbol_is_ready(symbol, permanent.tapped, || {
                         !is_creature || self.symbol_costs_ready(source, player, Some(&rules))
                     })
-                })
-            {
+                {
+                    continue;
+                }
                 let kinds = self.mana_kind_choices(source, ability, stable);
-                let produced = offers(
-                    source,
-                    ability_ordinal,
-                    self.mana_picks(source, ability_ordinal, ability, &kinds),
-                );
+                let picks = self.mana_picks(source, ability_ordinal, ability, &kinds);
                 if sacrifice_costs {
-                    for activation in produced {
+                    for activation in offers(source, ability_ordinal, picks) {
                         result.extend(super::payment::nested_sacrifice::offers(
                             self, player, activation,
                         ));
                     }
                 } else {
-                    result.extend(produced);
+                    result.extend(offers(source, ability_ordinal, picks));
                 }
+            }
+            if fast_skip && verifying {
+                assert_eq!(
+                    result.len(),
+                    before_len,
+                    "fast mana skip disagreed with derived mana abilities for {source:?}"
+                );
             }
         }
         // No card outside the battlefield pays a sacrifice.
         if !sacrifice_costs {
-            result.extend(self.card_mana_abilities(player, check_count, &rules));
+            self.extend_card_mana_abilities(
+                player,
+                check_count,
+                &rules,
+                observer_free,
+                verifying,
+                &mut result,
+            );
         }
         result
     }
@@ -233,13 +272,15 @@ impl MagicEngine {
     /// The mana abilities of the cards of `player`'s hand and graveyard that
     /// function there (rules 113.6 and 605.3a). The printed abilities name
     /// the cards to derive. The work is linear in those two zones.
-    fn card_mana_abilities(
+    fn extend_card_mana_abilities(
         &self,
         player: PlayerId,
         check_count: bool,
         rules: &[LiveStaticRestriction],
-    ) -> Vec<ManaAbilityActivation> {
-        let mut found = Vec::new();
+        observer_free: bool,
+        verifying: bool,
+        found: &mut Vec<ManaAbilityActivation>,
+    ) {
         for (zone, ability_zone) in [
             (ZoneKind::Hand, AbilityZone::Hand),
             (ZoneKind::Graveyard, AbilityZone::Graveyard),
@@ -248,12 +289,33 @@ impl MagicEngine {
                 is_mana_ability(ability) && ability.active_zones.zones.contains(&ability_zone)
             };
             for &source in self.objects_in(self.location(zone, Some(player))) {
-                let printed = self.state.active_object(source).and_then(|state| {
-                    super::effective_ability_identity::intrinsic_ability_ids(
-                        self.pack.catalog(),
-                        &state.representation,
-                    )
-                });
+                let Some(state) = self.state.active_object(source) else {
+                    continue;
+                };
+                let fast_skip = observer_free
+                    && state.representation.card_like().is_some_and(|card| {
+                        card.face.face_down.is_none()
+                            && card.copy.is_none()
+                            && match &card.substrate {
+                                crate::state::CardSubstrate::Components {
+                                    definition,
+                                    arrangement: crate::state::ComponentArrangement::Single { .. },
+                                    ..
+                                }
+                                | crate::state::CardSubstrate::Virtual { definition, .. } => {
+                                    !self.pack.card_may_have_mana_ability(*definition)
+                                }
+                                _ => false,
+                            }
+                    });
+                if fast_skip && !verifying {
+                    continue;
+                }
+                let before_len = found.len();
+                let printed = super::effective_ability_identity::intrinsic_ability_ids(
+                    self.pack.catalog(),
+                    &state.representation,
+                );
                 if !printed.is_some_and(|ids| {
                     ids.iter()
                         .filter_map(|id| self.pack.catalog().ability(*id))
@@ -287,9 +349,15 @@ impl MagicEngine {
                         ));
                     }
                 }
+                if fast_skip && verifying {
+                    assert_eq!(
+                        found.len(),
+                        before_len,
+                        "fast card mana skip disagreed with derived abilities for {source:?}"
+                    );
+                }
             }
         }
-        found
     }
 
     /// Whether `object` is a card outside the battlefield, where a mana
@@ -353,10 +421,12 @@ impl MagicEngine {
         ordinal: u32,
     ) -> Option<&AbilityDefinition> {
         if !crate::state::verifying_memos()
-            && self.characteristic_rules.no_rooms
-            && self.rules_query().has_stable_battlefield()
+            && self.rules_query().has_static_free_battlefield()
             && let Some(state) = self.state.active_object(object)
-            && state.designations.is_empty()
+            && state
+                .designations
+                .iter()
+                .all(|d| self.characteristic_rules.history_only(d.kind))
             && let Some(card) = state.representation.card_like()
             && card.copy.is_none()
             && card.face.face_down.is_none()
@@ -366,6 +436,7 @@ impl MagicEngine {
             | crate::state::CardSubstrate::Virtual { definition, .. } = &top.substrate
                 && let Some(face_info) = self.pack.face_spell_info(top.face.face)
                 && face_info.card == *definition
+                && !face_info.is_split
                 && face_info.has_distinct_printed_ordinals
             {
                 if !face_info.has_mana_ability {
@@ -373,10 +444,12 @@ impl MagicEngine {
                 }
                 let catalog = self.pack.catalog();
                 let face = catalog.face(top.face.face)?;
-                return face.abilities.iter().find_map(|id| {
-                    let ability = catalog.ability(*id)?;
-                    (ability.ordinal == ordinal && is_mana_ability(ability)).then_some(ability)
-                });
+                if !face.abilities.is_empty() {
+                    return face.abilities.iter().find_map(|id| {
+                        let ability = catalog.ability(*id)?;
+                        (ability.ordinal == ordinal && is_mana_ability(ability)).then_some(ability)
+                    });
+                }
             }
         }
         self.effective_mana_ability_definition_slow(object, ordinal)

@@ -83,7 +83,7 @@ fn zone(engine: &MagicEngine, player: Option<PlayerId>, kind: ZoneKind) -> Vec<O
         (kind, None) => game.regions.iter().find(|(_, r)| r.kind == kind).unwrap().0,
         _ => panic!("unsupported test zone"),
     };
-    game.regions.get(region).unwrap().loose_objects.clone()
+    game.regions.get(region).unwrap().loose_objects.to_vec()
 }
 
 fn named(engine: &MagicEngine, player: PlayerId, kind: ZoneKind, oracle: &str) -> ObjectId {

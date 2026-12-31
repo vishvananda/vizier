@@ -12,6 +12,14 @@ pub const COULD_ATTACK: DesignationKindId = DesignationKindId(31);
 pub const DECLARED_DEFENDER: DesignationKindId = DesignationKindId(35);
 /// On an attacking player: a player they attacked this turn.
 pub const ATTACKED_PLAYER: DesignationKindId = DesignationKindId(36);
+/// On a defending player: was attacked during this declare attackers step (CR 508.1).
+pub const PLAYER_ATTACKED_DESIGNATION: DesignationKindId = DesignationKindId(24);
+/// On a defending player: blocker/attacker pairs declared this turn (CR 509.1g-h).
+pub const COMBAT_OPPONENTS_DESIGNATION: DesignationKindId = DesignationKindId(34);
+/// On a player whose opponent lost life this turn (CR 702.137).
+pub const SPECTACLE_ENTITLEMENT_DESIGNATION: DesignationKindId = DesignationKindId(28);
+/// On a player who dealt combat damage to a player with a creature type this turn (CR 702.76).
+pub const PROWL_ENTITLEMENT_DESIGNATION: DesignationKindId = DesignationKindId(29);
 
 pub const CLASS_LEVEL_DESIGNATION: DesignationKindId = DesignationKindId(14);
 pub const CHOSEN_BASIC_LAND_TYPE_DESIGNATION: DesignationKindId = DesignationKindId(3);
@@ -48,6 +56,8 @@ pub const KICKER_DESIGNATION: DesignationKindId = DesignationKindId(37);
 pub const CAST_COSTS_DESIGNATION: DesignationKindId = DesignationKindId(63);
 /// How the spell that became the permanent was cast (rule 400.7d).
 pub const CAST_ORIGIN_DESIGNATION: DesignationKindId = DesignationKindId(903_059);
+/// Mana kinds, sources, and convokers spent to cast the spell (rules 400.7d, 601.2h).
+pub const CASTING_MANA_DESIGNATION: DesignationKindId = DesignationKindId(400_007);
 /// The value of X of the spell that became the permanent (rule 107.3m).
 pub const CAST_X_DESIGNATION: DesignationKindId = DesignationKindId(107_013);
 pub const RENOWNED_DESIGNATION: DesignationKindId = DesignationKindId(20);

@@ -20,12 +20,12 @@ pub(super) fn initialize(
         }
         .into(),
     );
-    if let Some(doors) = entering
+    if let Some(index) = entering
         .designations
-        .iter_mut()
-        .find(|value| value.kind == ROOM_DOORS_DESIGNATION)
+        .iter()
+        .position(|value| value.kind == ROOM_DOORS_DESIGNATION)
     {
-        doors.value = value;
+        entering.designations.make_vec_mut()[index].value = value;
         return;
     }
     let mut occurrence = DesignationOccurrenceId(entering.created_at.0);

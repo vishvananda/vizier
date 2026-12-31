@@ -22,23 +22,34 @@ pub(super) struct Entry<A> {
 
 /// Direct-mapped and bounded: collisions lose a cache entry, never correctness.
 pub(super) struct Table<A> {
+    capacity: usize,
     entries: Vec<Option<Entry<A>>>,
 }
 
 impl<A: Clone> Table<A> {
     pub fn new(capacity: usize) -> Self {
         Self {
-            entries: vec![None; capacity],
+            capacity,
+            entries: Vec::new(),
         }
     }
 
     pub fn get(&self, key: Hash256) -> Option<&Entry<A>> {
+        if self.entries.is_empty() {
+            return None;
+        }
         self.slot(key)
             .and_then(|slot| self.entries[slot].as_ref())
             .filter(|entry| entry.key == key)
     }
 
     pub fn insert(&mut self, entry: Entry<A>) {
+        if self.capacity == 0 {
+            return;
+        }
+        if self.entries.is_empty() {
+            self.entries = vec![None; self.capacity];
+        }
         if let Some(slot) = self.slot(entry.key) {
             self.entries[slot] = Some(entry);
         }

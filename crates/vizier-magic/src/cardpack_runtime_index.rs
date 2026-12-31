@@ -93,6 +93,17 @@ const HAS_IMPROVISE: u64 = 1 << 56;
 const HAS_PHASING: u64 = 1 << 57;
 const HAS_EPIC: u64 = 1 << 58;
 
+const CARD_MAY_HAVE_MANA_ABILITY: u16 = 1 << 0;
+const CARD_MAY_HAVE_NON_MANA_ACTIVATED: u16 = 1 << 1;
+const CARD_MANA_ONLY_TAP: u16 = 1 << 2;
+const CARD_NON_BATTLEFIELD_STEP_TRIGGER: u16 = 1 << 3;
+const CARD_NON_BATTLEFIELD_ETB_TRIGGER: u16 = 1 << 4;
+const CARD_DRAW_CARD_TRIGGER: u16 = 1 << 5;
+const CARD_HAS_MIRACLE: u16 = 1 << 6;
+const CARD_NON_BATTLEFIELD_TRIGGER: u16 = 1 << 7;
+const CARD_READS_SIZE: u16 = 1 << 8;
+const CARD_TRIGGERS_ON_HARM: u16 = 1 << 9;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct SimpleTapMana {
     pub(crate) ordinal: u32,
@@ -100,6 +111,7 @@ pub(crate) struct SimpleTapMana {
     pub(crate) amount: i64,
     pub(crate) is_snow: bool,
     pub(crate) is_creature: bool,
+    pub(crate) is_basic_land: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -117,10 +129,14 @@ pub(crate) struct FaceSpellInfo {
     pub(crate) has_affinity_or_undaunted: bool,
     pub(crate) has_counted_additional_cost: bool,
     pub(crate) has_simple_mana_cost: bool,
+    pub(crate) has_fixed_mana_cost: bool,
+    pub(crate) has_spell_targets: bool,
     pub(crate) is_plain_hand_spell: bool,
     pub(crate) is_plain_land: bool,
+    pub(crate) can_cast_at_instant_speed: bool,
     pub(crate) has_distinct_printed_ordinals: bool,
     pub(crate) has_mana_ability: bool,
+    pub(crate) plain_mana_value: Option<i64>,
     pub(crate) simple_tap_mana: Option<SimpleTapMana>,
 }
 
@@ -130,6 +146,7 @@ pub(crate) struct PackRuntimeIndex {
     /// The abilities that state a static goad, in order of their ids.
     static_goads: Vec<AbilityDefId>,
     face_spell_info: CatalogTable<FaceSpellInfo>,
+    card_ability_flags: CatalogTable<u16>,
 }
 
 impl PackRuntimeIndex {
@@ -145,11 +162,87 @@ impl PackRuntimeIndex {
         if !static_goads.is_empty() || catalog.programs.iter().any(goads) {
             flags |= HAS_GOADERS | HAS_ATTACK_REQUIREMENTS;
         }
-        let face_spell_info = build_face_spell_info(catalog, &mut flags);
+        let face_spell_info = build_face_spell_info(catalog, static_restrictions, &mut flags);
+        let land_type = catalog.registries.card_types.id_for("Land");
+        let card_ability_flags = catalog.cards.map(|card| {
+            let mut card_flags = 0_u16;
+            if card.layout == Layout::Split {
+                card_flags |= CARD_MAY_HAVE_NON_MANA_ACTIVATED;
+            }
+            let mut any_land = false;
+            let mut any_ability = false;
+            for face_id in &card.faces {
+                let Some(face) = catalog.face(*face_id) else {
+                    continue;
+                };
+                if land_type.is_some_and(|land| face.type_line.card_types.contains(&land)) {
+                    any_land = true;
+                    card_flags |= CARD_MAY_HAVE_MANA_ABILITY;
+                }
+                if !face.abilities.is_empty() {
+                    any_ability = true;
+                }
+                if face.miracle_cost.is_some() {
+                    card_flags |= CARD_HAS_MIRACLE;
+                }
+                for ability_id in &face.abilities {
+                    let Some(ability) = catalog.ability(*ability_id) else {
+                        continue;
+                    };
+                    if card_flags & CARD_READS_SIZE == 0 && ability_reads_size(catalog, ability) {
+                        card_flags |= CARD_READS_SIZE;
+                    }
+                    if card_flags & CARD_TRIGGERS_ON_HARM == 0 && ability_triggers_on_harm(ability) {
+                        card_flags |= CARD_TRIGGERS_ON_HARM;
+                    }
+                    if let Some(trigger) = ability.trigger.as_ref() {
+                        if trigger.observes(TriggerEventKind::DrawCard) {
+                            card_flags |= CARD_DRAW_CARD_TRIGGER;
+                        }
+                        if ability.kind == AbilityKind::Triggered
+                            && ability.traits.contains(&AbilityTrait::TriggeredAbility)
+                            && ability.programs.resolution.is_some()
+                            && ability
+                                .active_zones
+                                .zones
+                                .iter()
+                                .any(|zone| *zone != AbilityZone::Battlefield)
+                        {
+                            card_flags |= CARD_NON_BATTLEFIELD_TRIGGER;
+                            if trigger.observes(TriggerEventKind::StepOrPhase) {
+                                card_flags |= CARD_NON_BATTLEFIELD_STEP_TRIGGER;
+                            }
+                            if trigger.observes(TriggerEventKind::ZoneChange) {
+                                card_flags |= CARD_NON_BATTLEFIELD_ETB_TRIGGER;
+                            }
+                        }
+                    }
+                    if ability.kind != AbilityKind::Activated {
+                        continue;
+                    }
+                    let is_mana = ability.traits.contains(&AbilityTrait::ManaAbility)
+                        && ability
+                            .activation
+                            .as_ref()
+                            .is_some_and(|activation| activation.is_mana_ability);
+                    if is_mana {
+                        card_flags |= CARD_MAY_HAVE_MANA_ABILITY;
+                    }
+                    if !is_mana || crate::mana_ability_needs_activation(ability) {
+                        card_flags |= CARD_MAY_HAVE_NON_MANA_ACTIVATED;
+                    }
+                }
+            }
+            if card.faces.len() == 1 && any_land && !any_ability {
+                card_flags |= CARD_MANA_ONLY_TAP;
+            }
+            card_flags
+        });
         Self {
             flags,
             static_goads,
             face_spell_info,
+            card_ability_flags,
         }
     }
 
@@ -461,6 +554,156 @@ impl PackRuntimeIndex {
             .get(usize::try_from(face.index()).ok()?)
             .copied()
     }
+
+    #[must_use]
+    pub(crate) fn card_may_have_mana_ability(&self, card: CardDefId) -> bool {
+        usize::try_from(card.index())
+            .ok()
+            .and_then(|index| self.card_ability_flags.get(index))
+            .is_none_or(|flags| flags & CARD_MAY_HAVE_MANA_ABILITY != 0)
+    }
+
+    #[must_use]
+    pub(crate) fn card_may_have_non_mana_activated_ability(&self, card: CardDefId) -> bool {
+        usize::try_from(card.index())
+            .ok()
+            .and_then(|index| self.card_ability_flags.get(index))
+            .is_none_or(|flags| flags & CARD_MAY_HAVE_NON_MANA_ACTIVATED != 0)
+    }
+
+    #[must_use]
+    pub(crate) fn card_mana_only_tap(&self, card: CardDefId) -> bool {
+        usize::try_from(card.index())
+            .ok()
+            .and_then(|index| self.card_ability_flags.get(index))
+            .is_some_and(|flags| flags & CARD_MANA_ONLY_TAP != 0)
+    }
+
+    #[must_use]
+    pub(crate) fn card_has_non_battlefield_step_trigger(&self, card: CardDefId) -> bool {
+        usize::try_from(card.index())
+            .ok()
+            .and_then(|index| self.card_ability_flags.get(index))
+            .is_none_or(|flags| flags & CARD_NON_BATTLEFIELD_STEP_TRIGGER != 0)
+    }
+
+    #[must_use]
+    pub(crate) fn card_has_non_battlefield_etb_trigger(&self, card: CardDefId) -> bool {
+        usize::try_from(card.index())
+            .ok()
+            .and_then(|index| self.card_ability_flags.get(index))
+            .is_none_or(|flags| flags & CARD_NON_BATTLEFIELD_ETB_TRIGGER != 0)
+    }
+
+    #[must_use]
+    pub(crate) fn card_has_draw_card_trigger(&self, card: CardDefId) -> bool {
+        usize::try_from(card.index())
+            .ok()
+            .and_then(|index| self.card_ability_flags.get(index))
+            .is_none_or(|flags| flags & CARD_DRAW_CARD_TRIGGER != 0)
+    }
+
+    #[must_use]
+    pub(crate) fn card_has_miracle(&self, card: CardDefId) -> bool {
+        usize::try_from(card.index())
+            .ok()
+            .and_then(|index| self.card_ability_flags.get(index))
+            .is_none_or(|flags| flags & CARD_HAS_MIRACLE != 0)
+    }
+
+    #[must_use]
+    pub(crate) fn card_has_non_battlefield_trigger(&self, card: CardDefId) -> bool {
+        usize::try_from(card.index())
+            .ok()
+            .and_then(|index| self.card_ability_flags.get(index))
+            .is_none_or(|flags| flags & CARD_NON_BATTLEFIELD_TRIGGER != 0)
+    }
+
+    #[must_use]
+    pub(crate) fn card_reads_size(&self, card: CardDefId) -> bool {
+        usize::try_from(card.index())
+            .ok()
+            .and_then(|index| self.card_ability_flags.get(index))
+            .is_some_and(|flags| flags & CARD_READS_SIZE != 0)
+    }
+
+    #[must_use]
+    pub(crate) fn card_triggers_on_harm(&self, card: CardDefId) -> bool {
+        usize::try_from(card.index())
+            .ok()
+            .and_then(|index| self.card_ability_flags.get(index))
+            .is_some_and(|flags| flags & CARD_TRIGGERS_ON_HARM != 0)
+    }
+}
+
+fn ability_reads_size(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
+    ability
+        .programs
+        .resolution
+        .into_iter()
+        .chain(ability.programs.condition)
+        .chain(ability.programs.continuous.iter().copied())
+        .chain(
+            ability
+                .static_contributions
+                .iter()
+                .map(|contribution| contribution.program),
+        )
+        .filter_map(|program| catalog.program(program))
+        .any(|program| program.operations.iter().any(operation_compares_size))
+}
+
+fn operation_compares_size(operation: &Operation) -> bool {
+    use vizier_rules::{QueryKind, RestrictionKind};
+    match operation {
+        Operation::Query { kind, .. } => {
+            matches!(kind, QueryKind::TargetPower | QueryKind::TargetToughness)
+        }
+        Operation::EmitRestriction { kind, .. } => matches!(
+            kind,
+            RestrictionKind::DoesNotUntapCreaturePowerAtLeast
+                | RestrictionKind::CantBlockAttackerPowerAtLeast
+                | RestrictionKind::CantBlockAttackerPowerAtLeastUnlessPaid
+                | RestrictionKind::CantBlockAttackerColorPowerAtLeast
+                | RestrictionKind::CantBeBlockedByBlockerPowerAtLeast
+                | RestrictionKind::CantBeBlockedByLowerPower
+                | RestrictionKind::CantBeBlockedByGreaterPower
+                | RestrictionKind::CantBeBlockedByBlockerPowerAtMost
+                | RestrictionKind::CantBeBlockedByPowerAtLeastIfDefenderControlsSnowLand
+                | RestrictionKind::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast
+        ),
+        Operation::If {
+            then_operations,
+            else_operations,
+            ..
+        } => then_operations
+            .iter()
+            .chain(else_operations)
+            .any(operation_compares_size),
+        Operation::ForEach { operations, .. }
+        | Operation::Simultaneous { operations, .. }
+        | Operation::ProposeZoneMoveThen { operations, .. } => {
+            operations.iter().any(operation_compares_size)
+        }
+        _ => false,
+    }
+}
+
+fn ability_triggers_on_harm(ability: &AbilityDefinition) -> bool {
+    ability.trigger.as_ref().is_some_and(|trigger| {
+        std::iter::once(trigger.event)
+            .chain(trigger.additional_events.iter().copied())
+            .any(|event| match event {
+                TriggerEventKind::Damage => true,
+                TriggerEventKind::ZoneChange => {
+                    matches!(
+                        trigger.from_zone,
+                        Some(AbilityZone::Battlefield | AbilityZone::Any)
+                    )
+                }
+                _ => false,
+            })
+    })
 }
 
 fn scan_catalog_registries(catalog: &DefinitionCatalog) -> u64 {
@@ -841,13 +1084,39 @@ fn collect_static_goads(catalog: &DefinitionCatalog) -> Vec<AbilityDefId> {
 
 fn build_face_spell_info(
     catalog: &DefinitionCatalog,
+    static_restrictions: &CatalogTable<Option<StaticRestriction>>,
     flags: &mut u64,
 ) -> CatalogTable<FaceSpellInfo> {
     let undaunted = catalog.registries.keywords.id_for("Undaunted");
+    let flash_keyword = catalog.registries.keywords.id_for("Flash");
     let snow_supertype = catalog.registries.supertypes.id_for("Snow");
+    let basic_supertype = catalog.registries.supertypes.id_for("Basic");
     let legendary_supertype = catalog.registries.supertypes.id_for("Legendary");
     let creature_type = catalog.registries.card_types.id_for("Creature");
+    let instant_type = catalog.registries.card_types.id_for("Instant");
     let land_type = catalog.registries.card_types.id_for("Land");
+    let basic_land_subtypes = [
+        (
+            catalog.registries.subtypes.id_for("Plains"),
+            crate::state::ManaKind::White,
+        ),
+        (
+            catalog.registries.subtypes.id_for("Island"),
+            crate::state::ManaKind::Blue,
+        ),
+        (
+            catalog.registries.subtypes.id_for("Swamp"),
+            crate::state::ManaKind::Black,
+        ),
+        (
+            catalog.registries.subtypes.id_for("Mountain"),
+            crate::state::ManaKind::Red,
+        ),
+        (
+            catalog.registries.subtypes.id_for("Forest"),
+            crate::state::ManaKind::Green,
+        ),
+    ];
     let safe_evergreen_keywords = [
         "Flying",
         "First strike",
@@ -886,12 +1155,17 @@ fn build_face_spell_info(
         }
         build_single_face_spell_info(
             catalog,
+            static_restrictions,
             face,
             undaunted,
+            flash_keyword,
             snow_supertype,
+            basic_supertype,
             legendary_supertype,
             creature_type,
+            instant_type,
             land_type,
+            &basic_land_subtypes,
             &safe_evergreen_keywords,
         )
     })
@@ -931,12 +1205,17 @@ fn ability_has_waterbend(ability: &AbilityDefinition) -> bool {
 )]
 fn build_single_face_spell_info(
     catalog: &DefinitionCatalog,
+    static_restrictions: &CatalogTable<Option<StaticRestriction>>,
     face: &FaceDefinition,
     undaunted: Option<vizier_content_magic::KeywordAbilityId>,
+    flash_keyword: Option<vizier_content_magic::KeywordAbilityId>,
     snow_supertype: Option<vizier_content_magic::SupertypeId>,
+    basic_supertype: Option<vizier_content_magic::SupertypeId>,
     legendary_supertype: Option<vizier_content_magic::SupertypeId>,
     creature_type: Option<vizier_content_magic::CardTypeId>,
+    instant_type: Option<vizier_content_magic::CardTypeId>,
     land_type: Option<vizier_content_magic::CardTypeId>,
+    basic_land_subtypes: &[(Option<vizier_content_magic::SubtypeId>, crate::state::ManaKind); 5],
     safe_evergreen_keywords: &[vizier_content_magic::KeywordAbilityId],
 ) -> FaceSpellInfo {
     let card_def = catalog.card(face.card);
@@ -988,6 +1267,21 @@ fn build_single_face_spell_info(
             mana_ability_count += 1;
             sole_mana_ability = Some(ability);
         }
+        let continuous_is_plain_spell_pt = ability.programs.continuous.iter().all(|program_id| {
+            catalog.program(*program_id).is_some_and(|program| {
+                decode_static_operations(program).is_ok_and(|ops| {
+                    !ops.is_empty()
+                        && ops.iter().all(|op| {
+                            matches!(
+                                op,
+                                StaticOperation::ModifyPowerToughness { keyword: None, .. }
+                                    | StaticOperation::ModifyConstantPowerToughness { .. }
+                                    | StaticOperation::ModifyCapturedPowerToughness { .. }
+                            )
+                        })
+                })
+            })
+        });
         if has_simple_mana_cost
             && (ability.kind != AbilityKind::Spell
                 || ability.activation.is_some()
@@ -995,7 +1289,7 @@ fn build_single_face_spell_info(
                 || !ability.additional_costs.is_empty()
                 || ability.target_count_cost_increase.is_some()
                 || ability.mode_choice.is_some()
-                || !ability.programs.continuous.is_empty()
+                || !continuous_is_plain_spell_pt
                 || ability.programs.replacement.is_some()
                 || ability.programs.cost.is_some()
                 || !ability
@@ -1034,6 +1328,19 @@ fn build_single_face_spell_info(
             }
         }
     }
+    let has_fixed_mana_cost = catalog.cost(face.mana_cost).is_some_and(|cost| {
+        !cost.symbols.is_empty()
+            && cost.symbols.iter().all(|sym| {
+                matches!(
+                    sym,
+                    vizier_content_magic::ManaSymbol::Generic(_)
+                        | vizier_content_magic::ManaSymbol::Kind(_)
+                )
+            })
+    });
+    let has_spell_targets = spell_ability
+        .and_then(|id| catalog.ability(id))
+        .is_some_and(|ability| !ability.targets.is_empty());
     let is_plain_hand_spell = has_simple_mana_cost
         && face.gift.is_none()
         && !has_self_cost_modifier
@@ -1059,14 +1366,62 @@ fn build_single_face_spell_info(
     let is_snow = snow_supertype.is_some_and(|snow| face.type_line.supertypes.contains(&snow));
     let is_creature =
         creature_type.is_some_and(|creature| face.type_line.card_types.contains(&creature));
-    let simple_tap_mana = (card_def.is_some_and(|card| card.layout == Layout::Normal)
+    let is_land = land_type.is_some_and(|land| face.type_line.card_types.contains(&land));
+    let is_basic_land =
+        is_land && basic_supertype.is_some_and(|basic| face.type_line.supertypes.contains(&basic));
+    let intrinsic_basic_mana = if is_land && face.abilities.is_empty() {
+        let mut found = None;
+        let mut count = 0_usize;
+        for &(subtype, kind) in basic_land_subtypes {
+            if subtype.is_some_and(|id| face.type_line.subtypes.contains(&id)) {
+                found = Some(kind);
+                count += 1;
+            }
+        }
+        (count == 1).then_some(found).flatten()
+    } else {
+        None
+    };
+    if intrinsic_basic_mana.is_some() {
+        has_mana_ability = true;
+    }
+    let simple_tap_mana = if card_def.is_some_and(|card| card.layout == Layout::Normal)
         && has_distinct_printed_ordinals
-        && mana_ability_count == 1)
-        .then(|| {
-            sole_mana_ability
-                .and_then(|ability| decode_simple_tap_mana(catalog, ability, is_snow, is_creature))
+        && mana_ability_count == 1
+    {
+        sole_mana_ability.and_then(|ability| {
+            decode_simple_tap_mana(catalog, ability, is_snow, is_creature, is_basic_land)
         })
-        .flatten();
+    } else if card_def.is_some_and(|card| card.layout == Layout::Normal)
+        && let Some(kind) = intrinsic_basic_mana
+    {
+        Some(SimpleTapMana {
+            ordinal: 0,
+            kind,
+            amount: 1,
+            is_snow,
+            is_creature,
+            is_basic_land,
+        })
+    } else {
+        None
+    };
+    let can_cast_at_instant_speed = instant_type
+        .is_some_and(|instant| face.type_line.card_types.contains(&instant))
+        || flash_keyword.is_some_and(|flash| face.keywords.contains(&flash))
+        || face.abilities.iter().any(|id| {
+            catalog.ability(*id).is_some_and(|ability| {
+                ability.programs.continuous.iter().any(|program| {
+                    usize::try_from(program.index())
+                        .ok()
+                        .and_then(|idx| static_restrictions.get(idx))
+                        .and_then(Option::as_ref)
+                        .is_some_and(|rule| {
+                            *rule == StaticRestriction::FlashWithCleanupSacrifice
+                        })
+                })
+            })
+        });
     FaceSpellInfo {
         card: face.card,
         spell_ability,
@@ -1077,10 +1432,14 @@ fn build_single_face_spell_info(
         has_affinity_or_undaunted,
         has_counted_additional_cost,
         has_simple_mana_cost,
+        has_fixed_mana_cost,
+        has_spell_targets,
         is_plain_hand_spell,
         is_plain_land,
+        can_cast_at_instant_speed,
         has_distinct_printed_ordinals,
         has_mana_ability,
+        plain_mana_value: catalog.cost_mana_value(face.mana_cost, 0),
         simple_tap_mana,
     }
 }
@@ -1116,6 +1475,7 @@ fn decode_simple_tap_mana(
     ability: &AbilityDefinition,
     is_snow: bool,
     is_creature: bool,
+    is_basic_land: bool,
 ) -> Option<SimpleTapMana> {
     if !ability
         .active_zones
@@ -1207,6 +1567,7 @@ fn decode_simple_tap_mana(
         amount: *amount_val,
         is_snow,
         is_creature,
+        is_basic_land,
     })
 }
 

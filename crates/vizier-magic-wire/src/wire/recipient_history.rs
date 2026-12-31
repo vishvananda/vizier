@@ -1,7 +1,5 @@
 //! Bounded recipient history component codecs. Integrity and native fold
 //! validation are not authentication, disclosure or containing-view admission.
-use std::sync::Arc;
-
 use prost::Message;
 use vizier_core::PlayerId;
 use vizier_magic::CardPack;
@@ -10,7 +8,7 @@ use vizier_magic::recipient::history::{
     HistoryBatch, HistoryCheckpoint, HistoryCoverage, HistoryError, HistoryFlowCheckpoint,
     HistoryUnknown, MAX_HISTORY_FACTS, MAX_HISTORY_FLOWS, MAX_HISTORY_PLAYERS, RulesHistoryFold,
 };
-use vizier_magic::state::{RULES_HISTORY_FAMILY_COUNT, RulesHistory};
+use vizier_magic::state::{HistoryFacts, RULES_HISTORY_FAMILY_COUNT, RulesHistory};
 use vizier_protocol::vizier::recipient::v1 as wire;
 
 use super::recipient_knowledge::{
@@ -211,11 +209,11 @@ fn decode_flow(flow: wire::HistoryFlowCheckpoint) -> Result<HistoryFlowCheckpoin
         baseline: values::decode_baseline(required(flow.baseline, "flow.baseline")?)?,
         coverage,
         summary: RulesHistory {
-            facts: Arc::new(
+            facts: HistoryFacts::from(
                 flow.facts
                     .into_iter()
                     .map(facts::decode)
-                    .collect::<Result<_>>()?,
+                    .collect::<Result<Vec<_>>>()?,
             ),
         },
     })

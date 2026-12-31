@@ -82,7 +82,7 @@ fn insert_creature(
             }),
             keyword_counter_stamps: None,
             counters: BTreeMap::new(),
-            designations: Vec::new(),
+            designations: Vec::new().into(),
             provenance: ObjectProvenance {
                 created_by: EventSeq(1),
                 prior_object: None,

@@ -217,7 +217,7 @@ fn partially_known_library_does_not_reveal_positions_or_order() {
         .regions
         .get_mut(library.region)
         .unwrap()
-        .loose_objects = vec![cards[4], cards[2], cards[3], cards[0], cards[1]];
+        .loose_objects = vec![cards[4], cards[2], cards[3], cards[0], cards[1]].into();
     assert_ne!(engine.objects_in(library), cards);
     assert_eq!(engine.observe_for_analysis(PlayerId(1)).unwrap(), before);
 }

@@ -192,7 +192,7 @@ pub(super) fn install_current(
                     crate::state::MagicEventKind::ObjectDesignationsChanged {
                         object,
                         before,
-                        after,
+                        after: after.into(),
                     },
                 ])
                 .map_err(super::setup_error)?;
@@ -238,7 +238,7 @@ fn install_concealed(
                     crate::state::MagicEventKind::ObjectDesignationsChanged {
                         object,
                         before,
-                        after,
+                        after: after.into(),
                     },
                 ])
                 .map_err(super::setup_error)?;

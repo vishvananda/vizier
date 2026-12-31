@@ -228,16 +228,24 @@ impl MagicEngine {
             && activation.mana_kind.is_none()
             && activation.sacrifice.is_none()
             && activation.counters_removed.is_none()
-            && self.characteristic_rules.no_rooms
-            && self.rules_query().has_stable_battlefield()
+            && self.rules_query().has_static_free_battlefield()
             && let Some(simple) = self.simple_tap_mana_source(activation)
         {
+            let restrictions = if self.pack.marks_mana_producers() {
+                super::super::mana_unit_restrictions::simple_producer_restrictions(
+                    simple.is_basic_land,
+                    simple.is_creature,
+                )
+                .ok_or(EngineFault::ManaAbilityShape)?
+            } else {
+                Vec::new()
+            };
             return Ok(ManaProductionQuery::Single(ManaUnit {
                 kind: simple.kind,
                 amount: simple.amount.into(),
                 source: ObjectReference::Live(activation.source),
                 produced_by: self.state.next_event,
-                restrictions: Vec::new(),
+                restrictions,
                 riders: Vec::new(),
                 snow: simple.is_snow,
                 cast_only: None,
@@ -253,6 +261,9 @@ impl MagicEngine {
         &self,
         activation: ManaAbilityActivation,
     ) -> Result<ManaProductionQuery, EngineFault> {
+        if let Some(unit) = self.try_simple_constant_mana_production(activation)? {
+            return Ok(unit);
+        }
         let Some(effects) = self.mana_effects(activation, None)? else {
             return Ok(ManaProductionQuery::NoProduction);
         };
@@ -261,7 +272,7 @@ impl MagicEngine {
         };
         // The ability and its program still run. Only retained effects and
         // continuous abilities can modify or replace its output here.
-        if !crate::state::verifying_memos() && self.rules_query().has_stable_battlefield() {
+        if !crate::state::verifying_memos() && self.rules_query().has_static_free_battlefield() {
             return Ok(classify_mana_production(units));
         }
         let mut units = if self.state.effects().is_empty() {
@@ -283,7 +294,11 @@ impl MagicEngine {
         activation: ManaAbilityActivation,
     ) -> Option<crate::cardpack::runtime_index::SimpleTapMana> {
         let state = self.state.active_object(activation.source)?;
-        if !state.designations.is_empty() {
+        if state
+            .designations
+            .iter()
+            .any(|d| !self.characteristic_rules.history_only(d.kind))
+        {
             return None;
         }
         let crate::state::ObjectRole::Permanent(permanent) = &state.role else {
@@ -310,6 +325,136 @@ impl MagicEngine {
         (simple.ordinal == activation.ability_ordinal).then_some(simple)
     }
 
+    /// Fast path for unconditional constant `AddResource` mana abilities (such
+    /// as basic lands, Strip Mine, and Basalt Monolith) without invoking the
+    /// full rules VM. Disabled under memo verification so every cached result
+    /// is checked against the full program evaluator.
+    fn try_simple_constant_mana_production(
+        &self,
+        activation: ManaAbilityActivation,
+    ) -> Result<Option<ManaProductionQuery>, EngineFault> {
+        if crate::state::verifying_memos()
+            || activation.mana_kind.is_some()
+            || activation.counters_removed.is_some()
+        {
+            return Ok(None);
+        }
+        let query = self.rules_query();
+        let current = query
+            .current_characteristics_shared(activation.source)
+            .map_err(|_| EngineFault::Characteristics)?;
+        let Some(ability) =
+            self.effective_mana_ability_definition(activation.source, activation.ability_ordinal)
+        else {
+            return Ok(None);
+        };
+        let Some(activation_definition) = ability.activation.as_ref() else {
+            return Ok(None);
+        };
+        if ability.activation_time_source_counter_payment().is_some()
+            || activation_definition.mana_colors_among.is_some()
+            || !activation_definition.mana_kind_choices.is_empty()
+            || !activation_definition.mana_spend_restrictions.is_empty()
+        {
+            return Ok(None);
+        }
+        let observer_free = query.has_static_free_battlefield();
+        if !observer_free
+            && activation_definition.taps_source
+            && !self
+                .land_tap_mana_replacements(activation.source)?
+                .is_empty()
+        {
+            return Ok(None);
+        }
+        let Some(program_id) = ability.programs.resolution else {
+            return Ok(None);
+        };
+        let Some((program, _)) = self.pack.verified_program(program_id) else {
+            return Ok(None);
+        };
+        let Some((kind, amount)) = simple_constant_mana(program) else {
+            return Ok(None);
+        };
+        if query.mana_source_player(activation.source).is_none() {
+            return Err(EngineFault::ManaAbilityPlayer);
+        }
+        let snow = self
+            .pack
+            .snow_type()
+            .is_some_and(|snow| current.type_line.supertypes.contains(&snow));
+        let restrictions = if self.pack.marks_mana_producers() {
+            super::super::mana_unit_restrictions::for_units(
+                query,
+                &ObjectReference::Live(activation.source),
+                &[],
+            )
+            .ok_or(EngineFault::ManaAbilityShape)?
+            .0
+        } else {
+            Vec::new()
+        };
+        let unit = ManaUnit {
+            kind,
+            amount: amount.into(),
+            source: ObjectReference::Live(activation.source),
+            produced_by: self.state.next_event,
+            restrictions,
+            riders: Vec::new(),
+            snow,
+            cast_only: None,
+            expires: ManaExpiry::Step,
+        };
+        if observer_free {
+            return Ok(Some(ManaProductionQuery::Single(unit)));
+        }
+        let mut units = mana_activation_triggers::apply_mana_production_modifications(
+            query,
+            activation,
+            vec![unit],
+        )?;
+        self.replace_land_mana_units(activation, &mut units)?;
+        self.multiply_tapped_mana(activation, &mut units)?;
+        Ok(Some(classify_mana_production(units)))
+    }
+}
+
+fn simple_constant_mana(program: &vizier_rules::Program) -> Option<(crate::state::ManaKind, i64)> {
+    use vizier_rules::{ActionKind, Operation, ValueType};
+    let [player] = program.parameters.as_slice() else {
+        return None;
+    };
+    if player.value_type != ValueType::Player || !program.captures.is_empty() {
+        return None;
+    }
+    let [
+        Operation::ConstInt {
+            out: kind_reg,
+            value: kind_val,
+        },
+        Operation::ConstInt {
+            out: amount_reg,
+            value: amount_val,
+        },
+        Operation::ApplyAction {
+            kind: ActionKind::AddResource,
+            inputs,
+            continuation_slot: None,
+            ..
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    else {
+        return None;
+    };
+    if inputs.as_slice() != [*player, *kind_reg, *amount_reg] || *amount_val <= 0 {
+        return None;
+    }
+    let kind = crate::game::evaluator::mana_kind(*kind_val).ok()?;
+    Some((kind, *amount_val))
+}
+
+impl MagicEngine {
     pub(in crate::game) fn mana_effects(
         &self,
         activation: ManaAbilityActivation,
@@ -363,6 +508,22 @@ impl MagicEngine {
             .rules_query()
             .mana_source_player(activation.source)
             .ok_or(EngineFault::ManaAbilityPlayer)?;
+        if !crate::state::verifying_memos()
+            && choices.is_none()
+            && activation.mana_kind.is_none()
+            && activation.counters_removed.is_none()
+            && let Some((kind, amount)) = simple_constant_mana(program)
+            && let Ok(amount) = u32::try_from(amount)
+        {
+            return Ok(Some(vec![ProgramEffect::CoreAction(
+                CoreActionEffect::AddResource {
+                    player: controller,
+                    kind,
+                    amount,
+                    expires: ManaExpiry::Step,
+                },
+            )]));
+        }
         let parameters = if let Some(choices) = choices {
             resolve::spell_program_inputs_for_source(
                 program,

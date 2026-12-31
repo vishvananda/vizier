@@ -4,7 +4,7 @@
 //! Object membership, order and identity epochs belong here; the static rules
 //! a configuration carries are shared by topology construction and rebinding.
 
-use vizier_core::{GenerationalArena, ObjectId, PlayerId};
+use vizier_core::{GenerationalArena, ObjectId, PlayerId, Shared};
 
 use crate::ids::{FlowId, RegionContainerId, RegionContainerKey, RegionId, TeamId};
 
@@ -83,7 +83,7 @@ pub struct RegionState<Z, K> {
     pub scope: RegionScope,
     pub order: RegionOrder,
     pub visibility: VisibilityPolicy,
-    pub loose_objects: Vec<ObjectId>,
+    pub loose_objects: Shared<Vec<ObjectId>>,
     pub containers: GenerationalArena<RegionContainerKey, RegionContainerState<K>>,
     pub identity_epoch: u64,
 }
@@ -136,7 +136,7 @@ impl<Z: Copy> RegionConfiguration<Z> {
             scope: self.scope,
             order: self.order,
             visibility: self.visibility,
-            loose_objects: Vec::new(),
+            loose_objects: Shared::new(Vec::new()),
             containers: GenerationalArena::new(),
             identity_epoch: 0,
         }

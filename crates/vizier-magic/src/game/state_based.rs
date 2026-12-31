@@ -234,6 +234,110 @@ fn token_retirements(
         .collect()
 }
 
+enum DirectCreatureSba {
+    Alive,
+    ZeroToughness,
+    LethalDamage,
+}
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "shares precomputed type IDs and Layer-7 summaries across SBA scan"
+)]
+fn try_direct_plain_creature_sba(
+    object_state: &crate::state::ObjectState,
+    permanent: &crate::state::PermanentState,
+    object: vizier_core::ObjectId,
+    pack: &CardPack,
+    rules: &CharacteristicRules,
+    types: (
+        Option<vizier_content_magic::CardTypeId>,
+        Option<vizier_content_magic::CardTypeId>,
+        Option<vizier_content_magic::SupertypeId>,
+        Option<vizier_content_magic::SubtypeId>,
+        Option<vizier_content_magic::SubtypeId>,
+    ),
+    anthems: &[crate::state::Layer7Anthem],
+    pt_effects: &[crate::state::Layer7PtEffect],
+) -> Option<DirectCreatureSba> {
+    let (creature_type, planeswalker_type, world, aura_type, saga_type) = types;
+    if !permanent.damage.deathtouch_sources.is_empty()
+        || !object_state.counters.is_empty()
+        || object_state
+            .designations
+            .iter()
+            .any(|d| !rules.history_only(d.kind))
+    {
+        return None;
+    }
+    let card = object_state.representation.card_like()?;
+    if card.copy.is_some() || card.face.face_down.is_some() {
+        return None;
+    }
+    let face = pack.catalog().face(card.face.face)?;
+    if world.is_some_and(|w| face.type_line.supertypes.contains(&w))
+        || saga_type.is_some_and(|s| face.type_line.subtypes.contains(&s))
+        || aura_type.is_some_and(|a| face.type_line.subtypes.contains(&a))
+        || planeswalker_type.is_some_and(|p| face.type_line.card_types.contains(&p))
+        || super::battle::is_battle(pack, &face.type_line)
+        || !creature_type.is_some_and(|c| face.type_line.card_types.contains(&c))
+    {
+        return None;
+    }
+    let Some(vizier_content_magic::NumberExpr::Constant(mut toughness)) = face.toughness else {
+        return None;
+    };
+    for anthem in anthems {
+        if anthem.matches(object, permanent.base_controller, &face.type_line, face.colors) {
+            toughness = toughness.checked_add(anthem.dt)?;
+        }
+    }
+    for eff in pt_effects {
+        if eff.target == object {
+            toughness = toughness.checked_add(eff.dt)?;
+        }
+    }
+    Some(if toughness <= 0 {
+        DirectCreatureSba::ZeroToughness
+    } else if permanent.damage.marked.get() >= toughness {
+        DirectCreatureSba::LethalDamage
+    } else {
+        DirectCreatureSba::Alive
+    })
+}
+
+fn initial_state_based_requests(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+    battlefield: crate::state::ObjectLocation,
+    checked: bool,
+    waiting: &[ObservedTrigger],
+) -> Result<Vec<ZoneChangeRequest>, ActionError> {
+    let has_tokens = checked || state.has_tokens_in(state.active_game_id());
+    let mut requests = if has_tokens {
+        token_retirements(state, battlefield, checked)
+    } else {
+        Vec::new()
+    };
+    if state.has_objects_cast_with(super::prepared::PREPARED_COPY) {
+        requests.extend(super::prepared::unlinked_copies(state));
+    }
+    if state
+        .active_flow_context()
+        .ok()
+        .and_then(|flow| flow.location(ZoneKind::Command, None))
+        .is_some_and(|command| !objects_in(state, command).is_empty())
+    {
+        requests.extend(scheme_requests(state, queries, waiting)?);
+    }
+    if has_tokens {
+        requests.extend(super::token_role::state_based_requests(
+            state, queries, checked,
+        )?);
+    }
+    Ok(requests)
+}
+
 pub(super) fn mutations_with_choices(
     state: &MagicState,
     queries: RulesEnvironment<'_>,
@@ -272,34 +376,43 @@ pub(super) fn mutations_with_choices(
     let saga_type = pack.saga_subtype();
     let mut cancellations = Vec::new();
     let mut worlds = Vec::new();
-    let has_tokens = checked || state.has_tokens_in(state.active_game_id());
-    let mut requests = if has_tokens {
-        token_retirements(state, battlefield, checked)
-    } else {
-        Vec::new()
-    };
-    if state.has_objects_cast_with(super::prepared::PREPARED_COPY) {
-        requests.extend(super::prepared::unlinked_copies(state));
-    }
-    if state
-        .active_flow_context()
-        .ok()
-        .and_then(|flow| flow.location(ZoneKind::Command, None))
-        .is_some_and(|command| !objects_in(state, command).is_empty())
-    {
-        requests.extend(scheme_requests(state, queries, waiting)?);
-    }
-    if has_tokens {
-        requests.extend(super::token_role::state_based_requests(
-            state, queries, checked,
-        )?);
-    }
+    let mut requests = initial_state_based_requests(state, queries, battlefield, checked, waiting)?;
     let mut query = CharacteristicQuery::cached(state, pack.catalog(), rules, checked);
     // One record for the whole pass: every regeneration in it removes its
     // creature from the same combat, and each event must follow the last.
     let mut destroyed = Vec::new();
     let mut recorded = Vec::new();
-    for object in objects_in(state, battlefield) {
+    let sba_subset = if !checked
+        && !crate::state::verifying_memos()
+        && state.no_other_state_based_candidates(
+            state.active_game_id(),
+            super::prepared::PREPARED_COPY,
+            rules,
+        ) {
+        state.sba_unsafe_permanent_candidates(state.active_game_id(), pack.catalog(), rules)
+    } else {
+        None
+    };
+    let direct_static_free = sba_subset.is_some()
+        && !checked
+        && !crate::state::verifying_memos()
+        && state.has_static_free_battlefield(state.active_game_id(), pack.catalog(), rules);
+    let direct_layer7 = if direct_static_free && sba_subset.as_ref().is_some_and(|s| !s.is_empty())
+    {
+        let game = state.active_game_id();
+        state
+            .with_layer7_anthems(game, pack.catalog(), rules, |a| a.to_vec())
+            .zip(crate::state::summarize_pure_layer7_pt_effects(
+                state, game, rules,
+            ))
+    } else {
+        None
+    };
+    let scan = match &sba_subset {
+        Some(candidates) => candidates.as_slice(),
+        None => objects_in(state, battlefield),
+    };
+    for object in scan {
         recorded.extend(deathtouch::record(state, *object));
         if deferred.contains(object) {
             continue;
@@ -311,6 +424,26 @@ pub(super) fn mutations_with_choices(
             continue;
         };
         if permanent.phased_out {
+            continue;
+        }
+        if let Some((anthems, pt_effects)) = &direct_layer7
+            && !legend_victims.contains(object)
+            && let Some(action) = try_direct_plain_creature_sba(
+                object_state,
+                permanent,
+                *object,
+                pack,
+                rules,
+                (creature_type, planeswalker_type, world, aura_type, saga_type),
+                anthems,
+                pt_effects,
+            )
+        {
+            match action {
+                DirectCreatureSba::Alive => {}
+                DirectCreatureSba::ZeroToughness => requests.push(to_graveyard(state, *object)?),
+                DirectCreatureSba::LethalDamage => destroyed.push(*object),
+            }
             continue;
         }
         let characteristics = query
@@ -614,7 +747,7 @@ fn library_shuffle_events(
                 .get_mut(shuffled.game)
                 .and_then(|instance| instance.regions.get_mut(shuffled.region))
             {
-                region.loose_objects.clone_from(&shuffled.after);
+                region.loose_objects.make_mut().clone_from(&shuffled.after);
                 region.identity_epoch = shuffled.after_identity_epoch;
             }
             scratch.rng = shuffled.rng_after;
@@ -680,8 +813,12 @@ pub(super) fn prepared_actions(
     // only remaining actions are player and team outcomes. Checked still
     // derives the complete batch and compares it, including any choices.
     let game = state.active_game_id();
-    let stable = state.has_stable_battlefield(game, queries.pack.catalog(), queries.rules)
-        && state.no_other_state_based_candidates(game, super::prepared::PREPARED_COPY);
+    let stable = state.has_sba_safe_battlefield(game, queries.pack.catalog(), queries.rules)
+        && state.no_other_state_based_candidates(
+            game,
+            super::prepared::PREPARED_COPY,
+            queries.rules,
+        );
     if stable {
         let terminal = terminal_mutations(state, queries)?;
         if checked {

@@ -217,7 +217,7 @@ fn random_region_selection_replays_and_rejects_corrupt_rng_transcripts() {
         kind: MagicEventKind::RegionRandomSelection(Box::new(RegionRandomSelectionEvent {
             game: initial.root_game,
             region,
-            candidates,
+            candidates: candidates.to_vec(),
             selected,
             rng_before: initial.rng,
             rng_after: rng.snapshot(),

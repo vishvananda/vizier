@@ -148,10 +148,16 @@ impl MemoEpoch {
                 self.characteristics.store(next, Ordering::Relaxed);
                 self.shared.store(false, Ordering::Relaxed);
             }
-            Change::Objects(objects) => {
+            Change::Objects { objects, board } => {
                 self.derived.store(next, Ordering::Relaxed);
                 let chars = MEMOS.with_borrow_mut(|memos| {
-                    memos.inherit_or_coalesce(next, before_characteristics, !before_shared, objects)
+                    memos.inherit_or_coalesce(
+                        next,
+                        before_characteristics,
+                        !before_shared,
+                        objects,
+                        board,
+                    )
                 });
                 self.characteristics.store(chars, Ordering::Relaxed);
                 self.shared.store(false, Ordering::Relaxed);
@@ -200,24 +206,55 @@ type ChangedObjects = smallvec::SmallVec<[ObjectId; 2]>;
 pub enum Change {
     /// Cursors and flow bookkeeping only: nothing derived is stale.
     Cursor,
-    /// These objects' own records, and nothing that any other object's
-    /// isolated derivation reads: what read the board is stale, and what
-    /// was derived from these objects.
-    Objects(ChangedObjects),
+    /// These objects' own records and the named board read families.
+    /// Isolated entries for other objects and board entries whose read
+    /// bits are disjoint from `board` survive.
+    Objects {
+        objects: ChangedObjects,
+        board: Reads,
+    },
     /// Anything: nothing derived survives.
     Everything,
 }
 
 impl Change {
+    /// These objects changed and every board-dependent read is stale.
+    pub(crate) const fn objects_all(objects: ChangedObjects) -> Self {
+        Self::Objects {
+            objects,
+            board: Reads::ALL,
+        }
+    }
+
+    /// No individual object record changed, only the named board read families.
+    pub(crate) fn board(board: Reads) -> Self {
+        Self::Objects {
+            objects: ChangedObjects::new(),
+            board,
+        }
+    }
+
     /// What both changes together changed.
     #[inline]
     pub fn join(self, other: Self) -> Self {
         match (self, other) {
             (Self::Everything, _) | (_, Self::Everything) => Self::Everything,
             (Self::Cursor, change) | (change, Self::Cursor) => change,
-            (Self::Objects(mut left), Self::Objects(right)) => {
+            (
+                Self::Objects {
+                    objects: mut left,
+                    board: left_board,
+                },
+                Self::Objects {
+                    objects: right,
+                    board: right_board,
+                },
+            ) => {
                 left.extend(right);
-                Self::Objects(left)
+                Self::Objects {
+                    objects: left,
+                    board: left_board.union(right_board),
+                }
             }
         }
     }
@@ -227,19 +264,50 @@ impl Change {
     #[inline]
     pub fn objects(self) -> ChangedObjects {
         match self {
-            Self::Objects(objects) => objects,
+            Self::Objects { objects, .. } => objects,
             Self::Cursor | Self::Everything => ChangedObjects::new(),
         }
     }
 }
 
-/// What a derivation read, which decides what it survives.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Reads {
+/// Bitmask of non-self board facts a derivation read, which decides what it
+/// survives. Zero (`ISOLATED`) means its own object's record and the card pack
+/// alone.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Reads(u8);
+
+impl Reads {
     /// Its own object's record and the card pack alone.
-    Isolated,
-    /// Other objects, effects, relations or the flow as well.
-    Board,
+    pub const ISOLATED: Self = Self(0);
+    /// Objects, zones, effects, relations, counters, designations, copy/face,
+    /// and static-contribution source sets.
+    pub const STRUCTURE: Self = Self(1 << 0);
+    /// Permanent tap state or marked damage on another object.
+    pub const TAP_DAMAGE: Self = Self(1 << 1);
+    /// Combat state (attackers, blockers, combat phase membership).
+    pub const COMBAT: Self = Self(1 << 2);
+    /// Turn/step/phase, turn usage, rules history, day/night, speed, dungeons,
+    /// and region order.
+    pub const TURN_FLOW: Self = Self(1 << 3);
+    /// Player/team life, mana, counters, designations, and participation.
+    pub const PLAYER_STATE: Self = Self(1 << 4);
+    /// Conservative superset of every board read family.
+    pub const ALL: Self = Self(0b1_1111);
+
+    #[inline]
+    pub const fn is_isolated(self) -> bool {
+        self.0 == 0
+    }
+
+    #[inline]
+    pub const fn union(self, other: Self) -> Self {
+        Self(self.0 | other.0)
+    }
+
+    #[inline]
+    pub const fn intersects(self, other: Self) -> bool {
+        (self.0 & other.0) != 0
+    }
 }
 
 /// A controller and when its uninterrupted control began.
@@ -258,7 +326,7 @@ struct Entry<T> {
 struct Dropped {
     /// Sorted, so a lookup asks by binary search.
     objects: ChangedObjects,
-    board: bool,
+    board: Reads,
 }
 
 struct Inherited {
@@ -404,9 +472,10 @@ struct Memos {
 
 const KEPT_EPOCHS: usize = 256;
 
-// Reuse only small tables. A large board must not leave its table capacity
-// retained indefinitely after the corresponding memo epoch is evicted.
-const MAX_RECYCLED_TABLE_CAPACITY: usize = 16;
+// Reuse tables up to typical wide-board sizes so search epochs recycle
+// allocations instead of reallocating on every transition, while still
+// releasing unusually huge tables on eviction.
+const MAX_RECYCLED_TABLE_CAPACITY: usize = 64;
 
 fn clear_for_reuse<K, V>(table: &mut FastMap<K, V>) {
     if table.capacity() <= MAX_RECYCLED_TABLE_CAPACITY {
@@ -442,29 +511,30 @@ impl Memo {
 
     #[cold]
     #[inline(never)]
-    fn prune_cold(cold: &mut ColdTables, dropped_objects: &[ObjectId]) {
-        prune_table(&mut cold.without_static, dropped_objects);
-        prune_table(&mut cold.early_without_static, dropped_objects);
-        prune_table(&mut cold.before_abilities, dropped_objects);
-        prune_table(&mut cold.before_power_toughness, dropped_objects);
+    fn prune_cold(cold: &mut ColdTables, dropped_objects: &[ObjectId], board: Reads) {
+        prune_table(&mut cold.without_static, dropped_objects, board);
+        prune_table(&mut cold.early_without_static, dropped_objects, board);
+        prune_table(&mut cold.before_abilities, dropped_objects, board);
+        prune_table(&mut cold.before_power_toughness, dropped_objects, board);
         cold.variable_ranges.clear();
         cold.static_values.clear();
         cold.granted_statics.clear();
         cold.present_bounds.clear();
     }
 
-    /// Drops board-dependent answers and entries for `dropped_objects` in place
-    /// when this memo has an exclusive owner and no inheriting child epochs.
-    fn prune_in_place(&mut self, dropped_objects: &[ObjectId]) {
+    /// Drops answers invalidated by `board` and entries for `dropped_objects`
+    /// in place when this memo has an exclusive owner and no inheriting child
+    /// epochs.
+    fn prune_in_place(&mut self, dropped_objects: &[ObjectId], board: Reads) {
         if !self.is_empty() {
-            prune_table(&mut self.derived, dropped_objects);
-            prune_table(&mut self.controllers, dropped_objects);
+            prune_table(&mut self.derived, dropped_objects, board);
+            prune_table(&mut self.controllers, dropped_objects, board);
             if let Some(cold) = self.cold.as_deref_mut() {
-                Self::prune_cold(cold, dropped_objects);
+                Self::prune_cold(cold, dropped_objects, board);
             }
         }
         if let Some(parent) = &mut self.parent {
-            parent.dropped.board = true;
+            parent.dropped.board = parent.dropped.board.union(board);
             if !dropped_objects.is_empty() {
                 parent.dropped.objects.extend_from_slice(dropped_objects);
                 parent.dropped.objects.sort_unstable();
@@ -474,15 +544,19 @@ impl Memo {
     }
 }
 
-fn prune_table<T>(table: &mut FastMap<ObjectId, Entry<T>>, dropped_objects: &[ObjectId]) {
+fn prune_table<T>(
+    table: &mut FastMap<ObjectId, Entry<T>>,
+    dropped_objects: &[ObjectId],
+    board: Reads,
+) {
     if table.is_empty() {
         return;
     }
     if dropped_objects.is_empty() {
-        table.retain(|_, entry| entry.reads == Reads::Isolated);
+        table.retain(|_, entry| !entry.reads.intersects(board));
     } else {
         table.retain(|object, entry| {
-            entry.reads == Reads::Isolated && dropped_objects.binary_search(object).is_err()
+            !entry.reads.intersects(board) && dropped_objects.binary_search(object).is_err()
         });
     }
 }
@@ -550,15 +624,16 @@ impl Memos {
         before: u64,
         exclusive: bool,
         mut objects: ChangedObjects,
+        board: Reads,
     ) -> u64 {
         if !exclusive {
-            self.inherit(next, before, Change::Objects(objects));
+            self.inherit(next, before, Change::Objects { objects, board });
         } else if let Some(memo) = self.get_mut(before) {
             if !objects.is_empty() {
                 objects.sort_unstable();
                 objects.dedup();
             }
-            memo.prune_in_place(&objects);
+            memo.prune_in_place(&objects, board);
             self.rekey(before, next);
         }
         next
@@ -586,15 +661,12 @@ impl Memos {
             Change::Everything => return,
             Change::Cursor => Dropped {
                 objects: ChangedObjects::new(),
-                board: false,
+                board: Reads::ISOLATED,
             },
-            Change::Objects(mut objects) => {
+            Change::Objects { mut objects, board } => {
                 objects.sort_unstable();
                 objects.dedup();
-                Dropped {
-                    objects,
-                    board: true,
-                }
+                Dropped { objects, board }
             }
         };
         // An epoch nothing was derived under, or one already forgotten, has
@@ -604,17 +676,31 @@ impl Memos {
         let Some(previous) = self.get(before) else {
             return;
         };
-        // Consecutive board changes often have no queries between them. A
-        // layer with no answers and no object exclusions adds nothing when
-        // this change already drops board reads. Leave it intact for forks.
-        let (epoch, depth) = if dropped.board
-            && let Some(parent) = &previous.parent
-            && parent.dropped.objects.is_empty()
+        // Consecutive events in one transition rarely query intermediate states.
+        // An empty layer whose combined dropped object list stays small can be
+        // folded directly onto its parent while leaving `previous` intact for
+        // any fork that still points at it.
+        const MAX_FOLDED_DROPPED_OBJECTS: usize = 8;
+        let (epoch, depth, dropped) = if let Some(parent) = &previous.parent
             && previous.is_empty()
+            && parent.dropped.objects.len() + dropped.objects.len() <= MAX_FOLDED_DROPPED_OBJECTS
         {
-            (parent.epoch, previous.depth)
+            let mut objects = parent.dropped.objects.clone();
+            if !dropped.objects.is_empty() {
+                objects.extend_from_slice(&dropped.objects);
+                objects.sort_unstable();
+                objects.dedup();
+            }
+            (
+                parent.epoch,
+                previous.depth,
+                Dropped {
+                    objects,
+                    board: dropped.board.union(parent.dropped.board),
+                },
+            )
         } else {
-            (before, previous.depth + 1)
+            (before, previous.depth + 1, dropped)
         };
         self.insert(next, Some(Inherited { epoch, dropped }), depth);
         if depth > MAX_DEPTH {
@@ -628,13 +714,13 @@ impl Memos {
         #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
         let mut lookup = profile::Lookup::default();
         let mut current = epoch;
-        let mut board_dropped = false;
+        let mut board_dropped = Reads::ISOLATED;
         let (at, entry) = loop {
             #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
             lookup.probe();
             let memo = self.get(current)?;
             if let Some(entry) = T::table(memo).and_then(|table| table.get(&object)) {
-                if entry.reads == Reads::Board && board_dropped {
+                if entry.reads.intersects(board_dropped) {
                     #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
                     {
                         lookup.outcome = profile::Outcome::Board;
@@ -644,8 +730,13 @@ impl Memos {
                 break (current, entry.clone());
             }
             let parent = memo.parent.as_ref()?;
-            board_dropped |= parent.dropped.board;
-            if parent.dropped.objects.binary_search(&object).is_ok() {
+            board_dropped = board_dropped.union(parent.dropped.board);
+            let dropped_object = if parent.dropped.objects.len() <= 4 {
+                parent.dropped.objects.contains(&object)
+            } else {
+                parent.dropped.objects.binary_search(&object).is_ok()
+            };
+            if dropped_object {
                 #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
                 {
                     lookup.outcome = profile::Outcome::Object;
@@ -689,7 +780,7 @@ impl Memos {
 
     fn store<T: Table>(&mut self, epoch: u64, object: ObjectId, entry: Entry<T>) {
         #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
-        profile::keep(entry.reads == Reads::Isolated);
+        profile::keep(entry.reads.is_isolated());
         T::table_mut(self.ensure(epoch)).insert(object, entry);
     }
 
@@ -732,7 +823,7 @@ impl Memos {
                 return Some(value);
             }
             let parent = memo.parent.as_ref()?;
-            if parent.dropped.board {
+            if !parent.dropped.board.is_isolated() {
                 return None;
             }
             current = parent.epoch;
@@ -749,7 +840,7 @@ impl Memos {
         let mut flat = std::mem::take(self.get_mut(epoch).expect("memo to flatten"));
         let first = flat.parent.take();
         let mut link = first.as_ref();
-        let mut board_dropped = false;
+        let mut board_dropped = Reads::ISOLATED;
         let mut dropped = ChangedObjects::new();
         #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
         let mut ancestors = 0;
@@ -762,7 +853,7 @@ impl Memos {
                 break;
             };
             link = memo.parent.as_ref();
-            board_dropped |= parent.dropped.board;
+            board_dropped = board_dropped.union(parent.dropped.board);
             if !parent.dropped.objects.is_empty() {
                 dropped.extend_from_slice(&parent.dropped.objects);
                 dropped.sort_unstable();
@@ -803,7 +894,7 @@ impl Memos {
                     board_dropped,
                     &dropped,
                 );
-                if !board_dropped {
+                if board_dropped.is_isolated() {
                     for (key, range) in &cold.variable_ranges {
                         flat_cold
                             .variable_ranges
@@ -835,11 +926,11 @@ impl Memos {
 fn copy_missing<T: Clone>(
     from: &FastMap<ObjectId, Entry<T>>,
     into: &mut FastMap<ObjectId, Entry<T>>,
-    board_dropped: bool,
+    board_dropped: Reads,
     dropped: &[ObjectId],
 ) {
     for (object, entry) in from {
-        if (entry.reads == Reads::Board && board_dropped) || dropped.binary_search(object).is_ok() {
+        if entry.reads.intersects(board_dropped) || dropped.binary_search(object).is_ok() {
             continue;
         }
         into.entry(*object).or_insert_with(|| entry.clone());
@@ -849,9 +940,37 @@ fn copy_missing<T: Clone>(
 thread_local! {
     static MEMOS: RefCell<Memos> = RefCell::new(Memos::default());
     static VERIFY: Cell<bool> = const { Cell::new(false) };
-    /// How many times a derivation on this thread read beyond its own
-    /// object: a derivation compares the count before and after itself.
-    static BOARD_READS: Cell<u64> = const { Cell::new(0) };
+    /// Bitmask of board read families observed within the innermost active
+    /// derivation on this thread. Nested derivations save/restore and union
+    /// their observed reads back into their caller on completion or drop.
+    static ACTIVE_READS: Cell<u8> = const { Cell::new(0) };
+}
+
+struct ReadScope {
+    outer: u8,
+}
+
+impl ReadScope {
+    fn enter() -> Self {
+        let outer = ACTIVE_READS.with(|reads| reads.replace(0));
+        Self { outer }
+    }
+
+    fn finish(self) -> Reads {
+        let inner = ACTIVE_READS.with(|reads| {
+            let inner = reads.get();
+            reads.set(self.outer | inner);
+            inner
+        });
+        std::mem::forget(self);
+        Reads(inner)
+    }
+}
+
+impl Drop for ReadScope {
+    fn drop(&mut self) {
+        ACTIVE_READS.with(|reads| reads.set(self.outer | reads.get()));
+    }
 }
 
 /// Whether memo reads require a reference derivation. On by a
@@ -892,28 +1011,18 @@ pub fn check<T: PartialEq + std::fmt::Debug>(what: &str, remembered: &T, fresh: 
     );
 }
 
-/// A derivation read beyond its own object: another object, an effect, a
-/// relation, a count or the flow. Called where those reads begin, so a
-/// derivation in progress learns it is board-dependent.
+/// A derivation read the specified board read families.
+#[inline]
+pub fn note_read(reads: Reads) {
+    ACTIVE_READS.with(|active| active.set(active.get() | reads.0));
+}
+
+/// A derivation read beyond its own object in an unclassified way: another
+/// object, an effect, a relation, a count or the flow. Conservatively marks
+/// all board read families.
 #[inline]
 pub fn note_board_read() {
-    BOARD_READS.with(|reads| reads.set(reads.get() + 1));
-}
-
-/// A mark to compare with after a derivation, by [`reads_since`].
-#[inline]
-pub fn board_reads() -> u64 {
-    BOARD_READS.with(Cell::get)
-}
-
-/// What a derivation that began at `mark` read.
-#[inline]
-pub fn reads_since(mark: u64) -> Reads {
-    if board_reads() == mark {
-        Reads::Isolated
-    } else {
-        Reads::Board
-    }
+    note_read(Reads::ALL);
 }
 
 /// Forgets everything derived from `state`: it is about to change, or has,
@@ -946,25 +1055,24 @@ fn derive<T: Table>(
     };
     if let Some(mut entry) = hit {
         if verification_epoch != 0 && entry.verified_epoch != verification_epoch {
-            let mark = board_reads();
+            let scope = ReadScope::enter();
             check(what, &entry.value, &fresh()?);
-            if reads_since(mark) == Reads::Board {
-                entry.reads = Reads::Board;
-            }
+            let fresh_reads = scope.finish();
+            entry.reads = entry.reads.union(fresh_reads);
             entry.verified_epoch = verification_epoch;
             MEMOS.with_borrow_mut(|memos| memos.store(epoch, object, entry.clone()));
         }
         // A memo hit has the same dependencies as the derivation it replaces.
-        if entry.reads == Reads::Board {
-            note_board_read();
+        if !entry.reads.is_isolated() {
+            note_read(entry.reads);
         }
         return Ok(entry.value);
     }
-    let mark = board_reads();
+    let scope = ReadScope::enter();
     let value = fresh()?;
     let entry = Entry {
         value: value.clone(),
-        reads: reads_since(mark),
+        reads: scope.finish(),
         verified_epoch: verification_epoch,
     };
     MEMOS.with_borrow_mut(|memos| memos.store(epoch, object, entry));
@@ -1247,7 +1355,7 @@ mod lazy_tests {
         let object = ObjectId::from_parts(0, 1);
         for epoch in 1..=300 {
             let player = PlayerId(u32::try_from(epoch).unwrap());
-            memos.keep(epoch, object, (Some(player), None), Reads::Isolated);
+            memos.keep(epoch, object, (Some(player), None), Reads::ISOLATED);
             assert_eq!(memos.by_epoch.len(), memos.order.len() - 1);
             assert_eq!(
                 memos.find::<Controller>(epoch, object),
@@ -1260,7 +1368,7 @@ mod lazy_tests {
             memos.find::<Controller>(45, object),
             Some((Some(PlayerId(45)), None))
         );
-        memos.keep(45, object, (None, None), Reads::Isolated);
+        memos.keep(45, object, (None, None), Reads::ISOLATED);
         assert_eq!(memos.find::<Controller>(45, object), Some((None, None)));
         assert_eq!(
             memos.find::<Controller>(300, object),
@@ -1289,7 +1397,7 @@ mod lazy_tests {
             1000,
             ObjectId::from_parts(0, 1),
             (None, None),
-            Reads::Isolated,
+            Reads::ISOLATED,
         );
         memos.inherit(1001, 1000, Change::Everything);
         assert!(memos.get(1001).is_none());

@@ -70,12 +70,13 @@ pub(super) fn turned_up_x(
     let mut after = before.clone();
     after.retain(|designation| designation.kind != CAST_X_DESIGNATION);
     record(
-        &mut after,
+        after.make_vec_mut(),
         CAST_X_DESIGNATION,
         CAST_X_RULE,
         x,
         engine.state.next_timestamp,
     )?;
+    after.normalize();
     Ok(
         (before != after).then(|| crate::state::MagicEventKind::ObjectDesignationsChanged {
             object,

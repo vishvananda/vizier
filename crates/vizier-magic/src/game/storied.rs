@@ -22,7 +22,7 @@ pub(super) fn permanent_mutations(
     let Some(storied) = pack.storied_keyword else {
         return Ok(Vec::new());
     };
-    if !checked && state.has_stable_battlefield(state.active_game_id(), catalog, rules) {
+    if !checked && state.has_static_free_battlefield(state.active_game_id(), catalog, rules) {
         return Ok(Vec::new());
     }
     let artifact = catalog.registries.card_types.id_for("Artifact");

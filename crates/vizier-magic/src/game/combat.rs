@@ -116,24 +116,30 @@ impl MagicEngine {
         {
             return rejected(CommandRejection::IllegalAttacker);
         }
-        if (self.pack.has_attack_requirements() || !self.state.effects().is_empty())
+        let vanilla_combat =
+            !crate::state::verifying_memos() && self.rules_query().has_vanilla_combat_battlefield();
+        if !vanilla_combat
+            && (self.pack.has_attack_requirements() || !self.state.effects().is_empty())
             && !super::attack_requirement::AttackConditions::read(self, meta.player)
                 .is_some_and(|conditions| conditions.admits(self, &plan.defenders))
         {
             return rejected(CommandRejection::IllegalAttacker);
         }
-        if (self.pack.has_exert() || self.in_flight.is_some())
+        if !vanilla_combat
+            && (self.pack.has_exert() || self.in_flight.is_some())
             && let Some(outcome) = super::exert_attack::begin(self, meta, attackers)
         {
             return outcome;
         }
-        if (self.pack.has_enlist() || self.in_flight.is_some())
+        if !vanilla_combat
+            && (self.pack.has_enlist() || self.in_flight.is_some())
             && let Some(outcome) = super::enlist_attack::begin(self, meta, attackers)
         {
             return outcome;
         }
-        if let Some(outcome) =
-            super::combat_attack_payment::begin(self, meta, attackers, defender, bands, &plan)
+        if !vanilla_combat
+            && let Some(outcome) =
+                super::combat_attack_payment::begin(self, meta, attackers, defender, bands, &plan)
         {
             return outcome;
         }
@@ -197,6 +203,62 @@ impl MagicEngine {
             .then_some(payer)
     }
 
+    fn declared_attackers_combat(
+        &self,
+        player: PlayerId,
+        before_combat: &vizier_core::Shared<CombatState>,
+        attackers: &[ObjectId],
+        defender: PlayerId,
+        plan: &super::attack_defenders::AttackPlan,
+    ) -> vizier_core::Shared<CombatState> {
+        let mut after_combat = before_combat.clone();
+        let after_mut = after_combat.make_mut();
+        after_mut.stage = CombatStage::AttackersDeclared;
+        after_mut.had_attackers |= !attackers.is_empty();
+        after_mut.defending_players = plan
+            .defenders
+            .values()
+            .filter_map(|target| super::attack_defenders::defending_player(self, player, target))
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect();
+        if after_mut.defending_players.is_empty() {
+            after_mut.defending_players.push(defender);
+        }
+        after_mut.attackers = attackers
+            .iter()
+            .map(|attacker| AttackerAssignment {
+                attacker: *attacker,
+                controller: player,
+                origin: AttackOrigin::Declared,
+                declared_defender: plan.defenders[attacker].clone(),
+                current_defender: Some(plan.defenders[attacker].clone()),
+                defending_player: super::attack_defenders::defending_player(
+                    self,
+                    player,
+                    &plan.defenders[attacker],
+                )
+                .expect("validated defender"),
+                declared_at: self.state.next_event,
+                block_status: BlockStatus::Unblocked,
+                band: plan.bands.get(attacker).copied(),
+                blockers_seen: BTreeSet::new(),
+            })
+            .collect();
+        after_mut
+            .player_attacks
+            .extend(after_mut.attackers.iter().filter_map(|assignment| {
+                match assignment.declared_defender {
+                    crate::state::DefenderRef::Player(player) => {
+                        Some((assignment.controller, player))
+                    }
+                    crate::state::DefenderRef::Planeswalker(_)
+                    | crate::state::DefenderRef::Battle(_) => None,
+                }
+            }));
+        after_combat
+    }
+
     pub(super) fn commit_declared_attackers(
         &mut self,
         meta: MagicCommandMeta,
@@ -209,57 +271,13 @@ impl MagicEngine {
         let Some(before_combat) = self.active_flow().combat.clone() else {
             return faulted(EngineFault::CombatMissing);
         };
-        let mut after_combat = before_combat.clone();
-        after_combat.stage = CombatStage::AttackersDeclared;
-        after_combat.had_attackers |= !attackers.is_empty();
-        after_combat.defending_players = plan
-            .defenders
-            .values()
-            .filter_map(|target| {
-                super::attack_defenders::defending_player(self, meta.player, target)
-            })
-            .collect::<BTreeSet<_>>()
-            .into_iter()
-            .collect();
-        if after_combat.defending_players.is_empty() {
-            after_combat.defending_players.push(defender);
-        }
-        after_combat.attackers = attackers
-            .iter()
-            .map(|attacker| AttackerAssignment {
-                attacker: *attacker,
-                controller: meta.player,
-                origin: AttackOrigin::Declared,
-                declared_defender: plan.defenders[attacker].clone(),
-                current_defender: Some(plan.defenders[attacker].clone()),
-                defending_player: super::attack_defenders::defending_player(
-                    self,
-                    meta.player,
-                    &plan.defenders[attacker],
-                )
-                .expect("validated defender"),
-                declared_at: self.state.next_event,
-                block_status: BlockStatus::Unblocked,
-                band: plan.bands.get(attacker).copied(),
-                blockers_seen: BTreeSet::new(),
-            })
-            .collect();
-        after_combat
-            .player_attacks
-            .extend(after_combat.attackers.iter().filter_map(|assignment| {
-                match assignment.declared_defender {
-                    crate::state::DefenderRef::Player(player) => {
-                        Some((assignment.controller, player))
-                    }
-                    crate::state::DefenderRef::Planeswalker(_)
-                    | crate::state::DefenderRef::Battle(_) => None,
-                }
-            }));
+        let after_combat =
+            self.declared_attackers_combat(meta.player, &before_combat, attackers, defender, plan);
         let mut mutations = vec![MagicEventKind::CombatChanged {
             game: self.state.active_game_id(),
             flow: self.active_flow_id(),
-            before: Some(Box::new(before_combat)),
-            after: Some(Box::new(after_combat.clone())),
+            before: Some(before_combat),
+            after: Some(after_combat.clone()),
         }];
         let eligibility = super::attack_eligibility::record(self, meta.player, attackers);
         match eligibility {
@@ -289,6 +307,8 @@ impl MagicEngine {
         {
             return faulted(error);
         }
+        let vanilla_combat =
+            !crate::state::verifying_memos() && self.rules_query().has_vanilla_combat_battlefield();
         for attacker in attackers {
             let ObjectRole::Permanent(before) = self
                 .state
@@ -301,7 +321,7 @@ impl MagicEngine {
                 unreachable!("validated attacker role")
             };
             let mut after = before.clone();
-            if !self.object_has_keyword(*attacker, "Vigilance") {
+            if vanilla_combat || !self.object_has_keyword(*attacker, "Vigilance") {
                 after.set_tapped(true, self.state.next_timestamp);
             }
             after.last_declared_attacker_turn = Some(self.active_flow().turn.turn);
@@ -331,7 +351,8 @@ impl MagicEngine {
             after: after_usage,
         });
         let mut declaration_triggers = Vec::new();
-        if (self.pack.has_exert() || self.in_flight.is_some())
+        if !vanilla_combat
+            && (self.pack.has_exert() || self.in_flight.is_some())
             && let Err(error) = super::exert_attack::append(
                 self,
                 meta.player,
@@ -342,7 +363,8 @@ impl MagicEngine {
         {
             return faulted(error);
         }
-        if (self.pack.has_enlist() || self.in_flight.is_some())
+        if !vanilla_combat
+            && (self.pack.has_enlist() || self.in_flight.is_some())
             && let Err(error) = super::enlist_attack::append(
                 self,
                 attackers,
@@ -353,6 +375,7 @@ impl MagicEngine {
             return faulted(error);
         }
         let has_cost = !sacrifices.is_empty() || payment.is_some();
+        let settled_combat = !has_cost && self.settled_isolated_combat_ready();
         let requests = match sacrifices
             .into_iter()
             .map(|object| super::forced_sacrifice::sacrifice_request(self, object))
@@ -375,12 +398,15 @@ impl MagicEngine {
             mana_activations: payment.mana_activations,
             ..BoundaryPlan::default()
         };
-        let mut observed =
+        let mut observed = if settled_combat {
+            Vec::new()
+        } else {
             match attack_observation::observe(self, meta, attackers, defender, &boundary) {
                 Ok(value) => value,
                 Err(error) => return faulted(error),
-            };
-        if !self.state.effects().is_empty() && !observed.is_empty() {
+            }
+        };
+        if !settled_combat && !self.state.effects().is_empty() && !observed.is_empty() {
             match super::created_watchers::next_attacks(self.rules_query(), &observed) {
                 Ok(removals) => boundary.middle.extend(removals),
                 Err(error) => return faulted(error),
@@ -415,6 +441,13 @@ impl MagicEngine {
         }
         self.in_flight = None;
         boundary.middle.push(self.combat_priority(meta.player));
+        if settled_combat {
+            return self.commit_settled_combat_events(
+                meta,
+                &RulesSource::Rule(DECLARATION),
+                boundary.middle,
+            );
+        }
         if !has_cost {
             return self.commit(meta, RulesSource::Rule(DECLARATION), boundary.middle);
         }
@@ -456,9 +489,8 @@ impl MagicEngine {
             return rejected(CommandRejection::NotDefendingPlayer);
         }
         let attacks = AttackIndex::new(&before);
-        let mut pairs = BTreeSet::new();
-        let mut blocker_indexes = BTreeMap::new();
-        let mut blocker_groups = Vec::<DeclaredBlockGroup>::new();
+        let mut pairs = smallvec::SmallVec::<[(ObjectId, ObjectId); 16]>::new();
+        let mut blocker_groups = Vec::<DeclaredBlockGroup>::with_capacity(blocks.len());
         for block in blocks {
             let Some((defender, band)) = attacks.get(block.attacker) else {
                 return rejected(CommandRejection::IllegalBlocker);
@@ -470,15 +502,17 @@ impl MagicEngine {
             {
                 return rejected(CommandRejection::IllegalBlocker);
             }
-            let index = if let Some(index) = blocker_indexes.get(&block.blocker).copied() {
+            let index = if let Some(index) = blocker_groups
+                .iter()
+                .position(|group| group.blocker == block.blocker)
+            {
                 index
             } else {
                 let index = blocker_groups.len();
-                blocker_indexes.insert(block.blocker, index);
                 blocker_groups.push(DeclaredBlockGroup {
                     blocker: block.blocker,
                     controller: defender,
-                    attackers: Vec::new(),
+                    attackers: Vec::with_capacity(band.len()),
                     selections: 0,
                 });
                 index
@@ -487,12 +521,15 @@ impl MagicEngine {
             if group.controller != defender {
                 return rejected(CommandRejection::IllegalBlocker);
             }
-            if group.selections >= self.block_capacity(block.blocker)
-                || band
-                    .iter()
-                    .any(|attacker| !pairs.insert((block.blocker, *attacker)))
-            {
+            if group.selections >= self.block_capacity(block.blocker) {
                 return rejected(CommandRejection::IllegalBlocker);
+            }
+            for &attacker in band {
+                let pair = (block.blocker, attacker);
+                if pairs.contains(&pair) {
+                    return rejected(CommandRejection::IllegalBlocker);
+                }
+                pairs.push(pair);
             }
             group.selections += 1;
             group.attackers.extend_from_slice(band);
@@ -513,8 +550,11 @@ impl MagicEngine {
                 declared_at: self.state.next_event,
             }));
         let declaring = |player: &PlayerId| covered.contains(player);
+        let vanilla_combat =
+            !crate::state::verifying_memos() && self.rules_query().has_vanilla_combat_battlefield();
         let has_effects = !self.state.effects().is_empty();
-        if (self.pack.has_forced_blocking() || has_effects)
+        if !vanilla_combat
+            && (self.pack.has_forced_blocking() || has_effects)
             && !super::attack_cap::Caps::read(self).is_some_and(|caps| {
                 caps.blockers
                     .is_none_or(|limit| after.blockers.len() <= limit)
@@ -522,12 +562,14 @@ impl MagicEngine {
         {
             return rejected(CommandRejection::IllegalBlocker);
         }
-        if (self.pack.has_blocker_count_rules() || has_effects)
+        if !vanilla_combat
+            && (self.pack.has_blocker_count_rules() || has_effects)
             && !super::combat_blocker_count::declaration_allowed(self, &after)
         {
             return rejected(CommandRejection::IllegalBlocker);
         }
-        if (self.pack.has_forced_blocking() || has_effects)
+        if !vanilla_combat
+            && (self.pack.has_forced_blocking() || has_effects)
             && before
                 .defending_players
                 .iter()
@@ -538,7 +580,8 @@ impl MagicEngine {
         {
             return rejected(CommandRejection::IllegalBlocker);
         }
-        if (self.pack.has_forced_blocking() || has_effects)
+        if !vanilla_combat
+            && (self.pack.has_forced_blocking() || has_effects)
             && after.blockers.iter().any(|blocker| {
                 let needs = super::combat_companion::needs(self, blocker.blocker, Declared::Block);
                 !super::combat_companion::met(
@@ -554,10 +597,14 @@ impl MagicEngine {
             return rejected(CommandRejection::IllegalBlocker);
         }
         let mut payment = payment;
-        let charge = after.blockers[earlier..]
-            .iter()
-            .map(|block| self.paid_block_cost(block.blocker, &block.attackers))
-            .fold(CombatCharge::default(), CombatCharge::and);
+        let charge = if vanilla_combat {
+            CombatCharge::default()
+        } else {
+            after.blockers[earlier..]
+                .iter()
+                .map(|block| self.paid_block_cost(block.blocker, &block.attackers))
+                .fold(CombatCharge::default(), CombatCharge::and)
+        };
         if !charge.is_nothing() {
             let Some(payer) = self.block_cost_payer(blocks) else {
                 return rejected(CommandRejection::IllegalPaymentDecision);
@@ -596,7 +643,12 @@ impl MagicEngine {
         });
         let declared_by = if waiting { covered.clone() } else { Vec::new() };
         let Some(payment) = payment else {
-            return match self.block_declaration_mutations(after.blockers, &declared_by) {
+            let settled_combat = self.settled_isolated_combat_ready();
+            return match self.block_declaration_mutations(after.into_inner().blockers, &declared_by)
+            {
+                Ok(mutations) if settled_combat => {
+                    self.commit_settled_combat_events(meta, &source, mutations)
+                }
                 Ok(mutations) => self.commit(meta, source, mutations),
                 Err(error) => faulted(error),
             };
@@ -612,7 +664,7 @@ impl MagicEngine {
             Err(error) => return faulted(error),
         };
         match self.query_staged_state(staged, |engine| {
-            engine.block_declaration_mutations(after.blockers, &declared_by)
+            engine.block_declaration_mutations(after.into_inner().blockers, &declared_by)
         }) {
             Ok(mutations) => boundary.middle = mutations,
             Err(error) => return faulted(error),
@@ -637,6 +689,11 @@ impl MagicEngine {
     /// that is in the game and has not declared (rule 800.4a). No order
     /// shows between declarations of nothing.
     pub(super) fn next_block_declaration(&self, combat: &CombatState) -> Option<PlayerId> {
+        if let [only] = combat.defending_players.as_slice() {
+            return (!combat.declared_defenders.contains(only)
+                && self.rules_query().player_is_playing(*only))
+            .then_some(*only);
+        }
         self.blocker_due(combat).or_else(|| {
             combat
                 .defending_players
@@ -755,28 +812,48 @@ impl MagicEngine {
             return Ok(vec![MagicEventKind::CombatChanged {
                 game: self.state.active_game_id(),
                 flow: self.active_flow_id(),
-                before: Some(Box::new(before)),
-                after: Some(Box::new(after)),
+                before: Some(before),
+                after: Some(after),
             }]);
         }
         after.stage = CombatStage::BlockersDeclared;
         after.declared_defenders.clear();
         super::combat_blocker_count::mark_blocked(&mut after, event);
-        after.blockers.retain(|blocker| {
-            self.state.objects().get(blocker.blocker).is_some_and(|object| {
-                matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)
-            }) && self.controller(blocker.blocker) == Some(blocker.controller)
-                && self.is_current_creature(blocker.blocker)
-        });
+        let vanilla_combat =
+            !crate::state::verifying_memos() && self.rules_query().has_vanilla_combat_battlefield();
+        if vanilla_combat {
+            after.blockers.retain(|blocker| {
+                self.state.objects().get(blocker.blocker).is_some_and(|object| {
+                    matches!(
+                        &object.role,
+                        ObjectRole::Permanent(permanent)
+                            if !permanent.phased_out
+                                && permanent.base_controller == blocker.controller
+                    )
+                }) && self.is_plain_creature(blocker.blocker)
+            });
+        } else {
+            after.blockers.retain(|blocker| {
+                self.state.objects().get(blocker.blocker).is_some_and(|object| {
+                    matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)
+                }) && self.controller(blocker.blocker) == Some(blocker.controller)
+                    && self.is_current_creature(blocker.blocker)
+            });
+        }
         after.record_blockers();
         let mut history_mutations = self.combat_block_history_mutations(&after)?;
         history_mutations.extend(super::combat_opponents::record(self, &after)?);
-        let mut observed = if self.pack.has_block_triggers() || !self.state.effects().is_empty() {
+        let no_combat_triggers = self.settled_isolated_combat_ready();
+        let mut observed = if !no_combat_triggers
+            && (self.pack.has_block_triggers() || !self.state.effects().is_empty())
+        {
             super::delayed_destruction::combat_block_triggers(self, &after, event)?
         } else {
             Vec::new()
         };
-        if self.pack.has_unblocked_triggers() || !self.state.effects().is_empty() {
+        if !no_combat_triggers
+            && (self.pack.has_unblocked_triggers() || !self.state.effects().is_empty())
+        {
             observed.extend(super::combat_partition::observe_unblocked_attackers(
                 self, &after, event,
             )?);
@@ -796,12 +873,14 @@ impl MagicEngine {
             super::triggers::enqueue_triggers(&self.state, observed)?
         };
         let active = self.priority_starter();
-        let mut mutations = vec![MagicEventKind::CombatChanged {
+        let mut mutations =
+            Vec::with_capacity(2 + history_mutations.len() + trigger_mutations.len());
+        mutations.push(MagicEventKind::CombatChanged {
             game: self.state.active_game_id(),
             flow: self.active_flow_id(),
-            before: Some(Box::new(before)),
-            after: Some(Box::new(after)),
-        }];
+            before: Some(before),
+            after: Some(after),
+        });
         mutations.extend(history_mutations);
         mutations.extend(trigger_mutations);
         mutations.push(self.combat_priority(active));
@@ -869,82 +948,91 @@ impl MagicEngine {
         &self,
         combat: &CombatState,
     ) -> Result<Vec<MagicEventKind>, EngineFault> {
-        let mut participated = BTreeSet::new();
+        let mut participated = smallvec::SmallVec::<[ObjectId; 16]>::new();
         participated.extend(combat.blockers.iter().map(|blocker| blocker.blocker));
         participated.extend(combat.attackers.iter().filter_map(|attacker| {
             matches!(attacker.block_status, BlockStatus::BecameBlocked { .. })
                 .then_some(attacker.attacker)
         }));
+        participated.sort_unstable();
+        participated.dedup();
+        let game = self.state.active_game_id();
+        let flow = self.active_flow_id();
+        let turn = self.active_flow().turn.turn;
+        let timestamp = self.state.next_timestamp;
         let players = self
             .active_game()
             .players
             .keys()
             .copied()
-            .collect::<Vec<_>>();
-        participated
-            .into_iter()
-            .filter_map(|object| {
-                let state = self.state.objects().get(object)?;
-                matches!(state.role, ObjectRole::Permanent(_)).then_some((object, state))
-            })
-            .filter_map(|(object, state)| {
-                let before = state.designations.clone();
-                let mut after = before.clone();
-                let mut next_id = after
-                    .iter()
-                    .map(|designation| designation.id.0)
-                    .max()
-                    .unwrap_or(0);
-                for player in &players {
-                    if after.iter().any(|designation| {
-                        designation.kind == BLOCKED_SINCE_UPKEEP_DESIGNATION
-                            && designation.value == TypedValue::Player(*player)
-                    }) {
-                        continue;
-                    }
-                    next_id = match next_id.checked_add(1) {
-                        Some(value) => value,
-                        None => return Some(Err(EngineFault::ProgramEvaluation)),
-                    };
-                    after.push(DesignationState {
-                        id: DesignationOccurrenceId(next_id),
-                        kind: BLOCKED_SINCE_UPKEEP_DESIGNATION,
-                        slot: 0,
-                        value: TypedValue::Player(*player),
-                        source: RulesSource::Rule(RuleTag(31)),
-                        created_at: self.state.next_timestamp,
-                        duration: Duration::Permanent,
-                    });
+            .collect::<smallvec::SmallVec<[PlayerId; 4]>>();
+        let mut out = Vec::with_capacity(participated.len());
+        for object in participated {
+            let Some(state) = self.state.objects().get(object) else {
+                continue;
+            };
+            if !matches!(state.role, ObjectRole::Permanent(_)) {
+                continue;
+            }
+            let existing = state.designations.as_slice();
+            let mut missing_players = smallvec::SmallVec::<[PlayerId; 4]>::new();
+            for &player in &players {
+                if !existing.iter().any(|designation| {
+                    designation.kind == BLOCKED_SINCE_UPKEEP_DESIGNATION
+                        && designation.value == TypedValue::Player(player)
+                }) {
+                    missing_players.push(player);
                 }
-                if !after
-                    .iter()
-                    .any(|designation| designation.kind == BLOCKED_THIS_TURN_DESIGNATION)
-                {
-                    next_id = match next_id.checked_add(1) {
-                        Some(value) => value,
-                        None => return Some(Err(EngineFault::ProgramEvaluation)),
-                    };
-                    after.push(DesignationState {
-                        id: DesignationOccurrenceId(next_id),
-                        kind: BLOCKED_THIS_TURN_DESIGNATION,
-                        slot: 0,
-                        value: TypedValue::Bool(true),
-                        source: RulesSource::Rule(RuleTag(31)),
-                        created_at: self.state.next_timestamp,
-                        duration: Duration::UntilEndOfTurn(TurnIdRef {
-                            game: self.state.active_game_id(),
-                            flow: self.active_flow_id(),
-                            turn: self.active_flow().turn.turn,
-                        }),
-                    });
-                }
-                (after != before).then_some(Ok(MagicEventKind::ObjectDesignationsChanged {
-                    object,
-                    before,
-                    after,
-                }))
-            })
-            .collect()
+            }
+            let missing_this_turn = !existing
+                .iter()
+                .any(|designation| designation.kind == BLOCKED_THIS_TURN_DESIGNATION);
+            let missing = missing_players.len() + usize::from(missing_this_turn);
+            if missing == 0 {
+                continue;
+            }
+            let mut next_id = existing
+                .iter()
+                .map(|designation| designation.id.0)
+                .max()
+                .unwrap_or(0);
+            let mut after = Vec::with_capacity(existing.len() + missing);
+            after.extend_from_slice(existing);
+            for player in missing_players {
+                next_id = next_id
+                    .checked_add(1)
+                    .ok_or(EngineFault::ProgramEvaluation)?;
+                after.push(DesignationState {
+                    id: DesignationOccurrenceId(next_id),
+                    kind: BLOCKED_SINCE_UPKEEP_DESIGNATION,
+                    slot: 0,
+                    value: TypedValue::Player(player),
+                    source: RulesSource::Rule(RuleTag(31)),
+                    created_at: timestamp,
+                    duration: Duration::Permanent,
+                });
+            }
+            if missing_this_turn {
+                next_id = next_id
+                    .checked_add(1)
+                    .ok_or(EngineFault::ProgramEvaluation)?;
+                after.push(DesignationState {
+                    id: DesignationOccurrenceId(next_id),
+                    kind: BLOCKED_THIS_TURN_DESIGNATION,
+                    slot: 0,
+                    value: TypedValue::Bool(true),
+                    source: RulesSource::Rule(RuleTag(31)),
+                    created_at: timestamp,
+                    duration: Duration::UntilEndOfTurn(TurnIdRef { game, flow, turn }),
+                });
+            }
+            out.push(MagicEventKind::ObjectDesignationsChanged {
+                object,
+                before: state.designations.clone(),
+                after: crate::state::SharedDesignationSet::from_vec(after),
+            });
+        }
+        Ok(out)
     }
 
     pub(super) fn validate_attack_bands(
@@ -999,16 +1087,24 @@ impl MagicEngine {
         let Some(before_combat) = self.active_flow().combat.clone() else {
             return faulted(EngineFault::CombatMissing);
         };
-        let participants = combat_participants(&before_combat);
-        let mut first_step_non_strikers = participants
-            .iter()
-            .copied()
-            .filter(|object| !self.has_first_or_double_strike(*object))
-            .collect::<Vec<_>>();
-        let first_step_occurred = first_step_non_strikers.len() != participants.len();
-        if !first_step_occurred {
-            first_step_non_strikers.clear();
-        }
+        let (first_step_occurred, first_step_non_strikers) =
+            if !crate::state::verifying_memos()
+                && self.rules_query().has_vanilla_combat_battlefield()
+            {
+                (false, Vec::new())
+            } else {
+                let participants = combat_participants(&before_combat);
+                let mut non_strikers = participants
+                    .iter()
+                    .copied()
+                    .filter(|object| !self.has_first_or_double_strike(*object))
+                    .collect::<Vec<_>>();
+                let occurred = non_strikers.len() != participants.len();
+                if !occurred {
+                    non_strikers.clear();
+                }
+                (occurred, non_strikers)
+            };
         let (step, kind) = if first_step_occurred {
             (
                 StepKind::FirstStrikeCombatDamage,
@@ -1063,7 +1159,7 @@ impl MagicEngine {
     fn start_combat_damage_step(
         &mut self,
         meta: MagicCommandMeta,
-        before_combat: CombatState,
+        before_combat: vizier_core::Shared<CombatState>,
         step: StepKind,
         damage_step: DamageStepState,
     ) -> MagicOutcome {
@@ -1109,30 +1205,35 @@ impl MagicEngine {
                 .assignments = assignments;
             damage
         };
+        let settled_damage = self.settled_isolated_combat_damage_ready();
         if !damage_assignments.is_empty() {
             let damage = DamageEvent {
                 results: Vec::new(),
                 assignments: damage_assignments,
                 prevention: Vec::new(),
             };
-            match calculation.damage_after_prevention(damage) {
-                Ok(super::prevention::DamageResolution::Complete {
-                    damage,
-                    mutations: mut prevention,
-                }) => {
-                    mutations.append(&mut prevention);
-                    if let Some(damage) = damage {
-                        mutations.push(MagicEventKind::DamageDealt(damage));
+            if settled_damage {
+                mutations.push(MagicEventKind::DamageDealt(damage));
+            } else {
+                match calculation.damage_after_prevention(damage) {
+                    Ok(super::prevention::DamageResolution::Complete {
+                        damage,
+                        mutations: mut prevention,
+                    }) => {
+                        mutations.append(&mut prevention);
+                        if let Some(damage) = damage {
+                            mutations.push(MagicEventKind::DamageDealt(damage));
+                        }
                     }
+                    Ok(super::prevention::DamageResolution::Choice(choice)) => {
+                        return self.suspend_damage_order(
+                            meta,
+                            super::in_flight::InFlightSubject::CombatDamage,
+                            &choice,
+                        );
+                    }
+                    Err(error) => return faulted(error),
                 }
-                Ok(super::prevention::DamageResolution::Choice(choice)) => {
-                    return self.suspend_damage_order(
-                        meta,
-                        super::in_flight::InFlightSubject::CombatDamage,
-                        &choice,
-                    );
-                }
-                Err(error) => return faulted(error),
             }
         }
         if matches!(
@@ -1144,15 +1245,34 @@ impl MagicEngine {
         mutations.push(MagicEventKind::CombatChanged {
             game: self.state.active_game_id(),
             flow: self.active_flow_id(),
-            before: Some(Box::new(before_combat)),
-            after: Some(Box::new(after_combat)),
+            before: Some(before_combat),
+            after: Some(after_combat),
         });
-        if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {
+        if !settled_damage
+            && let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations)
+        {
             return faulted(error);
         }
         if needs_assignment {
+            if settled_damage {
+                return self.commit_settled_combat_events(
+                    meta,
+                    &RulesSource::Rule(rule),
+                    mutations,
+                );
+            }
             self.commit(meta, RulesSource::Rule(rule), mutations)
         } else {
+            if settled_damage
+                && let Some(outcome) = self.try_commit_settled_combat_damage(
+                    meta,
+                    RulesSource::Rule(rule),
+                    &mutations,
+                    self.priority_starter(),
+                )
+            {
+                return outcome;
+            }
             self.commit_with_state_based(
                 meta,
                 RulesSource::Rule(rule),
@@ -1227,13 +1347,21 @@ impl MagicEngine {
         } else {
             true
         };
+        let settled_damage = self.settled_isolated_combat_damage_ready();
         if needs_assignment {
             mutations.push(MagicEventKind::CombatChanged {
                 game: self.state.active_game_id(),
                 flow: self.active_flow_id(),
-                before: Some(Box::new(before)),
-                after: Some(Box::new(after)),
+                before: Some(before),
+                after: Some(after),
             });
+            if settled_damage {
+                return self.commit_settled_combat_events(
+                    meta,
+                    &RulesSource::Rule(RuleTag(35)),
+                    mutations,
+                );
+            }
             return self.commit(meta, RulesSource::Rule(RuleTag(35)), mutations);
         }
         let (damage_assignments, assignments) = match calculation.combat_assignments(&after) {
@@ -1251,37 +1379,51 @@ impl MagicEngine {
                 assignments: damage_assignments,
                 prevention: Vec::new(),
             };
-            match calculation.damage_after_prevention(damage) {
-                Ok(super::prevention::DamageResolution::Complete {
-                    damage,
-                    mutations: mut prevention,
-                }) => {
-                    mutations.append(&mut prevention);
-                    if let Some(damage) = damage {
-                        mutations.push(MagicEventKind::DamageDealt(damage));
+            if settled_damage {
+                mutations.push(MagicEventKind::DamageDealt(damage));
+            } else {
+                match calculation.damage_after_prevention(damage) {
+                    Ok(super::prevention::DamageResolution::Complete {
+                        damage,
+                        mutations: mut prevention,
+                    }) => {
+                        mutations.append(&mut prevention);
+                        if let Some(damage) = damage {
+                            mutations.push(MagicEventKind::DamageDealt(damage));
+                        }
                     }
+                    Ok(super::prevention::DamageResolution::Choice(choice)) => {
+                        return self.suspend_damage_order(
+                            meta,
+                            super::in_flight::InFlightSubject::CombatDamageAssignment,
+                            &choice,
+                        );
+                    }
+                    Err(error) => return faulted(error),
                 }
-                Ok(super::prevention::DamageResolution::Choice(choice)) => {
-                    return self.suspend_damage_order(
-                        meta,
-                        super::in_flight::InFlightSubject::CombatDamageAssignment,
-                        &choice,
-                    );
-                }
-                Err(error) => return faulted(error),
             }
         }
         mutations.push(MagicEventKind::CombatChanged {
             game: self.state.active_game_id(),
             flow: self.active_flow_id(),
-            before: Some(Box::new(before)),
-            after: Some(Box::new(after)),
+            before: Some(before),
+            after: Some(after),
         });
         if matches!(
             self.in_flight.as_ref().map(|in_flight| &in_flight.stage),
             Some(super::in_flight::InFlightStage::DamageOrder { .. })
         ) {
             self.in_flight = None;
+        }
+        if settled_damage
+            && let Some(outcome) = self.try_commit_settled_combat_damage(
+                meta,
+                RulesSource::Rule(RuleTag(35)),
+                &mutations,
+                self.priority_starter(),
+            )
+        {
+            return outcome;
         }
         self.commit_with_state_based(
             meta,

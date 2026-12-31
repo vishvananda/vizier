@@ -153,7 +153,8 @@ fn check_repeated_block_history(engine: &MagicEngine) {
     };
     turn.turn.0 = turn.turn.0.wrapping_sub(1);
     second.id = DesignationOccurrenceId(40);
-    combat.blockers.push(combat.blockers[1].clone());
+    let extra_blocker = combat.blockers[1].clone();
+    combat.blockers.push(extra_blocker);
     let events = record(&staged, &combat).unwrap();
     let [MagicEventKind::PlayerDesignationsChanged { before, after, .. }] = events.as_slice()
     else {
@@ -364,8 +365,8 @@ fn combat_event_cannot_forget_or_invent_blocker_history() {
             vec![MagicEventKind::CombatChanged {
                 game: engine.state.root_game,
                 flow: engine.active_flow_id(),
-                before: before.clone().map(Box::new),
-                after: Some(Box::new(after)),
+                before: before.clone(),
+                after: Some(after),
             }],
         );
         assert!(

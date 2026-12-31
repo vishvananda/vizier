@@ -94,7 +94,7 @@ fn visible_cards_for(
     semantic: bool,
     arrival: impl Fn(u64) -> u64,
 ) -> Result<Vec<u64>, SimulationError> {
-    let mut cards = Vec::new();
+    let mut cards = Vec::with_capacity(view.battlefield.len() + view.stack.len() + 16);
     for card in &view.battlefield {
         let identity = match card.definition {
             VisiblePermanentDefinition::Card(definition) => AnalysisIdentity::Card(definition),
@@ -122,10 +122,18 @@ fn visible_cards_for(
                 power: card.power,
                 toughness: card.toughness,
             },
+            Some(arrival(card.handle)),
             card.handle,
         ));
     }
     for zone in &view.zones {
+        // Every permanent on the battlefield was already pushed above with
+        // `Location::Battlefield`, which strictly precedes `Location::Zone`.
+        // Keep the zone scan on semantic exports so an unprojectable permanent
+        // with a broken continuous effect still binds before export rejects it.
+        if !semantic && zone.kind == crate::state::ZoneKind::Battlefield {
+            continue;
+        }
         for card in &zone.cards {
             cards.push((
                 Facts {
@@ -138,6 +146,7 @@ fn visible_cards_for(
                     power: None,
                     toughness: None,
                 },
+                None,
                 card.handle,
             ));
         }
@@ -160,18 +169,16 @@ fn visible_cards_for(
                 power: None,
                 toughness: None,
             },
+            None,
             card.handle,
         ));
     }
-    // Arrival first, then the facts with a stable sort: permanents a player
-    // sees as the same keep the order they entered in.
-    cards.sort_by_cached_key(|(facts, handle)| {
-        matches!(facts.location, Location::Battlefield).then(|| arrival(*handle))
-    });
-    cards.sort_by(|left, right| left.0.cmp(&right.0));
+    // Order by visible facts first, breaking ties among identical permanents
+    // by battlefield arrival timestamp.
+    cards.sort_by(|left, right| left.0.cmp(&right.0).then_with(|| left.1.cmp(&right.1)));
     let mut visible = cards
         .into_iter()
-        .map(|(_, handle)| handle)
+        .map(|(_, _, handle)| handle)
         .collect::<Vec<_>>();
     // A source-choice decision may name a departed incarnation that has no
     // current card row. Bind the already-issued choice identity; the graph

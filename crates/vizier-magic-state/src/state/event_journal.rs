@@ -19,7 +19,7 @@ use super::{
     apply_event_kind, chain_hash, commit_transaction_cursor, validate_event_cursor,
 };
 use crate::state::{
-    AffectedSetPolicy, DamageRecipient, Duration, EffectKind, EffectState, MemoChange,
+    AffectedSetPolicy, DamageRecipient, Duration, EffectKind, EffectState, MemoChange, MemoReads,
     ObjectReference, RelationEndpoint, RelationKind, RelationState, RulesSource,
     SOURCE_ATTACHMENT_SELECTOR, ZoneChangeBatch, ZoneKind,
 };
@@ -54,14 +54,42 @@ fn memo_change(state: &MagicState, kind: &MagicEventKind) -> MemoChange {
         MagicEventKind::ObjectCounterChanged { object, .. }
         | MagicEventKind::ObjectDesignationsChanged { object, .. }
         | MagicEventKind::RoomDoorsUnlocked { room: object, .. }
-        | MagicEventKind::PermanentChanged { object, .. }
-        | MagicEventKind::DamageChanged { object, .. }
         | MagicEventKind::StackChoicesChanged { object, .. }
         | MagicEventKind::SpellControllerChanged { object, .. } => {
-            MemoChange::Objects(smallvec::smallvec![*object])
+            MemoChange::objects_all(smallvec::smallvec![*object])
         }
-        MagicEventKind::DamageDealt(damage) => MemoChange::Objects(
-            damage
+        MagicEventKind::PermanentChanged {
+            object,
+            before,
+            after,
+            tapped_by: _,
+        } => {
+            let board = if before.base_controller == after.base_controller
+                && before.controlled_since == after.controlled_since
+                && before.phased_out == after.phased_out
+                && before.battlefield_timestamp == after.battlefield_timestamp
+            {
+                if before.last_declared_attacker_turn == after.last_declared_attacker_turn {
+                    MemoReads::TAP_DAMAGE
+                } else {
+                    MemoReads::TAP_DAMAGE
+                        .union(MemoReads::COMBAT)
+                        .union(MemoReads::TURN_FLOW)
+                }
+            } else {
+                MemoReads::ALL
+            };
+            MemoChange::Objects {
+                objects: smallvec::smallvec![*object],
+                board,
+            }
+        }
+        MagicEventKind::DamageChanged { object, .. } => MemoChange::Objects {
+            objects: smallvec::smallvec![*object],
+            board: MemoReads::TAP_DAMAGE,
+        },
+        MagicEventKind::DamageDealt(damage) => MemoChange::Objects {
+            objects: damage
                 .assignments
                 .iter()
                 .flat_map(|assignment| assignment.recipients.iter())
@@ -70,9 +98,12 @@ fn memo_change(state: &MagicState, kind: &MagicEventKind) -> MemoChange {
                     DamageRecipient::Player { .. } => None,
                 })
                 .collect(),
-        ),
+            board: MemoReads::TAP_DAMAGE
+                .union(MemoReads::TURN_FLOW)
+                .union(MemoReads::PLAYER_STATE),
+        },
         MagicEventKind::ObjectKnowledgeGranted { grants, .. } => {
-            MemoChange::Objects(grants.iter().map(|grant| grant.object).collect())
+            MemoChange::objects_all(grants.iter().map(|grant| grant.object).collect())
         }
         // Priority, pending triggers, the resolving flag, draw attempts,
         // random draws and snapshots: nothing a derivation reads.
@@ -89,32 +120,33 @@ fn memo_change(state: &MagicState, kind: &MagicEventKind) -> MemoChange {
         | MagicEventKind::Surveilled { .. }
         | MagicEventKind::KeywordActionPerformed { .. }
         | MagicEventKind::ObjectInformationCaptured(_) => MemoChange::Cursor,
-        // Players, the turn, combat and region order: no object's own
-        // record, so what was derived from one alone stands.
+        // Player/team state only: leaves isolated, structural, combat, and
+        // turn-flow derivations intact.
         MagicEventKind::ManaChanged { .. }
         | MagicEventKind::LifeChanged { .. }
         | MagicEventKind::SpeedChanged { .. }
-        | MagicEventKind::TurnUsageChanged { .. }
-        | MagicEventKind::RulesHistoryChanged { .. }
-        | MagicEventKind::RulesHistoryAppended { .. }
         | MagicEventKind::PlayerDesignationsChanged { .. }
         | MagicEventKind::ParticipationChanged { .. }
         | MagicEventKind::TeamParticipationChanged { .. }
         | MagicEventKind::PlayerCounterChanged { .. }
-        | MagicEventKind::TeamCounterChanged { .. }
+        | MagicEventKind::TeamCounterChanged { .. } => MemoChange::board(MemoReads::PLAYER_STATE),
+        // Combat state only.
+        MagicEventKind::CombatChanged { .. } => MemoChange::board(MemoReads::COMBAT),
+        // Turn, step, phase, history, day/night, dungeons, and region
+        // order: leaves isolated and pure structural derivations intact.
+        MagicEventKind::TurnUsageChanged { .. }
+        | MagicEventKind::RulesHistoryChanged { .. }
+        | MagicEventKind::RulesHistoryAppended { .. }
         | MagicEventKind::DayNightChanged { .. }
         | MagicEventKind::DungeonProgressChanged { .. }
         | MagicEventKind::TurnChanged { .. }
-        | MagicEventKind::CombatChanged { .. }
         | MagicEventKind::FlowStatusChanged { .. }
         | MagicEventKind::ExecutionChanged { .. }
         | MagicEventKind::SchedulerChanged { .. }
         | MagicEventKind::MatchStatusChanged { .. }
         | MagicEventKind::RegionShuffled(_)
         | MagicEventKind::RegionReordered(_)
-        | MagicEventKind::RegionRandomSelection(_) => {
-            MemoChange::Objects(smallvec::SmallVec::new())
-        }
+        | MagicEventKind::RegionRandomSelection(_) => MemoChange::board(MemoReads::TURN_FLOW),
         MagicEventKind::EffectCreated(effect) => effect_change(state, effect),
         MagicEventKind::EffectRemoved { before, .. }
         | MagicEventKind::RegenerationShieldUsed { before, .. } => effect_change(state, before),
@@ -205,7 +237,7 @@ fn effect_change(state: &MagicState, effect: &EffectState) -> MemoChange {
             EffectKind::Replacement(_)
             | EffectKind::Prevention(_)
             | EffectKind::DelayedTrigger(_)
-            | EffectKind::Scheduled(_) => MemoChange::Objects(smallvec::SmallVec::new()),
+            | EffectKind::Scheduled(_) => MemoChange::board(MemoReads::ALL),
         };
     };
     // A granted ability may introduce a static source that affects objects
@@ -229,10 +261,10 @@ fn effect_change(state: &MagicState, effect: &EffectState) -> MemoChange {
     };
     match &continuous.affected {
         AffectedSetPolicy::Locked(objects) | AffectedSetPolicy::LockedSpellToPermanent(objects) => {
-            MemoChange::Objects(live(objects))
+            MemoChange::objects_all(live(objects))
         }
         AffectedSetPolicy::PerPart(parts) => {
-            MemoChange::Objects(parts.iter().flat_map(|part| live(&part.objects)).collect())
+            MemoChange::objects_all(parts.iter().flat_map(|part| live(&part.objects)).collect())
         }
         // What the source is attached to, as the effect index reads it, and
         // the source itself.
@@ -254,7 +286,7 @@ fn effect_change(state: &MagicState, effect: &EffectState) -> MemoChange {
                         _ => None,
                     }),
             );
-            MemoChange::Objects(objects)
+            MemoChange::objects_all(objects)
         }
         AffectedSetPolicy::Dynamic(_) => MemoChange::Everything,
     }
@@ -263,7 +295,7 @@ fn effect_change(state: &MagicState, effect: &EffectState) -> MemoChange {
 /// A relation changes what the effects selecting by it affect: its
 /// endpoints.
 fn relation_change(relation: &RelationState) -> MemoChange {
-    MemoChange::Objects(
+    MemoChange::objects_all(
         [relation.from, relation.to]
             .into_iter()
             .filter_map(|endpoint| match endpoint {
@@ -302,7 +334,7 @@ fn zone_change(state: &MagicState, batch: &ZoneChangeBatch) -> MemoChange {
             objects.extend(relation_change(after).objects());
         }
     }
-    MemoChange::Objects(objects)
+    MemoChange::objects_all(objects)
 }
 
 struct MagicUndo(Box<dyn FnOnce(&mut MagicState)>);
@@ -768,7 +800,7 @@ fn prepare_undo(
                     .get_mut(id)
                     .expect("undo game")
                     .rules_history;
-                Arc::make_mut(&mut history.facts).truncate(previous_len);
+                history.facts.truncate(previous_len);
             })))
         }
         MagicEventKind::DungeonProgressChanged { game, .. } => {

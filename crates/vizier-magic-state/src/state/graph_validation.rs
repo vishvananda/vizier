@@ -589,7 +589,7 @@ fn validate_rules_history(
         }
         if let HistoryFactKind::Tallied { player, tally, .. } = fact.kind
             && tally.is_game_total()
-            && history.facts[..index].iter().any(|kept| {
+            && history.facts.iter().take(index).any(|kept| {
                 kept.flow == fact.flow && kept.kind.tally_amount(player, tally).is_some()
             })
         {
@@ -597,7 +597,7 @@ fn validate_rules_history(
         }
         if (fact.span == HistorySpan::Game
             || matches!(fact.kind, HistoryFactKind::PermanentAcquired { .. }))
-            && history.facts[..index].iter().any(|kept| {
+            && history.facts.iter().take(index).any(|kept| {
                 kept.span == fact.span
                     && kept.flow == fact.flow
                     && kept.kind == fact.kind

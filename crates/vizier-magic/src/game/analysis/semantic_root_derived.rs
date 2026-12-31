@@ -191,7 +191,7 @@ fn stage_object<H>(
         counters: row.counters.clone(),
         keyword_counter_stamps:
             super::super::retained_construction::restore_keyword_counter_stamps(row, binder)?,
-        designations: super::root_designations(engine, &designations, binder, None)?,
+        designations: super::root_designations(engine, &designations, binder, None)?.into(),
         provenance: ObjectProvenance::created(id, engine.state.next_event),
         created_at: engine.state.next_timestamp,
         entered_location_at: engine.state.next_timestamp,

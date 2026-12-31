@@ -491,7 +491,33 @@ impl MagicEngine {
         }
     }
 
+    /// Search-only entry point used by [`HypotheticalPosition`] when its
+    /// caller discards completed history immediately after the transition.
+    /// In-flight and work-yielding commands still record idempotency receipts
+    /// so decision resumption remains identical to [`Self::submit_tracked`].
+    pub(super) fn submit_search_command(
+        &mut self,
+        meta: MagicCommandMeta,
+        command: MagicCommand,
+    ) -> MagicOutcome {
+        let _fences = (self.execution_mode == crate::ExecutionMode::Search)
+            .then(super::in_flight::UnhashedFences::enter);
+        let _verification = (self.execution_mode == crate::ExecutionMode::Checked)
+            .then(crate::state::MemoVerification::enter);
+        let _span = crate::state::profile::span("submit_once");
+        self.submit_once_inner(meta, command, false)
+    }
+
     fn submit_once(&mut self, meta: MagicCommandMeta, command: MagicCommand) -> MagicOutcome {
+        self.submit_once_inner(meta, command, true)
+    }
+
+    fn submit_once_inner(
+        &mut self,
+        meta: MagicCommandMeta,
+        command: MagicCommand,
+        record_completed_idempotency: bool,
+    ) -> MagicOutcome {
         match &command {
             MagicCommand::PassPriority
             | MagicCommand::PlayLand { .. }
@@ -507,7 +533,9 @@ impl MagicEngine {
             | MagicCommand::ChooseStartingPlayer { .. }
             | MagicCommand::KeepOpeningHand
             | MagicCommand::Mulligan
-            | MagicCommand::Concede => self.submit_action(meta, command),
+            | MagicCommand::Concede => {
+                self.submit_action(meta, command, record_completed_idempotency)
+            }
             MagicCommand::ChoosePayment { .. } => self.resume_payment(meta, command),
             MagicCommand::ChooseTargets { .. }
                 if !self.in_flight.as_ref().is_some_and(|in_flight| {
@@ -520,7 +548,7 @@ impl MagicEngine {
             {
                 self.resume_target(meta, command)
             }
-            _ => self.submit_resume_slow(meta, command),
+            _ => self.submit_resume_slow(meta, command, record_completed_idempotency),
         }
     }
 
@@ -530,6 +558,7 @@ impl MagicEngine {
         &mut self,
         meta: MagicCommandMeta,
         command: MagicCommand,
+        record_completed_idempotency: bool,
     ) -> MagicOutcome {
         if matches!(command, MagicCommand::ChooseValue { .. })
             && !super::entry_values::is_pending(self)
@@ -664,10 +693,15 @@ impl MagicEngine {
         if matches!(command, MagicCommand::ChooseDiscardPlacement { .. }) {
             return super::discard_replacement::resume(self, meta, command);
         }
-        self.submit_action(meta, command)
+        self.submit_action(meta, command, record_completed_idempotency)
     }
 
-    fn submit_action(&mut self, meta: MagicCommandMeta, command: MagicCommand) -> MagicOutcome {
+    fn submit_action(
+        &mut self,
+        meta: MagicCommandMeta,
+        command: MagicCommand,
+        record_completed_idempotency: bool,
+    ) -> MagicOutcome {
         let key = (meta.actor, meta.command_id);
         if !self.idempotency.is_empty()
             && let Some(stored) = self.idempotency.get(&key)
@@ -696,15 +730,21 @@ impl MagicEngine {
         } else {
             self.execute(meta, &command)
         };
-        self.idempotency.insert(
-            key,
-            StoredOutcome {
-                meta,
-                command,
-                resumes: Vec::new(),
-                outcome: outcome.clone(),
-            },
-        );
+        if record_completed_idempotency
+            || self.in_flight.is_some()
+            || self.boundary_work.is_some()
+            || matches!(outcome, MagicOutcome::WorkYield(_))
+        {
+            self.idempotency.insert(
+                key,
+                StoredOutcome {
+                    meta,
+                    command,
+                    resumes: Vec::new(),
+                    outcome: outcome.clone(),
+                },
+            );
+        }
         outcome
     }
 
@@ -949,6 +989,33 @@ impl MagicEngine {
     }
 
     pub(super) fn commit_with_state_based(
+        &mut self,
+        meta: MagicCommandMeta,
+        source: RulesSource,
+        mutations: Vec<MagicEventKind>,
+        priority_holder: PlayerId,
+    ) -> MagicOutcome {
+        if self.execution_mode != crate::ExecutionMode::Checked
+            && self.work_budget != 0
+            && self.in_flight.is_none()
+            && self.boundary_work.is_none()
+            && self.state.instances.len() == 1
+        {
+            let mut plan = BoundaryPlan {
+                before: mutations,
+                ..BoundaryPlan::default()
+            };
+            if let Some(outcome) =
+                self.try_commit_settled_boundary_plan(meta, &source, &mut plan, Some(priority_holder))
+            {
+                return outcome;
+            }
+            return self.commit_with_state_based_slow(meta, source, plan.before, priority_holder);
+        }
+        self.commit_with_state_based_slow(meta, source, mutations, priority_holder)
+    }
+
+    pub(in crate::game) fn commit_with_state_based_slow(
         &mut self,
         meta: MagicCommandMeta,
         source: RulesSource,
@@ -1557,22 +1624,39 @@ fn may_need_rare_boundary_observation(
     kind: &MagicEventKind,
     has_ward_or_target: bool,
 ) -> bool {
+    use crate::state::battlefield_trigger_bits as tb;
+    let trigger_mask = if state.instances.len() == 1 && !crate::state::verifying_memos() {
+        state.battlefield_trigger_mask(state.active_game_id(), context.pack.catalog(), context.rules)
+    } else {
+        None
+    };
     match kind {
         MagicEventKind::RegenerationShieldUsed { .. } => true,
         MagicEventKind::LifeChanged { .. } => {
-            context.pack.has_life_change_triggers()
-                || !state.effects().is_empty()
-                || life_change_magnitude_overflows(kind)
+            if life_change_magnitude_overflows(kind) {
+                return true;
+            }
+            if !context.pack.has_life_change_triggers() && state.effects().is_empty() {
+                return false;
+            }
+            trigger_mask.is_none_or(|mask| mask & (tb::LIFE_CHANGE | tb::OTHER) != 0)
         }
         MagicEventKind::PermanentChanged { .. } => {
-            context.pack.has_permanent_tap_triggers() || !state.effects().is_empty()
+            if !context.pack.has_permanent_tap_triggers() && state.effects().is_empty() {
+                return false;
+            }
+            trigger_mask.is_none_or(|mask| mask & (tb::PERMANENT_TAP | tb::OTHER) != 0)
         }
         MagicEventKind::TurnUsageChanged { before, .. } => {
             super::land_play_triggers::needs_observation(context.pack, before)
+                && trigger_mask.is_none_or(|mask| mask & (tb::LAND_PLAYED | tb::OTHER) != 0)
         }
         MagicEventKind::ZoneChanged(_)
         | MagicEventKind::ObjectCreated { .. }
-        | MagicEventKind::StackChoicesChanged { .. } => has_ward_or_target,
+        | MagicEventKind::StackChoicesChanged { .. } => {
+            has_ward_or_target
+                && trigger_mask.is_none_or(|mask| mask & (tb::WARD_OR_TARGET | tb::OTHER) != 0)
+        }
         _ => false,
     }
 }
@@ -1625,7 +1709,7 @@ fn stage_event_history_and_followups(
     if remaining.is_empty()
         && context.pack.bound_keywords != [None; 2]
         && (transaction.validates_indexes()
-            || !transaction.state().has_stable_battlefield(
+            || !transaction.state().has_static_free_battlefield(
                 transaction.state().active_game_id(),
                 context.pack.catalog(),
                 context.rules,

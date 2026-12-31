@@ -312,12 +312,12 @@ pub fn admits<O, C>(slot: u16, value: &TypedValue<O, C>) -> bool {
 
 /// The rows of a successor object: what it enters with, and the record of the
 /// object it was.
-pub fn carried(previous: &DesignationSet, mut entering: DesignationSet) -> DesignationSet {
+pub fn carried(previous: &[DesignationState], mut entering: DesignationSet) -> DesignationSet {
     entering.extend(previous.iter().filter(|row| is_record(row.kind)).cloned());
     entering
 }
 
-fn number(rows: &DesignationSet, kind: DesignationKindId, slot: u16) -> Option<GameInt> {
+fn number(rows: &[DesignationState], kind: DesignationKindId, slot: u16) -> Option<GameInt> {
     rows.iter()
         .find(|row| row.kind == kind && row.slot == slot)
         .and_then(|row| {
@@ -330,7 +330,7 @@ fn number(rows: &DesignationSet, kind: DesignationKindId, slot: u16) -> Option<G
 }
 
 /// The power and toughness that the record adds (layer 7c).
-pub fn power_toughness(rows: &DesignationSet) -> Option<PowerToughnessDelta> {
+pub fn power_toughness(rows: &[DesignationState]) -> Option<PowerToughnessDelta> {
     let power = number(rows, PERPETUAL, POWER);
     let toughness = number(rows, PERPETUAL, TOUGHNESS);
     (power.is_some() || toughness.is_some()).then(|| PowerToughnessDelta {
@@ -351,7 +351,7 @@ pub enum AbilityChange {
 }
 
 /// The ability changes of the record, each with its timestamp.
-pub fn ability_changes(rows: &DesignationSet) -> impl Iterator<Item = (Timestamp, AbilityChange)> {
+pub fn ability_changes(rows: &[DesignationState]) -> impl Iterator<Item = (Timestamp, AbilityChange)> {
     rows.iter()
         .filter(|row| row.kind == PERPETUAL)
         .filter_map(|row| {
@@ -373,7 +373,7 @@ pub fn ability_changes(rows: &DesignationSet) -> impl Iterator<Item = (Timestamp
 
 /// The quoted abilities that the record grants and no later loss of all
 /// abilities takes, one for each instance.
-pub fn granted_abilities(rows: &DesignationSet) -> impl Iterator<Item = AbilityDefId> {
+pub fn granted_abilities(rows: &[DesignationState]) -> impl Iterator<Item = AbilityDefId> {
     let lost = lost_all_abilities(rows);
     ability_changes(rows).filter_map(move |(time, change)| match change {
         AbilityChange::GrantAbility(ability) if lost.is_none_or(|lost| time > lost) => {
@@ -388,7 +388,7 @@ pub fn granted_abilities(rows: &DesignationSet) -> impl Iterator<Item = AbilityD
 }
 
 /// The keywords that the record grants, each with its timestamp.
-pub fn keywords(rows: &DesignationSet) -> impl Iterator<Item = (Timestamp, KeywordAbilityId)> {
+pub fn keywords(rows: &[DesignationState]) -> impl Iterator<Item = (Timestamp, KeywordAbilityId)> {
     ability_changes(rows).filter_map(|(time, change)| match change {
         AbilityChange::Grant(keyword) => Some((time, keyword)),
         AbilityChange::LoseAll
@@ -399,7 +399,7 @@ pub fn keywords(rows: &DesignationSet) -> impl Iterator<Item = (Timestamp, Keywo
 }
 
 /// The newest time at which the card lost all abilities.
-pub fn lost_all_abilities(rows: &DesignationSet) -> Option<Timestamp> {
+pub fn lost_all_abilities(rows: &[DesignationState]) -> Option<Timestamp> {
     ability_changes(rows)
         .filter(|(_, change)| *change == AbilityChange::LoseAll)
         .map(|(time, _)| time)
@@ -417,7 +417,7 @@ pub enum TypeChange {
 
 /// The type changes of the record, in the order of their timestamps. The
 /// card types of one set are one change.
-pub fn type_changes(rows: &DesignationSet) -> Vec<(Timestamp, TypeChange)> {
+pub fn type_changes(rows: &[DesignationState]) -> Vec<(Timestamp, TypeChange)> {
     let mut changes = Vec::new();
     let mut set = [None; 5];
     let mut set_at = None;
@@ -456,7 +456,7 @@ pub struct ColorChange {
 }
 
 /// The color changes of the record, in the order of their timestamps.
-pub fn color_changes(rows: &DesignationSet) -> Vec<(Timestamp, ColorChange)> {
+pub fn color_changes(rows: &[DesignationState]) -> Vec<(Timestamp, ColorChange)> {
     let mut changes = Vec::new();
     let mut set = [false; 5];
     let mut set_at = None;
@@ -493,15 +493,15 @@ pub fn color_changes(rows: &DesignationSet) -> Vec<(Timestamp, ColorChange)> {
 
 /// The base power and base toughness that the record sets (layer 7b), each
 /// with its timestamp.
-pub fn base_power(rows: &DesignationSet) -> Option<(Timestamp, GameInt)> {
+pub fn base_power(rows: &[DesignationState]) -> Option<(Timestamp, GameInt)> {
     stamped(rows, BASE_POWER)
 }
 
-pub fn base_toughness(rows: &DesignationSet) -> Option<(Timestamp, GameInt)> {
+pub fn base_toughness(rows: &[DesignationState]) -> Option<(Timestamp, GameInt)> {
     stamped(rows, BASE_TOUGHNESS)
 }
 
-fn stamped(rows: &DesignationSet, slot: u16) -> Option<(Timestamp, GameInt)> {
+fn stamped(rows: &[DesignationState], slot: u16) -> Option<(Timestamp, GameInt)> {
     let row = rows
         .iter()
         .filter(|row| layered(row.kind) && row.slot == slot)
@@ -513,17 +513,17 @@ fn stamped(rows: &DesignationSet, slot: u16) -> Option<(Timestamp, GameInt)> {
 }
 
 /// What the card's spell costs more or less in generic mana.
-pub fn generic_cost(rows: &DesignationSet) -> GameInt {
+pub fn generic_cost(rows: &[DesignationState]) -> GameInt {
     number(rows, PERPETUAL, GENERIC_COST).unwrap_or(GameInt::new(0))
 }
 
 /// What intensify added to the card.
-pub fn intensity(rows: &DesignationSet) -> GameInt {
+pub fn intensity(rows: &[DesignationState]) -> GameInt {
     number(rows, PERPETUAL, INTENSITY).unwrap_or(GameInt::new(0))
 }
 
 /// Whether mana of any type may be spent to cast the card.
-pub fn any_mana_to_cast(rows: &DesignationSet) -> bool {
+pub fn any_mana_to_cast(rows: &[DesignationState]) -> bool {
     rows.iter()
         .any(|row| row.kind == PERPETUAL && row.slot == ANY_MANA)
 }

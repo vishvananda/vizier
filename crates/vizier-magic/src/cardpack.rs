@@ -152,36 +152,102 @@ mod static_restrictions;
 mod triggers;
 pub(crate) use triggers::{graveyard_departure_observer, graveyard_zone_observer};
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CardPack {
-    catalog: Arc<DefinitionCatalog>,
-    ruleset: Arc<Ruleset>,
-    program_verification: Arc<CatalogTable<VerificationReport>>,
+pub struct CardPack(Arc<CardPackInner>);
+
+impl std::ops::Deref for CardPack {
+    type Target = CardPackInner;
+
+    #[inline]
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+
+#[doc(hidden)]
+#[derive(Debug, PartialEq, Eq)]
+pub struct CardPackInner {
+    pub(crate) catalog: Arc<DefinitionCatalog>,
+    pub(crate) ruleset: Arc<Ruleset>,
+    pub(crate) program_verification: Arc<CatalogTable<VerificationReport>>,
     /// What each program encodes as a static restriction, decoded once by
     /// program index; most programs encode none.
-    static_restrictions: Arc<CatalogTable<Option<StaticRestriction>>>,
+    pub(crate) static_restrictions: Arc<CatalogTable<Option<StaticRestriction>>>,
     /// What the programs and abilities of the release turn on.
-    flags: ReleaseFlags,
+    pub(crate) flags: ReleaseFlags,
     /// Whether a program can put a hone counter (rule 122.1j). The pack
     /// reads it from the programs, so no artifact holds it.
-    hone_counters: bool,
+    pub(crate) hone_counters: bool,
     /// The programs that create an effect of an arrival. A slice of one of
     /// them may have to start again (rule 614.12).
-    arrival_programs: Arc<CatalogTable<bool>>,
-    runtime_index: Arc<runtime_index::PackRuntimeIndex>,
+    pub(crate) arrival_programs: Arc<CatalogTable<bool>>,
+    pub(crate) runtime_index: Arc<runtime_index::PackRuntimeIndex>,
     /// The release and closure of a pack that holds the cards of one match.
-    match_content: Option<(ReleaseRoot, ClosureHash)>,
+    pub(crate) match_content: Option<(ReleaseRoot, ClosureHash)>,
     pub(crate) graveyard_cast_triggers: triggers::GraveyardTriggers,
     pub(crate) graveyard_entry_triggers: triggers::GraveyardTriggers,
     pub(crate) exile_triggers: triggers::GraveyardTriggers,
     pub(crate) graveyard_watch_triggers: triggers::GraveyardTriggers,
-    canonical_hash: Hash256,
-    core_types: CoreCardTypes,
+    pub(crate) canonical_hash: Hash256,
+    pub(crate) core_types: CoreCardTypes,
     pub(crate) creature_types: Arc<Vec<vizier_content_magic::SubtypeId>>,
     pub(crate) ascend_keyword: Option<vizier_content_magic::KeywordAbilityId>,
     pub(crate) storied_keyword: Option<vizier_content_magic::KeywordAbilityId>,
     pub(crate) retrace_keyword: Option<vizier_content_magic::KeywordAbilityId>,
     pub(crate) aftermath_keyword: Option<vizier_content_magic::KeywordAbilityId>,
     pub(crate) bound_keywords: [Option<vizier_content_magic::KeywordAbilityId>; 2],
+    pub(crate) has_phyrexian_costs: bool,
+    pub(crate) evaluation_vocabulary: EvaluationVocabulary,
+}
+
+/// Pre-resolved keyword and type ids used by leaf evaluation so every leaf
+/// skips string registry lookups and vector allocations.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct EvaluationVocabulary {
+    pub(crate) flying: Option<vizier_content_magic::KeywordAbilityId>,
+    pub(crate) reach: Option<vizier_content_magic::KeywordAbilityId>,
+    pub(crate) fear: Option<vizier_content_magic::KeywordAbilityId>,
+    pub(crate) intimidate: Option<vizier_content_magic::KeywordAbilityId>,
+    pub(crate) skulk: Option<vizier_content_magic::KeywordAbilityId>,
+    pub(crate) walks: [Option<(
+        vizier_content_magic::KeywordAbilityId,
+        vizier_content_magic::SubtypeId,
+    )>; 4],
+    pub(crate) combat: [Option<vizier_content_magic::KeywordAbilityId>; 5],
+    pub(crate) artifact: Option<CardTypeId>,
+    pub(crate) aura: Option<vizier_content_magic::SubtypeId>,
+}
+
+impl EvaluationVocabulary {
+    fn from_catalog(catalog: &DefinitionCatalog) -> Self {
+        use vizier_content_magic::GrantedKeyword;
+        let registries = &catalog.registries;
+        let keyword = |keyword: GrantedKeyword| registries.keywords.id_for(keyword.oracle_name());
+        let walks = [
+            (GrantedKeyword::Forestwalk, "Forest"),
+            (GrantedKeyword::Islandwalk, "Island"),
+            (GrantedKeyword::Mountainwalk, "Mountain"),
+            (GrantedKeyword::Swampwalk, "Swamp"),
+        ]
+        .map(|(walk, subtype)| Some((keyword(walk)?, registries.subtypes.id_for(subtype)?)));
+        Self {
+            flying: keyword(GrantedKeyword::Flying),
+            reach: keyword(GrantedKeyword::Reach),
+            fear: keyword(GrantedKeyword::Fear),
+            intimidate: keyword(GrantedKeyword::Intimidate),
+            skulk: keyword(GrantedKeyword::Skulk),
+            walks,
+            combat: [
+                GrantedKeyword::FirstStrike,
+                GrantedKeyword::Trample,
+                GrantedKeyword::Indestructible,
+                GrantedKeyword::Defender,
+                GrantedKeyword::Banding,
+            ]
+            .map(keyword),
+            artifact: registries.card_types.id_for("Artifact"),
+            aura: registries.subtypes.id_for("Aura"),
+        }
+    }
 }
 
 /// A program names a counter kind with the constant of its tag. Another use
@@ -212,7 +278,7 @@ fn arrival_programs(catalog: &DefinitionCatalog) -> CatalogTable<bool> {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct CoreCardTypes {
+pub(crate) struct CoreCardTypes {
     flagbearer: Option<vizier_content_magic::SubtypeId>,
     creature: Option<CardTypeId>,
     companion_creature_subtypes: [Option<vizier_content_magic::SubtypeId>; 5],
@@ -283,7 +349,8 @@ impl CardPack {
         self.core_types.supertypes[0]
     }
 
-    pub(crate) const fn supertype_id(
+    #[inline]
+    pub(crate) fn supertype_id(
         &self,
         supertype: vizier_content_magic::Supertype,
     ) -> Option<vizier_content_magic::SupertypeId> {
@@ -296,19 +363,23 @@ impl CardPack {
         }
     }
 
-    pub(crate) const fn kindred_type(&self) -> Option<CardTypeId> {
+    #[inline]
+    pub(crate) fn kindred_type(&self) -> Option<CardTypeId> {
         self.core_types.kindred
     }
 
-    pub(crate) const fn aura_subtype(&self) -> Option<vizier_content_magic::SubtypeId> {
+    #[inline]
+    pub(crate) fn aura_subtype(&self) -> Option<vizier_content_magic::SubtypeId> {
         self.core_types.aura_equipment_subtypes[0]
     }
 
-    pub(crate) const fn saga_subtype(&self) -> Option<vizier_content_magic::SubtypeId> {
+    #[inline]
+    pub(crate) fn saga_subtype(&self) -> Option<vizier_content_magic::SubtypeId> {
         self.core_types.saga
     }
 
-    pub(crate) const fn spend_keywords(
+    #[inline]
+    pub(crate) fn spend_keywords(
         &self,
     ) -> [Option<vizier_content_magic::KeywordAbilityId>; 3] {
         self.core_types.spend_keywords
@@ -602,6 +673,56 @@ impl CardPack {
         self.runtime_index.face_spell_info(face)
     }
 
+    pub(crate) fn card_may_have_mana_ability(&self, card: CardDefId) -> bool {
+        self.runtime_index.card_may_have_mana_ability(card)
+    }
+
+    pub(crate) fn card_may_have_non_mana_activated_ability(&self, card: CardDefId) -> bool {
+        self.runtime_index
+            .card_may_have_non_mana_activated_ability(card)
+    }
+
+    pub(crate) fn card_mana_only_tap(&self, card: CardDefId) -> bool {
+        self.runtime_index.card_mana_only_tap(card)
+    }
+
+    #[inline]
+    pub(crate) fn card_has_non_battlefield_step_trigger(&self, card: CardDefId) -> bool {
+        self.runtime_index
+            .card_has_non_battlefield_step_trigger(card)
+    }
+
+    #[inline]
+    pub(crate) fn card_has_non_battlefield_etb_trigger(&self, card: CardDefId) -> bool {
+        self.runtime_index
+            .card_has_non_battlefield_etb_trigger(card)
+    }
+
+    #[inline]
+    pub(crate) fn card_has_draw_card_trigger(&self, card: CardDefId) -> bool {
+        self.runtime_index.card_has_draw_card_trigger(card)
+    }
+
+    #[inline]
+    pub(crate) fn card_has_miracle(&self, card: CardDefId) -> bool {
+        self.runtime_index.card_has_miracle(card)
+    }
+
+    #[inline]
+    pub(crate) fn card_has_non_battlefield_trigger(&self, card: CardDefId) -> bool {
+        self.runtime_index.card_has_non_battlefield_trigger(card)
+    }
+
+    #[inline]
+    pub(crate) fn card_reads_size(&self, card: CardDefId) -> bool {
+        self.runtime_index.card_reads_size(card)
+    }
+
+    #[inline]
+    pub(crate) fn card_triggers_on_harm(&self, card: CardDefId) -> bool {
+        self.runtime_index.card_triggers_on_harm(card)
+    }
+
     /// Compiles newline-delimited card sources through the pinned Oracle Grammar.
     ///
     /// # Errors
@@ -787,11 +908,17 @@ impl CardPack {
         let arrival_programs = Arc::new(arrival_programs(&catalog));
         let bound_keywords =
             ["Daybound", "Nightbound"].map(|name| catalog.registries.keywords.id_for(name));
+        let has_phyrexian_costs = catalog.costs.iter().any(|cost| {
+            cost.symbols
+                .iter()
+                .any(|symbol| matches!(symbol, ManaSymbol::Phyrexian(_)))
+        });
+        let evaluation_vocabulary = EvaluationVocabulary::from_catalog(&catalog);
         let runtime_index = Arc::new(runtime_index::PackRuntimeIndex::build(
             &catalog,
             &static_restrictions,
         ));
-        Self {
+        Self(Arc::new(CardPackInner {
             graveyard_cast_triggers,
             graveyard_entry_triggers,
             graveyard_watch_triggers,
@@ -809,11 +936,13 @@ impl CardPack {
             core_types,
             creature_types,
             bound_keywords,
+            has_phyrexian_costs,
+            evaluation_vocabulary,
             aftermath_keyword,
             ascend_keyword,
             storied_keyword,
             retrace_keyword,
-        }
+        }))
     }
 
     /// Admits the release core and the declared cards of one match.
@@ -831,14 +960,17 @@ impl CardPack {
         crate::state::profile::record_programs_verified_at_load(catalog.programs.len());
         crate::game::verify_resolution_invocations(&catalog)?;
         let mut pack = Self::with_verified_programs(catalog, ruleset, closure.0, reports, flags);
-        pack.match_content = Some((release, closure));
+        Arc::get_mut(&mut pack.0)
+            .expect("newly constructed pack is uniquely owned")
+            .match_content = Some((release, closure));
         Ok(pack)
     }
 
     /// The release and closure of a pack that holds the cards of one match.
     /// A pack that holds a whole catalog has none.
     #[must_use]
-    pub const fn match_content(&self) -> Option<(ReleaseRoot, ClosureHash)> {
+    #[inline]
+    pub fn match_content(&self) -> Option<(ReleaseRoot, ClosureHash)> {
         self.match_content
     }
 
@@ -990,40 +1122,48 @@ impl CardPack {
 
     /// Whether a draw can be replaced by a rule or a card that one draw at a
     /// time must be asked about.
-    pub(crate) const fn has_replaceable_draws(&self) -> bool {
+    #[inline]
+    pub(crate) fn has_replaceable_draws(&self) -> bool {
         self.flags.has_replaceable_draws()
     }
 
     /// Whether a rule reads which draw of a draw step is the first one.
-    pub(crate) const fn has_first_draw_exceptions(&self) -> bool {
+    #[inline]
+    pub(crate) fn has_first_draw_exceptions(&self) -> bool {
         self.flags.has_first_draw_exceptions()
     }
 
     /// Whether a rule changes a number of counters or of tokens.
-    pub(crate) const fn has_count_rules(&self) -> bool {
+    #[inline]
+    pub(crate) fn has_count_rules(&self) -> bool {
         self.flags.has_count_rules()
     }
 
     /// Whether a count rule works from a graveyard.
-    pub(crate) const fn has_graveyard_count_rules(&self) -> bool {
+    #[inline]
+    pub(crate) fn has_graveyard_count_rules(&self) -> bool {
         self.flags.has_graveyard_count_rules()
     }
 
     /// Whether a rule can put a body in place of a draw.
-    pub(crate) const fn replaces_others_life_gain(&self) -> bool {
+    #[inline]
+    pub(crate) fn replaces_others_life_gain(&self) -> bool {
         self.flags.replaces_others_life_gain()
     }
 
-    pub(crate) const fn records_spell_damage_sources(&self) -> bool {
+    #[inline]
+    pub(crate) fn records_spell_damage_sources(&self) -> bool {
         self.flags.records_spell_damage_sources()
     }
 
-    pub(crate) const fn has_draw_bodies(&self) -> bool {
+    #[inline]
+    pub(crate) fn has_draw_bodies(&self) -> bool {
         self.flags.has_draw_bodies()
     }
 
     /// Whether a counter of this pack changes the power of another object.
-    pub(crate) const fn puts_hone_counters(&self) -> bool {
+    #[inline]
+    pub(crate) fn puts_hone_counters(&self) -> bool {
         self.hone_counters
     }
 
@@ -1037,53 +1177,63 @@ impl CardPack {
 
     /// Whether a condition program guards any static ability of the pack.
     #[must_use]
-    pub(crate) const fn guards_static_abilities(&self) -> bool {
+    #[inline]
+    pub(crate) fn guards_static_abilities(&self) -> bool {
         self.flags.guards_static_abilities()
     }
 
     /// Whether any program of the pack prohibits casting spells or playing
     /// lands by their original expansion.
     #[must_use]
-    pub const fn prohibits_expansions(&self) -> bool {
+    #[inline]
+    pub fn prohibits_expansions(&self) -> bool {
         self.flags.prohibits_expansions()
     }
 
     /// Below this count no live source in the pack can prohibit another spell.
-    pub(crate) const fn minimum_spell_limit(&self) -> Option<u16> {
+    #[inline]
+    pub(crate) fn minimum_spell_limit(&self) -> Option<u16> {
         self.flags.minimum_spell_limit()
     }
 
     /// Whether any program of the pack lets mana be spent as another kind;
     /// without one, no permanent can, whatever abilities it is granted.
     #[must_use]
-    pub const fn has_static_mana_permissions(&self) -> bool {
+    #[inline]
+    pub fn has_static_mana_permissions(&self) -> bool {
         self.flags.has_static_mana_permissions()
     }
 
     /// Whether any program of the pack modifies a cost.
     #[must_use]
-    pub const fn has_static_cost_modifiers(&self) -> bool {
+    #[inline]
+    pub fn has_static_cost_modifiers(&self) -> bool {
         self.flags.has_static_cost_modifiers()
     }
 
-    pub(crate) const fn has_counted_mana_conditions(&self) -> bool {
+    #[inline]
+    pub(crate) fn has_counted_mana_conditions(&self) -> bool {
         self.flags.has_counted_mana_conditions()
     }
 
     /// Only a pack with printed prowl consumes damage-time type history.
-    pub(crate) const fn has_prowl(&self) -> bool {
+    #[inline]
+    pub(crate) fn has_prowl(&self) -> bool {
         self.flags.has_prowl()
     }
 
-    pub(crate) const fn has_epic_spells(&self) -> bool {
+    #[inline]
+    pub(crate) fn has_epic_spells(&self) -> bool {
         self.flags.has_epic_spells()
     }
 
-    pub(crate) const fn grants_entry_abilities(&self) -> bool {
+    #[inline]
+    pub(crate) fn grants_entry_abilities(&self) -> bool {
         self.flags.grants_entry_abilities()
     }
 
-    pub(crate) const fn marks_mana_producers(&self) -> bool {
+    #[inline]
+    pub(crate) fn marks_mana_producers(&self) -> bool {
         self.flags.marks_mana_producers()
     }
 
@@ -1102,7 +1252,8 @@ impl CardPack {
     }
 
     #[must_use]
-    pub const fn canonical_hash(&self) -> Hash256 {
+    #[inline]
+    pub fn canonical_hash(&self) -> Hash256 {
         self.canonical_hash
     }
 
@@ -1129,32 +1280,39 @@ impl CardPack {
     }
 
     #[must_use]
-    pub(crate) const fn creature_type(&self) -> Option<CardTypeId> {
+    #[inline]
+    pub(crate) fn creature_type(&self) -> Option<CardTypeId> {
         self.core_types.creature
     }
 
-    pub(crate) const fn instant_type(&self) -> Option<CardTypeId> {
+    #[inline]
+    pub(crate) fn instant_type(&self) -> Option<CardTypeId> {
         self.core_types.instant
     }
 
-    pub(crate) const fn sorcery_type(&self) -> Option<CardTypeId> {
+    #[inline]
+    pub(crate) fn sorcery_type(&self) -> Option<CardTypeId> {
         self.core_types.sorcery
     }
 
-    pub(crate) const fn planeswalker_type(&self) -> Option<CardTypeId> {
+    #[inline]
+    pub(crate) fn planeswalker_type(&self) -> Option<CardTypeId> {
         self.core_types.damageable[1]
     }
 
-    pub(crate) const fn damageable_types(&self) -> &[Option<CardTypeId>; 3] {
+    #[inline]
+    pub(crate) fn damageable_types(&self) -> &[Option<CardTypeId>; 3] {
         &self.core_types.damageable
     }
 
     #[must_use]
-    pub(crate) const fn land_type(&self) -> Option<CardTypeId> {
+    #[inline]
+    pub(crate) fn land_type(&self) -> Option<CardTypeId> {
         self.core_types.land
     }
 
-    pub(crate) const fn region_card_type_id(
+    #[inline]
+    pub(crate) fn region_card_type_id(
         &self,
         kind: vizier_content_magic::RegionCardType,
     ) -> Option<CardTypeId> {
@@ -1167,7 +1325,8 @@ impl CardPack {
         }
     }
 
-    pub(crate) const fn permanent_type_id(
+    #[inline]
+    pub(crate) fn permanent_type_id(
         &self,
         kind: vizier_content_magic::PermanentType,
     ) -> Option<CardTypeId> {

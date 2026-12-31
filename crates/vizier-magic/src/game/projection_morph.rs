@@ -68,6 +68,15 @@ pub(super) fn project_turn_up_actions(
     builder: &mut OfferBuilder,
 ) {
     for &object in engine.objects_in(engine.location(ZoneKind::Battlefield, None)) {
+        if !engine
+            .state
+            .objects()
+            .get(object)
+            .and_then(|state| state.representation.card_like())
+            .is_some_and(|card| card.face.face_down.is_some())
+        {
+            continue;
+        }
         if engine.controller(object) != Some(viewer) {
             continue;
         }

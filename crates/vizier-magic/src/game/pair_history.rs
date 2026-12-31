@@ -39,13 +39,14 @@ fn query<'a>(
         .map_err(|_| EngineFault::ZoneTriggerRegion)
 }
 
-fn push(
+fn push_shared(
     query: RulesQuery<'_>,
     game: crate::state::GameInstanceId,
     act: PairAct,
     (actor, object): (&ObjectReference, &ObjectReference),
+    (actor_face, object_face): (Arc<crate::state::HistoryMove>, Arc<crate::state::HistoryMove>),
     facts: &mut GameObservations,
-) -> Result<(), EngineFault> {
+) {
     facts.push(
         game,
         HistoryObservation {
@@ -55,11 +56,27 @@ fn push(
                 act,
                 actor: actor.clone(),
                 object: object.clone(),
-                actor_face: Arc::new(filtered_history::characteristics(query, actor)?),
-                object_face: Arc::new(filtered_history::characteristics(query, object)?),
+                actor_face,
+                object_face,
             },
         },
     );
+}
+
+fn push(
+    query: RulesQuery<'_>,
+    game: crate::state::GameInstanceId,
+    act: PairAct,
+    (actor, object): (&ObjectReference, &ObjectReference),
+    facts: &mut GameObservations,
+) -> Result<(), EngineFault> {
+    let actor_face = Arc::new(filtered_history::characteristics(query, actor)?);
+    let object_face = if actor == object {
+        Arc::clone(&actor_face)
+    } else {
+        Arc::new(filtered_history::characteristics(query, object)?)
+    };
+    push_shared(query, game, act, (actor, object), (actor_face, object_face), facts);
     Ok(())
 }
 
@@ -84,10 +101,34 @@ pub(super) fn blocks(
         if let (RulesSource::Object(blocker), TypedValue::Object(attacker)) =
             (&marker.source, &marker.value)
         {
-            push(query, game, PairAct::Blocks, (blocker, attacker), facts)?;
+            let blocker_face = Arc::new(filtered_history::characteristics(query, blocker)?);
+            let attacker_face = Arc::new(filtered_history::characteristics(query, attacker)?);
             if pack.watches_object_happenings() {
-                let act = PairAct::BlocksThisCombat;
-                push(query, game, act, (blocker, attacker), facts)?;
+                push_shared(
+                    query,
+                    game,
+                    PairAct::Blocks,
+                    (blocker, attacker),
+                    (Arc::clone(&blocker_face), Arc::clone(&attacker_face)),
+                    facts,
+                );
+                push_shared(
+                    query,
+                    game,
+                    PairAct::BlocksThisCombat,
+                    (blocker, attacker),
+                    (blocker_face, attacker_face),
+                    facts,
+                );
+            } else {
+                push_shared(
+                    query,
+                    game,
+                    PairAct::Blocks,
+                    (blocker, attacker),
+                    (blocker_face, attacker_face),
+                    facts,
+                );
             }
         }
     }

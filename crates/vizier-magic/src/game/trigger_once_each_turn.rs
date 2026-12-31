@@ -385,7 +385,8 @@ fn spend_in_slot(
     let mut updated: Option<(Vec<DesignationState>, u64)> = None;
     let mut count = 0;
     for (origin, epoch) in origins {
-        let current = updated.as_ref().map_or(before, |(after, _)| after);
+        let current: &[DesignationState] =
+            updated.as_ref().map_or(before.as_slice(), |(after, _)| after.as_slice());
         if current
             .iter()
             .filter(|record| matches_instance(query, record, ability, (origin, epoch), slot))
@@ -401,7 +402,7 @@ fn spend_in_slot(
                 .max()
                 .unwrap_or(0)
                 .max(query.next_transaction().0);
-            (before.clone(), next)
+            (before.to_vec(), next)
         });
         *next = next.checked_add(1).ok_or(EngineFault::EffectIdentity)?;
         let duration = if limit.each_turn {
@@ -428,7 +429,7 @@ fn spend_in_slot(
         events.push(MagicEventKind::ObjectDesignationsChanged {
             object: source,
             before: before.clone(),
-            after,
+            after: after.into(),
         });
     }
     Ok(count)
@@ -516,7 +517,7 @@ pub(in crate::game) fn expired(
             events.push(MagicEventKind::ObjectDesignationsChanged {
                 object: source,
                 before: object.designations.clone(),
-                after,
+                after: after.into(),
             });
         }
     }

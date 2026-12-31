@@ -214,6 +214,14 @@ fn one_unconstrained_required_target(groups: &[super::PendingTargetGroup]) -> bo
 }
 
 impl MagicEngine {
+    /// Cheap pre-check before enumerating legal target groups for targeted
+    /// cost reductions: false when neither the subject itself nor any live
+    /// static cost source can reduce the cost based on chosen targets.
+    pub(super) fn may_have_targeted_cost_reduction(&self, subject: InFlightSubject) -> bool {
+        !self.static_cost_source_candidates().is_empty()
+            || super::cost_condition::has_targeted_reduction(self, subject)
+    }
+
     pub(super) fn has_legal_targeted_cost_reduction(
         &self,
         subject: InFlightSubject,
@@ -347,6 +355,9 @@ impl MagicEngine {
     }
 
     pub(super) fn static_land_sacrifices(&self, subject: InFlightSubject) -> LandSacrifices {
+        if self.static_cost_source_candidates().is_empty() {
+            return LandSacrifices::default();
+        }
         let mut requirements = Vec::new();
         self.apply_static_cost_modifiers(subject, &StackChoices::default(), &mut requirements)
             .map_or_else(LandSacrifices::default, |modifiers| {
@@ -381,13 +392,29 @@ impl MagicEngine {
         target_choices: Option<&StackChoices>,
     ) -> Option<AppliedStaticCostModifiers> {
         let caster = self.cost_caster(subject);
+        let stack_all_plain = self.stack_objects().iter().all(|&obj| {
+            self.state.objects().get(obj).is_some_and(|st| {
+                matches!(
+                    st.role,
+                    ObjectRole::StackAbility(_) | ObjectRole::InherentAbility(_)
+                ) || st.representation.card_like().is_some_and(|card| {
+                    card.copy.is_none()
+                        && card.face.face_down.is_none()
+                        && self
+                            .pack
+                            .face_spell_info(card.face.face)
+                            .is_some_and(|info| info.is_plain_hand_spell)
+                })
+            })
+        });
         if !self.pack.has_static_cost_modifiers()
             || (!crate::state::verifying_memos()
-                && self.rules_query().has_stable_battlefield()
+                && (self.rules_query().has_stable_battlefield()
+                    || self.rules_query().has_static_free_battlefield())
                 && self
                     .objects_in(self.location(crate::state::ZoneKind::Command, None))
                     .is_empty()
-                && self.stack_objects().is_empty())
+                && stack_all_plain)
         {
             return self.apply_static_cost_modifiers_from_sources_with_choices(
                 subject,
@@ -490,24 +517,23 @@ impl MagicEngine {
             && !face_info.has_self_cost_modifier
             && !face_info.has_affinity_or_undaunted
             && !face_info.has_counted_additional_cost
-            && !self.rules_query().has_effects()
-            && (!self.pack.has_standing_spell_rules()
-                || (!crate::state::verifying_memos()
-                    && self.rules_query().has_stable_battlefield()))
+            && (self.rules_query().has_static_free_battlefield()
+                || (!self.rules_query().has_effects()
+                    && !self.pack.has_standing_spell_rules()
+                    && self
+                        .state
+                        .has_no_static_characteristic_sources(
+                            self.state.active_game_id(),
+                            self.pack.catalog(),
+                            &self.characteristic_rules,
+                        )
+                        .is_ok_and(|none| none)))
             && self
                 .state
                 .active_instance()
                 .regions
                 .get(row.location.region)
                 .is_some_and(|region| region.kind != crate::state::ZoneKind::Command)
-            && self
-                .state
-                .has_no_static_characteristic_sources(
-                    self.state.active_game_id(),
-                    self.pack.catalog(),
-                    &self.characteristic_rules,
-                )
-                .is_ok_and(|none| none)
         {
             if crate::state::verifying_memos() {
                 assert_eq!(
@@ -521,6 +547,39 @@ impl MagicEngine {
                     ),
                     Some(AppliedStaticCostModifiers::default()),
                     "a spell that nothing changes keeps its printed cost",
+                );
+            }
+            return Some(AppliedStaticCostModifiers::default());
+        }
+        if sources.is_empty()
+            && let InFlightSubject::ActivatedAbility(activation) = subject
+            && choices.ordered_objects.is_empty()
+            && self.rules_query().has_static_free_battlefield()
+            && let Some((face, _)) = self.rules_query().plain_static_free_face(activation.source)
+            && self
+                .pack
+                .face_spell_info(face.id)
+                .is_some_and(|info| info.has_distinct_printed_ordinals)
+            && let Some(ability) =
+                self.effective_activated_ability_definition(activation.source, activation.ability_ordinal)
+            && ability.activation.as_ref().is_some_and(|def| {
+                def.cost_adjustment.is_none()
+                    && def.tracking != vizier_content_magic::ActivationTracking::PowerUp
+            })
+            && ability.target_count_cost_increase.is_none()
+        {
+            if crate::state::verifying_memos() {
+                assert_eq!(
+                    self.apply_static_cost_modifiers_slow(
+                        subject,
+                        choices,
+                        &mut requirements.clone(),
+                        sources,
+                        caster,
+                        target_choices,
+                    ),
+                    Some(AppliedStaticCostModifiers::default()),
+                    "a plain static-free activated ability keeps its printed cost",
                 );
             }
             return Some(AppliedStaticCostModifiers::default());
@@ -996,7 +1055,10 @@ impl MagicEngine {
     }
 
     fn static_cost_source_candidates_uncached(&self) -> Vec<ObjectId> {
-        if !self.pack.has_static_cost_modifiers() {
+        if !self.pack.has_static_cost_modifiers()
+            || (!crate::state::verifying_memos()
+                && self.rules_query().has_static_free_battlefield())
+        {
             return Vec::new();
         }
         let mut command_sources = self.command_static_cost_sources();
