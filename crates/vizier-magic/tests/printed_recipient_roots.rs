@@ -407,3 +407,6 @@ mod dragonkin_berserker;
 
 #[path = "printed_recipient_roots/tarnation_vista.rs"]
 mod tarnation_vista;
+
+#[path = "printed_recipient_roots/thirsting_axe.rs"]
+mod thirsting_axe;

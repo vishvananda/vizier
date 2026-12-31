@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.EMN.thirsting-axe-equip";
+case = "Thirsting Axe equips for two and adds four power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:EMN"];
+covers = ["702.6a", "613.4c"];
+
+state {
+  card oracle "e024870c-af13-4ef3-be27-cdd84dab7d7d" as $axe { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $east { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $west { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $axe ability printed 3 targeting $bear;
+}

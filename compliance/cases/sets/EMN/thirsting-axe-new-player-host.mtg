@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.EMN.thirsting-axe-new-player-host";
+case = "Thirsting Axe sacrifices the new host that damaged only a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:EMN"];
+covers = ["603.4", "608.2a", "701.21a", "510.2"];
+
+state {
+  card oracle "e024870c-af13-4ef3-be27-cdd84dab7d7d" as $axe { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { zone = battlefield; role = permanent; owner = B; controller = B; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $east { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $west { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "9b22cc97-003f-4227-acdc-7a0857674b67" as $theft { zone = B.hand; owner = B; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { zone = battlefield; role = permanent; owner = B; controller = B; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$bear] at B;
+  A activate $axe ability printed 3 targeting $mem;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $theft choosing {
+    target_group 1 = [$axe];
+    target_group 2 = [$bear];
+  }
+}

@@ -955,7 +955,8 @@ pub(super) fn acted_with(
             PairRole::Actor => (actor, acted_on, object_face),
             PairRole::Object => (acted_on, actor, actor_face),
         };
-        if *recorded_act != act || query.reference_object(own).map(|row| row.id) != Some(id) {
+        if !act.accepts(*recorded_act) || query.reference_object(own).map(|row| row.id) != Some(id)
+        {
             continue;
         }
         let subject = subject(query, Some(partner), face, inputs, &facts);
