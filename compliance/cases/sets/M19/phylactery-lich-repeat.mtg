@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.M19.phylactery-lich-repeat";
+case = "An already marked artifact may receive another counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:M19"];
+covers = ["614.1c", "603.8"];
+
+state {
+  card oracle "520c4d88-34b6-4a26-81ca-65eb8b10461c" as $lich { owner = A; zone = A.hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $first { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; counters = { phylactery: 1 }; }
+  mana A = { black: 3 };
+}
+
+actions {
+  A cast $lich;
+  A choose for $lich choice 0 = 1;
+}

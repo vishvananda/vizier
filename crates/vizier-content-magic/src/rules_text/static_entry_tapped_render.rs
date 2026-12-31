@@ -125,6 +125,18 @@ fn paid_with(objects: &crate::EntryObjects) -> String {
         "cards"
     };
     let what = match objects.act {
+        crate::EntryAct::PutCounter(counter) => {
+            let article = if kind.starts_with(['a', 'e', 'i', 'o', 'u']) {
+                "an"
+            } else {
+                "a"
+            };
+            return format!(
+                "put {}{} on {article} {kind} you control",
+                counter.source_article(),
+                counter.source_phrase()
+            );
+        }
         crate::EntryAct::Discard => format!("discard {number} {kind} {noun}"),
         crate::EntryAct::Reveal => format!("reveal {number} {kind} {noun} from your hand"),
         crate::EntryAct::Behold => format!("behold {number} {kind}"),

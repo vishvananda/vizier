@@ -72,6 +72,8 @@ pub enum EntryAct {
     ExiledToGraveyard,
     /// Return permanents the payer controls to their owners' hands.
     ReturnToHand,
+    /// Put one counter on a chosen controlled permanent, if possible.
+    PutCounter(CounterKind),
 }
 
 impl EntryAct {
@@ -84,10 +86,18 @@ impl EntryAct {
             Self::Behold => 2,
             Self::ExiledToGraveyard => 3,
             Self::ReturnToHand => 4,
+            Self::PutCounter(kind) => 256 + kind.runtime_tag(),
         }
     }
 
     fn from_code(code: i64) -> Result<Self, StaticProgramError> {
+        // The high byte selects placement and the low byte is a registered
+        // counter tag. Unknown tags remain invalid.
+        if code >= 256 {
+            return CounterKind::from_runtime_tag(code - 256)
+                .map(Self::PutCounter)
+                .ok_or(StaticProgramError);
+        }
         [
             Self::Discard,
             Self::Reveal,
@@ -289,8 +299,10 @@ enum Value {
     Battlefield,
     /// The hand of the controller or the whole exile zone.
     OtherZone,
-    Permanents,
-    Matching(ObjectPredicate, Vec<EntryInput>),
+    RegionObjects {
+        battlefield: bool,
+    },
+    Matching(ObjectPredicate, Vec<EntryInput>, bool),
     Count(ObjectPredicate, Vec<EntryInput>),
     Test(EntryTest),
 }
@@ -390,7 +402,7 @@ impl Reader {
                     | Value::ControllerTarget
                     | Value::Battlefield
                     | Value::OtherZone
-                    | Value::Permanents
+                    | Value::RegionObjects { .. }
                     | Value::Matching(..)
                     | Value::Count(..) => return Err(StaticProgramError),
                 };
@@ -475,7 +487,8 @@ impl Reader {
             && let [region] = inputs.as_slice()
             && matches!(self.value(*region)?, Value::Battlefield | Value::OtherZone)
         {
-            return Ok((*out, Value::Permanents));
+            let battlefield = matches!(self.value(*region)?, Value::Battlefield);
+            return Ok((*out, Value::RegionObjects { battlefield }));
         }
         if let Operation::SelectMatching {
             out,
@@ -484,13 +497,16 @@ impl Reader {
             inputs,
             ..
         } = operation
-            && matches!(self.value(*objects)?, Value::Permanents)
+            && let Value::RegionObjects { battlefield } = self.value(*objects)?
         {
             let inputs = inputs
                 .iter()
                 .map(|input| self.input(*input))
                 .collect::<Result<Vec<_>, _>>()?;
-            return Ok((*out, Value::Matching(predicate.clone(), inputs)));
+            return Ok((
+                *out,
+                Value::Matching(predicate.clone(), inputs, *battlefield),
+            ));
         }
         if let Operation::Query {
             out,
@@ -498,7 +514,7 @@ impl Reader {
             inputs,
         } = operation
             && let [set] = inputs.as_slice()
-            && let Value::Matching(predicate, inputs) = self.value(*set)?
+            && let Value::Matching(predicate, inputs, true) = self.value(*set)?
         {
             return Ok((*out, Value::Count(predicate.clone(), inputs.clone())));
         }
@@ -533,7 +549,7 @@ impl Reader {
             | Value::Domain(_)
             | Value::Battlefield
             | Value::OtherZone
-            | Value::Permanents
+            | Value::RegionObjects { .. }
             | Value::Matching(..)
             | Value::Count(..)
             | Value::Test(_) => Err(StaticProgramError),
@@ -573,7 +589,7 @@ impl Reader {
         }
         if kind == ActionKind::ElectEntryObjects && suspends && outer {
             let [
-                Value::Matching(predicate, inputs),
+                Value::Matching(predicate, inputs, battlefield),
                 Value::Int(act),
                 Value::Int(count),
                 Value::Bool(otherwise_graveyard),
@@ -583,8 +599,14 @@ impl Reader {
             };
             // Zero states any number.
             let count = u8::try_from(*count).map_err(|_| StaticProgramError)?;
+            let act = EntryAct::from_code(*act)?;
+            if matches!(act, EntryAct::PutCounter(_))
+                && (!*battlefield || count != 1 || *otherwise_graveyard)
+            {
+                return Err(StaticProgramError);
+            }
             self.offer(EntryCost::Objects(Box::new(EntryObjects {
-                act: EntryAct::from_code(*act)?,
+                act,
                 predicate: predicate.clone(),
                 inputs: inputs.clone(),
                 count: (count > 0).then_some(count),
@@ -655,5 +677,20 @@ impl Reader {
             return Ok(EntryChange::PlayerCounters { counter, count });
         }
         Err(StaticProgramError)
+    }
+}
+
+#[cfg(test)]
+mod placement_tests {
+    use super::{CounterKind, EntryAct};
+
+    #[test]
+    fn placement_operand_round_trips_registered_counters_only() {
+        for counter in CounterKind::ALL {
+            let act = EntryAct::PutCounter(*counter);
+            assert_eq!(EntryAct::from_code(act.code()).unwrap(), act);
+        }
+        assert!(EntryAct::from_code(256 + 255).is_err());
+        assert!(EntryAct::from_code(512).is_err());
     }
 }

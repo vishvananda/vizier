@@ -161,6 +161,9 @@ pub(in crate::game) fn settle_offers(
         payments
             .returned
             .extend_from_slice(&settlement.payments.returned);
+        payments
+            .placements
+            .append(&mut settlement.payments.placements);
         if !settlement.player_counters.is_empty() {
             counters.push((player, std::mem::take(&mut settlement.player_counters)));
         }
@@ -174,6 +177,11 @@ pub(in crate::game) fn settle_offers(
     if let Some(entrant) = first {
         let events = crate::game::entry_payment::reveal_events(view, entrant, &reveals)?;
         mutations.insert(0, ResolutionMutation::Events(events));
+    }
+    let mut placements = Vec::new();
+    crate::game::entry_object_payment::place(view, &payments, &mut placements)?;
+    if !placements.is_empty() {
+        mutations.insert(0, ResolutionMutation::Events(placements));
     }
     let requests = crate::game::entry_payment::payment_requests(view, &sacrifices, &payments)?;
     if !requests.is_empty() {

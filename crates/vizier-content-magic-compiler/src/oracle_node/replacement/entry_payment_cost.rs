@@ -123,7 +123,75 @@ pub(super) fn names_objects(cost: &ir::Cost) -> bool {
     matches!(cost.parts.as_slice(), [part] if paid(part).is_some())
 }
 
+/// A mandatory, non-targeting choice from the controller's battlefield.
+/// The entry act supplies control. Keep the type test as its predicate.
+pub(super) fn counter_choice(
+    instruction: &ir::Instruction,
+) -> Option<(&ir::CounterPlacement, &ir::ObjectFilter)> {
+    let ir::Instruction::Effect {
+        operation: ir::Operation::PutCounters { placements },
+        ..
+    } = instruction
+    else {
+        return None;
+    };
+    let [placement] = placements.as_slice() else {
+        return None;
+    };
+    let Some(ir::SelectionChoice {
+        player: ir::PlayerRef::AbilityController,
+        count: ir::Count::AsManyAsCan(ir::Expr::Constant(1)),
+    }) = &placement.selection
+    else {
+        return None;
+    };
+    let ir::Recipients::Objects(ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind: ir::ObjectKind::Permanent,
+        filter: ir::ObjectFilter::AllOf(parts),
+    }) = &placement.recipients
+    else {
+        return None;
+    };
+    let [first, second] = parts.as_slice() else {
+        return None;
+    };
+    let controlled = |part: &ir::ObjectFilter| {
+        matches!(
+            part,
+            ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController))
+        )
+    };
+    let kind = if controlled(first) {
+        second
+    } else if controlled(second) {
+        first
+    } else {
+        return None;
+    };
+    (matches!(placement.amount, ir::Expr::Constant(1))
+        && matches!(kind, ir::ObjectFilter::CardType(_)))
+    .then_some((placement, kind))
+}
+
 impl Steps {
+    pub(super) fn place_counter(
+        &mut self,
+        lowering: &mut Lowering,
+        filter: &ir::ObjectFilter,
+        counter: crate::CounterKind,
+    ) -> Lowered<()> {
+        self.ask_objects(
+            lowering,
+            &Paid {
+                act: EntryAct::PutCounter(counter),
+                filter,
+                count: 1,
+            },
+            false,
+        )
+    }
+
     /// Asks for the objects of a payment, or `None` when the cost names none.
     pub(super) fn object_payment(
         &mut self,
@@ -137,6 +205,16 @@ impl Steps {
         let Some(paid) = paid(part) else {
             return Ok(None);
         };
+        self.ask_objects(lowering, &paid, otherwise_graveyard)?;
+        Ok(Some(()))
+    }
+
+    fn ask_objects(
+        &mut self,
+        lowering: &mut Lowering,
+        paid: &Paid<'_>,
+        otherwise_graveyard: bool,
+    ) -> Lowered<()> {
         let mut scope = Scope::default();
         let lowered =
             filter::lower_reading(lowering, &mut scope, filter::Reads::default(), paid.filter)?;
@@ -167,7 +245,7 @@ impl Steps {
         let region = self.register(ValueType::Region);
         let (kind, owner) = match paid.act {
             EntryAct::ExiledToGraveyard => (RegionKind::Exile, None),
-            EntryAct::ReturnToHand => (RegionKind::Battlefield, None),
+            EntryAct::ReturnToHand | EntryAct::PutCounter(_) => (RegionKind::Battlefield, None),
             EntryAct::Discard | EntryAct::Reveal | EntryAct::Behold => {
                 (RegionKind::Hand, Some(CONTROLLER))
             }
@@ -208,7 +286,7 @@ impl Steps {
             ActionKind::ElectEntryObjects,
             vec![matching, act, count, otherwise],
         );
-        Ok(Some(()))
+        Ok(())
     }
 
     /// "You may have this land enter tapped. If you do, ...": an offer that

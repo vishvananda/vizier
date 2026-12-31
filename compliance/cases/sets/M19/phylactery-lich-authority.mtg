@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M19.phylactery-lich-authority";
+case = "An opponent cannot make the entry choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:M19"];
+covers = ["614.1c", "608.2d"];
+
+state {
+  card oracle "520c4d88-34b6-4a26-81ca-65eb8b10461c" as $lich { owner = A; zone = A.hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $first { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $second { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $foe { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; counters = { phylactery: 1 }; }
+  mana A = { black: 3 };
+}
+
+actions {
+  A cast $lich;
+  B choose for $lich choice 0 = 1;
+}

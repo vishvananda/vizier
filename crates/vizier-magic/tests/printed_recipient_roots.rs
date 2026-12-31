@@ -437,3 +437,6 @@ mod old_growth_troll;
 
 #[path = "printed_recipient_roots/harold_and_bob.rs"]
 mod harold_and_bob;
+
+#[path = "printed_recipient_roots/lich_entry.rs"]
+mod lich_entry;
