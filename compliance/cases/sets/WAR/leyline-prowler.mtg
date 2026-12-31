@@ -19,7 +19,7 @@ state {
 
 actions {
   A activate $subject ability printed 2 producing blue;
-  A cast $spell targeting A;
+  A cast $spell;
   A attack [$fighter] at B hold;
   B block [$blocker -> $fighter];
 }

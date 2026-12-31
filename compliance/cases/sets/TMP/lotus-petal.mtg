@@ -23,7 +23,7 @@ state {
 actions {
   A activate $petal ability printed 1 producing blue;
   A activate $other_petal ability printed 1 producing red;
-  A cast $spell targeting A;
+  A cast $spell;
   A cast $proof targeting $witness;
   A pass priority;
   B pass priority;
