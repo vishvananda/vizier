@@ -296,6 +296,10 @@ impl CharacteristicRules {
             crate::state::COULD_ATTACK
                 | crate::state::DECLARED_DEFENDER
                 | crate::state::ATTACKED_PLAYER
+                | crate::state::PLAYER_ATTACKED_DESIGNATION
+                | crate::state::COMBAT_OPPONENTS_DESIGNATION
+                | crate::state::SPECTACLE_ENTITLEMENT_DESIGNATION
+                | crate::state::PROWL_ENTITLEMENT_DESIGNATION
                 | crate::state::BLOCKED_SINCE_UPKEEP_DESIGNATION
                 | crate::state::BLOCKED_THIS_TURN_DESIGNATION
                 | crate::state::CAST_ORIGIN_DESIGNATION

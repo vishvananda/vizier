@@ -33,6 +33,139 @@ pub(super) fn isolated(
         && !state.control_dependent_boundary(kind)
 }
 
+fn stage_settled_control_acquisition(
+    journal: &mut crate::state::EventTransaction<'_>,
+    game: crate::state::GameInstanceId,
+    batch: &crate::state::ZoneChangeBatch,
+    cause: &mut CauseRef,
+    parent: &mut Option<vizier_core::EventSeq>,
+    combined_change: &mut crate::state::MemoChange,
+) -> Result<Vec<crate::state::CommittedEvent>, crate::EngineFault> {
+    let mut acq_obs = Vec::new();
+    for transition in &batch.transitions {
+        for successor in &transition.successors {
+            if let crate::state::ObjectRole::Permanent(perm) = &successor.object.role
+                && let Some(ctx) = journal
+                    .state()
+                    .active_or_enclosing_flow(successor.object.game)
+            {
+                acq_obs.push(crate::state::HistoryObservation {
+                    flow: ctx.address().flow,
+                    turn: ctx.flow().turn.turn,
+                    kind: crate::state::HistoryObservationKind::PermanentAcquired {
+                        permanent: crate::state::ObjectReference::Live(successor.object.id),
+                        controller: perm.base_controller,
+                    },
+                });
+            }
+        }
+    }
+    if acq_obs.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut map = std::collections::BTreeMap::new();
+    map.insert(game, acq_obs);
+    let acq_changes =
+        crate::game::control_continuity::acquisition::changes(journal.state(), map)?;
+    let acq_source = RulesSource::Rule(crate::game::control_continuity::acquisition::RULE);
+    let mut out = Vec::with_capacity(acq_changes.len());
+    for acq_kind in acq_changes {
+        let acq_event = boundary_event(
+            journal.state(),
+            acq_source.clone(),
+            *cause,
+            *parent,
+            acq_kind,
+        );
+        journal
+            .stage_settled(&acq_event, combined_change)
+            .map_err(event_apply)?;
+        *cause = CauseRef::Event(acq_event.sequence);
+        *parent = Some(acq_event.sequence);
+        out.push(acq_event);
+    }
+    Ok(out)
+}
+
+type SettledDamageSnapshot = (
+    Vec<(vizier_core::PlayerId, vizier_core::CheckedI64)>,
+    Option<crate::game::prowl_history::DamageTypes>,
+    Vec<MagicEventKind>,
+);
+
+fn snapshot_settled_damage_observations(
+    state: &MagicState,
+    pack: &CardPack,
+    rules: &crate::state::CharacteristicRules,
+    event_source: &RulesSource,
+    kind: &MagicEventKind,
+) -> Result<SettledDamageSnapshot, crate::EngineFault> {
+    let MagicEventKind::DamageDealt(damage) = kind else {
+        return Ok((Vec::new(), None, Vec::new()));
+    };
+    let lt = if *event_source != RulesSource::Rule(crate::game::puzzle::SETUP_RULE) {
+        crate::game::spectacle::life_totals(state, kind)
+    } else {
+        Vec::new()
+    };
+    let pr = if pack.has_prowl() {
+        crate::game::prowl_history::snapshot(state, pack, rules, damage, false)?
+    } else {
+        None
+    };
+    let fr = if pack.has_assassin_subtype() {
+        crate::game::freerunning::after_damage(state, pack, rules, damage, false)?
+    } else {
+        Vec::new()
+    };
+    Ok((lt, pr, fr))
+}
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "stages spectacle, prowl, and freerunning observations for a settled damage event"
+)]
+fn stage_settled_damage_observations(
+    journal: &mut crate::state::EventTransaction<'_>,
+    event_source: &RulesSource,
+    (life_totals, prowl, freerunning): SettledDamageSnapshot,
+    cause: &mut CauseRef,
+    parent: &mut Option<vizier_core::EventSeq>,
+    combined_change: &mut crate::state::MemoChange,
+) -> Result<Vec<crate::state::CommittedEvent>, crate::EngineFault> {
+    let mut obs = freerunning;
+    if !life_totals.is_empty() {
+        obs.extend(crate::game::spectacle::record_losses(
+            journal.state(),
+            &life_totals,
+            &mut None,
+        ));
+    }
+    if let Some(prowl) = prowl {
+        obs.extend(crate::game::prowl_history::record(journal.state(), prowl)?);
+    }
+    if obs.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut out = Vec::with_capacity(obs.len());
+    for obs_kind in obs {
+        let obs_event = boundary_event(
+            journal.state(),
+            event_source.clone(),
+            *cause,
+            *parent,
+            obs_kind,
+        );
+        journal
+            .stage_settled(&obs_event, combined_change)
+            .map_err(event_apply)?;
+        *cause = CauseRef::Event(obs_event.sequence);
+        *parent = Some(obs_event.sequence);
+        out.push(obs_event);
+    }
+    Ok(out)
+}
+
 impl MagicEngine {
     /// The pass procedure has already validated the window and selected
     /// the next participant. A settled handoff has one event, no state-based
@@ -428,7 +561,7 @@ impl MagicEngine {
 
     #[cfg(test)]
     fn settled_single_game(&self) -> bool {
-        self.settled_single_game_with_triggers(!0, false)
+        self.settled_single_game_with_triggers(!0, false, false)
     }
 
     /// Common O(1) guard shared by settled single-game fast paths.
@@ -437,16 +570,22 @@ impl MagicEngine {
         &self,
         forbidden_triggers: u32,
         allow_same_turn_history_player_designations: bool,
+        allow_until_end_of_combat: bool,
     ) -> bool {
+        let duration_ok = |duration: &crate::state::Duration| {
+            matches!(
+                duration,
+                crate::state::Duration::Permanent | crate::state::Duration::UntilEndOfTurn(_)
+            ) || (allow_until_end_of_combat
+                && matches!(duration, crate::state::Duration::UntilEndOfCombat(_)))
+        };
         let effects_ok = if allow_same_turn_history_player_designations {
             self.state.effects().is_empty()
-                || self.state.effects().iter().all(|(_, effect)| {
-                    matches!(
-                        effect.duration,
-                        crate::state::Duration::Permanent
-                            | crate::state::Duration::UntilEndOfTurn(_)
-                    )
-                })
+                || self
+                    .state
+                    .effects()
+                    .iter()
+                    .all(|(_, effect)| duration_ok(&effect.duration))
         } else {
             self.state.effects().is_empty()
         };
@@ -469,12 +608,7 @@ impl MagicEngine {
             && self.state.active_instance().players.values().all(|player| {
                 let designations_ok = if allow_same_turn_history_player_designations {
                     player.designations.iter().all(|d| {
-                        self.characteristic_rules.history_only(d.kind)
-                            && matches!(
-                                d.duration,
-                                crate::state::Duration::Permanent
-                                    | crate::state::Duration::UntilEndOfTurn(_)
-                            )
+                        self.characteristic_rules.history_only(d.kind) && duration_ok(&d.duration)
                     })
                 } else {
                     player.designations.is_empty()
@@ -502,7 +636,7 @@ impl MagicEngine {
             | battlefield_trigger_bits::LAND_PLAYED
             | battlefield_trigger_bits::STATE_TRIGGER
             | battlefield_trigger_bits::OTHER;
-        if !self.settled_single_game_with_triggers(forbidden, true)
+        if !self.settled_single_game_with_triggers(forbidden, true, true)
             || self.has_live_non_battlefield_etb_triggers()
         {
             return None;
@@ -656,7 +790,9 @@ impl MagicEngine {
         let forbidden = battlefield_trigger_bits::STEP_OR_PHASE
             | battlefield_trigger_bits::STATE_TRIGGER
             | battlefield_trigger_bits::OTHER;
-        self.settled_single_game_with_triggers(forbidden, true)
+        let allow_combat_duration =
+            self.active_flow().turn.step != Some(crate::state::StepKind::EndOfCombat);
+        self.settled_single_game_with_triggers(forbidden, true, allow_combat_duration)
             && !self.has_live_non_battlefield_step_triggers()
             && !crate::game::turn::in_opening_setup(&self.state)
     }
@@ -670,9 +806,1090 @@ impl MagicEngine {
             | battlefield_trigger_bits::PERMANENT_TAP
             | battlefield_trigger_bits::STATE_TRIGGER
             | battlefield_trigger_bits::OTHER;
-        self.settled_single_game_with_triggers(forbidden, true)
+        self.settled_single_game_with_triggers(forbidden, true, true)
             && !self.non_battlefield_cards_have(CardPack::card_has_non_battlefield_trigger)
             && !crate::game::turn::in_opening_setup(&self.state)
+    }
+
+    /// Whether a vanilla combat damage step (`start_combat_damage_step` or
+    /// `assign_combat_damage`) can commit directly through `EventTransaction`
+    /// with targeted lethal-damage SBA and zero trigger/prevention scans.
+    pub(in crate::game) fn settled_isolated_combat_damage_ready(&self) -> bool {
+        use crate::state::battlefield_trigger_bits;
+        let forbidden = battlefield_trigger_bits::COMBAT
+            | battlefield_trigger_bits::DAMAGE
+            | battlefield_trigger_bits::LIFE_CHANGE
+            | battlefield_trigger_bits::ZONE_CHANGE
+            | battlefield_trigger_bits::STEP_OR_PHASE
+            | battlefield_trigger_bits::STATE_TRIGGER
+            | battlefield_trigger_bits::OTHER;
+        self.settled_single_game_with_triggers(forbidden, true, true)
+            && self.rules_query().has_vanilla_combat_battlefield()
+            && !self.non_battlefield_cards_have(CardPack::card_has_non_battlefield_trigger)
+            && !crate::game::turn::in_opening_setup(&self.state)
+            && self.state.relations().is_empty()
+            && self.state.no_other_state_based_candidates(
+                self.state.active_game_id(),
+                crate::game::prepared::PREPARED_COPY,
+                &self.characteristic_rules,
+            )
+    }
+
+    /// Precomputes direct excess damage and lethal creature deaths for a
+    /// settled vanilla combat damage transaction. Returns `None` when any
+    /// player reaches lethal life loss, an anthem permanent would die, or any
+    /// non-vanilla object participates.
+    fn plan_settled_combat_damage_sba(
+        &self,
+        mutations: &[MagicEventKind],
+    ) -> Option<(
+        std::collections::BTreeMap<vizier_core::ObjectId, i64>,
+        Vec<vizier_core::ObjectId>,
+    )> {
+        use crate::state::{DamageRecipient, ObjectRole, ZoneKind};
+        let game = self.state.active_game_id();
+        let instance = self.state.active_instance();
+        let mut life_deltas: smallvec::SmallVec<[(vizier_core::PlayerId, i64); 2]> =
+            smallvec::SmallVec::new();
+        for (&player_id, player) in &instance.players {
+            if !matches!(
+                player.participation,
+                crate::state::PlayerParticipation::Playing
+            ) || player.life.get() <= 0
+                || player.failed_draw_attempts > 0
+                || !player.counters.is_empty()
+            {
+                return None;
+            }
+            life_deltas.push((player_id, 0));
+        }
+        let pt_effects = crate::state::summarize_pure_layer7_pt_effects(
+            &self.state,
+            game,
+            &self.characteristic_rules,
+        )?;
+        let anthems: smallvec::SmallVec<[crate::state::Layer7Anthem; 4]> =
+            self.state.with_layer7_anthems(
+                game,
+                self.pack.catalog(),
+                &self.characteristic_rules,
+                smallvec::SmallVec::from_slice,
+            )?;
+        let mut damage_to_object: std::collections::BTreeMap<vizier_core::ObjectId, i64> =
+            std::collections::BTreeMap::new();
+        for kind in mutations {
+            if let MagicEventKind::DamageDealt(damage) = kind {
+                for assignment in &damage.assignments {
+                    if assignment.deathtouch
+                        || assignment.infect.is_some()
+                        || !assignment.exceptions.is_empty()
+                    {
+                        return None;
+                    }
+                    for recipient in &assignment.recipients {
+                        match *recipient {
+                            DamageRecipient::Player {
+                                game: target_game,
+                                player,
+                                amount,
+                            } => {
+                                if target_game != game {
+                                    return None;
+                                }
+                                let (_, delta) =
+                                    life_deltas.iter_mut().find(|(id, _)| *id == player)?;
+                                *delta = delta.checked_add(amount.get())?;
+                            }
+                            DamageRecipient::Object { object, amount } => {
+                                let entry = damage_to_object.entry(object).or_default();
+                                *entry = entry.checked_add(amount.get())?;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        for &(player_id, dealt) in &life_deltas {
+            let before = instance.players.get(&player_id)?.life.get();
+            if before.checked_sub(dealt)? <= 0 {
+                return None;
+            }
+        }
+        let battlefield = self.location(ZoneKind::Battlefield, None);
+        let creature_type = self.pack.creature_type()?;
+        let watches_excess = self.pack.watches_excess_damage();
+        let mut excess = std::collections::BTreeMap::new();
+        let mut dead_creatures = Vec::new();
+        let existing_unsafe = self.state.sba_unsafe_permanent_candidates(
+            game,
+            self.pack.catalog(),
+            &self.characteristic_rules,
+        )?;
+        for &obj in self.objects_in(battlefield) {
+            let dealt = damage_to_object.get(&obj).copied().unwrap_or(0);
+            if dealt == 0 && !existing_unsafe.contains(&obj) {
+                continue;
+            }
+            let st = self.state.objects().get(obj)?;
+            let ObjectRole::Permanent(perm) = &st.role else {
+                return None;
+            };
+            if perm.phased_out
+                || !perm.damage.deathtouch_sources.is_empty()
+                || !st.counters.is_empty()
+            {
+                return None;
+            }
+            let card = st.representation.card_like()?;
+            if card.copy.is_some() || card.face.face_down.is_some() {
+                return None;
+            }
+            let face = self.pack.catalog().face(card.face.face)?;
+            if !face.type_line.card_types.contains(&creature_type) {
+                return None;
+            }
+            let Some(vizier_content_magic::NumberExpr::Constant(mut toughness)) = face.toughness
+            else {
+                return None;
+            };
+            for anthem in &anthems {
+                if anthem.matches(obj, perm.base_controller, &face.type_line, face.colors) {
+                    toughness = toughness.checked_add(anthem.dt)?;
+                }
+            }
+            for eff in &pt_effects {
+                if eff.target == obj {
+                    toughness = toughness.checked_add(eff.dt)?;
+                }
+            }
+            let before_marked = perm.damage.marked.get();
+            if dealt > 0 && watches_excess {
+                let lethal_needed = toughness.saturating_sub(before_marked).max(0);
+                excess.insert(obj, dealt.saturating_sub(lethal_needed).max(0));
+            }
+            let total_marked = before_marked.checked_add(dealt)?;
+            if toughness <= 0 || total_marked >= toughness {
+                if !face.abilities.iter().all(|id| {
+                    self.pack
+                        .catalog()
+                        .ability(*id)
+                        .is_some_and(|a| a.programs.continuous.is_empty())
+                }) {
+                    return None;
+                }
+                dead_creatures.push(obj);
+            }
+        }
+        Some((excess, dead_creatures))
+    }
+
+    /// Directly commits a vanilla combat damage transaction (damage + targeted
+    /// lethal-damage creature deaths + priority handoff) via `stage_settled()`,
+    /// returning `None` if any player reaches lethal life loss or an anthem
+    /// creature dies so the full `commit_with_state_based` path handles it.
+    pub(in crate::game) fn try_commit_settled_combat_damage(
+        &mut self,
+        meta: MagicCommandMeta,
+        source: RulesSource,
+        mutations: &[MagicEventKind],
+        priority_holder: vizier_core::PlayerId,
+    ) -> Option<MagicOutcome> {
+        use crate::state::{
+            ObjectRole, PriorityState, RegionPlacement, ZoneChangeContext, ZoneChangeRequest,
+            ZoneKind,
+        };
+        let game = self.state.active_game_id();
+        let (excess, dead_creatures) = self.plan_settled_combat_damage_sba(mutations)?;
+        let mut reference_engine = crate::state::verifying_memos().then(|| self.clone());
+        let history_source = RulesSource::Rule(crate::game::turn_history::RULES_HISTORY);
+        let sba_source = RulesSource::Rule(crate::game::state_based::STATE_BASED_RULE);
+        let empty_excess = crate::game::turn_history::Excess::new();
+        self.invalidate_changed_commit_hash();
+        let revision = self.state.revision;
+        let next_revision = vizier_core::StateRevision(revision.0.checked_add(1)?);
+        let mut journal = transaction(
+            &mut self.state,
+            MAXIMUM_EVENT_TRANSACTION_ENTRIES,
+            self.execution_mode,
+        );
+        let before_memo = journal.begin_settled();
+        let mut combined_change = crate::state::MemoChange::Cursor;
+        let mut events = search_history::take_event_buffer(self.execution_mode);
+        let mut cause = CauseRef::Command(meta.command_id);
+        let mut parent = None;
+        for kind in mutations {
+            let is_damage = matches!(kind, MagicEventKind::DamageDealt(_));
+            let skip_history = matches!(
+                kind,
+                MagicEventKind::PriorityChanged { .. }
+                    | MagicEventKind::ObjectDesignationsChanged { .. }
+                    | MagicEventKind::PermanentChanged { .. }
+            );
+            let damage_snapshot = match snapshot_settled_damage_observations(
+                journal.state(),
+                &self.pack,
+                &self.characteristic_rules,
+                &source,
+                kind,
+            ) {
+                Ok(v) => v,
+                Err(err) => return Some(faulted(err)),
+            };
+            let event = boundary_event(
+                journal.state(),
+                source.clone(),
+                cause,
+                parent,
+                kind.clone(),
+            );
+            if let Err(error) = journal.stage_settled(&event, &mut combined_change) {
+                return Some(faulted(event_apply(error)));
+            }
+            cause = CauseRef::Event(event.sequence);
+            parent = Some(event.sequence);
+            let damage_obs = if is_damage {
+                match stage_settled_damage_observations(
+                    &mut journal,
+                    &source,
+                    damage_snapshot,
+                    &mut cause,
+                    &mut parent,
+                    &mut combined_change,
+                ) {
+                    Ok(v) => v,
+                    Err(err) => return Some(faulted(err)),
+                }
+            } else {
+                Vec::new()
+            };
+            let history = if skip_history {
+                Vec::new()
+            } else {
+                let ex = if is_damage { &excess } else { &empty_excess };
+                match crate::game::turn_history::record(
+                    journal.state(),
+                    &self.pack,
+                    &self.characteristic_rules,
+                    (&event.kind, ex),
+                    false,
+                ) {
+                    Ok(list) => list,
+                    Err(error) => return Some(faulted(error)),
+                }
+            };
+            events.push(event);
+            events.extend(damage_obs);
+            for history_kind in history {
+                let h = boundary_event(
+                    journal.state(),
+                    history_source.clone(),
+                    cause,
+                    parent,
+                    history_kind,
+                );
+                if let Err(error) = journal.stage_settled(&h, &mut combined_change) {
+                    return Some(faulted(event_apply(error)));
+                }
+                cause = CauseRef::Event(h.sequence);
+                parent = Some(h.sequence);
+                events.push(h);
+            }
+        }
+        if !dead_creatures.is_empty() {
+            let mut requests = Vec::with_capacity(dead_creatures.len());
+            for dead in dead_creatures {
+                let owner = crate::game::query::owner(journal.state(), dead)?;
+                let graveyard =
+                    crate::game::query::location(journal.state(), ZoneKind::Graveyard, Some(owner));
+                requests.push(ZoneChangeRequest::move_to(
+                    dead,
+                    game,
+                    graveyard,
+                    RegionPlacement::Top,
+                    ObjectRole::ZoneCard,
+                ));
+            }
+            let batch = match crate::state::record_zone_changes(
+                journal.state(),
+                &ZoneChangeContext {
+                    catalog: self.pack.catalog(),
+                    characteristic_rules: &self.characteristic_rules,
+                },
+                &requests,
+            ) {
+                Ok(b) => b,
+                Err(_) => return Some(faulted(crate::EngineFault::ZoneChange)),
+            };
+            let sba_event = boundary_event(
+                journal.state(),
+                sba_source.clone(),
+                cause,
+                parent,
+                MagicEventKind::ZoneChanged(batch),
+            );
+            if let Err(error) = journal.stage_settled(&sba_event, &mut combined_change) {
+                return Some(faulted(event_apply(error)));
+            }
+            cause = CauseRef::Event(sba_event.sequence);
+            parent = Some(sba_event.sequence);
+            let history = match crate::game::turn_history::record(
+                journal.state(),
+                &self.pack,
+                &self.characteristic_rules,
+                (&sba_event.kind, &empty_excess),
+                false,
+            ) {
+                Ok(list) => list,
+                Err(error) => return Some(faulted(error)),
+            };
+            events.push(sba_event);
+            for history_kind in history {
+                let h = boundary_event(
+                    journal.state(),
+                    history_source.clone(),
+                    cause,
+                    parent,
+                    history_kind,
+                );
+                if let Err(error) = journal.stage_settled(&h, &mut combined_change) {
+                    return Some(faulted(event_apply(error)));
+                }
+                cause = CauseRef::Event(h.sequence);
+                parent = Some(h.sequence);
+                events.push(h);
+            }
+            if journal
+                .state()
+                .active_flow_context()
+                .is_ok_and(|f| f.flow().combat.is_some())
+            {
+                let cm_source =
+                    RulesSource::Rule(crate::game::combat_membership::COMBAT_MEMBERSHIP_RULE);
+                let cm_mutations = match crate::game::combat_membership::mutations(
+                    journal.state(),
+                    &self.pack,
+                    &self.characteristic_rules,
+                    &[game],
+                ) {
+                    Ok(list) => list,
+                    Err(error) => return Some(faulted(error)),
+                };
+                for cm_kind in cm_mutations {
+                    let cm_event = boundary_event(
+                        journal.state(),
+                        cm_source.clone(),
+                        cause,
+                        parent,
+                        cm_kind,
+                    );
+                    if let Err(error) = journal.stage_settled(&cm_event, &mut combined_change) {
+                        return Some(faulted(event_apply(error)));
+                    }
+                    cause = CauseRef::Event(cm_event.sequence);
+                    parent = Some(cm_event.sequence);
+                    let cm_hist = match crate::game::turn_history::record(
+                        journal.state(),
+                        &self.pack,
+                        &self.characteristic_rules,
+                        (&cm_event.kind, &empty_excess),
+                        false,
+                    ) {
+                        Ok(list) => list,
+                        Err(error) => return Some(faulted(error)),
+                    };
+                    events.push(cm_event);
+                    for hk in cm_hist {
+                        let h = boundary_event(
+                            journal.state(),
+                            history_source.clone(),
+                            cause,
+                            parent,
+                            hk,
+                        );
+                        if let Err(error) = journal.stage_settled(&h, &mut combined_change) {
+                            return Some(faulted(event_apply(error)));
+                        }
+                        cause = CauseRef::Event(h.sequence);
+                        parent = Some(h.sequence);
+                        events.push(h);
+                    }
+                }
+            }
+        }
+        let flow = crate::game::query::active_flow_id(journal.state());
+        let before_priority = journal
+            .state()
+            .active_flow_context()
+            .expect("active flow")
+            .flow()
+            .priority
+            .clone();
+        let after_priority = PriorityState::Window {
+            holder: priority_holder,
+            started_with: priority_holder,
+            passed: Vec::new(),
+            revision: next_revision,
+        };
+        if before_priority != after_priority {
+            let p_event = boundary_event(
+                journal.state(),
+                sba_source,
+                cause,
+                parent,
+                MagicEventKind::PriorityChanged {
+                    game,
+                    flow,
+                    before: before_priority,
+                    after: after_priority,
+                },
+            );
+            if let Err(error) = journal.stage_settled(&p_event, &mut combined_change) {
+                return Some(faulted(event_apply(error)));
+            }
+            events.push(p_event);
+        }
+        if let Err(error) = journal.commit_settled(before_memo, combined_change) {
+            return Some(faulted(event_apply(error)));
+        }
+        let outcome = self.accept_events(meta, revision, events);
+        if let Some(ref mut expected) = reference_engine {
+            let _ = expected.commit_with_state_based_slow(
+                meta,
+                source,
+                mutations.to_vec(),
+                priority_holder,
+            );
+            assert_eq!(
+                self.state.canonical_hash(),
+                expected.state.canonical_hash(),
+                "settled combat damage disagreed with full commit_with_state_based"
+            );
+        }
+        Some(outcome)
+    }
+
+    fn settled_entering_permanent_is_plain(&self, object: &crate::state::ObjectState) -> bool {
+        use crate::state::{CardSubstrate, ComponentArrangement, ObjectRole};
+        let ObjectRole::Permanent(perm) = &object.role else {
+            return false;
+        };
+        if perm.phased_out
+            || !perm.damage.deathtouch_sources.is_empty()
+            || !object.counters.is_empty()
+            || object
+                .designations
+                .iter()
+                .any(|d| !self.characteristic_rules.history_only(d.kind))
+        {
+            return false;
+        }
+        let Some(card) = object.representation.card_like() else {
+            return false;
+        };
+        if card.copy.is_some() || card.face.face_down.is_some() || card.face.cast_method.is_some()
+        {
+            return false;
+        }
+        let CardSubstrate::Components {
+            definition,
+            arrangement: ComponentArrangement::Single { .. },
+            ..
+        } = &card.substrate
+        else {
+            return false;
+        };
+        let catalog = self.pack.catalog();
+        if catalog.card(*definition).is_none_or(|c| c.faces.len() != 1) {
+            return false;
+        }
+        let Some(face) = catalog.face(card.face.face) else {
+            return false;
+        };
+        let legend = self
+            .pack
+            .supertype_id(vizier_content_magic::Supertype::Legendary);
+        let world = self.pack.supertype_id(vizier_content_magic::Supertype::World);
+        if legend.is_some_and(|l| face.type_line.supertypes.contains(&l))
+            || world.is_some_and(|w| face.type_line.supertypes.contains(&w))
+            || self
+                .pack
+                .aura_subtype()
+                .is_some_and(|a| face.type_line.subtypes.contains(&a))
+            || self
+                .pack
+                .saga_subtype()
+                .is_some_and(|s| face.type_line.subtypes.contains(&s))
+            || self
+                .pack
+                .planeswalker_type()
+                .is_some_and(|p| face.type_line.card_types.contains(&p))
+            || crate::game::battle::is_battle(&self.pack, &face.type_line)
+            || !face.keywords.is_empty()
+            || !face.abilities.iter().all(|id| {
+                catalog.ability(*id).is_some_and(|a| {
+                    a.programs.continuous.is_empty()
+                        && a.programs.replacement.is_none()
+                        && a.trigger.is_none()
+                })
+            })
+        {
+            return false;
+        }
+        if self
+            .pack
+            .creature_type()
+            .is_some_and(|c| face.type_line.card_types.contains(&c))
+        {
+            matches!(face.toughness, Some(vizier_content_magic::NumberExpr::Constant(t)) if t > 0)
+        } else {
+            true
+        }
+    }
+
+    fn settled_boundary_event_supported(
+        &self,
+        event: &MagicEventKind,
+        battlefield: crate::state::ObjectLocation,
+        leaves_battlefield: &mut bool,
+        enters_battlefield: &mut bool,
+        has_damage: &mut bool,
+    ) -> bool {
+        let game = self.state.active_game_id();
+        match event {
+            MagicEventKind::PermanentChanged { before, after, .. } => {
+                before.base_controller == after.base_controller
+                    && before.phased_out == after.phased_out
+                    && before.damage == after.damage
+            }
+            MagicEventKind::ManaChanged { .. }
+            | MagicEventKind::StackResolvingChanged { .. }
+            | MagicEventKind::TurnUsageChanged { .. }
+            | MagicEventKind::PriorityChanged { .. } => true,
+            MagicEventKind::ObjectDesignationsChanged { before, after, .. } => {
+                after.iter().all(|d| {
+                    self.characteristic_rules.history_only(d.kind) || before.contains(d)
+                })
+            }
+            MagicEventKind::DamageDealt(damage) => {
+                *has_damage = true;
+                damage.results.is_empty()
+                    && damage.prevention.is_empty()
+                    && damage.assignments.iter().all(|a| {
+                        !a.deathtouch && a.infect.is_none() && a.exceptions.is_empty()
+                    })
+                    && self.rules_query().has_vanilla_combat_battlefield()
+            }
+            MagicEventKind::EffectCreated(effect) => {
+                crate::state::is_nonnegative_pure_layer7_pt_effect(
+                    &self.state,
+                    game,
+                    effect,
+                    &self.characteristic_rules,
+                )
+            }
+            MagicEventKind::ZoneChanged(batch) => {
+                if batch.game != game
+                    || !batch.relations.is_empty()
+                    || batch.entry_attachment.is_some()
+                {
+                    return false;
+                }
+                for transition in &batch.transitions {
+                    if transition.reason != crate::state::ZoneMoveReason::Ordinary {
+                        return false;
+                    }
+                    if transition.from.location == battlefield {
+                        *leaves_battlefield = true;
+                    }
+                    for successor in &transition.successors {
+                        if successor.to.location == battlefield {
+                            *enters_battlefield = true;
+                            if !self.settled_entering_permanent_is_plain(&successor.object) {
+                                return false;
+                            }
+                        }
+                    }
+                }
+                true
+            }
+            _ => false,
+        }
+    }
+
+    fn settled_boundary_request_supported(
+        &self,
+        request: &crate::state::ZoneChangeRequest,
+        battlefield: crate::state::ObjectLocation,
+        leaves_battlefield: &mut bool,
+        enters_battlefield: &mut bool,
+    ) -> bool {
+        use crate::state::{ObjectRole, ZoneDestination, ZoneMoveReason};
+        if request.reason != ZoneMoveReason::Ordinary
+            || request.resolved_epic
+            || request.graveyard_cast_grant.is_some()
+            || request.used_rule.is_some()
+            || request.entry_host.is_some()
+            || request.entry_host_among.is_some()
+            || request.exiled_with.is_some()
+            || request.exile_body.is_some()
+            || request.library_placement.is_some()
+            || request
+                .entering_designations
+                .iter()
+                .any(|d| !self.characteristic_rules.history_only(d.kind))
+        {
+            return false;
+        }
+        let Some(obj) = self.state.objects().get(request.object) else {
+            return false;
+        };
+        if obj.location == battlefield {
+            *leaves_battlefield = true;
+        }
+        match &request.destination {
+            ZoneDestination::Move {
+                game,
+                location,
+                role,
+                ..
+            } => {
+                if *game != self.state.active_game_id() {
+                    return false;
+                }
+                if *location == battlefield || matches!(role.as_ref(), ObjectRole::Permanent(_)) {
+                    *enters_battlefield = true;
+                    return false;
+                }
+                true
+            }
+            ZoneDestination::Retire => false,
+        }
+    }
+
+    fn plan_settled_boundary_sba(
+        &self,
+        plan: &crate::game::command::BoundaryPlan,
+    ) -> Option<(
+        std::collections::BTreeMap<vizier_core::ObjectId, i64>,
+        Vec<vizier_core::ObjectId>,
+    )> {
+        use crate::state::{ZoneKind, battlefield_trigger_bits as tb};
+        if !plan.reveal_grants.is_empty()
+            || !plan.payment_prefix.is_empty()
+            || !plan.before_zone_change_batches.is_empty()
+            || !plan.middle_zone_change_batches.is_empty()
+            || !plan.post_middle.is_empty()
+            || !plan.conditional_zone_moves.is_empty()
+            || !plan.library_edits.is_empty()
+            || !plan.draws.is_empty()
+            || plan.lifelink.as_ref().is_some_and(|l| !l.is_empty())
+            || !plan.ordered_draws.is_empty()
+            || !plan.random_discards.is_empty()
+            || !plan.post_zone_change_library_edits.is_empty()
+            || (self.pack.has_mana_damage()
+                && !plan.mana_activations.is_empty()
+                && crate::game::mana_damage::has_damage(self, plan))
+            || self.state.has_face_down_rule(
+                crate::game::face_down_cast::FACE_DOWN_CAST_WITH_REVEAL_REPLACEMENTS,
+            )
+        {
+            return None;
+        }
+        let game = self.state.active_game_id();
+        let battlefield = self.location(ZoneKind::Battlefield, None);
+        let mut leaves_battlefield = false;
+        let mut enters_battlefield = false;
+        let mut has_damage = false;
+        for event in plan.before.iter().chain(&plan.middle).chain(&plan.after) {
+            if !self.settled_boundary_event_supported(
+                event,
+                battlefield,
+                &mut leaves_battlefield,
+                &mut enters_battlefield,
+                &mut has_damage,
+            ) {
+                return None;
+            }
+        }
+        for batch in &plan.zone_change_batches {
+            for request in batch {
+                if !self.settled_boundary_request_supported(
+                    request,
+                    battlefield,
+                    &mut leaves_battlefield,
+                    &mut enters_battlefield,
+                ) {
+                    return None;
+                }
+            }
+        }
+        let mut forbidden = tb::PERMANENT_TAP
+            | tb::SPELL_OR_ABILITY
+            | tb::WARD_OR_TARGET
+            | tb::DAMAGE
+            | tb::LIFE_CHANGE
+            | tb::STATE_TRIGGER
+            | tb::OTHER;
+        if leaves_battlefield || enters_battlefield {
+            forbidden |= tb::ZONE_CHANGE;
+        }
+        if !self.settled_single_game_with_triggers(forbidden, true, true)
+            || self.non_battlefield_cards_have(CardPack::card_has_non_battlefield_trigger)
+            || crate::game::turn::in_opening_setup(&self.state)
+            || !self.state.relations().is_empty()
+            || !self.state.no_other_state_based_candidates(
+                game,
+                crate::game::prepared::PREPARED_COPY,
+                &self.characteristic_rules,
+            )
+        {
+            return None;
+        }
+        if has_damage {
+            let all_events: Vec<MagicEventKind> = plan
+                .before
+                .iter()
+                .chain(&plan.middle)
+                .chain(&plan.after)
+                .cloned()
+                .collect();
+            let (ex, dead) = self.plan_settled_combat_damage_sba(&all_events)?;
+            if !dead.is_empty()
+                && !self
+                    .rules_query()
+                    .battlefield_trigger_mask()
+                    .is_some_and(|m| m & tb::ZONE_CHANGE == 0)
+            {
+                return None;
+            }
+            Some((ex, dead))
+        } else {
+            if self.state.active_instance().players.values().any(|player| {
+                !matches!(
+                    player.participation,
+                    crate::state::PlayerParticipation::Playing
+                ) || player.life.get() <= 0
+                    || player.failed_draw_attempts > 0
+                    || !player.counters.is_empty()
+            }) || !self.state.has_sba_safe_battlefield(
+                game,
+                self.pack.catalog(),
+                &self.characteristic_rules,
+            ) {
+                return None;
+            }
+            Some((std::collections::BTreeMap::new(), Vec::new()))
+        }
+    }
+
+    /// Directly commits a simple spell cast or spell resolution `BoundaryPlan`
+    /// via `stage_settled()`, bypassing `tx_stage_initial`, `stage_apply`,
+    /// `stage_observe`, and full `sba_derive` when no triggers, replacements,
+    /// or non-vanilla mechanics apply.
+    pub(in crate::game) fn try_commit_settled_boundary_plan(
+        &mut self,
+        meta: MagicCommandMeta,
+        source: &RulesSource,
+        plan: &crate::game::command::BoundaryPlan,
+        priority_holder: vizier_core::PlayerId,
+    ) -> Option<MagicOutcome> {
+        use crate::state::{
+            ObjectRole, PriorityState, RegionPlacement, ZoneChangeContext, ZoneChangeRequest,
+            ZoneKind,
+        };
+        let game = self.state.active_game_id();
+        let (excess, dead_creatures) = self.plan_settled_boundary_sba(plan)?;
+        let mut reference_engine = crate::state::verifying_memos().then(|| self.clone());
+        let history_source = RulesSource::Rule(crate::game::turn_history::RULES_HISTORY);
+        let sba_source = RulesSource::Rule(crate::game::state_based::STATE_BASED_RULE);
+        let empty_excess = crate::game::turn_history::Excess::new();
+        self.invalidate_changed_commit_hash();
+        let revision = self.state.revision;
+        let next_revision = vizier_core::StateRevision(revision.0.checked_add(1)?);
+        let mut journal = transaction(
+            &mut self.state,
+            MAXIMUM_EVENT_TRANSACTION_ENTRIES,
+            self.execution_mode,
+        );
+        let before_memo = journal.begin_settled();
+        let mut combined_change = crate::state::MemoChange::Cursor;
+        let mut events = search_history::take_event_buffer(self.execution_mode);
+        let mut cause = CauseRef::Command(meta.command_id);
+        let mut parent = None;
+        let queries = crate::game::query_environment::RulesEnvironment::new(
+            &self.pack,
+            &self.characteristic_rules,
+            self.cost_query_regions.as_deref(),
+        );
+        let mut stage_one = |journal: &mut crate::state::EventTransaction<'_>,
+                             event_source: &RulesSource,
+                             kind: MagicEventKind,
+                             completed_cast: Option<vizier_core::ObjectId>|
+         -> Result<(), crate::EngineFault> {
+            let is_damage = matches!(kind, MagicEventKind::DamageDealt(_));
+            let skip_history = matches!(
+                kind,
+                MagicEventKind::PriorityChanged { .. }
+                    | MagicEventKind::ObjectDesignationsChanged { .. }
+                    | MagicEventKind::ManaChanged { .. }
+                    | MagicEventKind::TurnUsageChanged { .. }
+                    | MagicEventKind::PermanentChanged { .. }
+                    | MagicEventKind::StackResolvingChanged { after: None, .. }
+            );
+            let damage_snapshot = snapshot_settled_damage_observations(
+                journal.state(),
+                &self.pack,
+                &self.characteristic_rules,
+                event_source,
+                &kind,
+            )?;
+            let event = boundary_event(
+                journal.state(),
+                event_source.clone(),
+                cause,
+                parent,
+                kind,
+            );
+            journal
+                .stage_settled(&event, &mut combined_change)
+                .map_err(event_apply)?;
+            cause = CauseRef::Event(event.sequence);
+            parent = Some(event.sequence);
+            let damage_obs = if is_damage {
+                stage_settled_damage_observations(
+                    journal,
+                    event_source,
+                    damage_snapshot,
+                    &mut cause,
+                    &mut parent,
+                    &mut combined_change,
+                )?
+            } else {
+                Vec::new()
+            };
+            let acquired_events = if self.pack.tracks_control_acquisition()
+                && *event_source != RulesSource::Rule(crate::game::puzzle::SETUP_RULE)
+                && let MagicEventKind::ZoneChanged(batch) = &event.kind
+            {
+                stage_settled_control_acquisition(
+                    journal,
+                    game,
+                    batch,
+                    &mut cause,
+                    &mut parent,
+                    &mut combined_change,
+                )?
+            } else {
+                Vec::new()
+            };
+            let history = if skip_history {
+                Vec::new()
+            } else {
+                let ex = if is_damage { &excess } else { &empty_excess };
+                crate::game::turn_history::record(
+                    journal.state(),
+                    &self.pack,
+                    &self.characteristic_rules,
+                    (&event.kind, ex),
+                    false,
+                )?
+            };
+            let cast_usage = if let (MagicEventKind::ZoneChanged(batch), Some(card)) =
+                (&event.kind, completed_cast)
+            {
+                crate::game::cast_origin::recorded_cast(journal.state(), queries, batch, card)?
+            } else {
+                None
+            };
+            events.push(event);
+            events.extend(damage_obs);
+            events.extend(acquired_events);
+            for history_kind in history {
+                let h = boundary_event(
+                    journal.state(),
+                    history_source.clone(),
+                    cause,
+                    parent,
+                    history_kind,
+                );
+                journal
+                    .stage_settled(&h, &mut combined_change)
+                    .map_err(event_apply)?;
+                cause = CauseRef::Event(h.sequence);
+                parent = Some(h.sequence);
+                events.push(h);
+            }
+            if let Some(usage_kind) = cast_usage {
+                let u = boundary_event(
+                    journal.state(),
+                    event_source.clone(),
+                    cause,
+                    parent,
+                    usage_kind,
+                );
+                journal
+                    .stage_settled(&u, &mut combined_change)
+                    .map_err(event_apply)?;
+                cause = CauseRef::Event(u.sequence);
+                parent = Some(u.sequence);
+                events.push(u);
+            }
+            Ok(())
+        };
+        for kind in plan.before.iter().chain(&plan.middle) {
+            if let Err(err) = stage_one(&mut journal, source, kind.clone(), None) {
+                return Some(faulted(err));
+            }
+        }
+        for requests in &plan.zone_change_batches {
+            if requests.is_empty() {
+                continue;
+            }
+            let completed_cast = requests
+                .iter()
+                .find(|r| r.completed_cast)
+                .map(|r| r.object);
+            let batch = match crate::state::record_zone_changes(
+                journal.state(),
+                &ZoneChangeContext {
+                    catalog: self.pack.catalog(),
+                    characteristic_rules: &self.characteristic_rules,
+                },
+                requests,
+            ) {
+                Ok(b) => b,
+                Err(_) => return Some(faulted(crate::EngineFault::ZoneChange)),
+            };
+            if let Err(err) = stage_one(
+                &mut journal,
+                source,
+                MagicEventKind::ZoneChanged(batch),
+                completed_cast,
+            ) {
+                return Some(faulted(err));
+            }
+        }
+        for kind in &plan.after {
+            if let Err(err) = stage_one(&mut journal, source, kind.clone(), None) {
+                return Some(faulted(err));
+            }
+        }
+        if !dead_creatures.is_empty() {
+            let mut requests = Vec::with_capacity(dead_creatures.len());
+            for dead in dead_creatures {
+                let owner = crate::game::query::owner(journal.state(), dead)?;
+                let graveyard =
+                    crate::game::query::location(journal.state(), ZoneKind::Graveyard, Some(owner));
+                requests.push(ZoneChangeRequest::move_to(
+                    dead,
+                    game,
+                    graveyard,
+                    RegionPlacement::Top,
+                    ObjectRole::ZoneCard,
+                ));
+            }
+            let batch = match crate::state::record_zone_changes(
+                journal.state(),
+                &ZoneChangeContext {
+                    catalog: self.pack.catalog(),
+                    characteristic_rules: &self.characteristic_rules,
+                },
+                &requests,
+            ) {
+                Ok(b) => b,
+                Err(_) => return Some(faulted(crate::EngineFault::ZoneChange)),
+            };
+            if let Err(err) = stage_one(
+                &mut journal,
+                &sba_source,
+                MagicEventKind::ZoneChanged(batch),
+                None,
+            ) {
+                return Some(faulted(err));
+            }
+            if journal
+                .state()
+                .active_flow_context()
+                .is_ok_and(|f| f.flow().combat.is_some())
+            {
+                let cm_source =
+                    RulesSource::Rule(crate::game::combat_membership::COMBAT_MEMBERSHIP_RULE);
+                let cm_mutations = match crate::game::combat_membership::mutations(
+                    journal.state(),
+                    &self.pack,
+                    &self.characteristic_rules,
+                    &[game],
+                ) {
+                    Ok(list) => list,
+                    Err(error) => return Some(faulted(error)),
+                };
+                for cm_kind in cm_mutations {
+                    if let Err(err) = stage_one(&mut journal, &cm_source, cm_kind, None) {
+                        return Some(faulted(err));
+                    }
+                }
+            }
+        }
+        let flow = crate::game::query::active_flow_id(journal.state());
+        let before_priority = journal
+            .state()
+            .active_flow_context()
+            .expect("active flow")
+            .flow()
+            .priority
+            .clone();
+        let after_priority = PriorityState::Window {
+            holder: priority_holder,
+            started_with: priority_holder,
+            passed: Vec::new(),
+            revision: next_revision,
+        };
+        if before_priority != after_priority {
+            let p_event = boundary_event(
+                journal.state(),
+                sba_source,
+                cause,
+                parent,
+                MagicEventKind::PriorityChanged {
+                    game,
+                    flow,
+                    before: before_priority,
+                    after: after_priority,
+                },
+            );
+            if let Err(error) = journal.stage_settled(&p_event, &mut combined_change) {
+                return Some(faulted(event_apply(error)));
+            }
+            events.push(p_event);
+        }
+        if let Err(error) = journal.commit_settled(before_memo, combined_change) {
+            return Some(faulted(event_apply(error)));
+        }
+        let outcome = self.accept_events(meta, revision, events);
+        if let Some(ref mut expected) = reference_engine {
+            let _ = expected.commit_replacement_plan_slow(
+                meta,
+                source.clone(),
+                plan.clone(),
+                Some(priority_holder),
+            );
+            if self.state.canonical_hash() != expected.state.canonical_hash() {
+                panic!(
+                    "settled boundary plan disagreed with full commit_replacement_plan:\n  next_event: {:?} vs {:?}\n  chain: {:?} vs {:?}\n  history_len: {} vs {}\n  settled_history: {:?}\n  expected_history: {:?}\n  before: {:?}\n  zone_batches: {}",
+                    self.state.next_event,
+                    expected.state.next_event,
+                    self.state.event_chain_hash,
+                    expected.state.event_chain_hash,
+                    self.active_game().rules_history.facts.len(),
+                    expected.active_game().rules_history.facts.len(),
+                    self.active_game().rules_history.facts,
+                    expected.active_game().rules_history.facts,
+                    plan.before.iter().map(std::mem::discriminant).collect::<Vec<_>>(),
+                    plan.zone_change_batches.len(),
+                );
+            }
+        }
+        Some(outcome)
     }
 
     /// Commits a pre-validated sequence of combat-declaration events directly
@@ -699,21 +1916,30 @@ impl MagicEngine {
         let mut parent = None;
         let empty_excess = crate::game::turn_history::Excess::new();
         for kind in mutations {
+            let skip_history = matches!(
+                kind,
+                MagicEventKind::PriorityChanged { .. }
+                    | MagicEventKind::ObjectDesignationsChanged { .. }
+            );
             let event = boundary_event(journal.state(), source.clone(), cause, parent, kind);
             if let Err(error) = journal.stage_settled(&event, &mut combined_change) {
                 return faulted(event_apply(error));
             }
             cause = CauseRef::Event(event.sequence);
             parent = Some(event.sequence);
-            let history = match crate::game::turn_history::record(
-                journal.state(),
-                &self.pack,
-                &self.characteristic_rules,
-                (&event.kind, &empty_excess),
-                false,
-            ) {
-                Ok(list) => list,
-                Err(error) => return faulted(error),
+            let history = if skip_history {
+                Vec::new()
+            } else {
+                match crate::game::turn_history::record(
+                    journal.state(),
+                    &self.pack,
+                    &self.characteristic_rules,
+                    (&event.kind, &empty_excess),
+                    false,
+                ) {
+                    Ok(list) => list,
+                    Err(error) => return faulted(error),
+                }
             };
             events.push(event);
             for history_kind in history {
@@ -814,7 +2040,7 @@ impl MagicEngine {
         let forbidden = battlefield_trigger_bits::STEP_OR_PHASE
             | battlefield_trigger_bits::STATE_TRIGGER
             | battlefield_trigger_bits::OTHER;
-        if !self.settled_single_game_with_triggers(forbidden, true)
+        if !self.settled_single_game_with_triggers(forbidden, true, false)
             || self.active_flow().turn.schedule.is_some()
             || self.has_expirable_object_designations()
             || self.has_live_non_battlefield_step_triggers()
@@ -1014,7 +2240,7 @@ impl MagicEngine {
         let forbidden = battlefield_trigger_bits::STEP_OR_PHASE
             | battlefield_trigger_bits::STATE_TRIGGER
             | battlefield_trigger_bits::OTHER;
-        if !self.settled_single_game_with_triggers(forbidden, false)
+        if !self.settled_single_game_with_triggers(forbidden, false, false)
             || self.active_flow().turn.schedule.is_some()
             || self.active_flow().turn.step != Some(StepKind::End)
             || self.has_expirable_object_designations()

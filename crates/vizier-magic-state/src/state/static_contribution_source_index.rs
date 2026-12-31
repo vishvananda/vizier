@@ -7,7 +7,8 @@ use vizier_core::ObjectId;
 #[path = "static_contribution_source_anthems.rs"]
 mod anthems;
 pub use anthems::{
-    Layer7Anthem, Layer7PtEffect, battlefield_trigger_bits, summarize_pure_layer7_pt_effects,
+    Layer7Anthem, Layer7PtEffect, battlefield_trigger_bits, is_nonnegative_pure_layer7_pt_effect,
+    summarize_pure_layer7_pt_effects,
 };
 #[path = "static_contribution_source_index_base.rs"]
 mod base;

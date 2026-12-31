@@ -56,6 +56,96 @@ pub struct Layer7PtEffect {
     pub until_end_of_turn: bool,
 }
 
+/// Whether one continuous effect is a pure unconditional Layer-7c P/T
+/// modification with non-negative toughness delta (`dt >= 0`, such as Giant
+/// Growth), so creating it cannot break static-free invariants or cause SBA.
+#[inline]
+#[must_use]
+pub fn is_nonnegative_pure_layer7_pt_effect(
+    state: &MagicState,
+    game: GameInstanceId,
+    effect: &super::super::EffectState,
+    rules: &CharacteristicRules,
+) -> bool {
+    let mut out = smallvec::SmallVec::<[Layer7PtEffect; 4]>::new();
+    collect_pure_layer7_pt_effect(state, game, effect, rules, &mut out)
+        && out.iter().all(|entry| entry.dt >= 0)
+}
+
+fn collect_pure_layer7_pt_effect(
+    state: &MagicState,
+    game: GameInstanceId,
+    effect: &super::super::EffectState,
+    rules: &CharacteristicRules,
+    out: &mut smallvec::SmallVec<[Layer7PtEffect; 4]>,
+) -> bool {
+    if effect.game != game {
+        return false;
+    }
+    if !matches!(
+        effect.duration,
+        super::super::Duration::Permanent
+            | super::super::Duration::UntilEndOfTurn(_)
+            | super::super::Duration::UntilEndOfCombat(_)
+    ) || !super::super::characteristics::duration_active(state, &effect.duration)
+    {
+        return false;
+    }
+    let EffectKind::Continuous(cont) = &effect.kind else {
+        return false;
+    };
+    if !cont.duration_conditions.is_empty() || cont.parts.is_empty() {
+        return false;
+    }
+    let AffectedSetPolicy::Locked(targets) = &cont.affected else {
+        return false;
+    };
+    if targets.is_empty() {
+        return false;
+    }
+    for part in &cont.parts {
+        if part.layer != ContinuousLayer::PowerToughness(PowerToughnessLayer::Modify) {
+            return false;
+        }
+        let Some(CharacteristicEffectOperation::AddPowerToughness {
+            target_capture,
+            power_capture,
+            toughness_capture,
+        }) = rules.effect_operation(part.operation)
+        else {
+            return false;
+        };
+        let start = usize::from(part.capture_range.start);
+        let end = usize::from(part.capture_range.end);
+        let Some(captures) = effect.captured.get(start..end) else {
+            return false;
+        };
+        let Some(TypedValue::Object(ObjectReference::Live(target))) =
+            captures.get(target_capture)
+        else {
+            return false;
+        };
+        if !targets.contains(&ObjectReference::Live(*target)) {
+            return false;
+        }
+        let Some(TypedValue::Integer(dp)) = captures.get(power_capture) else {
+            return false;
+        };
+        let Some(TypedValue::Integer(dt)) = captures.get(toughness_capture) else {
+            return false;
+        };
+        let until_end_of_turn =
+            !super::super::characteristics::lasts_past_this_turn(&effect.duration);
+        out.push(Layer7PtEffect {
+            target: *target,
+            dp: dp.get(),
+            dt: dt.get(),
+            until_end_of_turn,
+        });
+    }
+    true
+}
+
 /// Summarizes all active effects in `state` when every single effect is a pure
 /// unconditional Layer-7c `AddPowerToughness` continuous effect locked onto a
 /// live object. Returns `Some(empty)` when `state.effects().is_empty()`, and
@@ -73,67 +163,8 @@ pub fn summarize_pure_layer7_pt_effects(
     }
     let mut out = smallvec::SmallVec::with_capacity(state.effects().len());
     for (_, effect) in state.effects().iter() {
-        if effect.game != game {
+        if !collect_pure_layer7_pt_effect(state, game, effect, rules, &mut out) {
             return None;
-        }
-        if !matches!(
-            effect.duration,
-            super::super::Duration::Permanent
-                | super::super::Duration::UntilEndOfTurn(_)
-                | super::super::Duration::UntilEndOfCombat(_)
-        ) || !super::super::characteristics::duration_active(state, &effect.duration)
-        {
-            return None;
-        }
-        let EffectKind::Continuous(cont) = &effect.kind else {
-            return None;
-        };
-        if !cont.duration_conditions.is_empty() || cont.parts.is_empty() {
-            return None;
-        }
-        let AffectedSetPolicy::Locked(targets) = &cont.affected else {
-            return None;
-        };
-        if targets.is_empty() {
-            return None;
-        }
-        for part in &cont.parts {
-            if part.layer != ContinuousLayer::PowerToughness(PowerToughnessLayer::Modify) {
-                return None;
-            }
-            let Some(CharacteristicEffectOperation::AddPowerToughness {
-                target_capture,
-                power_capture,
-                toughness_capture,
-            }) = rules.effect_operation(part.operation)
-            else {
-                return None;
-            };
-            let start = usize::from(part.capture_range.start);
-            let end = usize::from(part.capture_range.end);
-            let captures = effect.captured.get(start..end)?;
-            let Some(TypedValue::Object(ObjectReference::Live(target))) =
-                captures.get(target_capture)
-            else {
-                return None;
-            };
-            if !targets.contains(&ObjectReference::Live(*target)) {
-                return None;
-            }
-            let Some(TypedValue::Integer(dp)) = captures.get(power_capture) else {
-                return None;
-            };
-            let Some(TypedValue::Integer(dt)) = captures.get(toughness_capture) else {
-                return None;
-            };
-            let until_end_of_turn =
-                !super::super::characteristics::lasts_past_this_turn(&effect.duration);
-            out.push(Layer7PtEffect {
-                target: *target,
-                dp: dp.get(),
-                dt: dt.get(),
-                until_end_of_turn,
-            });
         }
     }
     Some(out)

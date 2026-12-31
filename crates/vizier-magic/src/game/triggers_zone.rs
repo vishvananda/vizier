@@ -116,14 +116,118 @@ fn watching_effects(
     (delayed, scanned)
 }
 
-/// Whether the batch casts a spell that a card in a graveyard can observe.
+/// Whether the batch casts a spell that a card in a graveyard or exile can observe.
 fn graveyard_casts_possible(query: RulesQuery<'_>, batch: &ZoneChangeBatch) -> bool {
-    (!query.pack.graveyard_cast_triggers.is_empty() || !query.pack.exile_triggers.is_empty())
-        && batch
-            .transitions
-            .iter()
-            .flat_map(|transition| &transition.successors)
-            .any(|successor| matches!(successor.object.role, crate::state::ObjectRole::Spell(_)))
+    if query.pack.graveyard_cast_triggers.is_empty() && query.pack.exile_triggers.is_empty() {
+        return false;
+    }
+    if !batch
+        .transitions
+        .iter()
+        .flat_map(|transition| &transition.successors)
+        .any(|successor| matches!(successor.object.role, crate::state::ObjectRole::Spell(_)))
+    {
+        return false;
+    }
+    if !query.pack.exile_triggers.is_empty()
+        && query
+            .optional_location(crate::state::ZoneKind::Exile, None)
+            .is_some_and(|exile| !query.objects_in(exile).is_empty())
+    {
+        return true;
+    }
+    if !query.pack.graveyard_cast_triggers.is_empty() {
+        for &player in &query.active_game().player_ring {
+            let Some(graveyard) =
+                query.optional_location(crate::state::ZoneKind::Graveyard, Some(player))
+            else {
+                continue;
+            };
+            for &object in query.objects_in(graveyard) {
+                let may_trigger = query
+                    .object(object)
+                    .and_then(|st| st.representation.card_like()?.card_definition())
+                    .is_none_or(|def| query.pack.card_has_non_battlefield_trigger(def));
+                if may_trigger {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
+fn zone_kind_to_ability_zone(kind: crate::state::ZoneKind) -> Option<AbilityZone> {
+    use crate::state::ZoneKind;
+    match kind {
+        ZoneKind::Battlefield => Some(AbilityZone::Battlefield),
+        ZoneKind::Graveyard => Some(AbilityZone::Graveyard),
+        ZoneKind::Hand => Some(AbilityZone::Hand),
+        ZoneKind::Library => Some(AbilityZone::Library),
+        ZoneKind::Stack => Some(AbilityZone::Stack),
+        ZoneKind::Exile => Some(AbilityZone::Exile),
+        ZoneKind::Command => Some(AbilityZone::Command),
+        ZoneKind::Ante => None,
+    }
+}
+
+fn ability_zone_matches(expected: Option<AbilityZone>, actual: Option<AbilityZone>) -> bool {
+    match expected {
+        None | Some(AbilityZone::Any) => true,
+        Some(zone) => actual == Some(zone),
+    }
+}
+
+/// Fast pre-filter proving none of `sources` can observe any transition in
+/// `batch` based purely on `(from_zone, to_zone)`.
+fn batch_can_match_sources(
+    query: RulesQuery<'_>,
+    batch: &ZoneChangeBatch,
+    sources: &[observation::TriggerSource],
+) -> bool {
+    use vizier_content_magic::TriggerEventKind;
+    let catalog = query.pack.catalog();
+    let regions = &query.active_game().regions;
+    for source in sources {
+        for &ability_id in &source.abilities {
+            let Some(ability) = catalog.ability(ability_id) else {
+                return true;
+            };
+            let Some(trigger) = ability.trigger.as_ref() else {
+                continue;
+            };
+            for event in
+                std::iter::once(trigger.event).chain(trigger.additional_events.iter().copied())
+            {
+                if event != TriggerEventKind::ZoneChange {
+                    return true;
+                }
+                for transition in &batch.transitions {
+                    let from = regions
+                        .get(transition.from.location.region)
+                        .and_then(|r| zone_kind_to_ability_zone(r.kind));
+                    if !ability_zone_matches(trigger.from_zone, from) {
+                        continue;
+                    }
+                    if transition.successors.is_empty() {
+                        if trigger.to_zone.is_none() || trigger.to_zone == Some(AbilityZone::Any) {
+                            return true;
+                        }
+                    } else {
+                        for successor in &transition.successors {
+                            let to = regions
+                                .get(successor.to.location.region)
+                                .and_then(|r| zone_kind_to_ability_zone(r.kind));
+                            if ability_zone_matches(trigger.to_zone, to) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    false
 }
 
 /// What a zone change did, as a rule about triggers reads it.
@@ -228,14 +332,33 @@ pub(super) fn collect_in_flow(
     crate::state::profile::record_delayed_trigger_scan(scanned, delayed.len());
     #[cfg(not(any(test, feature = "runtime-profiling")))]
     let _ = scanned;
-    if sources.is_empty()
+    let no_match = (sources.is_empty() || !batch_can_match_sources(query, batch, &sources))
         && delayed.is_empty()
         && departure_limits.is_empty()
         && !graveyard_casts_possible(query, batch)
         && (!(query.has_effects() || query.pack.links_spell_triggers())
             || !crate::game::spell_change::awaits_cast(query, batch))
-        && !mana_spent::awaits(batch)
-    {
+        && !mana_spent::awaits(batch);
+    if no_match {
+        if crate::state::verifying_memos() && !sources.is_empty() {
+            let mut ref_out = Vec::new();
+            let mut ref_rem = Vec::new();
+            let obs = observations()?;
+            collect_in_flow_matched(
+                query,
+                &sources,
+                &mut delayed,
+                obs,
+                caused_by,
+                &mut ref_out,
+                &mut ref_rem,
+                departure_limits,
+            )?;
+            assert!(
+                ref_out.is_empty() && ref_rem.is_empty(),
+                "zone trigger pre-filter missed observed triggers"
+            );
+        }
         return Ok(());
     }
     let observations = observations()?;

@@ -82,6 +82,22 @@ impl MagicEngine {
         plan: BoundaryPlan,
         priority_holder: Option<PlayerId>,
     ) -> MagicOutcome {
+        if let Some(holder) = priority_holder
+            && let Some(outcome) =
+                self.try_commit_settled_boundary_plan(meta, &source, &plan, holder)
+        {
+            return outcome;
+        }
+        self.commit_replacement_plan_slow(meta, source, plan, priority_holder)
+    }
+
+    pub(in crate::game) fn commit_replacement_plan_slow(
+        &mut self,
+        meta: MagicCommandMeta,
+        source: RulesSource,
+        plan: BoundaryPlan,
+        priority_holder: Option<PlayerId>,
+    ) -> MagicOutcome {
         let plan = if !plan.mana_activations.is_empty()
             && self.pack.has_mana_damage()
             && crate::game::mana_damage::has_damage(self, &plan)

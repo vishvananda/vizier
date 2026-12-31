@@ -1059,16 +1059,24 @@ impl MagicEngine {
         let Some(before_combat) = self.active_flow().combat.clone() else {
             return faulted(EngineFault::CombatMissing);
         };
-        let participants = combat_participants(&before_combat);
-        let mut first_step_non_strikers = participants
-            .iter()
-            .copied()
-            .filter(|object| !self.has_first_or_double_strike(*object))
-            .collect::<Vec<_>>();
-        let first_step_occurred = first_step_non_strikers.len() != participants.len();
-        if !first_step_occurred {
-            first_step_non_strikers.clear();
-        }
+        let (first_step_occurred, first_step_non_strikers) =
+            if !crate::state::verifying_memos()
+                && self.rules_query().has_vanilla_combat_battlefield()
+            {
+                (false, Vec::new())
+            } else {
+                let participants = combat_participants(&before_combat);
+                let mut non_strikers = participants
+                    .iter()
+                    .copied()
+                    .filter(|object| !self.has_first_or_double_strike(*object))
+                    .collect::<Vec<_>>();
+                let occurred = non_strikers.len() != participants.len();
+                if !occurred {
+                    non_strikers.clear();
+                }
+                (occurred, non_strikers)
+            };
         let (step, kind) = if first_step_occurred {
             (
                 StepKind::FirstStrikeCombatDamage,
@@ -1169,30 +1177,35 @@ impl MagicEngine {
                 .assignments = assignments;
             damage
         };
+        let settled_damage = self.settled_isolated_combat_damage_ready();
         if !damage_assignments.is_empty() {
             let damage = DamageEvent {
                 results: Vec::new(),
                 assignments: damage_assignments,
                 prevention: Vec::new(),
             };
-            match calculation.damage_after_prevention(damage) {
-                Ok(super::prevention::DamageResolution::Complete {
-                    damage,
-                    mutations: mut prevention,
-                }) => {
-                    mutations.append(&mut prevention);
-                    if let Some(damage) = damage {
-                        mutations.push(MagicEventKind::DamageDealt(damage));
+            if settled_damage {
+                mutations.push(MagicEventKind::DamageDealt(damage));
+            } else {
+                match calculation.damage_after_prevention(damage) {
+                    Ok(super::prevention::DamageResolution::Complete {
+                        damage,
+                        mutations: mut prevention,
+                    }) => {
+                        mutations.append(&mut prevention);
+                        if let Some(damage) = damage {
+                            mutations.push(MagicEventKind::DamageDealt(damage));
+                        }
                     }
+                    Ok(super::prevention::DamageResolution::Choice(choice)) => {
+                        return self.suspend_damage_order(
+                            meta,
+                            super::in_flight::InFlightSubject::CombatDamage,
+                            &choice,
+                        );
+                    }
+                    Err(error) => return faulted(error),
                 }
-                Ok(super::prevention::DamageResolution::Choice(choice)) => {
-                    return self.suspend_damage_order(
-                        meta,
-                        super::in_flight::InFlightSubject::CombatDamage,
-                        &choice,
-                    );
-                }
-                Err(error) => return faulted(error),
             }
         }
         if matches!(
@@ -1207,12 +1220,31 @@ impl MagicEngine {
             before: Some(Box::new(before_combat)),
             after: Some(Box::new(after_combat)),
         });
-        if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {
+        if !settled_damage
+            && let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations)
+        {
             return faulted(error);
         }
         if needs_assignment {
+            if settled_damage {
+                return self.commit_settled_combat_events(
+                    meta,
+                    &RulesSource::Rule(rule),
+                    mutations,
+                );
+            }
             self.commit(meta, RulesSource::Rule(rule), mutations)
         } else {
+            if settled_damage
+                && let Some(outcome) = self.try_commit_settled_combat_damage(
+                    meta,
+                    RulesSource::Rule(rule),
+                    &mutations,
+                    self.priority_starter(),
+                )
+            {
+                return outcome;
+            }
             self.commit_with_state_based(
                 meta,
                 RulesSource::Rule(rule),
@@ -1287,6 +1319,7 @@ impl MagicEngine {
         } else {
             true
         };
+        let settled_damage = self.settled_isolated_combat_damage_ready();
         if needs_assignment {
             mutations.push(MagicEventKind::CombatChanged {
                 game: self.state.active_game_id(),
@@ -1294,6 +1327,13 @@ impl MagicEngine {
                 before: Some(Box::new(before)),
                 after: Some(Box::new(after)),
             });
+            if settled_damage {
+                return self.commit_settled_combat_events(
+                    meta,
+                    &RulesSource::Rule(RuleTag(35)),
+                    mutations,
+                );
+            }
             return self.commit(meta, RulesSource::Rule(RuleTag(35)), mutations);
         }
         let (damage_assignments, assignments) = match calculation.combat_assignments(&after) {
@@ -1311,24 +1351,28 @@ impl MagicEngine {
                 assignments: damage_assignments,
                 prevention: Vec::new(),
             };
-            match calculation.damage_after_prevention(damage) {
-                Ok(super::prevention::DamageResolution::Complete {
-                    damage,
-                    mutations: mut prevention,
-                }) => {
-                    mutations.append(&mut prevention);
-                    if let Some(damage) = damage {
-                        mutations.push(MagicEventKind::DamageDealt(damage));
+            if settled_damage {
+                mutations.push(MagicEventKind::DamageDealt(damage));
+            } else {
+                match calculation.damage_after_prevention(damage) {
+                    Ok(super::prevention::DamageResolution::Complete {
+                        damage,
+                        mutations: mut prevention,
+                    }) => {
+                        mutations.append(&mut prevention);
+                        if let Some(damage) = damage {
+                            mutations.push(MagicEventKind::DamageDealt(damage));
+                        }
                     }
+                    Ok(super::prevention::DamageResolution::Choice(choice)) => {
+                        return self.suspend_damage_order(
+                            meta,
+                            super::in_flight::InFlightSubject::CombatDamageAssignment,
+                            &choice,
+                        );
+                    }
+                    Err(error) => return faulted(error),
                 }
-                Ok(super::prevention::DamageResolution::Choice(choice)) => {
-                    return self.suspend_damage_order(
-                        meta,
-                        super::in_flight::InFlightSubject::CombatDamageAssignment,
-                        &choice,
-                    );
-                }
-                Err(error) => return faulted(error),
             }
         }
         mutations.push(MagicEventKind::CombatChanged {
@@ -1342,6 +1386,16 @@ impl MagicEngine {
             Some(super::in_flight::InFlightStage::DamageOrder { .. })
         ) {
             self.in_flight = None;
+        }
+        if settled_damage
+            && let Some(outcome) = self.try_commit_settled_combat_damage(
+                meta,
+                RulesSource::Rule(RuleTag(35)),
+                &mutations,
+                self.priority_starter(),
+            )
+        {
+            return outcome;
         }
         self.commit_with_state_based(
             meta,

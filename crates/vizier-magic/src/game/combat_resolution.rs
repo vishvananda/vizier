@@ -14,6 +14,69 @@ impl MagicEngine {
         &self,
         object: ObjectId,
     ) -> Result<CheckedI64, EngineFault> {
+        if self.rules_query().has_vanilla_combat_battlefield()
+            && let Some(direct) = self.direct_vanilla_combat_power(object)
+        {
+            let value = nonnegative(CheckedI64::new(direct));
+            if !crate::state::verifying_memos() {
+                return Ok(value);
+            }
+            let full = self.combat_damage_assignment_amount_slow(object)?;
+            assert_eq!(
+                value, full,
+                "direct vanilla combat power disagreed with full derivation"
+            );
+            return Ok(value);
+        }
+        self.combat_damage_assignment_amount_slow(object)
+    }
+
+    fn direct_vanilla_combat_power(&self, object: ObjectId) -> Option<i64> {
+        let state = self.state.objects().get(object)?;
+        let ObjectRole::Permanent(perm) = &state.role else {
+            return None;
+        };
+        let card = state.representation.card_like()?;
+        if card.copy.is_some() || card.face.face_down.is_some() {
+            return None;
+        }
+        let face = self.pack.catalog().face(card.face.face)?;
+        let Some(vizier_content_magic::NumberExpr::Constant(mut power)) = face.power else {
+            return None;
+        };
+        let game = self.state.active_game_id();
+        let pt_effects = crate::state::summarize_pure_layer7_pt_effects(
+            &self.state,
+            game,
+            &self.characteristic_rules,
+        )?;
+        let delta = self.state.with_layer7_anthems(
+            game,
+            self.pack.catalog(),
+            &self.characteristic_rules,
+            |anthems| {
+                let mut sum = 0_i64;
+                for anthem in anthems {
+                    if anthem.matches(object, perm.base_controller, &face.type_line, face.colors) {
+                        sum = sum.checked_add(anthem.dp)?;
+                    }
+                }
+                Some(sum)
+            },
+        )??;
+        power = power.checked_add(delta)?;
+        for eff in &pt_effects {
+            if eff.target == object {
+                power = power.checked_add(eff.dp)?;
+            }
+        }
+        Some(power)
+    }
+
+    fn combat_damage_assignment_amount_slow(
+        &self,
+        object: ObjectId,
+    ) -> Result<CheckedI64, EngineFault> {
         if self.assigns_no_combat_damage(object) {
             return Ok(CheckedI64::ZERO);
         }
@@ -653,7 +716,7 @@ impl MagicEngine {
     }
 
     pub(in crate::game) fn object_has_keyword(&self, object: ObjectId, keyword: &str) -> bool {
-        if self.rules_query().has_observer_free_battlefield()
+        if self.rules_query().has_vanilla_combat_battlefield()
             && self
                 .state
                 .objects()
@@ -673,7 +736,7 @@ impl MagicEngine {
                     });
                 assert!(
                     !full,
-                    "observer-free permanent unexpectedly had keyword {keyword}"
+                    "vanilla-combat permanent unexpectedly had keyword {keyword}"
                 );
             }
             return false;
@@ -774,6 +837,15 @@ impl MagicEngine {
         blockers: &[ObjectId],
         power: CheckedI64,
     ) -> Result<(), EngineFault> {
+        if let [only] = blockers {
+            record_combat_division(
+                assignments,
+                attacker,
+                CombatDamageRecipient::Object(ObjectReference::Live(*only)),
+                power,
+            );
+            return Ok(());
+        }
         let (division, _) =
             vizier_engine::combat::ordered_damage(blockers, power.get(), true, |blocker| {
                 self.lethal_damage_from(attacker, blocker)

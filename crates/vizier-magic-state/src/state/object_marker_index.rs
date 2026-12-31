@@ -167,14 +167,19 @@ impl MagicState {
         &self,
         game: GameInstanceId,
         prepared_copy: RuleTag,
+        rules: &super::CharacteristicRules,
     ) -> bool {
         self.with_object_markers(game, |index| {
             index.tokens.is_empty()
                 && !index.by_method.contains_key(&prepared_copy)
                 && index.designations.iter().all(|id| {
-                    self.objects()
-                        .get(*id)
-                        .is_some_and(|object| matches!(object.role, ObjectRole::Permanent(_)))
+                    self.objects().get(*id).is_some_and(|object| {
+                        matches!(object.role, ObjectRole::Permanent(_))
+                            || object
+                                .designations
+                                .iter()
+                                .all(|d| rules.history_only(d.kind))
+                    })
                 })
         }) == Some(true)
     }

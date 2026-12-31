@@ -995,6 +995,33 @@ impl MagicEngine {
         mutations: Vec<MagicEventKind>,
         priority_holder: PlayerId,
     ) -> MagicOutcome {
+        if self.execution_mode != crate::ExecutionMode::Checked
+            && self.work_budget != 0
+            && self.in_flight.is_none()
+            && self.boundary_work.is_none()
+            && self.state.instances.len() == 1
+        {
+            let plan = BoundaryPlan {
+                before: mutations,
+                ..BoundaryPlan::default()
+            };
+            if let Some(outcome) =
+                self.try_commit_settled_boundary_plan(meta, &source, &plan, priority_holder)
+            {
+                return outcome;
+            }
+            return self.commit_with_state_based_slow(meta, source, plan.before, priority_holder);
+        }
+        self.commit_with_state_based_slow(meta, source, mutations, priority_holder)
+    }
+
+    pub(in crate::game) fn commit_with_state_based_slow(
+        &mut self,
+        meta: MagicCommandMeta,
+        source: RulesSource,
+        mutations: Vec<MagicEventKind>,
+        priority_holder: PlayerId,
+    ) -> MagicOutcome {
         let _span = crate::state::profile::span("commit_with_state_based");
         let lifelink = match self.lifelink_plan(&mutations) {
             Ok(LifelinkPlan::Draws(plan)) => {

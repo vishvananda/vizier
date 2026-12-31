@@ -101,20 +101,42 @@ pub(crate) fn mutations(
                         .map(|value| (value.blocker, value.controller)),
                 )
                 .collect::<BTreeSet<_>>();
+            let static_free = !crate::state::verifying_memos()
+                && state.has_static_free_battlefield(*game, pack.catalog(), rules);
+            let creature_type = pack.creature_type();
             let mut removed = Vec::new();
             for (object, controller) in &candidates {
-                let available = matches!(state.objects().get(*object).map(|object| &object.role),
-                    Some(ObjectRole::Permanent(permanent)) if !permanent.phased_out);
-                if !available {
+                let Some(obj_state) = state.objects().get(*object) else {
                     removed.push(*object);
+                    continue;
+                };
+                let ObjectRole::Permanent(permanent) = &obj_state.role else {
+                    removed.push(*object);
+                    continue;
+                };
+                if permanent.phased_out {
+                    removed.push(*object);
+                    continue;
+                }
+                if static_free
+                    && let Some(card) = obj_state.representation.card_like()
+                    && card.copy.is_none()
+                    && card.face.face_down.is_none()
+                    && let Some(face) = pack.catalog().face(card.face.face)
+                {
+                    if permanent.base_controller != *controller
+                        || !creature_type
+                            .is_some_and(|creature| face.type_line.card_types.contains(&creature))
+                    {
+                        removed.push(*object);
+                    }
                     continue;
                 }
                 let current =
                     crate::state::derive_characteristics(state, pack.catalog(), rules, *object)
                         .map_err(|_| EngineFault::Characteristics)?;
                 if current.controller != Some(*controller)
-                    || !pack
-                        .creature_type()
+                    || !creature_type
                         .is_some_and(|creature| current.type_line.card_types.contains(&creature))
                 {
                     removed.push(*object);

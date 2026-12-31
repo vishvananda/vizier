@@ -42,6 +42,7 @@ impl MagicEngine {
         {
             return None;
         }
+        let _span = crate::state::profile::span("submit_once");
         let subject = InFlightSubject::Cast(object);
         let info = self.plain_hand_spell_info(Some(meta.player), object)?;
         if !info.has_fixed_mana_cost
@@ -78,49 +79,68 @@ impl MagicEngine {
         }
         let mut choices = StackChoices::default();
         if let Some(target_ref) = target {
-            let raw_target = match target_ref {
-                TargetRef::Player(player) => crate::Target::Player(player),
-                TargetRef::Object(obj) => crate::Target::Object(obj),
-                TargetRef::Team(_) => return None,
+            let fast_group = info
+                .spell_ability
+                .and_then(|id| self.pack.catalog().ability(id))
+                .filter(|_| self.target_division_total(subject, &empty).is_none())
+                .and_then(|ability| {
+                    self.rules_query().try_fast_single_target_legal(
+                        ability,
+                        meta.player,
+                        &crate::state::ObjectReference::Live(object),
+                        &target_ref,
+                    )
+                });
+            let group_id = match fast_group {
+                Some(Ok(id)) => {
+                    if crate::state::verifying_memos() {
+                        let raw_target = match target_ref {
+                            TargetRef::Player(player) => crate::Target::Player(player),
+                            TargetRef::Object(obj) => crate::Target::Object(obj),
+                            TargetRef::Team(_) => return None,
+                        };
+                        let groups =
+                            self.legal_target_groups_for_subject_with_choices(subject, &empty);
+                        assert!(
+                            matches!(groups.as_slice(), [g] if g.id == id && g.legal_targets.contains(&raw_target)),
+                            "fast single target legality disagreed with full scan"
+                        );
+                    }
+                    id
+                }
+                Some(Err(())) => return None,
+                None => {
+                    let raw_target = match target_ref {
+                        TargetRef::Player(player) => crate::Target::Player(player),
+                        TargetRef::Object(obj) => crate::Target::Object(obj),
+                        TargetRef::Team(_) => return None,
+                    };
+                    let groups =
+                        self.legal_target_groups_for_subject_with_choices(subject, &empty);
+                    let [group] = groups.as_slice() else {
+                        return None;
+                    };
+                    if group.minimum != 1
+                        || group.maximum != 1
+                        || group.ordered
+                        || group.allow_repeated
+                        || !group.candidate_partitions.is_empty()
+                        || !group.relations.is_empty()
+                        || self.target_division_total(subject, &empty).is_some()
+                        || !group.legal_targets.contains(&raw_target)
+                    {
+                        return None;
+                    }
+                    group.id
+                }
             };
-            let groups = self.legal_target_groups_for_subject_with_choices(subject, &empty);
-            let [group] = groups.as_slice() else {
-                return None;
-            };
-            if group.minimum != 1
-                || group.maximum != 1
-                || group.ordered
-                || group.allow_repeated
-                || !group.candidate_partitions.is_empty()
-                || !group.relations.is_empty()
-                || self.target_division_total(subject, &empty).is_some()
-                || !group.legal_targets.contains(&raw_target)
-            {
-                return None;
-            }
             choices.target_groups.push(TargetGroup {
-                occurrence: TargetOccurrenceId(u64::from(group.id)),
-                restriction: TargetSpecId(group.id),
+                occurrence: TargetOccurrenceId(u64::from(group_id)),
+                restriction: TargetSpecId(group_id),
                 targets: vec![target_ref],
             });
-            if self.flagbearer_target_selection_is_legal(
-                subject,
-                meta.player,
-                meta.player,
-                std::slice::from_ref(group),
-                &choices,
-            ) != Ok(true)
-            {
-                return None;
-            }
-        } else if !self
-            .legal_target_groups_for_subject_with_choices(subject, &empty)
-            .is_empty()
-        {
-            return None;
         }
         let _fences = UnhashedFences::enter();
-        let _span = crate::state::profile::span("submit_once");
         Some(self.finish_cast_with_payment(
             meta,
             subject,
@@ -158,6 +178,7 @@ impl MagicEngine {
         {
             return None;
         }
+        let _span = crate::state::profile::span("submit_once");
         let ability = self
             .effective_activated_ability_definition(activation.source, activation.ability_ordinal)?
             .clone();
@@ -192,43 +213,67 @@ impl MagicEngine {
             return None;
         }
         let mut choices = StackChoices::default();
-        let groups = self.legal_target_groups_for_subject(subject);
+        let static_free = self.rules_query().has_static_free_battlefield();
         if let Some(target_ref) = target {
-            let raw_target = match target_ref {
-                TargetRef::Player(player) => crate::Target::Player(player),
-                TargetRef::Object(obj) => crate::Target::Object(obj),
-                TargetRef::Team(_) => return None,
-            };
-            let [group] = groups.as_slice() else {
-                return None;
-            };
-            if group.minimum != 1
-                || group.maximum != 1
-                || group.ordered
-                || group.allow_repeated
-                || !group.candidate_partitions.is_empty()
-                || !group.relations.is_empty()
-                || self.target_division_total(subject, &empty).is_some()
-                || !group.legal_targets.contains(&raw_target)
-            {
-                return None;
+            let fast_group = (static_free && self.target_division_total(subject, &empty).is_none())
+                .then(|| {
+                    self.rules_query().try_fast_single_target_legal(
+                        &ability,
+                        meta.player,
+                        &crate::state::ObjectReference::Live(activation.source),
+                        &target_ref,
+                    )
+                })
+                .flatten();
+            match fast_group {
+                Some(Ok(group_id)) => {
+                    choices.target_groups.push(TargetGroup {
+                        occurrence: TargetOccurrenceId(u64::from(group_id)),
+                        restriction: TargetSpecId(group_id),
+                        targets: vec![target_ref],
+                    });
+                }
+                Some(Err(())) => return None,
+                None => {
+                    let groups = self.legal_target_groups_for_subject(subject);
+                    let raw_target = match target_ref {
+                        TargetRef::Player(player) => crate::Target::Player(player),
+                        TargetRef::Object(obj) => crate::Target::Object(obj),
+                        TargetRef::Team(_) => return None,
+                    };
+                    let [group] = groups.as_slice() else {
+                        return None;
+                    };
+                    if group.minimum != 1
+                        || group.maximum != 1
+                        || group.ordered
+                        || group.allow_repeated
+                        || !group.candidate_partitions.is_empty()
+                        || !group.relations.is_empty()
+                        || self.target_division_total(subject, &empty).is_some()
+                        || !group.legal_targets.contains(&raw_target)
+                    {
+                        return None;
+                    }
+                    choices.target_groups.push(TargetGroup {
+                        occurrence: TargetOccurrenceId(u64::from(group.id)),
+                        restriction: TargetSpecId(group.id),
+                        targets: vec![target_ref],
+                    });
+                    if !static_free
+                        && self.flagbearer_target_selection_is_legal(
+                            subject,
+                            meta.player,
+                            meta.player,
+                            std::slice::from_ref(group),
+                            &choices,
+                        ) != Ok(true)
+                    {
+                        return None;
+                    }
+                }
             }
-            choices.target_groups.push(TargetGroup {
-                occurrence: TargetOccurrenceId(u64::from(group.id)),
-                restriction: TargetSpecId(group.id),
-                targets: vec![target_ref],
-            });
-            if self.flagbearer_target_selection_is_legal(
-                subject,
-                meta.player,
-                meta.player,
-                std::slice::from_ref(group),
-                &choices,
-            ) != Ok(true)
-            {
-                return None;
-            }
-        } else if !groups.is_empty() {
+        } else if !ability.targets.is_empty() && !self.legal_target_groups_for_subject(subject).is_empty() {
             return None;
         }
         if self
@@ -241,7 +286,6 @@ impl MagicEngine {
             return Some(rejected(CommandRejection::CannotPay));
         }
         let _fences = UnhashedFences::enter();
-        let _span = crate::state::profile::span("submit_once");
         Some(self.finish_activation_with_sources(meta, activation, &choices, sources, None, false))
     }
 }
