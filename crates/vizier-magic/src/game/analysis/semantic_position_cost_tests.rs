@@ -209,7 +209,7 @@ fn reconstruct(position: &SemanticPosition) -> SemanticPosition {
     let engine = setup.engine();
     let location = engine.location(ZoneKind::Hand, Some(PlayerId(1)));
     let object = engine.objects_in(location)[0];
-    let role = ObjectRole::Spell(Box::new(SpellState {
+    let role = ObjectRole::Spell(vizier_core::Shared::new(SpellState {
         controller: PlayerId(1),
         cast_from: location,
         cast_via: CastMethod::Normal,

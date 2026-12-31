@@ -495,7 +495,8 @@ fn semantic_reference_graph_preserves_groups_and_scopes_an_ordered_selection() {
     // selection's visibility from its objects being visible, which does not
     // follow.
     let controller = ability.controller;
-    ability.choices.ordered_objects.push(ability.source.clone());
+    let source = ability.source.clone();
+    ability.choices.ordered_objects.push(source);
     let graph = engine.semantic_reference_graph(controller).unwrap();
     assert_eq!(
         graph.stack[0].references.ordered,
@@ -595,7 +596,7 @@ fn semantic_reference_graph_distinguishes_snapshot_from_source_departure() {
         panic!("ability")
     };
     ability.source = crate::state::ObjectReference::LastKnown(id);
-    let constructed = crate::game::stack_object::ability(&engine.state, stack, *ability);
+    let constructed = crate::game::stack_object::ability(&engine.state, stack, ability.into_inner());
     *engine.state.objects_mut().get_mut(stack).unwrap() = constructed;
     vizier_core::ValidateDomain::validate(&engine.state).unwrap();
     let graph = engine.semantic_reference_graph(PlayerId(1)).unwrap();

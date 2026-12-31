@@ -145,24 +145,98 @@ impl<T: Clone> Payloads<T> {
     #[inline]
     pub(super) fn swap_remove(&mut self, index: usize) -> T {
         assert!(index < self.len, "payload index in bounds");
+        let last = self.pop_last();
+        if index == self.len {
+            last
+        } else {
+            std::mem::replace(self.get_mut(index).expect("occupied payload"), last)
+        }
+    }
+
+    /// Removes the element at `index` by moving the last element into its
+    /// slot, discarding the removed value without cloning it when its chunk
+    /// is shared.
+    #[inline]
+    pub(super) fn swap_remove_discard(&mut self, index: usize) {
+        assert!(index < self.len, "payload index in bounds");
+        if index + 1 == self.len {
+            self.pop_last_discard();
+            return;
+        }
+        let last = self.pop_last();
+        let chunks = Arc::make_mut(self.chunks.as_mut().expect("occupied payloads"));
+        let chunk_arc = &mut chunks[index / CHUNK_SIZE];
+        let offset = index % CHUNK_SIZE;
+        if let Some(chunk) = Arc::get_mut(chunk_arc) {
+            chunk.slots[offset] = Some(last);
+        } else {
+            let len = chunk_arc.len;
+            let mut last = Some(last);
+            let slots = std::array::from_fn(|slot_idx| {
+                if slot_idx == offset {
+                    last.take()
+                } else if slot_idx < usize::from(len) {
+                    chunk_arc.slots[slot_idx].clone()
+                } else {
+                    None
+                }
+            });
+            *chunk_arc = Arc::new(PayloadChunk { slots, len });
+        }
+    }
+
+    #[inline]
+    fn pop_last(&mut self) -> T {
         let last = {
             let chunks = Arc::make_mut(self.chunks.as_mut().expect("occupied payloads"));
-            let last = Arc::make_mut(chunks.last_mut().expect("occupied payloads"))
-                .pop()
-                .expect("occupied final chunk");
+            let last_len = chunks.last().expect("occupied payloads").len;
+            let last = if last_len == 1 {
+                let popped = chunks.pop().expect("occupied final chunk");
+                match Arc::try_unwrap(popped) {
+                    Ok(mut chunk) => chunk.slots[0].take().expect("singleton chunk slot"),
+                    Err(shared) => shared.slots[0].as_ref().expect("singleton chunk slot").clone(),
+                }
+            } else {
+                Arc::make_mut(chunks.last_mut().expect("occupied payloads"))
+                    .pop()
+                    .expect("occupied final chunk")
+            };
             self.len -= 1;
-            if self.len.is_multiple_of(CHUNK_SIZE) {
-                chunks.pop();
-            }
             last
         };
         if self.len == 0 {
             self.chunks = None;
         }
-        if index == self.len {
-            last
-        } else {
-            std::mem::replace(self.get_mut(index).expect("occupied payload"), last)
+        last
+    }
+
+    #[inline]
+    fn pop_last_discard(&mut self) {
+        {
+            let chunks = Arc::make_mut(self.chunks.as_mut().expect("occupied payloads"));
+            let last_chunk = chunks.last_mut().expect("occupied payloads");
+            if last_chunk.len == 1 {
+                chunks.pop();
+            } else if let Some(chunk) = Arc::get_mut(last_chunk) {
+                let _ = chunk.pop();
+            } else {
+                let new_len = last_chunk.len - 1;
+                let slots = std::array::from_fn(|slot_idx| {
+                    if slot_idx < usize::from(new_len) {
+                        last_chunk.slots[slot_idx].clone()
+                    } else {
+                        None
+                    }
+                });
+                *last_chunk = Arc::new(PayloadChunk {
+                    slots,
+                    len: new_len,
+                });
+            }
+            self.len -= 1;
+        }
+        if self.len == 0 {
+            self.chunks = None;
         }
     }
 }

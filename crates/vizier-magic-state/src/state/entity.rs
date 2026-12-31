@@ -4,7 +4,7 @@ use std::sync::Arc;
 use vizier_content_magic::{
     AbilityDefId, CardDefId, ColorSet, FaceDefId, KeywordAbilityId, ProgramId, TokenDefId, TypeLine,
 };
-use vizier_core::{EventSeq, Hash256, ObjectId, PlayerId};
+use vizier_core::{EventSeq, Hash256, ObjectId, PlayerId, Shared};
 
 use super::{
     AbilityInstanceId, ActionOccurrenceId, CardComponentId, Color, CostComponentId,
@@ -681,9 +681,10 @@ pub enum ObjectRole {
     ZoneCard,
     Permanent(PermanentState),
     /// Stack-only payloads must not set the row size of every library card
-    /// and permanent. Boxes clone independently with the containing row.
-    Spell(Box<SpellState>),
-    StackAbility(Box<StackAbilityState>),
+    /// and permanent. Shared handles keep chunk copies and last-known
+    /// snapshots O(1) without deep-cloning target, cost, or payment vectors.
+    Spell(Shared<SpellState>),
+    StackAbility(Shared<StackAbilityState>),
     InherentAbility(super::InherentAbilityState),
     Emblem {
         controller: PlayerId,

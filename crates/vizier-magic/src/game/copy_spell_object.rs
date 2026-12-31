@@ -58,7 +58,7 @@ pub(super) fn create(
     let mut cost = spell_copy_cost(&choices);
     super::compleated::copy(&target_spell.cost, &mut cost);
     object.location = stack;
-    object.role = ObjectRole::Spell(Box::new(SpellState {
+    object.role = ObjectRole::Spell(vizier_core::Shared::new(SpellState {
         controller,
         cast_from: stack,
         cast_via: CastMethod::Copy,

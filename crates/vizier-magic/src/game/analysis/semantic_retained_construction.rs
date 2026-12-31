@@ -420,7 +420,7 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
             } else {
                 cast_from
             };
-            ObjectRole::Spell(Box::new(SpellState {
+            ObjectRole::Spell(vizier_core::Shared::new(SpellState {
                 controller: row
                     .characteristics
                     .controller

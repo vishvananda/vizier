@@ -483,12 +483,14 @@ pub(crate) fn decode_role(value: wire::ObjectRole) -> Result<ObjectRole, WireErr
     match required(value.kind, "object_role.kind")? {
         Kind::ZoneCard(_) => Ok(ObjectRole::ZoneCard),
         Kind::Permanent(value) => decode_permanent(value).map(ObjectRole::Permanent),
-        Kind::Spell(value) => decode_spell(value).map(Box::new).map(ObjectRole::Spell),
+        Kind::Spell(value) => decode_spell(value)
+            .map(vizier_core::Shared::new)
+            .map(ObjectRole::Spell),
         Kind::InherentAbility(value) => {
             super::speed::decode_ability(value).map(ObjectRole::InherentAbility)
         }
         Kind::StackAbility(value) => decode_stack_ability(value)
-            .map(Box::new)
+            .map(vizier_core::Shared::new)
             .map(ObjectRole::StackAbility),
         Kind::EmblemController(value) => Ok(ObjectRole::Emblem {
             controller: decode_player(value),

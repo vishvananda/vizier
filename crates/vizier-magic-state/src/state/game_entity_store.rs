@@ -299,6 +299,23 @@ impl<K: Ord, T> GameEntityStore<K, T> {
     }
 
     #[inline]
+    pub fn remove_discard(
+        &mut self,
+        directory: &mut GameEntityDirectory<K>,
+        id: EntityId<K>,
+    ) -> Result<(), ArenaError>
+    where
+        T: Clone,
+    {
+        if self.get(directory, id).is_none() {
+            return Err(ArenaError::StaleId);
+        }
+        let location = directory.remove(id)?;
+        self.remove_payload_discard(directory, id, location.position);
+        Ok(())
+    }
+
+    #[inline]
     pub fn rollback_insert(
         &mut self,
         directory: &mut GameEntityDirectory<K>,
@@ -375,5 +392,29 @@ impl<K: Ord, T> GameEntityStore<K, T> {
             self.ascending = true;
         }
         value
+    }
+
+    fn remove_payload_discard(
+        &mut self,
+        directory: &mut GameEntityDirectory<K>,
+        id: EntityId<K>,
+        position: usize,
+    ) where
+        T: Clone,
+    {
+        self.changed(id);
+        self.order.take();
+        let moved_id = (position + 1 != self.entries.len())
+            .then(|| self.entries.last().expect("occupied store").0);
+        self.entries.swap_remove_discard(position);
+        if let Some(moved_id) = moved_id {
+            self.ascending = false;
+            directory
+                .get_mut(moved_id)
+                .expect("remaining payload directory")
+                .position = position;
+        } else if self.entries.is_empty() {
+            self.ascending = true;
+        }
     }
 }

@@ -418,10 +418,8 @@ fn recorded_cost_visibility_rejects_private_occurrences_and_invalid_groups() {
             assert!(hidden.semantic_reference_graph(PlayerId(2)).is_err());
         }
         let mut duplicate = stack.clone();
-        duplicate
-            .choices
-            .ordered_objects
-            .push(duplicate.choices.ordered_objects[0].clone());
+        let first = duplicate.choices.ordered_objects[0].clone();
+        duplicate.choices.ordered_objects.push(first);
         assert!(!public_activation_selection(&engine, None, &duplicate));
     }
 }

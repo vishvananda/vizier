@@ -1291,7 +1291,8 @@ fn count_permanent_numbers(object: &ObjectState, current: &mut CurrentCharacteri
     }
 }
 
-const fn role_controller(role: &ObjectRole) -> Option<PlayerId> {
+#[inline]
+fn role_controller(role: &ObjectRole) -> Option<PlayerId> {
     match role {
         ObjectRole::Permanent(permanent) => Some(permanent.base_controller),
         ObjectRole::Spell(spell) => Some(spell.controller),

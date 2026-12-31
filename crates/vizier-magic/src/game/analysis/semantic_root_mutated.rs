@@ -55,7 +55,7 @@ pub(super) fn restore(
             return Err(SimulationError::IncompleteKnowledge);
         }
         let choices = StackChoices::default();
-        let role = ObjectRole::Spell(Box::new(SpellState {
+        let role = ObjectRole::Spell(vizier_core::Shared::new(SpellState {
             controller: row.owner,
             cast_from: engine.location(ZoneKind::Library, Some(row.owner)),
             cast_via: CastMethod::Normal,

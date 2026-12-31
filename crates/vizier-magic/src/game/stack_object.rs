@@ -26,7 +26,7 @@ pub(in crate::game) fn ability(
             definition: ability.definition,
             source: ability.source.clone(),
         },
-        role: ObjectRole::StackAbility(Box::new(ability)),
+        role: ObjectRole::StackAbility(vizier_core::Shared::new(ability)),
         keyword_counter_stamps: None,
         counters: BTreeMap::new(),
         designations: crate::state::SharedDesignationSet::new(),

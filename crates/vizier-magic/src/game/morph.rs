@@ -395,7 +395,7 @@ pub(super) fn stack_entry(
         before: card.face.clone(),
         after: face,
     };
-    let role = ObjectRole::Spell(Box::new(SpellState {
+    let role = ObjectRole::Spell(vizier_core::Shared::new(SpellState {
         controller: player,
         cast_from: entry.location,
         cast_via: CastMethod::Alternative(face_down_tag),

@@ -24,16 +24,33 @@ pub(super) fn observe(
         let query = RulesQuery::for_flow(state, context.address(), pack, rules)
             .map_err(|_| EngineFault::ZoneTriggerRegion)?;
         for target in observed.targets {
-            if !query
-                .object(target)
-                .is_some_and(|o| matches!(&o.role, ObjectRole::Permanent(p) if !p.phased_out))
-            {
+            let Some(obj) = query.object(target) else {
+                continue;
+            };
+            let ObjectRole::Permanent(permanent) = &obj.role else {
+                continue;
+            };
+            if permanent.phased_out {
                 continue;
             }
-            let current = query
-                .current_characteristics_shared(target)
-                .map_err(|_| EngineFault::Characteristics)?;
-            if current.controller != Some(observed.controller) {
+            let controller = if !crate::state::verifying_memos()
+                && query.has_static_free_battlefield()
+            {
+                Some(permanent.base_controller)
+            } else {
+                let current = query
+                    .current_characteristics_shared(target)
+                    .map_err(|_| EngineFault::Characteristics)?;
+                if crate::state::verifying_memos() && query.has_static_free_battlefield() {
+                    assert_eq!(
+                        current.controller,
+                        Some(permanent.base_controller),
+                        "static-free targeting_history controller disagreed with full derivation"
+                    );
+                }
+                current.controller
+            };
+            if controller != Some(observed.controller) {
                 continue;
             }
             facts.push(

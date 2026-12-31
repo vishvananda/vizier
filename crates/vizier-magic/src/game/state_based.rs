@@ -234,8 +234,8 @@ fn token_retirements(
         .collect()
 }
 
-enum DirectCreatureSba {
-    Alive,
+enum DirectPermanentSba {
+    Safe,
     ZeroToughness,
     LethalDamage,
 }
@@ -252,7 +252,7 @@ type CreatureSbaTypes = (
     clippy::too_many_arguments,
     reason = "shares precomputed type IDs and Layer-7 summaries across SBA scan"
 )]
-fn try_direct_plain_creature_sba(
+fn try_direct_plain_permanent_sba(
     object_state: &crate::state::ObjectState,
     permanent: &crate::state::PermanentState,
     object: vizier_core::ObjectId,
@@ -261,7 +261,7 @@ fn try_direct_plain_creature_sba(
     types: CreatureSbaTypes,
     anthems: &[crate::state::Layer7Anthem],
     pt_effects: &[crate::state::Layer7PtEffect],
-) -> Option<DirectCreatureSba> {
+) -> Option<DirectPermanentSba> {
     let (creature_type, planeswalker_type, world, aura_type, saga_type) = types;
     if !permanent.damage.deathtouch_sources.is_empty()
         || !object_state.counters.is_empty()
@@ -282,9 +282,11 @@ fn try_direct_plain_creature_sba(
         || aura_type.is_some_and(|a| face.type_line.subtypes.contains(&a))
         || planeswalker_type.is_some_and(|p| face.type_line.card_types.contains(&p))
         || super::battle::is_battle(pack, &face.type_line)
-        || !creature_type.is_some_and(|c| face.type_line.card_types.contains(&c))
     {
         return None;
+    }
+    if !creature_type.is_some_and(|c| face.type_line.card_types.contains(&c)) {
+        return Some(DirectPermanentSba::Safe);
     }
     let Some(vizier_content_magic::NumberExpr::Constant(mut toughness)) = face.toughness else {
         return None;
@@ -305,11 +307,11 @@ fn try_direct_plain_creature_sba(
         }
     }
     Some(if toughness <= 0 {
-        DirectCreatureSba::ZeroToughness
+        DirectPermanentSba::ZeroToughness
     } else if permanent.damage.marked.get() >= toughness {
-        DirectCreatureSba::LethalDamage
+        DirectPermanentSba::LethalDamage
     } else {
-        DirectCreatureSba::Alive
+        DirectPermanentSba::Safe
     })
 }
 
@@ -400,29 +402,23 @@ pub(super) fn mutations_with_choices(
     } else {
         None
     };
-    let direct_static_free = sba_subset.is_some()
-        && !checked
+    let scan = match &sba_subset {
+        Some(candidates) => candidates.as_slice(),
+        None => objects_in(state, battlefield),
+    };
+    let direct_static_free = !checked
         && !crate::state::verifying_memos()
+        && !scan.is_empty()
         && state.has_static_free_battlefield(state.active_game_id(), pack.catalog(), rules);
-    let direct_layer7 = if direct_static_free && sba_subset.as_ref().is_some_and(|s| !s.is_empty())
-    {
+    let direct_layer7 = if direct_static_free {
         let game = state.active_game_id();
         state
-            .with_layer7_anthems(
-                game,
-                pack.catalog(),
-                rules,
-                <[vizier_magic_state::state::Layer7Anthem]>::to_vec,
-            )
+            .layer7_anthems_slice(game, pack.catalog(), rules)
             .zip(crate::state::summarize_pure_layer7_pt_effects(
                 state, game, rules,
             ))
     } else {
         None
-    };
-    let scan = match &sba_subset {
-        Some(candidates) => candidates.as_slice(),
-        None => objects_in(state, battlefield),
     };
     for object in scan {
         recorded.extend(deathtouch::record(state, *object));
@@ -440,7 +436,7 @@ pub(super) fn mutations_with_choices(
         }
         if let Some((anthems, pt_effects)) = &direct_layer7
             && !legend_victims.contains(object)
-            && let Some(action) = try_direct_plain_creature_sba(
+            && let Some(action) = try_direct_plain_permanent_sba(
                 object_state,
                 permanent,
                 *object,
@@ -453,14 +449,14 @@ pub(super) fn mutations_with_choices(
                     aura_type,
                     saga_type,
                 ),
-                anthems,
+                anthems.as_slice(),
                 pt_effects,
             )
         {
             match action {
-                DirectCreatureSba::Alive => {}
-                DirectCreatureSba::ZeroToughness => requests.push(to_graveyard(state, *object)?),
-                DirectCreatureSba::LethalDamage => destroyed.push(*object),
+                DirectPermanentSba::Safe => {}
+                DirectPermanentSba::ZeroToughness => requests.push(to_graveyard(state, *object)?),
+                DirectPermanentSba::LethalDamage => destroyed.push(*object),
             }
             continue;
         }

@@ -503,12 +503,18 @@ fn try_fast_static_free_characteristics(
         }
     }
     let owner = query.owner(id)?;
-    let mana_value = if !matches!(row.role, ObjectRole::Spell(_))
-        && let Some(mv) = query
-            .pack
-            .face_spell_info(face.id)
-            .and_then(|info| info.plain_mana_value)
-    {
+    let mana_value = if let Some(info) = query.pack.face_spell_info(face.id)
+        && let Some(mv) = info.plain_mana_value
+        && match &row.role {
+            ObjectRole::Spell(spell) => {
+                info.has_fixed_mana_cost && spell.choices.variables.is_empty()
+            }
+            ObjectRole::ZoneCard
+            | ObjectRole::Permanent(_)
+            | ObjectRole::StackAbility(_)
+            | ObjectRole::InherentAbility(_)
+            | ObjectRole::Emblem { .. } => true,
+        } {
         mv
     } else {
         query

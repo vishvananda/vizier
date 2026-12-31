@@ -648,7 +648,7 @@ fn zone_change_rewrites_stack_and_pending_trigger_captures_to_lki() {
                 definition,
                 source: ObjectReference::Live(old),
             },
-            role: ObjectRole::StackAbility(Box::new(StackAbilityState {
+            role: ObjectRole::StackAbility(vizier_core::Shared::new(StackAbilityState {
                 is_copy: false,
                 instance: AbilityInstanceId(1),
                 owner: PlayerId(1),

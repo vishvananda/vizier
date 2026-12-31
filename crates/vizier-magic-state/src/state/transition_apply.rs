@@ -194,7 +194,7 @@ pub(in crate::state) fn apply_transition(
     update_components(state, old, &transition.successors)?;
     state
         .objects_mut()
-        .remove(transition.old_object)
+        .remove_discard(transition.old_object)
         .map_err(|_| ZoneChangeError::UnknownObject)?;
     for successor in &transition.successors {
         let mut new_object = successor.object.clone();

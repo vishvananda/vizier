@@ -334,7 +334,7 @@ pub(super) fn finish(
     if ability.activation_cost.is_none() {
         return faulted(EngineFault::InvalidResolutionEffect);
     }
-    let spell = ObjectRole::Spell(Box::new(SpellState {
+    let spell = ObjectRole::Spell(vizier_core::Shared::new(SpellState {
         controller: ability.controller,
         cast_from: old_location,
         cast_via: CastMethod::Alternative(FACE_DOWN_CAST_WITH_REVEAL_REPLACEMENTS),

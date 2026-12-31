@@ -295,6 +295,21 @@ macro_rules! game_entity_write_access {
                 runtime.$access.remove(self.directory, id)
             }
 
+            /// Removes an entity without cloning its payload when its chunk is
+            /// shared.
+            ///
+            /// # Errors
+            /// Returns an error for a missing, foreign or generation-exhausted entity.
+            #[inline]
+            pub fn remove_discard(&mut self, id: $id) -> Result<(), ArenaError> {
+                let game = self.directory.get(id).ok_or(ArenaError::StaleId)?.game;
+                let runtime = self
+                    .instances
+                    .runtime_mut(game)
+                    .ok_or(ArenaError::StaleId)?;
+                runtime.$access.remove_discard(self.directory, id)
+            }
+
             pub(super) fn rollback_insert(&mut self, id: $id) -> Result<$value, ArenaError> {
                 let game = self.directory.get(id).ok_or(ArenaError::StaleId)?.game;
                 let runtime = self

@@ -19,7 +19,7 @@ pub(super) fn request(
         engine.state.active_game_id(),
         engine.location(ZoneKind::Stack, None),
         RegionPlacement::Top,
-        ObjectRole::Spell(Box::new(spell)),
+        ObjectRole::Spell(vizier_core::Shared::new(spell)),
     );
     let mut request = engine
         .cast_request_face(subject, in_flight, request)?

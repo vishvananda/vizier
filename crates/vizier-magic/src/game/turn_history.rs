@@ -28,7 +28,7 @@ pub(in crate::game) const RULES_HISTORY: RuleTag = RuleTag(100_000);
 /// inline without heap allocations.
 #[derive(Default)]
 pub(super) struct GameObservations {
-    entries: SmallVec<[(GameInstanceId, SmallVec<[HistoryObservation; 2]>); 1]>,
+    entries: SmallVec<[(GameInstanceId, SmallVec<[HistoryObservation; 8]>); 1]>,
 }
 
 impl GameObservations {

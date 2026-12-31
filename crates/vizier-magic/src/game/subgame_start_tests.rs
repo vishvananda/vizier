@@ -58,7 +58,7 @@ fn parent_with_library_policy(
         panic!("spell")
     };
     reset_history(&mut engine);
-    (engine, object, *spell)
+    (engine, object, spell.into_inner())
 }
 
 #[test]

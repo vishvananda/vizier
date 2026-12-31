@@ -26,7 +26,7 @@ pub(super) fn merge_preserves_identity_and_separates_components() {
         let target = add_card(&mut state, &pack, PlayerId(1), battlefield);
         let (flying, ability) = copy_source(&mut state, &pack, source, target);
         state.objects_mut().get_mut(source).unwrap().role =
-            ObjectRole::Spell(Box::new(super::super::SpellState {
+            ObjectRole::Spell(vizier_core::Shared::new(super::super::SpellState {
                 controller: PlayerId(1),
                 cast_from: hand,
                 cast_via: super::super::CastMethod::Alternative(RuleTag(702_140)),

@@ -294,7 +294,7 @@ impl MagicEngine {
             game,
             self.location(ZoneKind::Stack, None),
             RegionPlacement::Top,
-            ObjectRole::Spell(Box::new(spell)),
+            ObjectRole::Spell(vizier_core::Shared::new(spell)),
         )
         .with_face_down(None)
         .with_completed_cast();

@@ -1130,7 +1130,7 @@ mod tests {
             observed.scope.game,
             stack,
             RegionPlacement::Top,
-            ObjectRole::Spell(Box::new(spell)),
+            ObjectRole::Spell(vizier_core::Shared::new(spell)),
         );
         assert!(
             CompletedCastReceipt::from_request(selected, observed.scope, stack, &request).is_none()
@@ -1265,7 +1265,7 @@ mod tests {
             observed.scope.game,
             stack,
             RegionPlacement::Top,
-            ObjectRole::Spell(Box::new(spell)),
+            ObjectRole::Spell(vizier_core::Shared::new(spell)),
         );
         request.completed_cast = true;
         let receipt =

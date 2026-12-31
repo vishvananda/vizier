@@ -66,6 +66,11 @@ pub(in crate::game) fn groups(
     else {
         return Ok(Vec::new());
     };
+    let static_free = !checked
+        && state.has_static_free_battlefield(state.active_game_id(), pack.catalog(), rules);
+    if static_free && !crate::state::verifying_memos() {
+        return Ok(Vec::new());
+    }
     let battlefield = location(state, ZoneKind::Battlefield, None);
     let mut query = CharacteristicQuery::cached(state, pack.catalog(), rules, checked);
     let mut collected = Groups::default();
@@ -108,6 +113,12 @@ pub(in crate::game) fn groups(
                 permanents: counted,
             });
         }
+    }
+    if static_free {
+        assert!(
+            groups.is_empty(),
+            "static-free battlefield must not have legend-rule groups"
+        );
     }
     Ok(groups)
 }

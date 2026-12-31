@@ -100,7 +100,7 @@ fn stage(
 ) -> Result<ObjectId, PositionEditError> {
     let engine = setup.engine();
     let ability = support::ability(engine, value.definition)?;
-    let role = ObjectRole::Spell(Box::new(SpellState {
+    let role = ObjectRole::Spell(vizier_core::Shared::new(SpellState {
         controller: value.controller,
         cast_from: super::zone_location(engine, value.origin)?,
         cast_via: CastMethod::Normal,
