@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FIN.garnet-princess-of-alexandria-decline";
+case = "Garnet may decline to remove lore counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:FIN"];
+
+covers = ["508.1", "608.2d", "122.6", "702.15b"];
+
+state {
+  card oracle "8c709873-84b5-46c2-bb29-85b041a6df88" as $garnet { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $saga { owner = A; controller = A; zone = battlefield; role = permanent; counters = {lore: 2}; }
+}
+actions {
+  A attack [$garnet] at B;
+  A choose for $garnet choice 0 = [];
+  B block [];
+}

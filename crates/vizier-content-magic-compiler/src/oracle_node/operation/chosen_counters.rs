@@ -120,7 +120,35 @@ pub(super) fn remove(
         input: number,
     });
     let tag = scope.emitter.constant(counter.runtime_tag());
-    change_each(lowering, scope, chosen, tag, delta)
+    // This receipt is defined for one counter from each chosen permanent.
+    // Keep the chosen set itself: reselecting the domain after the change
+    // would include unchosen permanents and lose the empty choice.
+    let result = scope.result.filter(|result| {
+        *result != u32::MAX
+            && !scope.paying_cost
+            && matches!(selection.count, ir::Count::AnyNumber)
+            && matches!(amount, ir::Expr::Constant(1))
+    });
+    let before = result
+        .map(|_| super::super::aggregate::counter_sum(scope, chosen.0, Some(counter), chosen.1));
+    change_each(lowering, scope, chosen, tag, delta)?;
+    if let (Some(result), Some(before)) = (result, before) {
+        // The next instruction reads the selected set after the counter changes.
+        scope.counts_after_change = true;
+        let after = super::super::aggregate::counter_sum(scope, chosen.0, Some(counter), chosen.1);
+        let receipt = scope.emitter.register(ValueType::Int);
+        scope.emitter.push(Operation::CheckedSubtractFloorZero {
+            out: receipt,
+            left: before,
+            right: after,
+        });
+        scope.removal = Some(super::super::bindings::CounterRemoval {
+            result,
+            delta,
+            receipt: Some(receipt),
+        });
+    }
+    Ok(())
 }
 
 /// "Remove a counter from a permanent you control": the player chooses one

@@ -86,16 +86,26 @@ pub(super) fn bounds(
 }
 
 pub(super) fn remove(scope: &mut Scope, holders: Register, (least, most): (Register, Register)) {
-    // A later instruction can read how many counters left the permanents.
+    with_removal_receipt(scope, holders, |scope| {
+        let controller = scope.controller();
+        apply(
+            scope,
+            ActionKind::RemoveChosenCounters,
+            vec![controller, holders, least, most],
+            vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+        );
+    });
+}
+
+/// Measure the actual counters removed by one operation from these holders.
+pub(super) fn with_removal_receipt(
+    scope: &mut Scope,
+    holders: Register,
+    remove: impl FnOnce(&mut Scope),
+) {
     let read = scope.result.filter(|result| *result != u32::MAX);
     let before = read.map(|_| counters_on(scope, holders));
-    let controller = scope.controller();
-    apply(
-        scope,
-        ActionKind::RemoveChosenCounters,
-        vec![controller, holders, least, most],
-        vizier_rules::MAXIMUM_BOUNDED_ITEMS,
-    );
+    remove(scope);
     if let Some((result, before)) = read.zip(before) {
         let after = counters_on(scope, holders);
         let removed = scope.emitter.register(ValueType::Int);

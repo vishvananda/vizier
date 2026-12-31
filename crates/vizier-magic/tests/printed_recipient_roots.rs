@@ -383,3 +383,9 @@ mod spinning_darkness;
 
 #[path = "printed_recipient_roots/equipment_per_token.rs"]
 mod equipment_per_token;
+
+#[path = "printed_recipient_roots/garnet_alexandria.rs"]
+mod garnet_alexandria;
+
+#[path = "printed_recipient_roots/nexus_mentality.rs"]
+mod nexus_mentality;

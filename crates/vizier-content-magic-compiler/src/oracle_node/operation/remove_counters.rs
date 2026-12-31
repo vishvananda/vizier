@@ -526,6 +526,18 @@ fn remove_every_kind(
     operation: &ir::Operation,
     recipients: &ir::Recipients,
 ) -> Lowered<()> {
+    if !scope.paying_cost
+        && scope.result.is_some_and(|result| result != u32::MAX)
+        && let ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::Target { slot, index })) =
+            recipients
+    {
+        let holders = super::counter_totals::holders(lowering, scope, operation, recipients)?;
+        let target = permanent_target(lowering, scope, operation, slot.0, *index)?;
+        super::counter_totals::with_removal_receipt(scope, holders, |scope| {
+            remove_all(scope, target);
+        });
+        return Ok(());
+    }
     let target = match recipients {
         ir::Recipients::Objects(ir::ObjectSet::One(object)) => {
             // Announced targets must still be permanent and uniquely validated.
