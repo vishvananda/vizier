@@ -204,10 +204,8 @@ fn collect_damage_counter_removals(
 }
 
 fn may_have_rare_boundary_triggers(context: &BoundaryContext<'_>, event: &CommittedEvent) -> bool {
-    if context.pack.has_rooms() {
-        return true;
-    }
     match &event.kind {
+        MagicEventKind::RoomFullyUnlocked { .. } => context.pack.has_rooms(),
         MagicEventKind::DayNightChanged { .. }
         | MagicEventKind::EvidenceCollected { .. }
         | MagicEventKind::FaceStateChanged { .. }

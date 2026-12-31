@@ -288,15 +288,18 @@ impl CharacteristicRules {
     pub fn rule_host(&self) -> Option<&dyn crate::StateRuleHost> {
         self.rule_host.as_deref()
     }
-    /// Declaration history has no intrinsic effect on characteristics.
+    /// Declaration and cast history has no intrinsic effect on characteristics.
     /// A ruleset that assigns it a power/toughness delta needs derivation.
     pub fn history_only(&self, kind: DesignationKindId) -> bool {
         matches!(
             kind,
             crate::state::COULD_ATTACK
                 | crate::state::DECLARED_DEFENDER
+                | crate::state::ATTACKED_PLAYER
                 | crate::state::BLOCKED_SINCE_UPKEEP_DESIGNATION
                 | crate::state::BLOCKED_THIS_TURN_DESIGNATION
+                | crate::state::CAST_ORIGIN_DESIGNATION
+                | crate::state::CASTING_MANA_DESIGNATION
         ) && !self.designation_deltas.contains_key(&kind)
     }
 

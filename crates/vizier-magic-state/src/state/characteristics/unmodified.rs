@@ -12,7 +12,10 @@ pub(super) fn applies(
     // Cast markers include suspend and bestow; attachments include reconfigure.
     // Reject all effects, including query effects and captured ability grants.
     if !object.counters.is_empty()
-        || !object.designations.is_empty()
+        || object
+            .designations
+            .iter()
+            .any(|d| !query.rules.history_only(d.kind))
         || object
             .representation
             .card_like()

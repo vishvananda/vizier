@@ -86,7 +86,6 @@ impl MagicEngine {
             rules
         };
         let creature = self.pack.creature_type();
-        let no_rooms = self.characteristic_rules.no_rooms;
         let mut query = self.characteristic_query();
         let battlefield = self.objects_in(self.location(crate::state::ZoneKind::Battlefield, None));
         let mut result = Vec::new();
@@ -105,8 +104,10 @@ impl MagicEngine {
                     continue;
                 }
                 if !verifying
-                    && no_rooms
-                    && state.designations.is_empty()
+                    && state
+                        .designations
+                        .iter()
+                        .all(|d| self.characteristic_rules.history_only(d.kind))
                     && let Some(card) = state.representation.card_like()
                     && card.copy.is_none()
                     && card.face.face_down.is_none()
@@ -116,6 +117,7 @@ impl MagicEngine {
                     | crate::state::CardSubstrate::Virtual { definition, .. } = &top.substrate
                         && let Some(face_info) = self.pack.face_spell_info(top.face.face)
                         && face_info.card == *definition
+                        && !face_info.is_split
                     {
                         if !face_info.has_mana_ability {
                             continue;
@@ -419,10 +421,12 @@ impl MagicEngine {
         ordinal: u32,
     ) -> Option<&AbilityDefinition> {
         if !crate::state::verifying_memos()
-            && self.characteristic_rules.no_rooms
-            && self.rules_query().has_stable_battlefield()
+            && self.rules_query().has_observer_free_battlefield()
             && let Some(state) = self.state.active_object(object)
-            && state.designations.is_empty()
+            && state
+                .designations
+                .iter()
+                .all(|d| self.characteristic_rules.history_only(d.kind))
             && let Some(card) = state.representation.card_like()
             && card.copy.is_none()
             && card.face.face_down.is_none()
@@ -432,6 +436,7 @@ impl MagicEngine {
             | crate::state::CardSubstrate::Virtual { definition, .. } = &top.substrate
                 && let Some(face_info) = self.pack.face_spell_info(top.face.face)
                 && face_info.card == *definition
+                && !face_info.is_split
                 && face_info.has_distinct_printed_ordinals
             {
                 if !face_info.has_mana_ability {
@@ -439,10 +444,12 @@ impl MagicEngine {
                 }
                 let catalog = self.pack.catalog();
                 let face = catalog.face(top.face.face)?;
-                return face.abilities.iter().find_map(|id| {
-                    let ability = catalog.ability(*id)?;
-                    (ability.ordinal == ordinal && is_mana_ability(ability)).then_some(ability)
-                });
+                if !face.abilities.is_empty() {
+                    return face.abilities.iter().find_map(|id| {
+                        let ability = catalog.ability(*id)?;
+                        (ability.ordinal == ordinal && is_mana_ability(ability)).then_some(ability)
+                    });
+                }
             }
         }
         self.effective_mana_ability_definition_slow(object, ordinal)

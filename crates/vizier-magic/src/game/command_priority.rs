@@ -301,7 +301,6 @@ impl MagicEngine {
             && self.boundary_work.is_none()
             && self.state.instances.len() == 1
             && !self.state.expires_rules_input()
-            && self.characteristic_rules.no_rooms
             && self.rules_query().has_stable_battlefield()
             && self
                 .objects_in(self.location(crate::state::ZoneKind::Command, None))

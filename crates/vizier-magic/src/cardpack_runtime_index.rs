@@ -104,6 +104,7 @@ pub(crate) struct SimpleTapMana {
     pub(crate) amount: i64,
     pub(crate) is_snow: bool,
     pub(crate) is_creature: bool,
+    pub(crate) is_basic_land: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -918,9 +919,32 @@ fn build_face_spell_info(
 ) -> CatalogTable<FaceSpellInfo> {
     let undaunted = catalog.registries.keywords.id_for("Undaunted");
     let snow_supertype = catalog.registries.supertypes.id_for("Snow");
+    let basic_supertype = catalog.registries.supertypes.id_for("Basic");
     let legendary_supertype = catalog.registries.supertypes.id_for("Legendary");
     let creature_type = catalog.registries.card_types.id_for("Creature");
     let land_type = catalog.registries.card_types.id_for("Land");
+    let basic_land_subtypes = [
+        (
+            catalog.registries.subtypes.id_for("Plains"),
+            crate::state::ManaKind::White,
+        ),
+        (
+            catalog.registries.subtypes.id_for("Island"),
+            crate::state::ManaKind::Blue,
+        ),
+        (
+            catalog.registries.subtypes.id_for("Swamp"),
+            crate::state::ManaKind::Black,
+        ),
+        (
+            catalog.registries.subtypes.id_for("Mountain"),
+            crate::state::ManaKind::Red,
+        ),
+        (
+            catalog.registries.subtypes.id_for("Forest"),
+            crate::state::ManaKind::Green,
+        ),
+    ];
     let safe_evergreen_keywords = [
         "Flying",
         "First strike",
@@ -962,9 +986,11 @@ fn build_face_spell_info(
             face,
             undaunted,
             snow_supertype,
+            basic_supertype,
             legendary_supertype,
             creature_type,
             land_type,
+            &basic_land_subtypes,
             &safe_evergreen_keywords,
         )
     })
@@ -1007,9 +1033,11 @@ fn build_single_face_spell_info(
     face: &FaceDefinition,
     undaunted: Option<vizier_content_magic::KeywordAbilityId>,
     snow_supertype: Option<vizier_content_magic::SupertypeId>,
+    basic_supertype: Option<vizier_content_magic::SupertypeId>,
     legendary_supertype: Option<vizier_content_magic::SupertypeId>,
     creature_type: Option<vizier_content_magic::CardTypeId>,
     land_type: Option<vizier_content_magic::CardTypeId>,
+    basic_land_subtypes: &[(Option<vizier_content_magic::SubtypeId>, crate::state::ManaKind); 5],
     safe_evergreen_keywords: &[vizier_content_magic::KeywordAbilityId],
 ) -> FaceSpellInfo {
     let card_def = catalog.card(face.card);
@@ -1132,14 +1160,46 @@ fn build_single_face_spell_info(
     let is_snow = snow_supertype.is_some_and(|snow| face.type_line.supertypes.contains(&snow));
     let is_creature =
         creature_type.is_some_and(|creature| face.type_line.card_types.contains(&creature));
-    let simple_tap_mana = (card_def.is_some_and(|card| card.layout == Layout::Normal)
+    let is_land = land_type.is_some_and(|land| face.type_line.card_types.contains(&land));
+    let is_basic_land =
+        is_land && basic_supertype.is_some_and(|basic| face.type_line.supertypes.contains(&basic));
+    let intrinsic_basic_mana = if is_land && face.abilities.is_empty() {
+        let mut found = None;
+        let mut count = 0_usize;
+        for &(subtype, kind) in basic_land_subtypes {
+            if subtype.is_some_and(|id| face.type_line.subtypes.contains(&id)) {
+                found = Some(kind);
+                count += 1;
+            }
+        }
+        (count == 1).then_some(found).flatten()
+    } else {
+        None
+    };
+    if intrinsic_basic_mana.is_some() {
+        has_mana_ability = true;
+    }
+    let simple_tap_mana = if card_def.is_some_and(|card| card.layout == Layout::Normal)
         && has_distinct_printed_ordinals
-        && mana_ability_count == 1)
-        .then(|| {
-            sole_mana_ability
-                .and_then(|ability| decode_simple_tap_mana(catalog, ability, is_snow, is_creature))
+        && mana_ability_count == 1
+    {
+        sole_mana_ability.and_then(|ability| {
+            decode_simple_tap_mana(catalog, ability, is_snow, is_creature, is_basic_land)
         })
-        .flatten();
+    } else if card_def.is_some_and(|card| card.layout == Layout::Normal)
+        && let Some(kind) = intrinsic_basic_mana
+    {
+        Some(SimpleTapMana {
+            ordinal: 0,
+            kind,
+            amount: 1,
+            is_snow,
+            is_creature,
+            is_basic_land,
+        })
+    } else {
+        None
+    };
     FaceSpellInfo {
         card: face.card,
         spell_ability,
@@ -1189,6 +1249,7 @@ fn decode_simple_tap_mana(
     ability: &AbilityDefinition,
     is_snow: bool,
     is_creature: bool,
+    is_basic_land: bool,
 ) -> Option<SimpleTapMana> {
     if !ability
         .active_zones
@@ -1280,6 +1341,7 @@ fn decode_simple_tap_mana(
         amount: *amount_val,
         is_snow,
         is_creature,
+        is_basic_land,
     })
 }
 

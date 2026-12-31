@@ -202,7 +202,7 @@ impl MagicEngine {
     ) -> Option<crate::cardpack::runtime_index::FaceSpellInfo> {
         if self.active_flow().stack.resolving.is_some()
             || !self.state.active_instance().designations.is_empty()
-            || !self.rules_query().has_stable_battlefield()
+            || !self.rules_query().has_observer_free_battlefield()
             || !self
                 .objects_in(self.location(ZoneKind::Command, None))
                 .is_empty()
@@ -210,7 +210,11 @@ impl MagicEngine {
             return None;
         }
         let state = self.state.active_object(object)?;
-        if !state.designations.is_empty() {
+        if state
+            .designations
+            .iter()
+            .any(|d| !self.characteristic_rules.history_only(d.kind))
+        {
             return None;
         }
         let region = self

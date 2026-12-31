@@ -48,6 +48,8 @@ pub const KICKER_DESIGNATION: DesignationKindId = DesignationKindId(37);
 pub const CAST_COSTS_DESIGNATION: DesignationKindId = DesignationKindId(63);
 /// How the spell that became the permanent was cast (rule 400.7d).
 pub const CAST_ORIGIN_DESIGNATION: DesignationKindId = DesignationKindId(903_059);
+/// Mana kinds, sources, and convokers spent to cast the spell (rules 400.7d, 601.2h).
+pub const CASTING_MANA_DESIGNATION: DesignationKindId = DesignationKindId(400_007);
 /// The value of X of the spell that became the permanent (rule 107.3m).
 pub const CAST_X_DESIGNATION: DesignationKindId = DesignationKindId(107_013);
 pub const RENOWNED_DESIGNATION: DesignationKindId = DesignationKindId(20);

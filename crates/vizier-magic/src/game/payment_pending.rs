@@ -730,8 +730,7 @@ impl MagicEngine {
         // failures visible to the checked boundary instead of treating them
         // as a proven empty production.
         let stable_simple_mana = !crate::state::verifying_memos()
-            && self.characteristic_rules.no_rooms
-            && self.rules_query().has_stable_battlefield();
+            && self.rules_query().has_observer_free_battlefield();
         sources.retain(|source| {
             if stable_simple_mana
                 && source.mana_kind.is_none()

@@ -225,20 +225,27 @@ impl MagicEngine {
         activation: ManaAbilityActivation,
     ) -> Result<ManaProductionQuery, EngineFault> {
         if !crate::state::verifying_memos()
-            && !self.pack.marks_mana_producers()
             && activation.mana_kind.is_none()
             && activation.sacrifice.is_none()
             && activation.counters_removed.is_none()
-            && self.characteristic_rules.no_rooms
             && self.rules_query().has_observer_free_battlefield()
             && let Some(simple) = self.simple_tap_mana_source(activation)
         {
+            let restrictions = if self.pack.marks_mana_producers() {
+                super::super::mana_unit_restrictions::simple_producer_restrictions(
+                    simple.is_basic_land,
+                    simple.is_creature,
+                )
+                .ok_or(EngineFault::ManaAbilityShape)?
+            } else {
+                Vec::new()
+            };
             return Ok(ManaProductionQuery::Single(ManaUnit {
                 kind: simple.kind,
                 amount: simple.amount.into(),
                 source: ObjectReference::Live(activation.source),
                 produced_by: self.state.next_event,
-                restrictions: Vec::new(),
+                restrictions,
                 riders: Vec::new(),
                 snow: simple.is_snow,
                 cast_only: None,
@@ -287,7 +294,11 @@ impl MagicEngine {
         activation: ManaAbilityActivation,
     ) -> Option<crate::cardpack::runtime_index::SimpleTapMana> {
         let state = self.state.active_object(activation.source)?;
-        if !state.designations.is_empty() {
+        if state
+            .designations
+            .iter()
+            .any(|d| !self.characteristic_rules.history_only(d.kind))
+        {
             return None;
         }
         let crate::state::ObjectRole::Permanent(permanent) = &state.role else {
@@ -323,7 +334,6 @@ impl MagicEngine {
         activation: ManaAbilityActivation,
     ) -> Result<Option<ManaProductionQuery>, EngineFault> {
         if crate::state::verifying_memos()
-            || self.pack.marks_mana_producers()
             || activation.mana_kind.is_some()
             || activation.counters_removed.is_some()
         {
@@ -373,12 +383,23 @@ impl MagicEngine {
             .pack
             .snow_type()
             .is_some_and(|snow| current.type_line.supertypes.contains(&snow));
+        let restrictions = if self.pack.marks_mana_producers() {
+            super::super::mana_unit_restrictions::for_units(
+                query,
+                &ObjectReference::Live(activation.source),
+                &[],
+            )
+            .ok_or(EngineFault::ManaAbilityShape)?
+            .0
+        } else {
+            Vec::new()
+        };
         let unit = ManaUnit {
             kind,
             amount: amount.into(),
             source: ObjectReference::Live(activation.source),
             produced_by: self.state.next_event,
-            restrictions: Vec::new(),
+            restrictions,
             riders: Vec::new(),
             snow,
             cast_only: None,
