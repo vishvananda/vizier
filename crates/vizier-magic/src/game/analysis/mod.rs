@@ -1,6 +1,7 @@
 //! Independent, query-only interpretation of a restricted public observation.
 
 pub(in crate::game) mod direct_search;
+mod direct_step_actions;
 mod export;
 mod fixed_damage_profile;
 mod hypothetical;

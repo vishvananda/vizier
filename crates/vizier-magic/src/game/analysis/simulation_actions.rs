@@ -697,6 +697,17 @@ pub(super) fn legal_actions(
     limit: usize,
 ) -> Result<SimulationActions, SimulationError> {
     let _span = crate::state::profile::span("legal_actions");
+    if !crate::state::verifying_memos()
+        && let Some(direct) =
+            super::direct_step_actions::try_enumerate_step_actions_direct(position, limit)
+    {
+        return Ok(direct);
+    }
+    let direct_check = if crate::state::verifying_memos() {
+        super::direct_step_actions::try_enumerate_step_actions_direct(position, limit)
+    } else {
+        None
+    };
     let player = position.actor();
     let context = Context::new(position, player)?;
     let _span = crate::state::profile::span("legal_actions_from_context");
@@ -726,6 +737,25 @@ pub(super) fn legal_actions(
             }
             _ => true,
         });
+    }
+    if let Some(direct) = direct_check {
+        if position.direct_handles {
+            assert_eq!(
+                direct.actions.len(),
+                actions.actions.len(),
+                "direct step legal_actions count disagreed with Context projection"
+            );
+        } else {
+            assert_eq!(
+                direct.actions, actions.actions,
+                "direct step legal_actions disagreed with Context projection"
+            );
+        }
+        assert_eq!(
+            (direct.complete, direct.enumeration_complete),
+            (actions.complete, actions.enumeration_complete),
+            "direct step legal_actions completeness disagreed with Context projection"
+        );
     }
     Ok(actions)
 }

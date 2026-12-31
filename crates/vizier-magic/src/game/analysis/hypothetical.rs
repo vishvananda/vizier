@@ -70,6 +70,8 @@ pub struct HypotheticalPosition {
     next_command: u64,
     // Immutable actor projection; shared by forks until the next engine mutation.
     pub(super) action_context: OnceLock<Arc<super::simulation_actions::Context>>,
+    // Lightweight handle table for direct step-action enumeration; cleared with action_context.
+    pub(super) step_handles: OnceLock<Arc<super::direct_step_actions::DirectHandleTable>>,
     /// Shared by every fork: set at the root and never written after.
     pub(super) root_bindings: Arc<BTreeMap<AnalysisHandle, ObjectId>>,
     pub(super) profile: super::SimulationProfileId,
@@ -131,6 +133,7 @@ impl HypotheticalPosition {
             id,
             next_command: 1,
             action_context: OnceLock::new(),
+            step_handles: OnceLock::new(),
             root_bindings: Arc::new(root_bindings),
             profile: super::SimulationProfileId::PrintedCombatV1,
             declared_decks: Arc::new(Vec::new()),
@@ -197,6 +200,7 @@ impl HypotheticalPosition {
     pub fn with_target_pruning(mut self) -> Self {
         self.prune_targets = true;
         self.action_context.take();
+        self.step_handles.take();
         self
     }
 
@@ -221,6 +225,7 @@ impl HypotheticalPosition {
     pub fn with_inert_hand(mut self, player: PlayerId) -> Self {
         self.inert_hand = Some(player);
         self.action_context.take();
+        self.step_handles.take();
         self.rules_key.take();
         self.fast_rules_key.take();
         self
@@ -415,6 +420,7 @@ impl HypotheticalPosition {
         // Everything remembered about what the player can pay is stale.
         position.engine.state.memo_epoch.renew();
         position.action_context = OnceLock::new();
+        position.step_handles = OnceLock::new();
         Some(position)
     }
 
@@ -776,6 +782,11 @@ impl HypotheticalPosition {
         &self,
         part: &SimulationAction,
     ) -> Result<crate::game::PaymentPart, SimulationError> {
+        if self.semantic_pending.is_none()
+            && let Some(direct) = super::direct_step_actions::try_direct_payment_part(self, part)
+        {
+            return Ok(direct);
+        }
         let context = super::simulation_actions::Context::new(self, part.player)?;
         Ok(match part.kind {
             SimulationActionKind::PaySource {
@@ -897,6 +908,7 @@ impl HypotheticalPosition {
     fn unprojected(&self) -> Self {
         let mut position = self.fork();
         position.action_context.take();
+        position.step_handles.take();
         position.rules_key.take();
         position.fast_rules_key.take();
         position.proof_rules_key.take();
@@ -1043,10 +1055,13 @@ impl HypotheticalPosition {
         if action.player != self.actor() {
             return Err(SimulationError::InvalidAction);
         }
-        if self.semantic_pending.is_none()
-            && let Some(cmd) = super::direct_search::try_direct_command(&self.engine, action)
-        {
-            return Ok(Some(cmd));
+        if self.semantic_pending.is_none() {
+            if let Some(cmd) = super::direct_search::try_direct_command(&self.engine, action) {
+                return Ok(Some(cmd));
+            }
+            if let Some(cmd) = super::direct_step_actions::try_direct_step_command(self, action) {
+                return Ok(Some(cmd));
+            }
         }
         super::simulation_actions::command(self, action).map(Some)
     }
@@ -1066,6 +1081,7 @@ impl HypotheticalPosition {
         let mut position = self;
         // No projection or issued handle may cross a production transition.
         position.action_context.take();
+        position.step_handles.take();
         position.rules_key.take();
         position.fast_rules_key.take();
         position.proof_rules_key.take();
@@ -1185,6 +1201,7 @@ impl HypotheticalPosition {
         }
         let mut position = self.clone();
         position.action_context.take();
+        position.step_handles.take();
         position.rules_key.take();
         position.fast_rules_key.take();
         position.proof_rules_key.take();

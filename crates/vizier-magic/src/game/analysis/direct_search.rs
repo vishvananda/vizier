@@ -382,7 +382,7 @@ pub(super) fn try_enumerate_decisions_direct(
     }
 }
 
-fn direct_creature_pt(
+pub(super) fn direct_creature_pt(
     engine: &MagicEngine,
     object: ObjectId,
     anthems: &[Layer7Anthem],
@@ -419,7 +419,7 @@ fn direct_creature_pt(
     Some((power, toughness))
 }
 
-fn collect_stack_named(engine: &MagicEngine) -> SmallVec<[ObjectId; 8]> {
+pub(super) fn collect_stack_named(engine: &MagicEngine) -> SmallVec<[ObjectId; 8]> {
     let mut named = SmallVec::new();
     for &stack_obj in engine.stack_objects() {
         let Some(state) = engine.state.objects().get(stack_obj) else {
@@ -491,7 +491,7 @@ fn hash_typed_value(
 }
 
 #[inline]
-fn collect_turn_starts(
+pub(super) fn collect_turn_starts(
     map: &std::collections::BTreeMap<PlayerId, crate::state::Timestamp>,
 ) -> SmallVec<[(PlayerId, crate::state::Timestamp); 4]> {
     let mut out = SmallVec::with_capacity(map.len());
@@ -502,7 +502,7 @@ fn collect_turn_starts(
 }
 
 #[inline]
-fn lookup_turn_start(
+pub(super) fn lookup_turn_start(
     turn_starts: &[(PlayerId, crate::state::Timestamp)],
     player: PlayerId,
 ) -> Option<crate::state::Timestamp> {
@@ -511,7 +511,7 @@ fn lookup_turn_start(
         .find_map(|&(p, ts)| (p == player).then_some(ts))
 }
 
-fn direct_permanent_class(
+pub(super) fn direct_permanent_class(
     engine: &MagicEngine,
     object: ObjectId,
     anthems: &[Layer7Anthem],
@@ -849,7 +849,7 @@ fn try_enumerate_direct_blockers(
     })
 }
 
-fn has_extra_playable_or_face_down(
+pub(super) fn has_extra_playable_or_face_down(
     engine: &MagicEngine,
     actor: PlayerId,
     static_free: bool,
@@ -857,7 +857,7 @@ fn has_extra_playable_or_face_down(
     has_extra_playable_or_face_down_inner(engine, actor, static_free)
 }
 
-fn stack_all_plain_hand_spells(engine: &MagicEngine) -> bool {
+pub(super) fn stack_all_plain_hand_spells(engine: &MagicEngine) -> bool {
     engine.stack_objects().iter().all(|&obj| {
         engine.state.objects().get(obj).is_some_and(|st| {
             matches!(
@@ -886,7 +886,7 @@ fn mana_kind_matches_color(kind: crate::state::ManaKind, color: crate::state::Co
     )
 }
 
-fn mana_pool_can_possibly_pay(
+pub(super) fn mana_pool_can_possibly_pay(
     pool: &[SimpleManaCandidate],
     requirements: &[crate::state::ManaRequirement],
 ) -> bool {
@@ -949,7 +949,7 @@ fn mana_pool_can_possibly_pay(
     true
 }
 
-fn card_has_non_battlefield_activated_ability(
+pub(super) fn card_has_non_battlefield_activated_ability(
     engine: &MagicEngine,
     face_id: vizier_content_magic::FaceDefId,
 ) -> bool {
@@ -1433,7 +1433,11 @@ fn select_direct_target_branches(
     Some(chosen)
 }
 
-fn direct_lands_allowed_static_free(engine: &MagicEngine, actor: PlayerId, sorcery: bool) -> bool {
+pub(super) fn direct_lands_allowed_static_free(
+    engine: &MagicEngine,
+    actor: PlayerId,
+    sorcery: bool,
+) -> bool {
     if !sorcery {
         return false;
     }
