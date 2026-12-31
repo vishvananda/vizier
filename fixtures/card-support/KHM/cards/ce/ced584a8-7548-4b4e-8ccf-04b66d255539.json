@@ -1,13 +1,24 @@
 {
-  "schema": 2,
-  "name": "Reckless Crew",
-  "oracle_id": "ced584a8-7548-4b4e-8ccf-04b66d255539",
   "collector_numbers": [
     "146",
     "359"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.effects.aura_player_rivalry"
+  ],
+  "import_status": "compiled",
+  "name": "Reckless Crew",
+  "oracle_id": "ced584a8-7548-4b4e-8ccf-04b66d255539",
+  "schema": 2,
+  "set_cases": [
+    "set.KHM.reckless-crew-decline",
+    "set.KHM.reckless-crew-empty",
+    "set.KHM.reckless-crew-one-machete",
+    "set.KHM.reckless-crew-only-second",
+    "set.KHM.reckless-crew-reuse",
+    "set.KHM.reckless-crew-short-payment",
+    "set.KHM.reckless-crew-two-blades"
+  ],
+  "verification_status": "verified"
 }
