@@ -1,13 +1,24 @@
 {
-  "schema": 2,
-  "name": "Skrelv's Hive",
-  "oracle_id": "06d219ff-0083-4c2a-b5b3-2b84bb58f57e",
   "collector_numbers": [
     "34",
     "376"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.static_draw_count.deathtouch"
+  ],
+  "import_status": "compiled",
+  "name": "Skrelv's Hive",
+  "oracle_id": "06d219ff-0083-4c2a-b5b3-2b84bb58f57e",
+  "schema": 2,
+  "set_cases": [
+    "set.ONE.skrelvs-hive-below",
+    "set.ONE.skrelvs-hive-block-window",
+    "set.ONE.skrelvs-hive-cannot-block",
+    "set.ONE.skrelvs-hive-opposing",
+    "set.ONE.skrelvs-hive-short-mana",
+    "set.ONE.skrelvs-hive-threshold",
+    "set.ONE.skrelvs-hive-upkeep"
+  ],
+  "verification_status": "verified"
 }

@@ -1,13 +1,24 @@
 {
-  "schema": 2,
-  "name": "Old-Growth Troll",
-  "oracle_id": "11e3f1d3-9d78-4c00-b965-e14407fd5210",
   "collector_numbers": [
     "185",
     "365"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.effects.licid_form_red",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "import_status": "compiled",
+  "name": "Old-Growth Troll",
+  "oracle_id": "11e3f1d3-9d78-4c00-b965-e14407fd5210",
+  "schema": 2,
+  "set_cases": [
+    "set.KHM.old-growth-troll-choose-forest",
+    "set.KHM.old-growth-troll-ordinary-mana",
+    "set.KHM.old-growth-troll-other-forest",
+    "set.KHM.old-growth-troll-tapped-cost",
+    "set.KHM.old-growth-troll-trample",
+    "set.KHM.old-growth-troll-wrong-controller",
+    "set.KHM.old-growth-troll-wrong-type"
+  ],
+  "verification_status": "verified"
 }

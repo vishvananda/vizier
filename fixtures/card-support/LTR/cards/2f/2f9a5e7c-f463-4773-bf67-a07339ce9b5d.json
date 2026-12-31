@@ -1,13 +1,24 @@
 {
-  "schema": 2,
-  "name": "Orcish Medicine",
-  "oracle_id": "2f9a5e7c-f463-4773-bf67-a07339ce9b5d",
   "collector_numbers": [
     "104",
     "555"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.effects.amass_zombies_creates_army",
+    "foundation.resolution_keyword.deathtouch"
+  ],
+  "import_status": "compiled",
+  "name": "Orcish Medicine",
+  "oracle_id": "2f9a5e7c-f463-4773-bf67-a07339ce9b5d",
+  "schema": 2,
+  "set_cases": [
+    "set.LTR.orcish-medicine-absent-option",
+    "set.LTR.orcish-medicine-indestructible",
+    "set.LTR.orcish-medicine-lifelink",
+    "set.LTR.orcish-medicine-lost-target",
+    "set.LTR.orcish-medicine-noncreature",
+    "set.LTR.orcish-medicine-two-armies",
+    "set.LTR.orcish-medicine-wrong-army"
+  ],
+  "verification_status": "verified"
 }

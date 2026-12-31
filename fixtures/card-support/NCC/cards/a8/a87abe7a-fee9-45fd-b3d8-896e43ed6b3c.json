@@ -1,13 +1,24 @@
 {
-  "schema": 2,
-  "name": "Agent's Toolkit",
-  "oracle_id": "a87abe7a-fee9-45fd-b3d8-896e43ed6b3c",
   "collector_numbers": [
     "66",
     "166"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.entry_subject.power",
+    "foundation.flow53.bioshift_moves_a_chosen_number_of_counters"
+  ],
+  "import_status": "compiled",
+  "name": "Agent's Toolkit",
+  "oracle_id": "a87abe7a-fee9-45fd-b3d8-896e43ed6b3c",
+  "schema": 2,
+  "set_cases": [
+    "set.NCC.agents-toolkit-absent-kind",
+    "set.NCC.agents-toolkit-decline",
+    "set.NCC.agents-toolkit-depleted",
+    "set.NCC.agents-toolkit-draw",
+    "set.NCC.agents-toolkit-flying",
+    "set.NCC.agents-toolkit-source-gone",
+    "set.NCC.agents-toolkit-wrong-player"
+  ],
+  "verification_status": "verified"
 }

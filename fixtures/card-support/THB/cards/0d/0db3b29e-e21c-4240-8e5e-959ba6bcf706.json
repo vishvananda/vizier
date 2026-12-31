@@ -1,13 +1,25 @@
 {
-  "schema": 2,
-  "name": "Bronzehide Lion",
-  "oracle_id": "0db3b29e-e21c-4240-8e5e-959ba6bcf706",
   "collector_numbers": [
     "210",
     "334"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.dynamic_compare.departed_source_power",
+    "foundation.move_successors.control"
+  ],
+  "import_status": "compiled",
+  "name": "Bronzehide Lion",
+  "oracle_id": "0db3b29e-e21c-4240-8e5e-959ba6bcf706",
+  "schema": 2,
+  "set_cases": [
+    "set.THB.bronzehide-lion-choose-host",
+    "set.THB.bronzehide-lion-cost",
+    "set.THB.bronzehide-lion-noncreature",
+    "set.THB.bronzehide-lion-opposing-creature",
+    "set.THB.bronzehide-lion-original",
+    "set.THB.bronzehide-lion-other-creature",
+    "set.THB.bronzehide-lion-single-host",
+    "set.THB.bronzehide-lion-source"
+  ],
+  "verification_status": "verified"
 }

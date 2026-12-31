@@ -1,12 +1,25 @@
 {
-  "schema": 2,
-  "name": "Giant Slug",
-  "oracle_id": "1ce7f356-1f9b-44dc-9b05-f7b1ecc5d755",
   "collector_numbers": [
     "99"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "foundation_cases": [
+    "foundation.layers53.mind-bend-leaves-a-land-without-the-word",
+    "foundation.resolution_protection.response_white"
+  ],
+  "import_status": "compiled",
+  "name": "Giant Slug",
+  "oracle_id": "1ce7f356-1f9b-44dc-9b05-f7b1ecc5d755",
+  "schema": 2,
+  "set_cases": [
+    "set.LEG.giant-slug-absent",
+    "set.LEG.giant-slug-before-upkeep",
+    "set.LEG.giant-slug-forest-block",
+    "set.LEG.giant-slug-forest-damage",
+    "set.LEG.giant-slug-nonbasic-choice",
+    "set.LEG.giant-slug-two-choices",
+    "set.LEG.giant-slug-two-misses",
+    "set.LEG.giant-slug-wrong-land",
+    "set.LEG.giant-slug-wrong-player"
+  ],
+  "verification_status": "verified"
 }
