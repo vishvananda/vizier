@@ -60,13 +60,16 @@ fn creation_and_attachment(
         .operations
         .iter()
         .enumerate()
-        .find_map(|(index, op)| match op {
-            Operation::ProposeEventWithResult {
+        .find_map(|(index, op)| {
+            let Operation::ProposeEventWithResult {
                 out,
                 kind: ProposalKind::CreateToken,
                 ..
-            } => Some((index, *out)),
-            _ => None,
+            } = op
+            else {
+                return None;
+            };
+            Some((index, *out))
         })
         .expect("created tokens");
     assert_eq!(created.value_type, ValueType::ObjectSet);
@@ -76,14 +79,18 @@ fn creation_and_attachment(
         .operations
         .iter()
         .enumerate()
-        .find_map(|(index, op)| match op {
-            Operation::ForEach {
+        .find_map(|(index, op)| {
+            let Operation::ForEach {
                 collection,
                 item,
                 operations,
                 maximum,
                 authority: vizier_rules::IterationAuthority::FiniteCollection,
-            } if *collection == created
+            } = op
+            else {
+                return None;
+            };
+            (*collection == created
                 && (1..=MAXIMUM_BOUNDED_ITEMS).contains(maximum)
                 && operations.iter().any(|op| {
                     matches!(
@@ -93,11 +100,8 @@ fn creation_and_attachment(
                             ..
                         }
                     )
-                }) =>
-            {
-                Some((index, *item, operations))
-            }
-            _ => None,
+                }))
+            .then_some((index, *item, operations))
         })
         .expect("visit each actual token");
     assert!(creation_index < attachment_index);
@@ -105,50 +109,56 @@ fn creation_and_attachment(
     let mut chosen = None;
     let mut offered = false;
     for op in operations {
-        match op {
-            Operation::AsTarget { out, input } if *input == item => target = Some(*out),
-            Operation::ApplyAction {
-                kind: ActionKind::ObjectSelection,
-                inputs,
-                continuation_slot: Some(_),
-                ..
-            } => {
-                let [actor, domain, maximum, required] = inputs.as_slice() else {
-                    panic!("optional object choice")
-                };
-                assert_eq!(actor.value_type, ValueType::Player);
-                assert_eq!(domain.value_type, ValueType::ObjectSet);
-                assert_ne!(*domain, created);
-                assert!(
-                    operations
-                        .iter()
-                        .any(|op| matches!(op, Operation::ConstInt{out,value:1} if out==maximum))
-                );
-                assert!(operations.iter().any(
-                    |op| matches!(op, Operation::ConstBool{out,value:false} if out==required)
-                ));
-                offered = true;
-            }
-            Operation::LoadCapture {
+        if let Operation::AsTarget { out, input } = op
+            && *input == item
+        {
+            target = Some(*out);
+        } else if let Operation::ApplyAction {
+            kind: ActionKind::ObjectSelection,
+            inputs,
+            continuation_slot: Some(_),
+            ..
+        } = op
+        {
+            let [actor, domain, maximum, required] = inputs.as_slice() else {
+                panic!("optional object choice")
+            };
+            assert_eq!(actor.value_type, ValueType::Player);
+            assert_eq!(domain.value_type, ValueType::ObjectSet);
+            assert_ne!(*domain, created);
+            assert!(
+                operations
+                    .iter()
+                    .any(|op| matches!(op, Operation::ConstInt{out,value:1} if out==maximum))
+            );
+            assert!(
+                operations
+                    .iter()
+                    .any(|op| matches!(op, Operation::ConstBool{out,value:false} if out==required))
+            );
+            offered = true;
+        } else if offered
+            && let Operation::LoadCapture {
                 out,
                 capture_tag: vizier_rules::SELECTED_OBJECTS_CAPTURE,
-            } if offered => chosen = Some(*out),
-            Operation::ApplyAction {
-                kind: ActionKind::AttachObjects,
-                inputs,
-                item_bound: 1,
-                ..
-            } => {
-                assert_eq!(
-                    inputs.as_slice(),
-                    &[
-                        chosen.expect("selected Equipment"),
-                        target.expect("current host")
-                    ]
-                );
-                return (ability, created, attachment_index);
-            }
-            _ => {}
+            } = op
+        {
+            chosen = Some(*out);
+        } else if let Operation::ApplyAction {
+            kind: ActionKind::AttachObjects,
+            inputs,
+            item_bound: 1,
+            ..
+        } = op
+        {
+            assert_eq!(
+                inputs.as_slice(),
+                &[
+                    chosen.expect("selected Equipment"),
+                    target.expect("current host")
+                ]
+            );
+            return (ability, created, attachment_index);
         }
     }
     panic!("attach at most one chosen Equipment to this token")
@@ -182,13 +192,17 @@ fn goldwardens_gambit_grants_haste_before_its_attachment_choices() {
         .program
         .operations
         .iter()
-        .position(|op| match op {
-            Operation::ForEach {
+        .position(|op| {
+            let Operation::ForEach {
                 collection,
                 operations,
                 ..
-            } if *collection == created => {
-                operations.iter().any(|op| {
+            } = op
+            else {
+                return false;
+            };
+            *collection == created
+                && operations.iter().any(|op| {
                     matches!(
                         op,
                         Operation::ConstDuration {
@@ -196,7 +210,8 @@ fn goldwardens_gambit_grants_haste_before_its_attachment_choices() {
                             ..
                         }
                     )
-                }) && operations.iter().any(|op| {
+                })
+                && operations.iter().any(|op| {
                     matches!(
                         op,
                         Operation::ApplyAction {
@@ -205,8 +220,6 @@ fn goldwardens_gambit_grants_haste_before_its_attachment_choices() {
                         }
                     )
                 })
-            }
-            _ => false,
         })
         .expect("end-of-turn effect on each created token");
     let creation_index = ability
