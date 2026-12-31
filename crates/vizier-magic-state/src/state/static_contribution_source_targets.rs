@@ -152,9 +152,9 @@ impl MagicState {
             sources
         } else {
             self.with_static_source_index(game, catalog, rules, |index| {
-                // A narrower selection must retain the original board dependency.
+                // A narrower selection must retain the original structural dependency.
                 if !index.sources(scope).is_empty() {
-                    super::super::note_board_read();
+                    super::super::note_read(super::super::MemoReads::STRUCTURE);
                 }
                 if permanent {
                     index.candidates(scope).for_object(object)
@@ -166,7 +166,7 @@ impl MagicState {
             })?
         };
         if !sources.is_empty() {
-            super::super::note_board_read();
+            super::super::note_read(super::super::MemoReads::STRUCTURE);
         }
         #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
         super::super::profile::record_static_contribution_source_query(sources.len());
@@ -184,7 +184,7 @@ impl MagicState {
             if index.keyword_removal_sources.is_empty() {
                 return Vec::new();
             }
-            super::super::note_board_read();
+            super::super::note_read(super::super::MemoReads::STRUCTURE);
             let mut sources = index.keyword_grant_sources.for_object(object);
             sources.extend_from_slice(&index.keyword_removal_sources);
             sources.sort_unstable();

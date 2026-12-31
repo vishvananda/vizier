@@ -269,6 +269,7 @@ pub use simulation_actions::{
 pub use simulation_admission::SimulationAdmissionReport;
 pub use simulation_completion::SimulationHorizonCompletion;
 pub(in crate::game) use simulation_evaluation::evaluation_permanents_with;
+pub(crate) use simulation_evaluation::visit_material_board;
 pub use simulation_evaluation::{
     EvaluationCreature, EvaluationKeyword, EvaluationKeywords, EvaluationPermanent,
     EvaluationPermanentKind, SimulationEvaluationObservation,

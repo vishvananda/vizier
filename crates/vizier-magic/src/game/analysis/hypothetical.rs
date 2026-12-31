@@ -850,13 +850,15 @@ impl HypotheticalPosition {
         let Some(position) = self.staged(action)? else {
             return Ok(SimulationTransition::Illegal { work_used: 1 });
         };
-        let outcome = crate::MagicOutcome::SuspendedPayment(
-            position
-                .engine
-                .pending_payment()
-                .ok_or(SimulationError::Rules)?,
-        );
-        let horizon_cost = origin.horizon_cost(&position, &outcome, false);
+        if !position.engine.in_flight.as_ref().is_some_and(|cursor| {
+            matches!(
+                cursor.stage,
+                crate::game::in_flight::InFlightStage::Payment(_)
+            )
+        }) {
+            return Err(SimulationError::Rules);
+        }
+        let horizon_cost = origin.horizon_cost_for_staged_payment(&position);
         Ok(SimulationTransition::Complete {
             position,
             work_used: 1,
@@ -903,6 +905,11 @@ impl HypotheticalPosition {
             return None;
         }
         self.engine.priority_offers(self.actor())
+    }
+
+    /// Whether this position already has a cached actor action context.
+    pub(crate) fn has_cached_context(&self) -> bool {
+        self.action_context.get().is_some()
     }
 
     /// Whether the actor holds priority and nothing else is asked of anyone:
@@ -1018,7 +1025,7 @@ impl HypotheticalPosition {
             }
             crate::game::mulligan_choice::execute_semantic_choice(engine, meta, &command)
         } else {
-            engine.submit_tracked(meta, command).outcome
+            engine.submit_search_command(meta, command)
         };
         drop(span_submit);
         let _span_after = crate::state::profile::span("advance_after");

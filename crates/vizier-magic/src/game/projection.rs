@@ -192,7 +192,7 @@ impl MagicEngine {
     /// Panics when the viewer is not a player of this match.
     #[must_use]
     pub fn project_for_search(&self, viewer: PlayerId) -> MagicView {
-        let mut projection = ViewerProjection::for_search(viewer, 1);
+        let mut projection = ViewerProjection::for_search_oneshot(viewer, 1);
         self.project_with(&mut projection)
     }
 
@@ -223,8 +223,7 @@ impl MagicEngine {
         if self.priority_mana_offer(viewer) {
             return Some(false);
         }
-        let mut projection = ViewerProjection::for_search(viewer, 1);
-        projection.begin_projection(self.hidden_identity_epochs());
+        let mut projection = ViewerProjection::for_search_oneshot(viewer, 1);
         let mut characteristics = self.characteristic_query();
         Some(
             self.project_actions(viewer, &mut projection, &mut characteristics)
@@ -264,7 +263,9 @@ impl MagicEngine {
         );
         {
             let _span = crate::state::profile::span("project_begin");
-            projection.begin_projection(self.hidden_identity_epochs());
+            if projection.tracks_epochs() {
+                projection.begin_projection(self.hidden_identity_epochs());
+            }
         }
         let mut characteristics = self.characteristic_query();
         // A search reading its own announcement in progress can only answer
@@ -501,7 +502,11 @@ impl MagicEngine {
                 || query.has_controlled_player_knowledge(viewer, player))
     }
 
-    fn object_knowledge(&self, viewer: PlayerId, object: ObjectId) -> crate::state::KnowledgeMask {
+    pub(in crate::game) fn object_knowledge(
+        &self,
+        viewer: PlayerId,
+        object: ObjectId,
+    ) -> crate::state::KnowledgeMask {
         self.recipient_object_knowledge(viewer, object)
     }
 

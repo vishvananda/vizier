@@ -645,7 +645,7 @@ impl RulesQuery<'_> {
                 ..
             } => {
                 let players = context.target_player.map_or_else(
-                    || self.active_game().player_ring.clone(),
+                    || self.active_game().player_ring.to_vec(),
                     |player| vec![player],
                 );
                 for player in players {
@@ -688,6 +688,108 @@ impl RulesQuery<'_> {
                     )
             })
             .collect()
+    }
+
+    /// Short-circuiting existence check for a single simple mandatory target
+    /// group (`minimum == 1`, no relations/partitions/bounds), avoiding full
+    /// battlefield scans when the first matching player or permanent suffices.
+    pub(super) fn simple_single_group_has_legal_target(
+        &self,
+        ability: &vizier_content_magic::AbilityDefinition,
+        source_controller: PlayerId,
+        source: &ObjectReference,
+    ) -> Option<bool> {
+        if ability.announcement_mode_choice().is_some()
+            || chosen_target_count(ability, None).is_some()
+            || ability.trigger.is_some()
+        {
+            return None;
+        }
+        let [group] = ability.targets.as_slice() else {
+            return None;
+        };
+        if group.chooser != vizier_content_magic::TargetChooser::AbilityController
+            || group.minimum != 1
+            || group.maximum == 0
+            || group.maximum_source_counter.is_some()
+            || matches!(group.predicate, TargetPredicate::UpToCount { .. })
+            || relations::stated(&group.predicate).next().is_some()
+            || shared_player(&group.predicate).is_some()
+        {
+            return None;
+        }
+        let predicate = group.predicate.individual();
+        if matches!(
+            predicate,
+            TargetPredicate::PermanentOtherThanTarget { .. }
+                | TargetPredicate::PermanentTypesOtherThanTarget { .. }
+                | TargetPredicate::CapturedCombatDamageGraveyardSpell
+                | TargetPredicate::AnteCard
+                | TargetPredicate::ObjectMatching { .. }
+                | TargetPredicate::SourceControllerGraveyardCreatureWithMutate
+                | TargetPredicate::SourceControllerZoneCreatureCardsWithAnySubtype { .. }
+                | TargetPredicate::SourceControllerZoneCardsWithAnySubtype { .. }
+                | TargetPredicate::SourceControllerZoneCardsWithTypesAndManaValue { .. }
+                | TargetPredicate::SourceControllerZoneCardsWithSubtypesAndManaValue { .. }
+                | TargetPredicate::SourceControllerZoneCards { .. }
+                | TargetPredicate::SourceControllerZoneCardsWithColors { .. }
+                | TargetPredicate::ZoneCards { .. }
+                | TargetPredicate::TargetPlayerZoneCards { .. }
+        ) {
+            return None;
+        }
+        let bounded = super::query_target_bounds::read(
+            *self,
+            predicate,
+            source_controller,
+            source,
+            None,
+            super::query::TargetObservation::default(),
+        );
+        let predicate = bounded.as_ref().unwrap_or(predicate);
+        let context = super::query::TargetingContext {
+            teamwork_paid: false,
+            observation: super::query::TargetObservation::default(),
+            gift_promised: false,
+            ability_kind: Some(ability.kind),
+            source_colors: None,
+            source_controller: Some(source_controller),
+            target_player: None,
+            matching_target: None,
+        };
+        for &player in &self.active_game().player_ring {
+            let target = crate::state::TargetRef::Player(player);
+            if super::query::target_matches_with_context(
+                *self,
+                predicate,
+                source_controller,
+                source,
+                None,
+                &target,
+                context,
+            ) {
+                return Some(true);
+            }
+        }
+        for &object in self
+            .objects_in(self.location(ZoneKind::Battlefield, None))
+            .iter()
+            .chain(self.stack_objects().iter())
+        {
+            let target = crate::state::TargetRef::Object(object);
+            if super::query::target_matches_with_context(
+                *self,
+                predicate,
+                source_controller,
+                source,
+                None,
+                &target,
+                context,
+            ) {
+                return Some(true);
+            }
+        }
+        Some(false)
     }
 }
 

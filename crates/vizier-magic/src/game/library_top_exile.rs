@@ -594,7 +594,7 @@ fn finish_random_order(
         mutations.push(MagicEventKind::RegionReordered(RegionReorderEvent {
             game: query.address().game,
             region: library.region,
-            before,
+            before: before.to_vec(),
             after,
             affected: order.to_vec(),
             before_identity_epoch: region.identity_epoch,

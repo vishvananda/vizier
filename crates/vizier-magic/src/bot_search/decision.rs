@@ -420,7 +420,64 @@ impl DecisionPosition {
                 SearchPosition::transposition_key(self),
             );
         }
-        let decisions = position.decisions(bound, STEP_WORK);
+        let actor = position.actor();
+        if float_mana_pruned()
+            && !(self.node.settled_order && settle_order())
+            && bound >= 1
+            && position.priority_window_open()
+            && !position.has_cached_context()
+            && position.engine().priority_only_pass_ignoring_mana(actor)
+        {
+            let pass_edge = crate::SimulationDecisionEdge {
+                decision: SimulationDecision {
+                    steps: vec![crate::SimulationAction {
+                        player: actor,
+                        kind: crate::SimulationActionKind::Pass,
+                    }],
+                },
+                position: None,
+                work_used: 0,
+            };
+            if crate::state::verifying_memos() {
+                let mut ref_decisions =
+                    position.decisions_for_search(MAX_SIMULATION_ACTIONS, STEP_WORK)?;
+                if ref_decisions
+                    .edges
+                    .iter()
+                    .any(|edge| !floats_mana(&edge.decision))
+                {
+                    ref_decisions
+                        .edges
+                        .retain(|edge| !floats_mana(&edge.decision));
+                }
+                assert_eq!(
+                    ref_decisions.edges.len(),
+                    1,
+                    "priority_only_pass_ignoring_mana disagreed on edge count: {:?}",
+                    ref_decisions
+                        .edges
+                        .iter()
+                        .map(|e| &e.decision)
+                        .collect::<Vec<_>>()
+                );
+                assert_eq!(
+                    ref_decisions.edges[0].decision, pass_edge.decision,
+                    "priority_only_pass_ignoring_mana disagreed on decision"
+                );
+            }
+            drop(activity);
+            crate::state::search_profile::count_n("edge", 1);
+            return Ok(Arc::new(SimulationDecisions {
+                edges: vec![pass_edge],
+                complete: true,
+                exhaustive: true,
+            }));
+        }
+        let decisions = if self.node.settled_order && settle_order() {
+            position.decisions(bound, STEP_WORK)
+        } else {
+            position.decisions_for_search(bound, STEP_WORK)
+        };
         drop(activity);
         if let Ok(decisions) = &decisions {
             let built = decisions
@@ -445,18 +502,37 @@ impl DecisionPosition {
                 {
                     decisions.edges.retain(|edge| !floats_mana(&edge.decision));
                 }
-                let actor = position.actor();
+                if decisions.edges.len() <= 1 {
+                    return decisions;
+                }
                 // An edge whose position waits for the search is read
                 // as this position: a declaration or a pass shows
                 // nothing of itself until the rules act on it.
                 let _span = crate::state::profile::span("edge_order");
                 let _activity = crate::state::search_profile::activity("order");
+                if decisions.edges.iter().all(|edge| edge.position.is_none()) {
+                    // All edges are deferred: `here.0` and `here.1` are
+                    // constant offsets across every edge, so sorting by
+                    // relative deltas produces the identical order without
+                    // deriving `position.progress(actor)`.
+                    decisions.edges.sort_by_cached_key(|edge| {
+                        let (delta_progress, delta_stack) =
+                            deferred_quick_order_delta(&edge.decision);
+                        (std::cmp::Reverse(delta_progress), delta_stack)
+                    });
+                    return decisions;
+                }
                 let here = (position.progress(actor), position.stack_size());
                 // Ties go to the edge that leaves less on the stack:
                 // resolving what is pending before adding to it.
                 decisions.edges.sort_by_cached_key(|edge| {
                     let Some(reached) = &edge.position else {
-                        return (std::cmp::Reverse(here.0), here.1);
+                        let (delta_progress, delta_stack) =
+                            deferred_quick_order_delta(&edge.decision);
+                        return (
+                            std::cmp::Reverse(here.0 + delta_progress),
+                            here.1 + delta_stack,
+                        );
                     };
                     let progress = reached.progress(actor);
                     let resolved =
@@ -663,6 +739,45 @@ fn floats_mana(decision: &SimulationDecision) -> bool {
     )
 }
 
+/// Quick-order `(progress_delta, stack_delta)` estimate for an edge whose
+/// position was deferred analytically until search expands it, matching
+/// [`HypotheticalPosition::progress`] on basic land drops, simple spells, and
+/// simple activations without executing `submit_once`.
+fn deferred_quick_order_delta(decision: &SimulationDecision) -> (i64, usize) {
+    match decision.steps.first().map(|step| &step.kind) {
+        // Basic land from hand: -1 hand card (+20) and +1 untapped land (+10).
+        Some(crate::SimulationActionKind::PlayLand(_)) => (30, 0),
+        // Simple spell from hand: -1 hand card (+20), -10 per tapped source,
+        // +1 spell on stack.
+        Some(crate::SimulationActionKind::Cast(_)) => {
+            let tapped = decision
+                .steps
+                .last()
+                .map_or(0_i64, |step| match &step.kind {
+                    crate::SimulationActionKind::Pay(sel) => {
+                        i64::try_from(sel.sources.len()).unwrap_or(0)
+                    }
+                    _ => 0,
+                });
+            (20 - tapped * 10, 1)
+        }
+        // Simple activated ability: -10 per tapped mana source, +1 ability on stack.
+        Some(crate::SimulationActionKind::ActivateAbility { .. }) => {
+            let tapped = decision
+                .steps
+                .last()
+                .map_or(0_i64, |step| match &step.kind {
+                    crate::SimulationActionKind::Pay(sel) => {
+                        i64::try_from(sel.sources.len()).unwrap_or(0)
+                    }
+                    _ => 0,
+                });
+            (-tapped * 10, 1)
+        }
+        _ => (0, 0),
+    }
+}
+
 fn horizon_completion(position: &HypotheticalPosition) -> bool {
     match position.horizon_completion() {
         Some(
@@ -720,10 +835,6 @@ fn target_pruning() -> bool {
 /// while anything remains on the stack and it still holds priority. `None`
 /// when someone else gets to decide first, or the work runs out.
 fn settled(position: &HypotheticalPosition, actor: PlayerId) -> Option<HypotheticalPosition> {
-    let pass = crate::SimulationAction {
-        player: actor,
-        kind: crate::SimulationActionKind::Pass,
-    };
     let mut current = position.clone();
     for _ in 0..8 {
         if current.terminal().is_some() || current.stack_size() == 0 {
@@ -734,7 +845,7 @@ fn settled(position: &HypotheticalPosition, actor: PlayerId) -> Option<Hypotheti
         }
         let SimulationTransition::Complete {
             position: passed, ..
-        } = current.fork_after(&pass, STEP_WORK).ok()?
+        } = current.advance_pass(STEP_WORK).ok()?
         else {
             return None;
         };
@@ -836,7 +947,11 @@ impl SearchPosition for DecisionPosition {
             .memo_tag()
             .filter(|_| self.node.memo_shared || self.node.key.get().is_some())
         else {
-            return evaluator.evaluate(&self.observe(perspective), perspective);
+            return super::evaluation::evaluate_hypothetical(
+                self.position(),
+                evaluator,
+                perspective,
+            );
         };
         let filed = (SearchPosition::transposition_key(self), perspective, tag);
         let known = self.memo().value(filed);
@@ -846,7 +961,8 @@ impl SearchPosition for DecisionPosition {
             crate::state::search_profile::count("value read back");
             return value;
         }
-        let value = evaluator.evaluate(&self.observe(perspective), perspective);
+        let value =
+            super::evaluation::evaluate_hypothetical(self.position(), evaluator, perspective);
         if let Some(known) = known {
             assert_eq!(
                 known, value,

@@ -38,7 +38,11 @@ pub(super) fn collect(
     let pack = queries.pack;
     if !crate::state::verifying_memos()
         && state.instances.len() == 1
-        && state.has_stable_battlefield(state.active_game_id(), pack.catalog(), queries.rules)
+        && state.has_observer_free_battlefield(
+            state.active_game_id(),
+            pack.catalog(),
+            queries.rules,
+        )
     {
         return Ok(());
     }
@@ -288,7 +292,7 @@ pub(super) fn additional_mana_units(
     let player = query
         .mana_source_player(activation.source)
         .ok_or(EngineFault::ManaAbilityPlayer)?;
-    if !crate::state::verifying_memos() && query.has_stable_battlefield() {
+    if !crate::state::verifying_memos() && query.has_observer_free_battlefield() {
         return Ok(Vec::new());
     }
     let mut units = Vec::new();
@@ -350,7 +354,7 @@ pub(super) fn optional_selections(
     let player = query
         .mana_source_player(activation.source)
         .ok_or(EngineFault::ManaAbilityPlayer)?;
-    if !crate::state::verifying_memos() && query.has_stable_battlefield() {
+    if !crate::state::verifying_memos() && query.has_observer_free_battlefield() {
         return Ok(Vec::new());
     }
     let mut offers = Vec::new();

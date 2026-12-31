@@ -216,7 +216,8 @@ pub(crate) fn decode_flow(value: wire::GameFlowState) -> Result<GameFlowState, W
             captured_at: StateRevision(
                 required(influence.captured_at, "influence.revision")?.value,
             ),
-        },
+        }
+        .into(),
     })
 }
 

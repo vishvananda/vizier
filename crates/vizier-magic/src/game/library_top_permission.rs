@@ -60,6 +60,21 @@ pub(super) fn can_cast(
     object: ObjectId,
     back: bool,
 ) -> bool {
+    let observer_free = engine.rules_query().has_observer_free_battlefield();
+    if observer_free && !crate::state::verifying_memos() {
+        return false;
+    }
+    let allowed = can_cast_uncached(engine, player, object, back);
+    if observer_free && crate::state::verifying_memos() {
+        assert!(
+            !allowed,
+            "observer-free battlefield should never grant library-top cast permission"
+        );
+    }
+    allowed
+}
+
+fn can_cast_uncached(engine: &MagicEngine, player: PlayerId, object: ObjectId, back: bool) -> bool {
     if !is_top(engine, player, object) {
         return false;
     }
@@ -178,14 +193,25 @@ pub(super) fn type_permission_plays_land(engine: &MagicEngine, player: PlayerId)
 }
 
 pub(super) fn can_play_land(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> bool {
-    is_top(engine, player, object)
+    let observer_free = engine.rules_query().has_observer_free_battlefield();
+    if observer_free && !crate::state::verifying_memos() {
+        return false;
+    }
+    let allowed = is_top(engine, player, object)
         && (type_permission_plays_land(engine, player)
             || super::play_permission::land(
                 engine,
                 player,
                 object,
                 vizier_rules::PlayZone::LibraryTop,
-            ))
+            ));
+    if observer_free && crate::state::verifying_memos() {
+        assert!(
+            !allowed,
+            "observer-free battlefield should never grant library-top land play permission"
+        );
+    }
+    allowed
 }
 
 fn allows(

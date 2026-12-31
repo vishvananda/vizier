@@ -305,6 +305,13 @@ pub trait SearchEvaluator<O> {
     fn memo_tag(&self) -> Option<Hash256> {
         None
     }
+
+    /// Optional runtime identity for position adapters that can score a
+    /// position directly with bit-for-bit identical results without
+    /// materializing a full observation `O`.
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        None
+    }
 }
 
 /// A moment a search must stop by, read from a clock the host supplies in

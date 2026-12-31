@@ -107,6 +107,15 @@ impl<'a> RulesQuery<'a> {
         )
     }
 
+    #[inline]
+    pub(in crate::game) fn has_observer_free_battlefield(&self) -> bool {
+        self.state.has_observer_free_battlefield(
+            self.address().game,
+            self.pack.catalog(),
+            self.characteristic_rules,
+        )
+    }
+
     /// Candidate permanents for triggered and continuous abilities. This
     /// filter never applies to activated abilities or other zones.
     pub(in crate::game) fn battlefield_ability_sources(
@@ -114,7 +123,7 @@ impl<'a> RulesQuery<'a> {
         battlefield: ObjectLocation,
     ) -> &'a [ObjectId] {
         debug_assert_eq!(battlefield, self.location(ZoneKind::Battlefield, None));
-        if !crate::state::verifying_memos() && self.has_stable_battlefield() {
+        if !crate::state::verifying_memos() && self.has_observer_free_battlefield() {
             &[]
         } else {
             self.objects_in(battlefield)
@@ -880,7 +889,7 @@ impl<'a> RulesQuery<'a> {
     pub(in crate::game) fn controller(&self, object: ObjectId) -> Option<PlayerId> {
         match &self.object(object)?.role {
             ObjectRole::Permanent(permanent)
-                if !crate::state::verifying_memos() && self.has_stable_battlefield() =>
+                if !crate::state::verifying_memos() && self.has_observer_free_battlefield() =>
             {
                 Some(permanent.base_controller)
             }
@@ -947,7 +956,7 @@ impl<'a> RulesQuery<'a> {
         };
         if let ObjectRole::Permanent(permanent) = &record.role
             && !crate::state::verifying_memos()
-            && self.has_stable_battlefield()
+            && self.has_observer_free_battlefield()
         {
             return Ok((permanent.base_controller == player).then_some(permanent.controlled_since));
         }
@@ -1173,14 +1182,14 @@ impl ScopedCharacteristicQuery<'_> {
 
     /// The characteristics `object` keeps past this turn: what it is once
     /// the effects that end with the turn are gone.
-    pub(in crate::game) fn derive_settled(
+    pub(in crate::game) fn derive_settled_shared(
         &mut self,
         object: ObjectId,
-    ) -> Result<CurrentCharacteristics, CharacteristicError> {
+    ) -> Result<std::sync::Arc<CurrentCharacteristics>, CharacteristicError> {
         self.context
             .object(object)
             .ok_or(CharacteristicError::UnknownObject)?;
-        self.query.derive_settled(object)
+        self.query.derive_settled_shared(object)
     }
 
     pub(in crate::game) fn condition_holds(

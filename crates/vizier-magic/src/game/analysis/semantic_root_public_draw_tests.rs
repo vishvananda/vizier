@@ -293,7 +293,7 @@ fn public_draw_progress_hides_unrevealed_library_twins() {
                 projected_view(&engine, viewer),
                 projected_view(&twin, viewer)
             );
-            for other in engine.active_game().player_ring.clone() {
+            for other in engine.active_game().player_ring.to_vec() {
                 if other != viewer {
                     assert!(
                         projected_view(&engine, other)

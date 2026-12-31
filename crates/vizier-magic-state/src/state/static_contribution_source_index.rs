@@ -34,14 +34,22 @@ pub enum StaticContributionSourceScope {
     LandManaProduction,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) struct BattlefieldFlags {
+    pub(super) mutation: u64,
+    pub(super) stable: bool,
+    pub(super) observer_free: bool,
+    pub(super) sba_safe: bool,
+}
+
 /// The index behind a shared pointer, as the characteristic index is: a
 /// clone shares it until either invalidates its own.
 #[derive(Debug, Default)]
 pub struct StaticContributionSourceIndexCache {
     index: RefCell<Option<Arc<StaticContributionSourceIndex>>>,
-    /// Fast-path `(object_store_mutation, stable_battlefield)` cache checked by
-    /// `has_stable_battlefield` without borrowing the `RefCell`.
-    stable_cache: std::cell::Cell<Option<(u64, bool)>>,
+    /// Fast-path `(object_store_mutation, stable, observer_free)` cache checked
+    /// without borrowing the `RefCell`.
+    flags_cache: std::cell::Cell<Option<BattlefieldFlags>>,
 }
 
 #[cfg(feature = "test-support")]
@@ -56,7 +64,7 @@ impl Clone for StaticContributionSourceIndexCache {
     fn clone(&self) -> Self {
         Self {
             index: RefCell::new(self.index.borrow().clone()),
-            stable_cache: std::cell::Cell::new(self.stable_cache.get()),
+            flags_cache: std::cell::Cell::new(self.flags_cache.get()),
         }
     }
 }
@@ -83,6 +91,8 @@ pub struct StaticContributionSourceIndex {
     keyword_removal_sources: Vec<ObjectId>,
     keyword_grant_sources: SourceCandidates,
     observer_sources: Vec<ObjectId>,
+    non_pt_observer_sources: Vec<ObjectId>,
+    sba_unsafe_sources: Vec<ObjectId>,
     /// Cards that can affect other objects from outside the battlefield. One
     /// of them can reach such a zone with no change to the battlefield.
     zone_supplier_cards: Vec<ObjectId>,
@@ -110,7 +120,7 @@ impl MagicState {
         super::profile::record_static_contribution_source_query(sources.len());
         if !sources.is_empty() {
             // A static ability may apply: the derivation reads its sources.
-            super::note_board_read();
+            super::note_read(super::MemoReads::STRUCTURE);
         }
         Ok(sources)
     }
@@ -227,7 +237,7 @@ impl MagicState {
         super::profile::record_static_contribution_source_index_invalidation();
         if let Some(runtime) = self.instances.runtime_mut(game) {
             runtime.indexes.static_sources.index.get_mut().take();
-            runtime.indexes.static_sources.stable_cache.set(None);
+            runtime.indexes.static_sources.flags_cache.set(None);
         }
     }
 
@@ -238,7 +248,7 @@ impl MagicState {
     ) {
         let game = self.active_game_id();
         let runtime = self.instances.runtime_mut(game).expect("active game");
-        runtime.indexes.static_sources.stable_cache.set(None);
+        runtime.indexes.static_sources.flags_cache.set(None);
         let index = Arc::make_mut(
             runtime
                 .indexes
@@ -263,6 +273,31 @@ impl MagicState {
 }
 
 impl StaticContributionSourceIndex {
+    pub(super) fn is_stable(&self) -> bool {
+        self.observer_sources.is_empty()
+            && self.sources.all.is_empty()
+            && self.keyword_grant_sources.all.is_empty()
+    }
+
+    pub(super) fn is_observer_free(&self) -> bool {
+        self.non_pt_observer_sources.is_empty()
+            && self.before_power_toughness.all.is_empty()
+            && self.control.all.is_empty()
+            && self.land_mana_production.all.is_empty()
+            && self.keyword_grant_sources.all.is_empty()
+            && self.keyword_removal_sources.is_empty()
+            && self.ability_removal_sources.is_empty()
+            && self.static_granters.is_empty()
+            && self.zone_reaching.is_empty()
+            && self.zone_supplier_cards.is_empty()
+    }
+
+    pub(super) fn is_sba_safe(&self) -> bool {
+        self.sba_unsafe_sources.is_empty()
+            && self.base_power_toughness.all.is_empty()
+            && self.is_observer_free()
+    }
+
     fn sources(&self, scope: StaticContributionSourceScope) -> &[ObjectId] {
         match scope {
             StaticContributionSourceScope::All => &self.sources.all,
@@ -293,6 +328,8 @@ impl StaticContributionSourceIndex {
         let mut keyword_removal_sources = Vec::new();
         let mut keyword_grant_sources = SourceCandidates::default();
         let mut observer_sources = Vec::new();
+        let mut non_pt_observer_sources = Vec::new();
+        let mut sba_unsafe_sources = Vec::new();
         let mut zone_supplier_cards = Vec::new();
         let mut static_granters = Vec::new();
         let mut zone_reaching = Vec::new();
@@ -318,6 +355,12 @@ impl StaticContributionSourceIndex {
             ) = entry.scopes;
             if observers::candidate_for_object(state, catalog, rules, value, command) {
                 observer_sources.push(object);
+            }
+            if observers::non_pt_observer_candidate(state, catalog, rules, object) {
+                non_pt_observer_sources.push(object);
+            }
+            if observers::sba_unsafe_candidate(state, catalog, rules, object) {
+                sba_unsafe_sources.push(object);
             }
             if entry.supplies_from_a_zone {
                 zone_supplier_cards.push(object);
@@ -355,6 +398,8 @@ impl StaticContributionSourceIndex {
             }
         }
         observer_sources.sort_unstable();
+        non_pt_observer_sources.sort_unstable();
+        sba_unsafe_sources.sort_unstable();
         zone_supplier_cards.sort_unstable();
         ability_removal_sources.sort_unstable();
         keyword_removal_sources.sort_unstable();
@@ -373,6 +418,8 @@ impl StaticContributionSourceIndex {
             keyword_removal_sources,
             keyword_grant_sources,
             observer_sources,
+            non_pt_observer_sources,
+            sba_unsafe_sources,
             zone_supplier_cards,
             static_granters,
             zone_reaching,
@@ -394,6 +441,8 @@ impl StaticContributionSourceIndex {
         let mut keyword_removal_sources = Vec::new();
         let mut keyword_grant_sources = SourceCandidates::default();
         let mut observer_sources = Vec::new();
+        let mut non_pt_observer_sources = Vec::new();
+        let mut sba_unsafe_sources = Vec::new();
         let mut zone_supplier_cards = Vec::new();
         let mut static_granters = Vec::new();
         let mut zone_reaching = Vec::new();
@@ -411,6 +460,12 @@ impl StaticContributionSourceIndex {
             ) = active_static_contribution_scopes(state, catalog, rules, object)?;
             if observers::candidate(state, catalog, rules, object) {
                 observer_sources.push(object);
+            }
+            if observers::non_pt_observer_candidate(state, catalog, rules, object) {
+                non_pt_observer_sources.push(object);
+            }
+            if observers::sba_unsafe_candidate(state, catalog, rules, object) {
+                sba_unsafe_sources.push(object);
             }
             if targets::supplies_from_a_zone(state, catalog, object) {
                 zone_supplier_cards.push(object);
@@ -469,6 +524,8 @@ impl StaticContributionSourceIndex {
             keyword_removal_sources,
             keyword_grant_sources,
             observer_sources,
+            non_pt_observer_sources,
+            sba_unsafe_sources,
             zone_supplier_cards,
             static_granters,
             zone_reaching,

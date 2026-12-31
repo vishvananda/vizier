@@ -431,7 +431,7 @@ fn isolated_update(
     isolated
         && state.instances.len() == 1
         && !state.expires_rules_input()
-        && state.has_stable_battlefield(
+        && state.has_observer_free_battlefield(
             state.active_game_id(),
             context.pack.catalog(),
             context.rules,
@@ -586,7 +586,7 @@ pub(super) fn stage_with_controller_change_watch(
     let observe_permanents = (context.pack.storied_keyword.is_some()
         || context.pack.ascend_keyword.is_some())
         && (transaction.validates_indexes()
-            || !transaction.state().has_stable_battlefield(
+            || !transaction.state().has_observer_free_battlefield(
                 transaction.state().active_game_id(),
                 context.pack.catalog(),
                 context.rules,

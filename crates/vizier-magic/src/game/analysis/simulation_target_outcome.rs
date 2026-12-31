@@ -32,21 +32,32 @@ pub(super) fn target_outcomes(engine: &MagicEngine) -> BTreeMap<u32, TargetOutco
     let InFlightStage::Targets { groups, .. } = &cursor.stage else {
         return BTreeMap::new();
     };
-    let Some(ability) = engine.ability_for_subject(cursor.subject) else {
+    target_outcomes_for_subject(engine, cursor.decision_player, cursor.subject, groups)
+}
+
+/// The outcome of each group of `subject` from `player`'s view, without
+/// requiring an open `in_flight` target decision.
+pub(super) fn target_outcomes_for_subject(
+    engine: &MagicEngine,
+    player: vizier_core::PlayerId,
+    subject: InFlightSubject,
+    groups: &[crate::PendingTargetGroup],
+) -> BTreeMap<u32, TargetOutcome> {
+    let Some(ability) = engine.ability_for_subject(subject) else {
         return BTreeMap::new();
     };
     if ability.mode_choice.is_some() {
         return BTreeMap::new();
     }
     let catalog = engine.pack.catalog();
-    let auras = match cursor.subject {
+    let auras = match subject {
         InFlightSubject::Cast(object) => engine
             .card_definition(object)
             .map(|card| card_abilities(&engine.pack, card))
             .unwrap_or_default(),
         _ => Vec::new(),
     };
-    let board = Board::read(engine, cursor.decision_player);
+    let board = Board::read(engine, player);
     groups
         .iter()
         .map(|group| {

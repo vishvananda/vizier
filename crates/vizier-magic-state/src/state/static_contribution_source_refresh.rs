@@ -1,7 +1,8 @@
 //! Refresh printed source identities from the owning store's bounded write log.
 use super::{
-    Arc, CharacteristicError, CharacteristicRules, DefinitionCatalog, GameInstanceId, MagicState,
-    ObjectId, StaticContributionSourceIndex, base_static_contribution_scopes, targets,
+    Arc, BattlefieldFlags, CharacteristicError, CharacteristicRules, DefinitionCatalog,
+    GameInstanceId, MagicState, ObjectId, StaticContributionSourceIndex,
+    base_static_contribution_scopes, targets,
 };
 
 impl MagicState {
@@ -28,7 +29,7 @@ impl MagicState {
                 rules,
                 store,
                 &mut cache,
-                &runtime.indexes.static_sources.stable_cache,
+                &runtime.indexes.static_sources.flags_cache,
             )?;
         }
         let index = cache.as_deref().expect("initialized static source index");
@@ -36,7 +37,7 @@ impl MagicState {
         // while no source applies: the next card to reach a graveyard can be
         // one.
         if !index.zone_supplier_cards.is_empty() {
-            super::super::note_board_read();
+            super::super::note_read(super::super::MemoReads::STRUCTURE);
         }
         Ok(read(index))
     }
@@ -82,7 +83,7 @@ impl MagicState {
             crate::state::ObjectState,
         >,
         cache: &mut Option<Arc<StaticContributionSourceIndex>>,
-        stable_cache: &std::cell::Cell<Option<(u64, bool)>>,
+        flags_cache: &std::cell::Cell<Option<BattlefieldFlags>>,
     ) -> Result<(), CharacteristicError> {
         // Take the old entry so an error cannot leave a partially refreshed
         // index installed. A later query then retries the full builder.
@@ -111,10 +112,12 @@ impl MagicState {
         } else {
             self.build_full_static_source_index(game, catalog, rules)?
         };
-        let stable = updated.observer_sources.is_empty()
-            && updated.sources.all.is_empty()
-            && updated.keyword_grant_sources.all.is_empty();
-        stable_cache.set(Some((updated.mutation, stable)));
+        flags_cache.set(Some(BattlefieldFlags {
+            mutation: updated.mutation,
+            stable: updated.is_stable(),
+            observer_free: updated.is_observer_free(),
+            sba_safe: updated.is_sba_safe(),
+        }));
         *cache = Some(updated);
         // A read of an unchanged store returns what this already proved.
         if super::super::verifying_memos() {
@@ -141,6 +144,8 @@ impl StaticContributionSourceIndex {
             && self.keyword_removal_sources.is_empty()
             && self.keyword_grant_sources.all.is_empty()
             && self.observer_sources.is_empty()
+            && self.non_pt_observer_sources.is_empty()
+            && self.sba_unsafe_sources.is_empty()
             && self.zone_supplier_cards.is_empty()
             && self.static_granters.is_empty()
             && self.zone_reaching.is_empty()
@@ -156,6 +161,8 @@ impl StaticContributionSourceIndex {
         self.land_mana_production.remove(object);
         self.keyword_grant_sources.remove(object);
         targets::remove_id(&mut self.observer_sources, object);
+        targets::remove_id(&mut self.non_pt_observer_sources, object);
+        targets::remove_id(&mut self.sba_unsafe_sources, object);
         targets::remove_id(&mut self.zone_supplier_cards, object);
         targets::remove_id(&mut self.static_granters, object);
         targets::remove_id(&mut self.ability_removal_sources, object);
@@ -185,6 +192,12 @@ impl StaticContributionSourceIndex {
         }
         if super::observers::candidate(state, catalog, rules, object) {
             targets::insert_id(&mut self.observer_sources, object);
+        }
+        if super::observers::non_pt_observer_candidate(state, catalog, rules, object) {
+            targets::insert_id(&mut self.non_pt_observer_sources, object);
+        }
+        if super::observers::sba_unsafe_candidate(state, catalog, rules, object) {
+            targets::insert_id(&mut self.sba_unsafe_sources, object);
         }
         if targets::supplies_from_a_zone(state, catalog, object) {
             targets::insert_id(&mut self.zone_supplier_cards, object);

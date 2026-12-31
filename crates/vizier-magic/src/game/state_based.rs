@@ -614,7 +614,7 @@ fn library_shuffle_events(
                 .get_mut(shuffled.game)
                 .and_then(|instance| instance.regions.get_mut(shuffled.region))
             {
-                region.loose_objects.clone_from(&shuffled.after);
+                region.loose_objects.make_mut().clone_from(&shuffled.after);
                 region.identity_epoch = shuffled.after_identity_epoch;
             }
             scratch.rng = shuffled.rng_after;
@@ -680,7 +680,7 @@ pub(super) fn prepared_actions(
     // only remaining actions are player and team outcomes. Checked still
     // derives the complete batch and compares it, including any choices.
     let game = state.active_game_id();
-    let stable = state.has_stable_battlefield(game, queries.pack.catalog(), queries.rules)
+    let stable = state.has_sba_safe_battlefield(game, queries.pack.catalog(), queries.rules)
         && state.no_other_state_based_candidates(game, super::prepared::PREPARED_COPY);
     if stable {
         let terminal = terminal_mutations(state, queries)?;

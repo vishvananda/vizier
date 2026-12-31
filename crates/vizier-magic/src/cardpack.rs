@@ -182,6 +182,59 @@ pub struct CardPack {
     pub(crate) retrace_keyword: Option<vizier_content_magic::KeywordAbilityId>,
     pub(crate) aftermath_keyword: Option<vizier_content_magic::KeywordAbilityId>,
     pub(crate) bound_keywords: [Option<vizier_content_magic::KeywordAbilityId>; 2],
+    pub(crate) has_phyrexian_costs: bool,
+    pub(crate) evaluation_vocabulary: EvaluationVocabulary,
+}
+
+/// Pre-resolved keyword and type ids used by leaf evaluation so every leaf
+/// skips string registry lookups and vector allocations.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct EvaluationVocabulary {
+    pub(crate) flying: Option<vizier_content_magic::KeywordAbilityId>,
+    pub(crate) reach: Option<vizier_content_magic::KeywordAbilityId>,
+    pub(crate) fear: Option<vizier_content_magic::KeywordAbilityId>,
+    pub(crate) intimidate: Option<vizier_content_magic::KeywordAbilityId>,
+    pub(crate) skulk: Option<vizier_content_magic::KeywordAbilityId>,
+    pub(crate) walks: [Option<(
+        vizier_content_magic::KeywordAbilityId,
+        vizier_content_magic::SubtypeId,
+    )>; 4],
+    pub(crate) combat: [Option<vizier_content_magic::KeywordAbilityId>; 5],
+    pub(crate) artifact: Option<CardTypeId>,
+    pub(crate) aura: Option<vizier_content_magic::SubtypeId>,
+}
+
+impl EvaluationVocabulary {
+    fn from_catalog(catalog: &DefinitionCatalog) -> Self {
+        use vizier_content_magic::GrantedKeyword;
+        let registries = &catalog.registries;
+        let keyword = |keyword: GrantedKeyword| registries.keywords.id_for(keyword.oracle_name());
+        let walks = [
+            (GrantedKeyword::Forestwalk, "Forest"),
+            (GrantedKeyword::Islandwalk, "Island"),
+            (GrantedKeyword::Mountainwalk, "Mountain"),
+            (GrantedKeyword::Swampwalk, "Swamp"),
+        ]
+        .map(|(walk, subtype)| Some((keyword(walk)?, registries.subtypes.id_for(subtype)?)));
+        Self {
+            flying: keyword(GrantedKeyword::Flying),
+            reach: keyword(GrantedKeyword::Reach),
+            fear: keyword(GrantedKeyword::Fear),
+            intimidate: keyword(GrantedKeyword::Intimidate),
+            skulk: keyword(GrantedKeyword::Skulk),
+            walks,
+            combat: [
+                GrantedKeyword::FirstStrike,
+                GrantedKeyword::Trample,
+                GrantedKeyword::Indestructible,
+                GrantedKeyword::Defender,
+                GrantedKeyword::Banding,
+            ]
+            .map(keyword),
+            artifact: registries.card_types.id_for("Artifact"),
+            aura: registries.subtypes.id_for("Aura"),
+        }
+    }
 }
 
 /// A program names a counter kind with the constant of its tag. Another use
@@ -602,6 +655,19 @@ impl CardPack {
         self.runtime_index.face_spell_info(face)
     }
 
+    pub(crate) fn card_may_have_mana_ability(&self, card: CardDefId) -> bool {
+        self.runtime_index.card_may_have_mana_ability(card)
+    }
+
+    pub(crate) fn card_may_have_non_mana_activated_ability(&self, card: CardDefId) -> bool {
+        self.runtime_index
+            .card_may_have_non_mana_activated_ability(card)
+    }
+
+    pub(crate) fn card_mana_only_tap(&self, card: CardDefId) -> bool {
+        self.runtime_index.card_mana_only_tap(card)
+    }
+
     /// Compiles newline-delimited card sources through the pinned Oracle Grammar.
     ///
     /// # Errors
@@ -787,6 +853,12 @@ impl CardPack {
         let arrival_programs = Arc::new(arrival_programs(&catalog));
         let bound_keywords =
             ["Daybound", "Nightbound"].map(|name| catalog.registries.keywords.id_for(name));
+        let has_phyrexian_costs = catalog.costs.iter().any(|cost| {
+            cost.symbols
+                .iter()
+                .any(|symbol| matches!(symbol, ManaSymbol::Phyrexian(_)))
+        });
+        let evaluation_vocabulary = EvaluationVocabulary::from_catalog(&catalog);
         let runtime_index = Arc::new(runtime_index::PackRuntimeIndex::build(
             &catalog,
             &static_restrictions,
@@ -809,6 +881,8 @@ impl CardPack {
             core_types,
             creature_types,
             bound_keywords,
+            has_phyrexian_costs,
+            evaluation_vocabulary,
             aftermath_keyword,
             ascend_keyword,
             storied_keyword,

@@ -97,7 +97,36 @@ fn search_projection_keeps_offers_and_prompts_but_skips_presentation() {
         .project_for_search(PlayerId(1))
         .payment
         .unwrap();
-    assert_eq!(presented.sources, searched.sources);
+    let source_facts = |sources: &[crate::VisibleManaSourceOffer]| {
+        sources
+            .iter()
+            .map(|source| {
+                (
+                    source.id,
+                    source.source,
+                    source.effect_handle,
+                    source.special_source,
+                    source.ability_ordinal,
+                    source.mana_kind,
+                    source.counter_payment_limit,
+                    source.sacrifice,
+                    source.counter_payment_base,
+                    source.triggered_mana_options.clone(),
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        source_facts(&presented.sources),
+        source_facts(&searched.sources)
+    );
+    assert!(searched.prompt.is_empty());
+    assert!(searched.sources.iter().all(|source| {
+        source.ability.is_empty()
+            && source.output.is_empty()
+            && source.restriction.is_empty()
+            && source.cost.is_empty()
+    }));
     assert_eq!(presented.remaining, searched.remaining);
     assert!(presented.auto_pay_available);
     assert!(!searched.auto_pay_available);

@@ -545,12 +545,23 @@ pub(super) fn can_start(
     back: bool,
     choices: &crate::state::StackChoices,
 ) -> bool {
-    engine.object_in_player_region(card, crate::state::ZoneKind::Graveyard, player)
+    let observer_free = engine.rules_query().has_observer_free_battlefield();
+    if observer_free && !crate::state::verifying_memos() {
+        return false;
+    }
+    let allowed = engine.object_in_player_region(card, crate::state::ZoneKind::Graveyard, player)
         && super::play_permission::announced_face(engine, card, back).is_some_and(|face| {
             let grants = grants(engine, player, card, face, choices);
             grants.allows_one() && payable_with_added_costs(engine, face, &grants)
                 || permission_choice_only(engine, player, card, face, choices)
-        })
+        });
+    if observer_free && crate::state::verifying_memos() {
+        assert!(
+            !allowed,
+            "observer-free battlefield should never grant graveyard spell permission"
+        );
+    }
+    allowed
 }
 
 /// Whether one payment can fill the spell's own costs beside the costs that

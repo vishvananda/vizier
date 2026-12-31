@@ -310,7 +310,7 @@ pub fn combat_participation_restrictions_for_player(
     if !crate::state::verifying_memos()
         && let Some(value) = state.objects().get(object)
         && matches!(value.role, crate::state::ObjectRole::Permanent(_))
-        && state.has_stable_battlefield(value.game, catalog, rules)
+        && state.has_observer_free_battlefield(value.game, catalog, rules)
     {
         return Ok(Vec::new());
     }

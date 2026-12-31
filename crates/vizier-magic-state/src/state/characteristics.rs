@@ -290,7 +290,7 @@ impl CharacteristicRules {
     }
     /// Declaration history has no intrinsic effect on characteristics.
     /// A ruleset that assigns it a power/toughness delta needs derivation.
-    pub(super) fn history_only(&self, kind: DesignationKindId) -> bool {
+    pub fn history_only(&self, kind: DesignationKindId) -> bool {
         matches!(
             kind,
             crate::state::COULD_ATTACK
@@ -431,7 +431,10 @@ pub fn derive_characteristics_shared(
     rules: &CharacteristicRules,
     object_id: ObjectId,
 ) -> Result<std::sync::Arc<CurrentCharacteristics>, CharacteristicError> {
-    CharacteristicQuery::reference(state, catalog, rules).derive_shared(object_id)
+    memo::derived(state, object_id, || {
+        let mut query = CharacteristicQuery::reference(state, catalog, rules);
+        derive_fresh(&mut query, object_id)
+    })
 }
 
 // Share immutable condition results across callers without retaining derived
@@ -461,12 +464,29 @@ fn derive_fresh(
 
 /// The characteristics an object keeps past this turn: derived as the
 /// current ones are, without the effects that end with the turn, its combat
-/// or a step of it. Never remembered: the memo holds what the rules see.
-pub(super) fn derive_settled(
+/// or a step of it. When no retained effect expires with the turn, this is
+/// identical to the current characteristics and reuses the memo directly.
+pub(super) fn derive_settled_shared(
     query: &mut CharacteristicQuery<'_>,
     object_id: ObjectId,
-) -> Result<CurrentCharacteristics, CharacteristicError> {
-    derive_fresh_kept(query, object_id, false)
+) -> Result<std::sync::Arc<CurrentCharacteristics>, CharacteristicError> {
+    let effects = query.state.effects();
+    let has_turn_effect = !effects.is_empty()
+        && effects
+            .iter()
+            .any(|(_, effect)| !lasts_past_this_turn(&effect.duration));
+    if !has_turn_effect {
+        let shared = derive_in_query_shared(query, object_id)?;
+        if memo::verifying() {
+            memo::check(
+                "settled characteristics",
+                &*shared,
+                &derive_fresh_kept(query, object_id, false)?,
+            );
+        }
+        return Ok(shared);
+    }
+    derive_fresh_kept(query, object_id, false).map(std::sync::Arc::new)
 }
 
 fn derive_fresh_kept(
@@ -593,9 +613,9 @@ pub fn verify_remembered(
     checked
 }
 pub use memo::{
-    Change as MemoChange, Remembered, check as check_memo, invalidate as forget_derived,
-    note_board_read, present_bound, remember_variable_range, variable_range,
-    verifying as verifying_memos,
+    Change as MemoChange, Reads as MemoReads, Remembered, check as check_memo,
+    invalidate as forget_derived, note_board_read, note_read, present_bound,
+    remember_variable_range, variable_range, verifying as verifying_memos,
 };
 
 /// Derives only the current controller of a live object.

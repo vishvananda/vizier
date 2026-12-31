@@ -24,7 +24,7 @@ fn reorder(
     let event = MagicEventKind::RegionReordered(crate::state::RegionReorderEvent {
         game: engine.state.active_game_id(),
         region: location.region,
-        before: region.loose_objects.clone(),
+        before: region.loose_objects.to_vec(),
         after,
         affected,
         before_identity_epoch: region.identity_epoch,

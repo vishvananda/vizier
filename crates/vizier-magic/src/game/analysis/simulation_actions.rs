@@ -274,7 +274,11 @@ impl Context {
         semantic: bool,
     ) -> Result<Self, SimulationError> {
         let _span = crate::state::profile::span("context");
-        let mut projection = ViewerProjection::for_search(viewer, 1);
+        let mut projection = if semantic {
+            ViewerProjection::for_search(viewer, 1)
+        } else {
+            ViewerProjection::for_search_oneshot(viewer, 1)
+        };
         let mut view = engine.project_with(&mut projection);
         engine.apply_cost_query_counts(&mut view)?;
         Self::from_projected_with_domain(engine, root_bindings, projection, view, semantic, None)
@@ -989,6 +993,119 @@ pub(super) fn command(
     context_command(&context, action)
 }
 
+/// Fast command construction for multi-step `advance_decision` when
+/// `position` is in flight at the same state revision as `root_ctx` (so
+/// all battlefield/hand/stack `AnalysisHandle -> ObjectId` bindings in
+/// `root_ctx` remain valid without re-projecting `MagicView`).
+pub(super) fn fast_in_flight_command(
+    position: &HypotheticalPosition,
+    root_ctx: &Context,
+    action: &SimulationAction,
+) -> Option<Result<MagicCommand, SimulationError>> {
+    use crate::game::in_flight::InFlightStage;
+    let in_flight = position.engine.in_flight.as_ref()?;
+    if position
+        .engine
+        .decision_authority(in_flight.decision_player)
+        != Some(action.player)
+    {
+        return None;
+    }
+    match &action.kind {
+        SimulationActionKind::ChooseTarget(target) => {
+            let InFlightStage::Targets { groups, .. } = &in_flight.stage else {
+                return None;
+            };
+            let [group] = groups.as_slice() else {
+                return None;
+            };
+            let resolved = match target {
+                SimulationTarget::Player(player) => crate::Target::Player(*player),
+                SimulationTarget::Card(handle) => match root_ctx.object(*handle) {
+                    Ok(object) => crate::Target::Object(object),
+                    Err(err) => return Some(Err(err)),
+                },
+            };
+            Some(Ok(MagicCommand::ChooseTargets {
+                decision_id: in_flight.decision,
+                decision_revision: in_flight.decision_revision,
+                groups: vec![crate::TargetSelection {
+                    group_id: group.id,
+                    targets: vec![resolved],
+                    divisions: Vec::new(),
+                }],
+            }))
+        }
+        SimulationActionKind::Pay(selection)
+            if selection.assist_player.is_none()
+                && selection.assist_amount.is_none()
+                && selection.special_sources.is_empty()
+                && selection.triggered_mana.is_empty()
+                && selection.sacrifices.is_empty()
+                && selection.counters.is_empty() =>
+        {
+            let InFlightStage::Payment(_) = &in_flight.stage else {
+                return None;
+            };
+            let mut sources = Vec::with_capacity(selection.sources.len());
+            for source in &selection.sources {
+                let object = match root_ctx.object(source.source) {
+                    Ok(object) => object,
+                    Err(err) => return Some(Err(err)),
+                };
+                let sacrifice = match source.sacrifice {
+                    Some(handle) => match root_ctx.object(handle) {
+                        Ok(object) => Some(object),
+                        Err(err) => return Some(Err(err)),
+                    },
+                    None => None,
+                };
+                sources.push(crate::ManaAbilityActivation {
+                    source: object,
+                    ability_ordinal: source.ordinal,
+                    mana_kind: source.mana,
+                    sacrifice,
+                    counters_removed: source.counters_removed,
+                });
+            }
+            Some(Ok(MagicCommand::ChoosePayment {
+                decision_id: in_flight.decision,
+                decision_revision: in_flight.decision_revision,
+                choice: ManaPaymentChoice::Pay(crate::PaymentSelection {
+                    triggered_mana: BTreeMap::new(),
+                    phyrexian_life: selection.phyrexian_life,
+                    sources,
+                    special_sources: Vec::new(),
+                    floating: selection.floating.clone(),
+                    floating_assignments: selection.floating_assignments.clone(),
+                    sacrifices: Vec::new(),
+                    counters: Vec::new(),
+                }),
+            }))
+        }
+        _ => None,
+    }
+}
+
+/// Computes permanent equivalence classes for `context` on demand (used by
+/// lazy analytical target enumeration when `context.classes` was skipped at
+/// a priority window).
+pub(super) fn permanent_classes_for_context(
+    engine: &MagicEngine,
+    context: &Context,
+) -> BTreeMap<AnalysisHandle, Hash256> {
+    if !context.classes.is_empty() {
+        return context.classes.clone();
+    }
+    permanent_classes_inner(
+        engine,
+        &context.view,
+        &context.projection,
+        &context.bindings,
+        None,
+    )
+}
+
 fn single_target_command(
     context: &Context,
     target: &SimulationTarget,
@@ -1245,7 +1362,6 @@ fn permanent_classes(
     projection: &ViewerProjection,
     bindings: &BTreeMap<AnalysisHandle, ObjectId>,
 ) -> BTreeMap<AnalysisHandle, Hash256> {
-    use crate::state::{ObjectRole, ZoneKind};
     // Only a combat declaration, a choice of one object and a choice of
     // targets read classes; most positions offer none, and the classes cost
     // as much as the projection on a wide board.
@@ -1272,6 +1388,65 @@ fn permanent_classes(
     if !declares && !chooses {
         return BTreeMap::new();
     }
+    if declares && !chooses {
+        // Combat declaration only queries classes of attacker/blocker
+        // candidates and current attackers; skip non-combat permanents (lands,
+        // enchantments, uninvolved creatures).
+        let mut only = BTreeSet::new();
+        for offer in &view.actions {
+            if matches!(
+                offer.kind,
+                VisibleActionKind::DeclareAttackers | VisibleActionKind::DeclareBlockers
+            ) {
+                for &handle in &offer.object_candidates {
+                    if let Some(object) = projection.resolve(handle) {
+                        only.insert(object);
+                    }
+                }
+                if let Some(preview) = &offer.preview {
+                    for attack in &preview.attacks {
+                        if let Some(object) = projection.resolve(attack.attacker) {
+                            only.insert(object);
+                        }
+                    }
+                    for block in &preview.blocks {
+                        if let Some(object) = projection.resolve(block.blocker) {
+                            only.insert(object);
+                        }
+                        for group in &block.groups {
+                            if let Some(object) = projection.resolve(group.attacker) {
+                                only.insert(object);
+                            }
+                            for &member in &group.members {
+                                if let Some(object) = projection.resolve(member) {
+                                    only.insert(object);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if let Some(combat) = &view.combat {
+            for attacker in &combat.attackers {
+                if let Some(object) = projection.resolve(attacker.attacker) {
+                    only.insert(object);
+                }
+            }
+        }
+        return permanent_classes_inner(engine, view, projection, bindings, Some(&only));
+    }
+    permanent_classes_inner(engine, view, projection, bindings, None)
+}
+
+fn permanent_classes_inner(
+    engine: &MagicEngine,
+    view: &MagicView,
+    projection: &ViewerProjection,
+    bindings: &BTreeMap<AnalysisHandle, ObjectId>,
+    only: Option<&BTreeSet<ObjectId>>,
+) -> BTreeMap<AnalysisHandle, Hash256> {
+    use crate::state::{ObjectRole, ZoneKind};
     // A permanent something names is a class of its own: what is attached
     // to it, a spell or ability on the stack that it is the source or a
     // target of, and the ability being announced from it. Another copy is
@@ -1301,24 +1476,24 @@ fn permanent_classes(
         named.insert(activation.source);
     }
     let query = engine.rules_query();
-    let battlefield = query
-        .objects_in(query.location(ZoneKind::Battlefield, None))
-        .iter()
-        .copied()
-        .collect::<std::collections::BTreeSet<_>>();
+    let mut characteristics_query = engine.characteristic_query();
+    let battlefield = query.location(ZoneKind::Battlefield, None);
     let mut classes = BTreeMap::new();
     for (handle, object) in bindings {
-        if !battlefield.contains(object) {
+        if only.is_some_and(|set| !set.contains(object)) {
             continue;
         }
         let Some(state) = query.object(*object) else {
             continue;
         };
+        if state.location != battlefield {
+            continue;
+        }
         let ObjectRole::Permanent(permanent) = &state.role else {
             continue;
         };
         let (Ok(characteristics), Ok(effects)) = (
-            engine.current_characteristics_shared(*object),
+            characteristics_query.derive_shared(*object),
             engine
                 .state
                 .characteristic_effect_candidates(state.game, *object),
@@ -1351,9 +1526,22 @@ fn permanent_classes(
         );
         hash.i64(permanent.damage.marked.get());
         hash.bool(!permanent.damage.deathtouch_sources.is_empty());
-        hash.bytes(format!("{:?}", permanent.last_declared_attacker_turn).as_bytes());
-        hash.bytes(format!("{:?}", state.counters).as_bytes());
-        hash.bytes(format!("{:?}", state.designations).as_bytes());
+        match permanent.last_declared_attacker_turn {
+            Some(turn) => {
+                hash.bool(true);
+                hash.u64(turn.0);
+            }
+            None => hash.bool(false),
+        }
+        hash.u64(state.counters.len() as u64);
+        for (kind, amount) in &state.counters {
+            hash.u32(kind.0);
+            hash.i64(amount.get());
+        }
+        hash.u64(state.designations.len() as u64);
+        if !state.designations.is_empty() {
+            hash.bytes(format!("{:?}", state.designations).as_bytes());
+        }
         let commanders = crate::state::commander::commanders(&engine.state, *object);
         hash.u64(commanders.len() as u64);
         for player in commanders {

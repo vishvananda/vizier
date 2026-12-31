@@ -4,7 +4,9 @@ use super::{
     ObjectId, ObjectRole,
 };
 use crate::state::{CardSubstrate, ComponentArrangement, RegionId};
-use vizier_content_magic::{AbilityKind, NumberExpr};
+use vizier_content_magic::{
+    AbilityDefinition, AbilityKind, AbilityTrait, AbilityZone, NumberExpr, StaticOperation,
+};
 
 /// Only plain, single-face cards with at most activated abilities can be
 /// excluded. Keep copies, merged objects, tokens, face-down objects and
@@ -74,6 +76,184 @@ pub(super) fn candidate_for_object(
         })
 }
 
+/// Permanents that may carry triggers, keywords, continuous programs,
+/// replacements, restrictions, or non-pure-P/T static abilities. Plain lands,
+/// creatures, enchantments, and artifacts whose static abilities are strictly
+/// unconditional Layer-7 power/toughness modifiers (such as Crusade) are
+/// excluded so observer/trigger/restriction fast paths stay active.
+pub(super) fn non_pt_observer_candidate(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    id: ObjectId,
+) -> bool {
+    let Some(object) = state.objects().get(id) else {
+        return true;
+    };
+    let ObjectRole::Permanent(_) = &object.role else {
+        return false;
+    };
+    let Some(card) = object.representation.card_like() else {
+        return true;
+    };
+    let CardSubstrate::Components {
+        definition,
+        arrangement: ComponentArrangement::Single { .. },
+        ..
+    } = &card.substrate
+    else {
+        return true;
+    };
+    card.copy.is_some()
+        || card.face.face_down.is_some()
+        || card.face.cast_method.is_some()
+        || object
+            .designations
+            .iter()
+            .any(|d| !rules.history_only(d.kind))
+        || !object.counters.is_empty()
+        || object.keyword_counter_stamps.is_some()
+        || catalog
+            .card(*definition)
+            .is_none_or(|card| card.faces.len() != 1)
+        || catalog.face(card.face.face).is_none_or(|face| {
+            !observer_free_type(catalog, face)
+                || !face.keywords.is_empty()
+                || face.abilities.iter().any(|id| {
+                    catalog
+                        .ability(*id)
+                        .is_none_or(|ability| !is_observer_free_ability(catalog, ability))
+                })
+        })
+}
+
+/// Permanents that may trigger state-based actions or reduce a creature's
+/// toughness. Plain lands, undamaged/non-lethally-damaged creatures without
+/// deathtouch, and plain enchantments/artifacts whose static abilities are
+/// strictly unconditional non-negative Layer-7 power/toughness anthems (such
+/// as Crusade) are excluded so state-based action checks can skip permanent
+/// derivation when no other SBA candidates exist.
+pub(super) fn sba_unsafe_candidate(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    id: ObjectId,
+) -> bool {
+    let Some(object) = state.objects().get(id) else {
+        return true;
+    };
+    let ObjectRole::Permanent(permanent) = &object.role else {
+        return false;
+    };
+    let Some(card) = object.representation.card_like() else {
+        return true;
+    };
+    let CardSubstrate::Components {
+        definition,
+        arrangement: ComponentArrangement::Single { .. },
+        ..
+    } = &card.substrate
+    else {
+        return true;
+    };
+    !permanent.damage.deathtouch_sources.is_empty()
+        || card.copy.is_some()
+        || card.face.face_down.is_some()
+        || card.face.cast_method.is_some()
+        || object
+            .designations
+            .iter()
+            .any(|d| !rules.history_only(d.kind))
+        || !object.counters.is_empty()
+        || object.keyword_counter_stamps.is_some()
+        || catalog
+            .card(*definition)
+            .is_none_or(|card| card.faces.len() != 1)
+        || catalog.face(card.face.face).is_none_or(|face| {
+            !sba_safe_type(catalog, face, permanent.damage.marked.get())
+                || !face.keywords.is_empty()
+                || face.abilities.iter().any(|id| {
+                    catalog
+                        .ability(*id)
+                        .is_none_or(|ability| !is_sba_safe_ability(catalog, ability))
+                })
+        })
+}
+
+fn is_observer_free_ability(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
+    is_pure_pt_or_plain_activated_ability(catalog, ability, false)
+}
+
+fn is_sba_safe_ability(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
+    is_pure_pt_or_plain_activated_ability(catalog, ability, true)
+}
+
+fn is_pure_pt_or_plain_activated_ability(
+    catalog: &DefinitionCatalog,
+    ability: &AbilityDefinition,
+    require_non_negative_toughness: bool,
+) -> bool {
+    if ability.kind == AbilityKind::Activated
+        && ability.programs.continuous.is_empty()
+        && ability.static_contributions.is_empty()
+    {
+        return true;
+    }
+    ability.kind == AbilityKind::Static
+        && ability.active_zones.zones.as_slice() == [AbilityZone::Battlefield]
+        && ability.trigger.is_none()
+        && ability.trigger_rule.is_none()
+        && ability.activation.is_none()
+        && ability.additional_costs.is_empty()
+        && ability.target_count_cost_increase.is_none()
+        && ability
+            .traits
+            .iter()
+            .all(|trait_kind| *trait_kind == AbilityTrait::StaticAbility)
+        && ability.link.is_none()
+        && ability.programs.condition.is_none()
+        && ability.programs.cost.is_none()
+        && ability.programs.replacement.is_none()
+        && ability.programs.event_body.is_none()
+        && !ability.static_contributions.is_empty()
+        && ability
+            .programs
+            .resolution
+            .into_iter()
+            .chain(ability.programs.continuous.iter().copied())
+            .all(|program| {
+                ability
+                    .static_contributions
+                    .iter()
+                    .any(|contribution| contribution.program == program)
+            })
+        && ability.static_contributions.iter().all(|contribution| {
+            contribution.condition.is_none()
+                && contribution.value.is_none()
+                && contribution.selector.tapped.is_none()
+                && contribution.selector.source_tapped.is_none()
+                && !contribution.selector.attacking
+                && !contribution.selector.blocking
+                && contribution.selector.predicate.is_none()
+                && contribution.selector.spell_grant_filter().is_none()
+                && catalog
+                    .static_operations(contribution.program)
+                    .is_ok_and(|operations| {
+                        !operations.is_empty()
+                            && operations.iter().all(|operation| {
+                                matches!(
+                                    operation,
+                                    StaticOperation::ModifyPowerToughness {
+                                        toughness,
+                                        keyword: None,
+                                        ..
+                                    } if !require_non_negative_toughness || *toughness >= 0
+                                )
+                            })
+                    })
+        })
+}
+
 /// Only ordinary lands and creatures with positive constant toughness
 /// above the marked damage. No counters or other modifiers can be present.
 /// Reject special supertypes (including World and Legendary) and subtypes
@@ -106,6 +286,76 @@ fn stable_type(
         })
 }
 
+fn sba_safe_type(
+    catalog: &DefinitionCatalog,
+    face: &vizier_content_magic::FaceDefinition,
+    marked: i64,
+) -> bool {
+    let line = &face.type_line;
+    let reg = &catalog.registries;
+    let [kind] = line.card_types.as_slice() else {
+        return false;
+    };
+    let Some(ty) = reg.card_types.get(*kind) else {
+        return false;
+    };
+    let subtypes_ok = match ty.external_id.as_str() {
+        "Land" => line.subtypes.iter().all(|id| {
+            reg.subtypes
+                .get(*id)
+                .is_some_and(|ty| !matches!(ty.external_id.as_str(), "Aura" | "Saga"))
+        }),
+        "Creature" => {
+            matches!(face.toughness, Some(NumberExpr::Constant(n)) if n > 0 && n > marked)
+                && line.subtypes.iter().all(|id| {
+                    reg.subtypes
+                        .get(*id)
+                        .is_some_and(|ty| !matches!(ty.external_id.as_str(), "Aura" | "Saga"))
+                })
+        }
+        "Enchantment" | "Artifact" => line.subtypes.is_empty(),
+        _ => false,
+    };
+    subtypes_ok
+        && line.supertypes.iter().all(|id| {
+            reg.supertypes
+                .get(*id)
+                .is_some_and(|ty| ty.external_id == "Basic")
+        })
+}
+
+/// Ordinary lands, creatures, plain enchantments, and plain artifacts that
+/// carry no intrinsic subtype/supertype observers (e.g. Aura, Saga, Class,
+/// Vehicle, Equipment). State-based actions still require `has_stable_battlefield`.
+fn observer_free_type(
+    catalog: &DefinitionCatalog,
+    face: &vizier_content_magic::FaceDefinition,
+) -> bool {
+    let line = &face.type_line;
+    let reg = &catalog.registries;
+    let [kind] = line.card_types.as_slice() else {
+        return false;
+    };
+    let Some(ty) = reg.card_types.get(*kind) else {
+        return false;
+    };
+    let subtypes_ok = match ty.external_id.as_str() {
+        "Land" | "Creature" => line.subtypes.iter().all(|id| {
+            reg.subtypes
+                .get(*id)
+                .is_some_and(|ty| !matches!(ty.external_id.as_str(), "Aura" | "Saga"))
+        }),
+        "Enchantment" | "Artifact" => line.subtypes.is_empty(),
+        _ => false,
+    };
+    subtypes_ok
+        && line.supertypes.iter().all(|id| {
+            reg.supertypes
+                .get(*id)
+                .is_some_and(|ty| ty.external_id == "Basic")
+        })
+}
+
 impl MagicState {
     /// Printed candidates alone cannot rule out grants. Retained effects,
     /// attachments and static contributions (including those outside the
@@ -135,28 +385,101 @@ impl MagicState {
         {
             return false;
         }
-        if let Some((mutation, stable)) = runtime.indexes.static_sources.stable_cache.get()
-            && mutation == runtime.objects.mutation()
+        if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
+            && flags.mutation == runtime.objects.mutation()
         {
-            return stable;
+            return flags.stable;
         }
-        self.has_stable_battlefield_slow(game, catalog, rules)
+        self.with_static_source_index(game, catalog, rules, |index| index.is_stable())
+            .unwrap_or(false)
     }
 
-    #[cold]
-    #[inline(never)]
-    fn has_stable_battlefield_slow(
+    /// Proves that no permanent or zone source can trigger, restrict, replace,
+    /// grant/remove keywords or abilities, modify control, or modify land mana
+    /// production. Pure unconditional Layer-7 power/toughness anthems (such as
+    /// Crusade) are admitted; state-based action checks must still use
+    /// `has_stable_battlefield`.
+    pub fn has_observer_free_battlefield(
         &self,
         game: GameInstanceId,
         catalog: &DefinitionCatalog,
         rules: &CharacteristicRules,
     ) -> bool {
+        if !self.effects().is_empty() || !self.relations().is_empty() {
+            return false;
+        }
+        let Some(runtime) = self.instances.runtime(game) else {
+            return false;
+        };
+        if runtime
+            .state
+            .regions
+            .values()
+            .iter()
+            .any(crate::state::variant_deck::is_variant_deck)
+        {
+            return false;
+        }
+        if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
+            && flags.mutation == runtime.objects.mutation()
+        {
+            return flags.observer_free;
+        }
+        self.with_static_source_index(game, catalog, rules, |index| index.is_observer_free())
+            .unwrap_or(false)
+    }
+
+    /// Proves that no permanent on the battlefield can fail a state-based
+    /// action check (zero/negative toughness, lethal or deathtouch damage,
+    /// legend/world/aura/saga/counter/planeswalker/battle rules). Admits
+    /// unconditional non-negative Layer-7 power/toughness anthems (such as
+    /// Crusade) alongside plain lands and healthy creatures.
+    pub fn has_sba_safe_battlefield(
+        &self,
+        game: GameInstanceId,
+        catalog: &DefinitionCatalog,
+        rules: &CharacteristicRules,
+    ) -> bool {
+        if !self.effects().is_empty() || !self.relations().is_empty() {
+            return false;
+        }
+        let Some(runtime) = self.instances.runtime(game) else {
+            return false;
+        };
+        if runtime
+            .state
+            .regions
+            .values()
+            .iter()
+            .any(crate::state::variant_deck::is_variant_deck)
+        {
+            return false;
+        }
+        if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
+            && flags.mutation == runtime.objects.mutation()
+        {
+            return flags.sba_safe;
+        }
+        self.with_static_source_index(game, catalog, rules, |index| index.is_sba_safe())
+            .unwrap_or(false)
+    }
+
+    /// Permanents that may carry non-pure-P/T static abilities, triggers,
+    /// replacements, or restrictions. Returns `None` when retained effects or
+    /// attachments can grant abilities outside printed faces.
+    pub fn non_pt_observer_candidates(
+        &self,
+        game: GameInstanceId,
+        catalog: &DefinitionCatalog,
+        rules: &CharacteristicRules,
+    ) -> Option<Vec<ObjectId>> {
+        if !self.effects().is_empty() || !self.relations().is_empty() {
+            return None;
+        }
         self.with_static_source_index(game, catalog, rules, |index| {
-            index.observer_sources.is_empty()
-                && index.sources.all.is_empty()
-                && index.keyword_grant_sources.all.is_empty()
+            index.non_pt_observer_sources.clone()
         })
-        .unwrap_or(false)
+        .ok()
     }
 
     /// Check against current characteristics independently of the selector.
@@ -166,13 +489,22 @@ impl MagicState {
         catalog: &DefinitionCatalog,
         rules: &CharacteristicRules,
     ) -> Result<bool, CharacteristicError> {
-        if self.has_stable_battlefield(game, catalog, rules) {
+        let stable = self.has_stable_battlefield(game, catalog, rules);
+        let observer_free = self.has_observer_free_battlefield(game, catalog, rules);
+        let sba_safe = self.has_sba_safe_battlefield(game, catalog, rules);
+        if sba_safe && !observer_free {
+            return Ok(false);
+        }
+        if stable || observer_free || sba_safe {
             for (id, object) in self.objects_in_game(game) {
-                if matches!(object.role, ObjectRole::Permanent(_)) {
+                if let ObjectRole::Permanent(permanent) = &object.role {
                     let current =
                         crate::state::derive_characteristics_shared(self, catalog, rules, id)?;
-                    if !current.keywords.is_empty()
-                        || current.abilities.iter().any(|id| {
+                    if !current.keywords.is_empty() {
+                        return Ok(false);
+                    }
+                    if stable
+                        && current.abilities.iter().any(|id| {
                             catalog.ability(*id).is_none_or(|ability| {
                                 ability.kind != AbilityKind::Activated
                                     || !ability.programs.continuous.is_empty()
@@ -180,6 +512,40 @@ impl MagicState {
                         })
                     {
                         return Ok(false);
+                    }
+                    if sba_safe {
+                        if !permanent.damage.deathtouch_sources.is_empty() {
+                            return Ok(false);
+                        }
+                        if current.abilities.iter().any(|id| {
+                            catalog
+                                .ability(*id)
+                                .is_none_or(|ability| !is_sba_safe_ability(catalog, ability))
+                        }) {
+                            return Ok(false);
+                        }
+                        if let Some(toughness) = current.toughness
+                            && (toughness.get() <= 0
+                                || toughness.get() <= permanent.damage.marked.get())
+                        {
+                            return Ok(false);
+                        }
+                    }
+                    if observer_free {
+                        if current.abilities.iter().any(|id| {
+                            catalog
+                                .ability(*id)
+                                .is_none_or(|ability| !is_observer_free_ability(catalog, ability))
+                        }) {
+                            return Ok(false);
+                        }
+                        let (controller, since) =
+                            crate::state::derive_controller_since(self, catalog, rules, id)?;
+                        if controller != Some(permanent.base_controller)
+                            || since != Some(permanent.controlled_since)
+                        {
+                            return Ok(false);
+                        }
                     }
                 }
             }

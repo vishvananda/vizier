@@ -21,6 +21,7 @@ type BlockerQualification = (Vec<PermanentType>, vizier_content_magic::ManaColor
 
 pub(in crate::game) struct BlockOracle<'a> {
     engine: &'a MagicEngine,
+    observer_free: bool,
     unblockable: RefCell<BTreeMap<ObjectId, bool>>,
     keywords: RefCell<BTreeMap<(ObjectId, &'static str), bool>>,
     characteristics: RefCell<BTreeMap<ObjectId, Option<std::sync::Arc<CurrentCharacteristics>>>>,
@@ -45,6 +46,7 @@ pub(in crate::game) struct BlockOracle<'a> {
 impl<'a> BlockOracle<'a> {
     pub(in crate::game) fn new(engine: &'a MagicEngine) -> Self {
         Self {
+            observer_free: engine.rules_query().has_observer_free_battlefield(),
             engine,
             unblockable: RefCell::default(),
             keywords: RefCell::default(),
@@ -144,6 +146,32 @@ impl<'a> BlockOracle<'a> {
     /// Whether `blocker` may block `attacker` under every restriction the
     /// engine knows, as `MagicEngine::can_block_attacker` answers.
     pub(in crate::game) fn can_block(&self, blocker: ObjectId, attacker: ObjectId) -> bool {
+        if self.observer_free
+            && self
+                .engine
+                .state
+                .objects()
+                .get(blocker)
+                .is_some_and(|object| matches!(object.role, crate::state::ObjectRole::Permanent(_)))
+            && self
+                .engine
+                .state
+                .objects()
+                .get(attacker)
+                .is_some_and(|object| matches!(object.role, crate::state::ObjectRole::Permanent(_)))
+        {
+            if crate::state::verifying_memos() {
+                assert!(
+                    self.can_block_full(blocker, attacker),
+                    "observer-free battlefield disagreed with BlockOracle::can_block"
+                );
+            }
+            return true;
+        }
+        self.can_block_full(blocker, attacker)
+    }
+
+    fn can_block_full(&self, blocker: ObjectId, attacker: ObjectId) -> bool {
         !self.unblockable(attacker)
             && self.shadow_allows_block(blocker, attacker)
             && (self.flying_allows_block(blocker, attacker)

@@ -22,7 +22,7 @@ pub(super) fn isolated(
         && ((pack.bound_keywords == [None; 2]
             && pack.ascend_keyword.is_none()
             && pack.storied_keyword.is_none())
-            || state.has_stable_battlefield(state.active_game_id(), pack.catalog(), rules))
+            || state.has_observer_free_battlefield(state.active_game_id(), pack.catalog(), rules))
         && !state.control_dependent_boundary(kind)
 }
 
@@ -38,7 +38,8 @@ impl MagicEngine {
         let source = RulesSource::Rule(RuleTag(2));
         if self.execution_mode == ExecutionMode::Checked
             || self.work_budget == 0
-            || (self.pack.has_state_triggers() && !self.rules_query().has_stable_battlefield())
+            || (self.pack.has_state_triggers()
+                && !self.rules_query().has_observer_free_battlefield())
             || !isolated(&self.state, &self.pack, &self.characteristic_rules, &kind)
             || trigger_placement::has_pending(&self.state, &self.pack)
             || has_pending_return(&self.state, &self.pack)
@@ -99,13 +100,13 @@ impl MagicEngine {
             || self.state.expires_rules_input()
             // This path records no tap in the history of the turn.
             || self.pack.watches_tap_ordinals()
-            || !self.rules_query().has_stable_battlefield()
-            || !self
-                .state
-                .active_instance()
-                .players
-                .values()
-                .all(|player| player.designations.is_empty())
+            || !self.rules_query().has_observer_free_battlefield()
+            || !self.state.active_instance().players.values().all(|player| {
+                player
+                    .designations
+                    .iter()
+                    .all(|d| self.characteristic_rules.history_only(d.kind))
+            })
             || trigger_placement::has_pending(&self.state, &self.pack)
             || has_pending_return(&self.state, &self.pack)
         {
@@ -115,7 +116,10 @@ impl MagicEngine {
         let object_state = self.state.active_object(object)?;
         if object_state.location != self.location(ZoneKind::Battlefield, None)
             || !object_state.counters.is_empty()
-            || !object_state.designations.is_empty()
+            || object_state
+                .designations
+                .iter()
+                .any(|d| !self.characteristic_rules.history_only(d.kind))
         {
             return None;
         }
@@ -140,7 +144,15 @@ impl MagicEngine {
         else {
             return None;
         };
-        if !self.pack.is_land(*definition) || self.pack.is_creature(*definition) {
+        let is_creature = self.pack.is_creature(*definition);
+        if !self.pack.is_land(*definition) && !is_creature {
+            return None;
+        }
+        if is_creature
+            && !self
+                .rules_query()
+                .continuously_controlled_since_controllers_turn(object, meta.player)
+        {
             return None;
         }
         let ability = self.effective_mana_ability_definition(object, selected.ability_ordinal)?;

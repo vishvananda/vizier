@@ -1,7 +1,7 @@
 //! Match-level allocator metadata for game-owned payloads.
 
 use vizier_core::{
-    ArenaError, ArenaSlotRef, EntityId, GenerationalArena, GenerationalArenaSnapshot,
+    ArenaError, ArenaSlotRef, EntityId, GenerationalArena, GenerationalArenaSnapshot, Shared,
 };
 
 use super::GameInstanceId;
@@ -17,11 +17,14 @@ pub struct GameEntityLocation {
 #[doc(hidden)]
 #[derive(Debug, Clone)]
 pub struct GameEntityDirectory<K> {
-    arena: GenerationalArena<K, GameEntityLocation>,
+    arena: Shared<GenerationalArena<K, GameEntityLocation>>,
 }
 
 impl<K> PartialEq for GameEntityDirectory<K> {
     fn eq(&self, other: &Self) -> bool {
+        if self.arena.ptr_eq(&other.arena) {
+            return true;
+        }
         self.arena.free_stack() == other.arena.free_stack()
             && self.arena.slots().len() == other.arena.slots().len()
             && self
@@ -53,7 +56,7 @@ impl<K> Eq for GameEntityDirectory<K> {}
 impl<K> Default for GameEntityDirectory<K> {
     fn default() -> Self {
         Self {
-            arena: GenerationalArena::new(),
+            arena: Shared::new(GenerationalArena::new()),
         }
     }
 }
@@ -185,7 +188,7 @@ impl<K> GameEntityDirectory<K> {
         snapshot: GenerationalArenaSnapshot<GameEntityLocation>,
     ) -> Result<Self, ArenaError> {
         Ok(Self {
-            arena: GenerationalArena::from_snapshot(snapshot)?,
+            arena: Shared::new(GenerationalArena::from_snapshot(snapshot)?),
         })
     }
 }

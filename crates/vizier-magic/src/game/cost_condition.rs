@@ -61,6 +61,33 @@ pub(super) fn matches(
     condition_program::holds(engine.rules_query(), condition, &spell, caster).ok()
 }
 
+/// Whether `subject` carries a printed targeted self-cost reduction.
+pub(super) fn has_targeted_reduction(engine: &MagicEngine, subject: InFlightSubject) -> bool {
+    let InFlightSubject::Cast(object) = subject else {
+        return false;
+    };
+    let Ok(characteristics) = engine.current_characteristics_shared(object) else {
+        return false;
+    };
+    characteristics
+        .abilities
+        .iter()
+        .filter_map(|ability| engine.pack.catalog().ability(*ability))
+        .any(|ability| {
+            ability
+                .programs
+                .continuous
+                .iter()
+                .filter_map(|program| engine.pack.catalog().program(*program))
+                .any(|program| {
+                    matches!(
+                        decode_static_cost_modifier(program),
+                        Ok(StaticCostModifier::SelfSpellReductionIfTargetMatches { .. })
+                    )
+                })
+        })
+}
+
 /// As for other targeting reductions, a legal target that qualifies permits
 /// the announcement. The price locks only after targets are chosen.
 pub(super) fn can_offer(

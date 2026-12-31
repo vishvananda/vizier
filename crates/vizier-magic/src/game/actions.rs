@@ -1538,6 +1538,71 @@ impl MagicEngine {
                 })
     }
 
+    pub(super) fn subject_target_groups_have_completion(
+        &self,
+        subject: super::in_flight::InFlightSubject,
+    ) -> bool {
+        if self.in_flight.is_none()
+            && matches!(
+                subject,
+                super::in_flight::InFlightSubject::Cast(_)
+                    | super::in_flight::InFlightSubject::CastBack(_)
+                    | super::in_flight::InFlightSubject::ActivatedAbility(_)
+            )
+            && !(matches!(subject, super::in_flight::InFlightSubject::Cast(obj)
+                if super::mutate::definition(self.rules_query(), obj).is_some()))
+            && !matches!(
+                subject,
+                super::in_flight::InFlightSubject::Cast(obj)
+                    | super::in_flight::InFlightSubject::CastBack(obj)
+                    if self.card_definition(obj).is_some_and(|def| {
+                        self.pack.has_casting_restriction(
+                            def,
+                            vizier_content_magic::CardCastingRestriction::NoUntappedPermanentTargets,
+                        ) || self.pack.has_casting_restriction(
+                            def,
+                            vizier_content_magic::CardCastingRestriction::NoUntappedCreatureTargets,
+                        )
+                    })
+            )
+            && let Some(ability) = self.ability_for_subject(subject)
+        {
+            if ability.targets.is_empty() && ability.announcement_mode_choice().is_none() {
+                if crate::state::verifying_memos() {
+                    assert!(
+                        target_groups_have_completion(
+                            &self.legal_target_groups_for_subject(subject)
+                        ),
+                        "empty target group fast path disagreed with full target enumeration"
+                    );
+                }
+                return true;
+            }
+            let object = subject.object();
+            if let Some(source_controller) = super::delayed_free_cast::casting_player(self, subject)
+                .or_else(|| self.controller(object))
+                .or_else(|| self.owner(object))
+                && let Some(fast) = self.rules_query().simple_single_group_has_legal_target(
+                    ability,
+                    source_controller,
+                    &ObjectReference::Live(object),
+                )
+            {
+                if crate::state::verifying_memos() {
+                    let expected = target_groups_have_completion(
+                        &self.legal_target_groups_for_subject(subject),
+                    );
+                    assert_eq!(
+                        fast, expected,
+                        "short-circuit target completion disagreed with full target enumeration"
+                    );
+                }
+                return fast;
+            }
+        }
+        target_groups_have_completion(&self.legal_target_groups_for_subject(subject))
+    }
+
     pub(super) fn legal_target_groups_for_ability(
         &self,
         ability: &vizier_content_magic::AbilityDefinition,

@@ -93,6 +93,10 @@ const HAS_IMPROVISE: u64 = 1 << 56;
 const HAS_PHASING: u64 = 1 << 57;
 const HAS_EPIC: u64 = 1 << 58;
 
+const CARD_MAY_HAVE_MANA_ABILITY: u8 = 1 << 0;
+const CARD_MAY_HAVE_NON_MANA_ACTIVATED: u8 = 1 << 1;
+const CARD_MANA_ONLY_TAP: u8 = 1 << 2;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct SimpleTapMana {
     pub(crate) ordinal: u32,
@@ -130,6 +134,7 @@ pub(crate) struct PackRuntimeIndex {
     /// The abilities that state a static goad, in order of their ids.
     static_goads: Vec<AbilityDefId>,
     face_spell_info: CatalogTable<FaceSpellInfo>,
+    card_ability_flags: CatalogTable<u8>,
 }
 
 impl PackRuntimeIndex {
@@ -146,10 +151,55 @@ impl PackRuntimeIndex {
             flags |= HAS_GOADERS | HAS_ATTACK_REQUIREMENTS;
         }
         let face_spell_info = build_face_spell_info(catalog, &mut flags);
+        let land_type = catalog.registries.card_types.id_for("Land");
+        let card_ability_flags = catalog.cards.map(|card| {
+            let mut card_flags = 0_u8;
+            if card.layout == Layout::Split {
+                card_flags |= CARD_MAY_HAVE_NON_MANA_ACTIVATED;
+            }
+            let mut any_land = false;
+            let mut any_ability = false;
+            for face_id in &card.faces {
+                let Some(face) = catalog.face(*face_id) else {
+                    continue;
+                };
+                if land_type.is_some_and(|land| face.type_line.card_types.contains(&land)) {
+                    any_land = true;
+                    card_flags |= CARD_MAY_HAVE_MANA_ABILITY;
+                }
+                if !face.abilities.is_empty() {
+                    any_ability = true;
+                }
+                for ability_id in &face.abilities {
+                    let Some(ability) = catalog.ability(*ability_id) else {
+                        continue;
+                    };
+                    if ability.kind != AbilityKind::Activated {
+                        continue;
+                    }
+                    let is_mana = ability.traits.contains(&AbilityTrait::ManaAbility)
+                        && ability
+                            .activation
+                            .as_ref()
+                            .is_some_and(|activation| activation.is_mana_ability);
+                    if is_mana {
+                        card_flags |= CARD_MAY_HAVE_MANA_ABILITY;
+                    }
+                    if !is_mana || crate::mana_ability_needs_activation(ability) {
+                        card_flags |= CARD_MAY_HAVE_NON_MANA_ACTIVATED;
+                    }
+                }
+            }
+            if card.faces.len() == 1 && any_land && !any_ability {
+                card_flags |= CARD_MANA_ONLY_TAP;
+            }
+            card_flags
+        });
         Self {
             flags,
             static_goads,
             face_spell_info,
+            card_ability_flags,
         }
     }
 
@@ -460,6 +510,30 @@ impl PackRuntimeIndex {
         self.face_spell_info
             .get(usize::try_from(face.index()).ok()?)
             .copied()
+    }
+
+    #[must_use]
+    pub(crate) fn card_may_have_mana_ability(&self, card: CardDefId) -> bool {
+        usize::try_from(card.index())
+            .ok()
+            .and_then(|index| self.card_ability_flags.get(index))
+            .is_none_or(|flags| flags & CARD_MAY_HAVE_MANA_ABILITY != 0)
+    }
+
+    #[must_use]
+    pub(crate) fn card_may_have_non_mana_activated_ability(&self, card: CardDefId) -> bool {
+        usize::try_from(card.index())
+            .ok()
+            .and_then(|index| self.card_ability_flags.get(index))
+            .is_none_or(|flags| flags & CARD_MAY_HAVE_NON_MANA_ACTIVATED != 0)
+    }
+
+    #[must_use]
+    pub(crate) fn card_mana_only_tap(&self, card: CardDefId) -> bool {
+        usize::try_from(card.index())
+            .ok()
+            .and_then(|index| self.card_ability_flags.get(index))
+            .is_some_and(|flags| flags & CARD_MANA_ONLY_TAP != 0)
     }
 }
 

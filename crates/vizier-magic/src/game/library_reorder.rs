@@ -192,7 +192,7 @@ fn plan(
         RegionReorderEvent {
             game: query.address().game,
             region: library.region,
-            before: region.loose_objects.clone(),
+            before: region.loose_objects.to_vec(),
             after,
             affected,
             before_identity_epoch: region.identity_epoch,

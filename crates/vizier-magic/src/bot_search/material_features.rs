@@ -99,6 +99,102 @@ impl MaterialFeatures {
         }
         .difference(perspective)
     }
+
+    /// The exact same counts as [`Self::of`] over `observe_for_evaluation`,
+    /// read directly from `engine` without constructing a `MagicView` or
+    /// allocating an intermediate `Vec<EvaluationPermanent>`.
+    ///
+    /// Returns `None` only in the degenerate case where a battlefield object
+    /// failed characteristic derivation and the view-based fallback would read
+    /// `view.battlefield`.
+    #[must_use]
+    pub(crate) fn of_engine(engine: &crate::MagicEngine, perspective: PlayerId) -> Option<Self> {
+        let _span = crate::state::profile::span("material_features_direct");
+        let mut acc: (
+            smallvec::SmallVec<[(PlayerId, Self, i64); 4]>,
+            Option<usize>,
+        ) = (smallvec::SmallVec::new(), None);
+        let ok = crate::game::visit_material_board(
+            engine,
+            perspective,
+            &mut acc,
+            |(per_player, perspective_slot),
+             player_id,
+             raw_life,
+             hand_size,
+             opening,
+             raw_floating| {
+                let mut features = Self::ZERO;
+                let life = raw_life.clamp(-1_000, 1_000);
+                let short = (10 - life).clamp(0, 30);
+                features.add(MaterialTerm::Life, life);
+                features.add(MaterialTerm::LifeShortfall, short * short);
+                let hand = effective_hand_size(hand_size, opening).min(4_096);
+                features.add(MaterialTerm::HandCard, i64::from(hand));
+                features.add(MaterialTerm::FloatingMana, raw_floating.clamp(0, 1_000));
+                if player_id == perspective {
+                    *perspective_slot = Some(per_player.len());
+                }
+                per_player.push((player_id, features, 0_i64));
+            },
+            |(per_player, _), permanent| {
+                let Some((_, features, lands)) = per_player
+                    .iter_mut()
+                    .find(|(id, _, _)| *id == permanent.controller)
+                else {
+                    return;
+                };
+                match &permanent.kind {
+                    EvaluationPermanentKind::Land => {
+                        *lands += 1;
+                        if !permanent.tapped {
+                            features.add(MaterialTerm::UntappedLand, 1);
+                        }
+                    }
+                    EvaluationPermanentKind::Attachment => {}
+                    EvaluationPermanentKind::Other { mana_value } => {
+                        features.add(MaterialTerm::OtherPermanentBase, 1);
+                        features.add(MaterialTerm::OtherPermanentMana, (*mana_value).clamp(0, 20));
+                    }
+                    EvaluationPermanentKind::Creature(creature) => {
+                        creature_features(creature, permanent.tapped, features);
+                    }
+                }
+            },
+            |(per_player, _), controller, is_creature| {
+                let Some((_, features, _)) =
+                    per_player.iter_mut().find(|(id, _, _)| *id == controller)
+                else {
+                    return;
+                };
+                if is_creature {
+                    features.add(MaterialTerm::StackCreature, 1);
+                } else {
+                    features.add(MaterialTerm::StackOther, 1);
+                }
+            },
+        );
+        if !ok {
+            return None;
+        }
+        let (mut per_player, mut perspective_slot) = acc;
+        if perspective_slot.is_none() {
+            perspective_slot = Some(per_player.len());
+            per_player.push((perspective, Self::ZERO, 0_i64));
+        }
+        for (_, features, lands) in &mut per_player {
+            features.add(MaterialTerm::LandsToSix, (*lands).min(6));
+            features.add(MaterialTerm::LandsBeyondSix, (*lands - 6).max(0));
+        }
+        let p_slot = perspective_slot.expect("perspective slot initialized");
+        let mut total = per_player[p_slot].1;
+        for (idx, (_, other, _)) in per_player.iter().enumerate() {
+            if idx != p_slot {
+                total.subtract(other);
+            }
+        }
+        Some(total)
+    }
 }
 
 /// Everything one reading of a position needs, gathered so that counting a

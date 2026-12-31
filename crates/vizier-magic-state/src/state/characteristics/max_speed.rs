@@ -11,6 +11,7 @@ pub(super) fn controller_has_max_speed(
     rules: &CharacteristicRules,
     source: ObjectId,
 ) -> Result<bool, CharacteristicError> {
+    crate::state::note_read(crate::state::MemoReads::PLAYER_STATE);
     let object = state
         .objects()
         .get(source)

@@ -14,7 +14,7 @@ pub(crate) fn contract() {
         scope: RegionScope::Shared,
         order: RegionOrder::Unordered,
         visibility: VisibilityPolicy::Public,
-        loose_objects: before.to_vec(),
+        loose_objects: before.to_vec().into(),
         containers: GenerationalArena::default(),
         identity_epoch: 7,
     };

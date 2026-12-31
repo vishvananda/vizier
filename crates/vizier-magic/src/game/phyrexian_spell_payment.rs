@@ -142,7 +142,7 @@ impl MagicEngine {
         )
     }
 
-    fn spell_payment_options(
+    pub(super) fn spell_payment_options(
         &self,
         subject: super::in_flight::InFlightSubject,
         choices: &StackChoices,

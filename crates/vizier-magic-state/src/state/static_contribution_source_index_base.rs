@@ -130,7 +130,7 @@ impl MagicState {
         #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
         super::super::profile::record_static_contribution_source_query(sources.len());
         if !sources.is_empty() {
-            super::super::note_board_read();
+            super::super::note_read(super::super::MemoReads::STRUCTURE);
         }
         Ok(sources)
     }

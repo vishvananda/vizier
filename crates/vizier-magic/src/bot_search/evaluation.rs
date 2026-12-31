@@ -48,6 +48,33 @@ impl MaterialEvaluator {
         &self.weights
     }
 
+    /// Evaluates `position` directly from its rules state without constructing
+    /// a `MagicView`, matching [`SearchEvaluator::evaluate`] over
+    /// [`crate::HypotheticalPosition::observe_for_evaluation`] bit-for-bit.
+    #[must_use]
+    pub fn evaluate_position(
+        &self,
+        position: &crate::HypotheticalPosition,
+        perspective: PlayerId,
+    ) -> SearchScore {
+        if let Some(terminal) = position.terminal() {
+            return if terminal.winners.is_empty() {
+                SearchScore::DRAW
+            } else if terminal.winners.contains(&perspective) {
+                SearchScore::WIN
+            } else {
+                SearchScore::LOSS
+            };
+        }
+        let Some(features) = MaterialFeatures::of_engine(position.engine(), perspective) else {
+            return self.evaluate(&position.observe_for_evaluation(perspective), perspective);
+        };
+        let difference = features
+            .value(&self.weights)
+            .clamp(i64::from(i32::MIN), i64::from(i32::MAX));
+        SearchScore::heuristic(i32::try_from(difference).expect("clamped heuristic"))
+    }
+
     fn score(
         &self,
         view: &MagicView,
@@ -94,6 +121,38 @@ impl SearchEvaluator<SimulationEvaluationObservation> for MaterialEvaluator {
         }
         Some(hash.finish())
     }
+
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        Some(self)
+    }
+}
+
+/// Evaluates `position` with `evaluator`, using [`MaterialEvaluator`]'s direct
+/// rules-state path when applicable and asserting bit-for-bit parity against
+/// view projection under [`crate::state::verifying_memos`].
+pub(super) fn evaluate_hypothetical<
+    E: SearchEvaluator<SimulationEvaluationObservation> + ?Sized,
+>(
+    position: &crate::HypotheticalPosition,
+    evaluator: &E,
+    perspective: PlayerId,
+) -> SearchScore {
+    if let Some(material) = evaluator
+        .as_any()
+        .and_then(|any| any.downcast_ref::<MaterialEvaluator>())
+    {
+        let score = material.evaluate_position(position, perspective);
+        if crate::state::verifying_memos() {
+            let full =
+                evaluator.evaluate(&position.observe_for_evaluation(perspective), perspective);
+            assert_eq!(
+                score, full,
+                "direct MaterialEvaluator disagreed with observe_for_evaluation"
+            );
+        }
+        return score;
+    }
+    evaluator.evaluate(&position.observe_for_evaluation(perspective), perspective)
 }
 
 #[cfg(test)]

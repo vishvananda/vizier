@@ -12,9 +12,9 @@
 //! floating mana by its place in it. Under-merging is safe and over-merging
 //! is not, so anything the rules might read stays.
 
-use std::collections::{BTreeMap, BTreeSet};
 use std::hash::{DefaultHasher, Hasher};
 
+use super::fast_hash::{FastHasher as Mix64, FastMap, FastSet};
 use vizier_core::{CanonicalEncode, CanonicalHasher, EventSeq, Hash256, ObjectId};
 
 use super::hash::{
@@ -25,7 +25,7 @@ use super::hash_entity::{
     hash_component, hash_effect, hash_last_known, hash_object, hash_owner_binding,
     hash_record_schema, hash_relation,
 };
-use super::hash_entity::{hash_mana_kind, hash_relation_kind, hash_rules_source};
+use super::hash_entity::{hash_relation_kind, hash_rules_source};
 use super::{
     CardComponentId, EffectId, LastKnownId, MagicState, ManaKind, ObjectReference, ObjectRole,
     RelationEndpoint, RelationId, RelationKind, RulesSource, TargetRef, Timestamp,
@@ -202,10 +202,12 @@ struct Collected {
     has_control_window: bool,
     has_keyword_counters: bool,
     sequences: Vec<(SequenceClass, u64)>,
+    /// Only track referenced objects when last-known snapshots exist to resolve.
+    collect_objects: bool,
     /// Every object referred to, live or departed.
-    objects: BTreeSet<ObjectId>,
+    objects: FastSet<ObjectId>,
     /// Every snapshot referred to by its own id.
-    last_known: BTreeSet<u32>,
+    last_known: FastSet<u32>,
 }
 
 /// Every value of a kind the state holds, sorted: a value's rank is its
@@ -295,14 +297,14 @@ impl<T> DenseTable<T> {
 }
 
 struct Signatures {
-    components: DenseTable<Hash256>,
-    objects: SlotTable<Hash256>,
-    effects: SlotTable<Hash256>,
-    relations: SlotTable<Hash256>,
-    last_known: DenseTable<Hash256>,
-    departed: BTreeMap<ObjectId, Hash256>,
+    components: DenseTable<u64>,
+    objects: SlotTable<u64>,
+    effects: SlotTable<u64>,
+    relations: SlotTable<u64>,
+    last_known: DenseTable<u64>,
+    departed: FastMap<ObjectId, u64>,
     /// Each lineage by the signature of the live object carrying it.
-    lineages: BTreeMap<u64, Hash256>,
+    lineages: FastMap<u64, u64>,
 }
 
 impl Signatures {
@@ -313,8 +315,8 @@ impl Signatures {
             effects: SlotTable::new(state.effect_directory.slots().len()),
             relations: SlotTable::new(state.relation_directory.slots().len()),
             last_known: DenseTable::new(state.last_known.len()),
-            departed: BTreeMap::new(),
-            lineages: BTreeMap::new(),
+            departed: FastMap::default(),
+            lineages: FastMap::default(),
         }
     }
 }
@@ -324,9 +326,12 @@ impl Signatures {
 /// snapshot already reached. A snapshot nothing refers to is history the
 /// rules cannot read, so two states differing only in such history key the
 /// same; every reference goes through the walk, which is what collects it.
-fn reachable_snapshots(state: &MagicState, collected: &mut Collected) -> BTreeSet<u32> {
-    let mut by_object: BTreeMap<ObjectId, Vec<u32>> = BTreeMap::new();
-    let mut by_index: BTreeMap<u32, LastKnownId> = BTreeMap::new();
+fn reachable_snapshots(state: &MagicState, collected: &mut Collected) -> FastSet<u32> {
+    if state.last_known.is_empty() {
+        return FastSet::default();
+    }
+    let mut by_object: FastMap<ObjectId, Vec<u32>> = FastMap::default();
+    let mut by_index: FastMap<u32, LastKnownId> = FastMap::default();
     for (id, snapshot) in state.last_known.iter() {
         by_object
             .entry(snapshot.object.id)
@@ -334,8 +339,8 @@ fn reachable_snapshots(state: &MagicState, collected: &mut Collected) -> BTreeSe
             .push(id.index());
         by_index.insert(id.index(), id);
     }
-    let mut reachable = BTreeSet::new();
-    let mut seen_objects = BTreeSet::new();
+    let mut reachable = FastSet::default();
+    let mut seen_objects = FastSet::default();
     loop {
         let departed: Vec<ObjectId> = collected
             .objects
@@ -366,7 +371,7 @@ fn reachable_snapshots(state: &MagicState, collected: &mut Collected) -> BTreeSe
                 .get(&index)
                 .and_then(|id| state.last_known.get(*id))
             {
-                let mut hash: RulesKeyHasher<'_, SignSink> =
+                let mut hash: RulesKeyHasher<'_, NullSink> =
                     RulesKeyHasher::new(b"vizier-mtg-rules-key-v1", Mode::Collect(collected));
                 hash_last_known(&mut hash, snapshot);
             }
@@ -383,9 +388,9 @@ pub struct Labels {
     relations: SlotTable<u32>,
     last_known: DenseTable<u32>,
     /// Objects that have left, by the snapshot that remembers them.
-    departed: BTreeMap<ObjectId, LastKnownId>,
+    departed: FastMap<ObjectId, LastKnownId>,
     /// Each card's lineage by the label of the object that carries it.
-    lineages: BTreeMap<u64, u32>,
+    lineages: FastMap<u64, u32>,
     /// Every permanent's current tap epoch.
     tap_epochs: SlotTable<Timestamp>,
     component_order: Vec<CardComponentId>,
@@ -395,11 +400,10 @@ pub struct Labels {
     last_known_order: Vec<LastKnownId>,
 }
 
-/// Entities in the order of their signatures; ties keep allocation order.
-/// Entities by signature. Ties are entities alike to two rounds, whose
-/// order the key cannot tell apart, so the sort need not be stable.
-fn order<K: Copy>(mut signed: Vec<(Hash256, K)>) -> Vec<K> {
-    signed.sort_unstable_by_key(|entry| entry.0);
+/// Entities by signature, preserving exact lexicographic `Hash256` order of
+/// `expand_u64(signature)` (whose first 8 bytes are `signature.to_le_bytes()`).
+fn order<K: Copy>(mut signed: Vec<(u64, K)>) -> Vec<K> {
+    signed.sort_unstable_by_key(|entry| entry.0.swap_bytes());
     signed.into_iter().map(|(_, id)| id).collect()
 }
 
@@ -418,11 +422,10 @@ enum Mode<'a> {
     Key(&'a Labels),
 }
 
-use super::fast_hash::FastHasher as Mix64;
-
 /// Where a key's or a signature's bytes go.
 pub trait Sink {
     fn new(domain: &[u8]) -> Self;
+    fn reset(&mut self, domain: &[u8]);
     fn tag(&mut self, value: u8);
     fn u32(&mut self, value: u32);
     fn u64(&mut self, value: u64);
@@ -449,6 +452,10 @@ impl Sink for KeySink {
         let mut bytes = Vec::with_capacity(if domain == ITEM_DOMAIN { 64 } else { 8192 });
         bytes.extend_from_slice(domain);
         Self { bytes }
+    }
+    fn reset(&mut self, domain: &[u8]) {
+        self.bytes.clear();
+        self.bytes.extend_from_slice(domain);
     }
     fn tag(&mut self, value: u8) {
         self.bytes.push(value);
@@ -499,6 +506,7 @@ impl Sink for NullSink {
     fn new(_domain: &[u8]) -> Self {
         Self
     }
+    fn reset(&mut self, _domain: &[u8]) {}
     fn tag(&mut self, _value: u8) {}
     fn u32(&mut self, _value: u32) {}
     fn u64(&mut self, _value: u64) {}
@@ -514,11 +522,32 @@ impl Sink for NullSink {
 /// orders the entities of one state.
 struct SignSink(Mix64);
 
+fn expand_u64(first: u64) -> Hash256 {
+    let second = first.rotate_left(32) ^ 0x9e37_79b9_7f4a_7c15;
+    let mut out = [0; 32];
+    out[..8].copy_from_slice(&first.to_le_bytes());
+    out[8..16].copy_from_slice(&second.to_le_bytes());
+    out[16..24].copy_from_slice(&(first ^ second.rotate_left(29)).to_le_bytes());
+    out[24..].copy_from_slice(&(second ^ first.rotate_left(13)).to_le_bytes());
+    Hash256(out)
+}
+
+impl SignSink {
+    fn finish_u64(&self) -> u64 {
+        self.0.finish()
+    }
+}
+
 impl Sink for SignSink {
     fn new(domain: &[u8]) -> Self {
         let mut mix = Mix64::new(0);
         mix.write(domain);
         Self(mix)
+    }
+    fn reset(&mut self, domain: &[u8]) {
+        let mut mix = Mix64::new(0);
+        mix.write(domain);
+        self.0 = mix;
     }
     fn tag(&mut self, value: u8) {
         self.0.write_u8(value);
@@ -539,14 +568,7 @@ impl Sink for SignSink {
         self.0.write(&value.0);
     }
     fn finish(&self) -> Hash256 {
-        let first = self.0.finish();
-        let second = first.rotate_left(32) ^ 0x9e37_79b9_7f4a_7c15;
-        let mut out = [0; 32];
-        out[..8].copy_from_slice(&first.to_le_bytes());
-        out[8..16].copy_from_slice(&second.to_le_bytes());
-        out[16..24].copy_from_slice(&(first ^ second.rotate_left(29)).to_le_bytes());
-        out[24..].copy_from_slice(&(second ^ first.rotate_left(13)).to_le_bytes());
-        Hash256(out)
+        expand_u64(self.0.finish())
     }
 }
 
@@ -639,7 +661,7 @@ impl<'a, S: Sink> RulesKeyHasher<'a, S> {
     /// A reference to an entity: its label in the key; its previous-round
     /// signature, or nothing at all in the first round, in a signature; and
     /// only for an entity the state no longer holds, its written identity.
-    fn write_entity(&mut self, signature: Option<Hash256>, label: Option<u32>, raw: (u32, u32)) {
+    fn write_entity(&mut self, signature: Option<u64>, label: Option<u32>, raw: (u32, u32)) {
         let signing = matches!(self.mode, Mode::Sign { .. });
         self.record(|| match (label, signature, signing) {
             (Some(label), _, _) => format!("entity {label}"),
@@ -653,7 +675,7 @@ impl<'a, S: Sink> RulesKeyHasher<'a, S> {
             sink.u32(label);
         } else if let Some(signature) = signature {
             sink.tag(2);
-            sink.hash(signature);
+            sink.hash(expand_u64(signature));
         } else if signing {
             sink.tag(3);
         } else {
@@ -742,7 +764,9 @@ impl<S: Sink> StateHasher for RulesKeyHasher<'_, S> {
     fn object(&mut self, id: ObjectId) {
         let (signature, label) = match &mut self.mode {
             Mode::Collect(collected) => {
-                collected.objects.insert(id);
+                if collected.collect_objects {
+                    collected.objects.insert(id);
+                }
                 return;
             }
             Mode::Sign { previous, .. } => (
@@ -947,7 +971,7 @@ impl<S: Sink> StateHasher for RulesKeyHasher<'_, S> {
                     .copied()
                 {
                     self.bytes(b"reachable-direct-predecessor-v1");
-                    self.sink().hash(signature);
+                    self.sink().hash(expand_u64(signature));
                 }
             }
             Mode::Key(labels) => {
@@ -979,8 +1003,9 @@ impl<S: Sink> StateHasher for RulesKeyHasher<'_, S> {
         }
         self.record(|| ",".to_owned());
         if let Some(frame) = self.sets.last_mut() {
-            let item = std::mem::replace(&mut frame.current, S::new(ITEM_DOMAIN));
-            frame.items.push(item.finish());
+            let item = frame.current.finish();
+            frame.current.reset(ITEM_DOMAIN);
+            frame.items.push(item);
         }
     }
     fn end_set(&mut self) {
@@ -1111,13 +1136,12 @@ fn walk_with<H: StateHasher>(
 /// otherwise identical objects differ by which of them was tapped for a
 /// spell or is being targeted, and a signature sees only what the entity
 /// itself refers to.
-fn referrers(state: &MagicState, reachable: &BTreeSet<u32>) -> SlotTable<Vec<Hash256>> {
-    let mut features: SlotTable<Vec<Hash256>> =
-        SlotTable::new(state.object_directory.slots().len());
+fn referrers(state: &MagicState, reachable: &FastSet<u32>) -> SlotTable<Vec<u64>> {
+    let mut features: SlotTable<Vec<u64>> = SlotTable::new(state.object_directory.slots().len());
     let mut add = |object: ObjectId, encode: &dyn Fn(&mut SignSink)| {
         let mut hash = SignSink::new(b"vizier-mtg-rules-key-v1/referrer");
         encode(&mut hash);
-        let feature = hash.finish();
+        let feature = hash.finish_u64();
         match features.entries.get_mut(object.slot as usize) {
             Some(Some((generation, list))) if *generation == object.generation => {
                 list.push(feature);
@@ -1241,34 +1265,49 @@ fn referrers(state: &MagicState, reachable: &BTreeSet<u32>) -> SlotTable<Vec<Has
         }
     }
     for entry in features.entries.iter_mut().flatten() {
-        entry.1.sort();
+        entry.1.sort_unstable_by_key(|sig| sig.swap_bytes());
     }
     features
 }
 
 fn mana_kind_tag(kind: ManaKind) -> u8 {
-    let mut hash = CanonicalHasher::new(b"vizier-mtg-rules-key-v1/mana");
-    hash_mana_kind(&mut hash, kind);
-    hash.finish().0[0]
+    match kind {
+        ManaKind::White => 1,
+        ManaKind::Blue => 2,
+        ManaKind::Black => 3,
+        ManaKind::Red => 4,
+        ManaKind::Green => 5,
+        ManaKind::Colorless => 6,
+    }
 }
 
 fn relation_kind_tag(kind: RelationKind) -> u8 {
-    let mut hash = CanonicalHasher::new(b"vizier-mtg-rules-key-v1/relation");
-    hash_relation_kind(&mut hash, kind);
-    hash.finish().0[0]
+    let ranks = Ranks::default();
+    let mut scratch: RulesKeyHasher<'_, SignSink> = RulesKeyHasher::new(
+        b"vizier-mtg-rules-key-v1/relation",
+        Mode::Sign {
+            ranks: &ranks,
+            previous: None,
+        },
+    );
+    hash_relation_kind(&mut scratch, kind);
+    (scratch.hash.finish_u64() & 0xff) as u8
 }
 
 fn sign<'a>(
     ranks: &'a Ranks,
     previous: Option<&'a Signatures>,
     encode: impl FnOnce(&mut RulesKeyHasher<'a, SignSink>),
-) -> Hash256 {
+) -> u64 {
     let mut hash: RulesKeyHasher<'a, SignSink> = RulesKeyHasher::new(
         b"vizier-mtg-rules-key-v1/signature",
         Mode::Sign { ranks, previous },
     );
     encode(&mut hash);
-    hash.finish()
+    while !hash.sets.is_empty() {
+        hash.end_set();
+    }
+    hash.hash.finish_u64()
 }
 
 impl Labels {
@@ -1277,7 +1316,10 @@ impl Labels {
     /// tells apart two otherwise identical cards by what has happened to
     /// them. Ties keep allocation order, which only ever under-merges.
     fn build(state: &MagicState) -> Self {
-        let mut collected = Collected::default();
+        let mut collected = Collected {
+            collect_objects: !state.last_known.is_empty(),
+            ..Collected::default()
+        };
         {
             let _span = crate::state::profile::span("key_collect");
             let mut hash: RulesKeyHasher<'_, NullSink> =
@@ -1335,7 +1377,7 @@ impl Labels {
                     hash_object(hash, object);
                     if let Some(features) = referrers.get(id.slot, id.generation) {
                         for feature in features {
-                            hash.hash(*feature);
+                            hash.hash(expand_u64(*feature));
                         }
                     }
                 });
@@ -1364,7 +1406,11 @@ impl Labels {
                 next.last_known.insert(id.index(), signature);
                 next.departed
                     .entry(snapshot.object.id)
-                    .and_modify(|existing| *existing = (*existing).max(signature))
+                    .and_modify(|existing| {
+                        if signature.swap_bytes() > existing.swap_bytes() {
+                            *existing = signature;
+                        }
+                    })
                     .or_insert(signature);
             }
             previous = Some(next);
@@ -1416,8 +1462,8 @@ impl Labels {
             effects: SlotTable::new(state.effect_directory.slots().len()),
             relations: SlotTable::new(state.relation_directory.slots().len()),
             last_known: DenseTable::new(state.last_known.len()),
-            departed: BTreeMap::new(),
-            lineages: BTreeMap::new(),
+            departed: FastMap::default(),
+            lineages: FastMap::default(),
             tap_epochs: SlotTable::new(state.object_directory.slots().len()),
             component_order,
             object_order,

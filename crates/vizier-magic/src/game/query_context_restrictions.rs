@@ -61,7 +61,7 @@ impl RulesQuery<'_> {
     ) -> Result<bool, EngineFault> {
         use crate::game::payment_memo;
 
-        if !crate::state::verifying_memos() && self.has_stable_battlefield() {
+        if !crate::state::verifying_memos() && self.has_observer_free_battlefield() {
             return Ok(false);
         }
         let is_active = self.address() == self.state.active_flow_address();
@@ -311,7 +311,7 @@ impl RulesQuery<'_> {
             && self
                 .object(target)
                 .is_some_and(|object| matches!(object.role, ObjectRole::Permanent(_)))
-            && self.has_stable_battlefield()
+            && self.has_observer_free_battlefield()
         {
             // A plain permanent has no protection, shroud, hexproof or
             // targeting restriction, and no external source can grant one.

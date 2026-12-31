@@ -79,18 +79,15 @@ impl MagicEngine {
         Some(abilities)
     }
 
-    pub(super) fn effective_activated_abilities_with_query(
+    pub(super) fn effective_activated_abilities_from_current(
         &self,
         source: vizier_core::ObjectId,
-        query: &mut crate::game::query::ScopedCharacteristicQuery<'_>,
+        current: &crate::state::CurrentCharacteristics,
     ) -> Option<Vec<(u32, &vizier_content_magic::AbilityDefinition)>> {
         if let Some(emblem) = self.emblem_source(source) {
             return self.emblem_activated_abilities(&emblem, source);
         }
-        let intrinsic = super::effective_ability_identity::intrinsic_ability_ids(
-            self.pack.catalog(),
-            &self.state.active_object(source)?.representation,
-        )?;
+        let state = self.state.active_object(source)?;
         let zone = match self.source_ability_zone(source)? {
             ZoneKind::Battlefield => vizier_content_magic::AbilityZone::Battlefield,
             ZoneKind::Graveyard => vizier_content_magic::AbilityZone::Graveyard,
@@ -101,10 +98,22 @@ impl MagicEngine {
             ZoneKind::Command => vizier_content_magic::AbilityZone::Command,
             ZoneKind::Ante => vizier_content_magic::AbilityZone::Ante,
         };
-        let current = query.derive_shared(source).ok()?;
+        let is_face_down = state
+            .representation
+            .card_like()
+            .is_some_and(|card| card.face.face_down.is_some());
+        if current.abilities.is_empty() && !is_face_down {
+            return Some(Vec::new());
+        }
+        let intrinsic = super::effective_ability_identity::intrinsic_ability_ids(
+            self.pack.catalog(),
+            &state.representation,
+        )?;
         let mut abilities = self
-            .activated_abilities_from_characteristics_in_zone(&current, zone, &intrinsic, source)?;
-        abilities.extend(self.face_down_morph_activated_abilities(source, zone));
+            .activated_abilities_from_characteristics_in_zone(current, zone, &intrinsic, source)?;
+        if is_face_down {
+            abilities.extend(self.face_down_morph_activated_abilities(source, zone));
+        }
         Some(abilities)
     }
 

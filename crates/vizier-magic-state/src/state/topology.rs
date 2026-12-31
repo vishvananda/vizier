@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use vizier_core::{
     ClientCommandId, DecisionId, DenseArena, EventSeq, GenerationalArena, Hash256, MatchId,
-    ObjectId, PlayerId, RngAlgorithm, RngSnapshot, StateRevision,
+    ObjectId, PlayerId, RngAlgorithm, RngSnapshot, Shared, StateRevision,
 };
 
 use super::turn_structure::{PhaseKind, StepKind};
@@ -276,20 +276,20 @@ pub struct GameInstanceState {
     pub parent: Option<SuspendedParent>,
     pub status: GameInstanceStatus,
     pub day_night: super::DayNight,
-    pub dungeons: BTreeMap<PlayerId, super::DungeonProgress>,
-    pub players: BTreeMap<PlayerId, PlayerState>,
-    pub teams: BTreeMap<TeamId, TeamState>,
-    pub player_ring: Vec<PlayerId>,
-    pub team_ring: Vec<TeamId>,
-    pub decision_authority: BTreeMap<PlayerId, DecisionAuthority>,
-    pub regions: DenseArena<RegionKey, RegionState>,
+    pub dungeons: Shared<BTreeMap<PlayerId, super::DungeonProgress>>,
+    pub players: Shared<BTreeMap<PlayerId, PlayerState>>,
+    pub teams: Shared<BTreeMap<TeamId, TeamState>>,
+    pub player_ring: Shared<Vec<PlayerId>>,
+    pub team_ring: Shared<Vec<TeamId>>,
+    pub decision_authority: Shared<BTreeMap<PlayerId, DecisionAuthority>>,
+    pub regions: Shared<DenseArena<RegionKey, RegionState>>,
     pub flows: GenerationalArena<FlowKey, GameFlowState>,
-    pub designations: DesignationSet,
-    pub knowledge: KnowledgeState,
+    pub designations: Shared<DesignationSet>,
+    pub knowledge: Shared<KnowledgeState>,
     pub execution: ExecutionState,
     /// What the rules read of the game's past.
     pub rules_history: super::RulesHistory,
-    pub commander_history: super::commander::CommanderHistory,
+    pub commander_history: Shared<super::commander::CommanderHistory>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -321,7 +321,7 @@ pub struct GameFlowState {
     pub priority: PriorityState,
     pub combat: Option<CombatState>,
     pub pending_triggers: VecDeque<PendingTrigger>,
-    pub influence: InfluenceSnapshot,
+    pub influence: Shared<InfluenceSnapshot>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -343,7 +343,7 @@ pub struct FlowScheduler {
     /// Selected rules context, retained while its flow waits for a decision.
     /// `current` only identifies work executing in the runnable scheduler.
     pub active: FlowAddress,
-    pub runnable: VecDeque<FlowAddress>,
+    pub runnable: Shared<VecDeque<FlowAddress>>,
     pub current: Option<FlowAddress>,
     pub next_ticket: u64,
 }

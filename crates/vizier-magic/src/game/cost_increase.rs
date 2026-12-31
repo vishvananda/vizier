@@ -214,6 +214,14 @@ fn one_unconstrained_required_target(groups: &[super::PendingTargetGroup]) -> bo
 }
 
 impl MagicEngine {
+    /// Cheap pre-check before enumerating legal target groups for targeted
+    /// cost reductions: false when neither the subject itself nor any live
+    /// static cost source can reduce the cost based on chosen targets.
+    pub(super) fn may_have_targeted_cost_reduction(&self, subject: InFlightSubject) -> bool {
+        !self.static_cost_source_candidates().is_empty()
+            || super::cost_condition::has_targeted_reduction(self, subject)
+    }
+
     pub(super) fn has_legal_targeted_cost_reduction(
         &self,
         subject: InFlightSubject,
@@ -347,6 +355,9 @@ impl MagicEngine {
     }
 
     pub(super) fn static_land_sacrifices(&self, subject: InFlightSubject) -> LandSacrifices {
+        if self.static_cost_source_candidates().is_empty() {
+            return LandSacrifices::default();
+        }
         let mut requirements = Vec::new();
         self.apply_static_cost_modifiers(subject, &StackChoices::default(), &mut requirements)
             .map_or_else(LandSacrifices::default, |modifiers| {
@@ -986,7 +997,10 @@ impl MagicEngine {
     }
 
     fn static_cost_source_candidates_uncached(&self) -> Vec<ObjectId> {
-        if !self.pack.has_static_cost_modifiers() {
+        if !self.pack.has_static_cost_modifiers()
+            || (!crate::state::verifying_memos()
+                && self.rules_query().has_observer_free_battlefield())
+        {
             return Vec::new();
         }
         let mut command_sources = self.command_static_cost_sources();

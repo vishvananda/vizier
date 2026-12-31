@@ -665,7 +665,7 @@ fn reorder_event(
     Ok(MagicEventKind::RegionReordered(RegionReorderEvent {
         game: engine.state.active_game_id(),
         region: location.region,
-        before: region.loose_objects.clone(),
+        before: region.loose_objects.to_vec(),
         after: objects.to_vec(),
         affected: objects.to_vec(),
         before_identity_epoch: region.identity_epoch,

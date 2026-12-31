@@ -1,10 +1,10 @@
 //! Public lifecycle facts needed by a replaceable value evaluator.
 
 use super::HypotheticalPosition;
+use crate::cardpack::EvaluationVocabulary;
 use crate::state::{CardLikeRepresentation, ObjectRole, OpeningHandState, ZoneKind};
 use crate::{MagicEngine, MagicView};
 use std::collections::BTreeMap;
-use vizier_content_magic::GrantedKeyword;
 use vizier_core::{ObjectId, PlayerId};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -116,7 +116,7 @@ struct Seen<I = ()> {
 enum SeenKind {
     Creature(Creature),
     Land {
-        subtypes: Vec<vizier_content_magic::SubtypeId>,
+        characteristics: std::sync::Arc<crate::state::CurrentCharacteristics>,
     },
     Attachment,
     Other {
@@ -128,104 +128,80 @@ struct Creature {
     power: i64,
     toughness: i64,
     untaps_normally: bool,
-    keywords: vizier_content_magic::TypeList<vizier_content_magic::KeywordAbilityId>,
+    characteristics: std::sync::Arc<crate::state::CurrentCharacteristics>,
     black: bool,
     colors: vizier_content_magic::ColorSet,
     artifact: bool,
+    has_evasion: bool,
+    has_landwalk: bool,
 }
 
-/// The keyword and type identities the evasion rules read, looked up once
-/// per report.
-struct Vocabulary {
-    flying: Option<vizier_content_magic::KeywordAbilityId>,
-    reach: Option<vizier_content_magic::KeywordAbilityId>,
-    fear: Option<vizier_content_magic::KeywordAbilityId>,
-    intimidate: Option<vizier_content_magic::KeywordAbilityId>,
-    skulk: Option<vizier_content_magic::KeywordAbilityId>,
-    /// Each landwalk keyword with the land subtype it walks over.
-    walks: Vec<(
-        vizier_content_magic::KeywordAbilityId,
-        vizier_content_magic::SubtypeId,
-    )>,
-    combat: [Option<vizier_content_magic::KeywordAbilityId>; 5],
-    artifact: Option<vizier_content_magic::CardTypeId>,
-    aura: Option<vizier_content_magic::SubtypeId>,
-}
-
-impl Vocabulary {
-    fn new(pack: &crate::CardPack) -> Self {
-        let registries = &pack.catalog().registries;
-        let keyword = |keyword: GrantedKeyword| registries.keywords.id_for(keyword.oracle_name());
-        let walks = [
-            (GrantedKeyword::Forestwalk, "Forest"),
-            (GrantedKeyword::Islandwalk, "Island"),
-            (GrantedKeyword::Mountainwalk, "Mountain"),
-            (GrantedKeyword::Plainswalk, "Plains"),
-            (GrantedKeyword::Swampwalk, "Swamp"),
-        ]
-        .into_iter()
-        .filter_map(|(walk, subtype)| Some((keyword(walk)?, registries.subtypes.id_for(subtype)?)))
-        .collect();
-        Self {
-            flying: keyword(GrantedKeyword::Flying),
-            reach: keyword(GrantedKeyword::Reach),
-            fear: keyword(GrantedKeyword::Fear),
-            intimidate: keyword(GrantedKeyword::Intimidate),
-            skulk: keyword(GrantedKeyword::Skulk),
-            walks,
-            combat: [
-                GrantedKeyword::FirstStrike,
-                GrantedKeyword::Trample,
-                GrantedKeyword::Indestructible,
-                GrantedKeyword::Defender,
-                GrantedKeyword::Banding,
-            ]
-            .map(keyword),
-            artifact: registries.card_types.id_for("Artifact"),
-            aura: registries.subtypes.id_for("Aura"),
-        }
+fn creature_evasion_flags(
+    vocabulary: &EvaluationVocabulary,
+    keywords: &vizier_content_magic::TypeList<vizier_content_magic::KeywordAbilityId>,
+) -> (bool, bool) {
+    if keywords.is_empty() {
+        return (false, false);
     }
+    let has = |keyword: Option<vizier_content_magic::KeywordAbilityId>| {
+        keyword.is_some_and(|keyword| keywords.contains(&keyword))
+    };
+    let has_landwalk = vocabulary
+        .walks
+        .iter()
+        .flatten()
+        .any(|(walk, _)| keywords.contains(walk));
+    let has_evasion = has_landwalk
+        || has(vocabulary.flying)
+        || has(vocabulary.fear)
+        || has(vocabulary.intimidate)
+        || has(vocabulary.skulk);
+    (has_evasion, has_landwalk)
+}
 
-    /// Whether `blocker` may block `attacker` under the evasion the
-    /// characteristics themselves express: flying against flying or reach,
-    /// fear against black or artifact creatures, and a landwalk against a
-    /// defender who controls no land of its type. These mirror the engine's
-    /// own predicates over one derivation per creature instead of one per
-    /// pair, which costs twelve microseconds; walls, protection and static
-    /// restrictions are not read here.
-    fn allows_block(
-        &self,
-        attacker: &Creature,
-        blocker: &Creature,
-        defender_lands: &[vizier_content_magic::SubtypeId],
-    ) -> bool {
-        let has = |creature: &Creature, keyword: Option<vizier_content_magic::KeywordAbilityId>| {
-            keyword.is_some_and(|keyword| creature.keywords.contains(&keyword))
-        };
-        if has(attacker, self.flying) && !has(blocker, self.flying) && !has(blocker, self.reach) {
-            return false;
-        }
-        if has(attacker, self.fear) && !blocker.black && !blocker.artifact {
-            return false;
-        }
-        if has(attacker, self.intimidate)
-            && !super::super::intimidate::allows_block(
-                attacker.colors,
-                blocker.colors,
-                blocker.artifact,
-            )
-        {
-            return false;
-        }
-        if has(attacker, self.skulk)
-            && !super::super::skulk::allows_block(attacker.power, blocker.power)
-        {
-            return false;
-        }
-        self.walks.iter().all(|(walk, subtype)| {
-            !attacker.keywords.contains(walk) || !defender_lands.contains(subtype)
+/// Whether `blocker` may block `attacker` under the evasion the
+/// characteristics themselves express: flying against flying or reach,
+/// fear against black or artifact creatures, and a landwalk against a
+/// defender who controls no land of its type. These mirror the engine's
+/// own predicates over one derivation per creature instead of one per
+/// pair, which costs twelve microseconds; walls, protection and static
+/// restrictions are not read here.
+fn allows_block(
+    vocabulary: &EvaluationVocabulary,
+    attacker: &Creature,
+    blocker: &Creature,
+    defender_lands: &[vizier_content_magic::SubtypeId],
+) -> bool {
+    let has = |creature: &Creature, keyword: Option<vizier_content_magic::KeywordAbilityId>| {
+        keyword.is_some_and(|keyword| creature.characteristics.keywords.contains(&keyword))
+    };
+    if has(attacker, vocabulary.flying)
+        && !has(blocker, vocabulary.flying)
+        && !has(blocker, vocabulary.reach)
+    {
+        return false;
+    }
+    if has(attacker, vocabulary.fear) && !blocker.black && !blocker.artifact {
+        return false;
+    }
+    if has(attacker, vocabulary.intimidate)
+        && !super::super::intimidate::allows_block(
+            attacker.colors,
+            blocker.colors,
+            blocker.artifact,
+        )
+    {
+        return false;
+    }
+    if has(attacker, vocabulary.skulk)
+        && !super::super::skulk::allows_block(attacker.power, blocker.power)
+    {
+        return false;
+    }
+    !attacker.has_landwalk
+        || vocabulary.walks.iter().flatten().all(|(walk, subtype)| {
+            !attacker.characteristics.keywords.contains(walk) || !defender_lands.contains(subtype)
         })
-    }
 }
 
 impl crate::MagicEngine {
@@ -316,48 +292,91 @@ pub(in crate::game) fn evaluation_permanents_with<I: Copy, T>(
     mut identity: impl FnMut(ObjectId) -> I,
     mut output: impl FnMut(I, EvaluationPermanent) -> T,
 ) -> Vec<T> {
+    let mut results = Vec::new();
+    let _ = for_each_evaluation_permanent(engine, |object, permanent| {
+        results.push(output(identity(object), permanent));
+    });
+    results
+}
+
+/// Visits every battlefield permanent as [`evaluation_permanents_with`] reads
+/// it, without allocating an intermediate `Vec<EvaluationPermanent>`.
+/// Returns `(emitted_count, skipped_any)` so direct callers know if any
+/// battlefield object was skipped by a failed derivation.
+pub(in crate::game) fn for_each_evaluation_permanent(
+    engine: &MagicEngine,
+    mut visit: impl FnMut(ObjectId, EvaluationPermanent),
+) -> (usize, bool) {
     let query = engine.rules_query();
     let pack = &engine.pack;
-    let vocabulary = Vocabulary::new(pack);
+    let vocabulary = &pack.evaluation_vocabulary;
     let mut characteristics = engine.characteristic_query();
     let restrictions = engine.live_static_restrictions().unwrap_or_default();
     let untap = super::super::turn_queries::UntapQuery::new(engine, None);
-    let mut seen = Vec::new();
-    for object in query.objects_in(query.location(ZoneKind::Battlefield, None)) {
+    let battlefield = query.objects_in(query.location(ZoneKind::Battlefield, None));
+    let mut seen = Vec::with_capacity(battlefield.len());
+    let mut total_creatures = 0_u32;
+    let mut creatures_by_player: smallvec::SmallVec<[(PlayerId, u32); 4]> =
+        smallvec::SmallVec::new();
+    let mut any_landwalk = false;
+    let mut skipped_any = false;
+    for object in battlefield {
         let Some(state) = query.object(*object) else {
+            skipped_any = true;
             continue;
         };
         let ObjectRole::Permanent(permanent) = &state.role else {
+            skipped_any = true;
             continue;
         };
         // What the permanent keeps past this turn: a pump that ends with
         // it has done what it will by the time a horizon is quiet.
-        let Ok(characteristics) = characteristics.derive_settled(*object) else {
+        let Ok(characteristics) = characteristics.derive_settled_shared(*object) else {
+            skipped_any = true;
             continue;
         };
+        let controller = characteristics
+            .controller
+            .unwrap_or(permanent.base_controller);
         let definition = state
             .representation
             .card_like()
             .and_then(CardLikeRepresentation::card_definition);
         let kind = match (characteristics.power, characteristics.toughness) {
-            (Some(power), Some(toughness)) => SeenKind::Creature(Creature {
-                power: power.get(),
-                toughness: toughness.get(),
-                untaps_normally: untap
-                    .untaps_with_characteristics(*object, &restrictions, &characteristics)
-                    .unwrap_or(true),
-                black: characteristics
-                    .colors
-                    .contains(vizier_content_magic::ManaColor::Black),
-                colors: characteristics.colors,
-                artifact: vocabulary.artifact.is_some_and(|artifact| {
-                    characteristics.type_line.card_types.contains(&artifact)
-                }),
-                keywords: characteristics.keywords,
-            }),
-            _ if definition.is_some_and(|definition| pack.is_land(definition)) => SeenKind::Land {
-                subtypes: characteristics.type_line.subtypes.into_vec(),
-            },
+            (Some(power), Some(toughness)) => {
+                total_creatures += 1;
+                if let Some((_, count)) = creatures_by_player
+                    .iter_mut()
+                    .find(|(player, _)| *player == controller)
+                {
+                    *count += 1;
+                } else {
+                    creatures_by_player.push((controller, 1));
+                }
+                let (has_evasion, has_landwalk) =
+                    creature_evasion_flags(vocabulary, &characteristics.keywords);
+                any_landwalk |= has_landwalk;
+                SeenKind::Creature(Creature {
+                    power: power.get(),
+                    toughness: toughness.get(),
+                    untaps_normally: untap
+                        .untaps_with_characteristics(*object, &restrictions, &characteristics)
+                        .unwrap_or(true),
+                    black: characteristics
+                        .colors
+                        .contains(vizier_content_magic::ManaColor::Black),
+                    colors: characteristics.colors,
+                    artifact: vocabulary.artifact.is_some_and(|artifact| {
+                        characteristics.type_line.card_types.contains(&artifact)
+                    }),
+                    has_evasion,
+                    has_landwalk,
+                    characteristics,
+                })
+            }
+            _ if definition.is_some_and(|definition| pack.is_land(definition)) => {
+                SeenKind::Land { characteristics }
+            }
             _ if vocabulary
                 .aura
                 .is_some_and(|aura| characteristics.type_line.subtypes.contains(&aura)) =>
@@ -372,43 +391,65 @@ pub(in crate::game) fn evaluation_permanents_with<I: Copy, T>(
             },
         };
         seen.push(Seen {
-            identity: identity(*object),
-            controller: characteristics
-                .controller
-                .unwrap_or(permanent.base_controller),
+            identity: *object,
+            controller,
             tapped: permanent.tapped,
             kind,
         });
     }
-    let lands_of = |player: PlayerId| {
-        seen.iter()
-            .filter(|land| land.controller == player)
-            .flat_map(|land| match &land.kind {
-                SeenKind::Land { subtypes } => subtypes.as_slice(),
-                _ => &[],
-            })
-            .copied()
-            .collect::<Vec<_>>()
+    // Precompute defender land subtypes once per player only when a creature
+    // on the board actually has landwalk.
+    let mut lands_by_player: smallvec::SmallVec<
+        [(PlayerId, Vec<vizier_content_magic::SubtypeId>); 4],
+    > = smallvec::SmallVec::new();
+    if any_landwalk {
+        for permanent in &seen {
+            let SeenKind::Land { characteristics } = &permanent.kind else {
+                continue;
+            };
+            let entry = if let Some((_, subtypes)) = lands_by_player
+                .iter_mut()
+                .find(|(player, _)| *player == permanent.controller)
+            {
+                subtypes
+            } else {
+                lands_by_player.push((permanent.controller, Vec::new()));
+                &mut lands_by_player.last_mut().expect("pushed").1
+            };
+            entry.extend_from_slice(characteristics.type_line.subtypes.as_slice());
+        }
+    }
+    let lands_of = |player: PlayerId| -> &[vizier_content_magic::SubtypeId] {
+        lands_by_player
+            .iter()
+            .find_map(|(owner, subtypes)| (*owner == player).then_some(subtypes.as_slice()))
+            .unwrap_or(&[])
     };
-    seen.iter()
-        .map(|permanent| {
-            output(
-                permanent.identity,
-                EvaluationPermanent {
-                    controller: permanent.controller,
-                    tapped: permanent.tapped,
-                    kind: match &permanent.kind {
-                        SeenKind::Land { .. } => EvaluationPermanentKind::Land,
-                        SeenKind::Attachment => EvaluationPermanentKind::Attachment,
-                        SeenKind::Other { mana_value } => EvaluationPermanentKind::Other {
-                            mana_value: *mana_value,
-                        },
-                        SeenKind::Creature(creature) => {
-                            let (mut blockers, mut opposing_creatures) = (0, 0);
-                            let mut lands: Option<(
-                                PlayerId,
-                                Vec<vizier_content_magic::SubtypeId>,
-                            )> = None;
+    let emitted = seen.len();
+    for permanent in &seen {
+        visit(
+            permanent.identity,
+            EvaluationPermanent {
+                controller: permanent.controller,
+                tapped: permanent.tapped,
+                kind: match &permanent.kind {
+                    SeenKind::Land { .. } => EvaluationPermanentKind::Land,
+                    SeenKind::Attachment => EvaluationPermanentKind::Attachment,
+                    SeenKind::Other { mana_value } => EvaluationPermanentKind::Other {
+                        mana_value: *mana_value,
+                    },
+                    SeenKind::Creature(creature) => {
+                        let own_creatures = creatures_by_player
+                            .iter()
+                            .find_map(|(player, count)| {
+                                (*player == permanent.controller).then_some(*count)
+                            })
+                            .unwrap_or(0);
+                        let opposing_creatures = total_creatures.saturating_sub(own_creatures);
+                        let blockers = if !creature.has_evasion || opposing_creatures == 0 {
+                            opposing_creatures
+                        } else {
+                            let mut allowed = 0_u32;
                             for other in seen
                                 .iter()
                                 .filter(|other| other.controller != permanent.controller)
@@ -416,39 +457,116 @@ pub(in crate::game) fn evaluation_permanents_with<I: Copy, T>(
                                 let SeenKind::Creature(blocker) = &other.kind else {
                                     continue;
                                 };
-                                opposing_creatures += 1;
-                                let defender_lands = match &lands {
-                                    Some((player, lands)) if *player == other.controller => lands,
-                                    _ => {
-                                        &lands
-                                            .insert((other.controller, lands_of(other.controller)))
-                                            .1
-                                    }
+                                let defender_lands = if creature.has_landwalk {
+                                    lands_of(other.controller)
+                                } else {
+                                    &[]
                                 };
-                                if vocabulary.allows_block(creature, blocker, defender_lands) {
-                                    blockers += 1;
+                                if allows_block(vocabulary, creature, blocker, defender_lands) {
+                                    allowed += 1;
                                 }
                             }
-                            let keywords = EvaluationKeyword::ALL
+                            allowed
+                        };
+                        let keywords = if creature.characteristics.keywords.is_empty() {
+                            EvaluationKeywords::default()
+                        } else {
+                            EvaluationKeyword::ALL
                                 .iter()
                                 .zip(&vocabulary.combat)
                                 .filter(|(_, id)| {
-                                    id.is_some_and(|id| creature.keywords.contains(&id))
+                                    id.is_some_and(|id| {
+                                        creature.characteristics.keywords.contains(&id)
+                                    })
                                 })
                                 .map(|(keyword, _)| *keyword)
-                                .collect();
-                            EvaluationPermanentKind::Creature(EvaluationCreature {
-                                power: creature.power,
-                                toughness: creature.toughness,
-                                untaps_normally: creature.untaps_normally,
-                                blockers,
-                                opposing_creatures,
-                                keywords,
-                            })
-                        }
-                    },
+                                .collect()
+                        };
+                        EvaluationPermanentKind::Creature(EvaluationCreature {
+                            power: creature.power,
+                            toughness: creature.toughness,
+                            untaps_normally: creature.untaps_normally,
+                            blockers,
+                            opposing_creatures,
+                            keywords,
+                        })
+                    }
                 },
-            )
-        })
-        .collect()
+            },
+        );
+    }
+    (emitted, skipped_any)
+}
+
+/// Visits the exact public/viewer-permitted facts that
+/// [`crate::bot_search::MaterialEvaluator`] reads from
+/// [`SimulationEvaluationObservation`] directly against `engine`, without
+/// constructing a [`MagicView`] or allocating intermediate vectors.
+///
+/// Returns `false` only if a battlefield permanent failed characteristic
+/// derivation and no permanents were emitted (so the caller should fall back
+/// to [`HypotheticalPosition::observe_for_evaluation`]).
+pub(crate) fn visit_material_board<S>(
+    engine: &MagicEngine,
+    perspective: PlayerId,
+    state: &mut S,
+    mut on_player: impl FnMut(&mut S, PlayerId, i64, u32, Option<OpeningHandState>, i64),
+    mut on_permanent: impl FnMut(&mut S, EvaluationPermanent),
+    mut on_stack_spell: impl FnMut(&mut S, PlayerId, bool),
+) -> bool {
+    let query = engine.rules_query();
+    for &player_id in query.active_game().player_ring.iter() {
+        let Some(player_state) = query.player(player_id) else {
+            continue;
+        };
+        let hand_len = query
+            .objects_in(query.location(ZoneKind::Hand, Some(player_id)))
+            .len();
+        let hand_size = u32::try_from(hand_len).unwrap_or(u32::MAX);
+        let opening = engine.project_opening_hand_state(player_id);
+        let floating = player_state
+            .mana
+            .iter()
+            .map(|unit| unit.amount.get().clamp(0, 1_000))
+            .sum::<i64>();
+        on_player(
+            state,
+            player_id,
+            player_state.life.get(),
+            hand_size,
+            opening,
+            floating,
+        );
+    }
+    let (emitted, skipped_any) = for_each_evaluation_permanent(engine, |_, permanent| {
+        on_permanent(state, permanent);
+    });
+    if skipped_any && emitted == 0 {
+        return false;
+    }
+    for &object in engine.stack_objects() {
+        let Some(obj_state) = query.object(object) else {
+            continue;
+        };
+        let ObjectRole::Spell(spell) = &obj_state.role else {
+            continue;
+        };
+        if engine.owner(object).is_none() {
+            continue;
+        }
+        let hidden_face_down = obj_state
+            .representation
+            .card_like()
+            .is_some_and(|card| card.face.face_down.is_some())
+            && !engine.viewer_controls_player(perspective, spell.controller)
+            && !engine
+                .object_knowledge(perspective, object)
+                .contains(crate::state::KnowledgeMask::DEFINITION);
+        let is_creature = !hidden_face_down
+            && engine
+                .card_definition(object)
+                .is_some_and(|id| engine.pack.is_creature(id));
+        on_stack_spell(state, spell.controller, is_creature);
+    }
+    true
 }

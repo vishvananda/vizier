@@ -128,13 +128,13 @@ pub(super) fn reorder(
     {
         return Err(PositionEditError::InvalidOrder);
     }
-    if objects == region.loose_objects {
+    if region.loose_objects.as_slice() == objects {
         return Ok(());
     }
     let event = MagicEventKind::RegionReordered(RegionReorderEvent {
         game: engine.state.active_game_id(),
         region: location.region,
-        before: region.loose_objects.clone(),
+        before: region.loose_objects.to_vec(),
         after: objects.to_vec(),
         affected: objects.to_vec(),
         before_identity_epoch: region.identity_epoch,

@@ -167,6 +167,9 @@ impl MagicEngine {
         &self,
         viewer: PlayerId,
     ) -> Option<Vec<PaymentSelection>> {
+        if !self.pack.has_phyrexian_costs {
+            return None;
+        }
         let cursor = self.in_flight.as_ref()?;
         let InFlightStage::Payment(choices) = &cursor.stage else {
             return None;
@@ -176,10 +179,15 @@ impl MagicEngine {
         {
             return None;
         }
+        // Reject subjects with zero life-payable options before expanding
+        // static cost modifiers or scanning protected sources.
+        let life_options = self.phyrexian_life_only_options(cursor.subject, choices)?;
+        if life_options.is_empty() {
+            return Some(Vec::new());
+        }
         let protected = super::payment::payment_protected_sources(choices);
-        let options = self.phyrexian_payment_options(cursor.subject, choices)?;
         let mut selections = Vec::new();
-        for (requirements, _, life) in options.into_iter().rev() {
+        for (requirements, _, life) in life_options.into_iter().rev() {
             if life == 0 || i64::from(life) > self.player(cursor.decision_player)?.life.get() {
                 continue;
             }
@@ -219,6 +227,90 @@ impl MagicEngine {
             });
         }
         Some(selections)
+    }
+
+    /// Only the Phyrexian options that actually pay life (`life > 0`),
+    /// avoiding static cost modifier evaluation for ordinary non-Phyrexian
+    /// spells and abilities.
+    pub(super) fn phyrexian_life_only_options(
+        &self,
+        subject: InFlightSubject,
+        choices: &StackChoices,
+    ) -> Option<Vec<OptionCost>> {
+        match subject {
+            InFlightSubject::Cast(_) | InFlightSubject::CastBack(_) => {
+                let raw = self.spell_payment_options(subject, choices)?;
+                if !raw.iter().any(|option| option.life > 0) {
+                    return Some(Vec::new());
+                }
+                raw.into_iter()
+                    .filter(|option| option.life > 0)
+                    .map(|mut option| {
+                        let modifiers = self.apply_static_cost_modifiers(
+                            subject,
+                            choices,
+                            &mut option.requirements,
+                        )?;
+                        Some((option.requirements, modifiers, option.life))
+                    })
+                    .collect()
+            }
+            InFlightSubject::ActivatedAbility(activation) => {
+                let ability = self.effective_activated_ability_definition(
+                    activation.source,
+                    activation.ability_ordinal,
+                )?;
+                let activation_cost = ability.activation.as_ref()?;
+                let cost = if activation_cost.dynamic_mana_cost.is_some() {
+                    self.activation_dynamic_mana_cost(activation.source, ability)?
+                } else {
+                    activation_cost.mana_cost?
+                };
+                if !self
+                    .pack
+                    .catalog()
+                    .cost(cost)?
+                    .symbols
+                    .iter()
+                    .any(|symbol| matches!(symbol, vizier_content_magic::ManaSymbol::Phyrexian(_)))
+                {
+                    return Some(Vec::new());
+                }
+                let variables = if activation_cost.dynamic_mana_cost.is_some() {
+                    std::collections::BTreeMap::from([(
+                        crate::state::VariableId(0),
+                        crate::state::GameInt::ZERO,
+                    )])
+                } else {
+                    choices.variables.clone()
+                };
+                self.pack
+                    .locked_cost_payment_options(cost, &variables)?
+                    .into_iter()
+                    .filter(|option| option.life > 0)
+                    .map(|mut option| {
+                        let modifiers = self.apply_static_cost_modifiers(
+                            subject,
+                            choices,
+                            &mut option.requirements,
+                        )?;
+                        Some((option.requirements, modifiers, option.life))
+                    })
+                    .collect()
+            }
+            InFlightSubject::SpecialAction(_)
+            | InFlightSubject::ResolutionAbility(_)
+            | InFlightSubject::ResolutionSpell(_)
+            | InFlightSubject::CombatDeclaration
+            | InFlightSubject::PlayLand(_)
+            | InFlightSubject::TurnUntap(_)
+            | InFlightSubject::CombatDamage
+            | InFlightSubject::CombatDamageAssignment
+            | InFlightSubject::ReturnEntry(_)
+            | InFlightSubject::TurnBoundary
+            | InFlightSubject::TriggerPlacement(_)
+            | InFlightSubject::OpeningHand => None,
+        }
     }
     pub(super) fn phyrexian_payment_selection(&self, viewer: PlayerId) -> Option<PaymentSelection> {
         self.phyrexian_payment_selections(viewer)?

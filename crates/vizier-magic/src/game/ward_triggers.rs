@@ -129,7 +129,7 @@ pub(super) fn collect(
         let query = RulesQuery::for_flow(state, flow.address(), pack, rules)
             .map_err(|_| EngineFault::ZoneTriggerRegion)?;
         // Both observers read triggered abilities of permanents in this game.
-        if !crate::state::verifying_memos() && query.has_stable_battlefield() {
+        if !crate::state::verifying_memos() && query.has_observer_free_battlefield() {
             continue;
         }
         subjects::collect(query, &observed, event, output)?;

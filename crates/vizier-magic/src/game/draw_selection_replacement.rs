@@ -340,7 +340,7 @@ fn apply_replacement(
         events.push(MagicEventKind::RegionReordered(RegionReorderEvent {
             game: engine.state.active_game_id(),
             region: library.region,
-            before: region.loose_objects.clone(),
+            before: region.loose_objects.to_vec(),
             after,
             affected: candidates.to_vec(),
             before_identity_epoch: region.identity_epoch,

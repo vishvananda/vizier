@@ -43,7 +43,7 @@ pub(super) fn library_event_excluding(
         RegionShuffleEvent {
             game: state.active_game_id(),
             region: library.region,
-            before,
+            before: before.to_vec(),
             after,
             excluded,
             before_identity_epoch: region.identity_epoch,

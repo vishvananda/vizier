@@ -430,13 +430,13 @@ pub(super) fn restore_stack_order(
         .regions
         .get(location.region)
         .ok_or(SimulationError::InvalidObservation)?;
-    if objects == region.loose_objects {
+    if region.loose_objects == objects {
         return Ok(());
     }
     let event = MagicEventKind::RegionReordered(crate::state::RegionReorderEvent {
         game: engine.state.active_game_id(),
         region: location.region,
-        before: region.loose_objects.clone(),
+        before: region.loose_objects.to_vec(),
         after: objects.clone(),
         affected: objects,
         before_identity_epoch: region.identity_epoch,

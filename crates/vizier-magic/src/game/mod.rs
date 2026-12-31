@@ -1139,6 +1139,7 @@ pub use adventure_inventory::{
 pub use adventure_ownership::{
     AdventureCardOwnership, AdventureOwnership, AdventureTerminalOwnership,
 };
+pub(crate) use analysis::visit_material_board;
 pub use analysis::*;
 pub use analysis_observation::*;
 pub use decision_enumeration::{

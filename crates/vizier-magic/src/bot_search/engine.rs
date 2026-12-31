@@ -34,6 +34,14 @@ impl SearchPosition for HypotheticalPosition {
         self.observe_for_evaluation(viewer)
     }
 
+    fn evaluate<E: super::SearchEvaluator<Self::Observation> + ?Sized>(
+        &self,
+        evaluator: &E,
+        perspective: PlayerId,
+    ) -> SearchScore {
+        super::evaluation::evaluate_hypothetical(self, evaluator, perspective)
+    }
+
     fn transposition_key(&self) -> Hash256 {
         Self::transposition_key(self)
     }

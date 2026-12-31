@@ -491,7 +491,33 @@ impl MagicEngine {
         }
     }
 
+    /// Search-only entry point used by [`HypotheticalPosition`] when its
+    /// caller discards completed history immediately after the transition.
+    /// In-flight and work-yielding commands still record idempotency receipts
+    /// so decision resumption remains identical to [`Self::submit_tracked`].
+    pub(super) fn submit_search_command(
+        &mut self,
+        meta: MagicCommandMeta,
+        command: MagicCommand,
+    ) -> MagicOutcome {
+        let _fences = (self.execution_mode == crate::ExecutionMode::Search)
+            .then(super::in_flight::UnhashedFences::enter);
+        let _verification = (self.execution_mode == crate::ExecutionMode::Checked)
+            .then(crate::state::MemoVerification::enter);
+        let _span = crate::state::profile::span("submit_once");
+        self.submit_once_inner(meta, command, false)
+    }
+
     fn submit_once(&mut self, meta: MagicCommandMeta, command: MagicCommand) -> MagicOutcome {
+        self.submit_once_inner(meta, command, true)
+    }
+
+    fn submit_once_inner(
+        &mut self,
+        meta: MagicCommandMeta,
+        command: MagicCommand,
+        record_completed_idempotency: bool,
+    ) -> MagicOutcome {
         match &command {
             MagicCommand::PassPriority
             | MagicCommand::PlayLand { .. }
@@ -507,7 +533,9 @@ impl MagicEngine {
             | MagicCommand::ChooseStartingPlayer { .. }
             | MagicCommand::KeepOpeningHand
             | MagicCommand::Mulligan
-            | MagicCommand::Concede => self.submit_action(meta, command),
+            | MagicCommand::Concede => {
+                self.submit_action(meta, command, record_completed_idempotency)
+            }
             MagicCommand::ChoosePayment { .. } => self.resume_payment(meta, command),
             MagicCommand::ChooseTargets { .. }
                 if !self.in_flight.as_ref().is_some_and(|in_flight| {
@@ -520,7 +548,7 @@ impl MagicEngine {
             {
                 self.resume_target(meta, command)
             }
-            _ => self.submit_resume_slow(meta, command),
+            _ => self.submit_resume_slow(meta, command, record_completed_idempotency),
         }
     }
 
@@ -530,6 +558,7 @@ impl MagicEngine {
         &mut self,
         meta: MagicCommandMeta,
         command: MagicCommand,
+        record_completed_idempotency: bool,
     ) -> MagicOutcome {
         if matches!(command, MagicCommand::ChooseValue { .. })
             && !super::entry_values::is_pending(self)
@@ -664,10 +693,15 @@ impl MagicEngine {
         if matches!(command, MagicCommand::ChooseDiscardPlacement { .. }) {
             return super::discard_replacement::resume(self, meta, command);
         }
-        self.submit_action(meta, command)
+        self.submit_action(meta, command, record_completed_idempotency)
     }
 
-    fn submit_action(&mut self, meta: MagicCommandMeta, command: MagicCommand) -> MagicOutcome {
+    fn submit_action(
+        &mut self,
+        meta: MagicCommandMeta,
+        command: MagicCommand,
+        record_completed_idempotency: bool,
+    ) -> MagicOutcome {
         let key = (meta.actor, meta.command_id);
         if !self.idempotency.is_empty()
             && let Some(stored) = self.idempotency.get(&key)
@@ -696,15 +730,21 @@ impl MagicEngine {
         } else {
             self.execute(meta, &command)
         };
-        self.idempotency.insert(
-            key,
-            StoredOutcome {
-                meta,
-                command,
-                resumes: Vec::new(),
-                outcome: outcome.clone(),
-            },
-        );
+        if record_completed_idempotency
+            || self.in_flight.is_some()
+            || self.boundary_work.is_some()
+            || matches!(outcome, MagicOutcome::WorkYield(_))
+        {
+            self.idempotency.insert(
+                key,
+                StoredOutcome {
+                    meta,
+                    command,
+                    resumes: Vec::new(),
+                    outcome: outcome.clone(),
+                },
+            );
+        }
         outcome
     }
 
@@ -1625,7 +1665,7 @@ fn stage_event_history_and_followups(
     if remaining.is_empty()
         && context.pack.bound_keywords != [None; 2]
         && (transaction.validates_indexes()
-            || !transaction.state().has_stable_battlefield(
+            || !transaction.state().has_observer_free_battlefield(
                 transaction.state().active_game_id(),
                 context.pack.catalog(),
                 context.rules,

@@ -18,6 +18,7 @@ pub(super) fn apply(
     object: ObjectId,
     current: &mut CurrentCharacteristics,
 ) -> bool {
+    crate::state::note_read(crate::state::MemoReads::PLAYER_STATE);
     let Some(game_id) = state.objects().get(object).map(|object| object.game) else {
         return false;
     };

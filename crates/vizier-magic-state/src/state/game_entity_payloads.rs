@@ -1,7 +1,7 @@
 //! Dense entity payloads shared in small chunks across state previews and forks.
 use std::sync::Arc;
 
-const CHUNK_SIZE: usize = 16;
+const CHUNK_SIZE: usize = 4;
 
 #[derive(Debug, Clone)]
 pub(super) struct Payloads<T> {

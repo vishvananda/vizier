@@ -638,6 +638,31 @@ impl MagicEngine {
     }
 
     pub(in crate::game) fn object_has_keyword(&self, object: ObjectId, keyword: &str) -> bool {
+        if self.rules_query().has_observer_free_battlefield()
+            && self
+                .state
+                .objects()
+                .get(object)
+                .is_some_and(|state| matches!(state.role, ObjectRole::Permanent(_)))
+        {
+            if crate::state::verifying_memos() {
+                let full = self
+                    .pack
+                    .catalog()
+                    .registries
+                    .keywords
+                    .id_for(keyword)
+                    .is_some_and(|id| {
+                        self.current_characteristics_shared(object)
+                            .is_ok_and(|characteristics| characteristics.keywords.contains(&id))
+                    });
+                assert!(
+                    !full,
+                    "observer-free permanent unexpectedly had keyword {keyword}"
+                );
+            }
+            return false;
+        }
         let Some(keyword) = self.pack.catalog().registries.keywords.id_for(keyword) else {
             return false;
         };
@@ -1267,7 +1292,15 @@ impl MagicEngine {
     ) -> Option<Vec<StaticRestriction>> {
         // An emblem is no permanent and has no rule about itself (rule
         // 114.3).
-        if self.emblem_source(object).is_some() {
+        if self.emblem_source(object).is_some()
+            || (!crate::state::verifying_memos()
+                && self.rules_query().has_observer_free_battlefield()
+                && self
+                    .state
+                    .objects()
+                    .get(object)
+                    .is_some_and(|state| matches!(state.role, ObjectRole::Permanent(_))))
+        {
             return Some(Vec::new());
         }
         let characteristics = self.current_characteristics_shared(object).ok()?;

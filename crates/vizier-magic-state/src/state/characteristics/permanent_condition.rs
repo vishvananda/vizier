@@ -58,10 +58,13 @@ pub fn evaluate_condition(
     condition: &PermanentSetCondition,
 ) -> Result<bool, CharacteristicError> {
     let set_holds = match condition.quantifier {
-        PermanentSetQuantifier::Program(program) => rules
-            .rule_host()
-            .ok_or(CharacteristicError::ConditionProgram)?
-            .guard_holds(state, rules, source, program)?,
+        PermanentSetQuantifier::Program(program) => {
+            crate::state::note_board_read();
+            rules
+                .rule_host()
+                .ok_or(CharacteristicError::ConditionProgram)?
+                .guard_holds(state, rules, source, program)?
+        }
         PermanentSetQuantifier::OpponentCountersAtLeast(condition) => {
             crate::state::note_board_read();
             let object = state
@@ -77,6 +80,7 @@ pub fn evaluate_condition(
             })
         }
         PermanentSetQuantifier::SourceControllerControlsOwnCommander => {
+            crate::state::note_read(crate::state::MemoReads::STRUCTURE);
             let object = state
                 .objects()
                 .get(source)
@@ -144,6 +148,9 @@ pub fn evaluate_condition(
             })
         }
         PermanentSetQuantifier::SourceControllerCelebration => {
+            crate::state::note_read(
+                crate::state::MemoReads::TURN_FLOW.union(crate::state::MemoReads::PLAYER_STATE),
+            );
             let object = state
                 .objects()
                 .get(source)
@@ -159,6 +166,7 @@ pub fn evaluate_condition(
             player_hand::controller_hand_empty(state, catalog, rules, source)?
         }
         PermanentSetQuantifier::SourceEquipped => {
+            crate::state::note_read(crate::state::MemoReads::STRUCTURE);
             super::static_selector::is_equipped(state, catalog, rules, source)?
         }
         PermanentSetQuantifier::SourceControllerHandSizeAtLeast(minimum) => {
@@ -168,6 +176,7 @@ pub fn evaluate_condition(
             super::max_speed::controller_has_max_speed(state, catalog, rules, source)?
         }
         PermanentSetQuantifier::SourceControllerHasEnduringStory => {
+            crate::state::note_read(crate::state::MemoReads::PLAYER_STATE);
             let object = state
                 .objects()
                 .get(source)
@@ -178,6 +187,7 @@ pub fn evaluate_condition(
             })
         }
         PermanentSetQuantifier::SourceControllerHasCitysBlessing => {
+            crate::state::note_read(crate::state::MemoReads::PLAYER_STATE);
             let object = state
                 .objects()
                 .get(source)
@@ -244,6 +254,7 @@ fn graveyard_card_types_at_least(
     source: ObjectId,
     count: u32,
 ) -> Result<bool, CharacteristicError> {
+    crate::state::note_read(crate::state::MemoReads::STRUCTURE);
     let source_state = state
         .objects()
         .get(source)
