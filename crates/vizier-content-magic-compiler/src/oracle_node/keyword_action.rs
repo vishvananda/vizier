@@ -1,6 +1,8 @@
 //! Owner of `ir::KeywordAction` and `ir::ObjectKeywordAction`: the
 //! rules-defined actions of rule 701 that a body performs.
 
+mod fateseal;
+
 #[path = "conjure.rs"]
 mod conjure;
 pub(super) use conjure::general as conjure_cards;
@@ -755,6 +757,9 @@ pub fn lower_keyword(
         ir::KeywordAction::EmpowerJace { amount } => {
             super::empower::empower(lowering, scope, operation, actor, amount)
         }
+        ir::KeywordAction::Fateseal { amount } => {
+            fateseal::lower(lowering, scope, operation, actor, amount)
+        }
         ir::KeywordAction::EndCombat
         | ir::KeywordAction::TapOrUntap { .. }
         | ir::KeywordAction::GetTickets { .. }
@@ -764,7 +769,6 @@ pub fn lower_keyword(
         | ir::KeywordAction::TimeTravel { .. }
         | ir::KeywordAction::Forage
         | ir::KeywordAction::Harness { .. }
-        | ir::KeywordAction::Fateseal { .. }
         | ir::KeywordAction::Cipher { .. }
         | ir::KeywordAction::Unsuspect { .. }
         | ir::KeywordAction::Paradigm { .. }

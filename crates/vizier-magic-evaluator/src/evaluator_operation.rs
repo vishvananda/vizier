@@ -717,7 +717,11 @@ fn count_scry(
     else {
         return Ok(());
     };
-    if destination != region {
+    // Fateseal also leaves the entire window in one library, but the
+    // chooser is looking at an opponent's cards. It is never a scry.
+    if destination != region
+        || queries.region(vizier_rules::RegionKind::Library, Some(*player)) != Some(*region)
+    {
         return Ok(());
     }
     let player = *player;

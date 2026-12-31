@@ -35,7 +35,7 @@ pub(super) fn gap(action: &ir::KeywordAction) -> NodeCapability {
         A::Intensify { .. } => "no digital intensity",
         A::Forage => "no choice between the two ways to forage",
         A::Harness { .. } => "no harnessed designation",
-        A::Fateseal { .. } => "no reorder of another player's library",
+        A::Fateseal { .. } => "a fateseal count outside the bounded library window",
         A::Cipher { .. } => "no encoding outside the resolving cipher spell",
         // Rule 702.50a: the copy is of the spell, which has left the stack,
         // with its modes, targets and announced values.

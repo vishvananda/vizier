@@ -1,4 +1,4 @@
-//! A scry request observes the library after preceding evaluated draws.
+//! Scry, surveil and fateseal read their windows after earlier effects commit.
 
 use vizier_core::{ObjectId, PlayerId};
 
@@ -27,12 +27,16 @@ fn instruction(cursor: &InFlightAction) -> Option<&ScryInstruction> {
     }
 }
 
-fn top(engine: &MagicEngine, request: &ScryInstruction) -> Result<Vec<ObjectId>, EngineFault> {
+fn top(
+    engine: &MagicEngine,
+    request: &ScryInstruction,
+    owner: PlayerId,
+) -> Result<Vec<ObjectId>, EngineFault> {
     if request.count <= 0 || !engine.active_game().players.contains_key(&request.player) {
         return Err(EngineFault::InvalidInFlightCursor);
     }
     Ok(engine
-        .objects_in(engine.location(ZoneKind::Library, Some(request.player)))
+        .objects_in(engine.location(ZoneKind::Library, Some(owner)))
         .iter()
         .rev()
         .take(usize::try_from(request.count).unwrap_or(usize::MAX))
@@ -68,8 +72,25 @@ pub(in crate::game) fn visible_library_objects(
     if request.player != cursor.decision_player {
         return None;
     }
-    let objects = top(engine, request).ok()?;
-    Some((request.player, objects))
+    let owner = window_owner(engine, cursor, request)?;
+    let objects = top(engine, request, owner).ok()?;
+    Some((owner, objects))
+}
+
+fn window_owner(
+    engine: &MagicEngine,
+    cursor: &InFlightAction,
+    request: &ScryInstruction,
+) -> Option<PlayerId> {
+    let evaluation = cursor.evaluation.as_ref()?;
+    if super::explore::is_explore(engine, evaluation) {
+        return Some(request.player);
+    }
+    Some(
+        super::top_destination::destination(engine, evaluation, request)
+            .ok()?
+            .owner,
+    )
 }
 
 pub(super) fn retain_first_answer(
@@ -87,7 +108,8 @@ pub(super) fn retain_first_answer(
     let Some(EvaluationRequest::Scry(request)) = evaluation.requests.front() else {
         return Err(EngineFault::InvalidInFlightCursor);
     };
-    let expected = choice(engine, object, request)?;
+    let window = super::top_destination::destination(engine, evaluation, request)?;
+    let expected = choice(engine, object, request, window.owner)?;
     let distinct = selection
         .objects
         .iter()
@@ -116,8 +138,9 @@ fn choice(
     engine: &MagicEngine,
     object: ObjectId,
     request: &ScryInstruction,
+    owner: PlayerId,
 ) -> Result<ObjectGroupChoiceSpec, EngineFault> {
-    let mut candidates = top(engine, request)?;
+    let mut candidates = top(engine, request, owner)?;
     let minimum = if let Some(bottom) = &request.bottom {
         if bottom.iter().any(|card| !candidates.contains(card))
             || bottom
@@ -152,7 +175,8 @@ pub(in crate::game) fn current_choice(
     let cursor = engine.in_flight.as_ref()?;
     (cursor.subject.object() == object).then_some(())?;
     let request = instruction(cursor)?;
-    Some((request.player, choice(engine, object, request).ok()?))
+    let owner = window_owner(engine, cursor, request)?;
+    Some((request.player, choice(engine, object, request, owner).ok()?))
 }
 
 pub(super) fn validate(
@@ -160,8 +184,7 @@ pub(super) fn validate(
     cursor: &InFlightAction,
     request: &ScryInstruction,
 ) -> Result<(), EngineFault> {
-    let expected = choice(engine, cursor.subject.object(), request)?;
-    super::top_destination::destination(
+    let window = super::top_destination::destination(
         engine,
         cursor
             .evaluation
@@ -169,6 +192,7 @@ pub(super) fn validate(
             .ok_or(EngineFault::InvalidInFlightCursor)?,
         request,
     )?;
+    let expected = choice(engine, cursor.subject.object(), request, window.owner)?;
     if cursor.decision_player != request.player
         || expected.candidates.is_empty()
         || !super::object_group::matches_stage(&cursor.stage, &expected)
@@ -185,14 +209,14 @@ pub(super) fn step(
     cause: CauseRef,
     request: &ScryInstruction,
 ) -> Result<Step, EngineFault> {
-    let choice = choice(view, object, request)?;
-    let destination = super::top_destination::destination(view, evaluation, request)?;
+    let window = super::top_destination::destination(view, evaluation, request)?;
+    let choice = choice(view, object, request, window.owner)?;
     let mut plan = super::resolution_prefix(view, object);
     if choice.candidates.is_empty() {
-        if destination.is_none() {
+        if window.owner == request.player && window.moved_to.is_none() {
             // The count is positive, so the player scried (CR 701.22d).
             plan.after.push(scried(view, request.player, 0));
-        } else {
+        } else if window.moved_to.is_some() {
             plan.after
                 .push(super::super::library_top_reorder::surveil_receipt(
                     view.rules_query(),
@@ -235,9 +259,15 @@ pub(super) fn apply_answer(
         return Err(EngineFault::InvalidInFlightCursor);
     };
     let request = request.clone();
-    let destination = super::top_destination::destination(engine, evaluation, &request)?;
-    let inspected = top(engine, &request)?;
-    if selected.iter().any(|card| !inspected.contains(card)) {
+    let window = super::top_destination::destination(engine, evaluation, &request)?;
+    let inspected = top(engine, &request, window.owner)?;
+    if selected.iter().any(|card| !inspected.contains(card))
+        || selected
+            .iter()
+            .collect::<std::collections::BTreeSet<_>>()
+            .len()
+            != selected.len()
+    {
         return Err(EngineFault::InvalidInFlightChoices);
     }
     let (bottom, ordered_top) = if let Some(bottom) = &request.bottom {
@@ -268,7 +298,7 @@ pub(super) fn apply_answer(
         (selected.to_vec(), remaining)
     };
     let region_id = engine
-        .location(ZoneKind::Library, Some(request.player))
+        .location(ZoneKind::Library, Some(window.owner))
         .region;
     let region = engine
         .active_game()
@@ -286,7 +316,7 @@ pub(super) fn apply_answer(
     {
         return Err(EngineFault::InvalidInFlightCursor);
     }
-    if let Some(destination) = destination {
+    if let Some(destination) = window.moved_to {
         let source = evaluation_source(engine)?;
         let plan = super::super::library_top_reorder::surveil_plan(
             engine.rules_query(),
@@ -312,10 +342,13 @@ pub(super) fn apply_answer(
         .identity_epoch
         .checked_add(1)
         .ok_or(EngineFault::ProgramEvaluation)?;
-    let scried = scried(engine, request.player, inspected.len());
     evaluation.requests.pop_front();
-    let mut performed = vec![scried];
-    if bottomed > 0 {
+    // Fateseal never performs a scry or a bottom-while-scry event.
+    let mut performed = Vec::new();
+    if window.owner == request.player {
+        performed.push(scried(engine, request.player, inspected.len()));
+    }
+    if window.owner == request.player && bottomed > 0 {
         performed.push(MagicEventKind::KeywordActionPerformed {
             game: engine.state.active_game_id(),
             player: request.player,
@@ -358,3 +391,7 @@ fn evaluation_source(engine: &MagicEngine) -> Result<ObjectId, EngineFault> {
         .map(|cursor| cursor.subject.object())
         .ok_or(EngineFault::InvalidInFlightCursor)
 }
+
+#[cfg(test)]
+#[path = "resolution_evaluation_fateseal_tests.rs"]
+mod fateseal_tests;

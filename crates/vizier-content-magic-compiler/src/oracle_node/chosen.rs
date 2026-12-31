@@ -549,6 +549,11 @@ pub(super) fn one_opponent(
 /// controller chooses the player before the clash (rule 701.30b), so that the
 /// clash and the later part read one register.
 pub(super) fn clash_opponent(scope: &mut Scope) -> vizier_rules::Register {
+    fresh_opponent(scope)
+}
+
+/// An independent choice on resolution, without reusing a previous answer.
+pub(super) fn fresh_opponent(scope: &mut Scope) -> vizier_rules::Register {
     asked(scope, true, false)
 }
 
