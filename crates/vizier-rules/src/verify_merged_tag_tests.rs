@@ -843,8 +843,8 @@ fn graveyard_redirect_restriction_and_ir_refuse_unknown_versions() {
     let registry = crate::NativeRegistry::default();
     let mut program = crate::mutate_resolution_program();
     crate::verify(&program, &registry).unwrap();
-    assert_eq!(program.version, 141);
-    for prior_version in [137, 138, 139, 140] {
+    assert_eq!(program.version, crate::IR_VERSION);
+    for prior_version in 137..crate::IR_VERSION {
         program.version = prior_version;
         assert_eq!(
             crate::verify(&program, &registry).unwrap_err().kind,
