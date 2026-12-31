@@ -34,8 +34,16 @@ pub(super) struct LandPlayObservation<'a> {
 }
 
 /// Keep the overflow check even when no trigger watches land plays.
-pub(super) fn needs_observation(pack: &crate::CardPack, before: &PlayerTurnUsage) -> bool {
-    pack.watches_land_plays() || before.lands_played.get() == i64::MAX
+pub(super) fn needs_observation(
+    pack: &crate::CardPack,
+    before: &PlayerTurnUsage,
+    trigger_mask: Option<u32>,
+) -> bool {
+    use crate::state::battlefield_trigger_bits as tb;
+
+    before.lands_played.get() == i64::MAX
+        || (pack.watches_land_plays()
+            && trigger_mask.is_none_or(|mask| mask & (tb::LAND_PLAYED | tb::OTHER) != 0))
 }
 
 /// Whether a card that `player` plays from `origin` satisfies this mark of a

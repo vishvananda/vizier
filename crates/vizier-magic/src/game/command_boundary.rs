@@ -409,7 +409,7 @@ pub(super) fn stage_isolated_update(
         }
     }
     if let MagicEventKind::TurnUsageChanged { before, .. } = &event.kind
-        && crate::game::land_play_triggers::needs_observation(context.pack, before)
+        && crate::game::land_play_triggers::needs_observation(context.pack, before, None)
     {
         observe_land_play(transaction.state(), context, event, earlier)?;
     }

@@ -1587,7 +1587,7 @@ fn observe_rare_boundary_event(
         Vec::new()
     };
     if let MagicEventKind::TurnUsageChanged { before, .. } = &event.kind
-        && super::land_play_triggers::needs_observation(context.pack, before)
+        && super::land_play_triggers::needs_observation(context.pack, before, None)
     {
         boundary_work::observe_land_play(transaction.state(), context, event, events)?;
     }
@@ -1657,8 +1657,7 @@ fn may_need_rare_boundary_observation(
             trigger_mask.is_none_or(|mask| mask & (tb::PERMANENT_TAP | tb::OTHER) != 0)
         }
         MagicEventKind::TurnUsageChanged { before, .. } => {
-            super::land_play_triggers::needs_observation(context.pack, before)
-                && trigger_mask.is_none_or(|mask| mask & (tb::LAND_PLAYED | tb::OTHER) != 0)
+            super::land_play_triggers::needs_observation(context.pack, before, trigger_mask)
         }
         MagicEventKind::ZoneChanged(_)
         | MagicEventKind::ObjectCreated { .. }
