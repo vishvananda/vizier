@@ -3,13 +3,13 @@
   "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 109,
+    "cardpack_artifact": 110,
     "evidence_manifest": 1
   },
   "card_count": 291,
   "status_counts": {
-    "parsed": 278,
-    "unsupported": 13
+    "parsed": 279,
+    "unsupported": 12
   },
   "cards": [
     {
@@ -1180,19 +1180,9 @@
     {
       "name": "Market Gnome",
       "oracle_id": "12fa17b2-158e-4d53-897f-81111f912b00",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::whileactivating at abilities[{number}].event.events[{number}] [engine:event during an activation]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Master's Guide-Mural // Master's Manufactory",
@@ -2275,34 +2265,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::whileactivating at abilities[{number}].event.events[{number}] [engine:event during an activation]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Market Gnome",
-          "oracle_id": "12fa17b2-158e-4d53-897f-81111f912b00"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Market Gnome",
-          "oracle_id": "12fa17b2-158e-4d53-897f-81111f912b00"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].ability [engine:an object choice in one of several modes]",
       "semantic_fragments": [
         "ability:activated"
@@ -2329,7 +2291,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.object [engine:no record of the event's object in this frame]",
       "semantic_fragments": [
@@ -2357,7 +2319,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not.inset [engine:earlier objects that nothing keeps]",
       "semantic_fragments": [
@@ -2385,7 +2347,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount.subtract[{number}].objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2413,7 +2375,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:repeated exploration]",
       "semantic_fragments": [
@@ -2441,7 +2403,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
       "semantic_fragments": [
@@ -2469,7 +2431,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::grantability at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}] [engine:grant of a keyword that has several abilities]",
       "semantic_fragments": [
@@ -2492,7 +2454,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
       "semantic_fragments": [
@@ -2515,7 +2477,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::whilematches at abilities[{number}].body.instructions[{number}].operation.duration [engine:tap interval that outlives its source]",
       "semantic_fragments": [
@@ -2542,7 +2504,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
       "semantic_fragments": [
@@ -2565,7 +2527,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound by an x that the ability does not announce]",
       "semantic_fragments": [
@@ -2591,7 +2553,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -2614,7 +2576,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::surveilkeptontop at abilities[{number}].body.instructions[{number}].operation.amount [engine:cards that a surveil kept on top]",
       "semantic_fragments": [
@@ -2637,7 +2599,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::surveilkeptontop at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}] [engine:cards that a surveil kept on top]",
       "semantic_fragments": [
@@ -2660,7 +2622,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:entry face by a resolving move]",
       "semantic_fragments": [
@@ -2683,7 +2645,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.destination [engine:library position after another effect]",
       "semantic_fragments": [
@@ -2706,7 +2668,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2732,7 +2694,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects.zone [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -2755,7 +2717,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.allof[{number}].controlledby [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2778,7 +2740,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of this set of players]",
       "semantic_fragments": [
@@ -2801,7 +2763,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].event.event.players [engine:trigger controller scope for this set of players]",
       "semantic_fragments": [
@@ -2834,7 +2796,6 @@
         "change::grantability at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}] [engine:grant of a keyword that has several abilities]",
         "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
         "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
-        "eventspec::whileactivating at abilities[{number}].event.events[{number}] [engine:event during an activation]",
         "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:no record of the event amount at this observer]",
         "expr::surveilkeptontop at abilities[{number}].body.instructions[{number}].operation.amount [engine:cards that a surveil kept on top]",
         "expr::surveilkeptontop at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}] [engine:cards that a surveil kept on top]",
@@ -2853,9 +2814,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 13,
-      "complete_unlock_count": 11,
-      "score": 12319,
+      "blocked_count": 12,
+      "complete_unlock_count": 10,
+      "score": 11218,
       "blocked_cards": [
         {
           "name": "Braided Net // Braided Quipu",
@@ -2880,11 +2841,6 @@
         {
           "name": "Jadelight Spelunker",
           "oracle_id": "0a72d6cd-b4a7-4c42-90ba-a14f1733d00e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Market Gnome",
-          "oracle_id": "12fa17b2-158e-4d53-897f-81111f912b00",
           "remaining_blocker_count": 0
         },
         {
@@ -2935,10 +2891,6 @@
         {
           "name": "Jadelight Spelunker",
           "oracle_id": "0a72d6cd-b4a7-4c42-90ba-a14f1733d00e"
-        },
-        {
-          "name": "Market Gnome",
-          "oracle_id": "12fa17b2-158e-4d53-897f-81111f912b00"
         },
         {
           "name": "Ojer Pakpatiq, Deepest Epoch // Temple of Cyclical Time",

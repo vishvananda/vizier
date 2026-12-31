@@ -759,7 +759,7 @@
       "oracle_id": "4f60c0f4-b3c3-503c-9777-437d4fc5a000"
     }
   ],
-  "card_count": 30753,
+  "card_count": 30760,
   "cards": [
     {
       "ability_ast": [
@@ -11511,6 +11511,16 @@
       "effect_spec": [],
       "name": "Avatar of Growth",
       "oracle_id": "07db0374-3297-49c3-886d-a6bb42f7bb18"
+    },
+    {
+      "ability_ast": [
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Sab-Sunen, Luxa Embodied",
+      "oracle_id": "07e15387-f346-4fa0-b556-d1c52d4acc07"
     },
     {
       "ability_ast": [
@@ -26302,6 +26312,15 @@
       "effect_spec": [],
       "name": "Integrity // Intervention",
       "oracle_id": "12f252b1-d3da-43af-ab31-0c8a6807c3c4"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Market Gnome",
+      "oracle_id": "12fa17b2-158e-4d53-897f-81111f912b00"
     },
     {
       "ability_ast": [
@@ -45556,6 +45575,21 @@
       "effect_spec": [],
       "name": "Shimmerwing Chimera",
       "oracle_id": "21c768fa-4f1a-4a1a-abb9-e69e17426233"
+    },
+    {
+      "ability_ast": [
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "InspectLibraryTop",
+        "ReorderRegionTop"
+      ],
+      "effect_spec": [
+        "StaticGrantAbility"
+      ],
+      "name": "Mesmeric Sliver",
+      "oracle_id": "21c82044-6e16-4e41-a6d0-e4d7cb42f37c"
     },
     {
       "ability_ast": [
@@ -90040,6 +90074,18 @@
     },
     {
       "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "InspectLibraryTop",
+        "ObjectSelection"
+      ],
+      "effect_spec": [],
+      "name": "Quest for Ula's Temple",
+      "oracle_id": "434807c5-5948-4181-a46c-2c834d0a2f0b"
+    },
+    {
+      "ability_ast": [
         "StaticEffects"
       ],
       "action_kind": [],
@@ -99566,6 +99612,18 @@
       "effect_spec": [],
       "name": "Whipcorder",
       "oracle_id": "4a4c187e-e10b-4fd2-b70b-6401bb0595c5"
+    },
+    {
+      "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [
+        "InspectLibraryTop",
+        "ReorderRegionTop"
+      ],
+      "effect_spec": [],
+      "name": "Spin into Myth",
+      "oracle_id": "4a4cf6e2-8673-45b8-bc21-cd030f312cd1"
     },
     {
       "ability_ast": [
@@ -125182,6 +125240,18 @@
       "effect_spec": [],
       "name": "Mockery of Nature",
       "oracle_id": "5da5240e-5d87-494f-aec9-64b7a3f0d935"
+    },
+    {
+      "ability_ast": [
+        "SpellEffects",
+        "StaticEffects"
+      ],
+      "action_kind": [
+        "CounterStackObject"
+      ],
+      "effect_spec": [],
+      "name": "Not of This World",
+      "oracle_id": "5da5d8a3-009e-4d8a-977e-6ebc73ba2682"
     },
     {
       "ability_ast": [
@@ -269070,6 +269140,18 @@
     },
     {
       "ability_ast": [
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "DestroyObject"
+      ],
+      "effect_spec": [],
+      "name": "Obsidian Charmaw",
+      "oracle_id": "c995bc01-f278-4088-9ae2-1b50f87b2a61"
+    },
+    {
+      "ability_ast": [
         "ActivatedEffects",
         "TriggeredEffects"
       ],
@@ -343321,6 +343403,6 @@
       "oracle_id": "ffff90c3-63c4-4dee-a21d-6b2b113f4f80"
     }
   ],
-  "input_fingerprint": "b6441a06f0aa66d77d9b6b57259c42b0a8c27579c0114e5bc011e77957865982",
+  "input_fingerprint": "1ac8eaade7ea50bccbcc9ff2ec977658d78e7f9f6a569cc3a594b27123366e19",
   "schema_version": 2
 }

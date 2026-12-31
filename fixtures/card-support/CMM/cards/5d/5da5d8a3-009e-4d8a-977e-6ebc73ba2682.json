@@ -5,8 +5,24 @@
   "collector_numbers": [
     "807"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.self_cost_condition.creature_died",
+    "foundation.self_cost_condition.tapped_target"
+  ],
+  "set_cases": [
+    "set.ROE.not-of-this-world-departure-illegal",
+    "set.ROE.not-of-this-world-departure-prefix",
+    "set.ROE.not-of-this-world-departure-resolution",
+    "set.ROE.not-of-this-world-free-threshold",
+    "set.ROE.not-of-this-world-full-cost",
+    "set.ROE.not-of-this-world-holdout-below-threshold",
+    "set.ROE.not-of-this-world-holdout-opponent-permanent",
+    "set.ROE.not-of-this-world-partial-departure",
+    "set.ROE.not-of-this-world-partial-neither-illegal",
+    "set.ROE.not-of-this-world-partial-neither-prefix",
+    "set.ROE.not-of-this-world-partial-second-matches",
+    "set.ROE.not-of-this-world-stack-ability"
+  ]
 }

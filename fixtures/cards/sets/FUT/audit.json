@@ -3,13 +3,13 @@
   "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 109,
+    "cardpack_artifact": 110,
     "evidence_manifest": 1
   },
   "card_count": 180,
   "status_counts": {
-    "parsed": 156,
-    "unsupported": 24
+    "parsed": 158,
+    "unsupported": 22
   },
   "cards": [
     {
@@ -836,19 +836,9 @@
     {
       "name": "Mesmeric Sliver",
       "oracle_id": "21c82044-6e16-4e41-a6d0-e4d7cb42f37c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].ability.changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation [engine:no reorder of another player's library]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Minions' Murmurs",
@@ -1327,19 +1317,9 @@
     {
       "name": "Spin into Myth",
       "oracle_id": "4a4cf6e2-8673-45b8-bc21-cd030f312cd1",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no reorder of another player's library]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Spirit en-Dal",
@@ -2015,62 +1995,6 @@
     {
       "rank": 15,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no reorder of another player's library]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Spin into Myth",
-          "oracle_id": "4a4cf6e2-8673-45b8-bc21-cd030f312cd1"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Spin into Myth",
-          "oracle_id": "4a4cf6e2-8673-45b8-bc21-cd030f312cd1"
-        }
-      ]
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keyword at abilities[{number}].ability.changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation [engine:no reorder of another player's library]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Mesmeric Sliver",
-          "oracle_id": "21c82044-6e16-4e41-a6d0-e4d7cb42f37c"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Mesmeric Sliver",
-          "oracle_id": "21c82044-6e16-4e41-a6d0-e4d7cb42f37c"
-        }
-      ]
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::skip at abilities[{number}].ability.then[{number}].changes[{number}] [engine:skipped turn section of this player set]",
       "semantic_fragments": [
         "ability:activated"
@@ -2097,7 +2021,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "published ast has no printing for this oracle id",
       "semantic_fragments": [
@@ -2125,7 +2049,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of a library search]",
       "semantic_fragments": [
@@ -2153,7 +2077,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.body.instructions[{number}].condition [engine:no read of this object test here]",
       "semantic_fragments": [
@@ -2176,7 +2100,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::move at abilities[{number}].ability.cost.parts[{number}] [engine:an exile from hand by more than one fixed color]",
       "semantic_fragments": [
@@ -2204,7 +2128,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "enchanthosts::graveyardcards at abilities[{number}].hosts [engine:an aura that enchants a card in a graveyard]",
       "semantic_fragments": [
@@ -2227,7 +2151,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:new object that a cost payment made]",
       "semantic_fragments": [
@@ -2250,7 +2174,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.subject.one [engine:new object that a cost payment made]",
       "semantic_fragments": [
@@ -2273,7 +2197,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2299,7 +2223,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:several counter removals at once]",
       "semantic_fragments": [
@@ -2322,7 +2246,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:a payment, choice or schedule beside the player of the event]",
       "semantic_fragments": [
@@ -2345,7 +2269,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:requirement of exactly one blocker]",
       "semantic_fragments": [
@@ -2368,7 +2292,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.action.hosts.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -2391,7 +2315,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -2414,7 +2338,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}].allof[{number}].inzone [engine:zone condition in a predicate of this reader]",
       "semantic_fragments": [
@@ -2461,8 +2385,6 @@
         "objectset::zone at abilities[{number}].affected.objects [engine:contribution to cards outside the battlefield]",
         "operation::counter at abilities[{number}].ability.body.instructions[{number}].operation [engine:counters or abilities on a countered card]",
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an effect on a spell that is cast later]",
-        "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no reorder of another player's library]",
-        "operation::keyword at abilities[{number}].ability.changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation [engine:no reorder of another player's library]",
         "operation::removecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:several counter removals at once]",
         "playerrule::skip at abilities[{number}].ability.then[{number}].changes[{number}] [engine:skipped turn section of this player set]",
         "program at abilities[{number}] [engine:a payment, choice or schedule beside the player of the event]",
@@ -2473,9 +2395,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 18,
-      "complete_unlock_count": 17,
-      "score": 18823,
+      "blocked_count": 16,
+      "complete_unlock_count": 15,
+      "score": 16621,
       "blocked_cards": [
         {
           "name": "Aven Mindcensor",
@@ -2518,11 +2440,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Mesmeric Sliver",
-          "oracle_id": "21c82044-6e16-4e41-a6d0-e4d7cb42f37c",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Molten Disaster",
           "oracle_id": "21390513-1ed0-48f2-a7fa-020da8f803c0",
           "remaining_blocker_count": 0
@@ -2555,11 +2472,6 @@
         {
           "name": "Spellweaver Volute",
           "oracle_id": "3d92e5ce-9d30-4203-9f84-6c36117440cf",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Spin into Myth",
-          "oracle_id": "4a4cf6e2-8673-45b8-bc21-cd030f312cd1",
           "remaining_blocker_count": 0
         },
         {
@@ -2598,10 +2510,6 @@
           "oracle_id": "351988f0-59c6-492d-8a39-efa0329e1447"
         },
         {
-          "name": "Mesmeric Sliver",
-          "oracle_id": "21c82044-6e16-4e41-a6d0-e4d7cb42f37c"
-        },
-        {
           "name": "Molten Disaster",
           "oracle_id": "21390513-1ed0-48f2-a7fa-020da8f803c0"
         },
@@ -2628,10 +2536,6 @@
         {
           "name": "Spellweaver Volute",
           "oracle_id": "3d92e5ce-9d30-4203-9f84-6c36117440cf"
-        },
-        {
-          "name": "Spin into Myth",
-          "oracle_id": "4a4cf6e2-8673-45b8-bc21-cd030f312cd1"
         },
         {
           "name": "Yixlid Jailer",
