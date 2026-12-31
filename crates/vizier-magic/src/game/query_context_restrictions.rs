@@ -61,7 +61,7 @@ impl RulesQuery<'_> {
     ) -> Result<bool, EngineFault> {
         use crate::game::payment_memo;
 
-        if !crate::state::verifying_memos() && self.has_observer_free_battlefield() {
+        if !crate::state::verifying_memos() && self.has_static_free_battlefield() {
             return Ok(false);
         }
         let is_active = self.address() == self.state.active_flow_address();

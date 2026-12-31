@@ -41,7 +41,7 @@ impl MagicEngine {
     ) -> Result<super::turn::LiveStaticRestrictions, EngineFault> {
         let _span = crate::state::profile::span("live_static_restrictions");
         let query = self.rules_query();
-        if !crate::state::verifying_memos() && query.has_observer_free_battlefield() {
+        if !crate::state::verifying_memos() && query.has_static_free_battlefield() {
             return Ok(super::turn::LiveStaticRestrictions::EMPTY);
         }
         if let Some(restrictions) = super::payment_memo::live_static_restrictions(&self.state) {
@@ -127,7 +127,7 @@ impl RulesQuery<'_> {
     pub(super) fn live_static_restrictions(
         &self,
     ) -> Result<super::turn::LiveStaticRestrictions, EngineFault> {
-        if !crate::state::verifying_memos() && self.has_observer_free_battlefield() {
+        if !crate::state::verifying_memos() && self.has_static_free_battlefield() {
             return Ok(super::turn::LiveStaticRestrictions::EMPTY);
         }
         let state = self.magic_state();

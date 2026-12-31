@@ -118,7 +118,7 @@ impl MagicEngine {
     }
 
     /// A card, a token or an emblem (rule 114.4).
-    fn may_have_activation(&self, source: vizier_core::ObjectId) -> bool {
+    pub(super) fn may_have_activation(&self, source: vizier_core::ObjectId) -> bool {
         self.is_card_like(source) || self.emblem_source(source).is_some()
     }
 

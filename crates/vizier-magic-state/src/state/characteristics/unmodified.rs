@@ -46,3 +46,65 @@ pub(super) fn applies(
         .state
         .has_no_static_characteristic_sources(object.game, query.catalog, query.rules)
 }
+
+/// Fast path for a static-free battlefield whose only static characteristic
+/// contributions are unconditional Layer-7 power/toughness anthems (such as
+/// Crusade). Applies matching anthems straight onto `current` without entering
+/// `derive_modified_layers` or `matching_static_contributions`.
+pub(super) fn try_apply_layer7_anthems(
+    query: &CharacteristicQuery<'_>,
+    object: &ObjectState,
+    current: &mut CurrentCharacteristics,
+) -> Result<bool, CharacteristicError> {
+    if !object.counters.is_empty()
+        || object
+            .designations
+            .iter()
+            .any(|d| !query.rules.history_only(d.kind))
+        || object
+            .representation
+            .card_like()
+            .is_none_or(|card| card.face.cast_method.is_some())
+        || !query.state.effects().is_empty()
+        || !query.state.relations().is_empty()
+    {
+        return Ok(false);
+    }
+    let Some(applied) = query.state.with_layer7_anthems(
+        object.game,
+        query.catalog,
+        query.rules,
+        |anthems| -> Result<(), CharacteristicError> {
+            if !anthems.is_empty() {
+                super::note_read(super::MemoReads::STRUCTURE);
+            }
+            let ObjectRole::Permanent(permanent) = &object.role else {
+                return Ok(());
+            };
+            if permanent.phased_out {
+                return Ok(());
+            }
+            let (Some(mut power), Some(mut toughness)) = (current.power, current.toughness) else {
+                return Ok(());
+            };
+            let controller = current.controller.unwrap_or(permanent.base_controller);
+            for anthem in anthems {
+                if anthem.matches(object.id, controller, &current.type_line, current.colors) {
+                    power = power
+                        .checked_add(vizier_core::CheckedI64::new(anthem.dp))
+                        .map_err(|_| CharacteristicError::NumericOverflow)?;
+                    toughness = toughness
+                        .checked_add(vizier_core::CheckedI64::new(anthem.dt))
+                        .map_err(|_| CharacteristicError::NumericOverflow)?;
+                }
+            }
+            current.power = Some(power);
+            current.toughness = Some(toughness);
+            Ok(())
+        },
+    ) else {
+        return Ok(false);
+    };
+    applied?;
+    Ok(true)
+}

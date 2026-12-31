@@ -182,8 +182,23 @@ impl MagicEngine {
         let definition = self.card_definition(object)?;
         let subject = super::in_flight::InFlightSubject::Cast(object);
         let empty = crate::state::StackChoices::default();
+        let plain_fixed = self
+            .plain_hand_spell_info(Some(player), object)
+            .is_some_and(|info| info.has_fixed_mana_cost);
         // Exclude alternate/optional/modal/variable/additional/exotic forms.
-        if self.pack.split_halves(definition).is_some()
+        if plain_fixed {
+            if self
+                .pack
+                .get(definition)
+                .is_none_or(|card| !card.casting_restrictions.is_empty())
+                || super::triggers::destroy_unless_paid::payable_life(self, subject).is_some()
+                || super::draw_choose_cards_pay_life::payment_life(self, subject).is_some()
+                || super::destruction_life_payment::payment_life(self, subject).is_some()
+                || super::counter_unless_paid::life_payment_amount(self, subject).is_some()
+            {
+                return None;
+            }
+        } else if self.pack.split_halves(definition).is_some()
             || super::offered_cost::election(self, player, subject).is_some()
             || super::blitz::can_elect(self, object, player)
             || super::freerunning::can_elect(self, object, player)
@@ -730,7 +745,7 @@ impl MagicEngine {
         // failures visible to the checked boundary instead of treating them
         // as a proven empty production.
         let stable_simple_mana = !crate::state::verifying_memos()
-            && self.rules_query().has_observer_free_battlefield();
+            && self.rules_query().has_static_free_battlefield();
         sources.retain(|source| {
             if stable_simple_mana
                 && source.mana_kind.is_none()

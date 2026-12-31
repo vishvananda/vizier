@@ -203,7 +203,7 @@ impl HypotheticalPosition {
     /// Whether some attack or block the actor may declare costs mana: then
     /// a declaration is announced and paid for, not answered in one step.
     fn declarations_may_cost(&self) -> bool {
-        let observer_free = self.engine.rules_query().has_observer_free_battlefield();
+        let observer_free = self.engine.rules_query().has_static_free_battlefield();
         if observer_free && !crate::state::verifying_memos() {
             return false;
         }
@@ -276,6 +276,213 @@ impl HypotheticalPosition {
     /// # Errors
     /// As [`Self::fork_after`].
     pub fn advance_decision(
+        &self,
+        decision: &SimulationDecision,
+        work_budget: u32,
+    ) -> Result<Option<(Self, u32)>, SimulationError> {
+        if decision.steps.len() >= 2
+            && let Some(fused) = self.try_advance_fused_simple_decision(decision, work_budget)?
+        {
+            if crate::state::verifying_memos() {
+                let expected = self.advance_decision_steps(decision, work_budget)?;
+                match (&fused, &expected) {
+                    (Some((f_pos, f_used)), Some((e_pos, e_used))) => {
+                        assert_eq!(
+                            f_used, e_used,
+                            "fused simple decision work_used disagreed with multi-step path"
+                        );
+                        assert_eq!(
+                            f_pos.engine.state.canonical_hash(),
+                            e_pos.engine.state.canonical_hash(),
+                            "fused simple decision state disagreed with multi-step path"
+                        );
+                    }
+                    (None, None) => {}
+                    _ => panic!(
+                        "fused simple decision legality disagreed with multi-step path: fused={} expected={}",
+                        fused.is_some(),
+                        expected.is_some()
+                    ),
+                }
+            }
+            return Ok(fused);
+        }
+        self.advance_decision_steps(decision, work_budget)
+    }
+
+    fn try_advance_fused_simple_decision(
+        &self,
+        decision: &SimulationDecision,
+        work_budget: u32,
+    ) -> Result<Option<Option<(Self, u32)>>, SimulationError> {
+        let steps_len = u32::try_from(decision.steps.len()).unwrap_or(u32::MAX);
+        if steps_len < 2
+            || steps_len > 3
+            || work_budget < steps_len
+            || self.engine.execution_mode != crate::ExecutionMode::Search
+            || self.engine.in_flight.is_some()
+            || self.engine.boundary_work.is_some()
+            || self.semantic_pending.is_some()
+        {
+            return Ok(None);
+        }
+        let actor = self.actor();
+        if !decision.steps.iter().all(|step| step.player == actor) {
+            return Ok(None);
+        }
+        let Ok(ctx) = Context::new(self, actor) else {
+            return Ok(None);
+        };
+        let resolve_target = |target: &super::SimulationTarget| -> Option<crate::state::TargetRef> {
+            match target {
+                super::SimulationTarget::Player(p) => Some(crate::state::TargetRef::Player(*p)),
+                super::SimulationTarget::Card(h) => {
+                    ctx.object(*h).ok().map(crate::state::TargetRef::Object)
+                }
+            }
+        };
+        let resolve_simple_pay = |sel: &super::SimulationPaymentSelection| -> Option<Vec<crate::ManaAbilityActivation>> {
+            if sel.assist_player.is_some()
+                || sel.assist_amount.is_some()
+                || sel.phyrexian_life != 0
+                || !sel.triggered_mana.is_empty()
+                || !sel.special_sources.is_empty()
+                || !sel.floating.is_empty()
+                || !sel.floating_assignments.is_empty()
+                || !sel.sacrifices.is_empty()
+                || !sel.counters.is_empty()
+            {
+                return None;
+            }
+            let mut sources = Vec::with_capacity(sel.sources.len());
+            for src in &sel.sources {
+                if src.counters_removed.is_some() || src.sacrifice.is_some() {
+                    return None;
+                }
+                sources.push(crate::ManaAbilityActivation {
+                    source: ctx.object(src.source).ok()?,
+                    ability_ordinal: src.ordinal,
+                    mana_kind: src.mana,
+                    sacrifice: None,
+                    counters_removed: None,
+                });
+            }
+            Some(sources)
+        };
+        match decision.steps.as_slice() {
+            [first, second] => match (&first.kind, &second.kind) {
+                (SimulationActionKind::Cast(card), SimulationActionKind::Pay(sel)) => {
+                    let Ok(object) = ctx.object(*card) else {
+                        return Ok(None);
+                    };
+                    let Some(sources) = resolve_simple_pay(sel) else {
+                        return Ok(None);
+                    };
+                    self.advance_fused_simple_decision(actor, work_budget, 2, |engine, meta| {
+                        engine.try_submit_search_simple_cast(meta, object, None, &sources)
+                    })
+                }
+                (
+                    SimulationActionKind::ActivateAbility { source, ordinal },
+                    SimulationActionKind::ChooseTarget(target),
+                ) => {
+                    let Ok(object) = ctx.object(*source) else {
+                        return Ok(None);
+                    };
+                    let Some(target_ref) = resolve_target(target) else {
+                        return Ok(None);
+                    };
+                    let activation = crate::AbilityActivation {
+                        source: object,
+                        ability_ordinal: *ordinal,
+                    };
+                    self.advance_fused_simple_decision(actor, work_budget, 2, |engine, meta| {
+                        engine.try_submit_search_simple_activation(
+                            meta,
+                            activation,
+                            Some(target_ref),
+                            &[],
+                        )
+                    })
+                }
+                (
+                    SimulationActionKind::ActivateAbility { source, ordinal },
+                    SimulationActionKind::Pay(sel),
+                ) => {
+                    let Ok(object) = ctx.object(*source) else {
+                        return Ok(None);
+                    };
+                    let Some(sources) = resolve_simple_pay(sel) else {
+                        return Ok(None);
+                    };
+                    let activation = crate::AbilityActivation {
+                        source: object,
+                        ability_ordinal: *ordinal,
+                    };
+                    self.advance_fused_simple_decision(actor, work_budget, 2, |engine, meta| {
+                        engine.try_submit_search_simple_activation(meta, activation, None, &sources)
+                    })
+                }
+                _ => Ok(None),
+            },
+            [first, second, third] => match (&first.kind, &second.kind, &third.kind) {
+                (
+                    SimulationActionKind::Cast(card),
+                    SimulationActionKind::ChooseTarget(target),
+                    SimulationActionKind::Pay(sel),
+                ) => {
+                    let Ok(object) = ctx.object(*card) else {
+                        return Ok(None);
+                    };
+                    let Some(target_ref) = resolve_target(target) else {
+                        return Ok(None);
+                    };
+                    let Some(sources) = resolve_simple_pay(sel) else {
+                        return Ok(None);
+                    };
+                    self.advance_fused_simple_decision(actor, work_budget, 3, |engine, meta| {
+                        engine.try_submit_search_simple_cast(
+                            meta,
+                            object,
+                            Some(target_ref),
+                            &sources,
+                        )
+                    })
+                }
+                (
+                    SimulationActionKind::ActivateAbility { source, ordinal },
+                    SimulationActionKind::ChooseTarget(target),
+                    SimulationActionKind::Pay(sel),
+                ) => {
+                    let Ok(object) = ctx.object(*source) else {
+                        return Ok(None);
+                    };
+                    let Some(target_ref) = resolve_target(target) else {
+                        return Ok(None);
+                    };
+                    let Some(sources) = resolve_simple_pay(sel) else {
+                        return Ok(None);
+                    };
+                    let activation = crate::AbilityActivation {
+                        source: object,
+                        ability_ordinal: *ordinal,
+                    };
+                    self.advance_fused_simple_decision(actor, work_budget, 3, |engine, meta| {
+                        engine.try_submit_search_simple_activation(
+                            meta,
+                            activation,
+                            Some(target_ref),
+                            &sources,
+                        )
+                    })
+                }
+                _ => Ok(None),
+            },
+            _ => Ok(None),
+        }
+    }
+
+    fn advance_decision_steps(
         &self,
         decision: &SimulationDecision,
         work_budget: u32,

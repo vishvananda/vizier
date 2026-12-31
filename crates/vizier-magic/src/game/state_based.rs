@@ -299,7 +299,21 @@ pub(super) fn mutations_with_choices(
     // creature from the same combat, and each event must follow the last.
     let mut destroyed = Vec::new();
     let mut recorded = Vec::new();
-    for object in objects_in(state, battlefield) {
+    let sba_subset = if !checked
+        && !crate::state::verifying_memos()
+        && state.no_other_state_based_candidates(
+            state.active_game_id(),
+            super::prepared::PREPARED_COPY,
+        ) {
+        state.sba_unsafe_permanent_candidates(state.active_game_id(), pack.catalog(), rules)
+    } else {
+        None
+    };
+    let scan = match &sba_subset {
+        Some(candidates) => candidates.as_slice(),
+        None => objects_in(state, battlefield),
+    };
+    for object in scan {
         recorded.extend(deathtouch::record(state, *object));
         if deferred.contains(object) {
             continue;

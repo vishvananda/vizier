@@ -106,6 +106,7 @@ impl MagicState {
                 }
             }
             index_mut.mutation = store.mutation();
+            index_mut.recompute_summaries(self, catalog);
             #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
             super::super::profile::record_static_contribution_source_refresh(visited);
             index
@@ -116,7 +117,9 @@ impl MagicState {
             mutation: updated.mutation,
             stable: updated.is_stable(),
             observer_free: updated.is_observer_free(),
+            static_free: updated.is_static_free(),
             sba_safe: updated.is_sba_safe(),
+            trigger_mask: updated.trigger_mask,
         }));
         *cache = Some(updated);
         // A read of an unchanged store returns what this already proved.
@@ -145,6 +148,7 @@ impl StaticContributionSourceIndex {
             && self.keyword_grant_sources.all.is_empty()
             && self.observer_sources.is_empty()
             && self.non_pt_observer_sources.is_empty()
+            && self.static_rule_sources.is_empty()
             && self.sba_unsafe_sources.is_empty()
             && self.zone_supplier_cards.is_empty()
             && self.static_granters.is_empty()
@@ -162,6 +166,7 @@ impl StaticContributionSourceIndex {
         self.keyword_grant_sources.remove(object);
         targets::remove_id(&mut self.observer_sources, object);
         targets::remove_id(&mut self.non_pt_observer_sources, object);
+        targets::remove_id(&mut self.static_rule_sources, object);
         targets::remove_id(&mut self.sba_unsafe_sources, object);
         targets::remove_id(&mut self.zone_supplier_cards, object);
         targets::remove_id(&mut self.static_granters, object);
@@ -195,6 +200,9 @@ impl StaticContributionSourceIndex {
         }
         if super::observers::non_pt_observer_candidate(state, catalog, rules, object) {
             targets::insert_id(&mut self.non_pt_observer_sources, object);
+        }
+        if super::observers::static_rule_candidate(state, catalog, rules, object) {
+            targets::insert_id(&mut self.static_rule_sources, object);
         }
         if super::observers::sba_unsafe_candidate(state, catalog, rules, object) {
             targets::insert_id(&mut self.sba_unsafe_sources, object);

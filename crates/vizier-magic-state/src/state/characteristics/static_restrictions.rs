@@ -21,7 +21,7 @@ fn observer_free_permanent(
     !crate::state::verifying_memos()
         && state.objects().get(object).is_some_and(|value| {
             matches!(value.role, crate::state::ObjectRole::Permanent(_))
-                && state.has_observer_free_battlefield(value.game, catalog, rules)
+                && state.has_static_free_battlefield(value.game, catalog, rules)
         })
 }
 
@@ -344,7 +344,7 @@ pub fn combat_participation_restrictions_for_player(
     if !crate::state::verifying_memos()
         && let Some(value) = state.objects().get(object)
         && matches!(value.role, crate::state::ObjectRole::Permanent(_))
-        && state.has_observer_free_battlefield(value.game, catalog, rules)
+        && state.has_static_free_battlefield(value.game, catalog, rules)
     {
         return Ok(Vec::new());
     }

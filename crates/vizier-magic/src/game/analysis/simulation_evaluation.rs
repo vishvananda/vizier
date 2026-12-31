@@ -299,11 +299,147 @@ pub(in crate::game) fn evaluation_permanents_with<I: Copy, T>(
     results
 }
 
+/// Zero-derivation fast path for evaluating a static-free battlefield whose
+/// only continuous effects are unconditional Layer-7 P/T anthems. Returns
+/// `Some((emitted, false))` when all permanents fit the fast representation.
+fn try_for_each_static_free_permanent(
+    engine: &MagicEngine,
+    mut visit: impl FnMut(ObjectId, EvaluationPermanent),
+) -> Option<(usize, bool)> {
+    use vizier_content_magic::NumberExpr;
+    let query = engine.rules_query();
+    let pack = &engine.pack;
+    let catalog = pack.catalog();
+    let battlefield = query.objects_in(query.location(ZoneKind::Battlefield, None));
+    engine.state.with_layer7_anthems(
+        query.address().game,
+        catalog,
+        &engine.characteristic_rules,
+        |anthems| {
+            let mut total_creatures = 0_u32;
+            let mut creatures_by_player: smallvec::SmallVec<[(PlayerId, u32); 4]> =
+                smallvec::SmallVec::new();
+            let mut entries: smallvec::SmallVec<
+                [(ObjectId, PlayerId, bool, EvaluationPermanentKind); 32],
+            > = smallvec::SmallVec::with_capacity(battlefield.len());
+            for &object in battlefield {
+                let state = query.object(object)?;
+                let ObjectRole::Permanent(permanent) = &state.role else {
+                    return None;
+                };
+                if permanent.phased_out {
+                    return None;
+                }
+                let card = state.representation.card_like()?;
+                let face = catalog.face(card.face.face)?;
+                let controller = permanent.base_controller;
+                let kind = match (&face.power, &face.toughness) {
+                    (Some(NumberExpr::Constant(p)), Some(NumberExpr::Constant(t))) => {
+                        let mut power = *p;
+                        let mut toughness = *t;
+                        for anthem in anthems {
+                            if anthem.matches(object, controller, &face.type_line, face.colors) {
+                                power = power.checked_add(anthem.dp)?;
+                                toughness = toughness.checked_add(anthem.dt)?;
+                            }
+                        }
+                        total_creatures += 1;
+                        if let Some((_, count)) = creatures_by_player
+                            .iter_mut()
+                            .find(|(player, _)| *player == controller)
+                        {
+                            *count += 1;
+                        } else {
+                            creatures_by_player.push((controller, 1));
+                        }
+                        EvaluationPermanentKind::Creature(EvaluationCreature {
+                            power,
+                            toughness,
+                            untaps_normally: true,
+                            blockers: 0,
+                            opposing_creatures: 0,
+                            keywords: EvaluationKeywords::default(),
+                        })
+                    }
+                    (Some(_), _) | (_, Some(_)) => return None,
+                    (None, None) => {
+                        if pack.land_type().is_some_and(|land| {
+                            face.type_line.card_types.contains(&land)
+                        }) {
+                            EvaluationPermanentKind::Land
+                        } else {
+                            let mana_value = pack
+                                .mana_value(face.id, &BTreeMap::new())
+                                .map_or(0, vizier_core::CheckedI64::get);
+                            EvaluationPermanentKind::Other { mana_value }
+                        }
+                    }
+                };
+                entries.push((object, controller, permanent.tapped, kind));
+            }
+            let emitted = entries.len();
+            for (object, controller, tapped, mut kind) in entries {
+                if let EvaluationPermanentKind::Creature(creature) = &mut kind {
+                    let own = creatures_by_player
+                        .iter()
+                        .find_map(|(player, count)| (*player == controller).then_some(*count))
+                        .unwrap_or(0);
+                    let opposing = total_creatures.saturating_sub(own);
+                    creature.opposing_creatures = opposing;
+                    creature.blockers = opposing;
+                }
+                visit(
+                    object,
+                    EvaluationPermanent {
+                        controller,
+                        tapped,
+                        kind,
+                    },
+                );
+            }
+            Some((emitted, false))
+        },
+    )?
+}
+
 /// Visits every battlefield permanent as [`evaluation_permanents_with`] reads
 /// it, without allocating an intermediate `Vec<EvaluationPermanent>`.
 /// Returns `(emitted_count, skipped_any)` so direct callers know if any
 /// battlefield object was skipped by a failed derivation.
 pub(in crate::game) fn for_each_evaluation_permanent(
+    engine: &MagicEngine,
+    mut visit: impl FnMut(ObjectId, EvaluationPermanent),
+) -> (usize, bool) {
+    if !crate::state::verifying_memos()
+        && let Some(result) = try_for_each_static_free_permanent(engine, &mut visit)
+    {
+        return result;
+    }
+    let fast_check = if crate::state::verifying_memos() {
+        let mut collected = Vec::new();
+        try_for_each_static_free_permanent(engine, |id, perm| collected.push((id, perm)))
+            .map(|_| collected)
+    } else {
+        None
+    };
+    let mut verified_slow = fast_check.as_ref().map(|_| Vec::new());
+    let mut visit_slow = |id: ObjectId, perm: EvaluationPermanent| {
+        if let Some(ref mut out) = verified_slow {
+            out.push((id, perm.clone()));
+        }
+        visit(id, perm);
+    };
+    let result = for_each_evaluation_permanent_slow(engine, &mut visit_slow);
+    if let (Some(fast), Some(slow)) = (fast_check, verified_slow) {
+        assert_eq!(
+            fast, slow,
+            "fast static-free evaluation permanents disagreed with full derivation"
+        );
+    }
+    result
+}
+
+fn for_each_evaluation_permanent_slow(
     engine: &MagicEngine,
     mut visit: impl FnMut(ObjectId, EvaluationPermanent),
 ) -> (usize, bool) {

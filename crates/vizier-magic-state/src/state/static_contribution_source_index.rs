@@ -4,6 +4,9 @@ use std::sync::Arc;
 use vizier_content_magic::{DefinitionCatalog, StaticOperation};
 use vizier_core::ObjectId;
 
+#[path = "static_contribution_source_anthems.rs"]
+mod anthems;
+pub use anthems::{Layer7Anthem, battlefield_trigger_bits};
 #[path = "static_contribution_source_index_base.rs"]
 mod base;
 #[path = "static_contribution_source_observers.rs"]
@@ -39,7 +42,9 @@ pub(super) struct BattlefieldFlags {
     pub(super) mutation: u64,
     pub(super) stable: bool,
     pub(super) observer_free: bool,
+    pub(super) static_free: bool,
     pub(super) sba_safe: bool,
+    pub(super) trigger_mask: u32,
 }
 
 /// The index behind a shared pointer, as the characteristic index is: a
@@ -92,7 +97,10 @@ pub struct StaticContributionSourceIndex {
     keyword_grant_sources: SourceCandidates,
     observer_sources: Vec<ObjectId>,
     non_pt_observer_sources: Vec<ObjectId>,
+    static_rule_sources: Vec<ObjectId>,
     sba_unsafe_sources: Vec<ObjectId>,
+    layer7_anthems: Option<Vec<Layer7Anthem>>,
+    trigger_mask: u32,
     /// Cards that can affect other objects from outside the battlefield. One
     /// of them can reach such a zone with no change to the battlefield.
     zone_supplier_cards: Vec<ObjectId>,
@@ -279,8 +287,8 @@ impl StaticContributionSourceIndex {
             && self.keyword_grant_sources.all.is_empty()
     }
 
-    pub(super) fn is_observer_free(&self) -> bool {
-        self.non_pt_observer_sources.is_empty()
+    pub(super) fn is_static_free(&self) -> bool {
+        self.static_rule_sources.is_empty()
             && self.before_power_toughness.all.is_empty()
             && self.control.all.is_empty()
             && self.land_mana_production.all.is_empty()
@@ -292,10 +300,30 @@ impl StaticContributionSourceIndex {
             && self.zone_supplier_cards.is_empty()
     }
 
+    pub(super) fn is_observer_free(&self) -> bool {
+        self.non_pt_observer_sources.is_empty() && self.is_static_free()
+    }
+
     pub(super) fn is_sba_safe(&self) -> bool {
         self.sba_unsafe_sources.is_empty()
             && self.base_power_toughness.all.is_empty()
-            && self.is_observer_free()
+            && self.is_static_free()
+    }
+
+    pub(super) fn recompute_summaries(
+        &mut self,
+        state: &MagicState,
+        catalog: &DefinitionCatalog,
+    ) {
+        if self.is_static_free() {
+            self.layer7_anthems =
+                anthems::summarize_layer7_anthems(state, catalog, &self.sources.all);
+            self.trigger_mask =
+                anthems::compute_trigger_mask(state, catalog, &self.non_pt_observer_sources);
+        } else {
+            self.layer7_anthems = None;
+            self.trigger_mask = u32::MAX;
+        }
     }
 
     fn sources(&self, scope: StaticContributionSourceScope) -> &[ObjectId] {
@@ -329,6 +357,7 @@ impl StaticContributionSourceIndex {
         let mut keyword_grant_sources = SourceCandidates::default();
         let mut observer_sources = Vec::new();
         let mut non_pt_observer_sources = Vec::new();
+        let mut static_rule_sources = Vec::new();
         let mut sba_unsafe_sources = Vec::new();
         let mut zone_supplier_cards = Vec::new();
         let mut static_granters = Vec::new();
@@ -358,6 +387,9 @@ impl StaticContributionSourceIndex {
             }
             if observers::non_pt_observer_candidate(state, catalog, rules, object) {
                 non_pt_observer_sources.push(object);
+            }
+            if observers::static_rule_candidate(state, catalog, rules, object) {
+                static_rule_sources.push(object);
             }
             if observers::sba_unsafe_candidate(state, catalog, rules, object) {
                 sba_unsafe_sources.push(object);
@@ -399,6 +431,7 @@ impl StaticContributionSourceIndex {
         }
         observer_sources.sort_unstable();
         non_pt_observer_sources.sort_unstable();
+        static_rule_sources.sort_unstable();
         sba_unsafe_sources.sort_unstable();
         zone_supplier_cards.sort_unstable();
         ability_removal_sources.sort_unstable();
@@ -407,7 +440,7 @@ impl StaticContributionSourceIndex {
         zone_reaching.sort_unstable();
         #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
         super::profile::record_static_contribution_source_index_build(scanned, sources.all.len());
-        Ok(Self {
+        let mut built = Self {
             mutation: runtime.objects.mutation(),
             sources,
             before_power_toughness,
@@ -419,11 +452,16 @@ impl StaticContributionSourceIndex {
             keyword_grant_sources,
             observer_sources,
             non_pt_observer_sources,
+            static_rule_sources,
             sba_unsafe_sources,
+            layer7_anthems: None,
+            trigger_mask: u32::MAX,
             zone_supplier_cards,
             static_granters,
             zone_reaching,
-        })
+        };
+        built.recompute_summaries(state, catalog);
+        Ok(built)
     }
 
     fn build_active_reference(
@@ -442,6 +480,7 @@ impl StaticContributionSourceIndex {
         let mut keyword_grant_sources = SourceCandidates::default();
         let mut observer_sources = Vec::new();
         let mut non_pt_observer_sources = Vec::new();
+        let mut static_rule_sources = Vec::new();
         let mut sba_unsafe_sources = Vec::new();
         let mut zone_supplier_cards = Vec::new();
         let mut static_granters = Vec::new();
@@ -463,6 +502,9 @@ impl StaticContributionSourceIndex {
             }
             if observers::non_pt_observer_candidate(state, catalog, rules, object) {
                 non_pt_observer_sources.push(object);
+            }
+            if observers::static_rule_candidate(state, catalog, rules, object) {
+                static_rule_sources.push(object);
             }
             if observers::sba_unsafe_candidate(state, catalog, rules, object) {
                 sba_unsafe_sources.push(object);
@@ -508,7 +550,7 @@ impl StaticContributionSourceIndex {
             state.objects_in_game(game).count(),
             sources.all.len(),
         );
-        Ok(Self {
+        let mut built = Self {
             mutation: state
                 .instances
                 .runtime(game)
@@ -525,11 +567,16 @@ impl StaticContributionSourceIndex {
             keyword_grant_sources,
             observer_sources,
             non_pt_observer_sources,
+            static_rule_sources,
             sba_unsafe_sources,
+            layer7_anthems: None,
+            trigger_mask: u32::MAX,
             zone_supplier_cards,
             static_granters,
             zone_reaching,
-        })
+        };
+        built.recompute_summaries(state, catalog);
+        Ok(built)
     }
 }
 

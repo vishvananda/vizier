@@ -576,7 +576,7 @@ impl<P: SearchPosition, E: SearchEvaluator<P::Observation>> Runner<'_, P, E> {
 
     fn table_key(&self, position: &P) -> Hash256 {
         let activity = crate::search_profile::activity("key");
-        let key = position.transposition_key();
+        let key = position.fast_transposition_key();
         drop(activity);
         crate::search_profile::repeated(
             "table key",

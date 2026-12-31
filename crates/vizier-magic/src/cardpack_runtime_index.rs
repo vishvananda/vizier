@@ -96,6 +96,10 @@ const HAS_EPIC: u64 = 1 << 58;
 const CARD_MAY_HAVE_MANA_ABILITY: u8 = 1 << 0;
 const CARD_MAY_HAVE_NON_MANA_ACTIVATED: u8 = 1 << 1;
 const CARD_MANA_ONLY_TAP: u8 = 1 << 2;
+const CARD_NON_BATTLEFIELD_STEP_TRIGGER: u8 = 1 << 3;
+const CARD_NON_BATTLEFIELD_ETB_TRIGGER: u8 = 1 << 4;
+const CARD_DRAW_CARD_TRIGGER: u8 = 1 << 5;
+const CARD_HAS_MIRACLE: u8 = 1 << 6;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct SimpleTapMana {
@@ -122,6 +126,8 @@ pub(crate) struct FaceSpellInfo {
     pub(crate) has_affinity_or_undaunted: bool,
     pub(crate) has_counted_additional_cost: bool,
     pub(crate) has_simple_mana_cost: bool,
+    pub(crate) has_fixed_mana_cost: bool,
+    pub(crate) has_spell_targets: bool,
     pub(crate) is_plain_hand_spell: bool,
     pub(crate) is_plain_land: bool,
     pub(crate) has_distinct_printed_ordinals: bool,
@@ -171,10 +177,34 @@ impl PackRuntimeIndex {
                 if !face.abilities.is_empty() {
                     any_ability = true;
                 }
+                if face.miracle_cost.is_some() {
+                    card_flags |= CARD_HAS_MIRACLE;
+                }
                 for ability_id in &face.abilities {
                     let Some(ability) = catalog.ability(*ability_id) else {
                         continue;
                     };
+                    if let Some(trigger) = ability.trigger.as_ref() {
+                        if trigger.observes(TriggerEventKind::DrawCard) {
+                            card_flags |= CARD_DRAW_CARD_TRIGGER;
+                        }
+                        if ability.kind == AbilityKind::Triggered
+                            && ability.traits.contains(&AbilityTrait::TriggeredAbility)
+                            && ability.programs.resolution.is_some()
+                            && ability
+                                .active_zones
+                                .zones
+                                .iter()
+                                .any(|zone| *zone != AbilityZone::Battlefield)
+                        {
+                            if trigger.observes(TriggerEventKind::StepOrPhase) {
+                                card_flags |= CARD_NON_BATTLEFIELD_STEP_TRIGGER;
+                            }
+                            if trigger.observes(TriggerEventKind::ZoneChange) {
+                                card_flags |= CARD_NON_BATTLEFIELD_ETB_TRIGGER;
+                            }
+                        }
+                    }
                     if ability.kind != AbilityKind::Activated {
                         continue;
                     }
@@ -535,6 +565,38 @@ impl PackRuntimeIndex {
             .ok()
             .and_then(|index| self.card_ability_flags.get(index))
             .is_some_and(|flags| flags & CARD_MANA_ONLY_TAP != 0)
+    }
+
+    #[must_use]
+    pub(crate) fn card_has_non_battlefield_step_trigger(&self, card: CardDefId) -> bool {
+        usize::try_from(card.index())
+            .ok()
+            .and_then(|index| self.card_ability_flags.get(index))
+            .is_none_or(|flags| flags & CARD_NON_BATTLEFIELD_STEP_TRIGGER != 0)
+    }
+
+    #[must_use]
+    pub(crate) fn card_has_non_battlefield_etb_trigger(&self, card: CardDefId) -> bool {
+        usize::try_from(card.index())
+            .ok()
+            .and_then(|index| self.card_ability_flags.get(index))
+            .is_none_or(|flags| flags & CARD_NON_BATTLEFIELD_ETB_TRIGGER != 0)
+    }
+
+    #[must_use]
+    pub(crate) fn card_has_draw_card_trigger(&self, card: CardDefId) -> bool {
+        usize::try_from(card.index())
+            .ok()
+            .and_then(|index| self.card_ability_flags.get(index))
+            .is_none_or(|flags| flags & CARD_DRAW_CARD_TRIGGER != 0)
+    }
+
+    #[must_use]
+    pub(crate) fn card_has_miracle(&self, card: CardDefId) -> bool {
+        usize::try_from(card.index())
+            .ok()
+            .and_then(|index| self.card_ability_flags.get(index))
+            .is_none_or(|flags| flags & CARD_HAS_MIRACLE != 0)
     }
 }
 
@@ -1135,6 +1197,19 @@ fn build_single_face_spell_info(
             }
         }
     }
+    let has_fixed_mana_cost = catalog.cost(face.mana_cost).is_some_and(|cost| {
+        !cost.symbols.is_empty()
+            && cost.symbols.iter().all(|sym| {
+                matches!(
+                    sym,
+                    vizier_content_magic::ManaSymbol::Generic(_)
+                        | vizier_content_magic::ManaSymbol::Kind(_)
+                )
+            })
+    });
+    let has_spell_targets = spell_ability
+        .and_then(|id| catalog.ability(id))
+        .is_some_and(|ability| !ability.targets.is_empty());
     let is_plain_hand_spell = has_simple_mana_cost
         && face.gift.is_none()
         && !has_self_cost_modifier
@@ -1210,6 +1285,8 @@ fn build_single_face_spell_info(
         has_affinity_or_undaunted,
         has_counted_additional_cost,
         has_simple_mana_cost,
+        has_fixed_mana_cost,
+        has_spell_targets,
         is_plain_hand_spell,
         is_plain_land,
         has_distinct_printed_ordinals,

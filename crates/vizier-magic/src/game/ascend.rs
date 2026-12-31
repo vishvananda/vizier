@@ -71,7 +71,7 @@ pub(super) fn permanent_mutations(
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     if pack.ascend_keyword.is_none()
         || (!checked
-            && state.has_observer_free_battlefield(state.active_game_id(), pack.catalog(), rules))
+            && state.has_static_free_battlefield(state.active_game_id(), pack.catalog(), rules))
     {
         return Ok(Vec::new());
     }

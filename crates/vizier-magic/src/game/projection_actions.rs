@@ -153,7 +153,7 @@ impl MagicEngine {
         let hand = self.objects_in(self.location(ZoneKind::Hand, Some(viewer)));
         let extra = self.extra_playable_cards(viewer);
         drop(span_playable);
-        let observer_free = self.rules_query().has_observer_free_battlefield();
+        let observer_free = self.rules_query().has_static_free_battlefield();
         let can_cache_hand_cast =
             projection.is_search() && !projection.needs_host_payment_plan() && observer_free;
         let mut hand_cast_cache: Vec<(vizier_content_magic::CardDefId, bool)> = Vec::new();
@@ -201,7 +201,10 @@ impl MagicEngine {
                     let cacheable = can_cache_hand_cast
                         && in_own_hand
                         && self.state.active_object(object).is_some_and(|state| {
-                            state.designations.is_empty()
+                            state
+                                .designations
+                                .iter()
+                                .all(|d| self.characteristic_rules.history_only(d.kind))
                                 && state.counters.is_empty()
                                 && state.representation.card_like().is_some_and(|card| {
                                     card.face.face_down.is_none()
@@ -368,7 +371,12 @@ impl MagicEngine {
         if self.rules_query().has_effects() {
             extra.extend(super::super::play_grant::in_other_graveyards(self, viewer));
         }
-        extra.extend(super::super::commander_cast::castable_cards(self, viewer));
+        if !self
+            .objects_in(self.location(ZoneKind::Command, None))
+            .is_empty()
+        {
+            extra.extend(super::super::commander_cast::castable_cards(self, viewer));
+        }
         extra
     }
 
@@ -947,6 +955,23 @@ impl MagicEngine {
         object: ObjectId,
         prohibited: &[vizier_content_magic::ExpansionCode],
     ) -> bool {
+        if let Some(fast) = self.can_offer_plain_hand_spell_with(viewer, object, prohibited) {
+            if crate::state::verifying_memos() {
+                let slow = self.can_offer_cast_form_with(viewer, object, prohibited)
+                    || super::super::sneak::can_offer(self, viewer, object, prohibited)
+                    || super::super::bestow::can_offer(self, viewer, object, prohibited)
+                    || super::super::mutate::can_offer(self, viewer, object, prohibited)
+                    || super::super::adventure_layout::can_offer_adventure_spell(
+                        self, viewer, object, prohibited,
+                    )
+                    || self.can_offer_split_spell(viewer, object, prohibited);
+                assert_eq!(
+                    fast, slow,
+                    "fast plain hand spell offer disagreed with full evaluation for {object:?}"
+                );
+            }
+            return fast;
+        }
         self.can_offer_cast_form_with(viewer, object, prohibited)
             || super::super::sneak::can_offer(self, viewer, object, prohibited)
             || super::super::bestow::can_offer(self, viewer, object, prohibited)
@@ -955,6 +980,88 @@ impl MagicEngine {
                 self, viewer, object, prohibited,
             )
             || self.can_offer_split_spell(viewer, object, prohibited)
+    }
+
+    fn can_offer_plain_hand_spell_with(
+        &self,
+        viewer: PlayerId,
+        object: ObjectId,
+        prohibited: &[vizier_content_magic::ExpansionCode],
+    ) -> Option<bool> {
+        use crate::state::{Color, ManaRequirement};
+        use vizier_content_magic::{ManaKind, ManaSymbol};
+
+        if self.in_flight.is_some() {
+            return None;
+        }
+        let info = self.plain_hand_spell_info(Some(viewer), object)?;
+        if !info.has_fixed_mana_cost
+            || self
+                .pack
+                .get(info.card)
+                .is_none_or(|card| !card.casting_restrictions.is_empty())
+        {
+            return None;
+        }
+        if !prohibited.is_empty()
+            && !self
+                .original_expansion_action_allowed_with(info.card, prohibited)
+                .unwrap_or(false)
+        {
+            return Some(false);
+        }
+        let instant_speed = self.pack.can_cast_at_instant_speed(info.card);
+        if !instant_speed && !self.sorcery_timing(viewer) {
+            return Some(false);
+        }
+        let face = self.pack.default_face(info.card)?;
+        let cost = self.pack.catalog().cost(face.mana_cost)?;
+        let mut requirements = Vec::with_capacity(cost.symbols.len());
+        for sym in &cost.symbols {
+            match *sym {
+                ManaSymbol::Generic(n) => {
+                    if n > 0 {
+                        requirements.push(ManaRequirement::Generic(i64::from(n).into()));
+                    }
+                }
+                ManaSymbol::Kind(kind) => {
+                    let req = match kind {
+                        ManaKind::White => ManaRequirement::Colored(Color::White, 1_i64.into()),
+                        ManaKind::Blue => ManaRequirement::Colored(Color::Blue, 1_i64.into()),
+                        ManaKind::Black => ManaRequirement::Colored(Color::Black, 1_i64.into()),
+                        ManaKind::Red => ManaRequirement::Colored(Color::Red, 1_i64.into()),
+                        ManaKind::Green => ManaRequirement::Colored(Color::Green, 1_i64.into()),
+                        ManaKind::Colorless => ManaRequirement::Colorless(1_i64.into()),
+                    };
+                    requirements.push(req);
+                }
+                ManaSymbol::Variable
+                | ManaSymbol::Snow
+                | ManaSymbol::Hybrid(..)
+                | ManaSymbol::Phyrexian(_)
+                | ManaSymbol::GenericHybrid(..)
+                | ManaSymbol::PhyrexianHybrid(..) => return None,
+            }
+        }
+        let player = self.player(viewer)?;
+        let subject = crate::game::in_flight::InFlightSubject::Cast(object);
+        let payable = super::super::mana::spend_mana(
+            &player.mana,
+            &requirements,
+            &self.mana_spend_kind_for_subject(subject),
+            &self.mana_spend_permissions_for_subject(viewer, subject),
+            self.unlimited_mana_for(viewer),
+        )
+        .is_some()
+            || self.subject_has_plan(viewer, subject, &requirements);
+        if !payable {
+            return Some(false);
+        }
+        if info.has_spell_targets {
+            Some(self.subject_target_groups_have_completion(subject))
+        } else {
+            Some(true)
+        }
     }
 
     pub(in crate::game) fn can_offer_cast_form_with(
@@ -1471,6 +1578,32 @@ impl MagicEngine {
 
 /// A graveyard card some casting or play permission lets the viewer use.
 fn graveyard_play_allowed(engine: &MagicEngine, object: ObjectId, viewer: PlayerId) -> bool {
+    if !crate::state::verifying_memos()
+        && engine.rules_query().has_static_free_battlefield()
+        && engine.state.active_object(object).is_some_and(|state| {
+            state
+                .designations
+                .iter()
+                .all(|d| engine.characteristic_rules.history_only(d.kind))
+                && state.representation.card_like().is_some_and(|card| {
+                    card.copy.is_none()
+                        && card.face.face_down.is_none()
+                        && matches!(
+                            &card.substrate,
+                            crate::state::CardSubstrate::Components {
+                                definition,
+                                arrangement: crate::state::ComponentArrangement::Single { .. },
+                                ..
+                            } if engine.pack.face_spell_info(card.face.face).is_some_and(|info| {
+                                info.card == *definition
+                                    && (info.is_plain_hand_spell || info.is_plain_land)
+                            })
+                        )
+                })
+        })
+    {
+        return false;
+    }
     crate::game::graveyard_land_play::allows(engine, viewer, object)
         || graveyard_cast_allowed(engine, object, viewer)
         || crate::game::play_grant::names(engine, viewer, object)

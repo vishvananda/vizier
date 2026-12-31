@@ -1597,22 +1597,39 @@ fn may_need_rare_boundary_observation(
     kind: &MagicEventKind,
     has_ward_or_target: bool,
 ) -> bool {
+    use crate::state::battlefield_trigger_bits as tb;
+    let trigger_mask = if state.instances.len() == 1 && !crate::state::verifying_memos() {
+        state.battlefield_trigger_mask(state.active_game_id(), context.pack.catalog(), context.rules)
+    } else {
+        None
+    };
     match kind {
         MagicEventKind::RegenerationShieldUsed { .. } => true,
         MagicEventKind::LifeChanged { .. } => {
-            context.pack.has_life_change_triggers()
-                || !state.effects().is_empty()
-                || life_change_magnitude_overflows(kind)
+            if life_change_magnitude_overflows(kind) {
+                return true;
+            }
+            if !context.pack.has_life_change_triggers() && state.effects().is_empty() {
+                return false;
+            }
+            trigger_mask.is_none_or(|mask| mask & (tb::LIFE_CHANGE | tb::OTHER) != 0)
         }
         MagicEventKind::PermanentChanged { .. } => {
-            context.pack.has_permanent_tap_triggers() || !state.effects().is_empty()
+            if !context.pack.has_permanent_tap_triggers() && state.effects().is_empty() {
+                return false;
+            }
+            trigger_mask.is_none_or(|mask| mask & (tb::PERMANENT_TAP | tb::OTHER) != 0)
         }
         MagicEventKind::TurnUsageChanged { before, .. } => {
             super::land_play_triggers::needs_observation(context.pack, before)
+                && trigger_mask.is_none_or(|mask| mask & (tb::LAND_PLAYED | tb::OTHER) != 0)
         }
         MagicEventKind::ZoneChanged(_)
         | MagicEventKind::ObjectCreated { .. }
-        | MagicEventKind::StackChoicesChanged { .. } => has_ward_or_target,
+        | MagicEventKind::StackChoicesChanged { .. } => {
+            has_ward_or_target
+                && trigger_mask.is_none_or(|mask| mask & (tb::WARD_OR_TARGET | tb::OTHER) != 0)
+        }
         _ => false,
     }
 }
@@ -1665,7 +1682,7 @@ fn stage_event_history_and_followups(
     if remaining.is_empty()
         && context.pack.bound_keywords != [None; 2]
         && (transaction.validates_indexes()
-            || !transaction.state().has_observer_free_battlefield(
+            || !transaction.state().has_static_free_battlefield(
                 transaction.state().active_game_id(),
                 context.pack.catalog(),
                 context.rules,

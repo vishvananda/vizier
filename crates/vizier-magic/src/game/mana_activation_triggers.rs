@@ -38,11 +38,14 @@ pub(super) fn collect(
     let pack = queries.pack;
     if !crate::state::verifying_memos()
         && state.instances.len() == 1
-        && state.has_observer_free_battlefield(
-            state.active_game_id(),
-            pack.catalog(),
-            queries.rules,
-        )
+        && state
+            .battlefield_trigger_mask(state.active_game_id(), pack.catalog(), queries.rules)
+            .is_some_and(|mask| {
+                mask & (crate::state::battlefield_trigger_bits::SPELL_OR_ABILITY
+                    | crate::state::battlefield_trigger_bits::PERMANENT_TAP
+                    | crate::state::battlefield_trigger_bits::OTHER)
+                    == 0
+            })
     {
         return Ok(());
     }

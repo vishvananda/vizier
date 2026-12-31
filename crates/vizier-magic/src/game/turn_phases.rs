@@ -488,7 +488,7 @@ impl MagicEngine {
             && before_turn.schedule.is_none()
             && self.settled_isolated_phase_ready()
             && (before_turn.step != Some(StepKind::Upkeep)
-                || !self.state.has_objects_with_designations());
+                || !self.has_expirable_object_designations());
         let mut mutations = along;
         if before_turn.step == Some(StepKind::Upkeep)
             && !settled_phase

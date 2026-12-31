@@ -228,7 +228,7 @@ impl MagicEngine {
             && activation.mana_kind.is_none()
             && activation.sacrifice.is_none()
             && activation.counters_removed.is_none()
-            && self.rules_query().has_observer_free_battlefield()
+            && self.rules_query().has_static_free_battlefield()
             && let Some(simple) = self.simple_tap_mana_source(activation)
         {
             let restrictions = if self.pack.marks_mana_producers() {
@@ -272,7 +272,7 @@ impl MagicEngine {
         };
         // The ability and its program still run. Only retained effects and
         // continuous abilities can modify or replace its output here.
-        if !crate::state::verifying_memos() && self.rules_query().has_observer_free_battlefield() {
+        if !crate::state::verifying_memos() && self.rules_query().has_static_free_battlefield() {
             return Ok(classify_mana_production(units));
         }
         let mut units = if self.state.effects().is_empty() {
@@ -358,7 +358,7 @@ impl MagicEngine {
         {
             return Ok(None);
         }
-        let observer_free = query.has_observer_free_battlefield();
+        let observer_free = query.has_static_free_battlefield();
         if !observer_free
             && activation_definition.taps_source
             && !self

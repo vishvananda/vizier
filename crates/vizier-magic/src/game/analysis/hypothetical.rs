@@ -50,6 +50,8 @@ pub struct HypotheticalPosition {
     /// The rules key of the state, computed once per position.
     /// The rules key, and the label each root binding's object has in it.
     rules_key: OnceLock<(Hash256, Vec<Option<u32>>)>,
+    /// Fast single-search transposition key, computed once per position.
+    fast_rules_key: OnceLock<Hash256>,
     /// The rules key without the random number generator, for proofs.
     proof_rules_key: OnceLock<Hash256>,
     /// Who decides here, computed once per position.
@@ -115,6 +117,7 @@ impl HypotheticalPosition {
             engine: Box::new(engine),
             state_hash: OnceLock::new(),
             rules_key: OnceLock::new(),
+            fast_rules_key: OnceLock::new(),
             proof_rules_key: OnceLock::new(),
             actor: OnceLock::new(),
             planning_certified: false,
@@ -165,6 +168,7 @@ impl HypotheticalPosition {
         self.inert_hand = Some(player);
         self.action_context.take();
         self.rules_key.take();
+        self.fast_rules_key.take();
         self
     }
 
@@ -519,6 +523,38 @@ impl HypotheticalPosition {
         self.position_key(true)
     }
 
+    /// Fast single-search transposition key using non-cryptographic hashing
+    /// on settled single-game states, falling back to [`Self::transposition_key`]
+    /// when any complex feature is present.
+    #[must_use]
+    pub fn fast_transposition_key(&self) -> Hash256 {
+        let _span = crate::state::profile::span("transposition_key");
+        crate::state::search_profile::count("key");
+        *self.fast_rules_key.get_or_init(|| {
+            if self.engine.in_flight.is_none()
+                && self.engine.assumed_unbounded_mana.is_empty()
+                && self.semantic_pending.is_none()
+                && self.prior_commitment.is_none()
+                && self.engine.rules_query().has_static_free_battlefield()
+            {
+                let bound: Vec<(u64, ObjectId)> = self
+                    .root_bindings
+                    .iter()
+                    .map(|(handle, obj)| (handle.0, *obj))
+                    .collect();
+                if let Some(state_key) = self.engine.state.try_fast_search_key(&bound, true) {
+                    return mix_fast_position_key(
+                        self.id,
+                        self.planning_certified,
+                        self.inert_hand,
+                        state_key,
+                    );
+                }
+            }
+            self.position_key(true)
+        })
+    }
+
     /// Whether this position's key is the same whatever route reached it.
     /// A suspended command's cursor is hashed into the key and records the
     /// command that opened it -- its identifier, the revision, the event and
@@ -804,6 +840,7 @@ impl HypotheticalPosition {
         let mut position = self.fork();
         position.action_context.take();
         position.rules_key.take();
+        position.fast_rules_key.take();
         position.proof_rules_key.take();
         position.state_hash.take();
         position.actor.take();
@@ -967,6 +1004,7 @@ impl HypotheticalPosition {
         // No projection or issued handle may cross a production transition.
         position.action_context.take();
         position.rules_key.take();
+        position.fast_rules_key.take();
         position.proof_rules_key.take();
         position.state_hash.take();
         position.actor.take();
@@ -1066,6 +1104,96 @@ impl HypotheticalPosition {
             }
         }
     }
+
+    pub(super) fn advance_fused_simple_decision(
+        &self,
+        player: PlayerId,
+        work_budget: u32,
+        steps: u32,
+        run: impl FnOnce(&mut MagicEngine, MagicCommandMeta) -> Option<MagicOutcome>,
+    ) -> Result<Option<Option<(Self, u32)>>, SimulationError> {
+        if work_budget < steps
+            || self.engine.execution_mode != crate::ExecutionMode::Search
+            || self.engine.in_flight.is_some()
+            || self.engine.boundary_work.is_some()
+            || self.semantic_pending.is_some()
+        {
+            return Ok(None);
+        }
+        let mut position = self.clone();
+        position.action_context.take();
+        position.rules_key.take();
+        position.fast_rules_key.take();
+        position.proof_rules_key.take();
+        position.state_hash.take();
+        position.actor.take();
+        let command_number = position
+            .next_command
+            .checked_add(1)
+            .ok_or(SimulationError::Rules)?;
+        let final_command = position
+            .next_command
+            .checked_add(u64::from(steps))
+            .ok_or(SimulationError::Rules)?;
+        let remaining_after_announcement = work_budget.saturating_sub(steps.saturating_sub(1));
+        position
+            .engine
+            .set_work_budget(remaining_after_announcement)
+            .map_err(|_| SimulationError::WorkBudget)?;
+        let meta = MagicCommandMeta {
+            match_id: position.engine.match_id(),
+            command_id: ClientCommandId(command_number),
+            actor: ActorId(u64::from(player.0)),
+            player,
+            base_revision: position.engine.state.revision,
+            origin: CommandOrigin::Player,
+        };
+        let Some(outcome) = run(&mut position.engine, meta) else {
+            return Ok(None);
+        };
+        position.next_command = final_command;
+        match outcome {
+            MagicOutcome::WorkYield(_) | MagicOutcome::Rejected(_) => Ok(Some(None)),
+            MagicOutcome::Faulted(fault) => Err(SimulationError::RulesFault(fault)),
+            _ => {
+                if position.engine.in_flight.is_some() {
+                    return Ok(None);
+                }
+                position.engine.discard_search_history();
+                Ok(Some(Some((position, steps))))
+            }
+        }
+    }
+}
+
+fn mix_fast_position_key(
+    id: u64,
+    planning_certified: bool,
+    inert_hand: Option<PlayerId>,
+    state_key: Hash256,
+) -> Hash256 {
+    use std::hash::Hasher;
+    const SEEDS: [u64; 4] = [
+        0x243f_6a88_85a3_08d3,
+        0x1319_8a2e_0370_7344,
+        0xa409_3822_299f_31d0,
+        0x082e_fa98_ec4e_6c89,
+    ];
+    let mut out = [0_u8; 32];
+    for (lane, seed) in SEEDS.iter().enumerate() {
+        let mut h = crate::state::fast_hash::FastHasher::new(*seed);
+        h.write_u64(id);
+        h.write_u8(u8::from(planning_certified));
+        if let Some(player) = inert_hand {
+            h.write_u8(1);
+            h.write_u32(player.0);
+        } else {
+            h.write_u8(0);
+        }
+        h.write(&state_key.0);
+        out[lane * 8..(lane + 1) * 8].copy_from_slice(&h.finish().to_le_bytes());
+    }
+    Hash256(out)
 }
 
 /// Whether `action` is a part of a payment, which a hypothetical position

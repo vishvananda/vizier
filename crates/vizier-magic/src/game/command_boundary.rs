@@ -59,6 +59,24 @@ pub(super) fn observe_damage(
     if !observe_damage_triggers && !observe_life_loss {
         return Ok(());
     }
+    if !crate::state::verifying_memos()
+        && state.instances.len() == 1
+        && state
+            .battlefield_trigger_mask(state.active_game_id(), context.pack.catalog(), context.rules)
+            .is_some_and(|mask| {
+                mask & (crate::state::battlefield_trigger_bits::DAMAGE
+                    | crate::state::battlefield_trigger_bits::LIFE_CHANGE
+                    | crate::state::battlefield_trigger_bits::OTHER)
+                    == 0
+            })
+        && state
+            .active_instance()
+            .players
+            .values()
+            .all(|player| player.designations.is_empty())
+    {
+        return Ok(());
+    }
     let mut address = state.active_flow_address();
     loop {
         let query = context
@@ -409,33 +427,37 @@ fn isolated_update(
     if matches!(&event.kind, MagicEventKind::PriorityChanged { .. }) {
         return priority::isolated(state, context.pack, context.rules, &event.kind);
     }
-    let isolated = match &event.kind {
-        MagicEventKind::CombatChanged { .. }
-        | MagicEventKind::TurnUsageChanged { .. }
+    if state.instances.len() != 1 || state.expires_rules_input() {
+        return false;
+    }
+    let Some(mask) =
+        state.battlefield_trigger_mask(state.active_game_id(), context.pack.catalog(), context.rules)
+    else {
+        return false;
+    };
+    use crate::state::battlefield_trigger_bits as tb;
+    match &event.kind {
+        MagicEventKind::TurnUsageChanged { .. }
         | MagicEventKind::RulesHistoryChanged { .. }
         | MagicEventKind::RulesHistoryAppended { .. }
         | MagicEventKind::ManaChanged { .. }
         | MagicEventKind::StackResolvingChanged { after: None, .. } => true,
+        MagicEventKind::CombatChanged { .. } => mask & (tb::COMBAT | tb::OTHER) == 0,
         // Same-turn transitions do not roll over history. Their inherent
         // abilities and the boundary's step triggers still run separately.
-        MagicEventKind::TurnChanged { before, after, .. } => before.turn == after.turn,
+        MagicEventKind::TurnChanged { before, after, .. } => {
+            before.turn == after.turn && mask & (tb::STEP_OR_PHASE | tb::OTHER) == 0
+        }
         // A tap or untap cannot introduce a source. Phasing can also
         // release an attachment or restore a prepared permanent.
         MagicEventKind::PermanentChanged { before, after, .. } => {
             before.base_controller == after.base_controller
                 && before.phased_out == after.phased_out
                 && before.damage == after.damage
+                && mask & (tb::PERMANENT_TAP | tb::OTHER) == 0
         }
         _ => false,
-    };
-    isolated
-        && state.instances.len() == 1
-        && !state.expires_rules_input()
-        && state.has_observer_free_battlefield(
-            state.active_game_id(),
-            context.pack.catalog(),
-            context.rules,
-        )
+    }
 }
 
 fn pre_stage_damage_observations(
@@ -499,7 +521,7 @@ pub(super) fn stage_with_controller_change_watch(
     let control_timestamp = transaction.state().next_timestamp;
     let observer_free_before = !transaction.validates_indexes()
         && transaction.state().instances.len() == 1
-        && transaction.state().has_observer_free_battlefield(
+        && transaction.state().has_static_free_battlefield(
             transaction.state().active_game_id(),
             context.pack.catalog(),
             context.rules,
@@ -595,7 +617,7 @@ pub(super) fn stage_with_controller_change_watch(
         }
     }
     let observer_free_after = !transaction.validates_indexes()
-        && transaction.state().has_observer_free_battlefield(
+        && transaction.state().has_static_free_battlefield(
             transaction.state().active_game_id(),
             context.pack.catalog(),
             context.rules,

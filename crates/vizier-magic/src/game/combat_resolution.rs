@@ -1294,7 +1294,7 @@ impl MagicEngine {
         // 114.3).
         if self.emblem_source(object).is_some()
             || (!crate::state::verifying_memos()
-                && self.rules_query().has_observer_free_battlefield()
+                && self.rules_query().has_static_free_battlefield()
                 && self
                     .state
                     .objects()

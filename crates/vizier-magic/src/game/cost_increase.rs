@@ -504,7 +504,7 @@ impl MagicEngine {
             && !self.rules_query().has_effects()
             && (!self.pack.has_standing_spell_rules()
                 || (!crate::state::verifying_memos()
-                    && self.rules_query().has_observer_free_battlefield()))
+                    && self.rules_query().has_static_free_battlefield()))
             && self
                 .state
                 .active_instance()

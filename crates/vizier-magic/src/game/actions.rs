@@ -202,7 +202,7 @@ impl MagicEngine {
     ) -> Option<crate::cardpack::runtime_index::FaceSpellInfo> {
         if self.active_flow().stack.resolving.is_some()
             || !self.state.active_instance().designations.is_empty()
-            || !self.rules_query().has_observer_free_battlefield()
+            || !self.rules_query().has_static_free_battlefield()
             || !self
                 .objects_in(self.location(ZoneKind::Command, None))
                 .is_empty()

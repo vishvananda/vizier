@@ -127,6 +127,55 @@ pub(super) fn non_pt_observer_candidate(
         })
 }
 
+/// Permanents that may carry non-pure-P/T static abilities, keywords,
+/// continuous programs, replacements, or restrictions (plain triggered
+/// abilities without static/continuous/replacement programs are excluded).
+pub(super) fn static_rule_candidate(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    id: ObjectId,
+) -> bool {
+    let Some(object) = state.objects().get(id) else {
+        return true;
+    };
+    let ObjectRole::Permanent(_) = &object.role else {
+        return false;
+    };
+    let Some(card) = object.representation.card_like() else {
+        return true;
+    };
+    let CardSubstrate::Components {
+        definition,
+        arrangement: ComponentArrangement::Single { .. },
+        ..
+    } = &card.substrate
+    else {
+        return true;
+    };
+    card.copy.is_some()
+        || card.face.face_down.is_some()
+        || card.face.cast_method.is_some()
+        || object
+            .designations
+            .iter()
+            .any(|d| !rules.history_only(d.kind))
+        || !object.counters.is_empty()
+        || object.keyword_counter_stamps.is_some()
+        || catalog
+            .card(*definition)
+            .is_none_or(|card| card.faces.len() != 1)
+        || catalog.face(card.face.face).is_none_or(|face| {
+            !observer_free_type(catalog, face)
+                || !face.keywords.is_empty()
+                || face.abilities.iter().any(|id| {
+                    catalog
+                        .ability(*id)
+                        .is_none_or(|ability| !is_static_free_ability(catalog, ability))
+                })
+        })
+}
+
 /// Permanents that may trigger state-based actions or reduce a creature's
 /// toughness. Plain lands, undamaged/non-lethally-damaged creatures without
 /// deathtouch, and plain enchantments/artifacts whose static abilities are
@@ -181,20 +230,33 @@ pub(super) fn sba_unsafe_candidate(
 }
 
 fn is_observer_free_ability(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
-    is_pure_pt_or_plain_activated_ability(catalog, ability, false)
+    is_pure_pt_or_plain_activated_ability(catalog, ability, false, false)
+}
+
+fn is_static_free_ability(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
+    is_pure_pt_or_plain_activated_ability(catalog, ability, false, true)
 }
 
 fn is_sba_safe_ability(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
-    is_pure_pt_or_plain_activated_ability(catalog, ability, true)
+    is_pure_pt_or_plain_activated_ability(catalog, ability, true, true)
 }
 
 fn is_pure_pt_or_plain_activated_ability(
     catalog: &DefinitionCatalog,
     ability: &AbilityDefinition,
     require_non_negative_toughness: bool,
+    allow_pure_triggered: bool,
 ) -> bool {
     if ability.kind == AbilityKind::Activated
         && ability.programs.continuous.is_empty()
+        && ability.static_contributions.is_empty()
+    {
+        return true;
+    }
+    if allow_pure_triggered
+        && ability.kind == AbilityKind::Triggered
+        && ability.programs.continuous.is_empty()
+        && ability.programs.replacement.is_none()
         && ability.static_contributions.is_empty()
     {
         return true;
@@ -429,6 +491,143 @@ impl MagicState {
             .unwrap_or(false)
     }
 
+    /// Proves that no permanent or zone source can restrict, replace,
+    /// grant/remove keywords or abilities, modify control, or modify land mana
+    /// production. Pure triggered abilities (such as Dingus Egg) and pure
+    /// unconditional Layer-7 P/T anthems (such as Crusade) are admitted.
+    #[inline]
+    pub fn has_static_free_battlefield(
+        &self,
+        game: GameInstanceId,
+        catalog: &DefinitionCatalog,
+        rules: &CharacteristicRules,
+    ) -> bool {
+        if !self.effects().is_empty() || !self.relations().is_empty() {
+            return false;
+        }
+        let Some(runtime) = self.instances.runtime(game) else {
+            return false;
+        };
+        if runtime
+            .state
+            .regions
+            .values()
+            .iter()
+            .any(crate::state::variant_deck::is_variant_deck)
+        {
+            return false;
+        }
+        if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
+            && flags.mutation == runtime.objects.mutation()
+        {
+            return flags.static_free;
+        }
+        self.with_static_source_index(game, catalog, rules, |index| index.is_static_free())
+            .unwrap_or(false)
+    }
+
+    /// Returns the bitmask of trigger event categories present on the
+    /// battlefield when `has_static_free_battlefield()` holds, or `None` when
+    /// static/granted/copy/effect observers require a full scan.
+    #[inline]
+    pub fn battlefield_trigger_mask(
+        &self,
+        game: GameInstanceId,
+        catalog: &DefinitionCatalog,
+        rules: &CharacteristicRules,
+    ) -> Option<u32> {
+        if !self.effects().is_empty() || !self.relations().is_empty() {
+            return None;
+        }
+        let runtime = self.instances.runtime(game)?;
+        if runtime
+            .state
+            .regions
+            .values()
+            .iter()
+            .any(crate::state::variant_deck::is_variant_deck)
+        {
+            return None;
+        }
+        if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
+            && flags.mutation == runtime.objects.mutation()
+        {
+            return flags.static_free.then_some(flags.trigger_mask);
+        }
+        self.with_static_source_index(game, catalog, rules, |index| {
+            index.is_static_free().then_some(index.trigger_mask)
+        })
+        .ok()
+        .flatten()
+    }
+
+    /// Reads the cached pure Layer-7 P/T anthem list on a static-free
+    /// battlefield without allocating. Returns `None` if effects, relations,
+    /// variant decks, or non-summary static sources are present.
+    #[inline]
+    pub fn with_layer7_anthems<T>(
+        &self,
+        game: GameInstanceId,
+        catalog: &DefinitionCatalog,
+        rules: &CharacteristicRules,
+        read: impl FnOnce(&[super::Layer7Anthem]) -> T,
+    ) -> Option<T> {
+        if !self.effects().is_empty() || !self.relations().is_empty() {
+            return None;
+        }
+        let runtime = self.instances.runtime(game)?;
+        if runtime
+            .state
+            .regions
+            .values()
+            .iter()
+            .any(crate::state::variant_deck::is_variant_deck)
+        {
+            return None;
+        }
+        self.with_static_source_index(game, catalog, rules, |index| {
+            index.layer7_anthems.as_deref().map(read)
+        })
+        .ok()
+        .flatten()
+    }
+
+    /// Returns the exact set of battlefield permanents that can fail a
+    /// state-based action check when the rest of the battlefield is static-free
+    /// and has no toughness-reducing anthems. Returns `None` when a full
+    /// battlefield scan is required.
+    pub fn sba_unsafe_permanent_candidates(
+        &self,
+        game: GameInstanceId,
+        catalog: &DefinitionCatalog,
+        rules: &CharacteristicRules,
+    ) -> Option<Vec<ObjectId>> {
+        if !self.effects().is_empty() || !self.relations().is_empty() {
+            return None;
+        }
+        let runtime = self.instances.runtime(game)?;
+        if runtime
+            .state
+            .regions
+            .values()
+            .iter()
+            .any(crate::state::variant_deck::is_variant_deck)
+        {
+            return None;
+        }
+        self.with_static_source_index(game, catalog, rules, |index| {
+            (index.is_static_free()
+                && index.base_power_toughness.all.is_empty()
+                && index
+                    .layer7_anthems
+                    .as_deref()
+                    .is_some_and(|anthems| anthems.iter().all(|a| a.dt >= 0)))
+            .then(|| index.sba_unsafe_sources.clone())
+        })
+        .ok()
+        .flatten()
+    }
+
     /// Proves that no permanent on the battlefield can fail a state-based
     /// action check (zero/negative toughness, lethal or deathtouch damage,
     /// legend/world/aura/saga/counter/planeswalker/battle rules). Admits
@@ -491,11 +690,12 @@ impl MagicState {
     ) -> Result<bool, CharacteristicError> {
         let stable = self.has_stable_battlefield(game, catalog, rules);
         let observer_free = self.has_observer_free_battlefield(game, catalog, rules);
+        let static_free = self.has_static_free_battlefield(game, catalog, rules);
         let sba_safe = self.has_sba_safe_battlefield(game, catalog, rules);
-        if sba_safe && !observer_free {
+        if (observer_free || sba_safe) && !static_free {
             return Ok(false);
         }
-        if stable || observer_free || sba_safe {
+        if stable || observer_free || static_free || sba_safe {
             for (id, object) in self.objects_in_game(game) {
                 if let ObjectRole::Permanent(permanent) = &object.role {
                     let current =
@@ -531,11 +731,11 @@ impl MagicState {
                             return Ok(false);
                         }
                     }
-                    if observer_free {
+                    if static_free {
                         if current.abilities.iter().any(|id| {
                             catalog
                                 .ability(*id)
-                                .is_none_or(|ability| !is_observer_free_ability(catalog, ability))
+                                .is_none_or(|ability| !is_static_free_ability(catalog, ability))
                         }) {
                             return Ok(false);
                         }
@@ -544,6 +744,15 @@ impl MagicState {
                         if controller != Some(permanent.base_controller)
                             || since != Some(permanent.controlled_since)
                         {
+                            return Ok(false);
+                        }
+                    }
+                    if observer_free {
+                        if current.abilities.iter().any(|id| {
+                            catalog
+                                .ability(*id)
+                                .is_none_or(|ability| !is_observer_free_ability(catalog, ability))
+                        }) {
                             return Ok(false);
                         }
                     }

@@ -76,6 +76,9 @@ struct Node {
     /// asks for it and the memo files this position's facts under it. Read
     /// from the memo when the decision that reached it has reached it before.
     key: OnceLock<Hash256>,
+    /// Fast single-search transposition key used when the memo is not shared
+    /// across searches and the canonical `key` has not yet been requested.
+    fast_key: OnceLock<Hash256>,
     /// Where this position was reached from, by what decision, with the
     /// work and horizon that took: under them the memo files where the
     /// decision leads once this position's key is computed.
@@ -120,6 +123,7 @@ impl Node {
             memo,
             memo_shared: false,
             key: OnceLock::new(),
+            fast_key: OnceLock::new(),
             origin: None,
             #[cfg(feature = "runtime-profiling")]
             taken: Mutex::default(),
@@ -983,6 +987,15 @@ impl SearchPosition for DecisionPosition {
             self.file_facts(key, position);
             key
         })
+    }
+    fn fast_transposition_key(&self) -> Hash256 {
+        if self.node.memo_shared || self.node.key.get().is_some() {
+            return SearchPosition::transposition_key(self);
+        }
+        *self
+            .node
+            .fast_key
+            .get_or_init(|| self.position().fast_transposition_key())
     }
     fn proof_key(&self) -> Hash256 {
         self.position().proof_key()

@@ -60,7 +60,7 @@ pub(super) fn can_cast(
     object: ObjectId,
     back: bool,
 ) -> bool {
-    let observer_free = engine.rules_query().has_observer_free_battlefield();
+    let observer_free = engine.rules_query().has_static_free_battlefield();
     if observer_free && !crate::state::verifying_memos() {
         return false;
     }
@@ -193,7 +193,7 @@ pub(super) fn type_permission_plays_land(engine: &MagicEngine, player: PlayerId)
 }
 
 pub(super) fn can_play_land(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> bool {
-    let observer_free = engine.rules_query().has_observer_free_battlefield();
+    let observer_free = engine.rules_query().has_static_free_battlefield();
     if observer_free && !crate::state::verifying_memos() {
         return false;
     }

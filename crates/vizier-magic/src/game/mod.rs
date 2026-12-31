@@ -1,4 +1,5 @@
 mod actions;
+mod actions_search_fast;
 mod engine_record;
 mod state_rule_host;
 pub use engine_record::{MagicEngineRecord, StoredOutcome, StoredResume};

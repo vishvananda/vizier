@@ -668,6 +668,28 @@ impl CardPack {
         self.runtime_index.card_mana_only_tap(card)
     }
 
+    #[inline]
+    pub(crate) fn card_has_non_battlefield_step_trigger(&self, card: CardDefId) -> bool {
+        self.runtime_index
+            .card_has_non_battlefield_step_trigger(card)
+    }
+
+    #[inline]
+    pub(crate) fn card_has_non_battlefield_etb_trigger(&self, card: CardDefId) -> bool {
+        self.runtime_index
+            .card_has_non_battlefield_etb_trigger(card)
+    }
+
+    #[inline]
+    pub(crate) fn card_has_draw_card_trigger(&self, card: CardDefId) -> bool {
+        self.runtime_index.card_has_draw_card_trigger(card)
+    }
+
+    #[inline]
+    pub(crate) fn card_has_miracle(&self, card: CardDefId) -> bool {
+        self.runtime_index.card_has_miracle(card)
+    }
+
     /// Compiles newline-delimited card sources through the pinned Oracle Grammar.
     ///
     /// # Errors

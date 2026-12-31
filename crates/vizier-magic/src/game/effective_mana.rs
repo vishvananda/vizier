@@ -73,7 +73,7 @@ impl MagicEngine {
     ) -> Vec<ManaAbilityActivation> {
         let _span = crate::state::profile::span("mana_structural_uncached");
         let verifying = crate::state::verifying_memos();
-        let observer_free = self.rules_query().has_observer_free_battlefield();
+        let observer_free = self.rules_query().has_static_free_battlefield();
         let stable = !verifying && observer_free;
         // One read for all sources. A stable battlefield has no such rule. If
         // the rules cannot be read, each activation is prohibited.
@@ -421,7 +421,7 @@ impl MagicEngine {
         ordinal: u32,
     ) -> Option<&AbilityDefinition> {
         if !crate::state::verifying_memos()
-            && self.rules_query().has_observer_free_battlefield()
+            && self.rules_query().has_static_free_battlefield()
             && let Some(state) = self.state.active_object(object)
             && state
                 .designations

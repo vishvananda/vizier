@@ -116,6 +116,24 @@ impl<'a> RulesQuery<'a> {
         )
     }
 
+    #[inline]
+    pub(in crate::game) fn has_static_free_battlefield(&self) -> bool {
+        self.state.has_static_free_battlefield(
+            self.address().game,
+            self.pack.catalog(),
+            self.characteristic_rules,
+        )
+    }
+
+    #[inline]
+    pub(in crate::game) fn battlefield_trigger_mask(&self) -> Option<u32> {
+        self.state.battlefield_trigger_mask(
+            self.address().game,
+            self.pack.catalog(),
+            self.characteristic_rules,
+        )
+    }
+
     /// Candidate permanents for triggered and continuous abilities. This
     /// filter never applies to activated abilities or other zones.
     pub(in crate::game) fn battlefield_ability_sources(
