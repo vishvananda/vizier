@@ -8,8 +8,26 @@
     "491",
     "553"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attack_restriction_rejects_missing_defender_land",
+    "foundation.destroy-gain-life.invoke-indestructible"
+  ],
+  "set_cases": [
+    "set.DFT.sab-sunen-luxa-embodied-first-main-departed-even",
+    "set.DFT.sab-sunen-luxa-embodied-first-main-departed-odd",
+    "set.DFT.sab-sunen-luxa-embodied-first-main-draw",
+    "set.DFT.sab-sunen-luxa-embodied-first-main-even",
+    "set.DFT.sab-sunen-luxa-embodied-first-main-mixed",
+    "set.DFT.sab-sunen-luxa-embodied-first-main-prevented-odd",
+    "set.DFT.sab-sunen-luxa-embodied-first-main-prevented-zero",
+    "set.DFT.sab-sunen-luxa-embodied-mixed-even-attack",
+    "set.DFT.sab-sunen-luxa-embodied-mixed-even-block",
+    "set.DFT.sab-sunen-luxa-embodied-odd-attack",
+    "set.DFT.sab-sunen-luxa-embodied-odd-block",
+    "set.DFT.sab-sunen-luxa-embodied-second-main-control",
+    "set.DFT.sab-sunen-luxa-embodied-zero-attack",
+    "set.DFT.sab-sunen-luxa-embodied-zero-block"
+  ]
 }

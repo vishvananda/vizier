@@ -904,3 +904,5 @@ foundation.zone_costs.graveyard_subtype	parts:Move	yes	$elf.zone = exile needs t
 foundation.zone_costs.return_source_mana	mana:All	yes	Without the CCR mana, recasting $ignus would be refused.
 foundation.zone_groups.from_battlefield_this_turn	event:DiedOrPutFromBattlefield	yes	$died.zone = battlefield needs the died-this-turn record.
 foundation.zone_groups.whole_library_exile	operation:Move to Exile	yes	$first.zone and $second.zone = exile
+foundation.fateseal.granted_choice	action:Fateseal	yes	A's top card would stay above both other cards without B's fateseal choice.
+foundation.fateseal.ordered_bottom	action:Fateseal	yes	Both inspected cards must finish below the untouched Plains in the chosen order.

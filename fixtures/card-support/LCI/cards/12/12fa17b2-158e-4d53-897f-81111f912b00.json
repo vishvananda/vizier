@@ -5,8 +5,23 @@
   "collector_numbers": [
     "22"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_controller_draws_card",
+    "foundation.life_amount.nested_gains"
+  ],
+  "set_cases": [
+    "set.LCI.market-gnome-ability",
+    "set.LCI.market-gnome-control",
+    "set.LCI.market-gnome-craft",
+    "set.LCI.market-gnome-death",
+    "set.LCI.market-gnome-exile",
+    "set.LCI.market-gnome-graveyard",
+    "set.LCI.market-gnome-opponent",
+    "set.LCI.market-gnome-other",
+    "set.LCI.market-gnome-priority",
+    "set.LCI.market-gnome-short",
+    "set.LCI.market-gnome-window"
+  ]
 }
