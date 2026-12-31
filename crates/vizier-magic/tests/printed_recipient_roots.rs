@@ -434,3 +434,6 @@ mod orcish_medicine;
 
 #[path = "printed_recipient_roots/old_growth_troll.rs"]
 mod old_growth_troll;
+
+#[path = "printed_recipient_roots/harold_and_bob.rs"]
+mod harold_and_bob;
