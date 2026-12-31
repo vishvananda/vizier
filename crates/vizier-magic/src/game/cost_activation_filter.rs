@@ -337,6 +337,7 @@ pub(super) fn class_holds(
         ActivationClass::Cycling => {
             activation.source_disposition == ActivationSourceDisposition::Cycle
         }
+        ActivationClass::Boast => vizier_content_magic::is_boast_activation(activation),
         ActivationClass::Exhaust => activation.tracking == ActivationTracking::Exhaust,
         ActivationClass::PowerUp => activation.tracking == ActivationTracking::PowerUp,
         ActivationClass::Loyalty => activation.loyalty_cost.is_some(),

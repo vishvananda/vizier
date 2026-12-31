@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.KHM.dragonkin-berserker-equip";
+case = "An equip activation still consumes two generic mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:KHM"];
+covers = ["702.6a", "602.2b", "601.2f"];
+
+state {
+  card oracle "06b77a80-4968-4385-960a-fb66bb4faa94" as $berserker {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $friendly {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "394fae8f-3757-4e08-b97c-5d7c451f4e72" as $machete {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land1 {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land2 {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $machete ability printed 2 targeting $berserker;
+}

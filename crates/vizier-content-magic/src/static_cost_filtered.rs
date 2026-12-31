@@ -461,7 +461,16 @@ pub(crate) fn decode(
         return Err(StaticCostModifierError);
     }
     if let Some(activation) = activation {
-        let readable = count.is_none()
+        let counted_boast = activation.class == ActivationClass::Boast
+            && count.is_some()
+            && *payer == crate::SpellCostPayer::SourceController
+            && activation.control == ActivationSourceControl::Any
+            && activation.minimum == 0
+            && !*increase
+            && predicate.is_none()
+            && inputs.is_empty();
+        let fixed = activation.class != ActivationClass::Boast && count.is_none();
+        let readable = (fixed || counted_boast)
             && life.is_none()
             && rule_bound(program, words.len(), inputs)
             && (!*increase || activation.minimum == 0)
@@ -483,6 +492,7 @@ pub(crate) fn decode(
             bound: &inputs[words.len()..],
             control: activation.control,
             class: activation.class,
+            count,
             modification: if activation.loyalty {
                 StaticGenericCostModification::LoyaltyCounters(*amount)
             } else if *increase {
@@ -521,6 +531,29 @@ pub(crate) fn decode(
     })
 }
 
+/// Counted activations read the size of a set in a separate source/controller
+/// program. Reject a missing program or a marker naming any other register.
+pub(crate) fn activation_count(program: &vizier_rules::Program, register: u16) -> bool {
+    program.kind == vizier_rules::ProgramKind::TriggerCondition
+        && program.captures.is_empty()
+        && matches!(
+            program.parameters.as_slice(),
+            [source, player]
+                if source.value_type == ValueType::Object && player.value_type == ValueType::Player
+        )
+        && program.operations.iter().all(crate::reads_only)
+        && program.operations.iter().any(|op| {
+            matches!(
+                op,
+                Operation::Query {
+                    kind: vizier_rules::QueryKind::ObjectSetSize,
+                    out,
+                    ..
+                } if out.index == register && out.value_type == ValueType::Int
+            )
+        })
+}
+
 /// Who must control the object whose activated ability a cost change names.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ActivationSourceControl {
@@ -552,6 +585,8 @@ pub enum ActivationClass {
     Unlock,
     /// The plot costs of cards in a hand (rule 702.170a).
     Plot,
+    /// Boast abilities (rule 702.142a).
+    Boast,
 }
 
 impl ActivationSourceControl {
@@ -586,6 +621,7 @@ impl ActivationClass {
             Self::Ninjutsu => 7,
             Self::Unlock => 8,
             Self::Plot => 9,
+            Self::Boast => 10,
         }
     }
 
@@ -601,6 +637,7 @@ impl ActivationClass {
             Self::Ninjutsu,
             Self::Unlock,
             Self::Plot,
+            Self::Boast,
         ]
         .into_iter()
         .find(|class| class.operand() == operand)

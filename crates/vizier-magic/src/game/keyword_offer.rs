@@ -48,6 +48,7 @@ fn counted(class: ActivationClass) -> Option<PlayerTally> {
         ActivationClass::PowerUp => Some(PlayerTally::PowerUpActivated),
         ActivationClass::Any
         | ActivationClass::Nonmana
+        | ActivationClass::Boast
         | ActivationClass::Exhaust
         | ActivationClass::Loyalty
         | ActivationClass::Ninjutsu

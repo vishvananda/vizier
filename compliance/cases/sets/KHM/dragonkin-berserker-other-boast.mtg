@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.KHM.dragonkin-berserker-other-boast";
+case = "Boast on a second permanent gets the reduction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:KHM"];
+covers = ["702.142a", "602.2b", "601.2f", "118.7a"];
+
+state {
+  card oracle "06b77a80-4968-4385-960a-fb66bb4faa94" as $berserker {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $friendly {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $theirs {
+    zone = battlefield; role = permanent; owner = B; controller = B;
+    controlled_since = before_current_turn;
+  }
+  card oracle "b0b93253-6432-401e-9a01-94c41fb72c10" as $liberator {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land1 {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land2 {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$liberator] at B;
+  A activate $liberator ability printed 1 creating $dwarf;
+}

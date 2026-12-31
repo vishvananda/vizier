@@ -224,6 +224,8 @@ pub enum StaticCostModifier<'a> {
         bound: &'a [vizier_rules::Register],
         control: crate::ActivationSourceControl,
         class: crate::ActivationClass,
+        /// Register of the condition program holding the multiplier, if any.
+        count: Option<u16>,
         modification: StaticGenericCostModification,
     },
     SelfSpellReductionIfControlsSubtype {

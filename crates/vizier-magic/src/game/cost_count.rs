@@ -1,4 +1,4 @@
-//! A spell cost change for each one that its ability counts: a spell's own
+//! A spell or activation cost change for each one that its ability counts: a spell's own
 //! reduction, or an adjustment that a permanent makes.
 //!
 //! The total cost is determined before mana abilities and any payment (rule
@@ -26,7 +26,15 @@ pub(super) fn modification(
     spell: ObjectId,
 ) -> Option<StaticGenericCostModification> {
     Some(StaticGenericCostModification::Reduce {
-        amount: amount(engine, generic, register, program, caster, spell, spell)?,
+        amount: amount(
+            engine,
+            generic,
+            register,
+            program,
+            caster,
+            spell,
+            Some(spell),
+        )?,
         minimum_total_mana: 0,
     })
 }
@@ -52,7 +60,7 @@ pub(super) fn colored_units(
     } = modifier
     {
         let spell = spell?;
-        let count = amount(engine, 1, register, program?, caster?, spell, spell)?;
+        let count = amount(engine, 1, register, program?, caster?, spell, Some(spell))?;
         let count = u8::try_from(count).unwrap_or(u8::MAX);
         colored.units = colored.units.map(|units| units.saturating_mul(count));
         return Some((count > 0).then_some(colored));
@@ -80,7 +88,13 @@ pub(super) fn adjustment(
 ) -> Option<StaticGenericCostModification> {
     let controller = engine.controller(source)?;
     let amount = amount(
-        engine, generic, register, program, controller, source, spell,
+        engine,
+        generic,
+        register,
+        program,
+        controller,
+        source,
+        Some(spell),
     )?;
     Some(if increase {
         StaticGenericCostModification::Increase(amount)
@@ -92,6 +106,22 @@ pub(super) fn adjustment(
     })
 }
 
+/// An activation leaves its source on the battlefield. Count it too if it
+/// satisfies the predicate (rules 602.2b and 601.2f).
+pub(super) fn activation_reduction(
+    engine: &MagicEngine,
+    generic: u32,
+    register: u16,
+    program: ProgramId,
+    source: ObjectId,
+) -> Option<StaticGenericCostModification> {
+    let controller = engine.controller(source)?;
+    Some(StaticGenericCostModification::Reduce {
+        amount: amount(engine, generic, register, program, controller, source, None)?,
+        minimum_total_mana: 0,
+    })
+}
+
 fn amount(
     engine: &MagicEngine,
     generic: u32,
@@ -99,10 +129,15 @@ fn amount(
     program: ProgramId,
     player: PlayerId,
     source: ObjectId,
-    spell: ObjectId,
+    spell: Option<ObjectId>,
 ) -> Option<u32> {
+    let query = engine.rules_query();
+    let query = match spell {
+        Some(spell) => query.without_announced_spell(spell),
+        None => query,
+    };
     let counted = condition_program::count(
-        engine.rules_query().without_announced_spell(spell),
+        query,
         program,
         register,
         &ObjectReference::Live(source),

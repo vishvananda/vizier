@@ -401,3 +401,6 @@ mod altar_devotion;
 
 #[path = "printed_recipient_roots/gremlin_mine.rs"]
 mod gremlin_mine;
+
+#[path = "printed_recipient_roots/dragonkin_berserker.rs"]
+mod dragonkin_berserker;

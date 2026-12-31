@@ -253,6 +253,11 @@ pub fn lower_static(
             return super::player_rule::attached_controller_prohibition(lowering, players, action)
                 .map(super::NodeAbility::Static);
         }
+        if let Some(node) =
+            super::activation_scope::counted_keyword_cost(lowering, players, changes)
+        {
+            return node;
+        }
         if let Some(node) = super::rule_change::counted_spell_cost(lowering, players, changes) {
             return node;
         }

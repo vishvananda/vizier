@@ -180,13 +180,79 @@ fn activation_cost_changes_name_their_payer_objects_class_and_floor() {
             less(2, 0)
         )
     );
-    // A count and a keyword that is no activated ability have no reader.
-    for text in [
-        "Boast abilities you activate cost {1} less to activate for each Dragon you control.",
+    assert!(refused(
+        "Artifact",
         "Foretelling cards from your hand costs {1} less.",
-    ] {
-        assert!(refused("Artifact", text, &[]), "{text}");
+        &[]
+    ));
+}
+
+#[test]
+fn counted_boast_reduction_requires_its_class_and_count() {
+    use vizier_content_magic::{
+        ActivationClass, SpellCostPayer, StaticCostModifier, StaticGenericCostModification,
+        decode_static_cost_modifier,
+    };
+
+    let card = admit(
+        "Artifact",
+        "Boast abilities you activate cost {1} less to activate for each Dragon you control.",
+        &[],
+    );
+    let ability = card
+        .abilities
+        .iter()
+        .find(|ability| ability.condition_program.is_some())
+        .expect("a condition program counts the controlled permanents");
+    assert!(matches!(
+        decode_static_cost_modifier(&ability.program),
+        Ok(StaticCostModifier::ActivationAdjustment {
+            class: ActivationClass::Boast,
+            payer: SpellCostPayer::SourceController,
+            count: Some(_),
+            modification: StaticGenericCostModification::Reduce {
+                amount: 1,
+                minimum_total_mana: 0,
+            },
+            ..
+        })
+    ));
+    // No counted equip discount, unknown class or missing count marker.
+    for tag in [ActivationClass::Equip.operand(), 11, 255] {
+        let mut program = ability.program.clone();
+        let [
+            ..,
+            Operation::ConstInt { value, .. },
+            Operation::ConstInt { .. },
+            Operation::EmitRestriction {
+                kind: RestrictionKind::ActivationCostAdjustment,
+                ..
+            },
+            Operation::Return,
+        ] = program.operations.as_mut_slice()
+        else {
+            panic!("missing activation class");
+        };
+        assert_eq!(*value, ActivationClass::Boast.operand());
+        *value = tag;
+        assert!(decode_static_cost_modifier(&program).is_err());
     }
+    let mut program = ability.program.clone();
+    let marker = program
+        .operations
+        .iter()
+        .position(|op| {
+            matches!(
+                op,
+                Operation::EmitRestriction {
+                    kind: RestrictionKind::SpellCostAdjustmentByCount,
+                    ..
+                }
+            )
+        })
+        .unwrap();
+    program.operations.drain(marker - 1..=marker);
+    assert!(decode_static_cost_modifier(&program).is_err());
 }
 
 #[test]

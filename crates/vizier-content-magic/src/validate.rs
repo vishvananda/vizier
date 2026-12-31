@@ -1307,6 +1307,22 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
                             || crate::opening_reveal(program).is_some()
                             || crate::decode_companion(program).is_some()
                             || decode_static_cost_modifier(program).is_ok_and(|modifier| {
+                                if let crate::StaticCostModifier::ActivationAdjustment {
+                                    count: Some(register),
+                                    ..
+                                } = modifier
+                                {
+                                    // Counted activations have no source predicate or words.
+                                    return ability
+                                        .programs
+                                        .condition
+                                        .and_then(|id| catalog.program(id))
+                                        .is_some_and(|program| {
+                                            crate::static_cost_filtered::activation_count(
+                                                program, register,
+                                            )
+                                        });
+                                }
                                 if let crate::StaticCostModifier::SpellSubtypeReduction {
                                     first,
                                     second,

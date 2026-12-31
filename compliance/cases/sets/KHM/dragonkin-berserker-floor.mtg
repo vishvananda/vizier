@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.KHM.dragonkin-berserker-floor";
+case = "Excess stacked reductions leave the red mana intact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:KHM"];
+covers = ["702.142a", "602.2b", "601.2f", "118.7a"];
+
+state {
+  card oracle "06b77a80-4968-4385-960a-fb66bb4faa94" as $berserker {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "06b77a80-4968-4385-960a-fb66bb4faa94" as $second {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $friendly {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "705a1985-ed39-4a4b-812e-a677170b596e" as $whelp {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "b0b93253-6432-401e-9a01-94c41fb72c10" as $liberator {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land1 {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$liberator] at B;
+  A activate $liberator ability printed 1 creating $dwarf;
+}

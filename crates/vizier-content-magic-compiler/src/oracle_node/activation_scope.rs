@@ -132,6 +132,7 @@ struct Change<'a> {
     class: ActivationClass,
     objects: &'a [&'a ir::ObjectFilter],
     amount: u32,
+    count: Option<u16>,
     increase: bool,
     minimum: u32,
     /// The amount counts loyalty counters in place of mana.
@@ -209,6 +210,13 @@ fn emit(
         amount: change.amount,
         increase: change.increase,
     });
+    if let Some(register) = change.count {
+        let register = scope.emitter.constant(i64::from(register));
+        scope.emitter.push(Operation::EmitRestriction {
+            kind: RestrictionKind::SpellCostAdjustmentByCount,
+            inputs: vec![register],
+        });
+    }
     let operands = [
         control.operand(),
         change.class.operand(),
@@ -312,6 +320,7 @@ pub(super) fn lower(
         payer,
         class: named.class,
         objects: &named.objects,
+        count: None,
         amount,
         increase,
         minimum,
@@ -433,6 +442,7 @@ pub(super) fn keyword_cost(
         payer,
         class,
         objects: &[],
+        count: None,
         amount,
         increase,
         minimum: 0,
@@ -446,4 +456,85 @@ pub(super) fn keyword_cost(
         )
     };
     Some(emit(lowering, &change, &refuse))
+}
+
+/// A keyword cost reduction whose multiplier is evaluated on the battlefield
+/// at activation (rules 602.2b and 601.2f). The condition program carries the
+/// count, just as it does for counted changes of a spell cost.
+pub(super) fn counted_keyword_cost(
+    lowering: &mut Lowering,
+    players: &ir::PlayerSet,
+    changes: &[ir::Change],
+) -> Option<Lowered<super::NodeAbility>> {
+    use super::group::{self, GroupKind, NodeGroup, PartRole};
+
+    let [
+        ir::Change::PlayerRule(
+            rule @ ir::PlayerRule::KeywordCost {
+                keyword: ir::CostedKeyword::Boast,
+                cards: ir::ObjectFilter::Any,
+                change: ir::KeywordCostChange::Reduce(value),
+                per: Some(per),
+                first_each_turn: false,
+            },
+        ),
+    ] = changes
+    else {
+        return None;
+    };
+    let payer = rule_change::caster(players)?;
+    let amount = player_rule::reduction_amount(value).filter(|amount| *amount > 0)?;
+    let expression: &ir::Expr = per;
+    let ir::Expr::CountObjects(objects) = expression else {
+        return None;
+    };
+    if payer != SpellCostPayer::SourceController
+        || !matches!(
+            objects.as_ref(),
+            ir::ObjectSet::Zone {
+                scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+                kind: ir::ObjectKind::Permanent,
+                ..
+            }
+        )
+    {
+        return None;
+    }
+    Some(lowering.field("per", |lowering| {
+        let (condition, register) = super::activation_cost::counted(
+            lowering,
+            expression,
+            "count of an activation cost change",
+        )?;
+        let change = Change {
+            payer,
+            class: ActivationClass::Boast,
+            objects: &[],
+            amount,
+            count: Some(register),
+            increase: false,
+            minimum: 0,
+            loyalty: false,
+        };
+        let program = emit(lowering, &change, &|lowering| {
+            lowering.refuse(
+                "PlayerRule",
+                rule,
+                NodeCapability::Engine("a keyword cost change from outside the battlefield"),
+            )
+        })?;
+        let mut part = group::part(
+            super::library_access::restriction(program),
+            PartRole::Printed,
+        );
+        part.condition = Some(condition);
+        Ok(super::NodeAbility::Group(Box::new(NodeGroup {
+            kind: GroupKind::Mechanic,
+            keyword: "",
+            listed: false,
+            declaration: None,
+            parts: vec![part],
+            catalog: None,
+        })))
+    }))
 }

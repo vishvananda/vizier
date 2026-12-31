@@ -809,6 +809,16 @@ impl MagicEngine {
                 subject.object_opt()?,
             );
         }
+        if let StaticCostModifier::ActivationAdjustment {
+            modification: StaticGenericCostModification::Reduce { amount, .. },
+            count: Some(register),
+            ..
+        } = modifier
+        {
+            return super::cost_count::activation_reduction(
+                self, amount, register, condition?, source,
+            );
+        }
         Some(cost_modification(modifier))
     }
 
@@ -1568,6 +1578,7 @@ const fn counted_adjustment(modifier: StaticCostModifier<'_>) -> bool {
     matches!(
         modifier,
         StaticCostModifier::FilteredSpellAdjustment { count: Some(_), .. }
+            | StaticCostModifier::ActivationAdjustment { count: Some(_), .. }
     )
 }
 

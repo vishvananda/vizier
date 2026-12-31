@@ -395,6 +395,7 @@ pub(super) fn activation_adjustment(
     control: crate::ActivationSourceControl,
     class: crate::ActivationClass,
     modification: crate::StaticGenericCostModification,
+    counted: bool,
 ) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
     let (amount, increase, minimum) = match modification {
         crate::StaticGenericCostModification::Increase(amount)
@@ -416,6 +417,7 @@ pub(super) fn activation_adjustment(
         crate::ActivationClass::Nonmana => "Activated abilities that aren't mana abilities",
         crate::ActivationClass::Equip => "Equip abilities",
         crate::ActivationClass::Cycling => "Cycling abilities",
+        crate::ActivationClass::Boast => "Boast abilities",
         crate::ActivationClass::Exhaust => "Exhaust abilities",
         crate::ActivationClass::PowerUp => "Power-up abilities",
         crate::ActivationClass::Loyalty => "Loyalty abilities",
@@ -453,6 +455,8 @@ pub(super) fn activation_adjustment(
     )));
     output.text(if increase {
         " more to activate."
+    } else if counted {
+        " less to activate for each one it counts."
     } else if minimum == 0 {
         " less to activate."
     } else {

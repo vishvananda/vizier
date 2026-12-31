@@ -58,6 +58,7 @@ pub(super) fn keyword(
         crate::ActivationClass::PowerUp => "power-up",
         crate::ActivationClass::Any
         | crate::ActivationClass::Nonmana
+        | crate::ActivationClass::Boast
         | crate::ActivationClass::Exhaust
         | crate::ActivationClass::Loyalty
         | crate::ActivationClass::Ninjutsu

@@ -971,6 +971,7 @@ fn render_cost_modifier(
             bound: _,
             control,
             class,
+            count,
             modification,
         } => {
             return super::static_cost_filter_render::activation_adjustment(
@@ -980,6 +981,7 @@ fn render_cost_modifier(
                 control,
                 class,
                 modification,
+                count.is_some(),
             );
         }
         crate::StaticCostModifier::ControllerNonmanaActivationReduction { generic } => {

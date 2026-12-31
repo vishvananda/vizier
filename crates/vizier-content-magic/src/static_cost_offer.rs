@@ -450,5 +450,8 @@ pub fn decode_keyword_cost_offer(
         return None;
     }
     let class = crate::ActivationClass::from_operand(*class)?;
+    if class == crate::ActivationClass::Boast {
+        return None;
+    }
     Some((class, OfferedActivations::from_operand(*activations)?))
 }
