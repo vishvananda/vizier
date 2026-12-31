@@ -285,6 +285,7 @@ pub(super) fn plan(
         | CoreActionEffect::TakeAbilityAction { .. }
         | CoreActionEffect::Ascend { .. }
         | CoreActionEffect::IncreaseSpeed { .. }
+        | CoreActionEffect::ReduceSpeed { .. }
         | CoreActionEffect::DiscardRandom { .. }
         | CoreActionEffect::Bolster { .. }
         | CoreActionEffect::SetObjectTapped { .. }

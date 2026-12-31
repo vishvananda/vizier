@@ -443,3 +443,6 @@ mod lich_entry;
 
 #[path = "printed_recipient_roots/bronzehide_lion.rs"]
 mod bronzehide_lion;
+
+#[path = "printed_recipient_roots/speed_reduction.rs"]
+mod speed_reduction;

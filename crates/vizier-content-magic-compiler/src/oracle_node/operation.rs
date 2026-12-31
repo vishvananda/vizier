@@ -486,6 +486,7 @@ pub(super) fn dispatch_operation(
         ir::Operation::Clash { .. } => super::clash::lower(lowering, scope, operation),
         ir::Operation::ChooseValue { .. } => choices::choose_value(lowering, scope, operation),
         ir::Operation::RepeatProcess => repeat_process(lowering, scope, operation),
+        ir::Operation::ReduceSpeed { .. } => reduce_speed(lowering, scope, operation),
         ir::Operation::BindValue { value } => {
             values::bind_number(lowering, scope, operation, value)
         }
@@ -776,7 +777,6 @@ pub(super) fn dispatch_operation(
         | ir::Operation::FightEach { .. }
         | ir::Operation::EachPlayer { .. }
         | ir::Operation::Populate { .. }
-        | ir::Operation::ReduceSpeed { .. }
         | ir::Operation::MillUntil { .. }
         | ir::Operation::EachObject { .. }
         | ir::Operation::LimitX { .. }
@@ -962,6 +962,37 @@ fn lower_look(
         unreachable!()
     };
     look_at_top(lowering, scope, operation, players, amount, kind)
+}
+
+fn reduce_speed(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+) -> Lowered<()> {
+    let ir::Operation::ReduceSpeed {
+        player,
+        amount,
+        floor,
+    } = operation
+    else {
+        unreachable!("speed reduction dispatch")
+    };
+    let player = lowering.field("player", |lowering| {
+        players::lower_player(lowering, scope, player)
+    })?;
+    let amount = lowering.field("amount", |lowering| {
+        values::nonnegative(lowering, scope, amount)
+    })?;
+    let floor = lowering.field("floor", |lowering| {
+        values::nonnegative(lowering, scope, floor)
+    })?;
+    apply(
+        scope,
+        ActionKind::ReduceSpeed,
+        vec![player, amount, floor],
+        1,
+    );
+    Ok(())
 }
 
 fn lower_damage(

@@ -1001,6 +1001,8 @@ tagged_kinds! {
         Unearth = 148 => effect_action_contract::contract(kind),
         PrepareObject = 149 => effect_action_contract::contract(kind),
         IncreaseSpeed = 150 => simple_action_contract(kind),
+        /// Decrease a player's speed by an amount, subject to a lower bound.
+        ReduceSpeed = 1202 => simple_action_contract(kind),
         Cascade = 151 => cascade_contract::contract(),
         PlotCard = 152 => effect_action_contract::contract(kind),
         PlotLibraryTop = 153 => effect_action_contract::contract(kind),
