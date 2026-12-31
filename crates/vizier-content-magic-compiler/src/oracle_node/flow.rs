@@ -1308,48 +1308,6 @@ fn source_acquired_history(condition: &ir::Condition) -> bool {
     control(first) && entry(second) || control(second) && entry(first)
 }
 
-fn counter_threshold(
-    lowering: &mut Lowering,
-    scope: &mut Scope,
-    condition: &ir::Condition,
-) -> Lowered<Option<Register>> {
-    // The counter proposal and this live read are adjacent in the deployed
-    // staged cursor, so replacements have committed before the count is read.
-    if let ir::Condition::ObjectMatches {
-        object: ir::ObjectRef::Source,
-        filter:
-            ir::ObjectFilter::Counters {
-                comparison: ir::Comparison::GreaterOrEqual,
-                kind: Some(kind),
-                value: ir::Expr::Constant(threshold @ 1..),
-            },
-    } = condition
-        && scope.final_step
-        && let Some((placed, source, counter)) = scope.source_counter_placement.take()
-        && super::vocabulary::counter_kind(lowering, kind)? == placed
-    {
-        let count = scope.emitter.register(ValueType::Int);
-        scope.emitter.require(Capability::StateQuery);
-        scope.emitter.push(Operation::Query {
-            out: count,
-            kind: QueryKind::ObjectCounterCount,
-            inputs: vec![source, counter],
-        });
-        let threshold = scope.emitter.constant(*threshold);
-        let out = scope.emitter.register(ValueType::Bool);
-        scope.emitter.push(Operation::CompareInt {
-            out,
-            left: count,
-            right: threshold,
-            comparison: IntegerComparison::GreaterThanOrEqual,
-        });
-        scope.source_counter_test = Some(count);
-        scope.counts_after_change = true;
-        return Ok(Some(out));
-    }
-    Ok(None)
-}
-
 /// "If a nonland permanent left the battlefield or a spell was warped".
 fn void_test(scope: &mut Scope, condition: &ir::Condition) -> Option<Register> {
     if !super::turn_history::void_history(condition) {
@@ -1427,8 +1385,8 @@ pub(super) fn lower_condition(
     if let Some(value) = super::event_subject::exploited_subject(scope, condition) {
         return Ok(value);
     }
-    if let Some(result) = counter_threshold(lowering, scope, condition)? {
-        return Ok(result);
+    if let Some(out) = super::object_test::after_placement(lowering, scope, condition)? {
+        return Ok(out);
     }
     if let Some(suspected) = suspected_source(scope, condition) {
         return Ok(suspected);

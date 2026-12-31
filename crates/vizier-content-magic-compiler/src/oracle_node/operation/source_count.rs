@@ -1,4 +1,4 @@
-//! Pass the counter kind required by a scalar amount to its preceding placement.
+//! Stage the source placement before a dependent amount or parity test.
 use super::super::bindings::Resolution;
 use super::{Extent, Scope, ir, movement, objects, players, propose, values, vocabulary};
 use vizier_rules::{Capability, Operation, ProposalKind, RegionKind, ValueType};
@@ -34,6 +34,24 @@ pub(in super::super) fn dependency(
     };
     if placements.len() != 1 {
         return None;
+    }
+    // A parity test counts all kinds or one kind after the placement.
+    // The placement itself still uses the counter named by its producer.
+    if let ir::Instruction::If {
+        condition:
+            ir::Condition::ObjectMatches {
+                object: ir::ObjectRef::Source,
+                filter:
+                    ir::ObjectFilter::Counters {
+                        comparison: ir::Comparison::SameParity | ir::Comparison::DifferentParity,
+                        value: ir::Expr::Constant(_),
+                        ..
+                    },
+            },
+        ..
+    } = consumer
+    {
+        return vocabulary::resolved_counter(&placements[0].kind);
     }
     let ir::Instruction::Effect { operation, .. } = consumer else {
         return None;

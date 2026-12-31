@@ -71,14 +71,63 @@ fn a_restriction_reads_the_parity_of_counters() {
     )));
 }
 
-/// The count would be read before the counter is put.
+/// The post-placement count is evaluated after the counter proposal commits.
 #[test]
-fn a_parity_after_a_counter_change_refuses() {
+fn a_parity_after_a_counter_change_reads_all_kinds() {
+    let catalog = catalog(
+        "At the beginning of your first main phase, put a +1/+1 counter on this creature. Then if it has an odd number of counters on it, draw two cards.",
+    );
+    let program = catalog
+        .abilities
+        .iter()
+        .filter_map(|ability| ability.programs.resolution)
+        .map(|id| catalog.program(id).unwrap())
+        .find(|program| {
+            program.operations.iter().any(|operation| {
+                matches!(
+                    operation,
+                    Operation::Query {
+                        kind: QueryKind::ObjectReferenceCounterCount,
+                        ..
+                    }
+                )
+            })
+        })
+        .expect("post-placement parity query");
+    let (query_index, tag) = program
+        .operations
+        .iter()
+        .enumerate()
+        .find_map(|(index, operation)| {
+            if let Operation::Query {
+                kind: QueryKind::ObjectReferenceCounterCount,
+                inputs,
+                ..
+            } = operation
+            {
+                Some((index, inputs[1]))
+            } else {
+                None
+            }
+        })
+        .unwrap();
+    assert!(
+        program.operations[..query_index]
+            .iter()
+            .any(|operation| matches!(operation,
+        Operation::ConstInt { out, value: 0 } if *out == tag))
+    );
+    assert!(program.operations[..query_index].iter().any(|operation| matches!(operation,
+        Operation::If { then_operations, .. } if then_operations.iter().any(|operation| matches!(operation,
+            Operation::ProposeEvent { kind: vizier_rules::ProposalKind::CounterChange, .. })))));
+}
+
+#[test]
+fn parity_after_an_unrelated_counter_placement_still_refuses() {
     let error = compile(
         "Creature",
-        "At the beginning of your upkeep, put a +1/+1 counter on this creature. Then if it has an odd number of counters on it, draw two cards.",
-    )
-    .unwrap_err();
+        "At the beginning of your first main phase, put a +1/+1 counter on target creature. Then if this creature has an odd number of counters on it, draw two cards.",
+    ).unwrap_err();
     assert!(error.contains("count after counter change"), "{error}");
 }
 

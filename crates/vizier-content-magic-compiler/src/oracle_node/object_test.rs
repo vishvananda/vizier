@@ -79,6 +79,66 @@ impl CounterParity {
     }
 }
 
+pub(super) fn after_placement(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    condition: &ir::Condition,
+) -> Lowered<Option<Register>> {
+    // A source-relative placement is guarded by its battlefield presence.
+    // The cursor commits that proposal, including replacement effects, before
+    // this read of the same source incarnation and its last-known counters.
+    if let ir::Condition::ObjectMatches {
+        object: ir::ObjectRef::Source,
+        filter,
+    } = condition
+        && scope.final_step
+        && scope.source_counter_placement.is_some()
+        && let Some(source) = scope.source_object()
+        && let Some(parity) = lowering.field("filter", |lowering| {
+            counter_parity(lowering, filter).transpose()
+        })?
+    {
+        scope.source_counter_placement = None;
+        scope.counts_after_change = true;
+        return Ok(Some(parity.push(scope, source)));
+    }
+    // The counter proposal and this live read are adjacent in the deployed
+    // staged cursor, so replacements have committed before the count is read.
+    if let ir::Condition::ObjectMatches {
+        object: ir::ObjectRef::Source,
+        filter:
+            ir::ObjectFilter::Counters {
+                comparison: ir::Comparison::GreaterOrEqual,
+                kind: Some(kind),
+                value: ir::Expr::Constant(threshold @ 1..),
+            },
+    } = condition
+        && scope.final_step
+        && let Some((placed, source, counter)) = scope.source_counter_placement.take()
+        && super::vocabulary::counter_kind(lowering, kind)? == placed
+    {
+        let count = scope.emitter.register(ValueType::Int);
+        scope.emitter.require(Capability::StateQuery);
+        scope.emitter.push(Operation::Query {
+            out: count,
+            kind: QueryKind::ObjectCounterCount,
+            inputs: vec![source, counter],
+        });
+        let threshold = scope.emitter.constant(*threshold);
+        let out = scope.emitter.register(ValueType::Bool);
+        scope.emitter.push(Operation::CompareInt {
+            out,
+            left: count,
+            right: threshold,
+            comparison: IntegerComparison::GreaterThanOrEqual,
+        });
+        scope.source_counter_test = Some(count);
+        scope.counts_after_change = true;
+        return Ok(Some(out));
+    }
+    Ok(None)
+}
+
 /// The parity test that `filter` states. `None` is another filter.
 pub(super) fn counter_parity(
     lowering: &mut Lowering,

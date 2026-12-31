@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DFT.sab-sunen-luxa-embodied-odd-attack";
+case = "Odd counters prohibit attacking";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:DFT"];
+covers = ["508.1", "122.1"];
+
+state {
+  card oracle "07e15387-f346-4fa0-b556-d1c52d4acc07" as $sab {
+    zone = battlefield;
+    role = permanent;
+    owner = A;
+    controller = A;
+    controlled_since = before_current_turn;
+  counters = { "+1/+1": 1 };
+  }
+}
+
+actions {
+  A attack [$sab] at B;
+}

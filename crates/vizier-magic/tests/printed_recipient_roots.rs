@@ -461,3 +461,6 @@ mod quest_for_ulas_temple;
 
 #[path = "printed_recipient_roots/spin_into_myth.rs"]
 mod spin_into_myth;
+
+#[path = "printed_recipient_roots/sab_sunen.rs"]
+mod sab_sunen;
