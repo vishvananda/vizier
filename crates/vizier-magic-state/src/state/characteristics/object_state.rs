@@ -102,6 +102,7 @@ pub fn recorded_object_state(
         | ObjectStateFact::ControlledSinceTurnBegan
         | ObjectStateFact::Damaged
         | ObjectStateFact::Goaded
+        | ObjectStateFact::LandCouldProduceColorless
         | ObjectStateFact::NoAbilities => None,
     }
 }
@@ -237,6 +238,7 @@ pub fn settled_object_state(
         | ObjectStateFact::Damaged
         | ObjectStateFact::OneTarget
         | ObjectStateFact::Goaded
+        | ObjectStateFact::LandCouldProduceColorless
         | ObjectStateFact::NoAbilities => recorded_object_state(state, record, fact),
     })
 }
@@ -358,6 +360,7 @@ pub fn turn_object_state(
         | ObjectStateFact::OneTarget
         | ObjectStateFact::Damaged
         | ObjectStateFact::Goaded
+        | ObjectStateFact::LandCouldProduceColorless
         | ObjectStateFact::NoAbilities => return None,
     }
     // The answer reads the turn and the history, so it is stale when either
@@ -442,6 +445,7 @@ pub fn turn_object_state(
         | ObjectStateFact::OneTarget
         | ObjectStateFact::Damaged
         | ObjectStateFact::Goaded
+        | ObjectStateFact::LandCouldProduceColorless
         | ObjectStateFact::NoAbilities => return None,
     })
 }

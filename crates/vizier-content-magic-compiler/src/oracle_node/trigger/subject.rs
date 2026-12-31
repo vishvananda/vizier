@@ -214,6 +214,7 @@ fn state_gap(fact: ObjectStateFact) -> &'static str {
         ObjectStateFact::ControlledSinceTurnBegan => "last known control",
         ObjectStateFact::Damaged => "last known damage",
         ObjectStateFact::Goaded => "last known goad",
+        ObjectStateFact::LandCouldProduceColorless => "last known mana production",
         ObjectStateFact::NoAbilities => "last known abilities",
         ObjectStateFact::Commander
         | ObjectStateFact::FaceDown

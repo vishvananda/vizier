@@ -51,7 +51,8 @@ impl Atoms {
                 .replace(StaticObjectFilter::State(fact))
                 .is_some(),
             // No object state names this fact, so no selector reaches it.
-            ObjectStateFact::EnteredThisTurn
+            ObjectStateFact::LandCouldProduceColorless
+            | ObjectStateFact::EnteredThisTurn
             | ObjectStateFact::AttackedThisTurn
             | ObjectStateFact::WasDealtDamageThisTurn
             | ObjectStateFact::DealtDamageThisTurn

@@ -449,3 +449,6 @@ mod speed_reduction;
 
 #[path = "printed_recipient_roots/fickle_efreet.rs"]
 mod fickle_efreet;
+
+#[path = "printed_recipient_roots/obsidian_charmaw.rs"]
+mod obsidian_charmaw;

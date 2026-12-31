@@ -227,6 +227,15 @@ pub(super) fn holds(
                 crate::game::adventure_layout::shows_adventure(query.pack, definition)
             }))
         }
+        ObjectStateFact::LandCouldProduceColorless => match reference {
+            ObjectReference::Live(id) => crate::game::payment::qualification::could_produce(
+                *query,
+                *id,
+                crate::state::ManaKind::Colorless,
+            )
+            .ok(),
+            ObjectReference::LastKnown(_) => None,
+        },
         // A permanent can also hold a protection grant outside its derived
         // ability list (rule 113.1 and rule 702.16).
         ObjectStateFact::NoAbilities => match reference {

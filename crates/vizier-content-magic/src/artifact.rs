@@ -26,11 +26,11 @@ use crate::{
 use self::codec::{Decoder, Encoder, MAX_ARTIFACT_BYTES, MAX_SECTION_BYTES};
 
 const MAGIC: &[u8; 8] = b"VZCARD\0\0";
-pub const CARDPACK_ARTIFACT_VERSION: u16 = 109;
+pub const CARDPACK_ARTIFACT_VERSION: u16 = 110;
 const RULESET_SECTION_VERSION: u16 = 161;
-const CATALOG_SECTION_VERSION: u16 = 220;
+const CATALOG_SECTION_VERSION: u16 = 221;
 const COVERAGE_SECTION_VERSION: u16 = 86;
-const LOCAL_CATALOG_SECTION_VERSION: u16 = 221;
+const LOCAL_CATALOG_SECTION_VERSION: u16 = 222;
 const LOCAL_COVERAGE_SECTION_VERSION: u16 = 87;
 const MANIFEST_SECTION_VERSION: u16 = 172;
 const SECTION_COUNT: u16 = 4;
@@ -627,8 +627,8 @@ mod game_tests;
 fn prior_envelope_with_legacy_local_catalog_tag_is_rejected_before_catalog_decode() {
     // The prior local catalog tag collides with the next official catalog tag.
     // The enclosing version must be refused before inspecting either payload.
-    assert_eq!(CATALOG_SECTION_VERSION, 220);
-    assert_eq!(LOCAL_CATALOG_SECTION_VERSION, 221);
+    assert_eq!(CATALOG_SECTION_VERSION, 221);
+    assert_eq!(LOCAL_CATALOG_SECTION_VERSION, 222);
     for (previous, previous_local) in [
         (96u16, 210u16),
         (97, 211),
@@ -641,6 +641,7 @@ fn prior_envelope_with_legacy_local_catalog_tag_is_rejected_before_catalog_decod
         (106, 218),
         (107, 219),
         (108, 220),
+        (109, 221),
     ] {
         let mut bytes = MAGIC.to_vec();
         bytes.extend_from_slice(&previous.to_le_bytes());

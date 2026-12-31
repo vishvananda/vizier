@@ -116,6 +116,8 @@ pub enum ObjectStateFact {
     AlternativeCostPaid,
     /// The object has no abilities after layer 6 (rules 113.1 and 613.1f).
     NoAbilities,
+    /// The land has an ability that could produce colorless mana (rule 106.7).
+    LandCouldProduceColorless,
     /// Its owner discarded the graveyard card in this turn, to cycle it or
     /// for another reason (rules 701.9a and 702.29a).
     DiscardedThisTurn,
@@ -174,6 +176,7 @@ impl ObjectStateFact {
             Self::AlternativeCostPaid => 50,
             Self::HasDealtDamage => 51,
             Self::NoAbilities => 52,
+            Self::LandCouldProduceColorless => 165,
             Self::MilledThisTurn => 74,
             Self::OnBattlefield => 75,
             Self::DiscardedThisTurn => 164,
@@ -232,6 +235,7 @@ impl ObjectStateFact {
             50 => Some(Self::AlternativeCostPaid),
             51 => Some(Self::HasDealtDamage),
             52 => Some(Self::NoAbilities),
+            165 => Some(Self::LandCouldProduceColorless),
             74 => Some(Self::MilledThisTurn),
             164 => Some(Self::DiscardedThisTurn),
             75 => Some(Self::OnBattlefield),
@@ -295,6 +299,7 @@ impl ObjectStateFact {
             | Self::Foretold
             | Self::HasAdventure
             | Self::Goaded
+            | Self::LandCouldProduceColorless
             | Self::NoAbilities => false,
         }
     }
@@ -357,6 +362,7 @@ impl ObjectStateFact {
             | Self::ControlledSinceTurnBegan
             | Self::Damaged
             | Self::AttackingAlone
+            | Self::LandCouldProduceColorless
             | Self::NoAbilities => false,
         }
     }
@@ -416,6 +422,7 @@ impl ObjectStateFact {
             | Self::AttackingAlone
             | Self::RingBearer
             | Self::Goaded
+            | Self::LandCouldProduceColorless
             | Self::NoAbilities => false,
         }
     }
@@ -475,7 +482,24 @@ impl ObjectStateFact {
             | Self::OneTarget
             | Self::RingBearer
             | Self::Goaded
+            | Self::LandCouldProduceColorless
             | Self::NoAbilities => false,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ObjectStateFact;
+
+    #[test]
+    fn land_mana_capability_is_a_live_read() {
+        let fact = ObjectStateFact::LandCouldProduceColorless;
+        assert_eq!(ObjectStateFact::from_tag(fact.tag()), Some(fact));
+        assert_eq!(ObjectStateFact::from_tag(255), None);
+        assert!(!fact.settled());
+        assert!(!fact.last_known());
+        assert!(!fact.on_spell());
+        assert!(!fact.lasting());
     }
 }

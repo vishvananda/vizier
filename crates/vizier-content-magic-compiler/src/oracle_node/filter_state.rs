@@ -112,6 +112,7 @@ fn unread(fact: ObjectStateFact, reads: Reads) -> Option<&'static str> {
         | ObjectStateFact::Saddled
         | ObjectStateFact::RingBearer
         | ObjectStateFact::Goaded
+        | ObjectStateFact::LandCouldProduceColorless
         | ObjectStateFact::NoAbilities => None,
     }
 }

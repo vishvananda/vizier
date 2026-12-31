@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MH2.obsidian-charmaw-no-double-count";
+case = "One two-mana land cannot reduce the price by two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MH2"];
+covers = ["106.7", "118.7a", "601.2f", "601.2h"];
+
+state {
+  mana A = { red: 3 };
+  card oracle "c995bc01-f278-4088-9ae2-1b50f87b2a61" as $dragon { owner = A; zone = A.hand; }
+  card oracle "23467047-6dba-4498-b783-1ebc4f74b8c2" as $tomb {
+    owner = B; controller = B; zone = battlefield; role = permanent;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $dragon;
+}

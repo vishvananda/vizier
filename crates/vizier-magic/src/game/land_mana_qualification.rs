@@ -136,13 +136,23 @@ pub(in crate::game) fn solve(
 }
 
 fn lands(query: RulesQuery<'_>) -> Result<Vec<Land>, EngineFault> {
+    let battlefield = query.objects_in(query.location(ZoneKind::Battlefield, None));
+    let mut lands = Vec::new();
+    visit_lands(query, battlefield, |land| lands.push(land))?;
+    Ok(lands)
+}
+
+fn visit_lands(
+    query: RulesQuery<'_>,
+    candidates: &[ObjectId],
+    mut visit: impl FnMut(Land),
+) -> Result<(), EngineFault> {
     let Some(land_type) = query.pack.land_type() else {
-        return Ok(Vec::new());
+        return Ok(());
     };
     let basic = query.pack.catalog().registries.supertypes.id_for("Basic");
     let gate = query.pack.catalog().registries.subtypes.id_for("Gate");
-    let mut lands = Vec::new();
-    for &object in query.objects_in(query.location(ZoneKind::Battlefield, None)) {
+    for &object in candidates {
         if !query.object(object).is_some_and(|state| {
             matches!(&state.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)
         }) {
@@ -154,7 +164,7 @@ fn lands(query: RulesQuery<'_>) -> Result<Vec<Land>, EngineFault> {
         if current.type_line.card_types.contains(&land_type)
             && let Some(controller) = current.controller
         {
-            lands.push(Land {
+            visit(Land {
                 object,
                 controller,
                 basic: basic.is_some_and(|basic| current.type_line.supertypes.contains(&basic)),
@@ -162,7 +172,34 @@ fn lands(query: RulesQuery<'_>) -> Result<Vec<Land>, EngineFault> {
             });
         }
     }
-    Ok(lands)
+    Ok(())
+}
+
+/// A single land qualifies at most once, regardless of the number of mana
+/// abilities or units produced. Activation costs and tap status do not enter
+/// the qualification (rule 106.7).
+pub(in crate::game) fn could_produce(
+    query: RulesQuery<'_>,
+    object: ObjectId,
+    kind: ManaKind,
+) -> Result<bool, EngineFault> {
+    let mut candidate = None;
+    visit_lands(query, &[object], |land| candidate = Some(land))?;
+    let Some(land) = candidate else {
+        return Ok(false);
+    };
+    let production = produce(query, &land)?;
+    if production.direct.contains(kind) {
+        return Ok(true);
+    }
+    for dependency in production.dependent {
+        let (controller, scope) = dependency.from;
+        let kinds = query.qualified_land_mana_kinds(controller, scope)?;
+        if dependency.output(kinds).contains(kind) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 fn produce(query: RulesQuery<'_>, land: &Land) -> Result<Production, EngineFault> {

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MH2.obsidian-charmaw-ground-block";
+case = "A ground creature cannot block the flying Dragon";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MH2"];
+covers = ["702.9b", "509.1b", "510.1b"];
+
+state {
+  card oracle "c995bc01-f278-4088-9ae2-1b50f87b2a61" as $dragon {
+    owner = A; controller = A; zone = battlefield; role = permanent;
+    controlled_since = before_current_turn;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear {
+    owner = B; controller = B; zone = battlefield; role = permanent;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$dragon] at B hold;
+  B block [$bear -> $dragon];
+}

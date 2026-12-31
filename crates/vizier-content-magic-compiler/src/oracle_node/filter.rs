@@ -13,6 +13,8 @@ use vizier_rules::{
 mod attached_damage;
 #[path = "filter_attacks.rs"]
 mod attacks;
+#[path = "filter_conjunction.rs"]
+mod conjunction;
 #[path = "filter_gaps.rs"]
 mod gaps;
 #[path = "filter_history.rs"]
@@ -1277,16 +1279,7 @@ fn lower(
     Ok(Some(match filter {
         ir::ObjectFilter::Any => return Ok(None),
         ir::ObjectFilter::AllOf(filters) => {
-            let members = lowering.each("AllOf", filters, |lowering, filter| {
-                if stack::implied_activated_ability(filters, filter) {
-                    return Ok(None);
-                }
-                if inputs.reads.stack && stack::targets_only(filters, filter) {
-                    return Ok(Some(ObjectPredicate::State(ObjectStateFact::OneTarget)));
-                }
-                lower(lowering, scope, inputs, filter)
-            })?;
-            return Ok(all(members));
+            return conjunction::lower(lowering, scope, inputs, filters);
         }
         // A permanent that entered this turn with the record paid the cost
         // in this turn. A spell on the stack has not entered.
