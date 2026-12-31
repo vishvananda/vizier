@@ -1005,9 +1005,12 @@ impl MagicEngine {
                 before: mutations,
                 ..BoundaryPlan::default()
             };
-            if let Some(outcome) =
-                self.try_commit_settled_boundary_plan(meta, &source, &mut plan, Some(priority_holder))
-            {
+            if let Some(outcome) = self.try_commit_settled_boundary_plan(
+                meta,
+                &source,
+                &mut plan,
+                Some(priority_holder),
+            ) {
                 return outcome;
             }
             return self.commit_with_state_based_slow(meta, source, plan.before, priority_holder);
@@ -1626,7 +1629,11 @@ fn may_need_rare_boundary_observation(
 ) -> bool {
     use crate::state::battlefield_trigger_bits as tb;
     let trigger_mask = if state.instances.len() == 1 && !crate::state::verifying_memos() {
-        state.battlefield_trigger_mask(state.active_game_id(), context.pack.catalog(), context.rules)
+        state.battlefield_trigger_mask(
+            state.active_game_id(),
+            context.pack.catalog(),
+            context.rules,
+        )
     } else {
         None
     };

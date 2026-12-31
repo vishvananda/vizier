@@ -161,8 +161,7 @@ fn stage_settled_control_acquisition(
     }
     let mut map = std::collections::BTreeMap::new();
     map.insert(game, acq_obs);
-    let acq_changes =
-        crate::game::control_continuity::acquisition::changes(journal.state(), map)?;
+    let acq_changes = crate::game::control_continuity::acquisition::changes(journal.state(), map)?;
     let acq_source = RulesSource::Rule(crate::game::control_continuity::acquisition::RULE);
     let mut out = Vec::with_capacity(acq_changes.len());
     for acq_kind in acq_changes {
@@ -199,10 +198,10 @@ fn snapshot_settled_damage_observations(
     let MagicEventKind::DamageDealt(damage) = kind else {
         return Ok((Vec::new(), None, Vec::new()));
     };
-    let lt = if *event_source != RulesSource::Rule(crate::game::puzzle::SETUP_RULE) {
-        crate::game::spectacle::life_totals(state, kind)
-    } else {
+    let lt = if *event_source == RulesSource::Rule(crate::game::puzzle::SETUP_RULE) {
         Vec::new()
+    } else {
+        crate::game::spectacle::life_totals(state, kind)
     };
     let pr = if pack.has_prowl() {
         crate::game::prowl_history::snapshot(state, pack, rules, damage, false)?
@@ -217,10 +216,6 @@ fn snapshot_settled_damage_observations(
     Ok((lt, pr, fr))
 }
 
-#[expect(
-    clippy::too_many_arguments,
-    reason = "stages spectacle, prowl, and freerunning observations for a settled damage event"
-)]
 fn stage_settled_damage_observations(
     journal: &mut crate::state::EventTransaction<'_>,
     event_source: &RulesSource,
@@ -485,8 +480,8 @@ impl MagicEngine {
             && !crate::game::happenings::happened(self.rules_query(), object, |known| {
                 known == crate::state::Happening::Tapped
             });
-        let tap_history_ctx = record_tap_happening
-            .then(|| (self.active_flow_id(), self.active_flow().turn.turn));
+        let tap_history_ctx =
+            record_tap_happening.then(|| (self.active_flow_id(), self.active_flow().turn.turn));
 
         self.invalidate_changed_commit_hash();
         let revision = self.state.revision;
@@ -601,7 +596,7 @@ impl MagicEngine {
             if !region.containers.is_empty() {
                 return true;
             }
-            for &object in region.loose_objects.iter() {
+            for &object in &region.loose_objects {
                 let Some(state) = self.state.active_object(object) else {
                     continue;
                 };
@@ -1144,13 +1139,8 @@ impl MagicEngine {
                 Ok(v) => v,
                 Err(err) => return Some(faulted(err)),
             };
-            let event = boundary_event(
-                journal.state(),
-                source.clone(),
-                cause,
-                parent,
-                kind.clone(),
-            );
+            let event =
+                boundary_event(journal.state(), source.clone(), cause, parent, kind.clone());
             if let Err(error) = journal.stage_settled(&event, &mut combined_change) {
                 return Some(faulted(event_apply(error)));
             }
@@ -1979,13 +1969,8 @@ fn stage_settled_combat_damage_dead(
             )?;
             events.push(cm_event);
             for hk in cm_hist {
-                let h = boundary_event(
-                    journal.state(),
-                    history_source.clone(),
-                    *cause,
-                    *parent,
-                    hk,
-                );
+                let h =
+                    boundary_event(journal.state(), history_source.clone(), *cause, *parent, hk);
                 journal
                     .stage_settled(&h, combined_change)
                     .map_err(event_apply)?;

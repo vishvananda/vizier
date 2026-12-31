@@ -326,14 +326,14 @@ pub use proposal_effect_index::ProposalEffectIndexCache;
 pub use region::*;
 pub use region_configuration::*;
 pub use rules_history::*;
+pub use static_contribution_source_index::{
+    Layer7Anthem, Layer7AnthemSlice, Layer7PtEffect, StaticContributionSourceIndexCache,
+    StaticContributionSourceScope, battlefield_trigger_bits, is_nonnegative_pure_layer7_pt_effect,
+    summarize_pure_layer7_pt_effects,
+};
 #[cfg(feature = "test-support")]
 pub use static_contribution_source_index::{
     PrintedSourceCache, StaticContributionSourceIndex, base_static_contribution_scopes,
-};
-pub use static_contribution_source_index::{
-    Layer7Anthem, Layer7AnthemSlice, Layer7PtEffect, StaticContributionSourceIndexCache,
-    StaticContributionSourceScope, battlefield_trigger_bits,
-    is_nonnegative_pure_layer7_pt_effect, summarize_pure_layer7_pt_effects,
 };
 pub use topology::*;
 pub use transition::*;

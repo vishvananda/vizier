@@ -12,6 +12,10 @@ use super::{
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "The cached queries are independent and can hold at the same time"
+)]
 struct ObjectMarkerFlags {
     mutation: u64,
     has_tokens: bool,
@@ -113,9 +117,11 @@ impl MagicState {
                 *cache = Some((current_mutation, Arc::new(ObjectMarkerIndex::build(store))));
             }
             if let Some((mutation, index)) = cache.as_ref() {
-                runtime.indexes.object_markers.flags_cache.set(Some(
-                    index.flags(*mutation),
-                ));
+                runtime
+                    .indexes
+                    .object_markers
+                    .flags_cache
+                    .set(Some(index.flags(*mutation)));
             }
         }
         if crate::state::verifying_memos() {

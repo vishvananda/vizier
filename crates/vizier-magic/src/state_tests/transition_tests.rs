@@ -800,37 +800,39 @@ fn zone_change_snapshots_combat_opponents_for_last_known_queries() {
         .next()
         .expect("flow")
         .1;
-    flow.combat = Some(CombatState {
-        id: CombatId(1),
-        phase_owner: PlayerId(1),
-        attacking_players: vec![PlayerId(1)],
-        defending_players: vec![PlayerId(2)],
-        declared_defenders: std::collections::BTreeSet::new(),
-        player_attacks: std::collections::BTreeSet::new(),
-        had_attackers: true,
-        stage: CombatStage::BlockersDeclared,
-        attackers: vec![AttackerAssignment {
-            attacker,
-            controller: PlayerId(1),
-            origin: AttackOrigin::Declared,
-            declared_defender: DefenderRef::Player(PlayerId(2)),
-            current_defender: Some(DefenderRef::Player(PlayerId(2))),
-            defending_player: PlayerId(2),
-            declared_at: EventSeq(0),
-            block_status: BlockStatus::BecameBlocked { event: EventSeq(0) },
-            band: None,
-            blockers_seen: [ObjectReference::Live(blocker)].into(),
-        }],
-        blockers: vec![BlockerAssignment {
-            blocker,
-            controller: PlayerId(2),
-            attackers: vec![attacker],
-            origin: BlockOrigin::Declared,
-            declared_at: EventSeq(0),
-        }],
-        damage_step: None,
-    }
-    .into());
+    flow.combat = Some(
+        CombatState {
+            id: CombatId(1),
+            phase_owner: PlayerId(1),
+            attacking_players: vec![PlayerId(1)],
+            defending_players: vec![PlayerId(2)],
+            declared_defenders: std::collections::BTreeSet::new(),
+            player_attacks: std::collections::BTreeSet::new(),
+            had_attackers: true,
+            stage: CombatStage::BlockersDeclared,
+            attackers: vec![AttackerAssignment {
+                attacker,
+                controller: PlayerId(1),
+                origin: AttackOrigin::Declared,
+                declared_defender: DefenderRef::Player(PlayerId(2)),
+                current_defender: Some(DefenderRef::Player(PlayerId(2))),
+                defending_player: PlayerId(2),
+                declared_at: EventSeq(0),
+                block_status: BlockStatus::BecameBlocked { event: EventSeq(0) },
+                band: None,
+                blockers_seen: [ObjectReference::Live(blocker)].into(),
+            }],
+            blockers: vec![BlockerAssignment {
+                blocker,
+                controller: PlayerId(2),
+                attackers: vec![attacker],
+                origin: BlockOrigin::Declared,
+                declared_at: EventSeq(0),
+            }],
+            damage_step: None,
+        }
+        .into(),
+    );
 
     let batch = propose_zone_changes(
         &state,

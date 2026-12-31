@@ -192,7 +192,8 @@ impl PackRuntimeIndex {
                     if card_flags & CARD_READS_SIZE == 0 && ability_reads_size(catalog, ability) {
                         card_flags |= CARD_READS_SIZE;
                     }
-                    if card_flags & CARD_TRIGGERS_ON_HARM == 0 && ability_triggers_on_harm(ability) {
+                    if card_flags & CARD_TRIGGERS_ON_HARM == 0 && ability_triggers_on_harm(ability)
+                    {
                         card_flags |= CARD_TRIGGERS_ON_HARM;
                     }
                     if let Some(trigger) = ability.trigger.as_ref() {
@@ -1215,7 +1216,10 @@ fn build_single_face_spell_info(
     creature_type: Option<vizier_content_magic::CardTypeId>,
     instant_type: Option<vizier_content_magic::CardTypeId>,
     land_type: Option<vizier_content_magic::CardTypeId>,
-    basic_land_subtypes: &[(Option<vizier_content_magic::SubtypeId>, crate::state::ManaKind); 5],
+    basic_land_subtypes: &[(
+        Option<vizier_content_magic::SubtypeId>,
+        crate::state::ManaKind,
+    ); 5],
     safe_evergreen_keywords: &[vizier_content_magic::KeywordAbilityId],
 ) -> FaceSpellInfo {
     let card_def = catalog.card(face.card);
@@ -1406,22 +1410,13 @@ fn build_single_face_spell_info(
     } else {
         None
     };
-    let can_cast_at_instant_speed = instant_type
-        .is_some_and(|instant| face.type_line.card_types.contains(&instant))
-        || flash_keyword.is_some_and(|flash| face.keywords.contains(&flash))
-        || face.abilities.iter().any(|id| {
-            catalog.ability(*id).is_some_and(|ability| {
-                ability.programs.continuous.iter().any(|program| {
-                    usize::try_from(program.index())
-                        .ok()
-                        .and_then(|idx| static_restrictions.get(idx))
-                        .and_then(Option::as_ref)
-                        .is_some_and(|rule| {
-                            *rule == StaticRestriction::FlashWithCleanupSacrifice
-                        })
-                })
-            })
-        });
+    let can_cast_at_instant_speed = has_instant_timing(
+        catalog,
+        static_restrictions,
+        face,
+        instant_type,
+        flash_keyword,
+    );
     FaceSpellInfo {
         card: face.card,
         spell_ability,
@@ -1442,6 +1437,28 @@ fn build_single_face_spell_info(
         plain_mana_value: catalog.cost_mana_value(face.mana_cost, 0),
         simple_tap_mana,
     }
+}
+
+fn has_instant_timing(
+    catalog: &DefinitionCatalog,
+    static_restrictions: &CatalogTable<Option<StaticRestriction>>,
+    face: &FaceDefinition,
+    instant_type: Option<vizier_content_magic::CardTypeId>,
+    flash_keyword: Option<vizier_content_magic::KeywordAbilityId>,
+) -> bool {
+    instant_type.is_some_and(|instant| face.type_line.card_types.contains(&instant))
+        || flash_keyword.is_some_and(|flash| face.keywords.contains(&flash))
+        || face.abilities.iter().any(|id| {
+            catalog.ability(*id).is_some_and(|ability| {
+                ability.programs.continuous.iter().any(|program| {
+                    usize::try_from(program.index())
+                        .ok()
+                        .and_then(|idx| static_restrictions.get(idx))
+                        .and_then(Option::as_ref)
+                        .is_some_and(|rule| *rule == StaticRestriction::FlashWithCleanupSacrifice)
+                })
+            })
+        })
 }
 
 fn distinct_printed_ordinals(catalog: &DefinitionCatalog, abilities: &[AbilityDefId]) -> bool {

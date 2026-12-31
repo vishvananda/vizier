@@ -28,7 +28,13 @@ impl SparseIndexMap {
 
     #[inline]
     const fn hash(key: usize) -> usize {
-        key.wrapping_mul(0x9e37_79b9_7f4a_7c15_u64 as usize) >> 16
+        // Mix at the native word size. Rotate so a large table can
+        // still use every bit of a 32-bit hash.
+        #[cfg(target_pointer_width = "64")]
+        const MULTIPLIER: usize = 0x9e37_79b9_7f4a_7c15;
+        #[cfg(target_pointer_width = "32")]
+        const MULTIPLIER: usize = 0x9e37_79b9;
+        key.wrapping_mul(MULTIPLIER).rotate_right(16)
     }
 
     #[inline]

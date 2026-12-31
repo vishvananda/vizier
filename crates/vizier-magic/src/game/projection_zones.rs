@@ -519,8 +519,8 @@ impl MagicEngine {
         query: &mut crate::game::query::ScopedCharacteristicQuery<'_>,
     ) -> Vec<VisiblePermanentDetail> {
         let rules_query = self.rules_query();
-        let vanilla = rules_query.has_vanilla_combat_battlefield()
-            && self.state.relations().is_empty();
+        let vanilla =
+            rules_query.has_vanilla_combat_battlefield() && self.state.relations().is_empty();
         let creature_type = self.pack.creature_type();
         self.objects_in(self.location(ZoneKind::Battlefield, None))
             .iter()
@@ -540,11 +540,10 @@ impl MagicEngine {
                     blocking_restrictions,
                     protection_colors,
                     attachments,
-                ) = if vanilla
-                    && let Some((face, _)) = rules_query.plain_static_free_face(*object)
+                ) = if vanilla && let Some((face, _)) = rules_query.plain_static_free_face(*object)
                 {
-                    let is_creature = creature_type
-                        .is_some_and(|t| face.type_line.card_types.contains(&t));
+                    let is_creature =
+                        creature_type.is_some_and(|t| face.type_line.card_types.contains(&t));
                     let sick = is_creature
                         && !rules_query.continuously_controlled_since_controllers_turn(
                             *object,
@@ -562,8 +561,7 @@ impl MagicEngine {
                             && self.controller(*object).is_some_and(|controller| {
                                 !self.symbol_costs_ready(*object, controller, None)
                             });
-                        let slow_unblock =
-                            crate::game::unblockable::cant_be_blocked(self, *object);
+                        let slow_unblock = crate::game::unblockable::cant_be_blocked(self, *object);
                         let slow_restr = self.project_blocking_restrictions(*object);
                         let slow_prot = crate::state::protection_grants(
                             &self.state,

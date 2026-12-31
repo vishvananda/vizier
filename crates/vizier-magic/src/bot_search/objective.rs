@@ -110,6 +110,10 @@ impl SearchPosition for ObjectivePosition {
     fn transposition_key(&self) -> Hash256 {
         self.position.transposition_key()
     }
+    fn fast_transposition_key(&self) -> Hash256 {
+        // The objective is fixed for this search. Both keys include the turn.
+        self.position.fast_transposition_key()
+    }
     fn proof_key(&self) -> Hash256 {
         self.position.proof_key()
     }
@@ -143,6 +147,13 @@ impl SearchPosition for ObjectivePosition {
     }
     fn legal_actions(&self, limit: usize) -> Result<SearchActions<Self::Action>, Self::Error> {
         self.position.legal_actions(limit)
+    }
+    fn legal_actions_after(
+        &self,
+        already: usize,
+        limit: usize,
+    ) -> Result<Option<vizier_search::SearchActionTail<Self::Action>>, Self::Error> {
+        self.position.legal_actions_after(already, limit)
     }
     fn quiescent_actions(&self, limit: usize) -> Result<SearchActions<Self::Action>, Self::Error> {
         self.position.quiescent_actions(limit)

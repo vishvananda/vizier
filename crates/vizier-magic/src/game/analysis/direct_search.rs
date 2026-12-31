@@ -37,9 +37,7 @@ pub(super) fn encode_direct_handle(object: ObjectId) -> Option<AnalysisHandle> {
         return None;
     }
     Some(AnalysisHandle(
-        DIRECT_HANDLE_BIT
-            | (u64::from(object.slot) << 31)
-            | u64::from(object.generation),
+        DIRECT_HANDLE_BIT | (u64::from(object.slot) << 31) | u64::from(object.generation),
     ))
 }
 
@@ -377,10 +375,9 @@ pub(super) fn try_enumerate_decisions_direct(
         {
             try_enumerate_direct_blockers(engine, actor, combat, limit, &handles)
         }
-        (
-            Some(StepKind::FirstStrikeCombatDamage | StepKind::CombatDamage),
-            CombatStage::Damage,
-        ) => try_enumerate_direct_damage(engine, actor, combat, limit, &handles),
+        (Some(StepKind::FirstStrikeCombatDamage | StepKind::CombatDamage), CombatStage::Damage) => {
+            try_enumerate_direct_damage(engine, actor, combat, limit, &handles)
+        }
         _ => None,
     }
 }
@@ -453,7 +450,7 @@ fn collect_stack_named(engine: &MagicEngine) -> SmallVec<[ObjectId; 8]> {
     named
 }
 
-#[inline(always)]
+#[inline]
 fn feed_u64(
     h0: &mut crate::state::fast_hash::FastHasher,
     h1: &mut crate::state::fast_hash::FastHasher,
@@ -529,10 +526,7 @@ fn direct_permanent_class(
     let ObjectRole::Permanent(perm) = &state.role else {
         return None;
     };
-    if perm.phased_out
-        || !perm.damage.deathtouch_sources.is_empty()
-        || !state.counters.is_empty()
-    {
+    if perm.phased_out || !perm.damage.deathtouch_sources.is_empty() || !state.counters.is_empty() {
         return None;
     }
     let card = state.representation.card_like()?;
@@ -689,7 +683,7 @@ fn try_enumerate_direct_attackers(
         if perm.phased_out
             || perm.tapped
             || perm.base_controller != actor
-            || !turn_start.is_some_and(|ts| perm.controlled_since <= ts)
+            || turn_start.is_none_or(|ts| perm.controlled_since > ts)
         {
             continue;
         }
@@ -1031,7 +1025,9 @@ fn try_direct_priority_only_pass_inner(
         let CardSubstrate::Components { definition, .. } = &card.substrate else {
             return None;
         };
-        if engine.pack.card_may_have_non_mana_activated_ability(*definition)
+        if engine
+            .pack
+            .card_may_have_non_mana_activated_ability(*definition)
             && card_has_non_battlefield_activated_ability(engine, card.face.face)
         {
             return None;
@@ -1070,7 +1066,9 @@ fn try_direct_priority_only_pass_inner(
             if lands_allowed {
                 return Some(false);
             }
-            if engine.pack.card_may_have_non_mana_activated_ability(*definition)
+            if engine
+                .pack
+                .card_may_have_non_mana_activated_ability(*definition)
                 && card_has_non_battlefield_activated_ability(engine, card.face.face)
             {
                 return None;
@@ -1082,7 +1080,9 @@ fn try_direct_priority_only_pass_inner(
                 engine,
                 crate::game::in_flight::InFlightSubject::Cast(obj),
             )
-            && !engine.pack.card_may_have_non_mana_activated_ability(*definition)
+            && !engine
+                .pack
+                .card_may_have_non_mana_activated_ability(*definition)
         {
             if !sorcery && !face_info.can_cast_at_instant_speed {
                 continue;
@@ -1120,7 +1120,10 @@ fn try_direct_priority_only_pass_inner(
         else {
             return None;
         };
-        if !engine.pack.card_may_have_non_mana_activated_ability(*definition) {
+        if !engine
+            .pack
+            .card_may_have_non_mana_activated_ability(*definition)
+        {
             continue;
         }
         if perm.base_controller != viewer {
@@ -1270,9 +1273,7 @@ fn collect_direct_simple_mana_pool(
         if perm.tapped {
             continue;
         }
-        if tap.is_creature
-            && !query.continuously_controlled_since_controllers_turn(obj, actor)
-        {
+        if tap.is_creature && !query.continuously_controlled_since_controllers_turn(obj, actor) {
             continue;
         }
         let handle = handles.encode(obj)?;
@@ -1304,7 +1305,9 @@ fn collect_direct_simple_mana_pool(
         };
         let group = if group_basics
             && tap.is_basic_land
-            && !engine.pack.card_may_have_non_mana_activated_ability(*definition)
+            && !engine
+                .pack
+                .card_may_have_non_mana_activated_ability(*definition)
         {
             let key = (*definition, tap.kind);
             if let Some(pos) = basic_groups.iter().position(|k| *k == key) {
@@ -1339,11 +1342,16 @@ fn collect_direct_simple_mana_pool(
         )
     }) {
         candidates.sort_by(|a, b| {
-            (a.handle, a.activation.ability_ordinal, a.activation.mana_kind).cmp(&(
-                b.handle,
-                b.activation.ability_ordinal,
-                b.activation.mana_kind,
-            ))
+            (
+                a.handle,
+                a.activation.ability_ordinal,
+                a.activation.mana_kind,
+            )
+                .cmp(&(
+                    b.handle,
+                    b.activation.ability_ordinal,
+                    b.activation.mana_kind,
+                ))
         });
     }
     Some(candidates)
@@ -1397,7 +1405,7 @@ fn select_direct_target_branches(
                     crate::Target::Player(p) => Some(p),
                     crate::Target::Object(obj) => query.controller(obj),
                 };
-                !controller.is_some_and(|ctrl| (ctrl == actor) == wasted)
+                controller.is_none_or(|ctrl| (ctrl == actor) != wasted)
             })
             .cloned()
             .collect();
@@ -1412,15 +1420,8 @@ fn select_direct_target_branches(
         let keep = match raw {
             crate::Target::Object(obj) if unique_source == Some(obj) => true,
             crate::Target::Object(obj) if group.legal_targets.len() > 1 => {
-                direct_permanent_class(
-                    engine,
-                    obj,
-                    anthems,
-                    pt_effects,
-                    stack_named,
-                    &turn_starts,
-                )
-                .is_none_or(|class| seen_classes.insert(class))
+                direct_permanent_class(engine, obj, anthems, pt_effects, stack_named, &turn_starts)
+                    .is_none_or(|class| seen_classes.insert(class))
             }
             _ => true,
         };
@@ -1432,11 +1433,7 @@ fn select_direct_target_branches(
     Some(chosen)
 }
 
-fn direct_lands_allowed_static_free(
-    engine: &MagicEngine,
-    actor: PlayerId,
-    sorcery: bool,
-) -> bool {
+fn direct_lands_allowed_static_free(engine: &MagicEngine, actor: PlayerId, sorcery: bool) -> bool {
     if !sorcery {
         return false;
     }
@@ -1601,8 +1598,7 @@ fn try_enumerate_direct_priority(
     )?;
     let group_basics = super::simulation_payment_groups::certified(position);
     let mut mana_pool_cache: Option<Vec<SimpleManaCandidate>> = None;
-    let mut stack_named_cache: Option<SmallVec<[ObjectId; 8]>> =
-        stack_empty.then(SmallVec::new);
+    let mut stack_named_cache: Option<SmallVec<[ObjectId; 8]>> = stack_empty.then(SmallVec::new);
     let mut anthems_cache: Option<Layer7AnthemSlice> = None;
     let sorcery = stack_empty && engine.sorcery_timing(actor);
     let mut lands_allowed_cache: Option<bool> = None;
@@ -1793,7 +1789,10 @@ fn append_direct_activated_abilities(
         else {
             return false;
         };
-        if !engine.pack.card_may_have_non_mana_activated_ability(*definition) {
+        if !engine
+            .pack
+            .card_may_have_non_mana_activated_ability(*definition)
+        {
             continue;
         }
         let Some(abilities) = engine.effective_activated_abilities(obj) else {
@@ -2078,12 +2077,13 @@ fn try_enumerate_direct_damage(
             let tramples = recipients.iter().zip(amounts).any(|((target, _), amount)| {
                 matches!(target, SimulationTarget::Player(_)) && *amount > 0
             });
-            let blockers_lethal = recipients
-                .iter()
-                .zip(amounts)
-                .all(|((target, lethal), amount)| {
-                    matches!(target, SimulationTarget::Player(_)) || amount >= lethal
-                });
+            let blockers_lethal =
+                recipients
+                    .iter()
+                    .zip(amounts)
+                    .all(|((target, lethal), amount)| {
+                        matches!(target, SimulationTarget::Player(_)) || amount >= lethal
+                    });
             if tramples && !blockers_lethal {
                 return false;
             }

@@ -98,9 +98,14 @@ impl LastKnownStore {
     }
 
     pub fn iter(&self) -> impl Iterator<Item = (LastKnownId, &LastKnownState)> {
-        self.values()
-            .enumerate()
-            .map(|(idx, val)| (LastKnownId::from_index(idx as u32), val))
+        self.values().enumerate().map(|(idx, val)| {
+            (
+                LastKnownId::from_index(
+                    u32::try_from(idx).expect("insertion checks the index fits in u32"),
+                ),
+                val,
+            )
+        })
     }
 
     pub fn next_ids(&self, count: usize) -> Result<Vec<LastKnownId>, ArenaError> {
@@ -173,16 +178,22 @@ impl LastKnownStore {
     pub fn rollback_append(&mut self, id: LastKnownId) -> Result<LastKnownState, ArenaError> {
         let expected = self.len.checked_sub(1).ok_or(ArenaError::Vacant)?;
         if id.index() as usize != expected {
-            return Err(ArenaError::InvalidSnapshot("rollback_append requires the last appended id"));
+            return Err(ArenaError::InvalidSnapshot(
+                "rollback_append requires the last appended id",
+            ));
         }
         let value = Arc::unwrap_or_clone(
             Arc::make_mut(self.chunks.last_mut().expect("occupied chunk"))
                 .pop()
                 .expect("occupied chunk element"),
         );
-        let prev = Arc::make_mut(self.previous_chunks.last_mut().expect("occupied prev chunk"))
-            .pop()
-            .expect("occupied prev element");
+        let prev = Arc::make_mut(
+            self.previous_chunks
+                .last_mut()
+                .expect("occupied prev chunk"),
+        )
+        .pop()
+        .expect("occupied prev element");
         self.len -= 1;
         if self.len.is_multiple_of(CHUNK_SIZE) {
             self.chunks.pop();

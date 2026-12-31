@@ -33,7 +33,10 @@ impl MagicEngine {
             || self.boundary_work.is_some()
             || self.work_budget == 0
             || matches!(self.state.status, MatchStatus::Ended { .. })
-            || matches!(self.active_game().status, GameInstanceStatus::Complete { .. })
+            || matches!(
+                self.active_game().status,
+                GameInstanceStatus::Complete { .. }
+            )
             || !matches!(self.active_game().execution, ExecutionState::Ready)
             || super::resolution_evaluation::voting::hidden_tally_due(self)
             || self.validate_meta(meta).is_err()
@@ -115,8 +118,7 @@ impl MagicEngine {
                         TargetRef::Object(obj) => crate::Target::Object(obj),
                         TargetRef::Team(_) => return None,
                     };
-                    let groups =
-                        self.legal_target_groups_for_subject_with_choices(subject, &empty);
+                    let groups = self.legal_target_groups_for_subject_with_choices(subject, &empty);
                     let [group] = groups.as_slice() else {
                         return None;
                     };
@@ -141,13 +143,9 @@ impl MagicEngine {
             });
         }
         let _fences = UnhashedFences::enter();
-        if let Some(outcome) = self.try_commit_fast_plain_hand_cast(
-            meta,
-            object,
-            info,
-            choices.clone(),
-            sources,
-        ) {
+        if let Some(outcome) =
+            self.try_commit_fast_plain_hand_cast(meta, object, info, choices.clone(), sources)
+        {
             return Some(outcome);
         }
         Some(self.finish_cast_with_payment(
@@ -341,7 +339,10 @@ impl MagicEngine {
         &self,
         player: vizier_core::PlayerId,
         sources: &[ManaAbilityActivation],
-    ) -> Option<(Vec<crate::state::MagicEventKind>, Vec<crate::state::ManaUnit>)> {
+    ) -> Option<(
+        Vec<crate::state::MagicEventKind>,
+        Vec<crate::state::ManaUnit>,
+    )> {
         use crate::state::{
             CardSubstrate, ComponentArrangement, MagicEventKind, ManaExpiry, ManaUnit,
             ObjectReference, ObjectRole, ZoneKind,
@@ -374,9 +375,7 @@ impl MagicEngine {
             let ObjectRole::Permanent(before_perm) = &st.role else {
                 return None;
             };
-            if before_perm.phased_out
-                || before_perm.tapped
-                || before_perm.base_controller != player
+            if before_perm.phased_out || before_perm.tapped || before_perm.base_controller != player
             {
                 return None;
             }
@@ -391,7 +390,10 @@ impl MagicEngine {
             else {
                 return None;
             };
-            let tap = self.pack.face_spell_info(src_card.face.face)?.simple_tap_mana?;
+            let tap = self
+                .pack
+                .face_spell_info(src_card.face.face)?
+                .simple_tap_mana?;
             if tap.ordinal != act.ability_ordinal
                 || tap.amount != 1
                 || (tap.is_creature
@@ -447,7 +449,10 @@ impl MagicEngine {
             || self.boundary_work.is_some()
             || self.work_budget == 0
             || matches!(self.state.status, MatchStatus::Ended { .. })
-            || matches!(self.active_game().status, GameInstanceStatus::Complete { .. })
+            || matches!(
+                self.active_game().status,
+                GameInstanceStatus::Complete { .. }
+            )
             || !matches!(self.active_game().execution, ExecutionState::Ready)
             || super::resolution_evaluation::voting::hidden_tally_due(self)
             || self.validate_meta(meta).is_err()
@@ -459,8 +464,10 @@ impl MagicEngine {
         }
         let _span = crate::state::profile::span("submit_once");
         let static_free = self.rules_query().has_static_free_battlefield();
-        let ability = self
-            .effective_activated_ability_definition(activation.source, activation.ability_ordinal)?;
+        let ability = self.effective_activated_ability_definition(
+            activation.source,
+            activation.ability_ordinal,
+        )?;
         if super::web_slinging::ability(self, activation.source)
             .is_some_and(|cost| cost.id == ability.id)
             || super::surge::ability(self, activation.source)
@@ -475,7 +482,10 @@ impl MagicEngine {
             return None;
         }
         let subject = InFlightSubject::ActivatedAbility(activation);
-        if self.announcement_choices(meta.player, activation).offered.is_some()
+        if self
+            .announcement_choices(meta.player, activation)
+            .offered
+            .is_some()
             || ability.announcement_mode_choice().is_some()
             || self.subject_has_variable_cost(subject)
             || super::random_targets::drawn(self, subject)

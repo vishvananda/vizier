@@ -762,8 +762,8 @@ impl MagicEngine {
         // the graph must use the same ordered resource offers. Keep query
         // failures visible to the checked boundary instead of treating them
         // as a proven empty production.
-        let stable_simple_mana = !crate::state::verifying_memos()
-            && self.rules_query().has_static_free_battlefield();
+        let stable_simple_mana =
+            !crate::state::verifying_memos() && self.rules_query().has_static_free_battlefield();
         sources.retain(|source| {
             if stable_simple_mana
                 && source.mana_kind.is_none()

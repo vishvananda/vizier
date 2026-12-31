@@ -432,10 +432,9 @@ fn object_information_mentions(object: &ObjectState, old: ObjectId) -> bool {
         if let Some(copy) = card_like.copy.as_ref()
             && (copy.copied_from == live
                 || copy.creator.as_ref() == Some(&live)
-                || copy
-                    .beneath
-                    .iter()
-                    .any(|layer| layer.copied_from == live || layer.creator.as_ref() == Some(&live)))
+                || copy.beneath.iter().any(|layer| {
+                    layer.copied_from == live || layer.creator.as_ref() == Some(&live)
+                }))
         {
             return true;
         }
@@ -452,7 +451,7 @@ fn object_information_mentions(object: &ObjectState, old: ObjectId) -> bool {
                 .payments
                 .iter()
                 .any(|entry| matches!(&entry.source, RulesSource::Object(s) if *s == live))
-                || spell.choices.ordered_objects.iter().any(|r| *r == live)
+                || spell.choices.ordered_objects.contains(&live)
                 || matches!(
                     spell
                         .choices
@@ -467,7 +466,9 @@ fn object_information_mentions(object: &ObjectState, old: ObjectId) -> bool {
                 )
         }
         super::super::ObjectRole::StackAbility(_) => true,
-        super::super::ObjectRole::InherentAbility(ability) => ability.subject.as_ref() == Some(&live),
+        super::super::ObjectRole::InherentAbility(ability) => {
+            ability.subject.as_ref() == Some(&live)
+        }
         super::super::ObjectRole::ZoneCard
         | super::super::ObjectRole::Permanent(_)
         | super::super::ObjectRole::Emblem { .. } => false,
@@ -1280,11 +1281,7 @@ pub(in crate::state) fn update_combat(state: &mut MagicState, transition: &ZoneT
     let Some(game_ref) = state.instances.get(transition.last_known.game) else {
         return;
     };
-    if !game_ref
-        .flows
-        .iter()
-        .any(|(_, flow)| flow.combat.is_some())
-    {
+    if !game_ref.flows.iter().any(|(_, flow)| flow.combat.is_some()) {
         return;
     }
     let old = transition.old_object;

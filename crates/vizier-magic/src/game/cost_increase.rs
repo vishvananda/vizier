@@ -560,8 +560,10 @@ impl MagicEngine {
                 .pack
                 .face_spell_info(face.id)
                 .is_some_and(|info| info.has_distinct_printed_ordinals)
-            && let Some(ability) =
-                self.effective_activated_ability_definition(activation.source, activation.ability_ordinal)
+            && let Some(ability) = self.effective_activated_ability_definition(
+                activation.source,
+                activation.ability_ordinal,
+            )
             && ability.activation.as_ref().is_some_and(|def| {
                 def.cost_adjustment.is_none()
                     && def.tracking != vizier_content_magic::ActivationTracking::PowerUp

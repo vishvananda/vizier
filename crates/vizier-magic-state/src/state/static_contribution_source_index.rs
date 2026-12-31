@@ -41,6 +41,10 @@ pub enum StaticContributionSourceScope {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "The cached queries are independent and can hold at the same time"
+)]
 pub(super) struct BattlefieldFlags {
     pub(super) mutation: u64,
     pub(super) has_variant_deck: bool,

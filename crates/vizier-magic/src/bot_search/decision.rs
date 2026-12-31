@@ -35,7 +35,7 @@ const STEP_WORK: u32 = 4_096;
 
 /// The edges enumerated so far: how many were asked for, and the
 /// decisions or the error the enumeration gave.
-type EdgeCache = Mutex<Option<(usize, Result<Arc<SimulationDecisions>, SimulationError>)>>;
+type EdgeCache = Mutex<Option<(usize, Result<Rc<SimulationDecisions>, SimulationError>)>>;
 
 /// A position a decision reached, with the loop step the decision was.
 type Arrived = (HypotheticalPosition, Option<(u64, u32)>);
@@ -337,10 +337,10 @@ impl DecisionPosition {
             }
             let _ = key.set(known.key);
         }
-        let position = if !self.node.memo_shared {
-            position.with_direct_handles()
-        } else {
+        let position = if self.node.memo_shared {
             position
+        } else {
+            position.with_direct_handles()
         };
         let mut node = Node::new(OnceLock::from(position), Arc::clone(&self.node.memo));
         node.arrival = reached.arrival;
@@ -383,14 +383,14 @@ impl DecisionPosition {
     /// offers thousands of declarations, and a search reads its own bound
     /// of them. A later call with a larger bound enumerates again only if
     /// the first stopped short.
-    fn edges(&self, limit: usize) -> Result<Arc<SimulationDecisions>, SimulationError> {
+    fn edges(&self, limit: usize) -> Result<Rc<SimulationDecisions>, SimulationError> {
         self.edges_with_hit(limit).map(|(edges, _)| edges)
     }
 
     fn edges_with_hit(
         &self,
         limit: usize,
-    ) -> Result<(Arc<SimulationDecisions>, bool), SimulationError> {
+    ) -> Result<(Rc<SimulationDecisions>, bool), SimulationError> {
         let bound = limit.saturating_add(1).min(MAX_SIMULATION_ACTIONS);
         let mut cached = self.node.edges.lock().expect("edge cache");
         if let Some((enumerated, result)) = cached.as_ref()
@@ -407,13 +407,13 @@ impl DecisionPosition {
                 prev.as_ref()
                     .is_ok_and(|d| d.edges.iter().all(|e| e.position.is_none()))
             }) {
-                bound.saturating_mul(2).max(24).min(MAX_SIMULATION_ACTIONS)
+                bound.saturating_mul(2).clamp(24, MAX_SIMULATION_ACTIONS)
             } else if cached.is_none()
                 && self.node.key.get().is_none()
                 && !self.node.memo_shared
                 && self.position().uses_direct_handles()
             {
-                bound.max(16).min(MAX_SIMULATION_ACTIONS)
+                bound.clamp(16, MAX_SIMULATION_ACTIONS)
             } else {
                 bound
             }
@@ -427,7 +427,7 @@ impl DecisionPosition {
 
     /// The decisions that announce nothing, under `limit` as
     /// [`Self::edges`] bounds them.
-    fn quiet_edges(&self, limit: usize) -> Result<Arc<SimulationDecisions>, SimulationError> {
+    fn quiet_edges(&self, limit: usize) -> Result<Rc<SimulationDecisions>, SimulationError> {
         let bound = limit.saturating_add(1).min(MAX_SIMULATION_ACTIONS);
         let mut cached = self.node.quiet_edges.lock().expect("edge cache");
         if let Some((enumerated, result)) = cached.as_ref()
@@ -440,13 +440,13 @@ impl DecisionPosition {
             crate::state::search_profile::count("quiet enumeration");
             self.position()
                 .quiet_decisions_direct(bound, STEP_WORK)
-                .map(Arc::new)
+                .map(Rc::new)
         };
         *cached = Some((bound, result.clone()));
         result
     }
 
-    fn enumerate(&self, bound: usize) -> Result<Arc<SimulationDecisions>, SimulationError> {
+    fn enumerate(&self, bound: usize) -> Result<Rc<SimulationDecisions>, SimulationError> {
         let position = self.position();
         let activity = crate::state::search_profile::activity("enumerate");
         crate::state::search_profile::count("enumeration");
@@ -508,7 +508,7 @@ impl DecisionPosition {
             }
             drop(activity);
             crate::state::search_profile::count_n("edge", 1);
-            return Ok(Arc::new(SimulationDecisions {
+            return Ok(Rc::new(SimulationDecisions {
                 edges: vec![pass_edge],
                 complete: true,
                 exhaustive: true,
@@ -587,7 +587,7 @@ impl DecisionPosition {
                 });
                 decisions
             })
-            .map(Arc::new)
+            .map(Rc::new)
     }
 
     /// The actions offered under `limit`, all of them or only the quiescent
@@ -1103,7 +1103,7 @@ impl SearchPosition for DecisionPosition {
         &self,
         already: usize,
         limit: usize,
-    ) -> Result<Option<(usize, SearchActions<Self::Action>)>, Self::Error> {
+    ) -> Result<Option<vizier_search::SearchActionTail<Self::Action>>, Self::Error> {
         if already == 0 || self.built().is_none() || self.node.key.get().is_some() {
             return Ok(None);
         }
@@ -1112,9 +1112,9 @@ impl SearchPosition for DecisionPosition {
             return Ok(None);
         }
         let (edges, cache_hit) = self.edges_with_hit(limit)?;
-        if !cache_hit
-            && !(position.is_combat_declaration_window()
-                && edges.edges.iter().all(|edge| edge.position.is_none()))
+        if !(cache_hit
+            || (position.is_combat_declaration_window()
+                && edges.edges.iter().all(|edge| edge.position.is_none())))
         {
             return Ok(None);
         }

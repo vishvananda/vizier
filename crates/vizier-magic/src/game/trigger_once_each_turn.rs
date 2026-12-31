@@ -385,8 +385,9 @@ fn spend_in_slot(
     let mut updated: Option<(Vec<DesignationState>, u64)> = None;
     let mut count = 0;
     for (origin, epoch) in origins {
-        let current: &[DesignationState] =
-            updated.as_ref().map_or(before.as_slice(), |(after, _)| after.as_slice());
+        let current: &[DesignationState] = updated
+            .as_ref()
+            .map_or(before.as_slice(), |(after, _)| after.as_slice());
         if current
             .iter()
             .filter(|record| matches_instance(query, record, ability, (origin, epoch), slot))

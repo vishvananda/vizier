@@ -351,7 +351,9 @@ pub enum AbilityChange {
 }
 
 /// The ability changes of the record, each with its timestamp.
-pub fn ability_changes(rows: &[DesignationState]) -> impl Iterator<Item = (Timestamp, AbilityChange)> {
+pub fn ability_changes(
+    rows: &[DesignationState],
+) -> impl Iterator<Item = (Timestamp, AbilityChange)> {
     rows.iter()
         .filter(|row| row.kind == PERPETUAL)
         .filter_map(|row| {

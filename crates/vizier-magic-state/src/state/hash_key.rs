@@ -1048,21 +1048,18 @@ fn walk_with<H: StateHasher>(
         hash_instance_record_with_day_night(hash, record, false);
     }
     hash.note("components");
-    match labels {
-        Some(labels) => {
-            hash_len(hash, labels.component_order.len());
-            for id in &labels.component_order {
-                if let Some(component) = state.components.get(*id) {
-                    hash.note("component");
-                    hash_component(hash, component);
-                }
-            }
-        }
-        None => {
-            hash_len(hash, state.components.len());
-            for component in state.components.values() {
+    if let Some(labels) = labels {
+        hash_len(hash, labels.component_order.len());
+        for id in &labels.component_order {
+            if let Some(component) = state.components.get(*id) {
+                hash.note("component");
                 hash_component(hash, component);
             }
+        }
+    } else {
+        hash_len(hash, state.components.len());
+        for component in state.components.values() {
+            hash_component(hash, component);
         }
     }
     hash.note("owner bindings");

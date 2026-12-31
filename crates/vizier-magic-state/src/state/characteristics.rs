@@ -522,12 +522,8 @@ fn derive_fresh_kept(
             return Ok(current);
         }
         let base = Some((current.power, current.toughness));
-        if unmodified::try_apply_layer7_anthems(
-            query,
-            object,
-            include_turn_effects,
-            &mut current,
-        )? {
+        if unmodified::try_apply_layer7_anthems(query, object, include_turn_effects, &mut current)?
+        {
             power_toughness::finish(catalog, &mut current);
             power_toughness::record_base(&mut current, base);
             return Ok(current);

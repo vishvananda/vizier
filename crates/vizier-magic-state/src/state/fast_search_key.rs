@@ -15,11 +15,11 @@ use super::fast_hash::{FastHasher, FastMap};
 use super::{
     AttackOrigin, BlockStatus, CardSubstrate, CastMethod, CombatStage, CombatState,
     ComponentArrangement, ComponentOwner, DefenderRef, DesignationState, Duration, EndReason,
-    ExecutionState, GameInstanceState, GameInstanceStatus, HistoryFactKind,
-    HistoryMove, HistoryRecipient, HistorySpan, MagicState, ManaExpiry, ManaKind, MatchStatus,
-    ObjectReference, ObjectRole, ObjectState, OpeningHandStatus, PlayerOutcome,
-    PlayerParticipation, PlayerState, PriorityState, RegionScope, Representation, StackAbilityKind,
-    StackChoices, TargetRef, TurnMachineState, TurnPlayer, TypedValue, WinLossDraw, ZoneKind,
+    ExecutionState, GameInstanceState, GameInstanceStatus, HistoryFactKind, HistoryMove,
+    HistoryRecipient, HistorySpan, MagicState, ManaExpiry, ManaKind, MatchStatus, ObjectReference,
+    ObjectRole, ObjectState, OpeningHandStatus, PlayerOutcome, PlayerParticipation, PlayerState,
+    PriorityState, RegionScope, Representation, StackAbilityKind, StackChoices, TargetRef,
+    TurnMachineState, TurnPlayer, TypedValue, WinLossDraw, ZoneKind,
 };
 
 const LANE_SEEDS: [u64; 4] = [
@@ -77,8 +77,8 @@ impl FastKey4 {
 
     #[inline]
     fn hash256(&mut self, value: Hash256) {
-        for chunk in value.0.chunks_exact(8) {
-            self.u64(u64::from_le_bytes(chunk.try_into().expect("8-byte chunk")));
+        for &chunk in value.0.as_chunks::<8>().0 {
+            self.u64(u64::from_le_bytes(chunk));
         }
     }
 
@@ -112,9 +112,9 @@ struct MultisetAcc {
 impl MultisetAcc {
     #[inline]
     fn add(&mut self, words: [u64; 4]) {
-        for idx in 0..4 {
-            self.sum[idx] = self.sum[idx].wrapping_add(words[idx]);
-            self.xor[idx] ^= words[idx];
+        for (idx, word) in words.into_iter().enumerate() {
+            self.sum[idx] = self.sum[idx].wrapping_add(word);
+            self.xor[idx] ^= word;
         }
         self.count += 1;
     }
@@ -134,11 +134,15 @@ impl MagicState {
     /// tables. Returns `None` if any rare feature is present, signalling the
     /// caller to fall back to [`Self::rules_key`].
     #[must_use]
-    pub fn try_fast_search_key(&self, bound: &[(u64, ObjectId)], include_rng: bool) -> Option<Hash256> {
+    pub fn try_fast_search_key(
+        &self,
+        bound: &[(u64, ObjectId)],
+        include_rng: bool,
+    ) -> Option<Hash256> {
         if self.instances.len() != 1
             || !self.relations().is_empty()
             || !self.owner_bindings.is_empty()
-            || self.records().len() != 0
+            || !self.records().is_empty()
         {
             return None;
         }
@@ -184,7 +188,7 @@ impl MagicState {
             }
             let zone_tag = zone_kind_tag(region.kind);
             let region_owner = region_scope_key(region.scope)?;
-            for &object_id in region.loose_objects.iter() {
+            for &object_id in &region.loose_objects {
                 let object = self.objects().get(object_id)?;
                 if object
                     .designations
@@ -214,7 +218,7 @@ impl MagicState {
             if region.kind != ZoneKind::Stack {
                 continue;
             }
-            for &object_id in region.loose_objects.iter() {
+            for &object_id in &region.loose_objects {
                 let object = self.objects().get(object_id)?;
                 let words = hash_stack_object(self, &sigs, object)?;
                 sigs.insert(object_id, words);
@@ -239,22 +243,20 @@ impl MagicState {
         if include_rng {
             key.hash256(self.rng.commitment());
             key.u64(self.rng.stream());
-            let pos = self.rng.word_position();
-            key.u64(pos as u64);
-            key.u64((pos >> 64) as u64);
+            let pos = self.rng.word_position().to_le_bytes();
+            for &word in pos.as_chunks::<8>().0 {
+                key.u64(u64::from_le_bytes(word));
+            }
         }
         if !bound.is_empty() {
             key.u64(bound.len() as u64);
             for &(handle, object_id) in bound {
                 key.u64(handle);
-                if let Some(words) = sigs.get(&object_id) {
-                    key.tag(1);
-                    for word in words {
-                        key.u64(*word);
-                    }
-                } else {
-                    // Library object or departed object bound at root: fall back.
-                    return None;
+                // Fall back when a bound object is in the library or has departed.
+                let words = sigs.get(&object_id)?;
+                key.tag(1);
+                for word in words {
+                    key.u64(*word);
                 }
             }
         }
@@ -294,7 +296,10 @@ fn zone_kind_tag(kind: ZoneKind) -> u8 {
     }
 }
 
-fn hash_component_owner(state: &MagicState, component: super::CardComponentId) -> Option<(u32, u32)> {
+fn hash_component_owner(
+    state: &MagicState,
+    component: super::CardComponentId,
+) -> Option<(u32, u32)> {
     let comp = state.components.get(component)?;
     if !comp.designations.is_empty() {
         return None;
@@ -501,19 +506,15 @@ fn hash_simple_stack_choices(
 }
 
 fn hash_payment_spent(h: &mut FastKey4, payment: &super::PaymentRecord) -> Option<()> {
-    if !payment.payments.is_empty() {
-        h.u64(payment.payments.len() as u64);
-        for item in &payment.payments {
-            if !matches!(item.source, super::RulesSource::Rule(_))
-                && !matches!(item.source, super::RulesSource::Object(_))
-            {
-                return None;
-            }
-            h.tag(mana_kind_tag(item.kind));
-            h.i64(item.amount.get());
+    h.u64(payment.payments.len() as u64);
+    for item in &payment.payments {
+        if !matches!(item.source, super::RulesSource::Rule(_))
+            && !matches!(item.source, super::RulesSource::Object(_))
+        {
+            return None;
         }
-    } else {
-        h.u64(0);
+        h.tag(mana_kind_tag(item.kind));
+        h.i64(item.amount.get());
     }
     Some(())
 }
@@ -648,7 +649,12 @@ fn hash_obj_ref(
             h.u32(snapshot.object.location.region.index());
             hash_simple_representation(state, h, &snapshot.object.representation)?;
             h.u32(snapshot.characteristics.name.index());
-            h.u32(snapshot.characteristics.controller.map_or(u32::MAX, |p| p.0));
+            h.u32(
+                snapshot
+                    .characteristics
+                    .controller
+                    .map_or(u32::MAX, |p| p.0),
+            );
             h.i64(
                 snapshot
                     .characteristics
@@ -669,7 +675,9 @@ fn hash_obj_ref(
 fn hash_match_status(h: &mut FastKey4, status: &MatchStatus) {
     match status {
         MatchStatus::InProgress => h.tag(1),
-        MatchStatus::Ended { outcomes, reason, .. } => {
+        MatchStatus::Ended {
+            outcomes, reason, ..
+        } => {
             h.tag(2);
             hash_outcomes(h, outcomes, *reason);
         }
@@ -680,7 +688,9 @@ fn hash_game_status(h: &mut FastKey4, status: &GameInstanceStatus) {
     match status {
         GameInstanceStatus::Running => h.tag(1),
         GameInstanceStatus::Retired { .. } => h.tag(3),
-        GameInstanceStatus::Complete { outcomes, reason, .. } => {
+        GameInstanceStatus::Complete {
+            outcomes, reason, ..
+        } => {
             h.tag(2);
             hash_outcomes(h, outcomes, *reason);
         }
@@ -1011,7 +1021,7 @@ fn hash_regions(
         match region.kind {
             ZoneKind::Library => {
                 h.u64(region.loose_objects.len() as u64);
-                for &object_id in region.loose_objects.iter() {
+                for &object_id in &region.loose_objects {
                     let object = state.objects().get(object_id)?;
                     if !object.counters.is_empty()
                         || !object.designations.is_empty()
@@ -1040,7 +1050,7 @@ fn hash_regions(
             }
             ZoneKind::Stack => {
                 h.u64(region.loose_objects.len() as u64);
-                for &object_id in region.loose_objects.iter() {
+                for &object_id in &region.loose_objects {
                     let words = sigs.get(&object_id)?;
                     for word in words {
                         h.u64(*word);
@@ -1054,7 +1064,7 @@ fn hash_regions(
             | ZoneKind::Command
             | ZoneKind::Ante => {
                 let mut acc = MultisetAcc::default();
-                for &object_id in region.loose_objects.iter() {
+                for &object_id in &region.loose_objects {
                     let words = sigs.get(&object_id)?;
                     acc.add(*words);
                 }

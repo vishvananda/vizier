@@ -11,8 +11,8 @@ use vizier_core::{ObjectId, PlayerId};
 
 use super::super::{
     AffectedSetPolicy, CardSubstrate, CharacteristicEffectOperation, CharacteristicRules,
-    ComponentArrangement, ContinuousLayer, EffectKind, GameInstanceId, MagicState,
-    ObjectReference, ObjectRole, PowerToughnessLayer, TypedValue, ZoneKind,
+    ComponentArrangement, ContinuousLayer, EffectKind, GameInstanceId, MagicState, ObjectReference,
+    ObjectRole, PowerToughnessLayer, TypedValue, ZoneKind,
 };
 
 /// Lightweight shared slice of pure Layer-7 P/T anthems (16 bytes inline,
@@ -63,6 +63,10 @@ pub mod battlefield_trigger_bits {
 /// An unconditional Layer-7 power/toughness anthem on a static-free battlefield
 /// (such as Crusade, Bad Moon, or Glorious Anthem).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Color, controller and source restrictions combine independently"
+)]
 pub struct Layer7Anthem {
     pub source: ObjectId,
     pub source_controller: PlayerId,
@@ -151,8 +155,7 @@ fn collect_pure_layer7_pt_effect(
         let Some(captures) = effect.captured.get(start..end) else {
             return false;
         };
-        let Some(TypedValue::Object(ObjectReference::Live(target))) =
-            captures.get(target_capture)
+        let Some(TypedValue::Object(ObjectReference::Live(target))) = captures.get(target_capture)
         else {
             return false;
         };

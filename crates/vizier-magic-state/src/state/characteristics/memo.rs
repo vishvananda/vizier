@@ -657,6 +657,7 @@ impl Memos {
     }
 
     fn inherit(&mut self, next: u64, before: u64, change: Change) {
+        const MAX_FOLDED_DROPPED_OBJECTS: usize = 8;
         let dropped = match change {
             Change::Everything => return,
             Change::Cursor => Dropped {
@@ -680,7 +681,6 @@ impl Memos {
         // An empty layer whose combined dropped object list stays small can be
         // folded directly onto its parent while leaving `previous` intact for
         // any fork that still points at it.
-        const MAX_FOLDED_DROPPED_OBJECTS: usize = 8;
         let (epoch, depth, dropped) = if let Some(parent) = &previous.parent
             && previous.is_empty()
             && parent.dropped.objects.len() + dropped.objects.len() <= MAX_FOLDED_DROPPED_OBJECTS

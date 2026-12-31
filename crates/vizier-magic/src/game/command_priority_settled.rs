@@ -98,14 +98,7 @@ fn stage_settled_boundary_event(
         && *event_source != RulesSource::Rule(crate::game::puzzle::SETUP_RULE)
         && let MagicEventKind::ZoneChanged(batch) = &event.kind
     {
-        stage_settled_control_acquisition(
-            journal,
-            ctx.game,
-            batch,
-            cause,
-            parent,
-            combined_change,
-        )?
+        stage_settled_control_acquisition(journal, ctx.game, batch, cause, parent, combined_change)?
     } else {
         Vec::new()
     };
@@ -125,13 +118,12 @@ fn stage_settled_boundary_event(
             false,
         )?
     };
-    let cast_usage = if let (MagicEventKind::ZoneChanged(batch), Some(card)) =
-        (&event.kind, completed_cast)
-    {
-        crate::game::cast_origin::recorded_cast(journal.state(), ctx.queries, batch, card)?
-    } else {
-        None
-    };
+    let cast_usage =
+        if let (MagicEventKind::ZoneChanged(batch), Some(card)) = (&event.kind, completed_cast) {
+            crate::game::cast_origin::recorded_cast(journal.state(), ctx.queries, batch, card)?
+        } else {
+            None
+        };
     events.push(event);
     events.extend(damage_obs);
     events.extend(acquired_events);
@@ -187,8 +179,7 @@ impl MagicEngine {
         let Some(card) = object.representation.card_like() else {
             return false;
         };
-        if card.copy.is_some() || card.face.face_down.is_some() || card.face.cast_method.is_some()
-        {
+        if card.copy.is_some() || card.face.face_down.is_some() || card.face.cast_method.is_some() {
             return false;
         }
         let CardSubstrate::Components {
@@ -209,7 +200,9 @@ impl MagicEngine {
         let legend = self
             .pack
             .supertype_id(vizier_content_magic::Supertype::Legendary);
-        let world = self.pack.supertype_id(vizier_content_magic::Supertype::World);
+        let world = self
+            .pack
+            .supertype_id(vizier_content_magic::Supertype::World);
         if legend.is_some_and(|l| face.type_line.supertypes.contains(&l))
             || world.is_some_and(|w| face.type_line.supertypes.contains(&w))
             || self
@@ -271,18 +264,17 @@ impl MagicEngine {
                     && object.location == stack
                     && matches!(object.role, crate::state::ObjectRole::StackAbility(_))
             }
-            MagicEventKind::ObjectDesignationsChanged { before, after, .. } => {
-                after.iter().all(|d| {
-                    self.characteristic_rules.history_only(d.kind) || before.contains(d)
-                })
-            }
+            MagicEventKind::ObjectDesignationsChanged { before, after, .. } => after
+                .iter()
+                .all(|d| self.characteristic_rules.history_only(d.kind) || before.contains(d)),
             MagicEventKind::DamageDealt(damage) => {
                 *has_damage = true;
                 damage.results.is_empty()
                     && damage.prevention.is_empty()
-                    && damage.assignments.iter().all(|a| {
-                        !a.deathtouch && a.infect.is_none() && a.exceptions.is_empty()
-                    })
+                    && damage
+                        .assignments
+                        .iter()
+                        .all(|a| !a.deathtouch && a.infect.is_none() && a.exceptions.is_empty())
                     && self.rules_query().has_vanilla_combat_battlefield()
             }
             MagicEventKind::EffectCreated(effect) => {
@@ -432,7 +424,9 @@ impl MagicEngine {
                 };
                 for ability_id in &face.abilities {
                     let Some(ability) = catalog.ability(*ability_id) else {
-                        panic!("cached simple_zone_change_triggers_only disagreed: missing ability");
+                        panic!(
+                            "cached simple_zone_change_triggers_only disagreed: missing ability"
+                        );
                     };
                     let Some(trigger) = &ability.trigger else {
                         continue;
@@ -645,8 +639,7 @@ impl MagicEngine {
             }
             for kind in mutations {
                 let is_created = matches!(kind, MagicEventKind::ObjectCreated { .. });
-                let ev =
-                    boundary_event(journal.state(), sba_source.clone(), *cause, *parent, kind);
+                let ev = boundary_event(journal.state(), sba_source.clone(), *cause, *parent, kind);
                 journal
                     .stage_settled(&ev, combined_change)
                     .map_err(event_apply)?;
@@ -700,24 +693,23 @@ impl MagicEngine {
             plan.clone(),
             priority_holder,
         );
-        if self.state.canonical_hash() != expected.state.canonical_hash() {
-            panic!(
-                "settled boundary plan disagreed with full commit_replacement_plan:\n  next_event: {:?} vs {:?}\n  chain: {:?} vs {:?}\n  history_len: {} vs {}\n  settled_history: {:?}\n  expected_history: {:?}\n  before: {:?}\n  zone_batches: {}",
-                self.state.next_event,
-                expected.state.next_event,
-                self.state.event_chain_hash,
-                expected.state.event_chain_hash,
-                self.active_game().rules_history.facts.len(),
-                expected.active_game().rules_history.facts.len(),
-                self.active_game().rules_history.facts,
-                expected.active_game().rules_history.facts,
-                plan.before
-                    .iter()
-                    .map(std::mem::discriminant)
-                    .collect::<Vec<_>>(),
-                plan.zone_change_batches.len(),
-            );
-        }
+        assert!(
+            self.state.canonical_hash() == expected.state.canonical_hash(),
+            "settled boundary plan disagreed with full commit_replacement_plan:\n  next_event: {:?} vs {:?}\n  chain: {:?} vs {:?}\n  history_len: {} vs {}\n  settled_history: {:?}\n  expected_history: {:?}\n  before: {:?}\n  zone_batches: {}",
+            self.state.next_event,
+            expected.state.next_event,
+            self.state.event_chain_hash,
+            expected.state.event_chain_hash,
+            self.active_game().rules_history.facts.len(),
+            expected.active_game().rules_history.facts.len(),
+            self.active_game().rules_history.facts,
+            expected.active_game().rules_history.facts,
+            plan.before
+                .iter()
+                .map(std::mem::discriminant)
+                .collect::<Vec<_>>(),
+            plan.zone_change_batches.len(),
+        );
     }
 
     /// Directly commits a simple spell cast or spell resolution `BoundaryPlan`
@@ -795,20 +787,16 @@ impl MagicEngine {
             if requests.is_empty() {
                 continue;
             }
-            let completed_cast = requests
-                .iter()
-                .find(|r| r.completed_cast)
-                .map(|r| r.object);
-            let batch = match crate::state::record_zone_changes(
+            let completed_cast = requests.iter().find(|r| r.completed_cast).map(|r| r.object);
+            let Ok(batch) = crate::state::record_zone_changes(
                 journal.state(),
                 &ZoneChangeContext {
                     catalog: self.pack.catalog(),
                     characteristic_rules: &self.characteristic_rules,
                 },
                 requests,
-            ) {
-                Ok(b) => b,
-                Err(_) => return Some(faulted(crate::EngineFault::ZoneChange)),
+            ) else {
+                return Some(faulted(crate::EngineFault::ZoneChange));
             };
             if let Err(err) = stage_settled_boundary_event(
                 &ctx,
@@ -855,16 +843,15 @@ impl MagicEngine {
                     ObjectRole::ZoneCard,
                 ));
             }
-            let batch = match crate::state::record_zone_changes(
+            let Ok(batch) = crate::state::record_zone_changes(
                 journal.state(),
                 &ZoneChangeContext {
                     catalog: self.pack.catalog(),
                     characteristic_rules: &self.characteristic_rules,
                 },
                 &requests,
-            ) {
-                Ok(b) => b,
-                Err(_) => return Some(faulted(crate::EngineFault::ZoneChange)),
+            ) else {
+                return Some(faulted(crate::EngineFault::ZoneChange));
             };
             if let Err(err) = stage_settled_boundary_event(
                 &ctx,

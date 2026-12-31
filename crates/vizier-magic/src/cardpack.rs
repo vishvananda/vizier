@@ -379,9 +379,7 @@ impl CardPack {
     }
 
     #[inline]
-    pub(crate) fn spend_keywords(
-        &self,
-    ) -> [Option<vizier_content_magic::KeywordAbilityId>; 3] {
+    pub(crate) fn spend_keywords(&self) -> [Option<vizier_content_magic::KeywordAbilityId>; 3] {
         self.core_types.spend_keywords
     }
 
@@ -954,6 +952,9 @@ impl CardPack {
     ///
     /// # Errors
     /// Refuses permanent types and program invocations the engine cannot serve.
+    ///
+    /// # Panics
+    /// Panics if pack construction shares the pack before it is initialized.
     pub fn from_parts(content: LoadedMatchContent) -> Result<Self, CardPackError> {
         let (catalog, ruleset, reports, flags, release, closure) = content.into_parts();
         #[cfg(any(test, feature = "runtime-profiling"))]

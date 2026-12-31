@@ -387,7 +387,8 @@ fn temporary_absence_snapshot_and_reference_round_trip() {
     let malformed_object = malformed.objects_mut().get_mut(id).unwrap();
     let mut malformed_designations = malformed_object.designations.to_vec();
     malformed_designations[0].value = TypedValue::Integer(0_i64.into());
-    malformed_object.designations = crate::state::SharedDesignationSet::from_vec(malformed_designations);
+    malformed_object.designations =
+        crate::state::SharedDesignationSet::from_vec(malformed_designations);
     assert_wire_invalid(&malformed);
     let object = state.objects_mut().get_mut(id).unwrap();
     object.designations.clear();
@@ -888,7 +889,7 @@ fn knowledge_grants_preserve_scope_provenance_and_lifetime() {
                 slot: 0,
             },
             current_object: Some(object),
-            designations: Vec::new().into(),
+            designations: Vec::new(),
         })
         .expect("component");
     let Representation::CardLike(card) = &mut state

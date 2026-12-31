@@ -99,7 +99,8 @@ pub(super) fn replace_beside_record(
     before: &super::SharedDesignationSet,
     after: &super::SharedDesignationSet,
 ) -> Result<(), EventApplyError> {
-    let has_record = |set: &[DesignationState]| set.iter().any(|v| v.kind == EXILED_WITH_DESIGNATION);
+    let has_record =
+        |set: &[DesignationState]| set.iter().any(|v| v.kind == EXILED_WITH_DESIGNATION);
     if !has_record(current) && !has_record(before) && !has_record(after) {
         if current != before {
             return Err(EventApplyError::Precondition);

@@ -823,14 +823,18 @@ impl MagicEngine {
             !crate::state::verifying_memos() && self.rules_query().has_vanilla_combat_battlefield();
         if vanilla_combat {
             after.blockers.retain(|blocker| {
-                self.state.objects().get(blocker.blocker).is_some_and(|object| {
-                    matches!(
-                        &object.role,
-                        ObjectRole::Permanent(permanent)
-                            if !permanent.phased_out
-                                && permanent.base_controller == blocker.controller
-                    )
-                }) && self.is_plain_creature(blocker.blocker)
+                self.state
+                    .objects()
+                    .get(blocker.blocker)
+                    .is_some_and(|object| {
+                        matches!(
+                            &object.role,
+                            ObjectRole::Permanent(permanent)
+                                if !permanent.phased_out
+                                    && permanent.base_controller == blocker.controller
+                        )
+                    })
+                    && self.is_plain_creature(blocker.blocker)
             });
         } else {
             after.blockers.retain(|blocker| {
@@ -1087,24 +1091,23 @@ impl MagicEngine {
         let Some(before_combat) = self.active_flow().combat.clone() else {
             return faulted(EngineFault::CombatMissing);
         };
-        let (first_step_occurred, first_step_non_strikers) =
-            if !crate::state::verifying_memos()
-                && self.rules_query().has_vanilla_combat_battlefield()
-            {
-                (false, Vec::new())
-            } else {
-                let participants = combat_participants(&before_combat);
-                let mut non_strikers = participants
-                    .iter()
-                    .copied()
-                    .filter(|object| !self.has_first_or_double_strike(*object))
-                    .collect::<Vec<_>>();
-                let occurred = non_strikers.len() != participants.len();
-                if !occurred {
-                    non_strikers.clear();
-                }
-                (occurred, non_strikers)
-            };
+        let (first_step_occurred, first_step_non_strikers) = if !crate::state::verifying_memos()
+            && self.rules_query().has_vanilla_combat_battlefield()
+        {
+            (false, Vec::new())
+        } else {
+            let participants = combat_participants(&before_combat);
+            let mut non_strikers = participants
+                .iter()
+                .copied()
+                .filter(|object| !self.has_first_or_double_strike(*object))
+                .collect::<Vec<_>>();
+            let occurred = non_strikers.len() != participants.len();
+            if !occurred {
+                non_strikers.clear();
+            }
+            (occurred, non_strikers)
+        };
         let (step, kind) = if first_step_occurred {
             (
                 StepKind::FirstStrikeCombatDamage,

@@ -44,7 +44,10 @@ fn push_shared(
     game: crate::state::GameInstanceId,
     act: PairAct,
     (actor, object): (&ObjectReference, &ObjectReference),
-    (actor_face, object_face): (Arc<crate::state::HistoryMove>, Arc<crate::state::HistoryMove>),
+    (actor_face, object_face): (
+        Arc<crate::state::HistoryMove>,
+        Arc<crate::state::HistoryMove>,
+    ),
     facts: &mut GameObservations,
 ) {
     facts.push(
@@ -76,7 +79,14 @@ fn push(
     } else {
         Arc::new(filtered_history::characteristics(query, object)?)
     };
-    push_shared(query, game, act, (actor, object), (actor_face, object_face), facts);
+    push_shared(
+        query,
+        game,
+        act,
+        (actor, object),
+        (actor_face, object_face),
+        facts,
+    );
     Ok(())
 }
 

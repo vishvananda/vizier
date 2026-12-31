@@ -1,4 +1,3 @@
-
 use super::*;
 
 type Evidence = HistoryObservation<u32, u32, u32>;

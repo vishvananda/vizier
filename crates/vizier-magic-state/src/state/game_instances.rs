@@ -5,9 +5,8 @@ use std::sync::Arc;
 use vizier_core::{ArenaError, DenseArena, EventSeq, PlayerId};
 
 use super::{
-    EndReason, FlowId, GameInstanceId, GameInstanceState, GameInstanceStatus,
-    PlayerOutcome, RegionContainerId, RegionId, RegionKey, RegionScope, SuspendedParent, TeamId,
-    TurnId, ZoneKind,
+    EndReason, FlowId, GameInstanceId, GameInstanceState, GameInstanceStatus, PlayerOutcome,
+    RegionContainerId, RegionId, RegionKey, RegionScope, SuspendedParent, TeamId, TurnId, ZoneKind,
 };
 
 /// A retired game has historical identity, but no gameplay state or execution.
@@ -86,8 +85,12 @@ impl GameInstanceHistory {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "The common single live game fits inline without allocating on every search fork"
+)]
 pub enum GameInstanceRecord {
-    Live(Arc<GameRuntime>),
+    Live(GameRuntime),
     Retired(Box<GameInstanceHistory>),
 }
 
@@ -95,10 +98,41 @@ pub enum GameInstanceRecord {
 #[doc(hidden)]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GameRuntime {
-    #[doc(hidden)]
-    pub state: GameInstanceState,
+    // A fork can move to another thread. Share the data, keeping the
+    // mutable index cells local to each fork and their warm entries intact.
+    data: Arc<GameData>,
     #[doc(hidden)]
     pub indexes: super::game_indexes::GameIndexes,
+}
+
+// Forks may move to workers even though an index cell stays on its owner.
+const _: fn() = || {
+    fn require_send<T: Send>() {}
+    require_send::<super::MagicState>();
+};
+
+impl std::ops::Deref for GameRuntime {
+    type Target = GameData;
+
+    #[inline]
+    fn deref(&self) -> &Self::Target {
+        &self.data
+    }
+}
+
+impl std::ops::DerefMut for GameRuntime {
+    #[inline]
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        Arc::make_mut(&mut self.data)
+    }
+}
+
+/// State shared by game forks until the first write.
+#[doc(hidden)]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GameData {
+    #[doc(hidden)]
+    pub state: GameInstanceState,
     #[doc(hidden)]
     pub records: super::GameRecordStore,
     #[doc(hidden)]
@@ -114,7 +148,7 @@ pub struct GameRuntime {
 impl GameRuntime {
     #[must_use]
     #[inline]
-    pub const fn state(&self) -> &GameInstanceState {
+    pub fn state(&self) -> &GameInstanceState {
         &self.state
     }
 }
@@ -124,14 +158,16 @@ impl GameInstanceRecord {
     #[must_use]
     #[inline]
     pub fn live(state: GameInstanceState) -> Self {
-        Self::Live(Arc::new(GameRuntime {
-            records: super::GameRecordStore::default(),
+        Self::Live(GameRuntime {
             indexes: super::game_indexes::GameIndexes::default(),
-            objects: super::game_entity_store::GameEntityStore::new(state.id),
-            effects: super::game_entity_store::GameEntityStore::new(state.id),
-            relations: super::game_entity_store::GameEntityStore::new(state.id),
-            state,
-        }))
+            data: Arc::new(GameData {
+                records: super::GameRecordStore::default(),
+                objects: super::game_entity_store::GameEntityStore::new(state.id),
+                effects: super::game_entity_store::GameEntityStore::new(state.id),
+                relations: super::game_entity_store::GameEntityStore::new(state.id),
+                state,
+            }),
+        })
     }
 
     #[must_use]
@@ -288,7 +324,7 @@ pub(super) struct PreparedGameRetirement {
 }
 
 pub(super) struct RetiredGameRuntime {
-    runtime: Arc<GameRuntime>,
+    runtime: GameRuntime,
     live_records: Vec<super::RecordId>,
     owned_records: bool,
 }
@@ -333,7 +369,7 @@ impl GameInstances {
     #[inline]
     pub fn get_mut(&mut self, id: GameInstanceId) -> Option<&mut GameInstanceState> {
         match self.records.get_mut(id)? {
-            GameInstanceRecord::Live(game) => Some(&mut Arc::make_mut(game).state),
+            GameInstanceRecord::Live(game) => Some(&mut game.state),
             GameInstanceRecord::Retired(_) => None,
         }
     }
@@ -367,7 +403,7 @@ impl GameInstances {
             super::scan_profile::Rows::Instance,
         );
         rows.filter_map(|(id, record)| match record {
-            GameInstanceRecord::Live(game) => Some((id, &mut Arc::make_mut(game).state)),
+            GameInstanceRecord::Live(game) => Some((id, &mut game.state)),
             GameInstanceRecord::Retired(_) => None,
         })
     }
@@ -444,12 +480,13 @@ impl GameInstances {
             .records
             .get_mut(prepared.history.id)
             .expect("prepared retirement retains game identity");
-        let GameInstanceRecord::Live(mut runtime) =
-            std::mem::replace(record, GameInstanceRecord::Retired(Box::new(prepared.history)))
-        else {
+        let GameInstanceRecord::Live(mut runtime) = std::mem::replace(
+            record,
+            GameInstanceRecord::Retired(Box::new(prepared.history)),
+        ) else {
             unreachable!("retirement preparation requires a live runtime")
         };
-        let (mut records, owned_records) = if let Some(unique) = Arc::get_mut(&mut runtime) {
+        let (mut records, owned_records) = if let Some(unique) = Arc::get_mut(&mut runtime.data) {
             (std::mem::take(&mut unique.records), true)
         } else {
             (runtime.records.clone(), false)
@@ -483,7 +520,7 @@ impl GameInstances {
             let GameInstanceRecord::Live(runtime) = record else {
                 unreachable!("restored runtime")
             };
-            let runtime = Arc::get_mut(runtime)
+            let runtime = Arc::get_mut(&mut runtime.data)
                 .expect("retired unique runtime remains unique until rollback");
             runtime.records = history.record_payloads;
             for record in &mut runtime.records.entries {
@@ -507,7 +544,7 @@ impl GameInstances {
             .values()
             .iter()
             .filter_map(|record| match record {
-                GameInstanceRecord::Live(runtime) => Some(runtime.as_ref()),
+                GameInstanceRecord::Live(runtime) => Some(runtime),
                 GameInstanceRecord::Retired(_) => None,
             })
     }
@@ -518,7 +555,7 @@ impl GameInstances {
         let mut copy = self.clone();
         for (_, record) in copy.records.iter_mut() {
             if let GameInstanceRecord::Live(runtime) = record {
-                Arc::make_mut(runtime).indexes = super::game_indexes::GameIndexes::default();
+                runtime.indexes = super::game_indexes::GameIndexes::default();
             }
         }
         copy
@@ -526,7 +563,7 @@ impl GameInstances {
 
     pub(super) fn runtime_mut(&mut self, id: GameInstanceId) -> Option<&mut GameRuntime> {
         match self.records.get_mut(id)? {
-            GameInstanceRecord::Live(game) => Some(Arc::make_mut(game)),
+            GameInstanceRecord::Live(game) => Some(game),
             GameInstanceRecord::Retired(_) => None,
         }
     }
@@ -536,7 +573,7 @@ impl GameInstances {
         self.records
             .iter_mut()
             .filter_map(|(_, record)| match record {
-                GameInstanceRecord::Live(runtime) => Some(Arc::make_mut(runtime)),
+                GameInstanceRecord::Live(runtime) => Some(runtime),
                 GameInstanceRecord::Retired(_) => None,
             })
     }

@@ -343,6 +343,9 @@ impl MagicEngine {
     /// The activated ability `ordinal` of `source`: one announced with
     /// [`super::MagicCommand::ActivateAbility`], or else a mana ability that
     /// needs no announcement, whose own cost a payment may be paying.
+    ///
+    /// # Panics
+    /// Memo verification asserts that the indexed and general ability lookups agree.
     pub fn effective_activated_ability_definition(
         &self,
         source: vizier_core::ObjectId,

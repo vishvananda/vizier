@@ -431,7 +431,9 @@ fn try_fast_static_free_characteristics(
         ObjectRole::Permanent(perm) => (Some(perm.base_controller), true),
         ObjectRole::Spell(spell) => (Some(spell.controller), false),
         ObjectRole::ZoneCard => (None, false),
-        _ => return None,
+        ObjectRole::StackAbility(_)
+        | ObjectRole::InherentAbility(_)
+        | ObjectRole::Emblem { .. } => return None,
     };
     let (power, toughness) = match (&face.power, &face.toughness) {
         (None, None) => (0, 0),
@@ -446,7 +448,7 @@ fn try_fast_static_free_characteristics(
                 let mut power = *p;
                 let mut toughness = *t;
                 let ctrl = controller?;
-                let applied = query.magic_state().with_layer7_anthems(
+                query.magic_state().with_layer7_anthems(
                     game,
                     query.pack.catalog(),
                     query.characteristic_rules,
@@ -460,7 +462,6 @@ fn try_fast_static_free_characteristics(
                         Some(())
                     },
                 )??;
-                let () = applied;
                 for eff in &pt_effects {
                     if eff.target == id {
                         power = power.checked_add(eff.dp)?;

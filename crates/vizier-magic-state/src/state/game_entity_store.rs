@@ -1,7 +1,6 @@
 //! Game-owned payloads backed by the existing match-level ID allocator.
 
-use std::cell::OnceCell;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use vizier_core::{ArenaError, EntityId};
 
@@ -23,7 +22,7 @@ pub struct GameEntityStore<K: Ord, T> {
     entries: Payloads<(EntityId<K>, T)>,
     /// Lazy canonical ID order built only when ordered iteration is requested
     /// and shared across forks until this store mutates.
-    order: OnceCell<Arc<Vec<usize>>>,
+    order: OnceLock<Arc<Vec<usize>>>,
     /// True while every stored entry was appended in strictly ascending ID order.
     ascending: bool,
     /// Local cache version, excluded from equality and serialization.
@@ -49,7 +48,7 @@ impl<K: Ord, T> GameEntityStore<K, T> {
         Self {
             game,
             entries: Payloads::new(),
-            order: OnceCell::new(),
+            order: OnceLock::new(),
             ascending: true,
             mutation: 0,
             recent_changes: None,

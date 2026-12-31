@@ -1549,7 +1549,9 @@ fn permanent_classes_inner(
             if engine.characteristic_rules.history_only(designation.kind) {
                 hash.u32(designation.kind.0);
                 hash.u32(u32::from(designation.slot));
-                hash.bytes(format!("{:?}|{:?}", designation.duration, designation.value).as_bytes());
+                hash.bytes(
+                    format!("{:?}|{:?}", designation.duration, designation.value).as_bytes(),
+                );
             } else {
                 hash.bytes(format!("{designation:?}").as_bytes());
             }

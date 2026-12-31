@@ -941,7 +941,7 @@ fn apply_event_kind(
             if value.combat != *before {
                 return Err(EventApplyError::Precondition);
             }
-            value.combat = after.clone();
+            value.combat.clone_from(after);
             Ok(())
         }),
         MagicEventKind::StackResolvingChanged {

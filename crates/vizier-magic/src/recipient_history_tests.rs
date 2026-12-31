@@ -328,9 +328,7 @@ fn checkpoint_plus_tail_and_copy_on_write_children_keep_the_parent() {
             ..baseline(HistoryStart::Game)
         })],
     );
-    assert!(game_parent.shares_storage(
-        &unrelated.flows[&HistoryFlowHandle(1)].summary.facts
-    ));
+    assert!(game_parent.shares_storage(&unrelated.flows[&HistoryFlowHandle(1)].summary.facts));
 }
 
 #[test]

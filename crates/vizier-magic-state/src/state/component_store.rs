@@ -158,9 +158,14 @@ impl ComponentStore {
     }
 
     pub fn iter(&self) -> impl Iterator<Item = (CardComponentId, &CardComponentState)> {
-        self.values()
-            .enumerate()
-            .map(|(idx, val)| (CardComponentId::from_index(idx as u32), val))
+        self.values().enumerate().map(|(idx, val)| {
+            (
+                CardComponentId::from_index(
+                    u32::try_from(idx).expect("insertion checks the index fits in u32"),
+                ),
+                val,
+            )
+        })
     }
 
     pub fn iter_mut(&mut self) -> impl Iterator<Item = (CardComponentId, &mut CardComponentState)> {
@@ -169,7 +174,14 @@ impl ComponentStore {
             .iter_mut()
             .flat_map(|chunk| Arc::make_mut(chunk).iter_mut())
             .enumerate()
-            .map(|(idx, val)| (CardComponentId::from_index(idx as u32), val))
+            .map(|(idx, val)| {
+                (
+                    CardComponentId::from_index(
+                        u32::try_from(idx).expect("insertion checks the index fits in u32"),
+                    ),
+                    val,
+                )
+            })
     }
 
     pub fn record(&self) -> DenseArena<CardComponentKey, CardComponentState> {

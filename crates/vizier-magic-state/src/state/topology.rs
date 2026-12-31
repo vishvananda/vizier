@@ -933,9 +933,9 @@ impl CombatState {
                 }
                 attacker.blockers_seen.iter().all(|seen| {
                     matches!(seen, ObjectReference::Live(blocker_id)
-                        if self.blockers.iter().any(|blocker| {
-                            blocker.blocker == *blocker_id && blocker.attackers.contains(&id)
-                        }))
+                    if self.blockers.iter().any(|blocker| {
+                        blocker.blocker == *blocker_id && blocker.attackers.contains(&id)
+                    }))
                 })
             });
         }

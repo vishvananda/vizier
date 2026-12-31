@@ -240,6 +240,14 @@ enum DirectCreatureSba {
     LethalDamage,
 }
 
+type CreatureSbaTypes = (
+    Option<vizier_content_magic::CardTypeId>,
+    Option<vizier_content_magic::CardTypeId>,
+    Option<vizier_content_magic::SupertypeId>,
+    Option<vizier_content_magic::SubtypeId>,
+    Option<vizier_content_magic::SubtypeId>,
+);
+
 #[expect(
     clippy::too_many_arguments,
     reason = "shares precomputed type IDs and Layer-7 summaries across SBA scan"
@@ -250,13 +258,7 @@ fn try_direct_plain_creature_sba(
     object: vizier_core::ObjectId,
     pack: &CardPack,
     rules: &CharacteristicRules,
-    types: (
-        Option<vizier_content_magic::CardTypeId>,
-        Option<vizier_content_magic::CardTypeId>,
-        Option<vizier_content_magic::SupertypeId>,
-        Option<vizier_content_magic::SubtypeId>,
-        Option<vizier_content_magic::SubtypeId>,
-    ),
+    types: CreatureSbaTypes,
     anthems: &[crate::state::Layer7Anthem],
     pt_effects: &[crate::state::Layer7PtEffect],
 ) -> Option<DirectCreatureSba> {
@@ -288,7 +290,12 @@ fn try_direct_plain_creature_sba(
         return None;
     };
     for anthem in anthems {
-        if anthem.matches(object, permanent.base_controller, &face.type_line, face.colors) {
+        if anthem.matches(
+            object,
+            permanent.base_controller,
+            &face.type_line,
+            face.colors,
+        ) {
             toughness = toughness.checked_add(anthem.dt)?;
         }
     }
@@ -401,7 +408,12 @@ pub(super) fn mutations_with_choices(
     {
         let game = state.active_game_id();
         state
-            .with_layer7_anthems(game, pack.catalog(), rules, |a| a.to_vec())
+            .with_layer7_anthems(
+                game,
+                pack.catalog(),
+                rules,
+                <[vizier_magic_state::state::Layer7Anthem]>::to_vec,
+            )
             .zip(crate::state::summarize_pure_layer7_pt_effects(
                 state, game, rules,
             ))
@@ -434,7 +446,13 @@ pub(super) fn mutations_with_choices(
                 *object,
                 pack,
                 rules,
-                (creature_type, planeswalker_type, world, aura_type, saga_type),
+                (
+                    creature_type,
+                    planeswalker_type,
+                    world,
+                    aura_type,
+                    saga_type,
+                ),
                 anthems,
                 pt_effects,
             )

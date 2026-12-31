@@ -12,7 +12,7 @@ impl<T: Clone> Clone for PayloadChunk<T> {
     #[inline]
     fn clone(&self) -> Self {
         let mut out = SmallVec::new();
-        for item in self.0.iter() {
+        for item in &self.0 {
             out.push(item.clone());
         }
         Self(out)
@@ -64,9 +64,7 @@ impl<T> Payloads<T> {
 
     #[inline]
     pub(super) fn iter(&self) -> impl Iterator<Item = &T> {
-        self.chunks_slice()
-            .iter()
-            .flat_map(|chunk| chunk.0.iter())
+        self.chunks_slice().iter().flat_map(|chunk| chunk.0.iter())
     }
 }
 

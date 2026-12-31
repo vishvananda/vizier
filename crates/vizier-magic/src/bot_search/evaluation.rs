@@ -75,10 +75,7 @@ impl MaterialEvaluator {
         let Some(features) = MaterialFeatures::of_engine(position.engine(), perspective) else {
             return self.evaluate(&position.observe_for_evaluation(perspective), perspective);
         };
-        let difference = features
-            .value(&self.weights)
-            .clamp(i64::from(i32::MIN), i64::from(i32::MAX));
-        SearchScore::heuristic(i32::try_from(difference).expect("clamped heuristic"))
+        self.feature_score(&features)
     }
 
     fn score(
@@ -96,6 +93,10 @@ impl MaterialEvaluator {
                 SearchScore::LOSS
             };
         }
+        self.feature_score(features)
+    }
+
+    fn feature_score(&self, features: &MaterialFeatures) -> SearchScore {
         let difference = features
             .value(&self.weights)
             .clamp(i64::from(i32::MIN), i64::from(i32::MAX));

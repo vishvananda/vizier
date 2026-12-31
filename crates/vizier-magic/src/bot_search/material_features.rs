@@ -110,10 +110,8 @@ impl MaterialFeatures {
     #[must_use]
     pub(crate) fn of_engine(engine: &crate::MagicEngine, perspective: PlayerId) -> Option<Self> {
         let _span = crate::state::profile::span("material_features_direct");
-        let mut acc: (
-            smallvec::SmallVec<[(PlayerId, Self, i64); 4]>,
-            Option<usize>,
-        ) = (smallvec::SmallVec::new(), None);
+        let rows = smallvec::SmallVec::<[(PlayerId, Self, i64); 4]>::new();
+        let mut acc = (rows, None::<usize>);
         let ok = crate::game::visit_material_board(
             engine,
             perspective,

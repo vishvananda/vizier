@@ -19,9 +19,9 @@ pub(in crate::game) fn collect_state_triggers(
     // definition still comes from the admitted catalog. Checked walks it all.
     if !checked
         && (!query.pack.has_state_triggers()
-            || query
-                .battlefield_trigger_mask()
-                .is_some_and(|mask| (mask & crate::state::battlefield_trigger_bits::STATE_TRIGGER) == 0))
+            || query.battlefield_trigger_mask().is_some_and(|mask| {
+                (mask & crate::state::battlefield_trigger_bits::STATE_TRIGGER) == 0
+            }))
     {
         return Ok(());
     }

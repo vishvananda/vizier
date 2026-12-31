@@ -45,10 +45,10 @@ pub(super) fn selected_cost(
     object: ObjectId,
     player: PlayerId,
 ) -> Option<AdditionalCostDefinition> {
+    use crate::state::CastMethod;
     if !engine.object_in_player_region(object, crate::state::ZoneKind::Graveyard, player) {
         return None;
     }
-    use crate::state::CastMethod;
     match super::cast_method::select(engine, object, player, None) {
         CastMethod::Alternative(rule) if rule == GRAVEYARD_DISCARD_CAST => Some(discard_cost()),
         CastMethod::Alternative(rule) if rule == super::jump_start::JUMP_START_CAST => {

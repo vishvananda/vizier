@@ -137,6 +137,10 @@ pub struct SearchActions<A> {
     pub enumeration_complete: bool,
 }
 
+/// Number of actions offered up to the requested limit, including the
+/// retained prefix, and the additional actions in producer order.
+pub type SearchActionTail<A> = (usize, SearchActions<A>);
+
 pub enum SearchTransition<P> {
     Complete {
         position: P,
@@ -247,7 +251,7 @@ pub trait SearchPosition: Sized {
 
     /// Prefix-preserving tail of [`Self::legal_actions`] when the caller
     /// already retains the first `already` actions from an earlier call on
-    /// this position and only needs `(total_count, actions[already..])`.
+    /// this position and only needs the new part of the bounded list.
     /// Returns `Ok(None)` when the position cannot guarantee strict prefix
     /// stability or does not implement fast tail slicing.
     ///
@@ -257,7 +261,7 @@ pub trait SearchPosition: Sized {
         &self,
         _already: usize,
         _limit: usize,
-    ) -> Result<Option<(usize, SearchActions<Self::Action>)>, Self::Error> {
+    ) -> Result<Option<SearchActionTail<Self::Action>>, Self::Error> {
         Ok(None)
     }
 

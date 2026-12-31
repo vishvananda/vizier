@@ -116,7 +116,9 @@ pub(super) fn collect(
         && state.instances.len() == 1
         && state
             .battlefield_trigger_mask(state.active_game_id(), pack.catalog(), rules)
-            .is_some_and(|mask| (mask & crate::state::battlefield_trigger_bits::WARD_OR_TARGET) == 0)
+            .is_some_and(|mask| {
+                (mask & crate::state::battlefield_trigger_bits::WARD_OR_TARGET) == 0
+            })
     {
         return Ok(());
     }
@@ -132,9 +134,9 @@ pub(super) fn collect(
             .map_err(|_| EngineFault::ZoneTriggerRegion)?;
         // Both observers read triggered abilities of permanents in this game.
         if !crate::state::verifying_memos()
-            && query
-                .battlefield_trigger_mask()
-                .is_some_and(|mask| (mask & crate::state::battlefield_trigger_bits::WARD_OR_TARGET) == 0)
+            && query.battlefield_trigger_mask().is_some_and(|mask| {
+                (mask & crate::state::battlefield_trigger_bits::WARD_OR_TARGET) == 0
+            })
         {
             continue;
         }

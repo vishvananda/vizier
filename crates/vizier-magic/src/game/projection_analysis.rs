@@ -15,6 +15,10 @@ impl MagicEngine {
     ///
     /// # Errors
     /// Returns `InvalidAnalysisViewer` for a viewer outside the selected game.
+    ///
+    /// # Panics
+    /// Panics if the seat ring refers to a missing player or if memo verification
+    /// finds a discrepancy with the reference projection.
     pub fn observe_for_analysis(
         &self,
         viewer: PlayerId,
@@ -41,7 +45,7 @@ impl MagicEngine {
         let zones = self.analysis_zones(viewer, &mut next_handle);
         let ring = &self.active_game().player_ring;
         let mut players = Vec::with_capacity(ring.len());
-        for &id in ring.iter() {
+        for &id in ring {
             let state = self.player(id).expect("player ring invariant");
             players.push(AnalysisPlayer {
                 id,

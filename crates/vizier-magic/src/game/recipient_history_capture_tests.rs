@@ -300,7 +300,7 @@ fn acquisition_marker_requires_primitive_control_change() {
             *controller = PlayerId(1);
         }
         _ => panic!("acquisition marker must change rules history"),
-    };
+    }
     let mut forged_bindings = bindings.clone();
     let mut forged_projection = projection.clone();
     assert_eq!(

@@ -62,7 +62,11 @@ pub(super) fn observe_damage(
     if !crate::state::verifying_memos()
         && state.instances.len() == 1
         && state
-            .battlefield_trigger_mask(state.active_game_id(), context.pack.catalog(), context.rules)
+            .battlefield_trigger_mask(
+                state.active_game_id(),
+                context.pack.catalog(),
+                context.rules,
+            )
             .is_some_and(|mask| {
                 mask & (crate::state::battlefield_trigger_bits::DAMAGE
                     | crate::state::battlefield_trigger_bits::LIFE_CHANGE
@@ -420,6 +424,7 @@ fn isolated_update(
     context: &BoundaryContext<'_>,
     event: &CommittedEvent,
 ) -> bool {
+    use crate::state::battlefield_trigger_bits as tb;
     if transaction.validates_indexes() {
         return false;
     }
@@ -430,12 +435,13 @@ fn isolated_update(
     if state.instances.len() != 1 || state.expires_rules_input() {
         return false;
     }
-    let Some(mask) =
-        state.battlefield_trigger_mask(state.active_game_id(), context.pack.catalog(), context.rules)
-    else {
+    let Some(mask) = state.battlefield_trigger_mask(
+        state.active_game_id(),
+        context.pack.catalog(),
+        context.rules,
+    ) else {
         return false;
     };
-    use crate::state::battlefield_trigger_bits as tb;
     match &event.kind {
         MagicEventKind::TurnUsageChanged { .. }
         | MagicEventKind::RulesHistoryChanged { .. }
@@ -465,22 +471,23 @@ fn pre_stage_damage_observations(
     context: &BoundaryContext<'_>,
     event: &CommittedEvent,
     checked: bool,
-) -> Result<(Vec<MagicEventKind>, Option<crate::game::prowl_history::DamageTypes>), EngineFault> {
+) -> Result<
+    (
+        Vec<MagicEventKind>,
+        Option<crate::game::prowl_history::DamageTypes>,
+    ),
+    EngineFault,
+> {
     let MagicEventKind::DamageDealt(damage) = &event.kind else {
         return Ok((Vec::new(), None));
     };
-    let freerunning =
-        if context.pack.has_assassin_subtype() || state.has_objects_with_designations() {
-            crate::game::freerunning::after_damage(
-                state,
-                context.pack,
-                context.rules,
-                damage,
-                checked,
-            )?
-        } else {
-            Vec::new()
-        };
+    let freerunning = if context.pack.has_assassin_subtype()
+        || state.has_objects_with_designations()
+    {
+        crate::game::freerunning::after_damage(state, context.pack, context.rules, damage, checked)?
+    } else {
+        Vec::new()
+    };
     let prowl = if context.pack.has_prowl() {
         crate::game::prowl_history::snapshot(state, context.pack, context.rules, damage, checked)?
     } else {
@@ -670,7 +677,11 @@ pub(super) fn stage_with_controller_change_watch(
             transaction,
             context,
             event,
-            (observe_permanents, observe_ascend_resolving, check_exile_look),
+            (
+                observe_permanents,
+                observe_ascend_resolving,
+                check_exile_look,
+            ),
             observations,
             prowl,
             &mut staged,

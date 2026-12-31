@@ -124,6 +124,10 @@ enum SeenKind {
     },
 }
 
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Independent combat features may all be present on one creature"
+)]
 struct Creature {
     power: i64,
     toughness: i64,
@@ -324,8 +328,8 @@ fn try_for_each_static_free_permanent(
             let mut total_creatures = 0_u32;
             let mut creatures_by_player: smallvec::SmallVec<[(PlayerId, u32); 4]> =
                 smallvec::SmallVec::new();
-            let mut creatures: smallvec::SmallVec<[(ObjectId, PlayerId, i32, i32, bool); 32]> =
-                smallvec::SmallVec::new();
+            let mut creatures =
+                smallvec::SmallVec::<[(ObjectId, PlayerId, i32, i32, bool); 32]>::new();
             let mut emitted = 0_usize;
             for &object in battlefield {
                 let state = query.object(object)?;
@@ -365,7 +369,13 @@ fn try_for_each_static_free_permanent(
                         } else {
                             creatures_by_player.push((controller, 1));
                         }
-                        creatures.push((object, controller, power_i32, toughness_i32, permanent.tapped));
+                        creatures.push((
+                            object,
+                            controller,
+                            power_i32,
+                            toughness_i32,
+                            permanent.tapped,
+                        ));
                     }
                     (Some(_), _) | (_, Some(_)) => return None,
                     (None, None) => {
@@ -671,7 +681,7 @@ pub(crate) fn visit_material_board<S>(
     mut on_stack_spell: impl FnMut(&mut S, PlayerId, bool),
 ) -> bool {
     let query = engine.rules_query();
-    for &player_id in query.active_game().player_ring.iter() {
+    for &player_id in &query.active_game().player_ring {
         let Some(player_state) = query.player(player_id) else {
             continue;
         };

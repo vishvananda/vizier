@@ -490,19 +490,22 @@ impl RulesQuery<'_> {
         }
         let check_plain_perm =
             |object: vizier_core::ObjectId| -> Option<&vizier_content_magic::TypeLine> {
-            let state = self.object(object)?;
-            let crate::state::ObjectRole::Permanent(perm) = &state.role else {
-                return None;
+                let state = self.object(object)?;
+                let crate::state::ObjectRole::Permanent(perm) = &state.role else {
+                    return None;
+                };
+                if perm.phased_out {
+                    return None;
+                }
+                let card = state.representation.card_like()?;
+                if card.copy.is_some() || card.face.face_down.is_some() {
+                    return None;
+                }
+                self.pack
+                    .catalog()
+                    .face(card.face.face)
+                    .map(|f| &f.type_line)
             };
-            if perm.phased_out {
-                return None;
-            }
-            let card = state.representation.card_like()?;
-            if card.copy.is_some() || card.face.face_down.is_some() {
-                return None;
-            }
-            self.pack.catalog().face(card.face.face).map(|f| &f.type_line)
-        };
         let battlefield = self.objects_in(self.location(ZoneKind::Battlefield, None));
         let mut out = Vec::new();
         match predicate {
@@ -573,7 +576,8 @@ impl RulesQuery<'_> {
                 Some(out)
             }
             TargetPredicate::ObjectMatching {
-                domain: domain @ (TargetObjectDomain::Permanent | TargetObjectDomain::PermanentOrPlayer),
+                domain:
+                    domain @ (TargetObjectDomain::Permanent | TargetObjectDomain::PermanentOrPlayer),
                 predicate: ObjectPredicate::CardTypes(mask),
                 inputs,
             } if inputs.is_empty() => {
@@ -655,28 +659,30 @@ impl RulesQuery<'_> {
         let battlefield = self.location(ZoneKind::Battlefield, None);
         let perm_type_line =
             |object: vizier_core::ObjectId| -> Option<Option<&vizier_content_magic::TypeLine>> {
-            let Some(state) = self.object(object) else {
-                return Some(None);
+                let Some(state) = self.object(object) else {
+                    return Some(None);
+                };
+                if state.location != battlefield {
+                    return Some(None);
+                }
+                let crate::state::ObjectRole::Permanent(perm) = &state.role else {
+                    return Some(None);
+                };
+                if perm.phased_out {
+                    return Some(None);
+                }
+                let card = state.representation.card_like()?;
+                if card.copy.is_some() || card.face.face_down.is_some() {
+                    return None;
+                }
+                Some(
+                    self.pack
+                        .catalog()
+                        .face(card.face.face)
+                        .map(|f| &f.type_line),
+                )
             };
-            if state.location != battlefield {
-                return Some(None);
-            }
-            let crate::state::ObjectRole::Permanent(perm) = &state.role else {
-                return Some(None);
-            };
-            if perm.phased_out {
-                return Some(None);
-            }
-            let card = state.representation.card_like()?;
-            if card.copy.is_some() || card.face.face_down.is_some() {
-                return None;
-            }
-            Some(self.pack.catalog().face(card.face.face).map(|f| &f.type_line))
-        };
         let legal = match (predicate, target) {
-            (TargetPredicate::Any, crate::state::TargetRef::Player(p)) => {
-                self.player_is_playing(*p)
-            }
             (TargetPredicate::Any, crate::state::TargetRef::Object(o)) => {
                 let Some(tl) = perm_type_line(*o)? else {
                     return Some(Err(()));
@@ -693,19 +699,24 @@ impl RulesQuery<'_> {
                 };
                 types.iter().any(|ct| tl.card_types.contains(ct))
             }
-            (TargetPredicate::PermanentTypes(_), crate::state::TargetRef::Player(_)) => false,
             (TargetPredicate::Permanent, crate::state::TargetRef::Object(o)) => {
                 perm_type_line(*o)?.is_some()
             }
-            (TargetPredicate::Permanent, crate::state::TargetRef::Player(_)) => false,
-            (TargetPredicate::Player, crate::state::TargetRef::Player(p)) => {
-                self.player_is_playing(*p)
-            }
-            (TargetPredicate::Player, crate::state::TargetRef::Object(_)) => false,
+            (
+                TargetPredicate::Any | TargetPredicate::Player,
+                crate::state::TargetRef::Player(p),
+            ) => self.player_is_playing(*p),
             (TargetPredicate::OpponentPlayer, crate::state::TargetRef::Player(p)) => {
                 self.player_is_playing(*p) && self.players_are_opponents(source_controller, *p)
             }
-            (TargetPredicate::OpponentPlayer, crate::state::TargetRef::Object(_)) => false,
+            (
+                TargetPredicate::Permanent | TargetPredicate::PermanentTypes(_),
+                crate::state::TargetRef::Player(_),
+            )
+            | (
+                TargetPredicate::Player | TargetPredicate::OpponentPlayer,
+                crate::state::TargetRef::Object(_),
+            ) => false,
             (
                 TargetPredicate::ObjectMatching {
                     domain: TargetObjectDomain::Permanent,
@@ -777,9 +788,12 @@ impl RulesQuery<'_> {
         context: super::query::TargetingContext,
         excluded_targets: &[crate::state::TargetRef],
     ) -> Vec<Target> {
-        if let Some(fast) =
-            self.try_fast_static_free_targets(predicate, source_controller, source, excluded_targets)
-        {
+        if let Some(fast) = self.try_fast_static_free_targets(
+            predicate,
+            source_controller,
+            source,
+            excluded_targets,
+        ) {
             if !crate::state::verifying_memos() {
                 return fast;
             }

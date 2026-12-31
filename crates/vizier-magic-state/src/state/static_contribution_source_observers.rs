@@ -454,8 +454,13 @@ impl MagicState {
         {
             return flags.stable;
         }
-        self.with_static_source_index(game, catalog, rules, |index| index.is_stable())
-            .unwrap_or(false)
+        self.with_static_source_index(
+            game,
+            catalog,
+            rules,
+            super::StaticContributionSourceIndex::is_stable,
+        )
+        .unwrap_or(false)
     }
 
     /// Proves that no permanent or zone source can trigger, restrict, replace,
@@ -489,8 +494,13 @@ impl MagicState {
         {
             return false;
         }
-        self.with_static_source_index(game, catalog, rules, |index| index.is_observer_free())
-            .unwrap_or(false)
+        self.with_static_source_index(
+            game,
+            catalog,
+            rules,
+            super::StaticContributionSourceIndex::is_observer_free,
+        )
+        .unwrap_or(false)
     }
 
     /// Proves that no permanent or zone source can restrict, replace,
@@ -528,8 +538,13 @@ impl MagicState {
         {
             return false;
         }
-        self.with_static_source_index(game, catalog, rules, |index| index.is_static_free())
-            .unwrap_or(false)
+        self.with_static_source_index(
+            game,
+            catalog,
+            rules,
+            super::StaticContributionSourceIndex::is_static_free,
+        )
+        .unwrap_or(false)
     }
 
     /// Proves that `has_static_free_battlefield()` holds and no battlefield
@@ -566,8 +581,13 @@ impl MagicState {
         {
             return false;
         }
-        self.with_static_source_index(game, catalog, rules, |index| index.is_vanilla_combat())
-            .unwrap_or(false)
+        self.with_static_source_index(
+            game,
+            catalog,
+            rules,
+            super::StaticContributionSourceIndex::is_vanilla_combat,
+        )
+        .unwrap_or(false)
     }
 
     /// Proves that `has_static_free_battlefield()` holds and no battlefield
@@ -884,8 +904,13 @@ impl MagicState {
         {
             return false;
         }
-        self.with_static_source_index(game, catalog, rules, |index| index.is_sba_safe())
-            .unwrap_or(false)
+        self.with_static_source_index(
+            game,
+            catalog,
+            rules,
+            super::StaticContributionSourceIndex::is_sba_safe,
+        )
+        .unwrap_or(false)
     }
 
     /// Permanents that may carry non-pure-P/T static abilities, triggers,
@@ -972,14 +997,14 @@ impl MagicState {
                             return Ok(false);
                         }
                     }
-                    if observer_free {
-                        if current.abilities.iter().any(|id| {
+                    if observer_free
+                        && current.abilities.iter().any(|id| {
                             catalog
                                 .ability(*id)
                                 .is_none_or(|ability| !is_observer_free_ability(catalog, ability))
-                        }) {
-                            return Ok(false);
-                        }
+                        })
+                    {
+                        return Ok(false);
                     }
                 }
             }

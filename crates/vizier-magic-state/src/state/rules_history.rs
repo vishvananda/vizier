@@ -11,10 +11,10 @@
 //! through the object's snapshot.
 
 #![forbid(clippy::wildcard_enum_match_arm)]
+use smallvec::SmallVec;
 use std::ops::Index;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
-use smallvec::SmallVec;
 use vizier_core::PlayerId;
 use vizier_rules::PairAct;
 
@@ -29,12 +29,14 @@ fn next_history_version() -> u64 {
     NEXT_HISTORY_VERSION.fetch_add(1, Ordering::Relaxed)
 }
 
+type HistoryChunk<R, T, F> = Arc<SmallVec<[HistoryFact<R, T, F>; HISTORY_CHUNK_SIZE]>>;
+
 /// Chunked copy-on-write sequence of [`HistoryFact`] entries so cloning or
 /// dropping `GameInstanceState` without mutating history is a single `Arc`
 /// refcount operation, and appending facts never clones prior pages.
 #[derive(Debug, Clone)]
 pub struct HistoryFacts<R = ObjectReference, T = TurnId, F = FlowId> {
-    chunks: Option<Arc<Vec<Arc<SmallVec<[HistoryFact<R, T, F>; HISTORY_CHUNK_SIZE]>>>>>,
+    chunks: Option<Arc<Vec<HistoryChunk<R, T, F>>>>,
     len: usize,
     version: u64,
 }
@@ -115,7 +117,7 @@ impl<R, T, F> HistoryFacts<R, T, F> {
     }
 
     #[inline]
-    fn chunks_slice(&self) -> &[Arc<SmallVec<[HistoryFact<R, T, F>; HISTORY_CHUNK_SIZE]>>] {
+    fn chunks_slice(&self) -> &[HistoryChunk<R, T, F>] {
         self.chunks.as_deref().map_or(&[], Vec::as_slice)
     }
 
@@ -326,18 +328,22 @@ impl<R: Clone, T: Clone, F: Clone> HistoryFacts<R, T, F> {
             }
             rem -= chunks[chunk_idx].len();
         }
-        panic!("history fact index {index} out of bounds for len {}", self.len);
+        panic!(
+            "history fact index {index} out of bounds for len {}",
+            self.len
+        );
     }
 
     pub fn iter_mut(&mut self) -> impl Iterator<Item = &mut HistoryFact<R, T, F>> {
-        let slice: &mut [Arc<SmallVec<[HistoryFact<R, T, F>; HISTORY_CHUNK_SIZE]>>] =
-            if let Some(chunks_arc) = self.chunks.as_mut() {
-                self.version = next_history_version();
-                Arc::make_mut(chunks_arc).as_mut_slice()
-            } else {
-                &mut []
-            };
-        slice.iter_mut().flat_map(|chunk| Arc::make_mut(chunk).iter_mut())
+        let slice: &mut [HistoryChunk<R, T, F>] = if let Some(chunks_arc) = self.chunks.as_mut() {
+            self.version = next_history_version();
+            Arc::make_mut(chunks_arc).as_mut_slice()
+        } else {
+            &mut []
+        };
+        slice
+            .iter_mut()
+            .flat_map(|chunk| Arc::make_mut(chunk).iter_mut())
     }
 }
 
@@ -353,11 +359,9 @@ impl<R, T, F> Index<usize> for HistoryFacts<R, T, F> {
 impl<'a, R, T, F> IntoIterator for &'a HistoryFacts<R, T, F> {
     type Item = &'a HistoryFact<R, T, F>;
     type IntoIter = std::iter::FlatMap<
-        std::slice::Iter<'a, Arc<SmallVec<[HistoryFact<R, T, F>; HISTORY_CHUNK_SIZE]>>>,
+        std::slice::Iter<'a, HistoryChunk<R, T, F>>,
         std::slice::Iter<'a, HistoryFact<R, T, F>>,
-        fn(
-            &'a Arc<SmallVec<[HistoryFact<R, T, F>; HISTORY_CHUNK_SIZE]>>,
-        ) -> std::slice::Iter<'a, HistoryFact<R, T, F>>,
+        fn(&'a HistoryChunk<R, T, F>) -> std::slice::Iter<'a, HistoryFact<R, T, F>>,
     >;
 
     #[inline]

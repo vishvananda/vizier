@@ -67,14 +67,17 @@ impl<K> PartialEq for GameEntityDirectory<K> {
             .all(|(left_chunk, right_chunk)| {
                 Arc::ptr_eq(left_chunk, right_chunk)
                     || (left_chunk.len() == right_chunk.len()
-                        && left_chunk.iter().zip(right_chunk.iter()).all(|(left, right)| {
-                            left.generation == right.generation
-                                && match (&left.value, &right.value) {
-                                    (None, None) => true,
-                                    (Some(l), Some(r)) => l.game == r.game,
-                                    _ => false,
-                                }
-                        }))
+                        && left_chunk
+                            .iter()
+                            .zip(right_chunk.iter())
+                            .all(|(left, right)| {
+                                left.generation == right.generation
+                                    && match (&left.value, &right.value) {
+                                        (None, None) => true,
+                                        (Some(l), Some(r)) => l.game == r.game,
+                                        _ => false,
+                                    }
+                            }))
             })
     }
 }

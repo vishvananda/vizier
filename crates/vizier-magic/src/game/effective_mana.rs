@@ -224,7 +224,9 @@ impl MagicEngine {
                     continue;
                 }
                 // Rules 101.2 and 119.4: a rule can forbid a cost.
-                if !observer_free && self.mana_cost_prohibited(player, source, ability_ordinal, ability) {
+                if !observer_free
+                    && self.mana_cost_prohibited(player, source, ability_ordinal, ability)
+                {
                     continue;
                 }
                 let symbol = activation.source_symbol_tap_state();

@@ -59,7 +59,12 @@ impl CanonicalEncode for MagicState {
         for record in self.instances.records().values() {
             hash_instance_record_with_day_night(hash, record, true);
         }
-        hash_len_and_values(hash, self.components.len(), self.components.values(), hash_component);
+        hash_len_and_values(
+            hash,
+            self.components.len(),
+            self.components.values(),
+            hash_component,
+        );
         hash_dense_arena(hash, &self.owner_bindings, hash_owner_binding);
         hash_generational_slots(
             hash,
@@ -79,7 +84,12 @@ impl CanonicalEncode for MagicState {
             self.relation_directory.free_stack(),
             hash_relation,
         );
-        hash_len_and_values(hash, self.last_known.len(), self.last_known.values(), hash_last_known);
+        hash_len_and_values(
+            hash,
+            self.last_known.len(),
+            self.last_known.values(),
+            hash_last_known,
+        );
         hash_len(hash, self.record_schemas.len());
         for (id, schema) in self.record_schemas.iter() {
             hash.u32(id.0);

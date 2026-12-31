@@ -275,13 +275,17 @@ impl HypotheticalPosition {
     ///
     /// # Errors
     /// As [`Self::fork_after`].
+    ///
+    /// # Panics
+    /// Memo verification asserts that fused and stepwise decisions agree.
     pub fn advance_decision(
         &self,
         decision: &SimulationDecision,
         work_budget: u32,
     ) -> Result<Option<(Self, u32)>, SimulationError> {
         if decision.steps.len() >= 2
-            && let Some(fused) = self.try_advance_fused_simple_decision(decision, work_budget)?
+            && let std::ops::ControlFlow::Break(fused) =
+                self.try_advance_fused_simple_decision(decision, work_budget)?
         {
             if crate::state::verifying_memos() {
                 let expected = self.advance_decision_steps(decision, work_budget)?;
@@ -314,21 +318,20 @@ impl HypotheticalPosition {
         &self,
         decision: &SimulationDecision,
         work_budget: u32,
-    ) -> Result<Option<Option<(Self, u32)>>, SimulationError> {
+    ) -> Result<super::hypothetical::FusedDecision, SimulationError> {
         let steps_len = u32::try_from(decision.steps.len()).unwrap_or(u32::MAX);
-        if steps_len < 2
-            || steps_len > 3
+        if !(2..=3).contains(&steps_len)
             || work_budget < steps_len
             || self.engine.execution_mode != crate::ExecutionMode::Search
             || self.engine.in_flight.is_some()
             || self.engine.boundary_work.is_some()
             || self.semantic_pending.is_some()
         {
-            return Ok(None);
+            return Ok(std::ops::ControlFlow::Continue(()));
         }
         let actor = self.actor();
         if !decision.steps.iter().all(|step| step.player == actor) {
-            return Ok(None);
+            return Ok(std::ops::ControlFlow::Continue(()));
         }
         let mut cached_ctx: Option<std::sync::Arc<Context>> = None;
         let mut resolve_obj = |handle: AnalysisHandle| -> Option<vizier_core::ObjectId> {
@@ -340,54 +343,56 @@ impl HypotheticalPosition {
             }
             cached_ctx.as_deref()?.object(handle).ok()
         };
-        let resolve_target = |target: &super::SimulationTarget,
-                              resolve_obj: &mut dyn FnMut(AnalysisHandle) -> Option<vizier_core::ObjectId>|
-         -> Option<crate::state::TargetRef> {
-            match target {
-                super::SimulationTarget::Player(p) => Some(crate::state::TargetRef::Player(*p)),
-                super::SimulationTarget::Card(h) => {
-                    resolve_obj(*h).map(crate::state::TargetRef::Object)
+        let resolve_target =
+            |target: &super::SimulationTarget,
+             resolve_obj: &mut dyn FnMut(AnalysisHandle) -> Option<vizier_core::ObjectId>|
+             -> Option<crate::state::TargetRef> {
+                match target {
+                    super::SimulationTarget::Player(p) => Some(crate::state::TargetRef::Player(*p)),
+                    super::SimulationTarget::Card(h) => {
+                        resolve_obj(*h).map(crate::state::TargetRef::Object)
+                    }
                 }
-            }
-        };
-        let resolve_simple_pay = |sel: &super::SimulationPaymentSelection,
-                                  resolve_obj: &mut dyn FnMut(AnalysisHandle) -> Option<vizier_core::ObjectId>|
-         -> Option<Vec<crate::ManaAbilityActivation>> {
-            if sel.assist_player.is_some()
-                || sel.assist_amount.is_some()
-                || sel.phyrexian_life != 0
-                || !sel.triggered_mana.is_empty()
-                || !sel.special_sources.is_empty()
-                || !sel.floating.is_empty()
-                || !sel.floating_assignments.is_empty()
-                || !sel.sacrifices.is_empty()
-                || !sel.counters.is_empty()
-            {
-                return None;
-            }
-            let mut sources = Vec::with_capacity(sel.sources.len());
-            for src in &sel.sources {
-                if src.counters_removed.is_some() || src.sacrifice.is_some() {
+            };
+        let resolve_simple_pay =
+            |sel: &super::SimulationPaymentSelection,
+             resolve_obj: &mut dyn FnMut(AnalysisHandle) -> Option<vizier_core::ObjectId>|
+             -> Option<Vec<crate::ManaAbilityActivation>> {
+                if sel.assist_player.is_some()
+                    || sel.assist_amount.is_some()
+                    || sel.phyrexian_life != 0
+                    || !sel.triggered_mana.is_empty()
+                    || !sel.special_sources.is_empty()
+                    || !sel.floating.is_empty()
+                    || !sel.floating_assignments.is_empty()
+                    || !sel.sacrifices.is_empty()
+                    || !sel.counters.is_empty()
+                {
                     return None;
                 }
-                sources.push(crate::ManaAbilityActivation {
-                    source: resolve_obj(src.source)?,
-                    ability_ordinal: src.ordinal,
-                    mana_kind: src.mana,
-                    sacrifice: None,
-                    counters_removed: None,
-                });
-            }
-            Some(sources)
-        };
+                let mut sources = Vec::with_capacity(sel.sources.len());
+                for src in &sel.sources {
+                    if src.counters_removed.is_some() || src.sacrifice.is_some() {
+                        return None;
+                    }
+                    sources.push(crate::ManaAbilityActivation {
+                        source: resolve_obj(src.source)?,
+                        ability_ordinal: src.ordinal,
+                        mana_kind: src.mana,
+                        sacrifice: None,
+                        counters_removed: None,
+                    });
+                }
+                Some(sources)
+            };
         match decision.steps.as_slice() {
             [first, second] => match (&first.kind, &second.kind) {
                 (SimulationActionKind::Cast(card), SimulationActionKind::Pay(sel)) => {
                     let Some(object) = resolve_obj(*card) else {
-                        return Ok(None);
+                        return Ok(std::ops::ControlFlow::Continue(()));
                     };
                     let Some(sources) = resolve_simple_pay(sel, &mut resolve_obj) else {
-                        return Ok(None);
+                        return Ok(std::ops::ControlFlow::Continue(()));
                     };
                     self.advance_fused_simple_decision(actor, work_budget, 2, |engine, meta| {
                         engine.try_submit_search_simple_cast(meta, object, None, &sources)
@@ -398,10 +403,10 @@ impl HypotheticalPosition {
                     SimulationActionKind::ChooseTarget(target),
                 ) => {
                     let Some(object) = resolve_obj(*source) else {
-                        return Ok(None);
+                        return Ok(std::ops::ControlFlow::Continue(()));
                     };
                     let Some(target_ref) = resolve_target(target, &mut resolve_obj) else {
-                        return Ok(None);
+                        return Ok(std::ops::ControlFlow::Continue(()));
                     };
                     let activation = crate::AbilityActivation {
                         source: object,
@@ -421,10 +426,10 @@ impl HypotheticalPosition {
                     SimulationActionKind::Pay(sel),
                 ) => {
                     let Some(object) = resolve_obj(*source) else {
-                        return Ok(None);
+                        return Ok(std::ops::ControlFlow::Continue(()));
                     };
                     let Some(sources) = resolve_simple_pay(sel, &mut resolve_obj) else {
-                        return Ok(None);
+                        return Ok(std::ops::ControlFlow::Continue(()));
                     };
                     let activation = crate::AbilityActivation {
                         source: object,
@@ -434,7 +439,7 @@ impl HypotheticalPosition {
                         engine.try_submit_search_simple_activation(meta, activation, None, &sources)
                     })
                 }
-                _ => Ok(None),
+                _ => Ok(std::ops::ControlFlow::Continue(())),
             },
             [first, second, third] => match (&first.kind, &second.kind, &third.kind) {
                 (
@@ -443,13 +448,13 @@ impl HypotheticalPosition {
                     SimulationActionKind::Pay(sel),
                 ) => {
                     let Some(object) = resolve_obj(*card) else {
-                        return Ok(None);
+                        return Ok(std::ops::ControlFlow::Continue(()));
                     };
                     let Some(target_ref) = resolve_target(target, &mut resolve_obj) else {
-                        return Ok(None);
+                        return Ok(std::ops::ControlFlow::Continue(()));
                     };
                     let Some(sources) = resolve_simple_pay(sel, &mut resolve_obj) else {
-                        return Ok(None);
+                        return Ok(std::ops::ControlFlow::Continue(()));
                     };
                     self.advance_fused_simple_decision(actor, work_budget, 3, |engine, meta| {
                         engine.try_submit_search_simple_cast(
@@ -466,13 +471,13 @@ impl HypotheticalPosition {
                     SimulationActionKind::Pay(sel),
                 ) => {
                     let Some(object) = resolve_obj(*source) else {
-                        return Ok(None);
+                        return Ok(std::ops::ControlFlow::Continue(()));
                     };
                     let Some(target_ref) = resolve_target(target, &mut resolve_obj) else {
-                        return Ok(None);
+                        return Ok(std::ops::ControlFlow::Continue(()));
                     };
                     let Some(sources) = resolve_simple_pay(sel, &mut resolve_obj) else {
-                        return Ok(None);
+                        return Ok(std::ops::ControlFlow::Continue(()));
                     };
                     let activation = crate::AbilityActivation {
                         source: object,
@@ -487,9 +492,9 @@ impl HypotheticalPosition {
                         )
                     })
                 }
-                _ => Ok(None),
+                _ => Ok(std::ops::ControlFlow::Continue(())),
             },
-            _ => Ok(None),
+            _ => Ok(std::ops::ControlFlow::Continue(())),
         }
     }
 
@@ -657,7 +662,8 @@ impl HypotheticalPosition {
         work_budget: u32,
     ) -> Result<SimulationDecisions, SimulationError> {
         let _span = crate::state::profile::span("quiet_decisions");
-        if let Some(direct) = super::direct_search::try_enumerate_quiet_decisions_direct(self, limit)
+        if let Some(direct) =
+            super::direct_search::try_enumerate_quiet_decisions_direct(self, limit)
         {
             if crate::state::verifying_memos() {
                 let reference = self.enumerate_decisions(limit, work_budget, true, false)?;
@@ -1522,7 +1528,7 @@ impl Enumeration {
                             crate::Target::Player(p) => Some(p),
                             crate::Target::Object(obj) => query.controller(obj),
                         };
-                        !controller.is_some_and(|ctrl| (ctrl == player) == wasted)
+                        controller.is_none_or(|ctrl| (ctrl == player) != wasted)
                     })
                     .cloned()
                     .collect();
@@ -1746,6 +1752,20 @@ impl Enumeration {
         lazy_classes: &mut Option<std::collections::BTreeMap<AnalysisHandle, vizier_core::Hash256>>,
         edges: &mut Vec<SimulationDecisionEdge>,
     ) -> Result<bool, SimulationError> {
+        // The batch owns the contexts contiguously until the branches are consumed.
+        #[expect(
+            clippy::large_enum_variant,
+            reason = "Avoid a heap allocation for every paid target in the branch list"
+        )]
+        enum ActivationBranch {
+            Free(Option<super::SimulationTarget>),
+            Paid(
+                Option<super::SimulationTarget>,
+                crate::game::payment::SimplePaymentCostContext,
+                Vec<crate::state::ManaRequirement>,
+            ),
+        }
+
         let player = activate_action.player;
         let Ok(object) = context.object(source) else {
             return Ok(false);
@@ -1768,15 +1788,6 @@ impl Enumeration {
             };
             candidates
         };
-
-        enum ActivationBranch {
-            Free(Option<super::SimulationTarget>),
-            Paid(
-                Option<super::SimulationTarget>,
-                crate::game::payment::SimplePaymentCostContext,
-                Vec<crate::state::ManaRequirement>,
-            ),
-        }
 
         let branches: Vec<ActivationBranch> = if let Some(group) = &spec.target_group {
             let Some(chosen_targets) = Self::select_simple_target_branches(

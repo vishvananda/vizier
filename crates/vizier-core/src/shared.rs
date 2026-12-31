@@ -42,7 +42,9 @@ impl<T> Clone for Shared<T> {
 impl<T: PartialEq> PartialEq for Shared<T> {
     #[inline]
     fn eq(&self, other: &Self) -> bool {
-        Arc::ptr_eq(&self.0, &other.0) || *self.0 == *other.0
+        // Arc can use identity for Eq values. PartialEq also permits
+        // values that compare unequal to themselves.
+        self.0 == other.0
     }
 }
 
@@ -79,10 +81,7 @@ impl<T: PartialEq> PartialEq<Vec<T>> for Shared<Vec<T>> {
 impl<T: PartialOrd> PartialOrd for Shared<T> {
     #[inline]
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
-        if Arc::ptr_eq(&self.0, &other.0) {
-            return Some(std::cmp::Ordering::Equal);
-        }
-        (*self.0).partial_cmp(&*other.0)
+        self.0.partial_cmp(&other.0)
     }
 }
 
@@ -201,5 +200,36 @@ where
     #[inline]
     fn into_iter(self) -> Self::IntoIter {
         Arc::make_mut(&mut self.0).into_iter()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Shared;
+
+    #[test]
+    fn writing_a_fork_detaches_only_the_mutated_value() {
+        let original = Shared::new(vec![2, 3]);
+        let sibling = original.clone();
+        let mut fork = original.clone();
+        assert!(original.ptr_eq(&fork));
+        assert_eq!(fork[1], 3);
+        assert!(original.ptr_eq(&fork));
+
+        fork[1] = 5;
+        assert!(!original.ptr_eq(&fork));
+        assert!(original.ptr_eq(&sibling));
+        assert_eq!(sibling, [2, 3]);
+        assert_eq!(original, [2, 3]);
+        assert_eq!(fork.into_inner(), [2, 5]);
+    }
+
+    #[test]
+    fn sharing_preserves_partial_comparisons() {
+        let value = Shared::new(f32::NAN);
+        let other = value.clone();
+        assert!(value.ptr_eq(&other));
+        assert_ne!(value, other);
+        assert_eq!(value.partial_cmp(&other), None);
     }
 }

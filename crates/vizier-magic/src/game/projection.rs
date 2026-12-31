@@ -209,6 +209,9 @@ impl MagicEngine {
     /// (a command in flight, the game over, someone else's), `Some(true)`
     /// when passing is all, and `Some(false)` when anything else is offered.
     /// Concession is a match control, never a move, so it is not counted.
+    ///
+    /// # Panics
+    /// Memo verification asserts that direct and projected priority offers agree.
     #[must_use]
     pub fn priority_offers(&self, viewer: PlayerId) -> Option<bool> {
         let _span = crate::state::profile::span("only_pass_offered");

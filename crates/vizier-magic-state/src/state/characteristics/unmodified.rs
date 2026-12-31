@@ -70,11 +70,9 @@ pub(super) fn try_apply_layer7_anthems(
     {
         return Ok(false);
     }
-    let Some(pt_effects) = crate::state::summarize_pure_layer7_pt_effects(
-        query.state,
-        object.game,
-        query.rules,
-    ) else {
+    let Some(pt_effects) =
+        crate::state::summarize_pure_layer7_pt_effects(query.state, object.game, query.rules)
+    else {
         return Ok(false);
     };
     let Some(applied) = query.state.with_layer7_anthems(

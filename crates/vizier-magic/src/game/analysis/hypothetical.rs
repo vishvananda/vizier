@@ -168,7 +168,10 @@ impl HypotheticalPosition {
     pub(crate) fn is_combat_declaration_window(&self) -> bool {
         use crate::state::{CombatStage, PriorityState, StepKind};
         if self.engine.in_flight.is_some()
-            || !matches!(self.engine.active_flow().priority, PriorityState::Unavailable)
+            || !matches!(
+                self.engine.active_flow().priority,
+                PriorityState::Unavailable
+            )
         {
             return false;
         }
@@ -1171,14 +1174,14 @@ impl HypotheticalPosition {
         work_budget: u32,
         steps: u32,
         run: impl FnOnce(&mut MagicEngine, MagicCommandMeta) -> Option<MagicOutcome>,
-    ) -> Result<Option<Option<(Self, u32)>>, SimulationError> {
+    ) -> Result<FusedDecision, SimulationError> {
         if work_budget < steps
             || self.engine.execution_mode != crate::ExecutionMode::Search
             || self.engine.in_flight.is_some()
             || self.engine.boundary_work.is_some()
             || self.semantic_pending.is_some()
         {
-            return Ok(None);
+            return Ok(std::ops::ControlFlow::Continue(()));
         }
         let mut position = self.clone();
         position.action_context.take();
@@ -1209,22 +1212,28 @@ impl HypotheticalPosition {
             origin: CommandOrigin::Player,
         };
         let Some(outcome) = run(&mut position.engine, meta) else {
-            return Ok(None);
+            return Ok(std::ops::ControlFlow::Continue(()));
         };
         position.next_command = final_command;
         match outcome {
-            MagicOutcome::WorkYield(_) | MagicOutcome::Rejected(_) => Ok(Some(None)),
+            MagicOutcome::WorkYield(_) | MagicOutcome::Rejected(_) => {
+                Ok(std::ops::ControlFlow::Break(None))
+            }
             MagicOutcome::Faulted(fault) => Err(SimulationError::RulesFault(fault)),
             _ => {
                 if position.engine.in_flight.is_some() {
-                    return Ok(None);
+                    return Ok(std::ops::ControlFlow::Continue(()));
                 }
                 position.engine.discard_search_history();
-                Ok(Some(Some((position, steps))))
+                Ok(std::ops::ControlFlow::Break(Some((position, steps))))
             }
         }
     }
 }
+
+/// Continue with the stepwise path when fusion does not apply. A fused
+/// decision can finish with a position or exhaust its work budget.
+pub(super) type FusedDecision = std::ops::ControlFlow<Option<(HypotheticalPosition, u32)>>;
 
 fn mix_fast_position_key(
     id: u64,

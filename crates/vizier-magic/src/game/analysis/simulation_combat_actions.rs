@@ -329,18 +329,17 @@ fn block_classes<'a>(options: &'a [BlockOption<'a>]) -> smallvec::SmallVec<[Bloc
                 && existing.attackers == option.attackers.as_ref()
                 && existing.required == option.required
         });
-        match same {
-            Some(existing) => existing.members.push(option.blocker),
-            None => {
-                let mut members = smallvec::SmallVec::new();
-                members.push(option.blocker);
-                classes.push(BlockClass {
-                    class: option.class,
-                    members,
-                    attackers: option.attackers.as_ref(),
-                    required: option.required,
-                });
-            }
+        if let Some(existing) = same {
+            existing.members.push(option.blocker);
+        } else {
+            let mut members = smallvec::SmallVec::new();
+            members.push(option.blocker);
+            classes.push(BlockClass {
+                class: option.class,
+                members,
+                attackers: option.attackers.as_ref(),
+                required: option.required,
+            });
         }
     }
     classes
@@ -412,8 +411,7 @@ pub(super) fn block_assignments<F: FnMut(Vec<(AnalysisHandle, AnalysisHandle)>)>
     // the largest pattern.
     let mut groups: smallvec::SmallVec<[smallvec::SmallVec<[usize; 8]>; 8]> =
         smallvec::SmallVec::new();
-    let mut keys: smallvec::SmallVec<[Option<vizier_core::Hash256>; 8]> =
-        smallvec::SmallVec::new();
+    let mut keys: smallvec::SmallVec<[Option<vizier_core::Hash256>; 8]> = smallvec::SmallVec::new();
     for (index, attacker) in attackers.iter().enumerate() {
         if let Some(group) = keys
             .iter()
@@ -439,10 +437,10 @@ pub(super) fn block_assignments<F: FnMut(Vec<(AnalysisHandle, AnalysisHandle)>)>
         .map(|class| class.members.len())
         .sum();
     let num_classes = classes.len();
-    let mut patterns: smallvec::SmallVec<[smallvec::SmallVec<[usize; 8]>; 16]> =
-        (0..attackers.len())
-            .map(|_| smallvec::smallvec![0_usize; num_classes])
-            .collect();
+    let mut patterns: smallvec::SmallVec<[smallvec::SmallVec<[usize; 8]>; 16]> = (0..attackers
+        .len())
+        .map(|_| smallvec::smallvec![0_usize; num_classes])
+        .collect();
     let mut scratch: smallvec::SmallVec<[Scratch; 16]> = (0..attackers.len())
         .map(|_| Scratch {
             pattern: smallvec::smallvec![0; num_classes],

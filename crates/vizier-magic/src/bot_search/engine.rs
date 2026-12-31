@@ -130,10 +130,7 @@ pub(super) fn advance_forced_until_step(
         } else {
             None
         };
-        if offered.is_none()
-            && forced_pass_fast()
-            && position.vanilla_combat_choice_not_forced()
-        {
+        if offered.is_none() && forced_pass_fast() && position.vanilla_combat_choice_not_forced() {
             if cfg!(test) || forced_pass_verified() {
                 let actions = position.legal_actions(2)?;
                 assert!(
