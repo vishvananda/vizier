@@ -87,6 +87,52 @@ fn turn_objective_preserves_search_keys_and_action_prefixes() {
 }
 
 #[test]
+fn paid_cast_preserves_taps_and_game_total_for_both_players() {
+    use crate::state::{Happening, HistoryFactKind, PlayerTally};
+
+    let pack = crate::game::test_support::supported_playtest_pack();
+    let root = crate::bench_boards::position(&pack, "t25");
+    let position = DecisionPosition::new(root);
+    let cast = position
+        .legal_actions(64)
+        .unwrap()
+        .actions
+        .into_iter()
+        .find(|action| {
+            matches!(action.steps[0].kind, SimulationActionKind::Cast(_))
+                && action.steps.iter().any(|step| {
+                    matches!(&step.kind, SimulationActionKind::Pay(payment) if payment.sources.len() == 2)
+                })
+        })
+        .expect("two-source cast");
+    let SearchTransition::Complete { position: next, .. } =
+        position.fork_after(&cast, 4096).unwrap()
+    else {
+        panic!("legal paid spell");
+    };
+    for viewer in [PlayerId(1), PlayerId(2)] {
+        let history = next.position().observe(viewer).history;
+        let taps = history.iter().filter(|fact| {
+            matches!(
+                fact.kind,
+                HistoryFactKind::Happened {
+                    happening: Happening::Tapped,
+                    ..
+                }
+            )
+        });
+        assert_eq!(taps.count(), 2);
+        assert!(history.iter().any(|fact| {
+            matches!(&fact.kind, HistoryFactKind::Tallied {
+                player: PlayerId(1),
+                tally: PlayerTally::SpellsCastInGame,
+                amount,
+            } if amount.get() == 1)
+        }));
+    }
+}
+
+#[test]
 fn turn_objective_ends_the_game_once_its_turn_has_passed() {
     let objective = Some(TurnObjective {
         player: PlayerId(1),

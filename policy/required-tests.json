@@ -8,7 +8,7 @@
     "vizier_magic::game::projection::useful_action_tests::mana_abilities_alone_do_not_make_a_priority_window_useful"
   ],
   "schema_version": 1,
-  "selected_test_count": 11458,
+  "selected_test_count": 11459,
   "selected_tests": [
     "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_feature_context_is_refused",
     "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_theory_is_refused",
@@ -8288,6 +8288,7 @@
     "vizier_magic::game::analysis::simulation_tests::node_cost::a_pass_on_the_wide_board_derives_nothing",
     "vizier_magic::game::analysis::simulation_tests::node_cost::explores_verify_every_memo_entry",
     "vizier_magic::game::analysis::simulation_tests::node_cost::the_flow_names_the_actor_the_projection_offers",
+    "vizier_magic::game::analysis::simulation_tests::objective::paid_cast_preserves_taps_and_game_total_for_both_players",
     "vizier_magic::game::analysis::simulation_tests::objective::turn_objective_ends_the_game_once_its_turn_has_passed",
     "vizier_magic::game::analysis::simulation_tests::objective::turn_objective_preserves_search_keys_and_action_prefixes",
     "vizier_magic::game::analysis::simulation_tests::opening::memory::simulation_evaluation_opening_facts_are_public_and_preserve_recipient_view",
@@ -11469,7 +11470,7 @@
     "vizier_search::tests::step_mcts_accepts_game_owned_positions_and_distinct_action_types",
     "vizier_search::tests::widening_with_a_stable_action_prefix_matches_full_enumeration"
   ],
-  "selected_tests_sha256": "4b97d9697534a8791eb2929f68d13c37d429bccc188dd19809c23da3921c5508",
+  "selected_tests_sha256": "a1b11bde85bbd1370b432afc3e3dff92f8a2095e681378376cbd7c3fb5e6bd93",
   "separate_lanes": {
     "bot": [
       "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_feature_context_is_refused",

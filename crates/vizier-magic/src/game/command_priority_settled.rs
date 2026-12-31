@@ -42,8 +42,6 @@ fn stage_settled_boundary_event(
         MagicEventKind::PriorityChanged { .. }
             | MagicEventKind::ObjectDesignationsChanged { .. }
             | MagicEventKind::ManaChanged { .. }
-            | MagicEventKind::TurnUsageChanged { .. }
-            | MagicEventKind::PermanentChanged { .. }
             | MagicEventKind::StackResolvingChanged { after: None, .. }
     );
     let damage_snapshot = snapshot_settled_damage_observations(
@@ -127,6 +125,60 @@ fn stage_settled_boundary_event(
     events.push(event);
     events.extend(damage_obs);
     events.extend(acquired_events);
+    stage_settled_history(
+        ctx,
+        journal,
+        history,
+        cause,
+        parent,
+        combined_change,
+        events,
+    )?;
+    if let Some(usage_kind) = cast_usage {
+        let u = boundary_event(
+            journal.state(),
+            event_source.clone(),
+            *cause,
+            *parent,
+            usage_kind,
+        );
+        journal
+            .stage_settled(&u, combined_change)
+            .map_err(event_apply)?;
+        *cause = CauseRef::Event(u.sequence);
+        *parent = Some(u.sequence);
+        // The ordinary commit queues cast usage as a separate event.
+        // Its spell count supplies the game total after the zone change.
+        let usage_history = crate::game::turn_history::record(
+            journal.state(),
+            ctx.pack,
+            ctx.characteristic_rules,
+            (&u.kind, ctx.empty_excess),
+            false,
+        )?;
+        events.push(u);
+        stage_settled_history(
+            ctx,
+            journal,
+            usage_history,
+            cause,
+            parent,
+            combined_change,
+            events,
+        )?;
+    }
+    Ok(())
+}
+
+fn stage_settled_history(
+    ctx: &SettledBoundaryContext<'_>,
+    journal: &mut crate::state::EventTransaction<'_>,
+    history: Vec<MagicEventKind>,
+    cause: &mut CauseRef,
+    parent: &mut Option<vizier_core::EventSeq>,
+    combined_change: &mut crate::state::MemoChange,
+    events: &mut Vec<crate::state::CommittedEvent>,
+) -> Result<(), crate::EngineFault> {
     for history_kind in history {
         let h = boundary_event(
             journal.state(),
@@ -141,21 +193,6 @@ fn stage_settled_boundary_event(
         *cause = CauseRef::Event(h.sequence);
         *parent = Some(h.sequence);
         events.push(h);
-    }
-    if let Some(usage_kind) = cast_usage {
-        let u = boundary_event(
-            journal.state(),
-            event_source.clone(),
-            *cause,
-            *parent,
-            usage_kind,
-        );
-        journal
-            .stage_settled(&u, combined_change)
-            .map_err(event_apply)?;
-        *cause = CauseRef::Event(u.sequence);
-        *parent = Some(u.sequence);
-        events.push(u);
     }
     Ok(())
 }

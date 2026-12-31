@@ -1683,6 +1683,49 @@ fn phasing_departure_markers(
     }
 }
 
+// A stable battlefield rules out trigger work, but taps, casts,
+// combat and turn steps can still supply public history.
+fn isolated_history(
+    state: &MagicState,
+    context: &BoundaryContext<'_>,
+    event: &CommittedEvent,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    if !matches!(
+        event.kind,
+        MagicEventKind::PermanentChanged { .. }
+            | MagicEventKind::TurnUsageChanged { .. }
+            | MagicEventKind::CombatChanged { .. }
+            | MagicEventKind::TurnChanged { .. }
+    ) {
+        return Ok(Vec::new());
+    }
+    super::turn_history::record(
+        state,
+        context.pack,
+        context.rules,
+        (&event.kind, &super::turn_history::Excess::new()),
+        event.provenance.source == RulesSource::Rule(super::puzzle::SETUP_RULE),
+    )
+}
+
+fn stage_event_history(
+    transaction: &mut EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    (next_cause, next_parent): (&mut CauseRef, &mut Option<EventSeq>),
+    history: Vec<MagicEventKind>,
+    events: &mut Vec<CommittedEvent>,
+) -> Result<(), EngineFault> {
+    for marker in history {
+        let (event, retirements, last) =
+            stage_history_marker(transaction, context, *next_cause, *next_parent, marker)?;
+        *next_parent = Some(last);
+        *next_cause = CauseRef::Event(last);
+        events.push(event);
+        events.extend(retirements);
+    }
+    Ok(())
+}
+
 #[inline(never)]
 fn stage_event_history_and_followups(
     transaction: &mut EventTransaction<'_>,
@@ -1696,14 +1739,13 @@ fn stage_event_history_and_followups(
         &mut Vec<CommittedEvent>,
     ),
 ) -> Result<(), EngineFault> {
-    for marker in history {
-        let (event, retirements, last) =
-            stage_history_marker(transaction, context, *next_cause, *next_parent, marker)?;
-        *next_parent = Some(last);
-        *next_cause = CauseRef::Event(last);
-        events.push(event);
-        events.extend(retirements);
-    }
+    stage_event_history(
+        transaction,
+        context,
+        (next_cause, next_parent),
+        history,
+        events,
+    )?;
     if context.observed_triggers.len() > observed {
         super::trigger_condition::event::retain_boundary(transaction.state(), context, observed)?;
     }
@@ -1836,7 +1878,15 @@ fn stage_boundary_events_with_buffer(
         )? {
             next_parent = Some(event.sequence);
             next_cause = CauseRef::Event(event.sequence);
+            let history = isolated_history(transaction.state(), context, &event)?;
             events.push(event);
+            stage_event_history(
+                transaction,
+                context,
+                (&mut next_cause, &mut next_parent),
+                history,
+                &mut events,
+            )?;
             continue;
         }
         let mut departure_limits =
