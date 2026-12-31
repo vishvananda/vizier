@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BLC.sword-of-the-squeak-squirrel";
+case = "Sword of the Squeak can attach to a Squirrel with neither base number equal to one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:BLC"];
+covers = ["603.2", "603.5", "701.3a"];
+
+state {
+  mana A = { green: 2 };
+  card oracle "6ede28a7-57ea-47d6-a5fb-b0f061da2689" as $sword {
+    owner = A; controller = A; zone = battlefield;
+    role = permanent; controlled_since = before_current_turn;
+  }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker {
+    owner = A; controller = A; zone = battlefield;
+    role = permanent; controlled_since = before_current_turn;
+  }
+  card oracle "7dd68fd9-f5a7-49ee-aa36-93d646254335" as $squirrel { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $squirrel;
+  A choose for $sword choice 0 = true;
+}

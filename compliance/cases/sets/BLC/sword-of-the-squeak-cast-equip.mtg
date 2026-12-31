@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BLC.sword-of-the-squeak-cast-equip";
+case = "Sword of the Squeak can be cast and equipped to a creature with base toughness one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:BLC"];
+covers = ["601.2h", "702.6a", "613.4c"];
+
+state {
+  mana A = { colorless: 4 };
+  card oracle "6ede28a7-57ea-47d6-a5fb-b0f061da2689" as $sword { owner = A; zone = A.hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker {
+    owner = A; controller = A; zone = battlefield;
+    role = permanent; controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $sword;
+  A activate $sword ability printed 3 targeting $piker;
+}

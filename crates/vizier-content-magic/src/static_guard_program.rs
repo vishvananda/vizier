@@ -21,6 +21,8 @@ enum Reading {
     Settled,
     /// By a value that layer 7 uses: also the keywords that layer 6 set.
     Counting,
+    /// A modifier in 7c can compare base values settled through 7b.
+    Modifying,
     /// At a declaration, after every layer: also power, toughness and
     /// keywords.
     Declaration,
@@ -39,6 +41,14 @@ pub fn guards_static_ability(program: &Program) -> bool {
 #[must_use]
 pub fn counts_for_power_toughness(program: &Program) -> bool {
     guards(program, Reading::Counting)
+}
+
+/// A layer 7c modifier can count objects by their base power or toughness
+/// (rules 208.4b and 613.4c). Defining and setting effects still use
+/// [`counts_for_power_toughness`].
+#[must_use]
+pub fn counts_for_modifier(program: &Program) -> bool {
+    guards(program, Reading::Modifying)
 }
 
 /// Whether `program` is a static guard that reads nothing that layers 3 to 5
@@ -539,7 +549,9 @@ fn settled_predicate(predicate: &ObjectPredicate, reading: Reading) -> bool {
         ObjectPredicate::Compare { number, .. } => {
             *number != ObjectNumber::ControllerGraveyardCardCount
                 && (reading == Reading::Declaration
-                    || matches!(number, ObjectNumber::ManaValue | ObjectNumber::ColorCount))
+                    || matches!(number, ObjectNumber::ManaValue | ObjectNumber::ColorCount)
+                    || reading == Reading::Modifying
+                        && matches!(number, ObjectNumber::BasePower | ObjectNumber::BaseToughness))
         }
         ObjectPredicate::Keyword(_) => reading != Reading::Settled,
         // A recorded choice is a fact of its source, which no layer
@@ -634,13 +646,43 @@ const fn settled_family(family: KeywordFamilyFact) -> bool {
 }
 
 #[cfg(test)]
+mod base_tests {
+    use super::{ObjectNumber, ObjectPredicate, Reading, settled_predicate};
+
+    #[test]
+    fn only_modifiers_can_count_base_values_during_layer_application() {
+        let compare = |number| ObjectPredicate::Compare {
+            number,
+            comparison: vizier_rules::IntegerComparison::Equal,
+            value: 1,
+        };
+        let either = ObjectPredicate::Any(vec![
+            compare(ObjectNumber::BasePower),
+            compare(ObjectNumber::BaseToughness),
+        ]);
+        assert!(settled_predicate(&either, Reading::Modifying));
+        assert!(!settled_predicate(&either, Reading::Counting));
+        assert!(!settled_predicate(&either, Reading::Settled));
+        for number in [ObjectNumber::Power, ObjectNumber::Toughness] {
+            let mixed = ObjectPredicate::Any(vec![either.clone(), compare(number)]);
+            assert!(!settled_predicate(&mixed, Reading::Modifying));
+        }
+    }
+}
+
+#[cfg(test)]
 mod level_up_tests {
     use super::{KeywordFamilyFact, ObjectPredicate, Reading, settled_predicate};
 
     #[test]
     fn level_up_is_not_settled_before_ability_layer() {
         let level_up = ObjectPredicate::KeywordFamily(KeywordFamilyFact::LevelUp);
-        for reading in [Reading::Settled, Reading::Counting, Reading::Declaration] {
+        for reading in [
+            Reading::Settled,
+            Reading::Counting,
+            Reading::Modifying,
+            Reading::Declaration,
+        ] {
             assert!(!settled_predicate(&level_up, reading));
         }
         let printed = ObjectPredicate::KeywordFamily(KeywordFamilyFact::Flashback);

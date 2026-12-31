@@ -413,3 +413,6 @@ mod thirsting_axe;
 
 #[path = "printed_recipient_roots/giant_slug.rs"]
 mod giant_slug;
+
+#[path = "printed_recipient_roots/sword_of_the_squeak.rs"]
+mod sword_of_the_squeak;

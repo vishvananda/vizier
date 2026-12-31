@@ -1033,6 +1033,27 @@ impl<'a> RulesQuery<'a> {
             object,
         )
     }
+    /// A static modifier compares base numbers before its own sublayer.
+    /// Ordinary effects and declaration checks can reuse the final result.
+    pub(in crate::game) fn base_numbers(
+        &self,
+        object: ObjectId,
+    ) -> Result<(i64, i64), CharacteristicError> {
+        if self.guard.is_some() && self.counting && !self.declared {
+            self.object(object)
+                .ok_or(CharacteristicError::UnknownObject)?;
+            return crate::state::derive_base_power_toughness(
+                self.state,
+                self.pack.catalog(),
+                self.characteristic_rules,
+                object,
+            );
+        }
+        Ok(self
+            .measured_characteristics(object)?
+            .base_power_toughness())
+    }
+
     /// The characteristics that answer a power or a toughness. A guard stops
     /// before the layers that set them, which run for a permanent. A card in
     /// exile or a graveyard takes no change from them that depends on the
