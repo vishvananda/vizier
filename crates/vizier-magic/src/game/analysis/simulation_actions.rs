@@ -1539,8 +1539,14 @@ fn permanent_classes_inner(
             hash.i64(amount.get());
         }
         hash.u64(state.designations.len() as u64);
-        if !state.designations.is_empty() {
-            hash.bytes(format!("{:?}", state.designations).as_bytes());
+        for designation in &state.designations {
+            if engine.characteristic_rules.history_only(designation.kind) {
+                hash.u32(designation.kind.0);
+                hash.u32(u32::from(designation.slot));
+                hash.bytes(format!("{:?}|{:?}", designation.duration, designation.value).as_bytes());
+            } else {
+                hash.bytes(format!("{designation:?}").as_bytes());
+            }
         }
         let commanders = crate::state::commander::commanders(&engine.state, *object);
         hash.u64(commanders.len() as u64);

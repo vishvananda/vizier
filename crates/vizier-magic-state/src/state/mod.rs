@@ -329,8 +329,8 @@ pub use static_contribution_source_index::{
     PrintedSourceCache, StaticContributionSourceIndex, base_static_contribution_scopes,
 };
 pub use static_contribution_source_index::{
-    Layer7Anthem, StaticContributionSourceIndexCache, StaticContributionSourceScope,
-    battlefield_trigger_bits,
+    Layer7Anthem, Layer7PtEffect, StaticContributionSourceIndexCache,
+    StaticContributionSourceScope, battlefield_trigger_bits, summarize_pure_layer7_pt_effects,
 };
 pub use topology::*;
 pub use transition::*;

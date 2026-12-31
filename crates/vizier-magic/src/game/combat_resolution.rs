@@ -109,6 +109,7 @@ impl MagicEngine {
         let sources = self.combat_damage_sources(combat)?;
         let phase = assignment_phase(combat)?;
         let mut authorities = BTreeMap::new();
+        let vanilla = self.rules_query().has_vanilla_combat_battlefield();
         for attacker in combat
             .attackers
             .iter()
@@ -118,6 +119,14 @@ impl MagicEngine {
                 continue;
             }
             let blockers = blockers_for_attacker(combat, attacker.attacker);
+            if vanilla {
+                if blockers.len() > 1
+                    && self.combat_damage_assignment_amount(attacker.attacker)? > CheckedI64::ZERO
+                {
+                    authorities.insert(attacker.attacker, attacker.controller);
+                }
+                continue;
+            }
             let power = self.combat_damage_assignment_amount(attacker.attacker)?;
             // Damage of another attacker can be the lethal damage of the one
             // blocker (rule 702.19b), so the whole power can trample over.
@@ -155,7 +164,9 @@ impl MagicEngine {
                 authorities.insert(attacker.attacker, attacker.controller);
             }
         }
-        self.defenders_assign(combat, &mut authorities);
+        if !vanilla {
+            self.defenders_assign(combat, &mut authorities);
+        }
         for blocker in combat
             .blockers
             .iter()
@@ -165,15 +176,19 @@ impl MagicEngine {
                 && blocker.attackers.len() > 1
                 && self.combat_damage_assignment_amount(blocker.blocker)? > CheckedI64::ZERO
             {
-                let authority = combat
-                    .attackers
-                    .iter()
-                    .find(|attacker| {
-                        blocker.attackers.contains(&attacker.attacker)
-                            && (self.object_has_keyword(attacker.attacker, "Banding")
-                                || self.bands_with_other_damage_authority(&blocker.attackers))
-                    })
-                    .map_or(blocker.controller, |attacker| attacker.controller);
+                let authority = if vanilla {
+                    blocker.controller
+                } else {
+                    combat
+                        .attackers
+                        .iter()
+                        .find(|attacker| {
+                            blocker.attackers.contains(&attacker.attacker)
+                                && (self.object_has_keyword(attacker.attacker, "Banding")
+                                    || self.bands_with_other_damage_authority(&blocker.attackers))
+                        })
+                        .map_or(blocker.controller, |attacker| attacker.controller)
+                };
                 authorities.insert(blocker.blocker, authority);
             }
         }
@@ -898,6 +913,23 @@ impl MagicEngine {
                     .any(|target| self.can_attack_target(object, player, target)))
     }
 
+    pub(in crate::game) fn is_plain_creature(&self, object: ObjectId) -> bool {
+        let Some(creature_type) = self.pack.creature_type() else {
+            return false;
+        };
+        self.state.objects().get(object).is_some_and(|state| {
+            state.representation.card_like().is_some_and(|card| {
+                card.copy.is_none()
+                    && card.face.face_down.is_none()
+                    && self
+                        .pack
+                        .catalog()
+                        .face(card.face.face)
+                        .is_some_and(|face| face.type_line.card_types.contains(&creature_type))
+            })
+        })
+    }
+
     pub(in crate::game) fn can_attack_target(
         &self,
         object: ObjectId,
@@ -908,6 +940,9 @@ impl MagicEngine {
         else {
             return false;
         };
+        if !crate::state::verifying_memos() && self.rules_query().has_vanilla_combat_battlefield() {
+            return self.can_attack_base(object, player);
+        }
         self.can_attack_base(object, player)
             && self.static_restrictions_allow_attack(object, defender, target)
             // "You can't be attacked" protects the player alone, not their
@@ -933,9 +968,15 @@ impl MagicEngine {
         let ObjectRole::Permanent(permanent) = &state.role else {
             return false;
         };
-        !permanent.tapped
-            && !permanent.phased_out
-            && self.controller(object) == Some(player)
+        if permanent.tapped || permanent.phased_out {
+            return false;
+        }
+        if !crate::state::verifying_memos() && self.rules_query().has_vanilla_combat_battlefield() {
+            return permanent.base_controller == player
+                && self.continuously_controlled_since_controllers_turn(object, player)
+                && self.is_plain_creature(object);
+        }
+        self.controller(object) == Some(player)
             && !super::super::rule_query_effect::attack_prohibited(self, object)
             && (self.continuously_controlled_since_controllers_turn(object, player)
                 || self.object_has_keyword(object, "Haste")
@@ -979,6 +1020,9 @@ impl MagicEngine {
         if permanent.tapped || permanent.phased_out {
             return false;
         }
+        if !crate::state::verifying_memos() && self.rules_query().has_vanilla_combat_battlefield() {
+            return permanent.base_controller == player && self.is_plain_creature(object);
+        }
         let Some(controller) = self.controller(object) else {
             return false;
         };
@@ -1004,6 +1048,9 @@ impl MagicEngine {
     }
 
     pub(in crate::game) fn block_capacity(&self, blocker: ObjectId) -> usize {
+        if !crate::state::verifying_memos() && self.rules_query().has_vanilla_combat_battlefield() {
+            return 1;
+        }
         if super::super::forced_blocking::grants_unlimited_block_capacity(self, blocker)
             || crate::state::can_block_any_number(
                 &self.state,
@@ -1072,6 +1119,21 @@ impl MagicEngine {
         blocker: ObjectId,
         attacker: ObjectId,
     ) -> bool {
+        if !crate::state::verifying_memos()
+            && self.rules_query().has_vanilla_combat_battlefield()
+            && self
+                .state
+                .objects()
+                .get(blocker)
+                .is_some_and(|object| matches!(object.role, ObjectRole::Permanent(_)))
+            && self
+                .state
+                .objects()
+                .get(attacker)
+                .is_some_and(|object| matches!(object.role, ObjectRole::Permanent(_)))
+        {
+            return true;
+        }
         self.block_oracle().can_block(blocker, attacker)
     }
 

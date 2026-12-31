@@ -1,5 +1,6 @@
 //! Independent, query-only interpretation of a restricted public observation.
 
+mod direct_search;
 mod export;
 mod fixed_damage_profile;
 mod hypothetical;

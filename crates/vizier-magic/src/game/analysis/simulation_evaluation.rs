@@ -311,6 +311,11 @@ fn try_for_each_static_free_permanent(
     let pack = &engine.pack;
     let catalog = pack.catalog();
     let battlefield = query.objects_in(query.location(ZoneKind::Battlefield, None));
+    let pt_effects = crate::state::summarize_pure_layer7_pt_effects(
+        &engine.state,
+        query.address().game,
+        &engine.characteristic_rules,
+    )?;
     engine.state.with_layer7_anthems(
         query.address().game,
         catalog,
@@ -341,6 +346,12 @@ fn try_for_each_static_free_permanent(
                             if anthem.matches(object, controller, &face.type_line, face.colors) {
                                 power = power.checked_add(anthem.dp)?;
                                 toughness = toughness.checked_add(anthem.dt)?;
+                            }
+                        }
+                        for eff in &pt_effects {
+                            if eff.target == object && !eff.until_end_of_turn {
+                                power = power.checked_add(eff.dp)?;
+                                toughness = toughness.checked_add(eff.dt)?;
                             }
                         }
                         total_creatures += 1;

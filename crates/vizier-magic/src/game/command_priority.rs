@@ -18,7 +18,14 @@ pub(super) fn isolated(
     kind: &MagicEventKind,
 ) -> bool {
     matches!(kind, MagicEventKind::PriorityChanged { .. })
-        && state.effects().is_empty()
+        && (state.effects().is_empty()
+            || (!state.expires_rules_input()
+                && crate::state::summarize_pure_layer7_pt_effects(
+                    state,
+                    state.active_game_id(),
+                    rules,
+                )
+                .is_some()))
         && ((pack.bound_keywords == [None; 2]
             && pack.ascend_keyword.is_none()
             && pack.storied_keyword.is_none())
@@ -431,12 +438,25 @@ impl MagicEngine {
         forbidden_triggers: u32,
         allow_same_turn_history_player_designations: bool,
     ) -> bool {
+        let effects_ok = if allow_same_turn_history_player_designations {
+            self.state.effects().is_empty()
+                || self.state.effects().iter().all(|(_, effect)| {
+                    matches!(
+                        effect.duration,
+                        crate::state::Duration::Permanent
+                            | crate::state::Duration::UntilEndOfTurn(_)
+                    )
+                })
+        } else {
+            self.state.effects().is_empty()
+        };
         self.execution_mode != ExecutionMode::Checked
             && self.work_budget != 0
             && self.in_flight.is_none()
             && self.boundary_work.is_none()
             && self.state.instances.len() == 1
             && !self.state.expires_rules_input()
+            && effects_ok
             && self.rules_query().has_static_free_battlefield()
             && self
                 .rules_query()
@@ -639,6 +659,83 @@ impl MagicEngine {
         self.settled_single_game_with_triggers(forbidden, true)
             && !self.has_live_non_battlefield_step_triggers()
             && !crate::game::turn::in_opening_setup(&self.state)
+    }
+
+    /// Whether a same-turn combat declaration (`DeclareAttackers` or
+    /// `DeclareBlockers`) can commit directly through `EventTransaction`
+    /// without running SBA or trigger scans.
+    pub(in crate::game) fn settled_isolated_combat_ready(&self) -> bool {
+        use crate::state::battlefield_trigger_bits;
+        let forbidden = battlefield_trigger_bits::COMBAT
+            | battlefield_trigger_bits::PERMANENT_TAP
+            | battlefield_trigger_bits::STATE_TRIGGER
+            | battlefield_trigger_bits::OTHER;
+        self.settled_single_game_with_triggers(forbidden, true)
+            && !self.non_battlefield_cards_have(CardPack::card_has_non_battlefield_trigger)
+            && !crate::game::turn::in_opening_setup(&self.state)
+    }
+
+    /// Commits a pre-validated sequence of combat-declaration events directly
+    /// through `EventTransaction`, recording `turn_history` observations for
+    /// each staged event while skipping SBA and trigger collection.
+    pub(in crate::game) fn commit_settled_combat_events(
+        &mut self,
+        meta: MagicCommandMeta,
+        source: &RulesSource,
+        mutations: Vec<MagicEventKind>,
+    ) -> MagicOutcome {
+        let history_source = RulesSource::Rule(crate::game::turn_history::RULES_HISTORY);
+        self.invalidate_changed_commit_hash();
+        let revision = self.state.revision;
+        let mut journal = transaction(
+            &mut self.state,
+            MAXIMUM_EVENT_TRANSACTION_ENTRIES,
+            self.execution_mode,
+        );
+        let before_memo = journal.begin_settled();
+        let mut combined_change = crate::state::MemoChange::Cursor;
+        let mut events = search_history::take_event_buffer(self.execution_mode);
+        let mut cause = CauseRef::Command(meta.command_id);
+        let mut parent = None;
+        let empty_excess = crate::game::turn_history::Excess::new();
+        for kind in mutations {
+            let event = boundary_event(journal.state(), source.clone(), cause, parent, kind);
+            if let Err(error) = journal.stage_settled(&event, &mut combined_change) {
+                return faulted(event_apply(error));
+            }
+            cause = CauseRef::Event(event.sequence);
+            parent = Some(event.sequence);
+            let history = match crate::game::turn_history::record(
+                journal.state(),
+                &self.pack,
+                &self.characteristic_rules,
+                (&event.kind, &empty_excess),
+                false,
+            ) {
+                Ok(list) => list,
+                Err(error) => return faulted(error),
+            };
+            events.push(event);
+            for history_kind in history {
+                let h = boundary_event(
+                    journal.state(),
+                    history_source.clone(),
+                    cause,
+                    parent,
+                    history_kind,
+                );
+                if let Err(error) = journal.stage_settled(&h, &mut combined_change) {
+                    return faulted(event_apply(error));
+                }
+                cause = CauseRef::Event(h.sequence);
+                parent = Some(h.sequence);
+                events.push(h);
+            }
+        }
+        if let Err(error) = journal.commit_settled(before_memo, combined_change) {
+            return faulted(event_apply(error));
+        }
+        self.accept_events(meta, revision, events)
     }
 
     /// Commits a pre-validated sequence of isolated phase-transition events

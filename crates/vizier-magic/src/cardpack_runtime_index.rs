@@ -100,6 +100,7 @@ const CARD_NON_BATTLEFIELD_STEP_TRIGGER: u8 = 1 << 3;
 const CARD_NON_BATTLEFIELD_ETB_TRIGGER: u8 = 1 << 4;
 const CARD_DRAW_CARD_TRIGGER: u8 = 1 << 5;
 const CARD_HAS_MIRACLE: u8 = 1 << 6;
+const CARD_NON_BATTLEFIELD_TRIGGER: u8 = 1 << 7;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct SimpleTapMana {
@@ -197,6 +198,7 @@ impl PackRuntimeIndex {
                                 .iter()
                                 .any(|zone| *zone != AbilityZone::Battlefield)
                         {
+                            card_flags |= CARD_NON_BATTLEFIELD_TRIGGER;
                             if trigger.observes(TriggerEventKind::StepOrPhase) {
                                 card_flags |= CARD_NON_BATTLEFIELD_STEP_TRIGGER;
                             }
@@ -597,6 +599,14 @@ impl PackRuntimeIndex {
             .ok()
             .and_then(|index| self.card_ability_flags.get(index))
             .is_none_or(|flags| flags & CARD_HAS_MIRACLE != 0)
+    }
+
+    #[must_use]
+    pub(crate) fn card_has_non_battlefield_trigger(&self, card: CardDefId) -> bool {
+        usize::try_from(card.index())
+            .ok()
+            .and_then(|index| self.card_ability_flags.get(index))
+            .is_none_or(|flags| flags & CARD_NON_BATTLEFIELD_TRIGGER != 0)
     }
 }
 
@@ -1151,6 +1161,21 @@ fn build_single_face_spell_info(
             mana_ability_count += 1;
             sole_mana_ability = Some(ability);
         }
+        let continuous_is_plain_spell_pt = ability.programs.continuous.iter().all(|program_id| {
+            catalog.program(*program_id).is_some_and(|program| {
+                decode_static_operations(program).is_ok_and(|ops| {
+                    !ops.is_empty()
+                        && ops.iter().all(|op| {
+                            matches!(
+                                op,
+                                StaticOperation::ModifyPowerToughness { keyword: None, .. }
+                                    | StaticOperation::ModifyConstantPowerToughness { .. }
+                                    | StaticOperation::ModifyCapturedPowerToughness { .. }
+                            )
+                        })
+                })
+            })
+        });
         if has_simple_mana_cost
             && (ability.kind != AbilityKind::Spell
                 || ability.activation.is_some()
@@ -1158,7 +1183,7 @@ fn build_single_face_spell_info(
                 || !ability.additional_costs.is_empty()
                 || ability.target_count_cost_increase.is_some()
                 || ability.mode_choice.is_some()
-                || !ability.programs.continuous.is_empty()
+                || !continuous_is_plain_spell_pt
                 || ability.programs.replacement.is_some()
                 || ability.programs.cost.is_some()
                 || !ability

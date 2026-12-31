@@ -67,24 +67,64 @@ impl MagicEngine {
     /// [`Self::project_actions`] reads it, so that a search asking only
     /// whether anything but a pass is offered need not build every offer.
     pub(super) fn priority_mana_offer(&self, viewer: PlayerId) -> bool {
-        matches!(self.state.status, MatchStatus::InProgress)
-            && self.in_flight.is_none()
-            && matches!(self.active_game().execution, ExecutionState::Ready)
-            && !crate::game::turn::opening_hands_pending(&self.state)
-            && self
-                .priority_holder()
-                .filter(|holder| self.authority_over(*holder) == viewer)
-                .is_some_and(|holder| {
-                    self.available_priority_mana_abilities(holder)
-                        .into_iter()
-                        .any(|activation| {
-                            self.can_offer_mana_source(holder, activation.source)
-                                && self.mana_production(activation).is_ok_and(|production| {
-                                    production
-                                        != crate::game::payment::ManaProductionQuery::UnavailableChoice
-                                })
-                        })
-                })
+        if !matches!(self.state.status, MatchStatus::InProgress)
+            || self.in_flight.is_some()
+            || !matches!(self.active_game().execution, ExecutionState::Ready)
+            || crate::game::turn::opening_hands_pending(&self.state)
+        {
+            return false;
+        }
+        let Some(holder) = self
+            .priority_holder()
+            .filter(|holder| self.authority_over(*holder) == viewer)
+        else {
+            return false;
+        };
+        if !crate::state::verifying_memos() && self.rules_query().has_static_free_battlefield() {
+            let query = self.rules_query();
+            for &obj in self.objects_in(self.location(ZoneKind::Battlefield, None)) {
+                let Some(state) = self.state.objects().get(obj) else {
+                    continue;
+                };
+                let ObjectRole::Permanent(perm) = &state.role else {
+                    continue;
+                };
+                if perm.tapped || perm.phased_out || perm.base_controller != holder {
+                    continue;
+                }
+                if !state.counters.is_empty()
+                    || state
+                        .designations
+                        .iter()
+                        .any(|d| !self.characteristic_rules.history_only(d.kind))
+                {
+                    continue;
+                }
+                let Some(card) = state.representation.card_like() else {
+                    continue;
+                };
+                if card.copy.is_some() || card.face.face_down.is_some() {
+                    continue;
+                }
+                if let Some(tap) = self
+                    .pack
+                    .face_spell_info(card.face.face)
+                    .and_then(|info| info.simple_tap_mana)
+                    && (!tap.is_creature
+                        || query.continuously_controlled_since_controllers_turn(obj, holder))
+                {
+                    return true;
+                }
+            }
+        }
+        self.available_priority_mana_abilities(holder)
+            .into_iter()
+            .any(|activation| {
+                self.can_offer_mana_source(holder, activation.source)
+                    && self.mana_production(activation).is_ok_and(|production| {
+                        production != crate::game::payment::ManaProductionQuery::UnavailableChoice
+                    })
+            })
     }
 
     fn project_concession_action(&self, viewer: PlayerId, builder: &mut OfferBuilder) {
@@ -569,7 +609,7 @@ impl MagicEngine {
     ) {
         let _span = crate::state::profile::span("offers_abilities");
         let verifying = crate::state::verifying_memos();
-        let observer_free = self.rules_query().has_observer_free_battlefield();
+        let observer_free = self.rules_query().has_static_free_battlefield();
         let battlefield_sources = self.objects_in(self.location(ZoneKind::Battlefield, None));
         let graveyard_sources = self.objects_in(self.location(ZoneKind::Graveyard, Some(viewer)));
         let hand_sources = self.objects_in(self.location(ZoneKind::Hand, Some(viewer)));
@@ -825,6 +865,7 @@ impl MagicEngine {
             && self.active_flow().turn.step == Some(StepKind::DeclareAttackers)
             && combat.stage == CombatStage::Beginning
         {
+            let vanilla_combat = self.rules_query().has_vanilla_combat_battlefield();
             let candidates = self
                 .creatures()
                 .into_iter()
@@ -837,20 +878,22 @@ impl MagicEngine {
                 candidates,
                 combat.defending_players.clone(),
             );
-            builder
-                .offers
-                .last_mut()
-                .expect("inserted offer")
-                .banding_candidates = self
-                .creatures()
-                .into_iter()
-                .filter(|object| {
-                    self.can_attack(*object, viewer)
-                        && (self.object_has_keyword(*object, "Banding")
-                            || self.object_has_bands_with_other(*object))
-                })
-                .map(|object| projection.handle(object))
-                .collect();
+            if !vanilla_combat {
+                builder
+                    .offers
+                    .last_mut()
+                    .expect("inserted offer")
+                    .banding_candidates = self
+                    .creatures()
+                    .into_iter()
+                    .filter(|object| {
+                        self.can_attack(*object, viewer)
+                            && (self.object_has_keyword(*object, "Banding")
+                                || self.object_has_bands_with_other(*object))
+                    })
+                    .map(|object| projection.handle(object))
+                    .collect();
+            }
         } else if self.active_flow().turn.step == Some(StepKind::DeclareBlockers)
             && combat.stage == CombatStage::AttackersDeclared
             && let covered = self.blocks_declarable_by(combat, viewer)

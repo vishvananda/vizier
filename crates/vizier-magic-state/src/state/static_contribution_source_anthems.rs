@@ -7,7 +7,11 @@ use vizier_content_magic::{
 };
 use vizier_core::{ObjectId, PlayerId};
 
-use super::{MagicState, ObjectRole};
+use super::super::{
+    AffectedSetPolicy, CharacteristicEffectOperation, CharacteristicRules, ContinuousLayer,
+    EffectKind, GameInstanceId, MagicState, ObjectReference, ObjectRole, PowerToughnessLayer,
+    TypedValue,
+};
 
 /// Bitmask of printed trigger categories present on the battlefield when
 /// `has_static_free_battlefield()` holds.
@@ -40,6 +44,127 @@ pub struct Layer7Anthem {
     pub exclude_self: bool,
     pub dp: i64,
     pub dt: i64,
+}
+
+/// A pure Layer-7c power/toughness continuous effect (such as Giant Growth)
+/// locked onto one live permanent with no duration conditions or other layers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Layer7PtEffect {
+    pub target: ObjectId,
+    pub dp: i64,
+    pub dt: i64,
+    pub until_end_of_turn: bool,
+}
+
+/// Summarizes all active effects in `state` when every single effect is a pure
+/// unconditional Layer-7c `AddPowerToughness` continuous effect locked onto a
+/// live object. Returns `Some(empty)` when `state.effects().is_empty()`, and
+/// `None` if any effect touches another layer, query, replacement, prevention,
+/// or dynamic selector.
+#[inline]
+#[must_use]
+pub fn summarize_pure_layer7_pt_effects(
+    state: &MagicState,
+    game: GameInstanceId,
+    rules: &CharacteristicRules,
+) -> Option<smallvec::SmallVec<[Layer7PtEffect; 4]>> {
+    if state.effects().is_empty() {
+        return Some(smallvec::SmallVec::new());
+    }
+    let mut out = smallvec::SmallVec::with_capacity(state.effects().len());
+    for (_, effect) in state.effects().iter() {
+        if effect.game != game {
+            return None;
+        }
+        if !matches!(
+            effect.duration,
+            super::super::Duration::Permanent
+                | super::super::Duration::UntilEndOfTurn(_)
+                | super::super::Duration::UntilEndOfCombat(_)
+        ) || !super::super::characteristics::duration_active(state, &effect.duration)
+        {
+            return None;
+        }
+        let EffectKind::Continuous(cont) = &effect.kind else {
+            return None;
+        };
+        if !cont.duration_conditions.is_empty() || cont.parts.is_empty() {
+            return None;
+        }
+        let AffectedSetPolicy::Locked(targets) = &cont.affected else {
+            return None;
+        };
+        if targets.is_empty() {
+            return None;
+        }
+        for part in &cont.parts {
+            if part.layer != ContinuousLayer::PowerToughness(PowerToughnessLayer::Modify) {
+                return None;
+            }
+            let Some(CharacteristicEffectOperation::AddPowerToughness {
+                target_capture,
+                power_capture,
+                toughness_capture,
+            }) = rules.effect_operation(part.operation)
+            else {
+                return None;
+            };
+            let start = usize::from(part.capture_range.start);
+            let end = usize::from(part.capture_range.end);
+            let captures = effect.captured.get(start..end)?;
+            let Some(TypedValue::Object(ObjectReference::Live(target))) =
+                captures.get(target_capture)
+            else {
+                return None;
+            };
+            if !targets.contains(&ObjectReference::Live(*target)) {
+                return None;
+            }
+            let Some(TypedValue::Integer(dp)) = captures.get(power_capture) else {
+                return None;
+            };
+            let Some(TypedValue::Integer(dt)) = captures.get(toughness_capture) else {
+                return None;
+            };
+            let until_end_of_turn =
+                !super::super::characteristics::lasts_past_this_turn(&effect.duration);
+            out.push(Layer7PtEffect {
+                target: *target,
+                dp: dp.get(),
+                dt: dt.get(),
+                until_end_of_turn,
+            });
+        }
+    }
+    Some(out)
+}
+
+/// Whether `object` is a battlefield permanent that may carry combat-relevant
+/// keywords or non-plain representation (copy, face-down, non-empty keywords).
+pub(super) fn permanent_has_combat_keywords(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    object: ObjectId,
+) -> bool {
+    let Some(state_obj) = state.objects().get(object) else {
+        return false;
+    };
+    let ObjectRole::Permanent(permanent) = &state_obj.role else {
+        return false;
+    };
+    if permanent.phased_out {
+        return false;
+    }
+    let Some(card) = state_obj.representation.card_like() else {
+        return true;
+    };
+    if card.copy.is_some() || card.face.face_down.is_some() {
+        return true;
+    }
+    let Some(face) = catalog.face(card.face.face) else {
+        return true;
+    };
+    !face.keywords.is_empty()
 }
 
 impl Layer7Anthem {

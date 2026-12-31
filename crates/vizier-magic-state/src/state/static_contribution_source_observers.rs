@@ -473,6 +473,11 @@ impl MagicState {
         let Some(runtime) = self.instances.runtime(game) else {
             return false;
         };
+        if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
+            && flags.mutation == runtime.objects.mutation()
+        {
+            return !flags.has_variant_deck && flags.observer_free;
+        }
         if runtime
             .state
             .regions
@@ -481,11 +486,6 @@ impl MagicState {
             .any(crate::state::variant_deck::is_variant_deck)
         {
             return false;
-        }
-        if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
-            && flags.mutation == runtime.objects.mutation()
-        {
-            return flags.observer_free;
         }
         self.with_static_source_index(game, catalog, rules, |index| index.is_observer_free())
             .unwrap_or(false)
@@ -493,8 +493,9 @@ impl MagicState {
 
     /// Proves that no permanent or zone source can restrict, replace,
     /// grant/remove keywords or abilities, modify control, or modify land mana
-    /// production. Pure triggered abilities (such as Dingus Egg) and pure
-    /// unconditional Layer-7 P/T anthems (such as Crusade) are admitted.
+    /// production. Pure triggered abilities (such as Dingus Egg), pure
+    /// unconditional Layer-7 P/T anthems (such as Crusade), and pure Layer-7c
+    /// P/T effects (such as Giant Growth) are admitted.
     #[inline]
     pub fn has_static_free_battlefield(
         &self,
@@ -502,12 +503,20 @@ impl MagicState {
         catalog: &DefinitionCatalog,
         rules: &CharacteristicRules,
     ) -> bool {
-        if !self.effects().is_empty() || !self.relations().is_empty() {
+        if !self.relations().is_empty()
+            || (!self.effects().is_empty()
+                && super::anthems::summarize_pure_layer7_pt_effects(self, game, rules).is_none())
+        {
             return false;
         }
         let Some(runtime) = self.instances.runtime(game) else {
             return false;
         };
+        if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
+            && flags.mutation == runtime.objects.mutation()
+        {
+            return !flags.has_variant_deck && flags.static_free;
+        }
         if runtime
             .state
             .regions
@@ -517,12 +526,45 @@ impl MagicState {
         {
             return false;
         }
+        self.with_static_source_index(game, catalog, rules, |index| index.is_static_free())
+            .unwrap_or(false)
+    }
+
+    /// Proves that `has_static_free_battlefield()` holds and no battlefield
+    /// permanent carries printed keywords, copies, or face-down states, so
+    /// combat eligibility/blocking needs no evasion, menace, defender, haste,
+    /// vigilance, or static combat restriction scans.
+    #[inline]
+    pub fn has_vanilla_combat_battlefield(
+        &self,
+        game: GameInstanceId,
+        catalog: &DefinitionCatalog,
+        rules: &CharacteristicRules,
+    ) -> bool {
+        if !self.relations().is_empty()
+            || (!self.effects().is_empty()
+                && super::anthems::summarize_pure_layer7_pt_effects(self, game, rules).is_none())
+        {
+            return false;
+        }
+        let Some(runtime) = self.instances.runtime(game) else {
+            return false;
+        };
         if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
             && flags.mutation == runtime.objects.mutation()
         {
-            return flags.static_free;
+            return !flags.has_variant_deck && flags.vanilla_combat;
         }
-        self.with_static_source_index(game, catalog, rules, |index| index.is_static_free())
+        if runtime
+            .state
+            .regions
+            .values()
+            .iter()
+            .any(crate::state::variant_deck::is_variant_deck)
+        {
+            return false;
+        }
+        self.with_static_source_index(game, catalog, rules, |index| index.is_vanilla_combat())
             .unwrap_or(false)
     }
 
@@ -536,10 +578,18 @@ impl MagicState {
         catalog: &DefinitionCatalog,
         rules: &CharacteristicRules,
     ) -> Option<u32> {
-        if !self.effects().is_empty() || !self.relations().is_empty() {
+        if !self.relations().is_empty()
+            || (!self.effects().is_empty()
+                && super::anthems::summarize_pure_layer7_pt_effects(self, game, rules).is_none())
+        {
             return None;
         }
         let runtime = self.instances.runtime(game)?;
+        if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
+            && flags.mutation == runtime.objects.mutation()
+        {
+            return (!flags.has_variant_deck && flags.static_free).then_some(flags.trigger_mask);
+        }
         if runtime
             .state
             .regions
@@ -549,11 +599,6 @@ impl MagicState {
         {
             return None;
         }
-        if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
-            && flags.mutation == runtime.objects.mutation()
-        {
-            return flags.static_free.then_some(flags.trigger_mask);
-        }
         self.with_static_source_index(game, catalog, rules, |index| {
             index.is_static_free().then_some(index.trigger_mask)
         })
@@ -562,8 +607,8 @@ impl MagicState {
     }
 
     /// Reads the cached pure Layer-7 P/T anthem list on a static-free
-    /// battlefield without allocating. Returns `None` if effects, relations,
-    /// variant decks, or non-summary static sources are present.
+    /// battlefield without allocating. Returns `None` if non-Layer-7-P/T
+    /// effects, relations, variant decks, or non-summary static sources exist.
     #[inline]
     pub fn with_layer7_anthems<T>(
         &self,
@@ -572,11 +617,20 @@ impl MagicState {
         rules: &CharacteristicRules,
         read: impl FnOnce(&[super::Layer7Anthem]) -> T,
     ) -> Option<T> {
-        if !self.effects().is_empty() || !self.relations().is_empty() {
+        if !self.relations().is_empty()
+            || (!self.effects().is_empty()
+                && super::anthems::summarize_pure_layer7_pt_effects(self, game, rules).is_none())
+        {
             return None;
         }
         let runtime = self.instances.runtime(game)?;
-        if runtime
+        if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
+            && flags.mutation == runtime.objects.mutation()
+        {
+            if flags.has_variant_deck {
+                return None;
+            }
+        } else if runtime
             .state
             .regions
             .values()
@@ -602,9 +656,10 @@ impl MagicState {
         catalog: &DefinitionCatalog,
         rules: &CharacteristicRules,
     ) -> Option<Vec<ObjectId>> {
-        if !self.effects().is_empty() || !self.relations().is_empty() {
+        if !self.relations().is_empty() {
             return None;
         }
+        let pt_effects = super::anthems::summarize_pure_layer7_pt_effects(self, game, rules)?;
         let runtime = self.instances.runtime(game)?;
         if runtime
             .state
@@ -615,36 +670,53 @@ impl MagicState {
         {
             return None;
         }
-        self.with_static_source_index(game, catalog, rules, |index| {
-            (index.is_static_free()
-                && index.base_power_toughness.all.is_empty()
-                && index
-                    .layer7_anthems
-                    .as_deref()
-                    .is_some_and(|anthems| anthems.iter().all(|a| a.dt >= 0)))
-            .then(|| index.sba_unsafe_sources.clone())
-        })
-        .ok()
-        .flatten()
+        let mut candidates = self
+            .with_static_source_index(game, catalog, rules, |index| {
+                (index.is_static_free()
+                    && index.base_power_toughness.all.is_empty()
+                    && index
+                        .layer7_anthems
+                        .as_deref()
+                        .is_some_and(|anthems| anthems.iter().all(|a| a.dt >= 0)))
+                .then(|| index.sba_unsafe_sources.clone())
+            })
+            .ok()
+            .flatten()?;
+        for eff in &pt_effects {
+            if eff.dt < 0 && !candidates.contains(&eff.target) {
+                candidates.push(eff.target);
+            }
+        }
+        Some(candidates)
     }
 
     /// Proves that no permanent on the battlefield can fail a state-based
     /// action check (zero/negative toughness, lethal or deathtouch damage,
     /// legend/world/aura/saga/counter/planeswalker/battle rules). Admits
-    /// unconditional non-negative Layer-7 power/toughness anthems (such as
-    /// Crusade) alongside plain lands and healthy creatures.
+    /// unconditional non-negative Layer-7 power/toughness anthems and effects.
     pub fn has_sba_safe_battlefield(
         &self,
         game: GameInstanceId,
         catalog: &DefinitionCatalog,
         rules: &CharacteristicRules,
     ) -> bool {
-        if !self.effects().is_empty() || !self.relations().is_empty() {
+        if !self.relations().is_empty() {
+            return false;
+        }
+        if !self.effects().is_empty()
+            && !super::anthems::summarize_pure_layer7_pt_effects(self, game, rules)
+                .is_some_and(|effects| effects.iter().all(|e| e.dt >= 0))
+        {
             return false;
         }
         let Some(runtime) = self.instances.runtime(game) else {
             return false;
         };
+        if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
+            && flags.mutation == runtime.objects.mutation()
+        {
+            return !flags.has_variant_deck && flags.sba_safe;
+        }
         if runtime
             .state
             .regions
@@ -653,11 +725,6 @@ impl MagicState {
             .any(crate::state::variant_deck::is_variant_deck)
         {
             return false;
-        }
-        if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
-            && flags.mutation == runtime.objects.mutation()
-        {
-            return flags.sba_safe;
         }
         self.with_static_source_index(game, catalog, rules, |index| index.is_sba_safe())
             .unwrap_or(false)

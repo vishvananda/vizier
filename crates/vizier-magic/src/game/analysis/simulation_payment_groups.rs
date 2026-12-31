@@ -301,7 +301,7 @@ impl Context {
     }
 }
 
-fn certified(position: &HypotheticalPosition) -> bool {
+pub(super) fn certified(position: &HypotheticalPosition) -> bool {
     position.planning_certified
         && position.semantic_pending.is_none()
         && match position.profile {

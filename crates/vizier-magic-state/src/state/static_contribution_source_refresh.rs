@@ -113,12 +113,25 @@ impl MagicState {
         } else {
             self.build_full_static_source_index(game, catalog, rules)?
         };
+        let has_variant_deck = self
+            .instances
+            .runtime(game)
+            .is_some_and(|runtime| {
+                runtime
+                    .state
+                    .regions
+                    .values()
+                    .iter()
+                    .any(crate::state::variant_deck::is_variant_deck)
+            });
         flags_cache.set(Some(BattlefieldFlags {
             mutation: updated.mutation,
+            has_variant_deck,
             stable: updated.is_stable(),
             observer_free: updated.is_observer_free(),
             static_free: updated.is_static_free(),
             sba_safe: updated.is_sba_safe(),
+            vanilla_combat: updated.is_vanilla_combat(),
             trigger_mask: updated.trigger_mask,
         }));
         *cache = Some(updated);
@@ -150,6 +163,7 @@ impl StaticContributionSourceIndex {
             && self.non_pt_observer_sources.is_empty()
             && self.static_rule_sources.is_empty()
             && self.sba_unsafe_sources.is_empty()
+            && self.keyworded_permanents.is_empty()
             && self.zone_supplier_cards.is_empty()
             && self.static_granters.is_empty()
             && self.zone_reaching.is_empty()
@@ -168,6 +182,7 @@ impl StaticContributionSourceIndex {
         targets::remove_id(&mut self.non_pt_observer_sources, object);
         targets::remove_id(&mut self.static_rule_sources, object);
         targets::remove_id(&mut self.sba_unsafe_sources, object);
+        targets::remove_id(&mut self.keyworded_permanents, object);
         targets::remove_id(&mut self.zone_supplier_cards, object);
         targets::remove_id(&mut self.static_granters, object);
         targets::remove_id(&mut self.ability_removal_sources, object);
@@ -206,6 +221,9 @@ impl StaticContributionSourceIndex {
         }
         if super::observers::sba_unsafe_candidate(state, catalog, rules, object) {
             targets::insert_id(&mut self.sba_unsafe_sources, object);
+        }
+        if super::anthems::permanent_has_combat_keywords(state, catalog, object) {
+            targets::insert_id(&mut self.keyworded_permanents, object);
         }
         if targets::supplies_from_a_zone(state, catalog, object) {
             targets::insert_id(&mut self.zone_supplier_cards, object);

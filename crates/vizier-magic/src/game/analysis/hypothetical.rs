@@ -57,6 +57,10 @@ pub struct HypotheticalPosition {
     /// Who decides here, computed once per position.
     actor: OnceLock<PlayerId>,
     pub(super) planning_certified: bool,
+    /// Whether internal search nodes may emit direct `ObjectId`-encoded
+    /// handles and bypass `ViewerProjection` / `MagicView`. Never enabled on
+    /// roots, `SearchMemo`-shared trees, or external API positions.
+    pub(super) direct_handles: bool,
     /// Whether target choices leave out the targets an ability plainly
     /// wastes itself on; see [`Self::with_target_pruning`].
     pub(super) prune_targets: bool,
@@ -121,6 +125,7 @@ impl HypotheticalPosition {
             proof_rules_key: OnceLock::new(),
             actor: OnceLock::new(),
             planning_certified: false,
+            direct_handles: false,
             prune_targets: false,
             inert_hand: None,
             id,
@@ -132,6 +137,28 @@ impl HypotheticalPosition {
             prior_commitment: None,
             semantic_pending: None,
         }
+    }
+
+    /// Enables `ObjectId`-native direct handle encoding for internal search
+    /// tree nodes (never used on root positions or shared-memo searches).
+    #[must_use]
+    pub(crate) const fn with_direct_handles(mut self) -> Self {
+        self.direct_handles = true;
+        self
+    }
+
+    /// Whether this position uses `ObjectId`-native direct handles.
+    #[must_use]
+    pub(crate) const fn uses_direct_handles(&self) -> bool {
+        self.direct_handles
+    }
+
+    /// Fast O(1) proof that a vanilla-combat `DeclareAttackers` or
+    /// `DeclareBlockers` window has at least two legal declarations, avoiding
+    /// `Context::new` and `preview_block_groups` inside `advance_forced`.
+    #[must_use]
+    pub(crate) fn vanilla_combat_choice_not_forced(&self) -> bool {
+        super::direct_search::vanilla_combat_choice_not_forced(&self.engine)
     }
 
     /// This position, and every position reached from it, offering no
@@ -377,8 +404,12 @@ impl HypotheticalPosition {
             SimulationActionKind::ActivateAbility { source, ordinal } => (source, ordinal, false),
             _ => return None,
         };
-        let context = super::simulation_actions::Context::new(self, self.actor()).ok()?;
-        let object = context.object(source).ok()?;
+        let object = if let Some(direct) = super::direct_search::decode_direct_handle(source) {
+            direct
+        } else {
+            let context = super::simulation_actions::Context::new(self, self.actor()).ok()?;
+            context.object(source).ok()?
+        };
         let identity = (u64::from(object.generation) << 32) | u64::from(object.slot);
         Some((identity, if mana { ordinal | (1 << 31) } else { ordinal }))
     }
@@ -985,6 +1016,11 @@ impl HypotheticalPosition {
         if action.player != self.actor() {
             return Err(SimulationError::InvalidAction);
         }
+        if self.semantic_pending.is_none()
+            && let Some(cmd) = super::direct_search::try_direct_command(&self.engine, action)
+        {
+            return Ok(Some(cmd));
+        }
         super::simulation_actions::command(self, action).map(Some)
     }
 
@@ -1266,6 +1302,16 @@ fn declaring_player(engine: &MagicEngine) -> Option<PlayerId> {
         (StepKind::DeclareBlockers, CombatStage::AttackersDeclared) => engine
             .next_block_declaration(combat)
             .map(|defender| crate::game::rule_query_effect::block_declarer(engine, defender)),
+        (StepKind::FirstStrikeCombatDamage | StepKind::CombatDamage, CombatStage::Damage) => {
+            let assigned = &combat.damage_step.as_ref()?.assignments;
+            let authorities = engine.combat_damage_authorities(combat).ok()?;
+            engine.players_in_apnap_order().into_iter().find(|player| {
+                authorities.iter().any(|(source, authority)| {
+                    authority == player
+                        && !assigned.iter().any(|existing| existing.source == *source)
+                })
+            })
+        }
         _ => None,
     }
 }

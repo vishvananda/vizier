@@ -116,24 +116,30 @@ impl MagicEngine {
         {
             return rejected(CommandRejection::IllegalAttacker);
         }
-        if (self.pack.has_attack_requirements() || !self.state.effects().is_empty())
+        let vanilla_combat =
+            !crate::state::verifying_memos() && self.rules_query().has_vanilla_combat_battlefield();
+        if !vanilla_combat
+            && (self.pack.has_attack_requirements() || !self.state.effects().is_empty())
             && !super::attack_requirement::AttackConditions::read(self, meta.player)
                 .is_some_and(|conditions| conditions.admits(self, &plan.defenders))
         {
             return rejected(CommandRejection::IllegalAttacker);
         }
-        if (self.pack.has_exert() || self.in_flight.is_some())
+        if !vanilla_combat
+            && (self.pack.has_exert() || self.in_flight.is_some())
             && let Some(outcome) = super::exert_attack::begin(self, meta, attackers)
         {
             return outcome;
         }
-        if (self.pack.has_enlist() || self.in_flight.is_some())
+        if !vanilla_combat
+            && (self.pack.has_enlist() || self.in_flight.is_some())
             && let Some(outcome) = super::enlist_attack::begin(self, meta, attackers)
         {
             return outcome;
         }
-        if let Some(outcome) =
-            super::combat_attack_payment::begin(self, meta, attackers, defender, bands, &plan)
+        if !vanilla_combat
+            && let Some(outcome) =
+                super::combat_attack_payment::begin(self, meta, attackers, defender, bands, &plan)
         {
             return outcome;
         }
@@ -289,6 +295,8 @@ impl MagicEngine {
         {
             return faulted(error);
         }
+        let vanilla_combat =
+            !crate::state::verifying_memos() && self.rules_query().has_vanilla_combat_battlefield();
         for attacker in attackers {
             let ObjectRole::Permanent(before) = self
                 .state
@@ -301,7 +309,7 @@ impl MagicEngine {
                 unreachable!("validated attacker role")
             };
             let mut after = before.clone();
-            if !self.object_has_keyword(*attacker, "Vigilance") {
+            if vanilla_combat || !self.object_has_keyword(*attacker, "Vigilance") {
                 after.set_tapped(true, self.state.next_timestamp);
             }
             after.last_declared_attacker_turn = Some(self.active_flow().turn.turn);
@@ -331,7 +339,8 @@ impl MagicEngine {
             after: after_usage,
         });
         let mut declaration_triggers = Vec::new();
-        if (self.pack.has_exert() || self.in_flight.is_some())
+        if !vanilla_combat
+            && (self.pack.has_exert() || self.in_flight.is_some())
             && let Err(error) = super::exert_attack::append(
                 self,
                 meta.player,
@@ -342,7 +351,8 @@ impl MagicEngine {
         {
             return faulted(error);
         }
-        if (self.pack.has_enlist() || self.in_flight.is_some())
+        if !vanilla_combat
+            && (self.pack.has_enlist() || self.in_flight.is_some())
             && let Err(error) = super::enlist_attack::append(
                 self,
                 attackers,
@@ -353,6 +363,7 @@ impl MagicEngine {
             return faulted(error);
         }
         let has_cost = !sacrifices.is_empty() || payment.is_some();
+        let settled_combat = !has_cost && self.settled_isolated_combat_ready();
         let requests = match sacrifices
             .into_iter()
             .map(|object| super::forced_sacrifice::sacrifice_request(self, object))
@@ -375,12 +386,15 @@ impl MagicEngine {
             mana_activations: payment.mana_activations,
             ..BoundaryPlan::default()
         };
-        let mut observed =
+        let mut observed = if settled_combat {
+            Vec::new()
+        } else {
             match attack_observation::observe(self, meta, attackers, defender, &boundary) {
                 Ok(value) => value,
                 Err(error) => return faulted(error),
-            };
-        if !self.state.effects().is_empty() && !observed.is_empty() {
+            }
+        };
+        if !settled_combat && !self.state.effects().is_empty() && !observed.is_empty() {
             match super::created_watchers::next_attacks(self.rules_query(), &observed) {
                 Ok(removals) => boundary.middle.extend(removals),
                 Err(error) => return faulted(error),
@@ -415,6 +429,13 @@ impl MagicEngine {
         }
         self.in_flight = None;
         boundary.middle.push(self.combat_priority(meta.player));
+        if settled_combat {
+            return self.commit_settled_combat_events(
+                meta,
+                &RulesSource::Rule(DECLARATION),
+                boundary.middle,
+            );
+        }
         if !has_cost {
             return self.commit(meta, RulesSource::Rule(DECLARATION), boundary.middle);
         }
@@ -513,8 +534,11 @@ impl MagicEngine {
                 declared_at: self.state.next_event,
             }));
         let declaring = |player: &PlayerId| covered.contains(player);
+        let vanilla_combat =
+            !crate::state::verifying_memos() && self.rules_query().has_vanilla_combat_battlefield();
         let has_effects = !self.state.effects().is_empty();
-        if (self.pack.has_forced_blocking() || has_effects)
+        if !vanilla_combat
+            && (self.pack.has_forced_blocking() || has_effects)
             && !super::attack_cap::Caps::read(self).is_some_and(|caps| {
                 caps.blockers
                     .is_none_or(|limit| after.blockers.len() <= limit)
@@ -522,12 +546,14 @@ impl MagicEngine {
         {
             return rejected(CommandRejection::IllegalBlocker);
         }
-        if (self.pack.has_blocker_count_rules() || has_effects)
+        if !vanilla_combat
+            && (self.pack.has_blocker_count_rules() || has_effects)
             && !super::combat_blocker_count::declaration_allowed(self, &after)
         {
             return rejected(CommandRejection::IllegalBlocker);
         }
-        if (self.pack.has_forced_blocking() || has_effects)
+        if !vanilla_combat
+            && (self.pack.has_forced_blocking() || has_effects)
             && before
                 .defending_players
                 .iter()
@@ -538,7 +564,8 @@ impl MagicEngine {
         {
             return rejected(CommandRejection::IllegalBlocker);
         }
-        if (self.pack.has_forced_blocking() || has_effects)
+        if !vanilla_combat
+            && (self.pack.has_forced_blocking() || has_effects)
             && after.blockers.iter().any(|blocker| {
                 let needs = super::combat_companion::needs(self, blocker.blocker, Declared::Block);
                 !super::combat_companion::met(
@@ -554,10 +581,14 @@ impl MagicEngine {
             return rejected(CommandRejection::IllegalBlocker);
         }
         let mut payment = payment;
-        let charge = after.blockers[earlier..]
-            .iter()
-            .map(|block| self.paid_block_cost(block.blocker, &block.attackers))
-            .fold(CombatCharge::default(), CombatCharge::and);
+        let charge = if vanilla_combat {
+            CombatCharge::default()
+        } else {
+            after.blockers[earlier..]
+                .iter()
+                .map(|block| self.paid_block_cost(block.blocker, &block.attackers))
+                .fold(CombatCharge::default(), CombatCharge::and)
+        };
         if !charge.is_nothing() {
             let Some(payer) = self.block_cost_payer(blocks) else {
                 return rejected(CommandRejection::IllegalPaymentDecision);
@@ -596,7 +627,11 @@ impl MagicEngine {
         });
         let declared_by = if waiting { covered.clone() } else { Vec::new() };
         let Some(payment) = payment else {
+            let settled_combat = self.settled_isolated_combat_ready();
             return match self.block_declaration_mutations(after.blockers, &declared_by) {
+                Ok(mutations) if settled_combat => {
+                    self.commit_settled_combat_events(meta, &source, mutations)
+                }
                 Ok(mutations) => self.commit(meta, source, mutations),
                 Err(error) => faulted(error),
             };
@@ -637,6 +672,11 @@ impl MagicEngine {
     /// that is in the game and has not declared (rule 800.4a). No order
     /// shows between declarations of nothing.
     pub(super) fn next_block_declaration(&self, combat: &CombatState) -> Option<PlayerId> {
+        if let [only] = combat.defending_players.as_slice() {
+            return (!combat.declared_defenders.contains(only)
+                && self.rules_query().player_is_playing(*only))
+            .then_some(*only);
+        }
         self.blocker_due(combat).or_else(|| {
             combat
                 .defending_players
@@ -762,21 +802,41 @@ impl MagicEngine {
         after.stage = CombatStage::BlockersDeclared;
         after.declared_defenders.clear();
         super::combat_blocker_count::mark_blocked(&mut after, event);
-        after.blockers.retain(|blocker| {
-            self.state.objects().get(blocker.blocker).is_some_and(|object| {
-                matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)
-            }) && self.controller(blocker.blocker) == Some(blocker.controller)
-                && self.is_current_creature(blocker.blocker)
-        });
+        let vanilla_combat =
+            !crate::state::verifying_memos() && self.rules_query().has_vanilla_combat_battlefield();
+        if vanilla_combat {
+            after.blockers.retain(|blocker| {
+                self.state.objects().get(blocker.blocker).is_some_and(|object| {
+                    matches!(
+                        &object.role,
+                        ObjectRole::Permanent(permanent)
+                            if !permanent.phased_out
+                                && permanent.base_controller == blocker.controller
+                    )
+                }) && self.is_plain_creature(blocker.blocker)
+            });
+        } else {
+            after.blockers.retain(|blocker| {
+                self.state.objects().get(blocker.blocker).is_some_and(|object| {
+                    matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)
+                }) && self.controller(blocker.blocker) == Some(blocker.controller)
+                    && self.is_current_creature(blocker.blocker)
+            });
+        }
         after.record_blockers();
         let mut history_mutations = self.combat_block_history_mutations(&after)?;
         history_mutations.extend(super::combat_opponents::record(self, &after)?);
-        let mut observed = if self.pack.has_block_triggers() || !self.state.effects().is_empty() {
+        let no_combat_triggers = self.settled_isolated_combat_ready();
+        let mut observed = if !no_combat_triggers
+            && (self.pack.has_block_triggers() || !self.state.effects().is_empty())
+        {
             super::delayed_destruction::combat_block_triggers(self, &after, event)?
         } else {
             Vec::new()
         };
-        if self.pack.has_unblocked_triggers() || !self.state.effects().is_empty() {
+        if !no_combat_triggers
+            && (self.pack.has_unblocked_triggers() || !self.state.effects().is_empty())
+        {
             observed.extend(super::combat_partition::observe_unblocked_attackers(
                 self, &after, event,
             )?);

@@ -511,7 +511,12 @@ fn derive_fresh_kept(
     defined_choices::apply(state, object_id, catalog, rules, &mut current)?;
     if !memo::verifying()
         && (unmodified::applies(query, object, &current)?
-            || unmodified::try_apply_layer7_anthems(query, object, &mut current)?)
+            || unmodified::try_apply_layer7_anthems(
+                query,
+                object,
+                include_turn_effects,
+                &mut current,
+            )?)
     {
         #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
         super::profile::record_unmodified_characteristic_derivation();

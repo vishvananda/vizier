@@ -330,18 +330,29 @@ impl HypotheticalPosition {
         if !decision.steps.iter().all(|step| step.player == actor) {
             return Ok(None);
         }
-        let Ok(ctx) = Context::new(self, actor) else {
-            return Ok(None);
+        let mut cached_ctx: Option<std::sync::Arc<Context>> = None;
+        let mut resolve_obj = |handle: AnalysisHandle| -> Option<vizier_core::ObjectId> {
+            if let Some(direct) = super::direct_search::decode_direct_handle(handle) {
+                return Some(direct);
+            }
+            if cached_ctx.is_none() {
+                cached_ctx = Context::new(self, actor).ok();
+            }
+            cached_ctx.as_deref()?.object(handle).ok()
         };
-        let resolve_target = |target: &super::SimulationTarget| -> Option<crate::state::TargetRef> {
+        let resolve_target = |target: &super::SimulationTarget,
+                              resolve_obj: &mut dyn FnMut(AnalysisHandle) -> Option<vizier_core::ObjectId>|
+         -> Option<crate::state::TargetRef> {
             match target {
                 super::SimulationTarget::Player(p) => Some(crate::state::TargetRef::Player(*p)),
                 super::SimulationTarget::Card(h) => {
-                    ctx.object(*h).ok().map(crate::state::TargetRef::Object)
+                    resolve_obj(*h).map(crate::state::TargetRef::Object)
                 }
             }
         };
-        let resolve_simple_pay = |sel: &super::SimulationPaymentSelection| -> Option<Vec<crate::ManaAbilityActivation>> {
+        let resolve_simple_pay = |sel: &super::SimulationPaymentSelection,
+                                  resolve_obj: &mut dyn FnMut(AnalysisHandle) -> Option<vizier_core::ObjectId>|
+         -> Option<Vec<crate::ManaAbilityActivation>> {
             if sel.assist_player.is_some()
                 || sel.assist_amount.is_some()
                 || sel.phyrexian_life != 0
@@ -360,7 +371,7 @@ impl HypotheticalPosition {
                     return None;
                 }
                 sources.push(crate::ManaAbilityActivation {
-                    source: ctx.object(src.source).ok()?,
+                    source: resolve_obj(src.source)?,
                     ability_ordinal: src.ordinal,
                     mana_kind: src.mana,
                     sacrifice: None,
@@ -372,10 +383,10 @@ impl HypotheticalPosition {
         match decision.steps.as_slice() {
             [first, second] => match (&first.kind, &second.kind) {
                 (SimulationActionKind::Cast(card), SimulationActionKind::Pay(sel)) => {
-                    let Ok(object) = ctx.object(*card) else {
+                    let Some(object) = resolve_obj(*card) else {
                         return Ok(None);
                     };
-                    let Some(sources) = resolve_simple_pay(sel) else {
+                    let Some(sources) = resolve_simple_pay(sel, &mut resolve_obj) else {
                         return Ok(None);
                     };
                     self.advance_fused_simple_decision(actor, work_budget, 2, |engine, meta| {
@@ -386,10 +397,10 @@ impl HypotheticalPosition {
                     SimulationActionKind::ActivateAbility { source, ordinal },
                     SimulationActionKind::ChooseTarget(target),
                 ) => {
-                    let Ok(object) = ctx.object(*source) else {
+                    let Some(object) = resolve_obj(*source) else {
                         return Ok(None);
                     };
-                    let Some(target_ref) = resolve_target(target) else {
+                    let Some(target_ref) = resolve_target(target, &mut resolve_obj) else {
                         return Ok(None);
                     };
                     let activation = crate::AbilityActivation {
@@ -409,10 +420,10 @@ impl HypotheticalPosition {
                     SimulationActionKind::ActivateAbility { source, ordinal },
                     SimulationActionKind::Pay(sel),
                 ) => {
-                    let Ok(object) = ctx.object(*source) else {
+                    let Some(object) = resolve_obj(*source) else {
                         return Ok(None);
                     };
-                    let Some(sources) = resolve_simple_pay(sel) else {
+                    let Some(sources) = resolve_simple_pay(sel, &mut resolve_obj) else {
                         return Ok(None);
                     };
                     let activation = crate::AbilityActivation {
@@ -431,13 +442,13 @@ impl HypotheticalPosition {
                     SimulationActionKind::ChooseTarget(target),
                     SimulationActionKind::Pay(sel),
                 ) => {
-                    let Ok(object) = ctx.object(*card) else {
+                    let Some(object) = resolve_obj(*card) else {
                         return Ok(None);
                     };
-                    let Some(target_ref) = resolve_target(target) else {
+                    let Some(target_ref) = resolve_target(target, &mut resolve_obj) else {
                         return Ok(None);
                     };
-                    let Some(sources) = resolve_simple_pay(sel) else {
+                    let Some(sources) = resolve_simple_pay(sel, &mut resolve_obj) else {
                         return Ok(None);
                     };
                     self.advance_fused_simple_decision(actor, work_budget, 3, |engine, meta| {
@@ -454,13 +465,13 @@ impl HypotheticalPosition {
                     SimulationActionKind::ChooseTarget(target),
                     SimulationActionKind::Pay(sel),
                 ) => {
-                    let Ok(object) = ctx.object(*source) else {
+                    let Some(object) = resolve_obj(*source) else {
                         return Ok(None);
                     };
-                    let Some(target_ref) = resolve_target(target) else {
+                    let Some(target_ref) = resolve_target(target, &mut resolve_obj) else {
                         return Ok(None);
                     };
-                    let Some(sources) = resolve_simple_pay(sel) else {
+                    let Some(sources) = resolve_simple_pay(sel, &mut resolve_obj) else {
                         return Ok(None);
                     };
                     let activation = crate::AbilityActivation {
@@ -487,7 +498,7 @@ impl HypotheticalPosition {
         decision: &SimulationDecision,
         work_budget: u32,
     ) -> Result<Option<(Self, u32)>, SimulationError> {
-        let root_ctx = if decision.steps.len() > 1 {
+        let root_ctx = if decision.steps.len() > 1 && !self.direct_handles {
             Context::new(self, self.actor()).ok()
         } else {
             None
@@ -586,6 +597,41 @@ impl HypotheticalPosition {
         self.enumerate_decisions(limit, work_budget, false, true)
     }
 
+    /// As [`Self::decisions_for_search`], additionally allowing internal search
+    /// nodes with `direct_handles` to enumerate directly over `ObjectId`s
+    /// without building a `ViewerProjection` or `MagicView`.
+    pub(crate) fn decisions_for_search_direct(
+        &self,
+        limit: usize,
+        work_budget: u32,
+        skip_mana: bool,
+    ) -> Result<SimulationDecisions, SimulationError> {
+        let _span = crate::state::profile::span("decisions_for_search");
+        if let Some(direct) =
+            super::direct_search::try_enumerate_decisions_direct(self, limit, skip_mana)
+        {
+            if crate::state::verifying_memos() {
+                super::direct_search::verify_direct_decisions_against_reference(
+                    self,
+                    &direct,
+                    limit,
+                    work_budget,
+                    skip_mana,
+                )?;
+            }
+            return Ok(direct);
+        }
+        self.enumerate_decisions(limit, work_budget, false, true)
+    }
+
+    pub(super) fn decisions_for_search_via_projection(
+        &self,
+        limit: usize,
+        work_budget: u32,
+    ) -> Result<SimulationDecisions, SimulationError> {
+        self.enumerate_decisions(limit, work_budget, false, true)
+    }
+
     /// The decisions that announce nothing, as [`Self::decisions`] finds
     /// them: past its horizon a search plays out only what is already
     /// under way, and announcing every spell and ability to leave each
@@ -600,6 +646,36 @@ impl HypotheticalPosition {
         work_budget: u32,
     ) -> Result<SimulationDecisions, SimulationError> {
         let _span = crate::state::profile::span("quiet_decisions");
+        self.enumerate_decisions(limit, work_budget, true, false)
+    }
+
+    /// As [`Self::quiet_decisions`], using direct `ObjectId`-native enumeration
+    /// on internal search nodes without building a `ViewerProjection`.
+    pub(crate) fn quiet_decisions_direct(
+        &self,
+        limit: usize,
+        work_budget: u32,
+    ) -> Result<SimulationDecisions, SimulationError> {
+        let _span = crate::state::profile::span("quiet_decisions");
+        if let Some(direct) = super::direct_search::try_enumerate_quiet_decisions_direct(self, limit)
+        {
+            if crate::state::verifying_memos() {
+                let reference = self.enumerate_decisions(limit, work_budget, true, false)?;
+                assert_eq!(
+                    direct.edges.len(),
+                    reference.edges.len(),
+                    "direct quiet enumeration edge count disagreed with ViewerProjection (direct={}, ref={})",
+                    direct.edges.len(),
+                    reference.edges.len()
+                );
+                assert_eq!(
+                    (direct.complete, direct.exhaustive),
+                    (reference.complete, reference.exhaustive),
+                    "direct quiet enumeration flags disagreed with ViewerProjection"
+                );
+            }
+            return Ok(direct);
+        }
         self.enumerate_decisions(limit, work_budget, true, false)
     }
 
@@ -1895,99 +1971,131 @@ impl Enumeration {
         scratch: &mut SimpleManaScratch,
         edges: &mut Vec<SimulationDecisionEdge>,
     ) {
-        let depth_steps = base_steps.len() + scratch.staged.len();
-        if depth_steps >= MAX_DECISION_STEPS {
-            self.exhaustive = false;
+        walk_simple_mana_deferred_into(
+            self.limit,
+            &mut self.exhaustive,
+            player,
+            cost_ctx,
+            candidates,
+            base_steps,
+            remaining,
+            floor,
+            scratch,
+            edges,
+        );
+    }
+}
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "recursive simple mana walk over borrowed planning state"
+)]
+pub(super) fn walk_simple_mana_deferred_into(
+    limit: usize,
+    exhaustive: &mut bool,
+    player: vizier_core::PlayerId,
+    cost_ctx: &crate::game::payment::SimplePaymentCostContext,
+    candidates: &[SimpleManaCandidate],
+    base_steps: &[SimulationAction],
+    remaining: &[crate::state::ManaRequirement],
+    floor: AnalysisHandle,
+    scratch: &mut SimpleManaScratch,
+    edges: &mut Vec<SimulationDecisionEdge>,
+) {
+    let depth_steps = base_steps.len() + scratch.staged.len();
+    if depth_steps >= MAX_DECISION_STEPS {
+        *exhaustive = false;
+        return;
+    }
+    if remaining.is_empty() {
+        if edges.len() >= limit {
+            *exhaustive = false;
             return;
         }
-        if remaining.is_empty() {
-            if edges.len() >= self.limit {
-                self.exhaustive = false;
-                return;
-            }
-            let mut selection = super::SimulationPaymentSelection::default();
-            selection.sources.reserve(scratch.staged.len());
-            for &idx in &scratch.staged {
-                let cand = &candidates[idx];
-                selection.sources.push(super::SimulationManaActivation {
-                    source: cand.handle,
-                    ordinal: cand.activation.ability_ordinal,
-                    mana: cand.activation.mana_kind,
-                    sacrifice: None,
-                    counters_removed: None,
-                });
-            }
-            let mut next = Vec::with_capacity(base_steps.len() + 1);
-            next.extend_from_slice(base_steps);
-            next.push(SimulationAction {
-                player,
-                kind: SimulationActionKind::Pay(selection),
+        let mut selection = super::SimulationPaymentSelection::default();
+        selection.sources.reserve(scratch.staged.len());
+        for &idx in &scratch.staged {
+            let cand = &candidates[idx];
+            selection.sources.push(super::SimulationManaActivation {
+                source: cand.handle,
+                ordinal: cand.activation.ability_ordinal,
+                mana: cand.activation.mana_kind,
+                sacrifice: None,
+                counters_removed: None,
             });
-            edges.push(SimulationDecisionEdge {
-                decision: SimulationDecision { steps: next },
-                position: None,
-                work_used: 0,
-            });
+        }
+        let mut next = Vec::with_capacity(base_steps.len() + 1);
+        next.extend_from_slice(base_steps);
+        next.push(SimulationAction {
+            player,
+            kind: SimulationActionKind::Pay(selection),
+        });
+        edges.push(SimulationDecisionEdge {
+            decision: SimulationDecision { steps: next },
+            position: None,
+            work_used: 0,
+        });
+        return;
+    }
+    let mut seen_groups = 0_u64;
+    for (idx, cand) in candidates.iter().enumerate() {
+        if scratch.used_objects.contains(&cand.object) {
+            continue;
+        }
+        let first_in_group = match cand.group {
+            Some(group) => {
+                let bit = 1_u64 << group;
+                let fresh = (seen_groups & bit) == 0;
+                seen_groups |= bit;
+                fresh
+            }
+            None => true,
+        };
+        if !first_in_group || cand.handle < floor {
+            continue;
+        }
+        if !pays_something_req(cand.unit.kind, remaining) {
+            continue;
+        }
+        if edges.len() >= limit {
+            *exhaustive = false;
             return;
         }
-        let mut seen_groups = 0_u64;
-        for (idx, cand) in candidates.iter().enumerate() {
-            if scratch.used_objects.contains(&cand.object) {
-                continue;
-            }
-            let first_in_group = match cand.group {
-                Some(group) => {
-                    let bit = 1_u64 << group;
-                    let fresh = (seen_groups & bit) == 0;
-                    seen_groups |= bit;
-                    fresh
-                }
-                None => true,
-            };
-            if !first_in_group || cand.handle < floor {
-                continue;
-            }
-            if !pays_something_req(cand.unit.kind, remaining) {
-                continue;
-            }
-            if edges.len() >= self.limit {
-                self.exhaustive = false;
-                return;
-            }
-            scratch.staged.push(idx);
-            scratch.used_objects.push(cand.object);
-            scratch.pool.push(cand.unit.clone());
-            let next_remaining = cost_ctx.remaining(&scratch.pool);
-            self.walk_simple_mana_deferred(
-                player,
-                cost_ctx,
-                candidates,
-                base_steps,
-                &next_remaining,
-                cand.handle,
-                scratch,
-                edges,
-            );
-            scratch.pool.pop();
-            scratch.used_objects.pop();
-            scratch.staged.pop();
-        }
+        scratch.staged.push(idx);
+        scratch.used_objects.push(cand.object);
+        scratch.pool.push(cand.unit.clone());
+        let next_remaining = cost_ctx.remaining(&scratch.pool);
+        walk_simple_mana_deferred_into(
+            limit,
+            exhaustive,
+            player,
+            cost_ctx,
+            candidates,
+            base_steps,
+            &next_remaining,
+            cand.handle,
+            scratch,
+            edges,
+        );
+        scratch.pool.pop();
+        scratch.used_objects.pop();
+        scratch.staged.pop();
     }
 }
 
 #[derive(Default)]
-struct SimpleManaScratch {
-    staged: Vec<usize>,
-    used_objects: Vec<vizier_core::ObjectId>,
-    pool: Vec<crate::state::ManaUnit>,
+pub(super) struct SimpleManaScratch {
+    pub(super) staged: Vec<usize>,
+    pub(super) used_objects: Vec<vizier_core::ObjectId>,
+    pub(super) pool: Vec<crate::state::ManaUnit>,
 }
 
-struct SimpleManaCandidate {
-    handle: AnalysisHandle,
-    object: vizier_core::ObjectId,
-    activation: crate::ManaAbilityActivation,
-    unit: crate::state::ManaUnit,
-    group: Option<usize>,
+pub(super) struct SimpleManaCandidate {
+    pub(super) handle: AnalysisHandle,
+    pub(super) object: vizier_core::ObjectId,
+    pub(super) activation: crate::ManaAbilityActivation,
+    pub(super) unit: crate::state::ManaUnit,
+    pub(super) group: Option<usize>,
 }
 
 struct SimpleManaWalk<'a> {
@@ -2009,7 +2117,10 @@ const fn color_mana_kind(color: crate::state::Color) -> ManaKind {
     }
 }
 
-fn pays_something_req(kind: ManaKind, remaining: &[crate::state::ManaRequirement]) -> bool {
+pub(super) fn pays_something_req(
+    kind: ManaKind,
+    remaining: &[crate::state::ManaRequirement],
+) -> bool {
     use crate::state::ManaRequirement;
     remaining.iter().any(|requirement| match *requirement {
         ManaRequirement::Generic(_) | ManaRequirement::Snow(_) => true,

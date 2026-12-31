@@ -690,6 +690,11 @@ impl CardPack {
         self.runtime_index.card_has_miracle(card)
     }
 
+    #[inline]
+    pub(crate) fn card_has_non_battlefield_trigger(&self, card: CardDefId) -> bool {
+        self.runtime_index.card_has_non_battlefield_trigger(card)
+    }
+
     /// Compiles newline-delimited card sources through the pinned Oracle Grammar.
     ///
     /// # Errors

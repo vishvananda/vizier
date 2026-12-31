@@ -21,6 +21,21 @@ pub(super) fn record(
         return Ok(Vec::new());
     }
     let query = engine.rules_query();
+    let duration = Duration::UntilEndOfTurn(TurnIdRef {
+        game: engine.state.active_game_id(),
+        flow: engine.active_flow_id(),
+        turn: engine.active_flow().turn.turn,
+    });
+    if !crate::state::verifying_memos() && query.has_vanilla_combat_battlefield() {
+        return query
+            .objects_in(query.location(ZoneKind::Battlefield, None))
+            .iter()
+            .copied()
+            .filter(|&object| engine.can_attack(object, player))
+            .map(|object| event(engine, object, &duration))
+            .filter_map(Result::transpose)
+            .collect();
+    }
     let declared = declared.iter().copied().collect::<BTreeSet<_>>();
     let mut solitary = Vec::new();
     let mut groups = Vec::new();
@@ -65,11 +80,6 @@ pub(super) fn record(
             break;
         }
     }
-    let duration = Duration::UntilEndOfTurn(TurnIdRef {
-        game: engine.state.active_game_id(),
-        flow: engine.active_flow_id(),
-        turn: engine.active_flow().turn.turn,
-    });
     solitary
         .into_iter()
         .chain(groups.into_iter().map(|(object, _)| object))

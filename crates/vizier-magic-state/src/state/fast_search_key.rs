@@ -136,7 +136,6 @@ impl MagicState {
     #[must_use]
     pub fn try_fast_search_key(&self, bound: &[(u64, ObjectId)], include_rng: bool) -> Option<Hash256> {
         if self.instances.len() != 1
-            || !self.effects().is_empty()
             || !self.relations().is_empty()
             || !self.owner_bindings.is_empty()
             || self.records().len() != 0
@@ -151,7 +150,12 @@ impl MagicState {
             || !game.dungeons.is_empty()
             || !game.commander_history.command_casts.is_empty()
             || !game.decision_authority.is_empty()
-            || !game.knowledge.viewers.is_empty()
+            || game.knowledge.viewers.values().any(|k| {
+                !k.controlled_player_grants.is_empty()
+                    || !k.object_grants.is_empty()
+                    || !k.component_grants.is_empty()
+                    || !k.region_grants.is_empty()
+            })
             || game.flows.len() != 1
             || !matches!(game.execution, ExecutionState::Ready)
         {
@@ -167,8 +171,10 @@ impl MagicState {
         }
 
         let mut sigs: FastMap<ObjectId, [u64; 4]> = FastMap::default();
-        // First pass: signature for all non-stack, non-library active objects
-        // (battlefield, hands, graveyards, exile, command).
+        let mut deferred_non_stack: Vec<(u8, u32, ObjectId)> = Vec::new();
+        // Pass 1: signature for all non-stack, non-library active objects
+        // whose designations do not reference another live object (lands,
+        // hands, graveyards, exile, un-designated permanents).
         for region in game.regions.values() {
             if !region.containers.is_empty() {
                 return None;
@@ -180,9 +186,27 @@ impl MagicState {
             let region_owner = region_scope_key(region.scope)?;
             for &object_id in region.loose_objects.iter() {
                 let object = self.objects().get(object_id)?;
-                let words = hash_non_stack_object(self, &flow.turn, zone_tag, region_owner, object)?;
+                if object
+                    .designations
+                    .iter()
+                    .any(|d| matches!(d.value, TypedValue::Object(_)))
+                {
+                    deferred_non_stack.push((zone_tag, region_owner, object_id));
+                    continue;
+                }
+                let words =
+                    hash_non_stack_object(self, &flow.turn, zone_tag, region_owner, object, &sigs)?;
                 sigs.insert(object_id, words);
             }
+        }
+        // Pass 1b: non-stack objects whose designations reference another
+        // object (e.g. CASTING_MANA_DESIGNATION SOURCE_SLOT pointing to a
+        // tapped land hashed in Pass 1 or a LastKnown snapshot).
+        for (zone_tag, region_owner, object_id) in deferred_non_stack {
+            let object = self.objects().get(object_id)?;
+            let words =
+                hash_non_stack_object(self, &flow.turn, zone_tag, region_owner, object, &sigs)?;
+            sigs.insert(object_id, words);
         }
         // Second pass: stack objects may reference battlefield/other objects as
         // targets or sources, so compute them after non-stack signatures.
@@ -210,6 +234,7 @@ impl MagicState {
         hash_combat(&mut key, self, flow.combat.as_ref(), &sigs)?;
         hash_players(&mut key, self, game, &sigs)?;
         hash_regions(self, &mut key, game, &sigs)?;
+        hash_simple_effects(&mut key, self, &sigs)?;
         hash_rules_history_fast(&mut key, self, &game.rules_history.facts, &sigs)?;
         if include_rng {
             key.hash256(self.rng.commitment());
@@ -287,6 +312,7 @@ fn hash_non_stack_object(
     zone_tag: u8,
     region_owner: u32,
     object: &ObjectState,
+    sigs: &FastMap<ObjectId, [u64; 4]>,
 ) -> Option<[u64; 4]> {
     if object.keyword_counter_stamps.is_some() {
         return None;
@@ -323,7 +349,7 @@ fn hash_non_stack_object(
         h.u32(kind.0);
         h.i64(count.get());
     }
-    hash_simple_designations(&mut h, &object.designations)?;
+    hash_simple_designations(&mut h, state, &object.designations, sigs)?;
     Some(h.words())
 }
 
@@ -379,7 +405,7 @@ fn hash_stack_object(
         }
         _ => return None,
     }
-    hash_simple_designations(&mut h, &object.designations)?;
+    hash_simple_designations(&mut h, state, &object.designations, sigs)?;
     Some(h.words())
 }
 
@@ -492,7 +518,12 @@ fn hash_payment_spent(h: &mut FastKey4, payment: &super::PaymentRecord) -> Optio
     Some(())
 }
 
-fn hash_simple_designations(h: &mut FastKey4, designations: &[DesignationState]) -> Option<()> {
+fn hash_simple_designations(
+    h: &mut FastKey4,
+    state: &MagicState,
+    designations: &[DesignationState],
+    sigs: &FastMap<ObjectId, [u64; 4]>,
+) -> Option<()> {
     h.u64(designations.len() as u64);
     let mut acc = MultisetAcc::default();
     for d in designations {
@@ -504,6 +535,30 @@ fn hash_simple_designations(h: &mut FastKey4, designations: &[DesignationState])
             Duration::UntilEndOfTurn(t) => {
                 dh.tag(2);
                 dh.u64(t.turn.0);
+            }
+            Duration::UntilEndOfCombat(t) => {
+                dh.tag(3);
+                dh.u64(t.turn.0);
+            }
+            Duration::UntilNextTurn {
+                player,
+                created_during,
+                ..
+            } => {
+                dh.tag(4);
+                dh.u32(player.0);
+                dh.u64(created_during.0);
+            }
+            Duration::UntilNextStep {
+                player,
+                step,
+                created_during,
+                ..
+            } => {
+                dh.tag(5);
+                dh.u32(player.0);
+                dh.tag(*step as u8);
+                dh.u64(created_during.0);
             }
             _ => return None,
         }
@@ -556,7 +611,11 @@ fn hash_simple_designations(h: &mut FastKey4, designations: &[DesignationState])
                 dh.tag(13);
                 dh.u32(id.index());
             }
-            TypedValue::Object(_) | TypedValue::Component(_) => return None,
+            TypedValue::Object(reference) => {
+                dh.tag(14);
+                hash_obj_ref(&mut dh, state, reference, sigs)?;
+            }
+            TypedValue::Component(_) => return None,
         }
         acc.add(dh.words());
     }
@@ -708,10 +767,43 @@ fn hash_combat(
         h.tag(0);
         return Some(());
     };
-    if combat.damage_step.is_some() {
-        return None;
-    }
     h.tag(1);
+    if let Some(damage) = &combat.damage_step {
+        h.tag(1);
+        h.tag(damage.kind as u8);
+        h.tag(damage.assignment_phase as u8);
+        h.bool(damage.first_step_occurred);
+        let mut ns_acc = MultisetAcc::default();
+        for obj in &damage.first_step_non_strikers {
+            ns_acc.add(*sigs.get(obj)?);
+        }
+        ns_acc.fold_into(h);
+        let mut asgn_acc = MultisetAcc::default();
+        for assignment in &damage.assignments {
+            let mut ah = FastKey4::new();
+            for w in sigs.get(&assignment.source)? {
+                ah.u64(*w);
+            }
+            ah.u64(assignment.recipients.len() as u64);
+            for div in &assignment.recipients {
+                match &div.recipient {
+                    super::CombatDamageRecipient::Object(r) => {
+                        ah.tag(1);
+                        hash_obj_ref(&mut ah, state, r, sigs)?;
+                    }
+                    super::CombatDamageRecipient::Defender(d) => {
+                        ah.tag(2);
+                        hash_defender(&mut ah, state, d, sigs)?;
+                    }
+                }
+                ah.i64(div.amount.get());
+            }
+            asgn_acc.add(ah.words());
+        }
+        asgn_acc.fold_into(h);
+    } else {
+        h.tag(0);
+    }
     h.u32(combat.phase_owner.0);
     h.bool(combat.had_attackers);
     h.tag(match combat.stage {
@@ -856,7 +948,7 @@ fn hash_player(
         h.u32(kind.0);
         h.i64(count.get());
     }
-    hash_simple_designations(h, &player.designations)?;
+    hash_simple_designations(h, state, &player.designations, sigs)?;
     // Mana pool is ordered (payments index into it).
     h.u64(player.mana.len() as u64);
     for unit in &player.mana {
@@ -970,6 +1062,76 @@ fn hash_regions(
             }
         }
     }
+    Some(())
+}
+
+fn hash_simple_effects(
+    h: &mut FastKey4,
+    state: &MagicState,
+    sigs: &FastMap<ObjectId, [u64; 4]>,
+) -> Option<()> {
+    let mut acc = MultisetAcc::default();
+    for (_, effect) in state.effects().iter() {
+        let super::EffectKind::Continuous(cont) = &effect.kind else {
+            return None;
+        };
+        if !cont.duration_conditions.is_empty() || cont.parts.is_empty() {
+            return None;
+        }
+        let super::AffectedSetPolicy::Locked(targets) = &cont.affected else {
+            return None;
+        };
+        let mut eh = FastKey4::new();
+        eh.u32(effect.game.index());
+        eh.u32(effect.program.index());
+        match &effect.duration {
+            Duration::Permanent => eh.tag(1),
+            Duration::UntilEndOfTurn(t) => {
+                eh.tag(2);
+                eh.u64(t.turn.0);
+            }
+            _ => return None,
+        }
+        eh.u64(targets.len() as u64);
+        for target in targets {
+            hash_obj_ref(&mut eh, state, target, sigs)?;
+        }
+        eh.u64(cont.parts.len() as u64);
+        for part in &cont.parts {
+            if part.layer
+                != super::ContinuousLayer::PowerToughness(super::PowerToughnessLayer::Modify)
+            {
+                return None;
+            }
+            eh.u32(part.operation.0);
+            eh.u32(u32::from(part.capture_range.start));
+            eh.u32(u32::from(part.capture_range.end));
+        }
+        eh.u64(effect.captured.len() as u64);
+        for value in &effect.captured {
+            match value {
+                TypedValue::Object(reference) => {
+                    eh.tag(1);
+                    hash_obj_ref(&mut eh, state, reference, sigs)?;
+                }
+                TypedValue::Integer(n) => {
+                    eh.tag(2);
+                    eh.i64(n.get());
+                }
+                TypedValue::Player(p) => {
+                    eh.tag(3);
+                    eh.u32(p.0);
+                }
+                TypedValue::Bool(b) => {
+                    eh.tag(4);
+                    eh.bool(*b);
+                }
+                _ => return None,
+            }
+        }
+        acc.add(eh.words());
+    }
+    acc.fold_into(h);
     Some(())
 }
 

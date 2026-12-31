@@ -294,21 +294,21 @@ fn blocks(
 }
 
 /// An attacker a block declaration may name, with its class and power.
-struct Attacker {
-    handle: AnalysisHandle,
-    class: Option<vizier_core::Hash256>,
-    power: i64,
+pub(super) struct Attacker {
+    pub(super) handle: AnalysisHandle,
+    pub(super) class: Option<vizier_core::Hash256>,
+    pub(super) power: i64,
 }
 
 /// One potential blocker: the attackers it may block, and whether a block
 /// requirement leaves it no choice about blocking at all.
-struct BlockOption {
-    blocker: AnalysisHandle,
-    attackers: Vec<AnalysisHandle>,
-    required: bool,
+pub(super) struct BlockOption {
+    pub(super) blocker: AnalysisHandle,
+    pub(super) attackers: Vec<AnalysisHandle>,
+    pub(super) required: bool,
     /// The blocker's permanent class; `None` for one the rules can tell
     /// from every other.
-    class: Option<vizier_core::Hash256>,
+    pub(super) class: Option<vizier_core::Hash256>,
 }
 
 /// Blockers the rules cannot tell apart with the same attackers to block
@@ -356,7 +356,7 @@ fn block_classes(options: &[BlockOption]) -> Vec<BlockClass<'_>> {
 /// standing for blocking everything, before the mass blocks it never
 /// would. Each declaration is built once. Returns false only when a
 /// valid bounded prefix omitted further declarations.
-fn block_assignments<F: FnMut(Vec<(AnalysisHandle, AnalysisHandle)>)>(
+pub(super) fn block_assignments<F: FnMut(Vec<(AnalysisHandle, AnalysisHandle)>)>(
     options: &[BlockOption],
     attackers: &[Attacker],
     limit: usize,
@@ -709,7 +709,7 @@ fn damage(
 
 /// Emits each split of `remaining_power`, counting only the splits `emit`
 /// accepts against the bound. False once the bound stops enumeration.
-fn distributions<F: FnMut(&[i64]) -> bool>(
+pub(super) fn distributions<F: FnMut(&[i64]) -> bool>(
     remaining_power: i64,
     amounts: &mut [i64],
     index: usize,

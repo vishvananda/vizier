@@ -94,10 +94,12 @@ struct Node {
 #[cfg(feature = "runtime-profiling")]
 impl Drop for Node {
     fn drop(&mut self) {
-        let Some((_, Ok(edges))) = self.edges.get_mut().expect("edge cache").take() else {
+        let Ok(Some((_, Ok(edges)))) = self.edges.get_mut().map(Option::take) else {
             return;
         };
-        let taken = self.taken.get_mut().expect("taken edges");
+        let Ok(taken) = self.taken.get_mut() else {
+            return;
+        };
         for (index, edge) in edges.edges.iter().enumerate() {
             if edge.position.is_some() && !taken.contains(&index) {
                 crate::state::search_profile::count("built edge never taken");
@@ -335,6 +337,11 @@ impl DecisionPosition {
             }
             let _ = key.set(known.key);
         }
+        let position = if !self.node.memo_shared {
+            position.with_direct_handles()
+        } else {
+            position
+        };
         let mut node = Node::new(OnceLock::from(position), Arc::clone(&self.node.memo));
         node.arrival = reached.arrival;
         node.step_horizon = self.node.step_horizon;
@@ -403,7 +410,7 @@ impl DecisionPosition {
             let _activity = crate::state::search_profile::activity("enumerate");
             crate::state::search_profile::count("quiet enumeration");
             self.position()
-                .quiet_decisions(bound, STEP_WORK)
+                .quiet_decisions_direct(bound, STEP_WORK)
                 .map(Arc::new)
         };
         *cached = Some((bound, result.clone()));
@@ -425,7 +432,8 @@ impl DecisionPosition {
             );
         }
         let actor = position.actor();
-        if float_mana_pruned()
+        if !position.uses_direct_handles()
+            && float_mana_pruned()
             && !(self.node.settled_order && settle_order())
             && bound >= 1
             && position.priority_window_open()
@@ -480,7 +488,7 @@ impl DecisionPosition {
         let decisions = if self.node.settled_order && settle_order() {
             position.decisions(bound, STEP_WORK)
         } else {
-            position.decisions_for_search(bound, STEP_WORK)
+            position.decisions_for_search_direct(bound, STEP_WORK, float_mana_pruned())
         };
         drop(activity);
         if let Ok(decisions) = &decisions {
@@ -636,10 +644,12 @@ impl DecisionPosition {
         // is forked here rather than looked up among hundreds of edges. An
         // announcement's position is read from the edges when this position
         // enumerated them, and taken again when its actions were read back.
-        let enumerated = if action.waits_for_the_search() || !self.enumerated() {
+        let enumerated = if action.waits_for_the_search() {
             None
         } else {
-            self.edges(MAX_SIMULATION_ACTIONS).ok().and_then(|edges| {
+            let cached = self.node.edges.lock().expect("edge cache");
+            cached.as_ref().and_then(|(_, result)| {
+                let edges = result.as_ref().ok()?;
                 let (index, edge) = edges
                     .edges
                     .iter()

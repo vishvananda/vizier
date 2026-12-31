@@ -6,7 +6,9 @@ use vizier_core::ObjectId;
 
 #[path = "static_contribution_source_anthems.rs"]
 mod anthems;
-pub use anthems::{Layer7Anthem, battlefield_trigger_bits};
+pub use anthems::{
+    Layer7Anthem, Layer7PtEffect, battlefield_trigger_bits, summarize_pure_layer7_pt_effects,
+};
 #[path = "static_contribution_source_index_base.rs"]
 mod base;
 #[path = "static_contribution_source_observers.rs"]
@@ -40,10 +42,12 @@ pub enum StaticContributionSourceScope {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct BattlefieldFlags {
     pub(super) mutation: u64,
+    pub(super) has_variant_deck: bool,
     pub(super) stable: bool,
     pub(super) observer_free: bool,
     pub(super) static_free: bool,
     pub(super) sba_safe: bool,
+    pub(super) vanilla_combat: bool,
     pub(super) trigger_mask: u32,
 }
 
@@ -99,6 +103,7 @@ pub struct StaticContributionSourceIndex {
     non_pt_observer_sources: Vec<ObjectId>,
     static_rule_sources: Vec<ObjectId>,
     sba_unsafe_sources: Vec<ObjectId>,
+    keyworded_permanents: Vec<ObjectId>,
     layer7_anthems: Option<Vec<Layer7Anthem>>,
     trigger_mask: u32,
     /// Cards that can affect other objects from outside the battlefield. One
@@ -310,6 +315,10 @@ impl StaticContributionSourceIndex {
             && self.is_static_free()
     }
 
+    pub(super) fn is_vanilla_combat(&self) -> bool {
+        self.keyworded_permanents.is_empty() && self.is_static_free()
+    }
+
     pub(super) fn recompute_summaries(
         &mut self,
         state: &MagicState,
@@ -359,6 +368,7 @@ impl StaticContributionSourceIndex {
         let mut non_pt_observer_sources = Vec::new();
         let mut static_rule_sources = Vec::new();
         let mut sba_unsafe_sources = Vec::new();
+        let mut keyworded_permanents = Vec::new();
         let mut zone_supplier_cards = Vec::new();
         let mut static_granters = Vec::new();
         let mut zone_reaching = Vec::new();
@@ -393,6 +403,9 @@ impl StaticContributionSourceIndex {
             }
             if observers::sba_unsafe_candidate(state, catalog, rules, object) {
                 sba_unsafe_sources.push(object);
+            }
+            if anthems::permanent_has_combat_keywords(state, catalog, object) {
+                keyworded_permanents.push(object);
             }
             if entry.supplies_from_a_zone {
                 zone_supplier_cards.push(object);
@@ -433,6 +446,7 @@ impl StaticContributionSourceIndex {
         non_pt_observer_sources.sort_unstable();
         static_rule_sources.sort_unstable();
         sba_unsafe_sources.sort_unstable();
+        keyworded_permanents.sort_unstable();
         zone_supplier_cards.sort_unstable();
         ability_removal_sources.sort_unstable();
         keyword_removal_sources.sort_unstable();
@@ -454,6 +468,7 @@ impl StaticContributionSourceIndex {
             non_pt_observer_sources,
             static_rule_sources,
             sba_unsafe_sources,
+            keyworded_permanents,
             layer7_anthems: None,
             trigger_mask: u32::MAX,
             zone_supplier_cards,
@@ -482,6 +497,7 @@ impl StaticContributionSourceIndex {
         let mut non_pt_observer_sources = Vec::new();
         let mut static_rule_sources = Vec::new();
         let mut sba_unsafe_sources = Vec::new();
+        let mut keyworded_permanents = Vec::new();
         let mut zone_supplier_cards = Vec::new();
         let mut static_granters = Vec::new();
         let mut zone_reaching = Vec::new();
@@ -508,6 +524,9 @@ impl StaticContributionSourceIndex {
             }
             if observers::sba_unsafe_candidate(state, catalog, rules, object) {
                 sba_unsafe_sources.push(object);
+            }
+            if anthems::permanent_has_combat_keywords(state, catalog, object) {
+                keyworded_permanents.push(object);
             }
             if targets::supplies_from_a_zone(state, catalog, object) {
                 zone_supplier_cards.push(object);
@@ -569,6 +588,7 @@ impl StaticContributionSourceIndex {
             non_pt_observer_sources,
             static_rule_sources,
             sba_unsafe_sources,
+            keyworded_permanents,
             layer7_anthems: None,
             trigger_mask: u32::MAX,
             zone_supplier_cards,

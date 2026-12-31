@@ -54,6 +54,7 @@ pub(super) fn applies(
 pub(super) fn try_apply_layer7_anthems(
     query: &CharacteristicQuery<'_>,
     object: &ObjectState,
+    include_turn_effects: bool,
     current: &mut CurrentCharacteristics,
 ) -> Result<bool, CharacteristicError> {
     if !object.counters.is_empty()
@@ -65,17 +66,23 @@ pub(super) fn try_apply_layer7_anthems(
             .representation
             .card_like()
             .is_none_or(|card| card.face.cast_method.is_some())
-        || !query.state.effects().is_empty()
         || !query.state.relations().is_empty()
     {
         return Ok(false);
     }
+    let Some(pt_effects) = crate::state::summarize_pure_layer7_pt_effects(
+        query.state,
+        object.game,
+        query.rules,
+    ) else {
+        return Ok(false);
+    };
     let Some(applied) = query.state.with_layer7_anthems(
         object.game,
         query.catalog,
         query.rules,
         |anthems| -> Result<(), CharacteristicError> {
-            if !anthems.is_empty() {
+            if !anthems.is_empty() || !pt_effects.is_empty() {
                 super::note_read(super::MemoReads::STRUCTURE);
             }
             let ObjectRole::Permanent(permanent) = &object.role else {
@@ -95,6 +102,16 @@ pub(super) fn try_apply_layer7_anthems(
                         .map_err(|_| CharacteristicError::NumericOverflow)?;
                     toughness = toughness
                         .checked_add(vizier_core::CheckedI64::new(anthem.dt))
+                        .map_err(|_| CharacteristicError::NumericOverflow)?;
+                }
+            }
+            for eff in &pt_effects {
+                if eff.target == object.id && (include_turn_effects || !eff.until_end_of_turn) {
+                    power = power
+                        .checked_add(vizier_core::CheckedI64::new(eff.dp))
+                        .map_err(|_| CharacteristicError::NumericOverflow)?;
+                    toughness = toughness
+                        .checked_add(vizier_core::CheckedI64::new(eff.dt))
                         .map_err(|_| CharacteristicError::NumericOverflow)?;
                 }
             }
