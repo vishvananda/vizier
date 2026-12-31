@@ -1,18 +1,19 @@
 {
+  "schema": 2,
+  "name": "Tarnation Vista",
+  "oracle_id": "b0be3f25-edb1-4299-959c-9aad909730ca",
   "collector_numbers": [
     "30",
     "60",
     "65",
     "95"
   ],
+  "import_status": "compiled",
+  "verification_status": "verified",
   "foundation_cases": [
     "foundation.land-qualified-mana.basic-land",
     "foundation.number_readers.entry_count_of_times_kicked"
   ],
-  "import_status": "compiled",
-  "name": "Tarnation Vista",
-  "oracle_id": "b0be3f25-edb1-4299-959c-9aad909730ca",
-  "schema": 2,
   "set_cases": [
     "set.BIG.tarnation-vista-distinct",
     "set.BIG.tarnation-vista-duplicate",
@@ -22,6 +23,5 @@
     "set.BIG.tarnation-vista-spend",
     "set.BIG.tarnation-vista-tapped",
     "set.BIG.tarnation-vista-unfunded"
-  ],
-  "verification_status": "verified"
+  ]
 }

@@ -1,15 +1,16 @@
 {
+  "schema": 2,
+  "name": "Gremlin Mine",
+  "oracle_id": "33510024-b1ff-428a-8ccd-2ca2a332d53c",
   "collector_numbers": [
     "136"
   ],
+  "import_status": "compiled",
+  "verification_status": "verified",
   "foundation_cases": [
     "foundation.activation_source.power_spell",
     "foundation.counter_objects.remove_one_from_target"
   ],
-  "import_status": "compiled",
-  "name": "Gremlin Mine",
-  "oracle_id": "33510024-b1ff-428a-8ccd-2ca2a332d53c",
-  "schema": 2,
   "set_cases": [
     "set.NPH.gremlin-mine-authority",
     "set.NPH.gremlin-mine-damage",
@@ -26,6 +27,5 @@
     "set.NPH.gremlin-mine-requires-noncreature",
     "set.NPH.gremlin-mine-tapped",
     "set.NPH.gremlin-mine-zero"
-  ],
-  "verification_status": "verified"
+  ]
 }

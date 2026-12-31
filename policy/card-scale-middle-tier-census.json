@@ -759,7 +759,7 @@
       "oracle_id": "4f60c0f4-b3c3-503c-9777-437d4fc5a000"
     }
   ],
-  "card_count": 30734,
+  "card_count": 30739,
   "cards": [
     {
       "ability_ast": [
@@ -10099,6 +10099,16 @@
       "effect_spec": [],
       "name": "Prying Eyes",
       "oracle_id": "06b60766-a1fb-4ed0-93f6-8423008f75b4"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects",
+        "StaticEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Dragonkin Berserker",
+      "oracle_id": "06b77a80-4968-4385-960a-fb66bb4faa94"
     },
     {
       "ability_ast": [
@@ -32801,6 +32811,18 @@
       "effect_spec": [],
       "name": "Reckless Reveler",
       "oracle_id": "17d3ceeb-c972-49bc-a530-cf67c49a7e19"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects",
+        "StaticEffects"
+      ],
+      "action_kind": [
+        "AddValidatedResource"
+      ],
+      "effect_spec": [],
+      "name": "Altar of the Pantheon",
+      "oracle_id": "17d41bbf-6a84-48c4-baac-e45f8ed86b78"
     },
     {
       "ability_ast": [
@@ -68058,6 +68080,15 @@
       ],
       "name": "Ringing Strike Mastery",
       "oracle_id": "334ffdc4-9fe6-4a7f-bf5d-bcd88adab715"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Gremlin Mine",
+      "oracle_id": "33510024-b1ff-428a-8ccd-2ca2a332d53c"
     },
     {
       "ability_ast": [
@@ -206558,6 +206589,15 @@
     },
     {
       "ability_ast": [
+        "StaticEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Tromokratis",
+      "oracle_id": "9aa2f27b-4c00-44c1-8bc4-014350f05b6d"
+    },
+    {
+      "ability_ast": [
         "TriggeredEffects"
       ],
       "action_kind": [
@@ -235950,6 +235990,20 @@
       "effect_spec": [],
       "name": "Coiled Tinviper",
       "oracle_id": "b0bdc033-29f0-4dcb-87ff-ccd56126f7e5"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects",
+        "StaticEffects"
+      ],
+      "action_kind": [
+        "AddResource",
+        "ChooseEntryValue",
+        "SetObjectTapped"
+      ],
+      "effect_spec": [],
+      "name": "Tarnation Vista",
+      "oracle_id": "b0be3f25-edb1-4299-959c-9aad909730ca"
     },
     {
       "ability_ast": [
@@ -343074,6 +343128,6 @@
       "oracle_id": "ffff90c3-63c4-4dee-a21d-6b2b113f4f80"
     }
   ],
-  "input_fingerprint": "5753302d0d8c09759fd44fc0088f9793120320f7a25bb31d1325212473a9e94e",
+  "input_fingerprint": "2edef9f9e89e7e27b723e1b6419aa6096e56e443c2714791fc0eee67a89bc883",
   "schema_version": 2
 }
