@@ -109,7 +109,13 @@ fn simulation_ability_past_witnesses_reject_missing_duplicate_and_non_grave_card
 fn simulation_ability_same_departed_source_and_target_reuses_one_physical_card() {
     let (mut live, decks) = fixture(false);
     let world = imported(&live, &decks, PlayerId(1));
-    execute(&mut live, &decks, activation(&world));
+    let targeting = execute(&mut live, &decks, activation(&world));
+    // Compare the direct choices with the projected actions while both
+    // copies are still on the battlefield and the source is untapped.
+    {
+        let _verify = crate::state::MemoVerification::enter();
+        targeting.legal_actions(1024).unwrap();
+    }
     let own = observation(&live, &decks, PlayerId(1))
         .target_choice
         .unwrap()

@@ -1224,7 +1224,14 @@ fn try_direct_in_flight_targets(
         return None;
     }
     let handles = ensure_handle_table(position, actor, anthems, pt_effects)?;
-    let stack_named = collect_stack_named(engine);
+    let mut stack_named = collect_stack_named(engine);
+    // While choosing targets the activation is not on the stack yet.
+    // Its source can target itself or a different copy of the same card.
+    if let crate::game::in_flight::InFlightSubject::ActivatedAbility(activation) = in_flight.subject
+        && !stack_named.contains(&activation.source)
+    {
+        stack_named.push(activation.source);
+    }
     let turn_starts = collect_turn_starts(&engine.active_flow().turn.player_turn_starts);
     let outcomes = if position.prune_targets {
         super::simulation_target_outcome::target_outcomes(engine)
