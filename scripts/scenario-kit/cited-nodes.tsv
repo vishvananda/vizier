@@ -338,6 +338,7 @@ foundation.effects.poison_grant_erased_control	keyword:Poisonous	weak	Granted po
 foundation.effects.prismatic_lace_color_set	changes:ChosenColor	yes	Target colors become only blue.
 foundation.effects.rally_entry_near_misses	event:EntersUnderControl	weak	Only non-triggering entries; an engine that never triggers passes.
 foundation.effects.revealed_nonland_discard_empty	operation:Reveal	weak	B's hand is empty; reveal changes nothing.
+foundation.effects.room_second_door_static_ability	changes:Hexproof	yes	Shock could legally target the Bears without Lecture Hall granting hexproof.
 foundation.effects.second_draw_late_source	event:NthEachTurn	yes	$source.power = 3 needs exactly the second-draw trigger.
 foundation.effects.second_draw_turn_reset	event:Draws	yes	$source would stay 2/3 instead of 4/5.
 foundation.effects.second_draw_turn_reset	event:NthEachTurn	yes	Triggering on every draw or never changes $source's power 4.
@@ -421,6 +422,7 @@ foundation.filter_readers.block_filter_allows_other	changes:BeBlocked	weak	Bear 
 foundation.filter_readers.block_filter_except_allows	changes:BeBlocked	weak	Blocker is a Rogue; block legal if restriction ignored.
 foundation.filter_readers.subtype_union_neither	changes:Menace	weak	Bear is neither subtype; only absent menace is shown.
 foundation.filters34.exiled_name_other_spell	changes:CastSpell	no	The spell has another name; without the prohibition the case passes too.
+foundation.filters34.hexproof_gone_after_damage	changes:Hexproof	weak	Shock can still target the Guardian after damage if hexproof is ignored.
 foundation.firebending.retained	keyword:Firebending	yes	Casting $spend with no other mana needs firebending mana.
 foundation.fixed-step-counters.combat-qualified-target	event:Turn	yes	$borrowed would get no counter at beginning of combat.
 foundation.fixed_token_owners.departing_food	operation:CreateTokens	yes	battlefield.objects would lack the Food token.
@@ -721,6 +723,7 @@ foundation.rules53.imperiosaur_basic_lands	abilities:RestrictMana	no	Basic lands
 foundation.rules53.imperiosaur_creature_mana	abilities:RestrictMana	yes	Three Forests and an Elf could pay; only the restriction refuses the spell.
 foundation.rules53.imperiosaur_hand_paid	abilities:RestrictMana	no	Basic lands pay; the case passes without the restriction.
 foundation.rules53.mana_next_creature	changes:EntersWithCounters	yes	Only the first creature enters with two counters and gains power.
+foundation.rules53.ring_hexproof_other_turn	changes:Hexproof	weak	Shock still kills the Bears if the Ring never grants hexproof.
 foundation.rules53.superion_creature_mana	abilities:RestrictMana	no	Only creatures can pay here; the case passes without the restriction.
 foundation.rules53.superion_floated_mana	abilities:RestrictMana	no	The mana is of creatures; the case passes without the restriction.
 foundation.rules53.superion_land_mana	abilities:RestrictMana	yes	A Forest and an Elf could pay {2}; only the restriction refuses the spell.
@@ -828,6 +831,7 @@ foundation.static_rules.temporary_block_requirement_ignores_unable_blocker	actio
 foundation.static_rules.temporary_block_requirement_ignores_unable_blocker	changes:RequireCombat	weak	No block is possible; an absent requirement passes too.
 foundation.static_rules.temporary_block_requirement_rejects_other_block	action:BeBlocked	yes	Blocking the other attacker is illegal.
 foundation.static_rules.temporary_block_requirement_rejects_other_block	changes:RequireCombat	yes	Blocking the other attacker is illegal.
+foundation.static_spell_count.exposed	changes:Hexproof	weak	Murder still kills the Sphinx after Shock if hexproof is ignored.
 foundation.static_spell_count.ground	abilities:Flying	weak	Only absence of flying shown; ground block legal anyway
 foundation.static_spell_count.ground	changes:Flying	weak	Flying is never granted; only its absence shows
 foundation.static_types.haste	abilities:Flying	no	Attack has no blockers or facts involving flying.
