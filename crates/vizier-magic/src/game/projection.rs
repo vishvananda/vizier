@@ -223,6 +223,29 @@ impl MagicEngine {
         if self.priority_mana_offer(viewer) {
             return Some(false);
         }
+        if let Some(only_pass) =
+            super::analysis::direct_search::try_direct_priority_only_pass(self, viewer)
+        {
+            if crate::state::verifying_memos() {
+                let mut projection = ViewerProjection::for_search_oneshot(viewer, 1);
+                let mut characteristics = self.characteristic_query();
+                let reference = self
+                    .project_actions(viewer, &mut projection, &mut characteristics)
+                    .iter()
+                    .all(|offer| {
+                        matches!(
+                            offer.kind,
+                            super::VisibleActionKind::PassPriority
+                                | super::VisibleActionKind::Concede
+                        )
+                    });
+                assert_eq!(
+                    only_pass, reference,
+                    "direct priority_only_pass disagreed with project_actions"
+                );
+            }
+            return Some(only_pass);
+        }
         let mut projection = ViewerProjection::for_search_oneshot(viewer, 1);
         let mut characteristics = self.characteristic_query();
         Some(

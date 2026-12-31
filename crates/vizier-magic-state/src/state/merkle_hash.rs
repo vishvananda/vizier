@@ -246,7 +246,10 @@ fn hash_section(state: &MagicState, section: Section) -> Hash256 {
             });
         }
         Section::Components => {
-            hash_dense_arena(&mut hash, &state.components, hash_component);
+            hash_len(&mut hash, state.components.len());
+            for component in state.components.values() {
+                hash_component(&mut hash, component);
+            }
         }
         Section::OwnerBindings => {
             hash_dense_arena(&mut hash, &state.owner_bindings, hash_owner_binding);
@@ -276,7 +279,10 @@ fn hash_section(state: &MagicState, section: Section) -> Hash256 {
             );
         }
         Section::LastKnown => {
-            hash_dense_arena(&mut hash, &state.last_known, hash_last_known);
+            hash_len(&mut hash, state.last_known.len());
+            for snapshot in state.last_known.values() {
+                hash_last_known(&mut hash, snapshot);
+            }
         }
         Section::RecordSchemas => {
             hash_len(&mut hash, state.record_schemas.len());

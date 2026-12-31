@@ -695,6 +695,16 @@ impl CardPack {
         self.runtime_index.card_has_non_battlefield_trigger(card)
     }
 
+    #[inline]
+    pub(crate) fn card_reads_size(&self, card: CardDefId) -> bool {
+        self.runtime_index.card_reads_size(card)
+    }
+
+    #[inline]
+    pub(crate) fn card_triggers_on_harm(&self, card: CardDefId) -> bool {
+        self.runtime_index.card_triggers_on_harm(card)
+    }
+
     /// Compiles newline-delimited card sources through the pinned Oracle Grammar.
     ///
     /// # Errors

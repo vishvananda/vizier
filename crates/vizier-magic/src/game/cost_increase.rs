@@ -392,13 +392,29 @@ impl MagicEngine {
         target_choices: Option<&StackChoices>,
     ) -> Option<AppliedStaticCostModifiers> {
         let caster = self.cost_caster(subject);
+        let stack_all_plain = self.stack_objects().iter().all(|&obj| {
+            self.state.objects().get(obj).is_some_and(|st| {
+                matches!(
+                    st.role,
+                    ObjectRole::StackAbility(_) | ObjectRole::InherentAbility(_)
+                ) || st.representation.card_like().is_some_and(|card| {
+                    card.copy.is_none()
+                        && card.face.face_down.is_none()
+                        && self
+                            .pack
+                            .face_spell_info(card.face.face)
+                            .is_some_and(|info| info.is_plain_hand_spell)
+                })
+            })
+        });
         if !self.pack.has_static_cost_modifiers()
             || (!crate::state::verifying_memos()
-                && self.rules_query().has_stable_battlefield()
+                && (self.rules_query().has_stable_battlefield()
+                    || self.rules_query().has_static_free_battlefield())
                 && self
                     .objects_in(self.location(crate::state::ZoneKind::Command, None))
                     .is_empty()
-                && self.stack_objects().is_empty())
+                && stack_all_plain)
         {
             return self.apply_static_cost_modifiers_from_sources_with_choices(
                 subject,
@@ -501,24 +517,23 @@ impl MagicEngine {
             && !face_info.has_self_cost_modifier
             && !face_info.has_affinity_or_undaunted
             && !face_info.has_counted_additional_cost
-            && !self.rules_query().has_effects()
-            && (!self.pack.has_standing_spell_rules()
-                || (!crate::state::verifying_memos()
-                    && self.rules_query().has_static_free_battlefield()))
+            && (self.rules_query().has_static_free_battlefield()
+                || (!self.rules_query().has_effects()
+                    && !self.pack.has_standing_spell_rules()
+                    && self
+                        .state
+                        .has_no_static_characteristic_sources(
+                            self.state.active_game_id(),
+                            self.pack.catalog(),
+                            &self.characteristic_rules,
+                        )
+                        .is_ok_and(|none| none)))
             && self
                 .state
                 .active_instance()
                 .regions
                 .get(row.location.region)
                 .is_some_and(|region| region.kind != crate::state::ZoneKind::Command)
-            && self
-                .state
-                .has_no_static_characteristic_sources(
-                    self.state.active_game_id(),
-                    self.pack.catalog(),
-                    &self.characteristic_rules,
-                )
-                .is_ok_and(|none| none)
         {
             if crate::state::verifying_memos() {
                 assert_eq!(

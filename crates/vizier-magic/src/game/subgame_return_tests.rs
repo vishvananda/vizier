@@ -377,7 +377,7 @@ fn child_zone_return_uses_current_owners_and_discards_child_counters() {
         9
     );
     assert!(engine.state.instances.get(child).is_none());
-    assert!(engine.state.last_known.values().iter().any(|record| {
+    assert!(engine.state.last_known.values().any(|record| {
         record.game == child && record.object.designations.contains(&designation)
     }));
     MagicEngine::from_serialization_record(engine.pack.clone(), engine.serialization_record())

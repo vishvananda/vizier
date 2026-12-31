@@ -756,6 +756,265 @@ fn try_enumerate_direct_blockers(
 }
 
 fn has_extra_playable_or_face_down(engine: &MagicEngine, actor: PlayerId) -> bool {
+    has_extra_playable_or_face_down_inner(engine, actor)
+}
+
+fn stack_all_plain_hand_spells(engine: &MagicEngine) -> bool {
+    engine.stack_objects().iter().all(|&obj| {
+        engine.state.objects().get(obj).is_some_and(|st| {
+            matches!(
+                st.role,
+                ObjectRole::StackAbility(_) | ObjectRole::InherentAbility(_)
+            ) || st.representation.card_like().is_some_and(|card| {
+                card.copy.is_none()
+                    && card.face.face_down.is_none()
+                    && engine
+                        .pack
+                        .face_spell_info(card.face.face)
+                        .is_some_and(|info| info.is_plain_hand_spell)
+            })
+        })
+    })
+}
+
+fn mana_kind_matches_color(kind: crate::state::ManaKind, color: crate::state::Color) -> bool {
+    matches!(
+        (kind, color),
+        (crate::state::ManaKind::White, crate::state::Color::White)
+            | (crate::state::ManaKind::Blue, crate::state::Color::Blue)
+            | (crate::state::ManaKind::Black, crate::state::Color::Black)
+            | (crate::state::ManaKind::Red, crate::state::Color::Red)
+            | (crate::state::ManaKind::Green, crate::state::Color::Green)
+    )
+}
+
+fn mana_pool_can_possibly_pay(
+    pool: &[SimpleManaCandidate],
+    requirements: &[crate::state::ManaRequirement],
+) -> bool {
+    use crate::state::ManaRequirement;
+    let mut total_needed = 0_usize;
+    for req in requirements {
+        let count = match req {
+            ManaRequirement::Generic(n)
+            | ManaRequirement::Colored(_, n)
+            | ManaRequirement::Hybrid(_, _, n)
+            | ManaRequirement::Colorless(n)
+            | ManaRequirement::Snow(n) => usize::try_from(n.get().max(0)).unwrap_or(usize::MAX),
+        };
+        total_needed = total_needed.saturating_add(count);
+        if pool.len() < total_needed {
+            return false;
+        }
+        match req {
+            ManaRequirement::Generic(_) => {}
+            ManaRequirement::Colored(color, _) => {
+                if pool
+                    .iter()
+                    .filter(|c| mana_kind_matches_color(c.unit.kind, *color))
+                    .count()
+                    < count
+                {
+                    return false;
+                }
+            }
+            ManaRequirement::Hybrid(a, b, _) => {
+                if pool
+                    .iter()
+                    .filter(|c| {
+                        mana_kind_matches_color(c.unit.kind, *a)
+                            || mana_kind_matches_color(c.unit.kind, *b)
+                    })
+                    .count()
+                    < count
+                {
+                    return false;
+                }
+            }
+            ManaRequirement::Colorless(_) => {
+                if pool
+                    .iter()
+                    .filter(|c| c.unit.kind == crate::state::ManaKind::Colorless)
+                    .count()
+                    < count
+                {
+                    return false;
+                }
+            }
+            ManaRequirement::Snow(_) => {
+                if pool.iter().filter(|c| c.unit.snow).count() < count {
+                    return false;
+                }
+            }
+        }
+    }
+    true
+}
+
+fn card_has_non_battlefield_activated_ability(
+    engine: &MagicEngine,
+    face_id: vizier_content_magic::FaceDefId,
+) -> bool {
+    let Some(face) = engine.pack.catalog().face(face_id) else {
+        return true;
+    };
+    face.abilities.iter().any(|id| {
+        engine.pack.catalog().ability(*id).is_none_or(|ability| {
+            ability.kind == vizier_content_magic::AbilityKind::Activated
+                && ability
+                    .active_zones
+                    .zones
+                    .iter()
+                    .any(|zone| *zone != vizier_content_magic::AbilityZone::Battlefield)
+        })
+    })
+}
+
+/// Fast path for [`MagicEngine::priority_offers`] when `priority_mana_offer`
+/// already returned `false` (no priority mana abilities available). Returns
+/// `Some(true)` if passing priority is the only legal move, `Some(false)` if a
+/// plain land play is offered, or `None` to fall back to `project_actions`.
+pub(in crate::game) fn try_direct_priority_only_pass(
+    engine: &MagicEngine,
+    viewer: PlayerId,
+) -> Option<bool> {
+    if !matches!(engine.state.status, MatchStatus::InProgress)
+        || engine.in_flight.is_some()
+        || engine.cost_query_regions.is_some()
+        || engine.state.instances.len() != 1
+        || !matches!(engine.active_game().execution, ExecutionState::Ready)
+        || crate::game::opening_start::chooser(engine).is_some()
+        || crate::game::turn::opening_hands_pending(&engine.state)
+        || engine.priority_holder() != Some(viewer)
+        || !engine.rules_query().has_static_free_battlefield()
+        || !engine.player(viewer).is_some_and(|p| p.mana.is_empty())
+        || !engine
+            .prohibited_original_expansions()
+            .is_ok_and(|p| p.is_empty())
+        || !stack_all_plain_hand_spells(engine)
+    {
+        return None;
+    }
+    let mut seats = engine.seats_of(viewer);
+    if seats.next() != Some(viewer) || seats.next().is_some() {
+        return None;
+    }
+    if has_extra_playable_or_face_down(engine, viewer) {
+        return None;
+    }
+    for &obj in engine.objects_in(engine.location(ZoneKind::Graveyard, Some(viewer))) {
+        let st = engine.state.active_object(obj)?;
+        let card = st.representation.card_like()?;
+        let CardSubstrate::Components { definition, .. } = &card.substrate else {
+            return None;
+        };
+        if engine.pack.card_may_have_non_mana_activated_ability(*definition)
+            && card_has_non_battlefield_activated_ability(engine, card.face.face)
+        {
+            return None;
+        }
+    }
+    let lands_allowed = engine.sorcery_timing(viewer)
+        && engine.land_play_allowed(viewer)
+        && engine.players_can_play_lands().unwrap_or(false)
+        && engine.lands_can_enter_battlefield().unwrap_or(false);
+    for &obj in engine.objects_in(engine.location(ZoneKind::Hand, Some(viewer))) {
+        let st = engine.state.active_object(obj)?;
+        if !st.counters.is_empty()
+            || st
+                .designations
+                .iter()
+                .any(|d| !engine.characteristic_rules.history_only(d.kind))
+        {
+            return None;
+        }
+        let card = st.representation.card_like()?;
+        if card.copy.is_some() || card.face.face_down.is_some() {
+            return None;
+        }
+        let CardSubstrate::Components {
+            definition,
+            arrangement: ComponentArrangement::Single { .. },
+            ..
+        } = &card.substrate
+        else {
+            return None;
+        };
+        let face_info = engine.pack.face_spell_info(card.face.face)?;
+        if face_info.is_plain_land {
+            if lands_allowed {
+                return Some(false);
+            }
+            if engine.pack.card_may_have_non_mana_activated_ability(*definition)
+                && card_has_non_battlefield_activated_ability(engine, card.face.face)
+            {
+                return None;
+            }
+            continue;
+        }
+        if face_info.is_plain_hand_spell
+            && face_info.has_fixed_mana_cost
+            && !crate::game::controlled_play::is_instructed_cast(
+                engine,
+                crate::game::in_flight::InFlightSubject::Cast(obj),
+            )
+            && !engine.pack.card_may_have_non_mana_activated_ability(*definition)
+        {
+            continue;
+        }
+        return None;
+    }
+    for &obj in engine.objects_in(engine.location(ZoneKind::Battlefield, None)) {
+        let Some(st) = engine.state.objects().get(obj) else {
+            continue;
+        };
+        let ObjectRole::Permanent(perm) = &st.role else {
+            continue;
+        };
+        if perm.phased_out {
+            continue;
+        }
+        let card = st.representation.card_like()?;
+        let CardSubstrate::Components {
+            definition,
+            arrangement: ComponentArrangement::Single { .. },
+            ..
+        } = &card.substrate
+        else {
+            return None;
+        };
+        if !engine.pack.card_may_have_non_mana_activated_ability(*definition) {
+            continue;
+        }
+        if perm.base_controller != viewer {
+            let face = engine.pack.catalog().face(card.face.face)?;
+            let controller_only = face.abilities.iter().all(|id| {
+                engine.pack.catalog().ability(*id).is_some_and(|a| {
+                    a.activation.as_ref().is_none_or(|act| {
+                        act.authority == vizier_content_magic::ActivationAuthority::Controller
+                    })
+                })
+            });
+            if controller_only {
+                continue;
+            }
+            return None;
+        }
+        let abilities = engine.effective_activated_abilities(obj)?;
+        for (ordinal, ability) in abilities {
+            let activation = crate::AbilityActivation {
+                source: obj,
+                ability_ordinal: ordinal,
+            };
+            if engine.activation_source_can_pay(viewer, activation, ability) {
+                return None;
+            }
+        }
+    }
+    Some(true)
+}
+
+fn has_extra_playable_or_face_down_inner(engine: &MagicEngine, actor: PlayerId) -> bool {
     if !engine
         .objects_in(engine.location(ZoneKind::Exile, None))
         .is_empty()
@@ -1005,6 +1264,7 @@ fn try_enumerate_direct_priority(
         || !engine
             .prohibited_original_expansions()
             .is_ok_and(|p| p.is_empty())
+        || !stack_all_plain_hand_spells(engine)
     {
         return None;
     }
@@ -1113,6 +1373,16 @@ fn try_enumerate_direct_priority(
             continue;
         }
         let subject = crate::game::in_flight::InFlightSubject::Cast(obj);
+        let cost_ctx = engine.simple_cast_payment_cost_context(actor, subject, &empty)?;
+        let initial = cost_ctx.remaining(&[]);
+        if initial.is_empty()
+            || !mana_pool_can_possibly_pay(&mana_pool, &initial)
+            || !mana_pool
+                .iter()
+                .any(|c| pays_something_req(c.unit.kind, &initial))
+        {
+            continue;
+        }
         let handle = encode_direct_handle(obj)?;
         let cast_step = SimulationAction {
             player: actor,
@@ -1146,35 +1416,7 @@ fn try_enumerate_direct_priority(
                 &pt_effects,
                 &stack_named,
             )?;
-            for (sim_target, raw_target) in chosen {
-                let mut choices = StackChoices::default();
-                choices.target_groups.push(TargetGroup {
-                    occurrence: TargetOccurrenceId(u64::from(group.id)),
-                    restriction: TargetSpecId(group.id),
-                    targets: vec![match raw_target {
-                        crate::Target::Player(p) => TargetRef::Player(p),
-                        crate::Target::Object(o) => TargetRef::Object(o),
-                    }],
-                });
-                if engine.flagbearer_target_selection_is_legal(
-                    subject,
-                    actor,
-                    actor,
-                    std::slice::from_ref(group),
-                    &choices,
-                ) != Ok(true)
-                {
-                    return None;
-                }
-                let cost_ctx = engine.simple_cast_payment_cost_context(actor, subject, &choices)?;
-                let initial = cost_ctx.remaining(&[]);
-                if initial.is_empty()
-                    || !mana_pool
-                        .iter()
-                        .any(|c| pays_something_req(c.unit.kind, &initial))
-                {
-                    continue;
-                }
+            for (sim_target, _raw_target) in chosen {
                 let base_steps = [
                     cast_step.clone(),
                     SimulationAction {
@@ -1196,15 +1438,6 @@ fn try_enumerate_direct_priority(
                 );
             }
         } else {
-            let cost_ctx = engine.simple_cast_payment_cost_context(actor, subject, &empty)?;
-            let initial = cost_ctx.remaining(&[]);
-            if initial.is_empty()
-                || !mana_pool
-                    .iter()
-                    .any(|c| pays_something_req(c.unit.kind, &initial))
-            {
-                continue;
-            }
             let base_steps = [cast_step];
             walk_simple_mana_deferred_into(
                 limit,

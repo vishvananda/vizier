@@ -75,7 +75,7 @@ fn object_payloads_follow_incarnations_without_cross_game_lookup() {
         parent.game
     );
     assert_eq!(state.objects().get(objects[0]), Some(&parent_object));
-    let mut components = vizier_core::DenseArena::clone(&initial.components);
+    let mut components = (*initial.components).clone();
     for (_, component) in components.iter_mut() {
         if component.current_object == Some(objects[1]) {
             component.current_object = Some(returned_object);

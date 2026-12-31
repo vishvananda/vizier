@@ -93,7 +93,6 @@ pub(super) fn in_identity(
         .magic_state()
         .components
         .values()
-        .iter()
         .filter(|component| {
             component
                 .designations

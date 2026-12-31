@@ -180,6 +180,8 @@ mod interception_layout;
 pub use interception_layout::{
     CaptureLayout, CaptureSlot, interception_captures_match, interception_layout,
 };
+mod component_store;
+pub use component_store::ComponentStore;
 mod last_known_store;
 mod meld_join;
 pub use meld_join::{MeldJoinPlan, propose_meld_join};

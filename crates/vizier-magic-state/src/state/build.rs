@@ -8,7 +8,7 @@ use vizier_core::{
 };
 
 use super::{
-    CardComponentKey, DecisionAuthority, DesignationSet, EffectKey, ExecutionState, FlowAddress,
+    DecisionAuthority, DesignationSet, EffectKey, ExecutionState, FlowAddress,
     FlowKey, FlowScheduler, FlowStatus, GameFlowState, GameInstanceState, GameInstanceStatus,
     InfluenceSnapshot, KnowledgeState, MTG_EVENT_CODEC_VERSION, MTG_STATE_CODEC_VERSION,
     MTG_STATE_HASH_PROFILE, MagicState, MatchHeader, MatchStatus, OwnerBindingKey,
@@ -145,7 +145,7 @@ impl MagicState {
             participants: Arc::new(participants),
             root_game,
             instances,
-            components: Arc::new(DenseArena::<CardComponentKey, _>::new()),
+            components: Arc::new(super::ComponentStore::new()),
             owner_bindings: Arc::new(DenseArena::<OwnerBindingKey, _>::new()),
             object_directory: super::GameEntityDirectory::<vizier_core::ObjectKey>::new(),
             effect_directory: super::GameEntityDirectory::<EffectKey>::new(),

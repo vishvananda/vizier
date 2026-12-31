@@ -358,7 +358,6 @@ fn opaque_retained_target_keeps_no_physical_successor_and_allows_unrelated_payme
         .state
         .last_known
         .values()
-        .iter()
         .find(|known| {
             known.object.representation.card_like().is_some_and(|card| {
                 matches!(card.substrate, crate::state::CardSubstrate::Opaque { .. })

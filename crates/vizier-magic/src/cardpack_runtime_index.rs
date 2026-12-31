@@ -93,14 +93,16 @@ const HAS_IMPROVISE: u64 = 1 << 56;
 const HAS_PHASING: u64 = 1 << 57;
 const HAS_EPIC: u64 = 1 << 58;
 
-const CARD_MAY_HAVE_MANA_ABILITY: u8 = 1 << 0;
-const CARD_MAY_HAVE_NON_MANA_ACTIVATED: u8 = 1 << 1;
-const CARD_MANA_ONLY_TAP: u8 = 1 << 2;
-const CARD_NON_BATTLEFIELD_STEP_TRIGGER: u8 = 1 << 3;
-const CARD_NON_BATTLEFIELD_ETB_TRIGGER: u8 = 1 << 4;
-const CARD_DRAW_CARD_TRIGGER: u8 = 1 << 5;
-const CARD_HAS_MIRACLE: u8 = 1 << 6;
-const CARD_NON_BATTLEFIELD_TRIGGER: u8 = 1 << 7;
+const CARD_MAY_HAVE_MANA_ABILITY: u16 = 1 << 0;
+const CARD_MAY_HAVE_NON_MANA_ACTIVATED: u16 = 1 << 1;
+const CARD_MANA_ONLY_TAP: u16 = 1 << 2;
+const CARD_NON_BATTLEFIELD_STEP_TRIGGER: u16 = 1 << 3;
+const CARD_NON_BATTLEFIELD_ETB_TRIGGER: u16 = 1 << 4;
+const CARD_DRAW_CARD_TRIGGER: u16 = 1 << 5;
+const CARD_HAS_MIRACLE: u16 = 1 << 6;
+const CARD_NON_BATTLEFIELD_TRIGGER: u16 = 1 << 7;
+const CARD_READS_SIZE: u16 = 1 << 8;
+const CARD_TRIGGERS_ON_HARM: u16 = 1 << 9;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct SimpleTapMana {
@@ -142,7 +144,7 @@ pub(crate) struct PackRuntimeIndex {
     /// The abilities that state a static goad, in order of their ids.
     static_goads: Vec<AbilityDefId>,
     face_spell_info: CatalogTable<FaceSpellInfo>,
-    card_ability_flags: CatalogTable<u8>,
+    card_ability_flags: CatalogTable<u16>,
 }
 
 impl PackRuntimeIndex {
@@ -161,7 +163,7 @@ impl PackRuntimeIndex {
         let face_spell_info = build_face_spell_info(catalog, &mut flags);
         let land_type = catalog.registries.card_types.id_for("Land");
         let card_ability_flags = catalog.cards.map(|card| {
-            let mut card_flags = 0_u8;
+            let mut card_flags = 0_u16;
             if card.layout == Layout::Split {
                 card_flags |= CARD_MAY_HAVE_NON_MANA_ACTIVATED;
             }
@@ -185,6 +187,12 @@ impl PackRuntimeIndex {
                     let Some(ability) = catalog.ability(*ability_id) else {
                         continue;
                     };
+                    if card_flags & CARD_READS_SIZE == 0 && ability_reads_size(catalog, ability) {
+                        card_flags |= CARD_READS_SIZE;
+                    }
+                    if card_flags & CARD_TRIGGERS_ON_HARM == 0 && ability_triggers_on_harm(ability) {
+                        card_flags |= CARD_TRIGGERS_ON_HARM;
+                    }
                     if let Some(trigger) = ability.trigger.as_ref() {
                         if trigger.observes(TriggerEventKind::DrawCard) {
                             card_flags |= CARD_DRAW_CARD_TRIGGER;
@@ -608,6 +616,92 @@ impl PackRuntimeIndex {
             .and_then(|index| self.card_ability_flags.get(index))
             .is_none_or(|flags| flags & CARD_NON_BATTLEFIELD_TRIGGER != 0)
     }
+
+    #[must_use]
+    pub(crate) fn card_reads_size(&self, card: CardDefId) -> bool {
+        usize::try_from(card.index())
+            .ok()
+            .and_then(|index| self.card_ability_flags.get(index))
+            .is_some_and(|flags| flags & CARD_READS_SIZE != 0)
+    }
+
+    #[must_use]
+    pub(crate) fn card_triggers_on_harm(&self, card: CardDefId) -> bool {
+        usize::try_from(card.index())
+            .ok()
+            .and_then(|index| self.card_ability_flags.get(index))
+            .is_some_and(|flags| flags & CARD_TRIGGERS_ON_HARM != 0)
+    }
+}
+
+fn ability_reads_size(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
+    ability
+        .programs
+        .resolution
+        .into_iter()
+        .chain(ability.programs.condition)
+        .chain(ability.programs.continuous.iter().copied())
+        .chain(
+            ability
+                .static_contributions
+                .iter()
+                .map(|contribution| contribution.program),
+        )
+        .filter_map(|program| catalog.program(program))
+        .any(|program| program.operations.iter().any(operation_compares_size))
+}
+
+fn operation_compares_size(operation: &Operation) -> bool {
+    use vizier_rules::{QueryKind, RestrictionKind};
+    match operation {
+        Operation::Query { kind, .. } => {
+            matches!(kind, QueryKind::TargetPower | QueryKind::TargetToughness)
+        }
+        Operation::EmitRestriction { kind, .. } => matches!(
+            kind,
+            RestrictionKind::DoesNotUntapCreaturePowerAtLeast
+                | RestrictionKind::CantBlockAttackerPowerAtLeast
+                | RestrictionKind::CantBlockAttackerPowerAtLeastUnlessPaid
+                | RestrictionKind::CantBlockAttackerColorPowerAtLeast
+                | RestrictionKind::CantBeBlockedByBlockerPowerAtLeast
+                | RestrictionKind::CantBeBlockedByLowerPower
+                | RestrictionKind::CantBeBlockedByGreaterPower
+                | RestrictionKind::CantBeBlockedByBlockerPowerAtMost
+                | RestrictionKind::CantBeBlockedByPowerAtLeastIfDefenderControlsSnowLand
+                | RestrictionKind::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast
+        ),
+        Operation::If {
+            then_operations,
+            else_operations,
+            ..
+        } => then_operations
+            .iter()
+            .chain(else_operations)
+            .any(operation_compares_size),
+        Operation::ForEach { operations, .. }
+        | Operation::Simultaneous { operations, .. }
+        | Operation::ProposeZoneMoveThen { operations, .. } => {
+            operations.iter().any(operation_compares_size)
+        }
+        _ => false,
+    }
+}
+
+fn ability_triggers_on_harm(ability: &AbilityDefinition) -> bool {
+    ability.trigger.as_ref().is_some_and(|trigger| {
+        std::iter::once(trigger.event)
+            .chain(trigger.additional_events.iter().copied())
+            .any(|event| match event {
+                TriggerEventKind::Damage => true,
+                TriggerEventKind::ZoneChange => {
+                    matches!(
+                        trigger.from_zone,
+                        Some(AbilityZone::Battlefield | AbilityZone::Any)
+                    )
+                }
+                _ => false,
+            })
+    })
 }
 
 fn scan_catalog_registries(catalog: &DefinitionCatalog) -> u64 {

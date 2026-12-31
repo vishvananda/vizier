@@ -1057,7 +1057,12 @@ fn walk_with<H: StateHasher>(
                 }
             }
         }
-        None => hash_dense_arena(hash, &state.components, hash_component),
+        None => {
+            hash_len(hash, state.components.len());
+            for component in state.components.values() {
+                hash_component(hash, component);
+            }
+        }
     }
     hash.note("owner bindings");
     hash_dense_arena(hash, &state.owner_bindings, hash_owner_binding);

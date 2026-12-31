@@ -396,14 +396,15 @@ impl ComponentsMerkleCache {
 }
 
 fn hash_component_chunk(state: &MagicState, chunk: usize) -> Hash256 {
-    let values = state.components.values();
     let start = chunk * COMPONENT_CHUNK_SIZE;
-    let end = (start + COMPONENT_CHUNK_SIZE).min(values.len());
+    let end = (start + COMPONENT_CHUNK_SIZE).min(state.components.len());
     let mut hash = CanonicalHasher::new(b"vizier-mtg-merkle-state-v2/component-chunk");
     hash.u64(chunk.try_into().expect("chunk index fits u64"));
     hash.u64((end - start).try_into().expect("chunk length fits u64"));
-    for component in &values[start..end] {
-        hash_component(&mut hash, component);
+    for idx in start..end {
+        if let Some(component) = state.components.get_index(idx) {
+            hash_component(&mut hash, component);
+        }
     }
     hash.finish()
 }
@@ -461,14 +462,15 @@ impl LastKnownMerkleCache {
 }
 
 fn hash_last_known_chunk(state: &MagicState, chunk: usize) -> Hash256 {
-    let values = state.last_known.values();
     let start = chunk * LAST_KNOWN_CHUNK_SIZE;
-    let end = (start + LAST_KNOWN_CHUNK_SIZE).min(values.len());
+    let end = (start + LAST_KNOWN_CHUNK_SIZE).min(state.last_known.len());
     let mut hash = CanonicalHasher::new(b"vizier-mtg-merkle-state-v2/last-known-chunk");
     hash.u64(chunk.try_into().expect("chunk index fits u64"));
     hash.u64((end - start).try_into().expect("chunk length fits u64"));
-    for record in &values[start..end] {
-        hash_last_known(&mut hash, record);
+    for idx in start..end {
+        if let Some(record) = state.last_known.get_index(idx) {
+            hash_last_known(&mut hash, record);
+        }
     }
     hash.finish()
 }
