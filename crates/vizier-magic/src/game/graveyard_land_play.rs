@@ -5,8 +5,8 @@ use vizier_content_magic::StaticLandPlayPermission;
 use vizier_core::{ObjectId, PlayerId};
 
 pub(super) fn allows(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> bool {
-    let static_free = engine.rules_query().has_static_free_battlefield();
-    if static_free && !crate::state::verifying_memos() {
+    let no_permission = super::play_permission::no_graveyard_permission(engine, object);
+    if no_permission && !crate::state::verifying_memos() {
         return false;
     }
     let allowed = engine.object_in_player_region(object, ZoneKind::Graveyard, player)
@@ -19,11 +19,8 @@ pub(super) fn allows(engine: &MagicEngine, player: PlayerId, object: ObjectId) -
                 object,
                 vizier_rules::PlayZone::Graveyard,
             ));
-    if static_free && crate::state::verifying_memos() {
-        assert!(
-            !allowed,
-            "static-free battlefield should never grant graveyard land play permission"
-        );
+    if no_permission && crate::state::verifying_memos() {
+        assert!(!allowed, "missed a graveyard land play permission");
     }
     allowed
 }

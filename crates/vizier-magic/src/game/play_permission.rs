@@ -130,6 +130,22 @@ fn functions_in(ability: &AbilityDefinition, zone: AbilityZone) -> bool {
         .any(|active| *active == zone || *active == AbilityZone::Any)
 }
 
+/// A graveyard card may grant its own permission (rule 113.6). Exclude
+/// grants from effects and command sources as well as battlefield sources.
+pub(super) fn no_graveyard_permission(engine: &MagicEngine, card: ObjectId) -> bool {
+    let query = engine.rules_query();
+    !query.has_effects()
+        && query.plain_static_free_face(card).is_some_and(|(face, _)| {
+            engine
+                .pack
+                .face_spell_info(face.id)
+                .is_some_and(|info| !info.has_play_permission)
+        })
+        && super::triggers::step_sources::command_zone(query)
+            .next()
+            .is_none()
+}
+
 /// The permissions of the emblems of `player`. An emblem's permission states
 /// no condition and no use limit. Work: linear in the emblems and their
 /// abilities.

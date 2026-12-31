@@ -14,6 +14,8 @@ pub(super) fn apply(
     power: i64,
     toughness: i64,
 ) -> Result<bool, CharacteristicError> {
+    // The count also depends on which players are still opponents.
+    crate::state::note_read(crate::state::MemoReads::PLAYER_STATE);
     let source_game = state
         .objects()
         .get(source)

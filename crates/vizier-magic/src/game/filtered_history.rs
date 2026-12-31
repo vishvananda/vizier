@@ -1245,3 +1245,70 @@ impl RuntimeQueries for Recorded<'_> {
         None
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{ObjectReference, PlayerId, ZoneKind, characteristics, characteristics_slow};
+    use crate::game::{graveyard_spell_permission, play_permission, test_support};
+    use crate::{MagicEngine, PuzzleCard, PuzzleSetup};
+    use vizier_core::MatchId;
+
+    #[test]
+    fn graveyard_cards_keep_their_own_characteristics_and_permissions() {
+        let pack = test_support::supported_playtest_pack();
+        let player = PlayerId(1);
+        let card = |name, zone| PuzzleCard {
+            definition: pack.id_for_name(name).unwrap(),
+            owner: player,
+            zone,
+            tapped: false,
+            plus_one_counters: 0,
+            attached_to: None,
+        };
+        let setup = PuzzleSetup {
+            life: [20, 20],
+            cards: vec![
+                card("Scathe Zombies", ZoneKind::Battlefield),
+                card("Forest", ZoneKind::Battlefield),
+                card("Sandman, Shifting Scoundrel", ZoneKind::Graveyard),
+                card("Scathe Zombies", ZoneKind::Graveyard),
+                card("Gravecrawler", ZoneKind::Graveyard),
+                card("Clamorous Ironclad", ZoneKind::Graveyard),
+                card("Changeling Outcast", ZoneKind::Graveyard),
+            ],
+        };
+        let engine = MagicEngine::new_puzzle(MatchId([73; 16]), [73; 32], pack, &setup).unwrap();
+        let query = engine.rules_query();
+        assert!(query.has_static_free_battlefield());
+        let graveyard = engine.objects_in(engine.location(ZoneKind::Graveyard, Some(player)));
+        let find = |name| {
+            let definition = engine.card_pack().id_for_name(name).unwrap();
+            *graveyard
+                .iter()
+                .find(|&&id| engine.card_definition(id) == Some(definition))
+                .unwrap()
+        };
+        for &id in graveyard {
+            let object = ObjectReference::Live(id);
+            assert_eq!(
+                characteristics(query, &object).unwrap(),
+                characteristics_slow(query, &object).unwrap()
+            );
+        }
+        let sandman = ObjectReference::Live(find("Sandman, Shifting Scoundrel"));
+        let history = characteristics(query, &sandman).unwrap();
+        assert_eq!((history.power, history.toughness), (1, 1));
+        let ordinary = find("Scathe Zombies");
+        assert!(query.plain_static_free_face(ordinary).is_some());
+        assert!(play_permission::no_graveyard_permission(&engine, ordinary));
+        let crawler = find("Gravecrawler");
+        assert!(!play_permission::no_graveyard_permission(&engine, crawler));
+        assert!(graveyard_spell_permission::can_start(
+            &engine,
+            player,
+            crawler,
+            false,
+            &crate::state::StackChoices::default()
+        ));
+    }
+}

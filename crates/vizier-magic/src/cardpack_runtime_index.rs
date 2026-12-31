@@ -135,6 +135,8 @@ pub(crate) struct FaceSpellInfo {
     pub(crate) is_plain_land: bool,
     pub(crate) can_cast_at_instant_speed: bool,
     pub(crate) has_distinct_printed_ordinals: bool,
+    pub(crate) has_printed_characteristics: bool,
+    pub(crate) has_play_permission: bool,
     pub(crate) has_mana_ability: bool,
     pub(crate) plain_mana_value: Option<i64>,
     pub(crate) simple_tap_mana: Option<SimpleTapMana>,
@@ -1089,6 +1091,7 @@ fn build_face_spell_info(
     flags: &mut u64,
 ) -> CatalogTable<FaceSpellInfo> {
     let undaunted = catalog.registries.keywords.id_for("Undaunted");
+    let changeling = catalog.registries.keywords.id_for("Changeling");
     let flash_keyword = catalog.registries.keywords.id_for("Flash");
     let snow_supertype = catalog.registries.supertypes.id_for("Snow");
     let basic_supertype = catalog.registries.supertypes.id_for("Basic");
@@ -1160,6 +1163,7 @@ fn build_face_spell_info(
             face,
             undaunted,
             flash_keyword,
+            changeling,
             snow_supertype,
             basic_supertype,
             legendary_supertype,
@@ -1200,6 +1204,32 @@ fn ability_has_waterbend(ability: &AbilityDefinition) -> bool {
             })
 }
 
+fn has_simple_cast_costs(face: &FaceDefinition) -> bool {
+    face.kicker_cost.is_none()
+        && face.kicker_additional_costs.is_empty()
+        && face.bestow_cost.is_none()
+        && face.buyback.is_none()
+        && face.evoke_cost.is_none()
+        && face.evoke_additional_costs.is_empty()
+        && face.sneak_cost.is_none()
+        && face.flashback_cost.is_none()
+        && face.flashback_additional_costs.is_empty()
+        && face.harmonize_cost.is_none()
+        && face.mayhem.is_none()
+        && face.freerunning_cost.is_none()
+        && face.prowl_cost.is_none()
+        && face.spectacle_cost.is_none()
+        && face.disturb_cost.is_none()
+        && face.converted_cast_cost.is_none()
+        && face.escape.is_none()
+        && face.suspend.is_none()
+        && face.madness_cost.is_none()
+        && face.miracle_cost.is_none()
+        && !face.graveyard_discard_permission
+        && face.mutate.is_none()
+        && face.splice.is_empty()
+}
+
 #[expect(
     clippy::too_many_arguments,
     reason = "precomputes per-face fast-path flags from resolved registry IDs"
@@ -1210,6 +1240,7 @@ fn build_single_face_spell_info(
     face: &FaceDefinition,
     undaunted: Option<vizier_content_magic::KeywordAbilityId>,
     flash_keyword: Option<vizier_content_magic::KeywordAbilityId>,
+    changeling: Option<vizier_content_magic::KeywordAbilityId>,
     snow_supertype: Option<vizier_content_magic::SupertypeId>,
     basic_supertype: Option<vizier_content_magic::SupertypeId>,
     legendary_supertype: Option<vizier_content_magic::SupertypeId>,
@@ -1235,37 +1266,31 @@ fn build_single_face_spell_info(
     let mut mana_ability_count = 0_usize;
     let mut sole_mana_ability = None;
     let has_distinct_printed_ordinals = distinct_printed_ordinals(catalog, &face.abilities);
+    // Even without external modifiers, characteristic-defining abilities
+    // apply in every zone. Noncreatures lose printed power and toughness.
+    let mut has_printed_characteristics = !changeling.is_some_and(|id| face.keywords.contains(&id))
+        && ((face.power.is_none() && face.toughness.is_none())
+            || creature_type.is_some_and(|id| face.type_line.card_types.contains(&id)));
+    let mut has_play_permission = false;
     let mut has_simple_mana_cost = card_def.is_some_and(|card| card.layout == Layout::Normal)
         && !is_split
         && !has_adventure
-        && face.kicker_cost.is_none()
-        && face.kicker_additional_costs.is_empty()
-        && face.bestow_cost.is_none()
-        && face.buyback.is_none()
-        && face.evoke_cost.is_none()
-        && face.evoke_additional_costs.is_empty()
-        && face.sneak_cost.is_none()
-        && face.flashback_cost.is_none()
-        && face.flashback_additional_costs.is_empty()
-        && face.harmonize_cost.is_none()
-        && face.mayhem.is_none()
-        && face.freerunning_cost.is_none()
-        && face.prowl_cost.is_none()
-        && face.spectacle_cost.is_none()
-        && face.disturb_cost.is_none()
-        && face.converted_cast_cost.is_none()
-        && face.escape.is_none()
-        && face.suspend.is_none()
-        && face.madness_cost.is_none()
-        && face.miracle_cost.is_none()
-        && !face.graveyard_discard_permission
-        && face.mutate.is_none()
-        && face.splice.is_empty();
+        && has_simple_cast_costs(face);
     for &id in &face.abilities {
         let Some(ability) = catalog.ability(id) else {
             has_simple_mana_cost = false;
+            has_printed_characteristics = false;
+            has_play_permission = true;
             continue;
         };
+        has_printed_characteristics &= !ability
+            .traits
+            .contains(&AbilityTrait::CharacteristicDefining);
+        has_play_permission |= ability.programs.continuous.iter().any(|id| {
+            catalog
+                .program(*id)
+                .is_none_or(vizier_content_magic::has_static_play_permission)
+        });
         if is_mana_ability(ability) {
             has_mana_ability = true;
             mana_ability_count += 1;
@@ -1433,6 +1458,8 @@ fn build_single_face_spell_info(
         is_plain_land,
         can_cast_at_instant_speed,
         has_distinct_printed_ordinals,
+        has_printed_characteristics,
+        has_play_permission,
         has_mana_ability,
         plain_mana_value: catalog.cost_mana_value(face.mana_cost, 0),
         simple_tap_mana,

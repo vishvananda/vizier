@@ -242,6 +242,8 @@ impl RuntimeQueries for LayerView<'_> {
         by: Option<vizier_core::PlayerId>,
         kind: Option<vizier_content_magic::CounterKind>,
     ) -> Option<bool> {
+        // The history entry can arrive after the object's counter changes.
+        crate::state::note_read(crate::state::MemoReads::TURN_FLOW);
         self.raw.object_counters_put(object, by, kind)
     }
     fn resolve_card_name(&self, hash: vizier_core::Hash256) -> Option<CardNameId> {
@@ -291,6 +293,7 @@ impl RuntimeQueries for LayerView<'_> {
     // Which creature blocks which is a fact of the combat, which no layer
     // changes.
     fn object_blocks(&self, blocker: &ObjectReference, attacker: &ObjectReference) -> Option<bool> {
+        crate::state::note_read(crate::state::MemoReads::COMBAT);
         self.raw.object_blocks(blocker, attacker)
     }
     fn object_attacks_player(

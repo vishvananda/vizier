@@ -1194,6 +1194,8 @@ fn characteristic_definition_condition_holds(
         .objects()
         .get(object)
         .ok_or(CharacteristicError::UnknownObject)?;
+    // An inactive definition still depends on whose turn it is.
+    memo::note_read(MemoReads::TURN_FLOW);
     let source_player = current.controller.or_else(|| card_owner(state, object));
     let active_player = state
         .active_or_enclosing_flow(object_state.game)

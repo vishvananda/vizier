@@ -3,6 +3,15 @@ use super::{CharacteristicError, CharacteristicQuery, CurrentCharacteristics};
 use crate::state::{ObjectRole, ObjectState};
 use vizier_content_magic::AbilityKind;
 
+fn has_static_ability(query: &CharacteristicQuery<'_>, current: &CurrentCharacteristics) -> bool {
+    current.abilities.iter().any(|id| {
+        query
+            .catalog
+            .ability(*id)
+            .is_none_or(|ability| ability.kind == AbilityKind::Static)
+    })
+}
+
 pub(super) fn applies(
     query: &CharacteristicQuery<'_>,
     object: &ObjectState,
@@ -22,12 +31,7 @@ pub(super) fn applies(
             .is_none_or(|card| card.face.cast_method.is_some())
         || !query.state.effects().is_empty()
         || !query.state.relations().is_empty()
-        || current.abilities.iter().any(|id| {
-            query
-                .catalog
-                .ability(*id)
-                .is_none_or(|ability| ability.kind == AbilityKind::Static)
-        })
+        || has_static_ability(query, current)
     {
         return Ok(false);
     }
@@ -67,6 +71,9 @@ pub(super) fn try_apply_layer7_anthems(
             .card_like()
             .is_none_or(|card| card.face.cast_method.is_some())
         || !query.state.relations().is_empty()
+        // The battlefield index cannot rule out a card defining its own
+        // power and toughness in another zone, including on the stack.
+        || (!matches!(object.role, ObjectRole::Permanent(_)) && has_static_ability(query, current))
     {
         return Ok(false);
     }

@@ -8,7 +8,7 @@
     "vizier_magic::game::projection::useful_action_tests::mana_abilities_alone_do_not_make_a_priority_window_useful"
   ],
   "schema_version": 1,
-  "selected_test_count": 11457,
+  "selected_test_count": 11458,
   "selected_tests": [
     "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_feature_context_is_refused",
     "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_theory_is_refused",
@@ -9012,6 +9012,7 @@
     "vizier_magic::game::evoke_tests::payment_election_survives_checkpoint_and_only_evoke_triggers_sacrifice",
     "vizier_magic::game::exile_record::tests::a_record_names_its_cards_among_a_thousand_others",
     "vizier_magic::game::fighting_chance_tests::fighting_chance_uses_each_called_coin_for_its_own_blocker",
+    "vizier_magic::game::filtered_history::tests::graveyard_cards_keep_their_own_characteristics_and_permissions",
     "vizier_magic::game::flashback::checkpoint_tests::suspended_flashback_payment_restores_without_granting_other_graveyard_casts",
     "vizier_magic::game::flip::tests::concurrent_flips_do_not_reach_a_returned_incarnation",
     "vizier_magic::game::foretell::tests::concurrent_foretell_actions_pay_separately_and_permissions_follow_incarnations",
@@ -11468,7 +11469,7 @@
     "vizier_search::tests::step_mcts_accepts_game_owned_positions_and_distinct_action_types",
     "vizier_search::tests::widening_with_a_stable_action_prefix_matches_full_enumeration"
   ],
-  "selected_tests_sha256": "e1e032ea7849a4551658c2c42ae132040d207044dae55379a8f2a2a47e13f2e7",
+  "selected_tests_sha256": "4b97d9697534a8791eb2929f68d13c37d429bccc188dd19809c23da3921c5508",
   "separate_lanes": {
     "bot": [
       "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_feature_context_is_refused",

@@ -171,7 +171,10 @@ impl<'a> RulesQuery<'a> {
             return None;
         }
         let face = catalog.face(card.face.face)?;
-        Some((face, state))
+        self.pack
+            .face_spell_info(face.id)?
+            .has_printed_characteristics
+            .then_some((face, state))
     }
 
     pub(in crate::game) fn has_vanilla_combat_battlefield(&self) -> bool {

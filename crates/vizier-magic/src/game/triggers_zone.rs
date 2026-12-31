@@ -186,6 +186,11 @@ fn batch_can_match_sources(
     sources: &[observation::TriggerSource],
 ) -> bool {
     use vizier_content_magic::TriggerEventKind;
+    // Direct creation supplies battlefield entry observations separately,
+    // with no predecessor transitions for this filter to inspect.
+    if batch.transitions.is_empty() {
+        return true;
+    }
     let catalog = query.pack.catalog();
     let regions = &query.active_game().regions;
     for source in sources {
