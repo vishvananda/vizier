@@ -218,6 +218,13 @@ impl DirectHandleTable {
                 return None;
             };
             let face = engine.pack.catalog().face(card.face.face)?;
+            if !engine
+                .pack
+                .face_spell_info(card.face.face)?
+                .has_printed_characteristics
+            {
+                return None;
+            }
             let (power, toughness) = match (&face.power, &face.toughness) {
                 (None, None) => (None, None),
                 (Some(NumberExpr::Constant(p)), Some(NumberExpr::Constant(t))) => {

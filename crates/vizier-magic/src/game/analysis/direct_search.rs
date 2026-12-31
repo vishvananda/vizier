@@ -397,6 +397,13 @@ pub(super) fn direct_creature_pt(
         return None;
     }
     let face = engine.pack.catalog().face(card.face.face)?;
+    if !engine
+        .pack
+        .face_spell_info(card.face.face)?
+        .has_printed_characteristics
+    {
+        return None;
+    }
     let (Some(NumberExpr::Constant(p)), Some(NumberExpr::Constant(t))) =
         (&face.power, &face.toughness)
     else {
@@ -1197,7 +1204,10 @@ fn has_extra_playable_or_face_down_inner(
                     if !engine
                         .pack
                         .face_spell_info(card.face.face)
-                        .is_some_and(|info| info.is_plain_hand_spell || info.is_plain_land)
+                        .is_some_and(|info| {
+                            !info.has_play_permission
+                                && (info.is_plain_hand_spell || info.is_plain_land)
+                        })
                     {
                         return true;
                     }

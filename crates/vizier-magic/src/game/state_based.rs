@@ -277,6 +277,12 @@ fn try_direct_plain_permanent_sba(
         return None;
     }
     let face = pack.catalog().face(card.face.face)?;
+    if !pack
+        .face_spell_info(card.face.face)?
+        .has_printed_characteristics
+    {
+        return None;
+    }
     if world.is_some_and(|w| face.type_line.supertypes.contains(&w))
         || saga_type.is_some_and(|s| face.type_line.subtypes.contains(&s))
         || aura_type.is_some_and(|a| face.type_line.subtypes.contains(&a))

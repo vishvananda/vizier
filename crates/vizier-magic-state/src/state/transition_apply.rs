@@ -935,20 +935,17 @@ pub(in crate::state) fn add_membership(
         }
         None => region.order,
     };
-    match object.location.container {
-        Some(container) => {
-            let objects = &mut region
-                .containers
-                .get_mut(container)
-                .ok_or(ZoneChangeError::UnknownContainer)?
-                .objects;
-            let index = placement_index(order, placement, objects.len())?;
-            objects.insert(index, object.id);
-        }
-        None => {
-            let index = placement_index(order, placement, region.loose_objects.len())?;
-            region.loose_objects.insert(index, object.id);
-        }
+    if let Some(container) = object.location.container {
+        let objects = &mut region
+            .containers
+            .get_mut(container)
+            .ok_or(ZoneChangeError::UnknownContainer)?
+            .objects;
+        let index = placement_index(order, placement, objects.len())?;
+        objects.insert(index, object.id);
+    } else {
+        let index = placement_index(order, placement, region.loose_objects.len())?;
+        region.loose_objects.insert(index, object.id);
     }
     Ok(())
 }
