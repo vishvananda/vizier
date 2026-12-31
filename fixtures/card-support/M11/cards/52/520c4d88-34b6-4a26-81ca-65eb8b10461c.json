@@ -5,8 +5,23 @@
   "collector_numbers": [
     "110"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.destroy-gain-life.invoke-indestructible",
+    "foundation.events.state_trigger_waits_once"
+  ],
+  "set_cases": [
+    "set.M19.phylactery-lich-authority",
+    "set.M19.phylactery-lich-decline",
+    "set.M19.phylactery-lich-empty",
+    "set.M19.phylactery-lich-lethal",
+    "set.M19.phylactery-lich-no-target",
+    "set.M19.phylactery-lich-opposing",
+    "set.M19.phylactery-lich-outside",
+    "set.M19.phylactery-lich-remaining",
+    "set.M19.phylactery-lich-repeat",
+    "set.M19.phylactery-lich-required",
+    "set.M19.phylactery-lich-second"
+  ]
 }

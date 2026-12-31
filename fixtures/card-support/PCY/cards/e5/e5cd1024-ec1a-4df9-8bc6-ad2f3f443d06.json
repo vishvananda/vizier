@@ -1,15 +1,16 @@
 {
+  "schema": 2,
+  "name": "Fickle Efreet",
+  "oracle_id": "e5cd1024-ec1a-4df9-8bc6-ad2f3f443d06",
   "collector_numbers": [
     "89"
   ],
+  "import_status": "compiled",
+  "verification_status": "verified",
   "foundation_cases": [
     "foundation.combat.fixed_modifier_when_blocking",
     "foundation.replacement_bodies.coin_outcome_bodies"
   ],
-  "import_status": "compiled",
-  "name": "Fickle Efreet",
-  "oracle_id": "e5cd1024-ec1a-4df9-8bc6-ad2f3f443d06",
-  "schema": 2,
   "set_cases": [
     "set.PCY.fickle-efreet-attack-call",
     "set.PCY.fickle-efreet-attack-damage",
@@ -18,6 +19,5 @@
     "set.PCY.fickle-efreet-invalid-call",
     "set.PCY.fickle-efreet-stays-home",
     "set.PCY.fickle-efreet-wrong-caller"
-  ],
-  "verification_status": "verified"
+  ]
 }

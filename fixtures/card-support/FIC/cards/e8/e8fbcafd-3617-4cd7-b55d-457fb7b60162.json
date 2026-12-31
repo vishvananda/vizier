@@ -1,4 +1,7 @@
 {
+  "schema": 2,
+  "name": "Tidus, Yuna's Guardian",
+  "oracle_id": "e8fbcafd-3617-4cd7-b55d-457fb7b60162",
   "collector_numbers": [
     "5",
     "187",
@@ -6,14 +9,12 @@
     "213",
     "224"
   ],
+  "import_status": "compiled",
+  "verification_status": "verified",
   "foundation_cases": [
     "foundation.fixed-step-counters.combat-qualified-target",
     "foundation.flow53.bioshift_moves_a_chosen_number_of_counters"
   ],
-  "import_status": "compiled",
-  "name": "Tidus, Yuna's Guardian",
-  "oracle_id": "e8fbcafd-3617-4cd7-b55d-457fb7b60162",
-  "schema": 2,
   "set_cases": [
     "set.FIC.tidus-yunas-guardian-cheer",
     "set.FIC.tidus-yunas-guardian-cheer-once",
@@ -27,6 +28,5 @@
     "set.FIC.tidus-yunas-guardian-opposing-recipient",
     "set.FIC.tidus-yunas-guardian-same-target",
     "set.FIC.tidus-yunas-guardian-uncountered"
-  ],
-  "verification_status": "verified"
+  ]
 }
