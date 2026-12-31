@@ -154,8 +154,13 @@ impl MagicState {
             || !game.dungeons.is_empty()
             || !game.commander_history.command_casts.is_empty()
             || !game.decision_authority.is_empty()
-            || game.knowledge.viewers.values().any(|k| {
-                !k.controlled_player_grants.is_empty()
+            || game.knowledge.viewers.iter().any(|(&viewer, k)| {
+                k.controlled_player_grants.iter().any(|g| {
+                    g.player != viewer
+                        || g.game != game.id
+                        || g.source != super::RulesSource::Rule(super::RuleTag(103))
+                        || g.duration != Duration::Permanent
+                })
                     || !k.object_grants.is_empty()
                     || !k.component_grants.is_empty()
                     || !k.region_grants.is_empty()
@@ -232,6 +237,11 @@ impl MagicState {
         key.u64(game.player_ring.len() as u64);
         for player in &game.player_ring {
             key.u32(player.0);
+        }
+        key.u64(game.knowledge.viewers.len() as u64);
+        for (&viewer, k) in &game.knowledge.viewers {
+            key.u32(viewer.0);
+            key.u64(k.controlled_player_grants.len() as u64);
         }
         hash_turn(&mut key, &flow.turn);
         hash_priority(&mut key, &flow.priority);
