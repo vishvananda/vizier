@@ -153,6 +153,7 @@ pub(super) fn render(
                 | CharacteristicCount::CraftedMaterialColors
                 | CharacteristicCount::SourceControllerColors
                 | CharacteristicCount::SourceControllerColor(_)
+                | CharacteristicCount::SourceControllerMonocolor(_)
                 | CharacteristicCount::CraftedMaterialColor(_)
                 | CharacteristicCount::BattlefieldCreaturesNamedSource
                 | CharacteristicCount::SourceControllerCreatures

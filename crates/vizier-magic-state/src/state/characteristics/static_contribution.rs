@@ -124,6 +124,16 @@ pub fn object_characteristic_count(
         | CharacteristicCount::ControllerPermanentManaSymbols(_) => {
             return super::mana_symbols::count(state, catalog, rules, source, selector);
         }
+        CharacteristicCount::SourceControllerMonocolor(color) => {
+            let colors = super::vivid::filtered_colors_for_source(
+                state,
+                catalog,
+                rules,
+                source,
+                |colors| colors.bits().count_ones() == 1,
+            )?;
+            return Ok(CheckedI64::new(i64::from(colors.contains(color))));
+        }
         CharacteristicCount::SourceControllerColors
         | CharacteristicCount::SourceControllerColor(_) => {
             let colors = super::vivid::colors_for_source(state, catalog, rules, source)?;
@@ -490,6 +500,7 @@ fn battlefield_characteristic_count(
             | CharacteristicCount::ControllerPermanentManaSymbols(_)
             | CharacteristicCount::SourceControllerColors
             | CharacteristicCount::SourceControllerColor(_)
+            | CharacteristicCount::SourceControllerMonocolor(_)
             | CharacteristicCount::CraftedMaterialColors
             | CharacteristicCount::CraftedMaterialColor(_)
             | CharacteristicCount::SourceControllerBasicLandTypes

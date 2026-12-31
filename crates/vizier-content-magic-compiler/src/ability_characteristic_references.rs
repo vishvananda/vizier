@@ -37,6 +37,7 @@ fn characteristic_permanent_types(
                 | CharacteristicCount::ControllerPermanentManaSymbols(_)
                 | CharacteristicCount::SourceControllerColors
                 | CharacteristicCount::SourceControllerColor(_)
+                | CharacteristicCount::SourceControllerMonocolor(_)
                 | CharacteristicCount::CraftedMaterialColors
                 | CharacteristicCount::CraftedMaterialColor(_)
                 | CharacteristicCount::SourceControllerGraveyardCards
@@ -93,6 +94,7 @@ fn characteristic_subtypes<'a>(
             | CharacteristicCount::ControllerPermanentManaSymbols(_)
             | CharacteristicCount::SourceControllerColors
             | CharacteristicCount::SourceControllerColor(_)
+            | CharacteristicCount::SourceControllerMonocolor(_)
             | CharacteristicCount::CraftedMaterialColors
             | CharacteristicCount::CraftedMaterialColor(_)
             | CharacteristicCount::SourceControllerGraveyardCards

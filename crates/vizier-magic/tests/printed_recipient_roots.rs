@@ -404,3 +404,6 @@ mod gremlin_mine;
 
 #[path = "printed_recipient_roots/dragonkin_berserker.rs"]
 mod dragonkin_berserker;
+
+#[path = "printed_recipient_roots/tarnation_vista.rs"]
+mod tarnation_vista;

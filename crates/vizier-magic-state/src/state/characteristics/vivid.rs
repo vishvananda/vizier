@@ -10,6 +10,16 @@ pub fn colors_for_source(
     rules: &CharacteristicRules,
     source: ObjectId,
 ) -> Result<ColorSet, CharacteristicError> {
+    filtered_colors_for_source(state, catalog, rules, source, |_| true)
+}
+
+pub(super) fn filtered_colors_for_source(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    source: ObjectId,
+    include: impl Fn(ColorSet) -> bool,
+) -> Result<ColorSet, CharacteristicError> {
     let object = state
         .objects()
         .get(source)
@@ -18,7 +28,7 @@ pub fn colors_for_source(
         .controller
         .or_else(|| super::card_owner(state, source))
         .ok_or(CharacteristicError::UnknownEffectSelector)?;
-    colors_for_player(state, catalog, rules, object.game, controller)
+    filtered_colors_for_player(state, catalog, rules, object.game, controller, include)
 }
 
 pub fn colors_for_player(
@@ -27,6 +37,17 @@ pub fn colors_for_player(
     rules: &CharacteristicRules,
     game: crate::state::GameInstanceId,
     controller: PlayerId,
+) -> Result<ColorSet, CharacteristicError> {
+    filtered_colors_for_player(state, catalog, rules, game, controller, |_| true)
+}
+
+fn filtered_colors_for_player(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    game: crate::state::GameInstanceId,
+    controller: PlayerId,
+    include: impl Fn(ColorSet) -> bool,
 ) -> Result<ColorSet, CharacteristicError> {
     let mut bits = 0;
     for (id, object) in state.objects().iter() {
@@ -40,7 +61,7 @@ pub fn colors_for_player(
             continue;
         }
         let current = derive_before_power_toughness(state, catalog, rules, id)?;
-        if current.controller == Some(controller) {
+        if current.controller == Some(controller) && include(current.colors) {
             bits |= current.colors.bits();
         }
     }

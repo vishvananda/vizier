@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.BIG.tarnation-vista-tapped";
+case = "Tarnation Vista cannot tap for the chosen color on entry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:BIG"];
+covers = ["107.5", "614.1c"];
+
+state {
+  card oracle "b0be3f25-edb1-4299-959c-9aad909730ca" as $vista { owner = A; zone = A.hand; }
+}
+
+actions {
+  A play $vista;
+  A choose for $vista choice 0 = 3;
+  A activate $vista ability printed 3;
+}

@@ -2404,7 +2404,8 @@ fn unannounced_body(
     ) && let Some(body) = super::manifest::selected_hand(program)
         .or_else(|| super::mana::source_counter_followup(program))
         .or_else(|| {
-            super::mana::controlled_production(program).filter(|_| !lowering.stack_activation)
+            super::mana::controlled_production(program, scope.resolution)
+                .filter(|_| !lowering.stack_activation)
         })
         .or_else(|| super::copy_tokens::activated(lowering, program, false))
     {
@@ -2482,7 +2483,7 @@ fn unannounced_body(
             .or_else(|| super::keyword_action::time_travel(program, ProgramKind::Resolution))
             .or_else(|| super::delayed::copy_next_spell(program))
             .or_else(|| super::mana::land_bonus(program))
-            .or_else(|| super::mana::controlled_production(program))
+            .or_else(|| super::mana::controlled_production(program, scope.resolution))
     {
         return Some(Ok(body));
     }

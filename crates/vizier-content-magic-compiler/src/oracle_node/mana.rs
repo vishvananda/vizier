@@ -318,9 +318,54 @@ fn measured_activation(mana: &ir::ManaProduction) -> Option<vizier_rules::Progra
     ))
 }
 
+/// Restrict candidates before taking the union. A two-color permanent
+/// contributes neither color to a monocolored set (rule 105.2a).
+fn controlled_colors(
+    objects: &ir::ObjectSet,
+    resolution: super::bindings::Resolution,
+) -> Option<vizier_rules::Program> {
+    use ir::{ObjectFilter as Filter, PlayerRef::AbilityController, PlayerSet::One};
+    let ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind: ir::ObjectKind::Permanent,
+        filter,
+    } = objects
+    else {
+        return None;
+    };
+    if matches!(filter, Filter::ControlledBy(One(AbilityController))) {
+        return Some(vizier_content_magic::vivid::mana());
+    }
+    if resolution != super::bindings::Resolution::Activated {
+        return None;
+    }
+    let Filter::AllOf(filters) = filter else {
+        return None;
+    };
+    let ([Filter::ControlledBy(One(AbilityController)), quality]
+    | [quality, Filter::ControlledBy(One(AbilityController))]) = filters.as_slice()
+    else {
+        return None;
+    };
+    matches!(
+        quality,
+        Filter::Property {
+            property: ir::Property::ColorCount,
+            test: ir::NumberTest::Compare {
+                comparison: ir::Comparison::Equal,
+                value: ir::Expr::Constant(1),
+            },
+        }
+    )
+    .then(vizier_content_magic::vivid::monocolored_mana)
+}
+
 /// Read the controller from the production or the replacement event,
 /// independently of which player controls the activation's source.
-pub(super) fn controlled_production(program: &ir::Program) -> Option<super::NodeBody> {
+pub(super) fn controlled_production(
+    program: &ir::Program,
+    resolution: super::bindings::Resolution,
+) -> Option<super::NodeBody> {
     use ir::{ObjectFilter as Filter, PlayerRef::AbilityController, PlayerSet::One};
     let [instruction] = program.instructions.as_slice() else {
         return None;
@@ -332,18 +377,9 @@ pub(super) fn controlled_production(program: &ir::Program) -> Option<super::Node
         objects,
         each: true,
     }) = controller_production(instruction)
-        && matches!(
-            objects,
-            ir::ObjectSet::Zone {
-                scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
-                kind: ir::ObjectKind::Permanent,
-                filter: Filter::ControlledBy(One(AbilityController)),
-            }
-        )
+        && let Some(program) = controlled_colors(objects, resolution)
     {
-        return Some(super::NodeBody::from_program(
-            vizier_content_magic::vivid::mana(),
-        ));
+        return Some(super::NodeBody::from_program(program));
     }
     let ir::Instruction::Effect {
         operation:
@@ -1573,6 +1609,42 @@ mod tests {
         ManaColor::{Blue, Green, White},
         order_units,
     };
+
+    #[test]
+    fn controlled_colors_requires_the_exact_monocolored_filter() {
+        use super::{controlled_colors, ir};
+        use crate::oracle_node::bindings::Resolution;
+        use ir::{ObjectFilter as Filter, PlayerRef::AbilityController, PlayerSet::One};
+        let own = Filter::ControlledBy(One(AbilityController));
+        let exact = |n| Filter::Property {
+            property: ir::Property::ColorCount,
+            test: ir::NumberTest::Compare {
+                comparison: ir::Comparison::Equal,
+                value: ir::Expr::Constant(n),
+            },
+        };
+        let objects = |filter| ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            kind: ir::ObjectKind::Permanent,
+            filter,
+        };
+        let query = |filter| controlled_colors(&objects(filter), Resolution::Activated);
+        assert_eq!(
+            query(own.clone()),
+            Some(vizier_content_magic::vivid::mana())
+        );
+        let filtered = objects(Filter::AllOf(vec![own.clone(), exact(1)]));
+        assert!(controlled_colors(&filtered, Resolution::Spell).is_none());
+        for filters in [vec![own.clone(), exact(1)], vec![exact(1), own.clone()]] {
+            assert_eq!(
+                query(Filter::AllOf(filters)),
+                Some(vizier_content_magic::vivid::monocolored_mana())
+            );
+        }
+        assert!(query(exact(1)).is_none());
+        assert!(query(Filter::AllOf(vec![own.clone(), exact(2)])).is_none());
+        assert!(query(Filter::AllOf(vec![own, exact(1), exact(0)])).is_none());
+    }
 
     #[test]
     fn crafted_color_production_requires_the_source_link_and_each_color() {

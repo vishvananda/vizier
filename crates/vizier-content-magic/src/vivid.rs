@@ -11,6 +11,11 @@ pub fn mana() -> Program {
 }
 
 #[must_use]
+pub fn monocolored_mana() -> Program {
+    crate::craft::counted_colors_mana(CharacteristicCount::SourceControllerMonocolor)
+}
+
+#[must_use]
 pub fn draw() -> Program {
     let player = Register::new(0, ValueType::Player);
     let amount = Register::new(1, ValueType::Int);

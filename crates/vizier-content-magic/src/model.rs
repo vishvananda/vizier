@@ -193,6 +193,8 @@ pub enum CharacteristicCount {
     SourceControllerColors,
     /// Whether that set contains this color (zero or one).
     SourceControllerColor(ManaColor),
+    /// Whether any permanent controlled by the source's controller has just this color.
+    SourceControllerMonocolor(ManaColor),
     CraftedMaterialColor(ManaColor),
     BattlefieldCreaturesNamedSource,
     /// Creature permanents controlled by the source's current controller (owner off battlefield).

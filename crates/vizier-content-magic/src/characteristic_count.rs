@@ -8,6 +8,7 @@ impl CharacteristicCount {
             Self::ControllerGraveyardManaSymbols(color) => 40 + color as i64,
             Self::ControllerPermanentManaSymbols(color) => 46 + color as i64,
             Self::SourceControllerColors => 26,
+            Self::SourceControllerMonocolor(color) => 65 + color as i64,
             Self::SourceControllerColor(color) => match color {
                 crate::ManaColor::White => 27,
                 crate::ManaColor::Blue => 28,
@@ -96,6 +97,12 @@ impl CharacteristicCount {
                 crate::ManaColor::Colorless,
             )),
 
+            65 => Some(Self::SourceControllerMonocolor(crate::ManaColor::White)),
+            66 => Some(Self::SourceControllerMonocolor(crate::ManaColor::Blue)),
+            67 => Some(Self::SourceControllerMonocolor(crate::ManaColor::Black)),
+            68 => Some(Self::SourceControllerMonocolor(crate::ManaColor::Red)),
+            69 => Some(Self::SourceControllerMonocolor(crate::ManaColor::Green)),
+            70 => Some(Self::SourceControllerMonocolor(crate::ManaColor::Colorless)),
             26 => Some(Self::SourceControllerColors),
             27 => Some(Self::SourceControllerColor(crate::ManaColor::White)),
             28 => Some(Self::SourceControllerColor(crate::ManaColor::Blue)),
@@ -154,6 +161,26 @@ mod tests {
     use super::*;
 
     #[test]
+    fn monocolor_tags_preserve_the_reserved_gap() {
+        use crate::ManaColor;
+        for (tag, color) in [
+            (65, ManaColor::White),
+            (66, ManaColor::Blue),
+            (67, ManaColor::Black),
+            (68, ManaColor::Red),
+            (69, ManaColor::Green),
+            (70, ManaColor::Colorless),
+        ] {
+            let selector = CharacteristicCount::SourceControllerMonocolor(color);
+            assert_eq!(selector.runtime_tag(), tag);
+            assert_eq!(CharacteristicCount::from_runtime_tag(tag), Some(selector));
+        }
+        for tag in [62, 64, 71, 255] {
+            assert_eq!(CharacteristicCount::from_runtime_tag(tag), None);
+        }
+    }
+
+    #[test]
     fn runtime_tags_are_unique_and_round_trip() {
         let attached_graveyard_count = CharacteristicCount::SourceControllerGraveyardCreatureCards;
         assert_eq!(attached_graveyard_count.runtime_tag(), 54);
@@ -186,6 +213,12 @@ mod tests {
             CharacteristicCount::SourceControllerGraveyardCards,
             CharacteristicCount::SourceControllerHandSize,
             CharacteristicCount::SourceControllerColors,
+            CharacteristicCount::SourceControllerMonocolor(crate::ManaColor::White),
+            CharacteristicCount::SourceControllerMonocolor(crate::ManaColor::Blue),
+            CharacteristicCount::SourceControllerMonocolor(crate::ManaColor::Black),
+            CharacteristicCount::SourceControllerMonocolor(crate::ManaColor::Red),
+            CharacteristicCount::SourceControllerMonocolor(crate::ManaColor::Green),
+            CharacteristicCount::SourceControllerMonocolor(crate::ManaColor::Colorless),
             CharacteristicCount::SourceControllerColor(crate::ManaColor::White),
             CharacteristicCount::SourceControllerColor(crate::ManaColor::Blue),
             CharacteristicCount::SourceControllerColor(crate::ManaColor::Black),

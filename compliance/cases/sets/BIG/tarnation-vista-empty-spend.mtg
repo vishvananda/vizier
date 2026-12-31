@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BIG.tarnation-vista-empty-spend";
+case = "An empty color set leaves no mana to cast Bonesplitter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:BIG"];
+covers = ["105.2a", "605.1a", "605.3b", "605.2", "601.2h"];
+
+state {
+  card oracle "b0be3f25-edb1-4299-959c-9aad909730ca" as $vista { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $axe { owner = A; zone = A.hand; }
+  mana A = { colorless: 0 };
+}
+
+actions {
+  A activate $vista ability printed 4;
+  A payment auto;
+  A cast $axe;
+}

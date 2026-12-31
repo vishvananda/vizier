@@ -302,6 +302,12 @@ fn render_count(
         CharacteristicCount::SourceControllerColors => {
             output.text("colors among permanents you control");
         }
+        CharacteristicCount::SourceControllerMonocolor(color) => {
+            output.text(format!(
+                "{} colors among monocolored permanents you control",
+                super::chroma_render::color_name(color)
+            ));
+        }
         CharacteristicCount::SourceControllerColor(color) => {
             output.text(format!(
                 "{} among permanents you control",
