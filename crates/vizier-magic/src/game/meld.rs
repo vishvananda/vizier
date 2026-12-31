@@ -263,9 +263,10 @@ pub(crate) mod entry {
         )?;
         crate::game::riot::apply_entry(
             query.pack.riot_instances(entering_abilities),
-            &mut entering.designations,
+            entering.designations.make_vec_mut(),
             &mut entering.counters,
         )?;
+        entering.designations.normalize();
         crate::game::saga::read_ahead_lore(
             query.pack,
             entering_abilities,

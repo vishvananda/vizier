@@ -350,7 +350,7 @@ fn build_instance(
                 .collect::<BTreeMap<_, _>>()
                 .into(),
             regions: regions.into(),
-            flows,
+            flows: flows.into(),
             day_night: super::DayNight::Neither,
             dungeons: BTreeMap::new().into(),
             designations: DesignationSet::new().into(),

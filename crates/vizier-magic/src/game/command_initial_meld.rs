@@ -59,7 +59,7 @@ pub(super) fn stage(
         return Err(EngineFault::InvalidResolutionEffect);
     };
     object.designations =
-        crate::state::perpetual::carried(&object.designations, entry_designations.clone());
+        crate::state::perpetual::carried(&object.designations, entry_designations.clone()).into();
     crate::game::meld_entry::prepare(
         crate::game::query::RulesQuery::new(transaction.state(), context.pack, context.rules),
         object,

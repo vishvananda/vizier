@@ -162,7 +162,7 @@ impl MagicState {
         let runtime = self.instances.runtime(game)?;
         let index = runtime.indexes.static_sources.index.borrow();
         let index = index.as_ref()?;
-        if index.mutation != runtime.objects.mutation() {
+        if index.mutation != runtime.objects.static_mutation() {
             return None;
         }
         Some(
@@ -456,7 +456,7 @@ impl StaticContributionSourceIndex {
         #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
         super::profile::record_static_contribution_source_index_build(scanned, sources.all.len());
         let mut built = Self {
-            mutation: runtime.objects.mutation(),
+            mutation: runtime.objects.static_mutation(),
             sources,
             before_power_toughness,
             control,
@@ -576,7 +576,7 @@ impl StaticContributionSourceIndex {
                 .runtime(game)
                 .ok_or(CharacteristicError::UnknownObject)?
                 .objects
-                .mutation(),
+                .static_mutation(),
             sources,
             before_power_toughness,
             control,

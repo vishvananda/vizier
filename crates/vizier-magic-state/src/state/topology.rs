@@ -283,7 +283,7 @@ pub struct GameInstanceState {
     pub team_ring: Shared<Vec<TeamId>>,
     pub decision_authority: Shared<BTreeMap<PlayerId, DecisionAuthority>>,
     pub regions: Shared<DenseArena<RegionKey, RegionState>>,
-    pub flows: GenerationalArena<FlowKey, GameFlowState>,
+    pub flows: Shared<GenerationalArena<FlowKey, GameFlowState>>,
     pub designations: Shared<DesignationSet>,
     pub knowledge: Shared<KnowledgeState>,
     pub execution: ExecutionState,

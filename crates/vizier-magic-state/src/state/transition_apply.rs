@@ -219,7 +219,11 @@ pub(in crate::state) fn apply_transition(
     // commit.
     let mut record = transition.last_known.clone();
     super::super::object_information_designations::freeze_self_lifetimes(&mut record);
-    rebind_designation_set(&mut record.object.designations, transition);
+    if !record.object.designations.is_empty()
+        && designation_set_mentions(&record.object.designations, transition.old_object)
+    {
+        rebind_designation_set(record.object.designations.make_vec_mut(), transition);
+    }
     let lki = Arc::make_mut(&mut state.last_known)
         .insert(record)
         .map_err(|_| ZoneChangeError::IdentityExhausted)?;
@@ -230,7 +234,7 @@ pub(in crate::state) fn apply_transition(
 }
 
 fn designation_set_mentions(
-    designations: &super::super::DesignationSet,
+    designations: &[super::super::DesignationState],
     old: ObjectId,
 ) -> bool {
     designations.iter().any(|d| {
@@ -277,7 +281,8 @@ fn update_designations(state: &mut MagicState, transition: &ZoneTransition) {
                 .objects_mut()
                 .get_mut(id)
                 .expect("indexed live object");
-            update_designation_set(&mut object.designations, transition);
+            update_designation_set(object.designations.make_vec_mut(), transition);
+            object.designations.normalize();
         }
     }
     let Some(game_ref) = state.instances.get(transition.last_known.game) else {

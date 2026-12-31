@@ -408,7 +408,7 @@ pub(super) fn token_object<H>(
         counters: row.counters.clone(),
         keyword_counter_stamps:
             super::super::retained_construction::restore_keyword_counter_stamps(row, binder)?,
-        designations,
+        designations: designations.into(),
         provenance: crate::state::ObjectProvenance::created(id, engine.state.next_event),
         created_at: timestamp,
         entered_location_at: timestamp,

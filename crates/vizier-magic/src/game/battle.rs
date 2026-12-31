@@ -276,7 +276,7 @@ pub(super) fn protector_record(
     Ok(MagicEventKind::ObjectDesignationsChanged {
         object: battle,
         before: object.designations.clone(),
-        after,
+        after: after.into(),
     })
 }
 

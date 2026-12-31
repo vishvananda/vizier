@@ -1032,7 +1032,7 @@ impl<'a> RulesQuery<'a> {
         };
         if let ObjectRole::Permanent(permanent) = &record.role
             && !crate::state::verifying_memos()
-            && self.has_observer_free_battlefield()
+            && self.has_static_free_battlefield()
         {
             return Ok((permanent.base_controller == player).then_some(permanent.controlled_since));
         }

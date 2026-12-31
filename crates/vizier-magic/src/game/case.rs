@@ -67,7 +67,7 @@ fn access<'a>(
     Ok(Some(Access {
         query,
         object,
-        before,
+        before: before.to_vec(),
     }))
 }
 pub(super) fn plan(
@@ -82,8 +82,8 @@ pub(super) fn plan(
     if let Some(after) = after {
         mutations.push(MagicEventKind::ObjectDesignationsChanged {
             object: access.object,
-            before: access.before,
-            after,
+            before: access.before.into(),
+            after: after.into(),
         });
     }
     Ok(())

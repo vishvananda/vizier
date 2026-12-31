@@ -694,7 +694,8 @@ pub(crate) fn decode_instance(
                 .collect::<Result<_, _>>()?,
             free: value.flow_free,
         })
-        .map_err(|_| WireError::new(super::WireErrorKind::InvalidArena, "instance.flows"))?,
+        .map_err(|_| WireError::new(super::WireErrorKind::InvalidArena, "instance.flows"))?
+        .into(),
         designations: value
             .designations
             .into_iter()

@@ -317,7 +317,7 @@ pub(super) fn apply_recorded<H>(
         events.push(MagicEventKind::ObjectDesignationsChanged {
             object,
             before: old_designations,
-            after: designations,
+            after: designations.into(),
         });
     }
     if before != after {

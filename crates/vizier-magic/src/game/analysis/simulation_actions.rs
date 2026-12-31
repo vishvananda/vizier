@@ -511,6 +511,12 @@ impl Context {
         })
     }
 
+    #[inline]
+    pub(super) fn handle_for_object(&self, object: ObjectId) -> Option<AnalysisHandle> {
+        self.projection.issued_handle(object)?;
+        self.handles.get(&object).copied()
+    }
+
     pub fn handle(&self, visible: u64) -> Result<AnalysisHandle, SimulationError> {
         let object = self
             .projection

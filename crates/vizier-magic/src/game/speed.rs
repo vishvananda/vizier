@@ -198,7 +198,7 @@ pub(super) fn stack_object(
         role: ObjectRole::InherentAbility(ability),
         keyword_counter_stamps: None,
         counters: BTreeMap::new(),
-        designations: Vec::new(),
+        designations: crate::state::SharedDesignationSet::new(),
         provenance: ObjectProvenance::created(id, state.next_event),
         created_at: state.next_timestamp,
         entered_location_at: state.next_timestamp,

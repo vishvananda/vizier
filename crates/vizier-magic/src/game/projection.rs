@@ -539,11 +539,14 @@ impl MagicEngine {
         projection: &mut ViewerProjection,
         query: &mut ScopedCharacteristicQuery<'_>,
     ) -> Vec<VisiblePermanent> {
-        self.objects_in(self.location(ZoneKind::Battlefield, None))
-            .iter()
-            .copied()
-            .filter_map(|object| self.project_permanent(viewer, object, projection, query))
-            .collect()
+        let battlefield = self.objects_in(self.location(ZoneKind::Battlefield, None));
+        let mut out = Vec::with_capacity(battlefield.len());
+        for &object in battlefield {
+            if let Some(card) = self.project_permanent(viewer, object, projection, query) {
+                out.push(card);
+            }
+        }
+        out
     }
 
     fn project_permanent(

@@ -51,7 +51,9 @@ pub(super) fn apply_unlock(
         .and_then(|game| game.players.get(player))
         .ok_or(EventApplyError::UnknownPlayer)?;
     validate_unlock_designations(before, after, *player).ok_or(EventApplyError::Precondition)?;
-    super::apply_object_designations(state, *room, before, after)
+    let before_shared = super::super::SharedDesignationSet::from_vec(before.clone());
+    let after_shared = super::super::SharedDesignationSet::from_vec(after.clone());
+    super::apply_object_designations(state, *room, &before_shared, &after_shared)
 }
 
 /// Validate the replayable delta before applying it to the live object.

@@ -444,7 +444,7 @@ fn record_form(
         })
         .transpose()?;
     crate::state::perpetual::record_entry_form(
-        &mut object.designations,
+        object.designations.make_vec_mut(),
         &card_types,
         subtype,
         form.base

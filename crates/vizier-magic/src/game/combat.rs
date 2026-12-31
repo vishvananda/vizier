@@ -477,9 +477,8 @@ impl MagicEngine {
             return rejected(CommandRejection::NotDefendingPlayer);
         }
         let attacks = AttackIndex::new(&before);
-        let mut pairs = BTreeSet::new();
-        let mut blocker_indexes = BTreeMap::new();
-        let mut blocker_groups = Vec::<DeclaredBlockGroup>::new();
+        let mut pairs = smallvec::SmallVec::<[(ObjectId, ObjectId); 16]>::new();
+        let mut blocker_groups = Vec::<DeclaredBlockGroup>::with_capacity(blocks.len());
         for block in blocks {
             let Some((defender, band)) = attacks.get(block.attacker) else {
                 return rejected(CommandRejection::IllegalBlocker);
@@ -491,15 +490,17 @@ impl MagicEngine {
             {
                 return rejected(CommandRejection::IllegalBlocker);
             }
-            let index = if let Some(index) = blocker_indexes.get(&block.blocker).copied() {
+            let index = if let Some(index) = blocker_groups
+                .iter()
+                .position(|group| group.blocker == block.blocker)
+            {
                 index
             } else {
                 let index = blocker_groups.len();
-                blocker_indexes.insert(block.blocker, index);
                 blocker_groups.push(DeclaredBlockGroup {
                     blocker: block.blocker,
                     controller: defender,
-                    attackers: Vec::new(),
+                    attackers: Vec::with_capacity(band.len()),
                     selections: 0,
                 });
                 index
@@ -508,12 +509,15 @@ impl MagicEngine {
             if group.controller != defender {
                 return rejected(CommandRejection::IllegalBlocker);
             }
-            if group.selections >= self.block_capacity(block.blocker)
-                || band
-                    .iter()
-                    .any(|attacker| !pairs.insert((block.blocker, *attacker)))
-            {
+            if group.selections >= self.block_capacity(block.blocker) {
                 return rejected(CommandRejection::IllegalBlocker);
+            }
+            for &attacker in band {
+                let pair = (block.blocker, attacker);
+                if pairs.contains(&pair) {
+                    return rejected(CommandRejection::IllegalBlocker);
+                }
+                pairs.push(pair);
             }
             group.selections += 1;
             group.attackers.extend_from_slice(band);
@@ -856,12 +860,14 @@ impl MagicEngine {
             super::triggers::enqueue_triggers(&self.state, observed)?
         };
         let active = self.priority_starter();
-        let mut mutations = vec![MagicEventKind::CombatChanged {
+        let mut mutations =
+            Vec::with_capacity(2 + history_mutations.len() + trigger_mutations.len());
+        mutations.push(MagicEventKind::CombatChanged {
             game: self.state.active_game_id(),
             flow: self.active_flow_id(),
             before: Some(Box::new(before)),
             after: Some(Box::new(after)),
-        }];
+        });
         mutations.extend(history_mutations);
         mutations.extend(trigger_mutations);
         mutations.push(self.combat_priority(active));
@@ -929,18 +935,20 @@ impl MagicEngine {
         &self,
         combat: &CombatState,
     ) -> Result<Vec<MagicEventKind>, EngineFault> {
-        let mut participated = BTreeSet::new();
+        let mut participated = smallvec::SmallVec::<[ObjectId; 16]>::new();
         participated.extend(combat.blockers.iter().map(|blocker| blocker.blocker));
         participated.extend(combat.attackers.iter().filter_map(|attacker| {
             matches!(attacker.block_status, BlockStatus::BecameBlocked { .. })
                 .then_some(attacker.attacker)
         }));
+        participated.sort_unstable();
+        participated.dedup();
         let players = self
             .active_game()
             .players
             .keys()
             .copied()
-            .collect::<Vec<_>>();
+            .collect::<smallvec::SmallVec<[PlayerId; 4]>>();
         participated
             .into_iter()
             .filter_map(|object| {

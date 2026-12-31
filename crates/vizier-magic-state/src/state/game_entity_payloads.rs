@@ -1,15 +1,18 @@
 //! Dense entity payloads shared in small chunks across state previews and forks.
 use std::sync::Arc;
 
+use smallvec::SmallVec;
+
 const CHUNK_SIZE: usize = 4;
 
 #[derive(Debug, Clone)]
 pub(super) struct Payloads<T> {
-    chunks: Vec<Arc<Vec<T>>>,
+    chunks: Vec<Arc<SmallVec<[T; CHUNK_SIZE]>>>,
     len: usize,
 }
 
 impl<T> Payloads<T> {
+    #[inline]
     pub(super) const fn new() -> Self {
         Self {
             chunks: Vec::new(),
@@ -17,28 +20,34 @@ impl<T> Payloads<T> {
         }
     }
 
+    #[inline]
     pub(super) const fn len(&self) -> usize {
         self.len
     }
 
+    #[inline]
     pub(super) const fn is_empty(&self) -> bool {
         self.len == 0
     }
 
+    #[inline]
     pub(super) fn get(&self, index: usize) -> Option<&T> {
         self.chunks.get(index / CHUNK_SIZE)?.get(index % CHUNK_SIZE)
     }
 
+    #[inline]
     pub(super) fn last(&self) -> Option<&T> {
         self.chunks.last()?.last()
     }
 
+    #[inline]
     pub(super) fn iter(&self) -> impl Iterator<Item = &T> {
         self.chunks.iter().flat_map(|chunk| chunk.iter())
     }
 }
 
 impl<T: Clone> Payloads<T> {
+    #[inline]
     pub(super) fn get_mut(&mut self, index: usize) -> Option<&mut T> {
         if index >= self.len {
             return None;
@@ -46,14 +55,19 @@ impl<T: Clone> Payloads<T> {
         Arc::make_mut(&mut self.chunks[index / CHUNK_SIZE]).get_mut(index % CHUNK_SIZE)
     }
 
+    #[inline]
     pub(super) fn push(&mut self, value: T) {
         if self.len.is_multiple_of(CHUNK_SIZE) {
-            self.chunks.push(Arc::new(Vec::with_capacity(CHUNK_SIZE)));
+            let mut chunk = SmallVec::new();
+            chunk.push(value);
+            self.chunks.push(Arc::new(chunk));
+        } else {
+            Arc::make_mut(self.chunks.last_mut().expect("chunk for insertion")).push(value);
         }
-        Arc::make_mut(self.chunks.last_mut().expect("chunk for insertion")).push(value);
         self.len += 1;
     }
 
+    #[inline]
     pub(super) fn swap_remove(&mut self, index: usize) -> T {
         assert!(index < self.len, "payload index in bounds");
         let last = Arc::make_mut(self.chunks.last_mut().expect("occupied payloads"))

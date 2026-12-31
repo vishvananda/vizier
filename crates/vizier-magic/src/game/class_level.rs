@@ -25,6 +25,7 @@ pub(super) fn mutation<'a>(
     let before = object.designations.clone();
     let mut after = before.clone();
     if let Some(value) = after
+        .make_vec_mut()
         .iter_mut()
         .find(|value| value.kind == CLASS_LEVEL_DESIGNATION)
     {

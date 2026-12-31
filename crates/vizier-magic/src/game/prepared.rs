@@ -144,7 +144,8 @@ fn plan_with_restore(
             source: RulesSource::Rule(PREPARATION_RULE),
             created_at: timestamp,
             duration: Duration::Permanent,
-        }],
+        }]
+        .into(),
         provenance: ObjectProvenance::created(copy, event),
         created_at: timestamp,
         entered_location_at: timestamp,

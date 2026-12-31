@@ -518,10 +518,14 @@ impl MagicEngine {
         projection: &mut ViewerProjection,
         query: &mut crate::game::query::ScopedCharacteristicQuery<'_>,
     ) -> Vec<VisiblePermanentDetail> {
+        let rules_query = self.rules_query();
+        let vanilla = rules_query.has_vanilla_combat_battlefield()
+            && self.state.relations().is_empty();
+        let creature_type = self.pack.creature_type();
         self.objects_in(self.location(ZoneKind::Battlefield, None))
             .iter()
             .filter_map(|object| {
-                let state = self.rules_query().object(*object)?;
+                let state = rules_query.object(*object)?;
                 let ObjectRole::Permanent(permanent) = &state.role else {
                     return None;
                 };
@@ -529,6 +533,100 @@ impl MagicEngine {
                     self.project_rules_text_with_query(*object, state, None, query)
                 } else {
                     (Vec::new(), false)
+                };
+                let (
+                    summoning_sick,
+                    cant_be_blocked,
+                    blocking_restrictions,
+                    protection_colors,
+                    attachments,
+                ) = if vanilla
+                    && let Some((face, _)) = rules_query.plain_static_free_face(*object)
+                {
+                    let is_creature = creature_type
+                        .is_some_and(|t| face.type_line.card_types.contains(&t));
+                    let sick = is_creature
+                        && !rules_query.continuously_controlled_since_controllers_turn(
+                            *object,
+                            permanent.base_controller,
+                        );
+                    let fast = (
+                        sick,
+                        false,
+                        Vec::new(),
+                        Some(vizier_content_magic::ColorSet::default()),
+                        Vec::new(),
+                    );
+                    if crate::state::verifying_memos() {
+                        let slow_sick = self.is_current_creature(*object)
+                            && self.controller(*object).is_some_and(|controller| {
+                                !self.symbol_costs_ready(*object, controller, None)
+                            });
+                        let slow_unblock =
+                            crate::game::unblockable::cant_be_blocked(self, *object);
+                        let slow_restr = self.project_blocking_restrictions(*object);
+                        let slow_prot = crate::state::protection_grants(
+                            &self.state,
+                            self.pack.catalog(),
+                            &self.characteristic_rules,
+                            *object,
+                        )
+                        .ok()
+                        .map(|grants| {
+                            let mut colors = vizier_content_magic::ColorSet::default();
+                            for grant in grants {
+                                match grant.quality {
+                                    crate::state::ProtectionQuality::Color(color) => {
+                                        colors.insert(color);
+                                    }
+                                    crate::state::ProtectionQuality::Multicolored
+                                    | crate::state::ProtectionQuality::Artifacts
+                                    | crate::state::ProtectionQuality::Instants
+                                    | crate::state::ProtectionQuality::Objects(_) => {}
+                                }
+                            }
+                            colors
+                        });
+                        let slow_att = self.project_attachments(*object, projection);
+                        assert_eq!(
+                            fast,
+                            (slow_sick, slow_unblock, slow_restr, slow_prot, slow_att),
+                            "vanilla project_permanent_details disagreed with full path"
+                        );
+                    }
+                    fast
+                } else {
+                    (
+                        self.is_current_creature(*object)
+                            && self.controller(*object).is_some_and(|controller| {
+                                !self.symbol_costs_ready(*object, controller, None)
+                            }),
+                        crate::game::unblockable::cant_be_blocked(self, *object),
+                        self.project_blocking_restrictions(*object),
+                        crate::state::protection_grants(
+                            &self.state,
+                            self.pack.catalog(),
+                            &self.characteristic_rules,
+                            *object,
+                        )
+                        .ok()
+                        .map(|grants| {
+                            let mut colors = vizier_content_magic::ColorSet::default();
+                            for grant in grants {
+                                match grant.quality {
+                                    crate::state::ProtectionQuality::Color(color) => {
+                                        colors.insert(color);
+                                    }
+                                    crate::state::ProtectionQuality::Multicolored
+                                    | crate::state::ProtectionQuality::Artifacts
+                                    | crate::state::ProtectionQuality::Instants
+                                    | crate::state::ProtectionQuality::Objects(_) => {}
+                                }
+                            }
+                            colors
+                        }),
+                        self.project_attachments(*object, projection),
+                    )
                 };
                 Some(VisiblePermanentDetail {
                     handle: projection.handle(*object),
@@ -541,35 +639,11 @@ impl MagicEngine {
                         })
                         .collect(),
                     phased_out: permanent.phased_out,
-                    summoning_sick: self.is_current_creature(*object)
-                        && self.controller(*object).is_some_and(|controller| {
-                            !self.symbol_costs_ready(*object, controller, None)
-                        }),
-                    cant_be_blocked: crate::game::unblockable::cant_be_blocked(self, *object),
-                    blocking_restrictions: self.project_blocking_restrictions(*object),
-                    protection_colors: crate::state::protection_grants(
-                        &self.state,
-                        self.pack.catalog(),
-                        &crate::game::command::characteristic_rules(&self.pack),
-                        *object,
-                    )
-                    .ok()
-                    .map(|grants| {
-                        let mut colors = vizier_content_magic::ColorSet::default();
-                        for grant in grants {
-                            match grant.quality {
-                                crate::state::ProtectionQuality::Color(color) => {
-                                    colors.insert(color);
-                                }
-                                crate::state::ProtectionQuality::Multicolored
-                                | crate::state::ProtectionQuality::Artifacts
-                                | crate::state::ProtectionQuality::Instants
-                                | crate::state::ProtectionQuality::Objects(_) => {}
-                            }
-                        }
-                        colors
-                    }),
-                    attachments: self.project_attachments(*object, projection),
+                    summoning_sick,
+                    cant_be_blocked,
+                    blocking_restrictions,
+                    protection_colors,
+                    attachments,
                     rules_text,
                     rules_text_complete,
                 })

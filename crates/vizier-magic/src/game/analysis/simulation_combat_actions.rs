@@ -320,7 +320,8 @@ struct BlockClass<'a> {
 }
 
 fn block_classes(options: &[BlockOption]) -> Vec<BlockClass<'_>> {
-    let mut classes: Vec<(Option<vizier_core::Hash256>, BlockClass<'_>)> = Vec::new();
+    let mut classes: Vec<(Option<vizier_core::Hash256>, BlockClass<'_>)> =
+        Vec::with_capacity(options.len().min(8));
     for option in options {
         let same = classes.iter_mut().find(|(class, existing)| {
             class.is_some()
@@ -380,8 +381,8 @@ pub(super) fn block_assignments<F: FnMut(Vec<(AnalysisHandle, AnalysisHandle)>)>
     // search seed, not a substitute for production assignment validation.
     // Its pairs are in the order every declaration here is built in, class
     // by class, so the enumeration recognizes it when it reaches it.
-    let mut covered = std::collections::BTreeSet::new();
-    let mut spread = Vec::new();
+    let mut covered = smallvec::SmallVec::<[AnalysisHandle; 16]>::new();
+    let mut spread = Vec::with_capacity(attackers.len().min(options.len()));
     for class in &classes {
         for member in &class.members {
             let attacker = attackers
@@ -395,7 +396,9 @@ pub(super) fn block_assignments<F: FnMut(Vec<(AnalysisHandle, AnalysisHandle)>)>
                         .flatten()
                 });
             if let Some(attacker) = attacker {
-                covered.insert(attacker);
+                if !covered.contains(&attacker) {
+                    covered.push(attacker);
+                }
                 spread.push((*member, attacker));
             }
         }

@@ -21,7 +21,7 @@ impl MagicState {
         let mut cache = runtime.indexes.static_sources.index.borrow_mut();
         if cache
             .as_ref()
-            .is_none_or(|index| index.mutation != store.mutation())
+            .is_none_or(|index| index.mutation != store.static_mutation())
         {
             self.refresh_static_source_index(
                 game,
@@ -88,7 +88,7 @@ impl MagicState {
         // Take the old entry so an error cannot leave a partially refreshed
         // index installed. A later query then retries the full builder.
         let updated = if let Some(mut index) = cache.take()
-            && let Some(changes) = store.changes_since(index.mutation)
+            && let Some(changes) = store.static_changes_since(index.mutation)
         {
             let index_mut = Arc::make_mut(&mut index);
             #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
@@ -105,7 +105,7 @@ impl MagicState {
                     visited += 1;
                 }
             }
-            index_mut.mutation = store.mutation();
+            index_mut.mutation = store.static_mutation();
             index_mut.recompute_summaries(self, catalog);
             #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
             super::super::profile::record_static_contribution_source_refresh(visited);

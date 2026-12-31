@@ -584,8 +584,8 @@ pub enum MagicEventKind {
     },
     ObjectDesignationsChanged {
         object: ObjectId,
-        before: Vec<super::DesignationState>,
-        after: Vec<super::DesignationState>,
+        before: super::SharedDesignationSet,
+        after: super::SharedDesignationSet,
     },
     ParticipationChanged {
         game: GameInstanceId,
@@ -1296,14 +1296,32 @@ fn apply_player_mutation(
 fn apply_object_designations(
     state: &mut MagicState,
     object: ObjectId,
-    before: &Vec<super::DesignationState>,
-    after: &Vec<super::DesignationState>,
+    before: &super::SharedDesignationSet,
+    after: &super::SharedDesignationSet,
 ) -> Result<(), EventApplyError> {
-    let designations = &mut state
-        .objects_mut()
-        .get_mut(object)
-        .ok_or(EventApplyError::UnknownObject)?
-        .designations;
+    let is_combat_block_history = |d: &super::DesignationState| {
+        d.kind == super::BLOCKED_SINCE_UPKEEP_DESIGNATION
+            || d.kind == super::BLOCKED_THIS_TURN_DESIGNATION
+    };
+    let only_combat_block_diff = (after.len() >= before.len()
+        && after[..before.len()] == before[..]
+        && after[before.len()..].iter().all(is_combat_block_history))
+        || (before.len() >= after.len()
+            && before[..after.len()] == after[..]
+            && before[after.len()..].iter().all(is_combat_block_history));
+    let designations = if only_combat_block_diff {
+        &mut state
+            .objects_mut()
+            .get_mut_markers_only(object)
+            .ok_or(EventApplyError::UnknownObject)?
+            .designations
+    } else {
+        &mut state
+            .objects_mut()
+            .get_mut(object)
+            .ok_or(EventApplyError::UnknownObject)?
+            .designations
+    };
     super::exile_record::replace_beside_record(designations, before, after)
 }
 
@@ -1594,10 +1612,22 @@ fn mutate_permanent(
     after: &PermanentState,
 ) -> Result<(), EventApplyError> {
     super::object_information::validate_phase_change(state, object, before, after)?;
-    let object = state
-        .objects_mut()
-        .get_mut(object)
-        .ok_or(EventApplyError::UnknownObject)?;
+    let tap_or_attack_only = before.base_controller == after.base_controller
+        && before.controlled_since == after.controlled_since
+        && before.phased_out == after.phased_out
+        && before.battlefield_timestamp == after.battlefield_timestamp
+        && before.damage == after.damage;
+    let object = if tap_or_attack_only {
+        state
+            .objects_mut()
+            .get_mut_unchanged(object)
+            .ok_or(EventApplyError::UnknownObject)?
+    } else {
+        state
+            .objects_mut()
+            .get_mut(object)
+            .ok_or(EventApplyError::UnknownObject)?
+    };
     let ObjectRole::Permanent(permanent) = &mut object.role else {
         return Err(EventApplyError::WrongObjectRole);
     };

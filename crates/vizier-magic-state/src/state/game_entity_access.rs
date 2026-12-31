@@ -241,6 +241,26 @@ macro_rules! game_entity_write_access {
                     .get_at_mut(id, location)
             }
 
+            #[must_use]
+            #[inline]
+            pub fn get_mut_markers_only(self, id: $id) -> Option<&'a mut $value> {
+                let location = *self.directory.get(id)?;
+                self.instances
+                    .runtime_mut(location.game)?
+                    .$access
+                    .get_at_mut_markers_only(id, location)
+            }
+
+            #[must_use]
+            #[inline]
+            pub fn get_mut_unchanged(self, id: $id) -> Option<&'a mut $value> {
+                let location = *self.directory.get(id)?;
+                self.instances
+                    .runtime_mut(location.game)?
+                    .$access
+                    .get_at_mut_unchanged(id, location)
+            }
+
             /// # Errors
             /// Returns an error for a retired/unknown game or exhausted allocator.
             #[inline]

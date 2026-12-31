@@ -353,7 +353,7 @@ impl MagicEngine {
                 Some(MagicEventKind::ObjectDesignationsChanged {
                     object,
                     before: state.designations.clone(),
-                    after,
+                    after: after.into(),
                 })
             })
             .collect::<Vec<_>>();

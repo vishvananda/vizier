@@ -600,7 +600,8 @@ fn build_transition(
                 designations: super::perpetual::carried(
                     &old.designations,
                     request.entering_designations.clone(),
-                ),
+                )
+                .into(),
                 provenance: super::ObjectProvenance {
                     created_by: event,
                     prior_object: Some(request.object),

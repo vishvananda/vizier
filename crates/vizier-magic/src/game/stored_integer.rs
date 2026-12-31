@@ -172,13 +172,13 @@ fn replace<'a>(
 fn replace_in<'a>(
     engine: impl Into<RulesQuery<'a>>,
     object: ObjectId,
-    before: Vec<DesignationState>,
+    before: crate::state::SharedDesignationSet,
     slot: u16,
     value: i64,
     source: RulesSource,
 ) -> MagicEventKind {
     let engine = engine.into();
-    let mut after = before.clone();
+    let mut after = before.to_vec();
     if let Some(designation) = after.iter_mut().find(|designation| {
         designation.kind == CHOSEN_INTEGER_DESIGNATION && designation.slot == slot
     }) {
@@ -204,6 +204,6 @@ fn replace_in<'a>(
     MagicEventKind::ObjectDesignationsChanged {
         object,
         before,
-        after,
+        after: after.into(),
     }
 }

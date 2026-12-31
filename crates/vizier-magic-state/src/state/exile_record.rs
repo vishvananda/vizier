@@ -7,8 +7,8 @@
 //! A read visits the entries of one object and no other card in exile.
 
 use super::{
-    DesignationKindId, DesignationSet, DesignationState, EventApplyError, MagicState,
-    ObjectReference, ObjectRole, ObjectState, RuleTag, TypedValue, ZoneKind,
+    DesignationKindId, DesignationState, EventApplyError, MagicState, ObjectReference, ObjectRole,
+    ObjectState, RuleTag, TypedValue, ZoneKind,
 };
 use vizier_core::ObjectId;
 
@@ -95,17 +95,25 @@ pub fn members(
 /// it was does not read it: a card can go on the record between the plan of
 /// that change and its commit, and the change keeps the entry.
 pub(super) fn replace_beside_record(
-    current: &mut DesignationSet,
-    before: &DesignationSet,
-    after: &DesignationSet,
+    current: &mut super::SharedDesignationSet,
+    before: &super::SharedDesignationSet,
+    after: &super::SharedDesignationSet,
 ) -> Result<(), EventApplyError> {
+    let has_record = |set: &[DesignationState]| set.iter().any(|v| v.kind == EXILED_WITH_DESIGNATION);
+    if !has_record(current) && !has_record(before) && !has_record(after) {
+        if current != before {
+            return Err(EventApplyError::Precondition);
+        }
+        *current = after.clone();
+        return Ok(());
+    }
     let record = |value: &&DesignationState| value.kind == EXILED_WITH_DESIGNATION;
     let others = |value: &&DesignationState| value.kind != EXILED_WITH_DESIGNATION;
     if !before.iter().filter(record).eq(after.iter().filter(record)) {
         if current != before {
             return Err(EventApplyError::Precondition);
         }
-        current.clone_from(after);
+        *current = after.clone();
         return Ok(());
     }
     if !current
@@ -116,6 +124,8 @@ pub(super) fn replace_beside_record(
         return Err(EventApplyError::Precondition);
     }
     let kept = current.iter().filter(record).cloned().collect::<Vec<_>>();
-    *current = after.iter().filter(others).cloned().chain(kept).collect();
+    *current = super::SharedDesignationSet::from_vec(
+        after.iter().filter(others).cloned().chain(kept).collect(),
+    );
     Ok(())
 }

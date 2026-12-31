@@ -532,7 +532,7 @@ pub(super) fn phase_in_mutations(
         mutations.push(MagicEventKind::ObjectDesignationsChanged {
             object: id,
             before: object.designations.clone(),
-            after: retained,
+            after: retained.into(),
         });
     }
     mutations.push(MagicEventKind::PermanentChanged {

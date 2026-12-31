@@ -27,6 +27,167 @@ pub type DesignationState<
 
 pub type DesignationSet = Vec<DesignationState>;
 
+/// Copy-on-write designation list on `ObjectState`: `None` when empty (zero
+/// heap allocations and zero atomic ops on clone/drop), `Some(Arc<_>)` when
+/// non-empty (O(1) refcount clone across chunk copies and search forks).
+#[derive(Debug, Default, Eq)]
+pub struct SharedDesignationSet(Option<Arc<DesignationSet>>);
+
+impl SharedDesignationSet {
+    #[must_use]
+    #[inline]
+    pub const fn new() -> Self {
+        Self(None)
+    }
+
+    #[must_use]
+    #[inline]
+    pub fn from_vec(vec: DesignationSet) -> Self {
+        if vec.is_empty() {
+            Self(None)
+        } else {
+            Self(Some(Arc::new(vec)))
+        }
+    }
+
+    #[must_use]
+    #[inline]
+    pub fn as_slice(&self) -> &[DesignationState] {
+        self.0.as_deref().map_or(&[], Vec::as_slice)
+    }
+
+    #[must_use]
+    #[inline]
+    pub fn to_vec(&self) -> DesignationSet {
+        self.0.as_deref().cloned().unwrap_or_default()
+    }
+
+    #[inline]
+    pub fn push(&mut self, value: DesignationState) {
+        self.make_vec_mut().push(value);
+    }
+
+    #[inline]
+    pub fn clear(&mut self) {
+        self.0 = None;
+    }
+
+    #[inline]
+    pub fn extend<I: IntoIterator<Item = DesignationState>>(&mut self, iter: I) {
+        let mut iter = iter.into_iter();
+        if let Some(first) = iter.next() {
+            let vec = self.make_vec_mut();
+            vec.push(first);
+            vec.extend(iter);
+        }
+    }
+
+    #[inline]
+    pub fn retain(&mut self, f: impl FnMut(&DesignationState) -> bool) {
+        if let Some(arc) = self.0.as_mut() {
+            Arc::make_mut(arc).retain(f);
+            self.normalize();
+        }
+    }
+
+    #[inline]
+    pub fn replace_from_vec(&mut self, vec: &DesignationSet) {
+        if vec.is_empty() {
+            self.0 = None;
+        } else if let Some(arc) = self.0.as_mut()
+            && let Some(existing) = Arc::get_mut(arc)
+        {
+            existing.clone_from(vec);
+        } else {
+            self.0 = Some(Arc::new(vec.clone()));
+        }
+    }
+
+    #[inline]
+    pub fn make_vec_mut(&mut self) -> &mut DesignationSet {
+        Arc::make_mut(self.0.get_or_insert_with(|| Arc::new(Vec::new())))
+    }
+
+    #[inline]
+    pub fn normalize(&mut self) {
+        if self.0.as_deref().is_some_and(Vec::is_empty) {
+            self.0 = None;
+        }
+    }
+}
+
+impl Clone for SharedDesignationSet {
+    #[inline]
+    fn clone(&self) -> Self {
+        Self(self.0.clone())
+    }
+}
+
+impl PartialEq for SharedDesignationSet {
+    #[inline]
+    fn eq(&self, other: &Self) -> bool {
+        match (&self.0, &other.0) {
+            (None, None) => true,
+            (Some(left), Some(right)) => Arc::ptr_eq(left, right) || left == right,
+            (Some(entries), None) | (None, Some(entries)) => entries.is_empty(),
+        }
+    }
+}
+
+impl PartialEq<DesignationSet> for SharedDesignationSet {
+    #[inline]
+    fn eq(&self, other: &DesignationSet) -> bool {
+        self.as_slice() == other.as_slice()
+    }
+}
+
+impl PartialEq<SharedDesignationSet> for DesignationSet {
+    #[inline]
+    fn eq(&self, other: &SharedDesignationSet) -> bool {
+        self.as_slice() == other.as_slice()
+    }
+}
+
+impl std::ops::Deref for SharedDesignationSet {
+    type Target = [DesignationState];
+
+    #[inline]
+    fn deref(&self) -> &Self::Target {
+        self.as_slice()
+    }
+}
+
+impl<'a> IntoIterator for &'a SharedDesignationSet {
+    type Item = &'a DesignationState;
+    type IntoIter = std::slice::Iter<'a, DesignationState>;
+
+    #[inline]
+    fn into_iter(self) -> Self::IntoIter {
+        self.as_slice().iter()
+    }
+}
+
+impl From<DesignationSet> for SharedDesignationSet {
+    #[inline]
+    fn from(value: DesignationSet) -> Self {
+        Self::from_vec(value)
+    }
+}
+
+impl From<SharedDesignationSet> for DesignationSet {
+    #[inline]
+    fn from(value: SharedDesignationSet) -> Self {
+        value.to_vec()
+    }
+}
+
+impl FromIterator<DesignationState> for SharedDesignationSet {
+    #[inline]
+    fn from_iter<T: IntoIterator<Item = DesignationState>>(iter: T) -> Self {
+        Self::from_vec(iter.into_iter().collect())
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ComponentOwner {
     Player(PlayerId),
@@ -82,7 +243,7 @@ pub struct ObjectState {
     pub role: ObjectRole,
     pub counters: CounterBag,
     pub keyword_counter_stamps: super::KeywordCounterStamps,
-    pub designations: DesignationSet,
+    pub designations: SharedDesignationSet,
     pub provenance: ObjectProvenance,
     pub created_at: Timestamp,
     pub entered_location_at: Timestamp,
@@ -255,6 +416,7 @@ pub struct CardLikeRepresentation<
 }
 
 impl<O: Clone, C: Clone, T: Clone, E: Clone> Clone for CardLikeRepresentation<O, C, T, E> {
+    #[inline]
     fn clone(&self) -> Self {
         if self.copy.is_none() {
             Self {

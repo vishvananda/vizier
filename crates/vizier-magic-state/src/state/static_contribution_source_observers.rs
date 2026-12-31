@@ -450,7 +450,7 @@ impl MagicState {
             return false;
         }
         if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
-            && flags.mutation == runtime.objects.mutation()
+            && flags.mutation == runtime.objects.static_mutation()
         {
             return flags.stable;
         }
@@ -476,7 +476,7 @@ impl MagicState {
             return false;
         };
         if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
-            && flags.mutation == runtime.objects.mutation()
+            && flags.mutation == runtime.objects.static_mutation()
         {
             return !flags.has_variant_deck && flags.observer_free;
         }
@@ -515,7 +515,7 @@ impl MagicState {
             return false;
         };
         if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
-            && flags.mutation == runtime.objects.mutation()
+            && flags.mutation == runtime.objects.static_mutation()
         {
             return !flags.has_variant_deck && flags.static_free;
         }
@@ -553,7 +553,7 @@ impl MagicState {
             return false;
         };
         if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
-            && flags.mutation == runtime.objects.mutation()
+            && flags.mutation == runtime.objects.static_mutation()
         {
             return !flags.has_variant_deck && flags.vanilla_combat;
         }
@@ -588,7 +588,7 @@ impl MagicState {
         }
         let runtime = self.instances.runtime(game)?;
         if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
-            && flags.mutation == runtime.objects.mutation()
+            && flags.mutation == runtime.objects.static_mutation()
         {
             return (!flags.has_variant_deck && flags.static_free).then_some(flags.trigger_mask);
         }
@@ -627,7 +627,7 @@ impl MagicState {
         }
         let runtime = self.instances.runtime(game)?;
         if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
-            && flags.mutation == runtime.objects.mutation()
+            && flags.mutation == runtime.objects.static_mutation()
         {
             if flags.has_variant_deck {
                 return None;
@@ -715,7 +715,7 @@ impl MagicState {
             return false;
         };
         if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
-            && flags.mutation == runtime.objects.mutation()
+            && flags.mutation == runtime.objects.static_mutation()
         {
             return !flags.has_variant_deck && flags.sba_safe;
         }

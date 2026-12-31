@@ -612,21 +612,23 @@ impl DecisionPosition {
         let position = self.position();
         let within = edges.edges.len() <= limit;
         let excluded = position.assumed_loop_steps(position.actor());
+        let mut actions = Vec::with_capacity(edges.edges.len().min(limit));
+        for edge in edges.edges.iter().take(limit) {
+            let decision = &edge.decision;
+            if quiescent && decision.announces() {
+                continue;
+            }
+            if !excluded.is_empty()
+                && position
+                    .loop_step_of(decision)
+                    .is_some_and(|step| excluded.contains(&step))
+            {
+                continue;
+            }
+            actions.push(decision.clone());
+        }
         Ok(Offered {
-            actions: edges
-                .edges
-                .iter()
-                .take(limit)
-                .map(|edge| &edge.decision)
-                .filter(|decision| !quiescent || !decision.announces())
-                .filter(|decision| {
-                    excluded.is_empty()
-                        || position
-                            .loop_step_of(decision)
-                            .is_none_or(|step| !excluded.contains(&step))
-                })
-                .cloned()
-                .collect(),
+            actions,
             complete: edges.complete && edges.exhaustive && within,
             enumeration_complete: edges.exhaustive && within,
         })

@@ -53,6 +53,21 @@ pub(super) fn decode_direct_handle(handle: AnalysisHandle) -> Option<ObjectId> {
     ObjectId::try_from_parts(slot, generation).ok()
 }
 
+enum DirectHandleMapper {
+    Direct,
+    Context(std::sync::Arc<super::simulation_actions::Context>),
+}
+
+impl DirectHandleMapper {
+    #[inline]
+    fn encode(&self, object: ObjectId) -> Option<AnalysisHandle> {
+        match self {
+            Self::Direct => encode_direct_handle(object),
+            Self::Context(ctx) => ctx.handle_for_object(object),
+        }
+    }
+}
+
 /// Translates a direct-handle [`SimulationAction`] (or any `Pass`) straight
 /// into a [`MagicCommand`] without constructing `Context` or `MagicView`, both
 /// at settled windows and for suspended in-flight target/payment prompts.
@@ -235,14 +250,13 @@ pub(super) fn vanilla_combat_choice_not_forced(engine: &MagicEngine) -> bool {
 }
 
 /// Attempts `ObjectId`-native quiet decision enumeration (excluding
-/// announcements) for internal search nodes past the horizon.
+/// announcements) for search nodes past the horizon.
 pub(super) fn try_enumerate_quiet_decisions_direct(
     position: &HypotheticalPosition,
     limit: usize,
 ) -> Option<SimulationDecisions> {
     let engine = &position.engine;
-    if !position.direct_handles
-        || limit == 0
+    if limit == 0
         || engine.execution_mode != crate::ExecutionMode::Search
         || engine.in_flight.is_some()
         || engine.boundary_work.is_some()
@@ -287,9 +301,10 @@ pub(super) fn try_enumerate_quiet_decisions_direct(
     try_enumerate_decisions_direct(position, limit, true)
 }
 
-/// Attempts `ObjectId`-native search decision enumeration for internal tree
-/// nodes (`position.direct_handles == true`). Returns `None` if any complex
-/// state or mechanic requires the full `ViewerProjection`-based enumerator.
+/// Attempts analytical search decision enumeration on settled static-free
+/// boards, encoding handles directly on internal tree nodes
+/// (`position.direct_handles == true`) or through a single cached root
+/// `Context` at the root (`position.direct_handles == false`).
 pub(super) fn try_enumerate_decisions_direct(
     position: &HypotheticalPosition,
     limit: usize,
@@ -297,8 +312,7 @@ pub(super) fn try_enumerate_decisions_direct(
 ) -> Option<SimulationDecisions> {
     let _span = crate::state::profile::span("direct_enumerate");
     let engine = &position.engine;
-    if !position.direct_handles
-        || limit == 0
+    if limit == 0
         || engine.execution_mode != crate::ExecutionMode::Search
         || engine.in_flight.is_some()
         || engine.boundary_work.is_some()
@@ -325,7 +339,14 @@ pub(super) fn try_enumerate_decisions_direct(
         if !skip_mana {
             return None;
         }
-        return try_enumerate_direct_priority(position, actor, limit);
+        let handles = if position.direct_handles {
+            DirectHandleMapper::Direct
+        } else {
+            DirectHandleMapper::Context(
+                super::simulation_actions::Context::new(position, actor).ok()?,
+            )
+        };
+        return try_enumerate_direct_priority(position, actor, limit, &handles);
     }
     if !matches!(engine.active_flow().priority, PriorityState::Unavailable)
         || !query.has_vanilla_combat_battlefield()
@@ -333,22 +354,33 @@ pub(super) fn try_enumerate_decisions_direct(
         return None;
     }
     let combat = engine.active_flow().combat.as_ref()?;
+    let handles = if position.direct_handles {
+        DirectHandleMapper::Direct
+    } else {
+        DirectHandleMapper::Context(super::simulation_actions::Context::new(position, actor).ok()?)
+    };
     match (engine.active_flow().turn.step, combat.stage) {
         (Some(StepKind::DeclareAttackers), CombatStage::Beginning)
             if engine.active_player() == Some(actor) && combat.defending_players.len() == 1 =>
         {
-            try_enumerate_direct_attackers(engine, actor, combat.defending_players[0], limit)
+            try_enumerate_direct_attackers(
+                engine,
+                actor,
+                combat.defending_players[0],
+                limit,
+                &handles,
+            )
         }
         (Some(StepKind::DeclareBlockers), CombatStage::AttackersDeclared)
             if combat.defending_players.as_slice() == [actor]
                 && !combat.declared_defenders.contains(&actor) =>
         {
-            try_enumerate_direct_blockers(engine, actor, combat, limit)
+            try_enumerate_direct_blockers(engine, actor, combat, limit, &handles)
         }
         (
             Some(StepKind::FirstStrikeCombatDamage | StepKind::CombatDamage),
             CombatStage::Damage,
-        ) => try_enumerate_direct_damage(engine, actor, combat, limit),
+        ) => try_enumerate_direct_damage(engine, actor, combat, limit, &handles),
         _ => None,
     }
 }
@@ -518,7 +550,7 @@ fn direct_permanent_class(
     }
     let CardSubstrate::Components {
         definition,
-        arrangement: ComponentArrangement::Single { .. },
+        arrangement: ComponentArrangement::Single { component },
         ..
     } = &card.substrate
     else {
@@ -526,16 +558,45 @@ fn direct_permanent_class(
     };
     let face = engine.pack.catalog().face(card.face.face)?;
     let pt = match (&face.power, &face.toughness) {
-        (Some(NumberExpr::Constant(_)), Some(NumberExpr::Constant(_))) => {
-            Some(direct_creature_pt(engine, object, anthems, pt_effects)?)
+        (Some(NumberExpr::Constant(p)), Some(NumberExpr::Constant(t))) => {
+            let mut power = *p;
+            let mut toughness = *t;
+            for anthem in anthems {
+                if anthem.matches(object, perm.base_controller, &face.type_line, face.colors) {
+                    power = power.checked_add(anthem.dp)?;
+                    toughness = toughness.checked_add(anthem.dt)?;
+                }
+            }
+            for eff in pt_effects {
+                if eff.target == object {
+                    power = power.checked_add(eff.dp)?;
+                    toughness = toughness.checked_add(eff.dt)?;
+                }
+            }
+            Some((power, toughness))
         }
         (None, None) => None,
         _ => return None,
     };
-    let owner = engine.owner(object).map_or(u64::MAX, |p| u64::from(p.0));
+    let owner = engine
+        .state
+        .components
+        .get(*component)
+        .and_then(|c| match c.owner {
+            crate::state::ComponentOwner::Player(player) => Some(player),
+            crate::state::ComponentOwner::Binding(binding) => engine
+                .state
+                .owner_bindings
+                .get(binding)
+                .map(|b| b.effective_owner),
+        })
+        .map_or(u64::MAX, |p| u64::from(p.0));
     let controlled_since_turn = engine
-        .rules_query()
-        .continuously_controlled_since_controllers_turn(object, perm.base_controller);
+        .active_flow()
+        .turn
+        .player_turn_starts
+        .get(&perm.base_controller)
+        .is_some_and(|&turn_start| perm.controlled_since <= turn_start);
     let mut h0 = crate::state::fast_hash::FastHasher::new(0x517c_c1b7_2722_0a95);
     let mut h1 = crate::state::fast_hash::FastHasher::new(0x2545_f491_4f6c_dd1d);
     let mut feed = |v: u64| {
@@ -598,6 +659,7 @@ fn try_enumerate_direct_attackers(
     actor: PlayerId,
     defender: PlayerId,
     limit: usize,
+    handles: &DirectHandleMapper,
 ) -> Option<SimulationDecisions> {
     let game = engine.state.active_game_id();
     let battlefield = engine.objects_in(engine.location(ZoneKind::Battlefield, None));
@@ -630,12 +692,37 @@ fn try_enumerate_direct_attackers(
         SmallVec::from_slice,
     )?;
     let stack_named = collect_stack_named(engine);
+    let turn_start = engine
+        .active_flow()
+        .turn
+        .player_turn_starts
+        .get(&actor)
+        .copied();
     let mut classes: Vec<(Option<Hash256>, Vec<AnalysisHandle>)> = Vec::new();
     for &obj in battlefield {
-        if !engine.can_attack(obj, actor) {
+        let Some(st) = engine.state.objects().get(obj) else {
+            continue;
+        };
+        let ObjectRole::Permanent(perm) = &st.role else {
+            continue;
+        };
+        if perm.phased_out
+            || perm.tapped
+            || perm.base_controller != actor
+            || !turn_start.is_some_and(|ts| perm.controlled_since <= ts)
+        {
             continue;
         }
-        let handle = encode_direct_handle(obj)?;
+        let Some(card) = st.representation.card_like() else {
+            continue;
+        };
+        let CardSubstrate::Components { definition, .. } = &card.substrate else {
+            continue;
+        };
+        if !engine.pack.is_creature(*definition) {
+            continue;
+        }
+        let handle = handles.encode(obj)?;
         let class = direct_permanent_class(engine, obj, &anthems, &pt_effects, &stack_named);
         match classes
             .iter_mut()
@@ -679,6 +766,7 @@ fn try_enumerate_direct_blockers(
     actor: PlayerId,
     combat: &crate::state::CombatState,
     limit: usize,
+    handles: &DirectHandleMapper,
 ) -> Option<SimulationDecisions> {
     let game = engine.state.active_game_id();
     let battlefield = engine.objects_in(engine.location(ZoneKind::Battlefield, None));
@@ -700,7 +788,7 @@ fn try_enumerate_direct_blockers(
         if assignment.band.is_some() || assignment.defending_player != actor {
             return None;
         }
-        let handle = encode_direct_handle(assignment.attacker)?;
+        let handle = handles.encode(assignment.attacker)?;
         let (power, _) = direct_creature_pt(engine, assignment.attacker, &anthems, &pt_effects)?;
         let class = direct_permanent_class(
             engine,
@@ -720,12 +808,27 @@ fn try_enumerate_direct_blockers(
     all_attacker_handles.dedup();
     attackers.sort_by_key(|a| (std::cmp::Reverse(a.power), a.handle));
 
-    let mut options = Vec::new();
+    let mut options = Vec::with_capacity(battlefield.len().min(16));
     for &obj in battlefield {
-        if !engine.can_block(obj, actor) {
+        let Some(st) = engine.state.objects().get(obj) else {
+            continue;
+        };
+        let ObjectRole::Permanent(perm) = &st.role else {
+            continue;
+        };
+        if perm.phased_out || perm.tapped || perm.base_controller != actor {
             continue;
         }
-        let blocker = encode_direct_handle(obj)?;
+        let Some(card) = st.representation.card_like() else {
+            continue;
+        };
+        let CardSubstrate::Components { definition, .. } = &card.substrate else {
+            continue;
+        };
+        if !engine.pack.is_creature(*definition) {
+            continue;
+        }
+        let blocker = handles.encode(obj)?;
         let class = direct_permanent_class(engine, obj, &anthems, &pt_effects, &stack_named);
         options.push(BlockOption {
             blocker,
@@ -1007,6 +1110,12 @@ pub(in crate::game) fn try_direct_priority_only_pass(
                 ability_ordinal: ordinal,
             };
             if engine.activation_source_can_pay(viewer, activation, ability) {
+                if engine
+                    .prepare_simple_activated_ability(viewer, activation)
+                    .is_some_and(|spec| spec.free)
+                {
+                    return Some(false);
+                }
                 return None;
             }
         }
@@ -1067,6 +1176,7 @@ fn collect_direct_simple_mana_pool(
     engine: &MagicEngine,
     actor: PlayerId,
     group_basics: bool,
+    handles: &DirectHandleMapper,
 ) -> Option<Vec<SimpleManaCandidate>> {
     let query = engine.rules_query();
     let battlefield = engine.objects_in(engine.location(ZoneKind::Battlefield, None));
@@ -1117,7 +1227,7 @@ fn collect_direct_simple_mana_pool(
         {
             continue;
         }
-        let handle = encode_direct_handle(obj)?;
+        let handle = handles.encode(obj)?;
         let activation = crate::ManaAbilityActivation {
             source: obj,
             ability_ordinal: tap.ordinal,
@@ -1192,6 +1302,7 @@ fn select_direct_target_branches(
     anthems: &[Layer7Anthem],
     pt_effects: &[Layer7PtEffect],
     stack_named: &[ObjectId],
+    handles: &DirectHandleMapper,
 ) -> Option<Vec<(SimulationTarget, crate::Target)>> {
     let engine = &position.engine;
     let outcomes = if position.prune_targets {
@@ -1213,7 +1324,7 @@ fn select_direct_target_branches(
     for &raw_target in &group.legal_targets {
         let sim_target = match raw_target {
             crate::Target::Player(p) => SimulationTarget::Player(p),
-            crate::Target::Object(obj) => SimulationTarget::Card(encode_direct_handle(obj)?),
+            crate::Target::Object(obj) => SimulationTarget::Card(handles.encode(obj)?),
         };
         mapped.push((raw_target, sim_target));
     }
@@ -1257,6 +1368,7 @@ fn try_enumerate_direct_priority(
     position: &HypotheticalPosition,
     actor: PlayerId,
     limit: usize,
+    handles: &DirectHandleMapper,
 ) -> Option<SimulationDecisions> {
     let engine = &position.engine;
     if !engine.player(actor).is_some_and(|p| p.mana.is_empty())
@@ -1275,7 +1387,7 @@ fn try_enumerate_direct_priority(
         &engine.characteristic_rules,
     )?;
     let group_basics = super::simulation_payment_groups::certified(position);
-    let mana_pool = collect_direct_simple_mana_pool(engine, actor, group_basics)?;
+    let mana_pool = collect_direct_simple_mana_pool(engine, actor, group_basics, handles)?;
     let stack_named = collect_stack_named(engine);
     let sorcery = engine.sorcery_timing(actor);
     let lands_allowed = sorcery
@@ -1332,7 +1444,7 @@ fn try_enumerate_direct_priority(
                     exhaustive = false;
                     continue;
                 }
-                let handle = encode_direct_handle(obj)?;
+                let handle = handles.encode(obj)?;
                 edges.push(SimulationDecisionEdge {
                     decision: SimulationDecision {
                         steps: vec![SimulationAction {
@@ -1383,7 +1495,7 @@ fn try_enumerate_direct_priority(
         {
             continue;
         }
-        let handle = encode_direct_handle(obj)?;
+        let handle = handles.encode(obj)?;
         let cast_step = SimulationAction {
             player: actor,
             kind: SimulationActionKind::Cast(handle),
@@ -1415,6 +1527,7 @@ fn try_enumerate_direct_priority(
                 &anthems,
                 &pt_effects,
                 &stack_named,
+                handles,
             )?;
             for (sim_target, _raw_target) in chosen {
                 let base_steps = [
@@ -1462,6 +1575,7 @@ fn try_enumerate_direct_priority(
         &anthems,
         &pt_effects,
         &stack_named,
+        handles,
         &mut scratch,
         &mut edges,
         &mut exhaustive,
@@ -1487,6 +1601,7 @@ fn append_direct_activated_abilities(
     anthems: &[Layer7Anthem],
     pt_effects: &[Layer7PtEffect],
     stack_named: &[ObjectId],
+    handles: &DirectHandleMapper,
     scratch: &mut SimpleManaScratch,
     edges: &mut Vec<SimulationDecisionEdge>,
     exhaustive: &mut bool,
@@ -1531,7 +1646,7 @@ fn append_direct_activated_abilities(
             let Some(spec) = engine.prepare_simple_activated_ability(actor, activation) else {
                 return false;
             };
-            let Some(source_handle) = encode_direct_handle(obj) else {
+            let Some(source_handle) = handles.encode(obj) else {
                 return false;
             };
             let act_step = SimulationAction {
@@ -1551,6 +1666,7 @@ fn append_direct_activated_abilities(
                     anthems,
                     pt_effects,
                     stack_named,
+                    handles,
                 ) else {
                     return false;
                 };
@@ -1686,6 +1802,7 @@ fn try_enumerate_direct_damage(
     actor: PlayerId,
     combat: &crate::state::CombatState,
     limit: usize,
+    handles: &DirectHandleMapper,
 ) -> Option<SimulationDecisions> {
     let sources = engine.remaining_combat_damage_sources(combat, actor).ok()?;
     if sources.is_empty() {
@@ -1711,7 +1828,7 @@ fn try_enumerate_direct_damage(
             exhaustive = false;
             break;
         }
-        let source_handle = encode_direct_handle(source)?;
+        let source_handle = handles.encode(source)?;
         let (power, _) = direct_creature_pt(engine, source, &anthems, &pt_effects)?;
         let (obj_recipients, player_recipients) = engine.combat_damage_recipients(combat, source);
         let mut recipients: Vec<(SimulationTarget, i64)> =
@@ -1723,7 +1840,7 @@ fn try_enumerate_direct_damage(
             };
             let (_, toughness) = direct_creature_pt(engine, obj, &anthems, &pt_effects)?;
             let lethal = toughness.saturating_sub(perm.damage.marked.get()).max(0);
-            recipients.push((SimulationTarget::Card(encode_direct_handle(obj)?), lethal));
+            recipients.push((SimulationTarget::Card(handles.encode(obj)?), lethal));
         }
         for player in player_recipients {
             recipients.push((SimulationTarget::Player(player), 0));

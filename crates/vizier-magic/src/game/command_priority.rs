@@ -522,6 +522,13 @@ impl MagicEngine {
                 let Some(state) = self.state.active_object(object) else {
                     continue;
                 };
+                if matches!(
+                    state.role,
+                    crate::state::ObjectRole::StackAbility(_)
+                        | crate::state::ObjectRole::InherentAbility(_)
+                ) {
+                    continue;
+                }
                 let Some(card) = state.representation.card_like() else {
                     return true;
                 };
@@ -1373,8 +1380,8 @@ impl MagicEngine {
         &self,
         event: &MagicEventKind,
         battlefield: crate::state::ObjectLocation,
-        leaves_battlefield: &mut bool,
-        enters_battlefield: &mut bool,
+        stack: crate::state::ObjectLocation,
+        bf_transitions: &mut usize,
         has_damage: &mut bool,
     ) -> bool {
         let game = self.state.active_game_id();
@@ -1388,6 +1395,11 @@ impl MagicEngine {
             | MagicEventKind::StackResolvingChanged { .. }
             | MagicEventKind::TurnUsageChanged { .. }
             | MagicEventKind::PriorityChanged { .. } => true,
+            MagicEventKind::ObjectCreated { object, .. } => {
+                object.game == game
+                    && object.location == stack
+                    && matches!(object.role, crate::state::ObjectRole::StackAbility(_))
+            }
             MagicEventKind::ObjectDesignationsChanged { before, after, .. } => {
                 after.iter().all(|d| {
                     self.characteristic_rules.history_only(d.kind) || before.contains(d)
@@ -1418,19 +1430,24 @@ impl MagicEngine {
                     return false;
                 }
                 for transition in &batch.transitions {
-                    if transition.reason != crate::state::ZoneMoveReason::Ordinary {
+                    if !matches!(
+                        transition.reason,
+                        crate::state::ZoneMoveReason::Ordinary
+                            | crate::state::ZoneMoveReason::Sacrifice
+                    ) {
                         return false;
                     }
-                    if transition.from.location == battlefield {
-                        *leaves_battlefield = true;
-                    }
+                    let mut touches_bf = transition.from.location == battlefield;
                     for successor in &transition.successors {
                         if successor.to.location == battlefield {
-                            *enters_battlefield = true;
+                            touches_bf = true;
                             if !self.settled_entering_permanent_is_plain(&successor.object) {
                                 return false;
                             }
                         }
+                    }
+                    if touches_bf {
+                        *bf_transitions += 1;
                     }
                 }
                 true
@@ -1443,12 +1460,13 @@ impl MagicEngine {
         &self,
         request: &crate::state::ZoneChangeRequest,
         battlefield: crate::state::ObjectLocation,
-        leaves_battlefield: &mut bool,
-        enters_battlefield: &mut bool,
+        bf_transitions: &mut usize,
     ) -> bool {
         use crate::state::{ObjectRole, ZoneDestination, ZoneMoveReason};
-        if request.reason != ZoneMoveReason::Ordinary
-            || request.resolved_epic
+        if !matches!(
+            request.reason,
+            ZoneMoveReason::Ordinary | ZoneMoveReason::Sacrifice
+        ) || request.resolved_epic
             || request.graveyard_cast_grant.is_some()
             || request.used_rule.is_some()
             || request.entry_host.is_some()
@@ -1467,7 +1485,7 @@ impl MagicEngine {
             return false;
         };
         if obj.location == battlefield {
-            *leaves_battlefield = true;
+            *bf_transitions += 1;
         }
         match &request.destination {
             ZoneDestination::Move {
@@ -1480,7 +1498,7 @@ impl MagicEngine {
                     return false;
                 }
                 if *location == battlefield || matches!(role.as_ref(), ObjectRole::Permanent(_)) {
-                    *enters_battlefield = true;
+                    *bf_transitions += 1;
                     return false;
                 }
                 let dest_kind = self
@@ -1490,7 +1508,11 @@ impl MagicEngine {
                     .map(|r| r.kind);
                 if matches!(
                     dest_kind,
-                    None | Some(crate::state::ZoneKind::Hand | crate::state::ZoneKind::Library)
+                    None | Some(
+                        crate::state::ZoneKind::Hand
+                            | crate::state::ZoneKind::Library
+                            | crate::state::ZoneKind::Exile
+                    )
                 ) {
                     return false;
                 }
@@ -1503,6 +1525,62 @@ impl MagicEngine {
         }
     }
 
+    fn settled_simple_zone_change_trigger_ready(&self) -> bool {
+        let game = self.state.active_game_id();
+        let catalog = self.pack.catalog();
+        let Some(sources) =
+            self.state
+                .non_pt_observer_candidates(game, catalog, &self.characteristic_rules)
+        else {
+            return false;
+        };
+        if self.stack_objects().iter().any(|&obj| {
+            self.state.objects().get(obj).is_some_and(|st| {
+                let crate::state::ObjectRole::StackAbility(ability) = &st.role else {
+                    return false;
+                };
+                catalog
+                    .ability(ability.definition)
+                    .is_none_or(|def| def.programs.event_body.is_some())
+            })
+        }) {
+            return false;
+        }
+        let mut zone_change_abilities = 0_usize;
+        for id in sources {
+            let Some((face, _)) = self.rules_query().plain_static_free_face(id) else {
+                return false;
+            };
+            for ability_id in &face.abilities {
+                let Some(ability) = catalog.ability(*ability_id) else {
+                    return false;
+                };
+                let Some(trigger) = &ability.trigger else {
+                    continue;
+                };
+                if trigger.event != vizier_content_magic::TriggerEventKind::ZoneChange {
+                    continue;
+                }
+                if ability.kind != vizier_content_magic::AbilityKind::Triggered
+                    || !ability.targets.is_empty()
+                    || ability.announcement_mode_choice().is_some()
+                    || ability.trigger_rule.is_some()
+                    || ability.programs.event_body.is_some()
+                    || trigger.intervening_condition.is_some()
+                    || trigger.observation_condition.is_some()
+                    || vizier_content_magic::trigger_use_limit(ability).is_some()
+                {
+                    return false;
+                }
+                zone_change_abilities += 1;
+                if zone_change_abilities > 1 {
+                    return false;
+                }
+            }
+        }
+        zone_change_abilities <= 1
+    }
+
     fn plan_settled_boundary_sba(
         &self,
         plan: &crate::game::command::BoundaryPlan,
@@ -1510,6 +1588,7 @@ impl MagicEngine {
     ) -> Option<(
         std::collections::BTreeMap<vizier_core::ObjectId, i64>,
         Vec<vizier_core::ObjectId>,
+        bool,
     )> {
         use crate::state::{ZoneKind, battlefield_trigger_bits as tb};
         if !plan.reveal_grants.is_empty()
@@ -1535,15 +1614,15 @@ impl MagicEngine {
         }
         let game = self.state.active_game_id();
         let battlefield = self.location(ZoneKind::Battlefield, None);
-        let mut leaves_battlefield = false;
-        let mut enters_battlefield = false;
+        let stack = self.location(ZoneKind::Stack, None);
+        let mut bf_transitions = 0_usize;
         let mut has_damage = false;
         for event in plan.before.iter().chain(&plan.middle).chain(&plan.after) {
             if !self.settled_boundary_event_supported(
                 event,
                 battlefield,
-                &mut leaves_battlefield,
-                &mut enters_battlefield,
+                stack,
+                &mut bf_transitions,
                 &mut has_damage,
             ) {
                 return None;
@@ -1554,23 +1633,19 @@ impl MagicEngine {
                 if !self.settled_boundary_request_supported(
                     request,
                     battlefield,
-                    &mut leaves_battlefield,
-                    &mut enters_battlefield,
+                    &mut bf_transitions,
                 ) {
                     return None;
                 }
             }
         }
-        let mut forbidden = tb::PERMANENT_TAP
+        let forbidden = tb::PERMANENT_TAP
             | tb::SPELL_OR_ABILITY
             | tb::WARD_OR_TARGET
             | tb::DAMAGE
             | tb::LIFE_CHANGE
             | tb::STATE_TRIGGER
             | tb::OTHER;
-        if leaves_battlefield || enters_battlefield {
-            forbidden |= tb::ZONE_CHANGE;
-        }
         if !self.settled_single_game_with_triggers(forbidden, true, true)
             || self.non_battlefield_cards_have(CardPack::card_has_non_battlefield_trigger)
             || crate::game::turn::in_opening_setup(&self.state)
@@ -1578,20 +1653,21 @@ impl MagicEngine {
         {
             return None;
         }
-        if !run_sba {
-            if has_damage {
-                return None;
-            }
-            return Some((std::collections::BTreeMap::new(), Vec::new()));
-        }
-        if !self.state.no_other_state_based_candidates(
-            game,
-            crate::game::prepared::PREPARED_COPY,
-            &self.characteristic_rules,
-        ) {
+        let has_zone_trigger = self
+            .rules_query()
+            .battlefield_trigger_mask()
+            .is_some_and(|m| m & tb::ZONE_CHANGE != 0);
+        if !run_sba && has_damage {
             return None;
         }
-        if has_damage {
+        let (excess, dead) = if has_damage {
+            if !self.state.no_other_state_based_candidates(
+                game,
+                crate::game::prepared::PREPARED_COPY,
+                &self.characteristic_rules,
+            ) {
+                return None;
+            }
             let all_events: Vec<MagicEventKind> = plan
                 .before
                 .iter()
@@ -1599,33 +1675,121 @@ impl MagicEngine {
                 .chain(&plan.after)
                 .cloned()
                 .collect();
-            let (ex, dead) = self.plan_settled_combat_damage_sba(&all_events)?;
-            if !dead.is_empty()
-                && !self
-                    .rules_query()
-                    .battlefield_trigger_mask()
-                    .is_some_and(|m| m & tb::ZONE_CHANGE == 0)
+            self.plan_settled_combat_damage_sba(&all_events)?
+        } else {
+            if (run_sba || bf_transitions > 0)
+                && (!self.state.no_other_state_based_candidates(
+                    game,
+                    crate::game::prepared::PREPARED_COPY,
+                    &self.characteristic_rules,
+                ) || self.state.active_instance().players.values().any(|player| {
+                    !matches!(
+                        player.participation,
+                        crate::state::PlayerParticipation::Playing
+                    ) || player.life.get() <= 0
+                        || player.failed_draw_attempts > 0
+                        || !player.counters.is_empty()
+                }) || !self.state.has_sba_safe_battlefield(
+                    game,
+                    self.pack.catalog(),
+                    &self.characteristic_rules,
+                ))
             {
                 return None;
             }
-            Some((ex, dead))
-        } else {
-            if self.state.active_instance().players.values().any(|player| {
-                !matches!(
-                    player.participation,
-                    crate::state::PlayerParticipation::Playing
-                ) || player.life.get() <= 0
-                    || player.failed_draw_attempts > 0
-                    || !player.counters.is_empty()
-            }) || !self.state.has_sba_safe_battlefield(
-                game,
-                self.pack.catalog(),
-                &self.characteristic_rules,
-            ) {
+            (std::collections::BTreeMap::new(), Vec::new())
+        };
+        let total_bf_transitions = bf_transitions.saturating_add(dead.len());
+        let observe_zone_triggers = if has_zone_trigger && total_bf_transitions > 0 {
+            if total_bf_transitions > 1
+                || !self.settled_simple_zone_change_trigger_ready()
+                || crate::game::turn::opening_hands_pending(&self.state)
+                || matches!(
+                    self.active_game().status,
+                    crate::state::GameInstanceStatus::Complete { .. }
+                )
+            {
                 return None;
             }
-            Some((std::collections::BTreeMap::new(), Vec::new()))
+            true
+        } else {
+            false
+        };
+        Some((excess, dead, observe_zone_triggers))
+    }
+
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "enqueues and places simple observed zone-change triggers inside settled commit"
+    )]
+    fn stage_settled_observed_triggers(
+        pack: &CardPack,
+        characteristic_rules: &crate::state::CharacteristicRules,
+        journal: &mut crate::state::EventTransaction<'_>,
+        queries: crate::game::query_environment::RulesEnvironment<'_>,
+        observed_triggers: Vec<crate::game::triggers::ObservedTrigger>,
+        cause: &mut CauseRef,
+        parent: &mut Option<vizier_core::EventSeq>,
+        combined_change: &mut crate::state::MemoChange,
+        events: &mut Vec<crate::state::CommittedEvent>,
+    ) -> Result<(), crate::EngineFault> {
+        let sba_source = RulesSource::Rule(crate::game::state_based::STATE_BASED_RULE);
+        let history_source = RulesSource::Rule(crate::game::turn_history::RULES_HISTORY);
+        let empty_excess = crate::game::turn_history::Excess::new();
+        let queued = crate::game::triggers::enqueue_triggers(journal.state(), observed_triggers)?;
+        for kind in queued {
+            let ev = boundary_event(journal.state(), sba_source.clone(), *cause, *parent, kind);
+            journal
+                .stage_settled(&ev, combined_change)
+                .map_err(event_apply)?;
+            *cause = CauseRef::Event(ev.sequence);
+            *parent = Some(ev.sequence);
+            events.push(ev);
         }
+        loop {
+            let mutations = trigger_placement::next_events(journal.state(), queries)?;
+            if mutations.is_empty() {
+                break;
+            }
+            for kind in mutations {
+                let is_created = matches!(kind, MagicEventKind::ObjectCreated { .. });
+                let ev =
+                    boundary_event(journal.state(), sba_source.clone(), *cause, *parent, kind);
+                journal
+                    .stage_settled(&ev, combined_change)
+                    .map_err(event_apply)?;
+                *cause = CauseRef::Event(ev.sequence);
+                *parent = Some(ev.sequence);
+                let history = if is_created {
+                    crate::game::turn_history::record(
+                        journal.state(),
+                        pack,
+                        characteristic_rules,
+                        (&ev.kind, &empty_excess),
+                        false,
+                    )?
+                } else {
+                    Vec::new()
+                };
+                events.push(ev);
+                for history_kind in history {
+                    let h = boundary_event(
+                        journal.state(),
+                        history_source.clone(),
+                        *cause,
+                        *parent,
+                        history_kind,
+                    );
+                    journal
+                        .stage_settled(&h, combined_change)
+                        .map_err(event_apply)?;
+                    *cause = CauseRef::Event(h.sequence);
+                    *parent = Some(h.sequence);
+                    events.push(h);
+                }
+            }
+        }
+        Ok(())
     }
 
     /// Directly commits a simple spell cast or spell resolution `BoundaryPlan`
@@ -1644,7 +1808,7 @@ impl MagicEngine {
             ZoneKind,
         };
         let game = self.state.active_game_id();
-        let (excess, dead_creatures) =
+        let (excess, dead_creatures, observe_zone_triggers) =
             self.plan_settled_boundary_sba(plan, priority_holder.is_some())?;
         let mut reference_engine = crate::state::verifying_memos().then(|| self.clone());
         let history_source = RulesSource::Rule(crate::game::turn_history::RULES_HISTORY);
@@ -1661,6 +1825,7 @@ impl MagicEngine {
         let before_memo = journal.begin_settled();
         let mut combined_change = crate::state::MemoChange::Cursor;
         let mut events = search_history::take_event_buffer(self.execution_mode);
+        let mut observed_triggers = Vec::new();
         let mut cause = CauseRef::Command(meta.command_id);
         let mut parent = None;
         let queries = crate::game::query_environment::RulesEnvironment::new(
@@ -1690,6 +1855,17 @@ impl MagicEngine {
                 event_source,
                 &kind,
             )?;
+            let mut dep_limits = if observe_zone_triggers
+                && let MagicEventKind::ZoneChanged(batch) = &kind
+            {
+                Some(crate::game::triggers::DepartureLimits::snapshot(
+                    journal.state(),
+                    queries,
+                    batch,
+                )?)
+            } else {
+                None
+            };
             let event = boundary_event(
                 journal.state(),
                 event_source.clone(),
@@ -1702,6 +1878,20 @@ impl MagicEngine {
                 .map_err(event_apply)?;
             cause = CauseRef::Event(event.sequence);
             parent = Some(event.sequence);
+            if let (Some(dep), MagicEventKind::ZoneChanged(batch)) =
+                (dep_limits.as_mut(), &event.kind)
+            {
+                let removals = crate::game::triggers::collect_zone_triggers(
+                    journal.state(),
+                    queries,
+                    batch,
+                    event.sequence,
+                    None,
+                    &mut observed_triggers,
+                    dep,
+                )?;
+                debug_assert!(removals.is_empty());
+            }
             let damage_obs = if is_damage {
                 stage_settled_damage_observations(
                     journal,
@@ -1876,6 +2066,21 @@ impl MagicEngine {
                     }
                 }
             }
+        }
+        if !observed_triggers.is_empty()
+            && let Err(err) = Self::stage_settled_observed_triggers(
+                &self.pack,
+                &self.characteristic_rules,
+                &mut journal,
+                queries,
+                observed_triggers,
+                &mut cause,
+                &mut parent,
+                &mut combined_change,
+                &mut events,
+            )
+        {
+            return Some(faulted(err));
         }
         if let Some(priority_holder) = priority_holder {
             let flow = crate::game::query::active_flow_id(journal.state());
