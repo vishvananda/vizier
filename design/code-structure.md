@@ -285,6 +285,45 @@ insertion, matching, hashing and hexadecimal encoding. Game-specific compilers
 own subject schemas and artifact build contracts. Runtime crates do not depend
 on a compiler.
 
+## Search changes
+
+A search fork shares the card pack and unchanged game state with its
+parent. Use a borrowed read for a query. Obtain mutable access only after
+deciding that a value will change. In particular, taking a mutable
+reference to a shared directory or a history chunk can copy it even if
+the operation then returns early. Test a write on one fork against both
+its parent and a sibling. Keep mutable index cells local to each fork
+so a game can move between threads. Share immutable entries across forks.
+
+Classify printed facts once in `cardpack_runtime_index.rs`. Keep live
+facts in the state indexes that observe their writes. When adding a
+static rule, trigger, replacement, cost, or grant, review the fast paths
+that depend on its absence. A board with no relevant static modifiers
+can still have triggers. A power and toughness bonus can still change
+lethal damage or a legal target. Keep the general rule path available
+when the index cannot establish every precondition.
+
+- Keep direct object IDs inside the hypothetical position. Export
+  recipient actions through the normal projection and admission code.
+- Before committing a settled transition, check its pending choices,
+  observers, history, and state-based actions. Compare event order and
+  the resulting decisions with the general transition.
+- Implement `legal_actions_after` only when widening retains exactly
+  the ordered prefix and the same decision identities. Otherwise return
+  `Ok(None)` and let search enumerate the actions again.
+- Restrict `fast_transposition_key` to one search. Keep the canonical
+  rules key for shared memo entries, replay, and persisted identities.
+  Check both ordering modes. Settling an announcement can file a
+  canonical key before a node widens. Use `with_quick_order()` to test
+  widening on a local list.
+
+Use `VIZIER_VERIFY_MEMOS=1` with the `search_node_bench` binary to
+compare optimized derivations with their reference paths. Exercise the
+ordinary boards, the wide board, and the lord board. Run the timing
+sample separately with verification off. Add a focused case on each
+side of a new eligibility check and run the affected printed cases
+through native and PlayerView compliance.
+
 ## Limits
 
 | Scope | Target | Hard limit | Enforcement |
