@@ -39,6 +39,9 @@ pub(super) fn lower(
             ir::ObjectKind::Permanent => Some(CostTargetRole::Permanent),
             ir::ObjectKind::Spell => Some(CostTargetRole::Spell),
             ir::ObjectKind::Card => Some(CostTargetRole::Card),
+            ir::ObjectKind::Any if matches!(filter, ir::ObjectFilter::TargetsAny(_)) => {
+                Some(CostTargetRole::StackObject)
+            }
             ir::ObjectKind::Any | ir::ObjectKind::Ability => None,
         } {
         target_role = role;
@@ -252,7 +255,25 @@ fn target_program(
             filter::lower_reading(
                 lowering,
                 &mut scope,
-                filter::Reads::default(),
+                filter::Reads {
+                    stack: matches!(
+                        condition,
+                        ir::Condition::TargetsMatch {
+                            object: ir::ObjectRef::Source,
+                            kind: ir::ObjectKind::Any | ir::ObjectKind::Spell,
+                            ..
+                        }
+                    ),
+                    on_stack: matches!(
+                        condition,
+                        ir::Condition::TargetsMatch {
+                            object: ir::ObjectRef::Source,
+                            kind: ir::ObjectKind::Any | ir::ObjectKind::Spell,
+                            ..
+                        }
+                    ),
+                    ..filter::Reads::default()
+                },
                 object_filter,
             )
         }
@@ -550,4 +571,73 @@ fn printed_domination_display_roundtrips_the_actual_count_condition() {
         "{text:?}"
     );
     assert!(!text.contains("qualifying permanent"), "{text:?}");
+}
+
+#[cfg(test)]
+#[test]
+fn nested_stack_target_cost_condition_keeps_permanent_predicate() {
+    let condition: ir::Condition = serde_json::from_str(r#"{"args":{"filter":{"args":{"args":{"args":{"filter":{"args":[{"args":"Creature","kind":"CardType"},{"args":{"args":{"kind":"AbilityController"},"kind":"One"},"kind":"ControlledBy"},{"args":{"property":"Power","test":{"args":{"comparison":"GreaterOrEqual","value":{"args":7,"kind":"Constant"}},"kind":"Compare"}},"kind":"Property"}],"kind":"AllOf"},"kind":"Permanent","scope":{"Shared":"Battlefield"}},"kind":"Zone"},"kind":"Objects"},"kind":"TargetsAny"},"kind":"Any","object":{"kind":"Source"}},"kind":"TargetsMatch"}"#).unwrap();
+    let ir::Condition::TargetsMatch { filter, .. } = &condition else {
+        panic!("target condition")
+    };
+    let program = target_program(&mut Lowering::default(), &condition, filter).unwrap();
+    let debug = format!("{:?}", program.operations);
+    assert!(debug.contains("TargetsPermanent("), "{debug}");
+    assert!(debug.contains("ControlledBy("), "{debug}");
+    assert!(debug.contains("CardTypes("), "{debug}");
+    assert!(debug.contains("GreaterThanOrEqual"), "{debug}");
+    assert_eq!(CostTargetRole::StackObject.operand(), Some(3));
+    let encoded = self_reduction(
+        RestrictionKind::SelfSpellCostReductionIfTargetMatches,
+        &[7, 3],
+        None,
+    );
+    assert!(matches!(
+        vizier_content_magic::decode_static_cost_modifier(&encoded),
+        Ok(
+            vizier_content_magic::StaticCostModifier::SelfSpellReductionIfTargetMatches {
+                generic: 7,
+                target: CostTargetRole::StackObject,
+                ..
+            }
+        )
+    ));
+    let unknown = self_reduction(
+        RestrictionKind::SelfSpellCostReductionIfTargetMatches,
+        &[7, 255],
+        None,
+    );
+    assert!(vizier_content_magic::decode_static_cost_modifier(&unknown).is_err());
+}
+
+#[cfg(test)]
+#[test]
+fn printed_nested_stack_target_cost_renders_the_actual_condition() {
+    let line = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../vizier-magic/tests/printed_recipient_roots/not_of_this_world.jsonl"
+    ))
+    .lines()
+    .next()
+    .unwrap();
+    let source: crate::CardSource = serde_json::from_str(line).unwrap();
+    let ruleset = crate::default_ruleset().unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let (path, result) = compiler.compile_with_path(&source, &ruleset);
+    assert_eq!(path, crate::oracle_node::CompilePath::Node);
+    let bytes =
+        crate::artifact::encode_structured_fixture_artifact(vec![result.unwrap()], &ruleset)
+            .unwrap();
+    let pack = crate::load_cardpack(&bytes).unwrap();
+    let text = crate::RulesTextRenderer::new(&pack.catalog, crate::ReminderPolicy::None)
+        .render_card(pack.catalog.cards[0].id)
+        .plain_text(&pack.catalog)
+        .unwrap();
+    assert!(
+        text.contains(
+            "spell or ability that targets a creature you control with power 7 or greater"
+        ),
+        "{text:?}"
+    );
+    assert!(!text.contains("qualifying spell or ability"), "{text:?}");
 }

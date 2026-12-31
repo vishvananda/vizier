@@ -151,12 +151,13 @@ fn accepts_target(
             ObjectRole::Permanent(permanent) => {
                 wanted == CostTargetRole::Permanent && !permanent.phased_out
             }
-            ObjectRole::Spell(_) => wanted == CostTargetRole::Spell,
+            ObjectRole::Spell(_) => {
+                matches!(wanted, CostTargetRole::Spell | CostTargetRole::StackObject)
+            }
+            ObjectRole::StackAbility(_) => wanted == CostTargetRole::StackObject,
             // The target declaration of the spell names the zone.
             ObjectRole::ZoneCard => wanted == CostTargetRole::Card,
-            ObjectRole::StackAbility(_)
-            | ObjectRole::InherentAbility(_)
-            | ObjectRole::Emblem { .. } => false,
+            ObjectRole::InherentAbility(_) | ObjectRole::Emblem { .. } => false,
         });
     if !present {
         return Some(false);

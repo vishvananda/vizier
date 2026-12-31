@@ -932,6 +932,9 @@ fn render_cost_modifier(
                         crate::CostTargetRole::Card => {
                             " more to cast if it targets a qualifying card."
                         }
+                        crate::CostTargetRole::StackObject => {
+                            " more to cast if it targets a qualifying spell or ability."
+                        }
                     },
                 ),
             );
@@ -954,6 +957,9 @@ fn render_cost_modifier(
                         }
                         crate::CostTargetRole::Card => {
                             " less to cast if it targets a qualifying card."
+                        }
+                        crate::CostTargetRole::StackObject => {
+                            " less to cast if it targets a qualifying spell or ability."
                         }
                     },
                 ),

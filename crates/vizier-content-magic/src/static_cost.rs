@@ -134,6 +134,8 @@ pub enum CostTargetRole {
     Spell,
     /// A card in a graveyard.
     Card,
+    /// A spell or ability on the stack.
+    StackObject,
 }
 
 impl CostTargetRole {
@@ -144,6 +146,7 @@ impl CostTargetRole {
             Self::Permanent => None,
             Self::Spell => Some(1),
             Self::Card => Some(2),
+            Self::StackObject => Some(3),
         }
     }
 }

@@ -30,10 +30,14 @@ pub(crate) fn decode(program: &Program) -> Result<StaticCostModifier<'_>, Static
                         | RestrictionKind::SelfSpellCostIncreaseIfTargetMatches
                 ) =>
         {
-            [CostTargetRole::Spell, CostTargetRole::Card]
-                .into_iter()
-                .find(|role| role.operand() == Some(*value))
-                .ok_or(StaticCostModifierError)?
+            [
+                CostTargetRole::Spell,
+                CostTargetRole::Card,
+                CostTargetRole::StackObject,
+            ]
+            .into_iter()
+            .find(|role| role.operand() == Some(*value))
+            .ok_or(StaticCostModifierError)?
         }
         _ => return Err(StaticCostModifierError),
     };
