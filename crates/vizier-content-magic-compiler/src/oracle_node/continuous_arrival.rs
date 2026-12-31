@@ -24,7 +24,11 @@ use super::{
     lower_changes, lower_duration,
 };
 use crate::oracle_node::bindings::Resolution;
+
+#[path = "arrival_aura.rs"]
+mod aura;
 use crate::oracle_node::objects::{self, Objects};
+pub(in crate::oracle_node) use aura::aura_arrival;
 
 /// Create the static rule `program` for a duration.
 pub(in crate::oracle_node) fn this_turn(
@@ -145,9 +149,16 @@ fn create(
             lower_duration(lowering, duration, None)
         })?,
     };
-    let contributions = lower_changes(lowering, scope, changes, None, false)?;
-    // The host of a returned Aura is found before its granted abilities are
-    // on it.
+    // A returned Aura must have its enchant ability during host selection.
+    let attached = matches!(moved, Objects::One(_))
+        && scope.resolution == Resolution::Triggered
+        && duration == DurationKind::Permanent
+        && aura::grants(changes).is_some();
+    let contributions = if attached {
+        aura::lower(lowering, scope, changes)?
+    } else {
+        lower_changes(lowering, scope, changes, None, false)?
+    };
     let becomes_aura = changes
         .iter()
         .any(|change| matches!(change, ir::Change::Subtypes(edit) if gives_aura(edit)));
@@ -164,7 +175,7 @@ fn create(
             | Emission::ColorProtection
             | Emission::AbilityLoss
             | Emission::Captured(_) => {}
-            Emission::GrantedInstance if !becomes_aura && !loses_abilities => {}
+            Emission::GrantedInstance if attached || !becomes_aura && !loses_abilities => {}
             Emission::GrantedStatic | Emission::GrantedInstance => {
                 return Err(lowering.refuse(
                     "Change",

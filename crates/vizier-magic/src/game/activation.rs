@@ -231,7 +231,24 @@ impl MagicEngine {
             &source_object.representation,
         )?;
         let mut found = Vec::new();
-        for (ordinal, granted) in self.effective_activated_abilities(source)? {
+        // Slot references include mana abilities. The stack-only list
+        // omits those that are paid immediately (rule 605.3b).
+        let current = self.current_characteristics_shared(source).ok()?;
+        let expanded = grant_origin::expanded(self, source, &current.abilities)?;
+        let all = super::effective_ability_identity::with_effective_ordinals(
+            catalog, &expanded, &intrinsic,
+        )?;
+        let announced = self.effective_activated_abilities(source)?;
+        for (ordinal, granted) in all {
+            if !announced
+                .iter()
+                .any(|(slot, ability)| *slot == ordinal && ability.id == granted.id)
+                && self
+                    .effective_mana_ability_definition(source, ordinal)
+                    .is_none_or(|ability| ability.id != granted.id)
+            {
+                continue;
+            }
             if intrinsic.contains(&granted.id) {
                 continue;
             }

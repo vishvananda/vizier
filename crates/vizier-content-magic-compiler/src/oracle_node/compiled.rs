@@ -1082,7 +1082,14 @@ fn group_abilities(
         if part.role == PartRole::ContinuousGrantCompanion
             && matches!(&part.ability, NodeAbility::Static(node) if node.grant.is_some())
         {
-            part_printed.ordinal += NESTED_GRANT_PLACE;
+            part_printed.ordinal += NESTED_GRANT_PLACE + granted_before * NESTED_GRANT_PLACE;
+            // An inner quotation belongs to the activated companion.
+            if let Some(outer) = super::attachment::granted_display(&printed.display)
+                && let Some(index) = granted_before.checked_sub(1)
+                && let Some(inner) = super::attachment::inner_display(&outer, index)
+            {
+                part_printed.display = inner;
+            }
         }
         let abilities = compiled_node(
             part_printed,

@@ -125,6 +125,16 @@ pub(super) fn append_source_counter(
     counter: crate::CounterKind,
     counter_change: i64,
 ) -> Option<()> {
+    append_counter(program, counter, counter_change, false)
+}
+
+/// An immediate rider applies to the activating player or the source.
+pub(super) fn append_counter(
+    program: &mut Program,
+    counter: crate::CounterKind,
+    counter_change: i64,
+    controller: bool,
+) -> Option<()> {
     let Some(Operation::Return) = program.operations.pop() else {
         return None;
     };
@@ -132,7 +142,18 @@ pub(super) fn append_source_counter(
     let source = Register::new(next, ValueType::Target);
     let counter_kind = Register::new(next + 1, ValueType::Int);
     let counter_amount = Register::new(next + 2, ValueType::Int);
-    program.parameters.push(source);
+    if controller {
+        let player = *program.parameters.first()?;
+        if player.value_type != ValueType::Player {
+            return None;
+        }
+        program.operations.push(Operation::AsTarget {
+            out: source,
+            input: player,
+        });
+    } else {
+        program.parameters.push(source);
+    }
     program.operations.extend([
         Operation::ConstInt {
             out: counter_kind,

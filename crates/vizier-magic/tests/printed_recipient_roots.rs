@@ -431,3 +431,6 @@ mod skrelvs_hive;
 
 #[path = "printed_recipient_roots/orcish_medicine.rs"]
 mod orcish_medicine;
+
+#[path = "printed_recipient_roots/old_growth_troll.rs"]
+mod old_growth_troll;

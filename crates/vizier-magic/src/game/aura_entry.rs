@@ -14,7 +14,7 @@ use crate::state::{
 
 const ENTRY_HOST_RULE: RuleTag = RuleTag(303_406);
 
-fn arrival(batch: &ZoneChangeBatch, object: ObjectId) -> Option<ObjectId> {
+pub(super) fn arrival(batch: &ZoneChangeBatch, object: ObjectId) -> Option<ObjectId> {
     batch
         .transitions
         .iter()
@@ -33,19 +33,31 @@ pub(super) fn hosts(
     engine: &MagicEngine,
     request: &ZoneChangeRequest,
 ) -> Result<Option<Vec<Target>>, EngineFault> {
+    hosts_with_changes(engine, request, &[])
+}
+
+/// The entering permanent may gain enchant in the effect returning it.
+/// Stage only the changes locked to that arrival (rules 611.2e and 614.12).
+pub(super) fn hosts_with_changes(
+    engine: &MagicEngine,
+    request: &ZoneChangeRequest,
+    effects: &[crate::state::EffectState],
+) -> Result<Option<Vec<Target>>, EngineFault> {
     let batch = engine
         .zone_batch(std::slice::from_ref(request))
         .map_err(|_| EngineFault::ZoneChange)?;
     let Some(aura) = arrival(&batch, request.object) else {
         return Ok(None);
     };
-    let mut preview = engine.state.clone();
-    crate::state::apply_zone_change_batch_in_event(&mut preview, &batch)
-        .map_err(|_| EngineFault::ZoneChange)?;
-    let Some(among) = &request.entry_host_among else {
-        return preview_hosts(engine.query_environment(), &preview, aura);
-    };
-    named_hosts(engine.query_environment(), &preview, aura, among)
+    super::entry_effects::with_arrivals(engine.rules_query(), effects, |query| {
+        let mut preview = query.magic_state().clone();
+        crate::state::apply_zone_change_batch_in_event(&mut preview, &batch)
+            .map_err(|_| EngineFault::ZoneChange)?;
+        let Some(among) = &request.entry_host_among else {
+            return preview_hosts(engine.query_environment(), &preview, aura);
+        };
+        named_hosts(engine.query_environment(), &preview, aura, among)
+    })
 }
 
 /// The permanents of `among` that an entering Aura or Equipment can be attached
@@ -219,6 +231,7 @@ fn preview_hosts(
     }
     let Some(enchant) = query
         .aura_spell_ability(aura)
+        .or_else(|| query.enchant_ability_among(&current.abilities))
         .and_then(|ability| ability.targets.first())
     else {
         return Ok(None);
@@ -462,8 +475,12 @@ pub(super) fn bind(
     crate::state::apply_zone_change_batch_in_event(&mut preview, batch)
         .map_err(|_| EngineFault::ZoneChange)?;
     let query = queries.query(&preview);
+    let current = query
+        .current_characteristics_shared(aura)
+        .map_err(|_| EngineFault::Characteristics)?;
     let Some(enchant) = query
         .aura_spell_ability(aura)
+        .or_else(|| query.enchant_ability_among(&current.abilities))
         .and_then(|ability| ability.targets.first())
     else {
         return Ok(EntryBinding::Continue);

@@ -104,7 +104,41 @@ pub(super) fn source_counter_followup(program: &ir::Program) -> Option<super::No
         return None;
     };
     let production = controller_production(first)?;
-    let (counter, amount) = mana_source_counter(operation)?;
+    let (counter, amount, controller) = if let Some((kind, amount)) = mana_source_counter(operation)
+    {
+        (kind, amount, false)
+    } else {
+        let ir::Operation::PutCounters { placements } = operation else {
+            return None;
+        };
+        let [placement] = placements.as_slice() else {
+            return None;
+        };
+        if placement.selection.is_some()
+            || !matches!(
+                placement.recipients,
+                ir::Recipients::Players(ir::PlayerSet::One(ir::PlayerRef::AbilityController))
+            )
+        {
+            return None;
+        }
+        let ir::Expr::Constant(amount @ 1..) = placement.amount else {
+            return None;
+        };
+        (vocabulary::resolved_counter(&placement.kind)?, amount, true)
+    };
+    // A single choice is made for the entire repetition, never per unit.
+    let (production, copies) = if controller
+        && let ir::ManaProduction::Repeat {
+            production: inner,
+            amount: ir::Expr::Constant(count),
+            choice: ir::ManaChoiceTiming::Once,
+        } = production
+    {
+        (inner.as_ref(), bounded(*count)?)
+    } else {
+        (production, 1)
+    };
     let alternatives: Vec<&ir::ManaProduction> =
         if let ir::ManaProduction::ChooseOne(parts) = production {
             if !(2..=ManaColor::ALL.len() + 1).contains(&parts.len()) {
@@ -119,6 +153,7 @@ pub(super) fn source_counter_followup(program: &ir::Program) -> Option<super::No
         .map(immediate_units)
         .gather::<Option<Vec<_>>>()?;
     let (colors, count) = crate::ability_spec::uniform_mana_outputs(&outputs)?;
+    let count = bounded(i64::from(count).checked_mul(i64::from(copies))?)?;
     let mut distinct = colors.clone();
     distinct.sort();
     distinct.dedup();
@@ -139,7 +174,7 @@ pub(super) fn source_counter_followup(program: &ir::Program) -> Option<super::No
             None,
         )
     };
-    crate::compiler_mana::append_source_counter(&mut lowered, counter, amount)?;
+    crate::compiler_mana::append_counter(&mut lowered, counter, amount, controller)?;
     Some(super::NodeBody {
         mana_kinds: if colors.len() > 1 { colors } else { Vec::new() },
         ..super::NodeBody::from_program(lowered)

@@ -21,7 +21,7 @@ use crate::state::{
 
 /// One entrant that may need a host.
 enum Entrant<'a> {
-    Move(&'a ZoneChangeRequest),
+    Move(&'a ZoneChangeRequest, Option<&'a crate::state::EffectState>),
     /// The events up to and with the creation.
     Created(Vec<&'a MagicEventKind>),
 }
@@ -121,7 +121,11 @@ fn may_be_aura(view: &MagicEngine, object: &ObjectState) -> bool {
 }
 
 /// The controller of a move that can put an unhosted Aura onto the battlefield.
-fn moved_controller(view: &MagicEngine, request: &ZoneChangeRequest) -> Option<PlayerId> {
+fn moved_controller(
+    view: &MagicEngine,
+    request: &ZoneChangeRequest,
+    gains_enchant: bool,
+) -> Option<PlayerId> {
     if request.entry_host.is_some() || matches!(request.face_down, Some(Some(_))) {
         return None;
     }
@@ -147,7 +151,7 @@ fn moved_controller(view: &MagicEngine, request: &ZoneChangeRequest) -> Option<P
         return None;
     }
     // The effect describes the hosts: an Equipment takes one too.
-    if request.entry_host_among.is_some() {
+    if gains_enchant || request.entry_host_among.is_some() {
         return Some(permanent.base_controller);
     }
     let possible = copy.as_ref().map_or_else(
@@ -162,17 +166,41 @@ fn moved_controller(view: &MagicEngine, request: &ZoneChangeRequest) -> Option<P
     possible.then_some(permanent.base_controller)
 }
 
+/// An entry effect is locked to a successor that has no object yet.
+fn enchant_grant(view: &MagicEngine, effect: &crate::state::EffectState) -> Option<ObjectId> {
+    use crate::state::{AffectedSetPolicy, EffectKind, ObjectReference, TypedValue};
+    let EffectKind::Continuous(continuous) = &effect.kind else {
+        return None;
+    };
+    let AffectedSetPolicy::Locked(affected) = &continuous.affected else {
+        return None;
+    };
+    let [ObjectReference::Live(arriving)] = affected.as_slice() else {
+        return None;
+    };
+    let enchant = effect.captured.iter().any(
+        |value| matches!(value, TypedValue::AbilityDefinition(id) if is_aura_ability(view, *id)),
+    );
+    (enchant && view.state.objects().get(*arriving).is_none()).then_some(*arriving)
+}
+
 /// Every entrant that may need a host, with its chooser.
 fn entrants<'a>(
     view: &MagicEngine,
     mutations: &'a [ResolutionMutation],
-) -> Vec<(Entrant<'a>, ObjectId, PlayerId)> {
+) -> Result<Vec<(Entrant<'a>, ObjectId, PlayerId)>, EngineFault> {
+    let mut grants = std::collections::BTreeMap::new();
     let mut attached = BTreeSet::new();
     for mutation in mutations {
         let ResolutionMutation::Events(events) = mutation else {
             continue;
         };
         for event in events {
+            if let MagicEventKind::EffectCreated(effect) = event
+                && let Some(object) = enchant_grant(view, effect)
+            {
+                grants.insert(object, effect.as_ref());
+            }
             if let MagicEventKind::RelationCreated(relation) = event
                 && relation.kind == RelationKind::Attachment
                 && let RelationEndpoint::Object(object) = relation.from
@@ -185,9 +213,17 @@ fn entrants<'a>(
     let mut prefix = Vec::new();
     for mutation in mutations {
         for request in requests(mutation) {
-            if let Some(player) = moved_controller(view, request) {
-                result.push((Entrant::Move(request), request.object, player));
-            }
+            let Some(player) = moved_controller(view, request, !grants.is_empty()) else {
+                continue;
+            };
+            let effect = if grants.is_empty() {
+                None
+            } else {
+                let batch = view.rules_query().proposed_move(request)?;
+                crate::game::aura_entry::arrival(&batch, request.object)
+                    .and_then(|object| grants.get(&object).copied())
+            };
+            result.push((Entrant::Move(request, effect), request.object, player));
         }
         let ResolutionMutation::Events(events) = mutation else {
             continue;
@@ -207,7 +243,7 @@ fn entrants<'a>(
             }
         }
     }
-    result
+    Ok(result)
 }
 
 /// An object that leaves its zone in the same batch cannot be a host.
@@ -228,7 +264,11 @@ fn domain(
     moving: &BTreeSet<ObjectId>,
 ) -> Result<Option<Domain>, EngineFault> {
     let hosts = match entrant {
-        Entrant::Move(request) => crate::game::aura_entry::hosts(view, request)?,
+        Entrant::Move(request, effect) => crate::game::aura_entry::hosts_with_changes(
+            view,
+            request,
+            effect.map_or(&[][..], std::slice::from_ref),
+        )?,
         Entrant::Created(events) => crate::game::aura_entry::created_hosts(
             view,
             events.iter().map(|&event| event.clone()).collect(),
@@ -255,7 +295,7 @@ fn pending(
     view: &MagicEngine,
     request: &EntryIntegerInstruction,
 ) -> Result<Option<Domain>, EngineFault> {
-    let entrants = entrants(view, &request.mutations);
+    let entrants = entrants(view, &request.mutations)?;
     if entrants.is_empty() {
         return Ok(None);
     }
@@ -584,13 +624,14 @@ pub(super) fn settle(
     view: &MagicEngine,
     mutations: &mut Vec<ResolutionMutation>,
 ) -> Result<(), EngineFault> {
-    let entrants = entrants(view, mutations);
+    let entrants = entrants(view, mutations)?;
     if entrants.is_empty() {
         return Ok(());
     }
     let moving = moving(mutations);
     let face_down = super::turned_face_down(mutations);
     let mut decided = Vec::new();
+    let mut cancelled = Vec::new();
     for (entrant, object, player) in entrants {
         if face_down.contains(&object) {
             continue;
@@ -601,10 +642,28 @@ pub(super) fn settle(
         };
         match domain.hosts.as_slice() {
             [] if token => return Err(EngineFault::UnsupportedSpellProgram),
-            [] => decided.push((domain.object, None)),
+            [] => {
+                if let Entrant::Move(_, Some(effect)) = entrant {
+                    cancelled.push(effect.id);
+                }
+                decided.push((domain.object, None));
+            }
             [host] => decided.push((domain.object, Some(*host))),
             [_, _, ..] => {}
         }
+    }
+    // The arrival did not happen. Never leave an effect targeting a
+    // future arena slot when the card stays in its graveyard.
+    if !cancelled.is_empty() {
+        mutations.retain_mut(|mutation| {
+            if let ResolutionMutation::Events(events) = mutation {
+                events.retain(|event| {
+                    !matches!(event, MagicEventKind::EffectCreated(effect) if cancelled.contains(&effect.id))
+                });
+                return !events.is_empty();
+            }
+            true
+        });
     }
     for (object, host) in decided {
         match host {
