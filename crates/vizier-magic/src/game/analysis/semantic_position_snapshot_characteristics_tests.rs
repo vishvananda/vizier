@@ -84,7 +84,7 @@ fn semantic_snapshot_characteristics_keep_real_growth_after_source_returns_to_ha
         let graph = position.references(viewer).unwrap();
         assert_eq!(graph.snapshots.len(), 1);
         let characteristics = &graph.snapshots[0].characteristics;
-        assert_eq!(characteristics, &snapshot.characteristics);
+        assert_eq!(characteristics, &*snapshot.characteristics);
         assert_eq!(characteristics.power, Some(4.into()));
         assert_eq!(characteristics.toughness, Some(4.into()));
     }
@@ -190,7 +190,8 @@ fn semantic_snapshot_characteristics_preserve_order_and_optional_values() {
                 to: BasicLandType::Forest,
             },
         ];
-        value.text_substitutions.push(value.text_substitutions[0]);
+        let first_sub = value.text_substitutions[0];
+        value.text_substitutions.push(first_sub);
         value.mana_replacements = vec![
             (BasicLandType::Island, ManaColor::Blue),
             (BasicLandType::Forest, ManaColor::Colorless),
@@ -211,7 +212,7 @@ fn semantic_snapshot_characteristics_preserve_order_and_optional_values() {
     for viewer in [PlayerId(1), PlayerId(2)] {
         assert_eq!(
             engine.semantic_reference_graph(viewer).unwrap().snapshots[0].characteristics,
-            expected
+            *expected
         );
     }
 }

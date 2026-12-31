@@ -502,6 +502,8 @@ impl MagicEngine {
     ) -> MagicOutcome {
         let _fences = (self.execution_mode == crate::ExecutionMode::Search)
             .then(super::in_flight::UnhashedFences::enter);
+        let _suppress = (self.execution_mode == crate::ExecutionMode::Search)
+            .then(super::search_history::SuppressSearchEvents::enter);
         let _verification = (self.execution_mode == crate::ExecutionMode::Checked)
             .then(crate::state::MemoVerification::enter);
         let _span = crate::state::profile::span("submit_once");

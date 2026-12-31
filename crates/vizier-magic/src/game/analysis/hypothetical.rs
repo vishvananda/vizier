@@ -1099,6 +1099,7 @@ impl HypotheticalPosition {
             .ok_or(SimulationError::Rules)?;
         let semantic_pending = position.semantic_pending.take();
         let engine = &mut position.engine;
+        let before_revision = engine.state.revision;
         let mut meta = MagicCommandMeta {
             match_id: engine.match_id(),
             command_id: ClientCommandId(position.next_command),
@@ -1164,7 +1165,7 @@ impl HypotheticalPosition {
             _ => {
                 // Only committed batches change the state; a suspended or
                 // cancelled outcome changes the in-flight cursor alone.
-                let state_changed = engine.batches.iter().any(|batch| !batch.events.is_empty());
+                let state_changed = engine.state.revision != before_revision;
                 // Search does not need to retain every ancestor's event journal
                 // or command deduplication map. State/in-flight semantics remain.
                 if semantic_pending.is_some() {
@@ -1228,8 +1229,12 @@ impl HypotheticalPosition {
             base_revision: position.engine.state.revision,
             origin: CommandOrigin::Player,
         };
-        let Some(outcome) = run(&mut position.engine, meta) else {
-            return Ok(std::ops::ControlFlow::Continue(()));
+        let outcome = {
+            let _suppress = crate::game::search_history::SuppressSearchEvents::enter();
+            match run(&mut position.engine, meta) {
+                Some(outcome) => outcome,
+                None => return Ok(std::ops::ControlFlow::Continue(())),
+            }
         };
         position.next_command = final_command;
         match outcome {

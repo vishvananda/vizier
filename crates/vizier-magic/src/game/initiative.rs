@@ -187,10 +187,10 @@ pub(super) fn after_event(
                     ObjectReference::Live(object) => query
                         .current_characteristics(*object)
                         .map_err(|_| EngineFault::Characteristics)?,
-                    ObjectReference::LastKnown(id) => query
+                    ObjectReference::LastKnown(id) => (*query
                         .last_known(*id)
                         .ok_or(EngineFault::Characteristics)?
-                        .characteristics
+                        .characteristics)
                         .clone(),
                 };
                 if pack

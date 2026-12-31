@@ -294,7 +294,7 @@ impl RulesQuery<'_> {
                 .map_err(|_| EngineFault::Characteristics),
             ObjectReference::LastKnown(id) => self
                 .last_known(id)
-                .map(|known| known.characteristics.clone())
+                .map(|known| (*known.characteristics).clone())
                 .ok_or(EngineFault::Characteristics),
         }
     }

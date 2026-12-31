@@ -311,7 +311,7 @@ fn temporary_absence_snapshot_and_reference_round_trip() {
         effective_owner: PlayerId(1),
         visibility: VisibilityScope::Public,
         relations: Vec::new(),
-        characteristics: CurrentCharacteristics {
+        characteristics: vizier_core::Shared::new(CurrentCharacteristics {
             name: CardNameId::from_index(0),
             colors: ColorSet::from_bits(0).unwrap(),
             type_line: TypeLine {
@@ -338,7 +338,7 @@ fn temporary_absence_snapshot_and_reference_round_trip() {
                 vizier_content_magic::LandType::Forest,
             ],
             landwalk_snow_land_types: vec![vizier_content_magic::LandType::Swamp],
-        },
+        }),
     };
     let event = CommittedEvent {
         sequence: EventSeq(0),

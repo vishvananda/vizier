@@ -434,7 +434,7 @@ pub(super) fn retain_as_recorded(
     )?;
     retained.relations =
         histories::relations(engine, snapshot, retained.object.id, standing, binder)?;
-    retained.characteristics = snapshot.characteristics.clone();
+    retained.characteristics = vizier_core::Shared::new(snapshot.characteristics.clone());
     super::foretell::restore(engine, snapshot, &mut retained.object, binder)?;
     Ok(())
 }

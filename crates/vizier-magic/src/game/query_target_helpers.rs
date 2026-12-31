@@ -136,7 +136,7 @@ pub(super) fn reference_characteristics(
         ObjectReference::Live(object) => engine.current_characteristics(*object).ok(),
         ObjectReference::LastKnown(last_known) => engine
             .last_known(*last_known)
-            .map(|value| value.characteristics.clone()),
+            .map(|value| (*value.characteristics).clone()),
     }
 }
 

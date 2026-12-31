@@ -11,6 +11,270 @@ use crate::state::{CauseRef, MagicEventKind, MagicState, RuleTag, RulesSource};
 #[path = "command_priority_settled.rs"]
 mod settled;
 
+/// Collects settled events for `Production` / `Checked` (retaining
+/// `CommittedEvent`s in `Keep`) or applies them directly in place for
+/// disposable search commands under `SuppressSearchEvents` (`Discard`),
+/// avoiding `CommittedEvent`, `CommittedBatch`, and `Vec<HistoryFact>`
+/// allocations while preserving `next_event`, `rules_history`,
+/// `last_priority_grant_cause`, and turn-end detection.
+pub(super) enum SettledEventSink {
+    Keep(Vec<crate::state::CommittedEvent>),
+    Discard {
+        first_event: Option<vizier_core::EventSeq>,
+        priority_cause: crate::game::PriorityGrantCause,
+        ends_turn: bool,
+    },
+}
+
+impl SettledEventSink {
+    #[inline]
+    pub(super) fn new(mode: ExecutionMode) -> Self {
+        if mode == ExecutionMode::Search
+            && search_history::suppressing_search_events()
+            && !cfg!(feature = "search-journal-experiment")
+        {
+            Self::Discard {
+                first_event: None,
+                priority_cause: crate::game::PriorityGrantCause::ActionCommitted,
+                ends_turn: false,
+            }
+        } else {
+            Self::Keep(search_history::take_event_buffer(mode))
+        }
+    }
+
+    #[inline]
+    pub(super) fn stage(
+        &mut self,
+        journal: &mut crate::state::EventTransaction<'_>,
+        source: &RulesSource,
+        cause: &mut CauseRef,
+        parent: &mut Option<vizier_core::EventSeq>,
+        kind: MagicEventKind,
+        combined_change: &mut crate::state::MemoChange,
+    ) -> Result<vizier_core::EventSeq, crate::EngineFault> {
+        match self {
+            Self::Keep(events) => {
+                let event = boundary_event(journal.state(), source.clone(), *cause, *parent, kind);
+                journal
+                    .stage_settled(&event, combined_change)
+                    .map_err(event_apply)?;
+                let seq = event.sequence;
+                *cause = CauseRef::Event(seq);
+                *parent = Some(seq);
+                events.push(event);
+                Ok(seq)
+            }
+            Self::Discard {
+                first_event,
+                priority_cause,
+                ends_turn,
+            } => {
+                MagicEngine::advance_priority_grant_cause(priority_cause, &kind);
+                if crate::game::turn_end::began(&kind) {
+                    *ends_turn = true;
+                }
+                let seq = journal
+                    .stage_settled_kind(&kind, combined_change)
+                    .map_err(event_apply)?;
+                if first_event.is_none() {
+                    *first_event = Some(seq);
+                }
+                *cause = CauseRef::Event(seq);
+                *parent = Some(seq);
+                Ok(seq)
+            }
+        }
+    }
+
+    #[inline]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "stages one settled event and invokes follow-up observers with a reference to the staged kind"
+    )]
+    pub(super) fn stage_and_observe(
+        &mut self,
+        journal: &mut crate::state::EventTransaction<'_>,
+        source: &RulesSource,
+        cause: &mut CauseRef,
+        parent: &mut Option<vizier_core::EventSeq>,
+        kind: MagicEventKind,
+        combined_change: &mut crate::state::MemoChange,
+        observe: impl FnOnce(
+            &mut crate::state::EventTransaction<'_>,
+            vizier_core::EventSeq,
+            &MagicEventKind,
+            &mut CauseRef,
+            &mut Option<vizier_core::EventSeq>,
+            &mut crate::state::MemoChange,
+            &mut Self,
+        ) -> Result<(), crate::EngineFault>,
+    ) -> Result<(), crate::EngineFault> {
+        match self {
+            Self::Keep(events) => {
+                let event = boundary_event(journal.state(), source.clone(), *cause, *parent, kind);
+                journal
+                    .stage_settled(&event, combined_change)
+                    .map_err(event_apply)?;
+                let seq = event.sequence;
+                *cause = CauseRef::Event(seq);
+                *parent = Some(seq);
+                let mut followups = Self::Keep(Vec::new());
+                observe(
+                    journal,
+                    seq,
+                    &event.kind,
+                    cause,
+                    parent,
+                    combined_change,
+                    &mut followups,
+                )?;
+                events.push(event);
+                if let Self::Keep(extra) = followups {
+                    events.extend(extra);
+                }
+                Ok(())
+            }
+            Self::Discard {
+                first_event,
+                priority_cause,
+                ends_turn,
+            } => {
+                MagicEngine::advance_priority_grant_cause(priority_cause, &kind);
+                if crate::game::turn_end::began(&kind) {
+                    *ends_turn = true;
+                }
+                let seq = journal
+                    .stage_settled_kind(&kind, combined_change)
+                    .map_err(event_apply)?;
+                if first_event.is_none() {
+                    *first_event = Some(seq);
+                }
+                *cause = CauseRef::Event(seq);
+                *parent = Some(seq);
+                observe(journal, seq, &kind, cause, parent, combined_change, self)
+            }
+        }
+    }
+
+    #[inline]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "applies turn-history effects either in place on a search journal or as committed events"
+    )]
+    pub(super) fn apply_turn_history(
+        &mut self,
+        journal: &mut crate::state::EventTransaction<'_>,
+        pack: &CardPack,
+        characteristic_rules: &crate::state::CharacteristicRules,
+        event: (&MagicEventKind, &crate::game::turn_history::Excess),
+        cause: &mut CauseRef,
+        parent: &mut Option<vizier_core::EventSeq>,
+        combined_change: &mut crate::state::MemoChange,
+    ) -> Result<(), crate::EngineFault> {
+        match self {
+            Self::Keep(_) => {
+                let history = crate::game::turn_history::record(
+                    journal.state(),
+                    pack,
+                    characteristic_rules,
+                    event,
+                    false,
+                )?;
+                if !history.is_empty() {
+                    let history_source =
+                        RulesSource::Rule(crate::game::turn_history::RULES_HISTORY);
+                    for history_kind in history {
+                        let _ = self.stage(
+                            journal,
+                            &history_source,
+                            cause,
+                            parent,
+                            history_kind,
+                            combined_change,
+                        )?;
+                    }
+                }
+                Ok(())
+            }
+            Self::Discard { .. } => crate::game::turn_history::apply_settled_in_place(
+                journal,
+                pack,
+                characteristic_rules,
+                event,
+                combined_change,
+                cause,
+                parent,
+            ),
+        }
+    }
+
+    #[inline]
+    pub(super) fn stage_history_obs(
+        &mut self,
+        journal: &mut crate::state::EventTransaction<'_>,
+        game: crate::state::GameInstanceId,
+        obs: &[crate::state::HistoryObservation],
+        cause: &mut CauseRef,
+        parent: &mut Option<vizier_core::EventSeq>,
+        combined_change: &mut crate::state::MemoChange,
+    ) -> Result<(), crate::EngineFault> {
+        match self {
+            Self::Keep(_) => {
+                if let Some(history_kind) = plan_history_events(journal.state(), game, obs) {
+                    let history_source =
+                        RulesSource::Rule(crate::game::turn_history::RULES_HISTORY);
+                    let _ = self.stage(
+                        journal,
+                        &history_source,
+                        cause,
+                        parent,
+                        history_kind,
+                        combined_change,
+                    )?;
+                }
+                Ok(())
+            }
+            Self::Discard { first_event, .. } => {
+                if let Some(seq) = journal
+                    .stage_settled_history_in_place(game, obs, combined_change)
+                    .map_err(event_apply)?
+                {
+                    if first_event.is_none() {
+                        *first_event = Some(seq);
+                    }
+                    *cause = CauseRef::Event(seq);
+                    *parent = Some(seq);
+                }
+                Ok(())
+            }
+        }
+    }
+
+    #[inline]
+    pub(super) fn accept(
+        self,
+        engine: &mut MagicEngine,
+        meta: MagicCommandMeta,
+        base_revision: vizier_core::StateRevision,
+    ) -> MagicOutcome {
+        match self {
+            Self::Keep(events) => engine.accept_events(meta, base_revision, events),
+            Self::Discard {
+                first_event,
+                priority_cause,
+                ends_turn,
+            } => engine.accept_search_settled(
+                meta,
+                base_revision,
+                first_event.expect("settled transaction staged at least one event"),
+                priority_cause,
+                ends_turn,
+            ),
+        }
+    }
+}
+
 #[expect(
     clippy::too_many_arguments,
     reason = "shared settled priority-window grant helper"
@@ -18,13 +282,13 @@ mod settled;
 fn stage_settled_priority_window(
     journal: &mut crate::state::EventTransaction<'_>,
     game: crate::state::GameInstanceId,
-    source: RulesSource,
-    cause: CauseRef,
-    parent: Option<vizier_core::EventSeq>,
+    source: &RulesSource,
+    mut cause: CauseRef,
+    mut parent: Option<vizier_core::EventSeq>,
     priority_holder: vizier_core::PlayerId,
     next_revision: vizier_core::StateRevision,
     combined_change: &mut crate::state::MemoChange,
-    events: &mut Vec<crate::state::CommittedEvent>,
+    sink: &mut SettledEventSink,
 ) -> Result<(), crate::EngineFault> {
     let flow = crate::game::query::active_flow_id(journal.state());
     let before_priority = journal
@@ -41,22 +305,19 @@ fn stage_settled_priority_window(
         revision: next_revision,
     };
     if before_priority != after_priority {
-        let p_event = boundary_event(
-            journal.state(),
+        let _ = sink.stage(
+            journal,
             source,
-            cause,
-            parent,
+            &mut cause,
+            &mut parent,
             MagicEventKind::PriorityChanged {
                 game,
                 flow,
                 before: before_priority,
                 after: after_priority,
             },
-        );
-        journal
-            .stage_settled(&p_event, combined_change)
-            .map_err(event_apply)?;
-        events.push(p_event);
+            combined_change,
+        )?;
     }
     Ok(())
 }
@@ -73,7 +334,7 @@ fn stage_settled_tap_history(
     cause: &mut CauseRef,
     parent: &mut Option<vizier_core::EventSeq>,
     combined_change: &mut crate::state::MemoChange,
-    events: &mut Vec<crate::state::CommittedEvent>,
+    sink: &mut SettledEventSink,
 ) -> Result<(), crate::EngineFault> {
     let Some((flow, turn)) = tap_history_ctx else {
         return Ok(());
@@ -86,22 +347,14 @@ fn stage_settled_tap_history(
             happening: crate::state::Happening::Tapped,
         },
     };
-    if let Some(history_kind) = plan_single_history_event(journal.state(), game, &obs) {
-        let history_event = boundary_event(
-            journal.state(),
-            RulesSource::Rule(crate::game::turn_history::RULES_HISTORY),
-            *cause,
-            *parent,
-            history_kind,
-        );
-        journal
-            .stage_settled(&history_event, combined_change)
-            .map_err(event_apply)?;
-        *cause = CauseRef::Event(history_event.sequence);
-        *parent = Some(history_event.sequence);
-        events.push(history_event);
-    }
-    Ok(())
+    sink.stage_history_obs(
+        journal,
+        game,
+        std::slice::from_ref(&obs),
+        cause,
+        parent,
+        combined_change,
+    )
 }
 
 /// A cursor can expire a rules input even on an empty stack. Retained
@@ -136,7 +389,8 @@ fn stage_settled_control_acquisition(
     cause: &mut CauseRef,
     parent: &mut Option<vizier_core::EventSeq>,
     combined_change: &mut crate::state::MemoChange,
-) -> Result<Vec<crate::state::CommittedEvent>, crate::EngineFault> {
+    sink: &mut SettledEventSink,
+) -> Result<(), crate::EngineFault> {
     let mut acq_obs = Vec::new();
     for transition in &batch.transitions {
         for successor in &transition.successors {
@@ -157,29 +411,23 @@ fn stage_settled_control_acquisition(
         }
     }
     if acq_obs.is_empty() {
-        return Ok(Vec::new());
+        return Ok(());
     }
     let mut map = std::collections::BTreeMap::new();
     map.insert(game, acq_obs);
     let acq_changes = crate::game::control_continuity::acquisition::changes(journal.state(), map)?;
     let acq_source = RulesSource::Rule(crate::game::control_continuity::acquisition::RULE);
-    let mut out = Vec::with_capacity(acq_changes.len());
     for acq_kind in acq_changes {
-        let acq_event = boundary_event(
-            journal.state(),
-            acq_source.clone(),
-            *cause,
-            *parent,
+        let _ = sink.stage(
+            journal,
+            &acq_source,
+            cause,
+            parent,
             acq_kind,
-        );
-        journal
-            .stage_settled(&acq_event, combined_change)
-            .map_err(event_apply)?;
-        *cause = CauseRef::Event(acq_event.sequence);
-        *parent = Some(acq_event.sequence);
-        out.push(acq_event);
+            combined_change,
+        )?;
     }
-    Ok(out)
+    Ok(())
 }
 
 type SettledDamageSnapshot = (
@@ -223,7 +471,8 @@ fn stage_settled_damage_observations(
     cause: &mut CauseRef,
     parent: &mut Option<vizier_core::EventSeq>,
     combined_change: &mut crate::state::MemoChange,
-) -> Result<Vec<crate::state::CommittedEvent>, crate::EngineFault> {
+    sink: &mut SettledEventSink,
+) -> Result<(), crate::EngineFault> {
     let mut obs = freerunning;
     if !life_totals.is_empty() {
         obs.extend(crate::game::spectacle::record_losses(
@@ -235,26 +484,17 @@ fn stage_settled_damage_observations(
     if let Some(prowl) = prowl {
         obs.extend(crate::game::prowl_history::record(journal.state(), prowl)?);
     }
-    if obs.is_empty() {
-        return Ok(Vec::new());
-    }
-    let mut out = Vec::with_capacity(obs.len());
     for obs_kind in obs {
-        let obs_event = boundary_event(
-            journal.state(),
-            event_source.clone(),
-            *cause,
-            *parent,
+        let _ = sink.stage(
+            journal,
+            event_source,
+            cause,
+            parent,
             obs_kind,
-        );
-        journal
-            .stage_settled(&obs_event, combined_change)
-            .map_err(event_apply)?;
-        *cause = CauseRef::Event(obs_event.sequence);
-        *parent = Some(obs_event.sequence);
-        out.push(obs_event);
+            combined_change,
+        )?;
     }
-    Ok(out)
+    Ok(())
 }
 
 impl MagicEngine {
@@ -286,13 +526,6 @@ impl MagicEngine {
         }
         self.invalidate_changed_commit_hash();
         let revision = self.state.revision;
-        let event = boundary_event(
-            &self.state,
-            source,
-            CauseRef::Command(meta.command_id),
-            None,
-            kind,
-        );
         let mut journal = transaction(
             &mut self.state,
             MAXIMUM_EVENT_TRANSACTION_ENTRIES,
@@ -300,15 +533,23 @@ impl MagicEngine {
         );
         let before_memo = journal.begin_settled();
         let mut combined_change = crate::state::MemoChange::Cursor;
-        if let Err(error) = journal.stage_settled(&event, &mut combined_change) {
-            return faulted(event_apply(error));
+        let mut sink = SettledEventSink::new(self.execution_mode);
+        let mut cause = CauseRef::Command(meta.command_id);
+        let mut parent = None;
+        if let Err(err) = sink.stage(
+            &mut journal,
+            &source,
+            &mut cause,
+            &mut parent,
+            kind,
+            &mut combined_change,
+        ) {
+            return faulted(err);
         }
         if let Err(error) = journal.commit_settled(before_memo, combined_change) {
             return faulted(event_apply(error));
         }
-        let mut events = search_history::take_event_buffer(self.execution_mode);
-        events.push(event);
-        self.accept_events(meta, revision, events)
+        sink.accept(self, meta, revision)
     }
 
     /// Direct fast path for tapping a plain, untapped land on a settled
@@ -492,25 +733,24 @@ impl MagicEngine {
         );
         let before_memo = journal.begin_settled();
         let mut combined_change = crate::state::MemoChange::Cursor;
-        let mut events = search_history::take_event_buffer(self.execution_mode);
-        let tap_event = boundary_event(
-            journal.state(),
-            source.clone(),
-            CauseRef::Command(meta.command_id),
-            None,
+        let mut sink = SettledEventSink::new(self.execution_mode);
+        let mut cause = CauseRef::Command(meta.command_id);
+        let mut parent = None;
+        if let Err(err) = sink.stage(
+            &mut journal,
+            &source,
+            &mut cause,
+            &mut parent,
             MagicEventKind::PermanentChanged {
                 object,
                 before: before_perm,
                 after: after_perm,
                 tapped_by: Some(meta.player),
             },
-        );
-        if let Err(error) = journal.stage_settled(&tap_event, &mut combined_change) {
-            return Some(faulted(event_apply(error)));
+            &mut combined_change,
+        ) {
+            return Some(faulted(err));
         }
-        let mut cause = CauseRef::Event(tap_event.sequence);
-        let mut parent = Some(tap_event.sequence);
-        events.push(tap_event);
         if let Err(err) = stage_settled_tap_history(
             &mut journal,
             game,
@@ -519,34 +759,34 @@ impl MagicEngine {
             &mut cause,
             &mut parent,
             &mut combined_change,
-            &mut events,
+            &mut sink,
         ) {
             return Some(faulted(err));
         }
-        let mana_event = boundary_event(
-            journal.state(),
-            source.clone(),
-            cause,
-            parent,
+        if let Err(err) = sink.stage(
+            &mut journal,
+            &source,
+            &mut cause,
+            &mut parent,
             MagicEventKind::ManaChanged {
                 game,
                 player: meta.player,
                 before: before_mana,
                 after: after_mana,
             },
-        );
-        if let Err(error) = journal.stage_settled(&mana_event, &mut combined_change) {
-            return Some(faulted(event_apply(error)));
+            &mut combined_change,
+        ) {
+            return Some(faulted(err));
         }
-        let priority_event = boundary_event(
-            journal.state(),
-            source,
-            CauseRef::Event(mana_event.sequence),
-            Some(mana_event.sequence),
+        if let Err(err) = sink.stage(
+            &mut journal,
+            &source,
+            &mut cause,
+            &mut parent,
             priority_kind,
-        );
-        if let Err(error) = journal.stage_settled(&priority_event, &mut combined_change) {
-            return Some(faulted(event_apply(error)));
+            &mut combined_change,
+        ) {
+            return Some(faulted(err));
         }
         // A tap-only PermanentChanged + ManaChanged + PriorityChanged on a
         // stable battlefield with no expiring rules inputs cannot change any
@@ -554,9 +794,7 @@ impl MagicEngine {
         if let Err(error) = journal.commit_settled(before_memo, combined_change) {
             return Some(faulted(event_apply(error)));
         }
-        events.push(mana_event);
-        events.push(priority_event);
-        Some(self.accept_events(meta, revision, events))
+        Some(sink.accept(self, meta, revision))
     }
 
     /// Whether any object in the active game holds a designation that can
@@ -817,77 +1055,60 @@ impl MagicEngine {
         );
         let before_memo = journal.begin_settled();
         let mut combined_change = crate::state::MemoChange::Cursor;
-        let mut events = search_history::take_event_buffer(self.execution_mode);
-        let zone_event = boundary_event(
-            journal.state(),
-            source.clone(),
-            CauseRef::Command(meta.command_id),
-            None,
+        let mut sink = SettledEventSink::new(self.execution_mode);
+        let mut cause = CauseRef::Command(meta.command_id);
+        let mut parent = None;
+        let empty_excess = crate::game::turn_history::Excess::new();
+        if let Err(err) = sink.stage_and_observe(
+            &mut journal,
+            &source,
+            &mut cause,
+            &mut parent,
             MagicEventKind::ZoneChanged(batch),
-        );
-        if let Err(error) = journal.stage_settled(&zone_event, &mut combined_change) {
-            return Some(faulted(event_apply(error)));
-        }
-        let mut cause = CauseRef::Event(zone_event.sequence);
-        let mut parent = Some(zone_event.sequence);
-        let zone_history = match crate::game::turn_history::record(
-            journal.state(),
-            &self.pack,
-            &self.characteristic_rules,
-            (&zone_event.kind, &crate::game::turn_history::Excess::new()),
-            false,
+            &mut combined_change,
+            |journal, _seq, staged_kind, cause, parent, combined_change, sink| {
+                sink.apply_turn_history(
+                    journal,
+                    &self.pack,
+                    &self.characteristic_rules,
+                    (staged_kind, &empty_excess),
+                    cause,
+                    parent,
+                    combined_change,
+                )
+            },
         ) {
-            Ok(list) => list,
-            Err(error) => return Some(faulted(error)),
-        };
-        events.push(zone_event);
-        let history_source = RulesSource::Rule(crate::game::turn_history::RULES_HISTORY);
-        for history_kind in zone_history {
-            let history_event = boundary_event(
-                journal.state(),
-                history_source.clone(),
-                cause,
-                parent,
-                history_kind,
-            );
-            if let Err(error) = journal.stage_settled(&history_event, &mut combined_change) {
-                return Some(faulted(event_apply(error)));
-            }
-            cause = CauseRef::Event(history_event.sequence);
-            parent = Some(history_event.sequence);
-            events.push(history_event);
+            return Some(faulted(err));
         }
-        let usage_event = boundary_event(
-            journal.state(),
-            source.clone(),
-            cause,
-            parent,
+        if let Err(err) = sink.stage(
+            &mut journal,
+            &source,
+            &mut cause,
+            &mut parent,
             MagicEventKind::TurnUsageChanged {
                 game,
                 player: meta.player,
                 before: before_usage,
                 after: after_usage,
             },
-        );
-        if let Err(error) = journal.stage_settled(&usage_event, &mut combined_change) {
-            return Some(faulted(event_apply(error)));
+            &mut combined_change,
+        ) {
+            return Some(faulted(err));
         }
-        let priority_event = boundary_event(
-            journal.state(),
-            source,
-            CauseRef::Event(usage_event.sequence),
-            Some(usage_event.sequence),
+        if let Err(err) = sink.stage(
+            &mut journal,
+            &source,
+            &mut cause,
+            &mut parent,
             priority_kind,
-        );
-        if let Err(error) = journal.stage_settled(&priority_event, &mut combined_change) {
-            return Some(faulted(event_apply(error)));
+            &mut combined_change,
+        ) {
+            return Some(faulted(err));
         }
         if let Err(error) = journal.commit_settled(before_memo, combined_change) {
             return Some(faulted(event_apply(error)));
         }
-        events.push(usage_event);
-        events.push(priority_event);
-        Some(self.accept_events(meta, revision, events))
+        Some(sink.accept(self, meta, revision))
     }
 
     /// Whether a same-turn phase/step transition with only `TurnChanged`,
@@ -1105,7 +1326,6 @@ impl MagicEngine {
         let game = self.state.active_game_id();
         let (excess, dead_creatures) = self.plan_settled_combat_damage_sba(mutations)?;
         let mut reference_engine = crate::state::verifying_memos().then(|| self.clone());
-        let history_source = RulesSource::Rule(crate::game::turn_history::RULES_HISTORY);
         let sba_source = RulesSource::Rule(crate::game::state_based::STATE_BASED_RULE);
         let empty_excess = crate::game::turn_history::Excess::new();
         self.invalidate_changed_commit_hash();
@@ -1118,7 +1338,7 @@ impl MagicEngine {
         );
         let before_memo = journal.begin_settled();
         let mut combined_change = crate::state::MemoChange::Cursor;
-        let mut events = search_history::take_event_buffer(self.execution_mode);
+        let mut sink = SettledEventSink::new(self.execution_mode);
         let mut cause = CauseRef::Command(meta.command_id);
         let mut parent = None;
         for kind in mutations {
@@ -1139,59 +1359,41 @@ impl MagicEngine {
                 Ok(v) => v,
                 Err(err) => return Some(faulted(err)),
             };
-            let event =
-                boundary_event(journal.state(), source.clone(), cause, parent, kind.clone());
-            if let Err(error) = journal.stage_settled(&event, &mut combined_change) {
-                return Some(faulted(event_apply(error)));
-            }
-            cause = CauseRef::Event(event.sequence);
-            parent = Some(event.sequence);
-            let damage_obs = if is_damage {
-                match stage_settled_damage_observations(
-                    &mut journal,
-                    &source,
-                    damage_snapshot,
-                    &mut cause,
-                    &mut parent,
-                    &mut combined_change,
-                ) {
-                    Ok(v) => v,
-                    Err(err) => return Some(faulted(err)),
-                }
-            } else {
-                Vec::new()
-            };
-            let history = if skip_history {
-                Vec::new()
-            } else {
-                let ex = if is_damage { &excess } else { &empty_excess };
-                match crate::game::turn_history::record(
-                    journal.state(),
-                    &self.pack,
-                    &self.characteristic_rules,
-                    (&event.kind, ex),
-                    false,
-                ) {
-                    Ok(list) => list,
-                    Err(error) => return Some(faulted(error)),
-                }
-            };
-            events.push(event);
-            events.extend(damage_obs);
-            for history_kind in history {
-                let h = boundary_event(
-                    journal.state(),
-                    history_source.clone(),
-                    cause,
-                    parent,
-                    history_kind,
-                );
-                if let Err(error) = journal.stage_settled(&h, &mut combined_change) {
-                    return Some(faulted(event_apply(error)));
-                }
-                cause = CauseRef::Event(h.sequence);
-                parent = Some(h.sequence);
-                events.push(h);
+            if let Err(err) = sink.stage_and_observe(
+                &mut journal,
+                &source,
+                &mut cause,
+                &mut parent,
+                kind.clone(),
+                &mut combined_change,
+                |journal, _seq, staged_kind, cause, parent, combined_change, sink| {
+                    if is_damage {
+                        stage_settled_damage_observations(
+                            journal,
+                            &source,
+                            damage_snapshot,
+                            cause,
+                            parent,
+                            combined_change,
+                            sink,
+                        )?;
+                    }
+                    if !skip_history {
+                        let ex = if is_damage { &excess } else { &empty_excess };
+                        sink.apply_turn_history(
+                            journal,
+                            &self.pack,
+                            &self.characteristic_rules,
+                            (staged_kind, ex),
+                            cause,
+                            parent,
+                            combined_change,
+                        )?;
+                    }
+                    Ok(())
+                },
+            ) {
+                return Some(faulted(err));
             }
         }
         if !dead_creatures.is_empty()
@@ -1202,12 +1404,11 @@ impl MagicEngine {
                 game,
                 &dead_creatures,
                 &sba_source,
-                &history_source,
                 &empty_excess,
                 &mut cause,
                 &mut parent,
                 &mut combined_change,
-                &mut events,
+                &mut sink,
             )
         {
             return Some(faulted(err));
@@ -1215,20 +1416,20 @@ impl MagicEngine {
         if let Err(err) = stage_settled_priority_window(
             &mut journal,
             game,
-            sba_source,
+            &sba_source,
             cause,
             parent,
             priority_holder,
             next_revision,
             &mut combined_change,
-            &mut events,
+            &mut sink,
         ) {
             return Some(faulted(err));
         }
         if let Err(error) = journal.commit_settled(before_memo, combined_change) {
             return Some(faulted(event_apply(error)));
         }
-        let outcome = self.accept_events(meta, revision, events);
+        let outcome = sink.accept(self, meta, revision);
         if let Some(ref mut expected) = reference_engine {
             let _ = expected.commit_with_state_based_slow(
                 meta,
@@ -1254,7 +1455,6 @@ impl MagicEngine {
         source: &RulesSource,
         mutations: Vec<MagicEventKind>,
     ) -> MagicOutcome {
-        let history_source = RulesSource::Rule(crate::game::turn_history::RULES_HISTORY);
         self.invalidate_changed_commit_hash();
         let revision = self.state.revision;
         let mut journal = transaction(
@@ -1264,7 +1464,7 @@ impl MagicEngine {
         );
         let before_memo = journal.begin_settled();
         let mut combined_change = crate::state::MemoChange::Cursor;
-        let mut events = search_history::take_event_buffer(self.execution_mode);
+        let mut sink = SettledEventSink::new(self.execution_mode);
         let mut cause = CauseRef::Command(meta.command_id);
         let mut parent = None;
         let empty_excess = crate::game::turn_history::Excess::new();
@@ -1274,47 +1474,35 @@ impl MagicEngine {
                 MagicEventKind::PriorityChanged { .. }
                     | MagicEventKind::ObjectDesignationsChanged { .. }
             );
-            let event = boundary_event(journal.state(), source.clone(), cause, parent, kind);
-            if let Err(error) = journal.stage_settled(&event, &mut combined_change) {
-                return faulted(event_apply(error));
-            }
-            cause = CauseRef::Event(event.sequence);
-            parent = Some(event.sequence);
-            let history = if skip_history {
-                Vec::new()
-            } else {
-                match crate::game::turn_history::record(
-                    journal.state(),
-                    &self.pack,
-                    &self.characteristic_rules,
-                    (&event.kind, &empty_excess),
-                    false,
-                ) {
-                    Ok(list) => list,
-                    Err(error) => return faulted(error),
-                }
-            };
-            events.push(event);
-            for history_kind in history {
-                let h = boundary_event(
-                    journal.state(),
-                    history_source.clone(),
-                    cause,
-                    parent,
-                    history_kind,
-                );
-                if let Err(error) = journal.stage_settled(&h, &mut combined_change) {
-                    return faulted(event_apply(error));
-                }
-                cause = CauseRef::Event(h.sequence);
-                parent = Some(h.sequence);
-                events.push(h);
+            if let Err(err) = sink.stage_and_observe(
+                &mut journal,
+                source,
+                &mut cause,
+                &mut parent,
+                kind,
+                &mut combined_change,
+                |journal, _seq, staged_kind, cause, parent, combined_change, sink| {
+                    if !skip_history {
+                        sink.apply_turn_history(
+                            journal,
+                            &self.pack,
+                            &self.characteristic_rules,
+                            (staged_kind, &empty_excess),
+                            cause,
+                            parent,
+                            combined_change,
+                        )?;
+                    }
+                    Ok(())
+                },
+            ) {
+                return faulted(err);
             }
         }
         if let Err(error) = journal.commit_settled(before_memo, combined_change) {
             return faulted(event_apply(error));
         }
-        self.accept_events(meta, revision, events)
+        sink.accept(self, meta, revision)
     }
 
     /// Commits a pre-validated sequence of isolated phase-transition events
@@ -1327,7 +1515,6 @@ impl MagicEngine {
     ) -> MagicOutcome {
         let tracks_player_acts = self.pack.tracks_player_acts();
         let watches_happenings = self.pack.watches_object_happenings();
-        let history_source = RulesSource::Rule(crate::game::turn_history::RULES_HISTORY);
         self.invalidate_changed_commit_hash();
         let revision = self.state.revision;
         let mut journal = transaction(
@@ -1337,7 +1524,7 @@ impl MagicEngine {
         );
         let before_memo = journal.begin_settled();
         let mut combined_change = crate::state::MemoChange::Cursor;
-        let mut events = search_history::take_event_buffer(self.execution_mode);
+        let mut sink = SettledEventSink::new(self.execution_mode);
         let mut cause = CauseRef::Command(meta.command_id);
         let mut parent = None;
         for kind in mutations {
@@ -1347,35 +1534,33 @@ impl MagicEngine {
                 tracks_player_acts,
                 watches_happenings,
             );
-            let event = boundary_event(journal.state(), source.clone(), cause, parent, kind);
-            if let Err(error) = journal.stage_settled(&event, &mut combined_change) {
-                return faulted(event_apply(error));
+            if let Err(err) = sink.stage(
+                &mut journal,
+                source,
+                &mut cause,
+                &mut parent,
+                kind,
+                &mut combined_change,
+            ) {
+                return faulted(err);
             }
-            cause = CauseRef::Event(event.sequence);
-            parent = Some(event.sequence);
-            events.push(event);
             if let Some((game, obs)) = obs
-                && let Some(history_kind) = plan_single_history_event(journal.state(), game, &obs)
+                && let Err(err) = sink.stage_history_obs(
+                    &mut journal,
+                    game,
+                    std::slice::from_ref(&obs),
+                    &mut cause,
+                    &mut parent,
+                    &mut combined_change,
+                )
             {
-                let h = boundary_event(
-                    journal.state(),
-                    history_source.clone(),
-                    cause,
-                    parent,
-                    history_kind,
-                );
-                if let Err(error) = journal.stage_settled(&h, &mut combined_change) {
-                    return faulted(event_apply(error));
-                }
-                cause = CauseRef::Event(h.sequence);
-                parent = Some(h.sequence);
-                events.push(h);
+                return faulted(err);
             }
         }
         if let Err(error) = journal.commit_settled(before_memo, combined_change) {
             return faulted(event_apply(error));
         }
-        self.accept_events(meta, revision, events)
+        sink.accept(self, meta, revision)
     }
 
     /// Direct fast path for a settled draw step (Upkeep -> Draw + 1 card drawn).
@@ -1385,8 +1570,8 @@ impl MagicEngine {
     ) -> Option<MagicOutcome> {
         use crate::state::{
             CardSubstrate, ComponentArrangement, GameInt, HistoryObservation,
-            HistoryObservationKind, ObjectReference, PhaseKind, PlayerTally, PriorityState,
-            StepKind, TurnUsageKind, ZoneKind, battlefield_trigger_bits,
+            HistoryObservationKind, ObjectReference, PhaseKind, PlayerTally, StepKind,
+            TurnUsageKind, ZoneKind, battlefield_trigger_bits,
         };
         use vizier_core::{CheckedI64, StateRevision};
 
@@ -1439,7 +1624,6 @@ impl MagicEngine {
         let tracks_player_acts = self.pack.tracks_player_acts();
 
         let source = RulesSource::Rule(RuleTag(12));
-        let history_source = RulesSource::Rule(crate::game::turn_history::RULES_HISTORY);
         let sba_source = RulesSource::Rule(crate::game::state_based::STATE_BASED_RULE);
 
         self.invalidate_changed_commit_hash();
@@ -1452,17 +1636,20 @@ impl MagicEngine {
         );
         let before_memo = journal.begin_settled();
         let mut combined_change = crate::state::MemoChange::Cursor;
-        let mut events = search_history::take_event_buffer(self.execution_mode);
+        let mut sink = SettledEventSink::new(self.execution_mode);
         let mut cause = CauseRef::Command(meta.command_id);
         let mut parent = None;
         for kind in prefix {
-            let event = boundary_event(journal.state(), source.clone(), cause, parent, kind);
-            if let Err(error) = journal.stage_settled(&event, &mut combined_change) {
-                return Some(faulted(event_apply(error)));
+            if let Err(err) = sink.stage(
+                &mut journal,
+                &source,
+                &mut cause,
+                &mut parent,
+                kind,
+                &mut combined_change,
+            ) {
+                return Some(faulted(err));
             }
-            cause = CauseRef::Event(event.sequence);
-            parent = Some(event.sequence);
-            events.push(event);
         }
         let draw_kind = match crate::game::draw::next_card_event(
             journal.state(),
@@ -1482,32 +1669,31 @@ impl MagicEngine {
                 .map(|s| s.object.id)?,
             _ => return None,
         };
-        let usage_event = boundary_event(
-            journal.state(),
-            source.clone(),
-            cause,
-            parent,
+        if let Err(err) = sink.stage(
+            &mut journal,
+            &source,
+            &mut cause,
+            &mut parent,
             MagicEventKind::TurnUsageChanged {
                 game,
                 player: active,
                 before: before_usage,
                 after: after_usage,
             },
-        );
-        if let Err(error) = journal.stage_settled(&usage_event, &mut combined_change) {
-            return Some(faulted(event_apply(error)));
+            &mut combined_change,
+        ) {
+            return Some(faulted(err));
         }
-        cause = CauseRef::Event(usage_event.sequence);
-        parent = Some(usage_event.sequence);
-        events.push(usage_event);
-
-        let draw_event = boundary_event(journal.state(), source, cause, parent, draw_kind);
-        if let Err(error) = journal.stage_settled(&draw_event, &mut combined_change) {
-            return Some(faulted(event_apply(error)));
+        if let Err(err) = sink.stage(
+            &mut journal,
+            &source,
+            &mut cause,
+            &mut parent,
+            draw_kind,
+            &mut combined_change,
+        ) {
+            return Some(faulted(err));
         }
-        cause = CauseRef::Event(draw_event.sequence);
-        parent = Some(draw_event.sequence);
-        events.push(draw_event);
 
         let mut draw_obs = smallvec::SmallVec::<[HistoryObservation; 2]>::new();
         if tracks_player_acts {
@@ -1529,52 +1715,34 @@ impl MagicEngine {
                 cards: vec![Some(ObjectReference::Live(drawn_id))],
             },
         });
-        if let Some(history_kind) = plan_history_events(journal.state(), game, &draw_obs) {
-            let history_event =
-                boundary_event(journal.state(), history_source, cause, parent, history_kind);
-            if let Err(error) = journal.stage_settled(&history_event, &mut combined_change) {
-                return Some(faulted(event_apply(error)));
-            }
-            cause = CauseRef::Event(history_event.sequence);
-            parent = Some(history_event.sequence);
-            events.push(history_event);
+        if let Err(err) = sink.stage_history_obs(
+            &mut journal,
+            game,
+            &draw_obs,
+            &mut cause,
+            &mut parent,
+            &mut combined_change,
+        ) {
+            return Some(faulted(err));
         }
 
-        let before_priority = journal
-            .state()
-            .active_flow_context()
-            .expect("active flow")
-            .flow()
-            .priority
-            .clone();
-        let after_priority = PriorityState::Window {
-            holder: active,
-            started_with: active,
-            passed: Vec::new(),
-            revision: next_revision,
-        };
-        if before_priority != after_priority {
-            let priority_event = boundary_event(
-                journal.state(),
-                sba_source,
-                cause,
-                parent,
-                MagicEventKind::PriorityChanged {
-                    game,
-                    flow,
-                    before: before_priority,
-                    after: after_priority,
-                },
-            );
-            if let Err(error) = journal.stage_settled(&priority_event, &mut combined_change) {
-                return Some(faulted(event_apply(error)));
-            }
-            events.push(priority_event);
+        if let Err(err) = stage_settled_priority_window(
+            &mut journal,
+            game,
+            &sba_source,
+            cause,
+            parent,
+            active,
+            next_revision,
+            &mut combined_change,
+            &mut sink,
+        ) {
+            return Some(faulted(err));
         }
         if let Err(error) = journal.commit_settled(before_memo, combined_change) {
             return Some(faulted(event_apply(error)));
         }
-        Some(self.accept_events(meta, revision, events))
+        Some(sink.accept(self, meta, revision))
     }
 
     /// Direct fast path for a settled end-of-turn transition
@@ -1585,8 +1753,8 @@ impl MagicEngine {
         meta: MagicCommandMeta,
     ) -> Option<MagicOutcome> {
         use crate::state::{
-            HistoryObservation, HistoryObservationKind, PhaseKind, PriorityState, StepKind, TurnId,
-            TurnPlayer, ZoneKind, battlefield_trigger_bits,
+            HistoryObservation, HistoryObservationKind, PhaseKind, StepKind, TurnId, TurnPlayer,
+            ZoneKind, battlefield_trigger_bits,
         };
         use vizier_core::StateRevision;
 
@@ -1666,7 +1834,6 @@ impl MagicEngine {
         let ending_turn = cleanup_turn.turn;
         let ending_player = cleanup_turn.player.id();
         let source = RulesSource::Rule(crate::game::turn::TURN_ADVANCE);
-        let history_source = RulesSource::Rule(crate::game::turn_history::RULES_HISTORY);
         let sba_source = RulesSource::Rule(crate::game::state_based::STATE_BASED_RULE);
 
         self.invalidate_changed_commit_hash();
@@ -1679,47 +1846,43 @@ impl MagicEngine {
         );
         let before_memo = journal.begin_settled();
         let mut combined_change = crate::state::MemoChange::Cursor;
-        let mut events = search_history::take_event_buffer(self.execution_mode);
+        let mut sink = SettledEventSink::new(self.execution_mode);
+        let mut cause = CauseRef::Command(meta.command_id);
+        let mut parent = None;
 
         // 1. End -> Cleanup
-        let e1 = boundary_event(
-            journal.state(),
-            source.clone(),
-            CauseRef::Command(meta.command_id),
-            None,
+        if let Err(err) = sink.stage(
+            &mut journal,
+            &source,
+            &mut cause,
+            &mut parent,
             MagicEventKind::TurnChanged {
                 game,
                 flow,
                 before: before_turn,
                 after: cleanup_turn.clone(),
             },
-        );
-        if let Err(error) = journal.stage_settled(&e1, &mut combined_change) {
-            return Some(faulted(event_apply(error)));
+            &mut combined_change,
+        ) {
+            return Some(faulted(err));
         }
-        let mut cause = CauseRef::Event(e1.sequence);
-        let mut parent = Some(e1.sequence);
-        events.push(e1);
 
         // 2. Cleanup -> Untap (starts next turn)
-        let e2 = boundary_event(
-            journal.state(),
-            source.clone(),
-            cause,
-            parent,
+        if let Err(err) = sink.stage(
+            &mut journal,
+            &source,
+            &mut cause,
+            &mut parent,
             MagicEventKind::TurnChanged {
                 game,
                 flow,
                 before: cleanup_turn,
                 after: untap_turn.clone(),
             },
-        );
-        if let Err(error) = journal.stage_settled(&e2, &mut combined_change) {
-            return Some(faulted(event_apply(error)));
+            &mut combined_change,
+        ) {
+            return Some(faulted(err));
         }
-        cause = CauseRef::Event(e2.sequence);
-        parent = Some(e2.sequence);
-        events.push(e2);
 
         // 3. TurnBegan (+ optional TurnsBegunInGame) history observation
         let mut turn_obs = smallvec::SmallVec::<[HistoryObservation; 2]>::new();
@@ -1734,95 +1897,81 @@ impl MagicEngine {
         if let Some(fact) = crate::game::player_facts::turn_began(&self.pack, flow, turn_id, next) {
             turn_obs.push(fact);
         }
-        if let Some(history_kind) = plan_history_events(journal.state(), game, &turn_obs) {
-            let h = boundary_event(journal.state(), history_source, cause, parent, history_kind);
-            if let Err(error) = journal.stage_settled(&h, &mut combined_change) {
-                return Some(faulted(event_apply(error)));
-            }
-            cause = CauseRef::Event(h.sequence);
-            parent = Some(h.sequence);
-            events.push(h);
+        if let Err(err) = sink.stage_history_obs(
+            &mut journal,
+            game,
+            &turn_obs,
+            &mut cause,
+            &mut parent,
+            &mut combined_change,
+        ) {
+            return Some(faulted(err));
         }
 
         // 4. Untap permanents
         for untap in untaps {
-            let e = boundary_event(journal.state(), source.clone(), cause, parent, untap);
-            if let Err(error) = journal.stage_settled(&e, &mut combined_change) {
-                return Some(faulted(event_apply(error)));
+            if let Err(err) = sink.stage(
+                &mut journal,
+                &source,
+                &mut cause,
+                &mut parent,
+                untap,
+                &mut combined_change,
+            ) {
+                return Some(faulted(err));
             }
-            cause = CauseRef::Event(e.sequence);
-            parent = Some(e.sequence);
-            events.push(e);
         }
 
         // 5. Reset per-player turn usage
         for reset in usage_resets {
-            let e = boundary_event(journal.state(), source.clone(), cause, parent, reset);
-            if let Err(error) = journal.stage_settled(&e, &mut combined_change) {
-                return Some(faulted(event_apply(error)));
+            if let Err(err) = sink.stage(
+                &mut journal,
+                &source,
+                &mut cause,
+                &mut parent,
+                reset,
+                &mut combined_change,
+            ) {
+                return Some(faulted(err));
             }
-            cause = CauseRef::Event(e.sequence);
-            parent = Some(e.sequence);
-            events.push(e);
         }
 
         // 6. Untap -> Upkeep
-        let e_upkeep = boundary_event(
-            journal.state(),
-            source,
-            cause,
-            parent,
+        if let Err(err) = sink.stage(
+            &mut journal,
+            &source,
+            &mut cause,
+            &mut parent,
             MagicEventKind::TurnChanged {
                 game,
                 flow,
                 before: untap_turn,
                 after: upkeep_turn,
             },
-        );
-        if let Err(error) = journal.stage_settled(&e_upkeep, &mut combined_change) {
-            return Some(faulted(event_apply(error)));
+            &mut combined_change,
+        ) {
+            return Some(faulted(err));
         }
-        cause = CauseRef::Event(e_upkeep.sequence);
-        parent = Some(e_upkeep.sequence);
-        events.push(e_upkeep);
 
         // 7. Upkeep priority window
-        let before_priority = journal
-            .state()
-            .active_flow_context()
-            .expect("active flow")
-            .flow()
-            .priority
-            .clone();
-        let after_priority = PriorityState::Window {
-            holder: next,
-            started_with: next,
-            passed: Vec::new(),
-            revision: next_revision,
-        };
-        if before_priority != after_priority {
-            let e_prio = boundary_event(
-                journal.state(),
-                sba_source,
-                cause,
-                parent,
-                MagicEventKind::PriorityChanged {
-                    game,
-                    flow,
-                    before: before_priority,
-                    after: after_priority,
-                },
-            );
-            if let Err(error) = journal.stage_settled(&e_prio, &mut combined_change) {
-                return Some(faulted(event_apply(error)));
-            }
-            events.push(e_prio);
+        if let Err(err) = stage_settled_priority_window(
+            &mut journal,
+            game,
+            &sba_source,
+            cause,
+            parent,
+            next,
+            next_revision,
+            &mut combined_change,
+            &mut sink,
+        ) {
+            return Some(faulted(err));
         }
 
         if let Err(error) = journal.commit_settled(before_memo, combined_change) {
             return Some(faulted(event_apply(error)));
         }
-        Some(self.accept_events(meta, revision, events))
+        Some(sink.accept(self, meta, revision))
     }
 
     /// Collect untaps only when cleanup and stun replacement need no work.
@@ -1872,12 +2021,11 @@ fn stage_settled_combat_damage_dead(
     game: crate::state::GameInstanceId,
     dead_creatures: &[vizier_core::ObjectId],
     sba_source: &RulesSource,
-    history_source: &RulesSource,
     empty_excess: &crate::game::turn_history::Excess,
     cause: &mut CauseRef,
     parent: &mut Option<vizier_core::EventSeq>,
     combined_change: &mut crate::state::MemoChange,
-    events: &mut Vec<crate::state::CommittedEvent>,
+    sink: &mut SettledEventSink,
 ) -> Result<(), crate::EngineFault> {
     use crate::state::{
         ObjectRole, RegionPlacement, ZoneChangeContext, ZoneChangeRequest, ZoneKind,
@@ -1905,41 +2053,25 @@ fn stage_settled_combat_damage_dead(
         &requests,
     )
     .map_err(|_| crate::EngineFault::ZoneChange)?;
-    let sba_event = boundary_event(
-        journal.state(),
-        sba_source.clone(),
-        *cause,
-        *parent,
+    sink.stage_and_observe(
+        journal,
+        sba_source,
+        cause,
+        parent,
         MagicEventKind::ZoneChanged(batch),
-    );
-    journal
-        .stage_settled(&sba_event, combined_change)
-        .map_err(event_apply)?;
-    *cause = CauseRef::Event(sba_event.sequence);
-    *parent = Some(sba_event.sequence);
-    let history = crate::game::turn_history::record(
-        journal.state(),
-        pack,
-        characteristic_rules,
-        (&sba_event.kind, empty_excess),
-        false,
+        combined_change,
+        |journal, _seq, staged_kind, cause, parent, combined_change, sink| {
+            sink.apply_turn_history(
+                journal,
+                pack,
+                characteristic_rules,
+                (staged_kind, empty_excess),
+                cause,
+                parent,
+                combined_change,
+            )
+        },
     )?;
-    events.push(sba_event);
-    for history_kind in history {
-        let h = boundary_event(
-            journal.state(),
-            history_source.clone(),
-            *cause,
-            *parent,
-            history_kind,
-        );
-        journal
-            .stage_settled(&h, combined_change)
-            .map_err(event_apply)?;
-        *cause = CauseRef::Event(h.sequence);
-        *parent = Some(h.sequence);
-        events.push(h);
-    }
     if journal
         .state()
         .active_flow_context()
@@ -1953,31 +2085,25 @@ fn stage_settled_combat_damage_dead(
             &[game],
         )?;
         for cm_kind in cm_mutations {
-            let cm_event =
-                boundary_event(journal.state(), cm_source.clone(), *cause, *parent, cm_kind);
-            journal
-                .stage_settled(&cm_event, combined_change)
-                .map_err(event_apply)?;
-            *cause = CauseRef::Event(cm_event.sequence);
-            *parent = Some(cm_event.sequence);
-            let cm_hist = crate::game::turn_history::record(
-                journal.state(),
-                pack,
-                characteristic_rules,
-                (&cm_event.kind, empty_excess),
-                false,
+            sink.stage_and_observe(
+                journal,
+                &cm_source,
+                cause,
+                parent,
+                cm_kind,
+                combined_change,
+                |journal, _seq, staged_kind, cause, parent, combined_change, sink| {
+                    sink.apply_turn_history(
+                        journal,
+                        pack,
+                        characteristic_rules,
+                        (staged_kind, empty_excess),
+                        cause,
+                        parent,
+                        combined_change,
+                    )
+                },
             )?;
-            events.push(cm_event);
-            for hk in cm_hist {
-                let h =
-                    boundary_event(journal.state(), history_source.clone(), *cause, *parent, hk);
-                journal
-                    .stage_settled(&h, combined_change)
-                    .map_err(event_apply)?;
-                *cause = CauseRef::Event(h.sequence);
-                *parent = Some(h.sequence);
-                events.push(h);
-            }
         }
     }
     Ok(())
@@ -2042,14 +2168,6 @@ fn isolated_phase_history_observation(
         ));
     }
     None
-}
-
-fn plan_single_history_event(
-    state: &MagicState,
-    game: crate::state::GameInstanceId,
-    obs: &crate::state::HistoryObservation,
-) -> Option<MagicEventKind> {
-    plan_history_events(state, game, std::slice::from_ref(obs))
 }
 
 fn plan_history_events(
@@ -2361,6 +2479,188 @@ mod tests {
                     &mut engine,
                     &mut checked,
                     &mut next_id,
+                    active,
+                    MagicCommand::DeclareAttackers {
+                        attackers: Vec::new(),
+                        defender: PlayerId(if active.0 == 1 { 2 } else { 1 }),
+                        bands: Vec::new(),
+                        attacker_defenders: Vec::new(),
+                    },
+                );
+            }
+        }
+        assert!(engine.active_flow().turn.turn.0 >= 2);
+        assert_eq!(
+            engine.active_flow().turn.phase,
+            crate::state::PhaseKind::PrecombatMain
+        );
+    }
+
+    #[test]
+    fn settled_paths_with_suppressed_search_events_match_checked() {
+        let pack = CardPack::from_json_lines(include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../fixtures/cards/vertical-slice.jsonl"
+        )))
+        .expect("pack");
+        let mountain = pack.id_for_name("Mountain").expect("Mountain");
+        let forest = pack.id_for_name("Forest").expect("Forest");
+        let mut engine = MagicEngine::new_puzzle(
+            vizier_core::MatchId(*b"settled-srch-001"),
+            [11; 32],
+            pack,
+            &crate::PuzzleSetup {
+                life: [20, 20],
+                cards: vec![
+                    crate::PuzzleCard {
+                        definition: mountain,
+                        owner: PlayerId(1),
+                        zone: crate::state::ZoneKind::Hand,
+                        tapped: false,
+                        plus_one_counters: 0,
+                        attached_to: None,
+                    },
+                    crate::PuzzleCard {
+                        definition: mountain,
+                        owner: PlayerId(1),
+                        zone: crate::state::ZoneKind::Library,
+                        tapped: false,
+                        plus_one_counters: 0,
+                        attached_to: None,
+                    },
+                    crate::PuzzleCard {
+                        definition: forest,
+                        owner: PlayerId(2),
+                        zone: crate::state::ZoneKind::Battlefield,
+                        tapped: true,
+                        plus_one_counters: 0,
+                        attached_to: None,
+                    },
+                    crate::PuzzleCard {
+                        definition: forest,
+                        owner: PlayerId(2),
+                        zone: crate::state::ZoneKind::Library,
+                        tapped: false,
+                        plus_one_counters: 0,
+                        attached_to: None,
+                    },
+                ],
+            },
+        )
+        .expect("engine");
+        engine.set_execution_mode(ExecutionMode::Search);
+        let mut search_unsuppressed = engine.clone();
+        let mut checked = engine.clone();
+        checked.set_execution_mode(ExecutionMode::Checked);
+
+        let mut next_id = 1_u64;
+        let mut step = |engine: &mut MagicEngine,
+                        search_unsuppressed: &mut MagicEngine,
+                        checked: &mut MagicEngine,
+                        player: PlayerId,
+                        cmd: MagicCommand| {
+            let meta = MagicCommandMeta {
+                match_id: engine.match_id(),
+                command_id: ClientCommandId(next_id),
+                player,
+                actor: ActorId(100 + u64::from(player.0)),
+                base_revision: engine.state.revision,
+                origin: crate::CommandOrigin::Player,
+            };
+            next_id += 1;
+            let fast = engine.submit_search_command(meta, cmd.clone());
+            let unsup = search_unsuppressed.submit(meta, cmd.clone());
+            let slow = checked.submit(meta, cmd);
+            assert!(
+                matches!(
+                    (&fast, &unsup, &slow),
+                    (
+                        MagicOutcome::Committed(_),
+                        MagicOutcome::Committed(_),
+                        MagicOutcome::Committed(_)
+                    )
+                ),
+                "expected all committed at cmd {}: fast={fast:?}, unsup={unsup:?}, slow={slow:?}",
+                next_id - 1
+            );
+            assert!(
+                engine.batches().is_empty(),
+                "expected settled search command {} to suppress batch retention",
+                next_id - 1
+            );
+            assert_eq!(
+                engine.state,
+                search_unsuppressed.state,
+                "suppressed search state disagreed with unsuppressed search at cmd {}",
+                next_id - 1
+            );
+            assert_eq!(
+                engine.state.canonical_hash(),
+                search_unsuppressed.state.canonical_hash(),
+                "suppressed search canonical hash disagreed with unsuppressed search at cmd {}",
+                next_id - 1
+            );
+            let mut checked_without_chain = checked.state.clone();
+            checked_without_chain.event_chain_hash = engine.state.event_chain_hash;
+            assert_eq!(
+                engine.state,
+                checked_without_chain,
+                "suppressed search state disagreed with checked at cmd {}",
+                next_id - 1
+            );
+            assert_eq!(
+                engine.last_priority_grant_cause,
+                checked.last_priority_grant_cause,
+                "priority grant cause mismatch at cmd {}",
+                next_id - 1
+            );
+            engine.discard_search_history();
+            search_unsuppressed.discard_search_history();
+        };
+
+        let land_in_hand = *engine
+            .objects_in(engine.location(crate::state::ZoneKind::Hand, Some(PlayerId(1))))
+            .first()
+            .expect("land in hand");
+        step(
+            &mut engine,
+            &mut search_unsuppressed,
+            &mut checked,
+            PlayerId(1),
+            MagicCommand::PlayLand {
+                object: land_in_hand,
+            },
+        );
+        let tap = *engine
+            .available_priority_mana_abilities(PlayerId(1))
+            .first()
+            .expect("Mountain mana ability");
+        step(
+            &mut engine,
+            &mut search_unsuppressed,
+            &mut checked,
+            PlayerId(1),
+            MagicCommand::ActivateManaAbility { activation: tap },
+        );
+        for _ in 0..24 {
+            let turn = engine.active_flow().turn.clone();
+            if turn.turn.0 >= 2 && turn.phase == crate::state::PhaseKind::PrecombatMain {
+                break;
+            }
+            if let Some(holder) = engine.priority_holder() {
+                step(
+                    &mut engine,
+                    &mut search_unsuppressed,
+                    &mut checked,
+                    holder,
+                    MagicCommand::PassPriority,
+                );
+            } else if turn.step == Some(crate::state::StepKind::DeclareAttackers) {
+                let active = engine.active_player().expect("active");
+                step(
+                    &mut engine,
+                    &mut search_unsuppressed,
+                    &mut checked,
                     active,
                     MagicCommand::DeclareAttackers {
                         attackers: Vec::new(),

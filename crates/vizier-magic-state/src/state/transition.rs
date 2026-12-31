@@ -9,7 +9,7 @@ use super::{
     DefenderRef, GameInstanceId, LastKnownId, LastKnownState, MagicState, ObjectLocation,
     ObjectReference, ObjectRole, ObjectState, OwnerBindingId, RecordId, RecordOwner, RegionOrder,
     RegionScope, RelationEndpoint, RelationId, RelationSnapshot, Representation, RulesSource,
-    StateValidationError, Timestamp, VisibilityPolicy, VisibilityScope, derive_characteristics,
+    StateValidationError, Timestamp, VisibilityPolicy, VisibilityScope,
 };
 
 #[path = "transition_apply.rs"]
@@ -678,12 +678,12 @@ fn observed_characteristics(
     catalog: &DefinitionCatalog,
     rules: &CharacteristicRules,
     object: &ObjectState,
-) -> Result<super::CurrentCharacteristics, ZoneChangeError> {
-    match derive_characteristics(state, catalog, rules, object.id) {
-        Ok(characteristics) => Ok(characteristics),
+) -> Result<vizier_core::Shared<super::CurrentCharacteristics>, ZoneChangeError> {
+    match super::derive_characteristics_shared(state, catalog, rules, object.id) {
+        Ok(characteristics) => Ok(vizier_core::Shared::from_arc(characteristics)),
         Err(CharacteristicError::NoCardCharacteristics) => {
             if let Some(metadata) = super::emblem::retained_metadata(catalog, object) {
-                return Ok(metadata);
+                return Ok(vizier_core::Shared::new(metadata));
             }
             let source = match &object.representation {
                 Representation::Ability { source, .. }
@@ -701,13 +701,15 @@ fn observed_characteristics(
             };
             match source {
                 ObjectReference::Live(source) => {
-                    derive_characteristics(state, catalog, rules, *source)
+                    super::derive_characteristics_shared(state, catalog, rules, *source)
+                        .map(vizier_core::Shared::from_arc)
                         .or_else(|error| match error {
                             CharacteristicError::NoCardCharacteristics => state
                                 .objects()
                                 .get(*source)
                                 .and_then(|source| {
                                     super::emblem::retained_metadata(catalog, source)
+                                        .map(vizier_core::Shared::new)
                                 })
                                 .ok_or(error),
                             _ => Err(error),
@@ -730,10 +732,14 @@ fn source_position(
     object: &ObjectState,
 ) -> Result<ZonePosition, ZoneChangeError> {
     let (_, objects) = membership_values(state, object.game, object.location)?;
-    let index = objects
-        .iter()
-        .position(|candidate| *candidate == object.id)
-        .ok_or(ZoneChangeError::MissingRegionMembership)?;
+    let index = if objects.last() == Some(&object.id) {
+        objects.len() - 1
+    } else {
+        objects
+            .iter()
+            .position(|candidate| *candidate == object.id)
+            .ok_or(ZoneChangeError::MissingRegionMembership)?
+    };
     Ok(ZonePosition {
         location: object.location,
         index: u32::try_from(index).map_err(|_| ZoneChangeError::InvalidPlacement)?,

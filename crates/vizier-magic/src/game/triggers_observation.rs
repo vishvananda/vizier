@@ -514,7 +514,7 @@ pub(super) fn zone_observations(
                 from == Some(AbilityZone::Battlefield) && to != Some(AbilityZone::Battlefield);
             let departing = departed_battlefield || to.is_none();
             let derived;
-            let characteristics = if departing {
+            let characteristics: &crate::state::CurrentCharacteristics = if departing {
                 &transition.last_known.characteristics
             } else {
                 derived = query

@@ -1051,7 +1051,7 @@ fn activation_characteristics(
             .map_err(|_| EngineFault::Characteristics),
         ObjectReference::LastKnown(known) => query
             .last_known(*known)
-            .map(|known| Arc::new(known.characteristics.clone()))
+            .map(|known| known.characteristics.to_arc())
             .ok_or(EngineFault::Characteristics),
     }
 }

@@ -155,7 +155,7 @@ pub(super) fn ready(
         .map_err(|_| SimulationError::Construction)?;
         // As with departed captures, effective historical characteristics are
         // recorded facts; construction does not replay their old effect causes.
-        snapshot.characteristics.clone_from(&row.characteristics);
+        snapshot.characteristics = vizier_core::Shared::new(row.characteristics.clone());
         let mut events = vec![MagicEventKind::ObjectInformationCaptured(Box::new(
             snapshot,
         ))];

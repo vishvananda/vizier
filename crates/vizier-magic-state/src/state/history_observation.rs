@@ -321,6 +321,61 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
         Ok(Some(added))
     }
 
+    /// Applies `observations` directly to `self` in place without allocating
+    /// an intermediate `RulesHistoryAppended` vector. Returns `Ok(true)` iff
+    /// `self` changed (matching when `plan_append` or `RulesHistoryChanged`
+    /// would emit an event).
+    ///
+    /// # Errors
+    /// Rejects the same invalid primitive evidence and draw-ordinal overflow as
+    /// [`Self::observe`].
+    pub fn observe_batch_in_place(
+        &mut self,
+        observations: &[HistoryObservation<R, T, F>],
+    ) -> Result<bool, HistoryObservationError> {
+        if observations.is_empty() {
+            return Ok(false);
+        }
+        let append_only = !observations.iter().any(|observation| {
+            match &observation.kind {
+                HistoryObservationKind::TurnBegan { .. }
+                | HistoryObservationKind::CombatEnded
+                | HistoryObservationKind::Departed { .. } => true,
+                HistoryObservationKind::Tallied { tally, .. } => tally.is_game_total(),
+                HistoryObservationKind::Moved { change, .. } => change.damage.is_some(),
+                HistoryObservationKind::Happened { happening, .. } => {
+                    matches!(happening, super::Happening::ExcessDamaged(_))
+                }
+                HistoryObservationKind::FriendlyTargeted { .. }
+                | HistoryObservationKind::PermanentAcquired { .. }
+                | HistoryObservationKind::CardDiscarded { .. }
+                | HistoryObservationKind::NonlandPermanentLeft
+                | HistoryObservationKind::SpellWarped
+                | HistoryObservationKind::Damage { .. }
+                | HistoryObservationKind::CreatureDied { .. }
+                | HistoryObservationKind::Paired { .. }
+                | HistoryObservationKind::PermanentLeft { .. }
+                | HistoryObservationKind::LifeGained { .. }
+                | HistoryObservationKind::NonlandPermanentEntered { .. }
+                | HistoryObservationKind::CardsDrawn { .. }
+                | HistoryObservationKind::AbilityCostTapped { .. } => false,
+            }
+        });
+        if append_only {
+            let before_len = self.facts.len();
+            for observation in observations {
+                self.observe(observation)?;
+            }
+            Ok(self.facts.len() != before_len)
+        } else {
+            let before = self.clone();
+            for observation in observations {
+                self.observe(observation)?;
+            }
+            Ok(!self.facts.shares_storage(&before.facts) && *self != before)
+        }
+    }
+
     /// The place of `source` among the sources of damage of this turn: its
     /// earlier place, or the next one. One pass over the facts of the turn.
     fn damage_source(

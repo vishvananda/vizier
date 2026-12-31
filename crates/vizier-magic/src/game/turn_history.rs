@@ -155,6 +155,72 @@ pub(super) fn record(
         .collect()
 }
 
+/// Applies history observations directly onto `journal` in place for a
+/// disposable unhashed search transaction without allocating
+/// `RulesHistoryAppended`, `Vec<MagicEventKind>`, or `CommittedEvent`s.
+pub(super) fn apply_settled_in_place(
+    journal: &mut crate::state::EventTransaction<'_>,
+    pack: &crate::CardPack,
+    rules: &crate::state::CharacteristicRules,
+    (event, excess): (&MagicEventKind, &Excess),
+    combined_change: &mut crate::state::MemoChange,
+    cause: &mut crate::state::CauseRef,
+    parent: &mut Option<vizier_core::EventSeq>,
+) -> Result<(), EngineFault> {
+    let resolution = if pack.tracks_ability_resolutions()
+        && matches!(
+            event,
+            MagicEventKind::StackResolvingChanged {
+                before: None,
+                after: Some(_),
+                observed_start: None,
+                ..
+            }
+        ) {
+        super::ability_resolutions::record(journal.state(), pack, rules, event)?
+    } else {
+        None
+    };
+    let payments = if (pack.tracks_casting_mana()
+        || pack.tracks_casting_mana_sources()
+        || pack.records_convokers())
+        && matches!(event, MagicEventKind::ZoneChanged(_))
+    {
+        super::casting_mana::record(journal.state(), pack, event)
+    } else {
+        Vec::new()
+    };
+    let mut observed = GameObservations::default();
+    observe_into(journal.state(), pack, rules, (event, excess), &mut observed)?;
+    if !observed.is_empty() {
+        observed.sort_in_place();
+        for (game, facts) in observed.entries {
+            if let Some(seq) = journal
+                .stage_settled_history_in_place(game, &facts, combined_change)
+                .map_err(|_| EngineFault::ProgramEvaluation)?
+            {
+                *cause = crate::state::CauseRef::Event(seq);
+                *parent = Some(seq);
+            }
+        }
+    }
+    if let Some(res_kind) = resolution {
+        let seq = journal
+            .stage_settled_kind(&res_kind, combined_change)
+            .map_err(|_| EngineFault::ProgramEvaluation)?;
+        *cause = crate::state::CauseRef::Event(seq);
+        *parent = Some(seq);
+    }
+    for pay_kind in payments {
+        let seq = journal
+            .stage_settled_kind(&pay_kind, combined_change)
+            .map_err(|_| EngineFault::ProgramEvaluation)?;
+        *cause = crate::state::CauseRef::Event(seq);
+        *parent = Some(seq);
+    }
+    Ok(())
+}
+
 /// Captures primitive evidence after the event's staged consequences. It never
 /// copies `RulesHistoryChanged` or uses its derived `after` value. A recipient
 /// adapter must capture these inputs at this boundary, then redact and bind them.

@@ -433,7 +433,7 @@ pub struct LastKnownState {
     pub observed_at: EventSeq,
     pub object: ObjectState,
     pub effective_owner: PlayerId,
-    pub characteristics: CurrentCharacteristics,
+    pub characteristics: vizier_core::Shared<CurrentCharacteristics>,
     pub relations: Vec<RelationSnapshot>,
     pub visibility: VisibilityScope,
 }

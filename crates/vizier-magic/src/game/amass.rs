@@ -158,7 +158,7 @@ pub(super) fn public_spell_selection(
             if snapshot.visibility != crate::state::VisibilityScope::Public {
                 return false;
             }
-            (&snapshot.object, snapshot.characteristics.clone())
+            (&snapshot.object, (*snapshot.characteristics).clone())
         }
     };
     matches!(&state.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)

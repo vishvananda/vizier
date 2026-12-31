@@ -143,10 +143,10 @@ pub(super) fn after_event(
                             crate::state::ObjectReference::Live(id) => query
                                 .current_characteristics(*id)
                                 .map_err(|_| EngineFault::Characteristics)?,
-                            crate::state::ObjectReference::LastKnown(id) => query
+                            crate::state::ObjectReference::LastKnown(id) => (*query
                                 .last_known(*id)
                                 .ok_or(EngineFault::Characteristics)?
-                                .characteristics
+                                .characteristics)
                                 .clone(),
                         };
                         let creature =

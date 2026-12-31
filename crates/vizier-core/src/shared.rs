@@ -16,6 +16,18 @@ impl<T> Shared<T> {
     }
 
     #[must_use]
+    #[inline]
+    pub const fn from_arc(arc: Arc<T>) -> Self {
+        Self(arc)
+    }
+
+    #[must_use]
+    #[inline]
+    pub fn to_arc(&self) -> Arc<T> {
+        Arc::clone(&self.0)
+    }
+
+    #[must_use]
     pub fn ptr_eq(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.0, &other.0)
     }

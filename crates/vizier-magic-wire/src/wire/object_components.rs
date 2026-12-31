@@ -426,10 +426,10 @@ pub(crate) fn decode_lki(value: wire::LastKnownState) -> Result<LastKnownState, 
         observed_at: EventSeq(required(value.observed_at, "lki.observed_at")?.value),
         object: decode_object(required(value.object, "lki.object")?)?,
         effective_owner: decode_player(required(value.effective_owner, "lki.owner")?),
-        characteristics: decode_characteristics(required(
+        characteristics: vizier_core::Shared::new(decode_characteristics(required(
             value.characteristics,
             "lki.characteristics",
-        )?)?,
+        )?)?),
         relations: value
             .relations
             .into_iter()

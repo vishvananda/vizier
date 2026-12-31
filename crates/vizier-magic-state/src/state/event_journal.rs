@@ -520,6 +520,109 @@ impl<'a> EventTransaction<'a> {
         before
     }
 
+    #[must_use]
+    #[inline]
+    pub const fn hashes_events(&self) -> bool {
+        self.hash_events
+    }
+
+    #[must_use]
+    #[inline]
+    pub const fn is_disposable(&self) -> bool {
+        matches!(self.journal, Journal::Disposable(_))
+    }
+
+    /// Stages one event kind directly on a disposable, unhashed search
+    /// transaction without constructing a `CommittedEvent`.
+    #[inline]
+    pub fn stage_settled_kind(
+        &mut self,
+        kind: &MagicEventKind,
+        combined_change: &mut MemoChange,
+    ) -> Result<vizier_core::EventSeq, EventApplyError> {
+        debug_assert!(!self.hash_events && self.is_disposable());
+        let change = memo_change(self.journal.state(), kind);
+        *combined_change = std::mem::replace(combined_change, MemoChange::Cursor).join(change);
+        let sequence = self.journal.state().next_event;
+        let next_event = vizier_core::EventSeq(
+            sequence
+                .0
+                .checked_add(1)
+                .ok_or(EventApplyError::CursorOverflow)?,
+        );
+        let staged = self
+            .journal
+            .apply(
+                |state| prepare_undo(state, kind),
+                |state| {
+                    apply_event_kind(state, kind, sequence)?;
+                    state.next_event = next_event;
+                    Ok(())
+                },
+            )
+            .map_err(map_error);
+        if matches!(staged, Err(EventApplyError::JournalCapacity)) {
+            self.admission = JournalAdmission::CapacityExceeded;
+        }
+        staged?;
+        Ok(sequence)
+    }
+
+    /// Applies `observations` directly onto `game`'s `rules_history` inside a
+    /// disposable unhashed search transaction without allocating a
+    /// `RulesHistoryAppended` event. Returns `Ok(Some(seq))` iff history changed.
+    #[inline]
+    pub fn stage_settled_history_in_place(
+        &mut self,
+        game: crate::state::GameInstanceId,
+        observations: &[crate::state::HistoryObservation],
+        combined_change: &mut MemoChange,
+    ) -> Result<Option<vizier_core::EventSeq>, EventApplyError> {
+        debug_assert!(!self.hash_events && self.is_disposable());
+        if observations.is_empty() {
+            return Ok(None);
+        }
+        let sequence = self.journal.state().next_event;
+        let next_event = vizier_core::EventSeq(
+            sequence
+                .0
+                .checked_add(1)
+                .ok_or(EventApplyError::CursorOverflow)?,
+        );
+        let mut changed = false;
+        let staged = self
+            .journal
+            .apply(
+                |_| Err(EventApplyError::JournalCapacity),
+                |state| {
+                    let instance = state
+                        .instances
+                        .get_mut(game)
+                        .ok_or(EventApplyError::UnknownGame)?;
+                    changed = instance
+                        .rules_history
+                        .observe_batch_in_place(observations)
+                        .map_err(|_| EventApplyError::Precondition)?;
+                    if changed {
+                        state.next_event = next_event;
+                    }
+                    Ok(())
+                },
+            )
+            .map_err(map_error);
+        if matches!(staged, Err(EventApplyError::JournalCapacity)) {
+            self.admission = JournalAdmission::CapacityExceeded;
+        }
+        staged?;
+        if changed {
+            *combined_change = std::mem::replace(combined_change, MemoChange::Cursor)
+                .join(MemoChange::board(MemoReads::TURN_FLOW));
+            Ok(Some(sequence))
+        } else {
+            Ok(None)
+        }
+    }
+
     /// Stages one event inside a settled batch, folding its `MemoChange` into
     /// `combined_change` for a single renewal at commit time.
     #[inline]

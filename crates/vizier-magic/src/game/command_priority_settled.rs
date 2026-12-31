@@ -1,12 +1,12 @@
 //! Settled single-game boundary plan fast path for simple spell casts,
 //! resolutions, and simple single-ability zone-change triggers.
 use super::{
-    MAXIMUM_EVENT_TRANSACTION_ENTRIES, boundary_event, event_apply, faulted,
+    MAXIMUM_EVENT_TRANSACTION_ENTRIES, SettledEventSink, event_apply, faulted,
     snapshot_settled_damage_observations, stage_settled_control_acquisition,
     stage_settled_damage_observations, stage_settled_priority_window, transaction,
 };
 use crate::CardPack;
-use crate::game::{MagicCommandMeta, MagicEngine, MagicOutcome, search_history, trigger_placement};
+use crate::game::{MagicCommandMeta, MagicEngine, MagicOutcome, trigger_placement};
 use crate::state::{CauseRef, MagicEventKind, RulesSource};
 
 struct SettledBoundaryContext<'a> {
@@ -16,7 +16,6 @@ struct SettledBoundaryContext<'a> {
     game: crate::state::GameInstanceId,
     excess: &'a crate::game::turn_history::Excess,
     empty_excess: &'a crate::game::turn_history::Excess,
-    history_source: &'a RulesSource,
     observe_zone_triggers: bool,
 }
 
@@ -33,7 +32,7 @@ fn stage_settled_boundary_event(
     cause: &mut CauseRef,
     parent: &mut Option<vizier_core::EventSeq>,
     combined_change: &mut crate::state::MemoChange,
-    events: &mut Vec<crate::state::CommittedEvent>,
+    sink: &mut SettledEventSink,
     observed_triggers: &mut Vec<crate::game::triggers::ObservedTrigger>,
 ) -> Result<(), crate::EngineFault> {
     let is_damage = matches!(kind, MagicEventKind::DamageDealt(_));
@@ -62,139 +61,102 @@ fn stage_settled_boundary_event(
     } else {
         None
     };
-    let event = boundary_event(journal.state(), event_source.clone(), *cause, *parent, kind);
-    journal
-        .stage_settled(&event, combined_change)
-        .map_err(event_apply)?;
-    *cause = CauseRef::Event(event.sequence);
-    *parent = Some(event.sequence);
-    if let (Some(dep), MagicEventKind::ZoneChanged(batch)) = (dep_limits.as_mut(), &event.kind) {
-        let removals = crate::game::triggers::collect_zone_triggers(
-            journal.state(),
-            ctx.queries,
-            batch,
-            event.sequence,
-            None,
-            observed_triggers,
-            dep,
-        )?;
-        debug_assert!(removals.is_empty());
-    }
-    let damage_obs = if is_damage {
-        stage_settled_damage_observations(
-            journal,
-            event_source,
-            damage_snapshot,
-            cause,
-            parent,
-            combined_change,
-        )?
-    } else {
-        Vec::new()
-    };
-    let acquired_events = if ctx.pack.tracks_control_acquisition()
-        && *event_source != RulesSource::Rule(crate::game::puzzle::SETUP_RULE)
-        && let MagicEventKind::ZoneChanged(batch) = &event.kind
-    {
-        stage_settled_control_acquisition(journal, ctx.game, batch, cause, parent, combined_change)?
-    } else {
-        Vec::new()
-    };
-    let history = if skip_history {
-        Vec::new()
-    } else {
-        let ex = if is_damage {
-            ctx.excess
-        } else {
-            ctx.empty_excess
-        };
-        crate::game::turn_history::record(
-            journal.state(),
-            ctx.pack,
-            ctx.characteristic_rules,
-            (&event.kind, ex),
-            false,
-        )?
-    };
-    let cast_usage =
-        if let (MagicEventKind::ZoneChanged(batch), Some(card)) = (&event.kind, completed_cast) {
-            crate::game::cast_origin::recorded_cast(journal.state(), ctx.queries, batch, card)?
-        } else {
-            None
-        };
-    events.push(event);
-    events.extend(damage_obs);
-    events.extend(acquired_events);
-    stage_settled_history(
-        ctx,
+    sink.stage_and_observe(
         journal,
-        history,
+        event_source,
         cause,
         parent,
+        kind,
         combined_change,
-        events,
-    )?;
-    if let Some(usage_kind) = cast_usage {
-        let u = boundary_event(
-            journal.state(),
-            event_source.clone(),
-            *cause,
-            *parent,
-            usage_kind,
-        );
-        journal
-            .stage_settled(&u, combined_change)
-            .map_err(event_apply)?;
-        *cause = CauseRef::Event(u.sequence);
-        *parent = Some(u.sequence);
-        // The ordinary commit queues cast usage as a separate event.
-        // Its spell count supplies the game total after the zone change.
-        let usage_history = crate::game::turn_history::record(
-            journal.state(),
-            ctx.pack,
-            ctx.characteristic_rules,
-            (&u.kind, ctx.empty_excess),
-            false,
-        )?;
-        events.push(u);
-        stage_settled_history(
-            ctx,
-            journal,
-            usage_history,
-            cause,
-            parent,
-            combined_change,
-            events,
-        )?;
-    }
-    Ok(())
-}
-
-fn stage_settled_history(
-    ctx: &SettledBoundaryContext<'_>,
-    journal: &mut crate::state::EventTransaction<'_>,
-    history: Vec<MagicEventKind>,
-    cause: &mut CauseRef,
-    parent: &mut Option<vizier_core::EventSeq>,
-    combined_change: &mut crate::state::MemoChange,
-    events: &mut Vec<crate::state::CommittedEvent>,
-) -> Result<(), crate::EngineFault> {
-    for history_kind in history {
-        let h = boundary_event(
-            journal.state(),
-            ctx.history_source.clone(),
-            *cause,
-            *parent,
-            history_kind,
-        );
-        journal
-            .stage_settled(&h, combined_change)
-            .map_err(event_apply)?;
-        *cause = CauseRef::Event(h.sequence);
-        *parent = Some(h.sequence);
-        events.push(h);
-    }
-    Ok(())
+        |journal, seq, staged_kind, cause, parent, combined_change, sink| {
+            if let (Some(dep), MagicEventKind::ZoneChanged(batch)) =
+                (dep_limits.as_mut(), staged_kind)
+            {
+                let removals = crate::game::triggers::collect_zone_triggers(
+                    journal.state(),
+                    ctx.queries,
+                    batch,
+                    seq,
+                    None,
+                    observed_triggers,
+                    dep,
+                )?;
+                debug_assert!(removals.is_empty());
+            }
+            if is_damage {
+                stage_settled_damage_observations(
+                    journal,
+                    event_source,
+                    damage_snapshot,
+                    cause,
+                    parent,
+                    combined_change,
+                    sink,
+                )?;
+            }
+            if ctx.pack.tracks_control_acquisition()
+                && *event_source != RulesSource::Rule(crate::game::puzzle::SETUP_RULE)
+                && let MagicEventKind::ZoneChanged(batch) = staged_kind
+            {
+                stage_settled_control_acquisition(
+                    journal,
+                    ctx.game,
+                    batch,
+                    cause,
+                    parent,
+                    combined_change,
+                    sink,
+                )?;
+            }
+            let cast_usage = if let (MagicEventKind::ZoneChanged(batch), Some(card)) =
+                (staged_kind, completed_cast)
+            {
+                crate::game::cast_origin::recorded_cast(journal.state(), ctx.queries, batch, card)?
+            } else {
+                None
+            };
+            if !skip_history {
+                let ex = if is_damage {
+                    ctx.excess
+                } else {
+                    ctx.empty_excess
+                };
+                sink.apply_turn_history(
+                    journal,
+                    ctx.pack,
+                    ctx.characteristic_rules,
+                    (staged_kind, ex),
+                    cause,
+                    parent,
+                    combined_change,
+                )?;
+            }
+            if let Some(usage_kind) = cast_usage {
+                // The ordinary commit queues cast usage as a separate event.
+                // Its spell count supplies the game total after the zone change.
+                sink.stage_and_observe(
+                    journal,
+                    event_source,
+                    cause,
+                    parent,
+                    usage_kind,
+                    combined_change,
+                    |journal, _seq, staged_usage, cause, parent, combined_change, sink| {
+                        sink.apply_turn_history(
+                            journal,
+                            ctx.pack,
+                            ctx.characteristic_rules,
+                            (staged_usage, ctx.empty_excess),
+                            cause,
+                            parent,
+                            combined_change,
+                        )
+                    },
+                )?;
+            }
+            Ok(())
+        },
+    )
 }
 
 impl MagicEngine {
@@ -654,20 +616,20 @@ impl MagicEngine {
         cause: &mut CauseRef,
         parent: &mut Option<vizier_core::EventSeq>,
         combined_change: &mut crate::state::MemoChange,
-        events: &mut Vec<crate::state::CommittedEvent>,
+        sink: &mut SettledEventSink,
     ) -> Result<(), crate::EngineFault> {
         let sba_source = RulesSource::Rule(crate::game::state_based::STATE_BASED_RULE);
-        let history_source = RulesSource::Rule(crate::game::turn_history::RULES_HISTORY);
         let empty_excess = crate::game::turn_history::Excess::new();
         let queued = crate::game::triggers::enqueue_triggers(journal.state(), observed_triggers)?;
         for kind in queued {
-            let ev = boundary_event(journal.state(), sba_source.clone(), *cause, *parent, kind);
-            journal
-                .stage_settled(&ev, combined_change)
-                .map_err(event_apply)?;
-            *cause = CauseRef::Event(ev.sequence);
-            *parent = Some(ev.sequence);
-            events.push(ev);
+            let _ = sink.stage(
+                journal,
+                &sba_source,
+                cause,
+                parent,
+                kind,
+                combined_change,
+            )?;
         }
         loop {
             let mutations = trigger_placement::next_events(journal.state(), queries)?;
@@ -676,39 +638,28 @@ impl MagicEngine {
             }
             for kind in mutations {
                 let is_created = matches!(kind, MagicEventKind::ObjectCreated { .. });
-                let ev = boundary_event(journal.state(), sba_source.clone(), *cause, *parent, kind);
-                journal
-                    .stage_settled(&ev, combined_change)
-                    .map_err(event_apply)?;
-                *cause = CauseRef::Event(ev.sequence);
-                *parent = Some(ev.sequence);
-                let history = if is_created {
-                    crate::game::turn_history::record(
-                        journal.state(),
-                        pack,
-                        characteristic_rules,
-                        (&ev.kind, &empty_excess),
-                        false,
-                    )?
-                } else {
-                    Vec::new()
-                };
-                events.push(ev);
-                for history_kind in history {
-                    let h = boundary_event(
-                        journal.state(),
-                        history_source.clone(),
-                        *cause,
-                        *parent,
-                        history_kind,
-                    );
-                    journal
-                        .stage_settled(&h, combined_change)
-                        .map_err(event_apply)?;
-                    *cause = CauseRef::Event(h.sequence);
-                    *parent = Some(h.sequence);
-                    events.push(h);
-                }
+                sink.stage_and_observe(
+                    journal,
+                    &sba_source,
+                    cause,
+                    parent,
+                    kind,
+                    combined_change,
+                    |journal, _seq, staged_kind, cause, parent, combined_change, sink| {
+                        if is_created {
+                            sink.apply_turn_history(
+                                journal,
+                                pack,
+                                characteristic_rules,
+                                (staged_kind, &empty_excess),
+                                cause,
+                                parent,
+                                combined_change,
+                            )?;
+                        }
+                        Ok(())
+                    },
+                )?;
             }
         }
         Ok(())
@@ -772,7 +723,6 @@ impl MagicEngine {
         let plan_middle = std::mem::take(&mut plan.middle);
         let plan_zone_change_batches = std::mem::take(&mut plan.zone_change_batches);
         let plan_after = std::mem::take(&mut plan.after);
-        let history_source = RulesSource::Rule(crate::game::turn_history::RULES_HISTORY);
         let sba_source = RulesSource::Rule(crate::game::state_based::STATE_BASED_RULE);
         let empty_excess = crate::game::turn_history::Excess::new();
         self.invalidate_changed_commit_hash();
@@ -785,7 +735,7 @@ impl MagicEngine {
         );
         let before_memo = journal.begin_settled();
         let mut combined_change = crate::state::MemoChange::Cursor;
-        let mut events = search_history::take_event_buffer(self.execution_mode);
+        let mut sink = SettledEventSink::new(self.execution_mode);
         let mut observed_triggers = Vec::new();
         let mut cause = CauseRef::Command(meta.command_id);
         let mut parent = None;
@@ -801,7 +751,6 @@ impl MagicEngine {
             game,
             excess: &excess,
             empty_excess: &empty_excess,
-            history_source: &history_source,
             observe_zone_triggers,
         };
         for kind in plan_before.into_iter().chain(plan_middle) {
@@ -814,7 +763,7 @@ impl MagicEngine {
                 &mut cause,
                 &mut parent,
                 &mut combined_change,
-                &mut events,
+                &mut sink,
                 &mut observed_triggers,
             ) {
                 return Some(faulted(err));
@@ -844,7 +793,7 @@ impl MagicEngine {
                 &mut cause,
                 &mut parent,
                 &mut combined_change,
-                &mut events,
+                &mut sink,
                 &mut observed_triggers,
             ) {
                 return Some(faulted(err));
@@ -860,7 +809,7 @@ impl MagicEngine {
                 &mut cause,
                 &mut parent,
                 &mut combined_change,
-                &mut events,
+                &mut sink,
                 &mut observed_triggers,
             ) {
                 return Some(faulted(err));
@@ -899,7 +848,7 @@ impl MagicEngine {
                 &mut cause,
                 &mut parent,
                 &mut combined_change,
-                &mut events,
+                &mut sink,
                 &mut observed_triggers,
             ) {
                 return Some(faulted(err));
@@ -930,7 +879,7 @@ impl MagicEngine {
                         &mut cause,
                         &mut parent,
                         &mut combined_change,
-                        &mut events,
+                        &mut sink,
                         &mut observed_triggers,
                     ) {
                         return Some(faulted(err));
@@ -948,7 +897,7 @@ impl MagicEngine {
                 &mut cause,
                 &mut parent,
                 &mut combined_change,
-                &mut events,
+                &mut sink,
             )
         {
             return Some(faulted(err));
@@ -957,13 +906,13 @@ impl MagicEngine {
             && let Err(err) = stage_settled_priority_window(
                 &mut journal,
                 game,
-                sba_source,
+                &sba_source,
                 cause,
                 parent,
                 priority_holder,
                 next_revision,
                 &mut combined_change,
-                &mut events,
+                &mut sink,
             )
         {
             return Some(faulted(err));
@@ -971,7 +920,7 @@ impl MagicEngine {
         if let Err(error) = journal.commit_settled(before_memo, combined_change) {
             return Some(faulted(event_apply(error)));
         }
-        let outcome = self.accept_events(meta, revision, events);
+        let outcome = sink.accept(self, meta, revision);
         if let (Some(ref mut expected), Some(ref ref_plan)) = (reference_engine, reference_plan) {
             self.verify_settled_boundary_plan(expected, meta, source, ref_plan, priority_holder);
         }

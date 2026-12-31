@@ -18,7 +18,7 @@ pub(super) fn source_characteristics(
             .map_err(|_| EngineFault::Characteristics),
         ObjectReference::LastKnown(id) => Ok(query
             .last_known(*id)
-            .map(|known| known.characteristics.clone())),
+            .map(|known| (*known.characteristics).clone())),
     }
 }
 

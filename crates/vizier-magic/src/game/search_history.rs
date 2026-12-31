@@ -1,5 +1,5 @@
 //! Release disposable search history and reuse bounded empty staging capacity.
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 
 use super::{ExecutionMode, MagicEngine};
 use crate::state::CommittedEvent;
@@ -10,6 +10,33 @@ thread_local! {
     // This owns no live events and adds no storage to engines or search nodes.
     // Taking the vector releases the borrow before any engine work begins.
     static EVENT_BUFFER: RefCell<Vec<CommittedEvent>> = const { RefCell::new(Vec::new()) };
+    static SUPPRESS_SEARCH_EVENTS: Cell<u32> = const { Cell::new(0) };
+}
+
+/// RAII guard for hypothetical search transitions whose committed events are
+/// immediately discarded after the command completes. Settled fast paths use
+/// this to apply state mutations in place without allocating `CommittedEvent`s
+/// or `Vec<HistoryFact>` deltas.
+pub(in crate::game) struct SuppressSearchEvents;
+
+impl SuppressSearchEvents {
+    #[inline]
+    pub(in crate::game) fn enter() -> Self {
+        SUPPRESS_SEARCH_EVENTS.with(|depth| depth.set(depth.get() + 1));
+        Self
+    }
+}
+
+impl Drop for SuppressSearchEvents {
+    #[inline]
+    fn drop(&mut self) {
+        SUPPRESS_SEARCH_EVENTS.with(|depth| depth.set(depth.get() - 1));
+    }
+}
+
+#[inline]
+pub(in crate::game) fn suppressing_search_events() -> bool {
+    SUPPRESS_SEARCH_EVENTS.with(Cell::get) > 0
 }
 
 pub(super) fn take_event_buffer(mode: ExecutionMode) -> Vec<CommittedEvent> {

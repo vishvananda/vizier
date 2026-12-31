@@ -54,6 +54,36 @@ impl MagicEngine {
         self.open_post_boundary_choices(meta, outcome_batch, ends_turn)
     }
 
+    /// Search-only commit acknowledgment when `SuppressSearchEvents` is active:
+    /// skips storing a `CommittedBatch` in `self.batches` because the caller
+    /// immediately discards search history.
+    #[inline]
+    pub(super) fn accept_search_settled(
+        &mut self,
+        meta: MagicCommandMeta,
+        base_revision: StateRevision,
+        first_event: vizier_core::EventSeq,
+        priority_cause: crate::game::PriorityGrantCause,
+        ends_turn: bool,
+    ) -> MagicOutcome {
+        debug_assert_eq!(self.execution_mode, crate::ExecutionMode::Search);
+        let outcome_batch = CommittedBatch {
+            command: meta.command_id,
+            actor: meta.actor,
+            origin: meta.origin,
+            base_revision,
+            revision: self.state.revision,
+            first_event,
+            events: Vec::new(),
+            result: CommittedResult::Applied,
+            event_chain_hash: self.state.event_chain_hash,
+            state_hash: vizier_core::Hash256::ZERO,
+        };
+        self.last_priority_grant_cause = priority_cause;
+        self.had_committed_batch = true;
+        self.open_post_boundary_choices(meta, outcome_batch, ends_turn)
+    }
+
     fn open_post_boundary_choices(
         &mut self,
         meta: MagicCommandMeta,

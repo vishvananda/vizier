@@ -45,7 +45,7 @@ pub(super) fn collect(input: Input<'_, '_>) -> Result<(), EngineFault> {
             ObjectReference::Live(id) => query.current_characteristics(*id).ok(),
             ObjectReference::LastKnown(id) => query
                 .last_known(*id)
-                .map(|known| known.characteristics.clone()),
+                .map(|known| (*known.characteristics).clone()),
         };
         if !characteristics.is_some_and(|current| {
             current.controller == Some(controller)

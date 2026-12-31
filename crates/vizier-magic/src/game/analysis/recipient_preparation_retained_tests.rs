@@ -708,7 +708,7 @@ fn cost_root_keeps_a_retained_source_separate_from_a_same_face_current_card() {
                 == fixture.engine.card_pack().id_for_name("Black Lotus")
         })
         .unwrap();
-    assert_eq!(known.characteristics, snapshot.characteristics);
+    assert_eq!(*known.characteristics, snapshot.characteristics);
     assert_eq!(known.effective_owner, snapshot.owner);
     let current = graph
         .zones
