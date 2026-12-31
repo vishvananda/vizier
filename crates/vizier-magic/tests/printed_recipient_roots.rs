@@ -410,3 +410,6 @@ mod tarnation_vista;
 
 #[path = "printed_recipient_roots/thirsting_axe.rs"]
 mod thirsting_axe;
+
+#[path = "printed_recipient_roots/giant_slug.rs"]
+mod giant_slug;

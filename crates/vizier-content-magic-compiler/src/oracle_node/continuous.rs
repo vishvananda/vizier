@@ -2148,6 +2148,26 @@ fn lower_change(
         ir::Change::GainAbilitiesOf { .. } => {
             Err(crate::oracle_node::acquired::refusal(lowering, change))
         }
+        ir::Change::GrantKeyword(ir::Keyword::Landwalk(filter))
+            if matches!(
+                filter.as_ref(),
+                ir::ObjectFilter::Chosen(ir::ValueKind::LandType | ir::ValueKind::BasicLandType)
+            ) =>
+        {
+            let answer = scope.chosen_basic_land.ok_or_else(|| {
+                lowering.refuse(
+                    "Change",
+                    change,
+                    NodeCapability::Binding("landwalk without a resolved basic land type"),
+                )
+            })?;
+            super::listed_choice::read(scope, answer);
+            Ok(Change {
+                kind: Emission::Captured(ContributionKind::GrantChosenLandwalk),
+                values: vec![answer],
+                constants: None,
+            })
+        }
         ir::Change::GrantKeyword(..) | ir::Change::GrantAbility(..) | ir::Change::ChosenAbility => {
             let keyword = if let ir::Change::GrantKeyword(keyword) = change {
                 lowering.field("GrantKeyword", |lowering| {
