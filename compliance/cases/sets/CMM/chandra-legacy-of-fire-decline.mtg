@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CMM.chandra-legacy-of-fire-decline";
+case = "Chandra, Legacy of Fire: decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:CMM"];
+covers = ["606.3", "122.1", "608.2d", "701.13a"];
+state {
+  card oracle "8dfa789d-ae1c-4f18-a55c-f49a363a5e33" as $chandra { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 3, "lore": 2}; }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $saga { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 3, "lore": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $opponent { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 2}; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = A.library; }
+}
+actions {
+  A activate $chandra ability printed 3;
+  A choose for $chandra choice 0 = [];
+}

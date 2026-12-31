@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMM.chandra-legacy-of-fire-end-step-2";
+case = "Chandra deals damage for 2 controlled planeswalkers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:CMM"];
+covers = ["603.2b", "513.1", "120.3a"];
+
+state {
+  turn { number = 4; active = A; phase = postcombat_main; step = none; }
+  card oracle "8dfa789d-ae1c-4f18-a55c-f49a363a5e33" as $chandra { owner = A; controller = A; zone = battlefield; counters = {loyalty: 3}; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $ally { owner = A; controller = A; zone = battlefield; counters = {loyalty: 3}; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $enemy { owner = B; controller = B; zone = battlefield; counters = {loyalty: 3}; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

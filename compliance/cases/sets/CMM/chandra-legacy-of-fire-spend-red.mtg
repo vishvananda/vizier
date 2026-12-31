@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.CMM.chandra-legacy-of-fire-spend-red";
+case = "The controller spends the red mana on a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:CMM"];
+covers = ["606.3", "606.4", "106.4"];
+
+state {
+  card oracle "8dfa789d-ae1c-4f18-a55c-f49a363a5e33" as $chandra { owner = A; controller = A; zone = battlefield; counters = {loyalty: 3}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = A.hand; }
+}
+
+actions {
+  A activate $chandra ability printed 2;
+  A cast $shock targeting B;
+}

@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.CMM.chandra-legacy-of-fire-already-activated";
+case = "The same permanent cannot activate a second loyalty ability this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:CMM"];
+covers = ["606.3"];
+
+state {
+  card oracle "8dfa789d-ae1c-4f18-a55c-f49a363a5e33" as $chandra { owner = A; controller = A; zone = battlefield; counters = {loyalty: 3}; }
+}
+
+actions {
+  A activate $chandra ability printed 2;
+  A activate $chandra ability printed 2;
+}
