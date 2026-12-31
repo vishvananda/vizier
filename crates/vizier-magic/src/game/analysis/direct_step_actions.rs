@@ -273,13 +273,12 @@ impl DirectHandleTable {
                         false
                     }
                 }
-                ZoneKind::Library => false,
-                ZoneKind::Battlefield => false,
+                ZoneKind::Library | ZoneKind::Battlefield => false,
             };
             if !visible {
                 continue;
             }
-            for &obj in region.loose_objects.iter() {
+            for &obj in &region.loose_objects {
                 let st = engine.state.objects().get(obj)?;
                 let Some(card) = st.representation.card_like() else {
                     continue;
@@ -441,7 +440,7 @@ fn ensure_handle_table<'a>(
 
 /// Attempts direct step-action enumeration for `HypotheticalPosition::legal_actions`
 /// on `ExecutionMode::Search` static-free boards, covering settled Priority,
-/// DeclareAttackers, DeclareBlockers, AssignCombatDamage, and simple in-flight
+/// `DeclareAttackers`, `DeclareBlockers`, `AssignCombatDamage`, and simple in-flight
 /// Targets and Payment windows.
 pub(super) fn try_enumerate_step_actions_direct(
     position: &HypotheticalPosition,
@@ -1009,7 +1008,7 @@ fn try_direct_attacker_step_actions(
         if perm.phased_out
             || perm.tapped
             || perm.base_controller != actor
-            || !turn_start.is_some_and(|ts| perm.controlled_since <= ts)
+            || turn_start.is_none_or(|ts| perm.controlled_since > ts)
         {
             continue;
         }
@@ -1273,7 +1272,7 @@ fn try_direct_in_flight_targets(
                     crate::Target::Player(p) => Some(p),
                     crate::Target::Object(obj) => query.controller(obj),
                 };
-                !controller.is_some_and(|ctrl| (ctrl == actor) == wasted)
+                controller.is_none_or(|ctrl| (ctrl == actor) != wasted)
             })
             .cloned()
             .collect();
@@ -1308,10 +1307,6 @@ fn try_direct_in_flight_targets(
     Some(finalize_sorted_actions(actor, kinds, limit, true))
 }
 
-#[expect(
-    clippy::too_many_arguments,
-    reason = "shares precomputed anthem and P/T summaries across payment enumeration"
-)]
 fn try_direct_in_flight_payment(
     position: &HypotheticalPosition,
     actor: PlayerId,

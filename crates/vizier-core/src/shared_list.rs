@@ -116,6 +116,11 @@ impl SharedObjectList {
         self.len = vec.len();
     }
 
+    /// Removes and returns the element at `index`, shifting subsequent elements
+    /// left.
+    ///
+    /// # Panics
+    /// Panics if `index >= self.len()`.
     #[inline]
     pub fn remove(&mut self, index: usize) -> ObjectId {
         assert!(index < self.len, "SharedObjectList::remove index out of bounds");
@@ -191,6 +196,10 @@ impl SharedObjectList {
         self.len = vec.len();
     }
 
+    /// Swaps the elements at indices `a` and `b`.
+    ///
+    /// # Panics
+    /// Panics if `a >= self.len()` or `b >= self.len()`.
     #[inline]
     pub fn swap(&mut self, a: usize, b: usize) {
         assert!(a < self.len && b < self.len, "SharedObjectList::swap index out of bounds");
@@ -403,10 +412,6 @@ impl Extend<ObjectId> for SharedObjectList {
     }
 }
 
-#[expect(
-    clippy::into_iter_without_iter,
-    reason = "SharedObjectList exposes iter through Deref<Target = [ObjectId]>"
-)]
 impl<'a> IntoIterator for &'a SharedObjectList {
     type Item = &'a ObjectId;
     type IntoIter = std::slice::Iter<'a, ObjectId>;
