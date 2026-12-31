@@ -641,6 +641,7 @@ impl MagicEngine {
                 | StaticRestriction::GraveyardCardsCantBeTargeted
                 | StaticRestriction::KeepsUnspentMana { .. }
                 | StaticRestriction::UnspentManaBecomes { .. }
+                | StaticRestriction::ControllerDevotionBonus { .. }
                 | StaticRestriction::AdditionalVote { .. }
                 | StaticRestriction::CantLoseForLifeTotal
                 | StaticRestriction::ControllerPlaneswalkersKeepZeroLoyalty
@@ -982,6 +983,7 @@ impl<'a> crate::game::query::RulesQuery<'a> {
                 | StaticRestriction::GraveyardCardsCantBeTargeted
                 | StaticRestriction::KeepsUnspentMana { .. }
                 | StaticRestriction::UnspentManaBecomes { .. }
+                | StaticRestriction::ControllerDevotionBonus { .. }
                 | StaticRestriction::AdditionalVote { .. }
                 | StaticRestriction::CantLoseForLifeTotal
                 | StaticRestriction::ControllerPlaneswalkersKeepZeroLoyalty

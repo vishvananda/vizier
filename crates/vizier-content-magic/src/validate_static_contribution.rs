@@ -11,8 +11,17 @@ pub(crate) fn valid(contribution: &StaticContribution, catalog: &DefinitionCatal
         return false;
     };
     let operations = decode_static_operations(program);
-    if operations.is_err() && decode_static_restriction(program).is_err() {
-        return false;
+    if operations.is_err() {
+        // A devotion bonus belongs directly to a permanent's controller.
+        // It cannot be a contribution selected over another permanent.
+        if !decode_static_restriction(program).is_ok_and(|rule| {
+            !matches!(
+                rule,
+                crate::StaticRestriction::ControllerDevotionBonus { .. }
+            )
+        }) {
+            return false;
+        }
     }
     // A combat cost may state the price of one and count how many.
     let charges = operations.as_ref().is_ok_and(|operations| {

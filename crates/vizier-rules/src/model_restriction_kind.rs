@@ -179,6 +179,9 @@ tagged_kinds! {
         /// The controller gets one more ballot in each vote, which the operand
         /// 1 lets that player leave empty.
         AdditionalVote = 129,
+        /// Increase the source controller's devotion once for each queried
+        /// color or combination (rule 700.5). One positive integer.
+        ControllerDevotionBonus = 233,
         IncreaseLifeGain = 130,
         CantBeBlockedExceptByThreeOrMore = 131,
         /// Any block must include every creature the defending player controls.
@@ -409,6 +412,7 @@ impl RestrictionKind {
             | Self::AdditionalLandPlays
             | Self::EachPlayerAdditionalLandPlays
             | Self::AdditionalVote
+            | Self::ControllerDevotionBonus
             | Self::CantAttackUnlessDefenderControlsBasicLand
             | Self::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast
             | Self::CantBlockAttackerPowerAtLeast

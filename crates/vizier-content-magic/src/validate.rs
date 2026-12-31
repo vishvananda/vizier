@@ -1281,8 +1281,14 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
             captures_are_available(&program.captures, &ability.captures)
                 && (crate::decode_static_operations(program).is_ok()
                     || (ability.kind == AbilityKind::Static
-                        && (decode_static_restriction(program).is_ok()
-                            || decode_static_mana_permission(program).is_ok()
+                        && (decode_static_restriction(program).is_ok_and(|rule| {
+                            // Devotion is settled before type and ability changes
+                            // (rule 700.5a). A guard could itself read devotion.
+                            !matches!(
+                                rule,
+                                crate::StaticRestriction::ControllerDevotionBonus { .. }
+                            ) || ability.programs.condition.is_none()
+                        }) || decode_static_mana_permission(program).is_ok()
                             || decode_static_land_play_permission(program).is_ok()
                             || crate::decode_collect_evidence_alternative_cost(program).is_some()
                             || crate::decode_spell_cost_offer(program).is_some_and(|offer| {

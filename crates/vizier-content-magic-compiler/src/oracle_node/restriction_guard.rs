@@ -410,6 +410,8 @@ fn restriction_place(
         R::KeepsUnspentMana { .. } | R::UnspentManaBecomes { .. } => {
             Err("guarded unspent mana rule")
         }
+        // Devotion is read before the layers that evaluate a guard (700.5a).
+        R::ControllerDevotionBonus { .. } => Err("guarded devotion bonus"),
         R::AdditionalVote { .. } => Err("guarded voting rule"),
         R::Dredge { .. }
         | R::AuraSacrificeForIndestructible

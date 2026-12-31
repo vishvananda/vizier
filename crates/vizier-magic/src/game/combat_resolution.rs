@@ -1184,6 +1184,7 @@ impl MagicEngine {
                 | StaticRestriction::GraveyardCardsCantBeTargeted
                 | StaticRestriction::KeepsUnspentMana { .. }
                 | StaticRestriction::UnspentManaBecomes { .. }
+                | StaticRestriction::ControllerDevotionBonus { .. }
                 | StaticRestriction::AdditionalVote { .. }
                 | StaticRestriction::CantLoseForLifeTotal
                 | StaticRestriction::ControllerPlaneswalkersKeepZeroLoyalty

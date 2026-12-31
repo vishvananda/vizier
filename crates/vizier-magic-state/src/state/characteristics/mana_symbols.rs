@@ -1,7 +1,7 @@
 //! Magic's mana-cost and zone qualification over the shared checked reducer.
 use super::{
     CharacteristicError, CharacteristicRules, DefinitionCatalog, MagicState, ObjectId, card_owner,
-    derive_before_power_toughness,
+    derive_controller,
 };
 use crate::state::{ObjectRole, RegionScope, ZoneKind};
 use vizier_content_magic::{CharacteristicCount, ManaColor, ManaKind};
@@ -37,8 +37,12 @@ pub(super) fn count(
         .instances
         .get(source_state.game)
         .ok_or(CharacteristicError::UnknownObject)?;
-    let controller = derive_before_power_toughness(state, catalog, rules, source)?
-        .controller
+    // Only the colored controller-permanent count represents devotion.
+    // Own and graveyard counts measure actual symbols. Control is already
+    // settled before any type changes that depend on devotion (rule 700.5a).
+    let permanents = !own && !graveyard;
+    let devotion = permanents && color != ManaColor::Colorless;
+    let controller = derive_controller(state, catalog, rules, source)?
         .or_else(|| card_owner(state, source))
         .ok_or(CharacteristicError::UnknownObject)?;
     let candidates: Vec<_> = if own {
@@ -59,8 +63,7 @@ pub(super) fn count(
         }).collect()
     };
     query_aggregate::integer(&candidates, None, Reduction::Sum, |id| {
-        let current = derive_before_power_toughness(state, catalog, rules, *id)?;
-        if !own && !graveyard && current.controller != Some(controller) {
+        if permanents && derive_controller(state, catalog, rules, *id)? != Some(controller) {
             return Ok(None);
         }
         let object = state
@@ -68,13 +71,20 @@ pub(super) fn count(
             .get(*id)
             .ok_or(CharacteristicError::UnknownObject)?;
         let values = super::copiable_values_for_object(object, catalog, rules)?;
+        let bonus = if devotion {
+            vizier_content_magic::mana_symbol_count::devotion_bonus(catalog, &values.abilities)
+                .ok_or(CharacteristicError::NumericOverflow)?
+        } else {
+            0
+        };
         let Some(cost) = values.mana_cost else {
-            return Ok(Some(0));
+            return Ok(Some(bonus));
         };
         let cost = catalog
             .cost(cost)
             .ok_or(CharacteristicError::UnknownEffectSelector)?;
         vizier_content_magic::mana_symbol_count::count(&cost.symbols, kind)
+            .and_then(|symbols| symbols.checked_add(bonus))
             .map(Some)
             .ok_or(CharacteristicError::NumericOverflow)
     })

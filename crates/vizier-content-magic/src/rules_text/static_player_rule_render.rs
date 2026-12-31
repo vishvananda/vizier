@@ -34,6 +34,15 @@ pub(super) fn render(
         StaticRestriction::GraveyardCardsCantBeTargeted => {
             "Cards in graveyards can't be the targets of spells or abilities."
         }
+        StaticRestriction::ControllerDevotionBonus { amount } => {
+            let mut output = TokenBuilder::default();
+            output.text(
+                "Your devotion to each color and each combination of colors is increased by ",
+            );
+            output.token(number(i64::from(*amount), NumberStyle::Word));
+            output.text(".");
+            return Ok(output.finish());
+        }
         StaticRestriction::AdditionalVote { optional: false } => {
             "While voting, you get an additional vote."
         }

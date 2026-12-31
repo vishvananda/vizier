@@ -1713,6 +1713,7 @@ fn render_evasion_restriction(
         | StaticRestriction::GraveyardCardsCantBeTargeted
         | StaticRestriction::KeepsUnspentMana { .. }
         | StaticRestriction::UnspentManaBecomes { .. }
+        | StaticRestriction::ControllerDevotionBonus { .. }
         | StaticRestriction::AdditionalVote { .. }
         | StaticRestriction::CantLoseForLifeTotal
         | StaticRestriction::ControllerPlaneswalkersKeepZeroLoyalty

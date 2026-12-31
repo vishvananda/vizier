@@ -2744,6 +2744,42 @@ fn cast_limit(
     None
 }
 
+/// Fixed increases share a positive u32 operand but differ in whose total
+/// they affect and where the source ability can operate.
+fn fixed_player_increase(
+    players: &ir::PlayerSet,
+    rule: &ir::PlayerRule,
+    battlefield: bool,
+) -> Option<(RestrictionKind, i64)> {
+    let controller = matches!(
+        players,
+        ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+    );
+    let (kind, amount) = if let ir::PlayerRule::AdditionalLandPlays(
+        // A land play is a permission, so "up to" adds the same allowance.
+        ir::Count::Exactly(ir::Expr::Constant(amount))
+        | ir::Count::UpTo(ir::Expr::Constant(amount)),
+    ) = rule
+    {
+        let kind = if matches!(players, ir::PlayerSet::All) {
+            RestrictionKind::EachPlayerAdditionalLandPlays
+        } else if controller {
+            RestrictionKind::AdditionalLandPlays
+        } else {
+            return None;
+        };
+        (kind, *amount)
+    } else if let ir::PlayerRule::DevotionBonus(ir::Expr::Constant(amount)) = rule
+        && controller
+        && battlefield
+    {
+        (RestrictionKind::ControllerDevotionBonus, *amount)
+    } else {
+        return None;
+    };
+    (amount > 0 && u32::try_from(amount).is_ok()).then_some((kind, amount))
+}
+
 /// Player restrictions carry their scope in the emitted restriction kind.
 /// Validate the affected players before emitting that program.
 pub(super) fn player_static(
@@ -2915,23 +2951,8 @@ pub(super) fn player_static(
     ) && controller
     {
         restrict(RestrictionKind::UnlimitedLandPlays, &[]);
-    } else if let ir::PlayerRule::AdditionalLandPlays(
-        // A land play is a permission, so "up to" adds the same allowance.
-        ir::Count::Exactly(ir::Expr::Constant(additional))
-        | ir::Count::UpTo(ir::Expr::Constant(additional)),
-    ) = rule
-        && (controller || everyone)
-        && *additional > 0
-        && u32::try_from(*additional).is_ok()
-    {
-        restrict(
-            if everyone {
-                RestrictionKind::EachPlayerAdditionalLandPlays
-            } else {
-                RestrictionKind::AdditionalLandPlays
-            },
-            &[Operand::Int(*additional)],
-        );
+    } else if let Some((kind, amount)) = fixed_player_increase(players, rule, battlefield) {
+        restrict(kind, &[Operand::Int(amount)]);
     } else if let ir::PlayerRule::Skip(ir::TurnSection::Draw) = rule
         && controller
     {
@@ -3162,6 +3183,9 @@ enum Operand {
     Int(i64),
     Bool(bool),
 }
+
+#[cfg(test)]
+mod devotion_tests;
 
 #[cfg(test)]
 #[path = "rule_change_block_capacity_tests.rs"]

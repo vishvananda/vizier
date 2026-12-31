@@ -15,6 +15,29 @@ pub fn has_color(symbol: &ManaSymbol, color: ManaKind) -> bool {
     }
 }
 
+/// The increase a permanent contributes to each devotion query (rule
+/// 700.5a). Read the copiable abilities before later layers apply. Count
+/// each instance once, even for a combination of colors. This is separate
+/// from counting symbols in the cost, which can be absent on a copy.
+#[must_use]
+pub fn devotion_bonus(
+    catalog: &crate::DefinitionCatalog,
+    abilities: &[crate::AbilityDefId],
+) -> Option<i64> {
+    let mut total = 0_i64;
+    for id in abilities {
+        let ability = catalog.ability(*id)?;
+        for program in &ability.programs.continuous {
+            if let Ok(crate::StaticRestriction::ControllerDevotionBonus { amount }) =
+                crate::decode_static_restriction(catalog.program(*program)?)
+            {
+                total = total.checked_add(i64::from(amount))?;
+            }
+        }
+    }
+    Some(total)
+}
+
 /// Count symbols, not mana value, color identity, or mana actually spent.
 #[must_use]
 pub fn count(symbols: &[ManaSymbol], color: ManaKind) -> Option<i64> {

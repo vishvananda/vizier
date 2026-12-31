@@ -54,7 +54,7 @@ pub(super) fn gap(rule: &ir::PlayerRule) -> &'static str {
         R::TapOthersForMana { .. } => "no mana ability of another player's permanent",
         R::DiceChange { .. } => "no paid change of a die",
         R::SurveilBonus(..) => "no larger surveil",
-        R::DevotionBonus(..) => "no larger devotion",
+        R::DevotionBonus(..) => "devotion increase outside a fixed controller bonus",
         R::CascadePut { .. } => "cascade result on the battlefield",
         R::AsManaEmpties { .. } => "no effect as mana empties",
         R::Unique(..) => "unique player rule",

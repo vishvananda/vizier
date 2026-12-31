@@ -59,19 +59,22 @@ pub(super) fn devotion(
     if !(1..32).contains(&color) {
         return Err(EngineFault::ProgramEvaluation);
     }
-    // A static ability can change types or colors on this count, so it asks
-    // for controllers alone and derives no type or color (rule 700.5a).
+    // Devotion is settled after copy, control and text changes but before
+    // types, colors or ability changes (rule 700.5a). The bonus names all
+    // colors, so text substitutions cannot change it. Asking for the full
+    // characteristics here would depend on the devotion being computed.
     aggregate_controlled(query, player, |id| {
+        let bonus = devotion_bonus(query, id)?;
         let cost = query.object_reference_mana_cost(&ObjectReference::Live(id));
         let Some(cost) = cost else {
-            return Ok(0);
+            return Ok(bonus);
         };
         let cost = query
             .pack
             .catalog()
             .cost(cost)
             .ok_or(EngineFault::Characteristics)?;
-        i64::try_from(
+        let symbols = i64::try_from(
             cost.symbols
                 .iter()
                 .filter(|symbol| {
@@ -82,8 +85,22 @@ pub(super) fn devotion(
                 })
                 .count(),
         )
-        .map_err(|_| EngineFault::ProgramEvaluation)
+        .map_err(|_| EngineFault::ProgramEvaluation)?;
+        bonus
+            .checked_add(symbols)
+            .ok_or(EngineFault::ProgramEvaluation)
     })
+}
+
+/// Count each instance once per query, independent of the number of bits
+/// in its mask. A copy without a mana cost can still have a bonus.
+fn devotion_bonus(query: RulesQuery<'_>, id: vizier_core::ObjectId) -> Result<i64, EngineFault> {
+    let object = query.object(id).ok_or(EngineFault::Characteristics)?;
+    let catalog = query.pack.catalog();
+    let abilities = crate::state::copiable_ability_ids(object, catalog, query.characteristic_rules)
+        .map_err(|_| EngineFault::Characteristics)?;
+    vizier_content_magic::mana_symbol_count::devotion_bonus(catalog, &abilities)
+        .ok_or(EngineFault::Characteristics)
 }
 
 /// [`aggregate`] over controllers that layer 2 alone decides.
@@ -151,6 +168,10 @@ fn aggregate(
         Error::CollectionBound | Error::Overflow => EngineFault::ProgramEvaluation,
     })
 }
+
+#[cfg(test)]
+#[path = "devotion_bonus_tests.rs"]
+mod devotion_bonus_tests;
 
 #[cfg(test)]
 pub(crate) mod tests {

@@ -395,3 +395,6 @@ mod chandra_legacy_of_fire;
 
 #[path = "printed_recipient_roots/tromokratis.rs"]
 mod tromokratis;
+
+#[path = "printed_recipient_roots/altar_devotion.rs"]
+mod altar_devotion;

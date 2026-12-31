@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.THB.altar-pantheon-combination";
+case = "Two Altars bring combined red and white devotion to seven";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:THB"];
+covers = ["700.5", "700.5a", "613.1d", "601.2c"];
+
+state {
+  card oracle "17d41bbf-6a84-48c4-baac-e45f8ed86b78" as $altar {
+    owner = A; controller = A; zone = battlefield; role = permanent;
+    controlled_since = before_current_turn;
+  }
+  card oracle "36041cf2-159f-4809-9377-930ac4db545f" as $iroas {
+    owner = A; controller = A; zone = battlefield; role = permanent;
+    controlled_since = before_current_turn;
+  }
+  card oracle "e23cd06d-1360-4e5d-aecc-adf902bede69" as $anax {
+    owner = A; controller = A; zone = battlefield; role = permanent;
+    controlled_since = before_current_turn;
+  }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isamaru {
+    owner = A; controller = A; zone = battlefield; role = permanent;
+    controlled_since = before_current_turn;
+  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = A.hand; }
+  mana A = { red: 1 };
+  card oracle "17d41bbf-6a84-48c4-baac-e45f8ed86b78" as $second {
+    owner = A; controller = A; zone = battlefield; role = permanent;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $shock targeting $iroas;
+}

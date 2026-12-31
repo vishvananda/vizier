@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.THB.altar-pantheon-removed";
+case = "Altar pays for Shatter and stops contributing when destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:THB"];
+covers = ["700.5", "700.5a", "605.1a", "605.3b", "119.3", "601.2g"];
+
+state {
+  card oracle "17d41bbf-6a84-48c4-baac-e45f8ed86b78" as $altar {
+    owner = A; controller = A; zone = battlefield; role = permanent;
+    controlled_since = before_current_turn;
+  }
+  card oracle "64b4e91f-83a4-4b3f-87d4-8c48907e628d" as $tymaret {
+    owner = A; controller = A; zone = battlefield; role = permanent;
+    controlled_since = before_current_turn;
+  }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $shatter { owner = A; zone = A.hand; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A cast $shatter targeting $altar;
+}

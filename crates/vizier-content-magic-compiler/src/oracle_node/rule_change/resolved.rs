@@ -24,6 +24,13 @@ pub(in crate::oracle_node) fn resolved(
     {
         return Ok(program);
     }
+    if matches!(rule, ir::PlayerRule::DevotionBonus(_)) {
+        return Err(lowering.refuse(
+            "PlayerRule",
+            rule,
+            NodeCapability::Engine("temporary devotion increase"),
+        ));
+    }
     // Offers are read from the abilities of permanents only.
     if let ir::PlayerRule::SpellCost { modifier, .. } = rule
         && offered_cost::states_offer(modifier)

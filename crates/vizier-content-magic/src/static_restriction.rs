@@ -513,6 +513,10 @@ pub enum StaticRestriction {
         players: vizier_rules::ProhibitedPlayers,
         mana_type: u8,
     },
+    /// Added once to each devotion total of the source's controller (rule 700.5).
+    ControllerDevotionBonus {
+        amount: u32,
+    },
     /// The controller of the source gets one more ballot in each vote (rule
     /// 701.38). An optional one may be left empty.
     AdditionalVote {
@@ -1168,6 +1172,17 @@ fn decode_scalar_static_restriction(
     operations: &[Operation],
 ) -> Result<Option<StaticRestriction>, StaticRestrictionError> {
     match operations {
+        [
+            Operation::ConstInt { out, value },
+            Operation::EmitRestriction {
+                kind: RestrictionKind::ControllerDevotionBonus,
+                inputs,
+            },
+            Operation::Return,
+        ] if inputs.as_slice() == [*out] && *value > 0 => {
+            let amount = u32::try_from(*value).map_err(|_| StaticRestrictionError)?;
+            Ok(Some(StaticRestriction::ControllerDevotionBonus { amount }))
+        }
         [
             Operation::ConstInt {
                 out: player_register,
