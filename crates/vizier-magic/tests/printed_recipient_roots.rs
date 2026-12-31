@@ -380,3 +380,6 @@ mod tam_mindful_first_year;
 
 #[path = "printed_recipient_roots/spinning_darkness.rs"]
 mod spinning_darkness;
+
+#[path = "printed_recipient_roots/equipment_per_token.rs"]
+mod equipment_per_token;

@@ -1644,3 +1644,6 @@ mod woods_reveal_tests;
 
 #[cfg(test)]
 mod wonderscape_sage_tests;
+
+#[cfg(test)]
+mod equipment_created_tests;

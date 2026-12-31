@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.ONC.goldwardens-gambit-insufficient-mana";
+case = "Affinity still requires the remaining mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ONC"];
+covers = ["601.2f", "702.41a"];
+
+state {
+  card oracle "cf113674-f809-4b97-9e8d-e22385446ddb" as $gambit { owner = A; zone = A.hand; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $equipment { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 4, red: 2 };
+}
+
+actions {
+  A cast $gambit;
+}

@@ -7,7 +7,9 @@
 //! 701.3b). A choice of the attachments is one joint choice of the actor, made
 //! as the ability resolves (rule 608.2d).
 //!
-//! Work: each instruction takes a constant number of operations.
+//! For each created token, a separate choice may attach one Equipment
+//! to it. That instruction takes one bounded visit per actual token.
+//! Other instructions take a constant number of operations.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use oracle_ir_grammar::model::ir;
@@ -18,6 +20,8 @@ use super::super::context::{Lowered, Lowering, NodeCapability};
 use super::super::each_player_choice::{self, CountBound};
 use super::super::{objects, players, reattach, reversible_aura};
 use super::{apply, attach_host};
+
+mod per_token;
 
 /// `Attach`: these objects move to this host.
 pub(super) fn attach(
@@ -165,6 +169,9 @@ pub(super) fn each(
         unreachable!("the caller selects AttachEach");
     };
     if *each_host {
+        if let Some(result) = per_token::lower(lowering, scope, operation) {
+            return result;
+        }
         return Err(lowering.refuse(
             "Operation",
             operation,
