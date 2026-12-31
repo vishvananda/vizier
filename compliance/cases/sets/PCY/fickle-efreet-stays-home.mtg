@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.PCY.fickle-efreet-stays-home";
+case = "Fickle Efreet does not trigger for another attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 0;
+tags = ["class:instance", "set:PCY"];
+covers = ["508.1", "603.2"];
+
+state {
+  card oracle "e5cd1024-ec1a-4df9-8bc6-ad2f3f443d06" as $efreet {
+    owner = A;
+    controller = A;
+    zone = battlefield;
+    role = permanent;
+    controlled_since = before_current_turn;
+  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite {
+    owner = A;
+    controller = A;
+    zone = battlefield;
+    role = permanent;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$memnite] at B;
+}

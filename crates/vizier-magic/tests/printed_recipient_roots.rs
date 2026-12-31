@@ -446,3 +446,6 @@ mod bronzehide_lion;
 
 #[path = "printed_recipient_roots/speed_reduction.rs"]
 mod speed_reduction;
+
+#[path = "printed_recipient_roots/fickle_efreet.rs"]
+mod fickle_efreet;
