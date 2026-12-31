@@ -1674,6 +1674,15 @@
         "Embodiment of Agonies counts distinct mana costs among the nonland cards in its controller’s graveyard as it enters.",
         "Mana value and color can agree for different mana costs. A zero cost also differs from an absent cost. The set aggregate compares the symbols in each cost."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ReduceSpeed",
+      "operation": "Decrease a player's speed by a specified amount down to a floor. Preserve the inherent trigger's once-per-turn record (rule 702.179d).",
+      "consumers": [
+        "Spikeshell Harrier reduces the leading opponent's speed by one to a minimum of one after returning a permanent.",
+        "IncreaseSpeed adds one and has no floor operand. Counters cannot express speed or preserve its trigger history. The decrease takes a single player, amount and floor."
+      ]
     }
   ]
 }
