@@ -161,11 +161,13 @@ fn node_split_second_blocks_spells_only_while_on_stack() {
     let mut driver = Driver::new();
     let split = object_in(&engine, Some(PLAYER), ZoneKind::Hand, SPLIT);
     let instant = object_in(&engine, Some(PLAYER), ZoneKind::Hand, INSTANT);
+    assert!(engine.can_offer_cast(PLAYER, instant));
     driver.commit(
         &mut engine,
         PLAYER,
         MagicCommand::CastSpell { object: split },
     );
+    assert!(!engine.can_offer_cast(PLAYER, instant));
     let result = driver.submit(
         &mut engine,
         PLAYER,
@@ -176,6 +178,7 @@ fn node_split_second_blocks_spells_only_while_on_stack() {
     driver.next_command += 1;
     assert_recipient_roots(&engine);
     driver.resolve(&mut engine);
+    assert!(engine.can_offer_cast(PLAYER, instant));
     driver.commit(
         &mut engine,
         PLAYER,

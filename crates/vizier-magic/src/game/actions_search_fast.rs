@@ -16,6 +16,29 @@ use crate::state::{
 };
 
 impl MagicEngine {
+    /// The static-free casting fast paths can skip stack restrictions only
+    /// when every spell is a plain, face-up spell. For example, split second
+    /// on a different spell changes which cards can be cast (CR 702.61a).
+    #[inline]
+    pub(super) fn stack_all_plain_hand_spells(&self) -> bool {
+        use crate::state::ObjectRole;
+        self.stack_objects().iter().all(|&obj| {
+            self.state.objects().get(obj).is_some_and(|st| {
+                matches!(
+                    st.role,
+                    ObjectRole::StackAbility(_) | ObjectRole::InherentAbility(_)
+                ) || st.representation.card_like().is_some_and(|card| {
+                    card.copy.is_none()
+                        && card.face.face_down.is_none()
+                        && self
+                            .pack
+                            .face_spell_info(card.face.face)
+                            .is_some_and(|info| info.is_plain_hand_spell)
+                })
+            })
+        })
+    }
+
     /// Executes a simple hand spell cast together with its optional single
     /// target and pure mana source payment in a single search-mode command,
     /// returning `None` when any precondition requires the full multi-step
@@ -50,6 +73,7 @@ impl MagicEngine {
         let info = self.plain_hand_spell_info(Some(meta.player), object)?;
         if !info.has_fixed_mana_cost
             || info.has_spell_targets != target.is_some()
+            || !self.stack_all_plain_hand_spells()
             || self.pack.is_land(info.card)
             || !self
                 .pack
@@ -186,24 +210,6 @@ impl MagicEngine {
                 .objects_in(self.location(ZoneKind::Command, None))
                 .is_empty()
         {
-            return None;
-        }
-        let stack_all_plain = self.stack_objects().iter().all(|&obj| {
-            self.state.objects().get(obj).is_some_and(|st| {
-                matches!(
-                    st.role,
-                    ObjectRole::StackAbility(_) | ObjectRole::InherentAbility(_)
-                ) || st.representation.card_like().is_some_and(|card| {
-                    card.copy.is_none()
-                        && card.face.face_down.is_none()
-                        && self
-                            .pack
-                            .face_spell_info(card.face.face)
-                            .is_some_and(|i| i.is_plain_hand_spell)
-                })
-            })
-        });
-        if !stack_all_plain {
             return None;
         }
         let card_obj = self.state.objects().get(object)?;

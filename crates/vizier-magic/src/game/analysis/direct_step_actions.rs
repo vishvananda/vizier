@@ -18,7 +18,6 @@ use super::direct_search::{
     card_has_non_battlefield_activated_ability, collect_stack_named, collect_turn_starts,
     decode_direct_handle, direct_creature_pt, direct_lands_allowed_static_free,
     direct_permanent_class, has_extra_playable_or_face_down, lookup_turn_start,
-    stack_all_plain_hand_spells,
 };
 use super::simulation_actions::{
     MAX_SIMULATION_ACTIONS, SimulationAction, SimulationActionKind, SimulationActions,
@@ -715,7 +714,7 @@ fn try_direct_priority_step_actions(
         || !engine
             .prohibited_original_expansions()
             .is_ok_and(|p| p.is_empty())
-        || (!stack_empty && !stack_all_plain_hand_spells(engine))
+        || (!stack_empty && !engine.stack_all_plain_hand_spells())
     {
         return None;
     }

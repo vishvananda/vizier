@@ -216,6 +216,7 @@ impl MagicEngine {
         let extra = self.extra_playable_cards(viewer);
         drop(span_playable);
         let observer_free = self.rules_query().has_static_free_battlefield();
+        let plain_stack = observer_free && self.stack_all_plain_hand_spells();
         let can_cache_hand_cast =
             projection.is_search() && !projection.needs_host_payment_plan() && observer_free;
         let mut hand_cast_cache: Vec<(vizier_content_magic::CardDefId, bool)> = Vec::new();
@@ -305,13 +306,13 @@ impl MagicEngine {
                         if crate::state::verifying_memos() {
                             assert_eq!(
                                 cached,
-                                self.can_offer_cast_with(viewer, object, prohibited),
+                                self.can_offer_cast_with(viewer, object, prohibited, plain_stack),
                                 "cached hand cast offer disagreed with full evaluation"
                             );
                         }
                         return cached;
                     }
-                    let offered = self.can_offer_cast_with(viewer, object, prohibited);
+                    let offered = self.can_offer_cast_with(viewer, object, prohibited, plain_stack);
                     if cacheable {
                         hand_cast_cache.push((definition, offered));
                     }
@@ -1011,7 +1012,14 @@ impl MagicEngine {
     #[cfg(test)]
     pub(crate) fn can_offer_cast(&self, viewer: PlayerId, object: ObjectId) -> bool {
         self.prohibited_original_expansions()
-            .is_ok_and(|prohibited| self.can_offer_cast_with(viewer, object, &prohibited))
+            .is_ok_and(|prohibited| {
+                self.can_offer_cast_with(
+                    viewer,
+                    object,
+                    &prohibited,
+                    self.stack_all_plain_hand_spells(),
+                )
+            })
     }
 
     fn can_offer_cast_with(
@@ -1019,8 +1027,11 @@ impl MagicEngine {
         viewer: PlayerId,
         object: ObjectId,
         prohibited: &[vizier_content_magic::ExpansionCode],
+        plain_stack: bool,
     ) -> bool {
-        if let Some(fast) = self.can_offer_plain_hand_spell_with(viewer, object, prohibited) {
+        if plain_stack
+            && let Some(fast) = self.can_offer_plain_hand_spell_with(viewer, object, prohibited)
+        {
             if crate::state::verifying_memos() {
                 let slow = self.can_offer_cast_form_with(viewer, object, prohibited)
                     || super::super::sneak::can_offer(self, viewer, object, prohibited)

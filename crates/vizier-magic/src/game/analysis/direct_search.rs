@@ -864,24 +864,6 @@ pub(super) fn has_extra_playable_or_face_down(
     has_extra_playable_or_face_down_inner(engine, actor, static_free)
 }
 
-pub(super) fn stack_all_plain_hand_spells(engine: &MagicEngine) -> bool {
-    engine.stack_objects().iter().all(|&obj| {
-        engine.state.objects().get(obj).is_some_and(|st| {
-            matches!(
-                st.role,
-                ObjectRole::StackAbility(_) | ObjectRole::InherentAbility(_)
-            ) || st.representation.card_like().is_some_and(|card| {
-                card.copy.is_none()
-                    && card.face.face_down.is_none()
-                    && engine
-                        .pack
-                        .face_spell_info(card.face.face)
-                        .is_some_and(|info| info.is_plain_hand_spell)
-            })
-        })
-    })
-}
-
 fn mana_kind_matches_color(kind: crate::state::ManaKind, color: crate::state::Color) -> bool {
     matches!(
         (kind, color),
@@ -1015,7 +997,7 @@ fn try_direct_priority_only_pass_inner(
         || !engine
             .prohibited_original_expansions()
             .is_ok_and(|p| p.is_empty())
-        || !stack_all_plain_hand_spells(engine)
+        || !engine.stack_all_plain_hand_spells()
     {
         return None;
     }
@@ -1600,7 +1582,7 @@ fn try_enumerate_direct_priority(
         || !engine
             .prohibited_original_expansions()
             .is_ok_and(|p| p.is_empty())
-        || (!stack_empty && !stack_all_plain_hand_spells(engine))
+        || (!stack_empty && !engine.stack_all_plain_hand_spells())
     {
         return None;
     }
