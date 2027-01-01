@@ -3,6 +3,8 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 #[path = "semantic_public_face_down_trigger.rs"]
 mod face_down_source;
+#[path = "semantic_trigger_groups.rs"]
+mod groups;
 #[path = "semantic_unused_trigger_capture.rs"]
 mod unused;
 
@@ -363,9 +365,12 @@ impl SemanticTriggeredAnnouncement {
         mut local: LocalTriggeredAnnouncement,
         mut map: impl FnMut(&SemanticObjectReference) -> Result<ObjectReference, SimulationError>,
     ) -> Result<StackAbilityState, SimulationError> {
-        if self.captures.len() > crate::MAX_ENUMERATED_OBJECT_POSITIONS {
-            return Err(SimulationError::WorkBudget);
-        }
+        groups::recipient(
+            engine.pack.catalog(),
+            self.definition,
+            &self.captures,
+            &self.color_words,
+        )?;
         if self.cardpack_hash != engine.pack.canonical_hash()
             || engine.rules_query().player(self.owner).is_none()
             || engine.rules_query().player(self.controller).is_none()
@@ -463,9 +468,7 @@ fn check(
     announced: bool,
     allow_unselected_modes: bool,
 ) -> Result<(), SimulationError> {
-    if ability.captured.len() > crate::MAX_ENUMERATED_OBJECT_POSITIONS {
-        return Err(SimulationError::WorkBudget);
-    }
+    groups::native(engine.pack.catalog(), ability.definition, &ability.captured)?;
     if engine.rules_query().player(ability.owner).is_none()
         || engine.rules_query().player(ability.controller).is_none()
     {
