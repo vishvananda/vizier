@@ -33,6 +33,15 @@ pub(super) fn validate_object_group_request(
             | mtg::ObjectGroupChoiceKind::FaceUpHost
             | mtg::ObjectGroupChoiceKind::PhaseOutSubset
             | mtg::ObjectGroupChoiceKind::MiracleReveal => {}
+            mtg::ObjectGroupChoiceKind::PlayerOrPlaneswalker => {
+                if value.minimum != 0
+                    || value.maximum != 1
+                    || value.ordered
+                    || !value.prior_selections.is_empty()
+                {
+                    return invalid(FrameErrorKind::InvalidShape, "object_group.recipient");
+                }
+            }
             mtg::ObjectGroupChoiceKind::Unspecified => {
                 return invalid(FrameErrorKind::InvalidShape, "object_group.kind");
             }

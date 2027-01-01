@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.C16.vial-smasher-the-fierce-wrong-controller";
+case = "A planeswalker owned by the drawn opponent but controlled by the caster is ineligible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:C16"];
+covers = ["608.2d"];
+
+state {
+  card oracle "1b355139-4891-436c-9079-0ce17ecc2d65" as $vial { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = A.hand; owner = A; }
+  mana A = { green: 2 };
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { zone = battlefield; role = permanent; owner = A; controller = B; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $own { zone = battlefield; role = permanent; owner = B; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $bear;
+  A choose for $vial choice 0 = [$own];
+}

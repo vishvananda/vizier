@@ -839,3 +839,12 @@ mod grudge_vote;
 
 #[path = "printed_recipient_roots/vote_helpers.rs"]
 mod vote_helpers;
+
+#[path = "printed_recipient_roots/pierced_heart.rs"]
+mod pierced_heart;
+
+#[path = "printed_recipient_roots/recipient_choice.rs"]
+mod recipient_choice;
+
+#[path = "printed_recipient_roots/vial_smasher.rs"]
+mod vial_smasher;

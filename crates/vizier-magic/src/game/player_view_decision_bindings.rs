@@ -51,6 +51,12 @@ pub(super) fn validate_pinned_wait(
     {
         return Err(Wrong("decision.value_choice.public_wait"));
     }
+    if graph.pending_object_group.as_ref().is_some_and(|group| {
+        group.kind == ObjectGroupChoiceKind::PlayerOrPlaneswalker
+    }) && !graph.valid_damage_recipient(pack)
+    {
+        return Err(Wrong("decision.object_group.damage_recipient"));
+    }
     public_devour_wait::validate_pinned(graph, pack)?;
     public_object_wait::validate_pinned(graph, pack)?;
     public_revealed_wait::validate_pinned(graph, pack)?;
@@ -375,6 +381,7 @@ fn permitted_public_wait(graph: &SemanticReferenceGraph) -> bool {
             })
             || public_devour_wait::permitted(graph)
             || public_boundary_group(graph)
+            || graph.damage_recipient_player().is_some()
             || commander_redirect_group(graph)
             || public_revealed_wait::permitted(graph)
             || creature_types::piles::permitted(graph)
@@ -641,7 +648,9 @@ fn validate_object_group(
     let Some(visible) = &view.object_group else {
         return if graph.pending_object_group.as_ref().is_some_and(|pending| {
             !(public_devour_wait::permitted(graph)
-                || ((public_boundary_group(graph) || commander_redirect_group(graph))
+                || ((public_boundary_group(graph)
+                    || graph.damage_recipient_player().is_some()
+                    || commander_redirect_group(graph))
                     && graph
                         .decision_control
                         .is_some_and(|control| control.authority != graph.viewer))

@@ -616,6 +616,15 @@ fn restore_object_group(
     ) {
         return Err(Error::InvalidObservation);
     }
+    if choice.kind == crate::ObjectGroupChoiceKind::PlayerOrPlaneswalker {
+        if graph.decision_control.map(|c| c.authority) != engine.decision_authority(choice.decision_player)
+            || !graph.valid_damage_recipient(&engine.pack)
+            || !selection_group::restore(engine, graph, bindings, choice, subject)?
+        {
+            return Err(Error::InvalidObservation);
+        }
+        return Ok(());
+    }
     if choice.kind == crate::ObjectGroupChoiceKind::CommanderReturn {
         let prior = restore_prior_groups(graph, bindings, &choice.prior)?;
         return commander_return::restore_redirect(engine, bindings, choice, subject, prior);

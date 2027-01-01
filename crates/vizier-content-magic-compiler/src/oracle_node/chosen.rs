@@ -276,6 +276,9 @@ pub(super) fn bind(
         });
         return Ok(());
     }
+    if kind == ir::ValueKind::Recipient {
+        return super::chosen_recipient::bind(lowering, scope, operation, choosers, terms);
+    }
     if kind == ir::ValueKind::Player
         && let Some(players) = offered_player_set(choosers, terms)
     {

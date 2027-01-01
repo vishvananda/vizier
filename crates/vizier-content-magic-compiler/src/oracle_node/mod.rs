@@ -91,6 +91,7 @@ pub(crate) mod chosen;
 pub(crate) mod chosen_color;
 mod chosen_filter;
 mod chosen_pair;
+mod chosen_recipient;
 #[cfg(test)]
 mod chosen_self_tests;
 #[cfg(test)]

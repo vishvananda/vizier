@@ -48,6 +48,12 @@ pub(in crate::game) fn rebuild(
 ) -> Result<(crate::state::ProgramEvaluation, Vec<vizier_core::PlayerId>), EngineFault> {
     use crate::ObjectGroupChoiceKind as Kind;
     match kind {
+        Kind::PlayerOrPlaneswalker => {
+            if !prior.is_empty() {
+                return Err(EngineFault::InvalidInFlightChoices);
+            }
+            Ok((super::selection_prefix::rebuild(engine, object, chooser)?, Vec::new()))
+        }
         Kind::PhaseOutSubset => {
             if !prior.is_empty() {
                 return Err(EngineFault::InvalidInFlightChoices);

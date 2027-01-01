@@ -13,6 +13,9 @@ use crate::state::{RegionScope, VisibilityPolicy, ZoneKind};
 use crate::{AnalysisHandle, CommandOrigin, MagicEngine, SimulationError};
 use vizier_core::ObjectId;
 
+#[path = "semantic_damage_recipient.rs"]
+mod damage_recipient;
+
 pub(super) fn export(
     engine: &MagicEngine,
     context: &Context,
@@ -84,6 +87,7 @@ pub(super) fn export(
                 )
             })
             && !public_devour
+            && *kind != crate::ObjectGroupChoiceKind::PlayerOrPlaneswalker
             && engine.decision_authority(cursor.decision_player) != Some(context.view.viewer))
         || engine.boundary_work.is_some()
         || cursor.meta.origin != CommandOrigin::Player
