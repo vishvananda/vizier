@@ -409,6 +409,9 @@ tagged_kinds! {
         SourceCanTransform = 74,
         /// Recorded source color as a mana-kind tag; colorless means no choice.
         ObjectChosenColor = 75,
+        /// Count colors that the first object chose as it entered and
+        /// that the second object has (rules 607.2d and 608.2h).
+        MatchingChosenColors = 246,
         EmergeSacrificeToughness = 76,
         ControlledPermanentColorCount = 77,
         /// Magic: a nonland permanent left the battlefield or a spell was warped this turn.

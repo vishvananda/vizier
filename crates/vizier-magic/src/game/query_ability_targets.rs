@@ -947,6 +947,14 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         RuntimeQueries::object_power(&self.query, object)
     }
 
+    fn matching_chosen_colors(
+        &self,
+        source: &ObjectReference,
+        object: &ObjectReference,
+    ) -> Option<i64> {
+        RuntimeQueries::matching_chosen_colors(&self.query, source, object)
+    }
+
     fn object_chosen_color(&self, object: &ObjectReference) -> Option<i64> {
         RuntimeQueries::object_chosen_color(&self.query, object)
     }

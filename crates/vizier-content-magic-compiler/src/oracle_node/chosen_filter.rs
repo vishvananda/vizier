@@ -95,6 +95,7 @@ pub(super) fn read(
             EntryChoice::Single(kind @ EntryValueKind::CardName(_)) => Some(kind),
             EntryChoice::Single(_)
             | EntryChoice::LandPair
+            | EntryChoice::ColorPair
             | EntryChoice::ColorAndOpponent
             | EntryChoice::CreatureTypeAndColor => None,
         }),
@@ -191,8 +192,8 @@ pub(super) fn declared(lowering: &Lowering, kind: EntryValueKind) -> bool {
         EntryChoice::CreatureTypeAndColor => {
             matches!(kind, EntryValueKind::Color | EntryValueKind::CreatureType)
         }
-        // Two land types. The text does not say which one it names.
-        EntryChoice::LandPair => false,
+        // A pair has no unique single value of its domain.
+        EntryChoice::LandPair | EntryChoice::ColorPair => false,
     })
 }
 

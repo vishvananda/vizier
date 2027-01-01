@@ -697,6 +697,7 @@ fn chosen_kinds(binding: EntryChoice) -> Vec<EntryValueKind> {
     match binding {
         EntryChoice::Single(kind) => vec![kind],
         EntryChoice::LandPair => vec![EntryValueKind::BasicLandType; 2],
+        EntryChoice::ColorPair => vec![EntryValueKind::Color; 2],
         EntryChoice::ColorAndOpponent => vec![EntryValueKind::Color, EntryValueKind::Opponent],
         EntryChoice::CreatureTypeAndColor => {
             vec![EntryValueKind::CreatureType, EntryValueKind::Color]
@@ -1719,6 +1720,7 @@ fn enters_tapped_unless_life(threshold: i64) -> Program {
 pub(super) enum EntryChoice {
     Single(EntryValueKind),
     LandPair,
+    ColorPair,
     ColorAndOpponent,
     CreatureTypeAndColor,
 }
@@ -1848,6 +1850,14 @@ fn entry_choice(lowering: &mut Lowering, operation: &ir::Operation) -> Lowered<E
             operation,
             NodeCapability::Engine("no entry choice that is secret or ordered"),
         ));
+    }
+    // A single public choice of two distinct colors (rules 105.4 and
+    // 607.2d). Independent color choices keep their separate declarations.
+    if *kind == ir::ValueKind::Color
+        && terms.options.is_empty()
+        && matches!(terms.count, ir::ChoiceCount::Exactly(ir::Expr::Constant(2)))
+    {
+        return Ok(EntryChoice::ColorPair);
     }
     let domain = entry_value_kind(*kind, &terms.options).ok_or_else(|| {
         lowering.refuse(

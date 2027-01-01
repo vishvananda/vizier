@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C15.seal-of-the-guildpact-one";
+case = "Only white of Esper Cormorants matches the black and white pair";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:C15"];
+covers = ["105.4", "614.1c", "607.2d", "601.2f", "118.7a"];
+
+state {
+  card oracle "9a2d60bc-3024-4a1b-ad74-81645fd227c4" as $relic { owner = A; zone = A.hand; }
+  card oracle "aeb6cb00-e8bd-4610-aa39-29663d9c9160" as $bird { owner = A; zone = A.hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; zone = A.hand; }
+  mana A = { white: 7 };
+}
+
+actions {
+  A cast $relic;
+  A choose for $relic choice 0 = 3;
+  A choose for $relic choice 0 = 1;
+  A play $island;
+  A cast $bird;
+}

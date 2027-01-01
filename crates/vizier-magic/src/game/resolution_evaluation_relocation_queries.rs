@@ -271,6 +271,14 @@ impl RuntimeQueries for Queries<'_> {
     fn object_base_power_toughness(&self, object: &ObjectReference) -> Option<(i64, i64)> {
         self.query.object_base_power_toughness(object)
     }
+    fn matching_chosen_colors(
+        &self,
+        source: &ObjectReference,
+        object: &ObjectReference,
+    ) -> Option<i64> {
+        self.query.matching_chosen_colors(source, object)
+    }
+
     fn object_chosen_color(&self, object: &ObjectReference) -> Option<i64> {
         self.query.object_chosen_color(object)
     }

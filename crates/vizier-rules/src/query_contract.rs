@@ -104,6 +104,9 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
             ValueType::Player,
             Some(Capability::OwnerQuery),
         ),
+        QueryKind::MatchingChosenColors => {
+            state_query(&[ValueType::Object, ValueType::Object], ValueType::Int)
+        }
         QueryKind::ObjectManaValue
         | QueryKind::SpellAnnouncedX
         | QueryKind::ObjectTimesKicked

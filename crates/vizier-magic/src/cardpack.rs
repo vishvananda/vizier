@@ -28,6 +28,8 @@ pub type Definition = CardDefinition;
 pub(crate) enum EntryValueChoice {
     Value(EntryValueKind),
     DifferentBasicLandType,
+    /// The two parts of a single public choice of distinct colors.
+    ColorPair { second: bool },
     /// An offer whose refusal makes the permanent enter tapped.
     Payment(EntryPayment),
     /// The object that a land enters as a copy of, or none (CR 614.12a).
@@ -79,6 +81,7 @@ impl EntryValueChoice {
         match self {
             Self::Value(kind) => Some(*kind),
             Self::DifferentBasicLandType => Some(EntryValueKind::BasicLandType),
+            Self::ColorPair { .. } => Some(EntryValueKind::Color),
             Self::Payment(_)
             | Self::CopySource
             | Self::CopyHost
@@ -1570,6 +1573,13 @@ impl CardPack {
             if let Some(StaticOperation::EntersChooseValues { choices }) = &operation {
                 // The two-slot declaration represents one selection of two
                 // types. Keep its scope before joining independent abilities.
+                if *choices == [EntryValueKind::Color; 2] {
+                    declarations.extend([
+                        EntryValueChoice::ColorPair { second: false },
+                        EntryValueChoice::ColorPair { second: true },
+                    ]);
+                    continue;
+                }
                 let pair = *choices == [EntryValueKind::BasicLandType; 2];
                 declarations.extend(choices.iter().enumerate().map(|(index, kind)| {
                     if pair && index == 1 {

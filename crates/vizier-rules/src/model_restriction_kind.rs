@@ -207,6 +207,9 @@ tagged_kinds! {
         // Provisional until the next coordinated catalog/IR release.
         DoubleDamageFromControlledOddManaSources = 146,
         SpellCostReductionForChosenCardType = 147,
+        /// Generic reduction per color of a spell its caster chose for
+        /// the source as it entered. One positive per-color amount.
+        SpellCostReductionPerChosenColor = 217,
         /// Generic reduction per card sharing a name with the spell in its
         /// caster's graveyard. The operand is a positive per-card amount.
         SpellCostReductionPerGraveyardName = 251,
@@ -453,6 +456,7 @@ impl RestrictionKind {
             | Self::SelfSpellCostIncreaseIfTargetMatches
             | Self::SpellCostAdjustmentByCount
             | Self::SpellCostReductionForChosenCardType
+            | Self::SpellCostReductionPerChosenColor
             | Self::SpellCostReductionPerGraveyardName
             | Self::SpellCostReductionWhenTargetingSource
             | Self::MorphCostIncrease
@@ -710,6 +714,7 @@ impl RestrictionKind {
             | Self::SelfSpellCostIncreaseIfTargetMatches
             | Self::SelfSpellCostReductionIfOpponentCounters
             | Self::SpellCostReductionForChosenCardType
+            | Self::SpellCostReductionPerChosenColor
             | Self::SpellCostReductionPerGraveyardName
             | Self::SpellCostReductionForCharacteristics
             | Self::SpellCostIncreaseForTypes

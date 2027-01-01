@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RTR.tablet-of-the-guilds-opponent";
+case = "An opponent casting a matching red spell gives no life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:RTR"];
+covers = ["105.4", "614.1c", "603.4", "607.2d", "119.3"];
+
+state {
+  card oracle "71ce7034-1400-4e7c-9ef3-37baed669faf" as $relic { owner = A; zone = A.hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = B.hand; }
+  mana A = { red: 2 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A cast $relic;
+  A choose for $relic choice 0 = 2;
+  A choose for $relic choice 0 = 4;
+  A pass priority;
+  B cast $shock targeting B;
+}

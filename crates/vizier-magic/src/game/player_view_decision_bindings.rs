@@ -59,6 +59,7 @@ pub(super) fn validate_pinned_wait(
     }
     validate_bidding(view, graph, pack)?;
     public_devour_wait::validate_pinned(graph, pack)?;
+    validate_entry_color_options(view, graph, pack)?;
     public_object_wait::validate_pinned(graph, pack)?;
     public_revealed_wait::validate_pinned(graph, pack)?;
     if creature_types::piles::permitted(graph) && !creature_types::piles::pinned(graph, pack) {
@@ -112,6 +113,70 @@ fn validate_bidding(
         && visible.cancelable != (pending.variables[0].minimum.get() > 0)
     {
         return Err(Wrong("decision.bidding.pass"));
+    }
+    Ok(())
+}
+
+/// Bind both prompts to the declarations of the entering spell. Only
+/// the chooser sees an unfinished answer to one unordered question.
+fn validate_entry_color_options(
+    view: &MagicView,
+    graph: &SemanticReferenceGraph,
+    pack: &crate::CardPack,
+) -> Result<(), PlayerViewError> {
+    use crate::cardpack::EntryValueChoice;
+    use crate::game::entry_values;
+    use crate::state::TypedValue;
+    let Some(pending) = &graph.pending_entry_values else {
+        return Ok(());
+    };
+    if pending.land_play || pending.effect_entry || pending.land_copy.is_some() {
+        return Ok(());
+    }
+    let Some(card) = graph.stack.iter()
+        .find(|entry| entry.object == pending.spell)
+        .and_then(|entry| entry.spell.as_ref()?.representation.known())
+    else {
+        return Ok(());
+    };
+    let Some(face) = pack.catalog().face(card.face.face) else {
+        return Err(Wrong("decision.entry.face"));
+    };
+    let declarations = pack.entry_value_choices(&face.abilities);
+    let [first @ EntryValueChoice::ColorPair { second: false },
+        second @ EntryValueChoice::ColorPair { second: true }] = declarations.as_slice()
+    else {
+        return Ok(());
+    };
+    let wrong = Wrong("decision.entry.colors");
+    let Some(prompt) = &view.mode else {
+        return if pending.chosen.is_empty() && graph.decision_control.is_some_and(
+            |control| control.authority != graph.viewer
+        ) {
+            Ok(())
+        } else {
+            Err(wrong)
+        };
+    };
+    let kind = match pending.chosen.as_slice() {
+        [] => entry_values::answer_kind(first, None),
+        [Some(crate::SemanticEntryValue::Color(color))] => {
+            entry_values::answer_kind(second, Some(&TypedValue::Color(*color)))
+        }
+        [..] => None,
+    };
+    let Some(kind) = kind else {
+        return Err(wrong);
+    };
+    if prompt.subject != pending.decision_player
+        || prompt.minimum != 1
+        || prompt.maximum != 1
+        || prompt.allow_repetition
+        || prompt.budget.is_some()
+        || prompt.cancelable
+        || prompt.modes != entry_values::color_modes_for(kind)
+    {
+        return Err(wrong);
     }
     Ok(())
 }

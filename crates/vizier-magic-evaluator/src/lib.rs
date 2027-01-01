@@ -1289,6 +1289,12 @@ fn evaluate_state_query(
         (QueryKind::VoidCondition, []) => {
             return query_kinds::evaluate_void(queries, out, registers);
         }
+        (QueryKind::MatchingChosenColors, [source, object]) => queries
+            .matching_chosen_colors(
+                object_value(registers, source.index)?,
+                object_value(registers, object.index)?,
+            )
+            .ok_or(EvaluationError::MissingStateQuery(kind))?,
         (QueryKind::ObjectChosenColor, [object]) => queries
             .object_chosen_color(object_value(registers, object.index)?)
             .ok_or(EvaluationError::MissingStateQuery(kind))?,

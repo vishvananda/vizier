@@ -426,6 +426,7 @@ pub(super) fn retain_as_recorded(
     standing: &histories::Standing<'_>,
     binder: &mut RootBinder<'_>,
 ) -> Result<(), SimulationError> {
+    snapshot.validate_entry_colors(&engine.pack)?;
     super::designations::restore_attacked_permanent(
         engine,
         &snapshot.designations,

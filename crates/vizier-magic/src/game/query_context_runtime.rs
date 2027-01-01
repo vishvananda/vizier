@@ -2021,6 +2021,18 @@ impl RuntimeQueries for RulesQuery<'_> {
         }
     }
 
+    fn matching_chosen_colors(
+        &self,
+        source: &ObjectReference,
+        object: &ObjectReference,
+    ) -> Option<i64> {
+        let colors = match object {
+            ObjectReference::Live(id) => self.current_characteristics_shared(*id).ok()?.colors,
+            ObjectReference::LastKnown(id) => self.last_known(*id)?.characteristics.colors,
+        };
+        crate::game::chosen_color_mana::matching(*self, source, colors).map(i64::from)
+    }
+
     fn object_chosen_color(&self, object: &ObjectReference) -> Option<i64> {
         crate::game::chosen_color_mana::current(*self, object)
     }

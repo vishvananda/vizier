@@ -47,6 +47,7 @@ pub(in crate::game) fn query(value: QueryKind) -> bool {
         | QueryKind::ControllerDevotion | QueryKind::ControlledPermanentCount
         | QueryKind::PlayerPermanentLeftBattlefieldThisTurn | QueryKind::MeldCandidates
         | QueryKind::SpellUsedTeamwork | QueryKind::SourceCanTransform
+        | QueryKind::MatchingChosenColors
         | QueryKind::ObjectChosenColor | QueryKind::EmergeSacrificeToughness
         | QueryKind::ControlledPermanentColorCount | QueryKind::VoidCondition
         | QueryKind::PlayerControlsOwnCommander | QueryKind::PlayerGainedLifeThisTurn

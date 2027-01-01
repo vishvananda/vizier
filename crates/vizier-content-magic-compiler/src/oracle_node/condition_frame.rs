@@ -849,6 +849,28 @@ fn object_test(
             };
             return Err(lowering.refuse("Condition", condition, NodeCapability::Engine(gap)));
         };
+    // An intervening test of membership in a linked color pair is true
+    // when the intersection is nonempty at this check (rule 603.4).
+    if frame.general
+        && frame.event_spell
+        && frame.event_object
+        && !is_source
+        && matches!(object, ir::ObjectRef::EventSubject)
+        && matches!(filter, ir::ObjectFilter::Chosen(ir::ValueKind::Color))
+        && lowering.entry_value == Some(super::replacement::EntryChoice::ColorPair)
+        && let Some(source) = source
+    {
+        let count = super::values::matching_colors(scope, source, tested);
+        let zero = scope.emitter.constant(0);
+        let out = scope.emitter.register(ValueType::Bool);
+        scope.emitter.push(Operation::CompareInt {
+            out,
+            left: count,
+            right: zero,
+            comparison: vizier_rules::IntegerComparison::GreaterThan,
+        });
+        return Ok(out);
+    }
     // The observer retains this exact cast spell for both checks of the
     // intervening condition. This is not a condition on an entering source.
     if frame.general

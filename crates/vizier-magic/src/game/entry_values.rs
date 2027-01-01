@@ -142,7 +142,31 @@ pub(super) fn current_kind(
     engine: &MagicEngine,
     in_flight: &InFlightAction,
 ) -> Option<EntryValueKind> {
-    current_choice(engine, in_flight).and_then(|choice| choice.kind())
+    let InFlightStage::EntryValues(progress) = &in_flight.stage else {
+        return None;
+    };
+    answer_kind(&current_choice(engine, in_flight)?, progress.chosen.last().and_then(Option::as_ref))
+}
+
+/// All consumers of the second question see the same four mode IDs,
+/// including the recipient prompt and replay of an in-flight decision.
+pub(super) fn answer_kind(
+    choice: &EntryValueChoice,
+    previous: Option<&TypedValue>,
+) -> Option<EntryValueKind> {
+    if let EntryValueChoice::ColorPair { second: true } = choice {
+        let TypedValue::Color(color) = previous? else {
+            return None;
+        };
+        return Some(match color {
+            Color::White => EntryValueKind::ColorExceptWhite,
+            Color::Blue => EntryValueKind::ColorExceptBlue,
+            Color::Black => EntryValueKind::ColorExceptBlack,
+            Color::Red => EntryValueKind::ColorExceptRed,
+            Color::Green => EntryValueKind::ColorExceptGreen,
+        });
+    }
+    choice.kind()
 }
 
 fn current_choice(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<EntryValueChoice> {
@@ -164,6 +188,7 @@ fn mode_count(choice: &EntryValueChoice) -> Option<u32> {
         EntryValueChoice::Profile(count) => Some(*count),
         EntryValueChoice::Stored(stored) => u32::try_from(stored.maximum - stored.minimum + 1).ok(),
         EntryValueChoice::Value(_)
+        | EntryValueChoice::ColorPair { .. }
         | EntryValueChoice::DifferentBasicLandType
         | EntryValueChoice::Payment(_)
         | EntryValueChoice::CopySource
@@ -267,6 +292,7 @@ fn basic_land_type_exclusion(
     match choice {
         EntryValueChoice::Value(EntryValueKind::BasicLandType) => Ok(None),
         EntryValueChoice::Value(_)
+        | EntryValueChoice::ColorPair { .. }
         | EntryValueChoice::Payment(_)
         | EntryValueChoice::CopySource
         | EntryValueChoice::CopyHost
@@ -385,7 +411,7 @@ fn value_answer(
     choice: &EntryValueChoice,
     command: &MagicCommand,
 ) -> Answered {
-    let kind = choice.kind()?;
+    let kind = answer_kind(choice, progress.chosen.last().and_then(Option::as_ref))?;
     let answer = match (command, kind) {
         (
             MagicCommand::ChooseTargets {
@@ -603,6 +629,7 @@ pub(super) fn copy_source_group(
             Some(creature_group(engine, in_flight))
         }
         EntryValueChoice::Value(_)
+        | EntryValueChoice::ColorPair { .. }
         | EntryValueChoice::DifferentBasicLandType
         | EntryValueChoice::Payment(_)
         | EntryValueChoice::Profile(_)
@@ -830,7 +857,9 @@ pub(super) fn resume(
         EntryValueChoice::Stored(stored) => {
             stored_answer(*stored, mode_count(&choice).unwrap_or(0), &command)
         }
-        EntryValueChoice::Value(_) | EntryValueChoice::DifferentBasicLandType => {
+        EntryValueChoice::Value(_)
+        | EntryValueChoice::ColorPair { .. }
+        | EntryValueChoice::DifferentBasicLandType => {
             value_answer(engine, in_flight, progress, &choice, &command)
         }
     };
@@ -1102,7 +1131,10 @@ fn pending(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<MagicOutc
             modes: (1..=count).map(ModeId).collect(),
         }));
     }
-    let kind = choice.kind()?;
+    let InFlightStage::EntryValues(progress) = &in_flight.stage else {
+        return None;
+    };
+    let kind = answer_kind(&choice, progress.chosen.last().and_then(Option::as_ref))?;
     Some(match kind {
         EntryValueKind::OtherCreature => MagicOutcome::Suspended(PendingTargetDecision {
             id: in_flight.decision,
@@ -1366,7 +1398,9 @@ pub(super) fn stored_values(
         ) {
             continue;
         }
-        let rule = if domain == EntryValueKind::BasicLandType {
+        let rule = if matches!(choice, EntryValueChoice::ColorPair { .. }) {
+            super::chosen_color_mana::PAIR_RULE
+        } else if domain == EntryValueKind::BasicLandType {
             RuleTag(47)
         } else {
             RuleTag(48)

@@ -206,6 +206,7 @@ fn matched(
         // and has no mana cost or text of its card. The other changes are of
         // abilities and of turning a permanent face up.
         StaticCostModifier::SpellGraveyardNameReduction { .. }
+        | StaticCostModifier::SpellChosenColorReduction { .. }
         | StaticCostModifier::Spell { .. }
         | StaticCostModifier::SpellColored { .. }
         | StaticCostModifier::InstantSorcerySpellReduction { .. }

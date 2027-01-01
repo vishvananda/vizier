@@ -389,6 +389,67 @@ impl<H> SemanticObjectState<H> {
         })
     }
 
+    /// One public choice of two colors is an indivisible record. Independent
+    /// choices of one color have their own provenance and may coincide.
+    #[must_use]
+    pub fn color_pair_is_valid(&self) -> bool {
+        use crate::game::chosen_color_mana::PAIR_RULE;
+        use crate::state::{CHOSEN_COLOR_DESIGNATION, Duration, TypedValue};
+        let linked = SemanticCostSource::Rule(PAIR_RULE);
+        let mut pair = self.designations.iter().filter(|row| row.source == linked);
+        let Some(first) = pair.next() else {
+            return true;
+        };
+        let Some(second) = pair.next() else {
+            return false;
+        };
+        self.permanent.is_some()
+            && pair.next().is_none()
+            && first.kind == CHOSEN_COLOR_DESIGNATION
+            && second.kind == CHOSEN_COLOR_DESIGNATION
+            && first.id != second.id
+            && first.created_at == second.created_at
+            && first.duration == Duration::Permanent
+            && second.duration == Duration::Permanent
+            && first.slot == 0
+            && second.slot == 1
+            && matches!((&first.value, &second.value),
+                (TypedValue::Color(a), TypedValue::Color(b)) if a != b)
+            && !self.designations.iter().any(|row| {
+                row.kind == CHOSEN_COLOR_DESIGNATION && row.source != linked
+            })
+    }
+
+    /// The pair belongs to the object's entry declaration. Check the
+    /// printed or copied abilities even if a later effect removed them.
+    pub(super) fn validate_entry_colors(&self, pack: &crate::CardPack) -> Result<(), SimulationError> {
+        if !self.color_pair_is_valid() {
+            return Err(SimulationError::InvalidObservation);
+        }
+        let Some(choice) = self.designations.iter().find(|row| {
+            row.kind == crate::state::CHOSEN_COLOR_DESIGNATION
+        }) else {
+            return Ok(());
+        };
+        let paired = choice.source == SemanticCostSource::Rule(crate::game::chosen_color_mana::PAIR_RULE);
+        if let Some(card) = self.representation.known()
+            && let Some(face) = pack.catalog().face(card.face.face)
+        {
+            let abilities: &[_] = if let Some(copy) = &card.copy {
+                &copy.copiable.abilities
+            } else {
+                &face.abilities
+            };
+            let declared = pack.entry_value_choices(abilities).iter().any(|choice| {
+                matches!(choice, crate::cardpack::EntryValueChoice::ColorPair { .. })
+            });
+            if paired != declared {
+                return Err(SimulationError::InvalidObservation);
+            }
+        }
+        Ok(())
+    }
+
     #[must_use]
     pub fn foretell_timing_is_valid(&self) -> bool {
         crate::game::foretell::foretold(self.representation.face_down_rule())
@@ -1432,7 +1493,7 @@ impl Closure<'_> {
                 |reference| self.reference(reference),
             )?)
         };
-        Ok(SemanticObjectState {
+        let row = SemanticObjectState {
             handle: identity.0,
             incarnation: identity.1,
             location,
@@ -1478,7 +1539,9 @@ impl Closure<'_> {
             } else {
                 None
             },
-        })
+        };
+        row.validate_entry_colors(&self.engine.pack)?;
+        Ok(row)
     }
 
     fn designations(

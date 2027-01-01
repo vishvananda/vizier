@@ -940,6 +940,9 @@ fn object_row<H: Copy>(
     if !row.last_player_record_is_valid() {
         return Err(invalid("graph.row.last_player"));
     }
+    if !row.color_pair_is_valid() {
+        return Err(invalid("graph.row.color_pair"));
+    }
     if !row.foretell_timing_is_valid() {
         return Err(invalid("graph.row.foretold_at"));
     }
@@ -1091,6 +1094,9 @@ fn semantic_row<H>(
     }
     if !row.last_player_record_is_valid() {
         return Err(invalid("graph.row.last_player"));
+    }
+    if !row.color_pair_is_valid() {
+        return Err(invalid("graph.row.color_pair"));
     }
     if !row.foretell_timing_is_valid() {
         return Err(invalid("graph.row.foretold_at"));

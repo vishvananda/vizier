@@ -567,6 +567,23 @@ pub(in crate::oracle_node) fn counted_spell_cost(
     if matches!(amount, ir::Expr::Constant(..)) {
         return None;
     }
+    // The source owns the linked choice. The affected spell supplies
+    // its colors at the point the total cost is fixed (rule 601.2f).
+    if matches!(amount, ir::Expr::ChosenColorsOf(ir::ObjectRef::Source))
+        && lowering.entry_value == Some(crate::oracle_node::replacement::EntryChoice::ColorPair)
+        && lowering.spell_cost_guard.is_none()
+        && matches!(lowering.zones.as_deref(), None | Some([crate::AbilityZone::Battlefield]))
+        && caster(players) == Some(SpellCostPayer::SourceController)
+        && matches!(spells, ir::ObjectFilter::Any)
+        && matches!(modifier, ir::SpellCostModifier::Reduce { spill_into_generic: true, .. })
+    {
+        return Some(Ok(library_access::restriction(
+            crate::compiler_effects::constant_restriction_program(
+                vec![1],
+                RestrictionKind::SpellCostReductionPerChosenColor,
+            ),
+        )));
+    }
     Some(counted_reduction(
         lowering, players, spells, modifier, amount,
     ))

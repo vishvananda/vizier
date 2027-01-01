@@ -819,7 +819,8 @@ fn render_cost_modifier(
         crate::StaticCostModifier::SpellReduction { generic } => {
             return Ok(super::static_cost_modifier_render::spell_reduction(generic));
         }
-        crate::StaticCostModifier::SpellGraveyardNameReduction { .. } => {
+        crate::StaticCostModifier::SpellGraveyardNameReduction { .. }
+        | crate::StaticCostModifier::SpellChosenColorReduction { .. } => {
             return Err(RulesTextErrorKind::InvalidProgramShape(
                 "cost modifier requires attributed display template",
             ));

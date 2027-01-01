@@ -188,6 +188,7 @@ pub(super) fn install_current(
                 return Err(SimulationError::InvalidObservation);
             }
         }
+        row.validate_entry_colors(&setup.engine().pack)?;
         if row.designations.is_empty() {
             continue;
         }
