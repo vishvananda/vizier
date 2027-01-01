@@ -234,18 +234,25 @@ fn object_predicate(
     lowering: &mut Lowering,
     event: &ir::EventSpec,
     objects: &ir::ObjectFilter,
-    // A creature that deals damage is read as it deals it (rule 608.2h).
-    attached: bool,
+    dealer: bool,
 ) -> Lowered<Option<TargetSpecPredicate>> {
     if matches!(objects, ir::ObjectFilter::Any) {
         return Ok(None);
     }
-    let lowered = filter::lower_reading(
+    // Damage recipients are live when the collector tests them, before
+    // lethal damage removes creatures or ends a pair. Only a damage source
+    // can require last known information here.
+    let read = if dealer {
+        filter::lower_reading
+    } else {
+        filter::lower_target_reading
+    };
+    let lowered = read(
         lowering,
         &mut Scope::default(),
         filter::Reads {
             source: true,
-            attached,
+            attached: dealer,
             ..filter::Reads::default()
         },
         objects,

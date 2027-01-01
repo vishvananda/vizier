@@ -233,6 +233,7 @@ pub(super) fn pending_targets(
         .collect::<Result<Vec<_>, SimulationError>>()?;
     let entry_values = semantic_entry_answers(&history.values)?;
     Ok(Some(SemanticPendingTargets {
+        ordered_triggers: Vec::new(),
         entry_values,
         entry_integers: history.integers,
         entry_defenders,

@@ -17,6 +17,7 @@ fn pending_targets_require_schema_37_and_checked_candidates() {
     announcement.activated = None;
     announcement.triggered = None;
     message.pending_targets = Some(proto::PendingTargets {
+        ordered_triggers: Vec::new(),
         entry_aura: None,
         entry_mode_position: None,
         entry_values: Vec::new(),
@@ -91,6 +92,7 @@ fn pending_ability_targets_require_schema_38_and_a_typed_subject() {
     announcement.activated = None;
     announcement.triggered = None;
     message.pending_targets = Some(proto::PendingTargets {
+        ordered_triggers: Vec::new(),
         entry_aura: None,
         entry_mode_position: None,
         entry_values: Vec::new(),

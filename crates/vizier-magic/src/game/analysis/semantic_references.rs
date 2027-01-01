@@ -680,6 +680,8 @@ pub struct SemanticPendingVariables {
 /// recipient handles, never authoritative object IDs or hidden successor IDs.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SemanticPendingTargets {
+    /// Already ordered triggers waiting for this target announcement to finish.
+    pub ordered_triggers: Vec<SemanticQueuedTrigger>,
     pub entry_values: Vec<Option<SemanticEntryValue>>,
     /// Earlier entry answers, used to reconstruct the public evaluated instruction.
     pub entry_integers: Vec<crate::state::GameInt>,

@@ -132,6 +132,26 @@ pub(super) fn restore(
     }
 
     let (candidates, chosen) = bind_choice_objects(engine, subject.object(), choice, bindings)?;
+    if crate::game::soulbond::public_choice(engine, object) {
+        let (controller, mut eligible, true) =
+            crate::game::resolution_object_choice::current_object_choice(engine, object)
+                .ok_or(Error::InvalidObservation)?
+        else {
+            return Err(Error::InvalidObservation);
+        };
+        eligible.sort_unstable();
+        if choice.decision_player != controller
+            || eligible.is_empty()
+            || eligible != candidates
+            || !chosen.is_empty()
+            || !choice.inspected.is_empty()
+            || !choice.ordered_inspection.is_empty()
+            || !choice.retained_candidates.is_empty()
+            || choice.explicit_look
+        {
+            return Err(Error::InvalidObservation);
+        }
+    }
     if let Some((player, _, expected)) = controlled {
         let expected = expected
             .into_iter()

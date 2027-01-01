@@ -1008,6 +1008,8 @@ message VariableBound {
 }
 
 message PendingTargets {
+  // Already ordered triggers remaining behind the one announcing its targets.
+  repeated References ordered_triggers = 251;
   uint64 subject = 1;
   // 1: casting spell, 2: resolving spell, 3: resolving ability,
   // 9: retained resolving ability (ability-snapshot handle),

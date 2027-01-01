@@ -73,6 +73,7 @@ pub(super) fn public_object_selection(
         || crate::game::optional_resolution::public_combat_damage_choice(engine, object).is_some()
         || crate::game::optional_resolution::public_token_choice(engine, object).is_some()
         || crate::game::optional_resolution::public_spell_copy_choice(engine, object).is_some()
+        || crate::game::soulbond::public_choice(engine, object)
         || crate::game::aura_reattachment::current_choice(engine, object).is_some()
         || crate::game::resolution_evaluation::cloak_subset::pending(engine)
         || crate::game::resolution_evaluation::draw_cast::current_candidates(engine, object)

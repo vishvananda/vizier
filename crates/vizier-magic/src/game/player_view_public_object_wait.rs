@@ -22,6 +22,9 @@ use crate::{
 use vizier_content_magic::{AbilityZone, TriggerEventKind, TriggerSubject};
 use vizier_rules::{ActionKind, Operation};
 
+#[path = "player_view_soulbond_wait.rs"]
+mod soulbond;
+
 #[path = "player_view_miracle_wait.rs"]
 mod miracle;
 
@@ -31,6 +34,7 @@ pub(super) fn permitted(graph: &SemanticReferenceGraph) -> bool {
         || miracle::permitted(graph)
         || cipher::permitted(graph)
         || aura_reattachment::permitted(graph)
+        || soulbond::permitted(graph)
     {
         return true;
     }
@@ -149,6 +153,10 @@ pub(in crate::game) fn validate_pinned(
     }
     if aura_reattachment::permitted(graph) {
         return aura_reattachment::validate_pinned(graph, pack);
+    }
+    soulbond::validate_pinned(graph, pack)?;
+    if soulbond::permitted(graph) {
+        return Ok(());
     }
     if !permitted(graph) {
         return Ok(());

@@ -1305,7 +1305,18 @@ impl RuntimeQueries for RulesQuery<'_> {
         let ObjectReference::Live(object) = object else {
             return Some(None);
         };
-        Some(self.paired_partner(*object).map(ObjectReference::Live))
+        // Phasing preserves the stored pair, but phased-out permanents
+        // cannot be found by an effect (rule 702.26b).
+        let present = |id| {
+            self.object(id).is_some_and(|object| {
+                matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)
+            })
+        };
+        Some(
+            self.paired_partner(*object)
+                .filter(|partner| present(*object) && present(*partner))
+                .map(ObjectReference::Live),
+        )
     }
 
     fn spell_mana_spent(&self, color: Option<vizier_content_magic::ManaColor>) -> Option<i64> {
@@ -1561,8 +1572,17 @@ impl RuntimeQueries for RulesQuery<'_> {
         object: &ObjectReference,
         relation_kind: vizier_rules::ObjectRelationKind,
     ) -> Option<Vec<ObjectReference>> {
-        self.reference_object(object)?;
+        if relation_kind != vizier_rules::ObjectRelationKind::Paired {
+            self.reference_object(object)?;
+        }
         let related = match relation_kind {
+            vizier_rules::ObjectRelationKind::Paired => {
+                // An earlier instruction may have retired this incarnation.
+                // Its last-known identity must never select a new partner.
+                let mut held = object.clone();
+                self.resume_information_reference(&mut held)?;
+                return Some(self.object_paired_partner(&held)?.into_iter().collect());
+            }
             vizier_rules::ObjectRelationKind::CombatOpponent => match object {
                 ObjectReference::Live(object) => self
                     .active_flow()

@@ -1,4 +1,5 @@
 //! Wire form of a complete recipient-visible queued trigger batch.
+#![forbid(clippy::wildcard_enum_match_arm)]
 use super::{Wired, invalid, references, semantic_references};
 use vizier_core::PlayerId;
 use vizier_magic::{SemanticObjectReferences, SemanticPendingTriggerOrder, SemanticQueuedTrigger};
@@ -10,9 +11,12 @@ pub(super) fn encode_pending_trigger_order(
     Ok(proto::PendingTriggerOrder {
         command_player: value.command_player.0,
         decision_player: value.decision_player.0,
-        queued: value
-            .queued
-            .iter()
+        queued: encode_queue(&value.queued)?,
+    })
+}
+
+pub(super) fn encode_queue(value: &[SemanticQueuedTrigger]) -> Wired<Vec<proto::References>> {
+    value.iter()
             .map(|row| {
                 let (source, triggered, inherent) = match row {
                     SemanticQueuedTrigger::Card {
@@ -37,8 +41,7 @@ pub(super) fn encode_pending_trigger_order(
                     ordered: Vec::new(),
                 })
             })
-            .collect::<Wired<_>>()?,
-    })
+            .collect()
 }
 
 pub(super) fn semantic_pending_trigger_order(
@@ -47,12 +50,18 @@ pub(super) fn semantic_pending_trigger_order(
     Ok(SemanticPendingTriggerOrder {
         command_player: PlayerId(value.command_player),
         decision_player: PlayerId(value.decision_player),
-        queued: value
-            .queued
-            .into_iter()
+        queued: semantic_queue(value.queued)?,
+    })
+}
+
+pub(super) fn semantic_queue(value: Vec<proto::References>) -> Wired<Vec<SemanticQueuedTrigger>> {
+    value.into_iter()
             .map(|entry| {
                 let references = semantic_references(entry)?;
-                if references.choices.is_some()
+                if references.source_control_epoch.is_some()
+                    || references.spell_is_copy
+                    || references.sneak_defender.is_some()
+                    || references.choices.is_some()
                     || references.paid_cost.is_some()
                     || references.activated.is_some()
                     || !references.target_groups.is_empty()
@@ -68,9 +77,12 @@ pub(super) fn semantic_pending_trigger_order(
                     (None, None, Some(announcement)) => {
                         Ok(SemanticQueuedTrigger::Inherent(announcement))
                     }
-                    _ => Err(invalid("graph.pending_trigger_order.origin")),
+                    (None, None | Some(_), None)
+                    | (None | Some(_), Some(_), Some(_))
+                    | (Some(_), None, None | Some(_)) => {
+                        Err(invalid("graph.pending_trigger_order.origin"))
+                    }
                 }
             })
-            .collect::<Wired<_>>()?,
-    })
+            .collect()
 }

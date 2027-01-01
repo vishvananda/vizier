@@ -246,7 +246,15 @@ fn export_pause(
     let pending_payment = pending_payment::export(engine, context, &mut closure)?;
     let pending_modes = mode_choice::export(engine, context, &mut closure)?;
     let pending_variables = pending_variables(engine, context, &mut closure)?;
-    let pending_targets = pending_targets(engine, context, &mut closure)?;
+    let mut pending_targets = pending_targets(engine, context, &mut closure)?;
+    if let Some(targets) = &mut pending_targets
+        && let crate::SemanticPendingSubject::ResolutionAbility(handle) = targets.subject
+        && targets.purpose == crate::SemanticTargetChoicePurpose::Targets
+        && !engine.active_flow().pending_triggers.is_empty()
+        && stack.iter().any(|entry| entry.object == handle && entry.references.triggered.is_some())
+    {
+        targets.ordered_triggers = trigger_order_choice::ordered(&mut closure, &mut namespaces.history)?;
+    }
     let mut pending_object_choice = export_stage(
         object_choice::export(engine, context, &mut closure),
         "object choice",
@@ -400,6 +408,7 @@ fn export_pause(
         locations: namespaces.locations.finish(),
     };
     super::super::semantic_effect_copy_entry::complete_graph(engine, context, &mut graph)?;
+    graph.validate_ordered_triggers(&engine.pack)?;
     value_choice::record_progress(&mut graph, resolution_progress);
     let bindings = bind_history(
         engine,

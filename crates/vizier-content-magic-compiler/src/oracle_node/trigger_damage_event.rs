@@ -19,6 +19,34 @@ fn same_dealer(dealer: &ir::ObjectRef, other: &ir::ObjectRef) -> bool {
     )
 }
 
+/// Alternatives that differ only in which permanents receive the damage
+/// form one recipient predicate. Grouping still happens once per permanent,
+/// including when one permanent satisfies both alternatives (rule 603.2c).
+pub(super) fn recipient_alternatives(events: &[ir::EventSpec]) -> Option<ir::DamageEvent> {
+    let [ir::EventSpec::Damage(first), _, ..] = events else {
+        return None;
+    };
+    let mut filters = Vec::with_capacity(events.len());
+    for event in events {
+        let ir::EventSpec::Damage(ir::DamageEvent {
+            source_kind: ir::ObjectKind::Any,
+            sources: ir::ObjectFilter::Any,
+            recipients: ir::DamageRecipients::Objects(filter),
+            kind: ir::DamageKind::Any,
+            grouping: ir::DamageGrouping::Recipient,
+            subject: ir::DamageSubject::Recipient,
+        }) = event
+        else {
+            return None;
+        };
+        filters.push(filter.clone());
+    }
+    Some(ir::DamageEvent {
+        recipients: ir::DamageRecipients::Objects(ir::ObjectFilter::AnyOf(filters)),
+        ..first.clone()
+    })
+}
+
 /// Damage triggers group by source, recipient, or both (rule 603.2c).
 pub(super) fn damage_event(
     lowering: &mut Lowering,

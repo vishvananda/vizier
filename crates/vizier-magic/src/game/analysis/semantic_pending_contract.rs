@@ -31,6 +31,75 @@ pub(super) fn export_control(
 }
 
 impl SemanticReferenceGraph {
+    /// A targeted occurrence can have an already ordered suffix from the
+    /// same damage observation. Only the actor sees this continuation.
+    ///
+    /// # Errors
+    /// Rejects a foreign source, ability, controller or capture schema.
+    pub fn validate_ordered_triggers(&self, pack: &crate::CardPack) -> Result<(), SimulationError> {
+        use crate::{SemanticQueuedTrigger, SemanticTriggerCapture};
+        use vizier_content_magic::{DamageWatchGrouping, TriggerSubject};
+
+        let Some(targets) = self.pending_targets.as_ref()
+            .filter(|targets| !targets.ordered_triggers.is_empty())
+        else {
+            return Ok(());
+        };
+        let invalid = SimulationError::InvalidObservation;
+        let entry = self.stack.iter()
+            .find(|entry| targets.subject == crate::SemanticPendingSubject::ResolutionAbility(entry.object))
+            .ok_or(invalid)?;
+        let first = entry.references.triggered.as_ref().ok_or(invalid)?;
+        let catalog = pack.catalog();
+        let ability = catalog.ability(first.definition).ok_or(invalid)?;
+        let trigger = ability.trigger.as_ref().ok_or(invalid)?;
+        let TriggerSubject::MatchingDamage(watch) = trigger.subject else {
+            return Err(invalid);
+        };
+        if watch.grouping != DamageWatchGrouping::EachRecipient
+            || !watch.permanents
+            || ability.targets.is_empty()
+            || targets.purpose != crate::SemanticTargetChoicePurpose::Targets
+            || targets.ordered_triggers.len() > crate::MAX_ENUMERATED_OBJECT_CANDIDATES
+            || !self.pending
+            || self.pending_trigger_order.is_some()
+            || self.decision_control.is_none_or(|control| {
+                control.authority != self.viewer || control.subject != targets.decision_player
+            })
+            || first.controller != targets.decision_player
+            || first.is_copy
+            || first.cardpack_hash != pack.canonical_hash()
+            || !entry.references.target_groups.is_empty()
+        {
+            return Err(invalid);
+        }
+        for row in &targets.ordered_triggers {
+            let (source, announcement) = match row {
+                SemanticQueuedTrigger::Card { source, announcement } => (source, announcement),
+                SemanticQueuedTrigger::Inherent(_) => return Err(invalid),
+            };
+            let [SemanticTriggerCapture::Integer(amount)] = announcement.captures.as_slice() else {
+                return Err(invalid);
+            };
+            if entry.references.source.as_ref() != Some(source)
+                || announcement.is_copy
+                || !announcement.color_words.is_empty()
+                || announcement.definition != first.definition
+                || announcement.controller != first.controller
+                || announcement.owner != first.controller
+                || announcement.cardpack_hash != first.cardpack_hash
+                || !crate::game::trigger_capture_schema::valid(
+                    ability,
+                    catalog,
+                    &[crate::state::TypedValue::Integer(*amount)],
+                )
+            {
+                return Err(invalid);
+            }
+        }
+        Ok(())
+    }
+
     /// A bare pending marker can describe an opponent's private wait, but it
     /// cannot stand in for a continuation offered to this recipient.
     pub(crate) fn pending_continuation_count(&self) -> u8 {

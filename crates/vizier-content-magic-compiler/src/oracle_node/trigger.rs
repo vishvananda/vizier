@@ -1311,6 +1311,9 @@ fn alternatives(
     event: &ir::EventSpec,
     events: &[ir::EventSpec],
 ) -> Lowered<NodeTrigger> {
+    if let Some(damage) = damage_event::recipient_alternatives(events) {
+        return damage_event(lowering, event, &damage);
+    }
     if let Some(trigger) = cast_or_copy(lowering, events)? {
         return Ok(trigger);
     }

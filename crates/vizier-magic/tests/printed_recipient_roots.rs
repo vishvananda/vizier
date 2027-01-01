@@ -1085,3 +1085,12 @@ mod arrival_count;
 
 #[path = "printed_recipient_roots/chosen_difference.rs"]
 mod chosen_difference;
+
+#[path = "printed_recipient_roots/bond_choice.rs"]
+mod bond_choice;
+
+#[path = "printed_recipient_roots/donna_noble.rs"]
+mod donna_noble;
+
+#[path = "printed_recipient_roots/joint_assault.rs"]
+mod joint_assault;
