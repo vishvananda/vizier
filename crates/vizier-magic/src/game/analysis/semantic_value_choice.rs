@@ -240,6 +240,7 @@ impl SemanticRecordedValue<ObjectReference> {
             | EvaluationValue::CombatMembership(_)
             | EvaluationValue::Subtype(_)
             | EvaluationValue::CreatureTypes(_)
+            | EvaluationValue::PlayerColors(_)
             | EvaluationValue::CreatureType(_)
             // A pause never stands inside the damage that fills a result.
             | EvaluationValue::DamageResult(_) => None,
@@ -395,9 +396,6 @@ pub(super) fn export(
         )
         | None => return Ok(None),
     };
-    if observer && !matches!(subject, SemanticValueChoiceSubject::Spell(_)) {
-        return Ok(None);
-    }
     if matches!(subject, SemanticValueChoiceSubject::Spell(_))
         && resolution_each_player_ante::is_resolving(engine, object)
         && let Some(progress) =

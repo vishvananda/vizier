@@ -78,6 +78,11 @@ pub(super) fn export(
         || (!resource
             && !commander
             && !public_reveal
+            && !cursor.evaluation.as_ref().is_some_and(|evaluation| {
+                crate::game::resolution_evaluation::creature_types::piles::public_request(
+                    engine, evaluation,
+                )
+            })
             && !public_devour
             && engine.decision_authority(cursor.decision_player) != Some(context.view.viewer))
         || engine.boundary_work.is_some()

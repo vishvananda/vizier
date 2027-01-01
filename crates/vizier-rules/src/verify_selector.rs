@@ -269,7 +269,13 @@ pub(super) const fn selector_signature(kind: SelectorKind) -> (&'static [ValueTy
         | SelectorKind::ObjectsInSetByManaValue
         | SelectorKind::SpentManaSources
         | SelectorKind::UnionOfOrderedObjectSubsets => (&[], ValueType::ObjectSet),
-        SelectorKind::ObjectsInSetWithSubtype | SelectorKind::ObjectsInSetWithoutSubtype => (
+        SelectorKind::ObjectsWithControllersChosenColor => (
+            &[ValueType::ObjectSet, ValueType::Color],
+            ValueType::ObjectSet,
+        ),
+        SelectorKind::ObjectsWithOwnersChosenType
+        | SelectorKind::ObjectsInSetWithSubtype
+        | SelectorKind::ObjectsInSetWithoutSubtype => (
             &[ValueType::ObjectSet, ValueType::Subtype],
             ValueType::ObjectSet,
         ),

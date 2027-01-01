@@ -124,6 +124,10 @@ pub enum SelectorKind {
     ObjectsInSetWithoutCardType,
     ObjectsInSetControlledByPlayer,
     ObjectsInSetControlledByOpponent,
+    /// Match the answer given by this object's owner in a public APNAP visit.
+    ObjectsWithOwnersChosenType,
+    /// Match the color given by this permanent's controller in the same order.
+    ObjectsWithControllersChosenColor,
     ObjectsInSetWithSubtype,
     ObjectsInSetWithoutSubtype,
     TopLibraryCardsOfPlayers,
@@ -353,6 +357,8 @@ impl SelectorKind {
             Self::ObjectsThatMayBeGivenUp => 254,
             Self::ObjectsInHandsOfPlayers => 66,
             Self::BranchOptions => 67,
+            Self::ObjectsWithOwnersChosenType => 68,
+            Self::ObjectsWithControllersChosenColor => 69,
             Self::PresentObjects => 116,
             Self::SourcesOfAbilities => 231,
             Self::ObjectsExiledWithObject => 178,
@@ -454,6 +460,8 @@ impl SelectorKind {
             254 => Some(Self::ObjectsThatMayBeGivenUp),
             66 => Some(Self::ObjectsInHandsOfPlayers),
             67 => Some(Self::BranchOptions),
+            68 => Some(Self::ObjectsWithOwnersChosenType),
+            69 => Some(Self::ObjectsWithControllersChosenColor),
             116 => Some(Self::PresentObjects),
             231 => Some(Self::SourcesOfAbilities),
             178 => Some(Self::ObjectsExiledWithObject),

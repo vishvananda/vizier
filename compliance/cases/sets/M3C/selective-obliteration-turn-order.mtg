@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.M3C.selective-obliteration-turn-order";
+case = "The active middle seat chooses first and each permanent uses just its controller answer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:M3C"];
+covers = ["101.4", "608.2d", "608.2e", "105.2", "105.4", "406.1"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana B = { colorless: 5 };
+  card oracle "9f95027a-5f04-48b4-99a0-8913be3a520a" as $source { owner = B; zone = B.hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blue { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $white { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = C; zone = battlefield; role = permanent; controller = C; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $another { owner = C; zone = battlefield; role = permanent; controller = C; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $source;
+  B choose for $source choice 0 = 1;
+  C choose for $source choice 0 = 5;
+  A choose for $source choice 0 = 2;
+}

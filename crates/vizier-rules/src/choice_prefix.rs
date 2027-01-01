@@ -20,7 +20,7 @@ use crate::{
 #[path = "choice_prefix_loop.rs"]
 mod each;
 pub use each::{
-    gathered_capture, gathers_creature_types, loop_body, visit_captures, writes_its_captures,
+    gathered_capture, gathers_colors, gathers_creature_types, loop_body, visit_captures, writes_its_captures,
 };
 
 /// An operation that changes no state and offers no choice.
@@ -757,6 +757,8 @@ fn rebuild(
             || matches!(
                 operation,
                 Operation::LoadCapture { capture_tag, .. } if gathered_capture(*capture_tag)
+                    && !matches!(*capture_tag,
+                        crate::GATHERED_CREATURE_TYPES_CAPTURE | crate::GATHERED_COLORS_CAPTURE)
             )
         {
             // "Its controller" is the player at the later instruction, so a
@@ -2337,7 +2339,7 @@ pub(crate) fn changes_reads(operation: &Operation) -> bool {
     // Asking each player and gathering the public answers changes no query.
     // In particular, both the turn order and the finite type domain can be
     // selected again when resuming in the middle of these visits.
-    if each::type_visit(operation).is_some() {
+    if each::public_visit(operation).is_some() {
         return false;
     }
     if let Operation::If {

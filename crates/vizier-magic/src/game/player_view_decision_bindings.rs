@@ -54,6 +54,9 @@ pub(super) fn validate_pinned_wait(
     public_devour_wait::validate_pinned(graph, pack)?;
     public_object_wait::validate_pinned(graph, pack)?;
     public_revealed_wait::validate_pinned(graph, pack)?;
+    if creature_types::piles::permitted(graph) && !creature_types::piles::pinned(graph, pack) {
+        return Err(Wrong("decision.object_group.public_types"));
+    }
     public_library_piles::validate_pinned(view, graph, pack)?;
     if graph.pending_object_group.as_ref().is_some_and(|group| {
         // 903.9b asks while an object resolves and has its own checks.
@@ -374,6 +377,7 @@ fn permitted_public_wait(graph: &SemanticReferenceGraph) -> bool {
             || public_boundary_group(graph)
             || commander_redirect_group(graph)
             || public_revealed_wait::permitted(graph)
+            || creature_types::piles::permitted(graph)
             || draw_cast_wait(graph)
             || exile_face_wait(graph)
             || public_object_wait::permitted(graph)
@@ -642,6 +646,7 @@ fn validate_object_group(
                         .decision_control
                         .is_some_and(|control| control.authority != graph.viewer))
                 || public_revealed_wait::permitted(graph)
+                || creature_types::piles::permitted(graph)
                 || (pending.resource_payment.is_some()
                     && pending.candidates.is_empty()
                     && graph

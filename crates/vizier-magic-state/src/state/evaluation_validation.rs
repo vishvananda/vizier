@@ -329,6 +329,10 @@ impl EvaluationContinuation {
         for (tag, value) in &self.state.captures {
             if (*tag == vizier_rules::GATHERED_CREATURE_TYPES_CAPTURE)
                 != matches!(value, EvaluationValue::CreatureTypes(_))
+                || (*tag == vizier_rules::GATHERED_COLORS_CAPTURE)
+                    != matches!(value, EvaluationValue::PlayerColors(_))
+                || matches!(value, EvaluationValue::PlayerColors(colors)
+                    if colors.is_empty() || colors.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS))
                 || matches!(value, EvaluationValue::CreatureTypes(types)
                     if types.is_empty() || types.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS))
             {

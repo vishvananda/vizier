@@ -803,3 +803,12 @@ mod entry_target_payment;
 
 #[path = "printed_recipient_roots/sundering_archaic.rs"]
 mod sundering_archaic;
+
+#[path = "printed_recipient_roots/collective_choices.rs"]
+mod collective_choices;
+
+#[path = "printed_recipient_roots/grave_sifter.rs"]
+mod grave_sifter;
+
+#[path = "printed_recipient_roots/selective_obliteration.rs"]
+mod selective_obliteration;

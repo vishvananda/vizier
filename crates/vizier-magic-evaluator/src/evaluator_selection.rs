@@ -249,6 +249,11 @@ pub fn evaluate(
         (SelectorKind::UnionOfOrderedObjectSubsets, [domain, subsets @ ..]) => {
             union_of_ordered_subsets(*domain, subsets, maximum, registers)
         }
+        (
+            SelectorKind::ObjectsWithOwnersChosenType
+            | SelectorKind::ObjectsWithControllersChosenColor,
+            [objects, answers],
+        ) => by_player_answer(queries, selector, *objects, *answers, maximum, registers),
         (SelectorKind::ObjectSetUnion, [first, second]) => {
             let first = object_set_value(registers, first.index)?;
             let second = object_set_value(registers, second.index)?;
@@ -1801,3 +1806,58 @@ fn player_subset_options(
 #[cfg(any(test, feature = "test-support"))]
 #[path = "evaluator_selection_shared_type_tests.rs"]
 pub mod shared_type_tests;
+
+/// Resolve a player's answer by its APNAP position. Build the index once
+/// per selection and borrow the ordered answers, including repeated values.
+fn by_player_answer(
+    queries: &dyn RuntimeQueries,
+    selector: SelectorKind,
+    objects: Register,
+    answers: Register,
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let missing = || EvaluationError::MissingSelectorQuery(selector);
+    let objects = object_set_value(registers, objects.index)?;
+    check_input_bound(objects, maximum)?;
+    let players = queries.players_in_turn_order();
+    let count = players.len();
+    let positions = players
+        .into_iter()
+        .enumerate()
+        .map(|(index, player)| (player, index))
+        .collect::<std::collections::BTreeMap<_, _>>();
+    if count == 0 || count != positions.len() || count > usize::from(MAXIMUM_BOUNDED_ITEMS) {
+        return Err(missing());
+    }
+    let mut selected = Vec::new();
+    let answers = super::require(registers, answers.index, answers.value_type)?;
+    match (selector, answers) {
+        (SelectorKind::ObjectsWithOwnersChosenType, RuntimeValue::CreatureTypes(ids))
+            if ids.len() == count =>
+        {
+            for object in objects {
+                let owner = queries.object_owner(object).ok_or_else(missing)?;
+                let index = *positions.get(&owner).ok_or_else(missing)?;
+                if queries.object_has_subtype_id(object, ids[index]).ok_or_else(missing)? {
+                    selected.push(object.clone());
+                }
+            }
+        }
+        (SelectorKind::ObjectsWithControllersChosenColor, RuntimeValue::PlayerColors(colors))
+            if colors.len() == count =>
+        {
+            for object in objects {
+                let controller = queries.object_controller(object).ok_or_else(missing)?;
+                let index = *positions.get(&controller).ok_or_else(missing)?;
+                if queries.object_has_color(object, super::chosen_color(colors[index]))
+                    .ok_or_else(missing)?
+                {
+                    selected.push(object.clone());
+                }
+            }
+        }
+        _ => return Err(missing()),
+    }
+    Ok(RuntimeValue::ObjectSet(selected))
+}

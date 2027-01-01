@@ -1514,6 +1514,35 @@ fn lower(
             ObjectPredicate::Supertype(vocabulary::supertype(supertype).runtime_tag())
         }
         ir::ObjectFilter::Chosen(kind) => chosen(lowering, scope, inputs, filter, *kind)?,
+        ir::ObjectFilter::ChosenBy {
+            kind: ir::ValueKind::Color,
+            player: ir::PlayerRef::ControllerOf(object),
+        } if matches!(object.as_ref(), ir::ObjectRef::Candidate)
+            && inputs.reads.computed && inputs.reads.live_permanents =>
+        {
+            let Some(answers) = scope.chosen_colors else {
+                return Err(lowering.refuse(
+                    "ObjectFilter",
+                    filter,
+                    NodeCapability::Engine(gaps::gap(filter)),
+                ));
+            };
+            let permanents = super::objects::select_region(
+                lowering,
+                scope,
+                super::objects::Region::Battlefield,
+                Filter::default(),
+            )?;
+            let matches = super::player_types::matching(
+                scope,
+                permanents,
+                answers,
+                SelectorKind::ObjectsWithControllersChosenColor,
+            );
+            ObjectPredicate::InSet {
+                input: inputs.index(Input::Register(matches)),
+            }
+        }
         ir::ObjectFilter::Subtype(subtype) => {
             let name = lowering.field("Subtype", |lowering| {
                 let name = if inputs.reads.card_subtypes {

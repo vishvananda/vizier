@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.M3C.selective-obliteration-controller";
+case = "A permanent follows its controller choice even when it belongs to another player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:M3C"];
+covers = ["101.4", "608.2d", "608.2e", "105.2", "105.4", "406.1"];
+
+state {
+  mana A = { colorless: 5 };
+  card oracle "9f95027a-5f04-48b4-99a0-8913be3a520a" as $source { owner = A; zone = A.hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $borrowed { owner = A; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lent { owner = B; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $source;
+  A choose for $source choice 0 = 5;
+  B choose for $source choice 0 = 2;
+}

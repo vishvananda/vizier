@@ -248,6 +248,13 @@ pub(super) fn bind(
     {
         return ask_player_set(lowering, scope, operation, players);
     }
+    if kind == ir::ValueKind::Color
+        && matches!(choosers, ir::PlayerSet::All)
+        && any_color(&terms.options)
+        && super::player_types::bind_colors(lowering, scope, terms)
+    {
+        return Ok(());
+    }
     if let Some(result) =
         super::listed_choice::bind(lowering, scope, operation, choosers, kind, terms)
     {

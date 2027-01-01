@@ -18,7 +18,7 @@ impl EvaluationValue {
         match self {
             Self::Bool(_) => ValueType::Bool,
             Self::CardName(_) => ValueType::CardName,
-            Self::Color(_) => ValueType::Color,
+            Self::Color(_) | Self::PlayerColors(_) => ValueType::Color,
             Self::BasicLandType(_) => ValueType::BasicLandType,
             Self::DecisionOptions(_) | Self::CounterKindOptions(_) => ValueType::DecisionOptionSet,
             Self::CounterKind(_) => ValueType::CounterKind,
@@ -108,6 +108,8 @@ pub enum EvaluationValue {
     CreatureType(vizier_content_magic::SubtypeId),
     /// Public answers in turn order, before taking their union for a predicate.
     CreatureTypes(Vec<vizier_content_magic::SubtypeId>),
+    /// One answer per completed player in APNAP order, including repeats.
+    PlayerColors(Vec<super::Color>),
     DamageResult(u16),
     ResolvedDamage(DamageOutcome),
 }
@@ -271,6 +273,7 @@ impl EvaluationContinuation {
                 | EvaluationValue::Subtype(_)
                 | EvaluationValue::CreatureType(_)
                 | EvaluationValue::CreatureTypes(_)
+                | EvaluationValue::PlayerColors(_)
                 | EvaluationValue::DamageResult(_)
                 | EvaluationValue::ResolvedDamage(_) => {}
             }
@@ -422,6 +425,7 @@ impl ProgramEvaluation {
                 | EvaluationValue::Subtype(_)
                 | EvaluationValue::CreatureType(_)
                 | EvaluationValue::CreatureTypes(_)
+                | EvaluationValue::PlayerColors(_)
                 | EvaluationValue::DamageResult(_) => {}
             }
         }
