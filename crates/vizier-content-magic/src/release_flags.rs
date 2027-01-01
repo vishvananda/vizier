@@ -1303,7 +1303,8 @@ fn ability_tests(ability: &AbilityDefinition, test: fn(&ObjectPredicate) -> bool
     a_target_or_trigger_tests(ability, test)
         || ability.trigger.as_ref().is_some_and(|trigger| {
             matches!(&trigger.observation_condition,
-                Some(crate::TriggerObservationCondition::DamagedPermanent(target))
+                Some(crate::TriggerObservationCondition::DamagedPermanent(target)
+                    | crate::TriggerObservationCondition::DamageEqualsToughness(target))
                     if target_tests(target, test))
         })
         || ability.static_contributions.iter().any(|contribution| {

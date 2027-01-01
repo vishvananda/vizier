@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.OTJ.taii-wakeen-perfect-shot-increase";
+case = "Taii adds four to each of two damage events from controlled sources";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:OTJ"];
+covers = ["107.3", "614.1a", "120.4", "603.2", "121.1"];
+
+state {
+  card oracle "17327d50-be12-423d-9d37-d6bae519f50c" as $taii { owner = A; controller = A; role = permanent; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; role = permanent; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = A.hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $another { owner = A; zone = A.hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top { owner = A; zone = A.library; }
+  mana A = { red: 6 };
+}
+actions {
+  A activate $taii ability printed 2 choosing { variable x = 4; };
+  A cast $shock targeting $crab;
+  A cast $another targeting B;
+}

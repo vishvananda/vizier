@@ -1094,3 +1094,12 @@ mod donna_noble;
 
 #[path = "printed_recipient_roots/joint_assault.rs"]
 mod joint_assault;
+
+#[path = "printed_recipient_roots/damage_observation.rs"]
+mod damage_observation;
+
+#[path = "printed_recipient_roots/matoc.rs"]
+mod matoc;
+
+#[path = "printed_recipient_roots/taii_wakeen.rs"]
+mod taii_wakeen;

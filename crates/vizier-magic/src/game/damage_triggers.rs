@@ -25,6 +25,10 @@ mod delayed;
 mod subject_dispatch;
 
 #[cfg(test)]
+#[path = "damage_recipient_amount_tests.rs"]
+mod recipient_amount_tests;
+
+#[cfg(test)]
 #[path = "damage_triggers_attached_recipient_tests.rs"]
 pub(in crate::game) mod attached_recipient_tests;
 

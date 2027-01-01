@@ -472,7 +472,9 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
             | TriggerObservationCondition::SpellTargetsPermanentTypes(_) => {
                 *event == TriggerEventKind::SpellCast
             }
-            TriggerObservationCondition::DamagedPermanent(_) => *event == TriggerEventKind::Damage,
+            TriggerObservationCondition::DamagedPermanent(_)
+            | TriggerObservationCondition::RecipientDamageEquals(_)
+            | TriggerObservationCondition::DamageEqualsToughness(_) => *event == TriggerEventKind::Damage,
             // The step collector tests the program of its event.
             TriggerObservationCondition::AtEvent {
                 observation: None, ..

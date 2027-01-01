@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MBC.matoc-lavamancer-three";
+case = "Three damage to a two-toughness creature misses the exact amount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MBC"];
+covers = ["120.3e", "603.4", "704.5g"];
+
+state {
+  card oracle "bbe79ca2-8f05-4f1b-b5d3-84724d3eff3a" as $matoc { owner = A; controller = A; role = permanent; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; role = permanent; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = A.hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top { owner = A; zone = A.library; }
+  mana A = { red: 1 };
+}
+actions {
+  A cast $bolt targeting $bear;
+}

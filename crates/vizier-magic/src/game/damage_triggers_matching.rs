@@ -184,14 +184,22 @@ pub(in crate::game) fn observe(
     if watch.watches_excess() && (!watch.excess_is_named() || source_filter.is_some()) {
         return Err(EngineFault::UnsupportedTriggerEffect);
     }
-    let damaged_filter = match trigger.observation_condition.as_ref() {
-        None => None,
-        Some(condition) => {
-            let TriggerObservationCondition::DamagedPermanent(predicate) = condition else {
-                return Err(EngineFault::UnsupportedTriggerEffect);
-            };
-            object_predicate(Some(predicate.as_ref()))?
+    let (damaged_filter, exact, toughness) = match trigger.observation_condition.as_ref() {
+        None => (None, None, false),
+        Some(TriggerObservationCondition::DamagedPermanent(predicate)) => {
+            (object_predicate(Some(predicate))?, None, false)
         }
+        Some(TriggerObservationCondition::RecipientDamageEquals(amount))
+            if *amount > 0 && watch.tests_each_recipient() =>
+        {
+            (None, Some(GameInt::new(i64::from(*amount))), false)
+        }
+        Some(TriggerObservationCondition::DamageEqualsToughness(predicate))
+            if watch.tests_recipient_toughness() =>
+        {
+            (object_predicate(Some(predicate))?, None, true)
+        }
+        Some(_) => return Err(EngineFault::UnsupportedTriggerEffect),
     };
     let substitutions = crate::game::text_words::ability_substitutions(query, &watcher, ability.id);
     let holds = |filter: Option<(&ObjectPredicate, &[TargetPredicateInput])>,
@@ -237,6 +245,9 @@ pub(in crate::game) fn observe(
     let mut observations: Vec<(Group<'_>, GameInt, &ObjectReference)> = Vec::new();
     let mut members: Vec<Vec<ObjectReference>> = Vec::new();
     let mut positions: BTreeMap<Group<'_>, usize> = BTreeMap::new();
+    // Only a source-grouped amount test needs a second key. A recipient
+    // may recur in another assignment of this same event.
+    let mut by_recipient = BTreeMap::<usize, BTreeMap<Damaged, GameInt>>::new();
     // The excess of one permanent counts once, not once for each source.
     let mut counted = std::collections::BTreeSet::new();
     let mut players = std::collections::BTreeSet::new();
@@ -320,6 +331,16 @@ pub(in crate::game) fn observe(
                 members.push(Vec::new());
                 observations.len() - 1
             });
+            if exact.is_some() {
+                let part = by_recipient
+                    .entry(position)
+                    .or_default()
+                    .entry(damaged)
+                    .or_insert(GameInt::ZERO);
+                *part = part
+                    .checked_add(amount)
+                    .map_err(|_| EngineFault::ProgramEvaluation)?;
+            }
             // One assignment holds each recipient of its source.
             if keeps && members[position].last() != Some(&assignment.source) {
                 members[position].push(assignment.source.clone());
@@ -364,7 +385,29 @@ pub(in crate::game) fn observe(
     let named = crate::game::damage_triggers::watched_object(query.pack.catalog(), ability);
     let names_dealer_controller = watch.names_dealer_controller()
         && crate::game::trigger_event_values::names_event_player(query.pack.catalog(), ability);
-    for (((dealer, damaged), total, first), members) in observations {
+    for (position, (((dealer, damaged), total, first), members)) in
+        observations.into_iter().enumerate()
+    {
+        // EachSource keeps first encounter order. One or many matching
+        // recipients give exactly one trigger for that source.
+        if let Some(required) = exact
+            && !by_recipient
+                .get(&position)
+                .is_some_and(|parts| parts.values().any(|part| *part == required))
+        {
+            continue;
+        }
+        if toughness {
+            let Some(Damaged::Permanent(permanent)) = damaged else {
+                return Err(EngineFault::UnsupportedTriggerEffect);
+            };
+            let current = query
+                .current_characteristics_shared(permanent)
+                .map_err(|_| EngineFault::Characteristics)?;
+            if current.toughness != Some(total) {
+                continue;
+            }
+        }
         if keeps {
             output.push(ObservedTrigger {
                 address: query.address(),

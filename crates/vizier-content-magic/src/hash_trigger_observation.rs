@@ -131,6 +131,14 @@ pub(super) fn hash(
         Some(crate::TriggerObservationCondition::CardPlayed) => hash.tag(199),
         Some(crate::TriggerObservationCondition::CardPlayedFromExile) => hash.tag(211),
         Some(crate::TriggerObservationCondition::CardPlayedOutsideHand) => hash.tag(212),
+        Some(crate::TriggerObservationCondition::RecipientDamageEquals(amount)) => {
+            hash.tag(233);
+            hash.u32(*amount);
+        }
+        Some(crate::TriggerObservationCondition::DamageEqualsToughness(predicate)) => {
+            hash.tag(234);
+            super::hash_target_predicate(hash, predicate);
+        }
         Some(crate::TriggerObservationCondition::DamagedPermanent(predicate)) => {
             hash.tag(200);
             super::hash_target_predicate(hash, predicate);

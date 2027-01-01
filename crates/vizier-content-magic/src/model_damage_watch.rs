@@ -286,6 +286,26 @@ impl DamageWatch {
         self.permanents || self.players != DamagedPlayers::Excluded
     }
 
+    /// A source-grouped observation can ask whether any one recipient
+    /// was dealt a particular amount by this source (CR 120.4, 603.2c).
+    #[must_use]
+    pub fn tests_each_recipient(self) -> bool {
+        self.grouping == DamageWatchGrouping::EachSource
+            && self.permanents
+            && self.players == DamagedPlayers::Any
+            && self.recorded == DamageRecorded::Nothing
+            && !self.watches_excess()
+    }
+
+    /// Only a pair of one source and one permanent has both operands.
+    #[must_use]
+    pub fn tests_recipient_toughness(self) -> bool {
+        self.grouping == DamageWatchGrouping::EachPair
+            && self.stores_damaged()
+            && self.recorded == DamageRecorded::Nothing
+            && !self.watches_excess()
+    }
+
     /// Whether each observation has one source of damage (rule 603.2c).
     #[must_use]
     pub const fn stores_dealer(self) -> bool {

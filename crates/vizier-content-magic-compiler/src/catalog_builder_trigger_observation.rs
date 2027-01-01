@@ -66,6 +66,16 @@ pub(super) fn lower(
         crate::TriggerObservationCondition::OnlyOnceEachTurn => {
             Ok(vizier_content_magic::TriggerObservationCondition::OnlyOnceEachTurn)
         }
+        crate::TriggerObservationCondition::RecipientDamageEquals(amount) => Ok(
+            vizier_content_magic::TriggerObservationCondition::RecipientDamageEquals(*amount),
+        ),
+        crate::TriggerObservationCondition::DamageEqualsToughness(predicate) => {
+            super::target_predicate(registries, predicate).map(|predicate| {
+                vizier_content_magic::TriggerObservationCondition::DamageEqualsToughness(Box::new(
+                    predicate,
+                ))
+            })
+        }
         crate::TriggerObservationCondition::DamagedPermanent(predicate) => {
             super::target_predicate(registries, predicate).map(|predicate| {
                 vizier_content_magic::TriggerObservationCondition::DamagedPermanent(Box::new(
