@@ -1057,15 +1057,17 @@ impl MagicEngine {
     }
 
     fn static_cost_source_candidates_uncached(&self) -> Vec<ObjectId> {
-        if !self.pack.has_static_cost_modifiers()
-            || (!crate::state::verifying_memos()
-                && self.rules_query().has_static_free_battlefield())
-        {
+        if !self.pack.has_static_cost_modifiers() {
             return Vec::new();
         }
         let mut command_sources = self.command_static_cost_sources();
         command_sources.extend(super::cost_stack_sources::sources(self));
-        if !crate::state::verifying_memos() && self.rules_query().has_stable_battlefield() {
+        // These two speak for the battlefield. A card in the command zone or a
+        // spell on the stack can still change a cost.
+        if !crate::state::verifying_memos()
+            && (self.rules_query().has_static_free_battlefield()
+                || self.rules_query().has_stable_battlefield())
+        {
             return command_sources;
         }
         let mut candidates = self.static_ability_source_candidates(|ability| {
@@ -1987,5 +1989,57 @@ mod graveyard_name_tests {
             .unwrap(),
         );
         assert_eq!(engine.cost_caster(subject), Some(PlayerId(2)));
+    }
+}
+
+#[cfg(test)]
+mod command_source_tests {
+    use super::*;
+    use crate::state::{Color, ZoneKind};
+    use crate::{CardPack, PuzzleCard, PuzzleSetup};
+    use vizier_core::MatchId;
+
+    #[test]
+    fn a_command_zone_card_reduces_a_spell_beside_an_empty_battlefield() {
+        let source = [
+            serde_json::json!({"oracle_id":"00000000-0000-4000-8000-000000008611", "name":"Eminence Probe", "layout":"normal", "type_line":"Legendary Creature — Dragon", "mana_cost":"{4}{R}", "oracle_text":"Eminence — As long as Eminence Probe is in the command zone or on the battlefield, other Dragon spells you cast cost {1} less to cast.", "power":"4", "toughness":"4"}),
+            serde_json::json!({"oracle_id":"00000000-0000-4000-8000-000000008612", "name":"Dragon Probe", "layout":"normal", "type_line":"Creature — Dragon", "mana_cost":"{4}{R}", "oracle_text":"", "power":"4", "toughness":"4"}),
+        ].iter().map(ToString::to_string).collect::<Vec<_>>().join("\n");
+        let pack = CardPack::from_json_lines(&source).unwrap();
+        let cards = [
+            ("Eminence Probe", ZoneKind::Command),
+            ("Dragon Probe", ZoneKind::Hand),
+        ]
+        .into_iter()
+        .map(|(name, zone)| PuzzleCard {
+            definition: pack.id_for_name(name).unwrap(),
+            owner: PlayerId(1),
+            zone,
+            tapped: false,
+            plus_one_counters: 0,
+            attached_to: None,
+        })
+        .collect();
+        let engine = MagicEngine::new_puzzle(
+            MatchId([88; 16]),
+            [88; 32],
+            pack,
+            &PuzzleSetup {
+                life: [20, 20],
+                cards,
+            },
+        )
+        .unwrap();
+        assert!(engine.rules_query().has_static_free_battlefield());
+        let command = engine.objects_in(engine.location(ZoneKind::Command, None))[0];
+        assert_eq!(engine.static_cost_source_candidates(), vec![command]);
+        let spell = engine.objects_in(engine.location(ZoneKind::Hand, Some(PlayerId(1))))[0];
+        assert_eq!(
+            engine.requirements_for_subject(InFlightSubject::Cast(spell), &StackChoices::default()),
+            Some(vec![
+                ManaRequirement::Generic(GameInt::new(3)),
+                ManaRequirement::Colored(Color::Red, GameInt::new(1)),
+            ])
+        );
     }
 }
