@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DTK.dragonlord-kolaghan-duplicate-matches";
+case = "Two cards sharing the spell name produce only one trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:DTK"];
+covers = ["201.2a", "601.2i", "603.2c", "119.3"];
+
+state {
+  card oracle "5ff89859-ddfd-48e5-8423-57b3956173ac" as $dragon { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $past { owner = A; zone = A.graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $spell { owner = A; zone = A.hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $older { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast $spell;
+}

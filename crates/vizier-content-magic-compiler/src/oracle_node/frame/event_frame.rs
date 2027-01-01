@@ -317,7 +317,16 @@ fn trigger_event_player(
         }
     } else if unconditional && announcement.targets.is_empty() && trigger.observes_discard_cause() {
         EventPlayer::DiscardCause(None)
-    } else if (by_role || observes_copies(spec)) && super::super::event_player::supplied(trigger) {
+    } else if (by_role
+        || observes_copies(spec)
+        // A cast ordinal belongs to the cast alone. The copy alternative
+        // still supplies its player to the same resolution program.
+        || (spec.event == TriggerEventKind::SpellCast
+            && trigger.alternatives.iter().any(observes_copies))
+        || spec.observation_condition
+            == Some(crate::TriggerObservationCondition::SpellNameInCasterGraveyard))
+        && super::super::event_player::supplied(trigger)
+    {
         EventPlayer::Requested
     } else if single
         && unconditional

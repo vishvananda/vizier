@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DTK.dragonlord-kolaghan-planeswalker-name";
+case = "A planeswalker spell with a matching card also costs its caster life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:DTK"];
+covers = ["201.2a", "601.2i", "603.2", "119.3"];
+
+state {
+  card oracle "5ff89859-ddfd-48e5-8423-57b3956173ac" as $dragon { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $past { owner = A; zone = A.graveyard; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = A; zone = A.hand; }
+  mana A = { blue: 3 };
+}
+
+actions {
+  A cast $walker;
+}

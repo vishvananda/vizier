@@ -15,6 +15,9 @@ pub enum TriggerObservationCondition {
     },
     SpellManaValueAtMost(u32),
     SpellManaValueAtLeast(u32),
+    /// A name of the spell is also a name of a card in its caster's
+    /// graveyard when casting finishes (rules 201.2a and 601.2i).
+    SpellNameInCasterGraveyard,
     SpellCardProperty(vizier_rules::CardProperty),
     FromSourceControllersZone,
     ToSourceControllersZone,
@@ -128,6 +131,7 @@ impl TriggerObservationCondition {
             | Self::SpellManaValueParity { .. }
             | Self::SpellManaValueAtMost(_)
             | Self::SpellManaValueAtLeast(_)
+            | Self::SpellNameInCasterGraveyard
             | Self::SpellCardProperty(_)
             | Self::HauntedCreatureDies
             | Self::FromSourceControllersZone
@@ -202,6 +206,7 @@ impl TriggerObservationCondition {
             | Self::SpellManaValueParity { .. }
             | Self::SpellManaValueAtMost(_)
             | Self::SpellManaValueAtLeast(_)
+            | Self::SpellNameInCasterGraveyard
             | Self::SpellCardProperty(_)
             | Self::HauntedCreatureDies
             | Self::FromSourceControllersZone
@@ -272,6 +277,7 @@ impl TriggerObservationCondition {
             | Self::SpellManaValueParity { .. }
             | Self::SpellManaValueAtMost(_)
             | Self::SpellManaValueAtLeast(_)
+            | Self::SpellNameInCasterGraveyard
             | Self::SpellCardProperty(_)
             | Self::HauntedCreatureDies
             | Self::FromSourceControllersZone

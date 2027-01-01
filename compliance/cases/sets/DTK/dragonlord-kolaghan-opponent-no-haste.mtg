@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.DTK.dragonlord-kolaghan-opponent-no-haste";
+case = "The Dragon does not grant haste to opponents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:DTK"];
+covers = ["302.6", "508.1"];
+
+state {
+  card oracle "5ff89859-ddfd-48e5-8423-57b3956173ac" as $dragon { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $fresh { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $fresh;
+  A attack [$fresh] at B;
+}

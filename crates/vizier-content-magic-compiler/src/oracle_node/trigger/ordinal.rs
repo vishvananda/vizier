@@ -409,7 +409,12 @@ pub(super) fn ordinal_value(
         return Err(lowering.refuse(TYPE, event, NodeCapability::Engine(uncounted(counted))));
     };
     let scope = lowering.field("event", |lowering| {
-        scope_of(players).ok_or_else(|| {
+        let scope = if kind == TriggerEventKind::SpellCast {
+            super::caster_scope(lowering, players)
+        } else {
+            scope_of(players)
+        };
+        scope.ok_or_else(|| {
             lowering.refuse(
                 "PlayerSet",
                 players,

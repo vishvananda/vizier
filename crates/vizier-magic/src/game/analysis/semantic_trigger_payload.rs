@@ -462,6 +462,74 @@ fn stacked_program(
     body.unwrap_or_else(|| super::super::triggers::resolution_program(definition))
 }
 
+/// A spell observer that retains both the actor and the spell must name
+/// one announcement. The Aura's host and the contents of a graveyard may
+/// already have changed. Neither is a witness for the actor at this point.
+fn check_spell_actor(
+    engine: &MagicEngine,
+    ability: &StackAbilityState,
+    definition: &vizier_content_magic::AbilityDefinition,
+    captured: &[TypedValue],
+) -> Result<(), SimulationError> {
+    use crate::state::{CastMethod, ObjectRole};
+    use vizier_content_magic::{
+        TriggerControllerScope, TriggerEventKind, TriggerObservationCondition,
+    };
+
+    let Some(trigger) = &definition.trigger else {
+        return Ok(());
+    };
+    let observes_spell = trigger.observes(TriggerEventKind::SpellCast)
+        || trigger.observes(TriggerEventKind::SpellCopied);
+    let compares_names = trigger.observation_condition
+        == Some(TriggerObservationCondition::SpellNameInCasterGraveyard);
+    if !observes_spell
+        || (!compares_names && trigger.controller_scope != TriggerControllerScope::AttachedController)
+        || !super::super::trigger_event_values::requests_event_player(
+            engine.pack.catalog(),
+            definition,
+            trigger.event,
+        )
+    {
+        return Ok(());
+    }
+    let [TypedValue::Player(actor), TypedValue::Object(reference)] = captured else {
+        return Err(SimulationError::InvalidObservation);
+    };
+    let query = engine.rules_query();
+    let reference = query
+        .as_it_last_was(reference)
+        .ok_or(SimulationError::IncompleteKnowledge)?;
+    let object = query
+        .reference_object(&reference)
+        .ok_or(SimulationError::IncompleteKnowledge)?;
+    let spell = match &object.role {
+        ObjectRole::Spell(spell) => spell,
+        ObjectRole::ZoneCard
+        | ObjectRole::Permanent(_)
+        | ObjectRole::StackAbility(_)
+        | ObjectRole::InherentAbility(_)
+        | ObjectRole::Emblem { .. } => return Err(SimulationError::InvalidObservation),
+    };
+    let event = match spell.cast_via {
+        CastMethod::Copy => TriggerEventKind::SpellCopied,
+        CastMethod::Normal | CastMethod::Alternative(_) => TriggerEventKind::SpellCast,
+    };
+    let in_scope = match trigger.controller_scope {
+        TriggerControllerScope::OpponentOfSourceController => {
+            query.players_are_opponents(ability.owner, *actor)
+        }
+        TriggerControllerScope::SourceController => ability.owner == *actor,
+        TriggerControllerScope::Any
+        | TriggerControllerScope::AttachedController
+        | TriggerControllerScope::ChosenPlayer => true,
+    };
+    if spell.controller != *actor || !trigger.observes(event) || (!ability.is_copy && !in_scope) {
+        return Err(SimulationError::InvalidObservation);
+    }
+    Ok(())
+}
+
 fn check(
     engine: &MagicEngine,
     ability: &StackAbilityState,
@@ -507,6 +575,7 @@ fn check(
     {
         return Err(SimulationError::IncompleteKnowledge);
     }
+    check_spell_actor(engine, ability, definition, captured)?;
     if crate::game::loss_replacement::creates(engine.pack.catalog(), definition)
         && !matches!(captured, [TypedValue::Player(player)] if *player == ability.controller)
     {

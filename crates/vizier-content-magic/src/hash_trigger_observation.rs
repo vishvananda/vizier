@@ -108,6 +108,7 @@ pub(super) fn hash(
             hash.tag(16);
             hash.bool(*odd);
         }
+        Some(crate::TriggerObservationCondition::SpellNameInCasterGraveyard) => hash.tag(235),
         Some(crate::TriggerObservationCondition::SpellCardProperty(property)) => {
             hash.tag(196);
             hash.i64(property.runtime_tag());

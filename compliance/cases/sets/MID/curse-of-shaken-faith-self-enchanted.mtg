@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MID.curse-of-shaken-faith-self-enchanted";
+case = "A player who enchants themself already cast the Aura this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MID"];
+covers = ["303.4", "601.2i", "603.2", "120.3a"];
+
+state {
+  card oracle "297494f0-1f79-4f77-b68b-6ed858e21f4e" as $curse { owner = A; zone = A.hand; }
+  mana A = { red: 2 };
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $next { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $curse targeting A;
+  A cast $next;
+}

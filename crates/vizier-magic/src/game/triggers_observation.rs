@@ -1276,6 +1276,8 @@ pub(super) fn spell_cast_matches(
             )
             .is_some_and(|value| value >= i64::from(*minimum))
         }
+        // Read the graveyard only after the caster and spell filters below.
+        Some(vizier_content_magic::TriggerObservationCondition::SpellNameInCasterGraveyard) => true,
         Some(vizier_content_magic::TriggerObservationCondition::SpellCardProperty(property)) => {
             crate::game::evaluator::RuntimeQueries::object_has_card_property(
                 &query,
@@ -1468,7 +1470,46 @@ pub(super) fn spell_cast_matches(
                 );
                 object_matches(observation, trigger.to_zone, &predicate)
             }
-        }))
+        })
+        && (trigger.observation_condition
+            != Some(vizier_content_magic::TriggerObservationCondition::SpellNameInCasterGraveyard)
+            || shares_name_in_caster_graveyard(query, observation)?))
+}
+
+/// Check the spell on the stack at the end of casting, after costs. No
+/// graveyard object is bound to the trigger or consulted on resolution.
+fn shares_name_in_caster_graveyard(
+    query: RulesQuery<'_>,
+    observation: &ObservedZoneChange,
+) -> Result<bool, EngineFault> {
+    let caster = observation
+        .controller
+        .ok_or(EngineFault::ZoneTriggerMissingMetadata)?;
+    let graveyard = query
+        .optional_location(ZoneKind::Graveyard, Some(caster))
+        .ok_or(EngineFault::ZoneTriggerRegion)?;
+    let names = query
+        .object_card_names(&observation.reference)
+        .ok_or(EngineFault::Characteristics)?;
+    if names == [None, None] {
+        return Ok(false);
+    }
+    for &object in query.objects_in(graveyard) {
+        if !super::super::land_play_triggers::is_card(query.object(object)) {
+            continue;
+        }
+        let card = query
+            .object_card_names(&ObjectReference::Live(object))
+            .ok_or(EngineFault::Characteristics)?;
+        if card
+            .into_iter()
+            .flatten()
+            .any(|name| names.contains(&Some(name)))
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 /// The predicate reads only a current spell in the active game's stack.

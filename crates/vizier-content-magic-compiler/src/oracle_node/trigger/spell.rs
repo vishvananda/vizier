@@ -92,6 +92,16 @@ fn spell_observation_for_cast(
     filter: &ir::ObjectFilter,
     controller_cast: bool,
 ) -> Lowered<(TargetSpecPredicate, Option<TriggerObservationCondition>)> {
+    // The stack predicate tests the spell's types. The separate observation
+    // tests a relation to cards in the caster's zone at that same instant.
+    if lowering.battlefield_only()
+        && let Some(predicate) = spell_types_beside_name(filter)
+    {
+        return Ok((
+            predicate,
+            Some(TriggerObservationCondition::SpellNameInCasterGraveyard),
+        ));
+    }
     if let Some(observation) = crate::oracle_node::filter::cast_property(filter) {
         return Ok((TargetSpecPredicate::Spell, Some(observation)));
     }
@@ -99,6 +109,33 @@ fn spell_observation_for_cast(
         spell_filter_for_cast(lowering, filter, controller_cast)?,
         None,
     ))
+}
+
+fn spell_types_beside_name(filter: &ir::ObjectFilter) -> Option<TargetSpecPredicate> {
+    use ir::ObjectFilter as F;
+    if filter::shares_name_in_caster_graveyard(filter) {
+        return Some(TargetSpecPredicate::Spell);
+    }
+    let F::AllOf(terms) = filter else {
+        return None;
+    };
+    let [first, second] = terms.as_slice() else {
+        return None;
+    };
+    let types = if filter::shares_name_in_caster_graveyard(first) {
+        second
+    } else if filter::shares_name_in_caster_graveyard(second) {
+        first
+    } else {
+        return None;
+    };
+    let alternatives = if let F::AnyOf(parts) = types {
+        parts.as_slice()
+    } else {
+        std::slice::from_ref(types)
+    };
+    spell_alternatives(alternatives)
+        .filter(|predicate| matches!(predicate, TargetSpecPredicate::SpellCardTypes(_)))
 }
 
 /// A spell's origin is the zone it was cast from. The hand exclusion

@@ -1121,3 +1121,12 @@ mod mana_tap;
 
 #[path = "printed_recipient_roots/storm_cauldron.rs"]
 mod storm_cauldron;
+
+#[path = "printed_recipient_roots/curse_of_shaken_faith.rs"]
+mod curse_of_shaken_faith;
+
+#[path = "printed_recipient_roots/dragonlord_kolaghan.rs"]
+mod dragonlord_kolaghan;
+
+#[path = "printed_recipient_roots/spell_observers.rs"]
+mod spell_observers;

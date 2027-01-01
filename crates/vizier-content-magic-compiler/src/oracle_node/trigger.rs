@@ -3276,6 +3276,10 @@ pub(super) fn spec(event: TriggerEventKind, subject: TriggerSubject) -> TriggerS
 mod discard_tests;
 
 #[cfg(test)]
+#[path = "trigger_spell_actor_tests.rs"]
+mod spell_actor_tests;
+
+#[cfg(test)]
 #[path = "trigger_cast_tests.rs"]
 mod cast_tests;
 

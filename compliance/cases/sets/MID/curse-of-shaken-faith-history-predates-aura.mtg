@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MID.curse-of-shaken-faith-history-predates-aura";
+case = "Earlier casts count even before the player was enchanted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MID"];
+covers = ["603.2", "601.2i", "120.3a"];
+
+state {
+  card oracle "297494f0-1f79-4f77-b68b-6ed858e21f4e" as $curse { owner = A; zone = A.hand; }
+  mana A = { red: 2 };
+  player B { life = 20; spells_cast = 1; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $burn { owner = B; zone = B.hand; }
+  mana B = { red: 1 };
+}
+
+actions {
+  A cast $curse targeting B;
+  A pass priority;
+  B cast $burn targeting A;
+}
