@@ -420,6 +420,14 @@ fn source_independent_stored_designations<H>(row: &SemanticObjectState<H>) -> bo
         if crate::game::analysis::semantic_designations::mana_source(designation) {
             return true;
         }
+        // The writing ability of a noted player is a definition of the card.
+        // A payment reads neither it nor the player (rule 607.2).
+        if designation.kind == crate::game::remembered_player::MARKER {
+            return matches!(
+                designation.value,
+                TypedValue::AbilityDefinition(_) | TypedValue::Player(_)
+            ) && designation.duration == Duration::Permanent;
+        }
         if designation.kind == crate::game::activation::GRANTED_ACTIVATION_MARKER {
             return crate::game::analysis::semantic_designations::granted_activation(designation);
         }
