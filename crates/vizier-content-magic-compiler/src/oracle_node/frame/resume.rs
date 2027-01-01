@@ -286,8 +286,8 @@ pub(in crate::oracle_node) fn delayed_waits(
 }
 
 /// Whether an effect can follow a discover: a later instruction of its block
-/// or of a block around it, or a later visit of a loop. No card shows that the
-/// sequence goes on after the found card is cast. Linear in the program.
+/// or of a block around it, or a later visit of a loop. Only the result-bearing
+/// action supports a deterministic continuation after the cast or hand move.
 fn discover_is_followed(program: &Program) -> bool {
     use vizier_rules::choice_prefix::{ChoicePosition, read_only};
     let discovers = |operation: &Operation| {
@@ -331,6 +331,21 @@ pub(super) fn resumable(
     staged_tail: bool,
     transferred: bool,
 ) -> Lowered<()> {
+    if program
+        .required_capabilities
+        .contains(&vizier_rules::Capability::CoreAction(
+            ActionKind::DiscoverWithResult,
+        ))
+        && (!vizier_content_magic::is_staged_discover_program(program)
+            || vizier_rules::choice_prefix::waiting_positions(program)
+                .is_none_or(|positions| positions.len() != 1))
+    {
+        return Err(lowering.refuse(
+            "Program",
+            body,
+            NodeCapability::Engine("discover result beside another wait"),
+        ));
+    }
     if discover_is_followed(program) {
         return Err(lowering.refuse(
             "Program",
@@ -884,6 +899,93 @@ mod counter_guard_tests {
         assert!(vizier_rules::choice_prefix::staged_sequence(
             &result.unwrap().abilities[0].program
         ));
+    }
+
+    #[test]
+    fn discover_result_binds_presence_and_exile_value() {
+        use vizier_rules::{
+            DISCOVERED_CARD_CAPTURE, DISCOVERED_MANA_VALUE_CAPTURE, NativeRegistry, ProposalKind,
+            verify,
+        };
+
+        let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+        let rules = crate::default_ruleset().unwrap();
+        let source = crate::oracle_node::tests::probe_source(
+            "Sorcery",
+            "Discover 10. If the discovered card's mana value is less than 10, create a number of tapped Treasure tokens equal to the difference.",
+        );
+        let (path, result) = compiler.compile_with_path(&source, &rules);
+        assert_eq!(
+            path,
+            CompilePath::Node,
+            "{:?}",
+            compiler.audit_nodes(&source)
+        );
+        let card = result.unwrap();
+        let program = &card.abilities[0].program;
+        assert!(vizier_content_magic::is_staged_discover_program(program));
+        verify(program, &NativeRegistry::default()).unwrap();
+        assert!(program.operations.iter().any(|op| matches!(
+            op,
+            Operation::ApplyAction {
+                kind: ActionKind::DiscoverWithResult,
+                continuation_slot: Some(0),
+                ..
+            }
+        )));
+        let Some(guard) = program.operations.iter().find_map(|op| {
+            if let Operation::LoadCapture {
+                out,
+                capture_tag: DISCOVERED_CARD_CAPTURE,
+            } = op
+            {
+                Some(out)
+            } else {
+                None
+            }
+        }) else {
+            panic!("missing discovered-card condition");
+        };
+        let branch = program
+            .operations
+            .iter()
+            .find_map(|op| {
+                if let Operation::If {
+                    condition,
+                    then_operations,
+                    else_operations,
+                } = op
+                    && condition == guard
+                    && else_operations.is_empty()
+                {
+                    Some(then_operations)
+                } else {
+                    None
+                }
+            })
+            .expect("only a hit performs the dependent instruction");
+        assert!(branch.iter().any(|op| matches!(
+            op,
+            Operation::LoadCapture {
+                capture_tag: DISCOVERED_MANA_VALUE_CAPTURE,
+                ..
+            }
+        )));
+        assert!(branch.iter().any(|op| matches!(
+            op,
+            Operation::ProposeEvent {
+                kind: ProposalKind::CreateToken,
+                ..
+            }
+        )));
+        for tag in [DISCOVERED_CARD_CAPTURE, DISCOVERED_MANA_VALUE_CAPTURE] {
+            let mut missing = program.clone();
+            missing.captures.retain(|capture| capture.tag != tag);
+            assert!(verify(&missing, &NativeRegistry::default()).is_err());
+        }
+        let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+        let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+        vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
     }
 
     #[test]

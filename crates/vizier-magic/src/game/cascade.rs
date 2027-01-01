@@ -198,6 +198,17 @@ pub(super) fn exile_evaluated(
     exile_prefix(engine, cause, object, &source)
 }
 
+pub(super) fn discovered_mana_value(
+    engine: &MagicEngine,
+    object: ObjectId,
+    limit: i64,
+) -> Result<Option<i64>, EngineFault> {
+    // A completed cast has already released its announcement cursor. The
+    // resolving object's public choices and the bound limit remain authoritative.
+    let source = context::load(engine, object).ok_or(EngineFault::InvalidInFlightCursor)?;
+    Ok(discover::hit(engine, &source, limit).map(|(_, value)| value))
+}
+
 pub(super) fn cleanup_evaluated(
     engine: &MagicEngine,
     object: ObjectId,

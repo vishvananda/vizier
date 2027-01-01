@@ -958,6 +958,8 @@ pub struct Scope {
     pub(super) scheduled_source_subject: bool,
     /// The result number of the instruction being lowered.
     pub result: Option<u32>,
+    /// Discover's single optional result, identified by the producer's IR binding.
+    pub(super) discovered: Option<u32>,
     /// The die results of earlier instructions.
     pub(super) die_rolls: super::die_roll::Rolls,
     /// The coin flips that later instructions can read.

@@ -1369,6 +1369,7 @@ const STAGED_ACTIONS: &[ActionKind] = &[
     ActionKind::OfferPlays,
     // The found card is offered after the exile is committed (rule 701.57a).
     ActionKind::Discover,
+    ActionKind::DiscoverWithResult,
     // The chosen source is held for the effects that follow (rule 609.7).
     // `restarts_from_the_start` limits where it can wait.
     ActionKind::ChooseDamageSource,

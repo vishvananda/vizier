@@ -1,4 +1,6 @@
-//! Source-independent admission of the direct discover procedure.
+//! Source-independent admission of direct and staged discover procedures.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
 use crate::{NumberExpr, NumberVariable};
 use vizier_rules::{ActionKind, Operation, Program, ProgramKind, ValueType};
 
@@ -78,7 +80,7 @@ pub fn is_staged_discover_program(program: &Program) -> bool {
         matches!(
             operation,
             Operation::ApplyAction {
-                kind: ActionKind::Discover,
+                kind: ActionKind::Discover | ActionKind::DiscoverWithResult,
                 ..
             }
         )

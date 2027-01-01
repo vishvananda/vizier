@@ -83,6 +83,7 @@ pub(in crate::game) fn action(value: ActionKind) -> bool {
         | ActionKind::ProduceColoredMana | ActionKind::WarpExileSource
         | ActionKind::TurnSourceFaceUpWithPlusOneCounter | ActionKind::BecomeSaddled
         | ActionKind::ManifestFromInspectedLibraryTop | ActionKind::Clash | ActionKind::Discover
+        | ActionKind::DiscoverWithResult
         | ActionKind::WaterbendOrDiscard | ActionKind::PerformBlight | ActionKind::ProducePhaseMana
         | ActionKind::Backup | ActionKind::VentureIntoDungeon | ActionKind::PayResourceOrLoseLife
         | ActionKind::RevealedDraw | ActionKind::Exploit | ActionKind::FlipObject

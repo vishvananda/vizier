@@ -4,7 +4,7 @@ use crate::game::{
     MagicEngine,
     in_flight::{InFlightAction, InFlightSubject},
 };
-use crate::state::{EvaluationRequest, ProgramEvaluation};
+use crate::state::ProgramEvaluation;
 use vizier_core::PlayerId;
 
 fn recover(engine: &MagicEngine, subject: InFlightSubject) -> Option<ProgramEvaluation> {
@@ -16,9 +16,7 @@ fn recover(engine: &MagicEngine, subject: InFlightSubject) -> Option<ProgramEval
     }
     let parent = engine.active_flow().stack.live_resolving()?;
     let evaluation = super::discover::rebuild_direct(engine, parent).ok()?;
-    let Some(EvaluationRequest::Discover(request)) = evaluation.requests.front() else {
-        return None;
-    };
+    let request = super::discover::pending(&evaluation)?;
     let mut view = engine.clone();
     let mut cursor = InFlightAction::for_payment_cast_subject_with_player(
         &engine.state,
@@ -57,51 +55,7 @@ pub(in crate::game) fn attach(engine: &MagicEngine, cursor: &mut InFlightAction)
 }
 
 pub(in crate::game) fn player(engine: &MagicEngine, subject: InFlightSubject) -> Option<PlayerId> {
-    match recover(engine, subject)?.requests.front()? {
-        EvaluationRequest::Discover(request) => Some(request.player),
-        EvaluationRequest::Vote(_)
-        | EvaluationRequest::Clash(_)
-        | EvaluationRequest::CloakSubset(_)
-        | EvaluationRequest::Populate(_)
-        | EvaluationRequest::BasicLandSearch(_)
-        | EvaluationRequest::RegionCardMove(_)
-        | EvaluationRequest::Proliferate(_)
-        | EvaluationRequest::AttackingCopies(_)
-        | EvaluationRequest::ValueChoice(_)
-        | EvaluationRequest::AdjustExistingCounters(_)
-        | EvaluationRequest::Draw(_)
-        | EvaluationRequest::Discard(_)
-        | EvaluationRequest::ConniveDiscard(_)
-        | EvaluationRequest::ConniveCounter(_)
-        | EvaluationRequest::ObjectSelection(_)
-        | EvaluationRequest::BoundedPlayerDraws(_)
-        | EvaluationRequest::PublicLibraryPiles(_)
-        | EvaluationRequest::CounterDistribution(_)
-        | EvaluationRequest::StackCopy(_)
-        | EvaluationRequest::CounterChoice(_)
-        | EvaluationRequest::SimultaneousSacrifice(_)
-        | EvaluationRequest::PlayersObjectSelection(_)
-        | EvaluationRequest::PhaseOutSubset(_)
-        | EvaluationRequest::MiracleReveal { .. }
-        | EvaluationRequest::SourceChoice(_)
-        | EvaluationRequest::Damage(_)
-        | EvaluationRequest::CoordinatedLandSelection(_)
-        | EvaluationRequest::LibraryTopChoice(_)
-        | EvaluationRequest::Scry(_)
-        | EvaluationRequest::OutsideCard(_)
-        | EvaluationRequest::ManaPayment(_)
-        | EvaluationRequest::CounterPayment(_)
-        | EvaluationRequest::PerformBlight(_)
-        | EvaluationRequest::EntryDevour(_)
-        | EvaluationRequest::EntryInteger(_)
-        | EvaluationRequest::Venture(_)
-        | EvaluationRequest::DrawCast(_)
-        | EvaluationRequest::ResourcePayment(_)
-        | EvaluationRequest::CalledCoinSeries(_)
-        | EvaluationRequest::LibraryMillWalk(_)
-        | EvaluationRequest::ObjectCoinFlips(_)
-        | EvaluationRequest::RandomHandLife(_) => None,
-    }
+    Some(super::discover::pending(&recover(engine, subject)?)?.player)
 }
 
 pub(in crate::game) fn public(engine: &MagicEngine, cursor: &InFlightAction) -> bool {

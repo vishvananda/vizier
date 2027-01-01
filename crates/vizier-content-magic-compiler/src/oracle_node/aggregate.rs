@@ -40,6 +40,21 @@ pub(super) fn lower(
     let number = lowering.field("property", |lowering| {
         super::filter::property_number(lowering, property)
     })?;
+    // The singleton's mana value is fixed in exile, before another spell
+    // face can be announced. Its dependent effect tests presence separately.
+    if let ir::ObjectSet::Recorded(result) = objects
+        && scope.discovered == Some(result.0)
+        && scope.result.is_some()
+        && scope.emitter.at_root()
+        && number == ObjectNumber::ManaValue
+        && reduction == ObjectReduction::Sum
+    {
+        return Ok(super::receipt::load(
+            scope,
+            vizier_rules::DISCOVERED_MANA_VALUE_CAPTURE,
+            vizier_rules::ValueType::Int,
+        ));
+    }
     reduce(lowering, scope, objects, number, reduction)
 }
 

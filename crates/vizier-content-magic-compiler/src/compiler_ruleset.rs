@@ -300,6 +300,7 @@ fn register_profile_capabilities(builder: &mut RulesetBuilder, profile: RulesetP
         builder.provide_capability(Capability::CoreAction(ActionKind::CipherEncode));
         builder.provide_capability(Capability::CoreAction(ActionKind::CipherCastCopy));
         builder.provide_capability(Capability::CoreAction(ActionKind::Discover));
+        builder.provide_capability(Capability::CoreAction(ActionKind::DiscoverWithResult));
         builder.provide_capability(Capability::CoreAction(ActionKind::OfferPlays));
         builder.provide_capability(Capability::CoreAction(ActionKind::ReboundChoice));
         builder.provide_capability(Capability::CoreAction(ActionKind::RegionCardSelection));

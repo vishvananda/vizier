@@ -3,6 +3,25 @@ use super::{
     ActionContract, ActionSuspension, ActionVisibility, Capability, ProgramKind, ValueType,
 };
 
+pub(super) const fn recording() -> ActionContract {
+    use super::{CaptureKind, CaptureSpec};
+    ActionContract {
+        suspension: ActionSuspension::TypedContinuationWithCaptures(&[
+            CaptureSpec {
+                tag: super::DISCOVERED_CARD_CAPTURE,
+                kind: CaptureKind::ChosenValue,
+                value_type: ValueType::Bool,
+            },
+            CaptureSpec {
+                tag: super::DISCOVERED_MANA_VALUE_CAPTURE,
+                kind: CaptureKind::ChosenValue,
+                value_type: ValueType::Int,
+            },
+        ]),
+        ..contract()
+    }
+}
+
 pub(super) const fn contract() -> ActionContract {
     ActionContract {
         inputs: &[ValueType::Player, ValueType::Int],

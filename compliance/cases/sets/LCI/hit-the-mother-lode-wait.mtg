@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LCI.hit-the-mother-lode-wait";
+case = "No Treasure is available while the cast or hand choice is pending";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:LCI"];
+covers = ["701.57a"];
+
+state {
+  card oracle "a49900b3-cc34-428f-806d-71861dc8059d" as $lode { owner = A; zone = A.hand; }
+  mana A = { red: 7 };
+  zone A.library top_to_bottom {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+  }
+}
+
+actions {
+  A cast $lode;
+}

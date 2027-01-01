@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LCI.hit-the-mother-lode-uncastable";
+case = "Murder with no legal target goes to hand and yields seven Treasures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:LCI"];
+covers = ["701.57a", "701.57c", "608.2c", "111.10a"];
+
+state {
+  card oracle "a49900b3-cc34-428f-806d-71861dc8059d" as $lode { owner = A; zone = A.hand; }
+  mana A = { red: 7 };
+  zone A.library top_to_bottom {
+    card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill;
+  }
+}
+
+actions {
+  A cast $lode;
+}

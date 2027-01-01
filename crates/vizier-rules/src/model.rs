@@ -121,6 +121,10 @@ pub const DAMAGE_SOURCE_CAPTURE: u16 = 0xfffd;
 /// Reserved capture of the tokens that this resolution created. A scheduled
 /// program receives one capture for each of them and no other capture (603.7c).
 pub const CREATED_OBJECTS_CAPTURE: u16 = 65_520;
+/// Whether discover found a card. A zero mana value cannot answer this.
+pub const DISCOVERED_CARD_CAPTURE: u16 = 65_502;
+/// Mana value of the discovered card in exile, before the cast or hand move.
+pub const DISCOVERED_MANA_VALUE_CAPTURE: u16 = 65_503;
 /// The resolving program's captured result of its most recent die roll.
 pub const DIE_RESULT_CAPTURE: u16 = 65_514;
 /// Of a roll of several dice, how many showed an odd result. That roll keeps
@@ -1042,6 +1046,8 @@ tagged_kinds! {
         ManifestFromInspectedLibraryTop = 175 => effect_action_contract::contract(kind),
         Clash = 176 => crate::clash_action_contract::contract(),
         Discover = 177 => discover_contract::contract(),
+        /// Discover and retain the result for dependent instructions (701.57c).
+        DiscoverWithResult = 1263 => discover_contract::recording(),
         WaterbendOrDiscard = 178 => crate::waterbend_action_contract::contract(),
         PerformBlight = 179 => effect_action_contract::contract(kind),
         ProducePhaseMana = 180 => crate::phase_mana_contract::contract(),

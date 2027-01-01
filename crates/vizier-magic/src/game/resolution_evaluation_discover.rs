@@ -1,17 +1,66 @@
 //! A bound discover action suspends the interpreter during ordinary casting.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
 use super::Step;
 use crate::game::command::{BoundaryPlan, InitialPlan};
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use crate::game::in_flight::{InFlightAction, InFlightStage};
 use crate::game::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
-use crate::state::{CauseRef, DiscoverInstruction, EvaluationRequest, ProgramEvaluation};
+use crate::state::{
+    CauseRef, DiscoverInstruction, EvaluationRequest, EvaluationValue, ProgramEvaluation,
+};
 use vizier_core::ObjectId;
-use vizier_rules::{ActionKind, Operation};
+use vizier_rules::{ActionKind, DISCOVERED_CARD_CAPTURE, DISCOVERED_MANA_VALUE_CAPTURE, Operation};
 
 pub(in crate::game) fn instruction(engine: &MagicEngine) -> Option<DiscoverInstruction> {
-    let evaluation = engine.in_flight.as_ref()?.evaluation.as_ref()?;
+    pending(engine.in_flight.as_ref()?.evaluation.as_ref()?)
+}
+
+pub(super) fn pending(evaluation: &ProgramEvaluation) -> Option<DiscoverInstruction> {
     match evaluation.requests.front()? {
         EvaluationRequest::Discover(request) => Some(*request),
-        _ => None,
+        EvaluationRequest::Vote(_)
+        | EvaluationRequest::Clash(_)
+        | EvaluationRequest::CloakSubset(_)
+        | EvaluationRequest::Populate(_)
+        | EvaluationRequest::BasicLandSearch(_)
+        | EvaluationRequest::RegionCardMove(_)
+        | EvaluationRequest::Proliferate(_)
+        | EvaluationRequest::AttackingCopies(_)
+        | EvaluationRequest::ValueChoice(_)
+        | EvaluationRequest::AdjustExistingCounters(_)
+        | EvaluationRequest::Draw(_)
+        | EvaluationRequest::Discard(_)
+        | EvaluationRequest::ConniveDiscard(_)
+        | EvaluationRequest::ConniveCounter(_)
+        | EvaluationRequest::ObjectSelection(_)
+        | EvaluationRequest::BoundedPlayerDraws(_)
+        | EvaluationRequest::PublicLibraryPiles(_)
+        | EvaluationRequest::CounterDistribution(_)
+        | EvaluationRequest::StackCopy(_)
+        | EvaluationRequest::CounterChoice(_)
+        | EvaluationRequest::SimultaneousSacrifice(_)
+        | EvaluationRequest::PlayersObjectSelection(_)
+        | EvaluationRequest::PhaseOutSubset(_)
+        | EvaluationRequest::MiracleReveal { .. }
+        | EvaluationRequest::SourceChoice(_)
+        | EvaluationRequest::Damage(_)
+        | EvaluationRequest::CoordinatedLandSelection(_)
+        | EvaluationRequest::LibraryTopChoice(_)
+        | EvaluationRequest::Scry(_)
+        | EvaluationRequest::OutsideCard(_)
+        | EvaluationRequest::ManaPayment(_)
+        | EvaluationRequest::CounterPayment(_)
+        | EvaluationRequest::PerformBlight(_)
+        | EvaluationRequest::EntryDevour(_)
+        | EvaluationRequest::EntryInteger(_)
+        | EvaluationRequest::Venture(_)
+        | EvaluationRequest::DrawCast(_)
+        | EvaluationRequest::ResourcePayment(_)
+        | EvaluationRequest::CalledCoinSeries(_)
+        | EvaluationRequest::LibraryMillWalk(_)
+        | EvaluationRequest::ObjectCoinFlips(_)
+        | EvaluationRequest::RandomHandLife(_) => None,
     }
 }
 
@@ -20,11 +69,87 @@ pub(in crate::game) fn evaluation(engine: &MagicEngine) -> Option<ProgramEvaluat
     engine.in_flight.as_ref()?.evaluation.clone()
 }
 
+/// A recorded discover owns both captures and writes them only at completion.
+/// A pending choice, including a selected face or payment, cannot supply them.
+fn records_result(
+    engine: &MagicEngine,
+    evaluation: &ProgramEvaluation,
+    request: DiscoverInstruction,
+) -> Result<bool, EngineFault> {
+    let (program, _) = engine
+        .pack
+        .verified_program(evaluation.program)
+        .ok_or(EngineFault::AbilityProgram)?;
+    if !program
+        .required_capabilities
+        .contains(&vizier_rules::Capability::CoreAction(
+            ActionKind::DiscoverWithResult,
+        ))
+    {
+        return Ok(false);
+    }
+    let continuation = &evaluation.continuation;
+    let Some(Operation::ApplyAction {
+        kind: ActionKind::DiscoverWithResult,
+        inputs,
+        ..
+    }) = continuation.previous_instruction(program)
+    else {
+        return Err(EngineFault::InvalidInFlightCursor);
+    };
+    let [player, limit] = inputs.as_slice() else {
+        return Err(EngineFault::InvalidInFlightCursor);
+    };
+    let values = &continuation.registers.values;
+    let captures = &continuation.state.captures;
+    if values.get(usize::from(player.index)) != Some(&Some(EvaluationValue::Player(request.player)))
+        || !matches!(values.get(usize::from(limit.index)),
+            Some(Some(EvaluationValue::Int(amount))) if (*amount).max(0) == request.limit)
+        || [DISCOVERED_CARD_CAPTURE, DISCOVERED_MANA_VALUE_CAPTURE]
+            .iter()
+            .any(|tag| {
+                captures.contains_key(tag) || continuation.state.invalid_captures.contains(tag)
+            })
+    {
+        return Err(EngineFault::InvalidInFlightCursor);
+    }
+    Ok(true)
+}
+
+/// Read the public hit before cleanup invalidates its exile identity. The
+/// interpreter reads these scalars only after the cast or hand move commits.
+fn complete(
+    engine: &MagicEngine,
+    object: ObjectId,
+    evaluation: &mut ProgramEvaluation,
+) -> Result<(), EngineFault> {
+    let request = pending(evaluation).ok_or(EngineFault::InvalidInFlightCursor)?;
+    if records_result(engine, evaluation, request)? {
+        let value = crate::game::cascade::discovered_mana_value(engine, object, request.limit)?;
+        let captures = &mut evaluation.continuation.state.captures;
+        captures.insert(
+            DISCOVERED_CARD_CAPTURE,
+            EvaluationValue::Bool(value.is_some()),
+        );
+        captures.insert(
+            DISCOVERED_MANA_VALUE_CAPTURE,
+            EvaluationValue::Int(value.unwrap_or_default()),
+        );
+    }
+    evaluation.requests.pop_front();
+    Ok(())
+}
+
 pub(super) fn validate(
     engine: &MagicEngine,
     cursor: &InFlightAction,
     request: DiscoverInstruction,
 ) -> Result<(), EngineFault> {
+    let evaluation = cursor
+        .evaluation
+        .as_ref()
+        .ok_or(EngineFault::InvalidInFlightCursor)?;
+    records_result(engine, evaluation, request)?;
     let object = engine
         .active_flow()
         .stack
@@ -93,6 +218,7 @@ pub(super) fn step(
             work_required: None,
         });
     }
+    complete(&staged, object, evaluation)?;
     let cleanup = crate::game::cascade::cleanup_evaluated(&staged, object)?;
     let (state, events) = staged.preview_initial_mutations(
         &staged.state,
@@ -102,7 +228,6 @@ pub(super) fn step(
     )?;
     staged.state = state;
     initial.mutations.extend(cleanup.mutations);
-    evaluation.requests.pop_front();
     Ok(Step {
         state: staged.state,
         initial,
@@ -121,11 +246,8 @@ pub(in crate::game) fn resume(
     mut evaluation: ProgramEvaluation,
     initial: InitialPlan,
 ) -> MagicOutcome {
-    if !matches!(
-        evaluation.requests.pop_front(),
-        Some(EvaluationRequest::Discover(_))
-    ) {
-        return crate::game::command::faulted(EngineFault::InvalidInFlightCursor);
+    if let Err(error) = complete(engine, object, &mut evaluation) {
+        return crate::game::command::faulted(error);
     }
     super::run(
         engine,
@@ -211,7 +333,7 @@ fn rebuild_staged(
         matches!(
             operation,
             Operation::ApplyAction {
-                kind: ActionKind::Discover,
+                kind: ActionKind::Discover | ActionKind::DiscoverWithResult,
                 ..
             }
         )

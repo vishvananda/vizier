@@ -10,6 +10,37 @@ use vizier_rules::{
 use super::Emitter;
 
 impl Emitter {
+    /// A reference to the discovered card depends on it existing. Guard just
+    /// the instruction reading that result. A card with mana value zero still
+    /// exists, and unrelated instructions after a miss still run.
+    pub(in crate::oracle_node) fn guard_discovered_read(&mut self, mark: super::Mark) {
+        let start = self.prelude_end + mark.body;
+        if !self.at_root()
+            || !self.operations.iter().skip(start).any(|op| {
+                matches!(
+                    op,
+                    Operation::LoadCapture {
+                        capture_tag: vizier_rules::DISCOVERED_MANA_VALUE_CAPTURE,
+                        ..
+                    }
+                )
+            })
+        {
+            return;
+        }
+        let then_operations = self.take_since(start);
+        let condition = self.register(ValueType::Bool);
+        self.push(Operation::LoadCapture {
+            out: condition,
+            capture_tag: vizier_rules::DISCOVERED_CARD_CAPTURE,
+        });
+        self.push(Operation::If {
+            condition,
+            then_operations,
+            else_operations: Vec::new(),
+        });
+    }
+
     /// Whether an earlier part of this path asks several players at once. A
     /// closed sibling branch of a condition does not precede this place. The
     /// work is linear in the program.

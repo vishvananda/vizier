@@ -407,6 +407,9 @@ fn finish_effect(
     scope.continuous_next = false;
     scope.choosing_opponent = None;
     if lowered {
+        if scope.discovered.is_some() {
+            scope.emitter.guard_discovered_read(mark);
+        }
         super::milled_measure::bind(scope, operation, next);
         super::receipt::note(scope, result, operation, mark);
     }

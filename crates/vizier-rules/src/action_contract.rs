@@ -79,7 +79,7 @@ impl ProgramAction for ActionKind {
         self.tag()
     }
     fn requires_top_level(self) -> bool {
-        self.is_resolving_spell_exit()
+        self.is_resolving_spell_exit() || self == Self::DiscoverWithResult
     }
     fn repeats_program(self) -> bool {
         matches!(self, Self::RepeatProcess | Self::RepeatProcessCapped)
@@ -354,6 +354,16 @@ impl ProgramAction for ActionKind {
         input_count: usize,
         program: &ProgramIr<Q, ActionKind, C>,
     ) -> Option<&'static [CapabilityIr<Self>]> {
+        if self == Self::DiscoverWithResult {
+            let ActionSuspension::TypedContinuationWithCaptures(outputs) =
+                self.contract().suspension
+            else {
+                return None;
+            };
+            if !outputs.iter().all(|spec| program.captures.contains(spec)) {
+                return None;
+            }
+        }
         if self == Self::DiscardHand && input_count == 2 {
             crate::hand_restock_program::discard_restock_bonus(program)?;
             return Some(&[CapabilityIr::DrawProposal]);

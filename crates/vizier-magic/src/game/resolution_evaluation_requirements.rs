@@ -35,6 +35,7 @@ pub(super) const fn uses_evaluator(kind: ActionKind) -> bool {
             | ActionKind::DistributeCopiedCounterKinds
             | ActionKind::DistributeCountersAtResolution
             | ActionKind::Discover
+            | ActionKind::DiscoverWithResult
             | ActionKind::EnergyCast
             | ActionKind::WaterbendOrDiscard
             | ActionKind::PerformBlight

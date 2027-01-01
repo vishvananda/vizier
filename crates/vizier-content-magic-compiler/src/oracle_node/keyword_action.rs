@@ -888,12 +888,30 @@ fn discover(
             NodeCapability::Engine("discover beside a read of a cost object"),
         ));
     }
-    apply(
-        scope,
-        ActionKind::Discover,
-        vec![player, amount],
-        MAXIMUM_BOUNDED_ITEMS,
-    );
+    let action = if let Some(result) = scope.result.filter(|id| *id != u32::MAX) {
+        // The pause keeps a single public exile sequence. The answer supplies
+        // both the existence of the card and its mana value (rule 701.57c).
+        if !scope.emitter.at_root() || scope.keyword_actions.contains("Discover") {
+            return Err(lowering.refuse(
+                "Expr",
+                printed,
+                NodeCapability::Engine("nested or repeated discover result"),
+            ));
+        }
+        scope.discovered = Some(result);
+        let action = ActionKind::DiscoverWithResult;
+        if let vizier_rules::ActionSuspension::TypedContinuationWithCaptures(outputs) =
+            action.contract().suspension
+        {
+            for output in outputs {
+                scope.emitter.capture(*output);
+            }
+        }
+        action
+    } else {
+        ActionKind::Discover
+    };
+    apply(scope, action, vec![player, amount], MAXIMUM_BOUNDED_ITEMS);
     scope.keyword_actions.insert("Discover");
     Ok(())
 }

@@ -1357,7 +1357,9 @@ fn evaluate_resumable_action(
         } else {
             Err(EvaluationError::UnsupportedAction(kind))
         }),
-        ActionKind::Discover => Some(discover::evaluate(inputs, registers, effects)),
+        ActionKind::Discover | ActionKind::DiscoverWithResult => {
+            Some(discover::evaluate(inputs, registers, effects))
+        }
         ActionKind::EnergyCast => Some(energy_cast::evaluate(inputs, registers, effects)),
         ActionKind::MiracleChoice | ActionKind::MadnessChoice | ActionKind::ReboundChoice => {
             Some(keyword_cast::evaluate(kind, inputs, effects))
