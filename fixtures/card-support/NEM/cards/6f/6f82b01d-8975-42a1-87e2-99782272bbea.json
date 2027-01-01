@@ -5,8 +5,23 @@
   "collector_numbers": [
     "105"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting_cost.magmatic_insight",
+    "foundation.effects.damage_death_rider_lethal_amounts"
+  ],
+  "set_cases": [
+    "set.NEM.harvest-mage-already-tapped",
+    "set.NEM.harvest-mage-artifact-output",
+    "set.NEM.harvest-mage-automatic-black",
+    "set.NEM.harvest-mage-before-resolution",
+    "set.NEM.harvest-mage-expired-at-cleanup",
+    "set.NEM.harvest-mage-mixed-land",
+    "set.NEM.harvest-mage-new-color-per-land",
+    "set.NEM.harvest-mage-no-colorless",
+    "set.NEM.harvest-mage-no-discard",
+    "set.NEM.harvest-mage-no-green",
+    "set.NEM.harvest-mage-opposing-land"
+  ]
 }

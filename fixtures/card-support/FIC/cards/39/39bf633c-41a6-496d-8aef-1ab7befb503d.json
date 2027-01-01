@@ -6,8 +6,21 @@
     "75",
     "126"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.targets3.reflexive_later_slot"
+  ],
+  "set_cases": [
+    "set.FIC.yunas-whistle-cast-target",
+    "set.FIC.yunas-whistle-departed-target",
+    "set.FIC.yunas-whistle-empty-library",
+    "set.FIC.yunas-whistle-first-creature",
+    "set.FIC.yunas-whistle-multiple-misses",
+    "set.FIC.yunas-whistle-no-creature",
+    "set.FIC.yunas-whistle-no-target",
+    "set.FIC.yunas-whistle-opposing-target",
+    "set.FIC.yunas-whistle-zero-value"
+  ]
 }

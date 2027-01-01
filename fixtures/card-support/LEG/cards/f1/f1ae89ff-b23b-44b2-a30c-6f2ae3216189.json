@@ -5,8 +5,21 @@
   "collector_numbers": [
     "30"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.library_choices.reveal_short_library",
+    "foundation.resolution_protection.response_white"
+  ],
+  "set_cases": [
+    "set.LEG.petra-sphinx-absent-name",
+    "set.LEG.petra-sphinx-empty",
+    "set.LEG.petra-sphinx-invalid-name",
+    "set.LEG.petra-sphinx-object-target",
+    "set.LEG.petra-sphinx-opponent-hit",
+    "set.LEG.petra-sphinx-opponent-miss",
+    "set.LEG.petra-sphinx-self-hit",
+    "set.LEG.petra-sphinx-tapped",
+    "set.LEG.petra-sphinx-wrong-chooser"
+  ]
 }

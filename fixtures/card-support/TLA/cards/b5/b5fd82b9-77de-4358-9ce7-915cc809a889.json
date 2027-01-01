@@ -6,8 +6,27 @@
     "253",
     "302"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.source_count_after_placement.blink"
+  ],
+  "set_cases": [
+    "set.TLA.zuko-conflicted-counter",
+    "set.TLA.zuko-conflicted-departed-counter",
+    "set.TLA.zuko-conflicted-departed-exile",
+    "set.TLA.zuko-conflicted-draw",
+    "set.TLA.zuko-conflicted-foreign-return",
+    "set.TLA.zuko-conflicted-fresh-return",
+    "set.TLA.zuko-conflicted-mana",
+    "set.TLA.zuko-conflicted-other-turn",
+    "set.TLA.zuko-conflicted-refuse-controller",
+    "set.TLA.zuko-conflicted-repeat-after-return",
+    "set.TLA.zuko-conflicted-required",
+    "set.TLA.zuko-conflicted-return",
+    "set.TLA.zuko-conflicted-second-main",
+    "set.TLA.zuko-conflicted-spent-counter",
+    "set.TLA.zuko-conflicted-wrong-chooser"
+  ]
 }

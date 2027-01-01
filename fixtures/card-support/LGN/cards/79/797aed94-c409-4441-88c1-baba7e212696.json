@@ -5,8 +5,23 @@
   "collector_numbers": [
     "75"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.moves53.fall_discards_the_nonland_card",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.LGN.hollow-specter-blocked",
+    "set.LGN.hollow-specter-decline",
+    "set.LGN.hollow-specter-empty",
+    "set.LGN.hollow-specter-one-mana",
+    "set.LGN.hollow-specter-short-hand",
+    "set.LGN.hollow-specter-short-reveal",
+    "set.LGN.hollow-specter-subset",
+    "set.LGN.hollow-specter-unrevealed",
+    "set.LGN.hollow-specter-wrong-chooser",
+    "set.LGN.hollow-specter-wrong-revealer",
+    "set.LGN.hollow-specter-zero"
+  ]
 }

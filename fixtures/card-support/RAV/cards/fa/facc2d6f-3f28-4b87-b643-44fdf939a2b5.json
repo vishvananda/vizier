@@ -5,8 +5,21 @@
   "collector_numbers": [
     "215"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.damage_trigger.dies_in_damage",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.RAV.mindleech-mass-alternative-cost",
+    "set.RAV.mindleech-mass-borrow-creature",
+    "set.RAV.mindleech-mass-decline-cast",
+    "set.RAV.mindleech-mass-decline-look",
+    "set.RAV.mindleech-mass-empty-hand",
+    "set.RAV.mindleech-mass-refuse-land",
+    "set.RAV.mindleech-mass-refuse-owner",
+    "set.RAV.mindleech-mass-targeted-removal",
+    "set.RAV.mindleech-mass-trample"
+  ]
 }

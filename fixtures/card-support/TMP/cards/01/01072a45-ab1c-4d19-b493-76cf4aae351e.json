@@ -5,8 +5,20 @@
   "collector_numbers": [
     "60"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.library_movement.observed_card_entry_moves_top",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.TMP.duplicity-accept",
+    "set.TMP.duplicity-control-loss",
+    "set.TMP.duplicity-decline",
+    "set.TMP.duplicity-departure",
+    "set.TMP.duplicity-discard",
+    "set.TMP.duplicity-empty-hand",
+    "set.TMP.duplicity-entry",
+    "set.TMP.duplicity-wrong-player"
+  ]
 }

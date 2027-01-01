@@ -5,8 +5,20 @@
   "collector_numbers": [
     "262"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.turn.upkeep_life_loss_one",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.CHK.moonring-mirror-accept",
+    "set.CHK.moonring-mirror-decline",
+    "set.CHK.moonring-mirror-draw",
+    "set.CHK.moonring-mirror-empty-draw",
+    "set.CHK.moonring-mirror-other-draw",
+    "set.CHK.moonring-mirror-other-source",
+    "set.CHK.moonring-mirror-return-prior",
+    "set.CHK.moonring-mirror-wrong-player"
+  ]
 }

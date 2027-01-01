@@ -7,8 +7,26 @@
     "318",
     "359"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.source_count_after_placement.blink"
+  ],
+  "set_cases": [
+    "set.DMU.solkanar-the-tainted-drain",
+    "set.DMU.solkanar-the-tainted-draw",
+    "set.DMU.solkanar-the-tainted-foreign-return",
+    "set.DMU.solkanar-the-tainted-fresh-return",
+    "set.DMU.solkanar-the-tainted-no-target",
+    "set.DMU.solkanar-the-tainted-other-creature",
+    "set.DMU.solkanar-the-tainted-other-turn",
+    "set.DMU.solkanar-the-tainted-refuse-controller",
+    "set.DMU.solkanar-the-tainted-refuse-player",
+    "set.DMU.solkanar-the-tainted-refuse-self",
+    "set.DMU.solkanar-the-tainted-repeat-after-return",
+    "set.DMU.solkanar-the-tainted-return",
+    "set.DMU.solkanar-the-tainted-spent-drain",
+    "set.DMU.solkanar-the-tainted-wrong-chooser"
+  ]
 }

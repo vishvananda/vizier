@@ -5,8 +5,25 @@
   "collector_numbers": [
     "36"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_threshold.giant",
+    "foundation.effects.attached_permanent_tap_trigger_survives_source"
+  ],
+  "set_cases": [
+    "set.J25.neerdiv-devious-diver-cycled-into-graveyard",
+    "set.J25.neerdiv-devious-diver-draw-after-departure",
+    "set.J25.neerdiv-devious-diver-flashback",
+    "set.J25.neerdiv-devious-diver-hand-cast",
+    "set.J25.neerdiv-devious-diver-hand-mana",
+    "set.J25.neerdiv-devious-diver-nonplayer",
+    "set.J25.neerdiv-devious-diver-other-activator",
+    "set.J25.neerdiv-devious-diver-other-caster",
+    "set.J25.neerdiv-devious-diver-power-at-departure",
+    "set.J25.neerdiv-devious-diver-power-on-resolution",
+    "set.J25.neerdiv-devious-diver-scavenge",
+    "set.J25.neerdiv-devious-diver-still-in-graveyard",
+    "set.J25.neerdiv-devious-diver-tap"
+  ]
 }

@@ -5,8 +5,23 @@
   "collector_numbers": [
     "150"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.discarding_player.multi",
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.FUT.quagnoth-ability-return",
+    "set.FUT.quagnoth-cast",
+    "set.FUT.quagnoth-cost",
+    "set.FUT.quagnoth-counter-trigger",
+    "set.FUT.quagnoth-discard-return",
+    "set.FUT.quagnoth-exiled",
+    "set.FUT.quagnoth-mana-window",
+    "set.FUT.quagnoth-nonmana-response",
+    "set.FUT.quagnoth-own-effect",
+    "set.FUT.quagnoth-shroud",
+    "set.FUT.quagnoth-split-second"
+  ]
 }

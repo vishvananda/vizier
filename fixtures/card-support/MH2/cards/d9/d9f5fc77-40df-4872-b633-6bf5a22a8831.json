@@ -7,8 +7,21 @@
     "405",
     "456"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_mana_value.opponent",
+    "foundation.casting.flashback_variable_damage"
+  ],
+  "set_cases": [
+    "set.MH2.calibrated-blast-all-lands",
+    "set.MH2.calibrated-blast-departed-target",
+    "set.MH2.calibrated-blast-empty-library",
+    "set.MH2.calibrated-blast-flashback",
+    "set.MH2.calibrated-blast-land-target",
+    "set.MH2.calibrated-blast-multiple-lands",
+    "set.MH2.calibrated-blast-nonland",
+    "set.MH2.calibrated-blast-unpaid-flashback",
+    "set.MH2.calibrated-blast-zero-value"
+  ]
 }

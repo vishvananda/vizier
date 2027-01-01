@@ -5,8 +5,24 @@
   "collector_numbers": [
     "62"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.library_top.land_taken",
+    "foundation.play_cards.mana_value_bound_two_attackers"
+  ],
+  "set_cases": [
+    "set.MBS.galvanoth-cast-instant",
+    "set.MBS.galvanoth-cast-sorcery",
+    "set.MBS.galvanoth-creature",
+    "set.MBS.galvanoth-decline-cast",
+    "set.MBS.galvanoth-decline-look",
+    "set.MBS.galvanoth-empty-library",
+    "set.MBS.galvanoth-no-land",
+    "set.MBS.galvanoth-reject-creature",
+    "set.MBS.galvanoth-reject-observer",
+    "set.MBS.galvanoth-reject-observer-cast",
+    "set.MBS.galvanoth-reject-target",
+    "set.MBS.galvanoth-reject-unplayable"
+  ]
 }
