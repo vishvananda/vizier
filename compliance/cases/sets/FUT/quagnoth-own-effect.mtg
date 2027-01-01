@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.FUT.quagnoth-own-effect";
+case = "A player who casts a discard spell on themselves cannot recover Quagnoth";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:FUT"];
+covers = ["603.2", "701.9a"];
+
+state {
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $crime { zone = A.hand; owner = A; }
+  card oracle "9250eb9e-690f-4563-8132-d737f6d22883" as $quagnoth { zone = A.hand; owner = A; }
+}
+
+actions {
+  A cast $crime targeting A;
+  A choose for $crime choice 0 = object $quagnoth;
+}

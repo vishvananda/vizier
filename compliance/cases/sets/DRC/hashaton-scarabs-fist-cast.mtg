@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.DRC.hashaton-scarabs-fist-cast";
+case = "Casting Hashaton puts a white and black Zombie Wizard under its caster's control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:DRC"];
+covers = ["601.2", "608.3"];
+
+state {
+  card oracle "db266661-f783-4907-9e52-6963eec05431" as $hashaton { zone = A.hand; owner = A; }
+  mana A = { white: 1, black: 1 };
+}
+
+actions {
+  A cast $hashaton;
+}

@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.FUT.quagnoth-cost";
+case = "Discarding Quagnoth to activate a creature does not return it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:FUT"];
+covers = ["602.2b", "701.9a"];
+
+state {
+  card oracle "7192ff07-9a84-49ad-a40c-ce255ce21544" as $imp { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "9250eb9e-690f-4563-8132-d737f6d22883" as $quagnoth { zone = A.hand; owner = A; }
+}
+
+actions {
+  A activate $imp ability printed 1 choosing { discard = $quagnoth; };
+}

@@ -231,6 +231,83 @@ fn only_single_controller_discards_can_supply_the_offered_card() {
     assert!(lower(&observed).controller_discard().is_none());
 }
 
+#[test]
+fn discard_card_binding_keeps_the_cause_and_does_not_target() {
+    use crate::oracle_node::{frame::NodeAbility, tests::audit};
+    let text = "When a spell or ability an opponent controls causes you to discard this card, return it to your hand.";
+    let nodes = audit("Creature", text);
+    let Some(NodeAbility::Triggered(node)) = &nodes[0].lowered else {
+        panic!("discarded source: {nodes:?}");
+    };
+    assert_eq!(node.trigger.spec.subject, TriggerSubject::Source);
+    assert_eq!(
+        node.trigger.spec.observation_condition,
+        Some(TriggerObservationCondition::CausedByOpponent)
+    );
+    assert_eq!(
+        node.trigger.captures.as_deref(),
+        Some([crate::TriggerCapture::ZoneChangeSuccessor].as_slice())
+    );
+    assert!(node.body.targets.is_empty());
+    assert!(node.body.program.operations.iter().any(|op| matches!(
+        op,
+        vizier_rules::Operation::Query {
+            kind: vizier_rules::QueryKind::ObjectInRegion,
+            ..
+        }
+    )));
+}
+
+#[test]
+fn discard_card_binding_supplies_a_copy_parameter_after_payment() {
+    use crate::oracle_node::{frame::NodeAbility, tests::audit};
+    use vizier_rules::{Operation, ProposalKind, ValueType};
+
+    let text = "Whenever you discard a creature card, you may pay {2}{U}. If you do, create a tapped token that's a copy of that card, except it's a 4/4 black Zombie.";
+    let nodes = audit("Creature", text);
+    let Some(NodeAbility::Triggered(node)) = &nodes[0].lowered else {
+        panic!("copy of discarded card: {nodes:?}");
+    };
+    assert!(node.trigger.spec.object_filter.is_some());
+    assert_eq!(
+        node.trigger.captures.as_deref(),
+        Some([crate::TriggerCapture::ZoneChangeSuccessor].as_slice())
+    );
+    assert!(node.body.targets.is_empty());
+    let payment = node.body.payment.as_ref().unwrap();
+    assert_eq!(payment.payer, crate::TriggerPlayer::AbilityController);
+    assert_eq!(payment.effect_on, crate::ResolutionPaymentOutcome::Paid);
+    let program = &node.body.program;
+    assert!(program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ProposeEvent {
+            kind: ProposalKind::CreateTokenCopy,
+            inputs,
+        } if matches!(inputs.as_slice(), [card, _, _, _, tapped]
+            if card.value_type == ValueType::Object
+                && program.parameters.contains(card)
+                && tapped.value_type == ValueType::Bool)
+    )));
+}
+
+#[test]
+fn discard_card_binding_keeps_the_filter_and_refuses_a_group() {
+    let mut one = event(ir::PlayerSet::One(ir::PlayerRef::AbilityController));
+    if let ir::EventSpec::Discard { cards, .. } = &mut one {
+        *cards = ir::ObjectFilter::CardType(CardType::Creature);
+    }
+    let mut trigger = lower_event(&mut Lowering::default(), &one).unwrap();
+    assert!(trigger.spec.object_filter.is_some());
+    assert!(trigger.controller_discard().is_some());
+    trigger.captures = Some(vec![crate::TriggerCapture::DiscardingPlayer]);
+    assert!(trigger.controller_discard().is_none());
+    if let ir::EventSpec::Discard { grouping, .. } = &mut one {
+        *grouping = ir::DiscardGrouping::Player;
+    }
+    let group = lower_event(&mut Lowering::default(), &one).unwrap();
+    assert!(group.controller_discard().is_none());
+}
+
 fn sacrifice_event(objects: ir::ObjectFilter) -> ir::EventSpec {
     ir::EventSpec::Player {
         event: ir::PlayerEvent::Sacrifices,

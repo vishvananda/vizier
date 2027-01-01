@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FUT.quagnoth-counter-trigger";
+case = "Split second does not protect a triggered ability from Stifle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:FUT"];
+covers = ["603.3", "701.5a", "702.61a"];
+
+state {
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $crime { zone = A.hand; owner = A; }
+  card oracle "9250eb9e-690f-4563-8132-d737f6d22883" as $quagnoth { zone = B.hand; owner = B; }
+  card oracle "b3b00911-ece7-4484-bc36-f211ce72b6cc" as $stifle { zone = A.hand; owner = A; }
+  mana A = { black: 1, blue: 1 };
+}
+
+actions {
+  A cast $crime targeting B;
+  B choose for $crime choice 0 = object $quagnoth;
+  A cast $stifle targeting $created_ability_1;
+}

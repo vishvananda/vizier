@@ -1527,7 +1527,9 @@ fn move_by_shape(
     {
         return result;
     }
-    if scope.discarded_card.is_some() && objects::DiscardedCard::in_graveyard(objects) {
+    if scope.discarded_card == Some(objects::DiscardedCard::Unfiltered)
+        && objects::DiscardedCard::in_graveyard(objects)
+    {
         return lowering.field("destination", |lowering| {
             movement::move_discarded_card(lowering, scope, destination)
         });

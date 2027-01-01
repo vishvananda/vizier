@@ -628,9 +628,16 @@ impl NodeTrigger {
     /// Each matching discard supplies its own card after the event filter
     /// has run. Only the controller's discard can supply the graveyard input.
     pub(super) fn controller_discard(&self) -> Option<super::objects::DiscardedCard> {
-        (self.observes_one_discard()
-            && self.spec.controller_scope == TriggerControllerScope::SourceController)
-            .then_some(super::objects::DiscardedCard)
+        use super::objects::DiscardedCard;
+        if self.spec.controller_scope != TriggerControllerScope::SourceController {
+            None
+        } else if self.observes_discard() {
+            Some(DiscardedCard::Unfiltered)
+        } else if self.observes_one_discard() || self.observes_discard_cause() {
+            Some(DiscardedCard::Qualified)
+        } else {
+            None
+        }
     }
 
     /// A single object's chooser is fixed by the event. Death uses the

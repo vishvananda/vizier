@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FUT.quagnoth-discard-return";
+case = "An opposing spell returns only the discarded Quagnoth";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:FUT"];
+covers = ["603.2", "701.9a", "400.7"];
+
+state {
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $crime { zone = A.hand; owner = A; }
+  card oracle "9250eb9e-690f-4563-8132-d737f6d22883" as $quagnoth { zone = B.hand; owner = B; }
+  card oracle "9250eb9e-690f-4563-8132-d737f6d22883" as $other { zone = B.graveyard; owner = B; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { zone = B.hand; owner = B; }
+}
+
+actions {
+  A cast $crime targeting B;
+  B choose for $crime choice 0 = object $quagnoth;
+  A pass priority;
+  B pass priority;
+}

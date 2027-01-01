@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FUT.quagnoth-split-second";
+case = "The opponent cannot cast Shock while Quagnoth is on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:FUT"];
+covers = ["702.61a"];
+
+state {
+  card oracle "9250eb9e-690f-4563-8132-d737f6d22883" as $quagnoth { zone = A.hand; owner = A; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { zone = B.hand; owner = B; }
+  mana A = { green: 6 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A cast $quagnoth hold;
+  A pass priority;
+  B cast $shock targeting A;
+}

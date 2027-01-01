@@ -549,6 +549,13 @@ fn copied_object(
         }
         return Ok(Copied::Target(target));
     }
+    // Copying reads the card as it last existed if it has left the zone
+    // where the discard put it (608.2h). Moving it would require a live card.
+    if matches!(object, ir::ObjectRef::Discarded) && scope.discarded_card.is_some() {
+        return Ok(Copied::Object(super::super::event_successor::parameter(
+            scope,
+        )));
+    }
     if matches!(object, ir::ObjectRef::EventSubject) {
         return super::super::object_refs::event_object(scope, object)
             .map(Copied::Object)

@@ -264,6 +264,9 @@ pub fn lower_object(
         }
         // "That card" without a named zone is the captured card wherever
         // the event put it.
+        ir::ObjectRef::Discarded if scope.discarded_card.is_some() => {
+            super::event_successor::read(lowering, scope, object, None)
+        }
         ir::ObjectRef::EventDestination if scope.event_successor_zone.is_some() => {
             super::event_successor::read(lowering, scope, object, None)
         }

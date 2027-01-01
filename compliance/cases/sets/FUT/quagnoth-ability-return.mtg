@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FUT.quagnoth-ability-return";
+case = "An opposing triggered ability makes Quagnoth return";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:FUT"];
+covers = ["603.2", "603.3a", "701.9a"];
+
+state {
+  card oracle "2f807301-37df-4724-871a-08e3512b07b3" as $rat { zone = A.hand; owner = A; }
+  card oracle "9250eb9e-690f-4563-8132-d737f6d22883" as $quagnoth { zone = B.hand; owner = B; }
+}
+
+actions {
+  A cast $rat;
+  B choose for $rat choice 0 = [$quagnoth];
+  A pass priority;
+  B pass priority;
+}

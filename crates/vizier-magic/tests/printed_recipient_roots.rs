@@ -623,3 +623,12 @@ mod opponent_entry;
 
 #[path = "printed_recipient_roots/hollow_specter.rs"]
 mod hollow_specter;
+
+#[path = "printed_recipient_roots/discard_observation.rs"]
+mod discard_observation;
+
+#[path = "printed_recipient_roots/hashaton.rs"]
+mod hashaton;
+
+#[path = "printed_recipient_roots/quagnoth.rs"]
+mod quagnoth;

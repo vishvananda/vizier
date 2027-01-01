@@ -273,7 +273,12 @@ pub(super) fn is_attached_to_source(object: &ir::ObjectRef) -> bool {
 /// card elsewhere, so a graveyard query must check the new incarnation
 /// at resolution (rules 400.7 and 701.9c).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) struct DiscardedCard;
+pub(super) enum DiscardedCard {
+    /// The original graveyard-only exile program requires this exact event.
+    Unfiltered,
+    /// The observer also tests the card or the cause of the discard.
+    Qualified,
+}
 
 /// The implicit-source action can read this relation with source LKI, even
 /// when the attachment has left before the ability resolves.
