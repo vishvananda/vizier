@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.ULG.slow-motion-other-upkeep";
+case = "No payment on an upkeep other than the host controller’s";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ULG"];
+covers = ["503.1", "504.1", "603.2"];
+
+state {
+  turn { number = 4; active = A; phase = postcombat_main; step = none; }
+  card oracle "151388a4-a24b-4089-a323-e7c1d5e6490a" as $motion { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear {
+    owner = A; controller = A; zone = battlefield;
+    role = permanent; controlled_since = before_current_turn;
+  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $other {
+    owner = B; controller = B; zone = battlefield;
+    role = permanent; controlled_since = before_current_turn;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = B; zone = B.library; }
+}
+
+actions {
+  A cast $motion targeting $bear;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

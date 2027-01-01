@@ -147,6 +147,21 @@ pub(super) fn finish(
         }
         return Ok(());
     }
+    // The step stores player and host together. Its sacrifice reads the
+    // captured object directly without allocating an announced target.
+    if bound.observed == Some(ObservedPermanent::StepHost)
+        && let (Some(host), EventPlayer::Read(player)) = (bound.object, bound.player)
+        && body.payment.as_ref().is_some_and(|payment| {
+            payment.payer == crate::TriggerPlayer::ActivePlayer
+                && payment.effect_on == crate::ResolutionPaymentOutcome::Declined
+        })
+        && crate::oracle_node::flow::payment::step_host_sacrifice(&body.program, player, host)
+    {
+        body.observed_permanent = bound.observed;
+        body.uses_attached_object = true;
+        body.event_player = Some(player);
+        return Ok(());
+    }
     let observed = bound.object.is_some();
     // The creator of a reflexive trigger reads this to capture the object.
     if observed && bound.observed == Some(ObservedPermanent::Inherited) {

@@ -183,6 +183,128 @@ fn step_host_payment_compiles_and_retains_observed_attachment() {
 }
 
 #[test]
+fn step_sacrifice_keeps_player_host_and_graveyard_successor_distinct() {
+    use crate::oracle_node::CompilePath;
+    let source: crate::CardSource = serde_json::from_str(
+        r#"{"oracle_id":"151388a4-a24b-4089-a323-e7c1d5e6490a","name":"Slow Motion","layout":"normal","mana_cost":"{2}{U}","type_line":"Enchantment — Aura","oracle_text":"Enchant creature\nAt the beginning of the upkeep of enchanted creature's controller, that player sacrifices that creature unless they pay {2}.\nWhen this Aura is put into a graveyard from the battlefield, return it to its owner's hand.","power":null,"toughness":null,"keywords":["Enchant"],"colors":["U"],"color_identity":["U"],"produced_mana":null}"#,
+    )
+    .unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let (path, result) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(
+        path,
+        CompilePath::Node,
+        "{:?}",
+        compiler.audit_nodes(&source)
+    );
+    let card = result.unwrap();
+    let upkeep = card.abilities[1].spec.trigger.as_ref().unwrap();
+    let cost = &upkeep.resolution_payment.as_ref().unwrap().cost;
+    assert!(matches!(cost, crate::ResolutionPaymentCostSpec::Fixed(mana)
+        if mana.symbols == [crate::ManaSymbol::Generic(2)]));
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    assert_eq!(
+        catalog.abilities.len(),
+        3,
+        "enchant and two independent triggers"
+    );
+    let mut abilities = catalog.abilities.iter();
+    let upkeep = abilities.nth(1).unwrap();
+    let departure = abilities.next().unwrap();
+    let trigger = upkeep.trigger.as_ref().unwrap();
+    assert_eq!(trigger.step, Some(crate::TriggerStep::Upkeep));
+    // The Aura's controller controls this trigger. Its attached host
+    // restricts the active player, who can pay for the host (CR 603.3a).
+    assert_eq!(trigger.controller_scope, crate::TriggerControllerScope::Any);
+    assert_eq!(trigger.subject, crate::TriggerSubject::AttachedObject);
+    assert!(
+        upkeep
+            .traits
+            .contains(&vizier_content_magic::AbilityTrait::UsesAttachedObject)
+    );
+    assert_eq!(
+        trigger.captures,
+        [crate::TriggerCapture::StepAttachedObject]
+    );
+    let payment = upkeep.resolution_payment.as_ref().unwrap();
+    assert_eq!(payment.payer, crate::TriggerPlayer::ActivePlayer);
+    assert_eq!(payment.effect_on, crate::ResolutionPaymentOutcome::Declined);
+    let program = catalog
+        .program(upkeep.programs.resolution.unwrap())
+        .unwrap();
+    let [player, host] = program.parameters.as_slice() else {
+        panic!("observed player and host")
+    };
+    assert!(step_host_sacrifice(program, *player, *host));
+    assert_eq!(
+        departure.trigger.as_ref().unwrap().captures,
+        [crate::TriggerCapture::ZoneChangeSuccessor]
+    );
+    assert!(departure.resolution_payment.is_none());
+}
+
+#[test]
+fn step_sacrifice_refuses_a_different_receipt_actor_or_object() {
+    use crate::oracle_node::bindings::{Bindings, EventPlayer, Resolution, Scope};
+    use crate::oracle_node::event_subject::ObservedPermanent;
+    let body = serde_json::json!({"instructions":[
+        {"kind":"Effect","args":{"result":0,"operation":{"kind":"PayCost","args":{
+            "cost":{"parts":[{"Mana":[{"Generic":2}]}]},
+            "optional":true,"player":{"kind":"EventSubject"}
+        }}}},
+        {"kind":"If","args":{
+            "condition":{"kind":"Not","args":{"kind":"PaymentChosen","args":0}},
+            "otherwise":{"instructions":[]},
+            "then":{"instructions":[
+                {"kind":"Effect","args":{"result":u32::MAX,"operation":{"kind":"Sacrifice","args":{
+                    "choose":null,
+                    "objects":{"kind":"One","args":{"kind":"EventSubject"}},
+                    "players":{"kind":"One","args":{"kind":"EventSubject"}}
+                }}}}
+            ]}
+        }}
+    ]});
+    let lower = |value: serde_json::Value| {
+        let program: ir::Program = serde_json::from_value(value).unwrap();
+        let mut scope = Scope {
+            resolution: Resolution::Triggered,
+            event_player: EventPlayer::TurnPlayer,
+            observed_permanent: Some(ObservedPermanent::StepHost),
+            bindings: Bindings::with_source(),
+            ..Scope::default()
+        };
+        crate::oracle_node::body::lower_program(&mut Lowering::default(), &mut scope, &program)
+            .is_ok()
+    };
+    assert!(lower(body.clone()));
+    for (pointer, replacement) in [
+        (
+            "/instructions/1/args/condition/args/args",
+            serde_json::json!(8),
+        ),
+        (
+            "/instructions/1/args/then/instructions/0/args/operation/args/players/args/kind",
+            serde_json::json!("AbilityController"),
+        ),
+        (
+            "/instructions/1/args/then/instructions/0/args/operation/args/objects/args/kind",
+            serde_json::json!("Source"),
+        ),
+    ] {
+        let mut changed = body.clone();
+        *changed.pointer_mut(pointer).unwrap() = replacement;
+        assert!(!lower(changed), "accepted {pointer}");
+    }
+    let mut extra = body;
+    let op = extra["instructions"][1]["args"]["then"]["instructions"][0].clone();
+    extra["instructions"].as_array_mut().unwrap().push(op);
+    assert!(!lower(extra));
+}
+
+#[test]
 fn step_payment_receipt_and_continuation_are_required() {
     use crate::oracle_node::bindings::{EventPlayer, Resolution, Scope};
     use crate::oracle_node::event_subject::ObservedPermanent;

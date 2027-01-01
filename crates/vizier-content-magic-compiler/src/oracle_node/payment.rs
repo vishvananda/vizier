@@ -385,7 +385,12 @@ pub(super) fn step_host(
                 NodeCapability::Binding("step payment result"),
             )));
         }
-        scope.event_subject = Some(scope.emitter.parameter(ValueType::Target));
+        // A multi-instruction branch needs the tap operand before the
+        // damage instruction binds its player. A single instruction binds
+        // its own host, including an object reference for identity tests.
+        if then.instructions.len() > 1 {
+            scope.event_subject = Some(scope.emitter.parameter(ValueType::Target));
+        }
         let player = scope.emitter.parameter(ValueType::Player);
         scope.event_player = super::super::bindings::EventPlayer::Read(player);
         scope.step_host_payment_branch = true;
@@ -400,7 +405,11 @@ pub(super) fn step_host(
             .emitter
             .clone()
             .finish(vizier_rules::ProgramKind::TriggerResolution);
-        if !step_host_damage_and_tap(&program) {
+        let sacrifices_host = scope.final_step
+            && scope
+                .observed_object
+                .is_some_and(|host| step_host_sacrifice(&program, player, host));
+        if !sacrifices_host && !step_host_damage_and_tap(&program) {
             return Some(Err(lowering.refuse(
                 "Program",
                 then,
@@ -502,6 +511,37 @@ pub(super) fn tap_for_mana(
         return Some(Ok(()));
     }
     None
+}
+
+/// The step supplies both parameters. The ordinary sacrifice instruction
+/// intersects the current battlefield with this player's permanents and
+/// the original host's identity (rules 400.7 and 701.21a).
+pub(in super::super) fn step_host_sacrifice(
+    program: &vizier_rules::Program,
+    player: vizier_rules::Register,
+    host: vizier_rules::Register,
+) -> bool {
+    use vizier_rules::{
+        ActionKind, MAXIMUM_BOUNDED_ITEMS, ObjectPredicate, Operation, RegionKind, SelectorKind,
+        ValueType,
+    };
+    if player.value_type != ValueType::Player
+        || host.value_type != ValueType::Object
+        || program.parameters != [player, host]
+        || !program.captures.is_empty()
+    {
+        return false;
+    }
+    matches!(program.operations.as_slice(), [
+        Operation::ResolveRegion { out: field, kind: RegionKind::Battlefield, owner: None },
+        Operation::Select { out: all, selector: SelectorKind::ObjectsInRegion, inputs: region, maximum: MAXIMUM_BOUNDED_ITEMS },
+        Operation::SelectMatching { out: selected, objects, predicate: ObjectPredicate::All(tests), inputs: bindings, maximum: MAXIMUM_BOUNDED_ITEMS },
+        Operation::ApplyAction { kind: ActionKind::BatchSacrifice, inputs, continuation_slot: None, item_bound: MAXIMUM_BOUNDED_ITEMS },
+        Operation::Return,
+    ] if region.as_slice() == [*field] && objects == all
+        && bindings.as_slice() == [player, host]
+        && tests.as_slice() == [ObjectPredicate::ControlledBy(0), ObjectPredicate::SameObject(1)]
+        && inputs.as_slice() == [*selected])
 }
 
 /// Executable input accepted by the attached-step payment continuation.

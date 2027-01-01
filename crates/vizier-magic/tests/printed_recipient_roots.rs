@@ -719,3 +719,6 @@ mod lamplight_phoenix;
 
 #[path = "printed_recipient_roots/held_counter_guard.rs"]
 mod held_counter_guard;
+
+#[path = "printed_recipient_roots/slow_motion.rs"]
+mod slow_motion;
