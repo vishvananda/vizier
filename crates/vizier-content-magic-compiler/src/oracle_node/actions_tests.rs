@@ -125,19 +125,17 @@ fn choose_target_tapped_state_uses_the_existing_public_decision() {
 }
 
 #[test]
-fn tap_state_decision_resumes_one_draw_and_refuses_unstaged_sequences() {
+fn tap_state_decision_stands_beside_other_instructions() {
     let choice = "You may tap or untap target artifact, creature, or land.";
-    let valid = super::tests::audit("Instant", &format!("{choice}\nDraw a card."));
-    assert_eq!(valid.len(), 1);
-    assert!(valid[0].admitted(), "{valid:?}");
     for text in [
+        format!("{choice}\nDraw a card."),
         format!("{choice}\nDraw two cards."),
         format!("{choice}\nYou gain 1 life."),
         format!("Draw a card.\n{choice}"),
     ] {
         let audits = super::tests::audit("Instant", &text);
         assert!(
-            audits.iter().any(|audit| !audit.admitted()),
+            audits.iter().all(super::AbilityAudit::admitted),
             "{text} {audits:?}"
         );
     }

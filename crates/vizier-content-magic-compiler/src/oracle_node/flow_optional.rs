@@ -3,7 +3,7 @@ use oracle_ir_grammar::model::ir;
 use vizier_rules::{ActionKind, Capability, Operation, ProposalKind, choice_prefix};
 
 use super::super::{
-    bindings::{Extent, Resolution, Scope},
+    bindings::{Resolution, Scope},
     body,
     context::{Lowered, Lowering, NodeCapability},
     event_subject::Role,
