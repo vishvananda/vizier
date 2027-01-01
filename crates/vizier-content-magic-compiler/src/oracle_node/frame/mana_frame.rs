@@ -1,8 +1,38 @@
-//! The bodies and costs that an activated mana ability can have.
+//! Mana production in modes and the bodies and costs of mana abilities.
 use super::{
     ActionKind, Lowered, Lowering, NodeActivation, NodeBody, NodeCapability, Operation, Program,
     ProgramKind, ProposalKind, TYPE, ir,
 };
+
+/// The definition applies its spending rule to every unit produced on
+/// resolution (rule 106.6). A mode without a production adds no units.
+pub(super) fn shared_restriction(
+    modes: &[NodeBody],
+) -> Result<Option<crate::ManaSpendRestrictionSpec>, NodeCapability> {
+    let Some(rule) = modes.iter().find_map(|mode| mode.mana_restriction) else {
+        return Ok(None);
+    };
+    for mode in modes {
+        let produces = mode.program.required_capabilities.iter().any(|capability| {
+            matches!(
+                capability,
+                vizier_rules::Capability::CoreAction(
+                    ActionKind::AddResource
+                        | ActionKind::AddValidatedResource
+                        | ActionKind::ProduceColoredMana
+                        | ActionKind::ProducePhaseMana
+                        | ActionKind::TapTargetForManaValue
+                )
+            )
+        });
+        if (produces || mode.mana_restriction.is_some()) && mode.mana_restriction != Some(rule) {
+            return Err(NodeCapability::Engine(
+                "different mana spending rules across modes",
+            ));
+        }
+    }
+    Ok(Some(rule))
+}
 
 /// What a mana ability may change or pay, and what only a mana ability may
 /// choose.
@@ -626,4 +656,30 @@ pub(super) fn snow_bonus_body(
             .program(),
         )
     })
+}
+
+#[test]
+fn spending_rules_cannot_leak_into_other_mana_modes() {
+    use crate::ManaSpendRestrictionSpec as Restriction;
+    use crate::oracle_node::emit::Emitter;
+    use vizier_rules::Capability;
+
+    let mode = |kind, rule| {
+        let mut emitter = Emitter::default();
+        emitter.require(Capability::CoreAction(kind));
+        NodeBody {
+            mana_restriction: rule,
+            ..NodeBody::from_program(emitter.finish(ProgramKind::Resolution))
+        }
+    };
+    let rule = Some(Restriction::cast_any());
+    let restricted = mode(ActionKind::ProduceColoredMana, rule);
+    let plain = NodeBody::from_program(Emitter::default().finish(ProgramKind::Resolution));
+    assert_eq!(shared_restriction(&[plain, restricted.clone()]), Ok(rule));
+    let fixed = mode(ActionKind::AddResource, rule);
+    assert_eq!(shared_restriction(&[restricted.clone(), fixed]), Ok(rule));
+    for incompatible in [None, Some(Restriction::cumulative_upkeep())] {
+        let other = mode(ActionKind::AddResource, incompatible);
+        assert!(shared_restriction(&[restricted.clone(), other]).is_err());
+    }
 }

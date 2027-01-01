@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.KHM.open-the-omenpaths-pump-no-mana";
+case = "Choosing to pump creates no mana for another spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:KHM"];
+covers = ["700.2", "601.2h"];
+
+state {
+  card oracle "9ac01998-6e26-4ba5-b66c-614ec831caef" as $open { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $late { owner = A; zone = A.hand; }
+  mana A = { red: 3 };
+}
+
+actions {
+  A cast $open choosing { mode_group 1 = [mode 2]; }
+  A cast $late;
+}

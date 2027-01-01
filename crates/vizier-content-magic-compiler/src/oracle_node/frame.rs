@@ -364,7 +364,7 @@ pub struct NodeBody {
     pub mana_kinds: Vec<crate::ManaColor>,
     /// Narrows `mana_kinds` to the colors of the permanents it accepts.
     pub mana_colors_among: Option<crate::TargetSpecPredicate>,
-    /// The spending rule that accompanies every unit of this activation.
+    /// The spending rule that accompanies every unit of this ability.
     pub mana_restriction: Option<crate::ManaSpendRestrictionSpec>,
     /// Mana quantity depends on the first distributed counter payment.
     pub(super) distributed_counter_mana: bool,
@@ -1842,7 +1842,10 @@ fn lower_modal(
             NodeCapability::Engine("more granted abilities than one ability holds"),
         ));
     }
+    let mana_restriction = mana_frame::shared_restriction(&modes)
+        .map_err(|gap| lowering.refuse("ModeSelection", selection, gap))?;
     let mut result = modal_body(minimum, maximum, allow_repetition, modes, Vec::new());
+    result.mana_restriction = mana_restriction;
     result.scheduled = watcher;
     result.named_conjure = conjured.unwrap_or_default();
     if let Some(modes) = &mut result.modes {

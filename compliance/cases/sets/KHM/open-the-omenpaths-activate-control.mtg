@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.KHM.open-the-omenpaths-activate-control";
+case = "Ordinary mana can still pay for the creature ability alongside restricted mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:KHM"];
+covers = ["106.6", "602.2b"];
+
+state {
+  card oracle "9ac01998-6e26-4ba5-b66c-614ec831caef" as $open { owner = A; zone = A.hand; }
+  card oracle "4dda5f21-11d6-40ce-be24-7c9529272c25" as $lizard { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  mana A = { red: 1, green: 4 };
+}
+
+actions {
+  A cast $open choosing { mode_group 1 = [mode 1]; }
+  A choose for $open choice 0 = 1;
+  A choose for $open choice 0 = 5;
+  A activate $lizard ability printed 1;
+}

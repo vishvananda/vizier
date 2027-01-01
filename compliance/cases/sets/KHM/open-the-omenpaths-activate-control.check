@@ -1,0 +1,14 @@
+legal;
+$open.zone = A.graveyard;
+$lizard.power = 4;
+$lizard.toughness = 4;
+A.mana[0].kind = white;
+A.mana[0].amount = 2;
+A.mana[0].source = $open;
+A.mana[0].restrictions = ["cast_creature_or_enchantment_spells"];
+A.mana[0].expires = step;
+A.mana[1].kind = green;
+A.mana[1].amount = 2;
+A.mana[1].source = $open;
+A.mana[1].restrictions = ["cast_creature_or_enchantment_spells"];
+A.mana[1].expires = step;

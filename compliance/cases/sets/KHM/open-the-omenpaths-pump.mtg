@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.KHM.open-the-omenpaths-pump";
+case = "The pump affects only creatures controlled at resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:KHM"];
+covers = ["611.2c", "613.4c", "700.2"];
+
+state {
+  card oracle "9ac01998-6e26-4ba5-b66c-614ec831caef" as $open { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "5ccb57e1-ca94-4b5a-8e5f-b8b5e692cfb9" as $wall { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $late { owner = A; zone = A.hand; }
+  mana A = { red: 3 };
+}
+
+actions {
+  A cast $open choosing { mode_group 1 = [mode 2]; }
+  A cast $late;
+}

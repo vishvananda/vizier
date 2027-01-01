@@ -168,16 +168,26 @@ fn ask_color(scope: &mut Scope, player: Register, colors: &[ManaColor]) -> Regis
             .fold(0_i64, |mask, (place, _)| mask | 1 << place);
         scope.emitter.constant(mask)
     });
+    let selector = if mask.is_some() {
+        SelectorKind::ColorSubsetOptions
+    } else {
+        SelectorKind::ColorOptions
+    };
+    select_color(scope, player, selector, mask)
+}
+
+fn select_color(
+    scope: &mut Scope,
+    player: Register,
+    selector: SelectorKind,
+    operand: Option<Register>,
+) -> Register {
     let options = scope.emitter.register(ValueType::DecisionOptionSet);
     scope.emitter.require(Capability::CandidateSelection);
     scope.emitter.push(Operation::Select {
         out: options,
-        selector: if mask.is_some() {
-            SelectorKind::ColorSubsetOptions
-        } else {
-            SelectorKind::ColorOptions
-        },
-        inputs: mask.into_iter().collect(),
+        selector,
+        inputs: operand.into_iter().collect(),
         maximum: 5,
     });
     let color = scope.emitter.register(ValueType::Color);
@@ -192,6 +202,47 @@ fn ask_color(scope: &mut Scope, player: Register, colors: &[ManaColor]) -> Regis
         maximum: 1,
     });
     color
+}
+
+/// Bind "other color" only to a single color chosen for the preceding
+/// part of the same addition. Both choices precede either credit (608.2d).
+pub(super) fn distinct_parts(
+    scope: &mut Scope,
+    player: Register,
+    parts: &[ir::ManaProduction],
+) -> bool {
+    let [
+        first,
+        ir::ManaProduction::Repeat {
+            amount: ir::Expr::Constant(second_count),
+            choice: ir::ManaChoiceTiming::Once,
+            production,
+        },
+    ] = parts
+    else {
+        return false;
+    };
+    let Some(Choice {
+        colors,
+        amount: ir::Expr::Constant(first_count),
+        each: false,
+    }) = choice(first)
+    else {
+        return false;
+    };
+    if !matches!(production.as_ref(), ir::ManaProduction::OtherColor)
+        || bounded(*first_count).is_none()
+        || bounded(*second_count).is_none()
+    {
+        return false;
+    }
+    let first_count = scope.emitter.constant(*first_count);
+    let second_count = scope.emitter.constant(*second_count);
+    let first = ask_color(scope, player, &colors);
+    let other = select_color(scope, player, SelectorKind::ColorOptions, Some(first));
+    produce(scope, [player, first, first_count], None, 1);
+    produce(scope, [player, other, second_count], None, 1);
+    true
 }
 
 /// A computed number of one fixed kind, or of one kind times a fixed number:
@@ -469,4 +520,73 @@ pub(in crate::oracle_node) fn moves_library_card(program: &ir::Program) -> bool 
             false
         }
     })
+}
+
+#[test]
+fn other_color_binds_one_choice_in_the_same_mana_addition() {
+    use ir::ManaChoiceTiming::{EachUnit, Once};
+    use ir::ManaProduction::{Amount, ChooseOne, OtherColor, Repeat};
+
+    let unit = |color| Amount {
+        color,
+        amount: ir::Expr::Constant(1),
+    };
+    let first = ChooseOne(vec![unit(ir::ManaColor::Blue), unit(ir::ManaColor::Green)]);
+    let repeat = |production, count, choice| Repeat {
+        production: Box::new(production),
+        amount: ir::Expr::Constant(count),
+        choice,
+    };
+    let other = repeat(OtherColor, 3, Once);
+    let mut scope = Scope::default();
+    let player = scope.controller();
+    for parts in [
+        vec![other.clone()],
+        vec![other.clone(), first.clone()],
+        vec![repeat(first.clone(), 2, EachUnit), other.clone()],
+        vec![first.clone(), repeat(OtherColor, 3, EachUnit)],
+        vec![first.clone(), repeat(OtherColor, 0, Once)],
+        vec![first.clone(), other.clone(), other.clone()],
+    ] {
+        assert!(!distinct_parts(&mut scope, player, &parts));
+    }
+    assert!(distinct_parts(&mut scope, player, &[first, other]));
+    let program = scope.emitter.finish(vizier_rules::ProgramKind::Resolution);
+    assert!(vizier_rules::choice_prefix::staged_sequence(&program));
+    let [
+        Operation::ConstInt { value: 1, out: one },
+        Operation::ConstInt {
+            value: 3,
+            out: three,
+        },
+        Operation::ConstInt { value: 0b10010, .. },
+        Operation::Select {
+            selector: SelectorKind::ColorSubsetOptions,
+            ..
+        },
+        Operation::Choose { out: first, .. },
+        Operation::Select {
+            selector: SelectorKind::ColorOptions,
+            inputs: except,
+            ..
+        },
+        Operation::Choose { out: other, .. },
+        Operation::ApplyAction {
+            kind: ActionKind::ProduceColoredMana,
+            inputs: a,
+            ..
+        },
+        Operation::ApplyAction {
+            kind: ActionKind::ProduceColoredMana,
+            inputs: b,
+            ..
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    else {
+        panic!("both distinct questions must precede either production")
+    };
+    assert_eq!(except.as_slice(), [*first]);
+    assert_eq!(a.as_slice(), [player, *first, *one]);
+    assert_eq!(b.as_slice(), [player, *other, *three]);
 }

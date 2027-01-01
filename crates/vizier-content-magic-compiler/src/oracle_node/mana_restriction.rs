@@ -37,7 +37,9 @@ pub(super) fn carries(scope: &Scope, mana: &ir::ManaProduction) -> bool {
         Resolution::Triggered => {
             scope.owns_program && !matches!(scope.event_player, EventPlayer::ManaActivator { .. })
         }
-        Resolution::Other => false,
+        // A complete spell mode can carry the rule if every mode adding
+        // mana agrees. The modal frame checks the siblings before linking.
+        Resolution::Other => scope.spell_mode && scope.extent == Extent::Whole,
     }
 }
 

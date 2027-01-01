@@ -262,6 +262,21 @@ pub fn evaluate(
                 })
                 .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))
         }
+        (SelectorKind::ColorOptions, [excluded]) => {
+            let RuntimeValue::Color(chosen) =
+                super::require(registers, excluded.index, ValueType::Color)?
+            else {
+                return Err(EvaluationError::UnsupportedOperation("Select"));
+            };
+            let mask = crate::state::Color::ALL
+                .iter()
+                .enumerate()
+                .filter(|(_, color)| *color != chosen)
+                .fold(0_u8, |mask, (place, _)| mask | 1 << place);
+            Ok(RuntimeValue::DecisionOptions(
+                vizier_rules::ScalarChoiceKind::ColorSubset(mask),
+            ))
+        }
         (SelectorKind::ColorSubsetOptions, [mask]) => {
             u8::try_from(super::int_value(registers, mask.index)?)
                 .ok()

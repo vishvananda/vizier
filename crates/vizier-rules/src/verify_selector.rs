@@ -40,6 +40,9 @@ pub(super) fn verify_inputs(
         for input in inputs {
             require_type(*input, ValueType::Bool, registers)?;
         }
+    } else if kind == SelectorKind::ColorOptions && !inputs.is_empty() {
+        // "Any other color" excludes the answer to the earlier color choice.
+        require_inputs(inputs, &[ValueType::Color], registers)?;
     } else if kind == SelectorKind::PlayerChoiceOptions && !inputs.is_empty() {
         // "Choose another player" names the chooser, who is left out.
         // A player set narrows the choice to its members.
@@ -309,4 +312,16 @@ pub(super) const fn selector_signature(kind: SelectorKind) -> (&'static [ValueTy
             ValueType::ObjectSet,
         ),
     }
+}
+
+#[test]
+fn other_color_requires_exactly_one_color_operand() {
+    let registers = BTreeMap::from([(0, ValueType::Color), (1, ValueType::Int)]);
+    let color = Register::new(0, ValueType::Color);
+    let count = Register::new(1, ValueType::Int);
+    let check = |inputs: &[Register]| verify_inputs(SelectorKind::ColorOptions, inputs, &registers);
+    assert_eq!(check(&[]).unwrap(), ValueType::DecisionOptionSet);
+    assert_eq!(check(&[color]).unwrap(), ValueType::DecisionOptionSet);
+    assert!(check(&[count]).is_err());
+    assert!(check(&[color, color]).is_err());
 }

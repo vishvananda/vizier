@@ -1239,12 +1239,16 @@ fn lower_production(
         } if matches!(repeated.as_ref(), ir::ManaProduction::ChooseOne(..)) => {
             mana_choice::paid_split(lowering, scope, player, production)
         }
-        // One fixed production, one activation and no separate choices
-        // between units (rule 605.3a). The engine credits each unit.
         ir::ManaProduction::All(parts) if resolution::computed_parts(parts) => {
             resolution::fixed_parts(lowering, scope, player, parts)
         }
         ir::ManaProduction::All(parts) => {
+            if resolution::resolves(lowering, scope)
+                && resolution::distinct_parts(scope, player, parts)
+            {
+                return Ok(());
+            }
+            // Fixed symbols have no separate choices between units.
             let mut units = Vec::new();
             lowering.each("parts", parts, |lowering, part| {
                 part_units(lowering, part, &mut units)

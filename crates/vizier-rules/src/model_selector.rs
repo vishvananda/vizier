@@ -143,6 +143,7 @@ pub enum SelectorKind {
     ObjectsInSetWithColor,
     ObjectsInSetTargetOrSharedColor,
     CardNameOptions,
+    /// All colors, excluding the supplied color when there is one.
     ColorOptions,
     ObjectsInSetUntapped,
     BasicLandTypeOptions,

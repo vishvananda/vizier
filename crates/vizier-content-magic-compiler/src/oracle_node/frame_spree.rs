@@ -75,6 +75,7 @@ fn spell(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<NodeBody> {
     // A mode has targets, a program and continuous contributions. A choice
     // or another declaration outside the program needs its own modal binding.
     if !spell.additional_costs.is_empty()
+        || spell.mana_restriction.is_some()
         || spell.payment.is_some()
         || spell.object_choice.is_some()
         || spell.controller_sacrifice.is_some()

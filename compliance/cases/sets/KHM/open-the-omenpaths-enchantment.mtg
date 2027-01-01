@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.KHM.open-the-omenpaths-enchantment";
+case = "White mana pays both white symbols of an enchantment and the unused unit remains restricted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:KHM"];
+covers = ["106.6", "601.2h"];
+
+state {
+  card oracle "9ac01998-6e26-4ba5-b66c-614ec831caef" as $open { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; zone = A.hand; }
+  mana A = { red: 3 };
+}
+
+actions {
+  A cast $open choosing { mode_group 1 = [mode 1]; }
+  A choose for $open choice 0 = 1;
+  A choose for $open choice 0 = 5;
+  A cast $anthem;
+}

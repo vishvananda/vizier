@@ -698,3 +698,6 @@ mod discover_result;
 
 #[path = "printed_recipient_roots/negotiators.rs"]
 mod negotiators;
+
+#[path = "printed_recipient_roots/open_the_omenpaths.rs"]
+mod open_the_omenpaths;
