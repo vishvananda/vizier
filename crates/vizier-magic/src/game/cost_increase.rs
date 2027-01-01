@@ -464,7 +464,11 @@ impl MagicEngine {
                     // a card's old-zone controller is not its caster.
                     self.priority_holder()
                 } else {
-                    None
+                    // A payment plan prices the other spells of a hand: its
+                    // player casts them.
+                    self.owner(object).filter(|owner| {
+                        state.location == self.location(crate::state::ZoneKind::Hand, Some(*owner))
+                    })
                 }
             })
     }
