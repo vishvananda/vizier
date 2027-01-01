@@ -5,6 +5,46 @@ use crate::{
     SemanticPendingSubject, SemanticReferenceGraph, SemanticResolvingReference,
 };
 
+/// The order in which an owner puts revealed cards into the graveyard is
+/// public (rule 404.3), so another player waits on it. The order of cards in a
+/// library is concealed, and that choice is not in the graph of another player.
+pub(super) fn graveyard_order(graph: &SemanticReferenceGraph) -> bool {
+    let Some(choice) = &graph.pending_object_group else {
+        return false;
+    };
+    let source = match choice.subject {
+        SemanticPendingSubject::ResolutionAbility(source)
+        | SemanticPendingSubject::ResolutionSpell(source) => source,
+        SemanticPendingSubject::Cast(_)
+        | SemanticPendingSubject::CastBack(_)
+        | SemanticPendingSubject::CastFace { .. }
+        | SemanticPendingSubject::RetainedResolutionAbility(_)
+        | SemanticPendingSubject::SpecialAction(_)
+        | SemanticPendingSubject::ActivatedAbility { .. }
+        | SemanticPendingSubject::CombatDeclaration
+        | SemanticPendingSubject::ReturnEntry(_)
+        | SemanticPendingSubject::TurnBoundary => return false,
+    };
+    let count = u32::try_from(choice.candidates.len()).ok();
+    graph.decision_control.is_some_and(|control| {
+        control.authority != graph.viewer && control.subject == choice.decision_player
+    }) && choice.kind == ObjectGroupChoiceKind::LibrarySelection
+        && choice.ordered
+        && choice.source == Some(source)
+        && choice.candidates.len() >= 2
+        && count == Some(choice.minimum)
+        && count == Some(choice.maximum)
+        && choice.resource_payment.is_none()
+        && choice.combat_declaration.is_none()
+        && choice.inspected.is_empty()
+        && choice.candidates.iter().all(|handle| {
+            graph
+                .visible_library
+                .iter()
+                .any(|card| card.handle == *handle && card.owner == choice.decision_player)
+        })
+}
+
 pub(super) fn permitted(graph: &SemanticReferenceGraph) -> bool {
     let Some(choice) = &graph.pending_object_group else {
         return false;
