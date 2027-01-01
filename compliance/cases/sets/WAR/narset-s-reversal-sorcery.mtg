@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.WAR.narset-s-reversal-sorcery";
+case = "A sorcery is copied and does not resolve itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Narset's Reversal"];
+covers = ["707.10", "707.10c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 3, red: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "d55f6c70-321f-4fb4-bd33-0850ae1a7c36" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a4 { owner = A; } }
+}
+
+actions {
+  A cast $div hold;
+  A cast $card targeting $div;
+  A pass priority;
+  B pass priority;
+}

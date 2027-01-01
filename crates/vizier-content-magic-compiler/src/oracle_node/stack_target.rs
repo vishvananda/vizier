@@ -402,9 +402,14 @@ pub(super) fn copy_on_stack(
                 NodeCapability::Engine("a copy of a target that may not be on the stack"),
             ));
         };
-        // One copy of a target spell has its own action. Several copies, or
-        // a copy of an ability, are made by the action that copies an object.
-        if !spell || !once {
+        // One copy of a target spell has its own action, which the resolution
+        // cannot pause in front of a later instruction or in a branch. Those,
+        // several copies and a copy of an ability are made by the action that
+        // copies an object.
+        let followed = (!scope.final_step || scope.extent == Extent::Branch)
+            && colors.is_none()
+            && listed.is_none();
+        if !spell || !once || followed {
             if colors.is_some() || listed.is_some() {
                 return Err(lowering.refuse(
                     "Operation",
