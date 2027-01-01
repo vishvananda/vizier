@@ -254,9 +254,31 @@ fn a_fixed_group_of_permanents_gains_an_activated_ability() {
 
 #[test]
 fn an_ability_for_a_card_outside_the_battlefield_still_refuses() {
+    use vizier_content_magic::{GrantedCasting, ManaKind};
+
+    let catalog = catalog(
+        "Artifact",
+        "{T}: Until end of turn, each creature card in your graveyard gains \"Escape—{3}{B}, Exile four other cards from your graveyard.\"",
+    );
+    let grant = GrantedCasting::FixedEscape {
+        generic: 3,
+        kind: ManaKind::Black,
+        exile_count: 4,
+    };
+    let expected = grant.program();
+    assert!(
+        catalog
+            .programs
+            .iter()
+            .any(|program| program.operations == expected.operations)
+    );
+    let cost = grant.fixed_cost_id(&catalog).expect("linked escape cost");
+    assert_eq!(catalog.cost(cost), grant.fixed_cost().as_ref());
+
+    // A second colored symbol cannot fit the fixed escape price.
     assert!(refused(
         "Artifact",
-        "{T}: Until end of turn, each creature card in your graveyard gains \"Escape—{3}{B}, Exile four other cards from your graveyard.\""
+        "{T}: Until end of turn, each creature card in your graveyard gains \"Escape—{3}{B}{B}, Exile four other cards from your graveyard.\""
     ));
 }
 
