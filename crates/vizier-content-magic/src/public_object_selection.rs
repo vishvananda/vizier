@@ -10,6 +10,14 @@ use vizier_rules::{
 use crate::{ColorSet, PermanentType, bound_library_move};
 pub use bound_library_move::Destination;
 
+/// The player dealt damage when no planeswalker is selected (CR 608.2d).
+/// Both alternatives are public, with only one answer per resolution.
+pub const RECIPIENT_PLAYER: CaptureSpec = CaptureSpec {
+    tag: 65_455,
+    kind: CaptureKind::ChosenValue,
+    value_type: ValueType::Player,
+};
+
 #[path = "public_object_selection_actor.rs"]
 mod actor;
 pub use actor::{ChoiceActor, observed_actor};

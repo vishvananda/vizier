@@ -606,6 +606,8 @@ pub enum ObjectGroupChoiceKind {
     CommanderReturn,
     /// The creature that a permanent is attached to as it is turned face up.
     FaceUpHost,
+    /// Empty selects the player. A singleton selects their planeswalker.
+    PlayerOrPlaneswalker,
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PendingObjectGroupDecision {

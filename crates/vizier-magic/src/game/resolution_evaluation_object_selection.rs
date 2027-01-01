@@ -181,6 +181,20 @@ pub(in crate::game) fn choice(
     let (source, kind) = if sacrifice {
         candidates.sort_unstable();
         (None, ObjectGroupChoiceKind::SacrificePermanents)
+    } else if optional
+        && request.count == 1
+        && request.library_owner.is_none()
+        && !request.policy.ordered
+        && engine
+            .stack_ability(object)
+            .and_then(|ability| engine.pack.catalog().program(ability.program))
+            .is_some_and(|program| {
+                program
+                    .captures
+                    .contains(&vizier_content_magic::public_object_selection::RECIPIENT_PLAYER)
+            })
+    {
+        (Some(object), ObjectGroupChoiceKind::PlayerOrPlaneswalker)
     } else {
         (Some(object), ObjectGroupChoiceKind::LibrarySelection)
     };

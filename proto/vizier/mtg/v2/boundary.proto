@@ -841,6 +841,8 @@ enum ObjectGroupChoiceKind {
   OBJECT_GROUP_CHOICE_KIND_MIRACLE_REVEAL = 9;
   OBJECT_GROUP_CHOICE_KIND_COMMANDER_RETURN = 11;
   OBJECT_GROUP_CHOICE_KIND_FACE_UP_HOST = 12;
+  // An empty answer chooses the controller of the offered planeswalkers.
+  OBJECT_GROUP_CHOICE_KIND_PLAYER_OR_PLANESWALKER = 13;
 }
 
 message ObjectGroupSelectionRequest {

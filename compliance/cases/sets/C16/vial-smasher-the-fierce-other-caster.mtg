@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.C16.vial-smasher-the-fierce-other-caster";
+case = "Prior casts by the opponent leave the first cast available";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:C16"];
+covers = ["603.2", "120.3a"];
+
+state {
+  card oracle "1b355139-4891-436c-9079-0ce17ecc2d65" as $vial { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = A.hand; owner = A; }
+  mana A = { green: 2 };
+  player B { spells_cast = 1; }
+}
+
+actions {
+  A cast $bear;
+}

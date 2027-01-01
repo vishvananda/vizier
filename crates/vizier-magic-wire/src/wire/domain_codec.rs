@@ -363,6 +363,9 @@ pub(crate) const fn encode_object_group_choice_kind(value: ObjectGroupChoiceKind
             wire::ObjectGroupChoiceKind::CommanderReturn as i32
         }
         ObjectGroupChoiceKind::FaceUpHost => wire::ObjectGroupChoiceKind::FaceUpHost as i32,
+        ObjectGroupChoiceKind::PlayerOrPlaneswalker => {
+            wire::ObjectGroupChoiceKind::PlayerOrPlaneswalker as i32
+        }
     }
 }
 
@@ -402,6 +405,9 @@ pub(crate) fn decode_object_group_choice_kind(
             Ok(ObjectGroupChoiceKind::CommanderReturn)
         }
         Ok(wire::ObjectGroupChoiceKind::FaceUpHost) => Ok(ObjectGroupChoiceKind::FaceUpHost),
+        Ok(wire::ObjectGroupChoiceKind::PlayerOrPlaneswalker) => {
+            Ok(ObjectGroupChoiceKind::PlayerOrPlaneswalker)
+        }
         Ok(wire::ObjectGroupChoiceKind::Unspecified) | Err(_) => {
             Err(WireError::new(super::WireErrorKind::UnknownEnum, field))
         }

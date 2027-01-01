@@ -244,6 +244,9 @@ pub(super) fn deal_damage(
         additional,
         preventable: *preventable,
     };
+    if scope.chosen_recipient.is_some() {
+        return super::super::chosen_recipient::consume(lowering, scope, operation);
+    }
     if std::mem::take(&mut scope.creature_damage_protection) {
         return protected_damage::consume(lowering, scope, operation, damage);
     }

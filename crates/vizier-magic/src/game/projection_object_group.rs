@@ -44,6 +44,7 @@ impl MagicEngine {
             | ObjectGroupChoiceKind::PhaseOutSubset
             | ObjectGroupChoiceKind::CommanderReturn
             | ObjectGroupChoiceKind::FaceUpHost
+            | ObjectGroupChoiceKind::PlayerOrPlaneswalker
             | ObjectGroupChoiceKind::RevealHandCards => false,
         }
     }
@@ -315,6 +316,9 @@ impl MagicEngine {
             ObjectGroupChoiceKind::RevealHandCards => "Reveal matching cards from your hand",
             ObjectGroupChoiceKind::PhaseOutSubset => "Choose any number of targets to phase out",
             ObjectGroupChoiceKind::FaceUpHost => "Choose a creature to attach this to",
+            ObjectGroupChoiceKind::PlayerOrPlaneswalker => {
+                "Choose a planeswalker to take the damage, or choose none to damage its controller"
+            }
             // CR 903.9b: the commander has not moved yet.
             ObjectGroupChoiceKind::CommanderReturn
                 if crate::game::commander_redirect::pending_choice(self).is_some() =>

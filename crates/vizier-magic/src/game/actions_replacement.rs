@@ -344,6 +344,7 @@ impl MagicEngine {
                 | ObjectGroupChoiceKind::RevealHandCards
                 | ObjectGroupChoiceKind::CommanderReturn
                 | ObjectGroupChoiceKind::FaceUpHost
+                | ObjectGroupChoiceKind::PlayerOrPlaneswalker
                 | ObjectGroupChoiceKind::PhaseOutSubset
                 | ObjectGroupChoiceKind::MiracleReveal,
                 _,

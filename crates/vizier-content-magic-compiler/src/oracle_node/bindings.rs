@@ -611,6 +611,8 @@ pub struct Scope {
     pub(super) chosen_parity: Option<Register>,
     /// Seat direction chosen by this resolution in printed order (left, right).
     pub(super) chosen_direction: Option<Register>,
+    /// The set of zero or one planeswalkers. Empty names the bound player.
+    pub(super) chosen_recipient: Option<Register>,
     /// A chosen value that no later instruction has read yet.
     pub(super) unread_choice: Option<Register>,
     /// The player that this resolution chose (CR 608.2d): "that player".

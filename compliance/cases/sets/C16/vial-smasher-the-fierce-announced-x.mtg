@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.C16.vial-smasher-the-fierce-announced-x";
+case = "X counts on the stack and the original spell resolves separately";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:C16"];
+covers = ["202.3e", "120.3a"];
+
+state {
+  card oracle "1b355139-4891-436c-9079-0ce17ecc2d65" as $vial { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "0596920f-9946-42f4-a03b-24aab67f9f1b" as $blaze { zone = A.hand; owner = A; }
+  mana A = { red: 3 };
+}
+
+actions {
+  A cast $blaze targeting B choosing { variable x = 2; }
+}
