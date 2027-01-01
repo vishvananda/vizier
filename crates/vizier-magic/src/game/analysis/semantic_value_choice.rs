@@ -845,6 +845,10 @@ pub(super) fn record_progress(
 pub(in crate::game) fn resolution_progress(engine: &MagicEngine) -> Option<ResolutionRecord> {
     let progress = crate::game::resolution_evaluation::resolution_progress(engine)?;
     let cursor = engine.in_flight.as_ref()?;
+    // The record of the bids is the whole continuation of an auction.
+    if crate::game::resolution_evaluation::bidding::request(cursor).is_some() {
+        return None;
+    }
     if matches!(cursor.stage, InFlightStage::ValueChoice { .. })
         && let InFlightSubject::ResolutionAbility(object) = cursor.subject
         && let Some(evaluation) = cursor.evaluation.as_ref()
