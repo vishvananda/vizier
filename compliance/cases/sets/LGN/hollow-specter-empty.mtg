@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.LGN.hollow-specter-empty";
+case = "Hollow Specter still permits payment when the damaged player has no cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:LGN"];
+covers = ["603.2", "510.2", "107.3f", "118.12", "608.2d", "701.20a", "609.3"];
+
+state {
+  card oracle "797aed94-c409-4441-88c1-baba7e212696" as $specter { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $one { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$specter] at B;
+  A payment activate $one;
+  A payment commit;
+}

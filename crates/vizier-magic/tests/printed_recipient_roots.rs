@@ -620,3 +620,6 @@ mod yunas_whistle;
 
 #[path = "printed_recipient_roots/opponent_entry.rs"]
 mod opponent_entry;
+
+#[path = "printed_recipient_roots/hollow_specter.rs"]
+mod hollow_specter;
