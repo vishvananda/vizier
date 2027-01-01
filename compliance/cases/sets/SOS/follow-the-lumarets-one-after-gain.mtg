@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOS.follow-the-lumarets-one-after-gain";
+case = "Follow the Lumarets still allows just one choice with infusion";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:SOS"];
+covers = ["609.3", "608.2d", "701.20a"];
+
+state {
+  card oracle "5bb38d08-582e-43aa-9507-7c20759978ec" as $spell { owner = A; zone = A.hand; }
+  card oracle "15d2176b-ab3d-4738-bcbc-bcebf891d16e" as $gain { owner = A; zone = A.hand; }
+  mana A = { green: 3 };
+  zone A.library bottom_to_top {
+    card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+}
+
+actions {
+  A cast $gain;
+  A cast $spell;
+  A choose for $spell choice 0 = [$arbor];
+}

@@ -37,6 +37,12 @@ pub struct InspectionDomain {
     pub objects: Register,
 }
 
+#[derive(Clone, Copy, Debug, Default)]
+pub struct SelectionInputs {
+    pub count: Option<Register>,
+    pub hand_eligibility: bool,
+}
+
 impl InspectedSelection {
     /// Expose the observation registers to later instructions when needed.
     #[must_use]
@@ -47,6 +53,28 @@ impl InspectedSelection {
         result: Register,
         first: u16,
         domain: Option<InspectionDomain>,
+    ) -> Option<Vec<Operation>> {
+        self.prefix_with_inputs(
+            viewer,
+            owner,
+            result,
+            first,
+            domain,
+            SelectionInputs::default(),
+        )
+    }
+
+    /// Read the choice cap from a prior resolution expression when supplied.
+    /// Its verified item bound remains the largest possible answer.
+    #[must_use]
+    pub fn prefix_with_inputs(
+        &self,
+        viewer: Register,
+        owner: Register,
+        result: Register,
+        first: u16,
+        domain: Option<InspectionDomain>,
+        inputs: SelectionInputs,
     ) -> Option<Vec<Operation>> {
         if !(1..=MAXIMUM_BOUNDED_ITEMS).contains(&self.inspected_count)
             || !(1..=self.inspected_count).contains(&self.maximum)
@@ -63,7 +91,9 @@ impl InspectedSelection {
             objects: Register::new(first + 2, ValueType::ObjectSet),
         });
         let inspected = Register::new(first + 1, ValueType::Int);
-        let count = Register::new(first + 3, ValueType::Int);
+        let count = inputs
+            .count
+            .unwrap_or(Register::new(first + 3, ValueType::Int));
         let mut operations = vec![
             Operation::ResolveRegion {
                 out: region,
@@ -93,24 +123,34 @@ impl InspectedSelection {
                 continuation_slot: None,
                 item_bound: self.inspected_count,
             },
-            Operation::ConstInt {
+        ];
+        if inputs.count.is_none() {
+            operations.push(Operation::ConstInt {
                 out: count,
                 value: i64::from(self.maximum),
-            },
-        ];
+            });
+        }
         let mut next = first + 4;
         let mut candidates =
             self.filter
                 .emit(observed, self.inspected_count, &mut next, &mut operations)?;
-        if self.battlefield_eligibility {
+        if self.battlefield_eligibility || inputs.hand_eligibility {
+            if self.battlefield_eligibility && inputs.hand_eligibility {
+                return None;
+            }
+            let (kind, region_owner) = if inputs.hand_eligibility {
+                (RegionKind::Hand, Some(owner))
+            } else {
+                (RegionKind::Battlefield, None)
+            };
             let destination = Register::new(next, ValueType::Region);
             let eligible = Register::new(next.checked_add(1)?, ValueType::ObjectSet);
             next = next.checked_add(2)?;
             operations.extend([
                 Operation::ResolveRegion {
                     out: destination,
-                    kind: RegionKind::Battlefield,
-                    owner: None,
+                    kind,
+                    owner: region_owner,
                 },
                 Operation::Select {
                     out: eligible,

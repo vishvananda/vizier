@@ -19,6 +19,8 @@ use super::{inspection_filter, objects, players, search};
 mod placement;
 #[path = "inspection_receipts.rs"]
 mod receipts;
+#[path = "inspection_revealed.rs"]
+mod revealed;
 
 /// A private observation remains live until the next instruction. The
 /// body sequencer owns its lifetime; a zone-changing or branching instruction
@@ -358,6 +360,12 @@ pub(super) fn lower(
         let combined = scope.spell_mode && lowering.combined_spell_modes;
         match choose(result, top, tail, combined)? {
             Choice::Move(plan) => *plan,
+            Choice::Revealed(bound) => {
+                if scope.resolution != Resolution::Spell {
+                    return None;
+                }
+                return Some(bound.emit(lowering, scope, program));
+            }
             // The bound of a computed window excludes this arm.
             Choice::Plot if scope.resolution == Resolution::Spell && maximum <= 32 => {
                 let viewer = scope.controller();
@@ -613,8 +621,9 @@ impl LibraryOrder<'_> {
     }
 }
 
-enum Choice {
+enum Choice<'a> {
     Plot,
+    Revealed(Box<revealed::Bound<'a>>),
     Move(Box<Plan>),
 }
 
@@ -723,12 +732,12 @@ fn selected_moves(
 
 /// Each use names its producer. The chosen set, the actual transitions
 /// and the window from which the choice was made are separate bindings.
-fn choose(
+fn choose<'a>(
     observation: &ir::ResultId,
     top: TopCount,
-    steps: &[ir::Instruction],
+    steps: &'a [ir::Instruction],
     combined: bool,
-) -> Option<Choice> {
+) -> Option<Choice<'a>> {
     let inspected_count = top.bound();
     let [
         ir::Instruction::Effect {
@@ -749,6 +758,40 @@ fn choose(
     if chosen.0 == observation.0 || chosen.0 == u32::MAX {
         return None;
     }
+    let (cards, quality) = if let ir::ObjectSet::Matching { objects, filter } = objects {
+        (objects.as_ref(), filter)
+    } else {
+        (objects, &ir::ObjectFilter::Any)
+    };
+    if !observed(cards, observation) {
+        return None;
+    }
+    let (revealed, tail) = match tail {
+        [
+            ir::Instruction::Effect {
+                operation:
+                    ir::Operation::Reveal {
+                        objects: ir::ObjectSet::Selected(selected),
+                    },
+                result,
+            },
+            rest @ ..,
+        ] if selected.0 == chosen.0 => (Some(result), rest),
+        rest => (None, rest),
+    };
+    if let (TopCount::Fixed(window), Some(shown), ir::Count::UpTo(limit)) = (top, revealed, count)
+        && let Some(bound) = revealed::bind(
+            [observation.0, chosen.0, shown.0],
+            window,
+            quality,
+            limit,
+            constraints,
+            tail,
+        )
+    {
+        return Some(Choice::Revealed(Box::new(bound)));
+    }
+    let reveal = revealed.is_some();
     let (maximum, require_count) = if let ir::Count::AsManyAsCan(ir::Expr::Constant(n)) = count {
         (u16::try_from(*n).ok()?, true)
     } else if let ir::Count::UpTo(ir::Expr::Constant(n)) = count {
@@ -761,27 +804,6 @@ fn choose(
     if !(1..=inspected_count).contains(&maximum) {
         return None;
     }
-    let (cards, quality) = if let ir::ObjectSet::Matching { objects, filter } = objects {
-        (objects.as_ref(), filter)
-    } else {
-        (objects, &ir::ObjectFilter::Any)
-    };
-    if !observed(cards, observation) {
-        return None;
-    }
-    let (reveal, tail) = match tail {
-        [
-            ir::Instruction::Effect {
-                operation:
-                    ir::Operation::Reveal {
-                        objects: ir::ObjectSet::Selected(selected),
-                    },
-                ..
-            },
-            rest @ ..,
-        ] if selected.0 == chosen.0 => (true, rest),
-        rest => (false, rest),
-    };
     if let [selected, permission, remaining] = tail {
         let [ir::SelectionConstraint::CanMoveTo { destination }] = constraints.as_slice() else {
             return None;
@@ -1406,6 +1428,93 @@ mod decisions {
         let mut lowering = super::Lowering::default();
         let mut scope = super::Scope::default();
         assert!(super::reorder_library(&mut lowering, &mut scope, &operation, None).is_err());
+    }
+
+    #[test]
+    fn revealed_windows_keep_selection_and_placement_operands() {
+        use vizier_rules::{
+            ActionKind, IntegerFunction, ObjectPredicate, Operation, ProposalKind, QueryKind,
+        };
+        for (text, conditional, movements) in [
+            (
+                "Infusion — Look at the top four cards of your library. You may reveal a creature or land card from among them and put it into your hand. If you gained life this turn, you may instead reveal two creature and/or land cards from among them and put them into your hand. Put the rest on the bottom of your library in a random order.",
+                true,
+                1,
+            ),
+            (
+                "Look at the top five cards of your library. You may reveal up to two creature and/or land cards from among them, then put the rest on the bottom of your library in a random order. Put all land cards revealed this way onto the battlefield tapped and put all creature cards revealed this way into your hand.",
+                false,
+                2,
+            ),
+        ] {
+            let card = compile("Sorcery", text);
+            let operations = &card.abilities[0].program.operations;
+            let cap = operations
+                .iter()
+                .find_map(|op| {
+                    if let Operation::ApplyAction {
+                        kind: ActionKind::BindLibrarySelection,
+                        inputs,
+                        item_bound: 2,
+                        ..
+                    } = op
+                    {
+                        Some(inputs[2])
+                    } else {
+                        None
+                    }
+                })
+                .unwrap();
+            assert_eq!(
+                operations.iter().any(|op| matches!(
+                    op,
+                    Operation::Query {
+                        kind: QueryKind::PlayerGainedLifeThisTurn,
+                        ..
+                    }
+                )),
+                conditional
+            );
+            assert_eq!(operations.iter().any(|op| matches!(op,
+                Operation::IntegerFunction { function: IntegerFunction::Choose, out, .. } if *out == cap
+            )), conditional);
+            let revealed = operations
+                .iter()
+                .find_map(|op| {
+                    if let Operation::ProposeEvent {
+                        kind: ProposalKind::Reveal,
+                        inputs,
+                    } = op
+                    {
+                        Some(inputs[0])
+                    } else {
+                        None
+                    }
+                })
+                .unwrap();
+            assert!(operations.iter().any(|op| matches!(op, Operation::SelectMatching {
+                predicate: ObjectPredicate::Not(exclude), inputs, ..
+            } if inputs.as_slice() == [revealed] && matches!(exclude.as_ref(), ObjectPredicate::InSet { input: 0 }))));
+            let position = |op: &Operation| matches!(op, Operation::Simultaneous { .. });
+            assert_eq!(
+                operations.iter().filter(|op| position(op)).count(),
+                movements
+            );
+            let movement = operations.iter().position(position).unwrap();
+            let placement = operations
+                .iter()
+                .position(|op| {
+                    matches!(
+                        op,
+                        Operation::ApplyAction {
+                            kind: ActionKind::ReorderLibraryObjects,
+                            ..
+                        }
+                    )
+                })
+                .unwrap();
+            assert_eq!(movement < placement, conditional);
+        }
     }
 
     #[test]
