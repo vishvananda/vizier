@@ -74,6 +74,7 @@ pub fn recorded_object_state(
         | ObjectStateFact::AttackedThisTurn
         | ObjectStateFact::TurnedFaceUpThisTurn
         | ObjectStateFact::WasDealtDamageThisTurn
+        | ObjectStateFact::WasDealtNoncombatDamageThisTurn
         | ObjectStateFact::DealtDamageThisTurn
         | ObjectStateFact::HasDealtDamage
         | ObjectStateFact::PutIntoGraveyardThisTurn
@@ -194,6 +195,7 @@ pub fn settled_object_state(
         ObjectStateFact::AttackedThisTurn
         | ObjectStateFact::TurnedFaceUpThisTurn
         | ObjectStateFact::WasDealtDamageThisTurn
+        | ObjectStateFact::WasDealtNoncombatDamageThisTurn
         | ObjectStateFact::DealtDamageThisTurn
         | ObjectStateFact::HasDealtDamage
         | ObjectStateFact::PutIntoGraveyardThisTurn
@@ -314,6 +316,7 @@ pub fn turn_object_state(
         ObjectStateFact::AttackedThisTurn
         | ObjectStateFact::TurnedFaceUpThisTurn
         | ObjectStateFact::WasDealtDamageThisTurn
+        | ObjectStateFact::WasDealtNoncombatDamageThisTurn
         | ObjectStateFact::DealtDamageThisTurn
         | ObjectStateFact::HasDealtDamage
         | ObjectStateFact::PutIntoGraveyardThisTurn
@@ -383,6 +386,9 @@ pub fn turn_object_state(
         ),
         ObjectStateFact::TurnedFaceUpThisTurn => {
             turn_record::happened(facts, flow, turn, reference, Happening::TurnedFaceUp)
+        }
+        ObjectStateFact::WasDealtNoncombatDamageThisTurn => {
+            turn_record::happened(facts, flow, turn, reference, Happening::NoncombatDamaged)
         }
         ObjectStateFact::WasDealtDamageThisTurn => {
             turn_record::was_dealt_damage(facts, flow, turn, reference)

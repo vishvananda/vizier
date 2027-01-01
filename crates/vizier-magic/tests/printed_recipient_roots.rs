@@ -644,3 +644,6 @@ mod benthic_anomaly;
 
 #[path = "printed_recipient_roots/saw_in_half.rs"]
 mod saw_in_half;
+
+#[path = "printed_recipient_roots/grisly_sigil.rs"]
+mod grisly_sigil;

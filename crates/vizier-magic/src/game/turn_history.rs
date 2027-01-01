@@ -529,6 +529,24 @@ fn damage_facts(
                 HistoryRecipient::Object(object) => permanent_type_bits(query, object),
                 HistoryRecipient::Player(_) => 0,
             };
+            // The assignment is after prevention and redirection (rule 120.4).
+            // A planeswalker can lose loyalty without any damage being marked.
+            if !assignment.combat
+                && pack.records_noncombat_damage()
+                && let HistoryRecipient::Object(object) = &recipient
+            {
+                facts.push(
+                    game,
+                    observation(
+                        flow,
+                        turn,
+                        HistoryObservationKind::Happened {
+                            object: object.clone(),
+                            happening: Happening::NoncombatDamaged,
+                        },
+                    ),
+                );
+            }
             if let (Some(source), HistoryRecipient::Object(object)) = (&source, &recipient) {
                 let act = (source, object, assignment.combat);
                 super::pair_history::damaged(state, pack, rules, game, act, facts)?;

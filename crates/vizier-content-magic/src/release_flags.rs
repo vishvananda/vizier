@@ -340,6 +340,8 @@ const TAP_ORDINALS: u16 = 1 << 11;
 const ARRIVAL_CAUSES: u16 = 1 << 12;
 /// A predicate reads whether a permanent turned face up during this turn.
 const FACE_UP_CHANGES: u16 = 1 << 14;
+/// At least one predicate asks which objects took noncombat damage this turn.
+const NONCOMBAT_DAMAGE: u16 = 1 << 15;
 const MORE: u16 = PREVENTION_PROHIBITIONS
     | EPIC_SPELLS
     | CONVOKE_RECORDS
@@ -353,6 +355,7 @@ const MORE: u16 = PREVENTION_PROHIBITIONS
     | TAP_ORDINALS
     | ARRIVAL_CAUSES
     | FACE_UP_CHANGES
+    | NONCOMBAT_DAMAGE
     | EVENT_TALLIES;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -582,7 +585,18 @@ impl ReleaseFlags {
         );
         self.set(MOVES, any_operation(operations, &reads_moves));
         self.watch_arrival_causes(operations);
-        self.set_more(FACE_UP_CHANGES, any_operation(operations, &asks_face_up));
+        self.set_more(
+            FACE_UP_CHANGES,
+            any_operation(operations, &|operation| {
+                tests_damage_party_or_operation(operation, reads_face_up)
+            }),
+        );
+        self.set_more(
+            NONCOMBAT_DAMAGE,
+            any_operation(operations, &|operation| {
+                tests_damage_party_or_operation(operation, asks_noncombat_damage)
+            }),
+        );
         if any_operation(operations, &|operation| {
             matches!(
                 operation,
@@ -714,8 +728,12 @@ impl ReleaseFlags {
         self.set(GUARDED_STATICS, guards_static(ability));
         self.set(COUNTED_MANA_CONDITIONS, counts_for_mana(ability));
         self.set(ENTRY_ABILITY_GRANTS, grants_replacement(catalog, ability));
-        self.watch_counter_puts(ability_asks_counter_puts(ability));
-        self.set_more(FACE_UP_CHANGES, ability_asks_face_up(ability));
+        self.watch_counter_puts(ability_tests(ability, asks_counter_puts));
+        self.set_more(
+            NONCOMBAT_DAMAGE,
+            ability_tests(ability, asks_noncombat_damage),
+        );
+        self.set_more(FACE_UP_CHANGES, ability_tests(ability, reads_face_up));
         // An unavailable program cannot prove that there is no source, so the
         // ordinary live checks stay enabled for it.
         self.set(
@@ -751,6 +769,11 @@ impl ReleaseFlags {
     #[must_use]
     pub const fn counts_turn_events(self) -> bool {
         self.more & EVENT_TALLIES != 0
+    }
+
+    #[must_use]
+    pub const fn records_noncombat_damage(self) -> bool {
+        self.more & NONCOMBAT_DAMAGE != 0
     }
 
     #[must_use]
@@ -865,12 +888,15 @@ impl ReleaseFlags {
                 OBJECT_ACTS | OBJECT_HAPPENINGS | GAME_TOTALS,
                 |mask, action| mask | (1 << action.tag()),
             );
-        (player_actions & !known_actions == 0 && more & !MORE == 0).then_some(Self {
-            bits,
-            player_actions,
-            minimum_spell_limit,
-            more,
-        })
+        let known = |value: u32, allowed: u32| value & !allowed == 0;
+        (known(player_actions, known_actions) && known(u32::from(more), u32::from(MORE))).then_some(
+            Self {
+                bits,
+                player_actions,
+                minimum_spell_limit,
+                more,
+            },
+        )
     }
 
     /// Whether a spell of this pack can stop its caster from casting.
@@ -1213,31 +1239,21 @@ fn reads_face_up(predicate: &ObjectPredicate) -> bool {
     ) || predicate.children().iter().any(reads_face_up)
 }
 
-fn asks_face_up(operation: &Operation) -> bool {
+fn tests_damage_party_or_operation(
+    operation: &Operation,
+    test: fn(&ObjectPredicate) -> bool,
+) -> bool {
     if let Operation::EmitDamageRule { rule } = operation {
         return rule.events.iter().any(|event| {
             std::iter::once(&event.source)
                 .chain(&event.objects)
                 .any(|party| {
                     matches!(party, DamageParty::Described { predicate, .. }
-                        if reads_face_up(predicate))
+                        if test(predicate))
                 })
         });
     }
-    operation_tests(operation, reads_face_up)
-}
-
-fn ability_asks_face_up(ability: &AbilityDefinition) -> bool {
-    a_target_or_trigger_tests(ability, reads_face_up)
-        || ability.trigger.as_ref().is_some_and(|trigger| {
-            matches!(&trigger.observation_condition,
-                Some(crate::TriggerObservationCondition::DamagedPermanent(target))
-                    if target_tests(target, reads_face_up))
-        })
-        || ability.static_contributions.iter().any(|contribution| {
-            let selector = contribution.selector.predicate.as_deref();
-            selector.is_some_and(|definition| reads_face_up(&definition.predicate))
-        })
+    operation_tests(operation, test)
 }
 
 /// Whether the predicate asks which counters were put on an object this turn.
@@ -1246,13 +1262,24 @@ fn asks_counter_puts(predicate: &ObjectPredicate) -> bool {
         || predicate.children().iter().any(asks_counter_puts)
 }
 
-/// Whether a program, a target or an affected set of the ability asks which
-/// counters were put on an object this turn.
-fn ability_asks_counter_puts(ability: &AbilityDefinition) -> bool {
-    a_target_or_trigger_tests(ability, asks_counter_puts)
+fn asks_noncombat_damage(predicate: &ObjectPredicate) -> bool {
+    matches!(
+        predicate,
+        ObjectPredicate::State(ObjectStateFact::WasDealtNoncombatDamageThisTurn)
+    ) || predicate.children().iter().any(asks_noncombat_damage)
+}
+
+/// Whether a target, trigger or affected set of the ability uses this predicate.
+fn ability_tests(ability: &AbilityDefinition, test: fn(&ObjectPredicate) -> bool) -> bool {
+    a_target_or_trigger_tests(ability, test)
+        || ability.trigger.as_ref().is_some_and(|trigger| {
+            matches!(&trigger.observation_condition,
+                Some(crate::TriggerObservationCondition::DamagedPermanent(target))
+                    if target_tests(target, test))
+        })
         || ability.static_contributions.iter().any(|contribution| {
             let selector = contribution.selector.predicate.as_deref();
-            selector.is_some_and(|definition| asks_counter_puts(&definition.predicate))
+            selector.is_some_and(|definition| test(&definition.predicate))
         })
 }
 
@@ -1401,6 +1428,18 @@ fn counts_for_mana(ability: &AbilityDefinition) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_the_noncombat_damage_predicate_requests_the_extra_record() {
+        let any_damage = ObjectPredicate::State(ObjectStateFact::WasDealtDamageThisTurn);
+        assert!(!asks_noncombat_damage(&any_damage));
+        let fact = ObjectPredicate::State(ObjectStateFact::WasDealtNoncombatDamageThisTurn);
+        assert!(asks_noncombat_damage(&ObjectPredicate::Not(Box::new(fact))));
+        let flags = ReleaseFlags::from_parts(0, 0, None, NONCOMBAT_DAMAGE).unwrap();
+        assert!(flags.records_noncombat_damage());
+        assert!(!flags.watches_object_happenings());
+        assert!(!ReleaseFlags::default().records_noncombat_damage());
+    }
 
     #[test]
     fn a_player_act_has_one_bit_of_its_own_or_no_flag() {

@@ -300,6 +300,7 @@ fn state_adjective(
         | ObjectStateFact::AttackedThisTurn
         | ObjectStateFact::TurnedFaceUpThisTurn
         | ObjectStateFact::WasDealtDamageThisTurn
+        | ObjectStateFact::WasDealtNoncombatDamageThisTurn
         | ObjectStateFact::DealtDamageThisTurn
         | ObjectStateFact::HasDealtDamage
         | ObjectStateFact::PutIntoGraveyardThisTurn

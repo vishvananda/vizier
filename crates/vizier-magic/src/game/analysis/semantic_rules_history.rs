@@ -8,7 +8,7 @@
 
 use super::SemanticEffectBinder;
 use crate::state::{
-    HistoryFact, HistoryFactKind, HistoryMove, HistorySpan, LastKnownId, MagicEventKind,
+    Happening, HistoryFact, HistoryFactKind, HistoryMove, HistorySpan, LastKnownId, MagicEventKind,
     ObjectReference,
 };
 use crate::{MagicEngine, SemanticObjectReference, SemanticTurn, SimulationError};
@@ -153,17 +153,31 @@ pub fn reconstruct(
             |_| Ok(turn),
             |()| Ok(flow),
         )?;
-        if let Some(object) = mapped.kind.face_up_change()
-            && (mapped.turn != engine.active_flow().turn.turn
+        if let Some((object, event)) = mapped.kind.permanent_event() {
+            let observed = match event {
+                Happening::TurnedFaceUp => engine.card_pack().watches_face_up_changes(),
+                Happening::NoncombatDamaged => engine.card_pack().records_noncombat_damage(),
+                Happening::Targeted
+                | Happening::Tapped
+                | Happening::Milled
+                | Happening::Discarded
+                | Happening::CountersPut(_)
+                | Happening::AttackedPlayer(_)
+                | Happening::CountersPutBy { .. }
+                | Happening::ExcessDamaged(_)
+                | Happening::TargetedBy(_) => false,
+            };
+            if mapped.turn != engine.active_flow().turn.turn
                 || mapped.span != HistorySpan::Turn
-                || !engine.card_pack().watches_face_up_changes()
+                || !observed
                 || !crate::state::valid_permanent_history(
                     &engine.state,
                     engine.state.active_instance(),
                     object,
-                ))
-        {
-            return Err(SimulationError::InvalidObservation);
+                )
+            {
+                return Err(SimulationError::InvalidObservation);
+            }
         }
         if let HistoryFactKind::PermanentAcquired {
             permanent,

@@ -30,6 +30,10 @@ impl CardPack {
         self.flags.counts_turn_events()
     }
 
+    pub(crate) fn records_noncombat_damage(&self) -> bool {
+        self.flags.records_noncombat_damage()
+    }
+
     pub(crate) fn watches_arrival_causes(&self) -> bool {
         self.flags.watches_arrival_causes()
     }

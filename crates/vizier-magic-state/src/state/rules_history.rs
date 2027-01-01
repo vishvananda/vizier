@@ -395,8 +395,8 @@ impl<R, T, F> Default for RulesHistory<R, T, F> {
     }
 }
 
-/// What happened to one object, for an ability that triggers the first time
-/// each turn (rule 603.2).
+/// A turn record of one object, including events that a first-time trigger
+/// observes (rule 603.2) and damage a resolving spell asks about (rule 120).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Happening {
     /// It became the target of a spell or ability.
@@ -426,6 +426,8 @@ pub enum Happening {
     TargetedBy(vizier_core::PlayerId),
     /// Its owner discarded the card where it is (rule 701.9a).
     Discarded,
+    /// Positive damage from a noncombat assignment, however it affected the permanent.
+    NoncombatDamaged,
 }
 
 /// The largest excess that a code holds.
@@ -453,6 +455,7 @@ impl Happening {
             Self::Milled => 3,
             Self::Discarded => 12,
             Self::TurnedFaceUp => 13,
+            Self::NoncombatDamaged => 14,
             Self::CountersPut(kind) => FIRST_COUNTER_CODE + kind.0,
             Self::AttackedPlayer(player) => FIRST_PLAYER_CODE + player.0,
             Self::CountersPutBy { player, kind } => FIRST_ACTOR_CODE + (player.0 << 16) + kind.0,
@@ -470,6 +473,7 @@ impl Happening {
             3 => Some(Self::Milled),
             12 => Some(Self::Discarded),
             13 => Some(Self::TurnedFaceUp),
+            14 => Some(Self::NoncombatDamaged),
             FIRST_PLAYER_CODE.. => Some(Self::AttackedPlayer(vizier_core::PlayerId(
                 code - FIRST_PLAYER_CODE,
             ))),
@@ -850,7 +854,7 @@ impl<R: Eq, T: Eq, F: Eq> HistoryFact<R, T, F> {
                 HistoryFactKind::PermanentAcquired { .. }
                     | HistoryFactKind::Paired { .. }
                     | HistoryFactKind::Happened {
-                        happening: Happening::TurnedFaceUp,
+                        happening: Happening::TurnedFaceUp | Happening::NoncombatDamaged,
                         ..
                     }
             )
@@ -867,12 +871,12 @@ impl<R: Eq, T: Eq, F: Eq> HistoryFact<R, T, F> {
 }
 
 impl<R> HistoryFactKind<R> {
-    /// The permanent whose face change must be validated at admission.
+    /// A retained permanent and the turn event that requires its record.
     #[must_use]
-    pub fn face_up_change(&self) -> Option<&R> {
+    pub fn permanent_event(&self) -> Option<(&R, Happening)> {
         match self {
             Self::Happened { object, happening } => match happening {
-                Happening::TurnedFaceUp => Some(object),
+                Happening::TurnedFaceUp | Happening::NoncombatDamaged => Some((object, *happening)),
                 Happening::Targeted
                 | Happening::Tapped
                 | Happening::Milled
@@ -1063,7 +1067,8 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                     happening:
                         Happening::AttackedPlayer(_)
                         | Happening::ExcessDamaged(_)
-                        | Happening::TurnedFaceUp,
+                        | Happening::TurnedFaceUp
+                        | Happening::NoncombatDamaged,
                 } => follow(object),
                 // A permission of a Saga can ask who put a lore counter on it
                 // after the Saga was sacrificed (rules 608.2h and 714.4).
@@ -1227,7 +1232,10 @@ mod face_up_tests {
         history.observe(&changed).unwrap();
         assert_eq!(history.facts.len(), 1);
         history.follow_departure(&11, &12);
-        assert_eq!(history.facts[0].kind.face_up_change(), Some(&12));
+        assert_eq!(
+            history.facts[0].kind.permanent_event(),
+            Some((&12, Happening::TurnedFaceUp))
+        );
         history
             .observe(&HistoryObservation {
                 flow: 7,
@@ -1242,7 +1250,47 @@ mod face_up_tests {
             history
                 .facts
                 .iter()
-                .all(|fact| fact.kind.face_up_change().is_none())
+                .all(|fact| fact.kind.permanent_event().is_none())
         );
+    }
+}
+
+#[cfg(test)]
+mod noncombat_damage_tests {
+    use super::{Happening, HistoryFactKind, RulesHistory};
+    use crate::state::{HistoryObservation, HistoryObservationKind};
+
+    #[test]
+    fn noncombat_damage_follows_a_snapshot_but_never_its_successor() {
+        let mark = Happening::NoncombatDamaged;
+        assert_eq!(mark.code(), 14);
+        assert_eq!(Happening::from_code(14), Some(mark));
+        assert_eq!(Happening::from_code(15), None);
+        let observed = HistoryObservation {
+            flow: 1,
+            turn: 8,
+            kind: HistoryObservationKind::Happened {
+                object: 5,
+                happening: mark,
+            },
+        };
+        let mut history = RulesHistory::<u32, u32, u32>::default();
+        let batch = [observed.clone(), observed];
+        let appended = history.plan_append(&batch).unwrap().unwrap();
+        assert_eq!(appended.len(), 1);
+        assert!(history.observe_batch_in_place(&batch).unwrap());
+        assert!(history.facts.iter().eq(&appended));
+        assert!(history.plan_append(&batch).unwrap().unwrap().is_empty());
+        history.follow_departure(&5, &17);
+        assert_eq!(history.facts[0].kind.permanent_event(), Some((&17, mark)));
+        assert_eq!(
+            history.facts[0].kind,
+            HistoryFactKind::Happened {
+                object: 17,
+                happening: mark
+            }
+        );
+        assert_eq!(history.at_turn(&2, &9), history);
+        assert!(history.at_turn(&1, &9).facts.is_empty());
     }
 }

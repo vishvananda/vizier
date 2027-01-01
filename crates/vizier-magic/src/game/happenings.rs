@@ -265,6 +265,7 @@ pub(super) fn counters_put(
         | Happening::TurnedFaceUp
         | Happening::Milled
         | Happening::Discarded
+        | Happening::NoncombatDamaged
         | Happening::AttackedPlayer(_)
         | Happening::ExcessDamaged(_)
         | Happening::TargetedBy(_) => false,

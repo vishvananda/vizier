@@ -99,3 +99,12 @@ fn the_attached_creature_is_tested_where_the_instruction_stands() {
         "At the beginning of your upkeep, you gain 1 life. Put a +1/+1 counter on equipped creature if it's blue.\nEquip {1}",
     );
 }
+
+#[test]
+fn noncombat_damage_tests_the_recipient_on_resolution() {
+    assert_reads(
+        "Sorcery",
+        "Choose target creature or planeswalker. If it was dealt noncombat damage this turn, Node Probe deals 3 damage to it and you gain 3 life. Otherwise, Node Probe deals 1 damage to it and you gain 1 life.",
+        "State(WasDealtNoncombatDamageThisTurn)",
+    );
+}

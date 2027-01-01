@@ -40,7 +40,7 @@ struct Index {
     damaged_players: BTreeSet<(ObjectReference, PlayerId)>,
     buried: BTreeSet<ObjectReference>,
     buried_from_battlefield: BTreeSet<ObjectReference>,
-    /// Arrivals and changes to face up, keyed by the exact incarnation.
+    /// Arrivals, face changes and noncombat damage, keyed by the exact incarnation.
     happenings: BTreeSet<(ObjectReference, u32)>,
     buried_from_library: BTreeSet<ObjectReference>,
 }
@@ -86,7 +86,10 @@ impl Index {
             }
             if let HistoryFactKind::Happened { object, happening } = &fact.kind {
                 match happening {
-                    Happening::Milled | Happening::Discarded | Happening::TurnedFaceUp => {
+                    Happening::Milled
+                    | Happening::Discarded
+                    | Happening::TurnedFaceUp
+                    | Happening::NoncombatDamaged => {
                         happenings.insert((object.clone(), happening.code()));
                     }
                     Happening::Targeted

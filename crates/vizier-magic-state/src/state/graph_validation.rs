@@ -526,8 +526,11 @@ fn validate_rules_history(
             }
             HistoryFactKind::FriendlyTargeted { object } => references.push(object.clone()),
             HistoryFactKind::Happened { object, happening } => {
-                if *happening == crate::state::Happening::TurnedFaceUp
-                    && !valid_permanent_history(state, game, object)
+                if matches!(
+                    happening,
+                    crate::state::Happening::TurnedFaceUp
+                        | crate::state::Happening::NoncombatDamaged
+                ) && !valid_permanent_history(state, game, object)
                 {
                     return Err(StateValidationError::InvalidRulesHistory);
                 }
@@ -607,7 +610,8 @@ fn validate_rules_history(
                 fact.kind,
                 HistoryFactKind::PermanentAcquired { .. }
                     | HistoryFactKind::Happened {
-                        happening: crate::state::Happening::TurnedFaceUp,
+                        happening: crate::state::Happening::TurnedFaceUp
+                            | crate::state::Happening::NoncombatDamaged,
                         ..
                     }
             ))

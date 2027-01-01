@@ -1,5 +1,7 @@
 //! A fact about one object that the engine keeps outside its characteristics.
 
+#![forbid(clippy::wildcard_enum_match_arm)]
+
 /// A state that an object can be in, as the shared predicate reads it. Each
 /// fact is one read of facts that the engine holds. The tables below name
 /// every fact: a new one must state each answer.
@@ -123,6 +125,8 @@ pub enum ObjectStateFact {
     /// Its owner discarded the graveyard card in this turn, to cycle it or
     /// for another reason (rules 701.9a and 702.29a).
     DiscardedThisTurn,
+    /// This object was dealt positive noncombat damage this turn (rule 120).
+    WasDealtNoncombatDamageThisTurn,
 }
 
 impl ObjectStateFact {
@@ -148,6 +152,7 @@ impl ObjectStateFact {
             Self::AttackedThisTurn => 15,
             Self::TurnedFaceUpThisTurn => 166,
             Self::WasDealtDamageThisTurn => 16,
+            Self::WasDealtNoncombatDamageThisTurn => 167,
             Self::DealtDamageThisTurn => 17,
             Self::PutIntoGraveyardThisTurn => 18,
             Self::PutIntoGraveyardFromBattlefieldThisTurn => 19,
@@ -208,6 +213,7 @@ impl ObjectStateFact {
             15 => Some(Self::AttackedThisTurn),
             166 => Some(Self::TurnedFaceUpThisTurn),
             16 => Some(Self::WasDealtDamageThisTurn),
+            167 => Some(Self::WasDealtNoncombatDamageThisTurn),
             17 => Some(Self::DealtDamageThisTurn),
             18 => Some(Self::PutIntoGraveyardThisTurn),
             19 => Some(Self::PutIntoGraveyardFromBattlefieldThisTurn),
@@ -268,6 +274,7 @@ impl ObjectStateFact {
             | Self::AttackedThisTurn
             | Self::TurnedFaceUpThisTurn
             | Self::WasDealtDamageThisTurn
+            | Self::WasDealtNoncombatDamageThisTurn
             | Self::DealtDamageThisTurn
             | Self::HasDealtDamage
             | Self::PutIntoGraveyardThisTurn
@@ -332,6 +339,7 @@ impl ObjectStateFact {
             | Self::AttackedThisTurn
             | Self::TurnedFaceUpThisTurn
             | Self::WasDealtDamageThisTurn
+            | Self::WasDealtNoncombatDamageThisTurn
             | Self::DealtDamageThisTurn
             | Self::HasDealtDamage
             | Self::Kicked
@@ -415,6 +423,7 @@ impl ObjectStateFact {
             | Self::AttackedThisTurn
             | Self::TurnedFaceUpThisTurn
             | Self::WasDealtDamageThisTurn
+            | Self::WasDealtNoncombatDamageThisTurn
             | Self::DealtDamageThisTurn
             | Self::HasDealtDamage
             | Self::PutIntoGraveyardThisTurn
@@ -475,6 +484,7 @@ impl ObjectStateFact {
             | Self::AttackedThisTurn
             | Self::TurnedFaceUpThisTurn
             | Self::WasDealtDamageThisTurn
+            | Self::WasDealtNoncombatDamageThisTurn
             | Self::DealtDamageThisTurn
             | Self::HasDealtDamage
             | Self::PutIntoGraveyardThisTurn
@@ -505,6 +515,18 @@ mod tests {
         let fact = ObjectStateFact::TurnedFaceUpThisTurn;
         assert_eq!(ObjectStateFact::from_tag(166), Some(fact));
         assert_eq!(fact.tag(), 166);
+        assert!(fact.settled());
+        assert!(fact.last_known());
+        assert!(!fact.on_spell());
+        assert!(!fact.lasting());
+    }
+
+    #[test]
+    fn noncombat_damage_is_turn_history_of_one_object() {
+        let fact = ObjectStateFact::WasDealtNoncombatDamageThisTurn;
+        assert_eq!(fact.tag(), 167);
+        assert_eq!(ObjectStateFact::from_tag(167), Some(fact));
+        assert_eq!(ObjectStateFact::from_tag(255), None);
         assert!(fact.settled());
         assert!(fact.last_known());
         assert!(!fact.on_spell());

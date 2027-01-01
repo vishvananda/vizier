@@ -74,6 +74,7 @@ pub(super) fn holds(
         | ObjectStateFact::AttackedThisTurn
         | ObjectStateFact::TurnedFaceUpThisTurn
         | ObjectStateFact::WasDealtDamageThisTurn
+        | ObjectStateFact::WasDealtNoncombatDamageThisTurn
         | ObjectStateFact::DealtDamageThisTurn
         | ObjectStateFact::HasDealtDamage => {
             turn_object_state(query.state, object, reference, fact)

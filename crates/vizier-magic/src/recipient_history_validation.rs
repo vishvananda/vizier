@@ -448,7 +448,7 @@ fn fact_kind(
         HistoryFactKind::Happened { object, happening } => match happening {
             // The observation names a live permanent. Only a later departure
             // can make the retained fact name its snapshot.
-            Happening::TurnedFaceUp => reference(*object)?,
+            Happening::TurnedFaceUp | Happening::NoncombatDamaged => reference(*object)?,
             Happening::Targeted
             | Happening::Tapped
             | Happening::Milled
