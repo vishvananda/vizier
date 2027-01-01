@@ -8,6 +8,9 @@ pub(super) fn valid_capture(
     catalog: &DefinitionCatalog,
     trigger: &TriggerDefinition,
 ) -> bool {
+    if trigger.entry_target_payment().is_some() {
+        return valid_target_payment(ability, catalog);
+    }
     if trigger.captures != [TriggerCapture::TimesKicked]
         || trigger.event != TriggerEventKind::ZoneChange
         || trigger.subject != TriggerSubject::Source
@@ -35,4 +38,54 @@ pub(super) fn valid_capture(
                 ValueType::Player | ValueType::Target | ValueType::Definition | ValueType::Int
             )
         })
+}
+
+/// The captured number is consumed by a target comparison, with no other
+/// event amount in the program or a mode.
+fn valid_target_payment(ability: &AbilityDefinition, catalog: &DefinitionCatalog) -> bool {
+    use crate::{TargetObjectDomain, TargetPredicate};
+    let [group] = ability.targets.as_slice() else {
+        return false;
+    };
+    let TargetPredicate::ObjectMatching {
+        domain:
+            TargetObjectDomain::Permanent
+            | TargetObjectDomain::Graveyard
+            | TargetObjectDomain::ControllerGraveyard,
+        inputs,
+        predicate,
+    } = &group.predicate
+    else {
+        return false;
+    };
+    ability.mode_choice.is_none()
+        && mana_value_limit(predicate, inputs)
+        && ability
+            .programs
+            .resolution
+            .and_then(|id| catalog.program(id))
+            .is_some_and(|program| {
+                program.kind == vizier_rules::ProgramKind::TriggerResolution
+                    && program.parameters.iter().all(|parameter| {
+                        matches!(
+                            parameter.value_type,
+                            ValueType::Target | ValueType::Player | ValueType::Object
+                        )
+                    })
+            })
+}
+
+fn mana_value_limit(
+    predicate: &vizier_rules::ObjectPredicate,
+    inputs: &[crate::TargetPredicateInput],
+) -> bool {
+    use vizier_rules::{IntegerComparison, ObjectNumber, ObjectPredicate};
+    if let ObjectPredicate::All(parts) = predicate {
+        return parts.iter().any(|part| mana_value_limit(part, inputs));
+    }
+    matches!(predicate, ObjectPredicate::CompareInput {
+        number: ObjectNumber::ManaValue,
+        comparison: IntegerComparison::LessThanOrEqual,
+        input,
+    } if inputs.get(usize::from(*input)) == Some(&crate::TargetPredicateInput::EventAmount))
 }

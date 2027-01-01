@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SOS.sundering-archaic-noncast-limit";
+case = "Returning the Archaic does not count the mana spent on Reanimate";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:SOS"];
+covers = ["400.7d", "603.3d"];
+
+state {
+  card oracle "b095526e-94a4-416b-83de-d6271804ccf3" as $archaic { owner = A; zone = A.graveyard; }
+  card oracle "a044474a-cd72-4e9d-bd8d-a08f2de9cdc0" as $raise { owner = A; zone = A.hand; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $relic { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $free { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  card oracle "394fae8f-3757-4e08-b97c-5d7c451f4e72" as $one { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  mana A = { black: 1 };
+}
+
+actions {
+  A cast $raise targeting $archaic;
+  A choose for $archaic choice 0 = [$one];
+}

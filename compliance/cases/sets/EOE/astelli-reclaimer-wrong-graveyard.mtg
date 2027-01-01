@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.EOE.astelli-reclaimer-wrong-graveyard";
+case = "A cheap noncreature artifact in the opposing graveyard is ineligible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:EOE"];
+covers = ["400.3", "603.3d"];
+
+state {
+  card oracle "bb956492-e3ed-483a-9169-5b795a8e619e" as $reclaimer { owner = A; zone = A.hand; }
+  card oracle "a2529491-7389-4cfa-92d2-145eda779603" as $ingot { owner = A; zone = A.graveyard; }
+  card oracle "a699c663-8131-4045-9265-a83e86609374" as $dynamo { owner = A; zone = A.graveyard; }
+  card oracle "9a02a9a7-39d9-4763-85d3-747a0540b60b" as $lotus { owner = A; zone = A.graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = A.graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = A.graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = A.graveyard; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $relic { owner = A; zone = A.graveyard; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $opposing { owner = B; zone = B.graveyard; }
+  mana A = { white: 1, colorless: 2 };
+}
+
+actions {
+  A cast $reclaimer choosing { mode_group 1 = [mode 2]; };
+  A choose for $reclaimer choice 0 = [$opposing];
+}

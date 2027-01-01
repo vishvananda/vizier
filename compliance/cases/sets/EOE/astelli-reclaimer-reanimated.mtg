@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.EOE.astelli-reclaimer-reanimated";
+case = "Reanimating an opposing Angel allows a zero-mana card from the new controller’s graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:EOE"];
+covers = ["400.7d", "603.3a", "603.3d", "608.2b"];
+
+state {
+  card oracle "bb956492-e3ed-483a-9169-5b795a8e619e" as $reclaimer { owner = B; zone = B.graveyard; }
+  card oracle "a044474a-cd72-4e9d-bd8d-a08f2de9cdc0" as $raise { owner = A; zone = A.hand; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $relic { owner = A; zone = A.graveyard; }
+  card oracle "32e5339e-9e4f-46f8-b305-f9d6d3ba8bb5" as $free { owner = A; zone = A.graveyard; }
+  card oracle "394fae8f-3757-4e08-b97c-5d7c451f4e72" as $one { owner = A; zone = A.graveyard; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $other { owner = B; zone = B.graveyard; }
+  mana A = { black: 1 };
+}
+
+actions {
+  A cast $raise targeting $reclaimer;
+  A choose for $reclaimer choice 0 = [$relic];
+  A pass priority;
+  B pass priority;
+}

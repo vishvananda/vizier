@@ -1,10 +1,16 @@
-//! Gift delivery is an entry trigger with an explicitly captured recipient.
+//! Zone-change capture contracts, including the entry payment and gift recipient.
+#![forbid(clippy::wildcard_enum_match_arm)]
 use crate::state::TypedValue;
 use vizier_content_magic::{
     AbilityZone, TriggerConditionDefinition, TriggerDefinition, TriggerSubject,
 };
 
 pub(super) fn zone_matches(trigger: &TriggerDefinition, values: &[TypedValue]) -> bool {
+    if let Some(measure) = trigger.entry_target_payment() {
+        return matches!(values, [TypedValue::Integer(amount)] if amount.get() >= 0
+            && (measure != vizier_content_magic::TriggerCapture::SpellColorsSpent
+                || amount.get() <= 5));
+    }
     if trigger.captures == [vizier_content_magic::TriggerCapture::TimesKicked]
         || matches!(
             trigger.captures.as_slice(),

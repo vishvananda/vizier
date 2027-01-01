@@ -828,7 +828,12 @@ fn collect_catalog_triggers(
                     source: source.reference.clone(),
                     controller: source.controller,
                     caused_by,
-                    captured: if ability.trigger.as_ref().is_some_and(|trigger| trigger.captures_discard_cause()) {
+                    captured: if let Some(measure) = ability.trigger.as_ref().and_then(|trigger| trigger.entry_target_payment()) {
+                        // Keep only the public number from this transition. Neither
+                        // a second source reference nor a payment history is needed.
+                        let amount = observed_zone_change.mana_spent.measure(measure);
+                        vec![TypedValue::Integer(amount.into())]
+                    } else if ability.trigger.as_ref().is_some_and(|trigger| trigger.captures_discard_cause()) {
                         // Freeze the same resolving controller that satisfied
                         // CausedByOpponent before the cause leaves the stack.
                         vec![TypedValue::Player(super::super::counter_actor::resolving_controller(query)

@@ -2365,6 +2365,39 @@ fn bind_entry_amount(
     body: &NodeBody,
 ) -> Lowered<()> {
     use crate::{TriggerCapture, TriggerEventKind};
+    if trigger.spec.event == TriggerEventKind::ZoneChange
+        && let Some(measure) = lowering.spell_measure
+    {
+        // This one event amount belongs to the target predicate. The
+        // resolution program still receives its normal target and controller.
+        let bound = matches!(body.targets.as_slice(), [target]
+            if matches!(&target.predicate, crate::TargetSpecPredicate::ObjectMatching {
+                domain: vizier_content_magic::TargetObjectDomain::Permanent
+                    | vizier_content_magic::TargetObjectDomain::ControllerGraveyard
+                    | vizier_content_magic::TargetObjectDomain::Graveyard,
+                inputs, ..
+            } if inputs.contains(&crate::TargetSpecPredicateInput::EventAmount)));
+        if !bound
+            || trigger.spec.subject != crate::TriggerSubject::Source
+            || trigger.spec.to_zone != Some(crate::AbilityZone::Battlefield)
+            || !trigger.spec.additional_events.is_empty()
+            || !trigger.alternatives.is_empty()
+            || trigger.captures.is_some()
+            || trigger.spec.intervening_condition.is_some()
+            || body.modes.is_some()
+            || body.event_player.is_some()
+            || body.spell_payment.is_some()
+            || body.times_kicked.is_some()
+            || body.event_amount_read
+        {
+            return Err(lowering.refuse(
+                TYPE,
+                ability,
+                NodeCapability::Binding("entry payment as the target's mana value limit"),
+            ));
+        }
+        trigger.captures = Some(vec![measure]);
+    }
     if let Some(count) = body.times_kicked {
         if trigger.spec.event != TriggerEventKind::ZoneChange
             || trigger.spec.subject != crate::TriggerSubject::Source

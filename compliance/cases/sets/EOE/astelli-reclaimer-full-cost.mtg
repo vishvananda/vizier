@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EOE.astelli-reclaimer-full-cost";
+case = "Five mana including colorless returns a five-mana artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:EOE"];
+covers = ["400.7d", "601.2h", "603.3d", "608.2b"];
+
+state {
+  card oracle "bb956492-e3ed-483a-9169-5b795a8e619e" as $reclaimer { owner = A; zone = A.hand; }
+  card oracle "9a02a9a7-39d9-4763-85d3-747a0540b60b" as $lotus { owner = A; zone = A.graveyard; }
+  card oracle "a699c663-8131-4045-9265-a83e86609374" as $dynamo { owner = A; zone = A.graveyard; }
+  card oracle "a2529491-7389-4cfa-92d2-145eda779603" as $ingot { owner = A; zone = A.graveyard; }
+  mana A = { white: 2, colorless: 3 };
+}
+
+actions {
+  A cast $reclaimer choosing { mode_group 1 = [mode 1]; };
+  A choose for $reclaimer choice 0 = [$lotus];
+  A pass priority;
+  B pass priority;
+}

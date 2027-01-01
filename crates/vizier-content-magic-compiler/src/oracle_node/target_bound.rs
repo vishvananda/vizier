@@ -1,7 +1,8 @@
 //! A computed bound of a target's object predicate. The target is chosen
 //! before the body has a register, so the bound cannot be a value of the
 //! body. It is the X that the ability announces (rules 107.3a and 601.2b), or
-//! a read-only program of the source and its controller. The engine reads it
+//! a read-only program of the source and its controller, or a number that
+//! the event keeps. The engine reads it
 //! when the target is chosen and again when it checks the target as the
 //! ability resolves (rules 601.2c and 608.2b), once for all candidates.
 //!
@@ -18,6 +19,48 @@ use super::context::{Lowered, Lowering, NodeCapability};
 use super::filter_number::Bound;
 use super::values;
 use crate::gather::Gather as _;
+
+/// A permanent can look back at its own spell's payment (rule 400.7d).
+/// Store the measure at entry, before selecting targets. An activation's
+/// payment and a cast observer's event subject are different bindings.
+pub(super) fn entry_payment(
+    lowering: &mut Lowering,
+    scope: &Scope,
+    test: &ir::NumberTest,
+) -> Lowered<Option<Bound>> {
+    use ir::SpentManaAggregation::{Count, DistinctColors, MaximumPerColor};
+    let ir::NumberTest::Compare {
+        comparison: ir::Comparison::LessOrEqual,
+        value: ir::Expr::ManaSpent {
+            object: ir::ObjectRef::Source,
+            filter: ir::SpentManaFilter {
+                colors: None,
+                snow: false,
+            },
+            aggregation,
+        },
+    } = test
+    else {
+        return Ok(None);
+    };
+    if !scope.source_entry || scope.resolution != Resolution::Triggered {
+        return Ok(None);
+    }
+    let measure = match aggregation {
+        Count => crate::TriggerCapture::SpellManaSpent,
+        DistinctColors => crate::TriggerCapture::SpellColorsSpent,
+        MaximumPerColor => return Ok(None),
+    };
+    if lowering.spell_measure.is_some_and(|old| old != measure) {
+        return Err(lowering.refuse(
+            "NumberTest",
+            test,
+            NodeCapability::Engine("two measures of one entry payment"),
+        ));
+    }
+    lowering.spell_measure = Some(measure);
+    Ok(Some(Bound::Captured))
+}
 
 /// The bound of a target's comparison with `value`.
 pub(super) fn lower(
@@ -180,5 +223,87 @@ impl Visitor for Operands {
         self.target |= matches!(object, ir::ObjectRef::Target { .. });
         self.earlier |= matches!(object, ir::ObjectRef::Result { .. });
         true
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{TargetSpecPredicate, TargetSpecPredicateInput, TriggerCapture};
+
+    fn target(aggregation: &str) -> ir::Announcement {
+        serde_json::from_value(serde_json::json!({
+            "modes":null, "targets":[{
+                "chooser":null, "constraints":[], "distribute":null, "players":null, "slot":0,
+                "count":{"Exactly":{"kind":"Constant","args":1}},
+                "kind":{"Object":{"kind":"Permanent","zones":["Battlefield"]}},
+                "filter":{"kind":"Property","args":{
+                    "property":"ManaValue","test":{"kind":"Compare","args":{
+                        "comparison":"LessOrEqual","value":{"kind":"ManaSpent","args":{
+                            "object":{"kind":"Source"},"filter":{"colors":null,"snow":false},
+                            "aggregation":aggregation
+                        }}
+                    }}
+                }}
+            }]
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn entry_mana_limits_bind_only_the_requested_measure() {
+        for (aggregation, measure) in [
+            ("Count", TriggerCapture::SpellManaSpent),
+            ("DistinctColors", TriggerCapture::SpellColorsSpent),
+        ] {
+            let mut lowering = Lowering::default();
+            let mut scope = Scope {
+                resolution: Resolution::Triggered,
+                source_entry: true,
+                ..Scope::default()
+            };
+            let targets = super::super::targets::lower_announcement(
+                &mut lowering,
+                &mut scope,
+                &target(aggregation),
+                false,
+            )
+            .unwrap();
+            assert_eq!(lowering.spell_measure, Some(measure));
+            assert!(matches!(&targets[0].predicate, TargetSpecPredicate::ObjectMatching {
+                inputs, ..
+            } if inputs == &[TargetSpecPredicateInput::EventAmount]));
+        }
+    }
+
+    #[test]
+    fn entry_mana_limit_refuses_another_event_or_mixed_measures() {
+        let mut scope = Scope {
+            resolution: Resolution::Triggered,
+            ..Scope::default()
+        };
+        let mut lowering = Lowering::default();
+        assert!(super::super::targets::lower_announcement(
+            &mut lowering,
+            &mut scope,
+            &target("Count"),
+            false,
+        )
+        .is_err());
+        assert_eq!(lowering.spell_measure, None);
+        let mut scope = Scope {
+            resolution: Resolution::Triggered,
+            source_entry: true,
+            ..Scope::default()
+        };
+        lowering.spell_measure = Some(TriggerCapture::SpellColorsSpent);
+        assert!(super::super::targets::lower_announcement(
+            &mut lowering,
+            &mut scope,
+            &target("Count"),
+            false,
+        )
+        .is_err());
+        assert_eq!(lowering.spell_measure, Some(TriggerCapture::SpellColorsSpent));
     }
 }
