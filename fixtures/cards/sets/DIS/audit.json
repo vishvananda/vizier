@@ -3,13 +3,13 @@
   "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 110,
+    "cardpack_artifact": 111,
     "evidence_manifest": 1
   },
   "card_count": 180,
   "status_counts": {
-    "parsed": 172,
-    "unsupported": 8
+    "parsed": 173,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -1209,24 +1209,9 @@
     {
       "name": "Stormscale Anarch",
       "oracle_id": "819a7235-b61a-49d7-a0ad-3d8bbf83091e",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:card of a random discard cost]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:discard",
-            "proposal:discard"
-          ],
-          "likely_primitives": [
-            "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-            "ProposalKind::Discard"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Street Savvy",
@@ -1471,39 +1456,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:card of a random discard cost]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:discard",
-        "proposal:discard"
-      ],
-      "likely_primitives": [
-        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-        "ProposalKind::Discard"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Stormscale Anarch",
-          "oracle_id": "819a7235-b61a-49d7-a0ad-3d8bbf83091e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Stormscale Anarch",
-          "oracle_id": "819a7235-b61a-49d7-a0ad-3d8bbf83091e"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].body.instructions[{number}].operation [engine:choice of several cards outside the game]",
       "semantic_fragments": [
         "ability:activated"
@@ -1530,7 +1482,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].otherwise [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -1558,7 +1510,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].ability.ability [engine:a forecast cost beyond mana and the reveal]",
       "semantic_fragments": [
@@ -1586,7 +1538,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::statewithplayer at abilities[{number}].event [engine:state trigger that captures a player]",
       "semantic_fragments": [
@@ -1609,7 +1561,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::attachedto at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:object that any permanent is attached to]",
       "semantic_fragments": [
@@ -1635,7 +1587,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::hasactivatedability at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:kind of the activated abilities of an object]",
       "semantic_fragments": [
@@ -1661,7 +1613,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::hasactivatedability at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:whether an object has an activated ability]",
       "semantic_fragments": [
@@ -1687,7 +1639,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby.controllerof [engine:attached permanent of one of several targets or after a step]",
       "semantic_fragments": [
@@ -1713,7 +1665,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not [engine:attached permanent as an operand of this test]",
       "semantic_fragments": [
@@ -1736,7 +1688,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.host [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -1759,7 +1711,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.attachments.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -1785,7 +1737,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -1811,7 +1763,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -1947,37 +1899,6 @@
         {
           "name": "Magewright's Stone",
           "oracle_id": "9e500094-c430-4c10-89cc-97f4f18b08bc"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:discard"
-      ],
-      "ability_clauses": [
-        "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:card of a random discard cost]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-        "ProposalKind::Discard"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Stormscale Anarch",
-          "oracle_id": "819a7235-b61a-49d7-a0ad-3d8bbf83091e",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Stormscale Anarch",
-          "oracle_id": "819a7235-b61a-49d7-a0ad-3d8bbf83091e"
         }
       ]
     }

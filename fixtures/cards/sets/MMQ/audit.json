@@ -3,13 +3,13 @@
   "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 110,
+    "cardpack_artifact": 111,
     "evidence_manifest": 1
   },
   "card_count": 335,
   "status_counts": {
-    "parsed": 325,
-    "unsupported": 10
+    "parsed": 326,
+    "unsupported": 9
   },
   "cards": [
     {
@@ -2330,19 +2330,9 @@
     {
       "name": "Unnatural Hunger",
       "oracle_id": "d37a361e-83e8-4f0a-bd09-3135fb918471",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.amount [engine:no record of the event subject value in this frame]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Uphill Battle",
@@ -2576,34 +2566,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.amount [engine:no record of the event subject value in this frame]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Unnatural Hunger",
-          "oracle_id": "d37a361e-83e8-4f0a-bd09-3135fb918471"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Unnatural Hunger",
-          "oracle_id": "d37a361e-83e8-4f0a-bd09-3135fb918471"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
       "semantic_fragments": [
         "ability:activated"
@@ -2630,7 +2592,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::cast at abilities[{number}].event.objects.allof[{number}] [engine:set of casting players]",
       "semantic_fragments": [
@@ -2658,7 +2620,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2686,7 +2648,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}] [engine:a value that the caster chooses as a casting cost]",
       "semantic_fragments": [
@@ -2712,7 +2674,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this effect over several players]",
       "semantic_fragments": [
@@ -2735,7 +2697,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::cardtype at abilities[{number}].event.objects [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
@@ -2758,7 +2720,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].changes.characteristic.countobjects.zone.filter.allof[{number}] [engine:choice that no single entry choice of the face makes]",
       "semantic_fragments": [
@@ -2781,7 +2743,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::blockpair at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:no record of the opposite creature of a block pair in this frame]",
       "semantic_fragments": [
@@ -2804,7 +2766,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::observed at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -2837,7 +2799,6 @@
         "activationlimits at abilities[{number}].limits [engine:a bound on the x of an activation]",
         "cost at abilities[{number}] [engine:a cost part that a player performs]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.mana.amount.add[{number}] [engine:no record of the activation cost object after its payment]",
-        "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.amount [engine:no record of the event subject value in this frame]",
         "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this effect over several players]",
         "objectfilter::cardtype at abilities[{number}].event.objects [engine:trigger subscription that tests its subject with a predicate]",
@@ -2849,9 +2810,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 10,
-      "complete_unlock_count": 9,
-      "score": 10012,
+      "blocked_count": 9,
+      "complete_unlock_count": 8,
+      "score": 8911,
       "blocked_cards": [
         {
           "name": "Bargaining Table",
@@ -2894,11 +2855,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Unnatural Hunger",
-          "oracle_id": "d37a361e-83e8-4f0a-bd09-3135fb918471",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Uphill Battle",
           "oracle_id": "349a18bf-5c61-4fe6-a5e5-5e7cad6b4ba6",
           "remaining_blocker_count": 0
@@ -2932,10 +2888,6 @@
         {
           "name": "Thieves' Auction",
           "oracle_id": "230ee0b4-eb75-457f-b171-72d585cfb5aa"
-        },
-        {
-          "name": "Unnatural Hunger",
-          "oracle_id": "d37a361e-83e8-4f0a-bd09-3135fb918471"
         },
         {
           "name": "Uphill Battle",

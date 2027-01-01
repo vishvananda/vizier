@@ -6,8 +6,25 @@
     "393",
     "630"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.group_discard.answer"
+  ],
+  "set_cases": [
+    "set.ALL.arcane-denial-duplicate",
+    "set.ALL.arcane-denial-first",
+    "set.ALL.arcane-denial-later",
+    "set.ALL.arcane-denial-one",
+    "set.ALL.arcane-denial-over-limit",
+    "set.ALL.arcane-denial-own-spell",
+    "set.ALL.arcane-denial-prevention",
+    "set.ALL.arcane-denial-prevention-zero",
+    "set.ALL.arcane-denial-reverse",
+    "set.ALL.arcane-denial-two",
+    "set.ALL.arcane-denial-wrong-ordering",
+    "set.ALL.arcane-denial-wrong-player",
+    "set.ALL.arcane-denial-zero"
+  ]
 }

@@ -759,7 +759,7 @@
       "oracle_id": "4f60c0f4-b3c3-503c-9777-437d4fc5a000"
     }
   ],
-  "card_count": 30760,
+  "card_count": 30780,
   "cards": [
     {
       "ability_ast": [
@@ -6264,6 +6264,17 @@
     },
     {
       "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect"
+      ],
+      "effect_spec": [],
+      "name": "Autumn's Veil",
+      "oracle_id": "03f5946b-e000-4b39-a49f-1c31668b51bd"
+    },
+    {
+      "ability_ast": [
         "ActivatedEffects"
       ],
       "action_kind": [
@@ -10237,6 +10248,18 @@
       ],
       "name": "Cache Grab",
       "oracle_id": "06ccec61-27d2-4079-80b5-29ebd3a980ee"
+    },
+    {
+      "ability_ast": [
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "CreateRuleEffect"
+      ],
+      "effect_spec": [],
+      "name": "Bothersome Quasit",
+      "oracle_id": "06cf7b77-ffd7-4192-903e-19bd06887ba1"
     },
     {
       "ability_ast": [
@@ -26609,6 +26632,16 @@
       "effect_spec": [],
       "name": "Kazandu Blademaster",
       "oracle_id": "133f5d30-d883-493e-93a1-cf9583db460b"
+    },
+    {
+      "ability_ast": [
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Erebos's Titan",
+      "oracle_id": "1341b64e-1f8f-4613-abea-a337cd0169de"
     },
     {
       "ability_ast": [
@@ -61954,6 +61987,17 @@
     },
     {
       "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "DistributeMovedCounters"
+      ],
+      "effect_spec": [],
+      "name": "Forgotten Ancient",
+      "oracle_id": "2ef75cf3-30dc-4852-a6d1-1d6391fad022"
+    },
+    {
+      "ability_ast": [
         "SpellEffects"
       ],
       "action_kind": [
@@ -68382,6 +68426,17 @@
     },
     {
       "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [
+        "TurnFaceDown"
+      ],
+      "effect_spec": [],
+      "name": "Cyber Conversion",
+      "oracle_id": "33761c1a-9848-45bf-b934-123cebab566b"
+    },
+    {
+      "ability_ast": [
         "SpellEffects",
         "StaticEffects",
         "TriggeredEffects"
@@ -69551,6 +69606,16 @@
       "effect_spec": [],
       "name": "Wolf Strike",
       "oracle_id": "34237f39-1db3-4b3d-b87b-5fd1fbd5462a"
+    },
+    {
+      "ability_ast": [
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Golgari Brownscale",
+      "oracle_id": "34242c44-a987-412c-9652-5242b9b5200c"
     },
     {
       "ability_ast": [
@@ -83250,6 +83315,18 @@
       "effect_spec": [],
       "name": "Anchor to the Aether",
       "oracle_id": "3e00326d-2bf4-4731-a6cd-1c015f94f553"
+    },
+    {
+      "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [
+        "BatchSacrifice",
+        "ObjectSelection"
+      ],
+      "effect_spec": [],
+      "name": "Flash",
+      "oracle_id": "3e057471-e415-4105-9064-8236a0a5047d"
     },
     {
       "ability_ast": [
@@ -98449,6 +98526,20 @@
       "effect_spec": [],
       "name": "Shield-Wall Sentinel",
       "oracle_id": "4976f08c-6f8e-42e4-9584-f04793518ddb"
+    },
+    {
+      "ability_ast": [
+        "SpellEffects",
+        "StaticEffects"
+      ],
+      "action_kind": [
+        "DistributeCopiedCounterKinds"
+      ],
+      "effect_spec": [
+        "StaticCantBeBlockedByWalls"
+      ],
+      "name": "Exotic Pets",
+      "oracle_id": "497cb281-e057-42fc-937d-512855b74159"
     },
     {
       "ability_ast": [
@@ -135508,6 +135599,15 @@
     },
     {
       "ability_ast": [
+        "StaticEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Phyrexian Unlife",
+      "oracle_id": "6598d988-d60e-4441-88b6-8d0995c4675a"
+    },
+    {
+      "ability_ast": [
         "SpellEffects",
         "TriggeredEffects"
       ],
@@ -143051,6 +143151,16 @@
       "effect_spec": [],
       "name": "Sanctuary Raptor",
       "oracle_id": "6af53351-ad10-4774-9b5c-7b58bea65bbc"
+    },
+    {
+      "ability_ast": [
+        "SpellEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Psychic Purge",
+      "oracle_id": "6af596d2-f075-4f55-b088-a5237fcdaa51"
     },
     {
       "ability_ast": [
@@ -172779,6 +172889,15 @@
       "effect_spec": [],
       "name": "Oaken Brawler",
       "oracle_id": "819351c6-b0d6-42dc-9bd9-d1a3851aad7c"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Stormscale Anarch",
+      "oracle_id": "819a7235-b61a-49d7-a0ad-3d8bbf83091e"
     },
     {
       "ability_ast": [
@@ -206723,6 +206842,21 @@
     },
     {
       "ability_ast": [
+        "SpellEffects",
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect"
+      ],
+      "effect_spec": [
+        "StaticGrantAbility"
+      ],
+      "name": "Custody Battle",
+      "oracle_id": "9a9664d7-2299-43dc-89b6-d74fe69e0e4a"
+    },
+    {
+      "ability_ast": [
         "TriggeredEffects"
       ],
       "action_kind": [],
@@ -218291,6 +218425,20 @@
     },
     {
       "ability_ast": [
+        "ActivatedEffects",
+        "StaticEffects"
+      ],
+      "action_kind": [
+        "AttachSourceToTarget"
+      ],
+      "effect_spec": [
+        "AttachSourceToTarget"
+      ],
+      "name": "Konda's Banner",
+      "oracle_id": "a355908b-4359-4bfe-9bc4-ccf721ab3a13"
+    },
+    {
+      "ability_ast": [
         "TriggeredEffects"
       ],
       "action_kind": [
@@ -225855,6 +226003,15 @@
       ],
       "action_kind": [],
       "effect_spec": [],
+      "name": "Flash Photography",
+      "oracle_id": "a92ae7b0-cbbb-44a8-bfd8-2a68f4c1ce1a"
+    },
+    {
+      "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
       "name": "Confront the Past",
       "oracle_id": "a92c1ffe-88b0-467c-883c-6ca3564a39e3"
     },
@@ -228313,6 +228470,19 @@
       "effect_spec": [],
       "name": "Desiccated Naga",
       "oracle_id": "ab172e3e-e71e-4627-9b9a-a9295b891533"
+    },
+    {
+      "ability_ast": [
+        "SpellEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "CounterStackObject",
+        "ScheduleProgram"
+      ],
+      "effect_spec": [],
+      "name": "Arcane Denial",
+      "oracle_id": "ab1cc360-b9de-48d9-9983-4dfe4a7d2a37"
     },
     {
       "ability_ast": [],
@@ -245835,6 +246005,19 @@
     },
     {
       "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [
+        "BatchSacrifice",
+        "ObjectSelection",
+        "PlayersObjectSelection"
+      ],
+      "effect_spec": [],
+      "name": "Deadly Brew",
+      "oracle_id": "b831d3f8-07ce-4172-ba29-213cac414c9a"
+    },
+    {
+      "ability_ast": [
         "TriggeredEffects"
       ],
       "action_kind": [
@@ -250799,6 +250982,18 @@
       ],
       "name": "Reaper's Talisman",
       "oracle_id": "bc2ea8c8-5360-4256-91c5-d821b5e59c0f"
+    },
+    {
+      "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [
+        "CounterStackObject",
+        "ObjectSelection"
+      ],
+      "effect_spec": [],
+      "name": "Fold into Aether",
+      "oracle_id": "bc2f807b-555d-4a62-ab14-75fe62c64b97"
     },
     {
       "ability_ast": [
@@ -275354,6 +275549,15 @@
     },
     {
       "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Historian's Boon",
+      "oracle_id": "ce1e6ae2-78c1-4bc6-bb73-bb025dd67a90"
+    },
+    {
+      "ability_ast": [
         "StaticEffects"
       ],
       "action_kind": [],
@@ -282961,6 +283165,16 @@
       "effect_spec": [],
       "name": "April O'Neil, Hacktivist",
       "oracle_id": "d379a919-02cd-46fd-a6ce-b66a77745ae7"
+    },
+    {
+      "ability_ast": [
+        "SpellEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Unnatural Hunger",
+      "oracle_id": "d37a361e-83e8-4f0a-bd09-3135fb918471"
     },
     {
       "ability_ast": [
@@ -301323,6 +301537,17 @@
       "effect_spec": [],
       "name": "Swelter",
       "oracle_id": "e1169108-1bc8-42ca-a056-a9358fba10cb"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "AddResource"
+      ],
+      "effect_spec": [],
+      "name": "Cheering Crowd",
+      "oracle_id": "e11839d5-99fe-4cc8-802e-be669ad274ee"
     },
     {
       "ability_ast": [],
@@ -343403,6 +343628,6 @@
       "oracle_id": "ffff90c3-63c4-4dee-a21d-6b2b113f4f80"
     }
   ],
-  "input_fingerprint": "1ac8eaade7ea50bccbcc9ff2ec977658d78e7f9f6a569cc3a594b27123366e19",
+  "input_fingerprint": "b3879c424ea73057337fd0ab538a920e848a197a89296d836111f1c901e18fe3",
   "schema_version": 2
 }
