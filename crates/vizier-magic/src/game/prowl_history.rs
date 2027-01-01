@@ -18,9 +18,6 @@ fn duration(state: &MagicState) -> Option<Duration> {
 }
 
 pub(super) fn eligible(engine: &MagicEngine, object: ObjectId, player: PlayerId) -> bool {
-    let Some(duration) = duration(&engine.state) else {
-        return false;
-    };
     let mut query = CharacteristicQuery::cached(
         &engine.state,
         engine.pack.catalog(),
@@ -30,10 +27,21 @@ pub(super) fn eligible(engine: &MagicEngine, object: ObjectId, player: PlayerId)
     let Ok(subject) = query.derive(object) else {
         return false;
     };
+    eligible_types(engine, player, &subject.type_line)
+}
+
+pub(super) fn eligible_types(
+    engine: &MagicEngine,
+    player: PlayerId,
+    types: &vizier_content_magic::TypeLine,
+) -> bool {
+    let Some(duration) = duration(&engine.state) else {
+        return false;
+    };
     engine.state.active_instance().players.get(&player).is_some_and(|state| {
         state.designations.iter().any(|record| {
             record.kind == ENTITLEMENT && record.duration == duration
-                && matches!(record.value, TypedValue::CreatureType(kind) if subject.type_line.subtypes.contains(&kind))
+                && matches!(record.value, TypedValue::CreatureType(kind) if types.subtypes.contains(&kind))
         })
     })
 }

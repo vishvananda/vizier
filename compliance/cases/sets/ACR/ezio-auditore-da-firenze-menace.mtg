@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ACR.ezio-auditore-da-firenze-menace";
+case = "Ezio Auditore da Firenze cannot be blocked by one creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ACR"];
+covers = ["509.1b", "702.111"];
+
+state {
+  card oracle "3017ac79-37f1-4cc1-8efd-4add027618a2" as $source {
+    owner = A; controller = A; zone = battlefield; role = permanent;
+    controlled_since = before_current_turn;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $guard {
+    owner = B; controller = B; zone = battlefield; role = permanent;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$source] at B hold;
+  B block [$guard -> $source];
+}

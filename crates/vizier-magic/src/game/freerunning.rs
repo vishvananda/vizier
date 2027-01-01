@@ -26,7 +26,11 @@ pub(super) fn can_elect(engine: &MagicEngine, object: ObjectId, player: PlayerId
         && engine.may_cast_at_an_alternative_cost(player, object)
         && super::delayed_free_cast::cast_context(engine, object, player).is_none()
         && super::cascade::cast_context(engine, object, player).is_none()
-        && engine
+        && entitled(engine, player)
+}
+
+pub(super) fn entitled(engine: &MagicEngine, player: PlayerId) -> bool {
+    engine
             .state
             .active_instance()
             .players

@@ -84,7 +84,7 @@ fn asks_commander(predicate: &ObjectPredicate) -> bool {
 /// Whether the rule describes the spell which `caster` casts. `object` is the
 /// card or the spell; a permission that is asked about a face alone has none,
 /// and no permission names a zone.
-fn describes(
+pub(super) fn describes(
     query: RulesQuery<'_>,
     live: &LiveStaticRestriction,
     caster: PlayerId,
@@ -310,6 +310,18 @@ pub(super) fn linked_trigger(
     query: RulesQuery<'_>,
     rule: &LiveStaticRestriction,
 ) -> Result<AbilityDefId, EngineFault> {
+    query
+        .pack
+        .catalog()
+        .linked_ability_with_role(granting_ability(query, rule)?, GRANTED_SPELL_LINK_ROLE)
+        .ok_or(EngineFault::AbilityDefinition)
+}
+
+/// Which ability of the live source supplies this rule.
+pub(super) fn granting_ability(
+    query: RulesQuery<'_>,
+    rule: &LiveStaticRestriction,
+) -> Result<AbilityDefId, EngineFault> {
     let catalog = query.pack.catalog();
     let source = query
         .current_characteristics_shared(rule.source)
@@ -319,7 +331,7 @@ pub(super) fn linked_trigger(
         .iter()
         .filter_map(|ability| catalog.ability(*ability))
         .find(|ability| ability.programs.continuous.contains(&rule.program))
-        .and_then(|ability| catalog.linked_ability_with_role(ability.id, GRANTED_SPELL_LINK_ROLE))
+        .map(|ability| ability.id)
         .ok_or(EngineFault::AbilityDefinition)
 }
 

@@ -153,6 +153,16 @@ pub(super) fn takes_face(
     let Some(ability) = cost_of(&engine.pack, choices) else {
         return true;
     };
+    if super::combat_cost_grant::stated(&engine.pack, ability).is_some() {
+        return super::combat_cost_grant::payment(
+            engine,
+            player,
+            InFlightSubject::Cast(object),
+            choices,
+            Some(face),
+        )
+        .is_some();
+    }
     let Some(source) = source_of(engine, player, ability) else {
         return true;
     };
@@ -353,6 +363,14 @@ fn offers(engine: &MagicEngine, player: PlayerId, subject: InFlightSubject) -> V
     let mut result = graveyard_offers(engine, player, subject);
     if !collect_evidence_cast::alternative_allowed(engine, subject.object(), player, back) {
         return result;
+    }
+    if engine.pack.runtime_index.grants_prowl || engine.pack.runtime_index.grants_freerunning {
+        result.extend(super::combat_cost_grant::offers(engine, player, subject).into_iter().filter(
+            |offer| {
+                let choices = choices_of(engine, subject, offer.ability);
+                engine.additional_costs_have_completion(player, subject, &choices)
+            },
+        ));
     }
     result.extend(offered_by(engine, player).into_iter().filter(|offer| {
         let choices = StackChoices {
@@ -595,9 +613,11 @@ pub(super) fn label(engine: &MagicEngine, cursor: &InFlightAction, mode: ModeId)
             return label;
         }
     }
-    let source = if let InFlightSubject::ActivatedAbility(activation) = cursor.subject {
-        super::keyword_offer::offer(engine, cursor.meta.player, activation)
-            .map(|offer| offer.source)
+    let offer = if let InFlightSubject::ActivatedAbility(activation) = cursor.subject {
+        super::keyword_offer::offer(engine, cursor.meta.player, activation).map(|offer| Offer {
+            source: offer.source,
+            ability: offer.ability,
+        })
     } else {
         mode.0
             .checked_sub(FIRST_OFFER)
@@ -607,9 +627,14 @@ pub(super) fn label(engine: &MagicEngine, cursor: &InFlightAction, mode: ModeId)
                     .get(index)
                     .copied()
             })
-            .map(|offer| offer.source)
     };
-    source
+    if let Some(price) = offer.and_then(|offer| {
+        super::combat_cost_grant::stated(&engine.pack, offer.ability)
+    }) {
+        return price.label().to_owned();
+    }
+    offer
+        .map(|offer| offer.source)
         .and_then(|source| engine.card_definition(source))
         .and_then(|definition| card_name(engine, definition))
         .map_or_else(
@@ -972,6 +997,22 @@ pub(super) fn payment_options(
         .as_ref()
         .filter(|cursor| cursor.subject == subject)
         .map_or(owner, |cursor| cursor.decision_player);
+    if super::combat_cost_grant::stated(&engine.pack, ability).is_some() {
+        let caster = engine
+            .in_flight
+            .as_ref()
+            .filter(|cursor| cursor.subject == subject)
+            .map(|cursor| cursor.meta.player)
+            .or_else(|| engine.priority_holder())
+            .unwrap_or(player);
+        let caster = super::cast_method::controller(engine, subject.object(), caster);
+        let mana = super::combat_cost_grant::payment(engine, caster, subject, choices, None)?;
+        return Some(vec![crate::cardpack::CostPaymentOption {
+            requirements: requirements(mana),
+            life: 0,
+            phyrexian: 0,
+        }]);
+    }
     if let Some(price) = super::escape::elected(engine, subject, player, choices) {
         return engine
             .pack

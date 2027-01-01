@@ -38,6 +38,8 @@ fn keywords(program: &Program) -> Vec<ir::Mechanic> {
                     | SpellAbility::Undaunted
                     | SpellAbility::Affinity(_)
                     | SpellAbility::Delve
+                    | SpellAbility::Prowl(_)
+                    | SpellAbility::Freerunning(_)
                     | SpellAbility::Emerge,
                 )
                 | SpellChange::CantBeCountered

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.REX.hunting-velociraptor-first-strike";
+case = "Hunting Velociraptor kills its blocker before ordinary damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:REX"];
+covers = ["510.4", "702.7"];
+
+state {
+  card oracle "bca33fb6-cd37-4259-8c0b-7a4675754a00" as $source {
+    owner = A; controller = A; zone = battlefield; role = permanent;
+    controlled_since = before_current_turn;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $guard {
+    owner = B; controller = B; zone = battlefield; role = permanent;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$source] at B hold;
+  B block [$guard -> $source];
+}

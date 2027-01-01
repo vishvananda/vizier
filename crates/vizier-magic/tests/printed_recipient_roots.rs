@@ -875,3 +875,12 @@ mod mardu_siegebreaker;
 
 #[path = "printed_recipient_roots/shredder_shadow_master.rs"]
 mod shredder_shadow_master;
+
+#[path = "printed_recipient_roots/combat_cost_grant.rs"]
+mod combat_cost_grant;
+
+#[path = "printed_recipient_roots/ezio_auditore_da_firenze.rs"]
+mod ezio_auditore_da_firenze;
+
+#[path = "printed_recipient_roots/hunting_velociraptor.rs"]
+mod hunting_velociraptor;

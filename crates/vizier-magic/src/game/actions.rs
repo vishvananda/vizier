@@ -980,6 +980,15 @@ impl MagicEngine {
             self.in_flight = in_flight;
             return faulted(error);
         }
+        // The offer identifies the particular instance until the cost is
+        // locked. The stack records just the keyword paid (rule 118.9a).
+        if let Some(price) = locked_choices
+            .offered
+            .and_then(|ability| super::combat_cost_grant::stated(&self.pack, ability))
+        {
+            locked_choices.offered = None;
+            price.elect(&mut locked_choices);
+        }
         let spell_program = self.spell_program_for_cast_subject(subject, &locked_choices);
         self.strip_adventure_cast_face_mode(object, &mut locked_choices);
         super::bestow::strip_form_mode(self, object, &mut locked_choices);

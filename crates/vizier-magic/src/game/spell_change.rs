@@ -593,6 +593,8 @@ pub(super) fn cost_change(
             | SpellAbility::Cascade
             | SpellAbility::Storm
             | SpellAbility::Replicate
+            | SpellAbility::Prowl(_)
+            | SpellAbility::Freerunning(_)
             | SpellAbility::Emerge
             | SpellAbility::Demonstrate
             | SpellAbility::Ripple
@@ -926,7 +928,7 @@ pub(super) fn cant_be_countered(
 ) -> Result<bool, EngineFault> {
     Ok(
         changes_to(query, spell)?.contains(&&SpellChange::CantBeCountered)
-            || ruled(query, spell, &SpellChange::CantBeCountered)?
+            || ruled(query, spell, |change| *change == SpellChange::CantBeCountered)?
             || timed_uncounterable(query, spell, countering_spell)?,
     )
 }
@@ -992,7 +994,7 @@ pub(in crate::game) fn spell_has_change(
     change: &SpellChange,
 ) -> Result<bool, EngineFault> {
     Ok(changes_to(query, spell)?.contains(&change)
-        || ruled(query, spell, change)?
+        || ruled(query, spell, |candidate| candidate == change)?
         || awaited_at_cast(query, spell, change)?)
 }
 
@@ -1025,10 +1027,10 @@ fn awaited_at_cast(
 
 /// Whether a static rule makes `change` to the spell. A copy that is not cast
 /// is not a spell that its controller cast (rule 707.10).
-fn ruled(
+pub(in crate::game) fn ruled(
     query: RulesQuery<'_>,
     spell: ObjectId,
-    change: &SpellChange,
+    wanted: impl Fn(&SpellChange) -> bool + Copy,
 ) -> Result<bool, EngineFault> {
     let live_restrictions = query.live_static_restrictions()?;
     if live_restrictions.is_empty() {
@@ -1044,7 +1046,6 @@ fn ruled(
         return Ok(false);
     }
     let caster = state.controller;
-    let wanted = |candidate: &SpellChange| candidate == change;
     let live = super::standing_spells::rules(query, &live_restrictions, caster, wanted);
     if live.is_empty() {
         return Ok(false);

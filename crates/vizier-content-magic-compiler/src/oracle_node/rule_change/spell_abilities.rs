@@ -254,6 +254,29 @@ fn granted(lowering: &mut Lowering, changes: &[ir::Change]) -> Option<Lowered<Ve
         else {
             return None;
         };
+        // A fixed alternative is a standing grant. The player and spell
+        // filter are bound by lower_set, and damage history is read at cast.
+        if matches!(mechanic, ir::Mechanic::Prowl | ir::Mechanic::Freerunning) {
+            let cost = cost.as_ref()?;
+            if filter.is_some()
+                || amount.is_some()
+                || changes.len() != 1
+                || !matches!(cost.parts.as_slice(), [ir::CostPart::Mana(symbols)] if !symbols.is_empty())
+            {
+                return None;
+            }
+            let (mana, other) = super::offered_cost::permission_price(cost)?;
+            if !other.is_empty() {
+                return None;
+            }
+            let ability = if matches!(mechanic, ir::Mechanic::Prowl) {
+                SpellAbility::Prowl(mana)
+            } else {
+                SpellAbility::Freerunning(mana)
+            };
+            granted.push(SpellChange::GrantAbility(ability));
+            continue;
+        }
         // A replicate states a cost, which its linked trigger reads. The
         // engine reads an emerge cost that is the mana cost of the spell.
         let states_cost = if matches!(mechanic, ir::Mechanic::Replicate) {

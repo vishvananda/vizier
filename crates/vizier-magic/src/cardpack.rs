@@ -1234,10 +1234,11 @@ impl CardPack {
         self.flags.has_counted_mana_conditions()
     }
 
-    /// Only a pack with printed prowl consumes damage-time type history.
+    /// A grant can become live after the qualifying damage, so the presence
+    /// of a grant in the catalog enables history even before the spell is cast.
     #[inline]
     pub(crate) fn has_prowl(&self) -> bool {
-        self.flags.has_prowl()
+        self.flags.has_prowl() || self.runtime_index.grants_prowl
     }
 
     #[inline]

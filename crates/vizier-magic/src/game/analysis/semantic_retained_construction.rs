@@ -480,6 +480,10 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
                     CastMethod::Copy
                 } else if mutating {
                     CastMethod::Alternative(crate::game::mutate::MUTATE_CAST)
+                } else if choices.prowl == crate::state::ProwlCost::Paid {
+                    CastMethod::Alternative(crate::game::prowl::RULE)
+                } else if choices.freerunning == crate::state::FreerunningCost::Paid {
+                    CastMethod::Alternative(crate::game::freerunning::RULE)
                 } else if choices.blitzed == crate::state::BlitzCost::Paid {
                     CastMethod::Alternative(crate::game::blitz::BLITZ_CAST)
                 } else if choices.web_slinging {

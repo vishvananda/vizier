@@ -160,6 +160,11 @@ fn encode_spell_ability<E: From<CodecError>>(
         | SpellAbility::Ripple
         | SpellAbility::Rebound => {}
         SpellAbility::Casualty(power) => encoder.u32(u32::from(*power)),
+        SpellAbility::Prowl(mana) | SpellAbility::Freerunning(mana) => {
+            for count in mana {
+                encoder.u8(*count);
+            }
+        }
     }
     Ok(())
 }
@@ -190,6 +195,17 @@ fn decode_spell_ability<E: From<CodecError>>(
             SpellAbility::Casualty(
                 u16::try_from(power).map_err(|_| unknown::<E>("casualty_power", 0))?,
             )
+        }
+        tag 0bf318b44f43e196fd5fc3a08125b202248d0648 -- (33 | 34) => {
+            let mut mana = [0_u8; 7];
+            for count in &mut mana {
+                *count = decoder.u8()?;
+            }
+            if tag == 33 {
+                SpellAbility::Prowl(mana)
+            } else {
+                SpellAbility::Freerunning(mana)
+            }
         }
         tag => return Err(unknown::<E>("spell_ability", tag)),
     })
@@ -278,6 +294,28 @@ mod tests {
         decoder.finish().unwrap();
         for bytes in [[0], [255]] {
             let mut decoder = Decoder::<CodecError>::new(&bytes).unwrap();
+            assert!(decode_spell_change(&mut decoder).is_err());
+        }
+    }
+
+    #[test]
+    fn granted_combat_costs_preserve_mana_and_reject_bad_tags_and_lengths() {
+        let changes = [
+            SpellChange::GrantAbility(SpellAbility::Prowl([2, 0, 0, 0, 1, 0, 0])),
+            SpellChange::GrantAbility(SpellAbility::Freerunning([0, 0, 0, 2, 0, 0, 0])),
+        ];
+        let mut encoder = Encoder::<CodecError>::default();
+        encode_spell_changes(&mut encoder, &changes).unwrap();
+        let bytes = encoder.finish();
+        assert_eq!(&bytes[4..], &[5, 33, 2, 0, 0, 0, 1, 0, 0, 5, 34, 0, 0, 0, 2, 0, 0, 0]);
+        let mut decoder = Decoder::<CodecError>::new(&bytes).unwrap();
+        assert_eq!(decoder.u32().unwrap(), 2);
+        for change in changes {
+            assert_eq!(decode_spell_change(&mut decoder).unwrap(), change);
+        }
+        decoder.finish().unwrap();
+        for malformed in [&[5, 255][..], &[5, 33, 1], &[5, 34, 1, 2, 3, 4, 5, 6]] {
+            let mut decoder = Decoder::<CodecError>::new(malformed).unwrap();
             assert!(decode_spell_change(&mut decoder).is_err());
         }
     }
