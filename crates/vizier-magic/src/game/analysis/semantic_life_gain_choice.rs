@@ -4,7 +4,7 @@
 
 use super::{AnalysisHandle, Context, SimulationError};
 use crate::game::in_flight::{InFlightStage, RuleReplacementProposal};
-use crate::{CommandOrigin, MagicEngine};
+use crate::{CommandOrigin, MagicEngine, ReplacementChoiceKind};
 use vizier_core::PlayerId;
 
 pub(in crate::game) const MAXIMUM_LIFE_GAIN_ANSWERS: usize = 64;
@@ -23,6 +23,9 @@ pub struct SemanticPendingLifeGainReplacement {
     pub prior: Vec<AnalysisHandle>,
     /// Optional copy sources in offer order, then those already applied.
     pub token_copies: Vec<AnalysisHandle>,
+    /// Option kinds followed by the prior nondeclined answer kinds. Needed
+    /// when a chosen creature can itself also be a replacement source.
+    pub token_kinds: Vec<ReplacementChoiceKind>,
     /// Zero-based indices of declines among prior answers.
     pub declines: Vec<u32>,
     /// An already selected object belongs to this chooser only.
@@ -59,8 +62,52 @@ impl SemanticPendingLifeGainReplacement {
             && self.options.len() >= if self.token_copies.is_empty() { 2 } else { 1 }
             && self.declines.windows(2).all(|pair| pair[0] < pair[1])
             && self.declines.last().is_none_or(|last| usize::try_from(*last).is_ok_and(|index| index < count))
-            && self.options.iter().chain(&self.prior).filter(|handle| self.token_copies.contains(handle))
+            && self.valid_copy_roles()
+    }
+
+    fn valid_copy_roles(&self) -> bool {
+        use ReplacementChoiceKind::{MayCopyCreatureTokens, TokenCopyCreature};
+        let handles = self.options.iter().chain(&self.prior);
+        if self.token_kinds.is_empty() {
+            return handles.filter(|handle| self.token_copies.contains(handle))
+                .eq(self.token_copies.iter());
+        }
+        if !self.counted || self.token_copies.is_empty()
+            || self.token_kinds.len() != self.options.len() + self.prior.len()
+            || !self.token_kinds.contains(&MayCopyCreatureTokens)
+            || !self.token_kinds.iter().all(|kind| kind.is_count())
+            || !handles.zip(&self.token_kinds)
+                .filter_map(|(handle, kind)| kind.optional_token_copy().then_some(handle))
                 .eq(self.token_copies.iter())
+        {
+            return false;
+        }
+        let (options, prior) = self.token_kinds.split_at(self.options.len());
+        let mut choosing_for = None;
+        for (handle, &kind) in self.prior.iter().zip(prior) {
+            if (kind == TokenCopyCreature) != choosing_for.is_some()
+                || choosing_for == Some(handle)
+            {
+                return false;
+            }
+            choosing_for = (kind == MayCopyCreatureTokens).then_some(handle);
+        }
+        options.iter().all(|&kind| (kind == TokenCopyCreature) == choosing_for.is_some())
+            && choosing_for.is_none_or(|source| !self.options.contains(source))
+    }
+
+    /// Compare a visible or independently derived option with the role of
+    /// this position. Ordinary attached copies use only their source list.
+    pub(in crate::game) fn matches_copy_role(
+        &self, index: usize, source: AnalysisHandle, kind: ReplacementChoiceKind,
+    ) -> bool {
+        if self.token_kinds.is_empty() {
+            !matches!(kind, ReplacementChoiceKind::MayCopyCreatureTokens
+                | ReplacementChoiceKind::TokenCopyCreature)
+                && self.token_copies.contains(&source) == (kind == ReplacementChoiceKind::CopyAttachedTokens)
+        } else {
+            self.token_kinds.get(index) == Some(&kind)
+        }
     }
 }
 
@@ -134,13 +181,20 @@ pub(super) fn export(
             populate_remaining = request.remaining;
         }
     }
+    let mut token_kinds = Vec::new();
     let mut token_copies = options.iter()
-        .filter(|option| option.kind == crate::ReplacementChoiceKind::CopyAttachedTokens)
+        .filter(|option| option.kind.optional_token_copy())
         .map(|option| context.bound_object(option.source.ok_or(SimulationError::InvalidObservation)?))
         .collect::<Result<Vec<_>, _>>()?;
     if matches!(proposal, RuleReplacementProposal::TokenCreation { .. }) {
-        for selected in cursor.rule_replacement_selections.iter().filter_map(|answer| answer.selected) {
-            if selected.kind == crate::ReplacementChoiceKind::CopyAttachedTokens {
+        let chosen = cursor.rule_replacement_selections.iter().filter_map(|answer| answer.selected);
+        let kinds = options.iter().map(|option| option.kind)
+            .chain(chosen.clone().map(|option| option.kind));
+        if kinds.clone().any(|kind| kind == ReplacementChoiceKind::MayCopyCreatureTokens) {
+            token_kinds.extend(kinds);
+        }
+        for selected in chosen {
+            if selected.kind.optional_token_copy() {
                 token_copies.push(context.bound_object(selected.source.ok_or(SimulationError::InvalidObservation)?)?);
             }
         }
@@ -166,6 +220,7 @@ pub(super) fn export(
         options,
         prior,
         token_copies,
+        token_kinds,
         declines,
         token_input,
         populate_remaining,

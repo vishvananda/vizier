@@ -23,13 +23,19 @@ use crate::oracle_node::{
     vocabulary,
 };
 
+pub(in crate::oracle_node) enum FirstGuard {
+    Always,
+    AttachedToCreature,
+    YourTurn,
+}
+
 /// A first occurrence is counted for the creator, including creations
 /// before an attachment became active (rules 111.2, 614.7 and 614.7a).
 pub(in crate::oracle_node) fn first_tokens(
     lowering: &mut Lowering,
     first: &ir::ReplacementEvent,
     body: &ir::Program,
-    creature: bool,
+    guard: FirstGuard,
 ) -> Lowered<NodeAbility> {
     if !lowering.battlefield_only()
         || !matches!(
@@ -45,17 +51,25 @@ pub(in crate::oracle_node) fn first_tokens(
     {
         return Err(lowering.refuse("ReplacementEvent", first, super::gaps::event(first)));
     }
-    if !optional_host_copy(body) {
-        return Err(lowering.refuse(
-            "Program",
-            body,
-            NodeCapability::Engine("first token creation with a different replacement"),
-        ));
-    }
+    let change = match guard {
+        FirstGuard::YourTurn if optional_creature_copy(body) => CountChange::MayCopyOtherCreature,
+        FirstGuard::Always | FirstGuard::AttachedToCreature if optional_host_copy(body) => {
+            CountChange::MayCopyAttached {
+                creature: matches!(guard, FirstGuard::AttachedToCreature),
+            }
+        }
+        FirstGuard::Always | FirstGuard::AttachedToCreature | FirstGuard::YourTurn => {
+            return Err(lowering.refuse(
+                "Program",
+                body,
+                NodeCapability::Engine("first token creation with a different replacement"),
+            ));
+        }
+    };
     Ok(program(Stated {
         rule: CountRule {
             event: CountEvent::FirstTokens,
-            change: CountChange::MayCopyAttached { creature },
+            change,
             effect_only: false,
             by: CountPlayers::You,
             players: None,
@@ -68,6 +82,74 @@ pub(in crate::oracle_node) fn first_tokens(
         tokens: vec![crate::compiler_token_copy::creature_copy_token()],
         number: None,
     }))
+}
+
+/// Bind both receipts. The optional action must choose one permanent,
+/// and only its result can provide the copiable values of the new tokens.
+fn optional_creature_copy(body: &ir::Program) -> bool {
+    use ir::{ObjectFilter as Filter, ObjectRef, PlayerRef};
+    use oracle_ir_grammar::model::mtg_types::CardType;
+    let [
+        ir::Instruction::Effect {
+            result: payment,
+            operation: ir::Operation::PayCost {
+                player: PlayerRef::AbilityController,
+                cost,
+                optional: true,
+            },
+        },
+        ir::Instruction::If {
+            condition: ir::Condition::PaymentChosen(paid),
+            then,
+            otherwise,
+        },
+    ] = body.instructions.as_slice() else {
+        return false;
+    };
+    let [ir::CostPart::PlayerAction {
+        player: PlayerRef::AbilityController,
+        body: action,
+    }] = cost.parts.as_slice() else {
+        return false;
+    };
+    let [ir::Instruction::Effect {
+        result: chosen,
+        operation: ir::Operation::ChooseObjects {
+            player: PlayerRef::AbilityController,
+            objects,
+            count: ir::Count::AsManyAsCan(ir::Expr::Constant(1)),
+            constraints,
+        },
+    }] = action.instructions.as_slice() else {
+        return false;
+    };
+    if paid.0 != payment.0 || chosen.0 == payment.0 || !constraints.is_empty() {
+        return false;
+    }
+    let Some(Filter::AllOf(filters)) = objects.battlefield_filter() else {
+        return false;
+    };
+    let [Filter::CardType(CardType::Creature), Filter::Not(excluded)] = filters.as_slice() else {
+        return false;
+    };
+    let ([replace], [keep]) = (then.instructions.as_slice(), otherwise.instructions.as_slice()) else {
+        return false;
+    };
+    let Some(ir::EventChange::ReplaceTokens { copies: 0, tokens }) = modification(replace) else {
+        return false;
+    };
+    let [token] = tokens.as_slice() else {
+        return false;
+    };
+    matches!(excluded.as_ref(), Filter::SameObject(ObjectRef::Source))
+        && matches!(token.amount, ir::Expr::EventAmount)
+        && matches!(token.words, ir::TokenWords::CreatingEffect)
+        && matches!(&token.recipe, ir::TokenRecipe::Copy {
+            object: ObjectRef::Result { result, phase: ir::ObjectPhase::After, index: 0 },
+            exceptions,
+        } if result.0 == chosen.0 && exceptions.is_empty())
+        && matches!(modification(keep),
+            Some(ir::EventChange::ReplaceTokens { copies: 1, tokens }) if tokens.is_empty())
 }
 
 /// One branch leaves the event unchanged. The other replaces the whole
@@ -1108,4 +1190,63 @@ fn token_change(
         })
         .collect::<Lowered<Vec<_>>>()?;
     Ok((kind, specs))
+}
+
+#[cfg(test)]
+mod first_creation_tests {
+    use super::{ir, optional_creature_copy};
+    use serde_json::{Value, json};
+
+    #[test]
+    fn creature_copy_binds_both_receipts_and_rejects_other_filters() {
+        let you = json!({"kind": "AbilityController"});
+        let choose = json!({"kind": "ChooseObjects", "args": {
+            "player": you, "constraints": [],
+            "count": {"AsManyAsCan": {"kind": "Constant", "args": 1}},
+            "objects": {"kind": "Zone", "args": {
+                "scope": {"Shared": "Battlefield"}, "kind": "Permanent",
+                "filter": {"kind": "AllOf", "args": [
+                    {"kind": "CardType", "args": "Creature"},
+                    {"kind": "Not", "args": {"kind": "SameObject", "args": {"kind": "Source"}}}
+                ]}
+            }}
+        }});
+        let program = |result: u32, operation: Value| json!({"instructions": [
+            {"kind": "Effect", "args": {"result": result, "operation": operation}}
+        ]});
+        let change = |copies: u32, tokens: Value| json!({"kind": "ModifyEvent", "args": {
+            "change": {"ReplaceTokens": {"copies": copies, "tokens": tokens}}
+        }});
+        let token = json!({
+            "amount": {"kind": "EventAmount"}, "words": "CreatingEffect",
+            "recipe": {"Copy": {"exceptions": [], "object": {"kind": "Result",
+                "args": {"result": 17, "index": 0, "phase": "After"}
+            }}}
+        });
+        let accepts = |operation: Value, paid: u32, recipe: Value| {
+            let pay = json!({"kind": "PayCost", "args": {
+                "optional": true, "player": you, "cost": {"parts": [
+                    {"PlayerAction": {"player": you, "body": program(17, operation)}}
+                ]}
+            }});
+            let body: ir::Program = serde_json::from_value(json!({"instructions": [
+                {"kind": "Effect", "args": {"result": 18, "operation": pay}},
+                {"kind": "If", "args": {
+                    "condition": {"kind": "PaymentChosen", "args": paid},
+                    "then": program(19, change(0, json!([recipe]))),
+                    "otherwise": program(20, change(1, json!([])))
+                }}
+            ]})).unwrap();
+            optional_creature_copy(&body)
+        };
+        assert!(accepts(choose.clone(), 18, token.clone()));
+        assert!(!accepts(choose.clone(), 17, token.clone()));
+        let mut wrong = token.clone();
+        wrong["recipe"]["Copy"]["object"]["args"]["result"] = 18.into();
+        assert!(!accepts(choose.clone(), 18, wrong));
+        let mut unrestricted = choose;
+        unrestricted["args"]["objects"]["args"]["filter"] =
+            json!({"kind": "CardType", "args": "Creature"});
+        assert!(!accepts(unrestricted, 18, token));
+    }
 }

@@ -1323,7 +1323,13 @@ impl MagicEngine {
             subject: in_flight.decision_player,
             authority,
             cancelable: false,
-            prompt: if options.iter().all(|option| option.kind == super::ReplacementChoiceKind::CopyAttachedTokens) {
+            prompt: if options.iter().all(|option| option.kind == super::ReplacementChoiceKind::TokenCopyCreature) {
+                "Choose a creature to copy"
+            } else if options.iter().all(|option| option.kind.optional_token_copy())
+                && options.iter().any(|option| option.kind == super::ReplacementChoiceKind::MayCopyCreatureTokens)
+            {
+                "Choose a token copy replacement or decline"
+            } else if options.iter().all(|option| option.kind == super::ReplacementChoiceKind::CopyAttachedTokens) {
                 "Create copies of an attached permanent instead, or decline"
             } else if super::life_replacement::pending(self).is_some()
                 || options

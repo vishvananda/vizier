@@ -158,6 +158,8 @@ pub(super) fn export(
                     | ReplacementChoiceKind::CountIncreased
                     | ReplacementChoiceKind::CountHalved
                     | ReplacementChoiceKind::CopyAttachedTokens
+                    | ReplacementChoiceKind::MayCopyCreatureTokens
+                    | ReplacementChoiceKind::TokenCopyCreature
                     | ReplacementChoiceKind::CountOfTokens,
                 ..
             }) => return Ok(None),

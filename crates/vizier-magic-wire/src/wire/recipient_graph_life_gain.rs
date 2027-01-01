@@ -6,6 +6,7 @@ use vizier_core::PlayerId;
 use vizier_magic::{AnalysisHandle, SemanticPendingLifeGainReplacement};
 
 use super::{Wired, invalid, nonzero, proto};
+use crate::wire::domain_codec::{decode_replacement_choice_kind, encode_replacement_choice_kind};
 
 const FIELD: &str = "graph.pending_life_gain_replacement";
 
@@ -23,6 +24,7 @@ pub(super) fn encode(
         options: value.options.iter().map(|handle| handle.0).collect(),
         prior: value.prior.iter().map(|handle| handle.0).collect(),
         token_copies: value.token_copies.iter().map(|handle| handle.0).collect(),
+        token_kinds: value.token_kinds.iter().copied().map(encode_replacement_choice_kind).collect(),
         declines: value.declines.clone(),
         token_input: value.token_input.map(|handle| handle.0),
         populate_remaining: value.populate_remaining,
@@ -47,6 +49,8 @@ pub(super) fn decode(
         options: value.options.into_iter().map(AnalysisHandle).collect(),
         prior: value.prior.into_iter().map(AnalysisHandle).collect(),
         token_copies: value.token_copies.into_iter().map(AnalysisHandle).collect(),
+        token_kinds: value.token_kinds.into_iter()
+            .map(|tag| decode_replacement_choice_kind(tag, FIELD)).collect::<Wired<_>>()?,
         declines: value.declines,
         token_input: value.token_input.map(AnalysisHandle),
         populate_remaining: value.populate_remaining,

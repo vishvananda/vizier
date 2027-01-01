@@ -815,6 +815,8 @@ enum ReplacementChoiceKind {
   REPLACEMENT_CHOICE_KIND_COUNT_OF_TOKENS = 24;
   // Optional creation of copies of the attached permanent.
   REPLACEMENT_CHOICE_KIND_COPY_ATTACHED_TOKENS = 25;
+  REPLACEMENT_CHOICE_KIND_MAY_COPY_CREATURE_TOKENS = 26;
+  REPLACEMENT_CHOICE_KIND_TOKEN_COPY_CREATURE = 27;
 }
 
 message ReplacementOption {

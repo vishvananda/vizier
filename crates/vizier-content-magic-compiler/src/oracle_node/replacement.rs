@@ -46,7 +46,7 @@ mod action;
 mod battlefield;
 mod battlefield_entry;
 mod count;
-pub(super) use count::first_tokens;
+pub(super) use count::{FirstGuard, first_tokens};
 mod counter_choice;
 mod damage_rule;
 mod damaged_this_way;
@@ -183,7 +183,7 @@ pub fn lower_replacement(lowering: &mut Lowering, ability: &ir::Ability) -> Lowe
         && let ir::ReplacementEvent::FirstEachTurn(first) = event
         && matches!(first.as_ref(), ir::ReplacementEvent::Tokens { .. })
     {
-        return count::first_tokens(lowering, first, body, false);
+        return count::first_tokens(lowering, first, body, FirstGuard::Always);
     }
     if matches!(active, ir::ReplacementActive::Battlefield)
         && zone::dies_or_card_from_elsewhere(event).is_some()

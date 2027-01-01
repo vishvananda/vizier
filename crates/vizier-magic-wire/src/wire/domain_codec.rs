@@ -286,6 +286,8 @@ pub(crate) const fn encode_replacement_choice_kind(value: ReplacementChoiceKind)
         ReplacementChoiceKind::CountHalved => wire::ReplacementChoiceKind::CountHalved as i32,
         ReplacementChoiceKind::CountOfTokens => wire::ReplacementChoiceKind::CountOfTokens as i32,
         ReplacementChoiceKind::CopyAttachedTokens => wire::ReplacementChoiceKind::CopyAttachedTokens as i32,
+        ReplacementChoiceKind::MayCopyCreatureTokens => wire::ReplacementChoiceKind::MayCopyCreatureTokens as i32,
+        ReplacementChoiceKind::TokenCopyCreature => wire::ReplacementChoiceKind::TokenCopyCreature as i32,
     }
 }
 
@@ -315,6 +317,8 @@ pub(crate) fn decode_replacement_choice_kind(
         Ok(wire::ReplacementChoiceKind::CountHalved) => Ok(ReplacementChoiceKind::CountHalved),
         Ok(wire::ReplacementChoiceKind::CountOfTokens) => Ok(ReplacementChoiceKind::CountOfTokens),
         Ok(wire::ReplacementChoiceKind::CopyAttachedTokens) => Ok(ReplacementChoiceKind::CopyAttachedTokens),
+        Ok(wire::ReplacementChoiceKind::MayCopyCreatureTokens) => Ok(ReplacementChoiceKind::MayCopyCreatureTokens),
+        Ok(wire::ReplacementChoiceKind::TokenCopyCreature) => Ok(ReplacementChoiceKind::TokenCopyCreature),
         Ok(wire::ReplacementChoiceKind::DeathToLibrary) => {
             Ok(ReplacementChoiceKind::DeathToLibrary)
         }
@@ -1403,4 +1407,24 @@ pub(crate) fn decode_component_owner(
 #[cfg(test)]
 pub(crate) fn game_id(value: u32) -> GameInstanceId {
     GameInstanceId::from_index(value)
+}
+
+#[cfg(test)]
+mod token_choice_tests {
+    use super::{ReplacementChoiceKind, decode_replacement_choice_kind, encode_replacement_choice_kind};
+
+    #[test]
+    fn optional_and_required_token_choice_tags_are_distinct() {
+        for (kind, tag) in [
+            (ReplacementChoiceKind::CopyAttachedTokens, 25),
+            (ReplacementChoiceKind::MayCopyCreatureTokens, 26),
+            (ReplacementChoiceKind::TokenCopyCreature, 27),
+        ] {
+            assert_eq!(encode_replacement_choice_kind(kind), tag);
+            assert_eq!(decode_replacement_choice_kind(tag, "choice").unwrap(), kind);
+        }
+        for tag in [0, -1, i32::MAX] {
+            assert!(decode_replacement_choice_kind(tag, "choice").is_err());
+        }
+    }
 }

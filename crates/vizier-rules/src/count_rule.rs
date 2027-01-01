@@ -76,6 +76,9 @@ pub enum CountChange {
     /// The player may create as many copies of the host. A creature guard
     /// restricts the host in addition to requiring the attachment.
     MayCopyAttached { creature: bool },
+    /// During the creator's turn, they may choose a creature other than
+    /// the source and replace the entire event with that many copies.
+    MayCopyOtherCreature,
     /// In place of each token, one of each of the rule's tokens.
     Each,
     /// Entry: as many counters as the number that the read-only program of
@@ -228,6 +231,7 @@ impl CountRule {
             CountChange::Becomes(form) => (9, form.packed()),
             CountChange::KindsOfSource => (10, 0),
             CountChange::MayCopyAttached { creature } => (11, u32::from(creature)),
+            CountChange::MayCopyOtherCreature => (12, 0),
         };
         let event = match self.event {
             CountEvent::Counters => 1,
@@ -295,6 +299,7 @@ impl CountRule {
             (9, packed) => CountChange::Becomes(EntryForm::unpacked(packed)?),
             (10, 0) => CountChange::KindsOfSource,
             (11, 0 | 1) => CountChange::MayCopyAttached { creature: amount == 1 },
+            (12, 0) => CountChange::MayCopyOtherCreature,
             _ => return None,
         };
         let rule = Self {
@@ -336,7 +341,7 @@ impl CountRule {
                     && self.counter.is_some()
             }
             CountEvent::FirstTokens => {
-                matches!(self.change, CountChange::MayCopyAttached { .. })
+                matches!(self.change, CountChange::MayCopyAttached { .. } | CountChange::MayCopyOtherCreature)
                     && self.by == CountPlayers::You
                     && self.players.is_none()
                     && !self.permanents
@@ -349,7 +354,7 @@ impl CountRule {
                     CountChange::Half
                         | CountChange::Computed { .. }
                         | CountChange::Becomes(_)
-                        | CountChange::MayCopyAttached { .. }
+                        | CountChange::MayCopyAttached { .. } | CountChange::MayCopyOtherCreature
                         | CountChange::KindsOfSource
                 ) && self.players.is_none()
                     && !self.permanents
@@ -378,7 +383,7 @@ impl CountRule {
                     | CountChange::Also
                     | CountChange::AlsoFixed(_)
                     | CountChange::Instead
-                    | CountChange::MayCopyAttached { .. }
+                    | CountChange::MayCopyAttached { .. } | CountChange::MayCopyOtherCreature
                     | CountChange::Each => false,
                 };
                 counters && self.permanents && self.players.is_none() && !self.effect_only
@@ -414,7 +419,7 @@ impl CountRule {
             CountChange::Also
             | CountChange::AlsoFixed(_)
             | CountChange::Instead
-            | CountChange::MayCopyAttached { .. }
+            | CountChange::MayCopyAttached { .. } | CountChange::MayCopyOtherCreature
             | CountChange::Each => true,
             CountChange::Times(_)
             | CountChange::Plus(_)
@@ -459,6 +464,37 @@ mod tests {
                 invalid[slot] = value;
                 assert_eq!(CountRule::from_operands(&invalid), None);
             }
+        }
+    }
+
+    #[test]
+    fn chosen_creature_requires_unfiltered_first_creation() {
+        let rule = CountRule {
+            event: CountEvent::FirstTokens,
+            change: CountChange::MayCopyOtherCreature,
+            effect_only: false,
+            by: CountPlayers::You,
+            players: None,
+            permanents: false,
+            counter: None,
+        };
+        let operands = rule.operands();
+        assert!(rule.names_tokens());
+        assert_eq!(operands[0], 28 * 16 + 12);
+        assert_eq!(CountRule::from_operands(&operands), Some(rule));
+        for (slot, value) in [
+            (0, 2 * 16 + 12),
+            (0, 28 * 16 + 13),
+            (1, 1),
+            (2, 1),
+            (3, 3),
+            (4, 1),
+            (5, 1),
+            (6, 1),
+        ] {
+            let mut invalid = operands;
+            invalid[slot] = value;
+            assert_eq!(CountRule::from_operands(&invalid), None);
         }
     }
 

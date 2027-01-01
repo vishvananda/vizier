@@ -406,6 +406,21 @@ pub fn lower_conditional(
     {
         return result;
     }
+    if otherwise.is_empty()
+        && matches!(condition, ir::Condition::PlayerIsActive(ir::PlayerRef::AbilityController))
+        && let [ir::Ability::Replacement {
+            active: ir::ReplacementActive::Battlefield,
+            event: ir::ReplacementEvent::FirstEachTurn(first),
+            body,
+        }] = then
+        && matches!(first.as_ref(), ir::ReplacementEvent::Tokens { .. })
+    {
+        return lowering.field("then", |lowering| {
+            super::replacement::first_tokens(
+                lowering, first, body, super::replacement::FirstGuard::YourTurn,
+            )
+        });
+    }
     // A condition on the attachment is tested when the replacement
     // would apply. It does not restrict which creations count as first.
     if otherwise.is_empty()
@@ -430,7 +445,9 @@ pub fn lower_conditional(
         && matches!(first.as_ref(), ir::ReplacementEvent::Tokens { .. })
     {
         return lowering.field("then", |lowering| {
-            super::replacement::first_tokens(lowering, first, body, true)
+            super::replacement::first_tokens(
+                lowering, first, body, super::replacement::FirstGuard::AttachedToCreature,
+            )
         });
     }
     if let Some(node) = combat_characteristic(lowering, condition, then, otherwise) {
