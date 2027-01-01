@@ -376,16 +376,8 @@ fn substitute_program_effect(
             } => substitute_continuous_color(pack, *ability, captures, from, to),
             ProgramEffect::CreateChosenSourcePreventionShield {
                 filter: ChosenSourceFilter::Color(color_mask),
-            }
-            | ProgramEffect::ChooseDamageSource {
-                filter: ChosenSourceFilter::Color(color_mask),
             } => {
                 *color_mask = substitute_color_mask(*color_mask, from, to);
-            }
-            ProgramEffect::CreateDamageEffect(request) => {
-                if let Some(color_mask) = request.chosen_colors_mut() {
-                    *color_mask = substitute_color_mask(*color_mask, from, to);
-                }
             }
             _ => {}
         },

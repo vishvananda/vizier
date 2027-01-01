@@ -5,6 +5,10 @@ use crate::state::{ObjectRole, SourceChoiceInstruction, ZoneKind};
 use vizier_core::ObjectId;
 
 pub(super) fn candidates(engine: &MagicEngine, request: SourceChoiceInstruction) -> Vec<ObjectId> {
+    // No color can be shared with an empty record or a colorless payment.
+    if request == SourceChoiceInstruction::Bind(crate::state::ChosenSourceFilter::Color(0)) {
+        return Vec::new();
+    }
     match request {
         SourceChoiceInstruction::UnblockedCombat { .. } => {
             let mut candidates: Vec<_> =

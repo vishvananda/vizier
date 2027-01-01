@@ -375,6 +375,7 @@ const fn query_capability<A: ProgramAction>(query: QueryKind) -> Option<Capabili
         | QueryKind::ObjectChosenBasicLandType
         | QueryKind::ObjectChosenColor
         | QueryKind::ObjectColorMask
+        | QueryKind::ObjectSetColorMask
         | QueryKind::ObjectCharacteristicCount
         | QueryKind::ObjectOtherBattlefieldSubtypeCount
         | QueryKind::ObjectOtherControlledSubtypeCount
@@ -429,6 +430,7 @@ const fn query_capability<A: ProgramAction>(query: QueryKind) -> Option<Capabili
         | QueryKind::SpellManaSpent
         | QueryKind::SpellManaColorsSpent
         | QueryKind::ActivationManaColorsSpent
+        | QueryKind::ActivationManaColorMask
         | QueryKind::SpellTimesKicked
         | QueryKind::ConjureMark
         | QueryKind::ConjuredSince

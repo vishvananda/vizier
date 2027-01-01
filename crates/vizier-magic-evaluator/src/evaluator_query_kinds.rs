@@ -10,6 +10,7 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::EmergeSacrificeToughness
             | QueryKind::ObjectChosenColor
             | QueryKind::ObjectColorMask
+            | QueryKind::ObjectSetColorMask
             | QueryKind::SourceCanTransform
             | QueryKind::Controller
             | QueryKind::MeldCandidates
@@ -25,6 +26,7 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::SpellManaSpent
             | QueryKind::SpellManaColorsSpent
             | QueryKind::ActivationManaColorsSpent
+            | QueryKind::ActivationManaColorMask
             | QueryKind::SpellTimesKicked
             | QueryKind::ConjureMark
             | QueryKind::ConjuredSince
@@ -184,6 +186,7 @@ pub const fn reads_resolution(kind: QueryKind) -> bool {
             | QueryKind::SpellCastTest
             | QueryKind::SpellManaColorsSpent
             | QueryKind::ActivationManaColorsSpent
+            | QueryKind::ActivationManaColorMask
             | QueryKind::SpellTimesKicked
             | QueryKind::ConjureMark
             | QueryKind::ConjuredSince

@@ -284,6 +284,12 @@ fn names_source_controller(recipients: &ir::Recipients) -> bool {
     )
 }
 
+#[derive(Clone, Copy)]
+enum SourceMask {
+    Literal(i64),
+    Evaluated(Register),
+}
+
 /// The sources of the damage.
 #[derive(Clone, Copy)]
 enum Sources<'a> {
@@ -296,7 +302,7 @@ enum Sources<'a> {
     /// (rule 609.7a), with the filter that it must still match.
     Chosen {
         kind: ChosenSourceFilterKind,
-        mask: i64,
+        mask: SourceMask,
     },
 }
 
@@ -563,8 +569,16 @@ fn rider_operand(
 fn sources(damage: &ir::DamageEvent, choice: Option<ChosenDamageSource>) -> Option<Sources<'_>> {
     // With a choice pending, only an effect on the chosen source uses it.
     if let Some(choice) = choice {
-        let ChosenDamageSource::Filtered { result, kind, mask } = choice else {
-            return None;
+        let (result, kind, mask) = match choice {
+            ChosenDamageSource::Filtered { result, kind, mask } => {
+                (result, kind, SourceMask::Literal(mask))
+            }
+            ChosenDamageSource::MatchingColors { result, mask } => (
+                result,
+                ChosenSourceFilterKind::Color,
+                SourceMask::Evaluated(mask),
+            ),
+            ChosenDamageSource::Unblocked { .. } => return None,
         };
         return (matches!(damage.source_kind, ir::ObjectKind::Any)
             && matches!(
@@ -843,7 +857,7 @@ fn choose_source(
     lowering: &mut Lowering,
     scope: &mut Scope,
     kind: ChosenSourceFilterKind,
-    mask: i64,
+    mask: SourceMask,
 ) -> Lowered<Side> {
     let chosen_color = matches!(kind, ChosenSourceFilterKind::ChosenColor);
     let kind = scope.emitter.constant(kind.runtime_tag());
@@ -868,7 +882,10 @@ fn choose_source(
         });
         color
     } else {
-        scope.emitter.constant(mask)
+        match mask {
+            SourceMask::Literal(value) => scope.emitter.constant(value),
+            SourceMask::Evaluated(register) => register,
+        }
     };
     scope.emitter.require(Capability::CandidateSelection);
     scope.emitter.require(Capability::PlayerDecision);

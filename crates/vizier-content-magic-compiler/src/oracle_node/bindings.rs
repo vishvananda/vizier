@@ -164,6 +164,11 @@ pub enum DamageSource {
 
 #[derive(Clone, Copy, Debug)]
 pub(super) enum ChosenDamageSource {
+    /// The colors of an actual payment or of the objects named by a query.
+    MatchingColors {
+        result: u32,
+        mask: Register,
+    },
     Filtered {
         result: u32,
         kind: vizier_rules::ChosenSourceFilterKind,

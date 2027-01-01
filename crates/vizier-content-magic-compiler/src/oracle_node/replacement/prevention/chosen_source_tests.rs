@@ -6,6 +6,72 @@ use crate::oracle_node::CompilePath;
 use vizier_rules::{ActionKind, Operation};
 
 #[test]
+fn damage_source_choice_and_effect_share_the_resolution_color_register() {
+    use vizier_rules::{QueryKind, SelectorKind};
+
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    for (kind, text, expected) in [
+        (
+            "Enchantment",
+            "{1}, Pay 1 life: Prevent all damage that would be dealt to you this turn by a source of your choice that shares a color with the mana spent on this activation cost. (Colorless mana prevents no damage.)",
+            QueryKind::ActivationManaColorMask,
+        ),
+        (
+            "Artifact",
+            "Imprint — When this artifact enters, you may exile target card from a graveyard.\n{2}, {T}: Prevent all damage that would be dealt this turn by a source of your choice that shares a color with the exiled card.",
+            QueryKind::ObjectSetColorMask,
+        ),
+    ] {
+        let source = crate::oracle_node::tests::probe_source(kind, text);
+        let (path, card) = compiler.compile_with_path(&source, &rules);
+        assert_eq!(path, CompilePath::Node, "{:?}", compiler.audit_nodes(&source));
+        let card = card.unwrap();
+        let activation = card.abilities.last().unwrap();
+        let operations = &activation.program.operations;
+        let mut colors = None;
+        let mut linked = None;
+        let mut uses = Vec::new();
+        for operation in operations {
+            if let Operation::Select {
+                selector: SelectorKind::ObjectsExiledWithObject,
+                out,
+                ..
+            } = operation
+            {
+                linked = Some(*out);
+            }
+            if let Operation::Query { out, kind, inputs } = operation
+                && *kind == expected
+            {
+                assert!(colors.replace(*out).is_none());
+                assert_eq!(inputs.as_slice(), linked.as_slice());
+            }
+            if let Operation::ApplyAction { kind, inputs, .. } = operation {
+                if *kind == ActionKind::ChooseDamageSource {
+                    assert_eq!(Some(inputs[1]), colors);
+                    uses.push(*kind);
+                } else if *kind == ActionKind::CreateDamageEffect {
+                    assert_eq!(Some(inputs[13]), colors);
+                    uses.push(*kind);
+                }
+            }
+        }
+        assert_eq!(linked.is_some(), expected == QueryKind::ObjectSetColorMask);
+        assert_eq!(
+            uses,
+            [
+                ActionKind::ChooseDamageSource,
+                ActionKind::CreateDamageEffect
+            ]
+        );
+        let linked_rules = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+        let catalog = crate::build_catalog(vec![card], &linked_rules).unwrap();
+        vizier_content_magic::validate_catalog(&catalog, &linked_rules).unwrap();
+    }
+}
+
+#[test]
 fn chosen_damage_source_is_one_side_of_a_general_damage_effect() {
     let compiler = crate::OracleGrammarCompiler::shared().unwrap();
     let rules = crate::default_ruleset().unwrap();

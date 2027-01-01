@@ -298,6 +298,10 @@ pub trait RuntimeQueries {
     fn activation_mana_colors_spent(&self) -> Option<i64> {
         None
     }
+    /// Actual payment colors, excluding colorless mana (rules 105.4 and 602.2b).
+    fn activation_mana_color_mask(&self) -> Option<vizier_content_magic::ColorSet> {
+        None
+    }
     fn spell_mana_colors_spent(&self) -> Option<i64> {
         None
     }

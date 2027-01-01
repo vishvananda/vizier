@@ -24,7 +24,7 @@ use vizier_rules::{
 
 use super::matching::{matches_locked, recipient_amount, set_recipient_amount};
 use super::{DamageAffected, DamageInterceptionKind, EngineFault};
-use crate::game::evaluator::{PredicateInput, chosen_color, predicate_holds};
+use crate::game::evaluator::{PredicateInput, RuntimeQueries, chosen_color, predicate_holds};
 use crate::game::query::RulesQuery;
 use crate::state::{
     CREATED_DAMAGE_EFFECT_PREDICATE, ChosenSourceFilter, Color,
@@ -576,10 +576,18 @@ impl Coverage<'_> {
     ) -> Result<bool, EngineFault> {
         match &self.source {
             Side::Any => Ok(true),
-            Side::Bound(bound) => Ok(
-                matches!(bound, TypedValue::Object(bound) if bound == source)
-                    && query.chosen_source_filter_matches(source, self.source_filter)?,
-            ),
+            Side::Bound(bound) => {
+                let TypedValue::Object(selected) = bound else {
+                    return Ok(false);
+                };
+                // A resolved ability can refer to a different snapshot of the
+                // same incarnation (rules 113.7 and 609.7). A new zone object
+                // of the same physical card is a different source.
+                let same = query.same_object(selected, source)
+                    || (!self.source_filter.is_empty()
+                        && query.same_object(selected, &query.damage_source_reference(source)?.0));
+                Ok(same && query.chosen_source_filter_matches(source, self.source_filter)?)
+            }
             Side::Described(selection) => {
                 selection.describes_source(query, source, &self.substitutions)
             }

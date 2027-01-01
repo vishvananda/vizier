@@ -1334,6 +1334,10 @@ impl RuntimeQueries for RulesQuery<'_> {
         Some(crate::game::converge::source_count(*self, &source))
     }
 
+    fn activation_mana_color_mask(&self) -> Option<vizier_content_magic::ColorSet> {
+        crate::game::spent_mana_sources::activation_color_mask(*self)
+    }
+
     fn activation_mana_colors_spent(&self) -> Option<i64> {
         crate::game::spent_mana_sources::activation_colors(*self)
     }
