@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MMQ.clear-the-land-three-libraries";
+case = "Clear the Land keeps owners distinct across three libraries and a naturally tapped land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MMQ"];
+covers = ["608.2e", "614.1c", "701.20b"];
+
+state {
+  card oracle "4604c729-8d2d-4b2b-a95c-5245563637e6" as $spell { zone = A.hand; owner = A; }
+  mana A = { green: 3 };
+  zone A.library bottom_to_top {
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $home;
+  }
+  zone B.library bottom_to_top {
+    card oracle "ad1712d8-809f-410c-8b91-ffe6fb8a69a1" as $gate;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $away;
+  }
+  zone C.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $foreign;
+  }
+}
+
+actions {
+  A cast $spell;
+}

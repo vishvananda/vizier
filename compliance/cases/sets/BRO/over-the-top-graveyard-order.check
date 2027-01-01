@@ -1,0 +1,8 @@
+legal;
+$body.zone = battlefield;
+$body.controller = A;
+$body.tapped = false;
+A.graveyard.objects = [$last, $first, $spell];
+A.library.objects = [$kept];
+B.library.objects = [$foreign];
+stack.objects = [];

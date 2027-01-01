@@ -3,7 +3,7 @@
 //! players one at a time in APNAP order, keeps the finished answers, and then
 //! captures all chosen objects as one set.
 //!
-//! When the owners order their cards for a library (rule 401.4), each owner
+//! For an order in a library or graveyard (rules 401.4 and 404.3), each owner
 //! arranges all of its candidates and the captured set keeps each order. An
 //! order is not revealed, so it is concealed from the other players.
 //!
@@ -229,7 +229,7 @@ fn choosers(query: RulesQuery<'_>, request: &PlayersObjectSelectionInstruction) 
         .collect()
 }
 
-/// Rule 401.4. Each owner of two or more of the cards arranges them, in APNAP
+/// Rules 401.4 and 404.3. Each owner of two or more of the cards arranges them, in APNAP
 /// order (rule 101.4). A token is not a card and ceases to exist in a library
 /// (rule 111.7), so its place is not asked. An arranger answers once for the
 /// cards of all owners. One pass over the candidates.
@@ -487,6 +487,7 @@ pub(in crate::game) fn concealed(
     front(evaluation).is_ok_and(|request| {
         request.hands
             || request.choosers.arranges()
+                && !graveyard_order(engine, evaluation)
                 && (request.choosers != ChoosingPlayers::OwnerLibraryEdges || ordered)
     }) && engine.decision_authority(player) != Some(viewer)
 }
@@ -522,7 +523,62 @@ pub(in crate::game) fn edge_prompt(engine: &MagicEngine) -> Option<&'static str>
     })
 }
 
-/// Whether the waiting players order their cards for their libraries.
+/// A shared order decision uses the same handles for either ordered zone.
+/// Read its subsequent move from the current block, never from card identity.
+pub(in crate::game) fn orders_graveyard(engine: &MagicEngine) -> bool {
+    let Some(evaluation) = engine.in_flight.as_ref().and_then(|cursor| cursor.evaluation.as_ref())
+    else {
+        return false;
+    };
+    graveyard_order(engine, evaluation)
+}
+
+pub(in crate::game) fn graveyard_order(engine: &MagicEngine, evaluation: &ProgramEvaluation) -> bool {
+    use vizier_rules::{ActionKind, ObjectSetZoneChangeMode, Operation};
+    if !front(evaluation).is_ok_and(|request| request.choosers == ChoosingPlayers::Owners
+        && !request.hands)
+    {
+        return false;
+    }
+    let Some((program, _)) = engine.pack.verified_program(evaluation.program) else {
+        return false;
+    };
+    let Some(position) = super::staged_prefix::waiting_position(&evaluation.continuation.cursor)
+    else {
+        return false;
+    };
+    let Some(blocks) = position.blocks(program) else {
+        return false;
+    };
+    let Some(block) = blocks.last() else {
+        return false;
+    };
+    let mut selected = None;
+    let mut mode = None;
+    for operation in block.iter().skip(position.at + 1) {
+        if let Operation::LoadCapture {
+            out,
+            capture_tag: vizier_rules::SELECTED_OBJECTS_CAPTURE,
+        } = operation
+        {
+            selected = Some(*out);
+        }
+        if let Operation::ConstInt { out, value } = operation
+            && ObjectSetZoneChangeMode::from_operand(*value)
+                == Some(ObjectSetZoneChangeMode::IntoOwnersGraveyards)
+        {
+            mode = Some(*out);
+        }
+        if let Operation::ApplyAction { kind, inputs, .. } = operation {
+            return *kind == ActionKind::ObjectSetZoneChange
+                && matches!(inputs.as_slice(), [objects, action]
+                    if Some(*objects) == selected && Some(*action) == mode);
+        }
+    }
+    false
+}
+
+/// Whether the waiting players arrange their cards for an ordered zone.
 pub(in crate::game) fn orders(engine: &MagicEngine) -> bool {
     engine
         .in_flight

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.BRO.over-the-top-empty-opponent";
+case = "Over the Top handles an empty opposing library and no nonlands on either side";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:BRO"];
+covers = ["608.2h", "609.3"];
+
+state {
+  card oracle "b82d8bdf-e292-490a-aee7-d830cc2c29df" as $spell { zone = A.hand; owner = A; }
+  mana A = { red: 7 };
+  zone A.library bottom_to_top {
+    card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $top;
+  }
+}
+
+actions {
+  A cast $spell;
+}

@@ -28,8 +28,8 @@ pub enum ChoosingPlayers {
     Opponents,
     Others,
     /// Each owner of a candidate arranges all of its own candidates, for the
-    /// cards that reach a library together (rule 401.4). The minimum, maximum
-    /// and hands operands are not read.
+    /// cards that reach a library or graveyard together (rules 401.4 and
+    /// 404.3). The minimum, maximum and hands operands are not read.
     Owners,
     /// The reference player arranges all candidates of every owner, for a text
     /// that names who orders the cards. It reads the operands as `Owners` does.

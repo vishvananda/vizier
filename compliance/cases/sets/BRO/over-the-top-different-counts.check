@@ -1,0 +1,12 @@
+legal;
+$entered.zone = battlefield;
+$entered.controller = A;
+$entered.tapped = false;
+$miss.zone = A.graveyard;
+$bentry.zone = battlefield;
+$bentry.controller = B;
+$bentry.tapped = false;
+A.library.objects = [$still];
+B.library.objects = [$bheld];
+$spell.zone = A.graveyard;
+stack.objects = [];

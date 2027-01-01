@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MMQ.clear-the-land-mixed-windows";
+case = "Clear the Land moves exactly five cards and a shorter opposing segment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MMQ"];
+covers = ["608.2e", "609.3", "701.20b", "406.3"];
+
+state {
+  card oracle "4604c729-8d2d-4b2b-a95c-5245563637e6" as $spell { zone = A.hand; owner = A; }
+  mana A = { green: 3 };
+  zone A.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $seventh;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sixth;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $instant;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $other;
+    card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $artifact;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+  }
+  zone B.library bottom_to_top {
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $oppbody;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $opp;
+  }
+}
+
+actions {
+  A cast $spell;
+}

@@ -114,6 +114,10 @@ pub(super) fn lower(
     if super::player_types::bind(lowering, scope, domain, binding.0, body) {
         return Ok(());
     }
+    if let Some(lowered) = super::card_sets::reveal_each(lowering, scope, domain, binding.0, body)
+    {
+        return lowered;
+    }
     // Each player chooses, and then one action takes all chosen objects.
     if let Some(lowered) =
         super::each_player_choice::lower(lowering, scope, domain, binding.0, body)

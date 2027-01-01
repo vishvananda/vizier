@@ -102,6 +102,9 @@ tagged_kinds! {
         /// One move to both ends of the owners' libraries. The first set is
         /// listed from the top down, the additional set from the bottom up.
         AtBothEndsOfOwnersLibraries = 28,
+        /// One simultaneous move, with each owner's cards listed from
+        /// the top of their graveyard down (rule 404.3).
+        IntoOwnersGraveyards = 29,
     }
 }
 
@@ -198,6 +201,21 @@ impl ResourceSequenceKind<i64> {
 #[cfg(test)]
 #[path = "procedure_kind_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+mod ordered_graveyard_tests {
+    use super::ObjectSetZoneChangeMode;
+
+    #[test]
+    fn graveyard_order_mode_refuses_unknown_and_truncated_operands() {
+        let mode = ObjectSetZoneChangeMode::IntoOwnersGraveyards;
+        assert_eq!(mode.tag(), 29);
+        assert_eq!(ObjectSetZoneChangeMode::from_operand(29), Some(mode));
+        for value in [-1, 0, 255, 285] {
+            assert_eq!(ObjectSetZoneChangeMode::from_operand(value), None);
+        }
+    }
+}
 
 #[cfg(test)]
 mod selected_exile_mode_tests {

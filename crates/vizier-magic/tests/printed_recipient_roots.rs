@@ -857,3 +857,12 @@ mod flashback_support;
 
 #[path = "printed_recipient_roots/newt_flashback.rs"]
 mod newt_flashback;
+
+#[path = "printed_recipient_roots/clear_the_land.rs"]
+mod clear_the_land;
+
+#[path = "printed_recipient_roots/over_the_top.rs"]
+mod over_the_top;
+
+#[path = "printed_recipient_roots/public_reveal.rs"]
+mod public_reveal;
