@@ -416,6 +416,9 @@ fn program_event_with_cancellation(
             arrivals::retained(engine, context.provenance_program, linked, objects)?
         }
         Some(_) => return Err(EngineFault::InvalidResolutionEffect),
+        // A body that reads only players takes no object: a set that an
+        // earlier instruction bound stays with that instruction (603.7c).
+        None if reads_only_players(engine, linked) => typed_captures(&without_sets(captures))?,
         None => typed_captures(captures)?,
     };
     if boundary.step == ScheduleStep::CapturedPlayerNextTurnEnd {
@@ -814,6 +817,30 @@ fn creator_captures<'a>(
             .cloned()
             .collect(),
     )
+}
+
+fn reads_only_players(engine: RulesQuery<'_>, linked: AbilityDefId) -> bool {
+    let catalog = engine.pack.catalog();
+    catalog.ability(linked).is_some_and(|definition| {
+        super::trigger_capture_schema::valid(definition, catalog, &[])
+            && definition
+                .programs
+                .resolution
+                .and_then(|id| catalog.program(id))
+                .is_some_and(|program| {
+                    program.parameters.iter().all(|parameter| {
+                        parameter.value_type == vizier_rules::ValueType::Player
+                    })
+                })
+    })
+}
+
+fn without_sets(captures: &[ProgramCapture]) -> Vec<ProgramCapture> {
+    captures
+        .iter()
+        .filter(|capture| !matches!(capture.value, ProgramCaptureValue::ObjectSet(_)))
+        .cloned()
+        .collect()
 }
 
 /// The cards that a library selection bound belong to the instructions of
