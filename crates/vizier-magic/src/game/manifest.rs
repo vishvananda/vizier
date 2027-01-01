@@ -84,6 +84,28 @@ pub(super) fn plan(
     plan_entry(engine, objects, entry, sink.mutations, sink.requests)
 }
 
+/// Both paths stage the same completion after the zone changes. The
+/// private plan names the two original objects only for watched actions.
+/// Staging replaces both slots with public graveyard arrivals before commit.
+pub(super) fn dread_completion(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+    top: &[ObjectId],
+) -> MagicEventKind {
+    let watched = query
+        .pack
+        .watches_player_action(vizier_content_magic::PlayerAction::ManifestDread);
+    let cards = if watched { top } else { &[] };
+    MagicEventKind::KeywordActionPerformed {
+        game: query.address().game,
+        player,
+        action: crate::state::PerformedKeywordAction::ManifestDread,
+        amount: 0,
+        object: cards.first().copied(),
+        other: cards.get(1).copied(),
+    }
+}
+
 /// Rule 701.62. All private choices precede the entry batch. A participant
 /// with an empty library still performs the keyword action. Resolve from the
 /// same library tops the choices used and reject extra or missing picks.
@@ -94,7 +116,7 @@ pub(super) fn complete_dread(
     chosen: &[ObjectReference],
     sink: &mut CoreActionSink<'_>,
 ) -> Result<(), EngineFault> {
-    use crate::state::{ObjectRole, PerformedKeywordAction};
+    use crate::state::ObjectRole;
     use std::collections::BTreeSet;
 
     let mut picks = BTreeSet::new();
@@ -146,14 +168,7 @@ pub(super) fn complete_dread(
         if !selected && !top.is_empty() {
             return Err(EngineFault::InvalidResolutionEffect);
         }
-        after.push(MagicEventKind::KeywordActionPerformed {
-            game,
-            player,
-            action: PerformedKeywordAction::ManifestDread,
-            amount: 0,
-            object: None,
-            other: None,
-        });
+        after.push(dread_completion(query, player, top));
     }
     if !picks.is_empty() {
         return Err(EngineFault::InvalidResolutionEffect);

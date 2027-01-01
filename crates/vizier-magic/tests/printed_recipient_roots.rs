@@ -761,3 +761,6 @@ mod well_of_ideas;
 
 #[path = "printed_recipient_roots/second_guess.rs"]
 mod second_guess;
+
+#[path = "printed_recipient_roots/paranormal_analyst.rs"]
+mod paranormal_analyst;

@@ -511,6 +511,42 @@ fn check(
     {
         return Err(SimulationError::InvalidObservation);
     }
+    if let Some(trigger) = definition
+        .trigger
+        .as_ref()
+        .filter(|trigger| vizier_content_magic::event_members::manifest_dread(trigger))
+    {
+        // The payload names public arrivals in one participant's graveyard.
+        // A departed member must still point to its record *there*, even
+        // when the same physical card has since returned (rule 400.7).
+        let [TypedValue::Player(player), members @ ..] = captured else {
+            return Err(SimulationError::InvalidObservation);
+        };
+        if !ability.is_copy
+            && trigger.controller_scope
+                == vizier_content_magic::TriggerControllerScope::SourceController
+            && *player != ability.owner
+        {
+            return Err(SimulationError::InvalidObservation);
+        }
+        let query = engine.rules_query();
+        let graveyard = query
+            .optional_location(crate::state::ZoneKind::Graveyard, Some(*player))
+            .ok_or(SimulationError::InvalidObservation)?;
+        for member in members {
+            let TypedValue::Object(reference) = member else {
+                return Err(SimulationError::InvalidObservation);
+            };
+            let object = query
+                .reference_object(reference)
+                .ok_or(SimulationError::IncompleteKnowledge)?;
+            if object.location != graveyard
+                || !matches!(object.role, crate::state::ObjectRole::ZoneCard)
+            {
+                return Err(SimulationError::InvalidObservation);
+            }
+        }
+    }
     // The cause has left the stack. A player slot alone is insufficient:
     // the witnessed discard must have been caused by an opponent.
     if definition

@@ -112,6 +112,14 @@ pub(super) fn valid(
         );
     }
     if super::event_members::keeps(ability) {
+        if ability
+            .trigger
+            .as_deref()
+            .is_some_and(vizier_content_magic::event_members::manifest_dread)
+        {
+            return matches!(values, [TypedValue::Player(_), members @ ..]
+                if members.len() <= 2 && super::event_members::schema(members));
+        }
         return super::event_members::schema(values);
     }
     // A grouped discard stores only its count, for a program that reads it.

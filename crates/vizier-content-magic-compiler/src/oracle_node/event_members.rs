@@ -111,7 +111,7 @@ pub(super) fn group(trigger: &NodeTrigger) -> Option<Group> {
     }
     // "Those creatures" of a spell that targets them: the cast observer
     // takes them from the announced targets (rule 601.2c).
-    if targeted_by_spell(spec) {
+    if targeted_by_spell(spec) || manifest_dread(spec) {
         return trigger.alternatives.is_empty().then_some(Group::Present);
     }
     let grouped = spec.subject == TriggerSubject::SimultaneousMatching
@@ -135,6 +135,15 @@ pub(super) fn group(trigger: &NodeTrigger) -> Option<Group> {
             Group::Present
         },
     )
+}
+
+// Rule 701.62. The player performs one action, even with an empty
+// library. Its members are the cards it actually put into that graveyard.
+fn manifest_dread(spec: &TriggerSpec) -> bool {
+    spec.event == TriggerEventKind::PlayerAction(crate::PlayerAction::ManifestDread)
+        && spec.subject == TriggerSubject::Any
+        && spec.additional_events.is_empty()
+        && spec.object_filter.is_none()
 }
 
 fn targeted_by_spell(spec: &TriggerSpec) -> bool {
@@ -310,6 +319,7 @@ pub(super) fn keep(
     if trigger.spec.subject != TriggerSubject::SimultaneousMatching
         && group(trigger) != Some(Group::Dealers)
         && !targeted_by_spell(&trigger.spec)
+        && !manifest_dread(&trigger.spec)
     {
         group_attackers(lowering, event, trigger)?;
     }

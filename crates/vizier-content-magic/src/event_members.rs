@@ -68,6 +68,17 @@ fn targeted_by_spell(trigger: &TriggerDefinition) -> bool {
         )
 }
 
+/// A single player's manifest dread action carries its graveyard arrivals,
+/// including the empty group when no card reached that graveyard (701.62).
+#[must_use]
+pub fn manifest_dread(trigger: &TriggerDefinition) -> bool {
+    trigger.event == TriggerEventKind::PlayerAction(crate::PlayerAction::ManifestDread)
+        && trigger.subject == TriggerSubject::Any
+        && trigger.additional_events.is_empty()
+        && trigger.object_filter.is_none()
+        && keeps(trigger)
+}
+
 /// The one input that reads the members is the set input of the program.
 pub(crate) fn valid_capture(
     ability: &AbilityDefinition,
@@ -78,7 +89,8 @@ pub(crate) fn valid_capture(
         && ability.kind == AbilityKind::Triggered
         && (trigger.subject == TriggerSubject::SimultaneousMatching
             || matches!(trigger.subject, TriggerSubject::MatchingDamage(watch) if groups_dealers(watch))
-            || targeted_by_spell(trigger))
+            || targeted_by_spell(trigger)
+            || manifest_dread(trigger))
         // The observer of an entry tests this fact. The origin of an arrival
         // is a condition of the group, so the stored list is all members.
         && matches!(

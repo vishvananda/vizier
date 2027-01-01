@@ -461,7 +461,7 @@ pub enum MagicEventKind {
         looked: u64,
     },
     /// A completed keyword action that leaves no other record of who did it
-    /// (CR 701.22, 701.34). It carries no card identities.
+    /// (CR 701.22, 701.34). It carries no private card identities.
     KeywordActionPerformed {
         game: GameInstanceId,
         player: PlayerId,
@@ -470,10 +470,10 @@ pub enum MagicEventKind {
         /// at (rules 706.2 and 701.22a). Another action has none.
         amount: u64,
         /// The permanent that the action is about, as for the payment of a
-        /// cumulative upkeep.
+        /// cumulative upkeep, or the first graveyard arrival of manifest dread.
         object: Option<ObjectId>,
         /// The permanent that `object` acts on, for an act of one object on
-        /// another.
+        /// another, or a second graveyard arrival of manifest dread.
         other: Option<ObjectId>,
     },
     /// A public instruction inspected hidden cards. Identities are disclosed

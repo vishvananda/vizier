@@ -2,8 +2,8 @@
 //!
 //! Scry and proliferate leave no other record of who did them, so their
 //! instructions commit `KeywordActionPerformed`. The other actions read the
-//! record that their one commit point already writes. No record that a
-//! trigger keeps carries a card identity.
+//! record that their one commit point already writes. Manifest dread keeps
+//! only the public graveyard arrivals for observers that read the group.
 //!
 //! Work for each committed event: one classification of the event, then one
 //! pass over the battlefield's abilities only when the event is an action
@@ -220,7 +220,30 @@ fn observe(
             return Ok(());
         }
     }
-    let mut captured = Vec::new();
+    let mut captured = if super::event_members::keeps(ability) {
+        let MagicEventKind::KeywordActionPerformed {
+            action: PerformedKeywordAction::ManifestDread,
+            object,
+            other,
+            ..
+        } = &event.kind
+        else {
+            return Err(EngineFault::ZoneTriggerMissingMetadata);
+        };
+        let mut group = super::event_members::capture(
+            object
+                .iter()
+                .chain(other)
+                .copied()
+                .map(ObjectReference::Live),
+        )?;
+        // Keep the participant even for an empty group. They identify the
+        // graveyard, independently of who controls the ability at resolution.
+        group.insert(0, TypedValue::Player(action.player));
+        group
+    } else {
+        Vec::new()
+    };
     super::trigger_event_values::add_event_player(
         query.pack.catalog(),
         ability,
@@ -722,6 +745,7 @@ fn matches(
         || trigger.activation_kind_filter != TriggerActivationKindFilter::Any
         || trigger.exclude_source
         || !trigger.captures.is_empty()
+            && !vizier_content_magic::event_members::manifest_dread(trigger)
         || !matches!(
             (performed.action, &trigger.observation_condition),
             (

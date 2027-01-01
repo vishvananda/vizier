@@ -1149,6 +1149,8 @@ pub enum TriggerCapture {
     DiscardCauseController,
     /// The members of the grouped event that the trigger observed (rule
     /// 603.2c): one object for each, as "those creatures" names them.
+    /// A manifest dread group begins with the participating player whose
+    /// graveyard received those objects (rule 701.62).
     EventMembers,
     /// The creatures of a block pair as of the event: the other creature, the
     /// attacker and the blocker (rules 509.3a, 603.10a and 608.2h).

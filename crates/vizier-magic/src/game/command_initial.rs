@@ -382,7 +382,12 @@ pub(super) fn stage_initial_mutations_with_buffer(
                 )?
             }
             InitialMutation::Events(mut mutations) => {
-                rebind_created_copies(&mut mutations, &events);
+                rebind_moved_objects(
+                    &mut mutations,
+                    &events,
+                    context.queries,
+                    transaction.state(),
+                );
                 stage_boundary_events_with_buffer(
                     transaction,
                     &mut context,
@@ -550,14 +555,40 @@ pub(super) fn stage_initial_mutations_with_buffer(
     Ok(staged)
 }
 
-/// Keep a created copy's source when an earlier entry payment moved it.
-fn rebind_created_copies(mutations: &mut [MagicEventKind], events: &[CommittedEvent]) {
+/// Resolve references to earlier moves in this plan, after replacements.
+fn rebind_moved_objects(
+    mutations: &mut [MagicEventKind],
+    events: &[CommittedEvent],
+    queries: RulesEnvironment<'_>,
+    state: &crate::state::MagicState,
+) {
     for mutation in mutations {
         if let MagicEventKind::ObjectCreated { object, .. } = mutation
             && let crate::state::Representation::CardLike(card) = &mut object.representation
             && let Some(copy) = &mut card.copy
         {
             super::super::entry_payment::rebind_copy(copy, events.iter().map(|event| &event.kind));
+        } else if let MagicEventKind::KeywordActionPerformed {
+            action: crate::state::PerformedKeywordAction::ManifestDread,
+            player,
+            object,
+            other,
+            ..
+        } = mutation
+            && (object.is_some() || other.is_some())
+        {
+            // Rule 701.62. Keep just this participant's graveyard arrivals.
+            // Never commit a library identity, its position or a face-down
+            // successor. An empty group still completes the action.
+            let graveyard = queries
+                .query(state)
+                .location(crate::state::ZoneKind::Graveyard, Some(*player));
+            let mut arrivals = [object.take(), other.take()]
+                .into_iter()
+                .flatten()
+                .filter_map(|card| move_successor(events, card, Some(graveyard)));
+            *object = arrivals.next();
+            *other = arrivals.next();
         }
     }
 }
@@ -898,18 +929,30 @@ pub(in crate::game) fn conditional_zone_move_successor(
     let crate::state::ZoneDestination::Move { location, .. } = &request.destination else {
         return None;
     };
+    move_successor(
+        events,
+        request.object,
+        (!accept_any_destination).then_some(*location),
+    )
+}
+
+fn move_successor(
+    events: &[CommittedEvent],
+    object: vizier_core::ObjectId,
+    destination: Option<crate::state::ObjectLocation>,
+) -> Option<vizier_core::ObjectId> {
     events.iter().find_map(|event| {
         let MagicEventKind::ZoneChanged(batch) = &event.kind else {
             return None;
         };
         batch.transitions.iter().find_map(|transition| {
-            if transition.old_object != request.object {
+            if transition.old_object != object {
                 return None;
             }
             transition
                 .successors
                 .iter()
-                .find(|successor| accept_any_destination || successor.to.location == *location)
+                .find(|successor| destination.is_none_or(|zone| successor.to.location == zone))
                 .map(|successor| successor.object.id)
         })
     })

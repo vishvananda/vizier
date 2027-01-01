@@ -457,6 +457,20 @@ fn triggered_parameters(
         (Some(_), Some((TypedValue::Object(grantor), rest))) => (rest, Some(grantor)),
         (Some(_), _) => return None,
     };
+    // The participant identifies the graveyard of this event. They are
+    // neither a member nor the controller of a copy of this ability.
+    let captured = if definition
+        .trigger
+        .as_deref()
+        .is_some_and(vizier_content_magic::event_members::manifest_dread)
+    {
+        let [TypedValue::Player(_), members @ ..] = captured else {
+            return None;
+        };
+        members
+    } else {
+        captured
+    };
     // An event body of a prevention reads its target from the record.
     let mut targets = ability
         .choices

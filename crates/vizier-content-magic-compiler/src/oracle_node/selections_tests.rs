@@ -29,6 +29,29 @@ fn refusals(type_line: &str, text: &str) -> Vec<NodeCapability> {
 }
 
 #[test]
+fn manifest_dread_keeps_the_arrival_group_only_when_requested() {
+    assert_eq!(
+        member_trigger(
+            "Creature",
+            "Whenever you manifest dread, put a card you put into your graveyard this way into your hand.",
+        ),
+        (TriggerSubject::Any, vec![TriggerCapture::EventMembers])
+    );
+    let rules = crate::default_ruleset().unwrap();
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    let source = probe_source("Creature", "Whenever you manifest dread, you gain 1 life.");
+    let (path, result) = grammar.compile_with_path(&source, &rules);
+    assert_eq!(path, CompilePath::Node);
+    let control = result.unwrap();
+    assert!(
+        control.abilities[0]
+            .trigger_captures
+            .as_ref()
+            .is_none_or(Vec::is_empty)
+    );
+}
+
+#[test]
 fn a_grouped_trigger_keeps_its_members_for_counts_values_and_references() {
     for (type_line, text) in [
         (

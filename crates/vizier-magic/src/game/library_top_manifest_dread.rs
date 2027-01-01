@@ -3,8 +3,7 @@ use super::{Choice, EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::game::command::{BoundaryPlan, faulted};
 use crate::game::resolve::{InstantResolutionEffects, start_resolving, stop_resolving};
 use crate::state::{
-    MagicEventKind, ObjectReference, ObjectRole, PerformedKeywordAction, RegionPlacement,
-    RulesSource, ZoneChangeRequest, ZoneKind,
+    ObjectReference, ObjectRole, RegionPlacement, RulesSource, ZoneChangeRequest, ZoneKind,
 };
 use vizier_core::ObjectId;
 
@@ -55,14 +54,8 @@ pub(super) fn finish(
             )
         })
         .collect::<Vec<_>>();
-    let manifested_dread = MagicEventKind::KeywordActionPerformed {
-        game: query.address().game,
-        player: choice.controller,
-        action: PerformedKeywordAction::ManifestDread,
-        amount: 0,
-        object: None,
-        other: None,
-    };
+    let manifested_dread =
+        crate::game::manifest::dread_completion(query, choice.controller, &choice.top);
     let before_zone_change_batches = (!manifested.is_empty())
         .then_some(manifested)
         .into_iter()
