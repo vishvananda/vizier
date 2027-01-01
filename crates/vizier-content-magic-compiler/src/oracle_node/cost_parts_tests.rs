@@ -59,9 +59,9 @@ fn an_instruction_of_a_cost_says_whether_it_is_possible() {
 /// read what happened, not what the player chose.
 #[test]
 fn an_instruction_without_a_possibility_test_is_named() {
-    let text =
-        "Regenerate target creature. You gain control of that creature if it regenerates this way.";
-    let found = refusals("Instant", text);
+    // The spell form lowers. An ability of a permanent has no such trigger.
+    let text = "{T}: Regenerate target creature. You gain control of that creature if it regenerates this way.";
+    let found = refusals("Creature", text);
     assert!(
         found
             .iter()

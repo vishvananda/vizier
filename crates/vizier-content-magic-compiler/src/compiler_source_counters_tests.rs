@@ -83,7 +83,7 @@ fn assert_upkeep_counter_threshold_checks_the_post_change_count() {
             matches!(
                 operation,
                 Operation::Query {
-                    kind: QueryKind::ObjectCounterCount,
+                    kind: QueryKind::ResolvingSourceCounterCount,
                     ..
                 }
             )

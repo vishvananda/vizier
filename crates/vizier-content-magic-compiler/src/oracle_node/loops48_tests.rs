@@ -40,6 +40,12 @@ fn a_delayed_body_keeps_its_gap_where_no_rebuild_reaches() {
         "When this creature enters, exile up to one other target creature. At the beginning of the next end step, you may pay {3}{B}. If you don't, return that card to the battlefield under its owner's control.",
         "Whenever you attack, up to one target attacking creature can't be blocked this turn. At the beginning of the next end step, return that creature to its owner's hand. If you do, a creature of your choice an opponent controls perpetually gets -1/-0.",
     ] {
+        audit("Creature", text).expect(text);
+    }
+    for text in [
+        "When this creature enters, exile up to one other target creature. At the beginning of the next end step, you may sacrifice a creature. If you don't, return that card to the battlefield under its owner's control.",
+        "When this creature enters, exile up to one other target creature. At the beginning of the next end step, you may discard a card. If you don't, return that card to the battlefield under its owner's control.",
+    ] {
         let error = audit("Creature", text).expect_err(text);
         assert!(
             error.contains("delayed trigger body with a decision or payment"),
