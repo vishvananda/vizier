@@ -813,6 +813,7 @@ fn requests() -> VecDeque<EvaluationRequest> {
             player: PlayerId(1),
         }),
         EvaluationRequest::Proliferate(crate::state::ProliferateInstruction {
+            completed: 1,
             controller: PlayerId(1),
             remaining: 2,
         }),

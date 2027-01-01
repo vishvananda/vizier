@@ -234,6 +234,7 @@ pub(super) fn encode(request: &EvaluationRequest) -> private::EvaluationRequest 
             }
             EvaluationRequest::Proliferate(request) => {
                 private::evaluation_request::Kind::Proliferate(private::EvaluationProliferate {
+                    completed: request.completed,
                     controller: Some(encode_player(request.controller)),
                     remaining: request.remaining,
                 })
@@ -546,16 +547,18 @@ pub(super) fn decode(request: private::EvaluationRequest) -> Result<EvaluationRe
             })
         }
         private::evaluation_request::Kind::Proliferate(request) => {
-            if request.remaining <= 0 {
-                return Err(super::invalid());
-            }
-            EvaluationRequest::Proliferate(crate::state::ProliferateInstruction {
+            let instruction = crate::state::ProliferateInstruction {
+                completed: request.completed,
                 controller: decode_player(required(
                     request.controller,
                     "evaluation.proliferate.controller",
                 )?),
                 remaining: request.remaining,
-            })
+            };
+            if instruction.total().is_none() {
+                return Err(super::invalid());
+            }
+            EvaluationRequest::Proliferate(instruction)
         }
         private::evaluation_request::Kind::CalledCoinSeries(request) => {
             if request.last_win.is_some() != (request.wins != 0) || request.last_win == Some(0) {

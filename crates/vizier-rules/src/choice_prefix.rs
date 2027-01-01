@@ -536,6 +536,34 @@ fn waits_here(
     Ok(())
 }
 
+/// A computed count belongs to the entire instruction. The input register
+/// holds its original value and the capture holds its value after replacement.
+/// Neither may be read again from the state after an earlier choice.
+#[must_use]
+pub fn proliferation_count(program: &Program, position: &ChoicePosition) -> Option<Register> {
+    let blocks = position.blocks(program)?;
+    let block = blocks.last()?;
+    let Operation::ApplyAction {
+        kind: ActionKind::Proliferate,
+        inputs,
+        ..
+    } = block.get(position.at)?
+    else {
+        return None;
+    };
+    let [_, count] = inputs.as_slice() else {
+        return None;
+    };
+    matches!(
+        block.get(position.at.checked_sub(1)?),
+        Some(Operation::Capture {
+            capture_tag: crate::PROLIFERATE_TOTAL_CAPTURE,
+            value,
+        }) if value == count
+    )
+    .then_some(*count)
+}
+
 /// `staged_choice` with the condition that refuses the position.
 fn rebuild(
     program: &Program,
@@ -597,6 +625,14 @@ fn rebuild(
         for (_, _, operation) in &before {
             arrival_captures(operation, &program.captures, &mut kept_captures);
         }
+    }
+    let frozen = if matches!(choice, Operation::ApplyAction { kind: ActionKind::Proliferate, .. }) {
+        proliferation_count(program, position)
+    } else {
+        None
+    };
+    if frozen.is_some() {
+        kept_captures.push(crate::PROLIFERATE_TOTAL_CAPTURE);
     }
     // The number of passes that are done bounds a repeated process.
     if repeats {
@@ -750,7 +786,8 @@ fn rebuild(
             .ok_or(StagedGap::BlockValue)?;
         let (level, index, operation) = before[order];
         // The state after the effects does not give this value again.
-        if !read_only(operation)
+        if frozen == Some(register)
+            || !read_only(operation)
             // A card that the offer played has left the library, so the top
             // cards are other cards at the next pause (rule 608.2g).
             || offers_plays(choice) && reads_library_top(operation)
@@ -1618,6 +1655,7 @@ pub fn staged_gap(program: &Program) -> Option<StagedGap> {
     // A loop with one effect for each player is still one effect.
     let sequence = choices > 0
         && (outside
+            || program.captures.iter().any(|capture| capture.tag == crate::PROLIFERATE_TOTAL_CAPTURE)
             || effects(program) > 1
             || each::visit_effects(&program.operations) > 1
             || positions.iter().any(ChoicePosition::conditional));

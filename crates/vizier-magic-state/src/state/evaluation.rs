@@ -764,6 +764,19 @@ pub struct VentureInstruction {
 pub struct ProliferateInstruction {
     pub controller: PlayerId,
     pub remaining: i64,
+    /// Includes choices of no objects or players.
+    pub completed: i64,
+}
+
+impl ProliferateInstruction {
+    /// Total repetitions after replacement, invariant across answers.
+    #[must_use]
+    pub fn total(self) -> Option<i64> {
+        if self.remaining <= 0 || self.completed < 0 {
+            return None;
+        }
+        self.remaining.checked_add(self.completed)
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

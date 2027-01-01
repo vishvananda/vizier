@@ -21,6 +21,8 @@ pub(super) fn restore(
         || !players.contains(&choice.decision_player)
         || engine.decision_authority(choice.decision_player) != Some(graph.viewer)
         || choice.remaining <= 0
+        || choice.completed < 0
+        || choice.remaining.checked_add(choice.completed).is_none()
         || choice.objects.len() > crate::MAX_ENUMERATED_OBJECT_CANDIDATES
         || choice.players.len() > players.len()
     {
@@ -45,6 +47,7 @@ pub(super) fn restore(
         subject.object(),
         choice.decision_player,
         choice.remaining,
+        choice.completed,
         choice.mode_position,
     )
     .map_err(|_| Error::InvalidObservation)?;

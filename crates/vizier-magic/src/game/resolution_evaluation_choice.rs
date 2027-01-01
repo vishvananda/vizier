@@ -56,6 +56,16 @@ pub(super) fn committed_outcome(engine: &MagicEngine, outcome: MagicOutcome) -> 
             || super::draw_cast::instruction(engine).is_some()
             || super::resource_payment::pending(engine)
             || super::venture::pending(engine)
+            || engine.in_flight.as_ref().is_some_and(|cursor| {
+                matches!(cursor.stage, InFlightStage::ProliferateChoice { .. })
+                    && cursor.evaluation.as_ref().is_some_and(|evaluation| {
+                        evaluation
+                            .continuation
+                            .state
+                            .captures
+                            .contains_key(&vizier_rules::PROLIFERATE_TOTAL_CAPTURE)
+                    })
+            })
             || super::explore::pending(engine)
             || super::cloak_subset::pending(engine)
             || super::region_card_move::pending(engine)

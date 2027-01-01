@@ -1372,6 +1372,7 @@ message PendingProliferate {
   repeated uint32 players = 6;
   sint64 remaining = 7;
   optional uint32 mode_position = 8;
+  sint64 completed = 9;
 }
 
 // Both revealed tops and prior APNAP placement answers are public. No evaluator state.

@@ -6,6 +6,12 @@ use vizier_magic::{AnalysisHandle, SemanticPendingProliferate, SemanticPendingSu
 use vizier_protocol::MAXIMUM_PLAYER_VIEW_PARTICIPANTS;
 
 pub(super) fn encode(value: &SemanticPendingProliferate) -> Wired<proto::PendingProliferate> {
+    if value.remaining <= 0
+        || value.completed < 0
+        || value.remaining.checked_add(value.completed).is_none()
+    {
+        return Err(invalid("graph.pending_proliferate.progress"));
+    }
     if value
         .mode_position
         .is_some_and(|position| position == 0 || position > 64)
@@ -25,10 +31,17 @@ pub(super) fn encode(value: &SemanticPendingProliferate) -> Wired<proto::Pending
         objects: value.objects.iter().map(|h| h.0).collect(),
         players: value.players.iter().map(|p| p.0).collect(),
         remaining: value.remaining,
+        completed: value.completed,
     })
 }
 
 pub(super) fn decode(value: proto::PendingProliferate) -> Wired<SemanticPendingProliferate> {
+    if value.remaining <= 0
+        || value.completed < 0
+        || value.remaining.checked_add(value.completed).is_none()
+    {
+        return Err(invalid("graph.pending_proliferate.progress"));
+    }
     if value
         .mode_position
         .is_some_and(|position| position == 0 || position > 64)
@@ -44,7 +57,7 @@ pub(super) fn decode(value: proto::PendingProliferate) -> Wired<SemanticPendingP
     if !matches!(
         subject,
         SemanticPendingSubject::ResolutionSpell(_) | SemanticPendingSubject::ResolutionAbility(_)
-    ) || value.remaining <= 0
+    )
         || value.objects.len() > vizier_magic::MAX_ENUMERATED_OBJECT_CANDIDATES
         || value.players.len() > MAXIMUM_PLAYER_VIEW_PARTICIPANTS
         || value.command_player == 0
@@ -77,6 +90,7 @@ pub(super) fn decode(value: proto::PendingProliferate) -> Wired<SemanticPendingP
             .collect::<Wired<_>>()?,
         players: value.players.into_iter().map(PlayerId).collect(),
         remaining: value.remaining,
+        completed: value.completed,
     })
 }
 
@@ -92,9 +106,18 @@ pub(super) mod tests {
             objects: vec![AnalysisHandle(3)],
             players: vec![PlayerId(2)],
             remaining: 1,
+            completed: 1,
         };
         let message = encode(&original).unwrap();
         assert_eq!(decode(message.clone()).unwrap(), original);
+        for completed in [-1, i64::MAX] {
+            let mut invalid_message = message.clone();
+            invalid_message.completed = completed;
+            assert!(decode(invalid_message).is_err());
+            let mut invalid_value = original.clone();
+            invalid_value.completed = completed;
+            assert!(encode(&invalid_value).is_err());
+        }
         for position in [0, 65] {
             let mut invalid_message = message.clone();
             invalid_message.mode_position = Some(position);
