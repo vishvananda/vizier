@@ -114,13 +114,23 @@ pub(super) fn amounts(
     // CR 118.9: each source's lifelink damage is a separate life-gain event.
     let mut gains = BTreeMap::<ObjectReference, (PlayerId, CheckedI64)>::new();
     for assignment in &damage.assignments {
+        // A batch can carry damage from both a parent game and a subgame.
+        // Restrict it before reading a source through this game's query.
+        let mut recipients = assignment
+            .recipients
+            .iter()
+            .filter(|recipient| super::damage_triggers::recipient_in_game(query, recipient))
+            .peekable();
+        if recipients.peek().is_none() {
+            continue;
+        }
         let Some(controller) = source_with_lifelink(query, &assignment.source, keyword)? else {
             continue;
         };
         let (_, total) = gains
             .entry(assignment.source.clone())
             .or_insert((controller, CheckedI64::ZERO));
-        for recipient in &assignment.recipients {
+        for recipient in recipients {
             let amount = match recipient {
                 DamageRecipient::Player { amount, .. } | DamageRecipient::Object { amount, .. } => {
                     *amount

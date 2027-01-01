@@ -14,6 +14,8 @@ const OBSERVERS: &str = concat!(
     r#"{"oracle_id":"00000000-0000-4000-8000-000000000954","name":"Scope Upkeep Watcher","layout":"normal","mana_cost":"{U}","type_line":"Enchantment","oracle_text":"At the beginning of your upkeep, sacrifice this enchantment unless you pay {U}."}"#,
     "\n",
     r#"{"oracle_id":"00000000-0000-4000-8000-000000000955","name":"Scope Damage Historian","layout":"normal","mana_cost":"{B}","type_line":"Creature — Vampire","oracle_text":"Whenever a creature dealt damage by this creature this turn dies, put a +1/+1 counter on this creature.","power":"4","toughness":"4"}"#,
+    "\n",
+    r#"{"oracle_id":"00000000-0000-4000-8000-000000000956","name":"Scope Lifelink Source","layout":"normal","mana_cost":"{W}","type_line":"Creature","oracle_text":"Lifelink","keywords":["Lifelink"],"power":"2","toughness":"2"}"#,
 );
 
 fn board(suffix: u16) -> (MagicEngine, FlowAddress, ObjectId, ObjectId) {
@@ -368,8 +370,35 @@ fn end_step_death_history_condition_observes_a_creature_death_in_its_flow() {
     assert_eq!(observed[0].source, ObjectReference::Live(vultures));
 }
 
+fn lifelink_reads_only_assignments_in_its_game() {
+    let (engine, parent, a, b) = board(956);
+    let child = engine.state.active_flow_address();
+    let event = damage(
+        [(a, parent, 2), (b, child, 5)].map(|(source, address, amount)| {
+            (
+                source,
+                DamageRecipient::Player {
+                    game: address.game,
+                    player: PlayerId(1),
+                    amount: amount.into(),
+                },
+            )
+        }),
+    );
+    for (query, amount) in [
+        (RulesQuery::for_engine_flow(&engine, parent).unwrap(), 2),
+        (engine.rules_query(), 5),
+    ] {
+        assert_eq!(
+            crate::game::damage_life_gain::amounts(query, &event).unwrap(),
+            vec![(PlayerId(1), amount.into())]
+        );
+    }
+}
+
 #[test]
 fn damage_history_keeps_each_sources_game_flow_and_turn() {
+    lifelink_reads_only_assignments_in_its_game();
     let (mut engine, parent, a, b) = board(955);
     let child = engine.state.active_flow_address();
     engine
