@@ -739,6 +739,12 @@ pub(super) fn lower_recipients(
     {
         return Ok(Objects::Set(set, 1));
     }
+    if let ir::Recipients::Objects(objects) = recipients
+        && !scope.emitter.body_is_empty()
+        && let Some(source) = live_mode_source(lowering, scope, objects)
+    {
+        return source;
+    }
     let group = match recipients {
         ir::Recipients::Targets(slot) | ir::Recipients::Objects(ir::ObjectSet::Targets(slot)) => {
             scope.bindings.group(slot.0)
@@ -762,6 +768,26 @@ pub(super) fn lower_recipients(
         return Ok(Objects::Set(group.objects, group.maximum));
     }
     lower_single_recipient(lowering, scope, recipients).map(Objects::One)
+}
+
+/// A mode can still affect its controller if its permanent has left
+/// (rules 113.7a and 608.2c). Check the original incarnation when this
+/// instruction acts on it, without imposing a target on the whole program.
+pub(super) fn live_mode_source(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+) -> Option<Lowered<Objects>> {
+    (scope.triggered_mode
+        && scope.extent == Extent::Step
+        && scope.bindings.has_source()
+        && scope.emitter.at_root()
+        && lowering
+            .zones
+            .as_deref()
+            .is_none_or(|zones| zones == [crate::AbilityZone::Battlefield])
+        && matches!(objects, ir::ObjectSet::One(ir::ObjectRef::Source)))
+    .then(|| in_named_zone(lowering, scope, objects, &ir::EventZone::Battlefield))
 }
 
 /// A receipt restricted to the incarnations that actually reached exile.

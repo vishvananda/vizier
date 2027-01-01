@@ -1580,7 +1580,7 @@ fn turned_by_tap(
     Some((reads, turned))
 }
 
-fn not_empty(scope: &mut Scope, set: Register) -> Register {
+pub(super) fn not_empty(scope: &mut Scope, set: Register) -> Register {
     let count = scope.emitter.register(ValueType::Int);
     scope.emitter.push(Operation::Query {
         out: count,

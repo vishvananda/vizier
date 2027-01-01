@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.TLA.zuko-conflicted-counter";
+case = "Zuko, Conflicted grows after losing life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:TLA"];
+covers = ["505.1", "603.3c", "700.2b", "119.3", "122.1a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  turn { number = 3; active = A; phase = beginning; step = draw; }
+  card oracle "b5fd82b9-77de-4358-9ce7-915cc809a889" as $source {
+    owner = A;
+    controller = A;
+    zone = battlefield;
+    role = permanent;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = 2;
+  A pass priority;
+  B pass priority;
+}

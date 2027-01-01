@@ -17,6 +17,9 @@ const TYPE: &str = "MovementDestination";
 
 pub(super) mod arrival;
 mod attached;
+#[cfg(test)]
+#[path = "movement/opponent_entry_tests.rs"]
+mod opponent_entry_tests;
 pub(in crate::oracle_node) use attached::{attaches, offered};
 mod conditional;
 pub(super) mod face_down;
@@ -958,6 +961,7 @@ pub(super) fn lower_set_or_object(
     let one = super::card_sets::narrows_one(scope, objects)
         || super::objects::arrivals(objects, &ir::EventZone::Exile)
             .is_some_and(|result| super::receipt::moved_at_most_one(scope, result));
+    let exile_result = super::objects::exile_arrivals(objects);
     let objects = lowering.field("objects", |lowering| {
         if let Some(rest) = super::scan::rest(scope, objects) {
             return Ok(super::objects::Objects::Set(
@@ -971,6 +975,13 @@ pub(super) fn lower_set_or_object(
         super::library_top::moved(lowering, scope, objects, destination)
             .unwrap_or_else(|| super::zone_groups::lower_objects(lowering, scope, objects))
     })?;
+    if let super::objects::Objects::Set(set, bound) = &objects
+        && exile_result.is_some_and(|result| scope.transitions_after.contains_key(&result))
+        && let Some(entry) =
+            arrival::under_chosen_opponent(lowering, scope, *set, *bound, destination)
+    {
+        return entry;
+    }
     if super::cloak::manifest_pile(scope, &objects, destination) {
         return Ok(());
     }

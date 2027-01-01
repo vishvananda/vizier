@@ -617,3 +617,6 @@ mod reveal_trigger;
 
 #[path = "printed_recipient_roots/yunas_whistle.rs"]
 mod yunas_whistle;
+
+#[path = "printed_recipient_roots/opponent_entry.rs"]
+mod opponent_entry;

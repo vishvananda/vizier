@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TLA.zuko-conflicted-other-turn";
+case = "Zuko, Conflicted waits through the opposing turn boundary";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:TLA"];
+covers = ["505.1", "603.3c", "700.2b"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  turn { number = 3; active = B; phase = beginning; step = draw; }
+  card oracle "b5fd82b9-77de-4358-9ce7-915cc809a889" as $source {
+    owner = A;
+    controller = A;
+    zone = battlefield;
+    role = permanent;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+}

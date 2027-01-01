@@ -7,7 +7,7 @@ use super::{movement, objects};
 use vizier_rules::{Operation, ValueType};
 
 /// The engine commits the move before later instructions. Only bind the
-/// initial face-up exile of a straight-line multi-step body.
+/// initial face-up exile or a mode's own source exile in a straight-line body.
 pub(super) fn can_bind(
     scope: &Scope,
     source: &ir::ObjectSet,
@@ -30,7 +30,11 @@ pub(super) fn can_bind(
         );
     (group || population || matches!(source, ir::ObjectSet::One(..)))
         && scope.extent == Extent::Step
-        && scope.emitter.body_is_empty()
+        && (scope.emitter.body_is_empty()
+            || scope.triggered_mode
+                && !scope.final_step
+                && scope.emitter.at_root()
+                && matches!(source, ir::ObjectSet::One(ir::ObjectRef::Source)))
         && scope.result.is_some()
         && matches!(destination, ir::MovementDestination::Exile { visibility: ir::ExileVisibility::FaceUp, arrival } if arrival.counters.is_empty() && arrival.states.is_empty())
 }
@@ -43,7 +47,9 @@ pub(super) fn exile(
 ) -> Lowered<()> {
     use super::context::NodeCapability;
     let result = scope.result.expect("result checked");
-    let target = match objects::lower_objects(lowering, scope, source)? {
+    let moved = objects::live_mode_source(lowering, scope, source)
+        .unwrap_or_else(|| objects::lower_objects(lowering, scope, source))?;
+    let target = match moved {
         objects::Objects::One(target) => target,
         objects::Objects::Set(set, _) => {
             // Target groups already contain only legal targets (608.2b).
@@ -51,7 +57,7 @@ pub(super) fn exile(
             // announcement. A split permanent can yield several arrivals.
             let region = movement::resolve_region(scope, vizier_rules::RegionKind::Exile, None);
             let controller = scope.controller();
-            let (moves, arrivals) = scope
+            let (operations, arrivals) = scope
                 .emitter
                 .move_arrivals(set, region, controller, None)
                 .ok_or_else(|| {
@@ -63,7 +69,7 @@ pub(super) fn exile(
                         ),
                     )
                 })?;
-            for op in moves {
+            for op in operations {
                 scope.emitter.push(op);
             }
             scope

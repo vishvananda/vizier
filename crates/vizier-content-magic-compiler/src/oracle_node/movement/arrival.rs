@@ -456,6 +456,60 @@ pub(in crate::oracle_node) fn entry_controller(
     }
 }
 
+/// A triggered mode can name an opponent to receive the cards of an
+/// earlier exile (rules 400.7 and 608.2d). Ask once for the whole entry,
+/// outside the simultaneous batch, and only if the zone filter found cards.
+pub(super) fn under_chosen_opponent(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    set: Register,
+    bound: u16,
+    destination: &ir::MovementDestination,
+) -> Option<Lowered<()>> {
+    let ir::MovementDestination::Battlefield {
+        controller: ir::EntryController::Player(ir::PlayerRef::OneOf(players)),
+        arrival,
+    } = destination
+    else {
+        return None;
+    };
+    if !scope.triggered_mode
+        || !scope.final_step
+        || !scope.emitter.at_root()
+        || scope.loop_player.is_some()
+        || scope.choice.is_some()
+        || !matches!(
+            players.as_ref(),
+            ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
+        )
+        || arrival.tapped
+        || arrival.controller.is_some()
+        || !arrival.counters.is_empty()
+        || !arrival.states.is_empty()
+    {
+        return None;
+    }
+    let present = super::super::receipt::not_empty(scope, set);
+    scope.emitter.open_block();
+    let player = super::super::chosen::fresh_opponent(scope);
+    let battlefield = resolve_region(scope, RegionKind::Battlefield, None);
+    let entry = super::move_batch(
+        lowering,
+        scope,
+        super::super::objects::Objects::Set(set, bound),
+        battlefield,
+        player,
+    );
+    let operations = scope.emitter.close_block();
+    scope.emitter.push(super::super::flow::conditional(
+        present,
+        false,
+        operations,
+        Vec::new(),
+    ));
+    Some(entry)
+}
+
 /// Whether the arrival is under its owner's control, or else under the
 /// ability controller's. A set entry has no operand for another player.
 pub(super) fn under_owner(controller: &ir::EntryController) -> Option<bool> {

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TLA.zuko-conflicted-wrong-chooser";
+case = "Zuko, Conflicted does not let the opponent select the mode";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:TLA"];
+covers = ["505.1", "603.3c", "700.2b"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  turn { number = 3; active = A; phase = beginning; step = draw; }
+  card oracle "b5fd82b9-77de-4358-9ce7-915cc809a889" as $source {
+    owner = A;
+    controller = A;
+    zone = battlefield;
+    role = permanent;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B choose for $source choice 0 = 2;
+}

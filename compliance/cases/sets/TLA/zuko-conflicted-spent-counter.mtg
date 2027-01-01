@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.TLA.zuko-conflicted-spent-counter";
+case = "Zuko, Conflicted cannot add the counter again next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:TLA"];
+covers = ["505.1", "603.3c", "700.2b"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  turn { number = 3; active = A; phase = beginning; step = draw; }
+  card oracle "b5fd82b9-77de-4358-9ce7-915cc809a889" as $source {
+    owner = A;
+    controller = A;
+    zone = battlefield;
+    role = permanent;
+    controlled_since = before_current_turn;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = A; zone = A.library; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $next { owner = B; zone = B.library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = 2;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = 2;
+}
