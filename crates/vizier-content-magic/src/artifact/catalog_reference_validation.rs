@@ -235,12 +235,50 @@ pub(in crate::artifact) fn validate_catalog(
             permanent_condition::validate_trigger(catalog, ability, trigger)?;
         }
         require_ids(&ability.token_definitions, &catalog.tokens)?;
+        validate_subtype_family(catalog, ability)?;
     }
     validate_tokens(catalog)?;
     validate_components(catalog)?;
     for (index, printing) in catalog.printings.indexed() {
         check_id(printing.id, index)?;
         require_id(printing.card, &catalog.cards)?;
+    }
+    Ok(())
+}
+
+/// A choice indexes the same vocabulary as the creature-type entry menu.
+/// A truncated or reordered family must never select another type's token.
+fn validate_subtype_family(
+    catalog: &DefinitionCatalog,
+    ability: &crate::AbilityDefinition,
+) -> Result<(), ArtifactError> {
+    use vizier_rules::{ActionKind, Capability};
+    let Some(program) = ability.programs.resolution.and_then(|id| catalog.program(id)) else {
+        return Ok(());
+    };
+    let action = ActionKind::CreateTokensByChosenSubtype;
+    if !program.required_capabilities.contains(&Capability::CoreAction(action)) {
+        return Ok(());
+    }
+    let mut definitions = ability.token_definitions.iter();
+    for name in crate::CREATURE_SUBTYPES.lines() {
+        let token = definitions
+            .next()
+            .and_then(|id| catalog.token(*id))
+            .ok_or(ArtifactError::InvalidReference)?;
+        let subtype = catalog
+            .registries
+            .subtypes
+            .id_for(name)
+            .ok_or(ArtifactError::InvalidReference)?;
+        if token.type_line.subtypes.as_slice() != [subtype]
+            || catalog.registries.card_names.id_for(&format!("{name} Token")) != Some(token.name)
+        {
+            return Err(ArtifactError::InvalidReference);
+        }
+    }
+    if definitions.next().is_some() {
+        return Err(ArtifactError::InvalidReference);
     }
     Ok(())
 }

@@ -3,11 +3,11 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 use vizier_content_magic::{
     CardTypeId, ManaProducer, ManaSpendAtom, ManaSpendFact, ManaSpendQuality,
-    ManaSpendRestrictionDefinition as Restriction, ManaSpendTerm, SubtypeId, TypeLine,
+    ManaSpendRestrictionDefinition as Restriction, ManaSpendTerm, TypeLine,
 };
 
 use super::query::RulesQuery;
-use crate::state::{ManaRestrictionId, ManaRiderId, ObjectReference, ObjectRole, TypedValue};
+use crate::state::{ManaRestrictionId, ManaRiderId, ObjectReference, ObjectRole};
 
 /// A restriction that names the chosen creature type is read here, once, from
 /// the source of the mana. The unit then carries that subtype and keeps it
@@ -161,7 +161,7 @@ fn with_chosen_type(
     if let Restriction::Term(term) = definition
         && term.atom
             == ManaSpendAtom::Quality(ManaSpendQuality::Fact(ManaSpendFact::ChosenCreatureType))
-        && let Some(subtype) = chosen_creature_type(query, source)
+        && let Some(subtype) = super::entry_values::creature_type::recorded(query, source)
     {
         return Restriction::Term(ManaSpendTerm {
             atom: ManaSpendAtom::Quality(ManaSpendQuality::Subtype(subtype)),
@@ -169,21 +169,4 @@ fn with_chosen_type(
         });
     }
     definition
-}
-
-fn chosen_creature_type(query: RulesQuery<'_>, source: &ObjectReference) -> Option<SubtypeId> {
-    query
-        .reference_object(source)?
-        .designations
-        .iter()
-        .find_map(|designation| {
-            if designation.kind == crate::state::CHOSEN_CREATURE_TYPE_DESIGNATION
-                && designation.slot == 0
-                && let TypedValue::CreatureType(subtype) = designation.value
-            {
-                Some(subtype)
-            } else {
-                None
-            }
-        })
 }

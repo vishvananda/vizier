@@ -179,6 +179,13 @@ pub(super) const fn contract(kind: ActionKind) -> ActionContract {
             crate::attached_creation_contract::contract(kind)
         }
         ActionKind::CreateTokenWithAttachmentCounters => attachment_counter_creation(),
+        ActionKind::CreateTokensByChosenSubtype => ActionContract {
+            // Object with the recorded type, creator, count, color from the
+            // creating instruction. A creation size may follow.
+            inputs: &[ValueType::Object, ValueType::Player, ValueType::Int, ValueType::Int],
+            required_capabilities: &[Capability::CreateTokenProposal, Capability::StateQuery],
+            ..attachment_counter_creation()
+        },
         ActionKind::CreateTokensWithEntryCounters => counted_creation(),
         ActionKind::AuraReturn => crate::attached_aura_return_contract::contract(),
         ActionKind::ExertObject => exert_object(),

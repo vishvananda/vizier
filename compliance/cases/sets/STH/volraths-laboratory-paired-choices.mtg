@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.STH.volraths-laboratory-paired-choices";
+case = "A chosen red Dragon has the matching name, color and type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:STH"];
+covers = ["111.3", "111.4", "607.2d", "614.1c"];
+
+state {
+  card oracle "f2a6e26c-6bd6-4fca-ba9f-d52d01fc03ef" as $source { owner = A; zone = A.hand; }
+  mana A = { green: 10 };
+}
+
+actions {
+  A cast $source;
+  A choose for $source choice 0 = 4;
+  A choose for $source choice 0 = "Dragon";
+  A activate $source ability printed 2 creating $token;
+}

@@ -76,6 +76,8 @@ pub(super) mod continuous_capture;
 mod counter_move;
 #[path = "evaluator_action_counter_payment.rs"]
 mod counter_payment;
+#[path = "evaluator_action_chosen_subtype.rs"]
+mod chosen_subtype;
 #[path = "evaluator_action_entry_counter_tokens.rs"]
 mod entry_counter_tokens;
 #[path = "evaluator_action_recruit.rs"]
@@ -253,6 +255,9 @@ pub(super) fn evaluate(
     }
     if kind == ActionKind::Airbend {
         return airbend(inputs, registers, effects);
+    }
+    if kind == ActionKind::CreateTokensByChosenSubtype {
+        return chosen_subtype::evaluate(inputs, registers, effects);
     }
     if kind == ActionKind::CreateTokensWithEntryCounters {
         return entry_counter_tokens::evaluate(inputs, registers, effects);

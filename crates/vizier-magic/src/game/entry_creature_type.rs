@@ -5,6 +5,27 @@ use super::{MagicEngine, MagicOutcome, PendingModeDecision};
 use crate::state::{ModeId, TypedValue};
 use vizier_core::PlayerId;
 
+/// The exact incarnation's linked choice, including a retained public snapshot.
+pub(in crate::game) fn recorded(
+    query: super::super::query::RulesQuery<'_>,
+    source: &crate::state::ObjectReference,
+) -> Option<vizier_content_magic::SubtypeId> {
+    query
+        .reference_object(source)?
+        .designations
+        .iter()
+        .find_map(|designation| {
+            if designation.kind == crate::state::CHOSEN_CREATURE_TYPE_DESIGNATION
+                && designation.slot == 0
+                && let TypedValue::CreatureType(subtype) = designation.value
+            {
+                Some(subtype)
+            } else {
+                None
+            }
+        })
+}
+
 pub(super) fn answer(engine: &MagicEngine, modes: &[ModeId]) -> Option<TypedValue> {
     let [mode] = modes else {
         return None;

@@ -138,6 +138,8 @@ impl ProgramAction for ActionKind {
             // The player who controls the copy of the target spell, and the
             // exceptions of that copy.
             Self::CopyTargetSpell => &[ValueType::Player, ValueType::Definition],
+            // The value of X in this token's base power and toughness.
+            Self::CreateTokensByChosenSubtype => &[ValueType::Int],
             // The object whose copy the tokens are. The one new target that
             // the effect names (rule 115.7b).
             Self::CreateTokensWithEntryCounters | Self::RetargetStackObject => &[ValueType::Object],

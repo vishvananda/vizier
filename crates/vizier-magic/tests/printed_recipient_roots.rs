@@ -785,3 +785,12 @@ mod pilot_actions;
 
 #[path = "printed_recipient_roots/reckless_velocitaur.rs"]
 mod reckless_velocitaur;
+
+#[path = "printed_recipient_roots/chosen_token.rs"]
+mod chosen_token;
+
+#[path = "printed_recipient_roots/riptide_replicator.rs"]
+mod riptide_replicator;
+
+#[path = "printed_recipient_roots/volraths_laboratory.rs"]
+mod volraths_laboratory;

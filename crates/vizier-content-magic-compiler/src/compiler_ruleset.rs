@@ -283,6 +283,9 @@ fn register_profile_capabilities(builder: &mut RulesetBuilder, profile: RulesetP
             ActionKind::CreateTokenWithAttachmentCounters,
         ));
         builder.provide_capability(Capability::CoreAction(
+            ActionKind::CreateTokensByChosenSubtype,
+        ));
+        builder.provide_capability(Capability::CoreAction(
             ActionKind::CreateTokensWithEntryCounters,
         ));
         builder.provide_capability(Capability::CoreAction(ActionKind::Awaken));
