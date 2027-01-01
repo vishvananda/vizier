@@ -659,6 +659,7 @@ fn triggered_parameters(
                         [vizier_content_magic::TriggerCapture::SpellCaster
                             | vizier_content_magic::TriggerCapture::DrawingPlayer
                             | vizier_content_magic::TriggerCapture::BattlefieldEntryController
+                            | vizier_content_magic::TriggerCapture::DiscardCauseController
                             | vizier_content_magic::TriggerCapture::DiscardingPlayer
                             | vizier_content_magic::TriggerCapture::BattlefieldEntryActor]
                     )

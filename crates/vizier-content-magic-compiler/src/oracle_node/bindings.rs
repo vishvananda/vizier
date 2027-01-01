@@ -1185,6 +1185,8 @@ pub enum EventPlayer {
     SpellCaster(crate::ResolutionPaymentOutcome),
     /// Only a body that reads the actor requests a player capture.
     CaptureOnRead,
+    /// The controller of the resolving cause is distinct from the discarder.
+    DiscardCause(Option<Register>),
     /// The engine stores this player for a program that names it by role.
     Requested,
     /// The person putting a permanent onto the battlefield. This need

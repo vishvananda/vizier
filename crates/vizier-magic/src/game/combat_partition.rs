@@ -293,6 +293,7 @@ pub(super) fn observe_declared_attackers(
                     | vizier_content_magic::TriggerCapture::BattlefieldEntryActor
                     | vizier_content_magic::TriggerCapture::DrawingPlayer
                     | vizier_content_magic::TriggerCapture::BattlefieldEntryController
+                    | vizier_content_magic::TriggerCapture::DiscardCauseController
                     | vizier_content_magic::TriggerCapture::DiscardingPlayer
                     | vizier_content_magic::TriggerCapture::SpellCaster
                     | vizier_content_magic::TriggerCapture::EventMembers
@@ -440,6 +441,7 @@ pub(super) fn observe_unblocked_attackers(
                     | vizier_content_magic::TriggerCapture::BattlefieldEntryActor
                     | vizier_content_magic::TriggerCapture::DrawingPlayer
                     | vizier_content_magic::TriggerCapture::BattlefieldEntryController
+                    | vizier_content_magic::TriggerCapture::DiscardCauseController
                     | vizier_content_magic::TriggerCapture::DiscardingPlayer
                     | vizier_content_magic::TriggerCapture::SpellCaster
                     | vizier_content_magic::TriggerCapture::AttackingPlayer

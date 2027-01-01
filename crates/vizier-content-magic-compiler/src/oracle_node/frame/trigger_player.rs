@@ -45,8 +45,11 @@ pub(super) fn observes_other_player(spec: &crate::TriggerSpec) -> bool {
 fn stores_other_player(trigger: &super::NodeTrigger) -> bool {
     use crate::{TriggerCapture, TriggerControllerScope, TriggerEventKind};
     let specs = || std::iter::once(&trigger.spec).chain(&trigger.alternatives);
-    // An attack group that keeps the attacked player stores another player.
-    if trigger.attacker_is_active {
+    // An attacked player or the controller of a discard's cause can differ
+    // from the controller who owns this trigger.
+    if trigger.attacker_is_active
+        || trigger.captures.as_deref() == Some(&[TriggerCapture::DiscardCauseController])
+    {
         return true;
     }
     // An activation always stores its player.

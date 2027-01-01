@@ -828,7 +828,12 @@ fn collect_catalog_triggers(
                     source: source.reference.clone(),
                     controller: source.controller,
                     caused_by,
-                    captured: if ability.trigger.as_ref().is_some_and(|trigger| {
+                    captured: if ability.trigger.as_ref().is_some_and(|trigger| trigger.captures_discard_cause()) {
+                        // Freeze the same resolving controller that satisfied
+                        // CausedByOpponent before the cause leaves the stack.
+                        vec![TypedValue::Player(super::super::counter_actor::resolving_controller(query)
+                            .ok_or(EngineFault::ZoneTriggerMissingMetadata)?)]
+                    } else if ability.trigger.as_ref().is_some_and(|trigger| {
                         trigger.captures == [vizier_content_magic::TriggerCapture::BattlefieldEntryController]
                             || trigger.captures_discarding_player()
                     }) {

@@ -177,13 +177,14 @@ fn lower_event_subject_player(
     player: &ir::PlayerRef,
 ) -> Lowered<Register> {
     match scope.event_player {
-        EventPlayer::Unavailable | EventPlayer::Defender(_) | EventPlayer::GroupDefender(_) => {
-            Err(lowering.refuse(
-                "PlayerRef",
-                player,
-                NodeCapability::Engine("the player of this event at its observer"),
-            ))
-        }
+        EventPlayer::Unavailable
+        | EventPlayer::DiscardCause(_)
+        | EventPlayer::Defender(_)
+        | EventPlayer::GroupDefender(_) => Err(lowering.refuse(
+            "PlayerRef",
+            player,
+            NodeCapability::Engine("the player of this event at its observer"),
+        )),
         EventPlayer::Available
         | EventPlayer::ManaActivator { .. }
         | EventPlayer::TurnPlayer
@@ -424,6 +425,15 @@ pub fn lower_player(
                 ) =>
         {
             lower_player(lowering, scope, &ir::PlayerRef::EventSubject)
+        }
+        // A forced discard names the controller of its cause explicitly.
+        ir::PlayerRef::ControllerOf(object)
+            if matches!(object.as_ref(), ir::ObjectRef::EventStackObject)
+                && let EventPlayer::DiscardCause(cause) = scope.event_player =>
+        {
+            let cause = cause.unwrap_or_else(|| scope.emitter.parameter(ValueType::Player));
+            scope.event_player = EventPlayer::DiscardCause(Some(cause));
+            Ok(cause)
         }
         // The controller of the spell or ability that caused the event is
         // the player of a targeting or activation event.

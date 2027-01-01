@@ -714,7 +714,7 @@ fn matches_event(
                 trigger.captures.is_empty() && values.is_empty()
             } else if vizier_content_magic::discarded_card_exile::is_ability(catalog, ability) {
                 matches!(values, [] | [Object(_)])
-            } else if trigger.captures_discarding_player() {
+            } else if trigger.captures_discarding_player() || trigger.captures_discard_cause() {
                 matches!(values, [Player(_)])
             } else if trigger.captures
                 == [vizier_content_magic::TriggerCapture::BattlefieldEntryController]
@@ -929,6 +929,7 @@ fn matches_event(
                         | vizier_content_magic::TriggerCapture::BattlefieldEntryActor
                         | vizier_content_magic::TriggerCapture::DrawingPlayer
                         | vizier_content_magic::TriggerCapture::BattlefieldEntryController
+        | vizier_content_magic::TriggerCapture::DiscardCauseController
         | vizier_content_magic::TriggerCapture::DiscardingPlayer
                         | vizier_content_magic::TriggerCapture::SpellCaster
                         | vizier_content_magic::TriggerCapture::PriorSpellsCastThisTurn

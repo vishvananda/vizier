@@ -326,6 +326,7 @@ fn event_player(
         && crate::ability_contract::unstaged_metadata_except_payment(ability);
     if !(defender
         || trigger.captures_discarding_player()
+        || trigger.captures_discard_cause()
         || ((caster || drawer || entrant) && trigger.subject == crate::TriggerSubject::Any))
         || !trigger.additional_events.is_empty()
         || trigger.condition_program.is_some()

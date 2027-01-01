@@ -1107,6 +1107,8 @@ pub enum TriggerCapture {
     BattlefieldEntryController,
     /// The player whose hand the card left in a discard (CR 701.9).
     DiscardingPlayer,
+    /// Controller of the resolving spell or ability that caused a discard.
+    DiscardCauseController,
     /// The members of the grouped event that the trigger observed (rule
     /// 603.2c): one object for each, as "those creatures" names them.
     EventMembers,
@@ -1363,6 +1365,26 @@ impl TriggerObservationCondition {
 }
 
 impl TriggerDefinition {
+    /// A cause is known for a discard of this card by an opponent's
+    /// resolving spell or ability. A discard cost has no such controller.
+    #[must_use]
+    pub fn captures_discard_cause(&self) -> bool {
+        self.captures == [TriggerCapture::DiscardCauseController]
+            && self.event == TriggerEventKind::ZoneChange
+            && self.subject == TriggerSubject::Source
+            && self.controller_scope == TriggerControllerScope::SourceController
+            && self.from_zone == Some(AbilityZone::Hand)
+            && self.to_zone.is_none()
+            && self.zone_change_reason == ZoneChangeReasonFilter::Discard
+            && self.observation_condition == Some(TriggerObservationCondition::CausedByOpponent)
+            && self.additional_events.is_empty()
+            && self.step.is_none()
+            && self.condition_program.is_none()
+            && self.intervening_condition.is_none()
+            && self.object_filter.is_none()
+            && !self.exclude_source
+    }
+
     /// One unqualified discard supplies one player, independent of the
     /// card's ultimate destination or the source's controller.
     #[must_use]

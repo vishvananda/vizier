@@ -46,6 +46,7 @@ pub(in crate::game) fn capture(
             | TriggerCapture::BattlefieldEntryActor
             | TriggerCapture::DrawingPlayer
             | TriggerCapture::BattlefieldEntryController
+            | TriggerCapture::DiscardCauseController
             | TriggerCapture::DiscardingPlayer
             | TriggerCapture::SpellCaster
             | TriggerCapture::AttackingPlayer

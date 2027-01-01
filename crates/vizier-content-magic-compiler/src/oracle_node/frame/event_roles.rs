@@ -233,6 +233,7 @@ fn finish_event_player(
         }
         EventPlayer::Unavailable
         | EventPlayer::SpellCaster(_)
+        | EventPlayer::DiscardCause(None)
         | EventPlayer::CaptureOnRead
         | EventPlayer::Requested
         | EventPlayer::EntryActor
@@ -243,6 +244,7 @@ fn finish_event_player(
             bind_controller(lowering, body)?;
         }
         EventPlayer::Read(player)
+        | EventPlayer::DiscardCause(Some(player))
         | EventPlayer::Defender(Some(player))
         | EventPlayer::GroupDefender(Some(player))
         | EventPlayer::GroupAttacked(Some(player)) => {

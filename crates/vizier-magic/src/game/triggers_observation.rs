@@ -700,6 +700,15 @@ fn excluded_zone_change(
             && !matches!(observation.reason, ZoneMoveReason::Exploit(_))
 }
 
+/// A discard cost does not come from a resolving effect, even when the
+/// payment is made during the resolution of another object.
+fn discarded_by_effect(reason: ZoneMoveReason) -> bool {
+    matches!(
+        reason,
+        ZoneMoveReason::Discard(crate::state::DiscardCause::Effect)
+    )
+}
+
 /// Whether a spell or ability that an opponent of `controller` controls
 /// resolves now, and so causes the event. A cost or a turn-based action has no
 /// such cause.
@@ -809,7 +818,9 @@ pub(super) fn trigger_matches(
             vizier_content_magic::TriggerObservationCondition::CausedByOpponent
                 | vizier_content_magic::TriggerObservationCondition::CausedByOpponentToOwnZone
         )
-    ) && !caused_by_opponent(query, source.controller)
+    ) && (!caused_by_opponent(query, source.controller)
+        || (trigger.zone_change_reason == vizier_content_magic::ZoneChangeReasonFilter::Discard
+            && !discarded_by_effect(observation.reason)))
     {
         return Ok(false);
     }
@@ -1765,6 +1776,21 @@ mod reason_tests {
             ZoneChangeReasonFilter::WhileControllerActivatesCraft,
             ZoneMoveReason::Ordinary,
         ));
+    }
+
+    #[test]
+    fn resolving_discard_excludes_costs_and_other_movements() {
+        use super::discarded_by_effect;
+        assert!(discarded_by_effect(ZoneMoveReason::Discard(
+            DiscardCause::Effect
+        )));
+        assert!(!discarded_by_effect(ZoneMoveReason::Discard(
+            DiscardCause::Cost
+        )));
+        assert!(!discarded_by_effect(ZoneMoveReason::Discard(
+            DiscardCause::Cycling
+        )));
+        assert!(!discarded_by_effect(ZoneMoveReason::Ordinary));
     }
 
     #[test]

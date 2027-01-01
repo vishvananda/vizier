@@ -582,6 +582,23 @@ impl NodeTrigger {
         Ok(())
     }
 
+    /// An opponent caused the source's controller to discard this card.
+    pub(super) fn observes_discard_cause(&self) -> bool {
+        let spec = &self.spec;
+        self.alternatives.is_empty()
+            && spec.additional_events.is_empty()
+            && spec.event == TriggerEventKind::ZoneChange
+            && spec.subject == TriggerSubject::Source
+            && spec.controller_scope == TriggerControllerScope::SourceController
+            && spec.from_zone == Some(AbilityZone::Hand)
+            && spec.to_zone.is_none()
+            && spec.zone_change_reason == ZoneChangeReasonFilter::Discard
+            && spec.observation_condition == Some(TriggerObservationCondition::CausedByOpponent)
+            && spec.object_filter.is_none()
+            && !spec.exclude_source
+            && self.captures.is_none()
+    }
+
     /// A discard is identified by the hand it left even if its
     /// destination changes under a replacement effect (CR 701.9c).
     pub(super) fn observes_discard(&self) -> bool {
@@ -1110,7 +1127,7 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
             spells,
             targets: Some(targets),
             count: None,
-        } => spell_that_targets(lowering, players, spells, targets),
+        } => spell::spell_that_targets(lowering, players, spells, targets),
         ir::EventSpec::AllAttack(attackers) => {
             super::event_condition::all_attack(lowering, event, attackers)
         }
@@ -1139,68 +1156,6 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
             Err(lowering.refuse(TYPE, event, NodeCapability::Engine(unobserved_event(event))))
         }
     }
-}
-
-/// "A spell that targets one or more creatures" is one cast of a spell with
-/// such a target, the same quality that "a spell that targets a creature"
-/// names (rules 601.2c and 603.2c).
-fn spell_that_targets(
-    lowering: &mut Lowering,
-    players: &ir::PlayerSet,
-    spells: &ir::ObjectFilter,
-    targets: &ir::ObjectSet,
-) -> Lowered<NodeTrigger> {
-    if let (ir::ObjectFilter::Any, Some(types)) = (spells, targeted_permanents(targets)) {
-        let mut trigger = event_part(
-            lowering,
-            &ir::EventSpec::Spell {
-                event: ir::SpellEvent::Cast,
-                players: players.clone(),
-                spells: ir::ObjectFilter::Any,
-            },
-        )?;
-        if trigger.spec.observation_condition.is_none() {
-            trigger.spec.observation_condition = Some(
-                TriggerObservationCondition::SpellTargetsPermanentTypes(types),
-            );
-            return Ok(trigger);
-        }
-    }
-    let targeting =
-        ir::ObjectFilter::TargetsAny(Box::new(ir::Recipients::Objects(targets.clone())));
-    let spells = if matches!(spells, ir::ObjectFilter::Any) {
-        targeting
-    } else {
-        ir::ObjectFilter::AllOf([spells.clone(), targeting].into_iter().collect())
-    };
-    event_part(
-        lowering,
-        &ir::EventSpec::Spell {
-            event: ir::SpellEvent::Cast,
-            players: players.clone(),
-            spells,
-        },
-    )
-}
-
-/// The types of "one or more permanents" or "one or more creatures" on the
-/// battlefield, with no other quality. No type names every permanent.
-fn targeted_permanents(targets: &ir::ObjectSet) -> Option<Vec<PermanentType>> {
-    let ir::ObjectSet::Zone {
-        kind: ir::ObjectKind::Permanent,
-        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
-        filter,
-    } = targets
-    else {
-        return None;
-    };
-    if matches!(filter, ir::ObjectFilter::Any) {
-        return Some(Vec::new());
-    }
-    let ir::ObjectFilter::CardType(card_type) = filter else {
-        return None;
-    };
-    vocabulary::permanent_type(card_type).map(|kind| vec![kind])
 }
 
 /// "When you lose control of this artifact": another player gains control of

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.LEG.psychic-purge-ability";
+case = "An opposing triggered ability causes this discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:LEG"];
+covers = ["603.2", "603.3a", "701.9a"];
+
+state {
+  card oracle "2f807301-37df-4724-871a-08e3512b07b3" as $rat {
+    owner = A;
+    zone = A.hand;
+  }
+  card oracle "6af596d2-f075-4f55-b088-a5237fcdaa51" as $purge {
+    owner = B;
+    zone = B.hand;
+  }
+  mana A = { black: 2 };
+}
+
+actions {
+  A cast $rat hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $rat choice 0 = [$purge];
+  A pass priority;
+  B pass priority;
+}

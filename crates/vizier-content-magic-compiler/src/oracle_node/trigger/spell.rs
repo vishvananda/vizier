@@ -8,7 +8,69 @@ use crate::oracle_node::bindings::Scope;
 use crate::oracle_node::context::{Lowered, Lowering, NodeCapability};
 use crate::oracle_node::trigger::NodeTrigger;
 use crate::oracle_node::{filter, targets, vocabulary};
-use crate::{TargetSpecPredicate, TriggerEventKind, TriggerObservationCondition};
+use crate::{PermanentType, TargetSpecPredicate, TriggerEventKind, TriggerObservationCondition};
+
+/// "A spell that targets one or more creatures" is one cast of a spell with
+/// such a target, the same quality that "a spell that targets a creature"
+/// names (rules 601.2c and 603.2c).
+pub(super) fn spell_that_targets(
+    lowering: &mut Lowering,
+    players: &ir::PlayerSet,
+    spells: &ir::ObjectFilter,
+    targets: &ir::ObjectSet,
+) -> Lowered<NodeTrigger> {
+    if let (ir::ObjectFilter::Any, Some(types)) = (spells, targeted_permanents(targets)) {
+        let mut trigger = super::event_part(
+            lowering,
+            &ir::EventSpec::Spell {
+                event: ir::SpellEvent::Cast,
+                players: players.clone(),
+                spells: ir::ObjectFilter::Any,
+            },
+        )?;
+        if trigger.spec.observation_condition.is_none() {
+            trigger.spec.observation_condition = Some(
+                TriggerObservationCondition::SpellTargetsPermanentTypes(types),
+            );
+            return Ok(trigger);
+        }
+    }
+    let targeting =
+        ir::ObjectFilter::TargetsAny(Box::new(ir::Recipients::Objects(targets.clone())));
+    let spells = if matches!(spells, ir::ObjectFilter::Any) {
+        targeting
+    } else {
+        ir::ObjectFilter::AllOf([spells.clone(), targeting].into_iter().collect())
+    };
+    super::event_part(
+        lowering,
+        &ir::EventSpec::Spell {
+            event: ir::SpellEvent::Cast,
+            players: players.clone(),
+            spells,
+        },
+    )
+}
+
+/// The types of "one or more permanents" or "one or more creatures" on the
+/// battlefield, with no other quality. No type names every permanent.
+fn targeted_permanents(targets: &ir::ObjectSet) -> Option<Vec<PermanentType>> {
+    let ir::ObjectSet::Zone {
+        kind: ir::ObjectKind::Permanent,
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        filter,
+    } = targets
+    else {
+        return None;
+    };
+    if matches!(filter, ir::ObjectFilter::Any) {
+        return Some(Vec::new());
+    }
+    let ir::ObjectFilter::CardType(card_type) = filter else {
+        return None;
+    };
+    vocabulary::permanent_type(card_type).map(|kind| vec![kind])
+}
 
 /// Lower a cast's spell quality or its supported numeric property test.
 pub(super) fn spell_observation(

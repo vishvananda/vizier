@@ -440,6 +440,7 @@ pub(in crate::game) fn exile_count(
             | TriggerCapture::BattlefieldEntryActor
             | TriggerCapture::DrawingPlayer
             | TriggerCapture::BattlefieldEntryController
+            | TriggerCapture::DiscardCauseController
             | TriggerCapture::DiscardingPlayer
             | TriggerCapture::SpellCaster
             | TriggerCapture::AttackingPlayer

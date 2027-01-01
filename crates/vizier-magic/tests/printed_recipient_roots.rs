@@ -494,3 +494,6 @@ mod forgotten_ancient;
 
 #[path = "printed_recipient_roots/unnatural_hunger.rs"]
 mod unnatural_hunger;
+
+#[path = "printed_recipient_roots/psychic_purge.rs"]
+mod psychic_purge;

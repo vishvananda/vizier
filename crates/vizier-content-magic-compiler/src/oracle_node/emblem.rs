@@ -258,6 +258,7 @@ fn unsupported_trigger(triggered: &NodeTriggered) -> Option<&'static str> {
                 | TriggerCapture::BattlefieldEntryController
                 | TriggerCapture::SpellCaster
                 | TriggerCapture::DrawingPlayer
+                | TriggerCapture::DiscardCauseController
                 | TriggerCapture::DiscardingPlayer
                 | TriggerCapture::LifeGained
                 | TriggerCapture::LifeLost

@@ -2341,6 +2341,7 @@ fn payment(
                     }
                     super::bindings::EventPlayer::Unavailable
                     | super::bindings::EventPlayer::Available
+                    | super::bindings::EventPlayer::DiscardCause(_)
                     | super::bindings::EventPlayer::CaptureOnRead
                     | super::bindings::EventPlayer::Requested
                     | super::bindings::EventPlayer::EntryActor
@@ -2707,6 +2708,7 @@ fn optional_payment(
             }
             super::bindings::EventPlayer::Unavailable
             | super::bindings::EventPlayer::Available
+            | super::bindings::EventPlayer::DiscardCause(_)
             | super::bindings::EventPlayer::CaptureOnRead
             | super::bindings::EventPlayer::Requested
             | super::bindings::EventPlayer::EntryActor

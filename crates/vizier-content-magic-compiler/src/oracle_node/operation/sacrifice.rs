@@ -1122,6 +1122,7 @@ fn choose_sacrifice(
             | EventPlayer::ManaActivator { .. }
             | EventPlayer::ManaRecipient(_)
             | EventPlayer::SpellCaster(_)
+            | EventPlayer::DiscardCause(_)
             | EventPlayer::CaptureOnRead
             | EventPlayer::Requested
             | EventPlayer::EntryActor

@@ -207,6 +207,7 @@ fn capture_cost(value: TriggerCapture, add: &mut impl FnMut(DefinitionRow)) {
         | TriggerCapture::BattlefieldEntryActor
         | TriggerCapture::DrawingPlayer
         | TriggerCapture::BattlefieldEntryController
+        | TriggerCapture::DiscardCauseController
         | TriggerCapture::DiscardingPlayer
         | TriggerCapture::EventMembers
         | TriggerCapture::BlockPairMembers

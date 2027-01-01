@@ -294,6 +294,8 @@ pub(super) fn bind_event_captures(
             trigger.captures = Some(vec![TriggerCapture::SpellCaster]);
         } else if trigger.spec.event == TriggerEventKind::DrawCard {
             trigger.captures = Some(vec![TriggerCapture::DrawingPlayer]);
+        } else if trigger.observes_discard_cause() {
+            trigger.captures = Some(vec![TriggerCapture::DiscardCauseController]);
         } else if trigger.observes_discard() {
             trigger.captures = Some(vec![TriggerCapture::DiscardingPlayer]);
         } else if supplies_defender(trigger.spec.event) {

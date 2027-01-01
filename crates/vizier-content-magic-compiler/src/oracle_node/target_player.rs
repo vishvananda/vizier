@@ -54,6 +54,7 @@ pub(super) fn lower(
         | EventPlayer::TurnPlayer
         | EventPlayer::SpellCaster(_)
         | EventPlayer::EntryActor
+        | EventPlayer::DiscardCause(_)
         | EventPlayer::CaptureOnRead
         | EventPlayer::Requested
         | EventPlayer::Defender(_)

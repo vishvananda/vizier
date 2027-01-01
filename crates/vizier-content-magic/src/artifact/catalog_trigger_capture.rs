@@ -40,6 +40,7 @@ pub(super) fn encode(encoder: &mut Encoder, capture: &TriggerCapture) {
         | TriggerCapture::BattlefieldEntryActor
         | TriggerCapture::DrawingPlayer
         | TriggerCapture::BattlefieldEntryController
+        | TriggerCapture::DiscardCauseController
         | TriggerCapture::DiscardingPlayer
         | TriggerCapture::SpellCaster
         | TriggerCapture::EventMembers
@@ -80,6 +81,7 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<TriggerCapture, Artifa
         31 => Ok(crate::TriggerCapture::DiscardingPlayer),
         33 => Ok(crate::TriggerCapture::EventMembers),
         34 => Ok(crate::TriggerCapture::BlockPairMembers),
+        37 => Ok(crate::TriggerCapture::DiscardCauseController),
         20 => Ok(crate::TriggerCapture::ReplicatePayments(
             crate::ReplicateCost::Energy(decoder.u16()?),
         )),
@@ -162,6 +164,17 @@ pub(super) mod tests {
         ] {
             assert!(decode(&mut Decoder::new(bytes).unwrap()).is_err());
         }
+    }
+
+    #[test]
+    fn discard_cause_controller_preserves_distinct_tag() {
+        let capture = TriggerCapture::DiscardCauseController;
+        let mut encoder = Encoder::default();
+        encode(&mut encoder, &capture);
+        let bytes = encoder.finish();
+        assert_eq!(bytes, vec![37]);
+        assert_eq!(decode(&mut Decoder::new(&bytes).unwrap()).unwrap(), capture);
+        assert!(decode(&mut Decoder::new(&[255]).unwrap()).is_err());
     }
 
     fn attacking_player_capture_uses_a_stable_roundtrip_tag() {

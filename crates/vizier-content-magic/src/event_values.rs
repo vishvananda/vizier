@@ -315,6 +315,7 @@ fn listed_event_values(
             [
                 TriggerCapture::BattlefieldEntryController
                 | TriggerCapture::BattlefieldEntryActor
+                | TriggerCapture::DiscardCauseController
                 | TriggerCapture::DiscardingPlayer,
             ] => PLAYER,
             [] | [TriggerCapture::ZoneChangeSuccessor | TriggerCapture::ZoneChangePredecessor] => {
@@ -600,6 +601,7 @@ fn damage_values(
 /// Whether a stored entry or discard player comes from that zone change.
 fn observes_player_change(trigger: &TriggerDefinition) -> bool {
     match trigger.captures.as_slice() {
+        [TriggerCapture::DiscardCauseController] => trigger.captures_discard_cause(),
         [TriggerCapture::DiscardingPlayer] => trigger.captures_discarding_player(),
         [TriggerCapture::BattlefieldEntryController | TriggerCapture::BattlefieldEntryActor] => {
             trigger.to_zone == Some(crate::AbilityZone::Battlefield)
@@ -684,6 +686,7 @@ pub(crate) fn valid_capture(
             | TriggerCapture::DefendingPlayer
             | TriggerCapture::AttackingPlayer
             | TriggerCapture::BattlefieldEntryController
+            | TriggerCapture::DiscardCauseController
             | TriggerCapture::DiscardingPlayer,
         ] => objects == 0 && holds(EventRole::Player),
         [TriggerCapture::ZoneChangeSuccessor | TriggerCapture::ZoneChangePredecessor] => {

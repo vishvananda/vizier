@@ -301,6 +301,8 @@ fn trigger_event_player(
         } else {
             EventPlayer::Unavailable
         }
+    } else if unconditional && announcement.targets.is_empty() && trigger.observes_discard_cause() {
+        EventPlayer::DiscardCause(None)
     } else if (by_role || observes_copies(spec)) && super::super::event_player::supplied(trigger) {
         EventPlayer::Requested
     } else if single

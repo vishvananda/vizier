@@ -73,6 +73,7 @@ impl TriggerCapture {
             Self::DiscardingPlayer => 31,
             Self::EventMembers => 33,
             Self::BlockPairMembers => 34,
+            Self::DiscardCauseController => 37,
         }
     }
 }

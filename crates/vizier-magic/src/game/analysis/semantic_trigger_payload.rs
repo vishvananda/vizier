@@ -486,6 +486,17 @@ fn check(
     {
         return Err(SimulationError::IncompleteKnowledge);
     }
+    // The cause has left the stack. A player slot alone is insufficient:
+    // the witnessed discard must have been caused by an opponent.
+    if definition
+        .trigger
+        .as_ref()
+        .is_some_and(|trigger| trigger.captures_discard_cause())
+        && !matches!(captured, [TypedValue::Player(cause)]
+            if engine.rules_query().players_are_opponents(ability.controller, *cause))
+    {
+        return Err(SimulationError::InvalidObservation);
+    }
     let trigger_emblem = match definition.owner {
         vizier_content_magic::AbilityOwner::Face(face) => engine
             .pack

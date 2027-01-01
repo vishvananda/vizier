@@ -42,6 +42,7 @@ pub(super) fn hash(hash: &mut CanonicalHasher, capture: TriggerCapture) {
         | TriggerCapture::BattlefieldEntryActor
         | TriggerCapture::DrawingPlayer
         | TriggerCapture::BattlefieldEntryController
+        | TriggerCapture::DiscardCauseController
         | TriggerCapture::DiscardingPlayer
         | TriggerCapture::EventMembers
         | TriggerCapture::BlockPairMembers
