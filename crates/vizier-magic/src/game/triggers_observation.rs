@@ -1372,6 +1372,8 @@ pub(super) fn spell_cast_matches(
             | vizier_content_magic::TriggerObservationCondition::SourceHasKeyword(_)
             | vizier_content_magic::TriggerObservationCondition::ActsOn(_)
             | vizier_content_magic::TriggerObservationCondition::DamagedPermanent(_)
+            | vizier_content_magic::TriggerObservationCondition::RecipientDamageEquals(_)
+            | vizier_content_magic::TriggerObservationCondition::DamageEqualsToughness(_)
             | vizier_content_magic::TriggerObservationCondition::StackCause { .. },
         ) => false,
     };

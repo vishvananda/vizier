@@ -1400,6 +1400,11 @@ pub enum TriggerObservationCondition {
     /// The permanent that a damage watch saw damaged satisfies this predicate
     /// as the damage is dealt (CR 603.2).
     DamagedPermanent(Box<crate::TargetPredicate>),
+    /// At least one recipient took this much from this source in this event.
+    RecipientDamageEquals(u32),
+    /// The amount from one source equals the matching permanent's toughness
+    /// as the damage was dealt, before state-based actions (CR 120, 603.2).
+    DamageEqualsToughness(Box<crate::TargetPredicate>),
     /// The spell or ability that chose this permanent as a target is one that
     /// the trigger describes (CR 603.2): a spell alone, its controller against
     /// the observer's, and for a spell its characteristics.

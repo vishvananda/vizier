@@ -101,6 +101,15 @@ pub(super) fn encode(
             encoder.u8(199);
             Ok(())
         }
+        TriggerObservationCondition::RecipientDamageEquals(amount) => {
+            encoder.u8(233);
+            encoder.u32(*amount);
+            Ok(())
+        }
+        TriggerObservationCondition::DamageEqualsToughness(predicate) => {
+            encoder.u8(234);
+            super::encode_target_predicate(encoder, predicate)
+        }
         TriggerObservationCondition::DamagedPermanent(predicate) => {
             encoder.u8(200);
             super::encode_target_predicate(encoder, predicate)
@@ -247,6 +256,10 @@ pub(super) fn decode(
         199 => Ok(TriggerObservationCondition::CardPlayed),
         211 => Ok(TriggerObservationCondition::CardPlayedFromExile),
         212 => Ok(TriggerObservationCondition::CardPlayedOutsideHand),
+        233 => Ok(TriggerObservationCondition::RecipientDamageEquals(decoder.u32()?)),
+        234 => Ok(TriggerObservationCondition::DamageEqualsToughness(Box::new(
+            super::decode_target_predicate(decoder)?,
+        ))),
         200 => Ok(TriggerObservationCondition::DamagedPermanent(Box::new(
             super::decode_target_predicate(decoder)?,
         ))),

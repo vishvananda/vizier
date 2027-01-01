@@ -1179,7 +1179,10 @@ pub(super) fn validate_trigger(
         .ok_or(ArtifactError::InvalidReference);
     }
     // The subject admission owns the watch and its predicate.
-    if let crate::TriggerObservationCondition::DamagedPermanent(_) = condition {
+    if let crate::TriggerObservationCondition::DamagedPermanent(_)
+    | crate::TriggerObservationCondition::RecipientDamageEquals(_)
+    | crate::TriggerObservationCondition::DamageEqualsToughness(_) = condition
+    {
         return (ability.kind == crate::AbilityKind::Triggered
             && matches!(trigger.subject, crate::TriggerSubject::MatchingDamage(watch) if watch.permanents))
         .then_some(())

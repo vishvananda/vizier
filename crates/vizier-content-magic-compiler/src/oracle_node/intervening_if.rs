@@ -206,6 +206,56 @@ impl Visitor for NamesEventPlayer {
     }
 }
 
+/// Both operands are facts of the damage event (CR 120.4, 603.2c, 603.4).
+/// Keep the test on the observer so it neither re-reads a departed creature
+/// nor confuses the amount of a recipient with a source's aggregate.
+fn damage_amount(condition: &ir::Condition, trigger: &mut NodeTrigger) -> bool {
+    use crate::TriggerObservationCondition as Observation;
+    let TriggerSubject::MatchingDamage(watch) = trigger.spec.subject else {
+        return false;
+    };
+    if trigger.spec.event != TriggerEventKind::Damage
+        || trigger.damage_subject != Some(ir::DamageSubject::Source)
+    {
+        return false;
+    }
+    let ir::Condition::Compare {
+        left: ir::Expr::EventAmount,
+        test: ir::NumberTest::Compare {
+            comparison: ir::Comparison::Equal,
+            value,
+        },
+    } = condition
+    else {
+        return false;
+    };
+    let observed = &mut trigger.spec.observation_condition;
+    if watch.tests_each_recipient()
+        && observed.is_none()
+        && let ir::Expr::Constant(value) = value
+        && let Ok(amount) = u32::try_from(*value)
+        && amount > 0
+    {
+        *observed = Some(Observation::RecipientDamageEquals(amount));
+        return true;
+    }
+    if watch.tests_recipient_toughness()
+        && matches!(
+            value,
+            ir::Expr::ObjectProperty {
+                object: ir::ObjectRef::Damage(ir::DamageSubject::Recipient),
+                property: ir::Property::Toughness,
+                information: ir::Information::CurrentOrLastKnown,
+            }
+        )
+        && let Some(Observation::DamagedPermanent(predicate)) = observed
+    {
+        *observed = Some(Observation::DamageEqualsToughness(predicate.clone()));
+        return true;
+    }
+    false
+}
+
 /// Bind the source for the query, or the entering source for cast provenance
 /// and the live attachment. Return false if the observer cannot supply it.
 pub(super) fn lower(
@@ -223,6 +273,9 @@ pub(super) fn lower(
         || trigger.spec.intervening_condition.is_some()
     {
         return false;
+    }
+    if damage_amount(condition, trigger) {
+        return true;
     }
     // "If it isn't being declared as an attacker" is a fact of the tap, so
     // the observer of the tap tests it once (rules 508.1f and 603.4).

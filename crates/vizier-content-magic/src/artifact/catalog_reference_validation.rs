@@ -112,8 +112,10 @@ pub(in crate::artifact) fn validate_catalog(
         }
         for predicate in ability.trigger.iter().flat_map(|trigger| {
             let observed =
-                if let Some(crate::TriggerObservationCondition::DamagedPermanent(predicate)) =
-                    &trigger.observation_condition
+                if let Some(
+                    crate::TriggerObservationCondition::DamagedPermanent(predicate)
+                    | crate::TriggerObservationCondition::DamageEqualsToughness(predicate),
+                ) = &trigger.observation_condition
                 {
                     Some(predicate.as_ref())
                 } else if let Some(crate::TriggerObservationCondition::ActsOn(predicate)) =

@@ -89,6 +89,11 @@ pub enum TriggerObservationCondition {
     /// The permanent that a damage watch saw damaged satisfies this
     /// predicate as the damage is dealt (CR 603.2).
     DamagedPermanent(Box<crate::TargetSpecPredicate>),
+    /// At least one recipient took this much from this source in this event.
+    RecipientDamageEquals(u32),
+    /// The amount from one source equals the matching permanent's toughness
+    /// as the damage was dealt, before state-based actions (CR 120, 603.2).
+    DamageEqualsToughness(Box<crate::TargetSpecPredicate>),
     /// The spell or ability that chose this permanent as a target is one that
     /// the trigger describes (CR 603.2).
     StackCause {
@@ -159,6 +164,8 @@ impl TriggerObservationCondition {
             | Self::CardPlayedFromExile
             | Self::CardPlayedOutsideHand
             | Self::DamagedPermanent(_)
+            | Self::RecipientDamageEquals(_)
+            | Self::DamageEqualsToughness(_)
             | Self::ActsOn(_)
             | Self::StackCause { .. } => Some(self),
         }
@@ -231,6 +238,8 @@ impl TriggerObservationCondition {
             | Self::CardPlayedFromExile
             | Self::CardPlayedOutsideHand
             | Self::DamagedPermanent(_)
+            | Self::RecipientDamageEquals(_)
+            | Self::DamageEqualsToughness(_)
             | Self::ActsOn(_)
             | Self::StackCause { .. } => None,
         }
@@ -238,7 +247,9 @@ impl TriggerObservationCondition {
 
     /// The predicate that the condition itself tests on an object of the event.
     fn observed_predicate(&self) -> Option<&crate::TargetSpecPredicate> {
-        if let Some(Self::DamagedPermanent(predicate)) = self.observation() {
+        if let Some(Self::DamagedPermanent(predicate) | Self::DamageEqualsToughness(predicate)) =
+            self.observation()
+        {
             Some(predicate)
         } else if let Some(Self::StackCause { spell, .. }) = self.observation() {
             spell.as_deref()
@@ -296,6 +307,8 @@ impl TriggerObservationCondition {
             | Self::CardPlayedFromExile
             | Self::CardPlayedOutsideHand
             | Self::DamagedPermanent(_)
+            | Self::RecipientDamageEquals(_)
+            | Self::DamageEqualsToughness(_)
             | Self::ActsOn(_)
             | Self::StackCause { .. } => None,
         }

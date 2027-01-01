@@ -1095,6 +1095,8 @@ pub(super) fn attack_observation_holds(
             | vizier_content_magic::TriggerObservationCondition::AttackGroup { .. }
             | vizier_content_magic::TriggerObservationCondition::ActsOn(_)
             | vizier_content_magic::TriggerObservationCondition::DamagedPermanent(_)
+            | vizier_content_magic::TriggerObservationCondition::RecipientDamageEquals(_)
+            | vizier_content_magic::TriggerObservationCondition::DamageEqualsToughness(_)
             | vizier_content_magic::TriggerObservationCondition::StackCause { .. },
         ) => false,
     })

@@ -771,6 +771,16 @@ pub(super) fn valid_watch_condition(
 /// attached permanent does not need, and a damaged permanent with its
 /// observation condition.
 fn valid_damage_watch(trigger: &crate::TriggerDefinition, watch: crate::DamageWatch) -> bool {
+    let permanent = |predicate: &crate::TargetPredicate| {
+        matches!(
+            predicate,
+            crate::TargetPredicate::ObjectMatching {
+                domain: crate::TargetObjectDomain::Permanent,
+                ..
+            }
+        )
+    };
+    let amount_only = trigger.captures.is_empty() && trigger.condition_program.is_none();
     trigger.event == crate::TriggerEventKind::Damage
         && trigger.additional_events.is_empty()
         && trigger.controller_scope == crate::TriggerControllerScope::Any
@@ -789,14 +799,13 @@ fn valid_damage_watch(trigger: &crate::TriggerDefinition, watch: crate::DamageWa
         && match &trigger.observation_condition {
             None => true,
             Some(crate::TriggerObservationCondition::DamagedPermanent(predicate)) => {
-                watch.permanents
-                    && matches!(
-                        predicate.as_ref(),
-                        crate::TargetPredicate::ObjectMatching {
-                            domain: crate::TargetObjectDomain::Permanent,
-                            ..
-                        }
-                    )
+                watch.permanents && permanent(predicate)
+            }
+            Some(crate::TriggerObservationCondition::RecipientDamageEquals(amount)) => {
+                amount_only && *amount > 0 && watch.tests_each_recipient()
+            }
+            Some(crate::TriggerObservationCondition::DamageEqualsToughness(predicate)) => {
+                amount_only && watch.tests_recipient_toughness() && permanent(predicate)
             }
             Some(_) => false,
         }
@@ -807,4 +816,60 @@ fn valid_damage_watch(trigger: &crate::TriggerDefinition, watch: crate::DamageWa
             || watch.permanents && watch.players == crate::DamagedPlayers::Excluded)
         && trigger.intervening_condition.is_none()
         && !trigger.exclude_source
+}
+
+#[cfg(test)]
+mod damage_amount_tests {
+    use crate::{
+        DamageDealer, DamageKindFilter, DamageRecorded, DamageWatch, DamageWatchGrouping,
+        DamagedPlayers, SourceTapCondition, TargetPredicate, TriggerActivationCostFilter,
+        TriggerActivationKindFilter, TriggerControllerScope, TriggerDefinition, TriggerEventKind,
+        TriggerObservationCondition, TriggerSubject, ZoneChangeReasonFilter,
+    };
+
+    fn admits(watch: DamageWatch, condition: TriggerObservationCondition) -> bool {
+        let trigger = TriggerDefinition {
+            event: TriggerEventKind::Damage,
+            additional_events: Vec::new(),
+            step: None,
+            source_tap_condition: SourceTapCondition::Any,
+            activation_cost_filter: TriggerActivationCostFilter::Any,
+            activation_kind_filter: TriggerActivationKindFilter::Any,
+            condition_program: None,
+            intervening_condition: None,
+            from_zone: None,
+            to_zone: None,
+            zone_change_reason: ZoneChangeReasonFilter::Any,
+            object_filter: None,
+            controller_scope: TriggerControllerScope::Any,
+            exclude_source: false,
+            subject: TriggerSubject::MatchingDamage(watch),
+            captures: Vec::new(),
+            observation_condition: Some(condition),
+        };
+        super::valid_damage_watch(&trigger, watch)
+    }
+
+    #[test]
+    fn rejects_forged_damage_amount_observations() {
+        use TriggerObservationCondition::{DamageEqualsToughness, RecipientDamageEquals};
+        let mut watch = DamageWatch {
+            grouping: DamageWatchGrouping::EachSource,
+            players: DamagedPlayers::Any,
+            permanents: true,
+            kind: DamageKindFilter::Any,
+            dealer: DamageDealer::Object,
+            recorded: DamageRecorded::Nothing,
+        };
+        assert!(admits(watch, RecipientDamageEquals(7)));
+        assert!(!admits(watch, RecipientDamageEquals(0)));
+        watch.grouping = DamageWatchGrouping::EachPair;
+        assert!(!admits(watch, RecipientDamageEquals(7)));
+        let toughness = || DamageEqualsToughness(Box::new(TargetPredicate::Player));
+        assert!(!admits(watch, toughness()));
+        watch.players = DamagedPlayers::Excluded;
+        assert!(!admits(watch, toughness()));
+        watch.grouping = DamageWatchGrouping::EachRecipient;
+        assert!(!admits(watch, toughness()));
+    }
 }

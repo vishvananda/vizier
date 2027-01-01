@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MBC.matoc-lavamancer-self-refused";
+case = "Matoc cannot choose itself as the other target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MBC"];
+covers = ["115.1c", "602.2b", "601.2c"];
+
+state {
+  card oracle "bbe79ca2-8f05-4f1b-b5d3-84724d3eff3a" as $matoc { owner = A; controller = A; role = permanent; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $fuel { owner = A; zone = A.graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other { owner = A; zone = A.graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top { owner = A; zone = A.library; }
+  mana A = { red: 1 };
+}
+actions {
+  A activate $matoc ability printed 2 targeting $matoc choosing {
+    exile = $fuel;
+    exile = $other;
+  };
+}

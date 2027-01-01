@@ -53,6 +53,8 @@ pub(super) fn matches(
             | TriggerObservationCondition::CardPlayedOutsideHand
             | TriggerObservationCondition::ActsOn(_)
             | TriggerObservationCondition::DamagedPermanent(_)
+            | TriggerObservationCondition::RecipientDamageEquals(_)
+            | TriggerObservationCondition::DamageEqualsToughness(_)
             | TriggerObservationCondition::StackCause { .. },
         ) => false,
     }

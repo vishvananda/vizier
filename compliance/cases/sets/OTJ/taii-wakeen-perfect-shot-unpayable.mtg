@@ -1,0 +1,16 @@
+compliance = 5;
+id = "set.OTJ.taii-wakeen-perfect-shot-unpayable";
+case = "Taii cannot announce an unpayable value for X";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:OTJ"];
+covers = ["107.3", "602.2b", "601.2h"];
+
+state {
+  card oracle "17327d50-be12-423d-9d37-d6bae519f50c" as $taii { owner = A; controller = A; role = permanent; controlled_since = before_current_turn; zone = battlefield; }
+  mana A = { red: 1 };
+}
+actions {
+  A activate $taii ability printed 2 choosing { variable x = 2; };
+}
