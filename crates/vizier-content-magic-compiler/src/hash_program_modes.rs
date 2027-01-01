@@ -107,6 +107,9 @@ pub(super) fn hash_choice(hash: &mut CanonicalHasher, choice: Option<&crate::Mod
                     hash.bytes(b"casting-branch-kicker-v1");
                 }
                 Some(crate::CastingBranchSpec::Gift) => hash.bytes(b"casting-branch-gift-v1"),
+                Some(crate::CastingBranchSpec::Madness) => {
+                    hash.bytes(b"casting-branch-madness-v1");
+                }
                 Some(crate::CastingBranchSpec::Teamwork) => {
                     hash.bytes(b"casting-branch-teamwork-v1");
                 }

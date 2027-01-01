@@ -36,7 +36,8 @@ fn next(branch: Option<&CastingBranch>) -> Option<CastingBranch> {
         Some(CastingBranch::Teamwork) => Some(CastingBranch::TeamworkBoth),
         Some(CastingBranch::TeamworkBoth) => Some(CastingBranch::KickerModes),
         Some(CastingBranch::KickerModes) => Some(CastingBranch::Bargain),
-        Some(CastingBranch::Bargain) => {
+        Some(CastingBranch::Bargain) => Some(CastingBranch::Madness),
+        Some(CastingBranch::Madness) => {
             Some(CastingBranch::AdditionalCost(crate::EntwineDefinition {
                 mana_cost: CostExprId::from_index(3),
                 additional_costs: Vec::new(),
@@ -85,7 +86,7 @@ fn every_branch_and_history_survives_a_pack() {
             ..choice()
         });
     }
-    assert_eq!(shapes.len(), 8);
+    assert_eq!(shapes.len(), 9);
     for unchosen in [ModeHistory::ThisTurn, ModeHistory::ThisGame] {
         shapes.push(ModeChoiceDefinition {
             unchosen: Some(unchosen),

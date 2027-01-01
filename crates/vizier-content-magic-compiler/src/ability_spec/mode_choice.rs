@@ -25,6 +25,8 @@ pub enum CastingBranchSpec {
     Kicker,
     Gift,
     Teamwork,
+    /// Mode 2 follows the madness instruction, with X from that cost.
+    Madness,
     /// Teamwork opens both of two modes.
     TeamworkBoth,
     /// A kicked spell may choose any number of its printed modes.
@@ -107,6 +109,7 @@ impl ModeChoiceExtension {
             Some(
                 CastingBranchSpec::Kicker
                 | CastingBranchSpec::Gift
+                | CastingBranchSpec::Madness
                 | CastingBranchSpec::Teamwork
                 | CastingBranchSpec::TeamworkBoth
                 | CastingBranchSpec::KickerModes

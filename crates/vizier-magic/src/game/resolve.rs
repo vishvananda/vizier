@@ -661,6 +661,9 @@ impl MagicEngine {
         else {
             return self.resolve_program_spell(meta, object, spell, Vec::new());
         };
+        if !super::madness::valid_branch(self, object, spell, &ability) {
+            return faulted(EngineFault::InvalidInFlightChoices);
+        }
         if let Some(outcome) =
             target_legality::finish_if_all_targets_illegal(self, meta, object, spell, &ability)
         {

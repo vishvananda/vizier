@@ -149,6 +149,7 @@ fn modes(value: &ModeChoiceDefinition, add: &mut impl FnMut(DefinitionRow)) {
         Some(
             crate::CastingBranch::Kicker
             | crate::CastingBranch::Gift
+            | crate::CastingBranch::Madness
             | crate::CastingBranch::Teamwork
             | crate::CastingBranch::TeamworkBoth
             | crate::CastingBranch::KickerModes

@@ -671,7 +671,7 @@ fn validate_spell_divisions(
             return Err(SimulationError::InvalidObservation);
         };
         engine
-            .validate_retained_divisions(object, &spell.choices)
+            .validate_retained_announcement(object, spell)
             .map_err(|_| SimulationError::InvalidObservation)?;
     }
     Ok(())

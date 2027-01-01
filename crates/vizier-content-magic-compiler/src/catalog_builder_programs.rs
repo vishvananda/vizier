@@ -589,6 +589,9 @@ pub(super) fn push_mode_choice(
                     Some(crate::CastingBranchSpec::Gift) => {
                         Some(vizier_content_magic::CastingBranch::Gift)
                     }
+                    Some(crate::CastingBranchSpec::Madness) => {
+                        Some(vizier_content_magic::CastingBranch::Madness)
+                    }
                     Some(crate::CastingBranchSpec::Teamwork) => {
                         Some(vizier_content_magic::CastingBranch::Teamwork)
                     }

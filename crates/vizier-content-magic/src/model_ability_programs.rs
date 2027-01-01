@@ -55,6 +55,8 @@ pub enum CastingBranch {
     Gift,
     /// Mode 2 follows the teamwork election.
     Teamwork,
+    /// Mode 2 follows the madness instruction, with X from that cost.
+    Madness,
     /// Teamwork lets the caster choose both of two modes, and they must.
     /// The choice of the modes is the election.
     TeamworkBoth,

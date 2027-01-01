@@ -1489,9 +1489,19 @@ impl MagicEngine {
             Subject::Cast(object) if super::surge::selected(self, object) => {
                 super::surge::mana_variable(self, object)
             }
-            Subject::Cast(object) => self
-                .selected_spell_face(object)
-                .is_some_and(|face| self.pack.face_has_variable_mana_cost(face)),
+            Subject::Cast(object) => {
+                // A madness cost can grow past the available mana when
+                // reductions apply, even if the printed cost has no X.
+                if self.pack.has_madness()
+                    && let Some(cost) = self
+                        .owner(object)
+                        .and_then(|owner| super::madness::cost_id(self, object, owner))
+                {
+                    return self.pack.cost_contains_x(cost);
+                }
+                self.selected_spell_face(object)
+                    .is_some_and(|face| self.pack.face_has_variable_mana_cost(face))
+            }
             Subject::CastBack(object) => self
                 .card_definition(object)
                 .is_some_and(|definition| self.pack.cast_back_has_variable_mana_cost(definition)),

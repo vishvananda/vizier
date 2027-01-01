@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOI.avacyns-judgment-madness-decline";
+case = "Avacyn's Judgment can be declined even when payable";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:SOI"];
+covers = ["702.35a"];
+
+state {
+  card oracle "f3ae58ed-8ef7-4e0a-945f-1f622157236b" as $spell { owner = A; zone = A.hand; }
+  card oracle "ba995901-bb32-45ed-8af8-f98784b5a9b0" as $discard { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear {
+    owner = B;
+    zone = battlefield;
+    role = permanent;
+    controller = B;
+    controlled_since = before_current_turn;
+  }
+  mana A = { black: 1, red: 4 };
+}
+
+actions {
+  A cast $discard;
+  A choose for $spell choice 0 = [];
+}

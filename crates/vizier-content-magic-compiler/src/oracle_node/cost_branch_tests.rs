@@ -1108,6 +1108,62 @@ fn prevention_payment_refuses_unbound_target_and_changed_event_or_timing() {
 }
 
 #[test]
+fn targeted_madness_binds_only_the_paid_program() {
+    let rules = crate::default_ruleset().unwrap();
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    for value in [
+        json!({
+            "oracle_id": "b8647f54-f50b-4bc6-bd44-fda25ef189fa",
+            "name": "Welcome to the Fold",
+            "layout": "normal",
+            "type_line": "Sorcery",
+            "mana_cost": "{2}{U}{U}",
+            "keywords": ["Madness"],
+            "oracle_text": "Madness {X}{U}{U} (If you discard this card, discard it into exile. When you do, cast it for its madness cost or put it into your graveyard.)\nGain control of target creature if its toughness is 2 or less. If this spell's madness cost was paid, instead gain control of that creature if its toughness is X or less.",
+        }),
+        json!({
+            "oracle_id": "f3ae58ed-8ef7-4e0a-945f-1f622157236b",
+            "name": "Avacyn's Judgment",
+            "layout": "normal",
+            "type_line": "Sorcery",
+            "mana_cost": "{1}{R}",
+            "keywords": ["Madness"],
+            "oracle_text": "Madness {X}{R} (If you discard this card, discard it into exile. When you do, cast it for its madness cost or put it into your graveyard.)\nAvacyn's Judgment deals 2 damage divided as you choose among any number of targets. If this spell's madness cost was paid, it deals X damage divided as you choose among those permanents and/or players instead.",
+        }),
+    ] {
+        let source: crate::CardSource = serde_json::from_value(value).unwrap();
+        let (path, result) = grammar.compile_with_path(&source, &rules);
+        assert_eq!(path, crate::oracle_node::CompilePath::Node);
+        let card = result.unwrap_or_else(|_| panic!("{:?}", grammar.audit_nodes(&source)));
+        let spell = card
+            .abilities
+            .iter()
+            .find(|ability| ability.spec.mode_choice.is_some())
+            .unwrap();
+        let forms = spell.spec.mode_choice.as_ref().unwrap();
+        assert_eq!(
+            forms.extension.branch,
+            Some(crate::CastingBranchSpec::Madness)
+        );
+        assert_eq!(spell.modes.len(), 2);
+        for (index, mode) in spell.modes.iter().enumerate() {
+            assert_eq!(mode.targets.len(), 1);
+            assert_eq!(
+                mode.program
+                    .parameters
+                    .iter()
+                    .filter(|p| p.value_type == ValueType::Int)
+                    .count(),
+                index
+            );
+        }
+        let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+        let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+        vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    }
+}
+
+#[test]
 fn madness_counted_branch_compiles_the_printed_program() {
     use crate::oracle_node::CompilePath;
     let source = crate::published_test_sources::supported_source()

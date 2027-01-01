@@ -31,6 +31,7 @@ fn bounds(choice: &ModeChoiceDefinition) -> bool {
         Some(
             crate::CastingBranch::Kicker
             | crate::CastingBranch::Gift
+            | crate::CastingBranch::Madness
             | crate::CastingBranch::Teamwork
             | crate::CastingBranch::Bargain
             | crate::CastingBranch::AdditionalCost(_),

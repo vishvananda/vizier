@@ -19,14 +19,15 @@ fn of(engine: &MagicEngine, subject: InFlightSubject) -> Option<&CastingBranch> 
         .as_ref()
 }
 
-/// Gift and teamwork are elected before the targets, and the election gives
-/// the form. Returns whether it did.
+/// The madness instruction, gift promise or teamwork election fixes the
+/// form before the targets. Returns whether it did.
 pub(super) fn elected(
     engine: &MagicEngine,
     subject: InFlightSubject,
     choices: &mut StackChoices,
 ) -> bool {
     let with = match of(engine, subject) {
+        Some(CastingBranch::Madness) => announces_madness(engine, subject),
         Some(CastingBranch::Gift) => matches!(choices.gift, GiftPromise::Promised(_)),
         Some(CastingBranch::Teamwork) => choices.teamwork_paid.is_paid(),
         Some(
@@ -69,7 +70,12 @@ pub(super) fn record_choice(
                 TeamworkPayment::Declined
             };
         }
-        Some(CastingBranch::Gift | CastingBranch::Teamwork | CastingBranch::AdditionalCost(_))
+        Some(
+            CastingBranch::Gift
+            | CastingBranch::Teamwork
+            | CastingBranch::Madness
+            | CastingBranch::AdditionalCost(_),
+        )
         | None => {}
     }
 }
@@ -97,15 +103,42 @@ pub(super) fn has_cost(engine: &MagicEngine, subject: InFlightSubject) -> bool {
     )
 }
 
-/// Whether the chosen modes and the kicker election of a spell agree.
+fn announces_madness(engine: &MagicEngine, subject: InFlightSubject) -> bool {
+    let object = subject.object();
+    engine
+        .owner(object)
+        .and_then(|owner| super::madness::cost_id(engine, object, owner))
+        .is_some()
+}
+
+/// The trusted casting instruction determines the mode even when a
+/// recipient resumes an announcement made by the other player's pass.
 pub(super) fn elects_its_modes(
     engine: &MagicEngine,
     subject: InFlightSubject,
     choices: &StackChoices,
 ) -> bool {
-    !matches!(of(engine, subject), Some(CastingBranch::KickerModes))
-        || choices.modes.len() == 1
-        || choices.times_kicked > 0
+    match of(engine, subject) {
+        Some(CastingBranch::Madness) if matches!(subject, InFlightSubject::Cast(_)) => {
+            let expected = if announces_madness(engine, subject) {
+                WITH
+            } else {
+                WITHOUT
+            };
+            choices.modes.as_slice() == [expected]
+        }
+        Some(CastingBranch::KickerModes) => choices.modes.len() == 1 || choices.times_kicked > 0,
+        Some(
+            CastingBranch::Kicker
+            | CastingBranch::Gift
+            | CastingBranch::Teamwork
+            | CastingBranch::TeamworkBoth
+            | CastingBranch::Bargain
+            | CastingBranch::Madness
+            | CastingBranch::AdditionalCost(_),
+        )
+        | None => true,
+    }
 }
 
 /// The optional additional cost that the chosen form pays.
@@ -129,6 +162,7 @@ pub(in crate::game) fn selected_mode_cost<'a>(
             CastingBranch::Kicker
             | CastingBranch::Gift
             | CastingBranch::Teamwork
+            | CastingBranch::Madness
             | CastingBranch::TeamworkBoth
             | CastingBranch::Bargain
             | CastingBranch::KickerModes,

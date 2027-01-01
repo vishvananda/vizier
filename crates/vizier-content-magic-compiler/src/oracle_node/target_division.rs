@@ -147,6 +147,9 @@ pub(super) fn division(
     let counted = counted_total(&target.count, total);
     let announced = counted
         || scope.resolution == super::bindings::Resolution::Spell
+        // The chosen casting form has its own announcement (601.2b–d).
+        // Its variable cost binds X before the target shares are chosen.
+        || (scope.spell_mode && scope.variable_x && matches!(total, ir::Expr::AnnouncedX))
         || scope.source_entry
         || matches!(total, ir::Expr::Constant(_));
     if target.slot.0 != 0

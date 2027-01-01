@@ -979,6 +979,7 @@ fn hash_mode_choice(hash: &mut CanonicalHasher, choice: Option<&crate::ModeChoic
         None => {}
         Some(crate::CastingBranch::Kicker) => hash.bytes(b"casting-branch-kicker-v1"),
         Some(crate::CastingBranch::Gift) => hash.bytes(b"casting-branch-gift-v1"),
+        Some(crate::CastingBranch::Madness) => hash.bytes(b"casting-branch-madness-v1"),
         Some(crate::CastingBranch::Teamwork) => hash.bytes(b"casting-branch-teamwork-v1"),
         Some(crate::CastingBranch::TeamworkBoth) => {
             hash.bytes(b"casting-branch-teamwork-both-v1");

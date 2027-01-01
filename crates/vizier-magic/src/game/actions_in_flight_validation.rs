@@ -429,6 +429,11 @@ impl MagicEngine {
             let Some(choice) = ability.mode_choice.as_ref() else {
                 return Err(EngineFault::InvalidInFlightModes);
             };
+            // The discard instruction fixes this form before X or targets.
+            // A recipient cannot turn it into a selectable mode.
+            if choice.branch == Some(vizier_content_magic::CastingBranch::Madness) {
+                return Err(EngineFault::InvalidInFlightModes);
+            }
             let (minimum, maximum) =
                 self.casting_mode_bounds(choice, in_flight.subject, in_flight.decision_player);
             (
@@ -1421,13 +1426,20 @@ impl MagicEngine {
     /// Fixed and chosen-X totals survive the cast. A board count from the time
     /// of announcement does not, so only the slots and shares can be checked
     /// for such a count.
-    pub(in crate::game) fn validate_retained_divisions(
+    pub(in crate::game) fn validate_retained_announcement(
         &self,
         object: vizier_core::ObjectId,
-        choices: &StackChoices,
+        spell: &crate::state::SpellState,
     ) -> Result<(), EngineFault> {
+        let choices = &spell.choices;
         let subject = super::super::in_flight::InFlightSubject::ResolutionSpell(object);
-        if let Some(ability) = self.ability_for_subject(subject)
+        let ability = self.ability_for_subject(subject);
+        if let Some(ability) = ability
+            && !super::super::madness::valid_branch(self, object, spell, ability)
+        {
+            return Err(EngineFault::InvalidInFlightChoices);
+        }
+        if let Some(ability) = ability
             && !ability
                 .traits
                 .contains(&vizier_content_magic::AbilityTrait::DistributesChosenXAmongTargets)

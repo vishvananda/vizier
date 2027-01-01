@@ -2,7 +2,7 @@
 //!
 //! `cast_branch` joins the two bodies. Here are only the delivery of a gift,
 //! the two target restrictions that the engine reads from an election, and
-//! the counted Madness form.
+//! Madness forms selected by the discard instruction.
 use oracle_ir_grammar::model::ir;
 use vizier_content_magic::GiftKind;
 use vizier_rules::{
@@ -44,7 +44,6 @@ pub(super) fn madness(
     paid: &ir::Ability,
     unpaid: &ir::Ability,
 ) -> Lowered<NodeAbility> {
-    use super::super::bindings::CountedBranchFact as CountedFact;
     let refuse = |lowering: &mut Lowering| {
         lowering.refuse(
             "Ability",
@@ -70,6 +69,77 @@ pub(super) fn madness(
     {
         return Err(refuse(lowering));
     }
+    let declaration = super::super::mechanic_cast::madness(
+        lowering,
+        ability,
+        super::super::mechanic::Parameters {
+            cost: Some(cost),
+            amount: None,
+            filter: None,
+        },
+    )?;
+    let NodeAbility::Group(mut group) = declaration else {
+        return Err(refuse(lowering));
+    };
+    let spell = if matches!(paid, ir::Ability::Spell { announcement, .. }
+        if !announcement.targets.is_empty())
+    {
+        // The card's mana cost and the madness cost are separate X scopes
+        // (rules 107.3 and 702.35a). An ordinary cast never binds this X.
+        let mut ordinary = lowering.field("unpaid", |lowering| {
+            frame::spell_form(lowering, unpaid, false)
+        })?;
+        let previous = std::mem::replace(&mut lowering.spell_x, true);
+        let other = lowering.field("paid", |lowering| frame::spell_form(lowering, paid, false));
+        lowering.spell_x = previous;
+        let other = other?;
+        let integers = |body: &NodeBody| {
+            body.program
+                .parameters
+                .iter()
+                .filter(|p| p.value_type == ValueType::Int)
+                .count()
+        };
+        if previous
+            || ordinary.reads_announced_x
+            || !other.reads_announced_x
+            || integers(&ordinary) != 0
+            || integers(&other) != 1
+        {
+            return Err(refuse(lowering));
+        }
+        // The shared frame records that a form reads X. Each program
+        // retains its own parameters, targets and contributions.
+        ordinary.reads_announced_x = true;
+        let body = cast_branch::forms(
+            lowering,
+            ability,
+            ordinary,
+            other,
+            crate::CastingBranchSpec::Madness,
+        )?;
+        group::part(NodeAbility::Spell(body), PartRole::Printed)
+    } else {
+        counted_madness(lowering, ability, paid, unpaid)?
+    };
+    group.parts.push(spell);
+    Ok(NodeAbility::Group(group))
+}
+
+fn counted_madness(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    paid: &ir::Ability,
+    unpaid: &ir::Ability,
+) -> Lowered<group::NodePart> {
+    use super::super::bindings::CountedBranchFact as CountedFact;
+    let refuse = |lowering: &mut Lowering| {
+        lowering.refuse(
+            "Ability",
+            ability,
+            NodeCapability::Engine("announced X of a madness cost in a casting branch"),
+        )
+    };
     let paid = counted_facts(lowering, paid).ok_or_else(|| refuse(lowering))?;
     let unpaid = counted_facts(lowering, unpaid).ok_or_else(|| refuse(lowering))?;
     let (
@@ -102,23 +172,10 @@ pub(super) fn madness(
     .ok_or_else(|| refuse(lowering))?;
     let mut body = NodeBody::from_program(program);
     body.tokens.push(token.as_ref().clone());
-    let declaration = super::super::mechanic_cast::madness(
-        lowering,
-        ability,
-        super::super::mechanic::Parameters {
-            cost: Some(cost),
-            amount: None,
-            filter: None,
-        },
-    )?;
-    let NodeAbility::Group(mut group) = declaration else {
-        return Err(refuse(lowering));
-    };
     let mut spell = group::part(NodeAbility::Spell(body), PartRole::Printed);
     spell.syntax_form = Some("spell.alternative_cost_equal_token_life");
     spell.mechanic_id = Some("object.create_token");
-    group.parts.push(spell);
-    Ok(NodeAbility::Group(group))
+    Ok(spell)
 }
 
 fn branch(

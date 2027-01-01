@@ -53,6 +53,7 @@ pub(super) fn bindings(
                     Some(
                         vizier_content_magic::CastingBranch::Kicker
                         | vizier_content_magic::CastingBranch::Gift
+                        | vizier_content_magic::CastingBranch::Madness
                         | vizier_content_magic::CastingBranch::Teamwork
                         | vizier_content_magic::CastingBranch::TeamworkBoth
                         | vizier_content_magic::CastingBranch::KickerModes
@@ -69,6 +70,7 @@ pub(super) fn bindings(
                     Some(
                         crate::CastingBranchSpec::Kicker
                         | crate::CastingBranchSpec::Gift
+                        | crate::CastingBranchSpec::Madness
                         | crate::CastingBranchSpec::Teamwork
                         | crate::CastingBranchSpec::TeamworkBoth
                         | crate::CastingBranchSpec::KickerModes

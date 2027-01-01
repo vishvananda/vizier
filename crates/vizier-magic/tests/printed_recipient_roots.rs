@@ -584,3 +584,12 @@ mod neerdiv;
 
 #[path = "printed_recipient_roots/evidence_reduction.rs"]
 mod evidence_reduction;
+
+#[path = "printed_recipient_roots/avacyns_judgment.rs"]
+mod avacyns_judgment;
+
+#[path = "printed_recipient_roots/madness_cast.rs"]
+mod madness_cast;
+
+#[path = "printed_recipient_roots/welcome_to_the_fold.rs"]
+mod welcome_to_the_fold;

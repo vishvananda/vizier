@@ -23,6 +23,7 @@ const COUNT_CONDITION: u16 = 5;
 const FURTHER_BRANCH: u16 = 3;
 /// The branch in that word. It starts above the values of the three bits.
 const BARGAIN: u16 = 8;
+const MADNESS: u16 = 10;
 
 pub(super) fn encode(
     encoder: &mut Encoder,
@@ -69,7 +70,19 @@ pub(super) fn encode(
     if !choice.spree_costs.is_empty() {
         encode_ids(encoder, &choice.spree_costs)?;
     }
-    let further = matches!(choice.branch, Some(crate::CastingBranch::Bargain)).then_some(BARGAIN);
+    let further = match &choice.branch {
+        Some(crate::CastingBranch::Bargain) => Some(BARGAIN),
+        Some(crate::CastingBranch::Madness) => Some(MADNESS),
+        None
+        | Some(
+            crate::CastingBranch::Kicker
+            | crate::CastingBranch::Gift
+            | crate::CastingBranch::Teamwork
+            | crate::CastingBranch::TeamworkBoth
+            | crate::CastingBranch::AdditionalCost(_)
+            | crate::CastingBranch::KickerModes,
+        ) => None,
+    };
     if further.is_some() && (choice.unchosen.is_some() || choice.maximum_condition.is_some()) {
         return Err(ArtifactError::InvalidReference);
     }
@@ -80,7 +93,7 @@ pub(super) fn encode(
         Some(crate::ModeHistory::ThisGame) => 2,
     };
     let branch = match &choice.branch {
-        None | Some(crate::CastingBranch::Bargain) => 0,
+        None | Some(crate::CastingBranch::Bargain | crate::CastingBranch::Madness) => 0,
         Some(crate::CastingBranch::Kicker) => 1,
         Some(crate::CastingBranch::Gift) => 2,
         Some(crate::CastingBranch::Teamwork) => 3,
@@ -244,6 +257,7 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<ModeChoiceDefinition, 
     definition.branch = match (definition.maximum >> BRANCH_SHIFT) & 0b111 {
         0 if history == FURTHER_BRANCH => match decoder.u16()? {
             BARGAIN => Some(crate::CastingBranch::Bargain),
+            MADNESS => Some(crate::CastingBranch::Madness),
             _ => return Err(ArtifactError::InvalidReference),
         },
         _ if history == FURTHER_BRANCH => return Err(ArtifactError::InvalidReference),

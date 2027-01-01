@@ -417,6 +417,18 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
                         && crate::game::retrace::has(&engine.pack, card.face.face)))
             }) {
                 engine.location(crate::state::ZoneKind::Graveyard, Some(row.owner))
+            } else if cast_method == Some(crate::game::madness::MADNESS_CAST)
+                && !references.spell_is_copy
+                && known.is_some_and(|card| {
+                    engine
+                        .pack
+                        .catalog()
+                        .face(card.face.face)
+                        .is_some_and(|face| face.madness_cost.is_some())
+                })
+            {
+                // Rule 702.35a fixes this origin even after the trigger retires.
+                engine.location(crate::state::ZoneKind::Exile, None)
             } else {
                 cast_from
             };

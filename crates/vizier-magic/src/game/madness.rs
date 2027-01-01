@@ -1,4 +1,5 @@
 //! CR 702.35: a card with madness is discarded into exile instead of its graveyard.
+#![forbid(clippy::wildcard_enum_match_arm)]
 
 use super::command::{BoundaryPlan, faulted, rejected};
 use super::query::RulesQuery;
@@ -23,9 +24,33 @@ pub(super) fn counted_token_life_inputs(
     ability: &vizier_content_magic::AbilityDefinition,
 ) -> Option<Vec<super::evaluator::RuntimeValue>> {
     use super::evaluator::RuntimeValue;
+    if !ability.targets.is_empty() {
+        return None;
+    }
+    let (paid, x) = paid_x(engine, object, spell)?;
+    let definition = match ability.token_definitions.as_slice() {
+        [definition] => *definition,
+        [first, second] if first == second => *first,
+        _ => return None,
+    };
+    Some(vec![
+        RuntimeValue::Player(spell.controller),
+        RuntimeValue::TokenDefinition(definition),
+        RuntimeValue::Bool(paid),
+        RuntimeValue::Int(x),
+    ])
+}
+
+/// Bind the paid form to a real madness cast, or to the inherited public
+/// marker of a copy. The marker distinguishes a paid zero from no X.
+fn paid_x(
+    engine: &MagicEngine,
+    object: ObjectId,
+    spell: &crate::state::SpellState,
+) -> Option<(bool, i64)> {
     use crate::state::CastMethod;
     let state = engine.state.objects().get(object)?;
-    if !matches!(&state.role, ObjectRole::Spell(_)) || !ability.targets.is_empty() {
+    if !matches!(&state.role, ObjectRole::Spell(_)) {
         return None;
     }
     let card = state.representation.card_like()?;
@@ -35,7 +60,7 @@ pub(super) fn counted_token_life_inputs(
     }
     let marked = card.face.cast_method == Some(MADNESS_CAST);
     let paid = match spell.cast_via {
-        CastMethod::Alternative(method) if method == MADNESS_CAST && marked => true,
+        CastMethod::Alternative(MADNESS_CAST) => marked.then_some(true)?,
         CastMethod::Copy => marked,
         CastMethod::Normal | CastMethod::Alternative(_) if !marked => false,
         CastMethod::Normal | CastMethod::Alternative(_) => return None,
@@ -52,17 +77,35 @@ pub(super) fn counted_token_life_inputs(
     if x < 0 {
         return None;
     }
-    let definition = match ability.token_definitions.as_slice() {
-        [definition] => *definition,
-        [first, second] if first == second => *first,
-        _ => return None,
+    Some((paid, x))
+}
+
+/// Both independent-root admission and resolution must agree with the
+/// announcement, including its mode-local program and locked variable.
+pub(super) fn valid_branch(
+    engine: &MagicEngine,
+    object: ObjectId,
+    spell: &crate::state::SpellState,
+    ability: &vizier_content_magic::AbilityDefinition,
+) -> bool {
+    let Some(choice) = ability
+        .mode_choice
+        .as_ref()
+        .filter(|choice| choice.branch == Some(vizier_content_magic::CastingBranch::Madness))
+    else {
+        return true;
     };
-    Some(vec![
-        RuntimeValue::Player(spell.controller),
-        RuntimeValue::TokenDefinition(definition),
-        RuntimeValue::Bool(paid),
-        RuntimeValue::Int(x),
-    ])
+    let Some((paid, _)) = paid_x(engine, object, spell) else {
+        return false;
+    };
+    let ordinal = if paid { 2 } else { 1 };
+    spell.choices.modes.as_slice() == [crate::state::ModeId(ordinal)]
+        && spell.choices.variables.len() == usize::from(paid)
+        && spell.cost.chosen_variables == spell.choices.variables
+        && choice
+            .modes
+            .iter()
+            .any(|mode| mode.ordinal == ordinal && spell.program == mode.program)
 }
 
 pub(super) fn replace_discard_requests<'a>(

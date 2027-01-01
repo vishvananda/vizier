@@ -36,6 +36,7 @@ pub(super) fn validate(
         Some(
             crate::CastingBranch::Kicker
             | crate::CastingBranch::Gift
+            | crate::CastingBranch::Madness
             | crate::CastingBranch::Teamwork
             | crate::CastingBranch::TeamworkBoth
             | crate::CastingBranch::KickerModes
