@@ -895,7 +895,13 @@ fn discover(
             NodeCapability::Engine("discover beside a read of a cost object"),
         ));
     }
-    let action = if let Some(result) = scope.result.filter(|id| *id != u32::MAX) {
+    // The grammar can assign a result even at the end of the ability.
+    // Only a later instruction can read it. Keep the ordinary discover
+    // continuation when the program ends here.
+    let result = scope
+        .result
+        .filter(|id| !scope.final_step && *id != u32::MAX);
+    let action = if let Some(result) = result {
         // The pause keeps a single public exile sequence. The answer supplies
         // both the existence of the card and its mana value (rule 701.57c).
         if !scope.emitter.at_root() || scope.keyword_actions.contains("Discover") {
