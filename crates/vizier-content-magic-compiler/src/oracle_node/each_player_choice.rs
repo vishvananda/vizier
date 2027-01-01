@@ -842,7 +842,7 @@ fn one_of_each(body: &Choice<'_>, binding: u32) -> Option<Vec<ir::ObjectSet>> {
 }
 
 /// Whether the filter keeps only permanents of the player of the visit.
-fn controlled_by_visit(filter: &ir::ObjectFilter, binding: u32) -> bool {
+pub(super) fn controlled_by_visit(filter: &ir::ObjectFilter, binding: u32) -> bool {
     let own = |part: &ir::ObjectFilter| {
         matches!(part, ir::ObjectFilter::ControlledBy(
             ir::PlayerSet::One(ir::PlayerRef::Bound(player))) if player.0 == binding)

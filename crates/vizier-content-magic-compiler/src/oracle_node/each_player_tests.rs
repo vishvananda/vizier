@@ -74,6 +74,87 @@ fn choice(program: &Program) -> [Option<i64>; 4] {
 }
 
 #[test]
+fn grouped_copy_choices_commit_before_the_next_player_group() {
+    let program = program(
+        "For each player, choose friend or foe. Each friend creates a token that's a copy of a creature they control. Each foe returns a creature they control to its owner's hand.",
+    );
+    let waits = vizier_rules::choice_prefix::waiting_positions(&program).unwrap();
+    assert!(staged_sequence(&program));
+    assert_eq!(waits.len(), 3);
+    assert!(
+        waits
+            .iter()
+            .all(vizier_rules::choice_prefix::ChoicePosition::in_loop)
+    );
+
+    let batch = program
+        .operations
+        .iter()
+        .position(|op| {
+            matches!(op, Operation::Simultaneous { operations, .. }
+                if matches!(operations.as_slice(), [Operation::ForEach { item, operations, .. }]
+                    if matches!(operations.as_slice(), [
+                        Operation::Query { out, kind: vizier_rules::QueryKind::Controller, inputs },
+                        Operation::ProposeEvent { kind: ProposalKind::CreateTokenCopy, inputs: copies },
+                    ] if inputs.as_slice() == [*item] && copies[0] == *item && copies[2] == *out)))
+        })
+        .expect("one simultaneous token batch with the creator read from each choice");
+    assert!(waits[1].branches[0].0 < batch);
+    assert!(batch < waits[2].branches[0].0);
+    let gathered = program
+        .captures
+        .iter()
+        .filter(|capture| vizier_rules::choice_prefix::gathered_capture(capture.tag))
+        .map(|capture| capture.value_type)
+        .collect::<Vec<_>>();
+    assert_eq!(
+        gathered,
+        [
+            vizier_rules::ValueType::PlayerSet,
+            vizier_rules::ValueType::ObjectSet,
+            vizier_rules::ValueType::ObjectSet,
+        ]
+    );
+}
+
+#[test]
+fn grouped_copy_requires_an_unchanged_recipe_and_the_visitors_own_permanent() {
+    use super::tokens::copy::chosen_by_controller;
+    use oracle_ir_grammar::model::ir;
+    use serde_json::json;
+
+    let visitor = json!({"kind":"One","args":{"kind":"Bound","args":3}});
+    let mut body = json!({"instructions":[{"kind":"Effect","args":{
+        "result":1,"operation":{"kind":"CreateTokens","args":{
+            "players":visitor,
+            "entry":{"controller":null,"states":[],"counters":[],"tapped":false},
+            "tokens":[{
+                "words":"CreatingEffect","amount":{"kind":"Constant","args":1},
+                "recipe":{"CopyOne":{"exceptions":[],"objects":{"kind":"Zone","args":{
+                    "kind":"Permanent","scope":{"Shared":"Battlefield"},
+                    "filter":{"kind":"ControlledBy","args":visitor}
+                }}}}
+            }]
+        }}
+    }}]});
+    let eligible = |body: &serde_json::Value| {
+        let program: ir::Program = serde_json::from_value(body.clone()).unwrap();
+        chosen_by_controller(3, &program).is_some()
+    };
+    assert!(eligible(&body));
+    let args = "/instructions/0/args/operation/args";
+    body.pointer_mut(args).unwrap()["entry"]["tapped"] = json!(true);
+    assert!(!eligible(&body));
+    body.pointer_mut(args).unwrap()["entry"]["tapped"] = json!(false);
+    body.pointer_mut(args).unwrap()["players"]["args"]["args"] = json!(2);
+    assert!(!eligible(&body));
+    body.pointer_mut(args).unwrap()["players"] = visitor;
+    body.pointer_mut(args).unwrap()["tokens"][0]["recipe"]["CopyOne"]["objects"]["args"]["filter"]
+        ["args"]["args"]["args"] = json!(2);
+    assert!(!eligible(&body));
+}
+
+#[test]
 fn every_player_chooses_once_before_one_action() {
     let most = i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS);
     for (text, choosers, minimum, maximum, hands) in [

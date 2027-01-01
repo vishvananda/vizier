@@ -674,3 +674,6 @@ mod twinning_glass;
 
 #[path = "printed_recipient_roots/marshland_bloodcaster.rs"]
 mod marshland_bloodcaster;
+
+#[path = "printed_recipient_roots/judgment.rs"]
+mod judgment;

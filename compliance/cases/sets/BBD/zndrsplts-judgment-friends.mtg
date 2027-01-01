@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.BBD.zndrsplts-judgment-friends";
+case = "Zndrsplt's Judgment creates both copies together";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:BBD"];
+covers = ["101.4", "608.2d", "603.6a", "707.2"];
+
+state {
+  card oracle "7aacfc42-be6c-46a8-b474-f43a1b6b2ef8" as $spell { zone = A.hand; owner = A; }
+  mana A = { blue: 5 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $warden {
+    zone = battlefield; role = permanent; owner = B; controller = B;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = true;
+  A choose for $spell choice 0 = true;
+  A choose for $spell choice 0 = [$bear];
+  B choose for $spell choice 0 = [$warden];
+  B choose for $spell choice 0 = ordered [1, 2, 3];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -20,6 +20,7 @@ use super::bindings::Scope;
 use super::body::lower_program;
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::flow::accepted_payment;
+use super::tokens::copy;
 use super::{card_choice, choose, objects, players, receipt};
 
 /// The set of the friends of this program.
@@ -265,20 +266,31 @@ pub(super) fn lower_loop(
     if scope.loop_player.is_some() {
         return None;
     }
+    if let Some(printed) = copy::chosen_by_controller(binding.0, body) {
+        let gather = Gather {
+            printed,
+            chooses: true,
+            rest: false,
+            result: GATHERED,
+        };
+        return Some(
+            gather_set(lowering, scope, domain, binding.0, &gather)
+                .map(|set| copy::create_by_controllers(scope, set)),
+        );
+    }
     let (gather, action) = parts(binding.0, body)?;
     Some(lower_gathered(
         lowering, scope, domain, binding.0, &gather, action,
     ))
 }
 
-fn lower_gathered(
+fn gather_set(
     lowering: &mut Lowering,
     scope: &mut Scope,
     domain: &ir::PlayerSet,
     binding: u32,
     gather: &Gather<'_>,
-    action: ir::Instruction,
-) -> Lowered<()> {
+) -> Lowered<Register> {
     let Some(tag) = receipt::gathered_set(scope, GATHERED_OBJECTS_CAPTURE, ValueType::ObjectSet)
     else {
         return Err(lowering.refuse(
@@ -295,7 +307,18 @@ fn lower_gathered(
         scope.loop_player = None;
     });
     lowered?;
-    let set = receipt::load(scope, tag, ValueType::ObjectSet);
+    Ok(receipt::load(scope, tag, ValueType::ObjectSet))
+}
+
+fn lower_gathered(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    domain: &ir::PlayerSet,
+    binding: u32,
+    gather: &Gather<'_>,
+    action: ir::Instruction,
+) -> Lowered<()> {
+    let set = gather_set(lowering, scope, domain, binding, gather)?;
     scope
         .selections
         .insert(gather.result.0, (set, MAXIMUM_BOUNDED_ITEMS));

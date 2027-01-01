@@ -9,6 +9,9 @@ use super::{
 use crate::state::DecisionValue;
 use vizier_core::PlayerId;
 
+#[path = "value_choice_partition.rs"]
+mod partition;
+
 pub(super) fn project(engine: &MagicEngine, viewer: PlayerId) -> Option<VisibleValueDecision> {
     let cursor = engine.in_flight.as_ref()?;
     // A card name choice as a permanent enters lists no candidate.
@@ -84,6 +87,7 @@ pub(super) fn project(engine: &MagicEngine, viewer: PlayerId) -> Option<VisibleV
                 }
                 DecisionValue::Bool(value) => {
                     super::resolution_evaluation::public_library_piles::label(engine, *value)
+                        .or_else(|| partition::label(engine, *value))
                         .unwrap_or_else(|| if *value { "Yes" } else { "No" }.to_owned())
                 }
                 DecisionValue::BasicLandType(land_type) => land_type.oracle_name().to_owned(),

@@ -252,6 +252,96 @@ fn push_entry_flags(
     }
 }
 
+/// A visit creates one ordinary copy of a permanent the visitor controls.
+/// Only that domain lets us recover the creator from the gathered object.
+/// No permanent changes controller between the choices and the batch.
+pub(in crate::oracle_node) fn chosen_by_controller(
+    binding: u32,
+    body: &ir::Program,
+) -> Option<&ir::ObjectSet> {
+    let [
+        ir::Instruction::Effect {
+            operation:
+                ir::Operation::CreateTokens {
+                    players: ir::PlayerSet::One(ir::PlayerRef::Bound(creator)),
+                    tokens,
+                    entry,
+                },
+            ..
+        },
+    ] = body.instructions.as_slice()
+    else {
+        return None;
+    };
+    let [
+        ir::TokenSpec {
+            amount: ir::Expr::Constant(1),
+            recipe:
+                ir::TokenRecipe::CopyOne {
+                    objects,
+                    exceptions,
+                },
+            words: ir::TokenWords::CreatingEffect,
+        },
+    ] = tokens.as_slice()
+    else {
+        return None;
+    };
+    let ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind: ir::ObjectKind::Permanent,
+        filter,
+    } = objects
+    else {
+        return None;
+    };
+    (creator.0 == binding
+        && super::super::each_player_choice::controlled_by_visit(filter, binding)
+        && exceptions.is_empty()
+        && !entry.tapped
+        && entry.states.is_empty()
+        && entry.counters.is_empty()
+        && entry.controller.is_none())
+    .then_some(objects)
+}
+
+/// Each current controller creates a copy of the permanent they chose.
+/// Use one simultaneous block so all the entrants see one another and no
+/// later instruction runs until the batch commits (rules 603.6a and 707.2).
+pub(in crate::oracle_node) fn create_by_controllers(scope: &mut Scope, collection: Register) {
+    use vizier_rules::{IterationAuthority, MAXIMUM_BOUNDED_ITEMS};
+
+    let definition = scope.emitter.parameter(ValueType::Definition);
+    scope
+        .tokens
+        .push(crate::compiler_token_copy::creature_copy_token());
+    scope.emitter.require(Capability::CreateTokenProposal);
+    let count = scope.emitter.constant(1);
+    let item = scope.emitter.register(ValueType::Object);
+    scope.emitter.open_block();
+    let creator = players::query_player(
+        scope,
+        QueryKind::Controller,
+        Capability::ControllerQuery,
+        item,
+    );
+    scope.emitter.push(Operation::ProposeEvent {
+        kind: ProposalKind::CreateTokenCopy,
+        inputs: vec![item, definition, creator, count],
+    });
+    let operations = scope.emitter.close_block();
+    scope.emitter.push(Operation::Simultaneous {
+        maximum: MAXIMUM_BOUNDED_ITEMS,
+        operations: vec![Operation::ForEach {
+            collection,
+            item,
+            maximum: MAXIMUM_BOUNDED_ITEMS,
+            authority: IterationAuthority::FiniteCollection,
+            operations,
+        }],
+    });
+}
+
 /// Which members of the printed set get a copy.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Members {
