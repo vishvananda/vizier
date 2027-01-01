@@ -409,7 +409,7 @@ fn upkeep_counter_threshold_normal_path_reads_after_placement() {
     let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
     let catalog = crate::build_catalog(vec![card], &linked).unwrap();
     vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
-    let program = catalog
+    let (program, operations) = catalog
         .abilities
         .iter()
         .filter_map(|ability| {
@@ -418,69 +418,60 @@ fn upkeep_counter_threshold_normal_path_reads_after_placement() {
                 .resolution
                 .and_then(|id| catalog.program(id))
         })
-        .find(|program| {
-            program.operations.windows(2).any(|ops| {
-                matches!(
-                    ops,
-                    [
-                        Operation::ProposeEvent {
-                            kind: ProposalKind::CounterChange,
-                            ..
-                        },
-                        Operation::Query {
-                            kind: QueryKind::ObjectCounterCount,
-                            ..
-                        }
-                    ]
-                )
-            })
-        })
-        .expect("counter placement followed by live count");
-    let (placed, queried) = program
-        .operations
-        .windows(2)
-        .find_map(|ops| {
-            if let [
-                Operation::ProposeEvent {
-                    kind: ProposalKind::CounterChange,
-                    inputs: placed,
-                },
-                Operation::Query {
-                    kind: QueryKind::ObjectCounterCount,
-                    inputs: queried,
+        .flat_map(|program| program.operations.windows(5).map(move |ops| (program, ops)))
+        .find(|(_, ops)| {
+            matches!(
+                ops,
+                [
+                    Operation::ProposeEvent {
+                        kind: ProposalKind::CounterChange,
+                        ..
+                    },
+                    Operation::Query {
+                        kind: QueryKind::ResolvingSourceCounterCount,
+                        ..
+                    },
                     ..
-                },
-            ] = ops
-            {
-                Some((placed, queried))
-            } else {
-                None
-            }
+                ]
+            )
         })
-        .unwrap();
-    assert_eq!(&placed[..2], queried.as_slice());
+        .expect("placement immediately followed by the resolving source count");
+    let [
+        Operation::ProposeEvent { inputs: placed, .. },
+        Operation::Query {
+            out: count,
+            inputs: queried,
+            ..
+        },
+        Operation::ConstInt {
+            out: threshold,
+            value: 5,
+        },
+        Operation::CompareInt {
+            out: holds,
+            left,
+            right,
+            comparison: IntegerComparison::GreaterThanOrEqual,
+        },
+        Operation::If {
+            condition,
+            then_operations,
+            else_operations,
+        },
+    ] = operations
+    else {
+        panic!("expected to check the new count against five: {operations:?}");
+    };
+    assert_eq!(queried.as_slice(), &placed[1..2]);
     assert!(program.operations.iter().any(|op| matches!(op,
         Operation::ConstInt { out, value } if *out == placed[1] && *value == crate::CounterKind::Hunger.runtime_tag()
     )));
-    assert!(
-        program
-            .operations
-            .iter()
-            .any(|op| matches!(op, Operation::ConstInt { value: 5, .. }))
-    );
-    assert!(program.operations.iter().any(|op| matches!(
-        op,
-        Operation::CompareInt {
-            comparison: IntegerComparison::GreaterThanOrEqual,
-            ..
-        }
+    assert_eq!((left, right, condition), (count, threshold, holds));
+    assert!(else_operations.is_empty());
+    assert!(then_operations.iter().any(|op| matches!(
+        op, Operation::ApplyAction { kind: ActionKind::DestroyObject, inputs, .. }
+            if inputs[0] == placed[0]
     )));
-    assert!(program.operations.iter().any(
-        |op| matches!(op, Operation::If { then_operations, else_operations, .. }
-            if else_operations.is_empty() && then_operations.iter().any(|nested| matches!(nested,
-                Operation::ApplyAction { kind: ActionKind::DestroyObject, .. }))
-        )
-    ));
 }
 
 #[test]
