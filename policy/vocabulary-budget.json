@@ -1683,6 +1683,24 @@
         "Spikeshell Harrier reduces the leading opponent's speed by one to a minimum of one after returning a permanent.",
         "IncreaseSpeed adds one and has no floor operand. Counters cannot express speed or preserve its trigger history. The decrease takes a single player, amount and floor."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "DistributeCopiedCounterKinds",
+      "operation": "Choose one recipient for each distinct counter kind on a set of permanents and put one counter of that kind on it.",
+      "consumers": [
+        "Exotic Pets gives each kind of counter on creatures the player controls to one of the two Fish created by the spell.",
+        "An ordinary distribution divides a total of one kind. It cannot combine repeated kinds across donors or let the player choose a different recipient for each kind. The donors keep their counters."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "DistributeMovedCounters",
+      "operation": "Move counters of one kind from a single donor to any number of eligible recipients during resolution (rule 122.5).",
+      "consumers": [
+        "Forgotten Ancient may move any number of its +1/+1 counters to other creatures at the beginning of upkeep.",
+        "MoveChosenCountersOfKind takes counters from several donors for one recipient. Repeating it would split one allocation into separate decisions and could reuse the same supply. A distribution of new counters leaves the donor unchanged."
+      ]
     }
   ]
 }

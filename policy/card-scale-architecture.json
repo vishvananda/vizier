@@ -1218,6 +1218,16 @@
         ]
       },
       {
+        "id": "ActionKind::prefix:Distribute",
+        "members": [
+          "DistributeCopiedCounterKinds",
+          "DistributeCounters",
+          "DistributeCountersAtResolution",
+          "DistributeMovedCounters"
+        ],
+        "reason": "DistributeCounters uses shares announced for targets. DistributeCountersAtResolution divides a fixed total of one kind among eligible objects as the effect resolves. DistributeCopiedCounterKinds gives each distinct kind found on the donors to one recipient. DistributeMovedCounters divides a shared supply and removes only counters that move."
+      },
+      {
         "id": "ActionKind::prefix:Entry",
         "members": [
           "EntryContinuousEffect",
@@ -1685,7 +1695,9 @@
       "ActionKind::DevourPerDevoured",
       "ActionKind::DiscardHand",
       "ActionKind::DiscardHands",
+      "ActionKind::DistributeCopiedCounterKinds",
       "ActionKind::DistributeCounters",
+      "ActionKind::DistributeMovedCounters",
       "ActionKind::DrawRevealDiscardUnlessCardTypes",
       "ActionKind::EmptyTargetPlayerManaPool",
       "ActionKind::EndTheTurn",
