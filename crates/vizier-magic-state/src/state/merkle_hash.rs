@@ -615,9 +615,10 @@ mod tests {
         assert_eq!(IncrementalStateHash::from_state(&live).root(), expected);
 
         // Keep prior answers frozen even though these profiles are rejected.
-        for (codec, profile, frozen) in [
+        for (codec, event, profile, frozen) in [
             (
                 171,
+                126,
                 136,
                 Hash256([
                     55, 106, 231, 187, 135, 218, 178, 60, 134, 124, 110, 207, 120, 179, 206, 246,
@@ -626,6 +627,7 @@ mod tests {
             ),
             (
                 170,
+                125,
                 135,
                 Hash256([
                     4, 251, 174, 111, 243, 27, 115, 64, 224, 15, 5, 219, 217, 215, 253, 122, 204,
@@ -634,6 +636,7 @@ mod tests {
             ),
             (
                 169,
+                125,
                 134,
                 Hash256([
                     154, 7, 208, 52, 23, 213, 89, 232, 176, 40, 159, 182, 48, 168, 206, 99, 165,
@@ -642,6 +645,7 @@ mod tests {
             ),
             (
                 168,
+                125,
                 133,
                 Hash256([
                     236, 205, 102, 222, 47, 210, 101, 227, 7, 95, 199, 44, 90, 202, 34, 94, 70,
@@ -650,6 +654,7 @@ mod tests {
             ),
             (
                 167,
+                125,
                 132,
                 Hash256([
                     253, 146, 26, 56, 174, 57, 102, 184, 23, 164, 137, 32, 128, 94, 86, 228, 119,
@@ -659,7 +664,7 @@ mod tests {
         ] {
             let mut record = live.serialization_record();
             record.header.state_codec_version = crate::state::CodecVersion(codec);
-            record.header.event_codec_version = crate::state::CodecVersion(125);
+            record.header.event_codec_version = crate::state::CodecVersion(event);
             record.header.state_hash_profile = profile;
             let old = MagicState::from_serialization_record(record);
             assert_eq!(old.canonical_hash(), frozen);
