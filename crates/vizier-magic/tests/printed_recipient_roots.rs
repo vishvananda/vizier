@@ -722,3 +722,6 @@ mod held_counter_guard;
 
 #[path = "printed_recipient_roots/slow_motion.rs"]
 mod slow_motion;
+
+#[path = "printed_recipient_roots/leviathan.rs"]
+mod leviathan;

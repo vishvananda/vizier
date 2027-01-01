@@ -124,6 +124,87 @@ fn a_counter_payment_lowers_in_both_branches() {
 }
 
 #[test]
+fn surveil_before_a_counted_payment_rebuilds_the_target_and_amount() {
+    use vizier_rules::{QueryKind, choice_prefix};
+
+    let card = compiled(
+        "Instant",
+        "Choose target spell. Surveil 2, then counter the chosen spell unless its controller pays {1} for each card in your graveyard.",
+    );
+    let ability = &card.abilities[0];
+    assert_eq!(ability.spec.targets.len(), 1);
+    assert!(ability.spec.resolution_payment.is_none());
+    let program = &ability.program;
+    let ops = &program.operations;
+    assert_eq!(counter_payments(ops), 0);
+    assert_eq!(choice_prefix::staged_gap(program), None);
+    let positions = choice_prefix::waiting_positions(program).unwrap();
+    let [look, payment] = positions.as_slice() else {
+        panic!("{program:?}");
+    };
+    assert!(matches!(
+        ops[look.at],
+        Operation::ApplyAction {
+            kind: ActionKind::ReorderRegionTop,
+            ..
+        }
+    ));
+    let Operation::PayCost { out, cost, payer } = &ops[payment.at] else {
+        panic!("{program:?}");
+    };
+    assert!(!cost.mandatory && cost.symbols.is_empty());
+    let amount = cost.generic.unwrap();
+    let count = ops
+        .iter()
+        .position(|op| {
+            matches!(op, Operation::Query {
+            out, kind: QueryKind::ObjectSetSize, ..
+        } if *out == amount)
+        })
+        .unwrap();
+    assert!(look.at < count && count < payment.at);
+
+    let validation = ops
+        .iter()
+        .position(|op| matches!(op, Operation::ValidateTarget { .. }))
+        .unwrap();
+    let Operation::ValidateTarget { target, .. } = ops[validation] else {
+        unreachable!();
+    };
+    assert!(validation < look.at);
+    let first = choice_prefix::staged_choice(program, look).unwrap();
+    let second = choice_prefix::staged_choice(program, payment).unwrap();
+    assert!(first.targets.contains(&target.index));
+    assert!(second.targets.contains(&target.index));
+    assert!(!second.replay[0].contains(&look.at));
+    assert!(second.replay[0].contains(&count));
+    assert!(second.replay[0].iter().any(|&index| matches!(
+        &ops[index],
+        Operation::Query { out, kind: QueryKind::TargetController, inputs }
+            if out == payer && inputs.as_slice() == [target]
+    )));
+    assert!(ops.iter().any(|op| matches!(
+        op,
+        Operation::If { condition, then_operations, else_operations }
+            if condition == out && then_operations.is_empty()
+                && else_operations.iter().any(|step| matches!(
+                    step,
+                    Operation::ApplyAction { kind: ActionKind::CounterStackObject, inputs, .. }
+                        if inputs.as_slice() == [target]
+                ))
+    )));
+
+    // The same operands cannot defer the legality check until after the look.
+    let mut late = program.clone();
+    let check = late.operations.remove(validation);
+    late.operations.insert(look.at, check);
+    assert_eq!(
+        choice_prefix::staged_gap(&late),
+        Some(choice_prefix::StagedGap::LaterTarget)
+    );
+}
+
+#[test]
 fn a_targeted_trigger_offers_its_payment() {
     let card = compiled(
         "Enchantment",

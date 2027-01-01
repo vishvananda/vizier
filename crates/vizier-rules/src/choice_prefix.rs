@@ -1304,6 +1304,9 @@ fn keeps_controllers(operation: &Operation) -> bool {
                         | ActionKind::ShuffleGraveyard
                         | ActionKind::InspectHand
                         | ActionKind::InspectLibraryTop
+                        // Scry and surveil only order library cards or move them
+                        // to the graveyard. They leave the target's controller intact.
+                        | ActionKind::ReorderRegionTop
                         | ActionKind::ManifestCards,
                     ..
                 }
