@@ -70,6 +70,13 @@ pub(super) fn valid(
     catalog: &DefinitionCatalog,
     values: &[TypedValue],
 ) -> bool {
+    if super::finished_vote::observes(ability) {
+        return ability
+            .programs
+            .resolution
+            .and_then(|id| catalog.program(id))
+            .is_some_and(|program| super::finished_vote::valid(program, values));
+    }
     if let Some(schema) = super::schedule::step_links::schema(catalog, ability) {
         return schema.valid(values);
     }
@@ -660,6 +667,8 @@ fn matches_event(
         values
     };
     match event {
+        // Its variable-length evidence is checked before the general schemas.
+        TriggerEventKind::FinishVoting => false,
         TriggerEventKind::Reflexive => {
             vizier_content_magic::player_counter_payment::valid_child(ability, catalog)
                 && matches!(values, [Integer(amount)] if amount.get() > 0)

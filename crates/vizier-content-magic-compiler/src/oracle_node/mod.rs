@@ -626,6 +626,8 @@ mod player_domains_tests;
 #[cfg(test)]
 mod player_event_tests;
 #[cfg(test)]
+mod finished_vote_tests;
+#[cfg(test)]
 mod player_events2_tests;
 #[cfg(test)]
 mod player_events_tests;

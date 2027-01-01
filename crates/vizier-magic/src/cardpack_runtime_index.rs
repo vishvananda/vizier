@@ -96,6 +96,7 @@ const HAS_EPIC: u64 = 1 << 58;
 const HAS_FIRST_TOKEN_RULES: u64 = 1 << 62;
 const HAS_INFECT_RECIPIENTS: u64 = 1 << 60;
 const HAS_FINAL_CHAPTER_OBSERVERS: u64 = 1 << 59;
+const HAS_VOTE_OBSERVERS: u64 = 1 << 63;
 
 const CARD_MAY_HAVE_MANA_ABILITY: u16 = 1 << 0;
 const CARD_MAY_HAVE_NON_MANA_ACTIVATED: u16 = 1 << 1;
@@ -276,6 +277,11 @@ impl PackRuntimeIndex {
     #[must_use]
     pub(crate) const fn has_first_token_rules(&self) -> bool {
         self.flags & HAS_FIRST_TOKEN_RULES != 0
+    }
+
+    #[must_use]
+    pub(crate) const fn has_vote_observers(&self) -> bool {
+        self.flags & HAS_VOTE_OBSERVERS != 0
     }
 
     #[must_use]
@@ -894,6 +900,9 @@ fn scan_ability_trigger(
     trigger: &vizier_content_magic::TriggerDefinition,
 ) -> u64 {
     let mut flags = 0_u64;
+    if trigger.observes(TriggerEventKind::FinishVoting) {
+        flags |= HAS_VOTE_OBSERVERS;
+    }
     if trigger.observes(TriggerEventKind::FinalChapterTriggered) {
         flags |= HAS_FINAL_CHAPTER_OBSERVERS;
     }

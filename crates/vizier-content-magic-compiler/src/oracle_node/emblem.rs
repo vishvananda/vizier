@@ -407,6 +407,7 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
             watched && step.is_none() && from_zone.is_none() && to_zone.is_none()
         }
         TriggerEventKind::DayNightChanged
+        | TriggerEventKind::FinishVoting
         | TriggerEventKind::EvidenceCollected
         | TriggerEventKind::Reflexive
         | TriggerEventKind::LastCounterRemoved(_)
@@ -547,6 +548,7 @@ fn uncollected(event: TriggerEventKind) -> Option<&'static str> {
         TriggerEventKind::ObjectAct(_) => Some("emblem object act trigger"),
         TriggerEventKind::SpellCopied => Some("emblem spell copy trigger"),
         TriggerEventKind::DayNightChanged
+        | TriggerEventKind::FinishVoting
         | TriggerEventKind::EvidenceCollected
         | TriggerEventKind::Reflexive
         | TriggerEventKind::LastCounterRemoved(_)

@@ -40,6 +40,7 @@ pub use combat_counter_untap_program::combat_counter_untap_program;
 mod ability_contract;
 mod ability_equivalence;
 pub use ability_contract::trigger_controller_parameter;
+pub mod completed_vote;
 pub mod event_members;
 mod exile_record;
 pub use exile_record::{reads_exile_record, targets_read_exile_record};

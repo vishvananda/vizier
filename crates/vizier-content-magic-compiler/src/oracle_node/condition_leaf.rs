@@ -1082,7 +1082,8 @@ pub(super) fn gap(condition: &ir::Condition) -> NodeCapability {
         ir::Condition::MostVotes { .. }
         | ir::Condition::Voted(_)
         | ir::Condition::AllVotedFor(_) => Engine("no vote in this program"),
-        ir::Condition::VotedFor { .. } | ir::Condition::VotedAs { .. } => {
+        ir::Condition::VotedAs { .. } => Binding("comparison of a voter in this completed vote"),
+        ir::Condition::VotedFor { .. } => {
             Engine("no receipt of each player's vote")
         }
         ir::Condition::ItsNeitherDayNorNight => Engine("no read of an undecided day"),

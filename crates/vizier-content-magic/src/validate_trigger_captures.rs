@@ -3,6 +3,9 @@ use crate::{AbilityDefinition, DefinitionCatalog};
 use vizier_rules::ValueType;
 
 pub(super) fn valid(ability: &AbilityDefinition, catalog: &DefinitionCatalog) -> bool {
+    if !crate::completed_vote::valid(ability, catalog) {
+        return false;
+    }
     if let Some(trigger) = ability.source_attack_defender_target_trigger() {
         return trigger.additional_events.is_empty()
             && trigger.captures == [crate::TriggerCapture::DefendingPlayer];

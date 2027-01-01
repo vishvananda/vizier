@@ -547,6 +547,16 @@ fn check(
             }
         }
     }
+    if super::super::finished_vote::observes(definition)
+        && !super::super::finished_vote::coherent(
+            engine.pack.catalog(),
+            definition,
+            ability.controller,
+            captured,
+        )
+    {
+        return Err(SimulationError::InvalidObservation);
+    }
     // The cause has left the stack. A player slot alone is insufficient:
     // the witnessed discard must have been caused by an opponent.
     if definition

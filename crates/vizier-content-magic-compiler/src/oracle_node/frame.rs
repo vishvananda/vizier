@@ -215,6 +215,7 @@ enum Frame {
         observed_permanent: Option<super::event_subject::ObservedPermanent>,
         damage_amount: super::bindings::EventAmount,
         clash_outcome: bool,
+        finished_vote: bool,
         schedule_parent: super::delayed::general::Parent,
     },
 }
@@ -2126,6 +2127,8 @@ fn frame_scope(lowering: &Lowering, frame: Frame, modal: bool, whole_spell_form:
     Scope {
         whole_spell_form,
         clash_outcome: event_frame::clash_outcome(frame, modal),
+        voter_sets: (!modal && matches!(frame, Frame::Triggered { finished_vote: true, .. }))
+            .then_some([None; 2]),
         event_members: lowering
             .event_group
             .filter(|_| !modal && matches!(frame, Frame::Triggered { .. })),

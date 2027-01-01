@@ -166,6 +166,12 @@ pub(super) fn frame_by_role(
     Frame::Triggered {
         reads_source: trigger.reads_source,
         clash_outcome: captures::clash_outcome(trigger, unconditional, announcement),
+        finished_vote: single
+            && unconditional
+            && spec.event == TriggerEventKind::FinishVoting
+            && spec.additional_events.is_empty()
+            && announcement.targets.is_empty()
+            && announcement.modes.is_none(),
         // A joined observer may see the source enter or the object related
         // to that source die. Both retain the ability source, but the latter
         // does not make it a live battlefield permanent.

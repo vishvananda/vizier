@@ -476,6 +476,7 @@ mod evaluator;
 mod event_body;
 mod event_group_triggers;
 mod event_members;
+mod finished_vote;
 mod evoke;
 #[cfg(test)]
 mod evoke_tests;

@@ -69,6 +69,19 @@ fn additional(engine: &MagicEngine) -> Result<BTreeMap<PlayerId, (usize, usize)>
     Ok(votes)
 }
 
+/// Choosing a number or an object through the same decision protocol is not voting.
+pub(super) const fn is_vote(domain: &VoteDomain) -> bool {
+    match domain {
+        VoteDomain::Number { .. } | VoteDomain::Chosen { .. } => false,
+        VoteDomain::Objects
+        | VoteDomain::Colors(_)
+        | VoteDomain::Named(_)
+        | VoteDomain::Secret { .. }
+        | VoteDomain::SecretObjects { .. }
+        | VoteDomain::Players { .. } => true,
+    }
+}
+
 /// The voters in turn order, one entry for each ballot. A player who casts
 /// several votes casts them one after the other. A cast ballot stays when its
 /// voter leaves or loses the rule that gave it, and no ballot appears before
@@ -81,13 +94,8 @@ fn schedule(
     choices_remain: bool,
 ) -> Result<(Vec<PlayerId>, Vec<u32>), EngineFault> {
     let domain = &request.domain;
-    // A chosen number or object is no vote, so no rule gives a second one.
-    let is_vote = !matches!(
-        domain,
-        VoteDomain::Number { .. } | VoteDomain::Chosen { .. }
-    );
     let query = engine.rules_query();
-    let extra = if is_vote {
+    let extra = if is_vote(domain) {
         additional(engine)?
     } else {
         BTreeMap::new()
@@ -115,7 +123,6 @@ fn schedule(
         for ballot in 0..ballots {
             if matches!(domain, VoteDomain::SecretObjects { up_to_one: true })
                 || ballot > must
-                || ballot > 0 && answered.get(ballot) == Some(&&VoteChoice::Abstain)
             {
                 optional.push(
                     u32::try_from(voters.len()).map_err(|_| EngineFault::InvalidInFlightChoices)?,
@@ -306,7 +313,12 @@ pub(in crate::game) fn rebind_ballots(
     }
     let mut ballots =
         Voting::new(voters, alternatives).map_err(|_| EngineFault::InvalidInFlightChoices)?;
-    for (voter, answer) in history {
+    for (index, (voter, answer)) in history.iter().enumerate() {
+        if *answer == VoteChoice::Abstain
+            && !u32::try_from(index).is_ok_and(|slot| optional_ballots.binary_search(&slot).is_ok())
+        {
+            return Err(EngineFault::InvalidInFlightChoices);
+        }
         ballots
             .cast(voter, answer.clone())
             .map_err(|_| EngineFault::InvalidInFlightChoices)?;

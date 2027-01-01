@@ -166,6 +166,21 @@ pub(super) fn valid_trigger_subject(
     {
         return false;
     }
+    if trigger.observes(crate::TriggerEventKind::FinishVoting) {
+        return trigger.event == crate::TriggerEventKind::FinishVoting
+            && trigger.additional_events.is_empty()
+            && ability.active_zones.zones == [AbilityZone::Battlefield]
+            && ability.targets.is_empty()
+            && ability.mode_choice.is_none()
+            && trigger.subject == crate::TriggerSubject::Any
+            && trigger.controller_scope == crate::TriggerControllerScope::Any
+            && !trigger.exclude_source
+            && trigger.object_filter.is_none()
+            && trigger.condition_program.is_none()
+            && trigger.intervening_condition.is_none()
+            && trigger.observation_condition.is_none()
+            && trigger.captures.is_empty();
+    }
     if trigger.observes(crate::TriggerEventKind::FinalChapterTriggered) {
         return final_chapter_subject(ability, trigger);
     }
