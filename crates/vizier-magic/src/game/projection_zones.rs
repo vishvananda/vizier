@@ -144,6 +144,17 @@ impl MagicEngine {
                                 self, subject,
                             ),
                         );
+                        for card in
+                            crate::game::resolution_evaluation::object_selection::looked_at_window(
+                                self, viewer,
+                            )
+                            .into_iter()
+                            .flat_map(|(_, window)| window)
+                        {
+                            if !candidates.contains(&card) {
+                                candidates.push(card);
+                            }
+                        }
                         candidates.retain(|object| {
                             query
                                 .object(*object)
