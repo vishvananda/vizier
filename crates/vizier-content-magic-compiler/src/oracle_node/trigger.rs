@@ -1623,6 +1623,14 @@ fn zone_change(
             spec.from_zone = Some(AbilityZone::Graveyard);
         }
         spec.to_zone = Some(AbilityZone::Battlefield);
+    } else if lowering.graveyard_only()
+        && matches!(from, Some(ir::EventZone::Graveyard))
+        && let Some(destination) = moves::card_zone(to)
+        && destination != AbilityZone::Graveyard
+    {
+        // The card sees its own departure as it last existed (603.10a).
+        spec.from_zone = Some(AbilityZone::Graveyard);
+        spec.to_zone = Some(destination);
     } else if dies {
         spec.from_zone = Some(AbilityZone::Battlefield);
         spec.to_zone = Some(AbilityZone::Graveyard);

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.RAV.golgari-brownscale-remedy";
+case = "Golgari Brownscale lets Tainted Remedy replace the triggered life gain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:RAV"];
+covers = ["614.6", "119.3", "603.10a"];
+
+state {
+  mana A = { green: 2 };
+  card oracle "34242c44-a987-412c-9652-5242b9b5200c" as $scale {
+    owner = A; zone = A.graveyard;
+  }
+  card oracle "e6e4a8bd-5c40-4654-8de1-0da9afed90fd" as $regrowth {
+    owner = A; zone = A.hand;
+  }
+  card oracle "51b114cd-c174-4d74-a854-07c68b41fc9d" as $remedy {
+    owner = B; zone = battlefield;
+    controller = B; role = permanent; controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $regrowth targeting $scale;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.RAV.golgari-brownscale-opponent";
+case = "Golgari Brownscale cannot be returned by an opponent using Raise Dead";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:RAV"];
+covers = ["601.2c", "115.1a"];
+
+state {
+  mana A = { black: 1 };
+  card oracle "34242c44-a987-412c-9652-5242b9b5200c" as $scale {
+    owner = B; zone = B.graveyard;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear {
+    owner = A; zone = A.graveyard;
+  }
+  card oracle "cbc9c731-181a-4f00-a7b0-eb7e56eac2ea" as $raise_dead {
+    owner = A; zone = A.hand;
+  }
+}
+
+actions {
+  A cast $raise_dead targeting $scale;
+}

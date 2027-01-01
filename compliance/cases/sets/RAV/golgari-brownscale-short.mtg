@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.RAV.golgari-brownscale-short";
+case = "Golgari Brownscale cannot dredge with only one card left";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:RAV"];
+covers = ["702.52a", "702.52b", "614.6"];
+
+state {
+  mana A = { blue: 1 };
+  card oracle "34242c44-a987-412c-9652-5242b9b5200c" as $scale {
+    owner = A; zone = A.graveyard;
+  }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $draw {
+    owner = A; zone = A.hand;
+  }
+  zone A.library top_to_bottom {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $first { owner = A; }
+  }
+}
+
+actions {
+  A cast $draw;
+}

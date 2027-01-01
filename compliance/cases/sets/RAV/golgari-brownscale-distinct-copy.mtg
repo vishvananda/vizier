@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.RAV.golgari-brownscale-distinct-copy";
+case = "Golgari Brownscale only triggers for the copy that moves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:RAV"];
+covers = ["400.7", "603.10a", "603.2"];
+
+state {
+  mana A = { black: 1 };
+  card oracle "34242c44-a987-412c-9652-5242b9b5200c" as $scale {
+    owner = A; zone = A.graveyard;
+  }
+  card oracle "cbc9c731-181a-4f00-a7b0-eb7e56eac2ea" as $raise_dead {
+    owner = A; zone = A.hand;
+  }
+  card oracle "34242c44-a987-412c-9652-5242b9b5200c" as $other {
+    owner = A; zone = A.graveyard;
+  }
+}
+
+actions {
+  A cast $raise_dead targeting $scale;
+}

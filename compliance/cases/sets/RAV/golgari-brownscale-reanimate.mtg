@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.RAV.golgari-brownscale-reanimate";
+case = "Golgari Brownscale does not gain life for entering the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:RAV"];
+covers = ["603.10a", "603.6a"];
+
+state {
+  mana A = { black: 1 };
+  card oracle "34242c44-a987-412c-9652-5242b9b5200c" as $scale {
+    owner = A; zone = A.graveyard;
+  }
+  card oracle "4e0b647a-6e1a-421b-bca9-8d5e346bda80" as $unearth {
+    owner = A; zone = A.hand;
+  }
+}
+
+actions {
+  A cast $unearth targeting $scale;
+}

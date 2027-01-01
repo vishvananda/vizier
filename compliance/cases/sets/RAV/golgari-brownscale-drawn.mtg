@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.RAV.golgari-brownscale-drawn";
+case = "Golgari Brownscale does not trigger when drawn from the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:RAV"];
+covers = ["121.1", "603.10a"];
+
+state {
+  mana A = { blue: 1 };
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $draw {
+    owner = A; zone = A.hand;
+  }
+  zone A.library top_to_bottom {
+    card oracle "34242c44-a987-412c-9652-5242b9b5200c" as $scale { owner = A; }
+  }
+}
+
+actions {
+  A cast $draw;
+}

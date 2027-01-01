@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.RAV.golgari-brownscale-redirect";
+case = "Golgari Brownscale observes exile after Containment Priest replaces entry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:RAV"];
+covers = ["614.6", "603.10a"];
+
+state {
+  mana A = { black: 1 };
+  card oracle "34242c44-a987-412c-9652-5242b9b5200c" as $scale {
+    owner = A; zone = A.graveyard;
+  }
+  card oracle "4e0b647a-6e1a-421b-bca9-8d5e346bda80" as $unearth {
+    owner = A; zone = A.hand;
+  }
+  card oracle "8a76a9b9-3127-45fe-b20f-a8f643276281" as $priest {
+    owner = B; zone = battlefield;
+    controller = B; role = permanent; controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $unearth targeting $scale;
+}

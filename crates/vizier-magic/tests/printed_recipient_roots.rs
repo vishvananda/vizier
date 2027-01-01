@@ -470,3 +470,6 @@ mod mesmeric_sliver;
 
 #[path = "printed_recipient_roots/not_of_this_world.rs"]
 mod not_of_this_world;
+
+#[path = "printed_recipient_roots/golgari_brownscale.rs"]
+mod golgari_brownscale;

@@ -343,26 +343,43 @@ pub(super) fn trigger_sources(
         }
     }
     for transition in &batch.transitions {
-        if batch.game != query.address().game
-            || zone_at(query, transition.from.location)? != AbilityZone::Battlefield
-        {
+        if batch.game != query.address().game {
             continue;
         }
-        let object = &transition.last_known.object;
-        if matches!(&object.role, ObjectRole::Permanent(permanent) if permanent.phased_out) {
+        let from = zone_at(query, transition.from.location)?;
+        let known = &transition.last_known;
+        let ids = &known.characteristics.abilities;
+        let (abilities, controller) = if from == AbilityZone::Graveyard {
+            // The old card supplies the ability even when its successor
+            // is hidden. Its owner controls the trigger (113.8, 603.10a).
+            let abilities = ids
+                .iter()
+                .copied()
+                .filter(|id| {
+                    query
+                        .pack
+                        .catalog()
+                        .ability(*id)
+                        .is_some_and(observes_own_graveyard_departure)
+                })
+                .collect();
+            (abilities, known.effective_owner)
+        } else if from == AbilityZone::Battlefield {
+            if matches!(&known.object.role, ObjectRole::Permanent(permanent) if permanent.phased_out)
+            {
+                continue;
+            }
+            let Some(controller) = known.characteristics.controller else {
+                continue;
+            };
+            let abilities = source_abilities(query, ids, &[TriggerEventKind::ZoneChange]);
+            (abilities, controller)
+        } else {
             continue;
-        }
-        let abilities = source_abilities(
-            query,
-            &transition.last_known.characteristics.abilities,
-            &[TriggerEventKind::ZoneChange],
-        );
+        };
         if abilities.is_empty() {
             continue;
         }
-        let Some(controller) = transition.last_known.characteristics.controller else {
-            continue;
-        };
         let reference = ObjectReference::LastKnown(transition.last_known.id);
         if !sources.iter().any(|source| source.reference == reference) {
             sources.push(TriggerSource {
@@ -381,12 +398,27 @@ pub(super) fn trigger_sources(
     Ok(sources)
 }
 
+/// An arrival on the battlefield still observes the entering permanent.
+fn observes_own_graveyard_departure(ability: &AbilityDefinition) -> bool {
+    ability.active_zones.zones == [AbilityZone::Graveyard]
+        && ability.trigger.as_ref().is_some_and(|trigger| {
+            trigger.event == TriggerEventKind::ZoneChange
+                && trigger.subject == TriggerSubject::Source
+                && trigger.from_zone == Some(AbilityZone::Graveyard)
+                && matches!(
+                    trigger.to_zone,
+                    Some(AbilityZone::Hand | AbilityZone::Library | AbilityZone::Exile)
+                )
+        })
+}
+
 /// An ability that functions only in a graveyard does not wait on the
 /// battlefield (rule 113.6m), so a permanent neither has it for an event nor
 /// had it just before one.
 pub(super) fn waits_in_graveyard(ability: &vizier_content_magic::AbilityDefinition) -> bool {
     ability.active_zones.zones == [AbilityZone::Graveyard]
-        && crate::cardpack::graveyard_zone_observer(ability)
+        && (crate::cardpack::graveyard_zone_observer(ability)
+            || observes_own_graveyard_departure(ability))
 }
 
 fn source_abilities(
@@ -828,6 +860,7 @@ pub(super) fn trigger_matches(
             && trigger.to_zone != Some(AbilityZone::Battlefield)
         || trigger.from_zone == Some(AbilityZone::Hand)
             && trigger.subject == TriggerSubject::Source
+        || observes_own_graveyard_departure(ability)
         // Rule 603.10a: a permanent that leaves with the cards sees them go.
         || trigger.from_zone == Some(AbilityZone::Graveyard)
             && trigger.subject != TriggerSubject::Source

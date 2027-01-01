@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RAV.golgari-brownscale-exiled";
+case = "Golgari Brownscale does not gain life when the graveyard is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:RAV"];
+covers = ["603.10a", "400.7"];
+
+state {
+  mana A = { colorless: 0 };
+  card oracle "34242c44-a987-412c-9652-5242b9b5200c" as $scale {
+    owner = A; zone = A.graveyard;
+  }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt {
+    owner = A; zone = battlefield;
+    controller = A; role = permanent; controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $crypt ability printed 1 targeting A;
+}

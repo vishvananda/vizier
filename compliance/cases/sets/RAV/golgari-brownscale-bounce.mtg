@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RAV.golgari-brownscale-bounce";
+case = "Golgari Brownscale does not gain life from a battlefield return";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:RAV"];
+covers = ["603.10a", "400.7"];
+
+state {
+  mana A = { blue: 1 };
+  card oracle "34242c44-a987-412c-9652-5242b9b5200c" as $scale {
+    owner = A; zone = battlefield;
+    controller = A; role = permanent; controlled_since = before_current_turn;
+  }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce {
+    owner = A; zone = A.hand;
+  }
+}
+
+actions {
+  A cast $bounce targeting $scale;
+}

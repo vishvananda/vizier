@@ -975,18 +975,18 @@ pub(super) fn validate_trigger(
         .ok_or(ArtifactError::InvalidReference);
     }
     if let crate::TriggerObservationCondition::FromSourceControllersZone = condition {
+        use crate::AbilityZone::{Battlefield, Exile, Graveyard, Hand, Library};
+
+        let entry = matches!(trigger.from_zone, Some(Graveyard | Hand | Library))
+            && trigger.to_zone == Some(Battlefield);
+        // Rule 603.10a uses the ability of the departing graveyard object.
+        let departure = ability.active_zones.zones == [Graveyard]
+            && trigger.from_zone == Some(Graveyard)
+            && matches!(trigger.to_zone, Some(Hand | Library | Exile));
         return (ability.kind == crate::AbilityKind::Triggered
             && trigger.event == crate::TriggerEventKind::ZoneChange
             && trigger.subject == crate::TriggerSubject::Source
-            && trigger.from_zone.is_some_and(|zone| {
-                matches!(
-                    zone,
-                    crate::AbilityZone::Graveyard
-                        | crate::AbilityZone::Hand
-                        | crate::AbilityZone::Library
-                )
-            })
-            && trigger.to_zone == Some(crate::AbilityZone::Battlefield)
+            && (entry || departure)
             && trigger.additional_events.is_empty())
         .then_some(())
         .ok_or(ArtifactError::InvalidReference);
