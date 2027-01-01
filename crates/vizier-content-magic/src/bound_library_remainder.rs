@@ -30,6 +30,22 @@ pub struct RemainderOrder {
     pub destination: OrderedDestination,
 }
 
+/// A private, fixed observation with one selection for hand and a second
+/// for the order. Every inspected card is a candidate, so the first offer
+/// also describes the entire window to an independent recipient root.
+#[must_use]
+pub fn private_hand_window(program: &Program) -> Option<InspectedSelection> {
+    let order = decode(program)?;
+    let selection = order.selection;
+    (order.first == Destination::OwnersHand
+        && order.destination == OrderedDestination::Graveyard
+        && !order.reveal
+        && selection.computed.is_none()
+        && selection.maximum == 1
+        && selection.filter.0.is_empty())
+    .then_some(selection)
+}
+
 /// Order every member of a bounded library set.
 #[must_use]
 pub fn order(

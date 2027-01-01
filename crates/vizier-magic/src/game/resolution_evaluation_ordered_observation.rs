@@ -1,16 +1,16 @@
 //! Recover an ordered library remainder from the resolving occurrence's grants.
+#![forbid(clippy::wildcard_enum_match_arm)]
 
 use crate::game::evaluator::EvaluationContinuationExt as _;
 use vizier_content_magic::bound_library_remainder::{self, RemainderOrder};
 use vizier_core::{ObjectId, PlayerId};
 
 use crate::game::{EngineFault, MagicEngine, knowledge::ObjectKnowledgeSpec};
-use crate::state::{
-    EvaluationRequest, EvaluationValue, ObjectReference, ProgramEvaluation, RulesSource, ZoneKind,
-};
+use crate::state::{EvaluationValue, ObjectReference, ProgramEvaluation, RulesSource, ZoneKind};
 
 pub(in crate::game) fn pending(engine: &MagicEngine, evaluation: &ProgramEvaluation) -> bool {
-    matches!(evaluation.requests.front(), Some(EvaluationRequest::ObjectSelection(choice)) if choice.policy.ordered)
+    super::object_selection::current(evaluation.requests.front())
+        .is_ok_and(|choice| choice.policy.ordered)
         && evaluation.continuation.cursor.frames.is_empty()
         && descriptor(engine, evaluation).is_some_and(|order| {
             usize::try_from(evaluation.continuation.cursor.root_next) == Ok(order.resume)
@@ -20,6 +20,19 @@ pub(in crate::game) fn pending(engine: &MagicEngine, evaluation: &ProgramEvaluat
 fn descriptor(engine: &MagicEngine, evaluation: &ProgramEvaluation) -> Option<RemainderOrder> {
     let (program, _) = engine.pack.verified_program(evaluation.program)?;
     bound_library_remainder::decode(program)
+}
+
+/// The initial offer of a private hand selection in an announced mode.
+/// The offer is the complete window, including cards which will later be
+/// ordered. Its source must survive reconstruction of the first pause.
+pub(in crate::game) fn modal_hand_window(
+    engine: &MagicEngine,
+    object: ObjectId,
+    mode: u32,
+) -> Option<vizier_content_magic::bound_library_inspection::InspectedSelection> {
+    let evaluation = super::modal_prefix::rebuild(engine, object, Some(mode)).ok()?;
+    let (program, _) = engine.pack.verified_program(evaluation.program)?;
+    bound_library_remainder::private_hand_window(program)
 }
 
 pub(in crate::game) fn mode_bound(
@@ -66,14 +79,11 @@ pub(in crate::game) fn rebuild(
             .resize_with(register + 1, || None);
     }
     continuation.registers.values[register] = Some(EvaluationValue::ObjectSet(remaining));
-    continuation.state.remaining_work = program.operations[order.start..]
-        .iter()
-        .try_fold(0_u64, |total, operation| {
-            total.checked_add(
-                crate::game::evaluator::operation_work(engine.pack.ruleset(), operation).ok()?,
-            )
-        })
-        .ok_or(EngineFault::ProgramEvaluation)?;
+    // Moving the ordered cards can visit a loop inside a simultaneous batch.
+    // Budget only the suffix, including every nested operation.
+    continuation.state.remaining_work =
+        super::work::block_work(engine.pack.ruleset(), &program.operations[order.start..])
+            .ok_or(EngineFault::ProgramEvaluation)?;
     for _ in order.start..order.resume {
         let work = evaluation
             .continuation
@@ -136,12 +146,40 @@ pub(in crate::game) fn equivalent(
     left: &ProgramEvaluation,
     right: &ProgramEvaluation,
 ) -> bool {
+    // The initial choice still holds the entire observed set. Only an
+    // exact replay of that mode may supply the pending hand selection.
+    if left.mode_ordinal.is_some()
+        && super::object_selection::current(left.requests.front()).is_ok_and(|choice| {
+            !choice.policy.ordered && choice.library_owner == Some(choice.player)
+        })
+        && left == right
+        && engine
+            .pack
+            .verified_program(left.program)
+            .and_then(|(program, _)| bound_library_remainder::private_hand_window(program))
+            .is_some()
+    {
+        return true;
+    }
     if left.program != right.program || !pending(engine, left) || !pending(engine, right) {
         return false;
     }
-    let Some(order) = descriptor(engine, left) else {
+    let Some((program, _)) = engine.pack.verified_program(left.program) else {
         return false;
     };
+    let Some(order) = bound_library_remainder::decode(program) else {
+        return false;
+    };
+    let Some(required) =
+        super::work::block_work(engine.pack.ruleset(), &program.operations[order.resume..])
+    else {
+        return false;
+    };
+    if left.continuation.state.remaining_work < required
+        || right.continuation.state.remaining_work < required
+    {
+        return false;
+    }
     // Only the controller is live across LoadCapture. The earlier selection
     // and the temporary order operands have no later reads.
     let canonical = |value: &ProgramEvaluation| {

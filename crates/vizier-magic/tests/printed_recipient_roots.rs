@@ -689,3 +689,6 @@ mod jadelight_spelunker;
 
 #[path = "printed_recipient_roots/piracy.rs"]
 mod piracy;
+
+#[path = "printed_recipient_roots/wail_of_the_forgotten.rs"]
+mod wail_of_the_forgotten;

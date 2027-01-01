@@ -1747,9 +1747,13 @@ fn lower_modal(
         lowering.field("modes", |lowering| {
             let shape = mode_shape(lowering, frame, selection);
             let weighted = selection.budget.is_some();
+            let combined =
+                frame == Frame::Spell && !weighted && matches!(&shape, Ok((_, 2.., false, _)));
+            let outer = std::mem::replace(&mut lowering.combined_spell_modes, combined);
             let modes = lowering.each("options", &selection.options, |lowering, mode| {
                 lower_mode(lowering, frame, mode, weighted)
             });
+            lowering.combined_spell_modes = outer;
             Ok((shape?, modes?))
         })
     });
@@ -1771,15 +1775,10 @@ fn lower_modal(
             NodeCapability::Engine("two internal abilities of different modes"),
         ));
     }
-    // The library observation must stay local to the chosen resolution.
-    // A second mode would need its own continuation and inspection epoch.
+    // An ordered inspection keeps its own mode position on the instruction
+    // cursor. Only one window can own positional grants from this spell.
     if (minimum, maximum, allow_repetition) != (1, 1, false)
-        && modes.iter().any(|mode| {
-            mode.instruction_library_search
-                && mode.program.required_capabilities.contains(
-                    &vizier_rules::Capability::CoreAction(ActionKind::InspectLibraryTop),
-                )
-        })
+        && !inspection_modes_supported(frame, allow_repetition, &modes)
     {
         return Err(lowering.refuse(
             "ModeSelection",
@@ -1850,6 +1849,25 @@ fn lower_modal(
         modes.unchosen = unchosen;
     }
     Ok(result)
+}
+
+fn inspection_modes_supported(frame: Frame, repeat: bool, modes: &[NodeBody]) -> bool {
+    use vizier_rules::Capability;
+    let mut inspections = modes.iter().filter(|mode| {
+        mode.instruction_library_search
+            && mode
+                .program
+                .required_capabilities
+                .contains(&Capability::CoreAction(ActionKind::InspectLibraryTop))
+    });
+    let Some(mode) = inspections.next() else {
+        return true;
+    };
+    frame == Frame::Spell
+        && !repeat
+        && inspections.next().is_none()
+        && vizier_content_magic::bound_library_remainder::private_hand_window(&mode.program)
+            .is_some()
 }
 
 #[path = "mode_watcher.rs"]

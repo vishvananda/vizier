@@ -367,7 +367,7 @@ fn future_work(engine: &MagicEngine, evaluation: &ProgramEvaluation) -> Option<u
         &evaluation.continuation.cursor,
         &program.operations,
         |path| crate::game::evaluator::sequence::block_at(&program.operations, path).ok(),
-        |block| block_work(engine.pack.ruleset(), block),
+        |block| super::work::block_work(engine.pack.ruleset(), block),
         |iteration| {
             u64::try_from(
                 iteration
@@ -378,74 +378,4 @@ fn future_work(engine: &MagicEngine, evaluation: &ProgramEvaluation) -> Option<u
             .ok()
         },
     )
-}
-
-fn block_work(ruleset: &vizier_rules::Ruleset, operations: &[Operation]) -> Option<u64> {
-    operations.iter().try_fold(0_u64, |sum, operation| {
-        let base = crate::game::evaluator::operation_work(ruleset, operation).ok()?;
-        let nested = match operation {
-            Operation::If {
-                then_operations,
-                else_operations,
-                ..
-            } => block_work(ruleset, then_operations)?.max(block_work(ruleset, else_operations)?),
-            Operation::ForEach {
-                maximum,
-                operations,
-                ..
-            } => block_work(ruleset, operations)?.checked_mul(u64::from(*maximum))?,
-            Operation::Simultaneous { operations, .. } => block_work(ruleset, operations)?,
-            Operation::ConstInt { .. }
-            | Operation::ConstBool { .. }
-            | Operation::ConstDuration { .. }
-            | Operation::ConstScheduleBoundary { .. }
-            | Operation::ConstVoteDomain { .. }
-            | Operation::ConstEntryValueDomain { .. }
-            | Operation::ConstCapturedRule { .. }
-            | Operation::ConstCombatMembership { .. }
-            | Operation::AsObjectSet { .. }
-            | Operation::ConstSubtype { .. }
-            | Operation::LoadCapture { .. }
-            | Operation::Query { .. }
-            | Operation::ResolveRegion { .. }
-            | Operation::Select { .. }
-            | Operation::SelectMatching { .. }
-            | Operation::SelectEntering { .. }
-            | Operation::CountMoves { .. }
-            | Operation::AggregateObjects { .. }
-            | Operation::ValidateTarget { .. }
-            | Operation::CalculateCost { .. }
-            | Operation::PayCost { .. }
-            | Operation::ChooseOutsideCard { .. }
-            | Operation::Choose { .. }
-            | Operation::Capture { .. }
-            | Operation::CheckedSubtractFloorZero { .. }
-            | Operation::CheckedAdd { .. }
-            | Operation::CheckedSubtract { .. }
-            | Operation::CompareInt { .. }
-            | Operation::CheckedDivide { .. }
-            | Operation::CheckedNegate { .. }
-            | Operation::IntegerFunction { .. }
-            | Operation::CheckedMultiply { .. }
-            | Operation::AsTarget { .. }
-            | Operation::ProposeEvent { .. }
-            | Operation::ProposeEventWithResult { .. }
-            | Operation::ProposeZoneMoveThen { .. }
-            | Operation::ReplaceDamage { .. }
-            | Operation::NativeCall { .. }
-            | Operation::ApplyAction { .. }
-            | Operation::EmitContribution { .. }
-            | Operation::EmitSpellCostAdjustment { .. }
-            | Operation::ChangeSpell { .. }
-            | Operation::EmitPlayPermission { .. }
-            | Operation::EmitProtection { .. }
-            | Operation::EmitProhibition { .. }
-            | Operation::EmitGraveyardExile { .. }
-            | Operation::EmitDamageRule { .. }
-            | Operation::EmitRestriction { .. }
-            | Operation::Return
-            | Operation::Fail { .. } => 0,
-        };
-        sum.checked_add(base)?.checked_add(nested)
-    })
 }

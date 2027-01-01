@@ -306,6 +306,9 @@ pub struct Lowering<'a> {
     /// The names that the modes of the current ability conjure, in the order
     /// in which its programs number them. `None` outside modes.
     pub(super) mode_conjured: Option<Vec<String>>,
+    /// A distinct spell mode can resolve alongside another mode. Its private
+    /// decisions must therefore run on the instruction cursor.
+    pub(super) combined_spell_modes: bool,
     /// The current ability is a companion granted by a continuous effect.
     pub(super) origin: AbilityOrigin,
     /// Pending CR 607.2a declarations on this face.

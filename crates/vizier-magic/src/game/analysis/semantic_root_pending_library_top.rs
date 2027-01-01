@@ -16,8 +16,9 @@ use crate::game::{
 };
 use crate::state::{ObjectReference, RulesSource, ZoneKind};
 
-/// The inspected rows of a verified order request describe the surviving
-/// observation. Restore their causal grant before rebuilding the decision.
+/// Restore the causal grant for the surviving observation. The initial
+/// modal selection also needs this grant so that its answer can advance
+/// to the order without replaying the look or earlier modes.
 pub(in crate::game::analysis) fn stage_ordered_observation(
     setup: &mut SemanticSetup,
     graph: &SemanticReferenceGraph,
@@ -25,7 +26,8 @@ pub(in crate::game::analysis) fn stage_ordered_observation(
 ) -> Result<(), SimulationError> {
     use SimulationError::InvalidObservation;
     let Some(choice) = graph.pending_object_group.as_ref().filter(|choice| {
-        choice.ordered && choice.kind == crate::ObjectGroupChoiceKind::LibrarySelection
+        choice.kind == crate::ObjectGroupChoiceKind::LibrarySelection
+            && (choice.ordered || choice.mode_position.is_some())
     }) else {
         return Ok(());
     };
@@ -33,22 +35,46 @@ pub(in crate::game::analysis) fn stage_ordered_observation(
     let Some(object) = engine.active_flow().stack.live_resolving() else {
         return Ok(());
     };
-    let Some(bound) = ordered_observation::mode_bound(engine, object, choice.mode_position) else {
+    let modal = choice
+        .mode_position
+        .and_then(|mode| ordered_observation::modal_hand_window(engine, object, mode));
+    let bound = if let Some(selection) = &modal {
+        selection.inspected_count
+    } else if choice.ordered {
+        let Some(bound) = ordered_observation::mode_bound(engine, object, choice.mode_position)
+        else {
+            return Ok(());
+        };
+        bound
+    } else {
         return Ok(());
     };
+    let count = choice.inspected.len();
     if !choice.prior.is_empty()
         || !choice.prior_placements.is_empty()
         || engine.decision_authority(choice.decision_player) != Some(graph.viewer)
         || choice.source.and_then(|source| bindings.get(&source)) != Some(&object)
-        || choice.inspected.len() != choice.candidates.len()
-        || !(2..=usize::from(bound)).contains(&choice.inspected.len())
-        || usize::try_from(choice.minimum) != Ok(choice.inspected.len())
-        || choice.maximum != choice.minimum
+        || count != choice.candidates.len()
     {
         return Err(InvalidObservation);
     }
     let query = engine.rules_query();
     let library = engine.location(ZoneKind::Library, Some(choice.decision_player));
+    if choice.ordered {
+        if !(2..=usize::from(bound)).contains(&count)
+            || usize::try_from(choice.minimum) != Ok(count)
+            || choice.maximum != choice.minimum
+        {
+            return Err(InvalidObservation);
+        }
+    } else if let Some(selection) = &modal
+        && (count == 0
+            || count != query.objects_in(library).len().min(usize::from(bound))
+            || choice.minimum != u32::from(selection.require_count)
+            || choice.maximum != 1)
+    {
+        return Err(InvalidObservation);
+    }
     let facts = &knowledge::ObjectKnowledgeSpec::SELECTED_POSITION;
     let mut rows = choice
         .inspected
@@ -69,7 +95,9 @@ pub(in crate::game::analysis) fn stage_ordered_observation(
         })
         .collect::<Result<Vec<_>, _>>()?;
     rows.sort_unstable();
-    if rows.windows(2).any(|pair| pair[0].0 == pair[1].0) {
+    if rows.windows(2).any(|pair| pair[0].0 == pair[1].0)
+        || (modal.is_some() && rows.iter().map(|row| row.0).ne(0..count))
+    {
         return Err(InvalidObservation);
     }
     let cards = rows.into_iter().map(|(_, card)| card).collect::<Vec<_>>();
@@ -210,6 +238,9 @@ pub(super) fn restore(
         )
     }
     .map_err(|_| Error::InvalidObservation)?;
+    if evaluation.mode_ordinal != choice.mode_position {
+        return Err(Error::InvalidObservation);
+    }
     let hand_choice = matches!(
         evaluation.requests.front(),
         Some(crate::state::EvaluationRequest::LibraryTopChoice(_))

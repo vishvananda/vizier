@@ -1,8 +1,10 @@
 //! Persist interpreter progress in the existing private command transaction.
+#![forbid(clippy::wildcard_enum_match_arm)]
 
 use crate::game::evaluator::EvaluationContinuationExt as _;
 use crate::game::query::RulesQuery;
 use vizier_core::{Hash256, ObjectId};
+use vizier_rules::Operation;
 
 use super::{Preparation, Prepared, library_mill, object_coins, prepare};
 use crate::game::command::{InitialPlan, ResolutionDecision, faulted};
@@ -334,4 +336,77 @@ fn frames_maximum_work(
         caller = frame.evaluation.caller.as_deref();
     }
     Ok(total)
+}
+
+/// Worst-case work for one pass over a verified block. Each operation's
+/// own price excludes its nested instructions, which the cursor charges
+/// as it enters each block and visits each item.
+pub(super) fn block_work(ruleset: &vizier_rules::Ruleset, operations: &[Operation]) -> Option<u64> {
+    operations.iter().try_fold(0_u64, |sum, operation| {
+        let base = crate::game::evaluator::operation_work(ruleset, operation).ok()?;
+        let nested = match operation {
+            Operation::If {
+                then_operations,
+                else_operations,
+                ..
+            } => block_work(ruleset, then_operations)?.max(block_work(ruleset, else_operations)?),
+            Operation::ForEach {
+                maximum,
+                operations,
+                ..
+            } => block_work(ruleset, operations)?.checked_mul(u64::from(*maximum))?,
+            Operation::Simultaneous { operations, .. }
+            | Operation::ProposeZoneMoveThen { operations, .. } => block_work(ruleset, operations)?,
+            Operation::ConstInt { .. }
+            | Operation::ConstBool { .. }
+            | Operation::ConstDuration { .. }
+            | Operation::ConstScheduleBoundary { .. }
+            | Operation::ConstVoteDomain { .. }
+            | Operation::ConstEntryValueDomain { .. }
+            | Operation::ConstCapturedRule { .. }
+            | Operation::ConstCombatMembership { .. }
+            | Operation::AsObjectSet { .. }
+            | Operation::ConstSubtype { .. }
+            | Operation::LoadCapture { .. }
+            | Operation::Query { .. }
+            | Operation::ResolveRegion { .. }
+            | Operation::Select { .. }
+            | Operation::SelectMatching { .. }
+            | Operation::SelectEntering { .. }
+            | Operation::CountMoves { .. }
+            | Operation::AggregateObjects { .. }
+            | Operation::ValidateTarget { .. }
+            | Operation::CalculateCost { .. }
+            | Operation::PayCost { .. }
+            | Operation::ChooseOutsideCard { .. }
+            | Operation::Choose { .. }
+            | Operation::Capture { .. }
+            | Operation::CheckedSubtractFloorZero { .. }
+            | Operation::CheckedAdd { .. }
+            | Operation::CheckedSubtract { .. }
+            | Operation::CompareInt { .. }
+            | Operation::CheckedDivide { .. }
+            | Operation::CheckedNegate { .. }
+            | Operation::IntegerFunction { .. }
+            | Operation::CheckedMultiply { .. }
+            | Operation::AsTarget { .. }
+            | Operation::ProposeEvent { .. }
+            | Operation::ProposeEventWithResult { .. }
+            | Operation::ReplaceDamage { .. }
+            | Operation::NativeCall { .. }
+            | Operation::ApplyAction { .. }
+            | Operation::EmitContribution { .. }
+            | Operation::EmitSpellCostAdjustment { .. }
+            | Operation::ChangeSpell { .. }
+            | Operation::EmitPlayPermission { .. }
+            | Operation::EmitProtection { .. }
+            | Operation::EmitProhibition { .. }
+            | Operation::EmitGraveyardExile { .. }
+            | Operation::EmitDamageRule { .. }
+            | Operation::EmitRestriction { .. }
+            | Operation::Return
+            | Operation::Fail { .. } => 0,
+        };
+        sum.checked_add(base)?.checked_add(nested)
+    })
 }

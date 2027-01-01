@@ -355,7 +355,8 @@ pub(super) fn lower(
         if targeted {
             return None;
         }
-        match choose(result, top, tail)? {
+        let combined = scope.spell_mode && lowering.combined_spell_modes;
+        match choose(result, top, tail, combined)? {
             Choice::Move(plan) => *plan,
             // The bound of a computed window excludes this arm.
             Choice::Plot if scope.resolution == Resolution::Spell && maximum <= 32 => {
@@ -722,7 +723,12 @@ fn selected_moves(
 
 /// Each use names its producer. The chosen set, the actual transitions
 /// and the window from which the choice was made are separate bindings.
-fn choose(observation: &ir::ResultId, top: TopCount, steps: &[ir::Instruction]) -> Option<Choice> {
+fn choose(
+    observation: &ir::ResultId,
+    top: TopCount,
+    steps: &[ir::Instruction],
+    combined: bool,
+) -> Option<Choice> {
     let inspected_count = top.bound();
     let [
         ir::Instruction::Effect {
@@ -814,8 +820,10 @@ fn choose(observation: &ir::ResultId, top: TopCount, steps: &[ir::Instruction]) 
         ] if search::selected_destination(eligible)? == destination => battlefield,
         _ => return None,
     };
-    // The one-card hand procedure reads a constant window.
-    let hand = if matches!(top, TopCount::Fixed(_))
+    // A combined mode must wait on its own instruction cursor. Emit the
+    // complete observation, selection and order there, including its filter.
+    let hand = if !combined
+        && matches!(top, TopCount::Fixed(_))
         && maximum == 1
         && !constraints.is_empty()
         && destination == Destination::OwnersHand
@@ -1148,6 +1156,50 @@ mod tests {
                 vizier_content_magic::inspected_library_hand::Remainder::ChosenBottom
             ))
         );
+    }
+
+    #[test]
+    fn combined_inspection_binds_a_local_choice_and_the_live_remainder() {
+        use vizier_content_magic::bound_library_remainder::{self, OrderedDestination};
+
+        let text = "Choose one or both —\n• You gain 2 life.\n• Look at the top four cards of your library. Put one of them into your hand and the rest into your graveyard.";
+        let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+        let rules = crate::default_ruleset().unwrap();
+        let (path, card) = compiler.compile_with_path(&probe_source("Instant", text), &rules);
+        assert_eq!(path, CompilePath::Node);
+        let card = card.unwrap();
+        let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+        let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+        vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+        let body = &catalog.abilities[0];
+        let modes = body.mode_choice.as_ref().unwrap();
+        assert_eq!((modes.minimum, modes.maximum), (1, 2));
+        assert!(body.resolution_object_choice.is_none());
+        let [life, inspection] = modes.modes.as_slice() else {
+            panic!("expected two modes");
+        };
+        assert!(inspection.resolution_object_choice.is_none());
+        let life = catalog.program(life.program).unwrap();
+        let inspect = catalog.program(inspection.program).unwrap();
+        assert!(bound_library_remainder::private_hand_window(life).is_none());
+        let window = bound_library_remainder::private_hand_window(inspect).unwrap();
+        assert_eq!(window.inspected_count, 4);
+        assert!(window.require_count);
+        assert_eq!(
+            bound_library_remainder::decode(inspect)
+                .unwrap()
+                .destination,
+            OrderedDestination::Graveyard
+        );
+    }
+
+    #[test]
+    fn combined_modes_cannot_share_two_library_observations() {
+        let text = "Choose one or both —\n• Look at the top three cards of your library. Put one of them into your hand and the rest into your graveyard.\n• Look at the top four cards of your library. Put one of them into your hand and the rest into your graveyard.";
+        let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+        let rules = crate::default_ruleset().unwrap();
+        let source = probe_source("Sorcery", text);
+        assert!(compiler.compile(&source, &rules).is_err());
     }
 
     #[test]
