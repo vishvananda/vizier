@@ -5,8 +5,19 @@
   "collector_numbers": [
     "168"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_library_reorder_entry_boundary",
+    "foundation.effects.inspected_library_hand_decline"
+  ],
+  "set_cases": [
+    "set.ONE.expand-the-sphere-decline-lands",
+    "set.ONE.expand-the-sphere-empty-last-choice",
+    "set.ONE.expand-the-sphere-nonland",
+    "set.ONE.expand-the-sphere-one-arrival",
+    "set.ONE.expand-the-sphere-seventh-card",
+    "set.ONE.expand-the-sphere-short-library",
+    "set.ONE.expand-the-sphere-two-arrivals"
+  ]
 }

@@ -5,8 +5,22 @@
   "collector_numbers": [
     "196"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.resolution_protection.response_white"
+  ],
+  "set_cases": [
+    "set.MRD.liars-pendulum-absent",
+    "set.MRD.liars-pendulum-correct",
+    "set.MRD.liars-pendulum-correct-absence",
+    "set.MRD.liars-pendulum-decline",
+    "set.MRD.liars-pendulum-empty",
+    "set.MRD.liars-pendulum-present",
+    "set.MRD.liars-pendulum-self-target",
+    "set.MRD.liars-pendulum-two-matches",
+    "set.MRD.liars-pendulum-wrong-guesser",
+    "set.MRD.liars-pendulum-wrong-revealer"
+  ]
 }

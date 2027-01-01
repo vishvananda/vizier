@@ -5,8 +5,20 @@
   "collector_numbers": [
     "10"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activated_team_boost.late_entry",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.CLB.beckoning-will-o-wisp-combat-damage",
+    "set.CLB.beckoning-will-o-wisp-flying",
+    "set.CLB.beckoning-will-o-wisp-other-controller",
+    "set.CLB.beckoning-will-o-wisp-replace-choice",
+    "set.CLB.beckoning-will-o-wisp-self-refused",
+    "set.CLB.beckoning-will-o-wisp-source-leaves",
+    "set.CLB.beckoning-will-o-wisp-walker",
+    "set.CLB.beckoning-will-o-wisp-wrong-chooser"
+  ]
 }

@@ -5,8 +5,18 @@
   "collector_numbers": [
     "25"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.source_damages_opponent_random_discard",
+    "foundation.life.bolt_damages_player"
+  ],
+  "set_cases": [
+    "set.MBC.matoc-lavamancer-creature",
+    "set.MBC.matoc-lavamancer-exile-payment",
+    "set.MBC.matoc-lavamancer-foreign-source",
+    "set.MBC.matoc-lavamancer-self-refused",
+    "set.MBC.matoc-lavamancer-three",
+    "set.MBC.matoc-lavamancer-unblocked"
+  ]
 }

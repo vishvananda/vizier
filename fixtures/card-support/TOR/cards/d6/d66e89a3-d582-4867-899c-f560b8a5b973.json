@@ -5,8 +5,26 @@
   "collector_numbers": [
     "85"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed_token_owners.source_departs",
+    "foundation.trigger_types.overlap"
+  ],
+  "set_cases": [
+    "set.TOR.soul-scourge-airborne",
+    "set.TOR.soul-scourge-departure",
+    "set.TOR.soul-scourge-early-departure",
+    "set.TOR.soul-scourge-flying",
+    "set.TOR.soul-scourge-invalid-target",
+    "set.TOR.soul-scourge-opponent",
+    "set.TOR.soul-scourge-recast",
+    "set.TOR.soul-scourge-returned-early",
+    "set.TOR.soul-scourge-self",
+    "set.TOR.soul-scourge-shroud",
+    "set.TOR.soul-scourge-stolen",
+    "set.TOR.soul-scourge-two-copies",
+    "set.TOR.soul-scourge-unlinked",
+    "set.TOR.soul-scourge-wrong-seat"
+  ]
 }

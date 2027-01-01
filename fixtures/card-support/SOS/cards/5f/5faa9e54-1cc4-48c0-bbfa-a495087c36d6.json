@@ -5,8 +5,20 @@
   "collector_numbers": [
     "169"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.inspected_library_hand_decline",
+    "foundation.library_choices.reveal_short_library"
+  ],
+  "set_cases": [
+    "set.SOS.zimones-experiment-decline",
+    "set.SOS.zimones-experiment-lands",
+    "set.SOS.zimones-experiment-noncreature",
+    "set.SOS.zimones-experiment-outside",
+    "set.SOS.zimones-experiment-overlap",
+    "set.SOS.zimones-experiment-short",
+    "set.SOS.zimones-experiment-split",
+    "set.SOS.zimones-experiment-too-many"
+  ]
 }

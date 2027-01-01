@@ -5,8 +5,25 @@
   "collector_numbers": [
     "18"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.resolution_protection.response_white",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.C13.mystic-barrier-departure",
+    "set.C13.mystic-barrier-left",
+    "set.C13.mystic-barrier-left-reject",
+    "set.C13.mystic-barrier-loss",
+    "set.C13.mystic-barrier-no-choice",
+    "set.C13.mystic-barrier-right",
+    "set.C13.mystic-barrier-right-reject",
+    "set.C13.mystic-barrier-transfer",
+    "set.C13.mystic-barrier-transfer-reject",
+    "set.C13.mystic-barrier-upkeep",
+    "set.C13.mystic-barrier-walker-control",
+    "set.C13.mystic-barrier-walker-control-reject",
+    "set.C13.mystic-barrier-wrong-chooser"
+  ]
 }

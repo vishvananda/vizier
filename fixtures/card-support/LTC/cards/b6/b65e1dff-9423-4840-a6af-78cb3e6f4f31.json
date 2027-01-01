@@ -7,8 +7,19 @@
     "136",
     "457"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat_hit_amount.pair",
+    "foundation.turn.hag_upkeep_scry_order"
+  ],
+  "set_cases": [
+    "set.LTC.erestor-of-the-council-both",
+    "set.LTC.erestor-of-the-council-different",
+    "set.LTC.erestor-of-the-council-double-agreement",
+    "set.LTC.erestor-of-the-council-exiled-observer",
+    "set.LTC.erestor-of-the-council-four-voters",
+    "set.LTC.erestor-of-the-council-invalid-scry",
+    "set.LTC.erestor-of-the-council-shared"
+  ]
 }

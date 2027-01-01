@@ -5,8 +5,18 @@
   "collector_numbers": [
     "190"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.drain_loss.activated",
+    "foundation.effects.temporary_control_scry"
+  ],
+  "set_cases": [
+    "set.6ED.illicit-auction-counterbid",
+    "set.6ED.illicit-auction-defend",
+    "set.6ED.illicit-auction-equal-zero",
+    "set.6ED.illicit-auction-noncreature",
+    "set.6ED.illicit-auction-opponent",
+    "set.6ED.illicit-auction-standing-zero"
+  ]
 }

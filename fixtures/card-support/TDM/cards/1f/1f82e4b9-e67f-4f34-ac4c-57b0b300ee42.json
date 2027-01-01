@@ -6,8 +6,18 @@
     "206",
     "364"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created_at_end.three",
+    "foundation.delayed_created.until_leaves_returns_the_card"
+  ],
+  "set_cases": [
+    "set.TDM.mardu-siegebreaker-borrow-crab",
+    "set.TDM.mardu-siegebreaker-declined-exile",
+    "set.TDM.mardu-siegebreaker-doubled-defenders",
+    "set.TDM.mardu-siegebreaker-reject-self",
+    "set.TDM.mardu-siegebreaker-reject-uncontrolled",
+    "set.TDM.mardu-siegebreaker-release-before-copies"
+  ]
 }

@@ -5,8 +5,20 @@
   "collector_numbers": [
     "148"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.inspected_library_hand_decline",
+    "foundation.library_choices.reveal_short_library"
+  ],
+  "set_cases": [
+    "set.SOS.follow-the-lumarets-decline",
+    "set.SOS.follow-the-lumarets-infusion",
+    "set.SOS.follow-the-lumarets-no-gain",
+    "set.SOS.follow-the-lumarets-no-match",
+    "set.SOS.follow-the-lumarets-nonland",
+    "set.SOS.follow-the-lumarets-one-after-gain",
+    "set.SOS.follow-the-lumarets-ordinary",
+    "set.SOS.follow-the-lumarets-outside"
+  ]
 }

@@ -7,8 +7,24 @@
     "242",
     "243"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.destroy-gain-life.invoke-indestructible",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.SPM.the-soul-stone-borrowed-cost",
+    "set.SPM.the-soul-stone-inactive",
+    "set.SPM.the-soul-stone-indestructible",
+    "set.SPM.the-soul-stone-mana",
+    "set.SPM.the-soul-stone-missing-black",
+    "set.SPM.the-soul-stone-no-creature",
+    "set.SPM.the-soul-stone-noncreature",
+    "set.SPM.the-soul-stone-opposing-graveyard",
+    "set.SPM.the-soul-stone-payment",
+    "set.SPM.the-soul-stone-required-target",
+    "set.SPM.the-soul-stone-upkeep",
+    "set.SPM.the-soul-stone-wrong-controller"
+  ]
 }

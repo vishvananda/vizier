@@ -6,8 +6,22 @@
     "258",
     "381"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.first_life_loss_before_the_observer",
+    "foundation.scenario_faults2.counted_tokens_doubled"
+  ],
+  "set_cases": [
+    "set.ECL.mirrormind-crown-copies",
+    "set.ECL.mirrormind-crown-decline",
+    "set.ECL.mirrormind-crown-decline-used",
+    "set.ECL.mirrormind-crown-doubled",
+    "set.ECL.mirrormind-crown-earlier",
+    "set.ECL.mirrormind-crown-noncreature",
+    "set.ECL.mirrormind-crown-opposing-host",
+    "set.ECL.mirrormind-crown-reattach",
+    "set.ECL.mirrormind-crown-unattached",
+    "set.ECL.mirrormind-crown-wrong-chooser"
+  ]
 }

@@ -6,8 +6,18 @@
     "134",
     "353"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_mana_value.opponent",
+    "foundation.magecraft.pump_cast_and_copy"
+  ],
+  "set_cases": [
+    "set.MID.curse-of-shaken-faith-first-spell-copy",
+    "set.MID.curse-of-shaken-faith-history-predates-aura",
+    "set.MID.curse-of-shaken-faith-invalid-host",
+    "set.MID.curse-of-shaken-faith-opponent-cast-count",
+    "set.MID.curse-of-shaken-faith-self-enchanted",
+    "set.MID.curse-of-shaken-faith-unenchanted-storm"
+  ]
 }

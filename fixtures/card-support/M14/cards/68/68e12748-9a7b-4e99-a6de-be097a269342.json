@@ -5,8 +5,27 @@
   "collector_numbers": [
     "132"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.planeswalker.last_counter_held_control",
+    "foundation.play_cards.mana_value_bound_two_attackers"
+  ],
+  "set_cases": [
+    "set.M14.chandra-pyromaster-cannot-skip",
+    "set.M14.chandra-pyromaster-decline",
+    "set.M14.chandra-pyromaster-no-block",
+    "set.M14.chandra-pyromaster-old-exile",
+    "set.M14.chandra-pyromaster-paid-spell",
+    "set.M14.chandra-pyromaster-play-land",
+    "set.M14.chandra-pyromaster-player-and-guard",
+    "set.M14.chandra-pyromaster-short-library",
+    "set.M14.chandra-pyromaster-stop-after-shock",
+    "set.M14.chandra-pyromaster-ten-card-limit",
+    "set.M14.chandra-pyromaster-three-bolts",
+    "set.M14.chandra-pyromaster-unpaid-spell",
+    "set.M14.chandra-pyromaster-walker-controller",
+    "set.M14.chandra-pyromaster-wrong-card-type",
+    "set.M14.chandra-pyromaster-wrong-controller"
+  ]
 }
