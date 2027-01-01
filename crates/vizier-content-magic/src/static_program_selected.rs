@@ -298,14 +298,22 @@ fn decode_ice_selected_operation(
                 value: kind,
             },
             Operation::EmitRestriction {
-                kind: RestrictionKind::LandManaProduction,
+                kind:
+                    restriction @ (RestrictionKind::LandManaProduction
+                    | RestrictionKind::LandTapManaUnit),
                 inputs,
             },
             ..,
         ] if kind_register.value_type == ValueType::Int
             && inputs.as_slice() == [*kind_register] =>
         {
-            Some((StaticOperation::LandManaProduction(mana_kind(*kind)?), 2))
+            let kind = mana_kind(*kind)?;
+            let operation = if *restriction == RestrictionKind::LandTapManaUnit {
+                StaticOperation::LandTapManaUnit(kind)
+            } else {
+                StaticOperation::LandManaProduction(kind)
+            };
+            Some((operation, 2))
         }
         [
             Operation::ConstInt {

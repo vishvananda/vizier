@@ -395,6 +395,58 @@ fn controlled_colors(
     .then(vizier_content_magic::vivid::monocolored_mana)
 }
 
+/// Creation does not add mana. The controller of the resolving instruction
+/// chooses a fresh color each time they tap a land (rules 605.1a and 614.1a).
+pub(super) fn controller_land_tap_choice(program: &ir::Program) -> Option<super::NodeBody> {
+    let [
+        ir::Instruction::Effect {
+            operation:
+                ir::Operation::CreateReplacement {
+                    event:
+                        ir::ReplacementEvent::ProduceMana {
+                            by: Some(ir::PlayerRef::AbilityController),
+                            sources:
+                                ir::ObjectFilter::CardType(
+                                    oracle_ir_grammar::model::mtg_types::CardType::Land,
+                                ),
+                        },
+                    duration: ir::Duration::EndOfTurn,
+                    limit: ir::ReplacementLimit::UntilExpired,
+                    body,
+                },
+            ..
+        },
+    ] = program.instructions.as_slice()
+    else {
+        return None;
+    };
+    let [
+        ir::Instruction::Effect {
+            operation:
+                ir::Operation::ModifyEvent {
+                    change: ir::EventChange::AddMana(production),
+                },
+            ..
+        },
+    ] = body.instructions.as_slice()
+    else {
+        return None;
+    };
+    let production: &ir::ManaProduction = production;
+    let ir::ManaProduction::ChooseOne(options) = production else {
+        return None;
+    };
+    // colors rejects duplicate, colorless, variable and non-unit options.
+    if mana_choice::colors(options)?.len() != 5 {
+        return None;
+    }
+    let (resolution, contribution) = crate::compiler_mana_replacement::choose_land_tap_color();
+    Some(super::NodeBody {
+        continuous: vec![contribution],
+        ..super::NodeBody::from_program(resolution)
+    })
+}
+
 /// Read the controller from the production or the replacement event,
 /// independently of which player controls the activation's source.
 pub(super) fn controlled_production(
@@ -2694,6 +2746,84 @@ fn counter_units_require_the_paid_component_and_one_mana_kind() {
         Some((&ManaColor::Blue, true))
     );
     assert!(counter_units(&combined(ManaColor::Black), 1).is_none());
+}
+
+#[cfg(test)]
+#[test]
+fn land_tap_output_is_distinct_from_unit_type_and_validates_in_catalog() {
+    use super::{CompilePath, tests::probe_source};
+    use vizier_content_magic::{ManaKind, StaticOperation, decode_static_operation};
+
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    for (text, expected) in [
+        (
+            "If a land is tapped for mana, it produces {B} instead of any other type.",
+            StaticOperation::LandManaProduction(ManaKind::Black),
+        ),
+        (
+            "If a land is tapped for mana, it produces {B} instead of any other type and amount.",
+            StaticOperation::LandTapManaUnit(ManaKind::Black),
+        ),
+        (
+            "{G}, {T}, Discard a card: Until end of turn, if you tap a land for mana, it produces one mana of a color of your choice instead of any other type and amount.",
+            StaticOperation::ChooseLandTapColor {
+                marker_capture:
+                    crate::compiler_mana_replacement::ACTIVATED_MANA_REPLACE_MARKER_CAPTURE,
+            },
+        ),
+    ] {
+        let source = probe_source("Enchantment", text);
+        let (path, result) = grammar.compile_with_path(&source, &rules);
+        assert_eq!(path, CompilePath::Node, "{text}: {result:?}");
+        let card = result.unwrap();
+        let ability = &card.abilities[0];
+        let operation = match ability.continuous_programs.as_slice() {
+            [] => &ability.program,
+            [contribution] => contribution,
+            _ => panic!("one replacement effect"),
+        };
+        assert_eq!(decode_static_operation(operation), Ok(expected));
+        assert!(ability.display.is_some());
+        let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+        let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+        vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn controller_tap_replacement_requires_a_full_color_domain() {
+    let choice = |colors: &[&str]| {
+        let options = colors
+            .iter()
+            .map(|color| {
+                serde_json::json!({
+                    "Amount": {"amount":{"kind":"Constant","args":1}, "color":color}
+                })
+            })
+            .collect::<Vec<_>>();
+        let body: ir::Program = serde_json::from_value(serde_json::json!({
+            "instructions":[{"kind":"Effect","args":{"result":4294967294_u32,
+                "operation":{"kind":"CreateReplacement","args":{
+                    "event":{"ProduceMana":{"by":{"kind":"AbilityController"},
+                        "sources":{"kind":"CardType","args":"Land"}}},
+                    "duration":"EndOfTurn","limit":"UntilExpired",
+                    "body":{"instructions":[{"kind":"Effect","args":{"result":4294967295_u32,
+                        "operation":{"kind":"ModifyEvent","args":{
+                            "change":{"AddMana":{"ChooseOne":options}}
+                        }}
+                    }}]}
+                }}
+            }}]
+        }))
+        .unwrap();
+        controller_land_tap_choice(&body).is_some()
+    };
+    assert!(choice(&["White", "Blue", "Black", "Red", "Green"]));
+    assert!(!choice(&["White", "Blue", "Black", "Red"]));
+    assert!(!choice(&["White", "Blue", "Black", "Red", "Red"]));
+    assert!(!choice(&["White", "Blue", "Black", "Red", "Colorless"]));
 }
 
 #[cfg(test)]

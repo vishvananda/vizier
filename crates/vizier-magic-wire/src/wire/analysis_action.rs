@@ -382,6 +382,11 @@ pub(super) fn decode(value: wire::SimulationAction) -> Result<SimulationAction, 
         Kind::ActivateSpecialMana(value) => {
             SimulationActionKind::ActivateSpecialMana(effect_handle(value)?)
         }
+        Kind::ActivateMana(value)
+            if value.sacrifice.is_some() || value.counters_removed.is_some() =>
+        {
+            return Err(error(WireErrorKind::InvalidDomain));
+        }
         Kind::ActivateMana(value) => SimulationActionKind::ActivateMana {
             source: handle(value.source)?,
             ordinal: value.ordinal,
@@ -493,6 +498,13 @@ pub(super) fn decode(value: wire::SimulationAction) -> Result<SimulationAction, 
         Kind::ChooseComponentDefinition(definition) => SimulationActionKind::ChooseComponent(
             vizier_content_magic::CardDefId::from_index(definition),
         ),
+        Kind::ChooseManaAbility(value)
+            if value.sacrifice.is_some()
+                || value.counters_removed.is_some()
+                || value.triggered_mana.is_some() =>
+        {
+            return Err(error(WireErrorKind::InvalidDomain));
+        }
         Kind::ChooseManaAbility(value) => SimulationActionKind::ChooseManaAbility {
             source: handle(value.source)?,
             ordinal: value.ordinal,

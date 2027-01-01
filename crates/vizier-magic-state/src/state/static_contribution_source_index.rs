@@ -850,7 +850,9 @@ fn ability_contribution_scopes(
             land_mana |= operations.iter().any(|operation| {
                 matches!(
                     operation,
-                    StaticOperation::LandManaProduction(_) | StaticOperation::ManaMultiplier(_)
+                    StaticOperation::LandManaProduction(_)
+                        | StaticOperation::LandTapManaUnit(_)
+                        | StaticOperation::ManaMultiplier(_)
                 )
             });
         }

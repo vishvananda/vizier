@@ -444,6 +444,8 @@ pub enum StaticOperation {
         operands: Vec<crate::RuleOperand>,
     },
     LandManaProduction(crate::ManaKind),
+    /// A single unit replaces all the mana from the tap, even a mixed output.
+    LandTapManaUnit(crate::ManaKind),
     /// The permanent produces this many times as much mana.
     ManaMultiplier(u8),
     BlockableOnlyByWalls,
@@ -822,6 +824,11 @@ pub enum StaticOperation {
     SetSourceChosenColor {
         target_capture: u16,
         color_capture: u16,
+    },
+    /// Replace the controller's entire land-tap production by a single
+    /// unit of a color that player chooses at production time.
+    ChooseLandTapColor {
+        marker_capture: u16,
     },
     ReplaceManaProduction {
         /// A basic-land subtype filter, or every land controlled by the

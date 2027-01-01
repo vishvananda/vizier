@@ -18,10 +18,15 @@ fn divides_into(named: crate::state::ManaPick, offered: crate::state::ManaPick) 
             named.parts().any(|(kind, _)| kind == offered)
         }
         (
-            crate::state::ManaPick::Combination(_) | crate::state::ManaPick::Kind(_),
-            crate::state::ManaPick::Combination(_),
+            crate::state::ManaPick::Combination(_)
+            | crate::state::ManaPick::Kind(_)
+            | crate::state::ManaPick::Replacement { .. },
+            crate::state::ManaPick::Combination(_) | crate::state::ManaPick::Replacement { .. },
         )
-        | (crate::state::ManaPick::Kind(_), crate::state::ManaPick::Kind(_)) => false,
+        | (
+            crate::state::ManaPick::Kind(_) | crate::state::ManaPick::Replacement { .. },
+            crate::state::ManaPick::Kind(_),
+        ) => false,
     }
 }
 

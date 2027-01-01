@@ -599,3 +599,9 @@ mod suppress;
 
 #[path = "printed_recipient_roots/kaust.rs"]
 mod kaust;
+
+#[path = "printed_recipient_roots/contamination.rs"]
+mod contamination;
+
+#[path = "printed_recipient_roots/harvest_mage.rs"]
+mod harvest_mage;

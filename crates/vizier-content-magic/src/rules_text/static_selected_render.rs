@@ -74,6 +74,7 @@ pub(super) fn is_selected_permanent_operation(operation: &StaticOperation) -> bo
             | StaticOperation::AuraAttachmentRestriction { .. }
             | StaticOperation::ControllerChangeToOtherPlayerRestriction
             | StaticOperation::LandManaProduction(_)
+            | StaticOperation::LandTapManaUnit(_)
             | StaticOperation::ManaMultiplier(_)
             | StaticOperation::CantAttackIfAttackedDuringControllersLastTurn
             | StaticOperation::CantAttack
@@ -573,8 +574,10 @@ fn render_land_mana_production(
     selector: &StaticSelectorDefinition,
     operations: &[StaticOperation],
 ) -> Result<Option<Vec<RulesTextToken>>, RulesTextErrorKind> {
-    let [StaticOperation::LandManaProduction(kind)] = operations else {
-        return Ok(None);
+    let (kind, whole) = match operations {
+        [StaticOperation::LandManaProduction(kind)] => (kind, false),
+        [StaticOperation::LandTapManaUnit(kind)] => (kind, true),
+        _ => return Ok(None),
     };
     if selector.permanent_types.as_slice()
         != catalog.registries.card_types.id_for("Land").as_slice()
@@ -593,12 +596,16 @@ fn render_land_mana_production(
     }
     let mut output = TokenBuilder::default();
     output.text("If a land is tapped for mana, it produces ");
-    if *kind == ManaKind::Colorless {
+    if !whole && *kind == ManaKind::Colorless {
         output.text("colorless mana");
     } else {
         output.token(RulesTextToken::ManaSymbol(ManaSymbol::Kind(*kind)));
     }
-    output.text(" instead of any other type.");
+    output.text(if whole {
+        " instead of any other type and amount."
+    } else {
+        " instead of any other type."
+    });
     Ok(Some(output.finish()))
 }
 

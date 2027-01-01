@@ -88,7 +88,29 @@ pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     Some(temporary_program(ACTIVATED_MANA_REPLACE_MARKER_CAPTURE))
 }
 
-/// Both temporary land-mana changes use the same lifetime and capture
+/// A single choice of color for each complete production, with the same
+/// creation marker and expiration as a fixed per-unit replacement.
+pub(crate) fn choose_land_tap_color() -> (Program, Program) {
+    let resolution = temporary_program(ACTIVATED_MANA_REPLACE_MARKER_CAPTURE);
+    let contribution = Program {
+        version: IR_VERSION,
+        continuation_version: CONTINUATION_VERSION,
+        kind: ProgramKind::ContinuousContribution,
+        parameters: Vec::new(),
+        captures: resolution.captures.clone(),
+        required_capabilities: BTreeSet::new(),
+        operations: vec![
+            Operation::EmitContribution {
+                kind: vizier_rules::ContributionKind::ChooseLandTapColor,
+                inputs: Vec::new(),
+            },
+            Operation::Return,
+        ],
+    };
+    (resolution, contribution)
+}
+
+/// Temporary land-mana changes use the same lifetime and capture
 /// contract. The contribution decides whether to add or replace mana.
 pub(crate) fn temporary_program(tag: u16) -> Program {
     let ability = Register::new(0, ValueType::Ability);

@@ -327,6 +327,7 @@ fn perform(
         | StaticOperation::ProtectionFromSharedColors { .. }
         | StaticOperation::ProtectionKeepsAttachments(..)
         | StaticOperation::LandManaProduction(..)
+        | StaticOperation::LandTapManaUnit(..)
         | StaticOperation::ManaMultiplier(..)
         | StaticOperation::BlockableOnlyByWalls
         | StaticOperation::CanBlockAnyNumber
@@ -429,6 +430,7 @@ fn perform(
         | StaticOperation::SetToSourceChosenColor
         | StaticOperation::GrantActivatedAbilitiesFromLandCardsInGraveyards
         | StaticOperation::SetSourceChosenColor { .. }
+        | StaticOperation::ChooseLandTapColor { .. }
         | StaticOperation::ReplaceManaProduction { .. }
         | StaticOperation::AddManaOnTap { .. }
         | StaticOperation::SetCapturedController { .. }

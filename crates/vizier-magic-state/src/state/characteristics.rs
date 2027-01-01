@@ -130,8 +130,9 @@ pub use attached_attack_requirement::attached_attack_requirement_objects;
 pub use combat_grants::{
     ObjectQuality, ProtectionGrant, ProtectionQuality, blockable_only_by_permanent_types_or_color,
     blockable_only_by_walls, can_attack_as_though_haste, can_attack_as_though_no_defender,
-    can_block_any_number, land_mana_productions, mana_multiplier, must_be_blocked_by_all_able,
-    must_be_blocked_by_all_flying, protection_grants,
+    can_block_any_number, land_mana_changes, land_mana_productions, mana_multiplier,
+    mana_multiplier_factors, must_be_blocked_by_all_able, must_be_blocked_by_all_flying,
+    protection_grants,
 };
 #[path = "characteristics/static_restrictions.rs"]
 mod static_restrictions;

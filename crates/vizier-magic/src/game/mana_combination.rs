@@ -85,7 +85,16 @@ impl MagicEngine {
             return None;
         };
         let ability = self.effective_mana_ability_definition(object, ordinal)?;
-        let kinds = self.mana_kind_choices(object, ability, false);
+        if ability.activation.as_ref()?.taps_source
+            && !self
+                .land_tap_mana_replacements(object)
+                .ok()?
+                .kinds
+                .is_empty()
+        {
+            return None;
+        }
+        let kinds = self.intrinsic_mana_kinds(object, ability);
         let first = combination.parts().next()?.0;
         if !self.divides_mana(ability)
             || combination.parts().any(|(kind, _)| !kinds.contains(&kind))

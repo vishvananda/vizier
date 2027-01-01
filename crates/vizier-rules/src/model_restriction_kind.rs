@@ -95,6 +95,9 @@ tagged_kinds! {
         DoesNotUntapPermanentTypeAndKeyword = 58,
         CardTypeDamageInterception = 59,
         LandManaProduction = 60,
+        /// Replace the entire production of a land tapped for mana by one
+        /// unit of the named kind (rules 106.12 and 614.1a).
+        LandTapManaUnit = 229,
         CantAttackIfAttackedDuringControllersLastTurn = 61,
         CantCastSpellsWithPermanentType = 62,
         OptionalSkipDrawStepGainLife = 64,
@@ -428,6 +431,7 @@ impl RestrictionKind {
             | Self::DamageSourceColorOverride
             | Self::ReplaceUntapWithCounterRemoval
             | Self::LandManaProduction
+            | Self::LandTapManaUnit
             | Self::ManaMultiplier
             | Self::CantCastSpellsWithPermanentType
             | Self::Teamwork

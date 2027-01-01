@@ -95,6 +95,13 @@ pub(crate) fn query_layouts(query: &RuleQueryEffect) -> Option<&'static [Capture
             &[CaptureLayout::Fixed(&[])]
         }
         (Permission, tag)
+            if tag == super::mana_activation_triggers::CHOOSE_LAND_TAP_COLOR
+                && query.predicate.is_none()
+                && query.priority == 0 =>
+        {
+            &[CaptureLayout::Fixed(&[])]
+        }
+        (Permission, tag)
             if tag == super::mana_activation_triggers::MANA_PRODUCTION_MODIFICATION =>
         {
             &[CaptureLayout::Fixed(&[Integer, Integer, Integer])]
@@ -760,6 +767,24 @@ pub(in crate::game) fn registration_source_matches<O: PartialEq, C>(
         .and_then(vizier_content_magic::aura_reanimation::enters_tapped)
         .is_none()
         || matches!(captured.last(), Some(TypedValue::Object(watched)) if source == Some(watched))
+}
+
+#[test]
+fn land_tap_color_accepts_only_the_empty_permission_layout() {
+    let mut query = RuleQueryEffect {
+        kind: RuleQueryKind::Permission,
+        query: super::mana_activation_triggers::CHOOSE_LAND_TAP_COLOR,
+        priority: 0,
+        predicate: None,
+    };
+    assert!(query_captures_match(&query, &[] as &[TypedValue]));
+    let captured: [TypedValue; 1] = [TypedValue::Integer(1_i64.into())];
+    assert!(!query_captures_match(&query, &captured));
+    query.priority = 1;
+    assert!(query_layouts(&query).is_none());
+    query.priority = 0;
+    query.kind = RuleQueryKind::Restriction;
+    assert!(query_layouts(&query).is_none());
 }
 
 #[cfg(test)]

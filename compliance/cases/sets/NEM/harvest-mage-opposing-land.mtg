@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.NEM.harvest-mage-opposing-land";
+case = "Other players do not choose a new color for their lands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:NEM"];
+covers = ["106.12", "614.1a"];
+
+state {
+  card oracle "6f82b01d-8975-42a1-87e2-99782272bbea" as $mage { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { zone = A.hand; owner = A; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { zone = battlefield; owner = B; role = permanent; controller = B; controlled_since = before_current_turn; }
+  mana A = { green: 1 };
+  turn { number = 3; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+}
+
+actions {
+  A activate $mage ability printed 1 choosing { discard = $fodder; }
+  A pass priority;
+  B activate $mountain ability printed 1;
+}

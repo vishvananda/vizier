@@ -28,6 +28,10 @@ pub(super) const NONBASIC_LANDS: i64 = -1;
 /// either a positive added amount or -1 for replacement.
 pub(super) const MANA_PRODUCTION_MODIFICATION: RuleTag = RuleTag(116_006);
 
+/// The activating player chooses one color for the entire tap. The query
+/// captures no color at resolution and retains no election across taps.
+pub(super) const CHOOSE_LAND_TAP_COLOR: RuleTag = RuleTag(116_091);
+
 pub(super) fn collect(
     state: &MagicState,
     queries: RulesEnvironment<'_>,

@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.NEM.harvest-mage-no-discard";
+case = "The Mage cannot activate without a card to discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:NEM"];
+covers = ["602.2b", "118.3"];
+
+state {
+  card oracle "6f82b01d-8975-42a1-87e2-99782272bbea" as $mage { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A activate $mage ability printed 1;
+}

@@ -2355,6 +2355,16 @@ fn unannounced_body(
             variable_x: false,
             ..
         }
+    ) && let Some(replacement) = super::mana::controller_land_tap_choice(program)
+    {
+        return Some(Ok(replacement));
+    }
+    if matches!(
+        frame,
+        Frame::Activated {
+            variable_x: false,
+            ..
+        }
     ) && !lowering.stack_activation
         && let Some(production) = super::mana::production_modes(program)
     {
@@ -3263,58 +3273,7 @@ mod modal_weight_tests;
 #[path = "frame/paid_mana_binding_tests.rs"]
 mod paid_mana_binding_tests;
 
-fn bind_mana_activation(
-    lowering: &mut Lowering,
-    ability: &ir::Ability,
-    trigger: &mut NodeTrigger,
-    conditional: bool,
-) -> Lowered<()> {
-    if conditional
-        || !trigger.alternatives.is_empty()
-        || trigger.captures.is_some()
-        || trigger.spec.event != crate::TriggerEventKind::AbilityActivated
-        || trigger.spec.activation_kind_filter != crate::TriggerActivationKindFilter::Mana
-        || trigger.spec.activation_cost_filter != crate::TriggerActivationCostFilter::TapsSource
-    {
-        return Err(lowering.refuse(
-            TYPE,
-            ability,
-            NodeCapability::Binding("observed mana choice event"),
-        ));
-    }
-    trigger.captures = Some(vec![crate::TriggerCapture::ActivatedObject]);
-    Ok(())
-}
-
-fn snow_bonus_body(
-    lowering: &mut Lowering,
-    program: &ir::Program,
-    scope: &Scope,
-    bonus: super::bindings::ObservedSnowBonus,
-    incompatible: bool,
-) -> Lowered<NodeBody> {
-    if incompatible {
-        return Err(lowering.refuse(
-            "Program",
-            program,
-            NodeCapability::Binding("observed mana choice frame"),
-        ));
-    }
-    Ok(NodeBody {
-        optional_resolution: true,
-        mana_restriction: scope.mana_restriction,
-        ..NodeBody::from_program(
-            vizier_content_magic::SnowManaBonus {
-                resource: bonus.color as i64,
-                normal: bonus.normal,
-                extra: bonus.extra,
-            }
-            .program(),
-        )
-    })
-}
-
 use event_frame::{TriggerFrameOptions, frame_by_role, supplies_defender, trigger_frame};
 
-use mana_frame::mana_program_kind;
+use mana_frame::{bind_mana_activation, mana_program_kind, snow_bonus_body};
 use staged::check_activation_x;

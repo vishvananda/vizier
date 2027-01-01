@@ -67,7 +67,8 @@ pub(super) fn mana_production_marker(
     operation: &vizier_content_magic::StaticOperation,
 ) -> Option<u16> {
     match operation {
-        vizier_content_magic::StaticOperation::ReplaceManaProduction { marker_capture, .. }
+        vizier_content_magic::StaticOperation::ChooseLandTapColor { marker_capture }
+        | vizier_content_magic::StaticOperation::ReplaceManaProduction { marker_capture, .. }
         | vizier_content_magic::StaticOperation::AddManaOnTap { marker_capture, .. } => {
             Some(*marker_capture)
         }

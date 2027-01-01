@@ -1,3 +1,4 @@
+#![forbid(clippy::wildcard_enum_match_arm)]
 //! Bounded V8 facts for independent hypothetical production execution.
 
 use prost::Message;
@@ -112,7 +113,9 @@ pub fn decode_simulation_observation(bytes: &[u8]) -> Result<SimulationObservati
         Ok(wire::KnowledgeAdmission::UnsupportedKnowledgeLifetime) => {
             SimulationKnowledgeAdmission::UnsupportedKnowledgeLifetime
         }
-        _ => return Err(error(WireErrorKind::UnsupportedVersion)),
+        Ok(wire::KnowledgeAdmission::Unspecified) | Err(_) => {
+            return Err(error(WireErrorKind::UnsupportedVersion));
+        }
     };
     Ok(SimulationObservation {
         profile,
@@ -131,7 +134,9 @@ pub fn decode_simulation_observation(bytes: &[u8]) -> Result<SimulationObservati
                 SimulationMemoryBasis::StandardMulliganOnly
             }
             Ok(wire::SimulationMemoryBasis::Unsupported) => SimulationMemoryBasis::Unsupported,
-            _ => return Err(error(WireErrorKind::UnsupportedVersion)),
+            Ok(wire::SimulationMemoryBasis::Unspecified) | Err(_) => {
+                return Err(error(WireErrorKind::UnsupportedVersion));
+            }
         },
         cardpack_hash: Hash256(
             value
@@ -474,7 +479,9 @@ fn decode_combat(value: wire::SimulationCombat) -> Result<SimulationCombat, Wire
                             SimulationBlockStatus::Unblocked
                         }
                         Ok(wire::SimulationBlockStatus::Blocked) => SimulationBlockStatus::Blocked,
-                        _ => return Err(error(WireErrorKind::UnsupportedVersion)),
+                        Ok(wire::SimulationBlockStatus::Unspecified) | Err(_) => {
+                            return Err(error(WireErrorKind::UnsupportedVersion));
+                        }
                     },
                 })
             })
@@ -504,7 +511,7 @@ fn encode_payment(value: &SimulationPayment) -> wire::SimulationPayment {
                 mana_combination: super::encode_pick_combination(mana.mana),
                 triggered_mana: None,
                 sacrifice: mana.sacrifice.map(|object| object.0),
-                counters_removed: None,
+                counters_removed: mana.counters_removed,
             })
             .collect(),
         floating: value.floating.clone(),
@@ -543,12 +550,16 @@ fn decode_payment(value: wire::SimulationPayment) -> Result<SimulationPayment, W
             .selected
             .into_iter()
             .map(|mana| {
+                // This is a committed source. Trigger choices belong to the action.
+                if mana.triggered_mana.is_some() {
+                    return Err(error(WireErrorKind::InvalidDomain));
+                }
                 Ok(SimulationManaActivation {
                     source: AnalysisHandle(mana.source),
                     ordinal: mana.ordinal,
                     mana: super::decode_mana_pick(mana.mana, mana.mana_combination)?,
                     sacrifice: mana.sacrifice.map(AnalysisHandle),
-                    counters_removed: None,
+                    counters_removed: mana.counters_removed,
                 })
             })
             .collect::<Result<_, WireError>>()?,

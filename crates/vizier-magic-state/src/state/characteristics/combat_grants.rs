@@ -526,6 +526,16 @@ pub fn land_mana_productions(
     rules: &CharacteristicRules,
     object: ObjectId,
 ) -> Result<Vec<ManaKind>, CharacteristicError> {
+    land_mana_changes(state, catalog, rules, object).map(|(kinds, _)| kinds)
+}
+
+/// Possible final types and whether any rule also replaces the whole amount.
+pub fn land_mana_changes(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object: ObjectId,
+) -> Result<(Vec<ManaKind>, bool), CharacteristicError> {
     let game = state
         .objects()
         .get(object)
@@ -540,21 +550,30 @@ pub fn land_mana_productions(
         )?
         .is_empty()
     {
-        return Ok(Vec::new());
+        return Ok((Vec::new(), false));
     }
     let current = derive_without_static(state, catalog, rules, object)?;
     let mut kinds = Vec::new();
+    let mut whole = false;
     for contribution in rule_contributions(state, catalog, rules, object, &current, |operation| {
-        matches!(operation, StaticOperation::LandManaProduction(_))
+        matches!(
+            operation,
+            StaticOperation::LandManaProduction(_) | StaticOperation::LandTapManaUnit(_)
+        )
     })? {
-        let StaticOperation::LandManaProduction(kind) = contribution.operation else {
-            continue;
+        let kind = match contribution.operation {
+            StaticOperation::LandManaProduction(kind) => kind,
+            StaticOperation::LandTapManaUnit(kind) => {
+                whole = true;
+                kind
+            }
+            _ => continue,
         };
         if !kinds.contains(&kind) {
             kinds.push(kind);
         }
     }
-    Ok(kinds)
+    Ok((kinds, whole))
 }
 
 /// How many times as much mana `object` produces when it is tapped for it.
@@ -566,6 +585,22 @@ pub fn mana_multiplier(
     rules: &CharacteristicRules,
     object: ObjectId,
 ) -> Result<i64, CharacteristicError> {
+    let mut product = 1_i64;
+    mana_multiplier_factors(state, catalog, rules, object, |factor| {
+        product = product.saturating_mul(i64::from(factor));
+    })?;
+    Ok(product)
+}
+
+/// Visit each matching multiplier once. A replacement of the entire amount
+/// can be ordered before, between, or after them (rules 614.5 and 616.1).
+pub fn mana_multiplier_factors(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object: ObjectId,
+    mut visit: impl FnMut(u8),
+) -> Result<(), CharacteristicError> {
     let game = state
         .objects()
         .get(object)
@@ -580,22 +615,17 @@ pub fn mana_multiplier(
         )?
         .is_empty()
     {
-        return Ok(1);
+        return Ok(());
     }
     let current = derive_without_static(state, catalog, rules, object)?;
-    Ok(
-        rule_contributions(state, catalog, rules, object, &current, |operation| {
-            matches!(operation, StaticOperation::ManaMultiplier(_))
-        })?
-        .into_iter()
-        .fold(1_i64, |product, contribution| {
-            if let StaticOperation::ManaMultiplier(factor) = contribution.operation {
-                product.saturating_mul(i64::from(factor))
-            } else {
-                product
-            }
-        }),
-    )
+    for contribution in rule_contributions(state, catalog, rules, object, &current, |operation| {
+        matches!(operation, StaticOperation::ManaMultiplier(_))
+    })? {
+        if let StaticOperation::ManaMultiplier(factor) = contribution.operation {
+            visit(factor);
+        }
+    }
+    Ok(())
 }
 
 pub fn must_be_blocked_by_all_able(

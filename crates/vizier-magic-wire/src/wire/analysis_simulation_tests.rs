@@ -636,3 +636,69 @@ mod abilities;
 
 #[path = "analysis_spells_tests.rs"]
 mod spells;
+
+#[test]
+fn mana_replacement_payment_preserves_counter_costs_and_rejects_foreign_fields() {
+    use crate::state::{ManaKind, ManaPick};
+    use crate::wire::analysis_action;
+    use vizier_protocol::vizier::mtg::v2::ManaTriggeredSelections;
+    use wire::simulation_action::Kind;
+
+    let mana = Some(ManaPick::Replacement {
+        kind: ManaKind::Green,
+        amount_index: 2,
+    });
+    let payment = SimulationPayment {
+        player: PlayerId(1),
+        announcement: vizier_magic::SimulationAnnouncement::Spell {
+            card: AnalysisHandle(7),
+        },
+        targets: Vec::new(),
+        selected: vec![
+            SimulationManaActivation {
+                source: AnalysisHandle(3),
+                ordinal: 1,
+                mana,
+                sacrifice: None,
+                counters_removed: None,
+            },
+            SimulationManaActivation {
+                source: AnalysisHandle(4),
+                ordinal: 0,
+                mana: None,
+                sacrifice: None,
+                counters_removed: Some(2),
+            },
+        ],
+        floating: Vec::new(),
+    };
+    let mut encoded = encode_payment(&payment);
+    assert_eq!(decode_payment(encoded.clone()).unwrap(), payment);
+    encoded.selected[0].triggered_mana = Some(ManaTriggeredSelections::default());
+    assert!(decode_payment(encoded).is_err());
+
+    let decode = |kind| {
+        analysis_action::decode(wire::SimulationAction {
+            player: 1,
+            kind: Some(kind),
+        })
+    };
+    let mut row = encode_payment(&payment).selected.remove(0);
+    for valid in [
+        Kind::PaySource(row.clone()),
+        Kind::ActivateMana(row.clone()),
+        Kind::ChooseManaAbility(row.clone()),
+    ] {
+        let decoded = decode(valid.clone()).unwrap();
+        assert_eq!(analysis_action::encode(&decoded).kind, Some(valid));
+    }
+    row.triggered_mana = Some(ManaTriggeredSelections::default());
+    assert!(decode(Kind::ChooseManaAbility(row.clone())).is_err());
+    row.triggered_mana = None;
+    for (counters_removed, sacrifice) in [(Some(1), None), (None, Some(5))] {
+        row.counters_removed = counters_removed;
+        row.sacrifice = sacrifice;
+        assert!(decode(Kind::ChooseManaAbility(row.clone())).is_err());
+        assert!(decode(Kind::ActivateMana(row.clone())).is_err());
+    }
+}

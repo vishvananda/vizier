@@ -576,3 +576,54 @@ pub(super) fn check_mana_trigger(
     }
     Ok(())
 }
+
+pub(super) fn bind_mana_activation(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    trigger: &mut super::NodeTrigger,
+    conditional: bool,
+) -> Lowered<()> {
+    if conditional
+        || !trigger.alternatives.is_empty()
+        || trigger.captures.is_some()
+        || trigger.spec.event != crate::TriggerEventKind::AbilityActivated
+        || trigger.spec.activation_kind_filter != crate::TriggerActivationKindFilter::Mana
+        || trigger.spec.activation_cost_filter != crate::TriggerActivationCostFilter::TapsSource
+    {
+        return Err(lowering.refuse(
+            TYPE,
+            ability,
+            NodeCapability::Binding("observed mana choice event"),
+        ));
+    }
+    trigger.captures = Some(vec![crate::TriggerCapture::ActivatedObject]);
+    Ok(())
+}
+
+pub(super) fn snow_bonus_body(
+    lowering: &mut Lowering,
+    program: &ir::Program,
+    scope: &super::Scope,
+    bonus: super::super::bindings::ObservedSnowBonus,
+    incompatible: bool,
+) -> Lowered<NodeBody> {
+    if incompatible {
+        return Err(lowering.refuse(
+            "Program",
+            program,
+            NodeCapability::Binding("observed mana choice frame"),
+        ));
+    }
+    Ok(NodeBody {
+        optional_resolution: true,
+        mana_restriction: scope.mana_restriction,
+        ..NodeBody::from_program(
+            vizier_content_magic::SnowManaBonus {
+                resource: bonus.color as i64,
+                normal: bonus.normal,
+                extra: bonus.extra,
+            }
+            .program(),
+        )
+    })
+}

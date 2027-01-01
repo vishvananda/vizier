@@ -456,11 +456,7 @@ fn render_land_mana_kind_override(
             "one land-mana contribution",
         ));
     };
-    let StaticOperation::ReplaceManaProduction {
-        land_type: None,
-        output: color,
-        marker_capture,
-    } = catalog
+    let operation = catalog
         .program(*contribution)
         .ok_or(RulesTextErrorKind::InvalidProgramShape(
             "registered land-mana contribution",
@@ -469,7 +465,20 @@ fn render_land_mana_kind_override(
             decode_static_operation(program).map_err(|_| {
                 RulesTextErrorKind::InvalidProgramShape("typed land-mana contribution")
             })
-        })?
+        })?;
+    if let StaticOperation::ChooseLandTapColor { marker_capture } = operation {
+        decoder.require_capture(marker_capture, ValueType::Int)?;
+        let mut output = TokenBuilder::default();
+        append_activation(&mut output, catalog, face, ability)?;
+        output.text("Until end of turn, if you tap a land for mana, it produces one mana of a color of your choice instead of any other type and amount.");
+        append_activation_timing(&mut output, catalog, face, ability);
+        return Ok(output.finish());
+    }
+    let StaticOperation::ReplaceManaProduction {
+        land_type: None,
+        output: color,
+        marker_capture,
+    } = operation
     else {
         return Err(RulesTextErrorKind::InvalidProgramShape(
             "all controlled lands mana replacement",

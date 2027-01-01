@@ -1,4 +1,5 @@
 //! The mana that a mana ability activation names.
+#![forbid(clippy::wildcard_enum_match_arm)]
 
 use super::ManaKind;
 
@@ -18,6 +19,12 @@ const BITS: u32 = 6;
 pub enum ManaPick {
     Kind(ManaKind),
     Combination(ManaCombination),
+    /// A whole-output replacement competes with one or more multipliers.
+    /// The amount index names the ascending, deduplicated results of rule 616.
+    Replacement {
+        kind: ManaKind,
+        amount_index: u8,
+    },
 }
 
 /// At least two colors, each with its count. One number holds it: six bits
@@ -94,7 +101,7 @@ impl ManaPick {
     #[must_use]
     pub const fn kind(self) -> Option<ManaKind> {
         match self {
-            Self::Kind(kind) => Some(kind),
+            Self::Kind(kind) | Self::Replacement { kind, .. } => Some(kind),
             Self::Combination(_) => None,
         }
     }
@@ -104,7 +111,7 @@ impl ManaPick {
     #[must_use]
     pub fn program_kind(self) -> ManaKind {
         match self {
-            Self::Kind(kind) => kind,
+            Self::Kind(kind) | Self::Replacement { kind, .. } => kind,
             Self::Combination(combination) => combination
                 .parts()
                 .next()
@@ -119,6 +126,11 @@ impl ManaPick {
     pub fn hash(self, hash: &mut vizier_core::CanonicalHasher) {
         match self {
             Self::Kind(kind) => hash.tag(kind as u8 + 1),
+            Self::Replacement { kind, amount_index } => {
+                hash.tag(u8::MAX - 1);
+                hash.tag(kind as u8);
+                hash.tag(amount_index);
+            }
             Self::Combination(combination) => {
                 hash.tag(u8::MAX);
                 hash.u32(combination.code());

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.USG.contamination-manual-payment";
+case = "A Forest pays black while casting Dark Ritual";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:USG"];
+covers = ["106.12", "601.2g", "601.2h", "614.1a"];
+
+state {
+  card oracle "4013b4c2-c9ed-4d14-90f0-97214ec1fded" as $enchantment { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $ritual { zone = A.hand; owner = A; }
+}
+
+actions {
+  A begin_cast $ritual;
+  A payment activate $forest;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+}

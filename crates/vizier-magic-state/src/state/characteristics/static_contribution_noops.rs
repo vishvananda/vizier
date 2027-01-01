@@ -21,6 +21,7 @@ pub(super) fn is_non_characteristic(operation: &StaticOperation) -> bool {
             | StaticOperation::BlockableOnlyByWalls
             | StaticOperation::BlockableOnlyByPermanentTypesOrColor { .. }
             | StaticOperation::LandManaProduction(_)
+            | StaticOperation::LandTapManaUnit(_)
             | StaticOperation::ManaMultiplier(_)
             | StaticOperation::MustBeBlockedIfAble
             | StaticOperation::MustBeBlockedByAllAble
@@ -119,6 +120,7 @@ pub(super) fn is_non_characteristic(operation: &StaticOperation) -> bool {
             | StaticOperation::DefinePowerToughnessByValue { .. }
             // Applied to the base characteristics of its own object.
             | StaticOperation::DefineCharacteristics { .. }
+            | StaticOperation::ChooseLandTapColor { .. }
             | StaticOperation::ReplaceManaProduction { .. }
             | StaticOperation::AddManaOnTap { .. }
             | StaticOperation::ReplaceBasicLandMana { .. }

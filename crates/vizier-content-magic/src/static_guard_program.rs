@@ -196,6 +196,7 @@ pub const fn asks_guard_where_read(operation: &StaticOperation) -> bool {
             | StaticOperation::AuraAttachmentRestriction { .. }
             | StaticOperation::ControllerChangeToOtherPlayerRestriction
             | StaticOperation::LandManaProduction(_)
+            | StaticOperation::LandTapManaUnit(_)
             | StaticOperation::ManaMultiplier(_)
     )
 }

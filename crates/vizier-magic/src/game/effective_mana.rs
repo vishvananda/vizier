@@ -237,8 +237,7 @@ impl MagicEngine {
                 {
                     continue;
                 }
-                let kinds = self.mana_kind_choices(source, ability, stable);
-                let picks = self.mana_picks(source, ability_ordinal, ability, &kinds);
+                let picks = self.effective_mana_picks(source, ability_ordinal, ability, stable);
                 if sacrifice_costs {
                     for activation in offers(source, ability_ordinal, picks) {
                         result.extend(super::payment::nested_sacrifice::offers(
@@ -343,11 +342,10 @@ impl MagicEngine {
                             check_count,
                         )
                     {
-                        let kinds = self.mana_kind_choices(source, ability, false);
                         found.extend(offers(
                             source,
                             ability_ordinal,
-                            self.mana_picks(source, ability_ordinal, ability, &kinds),
+                            self.effective_mana_picks(source, ability_ordinal, ability, false),
                         ));
                     }
                 }
@@ -479,15 +477,33 @@ impl MagicEngine {
         let Some(ability) = self.effective_mana_ability_definition(object, ordinal) else {
             return Vec::new();
         };
-        let kinds = self.mana_kind_choices(object, ability, false);
-        self.mana_picks(object, ordinal, ability, &kinds)
+        self.effective_mana_picks(object, ordinal, ability, false)
     }
 
-    pub(super) fn mana_kind_choices(
+    fn effective_mana_picks(
+        &self,
+        object: ObjectId,
+        ordinal: u32,
+        ability: &AbilityDefinition,
+        stable: bool,
+    ) -> Vec<crate::state::ManaPick> {
+        let intrinsic = self.intrinsic_mana_kinds(object, ability);
+        if !stable
+            && let Some(cost) = &ability.activation
+            && cost.taps_source
+            && (!intrinsic.is_empty() || cost.mana_kind_choices.is_empty())
+            && let Ok(replacements) = self.land_tap_mana_replacements(object)
+            && !replacements.kinds.is_empty()
+        {
+            return replacements.picks();
+        }
+        self.mana_picks(object, ordinal, ability, &intrinsic)
+    }
+
+    pub(super) fn intrinsic_mana_kinds(
         &self,
         object: ObjectId,
         ability: &AbilityDefinition,
-        stable: bool,
     ) -> Vec<crate::state::ManaKind> {
         let activation = ability.activation.as_ref();
         let intrinsic = activation.map_or_else(Vec::new, |activation| {
@@ -538,23 +554,11 @@ impl MagicEngine {
         } else {
             intrinsic
         };
-        let intrinsic = match activation.and_then(|a| a.mana_colors_among.as_ref()) {
+        match activation.and_then(|a| a.mana_colors_among.as_ref()) {
             Some(predicate) => {
                 super::mana_colors_among::narrow(self.rules_query(), object, predicate, intrinsic)
             }
             None => intrinsic,
-        };
-        let taps_source = activation.is_some_and(|activation| activation.taps_source);
-        if stable || !taps_source {
-            return intrinsic;
-        }
-        let Ok(replacements) = self.land_tap_mana_replacements(object) else {
-            return intrinsic;
-        };
-        match replacements.as_slice() {
-            [] => intrinsic,
-            [_] => Vec::new(),
-            _ => replacements,
         }
     }
     fn effective_mana_abilities_with_ordinals(

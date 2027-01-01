@@ -113,7 +113,7 @@ impl MagicEngine {
 fn divided_total(activation: ManaAbilityActivation) -> Option<u32> {
     match activation.mana_kind {
         Some(ManaPick::Combination(combination)) => Some(combination.total()),
-        Some(ManaPick::Kind(_)) | None => None,
+        Some(ManaPick::Kind(_) | ManaPick::Replacement { .. }) | None => None,
     }
 }
 

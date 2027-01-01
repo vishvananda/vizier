@@ -14,6 +14,20 @@ pub(super) fn decode_mana_production_replacement(
     {
         return Ok(None);
     }
+    if let [
+        Operation::EmitContribution {
+            kind: ContributionKind::ChooseLandTapColor,
+            inputs,
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+        && inputs.is_empty()
+        && program.parameters.is_empty()
+    {
+        return Ok(Some(StaticOperation::ChooseLandTapColor {
+            marker_capture: marker.tag,
+        }));
+    }
     let (land_type, land_type_value, output, output_value, amount) =
         match program.operations.as_slice() {
             [

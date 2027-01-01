@@ -43,6 +43,7 @@ impl StaticOperation {
             | Self::RuleMatching { .. }
             | Self::PlayerRule { .. }
             | Self::RemoveCapturedKeywordFromSourceAttachment { .. }
+            | Self::ChooseLandTapColor { .. }
             | Self::ReplaceManaProduction { .. }
             | Self::AddManaOnTap { .. } => Ok(None),
             _ => Err(StaticProgramError),

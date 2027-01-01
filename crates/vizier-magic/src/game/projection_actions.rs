@@ -862,8 +862,20 @@ impl MagicEngine {
                         offer.ability_ordinal = Some(ability_ordinal);
                         offer.ability_definition = Some(ability.id);
                         offer.mana_kind = mana;
-                        if let Some(crate::state::ManaPick::Combination(combination)) = mana {
-                            offer.label = combination_label(combination);
+                        match mana {
+                            Some(crate::state::ManaPick::Combination(combination)) => {
+                                offer.label = combination_label(combination);
+                            }
+                            Some(crate::state::ManaPick::Replacement { kind, amount_index }) => {
+                                if let Ok(replacements) = self.land_tap_mana_replacements(source)
+                                    && let Some(amount) =
+                                        replacements.amounts.get(usize::from(amount_index))
+                                {
+                                    offer.label =
+                                        format!("Add {}", mana_output_label(kind, *amount));
+                                }
+                            }
+                            Some(crate::state::ManaPick::Kind(_)) | None => {}
                         }
                     }
                 }

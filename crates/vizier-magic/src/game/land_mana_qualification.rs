@@ -263,7 +263,7 @@ fn replacement_kinds(query: RulesQuery<'_>, land: &Land) -> Result<ManaKinds, En
     let current = query
         .current_characteristics_shared(land.object)
         .map_err(|_| EngineFault::Characteristics)?;
-    let static_kinds = query.land_tap_mana_replacements(land.object)?;
+    let static_kinds = query.land_tap_mana_replacements(land.object)?.kinds;
     let runtime_kinds = query.effects().filter_map(|(_, effect)| {
         let (kind, amount) = crate::game::mana_activation_triggers::land_mana_production_modifier(
             query,

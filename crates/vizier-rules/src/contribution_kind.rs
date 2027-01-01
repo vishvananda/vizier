@@ -24,6 +24,9 @@ pub enum ContributionKind {
     SetColor,
     SetSourceChosenColor,
     ReplaceManaProduction,
+    /// Each land the controller taps for mana produces a single unit of
+    /// a color chosen independently on that tap (rules 106.12 and 614.1a).
+    ChooseLandTapColor,
     AddManaOnTap,
     SetBasicLandType,
     SetBasicLandTypeUntilControllerUntap,
@@ -125,13 +128,14 @@ pub enum ContributionKind {
 }
 
 impl ContributionKind {
-    pub const ALL: [Self; 67] = [
+    pub const ALL: [Self; 68] = [
         Self::ModifyPowerToughness,
         Self::GrantKeyword,
         Self::RemoveKeyword,
         Self::SetColor,
         Self::SetSourceChosenColor,
         Self::ReplaceManaProduction,
+        Self::ChooseLandTapColor,
         Self::AddManaOnTap,
         Self::SetBasicLandType,
         Self::SetBasicLandTypeUntilControllerUntap,
@@ -204,6 +208,7 @@ impl ContributionKind {
             Self::SetColor => 4,
             Self::SetSourceChosenColor => 23,
             Self::ReplaceManaProduction => 24,
+            Self::ChooseLandTapColor => 64,
             Self::AddManaOnTap => 25,
             Self::SetBasicLandType => 5,
             Self::SetBasicLandTypeUntilControllerUntap => 20,
@@ -277,6 +282,7 @@ impl ContributionKind {
             4 => Some(Self::SetColor),
             23 => Some(Self::SetSourceChosenColor),
             24 => Some(Self::ReplaceManaProduction),
+            64 => Some(Self::ChooseLandTapColor),
             25 => Some(Self::AddManaOnTap),
             5 => Some(Self::SetBasicLandType),
             20 => Some(Self::SetBasicLandTypeUntilControllerUntap),
@@ -383,6 +389,7 @@ impl ContributionKind {
             | Self::SetCreatureTypesFromSet
             | Self::ProtectionKeepsAttachments => &[ValueType::Int],
             Self::SetCreatureType
+            | Self::ChooseLandTapColor
             | Self::SetSourceChosenColor
             | Self::GrantActivatedAbilitiesFromLandCardsInGraveyards
             | Self::AddSourceChosenColor

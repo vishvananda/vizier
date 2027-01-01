@@ -1,5 +1,5 @@
 //! Battlefield mana replacements: the event's producer and recipient are
-//! evaluated at production time, once for each produced mana unit.
+//! evaluated at production time, either per unit or for the whole event.
 use oracle_ir_grammar::model::{
     ir,
     mtg_types::{CardType, SuperType},
@@ -90,6 +90,26 @@ pub(super) fn lower(
             replacements.push((land, color));
         }
         crate::compiler_static::ice::basic_land_mana_replacement_program(&replacements)
+    } else if let ir::EventChange::AddMana(production) = change {
+        if !matches!(sources, ir::ObjectFilter::CardType(CardType::Land)) {
+            return Err(lowering.refuse(
+                "ObjectFilter",
+                sources,
+                NodeCapability::Engine("no total mana replacement but for lands"),
+            ));
+        }
+        let color = mana::one_unit(production).ok_or_else(|| {
+            lowering.refuse(
+                "ManaProduction",
+                production,
+                NodeCapability::Engine("no total mana replacement but a single unit"),
+            )
+        })?;
+        let kind = vocabulary::mana_kind(lowering, color)?;
+        super::super::mechanic_cast::restriction(
+            RestrictionKind::LandTapManaUnit,
+            &[crate::compiler_mana::mana_kind_tag(kind)],
+        )
     } else if let ir::EventChange::ReplaceMana { units, replacement } = change {
         if !matches!(sources, ir::ObjectFilter::CardType(CardType::Land)) {
             return Err(lowering.refuse(

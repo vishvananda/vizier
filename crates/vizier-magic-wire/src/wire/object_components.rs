@@ -208,15 +208,22 @@ pub(crate) fn encode_pick_kind(value: Option<ManaPick>) -> Option<i32> {
     value.and_then(ManaPick::kind).map(encode_mana_kind)
 }
 
-/// The combination field of an activation.
+// Combinations occupy only the low 30 bits. With the kind present, use a
+// distinct tag and one byte naming the chosen replacement outcome.
+const REPLACEMENT_PICK: u32 = 1 << 30;
+
+/// The combination or replacement-order field of an activation.
 pub(crate) fn encode_pick_combination(value: Option<ManaPick>) -> Option<u32> {
     match value {
         Some(ManaPick::Combination(combination)) => Some(combination.code()),
+        Some(ManaPick::Replacement { amount_index, .. }) => {
+            Some(REPLACEMENT_PICK | u32::from(amount_index))
+        }
         Some(ManaPick::Kind(_)) | None => None,
     }
 }
 
-/// An activation names a kind or a combination, never both.
+/// A replacement pick names its kind. A mixed combination must omit it.
 pub(crate) fn decode_mana_pick(
     kind: Option<i32>,
     combination: Option<u32>,
@@ -228,6 +235,12 @@ pub(crate) fn decode_mana_pick(
             .ok_or_else(|| {
                 WireError::new(super::super::WireErrorKind::UnknownEnum, "mana.combination")
             }),
+        (Some(kind), Some(code)) if code & !0xff == REPLACEMENT_PICK => {
+            Ok(Some(ManaPick::Replacement {
+                kind: decode_mana_kind(kind)?,
+                amount_index: code.to_le_bytes()[0],
+            }))
+        }
         (Some(_), Some(_)) => Err(WireError::new(
             super::super::WireErrorKind::UnknownEnum,
             "mana.combination",
@@ -649,6 +662,25 @@ mod tests {
             decode_relation_kind(encoded).expect("combat-opponent relation kind"),
             RelationKind::CombatOpponent
         );
+    }
+
+    #[test]
+    fn land_tap_replacement_wire_separates_orders_and_rejects_unknown_tags() {
+        let kind = Some(encode_mana_kind(ManaKind::Black));
+        for amount_index in [0, 1, 255] {
+            let pick = Some(ManaPick::Replacement {
+                kind: ManaKind::Black,
+                amount_index,
+            });
+            let code = encode_pick_combination(pick);
+            assert_eq!(encode_pick_kind(pick), kind);
+            assert_eq!(decode_mana_pick(kind, code).unwrap(), pick);
+            assert!(decode_mana_pick(None, code).is_err());
+            assert!(decode_mana_pick(Some(i32::MAX), code).is_err());
+        }
+        for code in [0, 65, REPLACEMENT_PICK | 256, u32::MAX] {
+            assert!(decode_mana_pick(kind, Some(code)).is_err());
+        }
     }
 
     #[test]

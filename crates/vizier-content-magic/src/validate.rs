@@ -1680,6 +1680,7 @@ fn continuous_group_is_valid(catalog: &DefinitionCatalog, ability: &AbilityDefin
         if matches!(
             operation,
             crate::StaticOperation::ReplaceManaProduction { .. }
+                | crate::StaticOperation::ChooseLandTapColor { .. }
                 | crate::StaticOperation::AddManaOnTap { .. }
         ) {
             return !grouped;

@@ -98,14 +98,14 @@ impl MagicEngine {
     pub(in crate::game) fn land_tap_mana_replacements(
         &self,
         source: vizier_core::ObjectId,
-    ) -> Result<Vec<crate::state::ManaKind>, EngineFault> {
+    ) -> Result<crate::game::query::context::LandTapReplacements, EngineFault> {
         self.rules_query().land_tap_mana_replacements(source)
     }
 
     fn replace_land_mana_units(
         &self,
         activation: ManaAbilityActivation,
-        units: &mut [ManaUnit],
+        units: &mut Vec<ManaUnit>,
     ) -> Result<(), EngineFault> {
         if units.is_empty() {
             return Ok(());
@@ -118,52 +118,50 @@ impl MagicEngine {
         if !taps_source {
             return Ok(());
         }
-        let kinds = self.land_tap_mana_replacements(activation.source)?;
-        let kind = match kinds.as_slice() {
-            [] => return Ok(()),
-            [kind] => *kind,
-            _ => {
-                let Some(selected) = activation.mana_kind.and_then(ManaPick::kind) else {
-                    return Err(EngineFault::ManaAbilityShape);
-                };
-                if !kinds.contains(&selected) {
-                    return Err(EngineFault::ManaAbilityShape);
+        let replacements = self.land_tap_mana_replacements(activation.source)?;
+        let source = ObjectReference::Live(activation.source);
+        if !replacements.kinds.is_empty() {
+            let (kind, index) = match activation.mana_kind {
+                Some(ManaPick::Replacement { kind, amount_index })
+                    if replacements.amounts.len() > 1 =>
+                {
+                    (kind, usize::from(amount_index))
                 }
-                selected
+                Some(ManaPick::Kind(kind))
+                    if replacements.amounts.len() <= 1 && replacements.kinds.len() > 1 =>
+                {
+                    (kind, 0)
+                }
+                None if replacements.amounts.len() <= 1 && replacements.kinds.len() == 1 => {
+                    (replacements.kinds[0], 0)
+                }
+                Some(
+                    ManaPick::Replacement { .. } | ManaPick::Kind(_) | ManaPick::Combination(_),
+                )
+                | None => return Err(EngineFault::ManaAbilityShape),
+            };
+            if !replacements.kinds.contains(&kind) {
+                return Err(EngineFault::ManaAbilityShape);
             }
-        };
-        for unit in units {
-            unit.kind = kind;
+            if !replacements.amounts.is_empty() {
+                let amount = *replacements
+                    .amounts
+                    .get(index)
+                    .ok_or(EngineFault::ManaAbilityShape)?;
+                replace_whole_production(units, &source, kind, amount);
+                return Ok(());
+            }
+            for unit in units.iter_mut().filter(|unit| unit.source == source) {
+                unit.kind = kind;
+            }
         }
-        Ok(())
-    }
-
-    /// A permanent that is tapped for mana may produce several times as much
-    /// of it (rules 106.12b and 614.1a). This applies after the type of the
-    /// mana is settled, so the order of the two does not matter.
-    fn multiply_tapped_mana(
-        &self,
-        activation: ManaAbilityActivation,
-        units: &mut [ManaUnit],
-    ) -> Result<(), EngineFault> {
-        if units.is_empty() {
-            return Ok(());
-        }
-        let taps_source = self
-            .effective_mana_ability_definition(activation.source, activation.ability_ordinal)
-            .and_then(|ability| ability.activation.as_ref())
-            .ok_or(EngineFault::AbilityDefinition)?
-            .taps_source;
-        if !taps_source {
-            return Ok(());
-        }
+        // A change of type alone commutes with a multiplier.
         let factor = self
             .rules_query()
             .tapped_mana_multiplier(activation.source)?;
         if factor == 1 {
             return Ok(());
         }
-        let source = ObjectReference::Live(activation.source);
         // Mana that another effect adds beside this production has that
         // effect as its source and stays as it is.
         for unit in units.iter_mut().filter(|unit| unit.source == source) {
@@ -285,7 +283,6 @@ impl MagicEngine {
             )?
         };
         self.replace_land_mana_units(activation, &mut units)?;
-        self.multiply_tapped_mana(activation, &mut units)?;
         Ok(classify_mana_production(units))
     }
 
@@ -363,6 +360,7 @@ impl MagicEngine {
             && activation_definition.taps_source
             && !self
                 .land_tap_mana_replacements(activation.source)?
+                .kinds
                 .is_empty()
         {
             return Ok(None);
@@ -414,9 +412,31 @@ impl MagicEngine {
             vec![unit],
         )?;
         self.replace_land_mana_units(activation, &mut units)?;
-        self.multiply_tapped_mana(activation, &mut units)?;
         Ok(Some(classify_mana_production(units)))
     }
+}
+
+/// Preserve the producer's restrictions, riders, snow quality and expiry.
+/// Additional mana from a different source is a separate event (rule 106.12).
+fn replace_whole_production(
+    units: &mut Vec<ManaUnit>,
+    source: &ObjectReference,
+    kind: crate::state::ManaKind,
+    amount: i64,
+) {
+    let mut replaced = false;
+    units.retain_mut(|unit| {
+        if &unit.source != source {
+            return true;
+        }
+        if replaced || unit.amount.get() <= 0 {
+            return false;
+        }
+        unit.kind = kind;
+        unit.amount = amount.into();
+        replaced = true;
+        true
+    });
 }
 
 fn simple_constant_mana(program: &vizier_rules::Program) -> Option<(crate::state::ManaKind, i64)> {
@@ -524,68 +544,70 @@ impl MagicEngine {
                 },
             )]));
         }
-        let parameters = if let Some(choices) = choices {
-            resolve::spell_program_inputs_for_source(
-                program,
-                ability,
-                choices,
-                controller,
-                &ObjectReference::Live(activation.source),
-            )
-            .ok_or(EngineFault::ManaAbilityShape)?
-        } else {
-            // With no color among the permanents there is no kind to name.
-            if activation.mana_kind.is_none() && activation_definition.mana_colors_among.is_some() {
-                return Ok(Some(Vec::new()));
-            }
-            let mut intrinsic_activation = activation;
-            let replaces_mana = activation_definition.taps_source
-                && !self
-                    .land_tap_mana_replacements(activation.source)?
-                    .is_empty();
-            if (replaces_mana || activation.mana_kind.is_none())
-                && let Some(scope) = vizier_content_magic::land_mana_scope(program)
-            {
-                let kinds = self
-                    .rules_query()
-                    .qualified_land_mana_kinds(controller, scope)?;
-                let available = activation_definition
-                    .mana_kind_choices
-                    .iter()
-                    .copied()
-                    .map(crate::cardpack::map_mana_kind)
-                    .find(|kind| kinds.contains(*kind));
-                let Some(kind) = available else {
-                    return Ok(Some(Vec::new()));
-                };
-                if !replaces_mana {
-                    return Err(EngineFault::ManaAbilityShape.into());
+        let parameters =
+            if let Some(choices) = choices {
+                resolve::spell_program_inputs_for_source(
+                    program,
+                    ability,
+                    choices,
+                    controller,
+                    &ObjectReference::Live(activation.source),
+                )
+                .ok_or(EngineFault::ManaAbilityShape)?
+            } else {
+                let mut intrinsic_activation = activation;
+                let replaces_mana = activation_definition.taps_source
+                    && !self
+                        .land_tap_mana_replacements(activation.source)?
+                        .kinds
+                        .is_empty();
+                if (replaces_mana || activation.mana_kind.is_none())
+                    && let Some(scope) = vizier_content_magic::land_mana_scope(program)
+                {
+                    let kinds = self
+                        .rules_query()
+                        .qualified_land_mana_kinds(controller, scope)?;
+                    let available = activation_definition
+                        .mana_kind_choices
+                        .iter()
+                        .copied()
+                        .map(crate::cardpack::map_mana_kind)
+                        .find(|kind| kinds.contains(*kind));
+                    let Some(kind) = available else {
+                        return Ok(Some(Vec::new()));
+                    };
+                    if !replaces_mana {
+                        return Err(EngineFault::ManaAbilityShape.into());
+                    }
+                    intrinsic_activation.mana_kind = Some(kind.into());
+                } else if replaces_mana {
+                    intrinsic_activation.mana_kind = self
+                        .intrinsic_mana_kinds(activation.source, ability)
+                        .first()
+                        .copied()
+                        .map(Into::into);
                 }
-                intrinsic_activation.mana_kind = Some(kind.into());
-            } else if replaces_mana {
-                intrinsic_activation.mana_kind = activation_definition
-                    .mana_kind_choices
-                    .first()
-                    .copied()
-                    .map(|kind| crate::cardpack::map_mana_kind(kind).into());
-            }
-            let mut parameters = mana_program_inputs(
-                program,
-                controller,
-                intrinsic_activation,
-                &activation_definition.mana_kind_choices,
-                counters,
-            )
-            .ok_or(EngineFault::ManaAbilityShape)?;
-            if program
-                .parameters
-                .last()
-                .is_some_and(|parameter| parameter.value_type == vizier_rules::ValueType::Ability)
-            {
-                parameters.push(RuntimeValue::Ability(ability.id));
-            }
-            parameters
-        };
+                // An unavailable intrinsic choice produces nothing to replace.
+                if intrinsic_activation.mana_kind.is_none()
+                    && activation_definition.mana_colors_among.is_some()
+                {
+                    return Ok(Some(Vec::new()));
+                }
+                let mut parameters = mana_program_inputs(
+                    program,
+                    controller,
+                    intrinsic_activation,
+                    &activation_definition.mana_kind_choices,
+                    counters,
+                )
+                .ok_or(EngineFault::ManaAbilityShape)?;
+                if program.parameters.last().is_some_and(|parameter| {
+                    parameter.value_type == vizier_rules::ValueType::Ability
+                }) {
+                    parameters.push(RuntimeValue::Ability(ability.id));
+                }
+                parameters
+            };
         let effects = classify_mana_evaluation(evaluate_verified(
             &self.rules_query(),
             self.pack.ruleset(),
@@ -600,7 +622,7 @@ impl MagicEngine {
                 effects.map(|effects| crate::game::mana_combination::divide(effects, combination))
             }
             Some(ManaPick::Combination(_)) => Some(Vec::new()),
-            Some(ManaPick::Kind(_)) | None => effects,
+            Some(ManaPick::Kind(_) | ManaPick::Replacement { .. }) | None => effects,
         })
     }
 
@@ -935,7 +957,6 @@ impl MagicEngine {
             )?
         };
         self.replace_land_mana_units(activation, &mut units)?;
-        self.multiply_tapped_mana(activation, &mut units)?;
         if (self.pack.has_mana_activation_triggers() || !self.state.effects().is_empty())
             && let Some(produced_kind) = units.first().map(|unit| unit.kind)
         {
@@ -1032,8 +1053,8 @@ impl MagicEngine {
         &self,
         activation: ManaAbilityActivation,
     ) -> Result<Vec<mana_activation_triggers::ManaTriggerQuestion>, EngineFault> {
-        let mut produced = self.mana_production(activation)?.into_units();
-        self.replace_land_mana_units(activation, &mut produced)?;
+        // Production has already applied the replacements once (rule 614.5).
+        let produced = self.mana_production(activation)?.into_units();
         mana_activation_triggers::choices(
             self.rules_query(),
             activation,

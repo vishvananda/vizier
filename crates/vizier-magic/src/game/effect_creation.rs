@@ -812,6 +812,16 @@ fn continuous_effect_mutation<'a>(
         | StaticOperation::SetSourceChosenColor { .. } => {
             chosen_colors::mutation(engine, effect_id, context, mutation)
         }
+        StaticOperation::ChooseLandTapColor { marker_capture } => {
+            captured_int(captures, marker_capture)?;
+            Ok(Some(mana_production_query(
+                engine,
+                effect_id,
+                context,
+                super::mana_activation_triggers::CHOOSE_LAND_TAP_COLOR,
+                Vec::new(),
+            )))
+        }
         StaticOperation::ReplaceManaProduction {
             land_type,
             output,
@@ -971,7 +981,27 @@ fn mana_production_modification_mutation(
         } else {
             land_type.map_or(0, |value| i64::from(value.runtime_bit()))
         };
-    Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
+    Ok(mana_production_query(
+        engine,
+        effect_id,
+        context,
+        super::mana_activation_triggers::MANA_PRODUCTION_MODIFICATION,
+        vec![
+            TypedValue::Integer(lands.into()),
+            TypedValue::Integer((mutation.output as i64).into()),
+            TypedValue::Integer(mutation.amount.into()),
+        ],
+    ))
+}
+
+fn mana_production_query(
+    engine: RulesQuery<'_>,
+    effect_id: EffectId,
+    context: ContinuousEffectContext<'_>,
+    query: crate::state::RuleTag,
+    captured: Vec<TypedValue>,
+) -> MagicEventKind {
+    MagicEventKind::EffectCreated(Box::new(EffectState {
         id: effect_id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -982,16 +1012,12 @@ fn mana_production_modification_mutation(
         program: context.provenance_program,
         kind: EffectKind::Query(RuleQueryEffect {
             kind: RuleQueryKind::Permission,
-            query: super::mana_activation_triggers::MANA_PRODUCTION_MODIFICATION,
+            query,
             predicate: None,
             priority: 0,
         }),
-        captured: vec![
-            TypedValue::Integer(lands.into()),
-            TypedValue::Integer((mutation.output as i64).into()),
-            TypedValue::Integer(mutation.amount.into()),
-        ],
-    })))
+        captured,
+    }))
 }
 
 pub(super) fn change_card_types_mutation<'a, const N: usize>(

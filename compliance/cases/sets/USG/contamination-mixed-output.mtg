@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.USG.contamination-mixed-output";
+case = "Two colors from one tap pay only a single black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:USG"];
+covers = ["106.12", "614.1a", "605.3b"];
+
+state {
+  card oracle "4013b4c2-c9ed-4d14-90f0-97214ec1fded" as $enchantment { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "046f5783-cc7b-416a-8cf6-2bcef9c2cc1a" as $chamber { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $ritual { zone = A.hand; owner = A; }
+  mana A = { black: 0 };
+}
+
+actions {
+  A activate $chamber ability printed 3;
+  A cast $ritual;
+}

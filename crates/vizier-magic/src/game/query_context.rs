@@ -13,6 +13,72 @@ use crate::state::{
     derive_characteristics, derive_controller, derive_controller_since, derive_for_guard,
 };
 
+/// All legal last replacements of the produced type, and (only for a
+/// replacement of the whole event) the resulting amounts in ascending order.
+#[derive(Debug, PartialEq, Eq)]
+pub(in crate::game) struct LandTapReplacements {
+    pub(in crate::game) kinds: Vec<crate::state::ManaKind>,
+    pub(in crate::game) amounts: Vec<i64>,
+}
+
+impl LandTapReplacements {
+    pub(in crate::game) fn picks(&self) -> Vec<crate::state::ManaPick> {
+        use crate::state::ManaPick;
+        if self.amounts.len() <= 1 {
+            if self.kinds.len() == 1 {
+                return Vec::new();
+            }
+            return self.kinds.iter().copied().map(ManaPick::Kind).collect();
+        }
+        self.kinds
+            .iter()
+            .flat_map(|&kind| {
+                (0..self.amounts.len()).map(move |index| ManaPick::Replacement {
+                    kind,
+                    amount_index: u8::try_from(index).expect("bounded replacement outcomes"),
+                })
+            })
+            .collect()
+    }
+}
+
+/// A multiplier ordered before the last amount replacement has no effect.
+/// Each remaining multiplier applies once. Keep only distinct products, never
+/// the permutations of effects. The wire index permits at most 256 outcomes.
+fn include_multiplier(amounts: &mut BTreeSet<i64>, factor: u8) -> Result<(), EngineFault> {
+    let mut next = BTreeSet::new();
+    for amount in amounts.iter() {
+        let amount = amount
+            .checked_mul(i64::from(factor))
+            .ok_or(EngineFault::ManaAbilityEffect)?;
+        if !amounts.contains(&amount) {
+            next.insert(amount);
+            if amounts.len() + next.len() > usize::from(u8::MAX) + 1 {
+                return Err(EngineFault::ManaAbilityEffect);
+            }
+        }
+    }
+    amounts.append(&mut next);
+    Ok(())
+}
+
+#[test]
+fn whole_tap_multipliers_are_distinct_bounded_and_checked() {
+    let mut amounts = BTreeSet::from([1]);
+    for factor in [3, 2, 2] {
+        include_multiplier(&mut amounts, factor).unwrap();
+    }
+    assert_eq!(amounts, BTreeSet::from([1, 2, 3, 4, 6, 12]));
+    let mut amounts = BTreeSet::from([1]);
+    for factor in [2, 3, 5, 7, 11, 13, 17, 19] {
+        include_multiplier(&mut amounts, factor).unwrap();
+    }
+    assert_eq!(amounts.len(), 256);
+    assert!(include_multiplier(&mut amounts, 23).is_err());
+    assert_eq!(amounts.len(), 256);
+    assert!(include_multiplier(&mut BTreeSet::from([i64::MAX]), 2).is_err());
+}
+
 /// Read-only rules queries expose one game/flow and immutable definitions.
 /// Only this adapter can access match storage for scoped characteristic queries.
 #[derive(Clone, Copy)]
@@ -474,21 +540,22 @@ impl<'a> RulesQuery<'a> {
     pub(in crate::game) fn land_tap_mana_replacements(
         &self,
         source: vizier_core::ObjectId,
-    ) -> Result<Vec<crate::state::ManaKind>, EngineFault> {
+    ) -> Result<LandTapReplacements, EngineFault> {
         use crate::state::ManaKind;
         let current = self
             .current_characteristics_shared(source)
             .map_err(|_| EngineFault::Characteristics)?;
-        let mut kinds = crate::state::land_mana_productions(
+        let (static_kinds, whole) = crate::state::land_mana_changes(
             self.state,
             self.pack.catalog(),
             self.characteristic_rules,
             source,
         )
-        .map_err(|_| EngineFault::Characteristics)?
-        .into_iter()
-        .map(crate::cardpack::map_mana_kind)
-        .collect::<Vec<_>>();
+        .map_err(|_| EngineFault::Characteristics)?;
+        let mut kinds = static_kinds
+            .into_iter()
+            .map(crate::cardpack::map_mana_kind)
+            .collect::<Vec<_>>();
         for (_, color) in &current.mana_replacements {
             let kind = match color {
                 vizier_content_magic::ManaColor::White => ManaKind::White,
@@ -502,7 +569,70 @@ impl<'a> RulesQuery<'a> {
                 kinds.push(kind);
             }
         }
-        Ok(kinds)
+        let chooses_color = self.has_effects()
+            && self.pack.land_type().is_some_and(|land| current.type_line.card_types.contains(&land))
+            && current.controller.is_some_and(|player| {
+                self.effects().any(|(_, effect)| {
+                    effect.controller == Some(player)
+                        && matches!(&effect.kind, crate::state::EffectKind::Query(rule)
+                            if rule.kind == crate::state::RuleQueryKind::Permission
+                                && rule.query == crate::game::mana_activation_triggers::CHOOSE_LAND_TAP_COLOR)
+                        && self.duration_active(&effect.duration)
+                })
+            });
+        if chooses_color {
+            for kind in [
+                ManaKind::White,
+                ManaKind::Blue,
+                ManaKind::Black,
+                ManaKind::Red,
+                ManaKind::Green,
+            ] {
+                if !kinds.contains(&kind) {
+                    kinds.push(kind);
+                }
+            }
+        }
+        if !whole && !chooses_color {
+            return Ok(LandTapReplacements {
+                kinds,
+                amounts: Vec::new(),
+            });
+        }
+        if let Some(controller) = current.controller {
+            for (_, effect) in self.effects() {
+                if let Some((kind, -1)) =
+                    crate::game::mana_activation_triggers::land_mana_production_modifier(
+                        *self, &current, controller, effect,
+                    )
+                    && !kinds.contains(&kind)
+                {
+                    kinds.push(kind);
+                }
+            }
+        }
+        // The same choices must be offered even if an independent root
+        // allocates its permanent and effect identities in another order.
+        kinds.sort_unstable();
+        let mut amounts = BTreeSet::from([1]);
+        let mut result = Ok(());
+        crate::state::mana_multiplier_factors(
+            self.state,
+            self.pack.catalog(),
+            self.characteristic_rules,
+            source,
+            |factor| {
+                if result.is_ok() {
+                    result = include_multiplier(&mut amounts, factor);
+                }
+            },
+        )
+        .map_err(|_| EngineFault::Characteristics)?;
+        result?;
+        Ok(LandTapReplacements {
+            kinds,
+            amounts: amounts.into_iter().collect(),
+        })
     }
 
     pub(in crate::game) fn address(&self) -> FlowAddress {

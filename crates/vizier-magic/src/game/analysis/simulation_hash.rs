@@ -1,6 +1,8 @@
 //! Typed, observation-only keys for the admitted native simulation profile.
 //! These are ephemeral search keys, not persistent replay commitments.
 
+#![forbid(clippy::wildcard_enum_match_arm)]
+
 use std::collections::BTreeMap;
 
 use vizier_core::{CanonicalHasher, Hash256, PlayerId};
@@ -604,6 +606,11 @@ fn sequence<T>(
 fn hash_pick(hash: &mut vizier_core::CanonicalHasher, pick: crate::state::ManaPick) {
     match pick {
         crate::state::ManaPick::Kind(kind) => hash.tag(kind as u8),
+        crate::state::ManaPick::Replacement { kind, amount_index } => {
+            hash.tag(u8::MAX - 1);
+            hash.tag(kind as u8);
+            hash.tag(amount_index);
+        }
         crate::state::ManaPick::Combination(combination) => {
             hash.tag(u8::MAX);
             hash.u32(combination.code());
