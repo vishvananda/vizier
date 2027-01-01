@@ -251,7 +251,9 @@ fn domain(ballot: &Ballot) -> Option<(VoteDomain, Option<VotingSelection>)> {
     }
 }
 
-/// The ballot opens the program, and its continuation asks for nothing.
+/// A secret choice of objects or numbers opens its program. A ballot that the
+/// grammar names can follow other instructions: the resolution keeps them as
+/// its committed prefix.
 fn opening_gap(scope: &Scope, domain: Option<&VoteDomain>) -> Option<&'static str> {
     // "You and target opponent" announce that one target and no other.
     let pair = matches!(
@@ -266,11 +268,11 @@ fn opening_gap(scope: &Scope, domain: Option<&VoteDomain>) -> Option<&'static st
             }
         )
     );
-    if scope.extent != Extent::Step || !scope.emitter.body_is_empty() {
+    if scope.extent != Extent::Step || domain.is_some() && !scope.emitter.body_is_empty() {
         Some("no vote after another instruction of the program")
     } else if pair && !scope.bindings.single_player_target() {
         Some("no choice of the controller and one target player beside other targets")
-    } else if !pair && scope.bindings.announces() {
+    } else if domain.is_some() && !pair && scope.bindings.announces() {
         Some("no vote in a resolution with targets")
     } else if scope.vote.is_some() {
         Some("no second vote in one program")

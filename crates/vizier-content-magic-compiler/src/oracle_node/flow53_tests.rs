@@ -448,22 +448,19 @@ fn a_named_player_chooses_a_number_in_a_resolution() {
 }
 
 /// A choice after a completed vote waits like each other choice of a
-/// sequence (rules 608.2c and 701.38a). The ballot still opens the program.
+/// sequence, and a ballot may follow another instruction (rules 608.2c and
+/// 701.38a). A second ballot is not admitted.
 #[test]
 fn a_payoff_of_a_vote_may_ask_again() {
     let text = "Will of the council — Starting with you, each player votes for death or torture. \
                 If death gets more votes, each opponent sacrifices a creature of their choice. If \
                 torture gets more votes or the vote is tied, each opponent loses 4 life.";
     compile("Sorcery", text).unwrap_or_else(|error| panic!("{error}"));
-    let text = "Draw a card.\nWill of the council — Starting with you, each player votes for \
-                death or torture. If death gets more votes, each opponent sacrifices a creature \
-                of their choice. If torture gets more votes or the vote is tied, each opponent \
-                loses 4 life.";
-    let found = compile("Sorcery", text).expect_err(text);
-    assert!(
-        found.contains("no vote after another instruction"),
-        "{found}"
-    );
+    let after = format!("Draw a card.\n{text}");
+    compile("Sorcery", &after).unwrap_or_else(|error| panic!("{error}"));
+    let twice = format!("{text}\n{text}");
+    let found = compile("Sorcery", &twice).expect_err(&twice);
+    assert!(found.contains("no second vote"), "{found}");
 }
 
 /// The controller names each friend, and a loop over friends or foes takes

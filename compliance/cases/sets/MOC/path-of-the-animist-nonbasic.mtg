@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MOC.path-of-the-animist-nonbasic";
+case = "A land that is not basic can not be found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 7;
+tags = ["set:MOC", "Path of the Animist"];
+covers = ["701.23a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "c5f0da12-b76f-42fb-a52e-cd09535e72fb" as $paliano { owner = A; zone = command; }
+  zone A.planar_deck bottom_to_top {
+    card oracle "cd8ce6f1-9753-40a7-a625-5ed63c15c29e" as $pan { owner = A; }
+  }
+  card oracle "85ccae95-92c4-41ff-96fd-dcb515dc568e" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "6587a463-a108-4854-b6d1-944e89b8c8a4" as $dual { owner = A; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; }
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; }
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $rest { owner = A; }
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$dual];
+}
