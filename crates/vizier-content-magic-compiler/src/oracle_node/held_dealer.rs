@@ -92,7 +92,7 @@ impl Visitor for EventValue {
             value,
             ir::Expr::EventAmount
                 | ir::Expr::EventActivationX
-                | ir::Expr::EventActivationCountersRemoved
+                | ir::Expr::EventActivationCountersRemoved { .. }
         );
         !self.found
     }
@@ -198,6 +198,23 @@ mod tests {
         assert!(lowers(
             "Enchantment",
             "Whenever an opponent attacks you with two or more creatures, draws their second card each turn, or casts their second spell each turn, you draw a card.",
+        ));
+    }
+
+    #[test]
+    fn an_entry_and_an_attack_of_described_permanents_name_it() {
+        assert!(lowers(
+            "Creature",
+            "Whenever a commander you control enters or attacks, put a +1/+1 counter on it.",
+        ));
+    }
+
+    #[test]
+    fn three_events_share_a_program_that_names_none() {
+        assert!(lowers(
+            "Enchantment",
+            "Whenever an opponent attacks you with two or more creatures, draws their second card \
+             each turn, or casts their second spell each turn, you draw a card.",
         ));
     }
 }

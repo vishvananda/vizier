@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.events80.attached-dealer-deals-the-hit-again";
+case = "The watch keeps the enchanted dealer and deals its hit to each other opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:events80-held-dealer"];
+covers = ["510.2", "603.2"];
+
+state {
+  player C { life = 20; }
+  card oracle "ab2dfe99-bd77-44d7-92be-81643ea901f0" as $state { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 7 };
+}
+
+actions {
+  A cast $state targeting $bears;
+  A attack [$bears] at B;
+  checkpoint;
+}
