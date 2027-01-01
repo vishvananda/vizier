@@ -21,8 +21,8 @@ use super::super::evaluator::RuntimeValue;
 use crate::game::analysis::SemanticRecordedValue;
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::{
-    DecisionValue, EvaluationBlockStep, EvaluationBranch, EvaluationCursor, EvaluationRequest,
-    EvaluationValue, LastKnownId, ObjectReference, ProgramEvaluation, TargetRef,
+    DecisionValue, EvaluationBlockStep, EvaluationBranch, EvaluationContinuation, EvaluationCursor,
+    EvaluationRequest, EvaluationValue, LastKnownId, ObjectReference, ProgramEvaluation, TargetRef,
 };
 
 /// Where a resolution waits, and what a rebuild cannot evaluate again.
@@ -49,6 +49,18 @@ pub(in crate::game) type RecordedValue = SemanticRecordedValue<ObjectReference>;
 pub(super) fn rebuilds(program: &Program) -> bool {
     staged_sequence(program)
         && vizier_content_magic::voting_payoff_program::decode(program).is_none()
+}
+
+/// Whether the held continuation waits where the rebuilt one does. A staged
+/// rebuild moves past the completed instructions: it evaluates again only the
+/// values that are read later, so the cursor is what the two must share.
+pub(super) fn agrees(
+    program: &Program,
+    held: &EvaluationContinuation,
+    rebuilt: &EvaluationContinuation,
+) -> bool {
+    held == rebuilt
+        || rebuilds(program) && held.cursor == rebuilt.cursor && held.failed == rebuilt.failed
 }
 
 /// The one instruction that `terminal` selects.
