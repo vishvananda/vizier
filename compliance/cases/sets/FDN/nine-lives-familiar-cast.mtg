@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.FDN.nine-lives-familiar-cast";
+case = "Nine-Lives Familiar enters with eight revival counters when cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:FDN"];
+covers = ["601.2", "614.1c", "122.6a"];
+
+state {
+  turn { number = 3; active = A; phase = postcombat_main; step = none; }
+  card oracle "5049da27-f38b-4fe6-a387-51510bd1f44e" as $cat { owner = A; zone = A.hand; }
+  mana A = { black: 3 };
+}
+
+actions {
+  A cast $cat;
+}

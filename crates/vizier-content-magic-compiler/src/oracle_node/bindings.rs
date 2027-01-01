@@ -956,6 +956,9 @@ pub struct Scope {
     pub(super) schedule_parent: super::delayed::general::Parent,
     /// In a delayed body, the creator's event subject is the captured source.
     pub(super) scheduled_source_subject: bool,
+    /// The creator observed its own departure. The delayed ability keeps that
+    /// source as LKI, separately from any captured successor (603.7e).
+    pub(super) scheduled_departure: bool,
     /// The result number of the instruction being lowered.
     pub result: Option<u32>,
     /// Discover's single optional result, identified by the producer's IR binding.

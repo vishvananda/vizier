@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.FDN.nine-lives-familiar-stale-return";
+case = "Nine-Lives Familiar cannot return a later graveyard incarnation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:FDN"];
+covers = ["400.7", "603.7c", "603.4", "122.2"];
+
+state {
+  turn { number = 3; active = A; phase = postcombat_main; step = none; }
+  card oracle "5049da27-f38b-4fe6-a387-51510bd1f44e" as $cat { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; counters = { revival: 6 }; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = A.hand; }
+  card oracle "a044474a-cd72-4e9d-bd8d-a08f2de9cdc0" as $reanimate { owner = A; zone = A.hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $again { owner = A; zone = A.hand; }
+  mana A = { black: 1, red: 2 };
+}
+
+actions {
+  A cast $shock targeting $cat;
+  A cast $reanimate targeting $cat;
+  A cast $again targeting $cat;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

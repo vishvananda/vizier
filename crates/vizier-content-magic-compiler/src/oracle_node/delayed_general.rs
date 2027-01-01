@@ -294,6 +294,7 @@ pub(super) fn lower(
             Bindings::default()
         },
         scheduled_source_subject: names_source && scope.schedule_parent.source_is_subject(),
+        scheduled_departure: scope.event_is_source && scope.bindings.source_departed(),
         delayed_captured: names_source,
         event_successor_zone: scope.event_successor_zone,
         outer_moves: scope
@@ -579,6 +580,10 @@ fn pays_as_required(body: &[Operation]) -> bool {
     }
     found
 }
+
+#[cfg(test)]
+#[path = "delayed_departure_tests.rs"]
+mod departure_tests;
 
 #[path = "delayed_players.rs"]
 mod players;

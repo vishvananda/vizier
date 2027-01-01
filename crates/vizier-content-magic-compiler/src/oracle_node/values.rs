@@ -10,6 +10,7 @@ use super::bindings::{EventAmount, EventPlayer, Scope};
 use super::context::{Lowered, Lowering, NodeCapability, PathStep, Refused};
 
 mod counter_count;
+pub(super) use counter_count::counts_event_counters;
 
 /// Expose the base count and scalar separately for cost adjustments.
 /// Other expression kinds require their own evaluation program.

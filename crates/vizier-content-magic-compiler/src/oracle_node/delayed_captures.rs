@@ -113,6 +113,7 @@ fn is_pair_other(object: &ir::ObjectRef) -> bool {
 
 #[derive(Default)]
 struct References {
+    scheduled_departure: bool,
     source: bool,
     /// The mentions of the source, and those of them that only name the
     /// source of a continuous effect. Such a field reads no object.
@@ -124,6 +125,12 @@ struct References {
 }
 
 impl Visitor for References {
+    fn expr(&mut self, expr: &ir::Expr) -> bool {
+        // A count of this source as it left reads the delayed ability's
+        // own source. It consumes no object parameter (603.7e, 608.2h).
+        !(self.scheduled_departure && super::values::counts_event_counters(expr))
+    }
+
     fn operation(&mut self, operation: &ir::Operation) -> bool {
         if let ir::Operation::CreateContinuousEffect {
             source: ir::ObjectRef::Source,
@@ -211,7 +218,10 @@ impl Reference {
         later: &mut Scope,
         body: &ir::Program,
     ) -> Lowered<Self> {
-        let mut references = References::default();
+        let mut references = References {
+            scheduled_departure: later.scheduled_departure,
+            ..References::default()
+        };
         body.walk(&mut references);
         // The creation holds no set of a payment. One new object of one
         // part is one capture; more objects would be a set.

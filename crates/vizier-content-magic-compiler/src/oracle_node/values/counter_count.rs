@@ -18,6 +18,16 @@ use super::super::context::{Lowered, Lowering, NodeCapability};
 use super::super::event_subject::ObservedPermanent;
 use super::super::object_refs;
 
+/// A read of the observed object itself, distinct from its successor.
+pub(in crate::oracle_node) fn counts_event_counters(expr: &ir::Expr) -> bool {
+    matches!(expr, ir::Expr::CountCounters {
+        recipients,
+        information: ir::Information::CurrentOrLastKnown,
+        ..
+    } if matches!(recipients.as_ref(),
+        ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::EventSubject))))
+}
+
 /// The number of counters of the kind `counter` that `recipients` have. No
 /// kind asks for the counters of every kind together.
 pub(super) fn lower(
@@ -50,7 +60,12 @@ pub(super) fn lower(
     // An observed player already occupies the trigger's payload slot. The
     // resolving-source query reads the same source incarnation, including
     // last-known information, without claiming a second payload slot.
-    if matches!(scope.event_player, EventPlayer::Read(_)) && is_the_source(recipients) {
+    // A delayed ability created by a source departure likewise has the
+    // departed object as its own source. Its captured card is a distinct
+    // object, without the counters the permanent had (122.2, 603.7e).
+    if matches!(scope.event_player, EventPlayer::Read(_)) && is_the_source(recipients)
+        || scope.scheduled_departure && counts_event_counters(expr)
+    {
         scope.emitter.require(Capability::StateQuery);
         let tag = scope.emitter.constant(runtime_tag(counter));
         let out = scope.emitter.register(ValueType::Int);

@@ -1,0 +1,9 @@
+legal;
+$attacker.zone = battlefield;
+$blocker.zone = battlefield;
+$attacker.controller = A;
+$blocker.controller = B;
+$attacker.counter["revival"] = 2;
+$blocker.counter["revival"] = 5;
+turn.step = end;
+stack.objects = [];

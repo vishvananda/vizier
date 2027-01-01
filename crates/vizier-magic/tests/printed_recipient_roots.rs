@@ -728,3 +728,6 @@ mod leviathan;
 
 #[path = "printed_recipient_roots/koya.rs"]
 mod koya;
+
+#[path = "printed_recipient_roots/lives.rs"]
+mod lives;
