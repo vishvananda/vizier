@@ -233,6 +233,24 @@ impl MagicEngine {
             super::play_grant::offered_price(self, object, &choices.variables)
         {
             offered?
+        } else if in_exile
+            && card.representation.card_like()?.face.face_down == Some(super::foretell::FORETOLD_LESS_TWO)
+        {
+            if !super::foretell::can_cast(self, object, card_owner) {
+                return None;
+            }
+            // Reduce only the chosen face's locked mana cost. No unused
+            // reduction carries into additional costs or later increases.
+            let back = matches!(subject, super::in_flight::InFlightSubject::CastBack(_));
+            let face = super::play_permission::announced_face(self, object, back)?;
+            if self.pack.is_land_face(face) {
+                return None;
+            }
+            let mut options = self.pack.locked_face_cost_payment_options(face, &choices.variables)?;
+            for option in &mut options {
+                super::cost_increase::reduce_generic_cost(&mut option.requirements, 2, 0)?;
+            }
+            options
         } else if let Some(life) = super::play_grant::life_price(self, subject) {
             vec![crate::cardpack::CostPaymentOption {
                 requirements: Vec::new(),

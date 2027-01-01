@@ -915,6 +915,64 @@ fn discarded_this_turn(
     })
 }
 
+/// A public exile occurrence binds the owner and time even when the
+/// recipient cannot see the face. Order comes from the history table.
+fn valid_foretell(
+    view: &MagicView,
+    graph: &SemanticReferenceGraph,
+    pack: &crate::CardPack,
+    row: &crate::SemanticObjectState<crate::AnalysisHandle>,
+) -> bool {
+    let history = &graph.history;
+    let Some(rank) = history.timestamps.iter().position(|time| Some(*time) == row.foretold_at)
+    else {
+        return false;
+    };
+    let Some(start) = history.timestamps.iter().position(|time| *time == history.turn_started_at)
+    else {
+        return false;
+    };
+    let definition = row.representation.card_definition();
+    if row.owner == graph.viewer && definition.is_none() {
+        return false;
+    }
+    for action in view.actions.iter().filter(|offer| offer.source == Some(row.handle.0)) {
+        let back = match action.kind {
+            VisibleActionKind::CastSpell => false,
+            VisibleActionKind::PlayBackFace => true,
+            VisibleActionKind::PlayLand
+            | VisibleActionKind::ActivateAbility
+            | VisibleActionKind::ActivateManaAbility
+            | VisibleActionKind::PlayFirst
+            | VisibleActionKind::DrawFirst
+            | VisibleActionKind::KeepOpeningHand
+            | VisibleActionKind::Mulligan
+            | VisibleActionKind::TakeSpecialAction
+            | VisibleActionKind::PassPriority
+            | VisibleActionKind::DeclareAttackers
+            | VisibleActionKind::DeclareBlockers
+            | VisibleActionKind::AssignCombatDamage
+            | VisibleActionKind::Concede => return false,
+        };
+        let Some(card) = definition else { return false };
+        let face = if back {
+            pack.cast_back_face(card)
+        } else {
+            pack.default_face(card).map(|face| face.id)
+        };
+        let priority = match &graph.priority {
+            SemanticPriorityState::Window { holder, .. } => *holder == view.viewer,
+            SemanticPriorityState::Unavailable | SemanticPriorityState::TriggerPlacement { .. } => false,
+        };
+        if row.owner != view.viewer || rank >= start || face.is_none_or(|id| pack.is_land_face(id))
+            || !priority
+        {
+            return false;
+        }
+    }
+    true
+}
+
 /// Structural identity binding alone cannot grant a graveyard cast. Initial
 /// view admission also checks the exact pinned content's printed permission.
 pub(super) fn validate_pinned_offers(
@@ -950,6 +1008,16 @@ pub(super) fn validate_pinned_offers(
         else {
             return Err(PlayerViewError::InconsistentFact("offer.region"));
         };
+        if region.configuration.kind == ZoneKind::Exile {
+            for row in &zone.cards {
+                if !row.foretell_timing_is_valid() {
+                    return Err(PlayerViewError::InconsistentFact("offer.foretell_time"));
+                }
+                if row.foretold_at.is_some() && !valid_foretell(view, graph, pack, row) {
+                    return Err(PlayerViewError::InconsistentFact("offer.foretell"));
+                }
+            }
+        }
         if region.configuration.kind == ZoneKind::Command {
             for row in &zone.cards {
                 let definition = row.representation.card_definition();

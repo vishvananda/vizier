@@ -65,7 +65,7 @@ pub(super) fn available(engine: &MagicEngine, subject: InFlightSubject) -> bool 
         && super::graveyard_power_cast::cost_id(engine, object, owner).is_none()
         && super::mayhem::cost_id(engine, object, owner).is_none()
         && !super::airbend::can_cast(engine, object, owner)
-        && super::foretell::cost_id(engine, object, owner).is_none()
+        && !super::foretell::can_cast(engine, object, owner)
 }
 
 pub(super) fn valid_variables(

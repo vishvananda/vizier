@@ -20,6 +20,124 @@ use crate::{
 
 type Card = SemanticObjectState<AnalysisHandle>;
 
+fn source_matches(
+    graph: &SemanticReferenceGraph,
+    pack: &CardPack,
+    effect: &SemanticEffectState,
+) -> bool {
+    let grants = |id| pack.catalog().ability(id)
+        .is_some_and(|ability| ability.programs.resolution == Some(effect.program));
+    match effect.source {
+        SemanticCostSource::Object(SemanticObjectReference::Present(handle)) => {
+            graph.battlefield.iter()
+                .chain(graph.zones.iter().flat_map(|zone| &zone.cards))
+                .chain(graph.stack.iter().filter_map(|entry| entry.spell.as_ref()))
+                .find(|card| card.handle == handle)
+                .is_some_and(|card| card.characteristics.abilities.iter().copied().any(grants))
+        }
+        SemanticCostSource::Object(SemanticObjectReference::Snapshot(handle)) => {
+            graph.snapshots.iter().find(|card| card.handle == handle)
+                .is_some_and(|card| card.characteristics.abilities.iter().copied().any(grants))
+        }
+        SemanticCostSource::Ability(handle) => {
+            graph.ability_snapshots.iter().find(|row| row.handle == handle)
+                .is_some_and(|row| {
+                    row.references.activated.as_ref().is_some_and(|a| grants(a.definition))
+                        || row.references.triggered.as_ref().is_some_and(|a| grants(a.definition))
+                })
+        }
+        SemanticCostSource::Rule(_) | SemanticCostSource::Format(_) => false,
+    }
+}
+
+/// A shared play uses one effect per arrival, even when no card was on
+/// top. Neither a hidden offer nor a reconstructed graph may turn the
+/// one use into two, move the deadline or change the permitted player.
+type SharedPlays<'a> = BTreeMap<
+    (crate::SemanticSnapshotHandle, vizier_content_magic::ProgramId),
+    (&'a SemanticEffectState, bool),
+>;
+
+fn valid_shared_play<'a>(
+    graph: &SemanticReferenceGraph,
+    pack: &CardPack,
+    effect: &'a SemanticEffectState,
+    seen: &mut SharedPlays<'a>,
+) -> bool {
+    let rule = match &effect.kind {
+        EffectKind::Query(rule) => rule,
+        EffectKind::Continuous(_) | EffectKind::Replacement(_) | EffectKind::Prevention(_)
+        | EffectKind::Scheduled(_) | EffectKind::DelayedTrigger(_) => return true,
+    };
+    if rule.query != play_grant::PLAY_GRANTED_CARD {
+        return true;
+    }
+    let Some(program) = pack.catalog().program(effect.program) else {
+        return false;
+    };
+    let Some(grant) = play_gate::shared_play(&program.operations) else {
+        return true;
+    };
+    let Some(fields) = play_grant::grant_fields(&effect.captured) else {
+        return false;
+    };
+    let (player, flow) = match &effect.duration {
+        Duration::UntilNextStep { player, step, flow, .. } => {
+            if *step != crate::state::StepKind::Cleanup {
+                return false;
+            }
+            (player, flow)
+        }
+        Duration::Permanent | Duration::UntilEndOfTurn(_) | Duration::UntilEndOfCombat(_)
+        | Duration::WhileSource(_) | Duration::WhileSourceControlled(_)
+        | Duration::DuringNextTurn { .. } | Duration::UntilNextTurn { .. }
+        | Duration::ForecastReveal { .. } | Duration::MiracleReveal { .. }
+        | Duration::UntilControllerUntap(_) | Duration::WhileSourceRemainsTapped { .. }
+        | Duration::UntilEvent(_) | Duration::Uses(_) | Duration::UntilOccurrence { .. } => return false,
+    };
+    if rule.kind != RuleQueryKind::Permission || rule.priority != 0 || rule.predicate.is_some()
+        || effect.controller != Some(*player) || effect.flow != Some(*flow)
+        || fields.code != play_grant::action_code(grant.actions)
+        || fields.terms != grant.terms || fields.remaining != Some(1)
+        || !source_matches(graph, pack, effect)
+    {
+        return false;
+    }
+    // One departed incarnation can pay for its own exile only once.
+    // Splitting the timestamps would turn its two arrivals into separate uses.
+    match effect.source {
+        SemanticCostSource::Object(SemanticObjectReference::Snapshot(source)) => {
+            let key = (source, effect.program);
+            if let Some((first, paired)) = seen.get_mut(&key) {
+                if *paired || first.created_at != effect.created_at
+                    || first.duration != effect.duration || first.controller != effect.controller
+                    || first.captured.first() == effect.captured.first()
+                {
+                    return false;
+                }
+                *paired = true;
+            } else {
+                seen.insert(key, (effect, false));
+            }
+        }
+        SemanticCostSource::Object(SemanticObjectReference::Present(_))
+        | SemanticCostSource::Ability(_) => {}
+        SemanticCostSource::Rule(_) | SemanticCostSource::Format(_) => return false,
+    }
+    match fields.card {
+        // A card which left can no longer be played by this grant.
+        SemanticObjectReference::Snapshot(handle) =>
+            graph.snapshots.iter().any(|card| card.handle == *handle),
+        SemanticObjectReference::Present(handle) => graph.zones.iter().any(|zone| {
+            graph.locations.regions.iter().any(|region| {
+                region.handle == zone.location.region && region.configuration.kind == ZoneKind::Exile
+            }) && zone.cards.iter().any(|card| {
+                card.handle == *handle && card.representation.card_definition().is_some()
+            })
+        }),
+    }
+}
+
 /// An offer can also be justified by another permission. Check the actor,
 /// owner, action and receipt when a shared record is its permission.
 pub(crate) fn valid(
@@ -27,6 +145,10 @@ pub(crate) fn valid(
     pack: &CardPack,
     view: Option<&MagicView>,
 ) -> bool {
+    let mut shared = SharedPlays::new();
+    if !graph.effects.iter().all(|effect| valid_shared_play(graph, pack, effect, &mut shared)) {
+        return false;
+    }
     if !pack.reads_exile_record() {
         return true;
     }
@@ -337,8 +459,7 @@ impl Offer<'_> {
         if *fields.card != SemanticObjectReference::Present(self.card.handle)
             || !permits(self.face)
             || self.land && !super::land_faces(self.pack, self.definition).all(permits)
-            || !self.active(effect)
-            || !self.source_matches(effect)
+            || !self.active(effect) || !source_matches(self.graph, self.pack, effect)
         {
             return false;
         }
@@ -382,53 +503,6 @@ impl Offer<'_> {
             (available && code == fields.code).then_some(())
         })
         .is_some()
-    }
-
-    fn source_matches(&self, effect: &SemanticEffectState) -> bool {
-        let grants = |id| {
-            self.pack
-                .catalog()
-                .ability(id)
-                .is_some_and(|ability| ability.programs.resolution == Some(effect.program))
-        };
-        match effect.source {
-            SemanticCostSource::Object(SemanticObjectReference::Present(handle)) => self
-                .graph
-                .battlefield
-                .iter()
-                .chain(self.graph.zones.iter().flat_map(|zone| &zone.cards))
-                .chain(
-                    self.graph
-                        .stack
-                        .iter()
-                        .filter_map(|entry| entry.spell.as_ref()),
-                )
-                .find(|card| card.handle == handle)
-                .is_some_and(|card| card.characteristics.abilities.iter().copied().any(grants)),
-            SemanticCostSource::Object(SemanticObjectReference::Snapshot(handle)) => self
-                .graph
-                .snapshots
-                .iter()
-                .find(|card| card.handle == handle)
-                .is_some_and(|card| card.characteristics.abilities.iter().copied().any(grants)),
-            SemanticCostSource::Ability(handle) => self
-                .graph
-                .ability_snapshots
-                .iter()
-                .find(|row| row.handle == handle)
-                .is_some_and(|row| {
-                    row.references
-                        .activated
-                        .as_ref()
-                        .is_some_and(|a| grants(a.definition))
-                        || row
-                            .references
-                            .triggered
-                            .as_ref()
-                            .is_some_and(|a| grants(a.definition))
-                }),
-            SemanticCostSource::Rule(_) | SemanticCostSource::Format(_) => false,
-        }
     }
 
     fn active(&self, effect: &SemanticEffectState) -> bool {

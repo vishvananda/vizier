@@ -93,7 +93,25 @@ pub(super) fn plan_exile_set(
     viewer: super::evaluator::ExileViewer,
     sink: &mut super::core_action_plan::CoreActionSink<'_>,
 ) -> Result<(), EngineFault> {
+    use super::evaluator::ExileViewer;
     let destination = query.location(ZoneKind::Exile, None);
+    let (viewer, looked, rule) = match viewer {
+        ExileViewer::Nobody => (None, false, FACE_DOWN_EXILED_CARD),
+        ExileViewer::Player(player) => (Some(player), false, FACE_DOWN_EXILED_CARD),
+        ExileViewer::Looker(player) => (Some(player), true, FACE_DOWN_EXILED_CARD),
+        ExileViewer::ForetoldLessTwo(player) => {
+            if objects.len() > 1 || objects.iter().any(|object| match object {
+                ObjectReference::Live(id) => query.object(*id).is_some_and(|row| {
+                    row.location != query.location(ZoneKind::Hand, Some(player))
+                        || query.owner(*id) != Some(player)
+                }),
+                ObjectReference::LastKnown(_) => false,
+            }) {
+                return Err(EngineFault::InvalidResolutionEffect);
+            }
+            (Some(player), false, super::foretell::FORETOLD_LESS_TWO)
+        }
+    };
     let requests = objects
         .iter()
         .filter_map(|reference| match reference {
@@ -108,14 +126,9 @@ pub(super) fn plan_exile_set(
                 RegionPlacement::Top,
                 ObjectRole::ZoneCard,
             )
-            .with_face_down(Some(FACE_DOWN_EXILED_CARD))
+            .with_face_down(Some(rule))
         })
         .collect::<Vec<_>>();
-    let (viewer, looked) = match viewer {
-        super::evaluator::ExileViewer::Nobody => (None, false),
-        super::evaluator::ExileViewer::Player(player) => (Some(player), false),
-        super::evaluator::ExileViewer::Looker(player) => (Some(player), true),
-    };
     if let Some(viewer) = viewer {
         let after = sink
             .after
@@ -133,7 +146,7 @@ pub(super) fn plan_exile_set(
             .collect::<Result<Vec<_>, EngineFault>>()?;
         if let Some(knowledge) = super::knowledge::moved_objects_mutation(
             query,
-            &RulesSource::Rule(FACE_DOWN_EXILED_CARD),
+            &RulesSource::Rule(rule),
             viewer,
             &movements,
         )? {
@@ -214,6 +227,9 @@ pub(super) fn register_face_down_profile(
     rules
         .register_face_down_values(super::foretell::FORETELL_FACE_DOWN, exiled_card.clone())
         .expect("unique foretold exile profile");
+    rules
+        .register_face_down_values(super::foretell::FORETOLD_LESS_TWO, exiled_card.clone())
+        .expect("unique reduced foretell exile profile");
     let Some(creature) = pack.catalog().registries.card_types.id_for("Creature") else {
         return;
     };

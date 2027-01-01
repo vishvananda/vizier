@@ -225,6 +225,77 @@ pub(super) fn gained(
     emit(lowering, scope, &effect, rule, &stated)
 }
 
+/// A group effect joins the actual arrivals, including the performed
+/// objects of a payment (118.12 and 400.7j). Keep the empty sets. If no
+/// library card moved, the card of the payment still has the permission.
+pub(super) fn one_of_exiled(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    subject: &ir::EffectSubject,
+    effects: &[ir::Operand],
+    until: Option<&ir::Duration>,
+) -> Option<Lowered<()>> {
+    let [ir::Operand::Term { family, form, operands }] = effects else {
+        return None;
+    };
+    let [ir::Operand::Player(player @ ir::PlayerRef::AbilityController)] = operands.as_slice()
+    else {
+        return None;
+    };
+    let ir::EffectSubject::Objects(ir::ObjectSet::Union(parts)) = subject else {
+        return None;
+    };
+    if family != "GroupExiledEffect" || form != "OneMayBePlayedBy"
+        || !matches!(until, Some(ir::Duration::UntilEndOfNextTurn(ir::PlayerRef::AbilityController)))
+        || !scope.arrival_paid
+    {
+        return None;
+    }
+    // This receipt joins the event card moved as a cost and one later
+    // arrival. The order of the two sets has no rules meaning.
+    let [a, b] = parts.as_slice() else {
+        return None;
+    };
+    let pair = |paid: &ir::ObjectSet, moved: &ir::ObjectSet| {
+        let ir::ObjectSet::One(ir::ObjectRef::Query { .. }) = paid else {
+            return None;
+        };
+        let (_, payment) = super::paid::exiled(scope, paid)?;
+        let ir::ObjectSet::One(ir::ObjectRef::Result {
+            result, index: 0, phase: ir::ObjectPhase::After,
+        }) = moved else {
+            return None;
+        };
+        move_results::exiled_one(scope, result.0).then_some((payment, result.0))
+    };
+    let (payment, result) = pair(a, b).or_else(|| pair(b, a))?;
+    let duration = deadline(until?, player)?;
+    Some((|| {
+        let arrivals = move_results::exiled_arrivals(scope, result).ok_or_else(|| {
+            lowering.refuse(
+                "EffectSubject", subject, NodeCapability::Engine("unbound group exile receipt"),
+            )
+        })?;
+        let joined = super::card_sets::union(scope, payment, arrivals);
+        let player = scope.controller();
+        let expiry = scope.emitter.register(ValueType::Duration);
+        scope.emitter.push(Operation::ConstDuration { out: expiry, value: duration });
+        scope.emitter.push(Operation::EmitPlayPermission {
+            permission: PlayPermission {
+                zone: PlayZone::Exile,
+                cards: PlayPermissionCards::Granted,
+                actions: PlayActions::LandsAndSpells,
+                frequency: PlayFrequency::Total(1),
+                window: PlayWindow::AnyTurn,
+                terms: PlayTerms::NORMAL,
+            },
+            predicate: None,
+            inputs: vec![joined, player, expiry],
+        });
+        Ok(())
+    })())
+}
+
 /// "You may play one of those cards this turn" can be written as an action
 /// with a use limit. A limit in total is the count of the grant's uses, and a
 /// limit each turn is too for an effect that ends with the turn. `None` is

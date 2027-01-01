@@ -210,6 +210,65 @@ pub(super) fn exile(
     Some(Ok(()))
 }
 
+/// A resolving effect may define a foretell cost for a card without that
+/// keyword (702.143). Bind only the immediate, single arrival from the
+/// controller's own hand. No intervening instruction may observe the card
+/// before it becomes foretold, and no branch may change another's move.
+pub(in super::super) fn foretell(
+    scope: &mut Scope,
+    subject: &ir::EffectSubject,
+    effects: &[ir::Operand],
+) -> bool {
+    let ir::EffectSubject::Objects(ir::ObjectSet::One(ir::ObjectRef::Result {
+        result,
+        index: 0,
+        phase: ir::ObjectPhase::After,
+    })) = subject else {
+        return false;
+    };
+    let [ir::Operand::Term { family, form, operands }] = effects else {
+        return false;
+    };
+    if family != "ExiledCardEffect" || form != "IsForetoldForCost" {
+        return false;
+    }
+    let [ir::Operand::Cost(cost)] = operands.as_slice() else {
+        return false;
+    };
+    let [ir::CostPart::ManaCostReduced { object: None, reduction }] = cost.parts.as_slice()
+    else {
+        return false;
+    };
+    let ir::Operand::Term { family, form, operands } = reduction.as_ref() else {
+        return false;
+    };
+    if family != "CostReductionSymbol" || form != "CostReduceGeneric"
+        || !matches!(operands.as_slice(), [ir::Operand::Integer(2)])
+    {
+        return false;
+    }
+    let Some(moved) = scope.face_down_moves.get_mut(&result.0) else {
+        return false;
+    };
+    let [.., Operation::ProposeEventWithResult {
+        kind: vizier_rules::ProposalKind::ZoneMove, inputs, ..
+    }, Operation::LoadCapture { out, .. }] = scope.emitter.current_block() else {
+        return false;
+    };
+    if *out != moved.arrivals || !moved.one || inputs.len() != 6
+        || !scope.own_pile_choices.iter().any(|choice| {
+            scope.selection_origins.get(choice) == Some(&super::super::return_after::Origin::Hand)
+                && scope.selections.get(choice) == Some(&(inputs[0], 1))
+        })
+    {
+        return false;
+    }
+    let amount = scope.emitter.register(vizier_rules::ValueType::Int);
+    scope.emitter.push_prelude(Operation::ConstInt { out: amount, value: 2 });
+    moved.seen = true;
+    scope.emitter.set_exile_viewer(moved.arrivals, amount)
+}
+
 /// "The exiled card" that the controller knows, read where it arrived (rules
 /// 400.7j and 406.3a). The move took at most one card. `None` is another set.
 pub(in super::super) fn exiled_card(

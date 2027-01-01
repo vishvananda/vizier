@@ -52,6 +52,54 @@ pub(super) fn find_permission<'a, T>(
         &'a [Register],
     ) -> Option<T>,
 ) -> Option<T> {
+    visit_permission(operations, &|permission, predicate, inputs, _block| {
+        // The words come before the cards, the player and the duration.
+        let end = inputs.len().checked_sub(3)?;
+        visit(permission, predicate, inputs.get(..end)?)
+    })
+}
+
+/// A single play shared by the members of a union, through the end of
+/// the controller's next turn. Read both operands from the granting block.
+pub(super) fn shared_play(operations: &[Operation]) -> Option<vizier_rules::PlayPermission> {
+    use vizier_rules::{
+        DurationKind, DurationPlayer, DurationStep, PlayActions, PlayFrequency,
+        PlayPermissionCards, PlayZone, SelectorKind,
+    };
+    visit_permission(operations, &|permission, predicate, inputs, block| {
+        let [cards, _player, duration] = inputs else {
+            return None;
+        };
+        if permission.cards != PlayPermissionCards::Granted
+            || permission.zone != PlayZone::Exile
+            || permission.frequency != PlayFrequency::Total(1)
+            || permission.actions != PlayActions::LandsAndSpells
+            || permission.window != PlayWindow::AnyTurn
+            || predicate.is_some()
+        {
+            return None;
+        }
+        let joined = block.iter().any(|op| matches!(op, Operation::Select {
+            out, selector: SelectorKind::ObjectSetUnion, ..
+        } if out == cards));
+        let expires = block.iter().any(|op| matches!(op, Operation::ConstDuration {
+            out, value: DurationKind::UntilNextStep {
+                player: DurationPlayer::EffectController, step: DurationStep::Cleanup,
+            },
+        } if out == duration));
+        (joined && expires).then_some(permission)
+    })
+}
+
+fn visit_permission<'a, T>(
+    operations: &'a [Operation],
+    visit: &impl Fn(
+        vizier_rules::PlayPermission,
+        Option<&'a ObjectPredicate>,
+        &'a [Register],
+        &'a [Operation],
+    ) -> Option<T>,
+) -> Option<T> {
     operations.iter().find_map(|operation| {
         if let Operation::EmitPlayPermission {
             permission,
@@ -59,25 +107,20 @@ pub(super) fn find_permission<'a, T>(
             inputs,
         } = operation
         {
-            // The words come before the cards, the player and the duration.
-            let words = inputs
-                .len()
-                .checked_sub(3)
-                .and_then(|end| inputs.get(..end))?;
-            visit(*permission, predicate.as_ref(), words)
+            visit(*permission, predicate.as_ref(), inputs, operations)
         } else if let Operation::If {
             then_operations,
             else_operations,
             ..
         } = operation
         {
-            find_permission(then_operations, visit)
-                .or_else(|| find_permission(else_operations, visit))
+            visit_permission(then_operations, visit)
+                .or_else(|| visit_permission(else_operations, visit))
         } else if let Operation::ForEach { operations, .. }
         | Operation::Simultaneous { operations, .. }
         | Operation::ProposeZoneMoveThen { operations, .. } = operation
         {
-            find_permission(operations, visit)
+            visit_permission(operations, visit)
         } else {
             None
         }

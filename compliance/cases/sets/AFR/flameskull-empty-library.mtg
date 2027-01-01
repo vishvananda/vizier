@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.AFR.flameskull-empty-library";
+case = "A missing second card leaves the paid card playable";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:AFR"];
+covers = ["118.12", "609.3", "400.7"];
+
+state {
+  card oracle "f3d935cd-d582-464a-a13b-bb84a53da4a1" as $skull { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = A.hand; }
+  mana A = { red: 4 };
+}
+
+actions {
+  A cast $shock targeting $skull;
+  A cast $skull;
+}

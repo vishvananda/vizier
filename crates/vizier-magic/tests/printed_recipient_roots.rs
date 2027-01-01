@@ -914,3 +914,9 @@ mod zimones_experiment;
 
 #[path = "printed_recipient_roots/esix.rs"]
 mod esix;
+
+#[path = "printed_recipient_roots/ethereal_valkyrie.rs"]
+mod ethereal_valkyrie;
+
+#[path = "printed_recipient_roots/flameskull.rs"]
+mod flameskull;

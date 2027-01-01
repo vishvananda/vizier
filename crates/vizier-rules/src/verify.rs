@@ -961,8 +961,21 @@ fn verify_proposal<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>
         if inputs.len() == count + 1 && count == signature.len() - 2 {
             require_inputs(&inputs[..count], &signature[..count], registers)?;
             let viewer = &inputs[count..];
-            require_inputs(viewer, &[ValueType::Player], registers)
-                .or_else(|_| require_inputs(viewer, &[ValueType::Bool], registers))?;
+            // A literal generic reduction states an effect-defined foretell
+            // cost. Its owner may look. Only the implemented price has a
+            // public face-down profile (rule 702.143).
+            if viewer[0].value_type == ValueType::Int {
+                require_inputs(viewer, &[ValueType::Int], registers)?;
+                if state.int_constants.get(&viewer[0].index) != Some(&2) {
+                    return Err(VerificationError::new(
+                        VerificationErrorKind::InvalidSemanticValue,
+                        "unsupported foretell reduction",
+                    ));
+                }
+            } else {
+                require_inputs(viewer, &[ValueType::Player], registers)
+                    .or_else(|_| require_inputs(viewer, &[ValueType::Bool], registers))?;
+            }
         } else {
             require_inputs(inputs, &signature[..count], registers)?;
         }

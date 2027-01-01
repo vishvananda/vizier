@@ -14,7 +14,9 @@ pub(super) fn restore<H>(
         return Err(SimulationError::InvalidObservation);
     }
     if let Some(time) = row.foretold_at {
-        if object.location != engine.location(ZoneKind::Exile, None) {
+        if object.location != engine.location(ZoneKind::Exile, None)
+            || row.owner == binder.graph.viewer && row.representation.known().is_none()
+        {
             return Err(SimulationError::InvalidObservation);
         }
         if let Some(card) = object
@@ -23,7 +25,7 @@ pub(super) fn restore<H>(
             .and_then(crate::state::CardLikeRepresentation::card_definition)
         {
             let profile = crate::SemanticOpaqueFaceDown {
-                rule: crate::game::foretell::FORETELL_FACE_DOWN,
+                rule: row.representation.face_down_rule().ok_or(SimulationError::InvalidObservation)?,
                 cast_method: None,
                 mask_payment: None,
             };
@@ -58,19 +60,20 @@ pub(super) fn install_knowledge(setup: &mut super::SemanticSetup) -> Result<(), 
             .object(*object)
             .ok_or(SimulationError::InvalidObservation)?;
         if let Some(card) = state.representation.card_like()
-            && card.face.face_down == Some(crate::game::foretell::FORETELL_FACE_DOWN)
+            && crate::game::foretell::foretold(card.face.face_down)
             && card.card_definition().is_some()
         {
             let owner = engine
                 .owner(*object)
                 .ok_or(SimulationError::InvalidObservation)?;
-            owners.entry(owner).or_default().push(*object);
+            owners.entry((owner, card.face.face_down.ok_or(SimulationError::InvalidObservation)?))
+                .or_default().push(*object);
         }
     }
-    for (owner, objects) in owners {
+    for ((owner, rule), objects) in owners {
         if let Some(event) = crate::game::knowledge::objects_mutation(
             setup.engine().rules_query(),
-            &crate::state::RulesSource::Rule(crate::game::foretell::FORETELL_FACE_DOWN),
+            &crate::state::RulesSource::Rule(rule),
             owner,
             &objects,
         )

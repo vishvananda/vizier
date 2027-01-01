@@ -114,6 +114,7 @@ impl SemanticOpaqueFaceDown {
                 crate::game::cloak::CLOAK_FACE_DOWN,
                 crate::game::manifest::FOREST_LAND_FACE_DOWN,
                 crate::game::foretell::FORETELL_FACE_DOWN,
+                crate::game::foretell::FORETOLD_LESS_TWO,
                 crate::state::agenda::HIDDEN_AGENDA,
             ]
             .contains(&self.rule)
@@ -167,6 +168,7 @@ impl SemanticOpaqueFaceDown {
         }
         if [
             crate::game::face_down_cast::FACE_DOWN_EXILED_CARD,
+            crate::game::foretell::FORETOLD_LESS_TWO,
             crate::game::manifest::MANIFEST_FACE_DOWN,
             crate::game::manifest::FOREST_LAND_FACE_DOWN,
             crate::game::cloak::CLOAK_FACE_DOWN,
