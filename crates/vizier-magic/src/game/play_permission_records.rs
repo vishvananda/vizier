@@ -30,7 +30,7 @@ fn source_matches(
             .ability(id)
             .is_some_and(|ability| ability.programs.resolution == Some(effect.program))
     };
-    match effect.source {
+    let held = match effect.source {
         SemanticCostSource::Object(SemanticObjectReference::Present(handle)) => graph
             .battlefield
             .iter()
@@ -59,7 +59,37 @@ fn source_matches(
                         .is_some_and(|a| grants(a.definition))
             }),
         SemanticCostSource::Rule(_) | SemanticCostSource::Format(_) => false,
-    }
+    };
+    held || lost_grant(graph, pack, effect)
+}
+
+/// A permanent loses an ability that an effect granted when that effect
+/// ends (rule 611.2a), and what its resolution gave stays. No face prints
+/// such an ability, so its holder cannot show it any more.
+fn lost_grant(
+    graph: &SemanticReferenceGraph,
+    pack: &CardPack,
+    effect: &SemanticEffectState,
+) -> bool {
+    let holder = match effect.source {
+        SemanticCostSource::Object(SemanticObjectReference::Present(handle)) => {
+            graph.battlefield.iter().any(|card| card.handle == handle)
+        }
+        SemanticCostSource::Object(SemanticObjectReference::Snapshot(handle)) => {
+            graph.snapshots.iter().any(|card| card.handle == handle)
+        }
+        SemanticCostSource::Ability(_)
+        | SemanticCostSource::Rule(_)
+        | SemanticCostSource::Format(_) => false,
+    };
+    let catalog = pack.catalog();
+    holder
+        && catalog.abilities.iter().any(|ability| {
+            ability.programs.resolution == Some(effect.program)
+                && catalog
+                    .intrinsic_abilities(ability.owner)
+                    .is_some_and(|printed| !printed.contains(&ability.id))
+        })
 }
 
 /// A shared play uses one effect per arrival, even when no card was on
