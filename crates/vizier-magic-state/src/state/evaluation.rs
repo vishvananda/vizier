@@ -947,6 +947,8 @@ pub struct DrawInstruction {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DrawObservation {
+    /// Retain the instructed arrival for a later private choice (rule 121.6).
+    RetainCard,
     RevealOnly,
     RevealAndDiscardUnlessCardTypes {
         allowed_type_mask: u8,

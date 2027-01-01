@@ -34,6 +34,22 @@ pub(in crate::game) fn next_card_event(
     rules: &CharacteristicRules,
     player: PlayerId,
 ) -> Result<Option<MagicEventKind>, EngineFault> {
+    next_draw_event(
+        state,
+        pack,
+        rules,
+        player,
+        crate::state::ZoneMoveReason::Ordinary,
+    )
+}
+
+pub(in crate::game) fn next_draw_event(
+    state: &MagicState,
+    pack: &CardPack,
+    rules: &CharacteristicRules,
+    player: PlayerId,
+    reason: crate::state::ZoneMoveReason,
+) -> Result<Option<MagicEventKind>, EngineFault> {
     if !active_game(state).players.contains_key(&player) {
         return Err(EngineFault::DrawPlayer);
     }
@@ -47,7 +63,8 @@ pub(in crate::game) fn next_card_event(
         location(state, ZoneKind::Hand, Some(player)),
         RegionPlacement::Top,
         ObjectRole::ZoneCard,
-    );
+    )
+    .with_reason(reason);
     let cards = propose_zone_changes(
         state,
         &ZoneChangeContext {

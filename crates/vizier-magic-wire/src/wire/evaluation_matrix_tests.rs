@@ -46,6 +46,7 @@ variant_names!(value_name, VALUES, EvaluationValue, {
     EvaluationValue::PlayerSet(_) => player_set,
     EvaluationValue::Subtype(_) => subtype,
     EvaluationValue::CreatureType(_) => creature_type,
+    EvaluationValue::CreatureTypes(_) => creature_types,
     EvaluationValue::DamageResult(_) => damage_result,
     EvaluationValue::ResolvedDamage(_) => resolved_damage,
 });
@@ -153,6 +154,7 @@ variant_names!(filter_name, FILTERS, ChosenSourceFilter, {
 });
 
 variant_names!(observation_name, OBSERVATIONS, DrawObservation, {
+    DrawObservation::RetainCard => retain_card,
     DrawObservation::RevealOnly => reveal_only,
     DrawObservation::RevealAndDiscardUnlessCardTypes { .. } => reveal_and_discard,
 });
@@ -721,6 +723,11 @@ fn requests() -> VecDeque<EvaluationRequest> {
             card: id(1),
             remainder: None,
         },
+        EvaluationRequest::Draw(crate::state::DrawInstruction {
+            player: PlayerId(1),
+            count: 3,
+            observation: Some(DrawObservation::RetainCard),
+        }),
         EvaluationRequest::Draw(crate::state::DrawInstruction {
             player: PlayerId(1),
             count: 3,

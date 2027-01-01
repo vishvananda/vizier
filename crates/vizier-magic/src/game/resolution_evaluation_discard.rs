@@ -44,12 +44,28 @@ pub(super) fn candidates(
             .stack
             .resolving_draw_floor
             .ok_or(EngineFault::InvalidInFlightCursor)?;
-        let drawn =
-            crate::game::turn_history::drawn_this_turn(engine.rules_query(), request.player)
-                .filter(|(ordinal, _)| *ordinal > floor)
-                .map(|(_, card)| card)
-                .collect::<std::collections::BTreeSet<_>>();
-        hand.retain(|card| drawn.contains(card));
+        // The floor excludes a prior instruction's receipt. A draw made
+        // by a replacement can also be above the floor, but has no receipt
+        // from this instruction (rule 121.6).
+        let query = engine.rules_query();
+        let drawn = crate::game::turn_history::drawn_this_turn(query, request.player)
+            .filter(|(ordinal, _)| *ordinal > floor)
+            .map(|(_, card)| card)
+            .collect::<std::collections::BTreeSet<_>>();
+        let retained = crate::game::turn_history::this_turn(query)
+            .filter_map(|fact| {
+                if let crate::state::HistoryFactKind::Happened {
+                    object: ObjectReference::Live(card),
+                    happening: crate::state::Happening::RetainedDraw,
+                } = fact
+                {
+                    Some(*card)
+                } else {
+                    None
+                }
+            })
+            .collect::<std::collections::BTreeSet<_>>();
+        hand.retain(|card| drawn.contains(card) && retained.contains(card));
     }
     // A player whom the ability can't make discard chooses no card (rule
     // 101.2).

@@ -7,8 +7,37 @@ use std::collections::{BTreeMap, BTreeSet};
 use vizier_core::{ObjectId, PlayerId};
 
 use super::SemanticRootHypothesis;
-use crate::state::{HistoryFactKind, ZoneKind};
+use crate::state::{Happening, HistoryFactKind, HistorySpan, ZoneKind};
 use crate::{MagicEngine, SemanticReferenceGraph, SimulationError};
+
+// Only an instructed draw can issue this private receipt. In the journal
+// the receipt immediately follows the corresponding live draw. Redaction
+// removes the entire receipt, never just its object.
+fn valid_receipt(
+    graph: &SemanticReferenceGraph,
+    index: usize,
+    object: crate::SemanticObjectReference,
+) -> bool {
+    let crate::SemanticObjectReference::Present(handle) = object else {
+        return false;
+    };
+    let fact = &graph.rules_history[index];
+    let Some(draw) = graph.rules_history[..index].last() else {
+        return false;
+    };
+    fact.span == HistorySpan::Turn
+        && draw.span == HistorySpan::Turn
+        && draw.turn == fact.turn
+        && graph
+            .recipient_hand
+            .iter()
+            .any(|card| card.handle == handle)
+        && matches!(
+            draw.kind,
+            HistoryFactKind::Drew { player, card: Some(card), ordinal }
+                if player == graph.viewer && card == object && ordinal > 0
+        )
+}
 
 pub(super) fn bindings(
     engine: &MagicEngine,
@@ -18,12 +47,19 @@ pub(super) fn bindings(
     let redacted = graph
         .rules_history
         .iter()
-        .filter_map(|fact| match &fact.kind {
+        .enumerate()
+        .filter_map(|(index, fact)| match &fact.kind {
+            HistoryFactKind::Happened {
+                object,
+                happening: Happening::RetainedDraw,
+            } if !valid_receipt(graph, index, *object) => {
+                Some(Err(SimulationError::InvalidObservation))
+            }
             HistoryFactKind::Drew {
                 player,
                 card: None,
                 ordinal,
-            } if *player != graph.viewer => Some((*player, *ordinal)),
+            } if *player != graph.viewer => Some(Ok((*player, *ordinal))),
             HistoryFactKind::FriendlyTargeted { .. }
             | HistoryFactKind::Happened { .. }
             | HistoryFactKind::PermanentAcquired { .. }
@@ -43,7 +79,7 @@ pub(super) fn bindings(
             | HistoryFactKind::Moved { .. }
             | HistoryFactKind::Paired { .. } => None,
         })
-        .collect::<BTreeSet<_>>();
+        .collect::<Result<BTreeSet<_>, _>>()?;
     let mut bound = BTreeMap::new();
     for (player, draws) in &hypothesis.drawn_hand_slots {
         if *player == graph.viewer || !graph.players.iter().any(|seat| seat.id == *player) {

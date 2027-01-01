@@ -95,6 +95,7 @@ fn arrivals(
                 }
                 ZoneMoveReason::Ordinary
                 | ZoneMoveReason::Discard(_)
+                | ZoneMoveReason::RetainedDraw
                 | ZoneMoveReason::DeclinedMadness
                 | ZoneMoveReason::Sacrifice
                 | ZoneMoveReason::Exploit(_) => return None,
@@ -264,6 +265,7 @@ pub(super) fn counters_put(
         | Happening::Tapped
         | Happening::TurnedFaceUp
         | Happening::Milled
+        | Happening::RetainedDraw
         | Happening::Discarded
         | Happening::NoncombatDamaged
         | Happening::AttackedPlayer(_)

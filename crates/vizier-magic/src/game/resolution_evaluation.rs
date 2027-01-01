@@ -1668,7 +1668,7 @@ fn prepare(
         // leaves its body to the resolution's end.
         let goes_on = !stopped
             && step.pending.is_none()
-            && evaluation.requests.is_empty()
+            && (evaluation.requests.is_empty() || draw::awaits_retained_draw(evaluation))
             && !evaluation.continuation.cursor.complete;
         // A record does not start another record that the same event made:
         // those resolve one after the other.

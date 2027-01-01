@@ -67,6 +67,8 @@ pub enum DiscardCause {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ZoneMoveReason {
+    /// A draw whose instruction refers to its resulting hand card (rule 121.6).
+    RetainedDraw,
     Ordinary,
     Sacrifice,
     /// Sacrifice performed by an exploit ability of this live incarnation.

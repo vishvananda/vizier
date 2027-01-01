@@ -424,6 +424,8 @@ pub enum Happening {
     /// It became the target of a spell or ability that this player
     /// controlled, whoever controlled the permanent then.
     TargetedBy(vizier_core::PlayerId),
+    /// The original draw instruction refers to this exact hand incarnation.
+    RetainedDraw,
     /// Its owner discarded the card where it is (rule 701.9a).
     Discarded,
     /// Positive damage from a noncombat assignment, however it affected the permanent.
@@ -453,6 +455,7 @@ impl Happening {
             Self::Targeted => 1,
             Self::Tapped => 2,
             Self::Milled => 3,
+            Self::RetainedDraw => 11,
             Self::Discarded => 12,
             Self::TurnedFaceUp => 13,
             Self::NoncombatDamaged => 14,
@@ -471,6 +474,7 @@ impl Happening {
             1 => Some(Self::Targeted),
             2 => Some(Self::Tapped),
             3 => Some(Self::Milled),
+            11 => Some(Self::RetainedDraw),
             12 => Some(Self::Discarded),
             13 => Some(Self::TurnedFaceUp),
             14 => Some(Self::NoncombatDamaged),
@@ -880,6 +884,7 @@ impl<R> HistoryFactKind<R> {
                 Happening::Targeted
                 | Happening::Tapped
                 | Happening::Milled
+                | Happening::RetainedDraw
                 | Happening::Discarded
                 | Happening::CountersPut(_)
                 | Happening::AttackedPlayer(_)
@@ -1202,6 +1207,48 @@ impl RulesHistory {
             &ObjectReference::Live(transition.old_object),
             &ObjectReference::LastKnown(transition.last_known.id),
         );
+    }
+}
+
+#[cfg(test)]
+mod retained_draw_tests {
+    use super::*;
+
+    #[test]
+    fn a_draw_receipt_does_not_follow_a_card_out_of_hand() {
+        assert_eq!(Happening::RetainedDraw.code(), 11);
+        assert_eq!(Happening::from_code(11), Some(Happening::RetainedDraw));
+        assert_eq!(Happening::from_code(15), None);
+        let mut history = RulesHistory::<u32, u32, u32>::default();
+        let player = PlayerId(1);
+        for kind in [
+            HistoryFactKind::Drew {
+                player,
+                card: Some(2),
+                ordinal: 1,
+            },
+            HistoryFactKind::Happened {
+                object: 2,
+                happening: Happening::RetainedDraw,
+            },
+        ] {
+            history.record(HistoryFact {
+                flow: 1,
+                turn: 1,
+                span: HistorySpan::Turn,
+                kind,
+            });
+        }
+        history.follow_departure(&2, &3);
+        assert_eq!(history.facts.len(), 1);
+        assert!(matches!(
+            history.facts[0].kind,
+            HistoryFactKind::Drew {
+                card: None,
+                ordinal: 1,
+                ..
+            }
+        ));
     }
 }
 

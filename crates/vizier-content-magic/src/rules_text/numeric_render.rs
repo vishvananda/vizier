@@ -622,12 +622,12 @@ pub(super) fn render_draw_then_discard_chosen(
 
         if !matches!(
             append_simple_trigger_prefix(&mut output, catalog, face, ability, trigger)?,
-            SimpleTriggerContext::SourceEnters
+            SimpleTriggerContext::SourceEnters | SimpleTriggerContext::AttachedDies
         ) || !ability.targets.is_empty()
             || ability.activation.is_some()
         {
             return Err(RulesTextErrorKind::InvalidProgramShape(
-                "source entry draw then discard",
+                "zone change draw then discard",
             ));
         }
         output.text(", draw");

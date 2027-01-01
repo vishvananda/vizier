@@ -44,15 +44,22 @@ pub(super) fn stage_draw(
         return reveal_top::stage(transaction, context, cause, parent, instruction);
     }
     let mut events = Vec::new();
+    let retain = instruction.observation == Some(crate::game::draw::DrawObservation::RetainCard);
+    let reason = if retain {
+        ZoneMoveReason::RetainedDraw
+    } else {
+        ZoneMoveReason::Ordinary
+    };
     let mut drawn_objects = Vec::new();
     let count = u64::try_from(instruction.count).map_err(|_| EngineFault::DrawCountOverflow)?;
     let progress = advance(
         &mut || {
-            let Some(event) = crate::game::draw::next_card_event(
+            let Some(event) = crate::game::draw::next_draw_event(
                 transaction.state(),
                 context.pack,
                 context.rules,
                 instruction.player,
+                reason,
             )?
             else {
                 return Ok(Step::Exhausted);
@@ -81,7 +88,7 @@ pub(super) fn stage_draw(
         },
         count,
     )?;
-    if let Some(observation) = instruction.observation {
+    if let Some(observation) = instruction.observation.filter(|_| !retain) {
         match drawn_objects.as_slice() {
             [] => {}
             [object] => {

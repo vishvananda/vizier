@@ -1477,6 +1477,7 @@ message DrawObservation {
   oneof kind {
     DrawRevealAndDiscardUnlessCardTypes reveal_and_discard_unless_card_types = 1;
     bool reveal_only = 2;
+    bool retain_card = 3;
   }
 }
 

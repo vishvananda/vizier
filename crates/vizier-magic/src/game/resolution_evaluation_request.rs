@@ -340,7 +340,8 @@ fn compound_requests(effects: &[ProgramEffect]) -> Option<VecDeque<EvaluationReq
                 requests.push_back(EvaluationRequest::Draw(DrawInstruction {
                     player: *player,
                     count: *draw_count,
-                    observation: None,
+                    observation: (*only_if_drawn && *discard_count > 0)
+                        .then_some(crate::state::DrawObservation::RetainCard),
                 }));
             }
             if *discard_count > 0 {
@@ -706,6 +707,28 @@ mod revealed_hand_request_tests {
             optional,
         })
     }
+    #[test]
+    fn draw_receipt_is_requested_only_for_a_restricted_followup() {
+        let player = PlayerId(1);
+        for (only_if_drawn, discard_count) in [(true, 1), (false, 1), (true, 0)] {
+            let action = ProgramEffect::CoreAction(CoreActionEffect::DrawThenDiscardChosen {
+                player,
+                draw_count: 3,
+                discard_count,
+                only_if_drawn,
+            });
+            let requests = evaluated_requests(&[action], player).unwrap();
+            let Some(EvaluationRequest::Draw(draw)) = requests.front() else {
+                panic!("draw first")
+            };
+            assert_eq!(
+                draw.observation,
+                (only_if_drawn && discard_count > 0)
+                    .then_some(crate::state::DrawObservation::RetainCard)
+            );
+        }
+    }
+
     #[test]
     fn revealed_spell_discard_request_preserves_chooser_owner_and_filter() {
         let a = PlayerId(1);

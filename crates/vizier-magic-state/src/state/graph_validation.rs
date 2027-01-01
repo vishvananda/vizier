@@ -526,6 +526,31 @@ fn validate_rules_history(
             }
             HistoryFactKind::FriendlyTargeted { object } => references.push(object.clone()),
             HistoryFactKind::Happened { object, happening } => {
+                if *happening == crate::state::Happening::RetainedDraw
+                    && !index
+                        .checked_sub(1)
+                        .and_then(|i| history.facts.get(i))
+                        .is_some_and(|previous| {
+                            previous.flow == fact.flow
+                                && previous.turn == fact.turn
+                                && matches!(
+                                    &previous.kind,
+                                    HistoryFactKind::Drew {
+                                        player,
+                                        card: Some(ObjectReference::Live(card)),
+                                        ..
+                                    } if object == &ObjectReference::Live(*card)
+                                        && game.players.get(player).is_some_and(|seat| {
+                                            state.objects().get(*card).is_some_and(|row| {
+                                                row.location.region == seat.regions.hand
+                                                    && row.location.container.is_none()
+                                            })
+                                        })
+                                )
+                        })
+                {
+                    return Err(StateValidationError::InvalidRulesHistory);
+                }
                 if matches!(
                     happening,
                     crate::state::Happening::TurnedFaceUp

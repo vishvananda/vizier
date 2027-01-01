@@ -1043,8 +1043,23 @@ pub(super) fn encode_zone_move_reason(value: ZoneMoveReason) -> wire::ZoneMoveRe
             ZoneMoveReason::Exploit(source) => Kind::Exploit(encode_object_id(source)),
             ZoneMoveReason::Mill => Kind::Mill(wire::Empty {}),
             ZoneMoveReason::DeclinedMadness => Kind::DeclinedMadness(wire::Empty {}),
+            ZoneMoveReason::RetainedDraw => Kind::RetainedDraw(wire::Empty {}),
         }),
     }
+}
+
+#[cfg(test)]
+#[test]
+fn retained_draw_reason_round_trip_requires_a_known_tag() {
+    use prost::Message;
+    let reason = ZoneMoveReason::RetainedDraw;
+    assert_eq!(
+        decode_zone_move_reason(encode_zone_move_reason(reason)).unwrap(),
+        reason
+    );
+    // An unknown oneof arm must not default to an ordinary zone change.
+    let unknown = wire::ZoneMoveReason::decode(&[0x7a, 0][..]).unwrap();
+    assert!(decode_zone_move_reason(unknown).is_err());
 }
 
 pub(super) fn decode_zone_move_reason(
@@ -1057,6 +1072,7 @@ pub(super) fn decode_zone_move_reason(
         Kind::Exploit(source) => Ok(ZoneMoveReason::Exploit(decode_object_id(source)?)),
         Kind::Mill(_) => Ok(ZoneMoveReason::Mill),
         Kind::DeclinedMadness(_) => Ok(ZoneMoveReason::DeclinedMadness),
+        Kind::RetainedDraw(_) => Ok(ZoneMoveReason::RetainedDraw),
         Kind::Discard(value) => match wire::DiscardCause::try_from(value).ok() {
             Some(wire::DiscardCause::Effect) => Ok(ZoneMoveReason::Discard(DiscardCause::Effect)),
             Some(wire::DiscardCause::Cost) => Ok(ZoneMoveReason::Discard(DiscardCause::Cost)),

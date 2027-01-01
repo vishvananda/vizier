@@ -723,7 +723,7 @@ fn draw_facts(
     state: &MagicState,
     pack: &crate::CardPack,
     rules: &crate::state::CharacteristicRules,
-    (game, player, cards): (GameInstanceId, PlayerId, &ZoneChangeBatch),
+    (game, player, batch): (GameInstanceId, PlayerId, &ZoneChangeBatch),
     facts: &mut GameObservations,
 ) -> Result<(), EngineFault> {
     let Some(context) = state.active_or_enclosing_flow(game) else {
@@ -733,7 +733,7 @@ fn draw_facts(
         .map_err(|_| EngineFault::ZoneTriggerRegion)?;
     let (flow, turn) = (query.address().flow, query.active_flow().turn.turn);
     let hand = query.location(ZoneKind::Hand, Some(player));
-    let successors = cards
+    let successors = batch
         .transitions
         .iter()
         .flat_map(|transition| &transition.successors)
@@ -751,6 +751,20 @@ fn draw_facts(
             };
             facts.push(game, observation(flow, turn, tally));
         }
+        // A draw occurrence is one transition. Only a draw whose instruction
+        // reads the arrival emits this private receipt. It expires with that
+        // hand incarnation, even if the same card later returns (rule 400.7).
+        let receipt = if let [transition] = batch.transitions.as_slice()
+            && transition.reason == crate::state::ZoneMoveReason::RetainedDraw
+            && let [Some(object)] = cards.as_slice()
+        {
+            Some(HistoryObservationKind::Happened {
+                object: object.clone(),
+                happening: Happening::RetainedDraw,
+            })
+        } else {
+            None
+        };
         facts.push(
             game,
             observation(
@@ -759,6 +773,9 @@ fn draw_facts(
                 HistoryObservationKind::CardsDrawn { player, cards },
             ),
         );
+        if let Some(receipt) = receipt {
+            facts.push(game, observation(flow, turn, receipt));
+        }
     }
     Ok(())
 }

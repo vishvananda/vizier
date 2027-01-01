@@ -438,6 +438,7 @@ impl CanonicalEncode for super::EvaluationRequest {
                 match draw.observation {
                     None => hash.tag(0),
                     Some(super::DrawObservation::RevealOnly) => hash.tag(2),
+                    Some(super::DrawObservation::RetainCard) => hash.tag(3),
                     Some(super::DrawObservation::RevealAndDiscardUnlessCardTypes {
                         allowed_type_mask,
                         discard_nonmatching,

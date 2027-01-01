@@ -350,6 +350,27 @@ fn draw_selections(engine: &MagicEngine) -> &[RuleReplacementSelection] {
         .unwrap_or_default()
 }
 
+fn reveal_draw_if_required(
+    instruction: &mut crate::state::DrawInstruction,
+    draws_are_revealed: bool,
+) {
+    // "They reveal it instead" shows the card to every player whether or
+    // not anyone can pay to deny the draw.
+    if draws_are_revealed
+        && matches!(
+            instruction.observation,
+            None | Some(crate::state::DrawObservation::RetainCard)
+        )
+    {
+        instruction.observation = Some(
+            crate::state::DrawObservation::RevealAndDiscardUnlessCardTypes {
+                allowed_type_mask: u8::MAX,
+                discard_nonmatching: false,
+            },
+        );
+    }
+}
+
 pub(super) fn plan_draw_replacements(
     engine: &MagicEngine,
     mut plan: BoundaryPlan,
@@ -392,16 +413,7 @@ pub(super) fn plan_draw_replacements(
             instruction.count = 0;
             continue;
         }
-        // "They reveal it instead" shows the card to every player whether or
-        // not anyone can pay to deny the draw.
-        if draws_are_revealed && instruction.observation.is_none() {
-            instruction.observation = Some(
-                crate::state::DrawObservation::RevealAndDiscardUnlessCardTypes {
-                    allowed_type_mask: u8::MAX,
-                    discard_nonmatching: false,
-                },
-            );
-        }
+        reveal_draw_if_required(instruction, draws_are_revealed);
         // Committed life and consumed cards belong to one drawing player.
         if progress_player != Some(instruction.player) {
             progress = DenialProgress::default();
@@ -588,7 +600,9 @@ pub(super) fn plan_draw_replacements(
             // A body in place of the controller's own draw leaves the later
             // draws of the instruction to itself.
             let left = (instruction.count - done, &mut *later);
-            if draw_body::defer(engine, &mut draw_steps[planned..], left) {
+            if instruction.observation != Some(crate::state::DrawObservation::RetainCard)
+                && draw_body::defer(engine, &mut draw_steps[planned..], left)
+            {
                 break;
             }
         }

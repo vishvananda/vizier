@@ -94,6 +94,7 @@ impl Index {
                     }
                     Happening::Targeted
                     | Happening::Tapped
+                    | Happening::RetainedDraw
                     | Happening::CountersPut(_)
                     | Happening::AttackedPlayer(_)
                     | Happening::CountersPutBy { .. }

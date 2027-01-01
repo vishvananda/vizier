@@ -457,6 +457,7 @@ fn fact_kind(
             Happening::Targeted
             | Happening::Tapped
             | Happening::Milled
+            | Happening::RetainedDraw
             | Happening::Discarded
             | Happening::CountersPut(_)
             | Happening::AttackedPlayer(_)

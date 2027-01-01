@@ -764,3 +764,6 @@ mod second_guess;
 
 #[path = "printed_recipient_roots/paranormal_analyst.rs"]
 mod paranormal_analyst;
+
+#[path = "printed_recipient_roots/casting_of_bones.rs"]
+mod casting_of_bones;

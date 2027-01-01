@@ -38,6 +38,24 @@ pub(super) fn evaluated_request(effects: &[ProgramEffect]) -> Option<DrawInstruc
     }
 }
 
+/// A replacement body must finish before the next draw or the decision
+/// using the receipt. Both requests belong to the same IR action.
+pub(super) fn awaits_retained_draw(evaluation: &ProgramEvaluation) -> bool {
+    use crate::state::EvaluationRequest;
+    matches!(
+        evaluation.requests.front(),
+        Some(
+            EvaluationRequest::Draw(DrawInstruction {
+                observation: Some(DrawObservation::RetainCard),
+                ..
+            }) | EvaluationRequest::Discard(crate::state::DiscardInstruction {
+                only_if_drawn: true,
+                ..
+            })
+        )
+    )
+}
+
 pub(super) fn step(
     view: &MagicEngine,
     object: ObjectId,
@@ -47,8 +65,7 @@ pub(super) fn step(
     request: DrawInstruction,
 ) -> Result<Step, EngineFault> {
     let interrupt = crate::game::miracle::draw::may_interrupt(view, request);
-    let split = crate::game::draw_body_replacement::draws_one_at_a_time;
-    let staged_request = if split(view, request.player, interrupt) {
+    let staged_request = if split(view, request, interrupt) {
         DrawInstruction {
             count: 1,
             ..request
@@ -150,6 +167,17 @@ fn draws_instructed_card(plan: &BoundaryPlan) -> bool {
         })
 }
 
+// A replacement body may take the rest of an ordinary draw instruction.
+// Keep the remaining observed draws in this cursor so that they retain
+// the observation while the replacement itself has none (rule 121.6).
+fn split(engine: &MagicEngine, request: DrawInstruction, interrupt: bool) -> bool {
+    use crate::game::draw_body_replacement::{draws_one_at_a_time, watches};
+    draws_one_at_a_time(engine, request.player, interrupt)
+        || request.observation == Some(DrawObservation::RetainCard)
+            && request.count > 1
+            && watches(engine, request.player)
+}
+
 fn preparation(
     engine: &MagicEngine,
     cursor: &InFlightAction,
@@ -159,12 +187,11 @@ fn preparation(
         .as_ref()
         .and_then(crate::state::ProgramEvaluation::pending_draw)
         .ok_or(EngineFault::InvalidInFlightCursor)?;
-    let count =
-        if crate::game::draw_body_replacement::draws_one_at_a_time(engine, request.player, false) {
-            1
-        } else {
-            request.count
-        };
+    let count = if split(engine, request, false) {
+        1
+    } else {
+        request.count
+    };
     engine.prepare_draws(
         BoundaryPlan {
             draws: vec![DrawInstruction { count, ..request }],
@@ -194,7 +221,11 @@ pub(super) fn validate_instruction(
     if request.count <= 0
         || !engine.active_game().players.contains_key(&request.player)
         || request.observation.is_some_and(|observation| {
-            (request.count != 1 && observation != DrawObservation::RevealOnly)
+            (request.count != 1
+                && !matches!(
+                    observation,
+                    DrawObservation::RevealOnly | DrawObservation::RetainCard
+                ))
                 || matches!(
                     observation,
                     DrawObservation::RevealAndDiscardUnlessCardTypes {

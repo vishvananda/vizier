@@ -540,7 +540,10 @@ pub(super) fn lower(
         topdeck(scope, prefix, &selection)?;
         return Some(Ok(()));
     }
-    if targets.is_empty() && scope.resolution == Resolution::Activated {
+    if targets.is_empty()
+        && (scope.resolution == Resolution::Activated
+            || scope.resolution == Resolution::Triggered && scope.attached_graveyard_event)
+    {
         drawn_cards(scope, steps)?;
         return Some(Ok(()));
     }
@@ -693,6 +696,10 @@ fn drawn_cards(scope: &mut Scope, steps: &[Instruction]) -> Option<()> {
         }
         super::sequence::emit_draw_then_discard(scope, count, bounded(choice.count)?, true);
         return Some(());
+    }
+    // The separate public reveal procedure has only an activated frame.
+    if scope.resolution != Resolution::Activated {
+        return None;
     }
     let Instruction::Effect {
         operation: Operation::Reveal { objects: shown },
@@ -865,6 +872,35 @@ mod tests {
             "Creature",
             "{T}, Discard a black card: Draw two cards, then discard one of them.",
         );
+    }
+
+    #[test]
+    fn host_death_discard_uses_only_the_controller_draw_receipt() {
+        let text = "Enchant creature\nWhen enchanted creature dies, draw three cards, then discard one of them.";
+        admit_hand_choice("Enchantment — Aura", text);
+        let source = probe_source("Enchantment — Aura", text);
+        let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+        let rules = crate::default_ruleset().unwrap();
+        let (_, compiled) = grammar.compile_with_path(&source, &rules);
+        let program = &compiled.unwrap().abilities[1].program;
+        assert_eq!(program.kind, vizier_rules::ProgramKind::TriggerResolution);
+        assert!(matches!(
+            program.operations.as_slice(),
+            [
+                Op::Capture { capture_tag: 0, value: controller },
+                Op::ConstInt { value: 3, out: draw },
+                Op::ConstInt { value: 1, out: discard },
+                Op::ConstBool { value: true, out: receipt },
+                Op::ApplyAction {
+                    kind: ActionKind::DrawThenDiscardChosen,
+                    inputs,
+                    ..
+                },
+                Op::Return,
+            ] if inputs.as_slice() == [*controller, *draw, *discard, *receipt]
+                && program.parameters == [*controller]
+                && controller.value_type == ValueType::Player
+        ));
     }
 
     #[test]

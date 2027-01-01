@@ -1,3 +1,4 @@
+#![forbid(clippy::wildcard_enum_match_arm)]
 use vizier_protocol::vizier::mtg::private::v2 as private;
 
 use super::super::{WireError, decode_player, encode_player, required};
@@ -15,6 +16,7 @@ pub(super) fn encode(draw: DrawInstruction) -> private::EvaluationDraw {
         observation: observation.map(|observation| private::DrawObservation {
             kind: Some(match observation {
                 DrawObservation::RevealOnly => private::draw_observation::Kind::RevealOnly(true),
+                DrawObservation::RetainCard => private::draw_observation::Kind::RetainCard(true),
                 DrawObservation::RevealAndDiscardUnlessCardTypes {
                     allowed_type_mask,
                     discard_nonmatching,
@@ -35,7 +37,11 @@ pub(super) fn decode(draw: private::EvaluationDraw) -> Result<DrawInstruction, W
         .map(|value| {
             Ok(match required(value.kind, "evaluation.draw.observation")? {
                 private::draw_observation::Kind::RevealOnly(true) => DrawObservation::RevealOnly,
-                private::draw_observation::Kind::RevealOnly(false) => return Err(super::invalid()),
+                private::draw_observation::Kind::RetainCard(true) => DrawObservation::RetainCard,
+                private::draw_observation::Kind::RevealOnly(false)
+                | private::draw_observation::Kind::RetainCard(false) => {
+                    return Err(super::invalid());
+                }
                 private::draw_observation::Kind::RevealAndDiscardUnlessCardTypes(value) => {
                     DrawObservation::RevealAndDiscardUnlessCardTypes {
                         allowed_type_mask: u8::try_from(value.allowed_type_mask)
@@ -59,6 +65,24 @@ pub(super) fn decode(draw: private::EvaluationDraw) -> Result<DrawInstruction, W
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn private_draw_observation_requires_an_affirmative_tag() {
+        use prost::Message;
+
+        let draw = DrawInstruction {
+            player: vizier_core::PlayerId(1),
+            count: 3,
+            observation: Some(DrawObservation::RetainCard),
+        };
+        assert_eq!(decode(encode(draw)).unwrap(), draw);
+        let mut encoded = encode(draw);
+        encoded.observation.as_mut().unwrap().kind =
+            Some(private::draw_observation::Kind::RetainCard(false));
+        assert!(decode(encoded).is_err());
+        encoded.observation = Some(private::DrawObservation::decode(&[0x7a, 0][..]).unwrap());
+        assert!(decode(encoded).is_err());
+    }
 
     #[test]
     fn evaluated_draw_codec_requires_a_recipient_positive_count_and_bounded_observation() {

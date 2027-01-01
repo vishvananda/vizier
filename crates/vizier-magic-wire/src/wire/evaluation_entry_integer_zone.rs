@@ -52,6 +52,8 @@ pub(super) fn encode(value: &ZoneChangeRequest) -> private::PendingZoneChange {
             ZoneMoveReason::Exploit(_) => 3,
             ZoneMoveReason::Mill => 4,
             ZoneMoveReason::DeclinedMadness => 5,
+            // Draw receipts are committed only by the draw procedure.
+            ZoneMoveReason::RetainedDraw => UNCARRIED,
         }
         .max(value.used_rule.map_or(0, |_| UNCARRIED)),
         discard_cause: match value.reason {
@@ -60,6 +62,7 @@ pub(super) fn encode(value: &ZoneChangeRequest) -> private::PendingZoneChange {
             | ZoneMoveReason::Sacrifice
             | ZoneMoveReason::Exploit(_)
             | ZoneMoveReason::Mill
+            | ZoneMoveReason::RetainedDraw
             | ZoneMoveReason::DeclinedMadness => 0,
         },
         exploit_source: match value.reason {
@@ -68,6 +71,7 @@ pub(super) fn encode(value: &ZoneChangeRequest) -> private::PendingZoneChange {
             | ZoneMoveReason::Sacrifice
             | ZoneMoveReason::Discard(_)
             | ZoneMoveReason::Mill
+            | ZoneMoveReason::RetainedDraw
             | ZoneMoveReason::DeclinedMadness => None,
         },
         library_placement: value

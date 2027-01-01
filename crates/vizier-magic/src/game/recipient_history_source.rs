@@ -3,6 +3,8 @@
 //! primitives at the recorder's post-consequence boundary, before delivering
 //! the next view. The registry is private and must never be serialized.
 
+#![forbid(clippy::wildcard_enum_match_arm)]
+
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
@@ -60,6 +62,57 @@ impl GraphHistoryDisclosure {
         engine.rules_query().object(*object).is_some_and(|object| {
             object.location == self.own_hand || !self.hidden.contains(&object.location)
         })
+    }
+}
+
+// A receipt identifies a single card. An observer who did not draw it
+// keeps only the corresponding redacted draw observation.
+fn private_draw_receipt(
+    kind: &HistoryObservationKind,
+    engine: &MagicEngine,
+    viewer: PlayerId,
+) -> bool {
+    use crate::state::Happening;
+    match kind {
+        HistoryObservationKind::Happened { object, happening } => match happening {
+            Happening::RetainedDraw => match object {
+                ObjectReference::Live(id) => {
+                    let query = engine.rules_query();
+                    let hand = query.location(crate::state::ZoneKind::Hand, Some(viewer));
+                    query.object(*id).is_none_or(|card| card.location != hand)
+                }
+                ObjectReference::LastKnown(_) => true,
+            },
+            Happening::Targeted
+            | Happening::Tapped
+            | Happening::TurnedFaceUp
+            | Happening::NoncombatDamaged
+            | Happening::Milled
+            | Happening::Discarded
+            | Happening::CountersPut(_)
+            | Happening::AttackedPlayer(_)
+            | Happening::CountersPutBy { .. }
+            | Happening::ExcessDamaged(_)
+            | Happening::TargetedBy(_) => false,
+        },
+        HistoryObservationKind::FriendlyTargeted { .. }
+        | HistoryObservationKind::PermanentAcquired { .. }
+        | HistoryObservationKind::CardDiscarded { .. }
+        | HistoryObservationKind::NonlandPermanentLeft
+        | HistoryObservationKind::SpellWarped
+        | HistoryObservationKind::Damage { .. }
+        | HistoryObservationKind::CreatureDied { .. }
+        | HistoryObservationKind::Moved { .. }
+        | HistoryObservationKind::Paired { .. }
+        | HistoryObservationKind::PermanentLeft { .. }
+        | HistoryObservationKind::LifeGained { .. }
+        | HistoryObservationKind::Tallied { .. }
+        | HistoryObservationKind::NonlandPermanentEntered { .. }
+        | HistoryObservationKind::CardsDrawn { .. }
+        | HistoryObservationKind::AbilityCostTapped { .. }
+        | HistoryObservationKind::TurnBegan { .. }
+        | HistoryObservationKind::CombatEnded
+        | HistoryObservationKind::Departed { .. } => false,
     }
 }
 
@@ -207,6 +260,9 @@ impl RecipientHistoryBindings {
         let mut staged_projection = projection.clone();
         let mut records = Vec::new();
         for observation in observed.into_values().flatten() {
+            if private_draw_receipt(&observation.kind, engine, self.viewer) {
+                continue;
+            }
             if records.len() >= MAX_HISTORY_RECORDS {
                 return Err(HistorySourceError::Bound);
             }
