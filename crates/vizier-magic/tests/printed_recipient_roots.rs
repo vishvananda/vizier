@@ -974,3 +974,12 @@ mod protective_sphere;
 
 #[path = "printed_recipient_roots/shared_color_sources.rs"]
 mod shared_color_sources;
+
+#[path = "printed_recipient_roots/escape_detection.rs"]
+mod escape_detection;
+
+#[path = "printed_recipient_roots/keyword_payments.rs"]
+mod keyword_payments;
+
+#[path = "printed_recipient_roots/razorfield_ripper.rs"]
+mod razorfield_ripper;

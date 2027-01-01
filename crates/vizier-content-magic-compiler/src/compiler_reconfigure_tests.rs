@@ -82,3 +82,46 @@ fn composite_activations_keep_attach_and_detach_pairs() {
         assert_eq!(current.plain_text(&catalog).unwrap(), text);
     }
 }
+
+#[test]
+fn reconfigure_alternatives_keep_their_own_cost_and_command() {
+    let text = "Reconfigure—Pay {2} or {E}{E}{E}.";
+    let source = serde_json::json!({
+        "oracle_id": "00000000-0000-4000-8000-00000000ec56",
+        "name": "Stored Energy", "layout":"normal", "mana_cost":"{3}",
+        "type_line": "Artifact Creature — Equipment Beast",
+        "oracle_text":text, "power":"2", "toughness":"3", "keywords":["Reconfigure"]
+    }).to_string();
+    let rules = default_ruleset().unwrap();
+    let compiled = compile_json_line(&source, &rules).unwrap();
+    let evidence = crate::draft_evidence(&[compiled]).unwrap();
+    let bytes = crate::compile_cardpack_artifact(&source, &evidence).unwrap();
+    let loaded = crate::load_cardpack(&bytes).unwrap();
+    assert_eq!(crate::encode_cardpack(&loaded).unwrap(), bytes);
+    let catalog = &loaded.catalog;
+    assert_eq!(catalog.abilities.len(), 4);
+    for (ordinal, ability) in (0_u32..).zip(catalog.abilities.iter()) {
+        assert_eq!(ability.ordinal, ordinal);
+        assert_eq!(ability.targets.len(), usize::from(ordinal.is_multiple_of(2)));
+        assert!(ability.traits.contains(&crate::AbilityTrait::Reconfigure));
+        let activation = ability.activation.as_ref().unwrap();
+        assert_eq!(activation.timing, ActivationTiming::Sorcery);
+        if ordinal < 2 {
+            let mana = catalog.cost(activation.mana_cost.unwrap()).unwrap();
+            assert_eq!(mana.symbols, [crate::ManaSymbol::Generic(2)]);
+            assert!(ability.additional_costs.is_empty());
+        } else {
+            assert!(activation.mana_cost.is_none());
+            assert!(matches!(
+                ability.additional_costs.as_slice(),
+                [vizier_content_magic::AdditionalCostDefinition::PayPlayerCounters {
+                    counter: crate::CounterKind::Energy,
+                    count: 3,
+                }]
+            ));
+        }
+    }
+    let rendered = crate::RulesTextRenderer::new(catalog, crate::ReminderPolicy::None)
+        .render_card(catalog.cards[0].id);
+    assert_eq!(rendered.plain_text(catalog).unwrap(), text);
+}

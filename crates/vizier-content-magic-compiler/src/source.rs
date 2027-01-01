@@ -134,6 +134,7 @@ pub struct NormalizedFace {
     pub harmonize_cost: Option<vizier_content_magic::ManaCostExpr>,
     pub mayhem: Option<crate::compiler_mayhem::MayhemSpec>,
     pub freerunning_cost: Option<vizier_content_magic::ManaCostExpr>,
+    pub freerunning_additional_costs: Vec<crate::AdditionalCostSpec>,
     pub prowl_cost: Option<vizier_content_magic::ManaCostExpr>,
     pub spectacle_cost: Option<vizier_content_magic::ManaCostExpr>,
     /// Alternative mana cost for casting this transforming card from the graveyard.
@@ -694,6 +695,7 @@ fn normalize_face(input: FaceInput) -> Result<NormalizedFace, NormalizeError> {
         harmonize_cost: None,
         mayhem: None,
         freerunning_cost: None,
+        freerunning_additional_costs: Vec::new(),
         prowl_cost: None,
         spectacle_cost: None,
         disturb_cost: None,

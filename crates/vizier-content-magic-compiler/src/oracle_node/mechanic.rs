@@ -167,13 +167,7 @@ pub(super) fn declared(
             });
         }
         ir::Mechanic::Freerunning | ir::Mechanic::FreerunningX => {
-            return mechanic_cast::alternative(
-                lowering,
-                ability,
-                parameters,
-                "Freerunning",
-                NodeDeclaration::Freerunning,
-            );
+            return mechanic_cast::freerunning(lowering, ability, parameters);
         }
         ir::Mechanic::Harmonize => {
             return mechanic_cast::alternative(

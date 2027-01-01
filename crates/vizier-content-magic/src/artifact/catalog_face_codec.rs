@@ -258,6 +258,7 @@ pub(super) fn decode(
         converted_cast_ordinal: None,
         mayhem: None,
         freerunning_cost: None,
+        freerunning_additional_costs: Vec::new(),
         prowl_cost: None,
         spectacle_cost: None,
         freerunning_ordinal: None,
@@ -442,6 +443,20 @@ pub(super) fn validate_faces(catalog: &super::DefinitionCatalog) -> Result<(), A
         }
         if let Some(cost) = face.freerunning_cost {
             require_id(cost, &catalog.costs)?;
+        }
+        if !face.freerunning_additional_costs.is_empty() {
+            super::validate_additional_costs(catalog, &face.freerunning_additional_costs)?;
+            if !face.freerunning_cost.is_some_and(|cost| {
+                catalog.cost(cost).is_some_and(|mana| mana.symbols.is_empty())
+            }) || !matches!(
+                face.freerunning_additional_costs.as_slice(),
+                [crate::AdditionalCostDefinition::ReturnPermanentsToHand {
+                    count: crate::NumberExpr::Constant(1..),
+                    ..
+                }]
+            ) {
+                return Err(ArtifactError::InvalidReference);
+            }
         }
         if let Some(cost) = face.prowl_cost {
             require_id(cost, &catalog.costs)?;

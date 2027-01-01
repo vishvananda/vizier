@@ -38,6 +38,39 @@ pub(crate) fn ordinal(card: &crate::CompiledCard, face_index: usize) -> Option<u
 
 #[cfg(test)]
 pub(crate) mod tests {
+    #[test]
+    fn returned_permanent_is_part_of_the_alternative_cost_only() {
+        use vizier_content_magic::{AdditionalCostDefinition, NumberExpr, TargetPredicate};
+
+        let source = serde_json::json!({
+            "oracle_id":"00000000-0000-4000-8000-000000007175",
+            "name":"Returned Scout", "layout":"normal", "mana_cost":"{4}{U}",
+            "type_line":"Instant", "keywords":["Freerunning"],
+            "oracle_text":"Freerunning—Return a blue creature you control to its owner's hand.\nDraw a card."
+        }).to_string();
+        let rules = crate::default_ruleset().unwrap();
+        let card = crate::compile_json_line(&source, &rules).unwrap();
+        let evidence = crate::draft_evidence(&[card]).unwrap();
+        let bytes = crate::compile_cardpack_artifact(&source, &evidence).unwrap();
+        let loaded = crate::load_cardpack(&bytes).unwrap();
+        let catalog = &loaded.catalog;
+        let face = &catalog.faces[0];
+        assert!(catalog.cost(face.freerunning_cost.unwrap()).unwrap().symbols.is_empty());
+        assert!(matches!(
+            face.freerunning_additional_costs.as_slice(),
+            [AdditionalCostDefinition::ReturnPermanentsToHand {
+                predicate: TargetPredicate::PermanentTypeColors { .. },
+                count: NumberExpr::Constant(1),
+            }]
+        ));
+        assert!(face.abilities.iter().all(|id| catalog.ability(*id).unwrap().additional_costs.is_empty()));
+        let rendered = crate::RulesTextRenderer::new(catalog, crate::ReminderPolicy::None)
+            .render_card(catalog.cards[0].id)
+            .plain_text(catalog)
+            .unwrap();
+        assert!(rendered.contains("Freerunning—Return a blue creature you control"));
+    }
+
     pub(crate) fn printed_costs_roundtrip() {
         let rules = crate::default_ruleset().unwrap();
         for cost in ["{0}", "{3}{B}", "{X}{U}", "{W/U}", "{B/P}"] {

@@ -105,6 +105,13 @@ impl MagicEngine {
                 choices,
             ));
         }
+        if let InFlightSubject::Cast(object) = subject
+            && super::super::freerunning::elected(self, object, choices)
+        {
+            let face = self.pack.default_face(self.card_definition(object)?)?;
+            face.freerunning_cost?;
+            costs.extend_from_slice(&face.freerunning_additional_costs);
+        }
         // The other parts of a flashback cost are paid with its mana.
         if let InFlightSubject::Cast(object) = subject
             && choices.offered.is_none()

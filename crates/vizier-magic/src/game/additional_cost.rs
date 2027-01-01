@@ -206,7 +206,8 @@ impl MagicEngine {
                     .is_some_and(|face| !face.flashback_additional_costs.is_empty()))
             || matches!(subject, super::in_flight::InFlightSubject::Cast(object)
             if self.card_definition(object).and_then(|definition| self.pack.default_face(definition))
-                .is_some_and(|face| face.kicker_cost.is_some()))
+                .is_some_and(|face| face.kicker_cost.is_some()
+                    || !face.freerunning_additional_costs.is_empty()))
             || self.static_sacrifice_count(subject) > 0
             || matches!(subject, super::in_flight::InFlightSubject::Cast(object)
                 if !super::surge::selected_costs(self, object).is_empty())

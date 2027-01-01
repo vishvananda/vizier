@@ -1567,7 +1567,7 @@ impl MagicEngine {
                         || choices.freerunning == crate::state::FreerunningCost::Paid =>
                 {
                     super::super::alternative_cost_variables::conditional_valid(
-                        self, object, choices,
+                        self, object, caster, choices,
                     )
                 }
                 super::super::in_flight::InFlightSubject::Cast(object)

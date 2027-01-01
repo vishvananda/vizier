@@ -48,6 +48,10 @@ pub enum FrameDefinition {
     },
     MutateGraveyardPermission(bool),
     GraveyardDiscardPermission(vizier_content_magic::GraveyardDiscard),
+    Freerunning {
+        mana: ManaCostExpr,
+        additional: Vec<AdditionalCostDefinition>,
+    },
     /// A flashback cost with parts other than mana.
     Flashback {
         mana: ManaCostExpr,
@@ -75,6 +79,7 @@ enum ExpectedFrame {
     PartnerWith(String),
     Buyback(crate::compiler_buyback::BuybackSpec),
     Flashback(ManaCostExpr, Vec<crate::AdditionalCostSpec>),
+    Freerunning(ManaCostExpr, Vec<crate::AdditionalCostSpec>),
     Splice(crate::compiler_splice::SpliceSpec),
 }
 
@@ -147,7 +152,12 @@ pub(crate) fn capture(
                 .ok_or(CatalogError::InvalidReference)?,
         )),
         FrameSyntaxSubject::FreerunningCost => {
-            ExpectedFrame::Ready(FrameDefinition::Mana(typed_mana(&face.freerunning_cost)?))
+            let mana = typed_mana(&face.freerunning_cost)?;
+            if face.freerunning_additional_costs.is_empty() {
+                ExpectedFrame::Ready(FrameDefinition::Mana(mana))
+            } else {
+                ExpectedFrame::Freerunning(mana, face.freerunning_additional_costs.clone())
+            }
         }
         FrameSyntaxSubject::ProwlCost => {
             ExpectedFrame::Ready(FrameDefinition::Mana(typed_mana(&face.prowl_cost)?))
@@ -297,6 +307,13 @@ fn locate(
         .ok_or(CatalogError::InvalidReference)?;
     let definition = match pending.expected {
         ExpectedFrame::Ready(value) => value,
+        ExpectedFrame::Freerunning(mana, additional) => FrameDefinition::Freerunning {
+            mana,
+            additional: crate::catalog_builder::lower_additional_costs(
+                &additional,
+                &catalog.registries,
+            )?,
+        },
         ExpectedFrame::Flashback(mana, additional) => FrameDefinition::Flashback {
             mana,
             additional: crate::catalog_builder::lower_additional_costs(
@@ -381,7 +398,13 @@ fn project(catalog: &DefinitionCatalog, subject: &FrameSubject) -> Option<FrameD
                 },
             })
         }
-        FrameSyntaxSubject::FreerunningCost => FrameDefinition::Mana(mana(face.freerunning_cost?)?),
+        FrameSyntaxSubject::FreerunningCost if face.freerunning_additional_costs.is_empty() => {
+            FrameDefinition::Mana(mana(face.freerunning_cost?)?)
+        }
+        FrameSyntaxSubject::FreerunningCost => FrameDefinition::Freerunning {
+            mana: mana(face.freerunning_cost?)?,
+            additional: face.freerunning_additional_costs.clone(),
+        },
         FrameSyntaxSubject::ProwlCost => FrameDefinition::Mana(mana(face.prowl_cost?)?),
         FrameSyntaxSubject::SpectacleCost => FrameDefinition::Mana(mana(face.spectacle_cost?)?),
         FrameSyntaxSubject::Mayhem => FrameDefinition::Mayhem(match face.mayhem.as_ref()?.cost {

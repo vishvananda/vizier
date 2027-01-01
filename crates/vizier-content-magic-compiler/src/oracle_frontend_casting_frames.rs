@@ -13,7 +13,7 @@ pub(in crate::compiler) enum FrameCost {
     Bestow(ManaCostExpr),
     Disturb(ManaCostExpr),
     Escape(EscapeSpec),
-    Freerunning(ManaCostExpr),
+    Freerunning(ManaCostExpr, Vec<crate::AdditionalCostSpec>),
     Harmonize(ManaCostExpr),
     Mayhem(MayhemSpec),
     Miracle(ManaCostExpr),
@@ -70,7 +70,23 @@ impl FrameCost {
                 crate::compiler_escape::record(coverage);
                 Some(frame)
             }
-            Self::Freerunning(cost) => bind_mana_cost(
+            Self::Freerunning(cost, additional) if !additional.is_empty() => {
+                if face.freerunning_cost.is_some() {
+                    return None;
+                }
+                let frame = bind_printed_declaration(
+                    clauses,
+                    index,
+                    Subject::FreerunningCost,
+                    crate::compiler_freerunning::registry(),
+                    |text| text.starts_with("Freerunning—"),
+                )?;
+                face.freerunning_cost = Some(cost);
+                face.freerunning_additional_costs = additional;
+                crate::compiler_freerunning::record(coverage);
+                Some(frame)
+            }
+            Self::Freerunning(cost, _) => bind_mana_cost(
                 &mut face.freerunning_cost,
                 cost,
                 clauses,

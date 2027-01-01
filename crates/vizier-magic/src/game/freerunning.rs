@@ -21,6 +21,13 @@ pub(super) fn cost(engine: &MagicEngine, object: ObjectId) -> Option<CostExprId>
         .freerunning_cost
 }
 
+fn has_parts(engine: &MagicEngine, object: ObjectId) -> bool {
+    engine
+        .card_definition(object)
+        .and_then(|card| engine.pack.default_face(card))
+        .is_some_and(|face| !face.freerunning_additional_costs.is_empty())
+}
+
 pub(super) fn can_elect(engine: &MagicEngine, object: ObjectId, player: PlayerId) -> bool {
     cost(engine, object).is_some()
         && engine.may_cast_at_an_alternative_cost(player, object)
@@ -47,6 +54,12 @@ pub(super) fn entitled(engine: &MagicEngine, player: PlayerId) -> bool {
                             })
                 })
             })
+        && (!has_parts(engine, object)
+            || engine.additional_costs_have_completion(
+                player,
+                InFlightSubject::Cast(object),
+                &minimum_choices(engine, object),
+            ))
 }
 
 pub(super) fn mode_contract(

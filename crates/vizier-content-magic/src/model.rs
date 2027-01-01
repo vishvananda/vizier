@@ -1650,6 +1650,8 @@ pub struct FaceDefinition {
     pub mayhem: Option<MayhemDefinition>,
     /// CR 702.173: optional cost after qualifying combat damage this turn.
     pub freerunning_cost: Option<CostExprId>,
+    /// Other parts of the alternative payment, due only when elected.
+    pub freerunning_additional_costs: Vec<AdditionalCostDefinition>,
     /// CR 702.76: alternative cost unlocked by shared creature-type combat damage.
     pub prowl_cost: Option<CostExprId>,
     pub spectacle_cost: Option<CostExprId>,

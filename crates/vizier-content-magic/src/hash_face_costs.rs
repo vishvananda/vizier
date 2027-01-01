@@ -41,6 +41,10 @@ pub(super) fn hash(hash: &mut CanonicalHasher, face: &FaceDefinition) {
             hash.u32(ordinal);
         }
     }
+    if !face.freerunning_additional_costs.is_empty() {
+        hash.tag(0xE5);
+        super::additional_costs::hash(hash, &face.freerunning_additional_costs);
+    }
     if let Some(cost) = face.prowl_cost {
         hash.tag(0xE0);
         hash.u32(cost.index());

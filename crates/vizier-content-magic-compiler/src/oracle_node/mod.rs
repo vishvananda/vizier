@@ -1275,7 +1275,7 @@ fn lower_with(
                 links.casting_costs.push((declaration, costs.clone()));
             }
             if let NodeAbility::Group(group) = &ability
-                && let Some(NodeDeclaration::Freerunning(cost)) = &group.declaration
+                && let Some(NodeDeclaration::Freerunning(cost, _)) = &group.declaration
                 && cost
                     .symbols
                     .iter()
