@@ -48,6 +48,83 @@ enum Family {
     OutsideCard,
 }
 
+/// The group and its candidates can appear in both recipients' graphs only
+/// for a public reveal. Explore shares the scry request, but reveals its card
+/// to everyone (rule 701.44a). A private look grants no such permission.
+pub(in crate::game) fn public_library_reveal(
+    engine: &MagicEngine,
+    evaluation: &ProgramEvaluation,
+) -> bool {
+    match evaluation.requests.front() {
+        Some(EvaluationRequest::RegionCardMove(request)) => request.revealed_top.is_some(),
+        Some(EvaluationRequest::Scry(request)) => {
+            // A counted trigger has an exact waiting position in the public
+            // progress record. No private inspection or mode choice is needed.
+            request.count == 1
+                && request.bottom.is_none()
+                && evaluation.mode_ordinal.is_none()
+                && super::explore::is_explore(engine, evaluation)
+                && engine
+                    .pack
+                    .verified_program(evaluation.program)
+                    .is_some_and(|(program, _)| {
+                        program.kind == vizier_rules::ProgramKind::TriggerResolution
+                            && matches!(
+                                evaluation.continuation.next_instruction(program),
+                                Ok(Operation::ApplyAction {
+                                    kind: ActionKind::RepeatProcessCapped,
+                                    ..
+                                })
+                            )
+                    })
+        }
+        Some(
+            EvaluationRequest::Discover(_)
+            | EvaluationRequest::EntryDevour(_)
+            | EvaluationRequest::EntryInteger(_)
+            | EvaluationRequest::BasicLandSearch(_)
+            | EvaluationRequest::Discard(_)
+            | EvaluationRequest::LibraryTopChoice(_)
+            | EvaluationRequest::Draw(_)
+            | EvaluationRequest::Clash(_)
+            | EvaluationRequest::Vote(_)
+            | EvaluationRequest::CalledCoinSeries(_)
+            | EvaluationRequest::LibraryMillWalk(_)
+            | EvaluationRequest::ObjectCoinFlips(_)
+            | EvaluationRequest::RandomHandLife(_)
+            | EvaluationRequest::CoordinatedLandSelection(_)
+            | EvaluationRequest::PerformBlight(_)
+            | EvaluationRequest::CloakSubset(_)
+            | EvaluationRequest::Populate(_)
+            | EvaluationRequest::Proliferate(_)
+            | EvaluationRequest::OutsideCard(_)
+            | EvaluationRequest::ManaPayment(_)
+            | EvaluationRequest::CounterPayment(_)
+            | EvaluationRequest::AdjustExistingCounters(_)
+            | EvaluationRequest::CounterChoice(_)
+            | EvaluationRequest::DrawCast(_)
+            | EvaluationRequest::ResourcePayment(_)
+            | EvaluationRequest::Venture(_)
+            | EvaluationRequest::AttackingCopies(_)
+            | EvaluationRequest::ValueChoice(_)
+            | EvaluationRequest::ConniveDiscard(_)
+            | EvaluationRequest::ConniveCounter(_)
+            | EvaluationRequest::ObjectSelection(_)
+            | EvaluationRequest::BoundedPlayerDraws(_)
+            | EvaluationRequest::PublicLibraryPiles(_)
+            | EvaluationRequest::CounterDistribution(_)
+            | EvaluationRequest::StackCopy(_)
+            | EvaluationRequest::SimultaneousSacrifice(_)
+            | EvaluationRequest::PlayersObjectSelection(_)
+            | EvaluationRequest::PhaseOutSubset(_)
+            | EvaluationRequest::MiracleReveal { .. }
+            | EvaluationRequest::SourceChoice(_)
+            | EvaluationRequest::Damage(_),
+        )
+        | None => false,
+    }
+}
+
 /// Recover the request after its random reveal has already committed. This
 /// runs only the typed evaluator; it never selects or reveals another card.
 pub(in crate::game) fn rebuild_random_hand_life(
@@ -253,6 +330,78 @@ pub(in crate::game) fn rebuild_library_choice(
     rebuild_library_choice_at_mode(engine, object, chooser, prior, mode)
 }
 
+/// The staged record can hold both the frozen X and the completed passes.
+/// A restored wait must still be inside that count, and a cast X must agree
+/// with the original incarnation even if it has left the battlefield.
+fn validate_explore_progress(
+    engine: &MagicEngine,
+    evaluation: &ProgramEvaluation,
+) -> Result<(), EngineFault> {
+    use crate::game::evaluator::RuntimeQueries;
+    use crate::state::EvaluationValue;
+    use vizier_rules::{MAXIMUM_BOUNDED_ITEMS, QueryKind, REPEAT_COUNT_CAPTURE};
+
+    let invalid = EngineFault::InvalidInFlightCursor;
+    let (program, _) = engine
+        .pack
+        .verified_program(evaluation.program)
+        .ok_or(EngineFault::AbilityProgram)?;
+    let continuation = &evaluation.continuation;
+    let Ok(Operation::ApplyAction {
+        kind: ActionKind::RepeatProcessCapped,
+        inputs,
+        ..
+    }) = continuation.next_instruction(program)
+    else {
+        return Ok(());
+    };
+    let [runs] = inputs.as_slice() else {
+        return Err(invalid);
+    };
+    let register = |index: u16| {
+        continuation
+            .registers
+            .values
+            .get(usize::from(index))
+            .and_then(Option::as_ref)
+    };
+    let Some(EvaluationValue::Int(count)) = register(runs.index) else {
+        return Err(invalid);
+    };
+    let mut done = 0;
+    if let Some(value) = continuation.state.captures.get(&REPEAT_COUNT_CAPTURE) {
+        let EvaluationValue::Int(previous) = value else {
+            return Err(invalid);
+        };
+        if *previous < 1 {
+            return Err(invalid);
+        }
+        done = *previous;
+    }
+    if done >= *count || done >= i64::from(MAXIMUM_BOUNDED_ITEMS) {
+        return Err(invalid);
+    }
+    for operation in &program.operations {
+        if let Operation::Query {
+            kind: QueryKind::SpellAnnouncedX,
+            out,
+            inputs,
+        } = operation
+            && out == runs
+            && let [source] = inputs.as_slice()
+            && program.parameters.contains(source)
+        {
+            let Some(EvaluationValue::Object(object)) = register(source.index) else {
+                return Err(invalid);
+            };
+            if engine.rules_query().spell_announced_x(object) != Some(*count) {
+                return Err(invalid);
+            }
+        }
+    }
+    Ok(())
+}
+
 pub(in crate::game) fn rebuild_library_choice_at_mode(
     engine: &MagicEngine,
     object: ObjectId,
@@ -267,8 +416,11 @@ pub(in crate::game) fn rebuild_library_choice_at_mode(
         Family::LibraryChoice,
         mode_position,
     )?;
-    if super::explore::is_explore(engine, &evaluation) && !prior.is_empty() {
-        return Err(EngineFault::InvalidInFlightChoices);
+    if super::explore::is_explore(engine, &evaluation) {
+        if !prior.is_empty() {
+            return Err(EngineFault::InvalidInFlightChoices);
+        }
+        validate_explore_progress(engine, &evaluation)?;
     }
     if matches!(
         evaluation.requests.front(),

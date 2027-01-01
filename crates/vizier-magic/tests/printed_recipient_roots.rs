@@ -683,3 +683,6 @@ mod search_for_survivors;
 
 #[path = "printed_recipient_roots/stunning_reversal.rs"]
 mod stunning_reversal;
+
+#[path = "printed_recipient_roots/jadelight_spelunker.rs"]
+mod jadelight_spelunker;

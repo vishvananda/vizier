@@ -416,7 +416,7 @@ pub(super) fn restore(
     Ok(true)
 }
 
-/// A revealed creature choice has no private candidates or prior answers.
+/// A public reveal has no private candidates or prior answers.
 pub(super) fn restore_public_reveal(
     engine: &mut MagicEngine,
     graph: &SemanticReferenceGraph,
@@ -432,7 +432,11 @@ pub(super) fn restore_public_reveal(
     ) else {
         return Ok(false);
     };
-    if !matches!(evaluation.requests.front(), Some(crate::state::EvaluationRequest::RegionCardMove(request)) if request.revealed_top.is_some())
+    if !crate::game::resolution_evaluation::public_library_reveal(engine, &evaluation)
+        || (choice.kind == crate::ObjectGroupChoiceKind::CleanupDiscard
+            && (choice.mode_position.is_some()
+                || !choice.prior_placements.is_empty()
+                || !choice.completed_sacrifice_slots.is_empty()))
         || !choice.prior.is_empty()
         || !choice.inspected.is_empty()
     {

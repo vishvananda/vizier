@@ -63,6 +63,21 @@ fn process(lowering: &mut Lowering, scope: &mut Scope, program: &ir::Program) ->
     }
 }
 
+/// A restart returns to one mark in the root and uses one capture.
+fn can_start(scope: &Scope) -> bool {
+    matches!(
+        scope.resolution,
+        Resolution::Spell | Resolution::Activated | Resolution::Triggered
+    ) && scope.loop_player.is_none()
+        && scope.loop_object.is_none()
+        && scope.coin_process.is_none()
+        && scope.life_stakes.is_none()
+        && !scope.in_repeated_choice
+        && !scope.restartable
+        && !scope.process_mark
+        && scope.emitter.at_root()
+}
+
 /// "Repeat this process X more times": `amount` is the number of runs in all.
 /// The body runs no time when the number is zero.
 pub(super) fn lower_capped(
@@ -72,29 +87,51 @@ pub(super) fn lower_capped(
     amount: &ir::Expr,
     program: &ir::Program,
 ) -> Lowered<()> {
-    if !matches!(
-        scope.resolution,
-        Resolution::Spell | Resolution::Activated | Resolution::Triggered
-    ) || scope.loop_player.is_some()
-        || scope.loop_object.is_some()
-        || scope.coin_process.is_some()
-        || scope.life_stakes.is_some()
-        || scope.in_repeated_choice
-        || scope.restartable
-        || scope.process_mark
-        || !scope.emitter.at_root()
-        || flips(program)
-        || tail(program).is_none()
-    {
+    if !can_start(scope) || flips(program) || tail(program).is_none() {
         return Err(lowering.refuse(
             "Instruction",
             instruction,
             NodeCapability::Engine("a bounded repetition inside another process"),
         ));
     }
-    let runs = lowering.field("amount", |lowering| {
-        super::values::lower_int(lowering, scope, amount)
-    })?;
+    let (runs, guard) = lowering.field("amount", |lowering| count(lowering, scope, amount))?;
+    bounded(lowering, scope, (runs, guard.as_slice()), program)
+}
+
+/// A counted keyword is a process with one action and an implicit repeat.
+/// Read its count once, before any effect or decision of the first pass.
+pub(super) fn counted_action(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    times: &ir::Expr,
+    action: impl FnOnce(&mut Lowering, &mut Scope) -> Lowered<()>,
+) -> Lowered<()> {
+    if !can_start(scope) {
+        return Err(lowering.refuse(
+            "Expr",
+            times,
+            NodeCapability::Engine("a bounded repetition inside another process"),
+        ));
+    }
+    let (runs, guard) = lowering.field("times", |lowering| count(lowering, scope, times))?;
+    passes(
+        lowering,
+        scope,
+        (runs, guard.as_slice()),
+        |lowering, scope| {
+            action(lowering, scope)?;
+            again(scope);
+            Ok(())
+        },
+    )
+}
+
+fn count(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    amount: &ir::Expr,
+) -> Lowered<(Register, Option<Register>)> {
+    let runs = super::values::lower_int(lowering, scope, amount)?;
     let guard = (!positive(amount)).then(|| {
         let one = scope.emitter.constant(1);
         let guard = scope.emitter.register(ValueType::Bool);
@@ -106,7 +143,7 @@ pub(super) fn lower_capped(
         });
         guard
     });
-    bounded(lowering, scope, (runs, guard.as_slice()), program)
+    Ok((runs, guard))
 }
 
 /// Emit a process of at most `runs` passes, which starts here. A pass runs only
@@ -116,6 +153,19 @@ pub(super) fn bounded(
     scope: &mut Scope,
     (runs, guards): (Register, &[Register]),
     program: &ir::Program,
+) -> Lowered<()> {
+    passes(lowering, scope, (runs, guards), |lowering, scope| {
+        lowering.field("body", |lowering| {
+            body::lower_sequence(lowering, scope, program)
+        })
+    })
+}
+
+fn passes(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    (runs, guards): (Register, &[Register]),
+    pass: impl FnOnce(&mut Lowering, &mut Scope) -> Lowered<()>,
 ) -> Lowered<()> {
     super::operation::apply(scope, ActionKind::ProcessStart, Vec::new(), 1);
     scope.process_mark = true;
@@ -129,9 +179,7 @@ pub(super) fn bounded(
     for _ in guards {
         scope.emitter.open_block();
     }
-    let lowered = lowering.field("body", |lowering| {
-        body::lower_sequence(lowering, scope, program)
-    });
+    let lowered = pass(lowering, scope);
     for &condition in guards.iter().rev() {
         let then_operations = scope.emitter.close_block();
         scope.emitter.push(Operation::If {

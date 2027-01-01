@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LCI.jadelight-spelunker-lands";
+case = "Jadelight Spelunker takes both lands and stops before the nonland";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:LCI"];
+covers = ["107.3m", "701.44a"];
+
+state {
+  card oracle "0a72d6cd-b4a7-4c42-90ba-a14f1733d00e" as $scout { owner = A; zone = A.hand; }
+  mana A = { green: 3 };
+  zone A.library top_to_bottom {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+  }
+}
+
+actions {
+  A cast $scout choosing { variable x = 2; }
+}

@@ -576,6 +576,13 @@ pub fn lower_keyword(
             object,
             times: None,
         } => explore(lowering, scope, actor, object),
+        // Rule 107.3m: use the X of the casting that made the permanent.
+        ir::KeywordAction::Explore {
+            object,
+            times: Some(times @ ir::Expr::CastX(ir::ObjectRef::Source)),
+        } => super::repeat_process::counted_action(lowering, scope, times, |lowering, scope| {
+            explore(lowering, scope, actor, object)
+        }),
         // Rule 731.1: the game gains the designation. No player takes it.
         ir::KeywordAction::BecomeDay => set_day_night(lowering, scope, operation, actor, false),
         ir::KeywordAction::BecomeNight => set_day_night(lowering, scope, operation, actor, true),

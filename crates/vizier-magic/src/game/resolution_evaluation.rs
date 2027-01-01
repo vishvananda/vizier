@@ -186,8 +186,8 @@ pub(in crate::game) use request_prefix::rebuild_library_choice_at_mode;
 pub(in crate::game) mod resource_payment;
 pub(in crate::game) use request_prefix::equivalent as equivalent_region_card_pending;
 pub(in crate::game) use request_prefix::{
-    rebuild_clash as rebuild_clash_prefix, rebuild_discard as rebuild_discard_prefix,
-    rebuild_draw as rebuild_draw_prefix,
+    public_library_reveal, rebuild_clash as rebuild_clash_prefix,
+    rebuild_discard as rebuild_discard_prefix, rebuild_draw as rebuild_draw_prefix,
     rebuild_public_library_piles as rebuild_public_library_piles_prefix,
     rebuild_random_hand_life as rebuild_random_hand_life_prefix,
     rebuild_vote as rebuild_voting_prefix,
