@@ -15,12 +15,36 @@ pub(super) fn library_event_excluding(
     shuffle: &LibraryShuffle,
 ) -> Result<MagicEventKind, EngineFault> {
     let library = super::query::location(state, ZoneKind::Library, Some(shuffle.player));
+    region_event(state, library.region, &shuffle.excluded)
+}
+
+/// A graveyard has a public order (404.1–2). Use the same replay-checked
+/// permutation as a library, with no held-aside cards or library action.
+pub(super) fn graveyard_event(
+    engine: &super::MagicEngine,
+    player: PlayerId,
+) -> Result<MagicEventKind, EngineFault> {
+    let graveyard = engine
+        .rules_query()
+        .optional_location(ZoneKind::Graveyard, Some(player))
+        .ok_or(EngineFault::ProgramEvaluation)?;
+    engine
+        .query_environment()
+        .require_complete_region(&engine.state, graveyard)?;
+    region_event(&engine.state, graveyard.region, &[])
+}
+
+fn region_event(
+    state: &MagicState,
+    id: crate::state::RegionId,
+    exclusions: &[ObjectId],
+) -> Result<MagicEventKind, EngineFault> {
     let region = super::query::active_game(state)
         .regions
-        .get(library.region)
+        .get(id)
         .ok_or(EngineFault::ProgramEvaluation)?;
     let before = region.loose_objects.clone();
-    let mut requested = shuffle.excluded.clone();
+    let mut requested = exclusions.to_vec();
     requested.sort_unstable();
     let mut excluded = Vec::new();
     if !requested.is_empty() {
@@ -42,7 +66,7 @@ pub(super) fn library_event_excluding(
     Ok(MagicEventKind::RegionShuffled(Box::new(
         RegionShuffleEvent {
             game: state.active_game_id(),
-            region: library.region,
+            region: id,
             before: before.to_vec(),
             after,
             excluded,

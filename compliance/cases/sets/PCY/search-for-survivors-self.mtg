@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.PCY.search-for-survivors-self";
+case = "Search for Survivors cannot name its own controller as the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:PCY"];
+covers = ["404.1", "404.2", "608.2c", "608.2d"];
+
+state {
+  card oracle "02fd4da6-6c6e-4143-a915-495c668de148" as $spell { zone = A.hand; owner = A; }
+  mana A = { red: 3 };
+  zone A.graveyard bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+  }
+  zone B.graveyard bottom_to_top {
+    card oracle "075fd933-689c-4199-85bd-e7994d936145" as $guard;
+  }
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = A;
+}

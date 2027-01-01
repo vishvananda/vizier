@@ -184,10 +184,19 @@ pub(super) fn pick(
         ));
     }
     let (domain, chooser) = if constraints.at_random {
+        // The controller chooses which opponent performs the random draw
+        // before the program reads the domain, including an empty domain.
+        let player = if choose_domain::an_opponent(choice.player) {
+            lowering.field("player", |lowering| {
+                super::chosen::one_opponent(lowering, scope, choice.player)
+            })?
+        } else {
+            scope.controller()
+        };
         let domain = lowering.field("objects", |lowering| {
             choose_domain::drawn_from(lowering, scope, choice.objects)
         })?;
-        (domain, None)
+        (domain, player)
     } else {
         let chooser = lowering.field("player", |lowering| {
             choose_domain::chooser(lowering, scope, choice.player)
@@ -195,7 +204,7 @@ pub(super) fn pick(
         let domain = lowering.field("objects", |lowering| {
             choose_domain::candidates(lowering, scope, chooser, choice.objects)
         })?;
-        (domain, Some(chooser.register))
+        (domain, chooser.register)
     };
     let amount = lowering.field("count", |lowering| {
         choose_domain::counted(
@@ -207,14 +216,12 @@ pub(super) fn pick(
         )
     })?;
     let domain = choose_domain::allowed(scope, domain, constraints);
-    let chosen = if let Some(chooser) = chooser
-        && let Some(test) = constraints.test
-    {
+    let chosen = if constraints.at_random {
+        choose_domain::draw_by(lowering, scope, choice.count, domain, amount, chooser)?
+    } else if let Some(test) = constraints.test {
         choose_domain::select_tested(lowering, scope, chooser, domain, amount, test)?
-    } else if let Some(chooser) = chooser {
-        select_counted(scope, chooser, domain, amount.register, amount.required)
     } else {
-        choose_domain::draw(lowering, scope, choice.count, domain, amount)?
+        select_counted(scope, chooser, domain, amount.register, amount.required)
     };
     Ok((chosen, amount.maximum, domain))
 }
@@ -332,6 +339,10 @@ pub fn lower(
     }
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "random_graveyard_tests.rs"]
+mod random_graveyard_tests;
 
 #[test]
 fn choices_preserve_the_chooser_and_optional_count() {

@@ -421,8 +421,8 @@ fn performed(
                 ..Performed::new(*player, PlayerAction::TapPermanent)
             });
         }
-        // Only a library shuffle commits this event, also for a library of
-        // no cards or one card (CR 701.24e). The record keeps no card.
+        // Count only a library, including one with zero or one card
+        // (701.24e). Reordering a graveyard shares the permutation event.
         MagicEventKind::RegionShuffled(shuffle) => {
             performed.extend(
                 library_owner(state, shuffle.region)

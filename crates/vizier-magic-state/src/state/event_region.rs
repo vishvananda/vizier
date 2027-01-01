@@ -13,7 +13,9 @@ pub(super) fn apply_region_shuffle(
         .get(shuffle.game)
         .and_then(|game| game.regions.get(shuffle.region))
         .ok_or(EventApplyError::InvalidShuffle)?;
-    if region.order == RegionOrder::Unordered
+    if !matches!(region.kind, ZoneKind::Library | ZoneKind::Graveyard)
+        || (region.kind == ZoneKind::Graveyard && !shuffle.excluded.is_empty())
+        || region.order == RegionOrder::Unordered
         || region.loose_objects.as_slice() != shuffle.before.as_slice()
         || region.identity_epoch != shuffle.before_identity_epoch
         || shuffle.before_identity_epoch.checked_add(1) != Some(shuffle.after_identity_epoch)

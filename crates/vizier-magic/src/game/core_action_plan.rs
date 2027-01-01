@@ -346,6 +346,9 @@ pub(super) fn plan(
             controller: _,
         } => plan_exile_object_face_down(query, source, target, *destination, sink)?,
         CoreActionEffect::TurnSourceFaceUp { .. } => plan_face_up(engine, action, sink)?,
+        CoreActionEffect::ShuffleGraveyard(player) => sink
+            .mutations
+            .push(super::shuffle::graveyard_event(engine, *player)?),
         CoreActionEffect::ShuffleLibrary(instruction) => {
             sink.library_edits
                 .push(crate::state::LibraryEdit::Shuffle(instruction.clone()));

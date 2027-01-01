@@ -47,7 +47,7 @@ pub(super) struct Amount {
 /// The conditions of a choice that are not conditions of one object.
 #[derive(Clone, Copy, Default)]
 pub(super) struct Constraints<'a> {
-    /// The game draws the objects, and no player chooses (rule 609.3).
+    /// The game draws the objects for the named player (rule 609.3).
     pub(super) at_random: bool,
     /// Only an object that can move to the battlefield is offered.
     enters: bool,
@@ -481,6 +481,19 @@ pub(super) fn draw(
     candidates: Register,
     amount: Amount,
 ) -> Lowered<Register> {
+    let player = scope.controller();
+    draw_by(lowering, scope, count, candidates, amount, player)
+}
+
+/// A random draw can still name a player to perform it (rule 608.2d).
+pub(super) fn draw_by(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    count: &ir::Count,
+    candidates: Register,
+    amount: Amount,
+    player: Register,
+) -> Lowered<Register> {
     if !amount.required {
         return Err(lowering.refuse(
             "Count",
@@ -488,7 +501,6 @@ pub(super) fn draw(
             NodeCapability::Engine("random draw of an optional number"),
         ));
     }
-    let player = scope.controller();
     let yes = scope.emitter.register(ValueType::Bool);
     scope.emitter.push(Operation::ConstBool {
         out: yes,
@@ -519,15 +531,18 @@ pub(super) fn controlling(scope: &mut Scope) -> Chooser<'static> {
     }
 }
 
+pub(super) fn an_opponent(player: &ir::PlayerRef) -> bool {
+    matches!(player, ir::PlayerRef::OneOf(set)
+        if matches!(set.as_ref(), ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)))
+}
+
 /// The chooser of a printed player reference.
 pub(super) fn chooser<'a>(
     lowering: &mut Lowering,
     scope: &mut Scope,
     player: &'a ir::PlayerRef,
 ) -> Lowered<Chooser<'a>> {
-    let an_opponent = matches!(player, ir::PlayerRef::OneOf(set)
-        if matches!(set.as_ref(), ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)));
-    let register = if an_opponent {
+    let register = if an_opponent(player) {
         super::chosen::one_opponent(lowering, scope, player)?
     } else {
         players::lower_player(lowering, scope, player)?

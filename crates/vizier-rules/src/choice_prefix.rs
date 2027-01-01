@@ -148,6 +148,7 @@ pub fn committed(operation: &Operation) -> bool {
         } | Operation::ApplyAction {
             kind: ActionKind::CreateContinuousEffect
                 | ActionKind::SetObjectTapped
+                | ActionKind::ShuffleGraveyard
                 | ActionKind::InspectLibraryTop,
             continuation_slot: None,
             ..
@@ -1300,6 +1301,7 @@ fn keeps_controllers(operation: &Operation) -> bool {
                         | ActionKind::Connive
                         | ActionKind::BindLibrarySelection
                         | ActionKind::ShuffleLibrary
+                        | ActionKind::ShuffleGraveyard
                         | ActionKind::InspectHand
                         | ActionKind::InspectLibraryTop
                         | ActionKind::ManifestCards,

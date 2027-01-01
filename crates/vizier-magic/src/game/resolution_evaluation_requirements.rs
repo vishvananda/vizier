@@ -11,6 +11,7 @@ pub(super) const fn uses_evaluator(kind: ActionKind) -> bool {
         kind,
         ActionKind::SampleUncalledCoinsPerObject
             | ActionKind::ObjectSelection
+            | ActionKind::ShuffleGraveyard
             | ActionKind::BindLibrarySelection
             | ActionKind::ConductVote
             | ActionKind::Awaken

@@ -873,6 +873,7 @@ tagged_kinds! {
         LoseGame = 13 => simple_action_contract(kind),
         SearchRegion = 14 => ordered_zone_contract(kind),
         RandomlyExileTopCards = 97 => ordered_zone_contract(kind),
+        ShuffleGraveyard = 1253 => ordered_zone_contract(kind),
         ShuffleLibrary = 15 => ordered_zone_contract(kind),
         SacrificeObject = 16 => simple_action_contract(kind),
         ReorderRegionTop = 17 => ordered_zone_contract(kind),

@@ -11,6 +11,7 @@ const fn is_region_action(kind: ActionKind) -> bool {
             | ActionKind::RegisterTopExilePlayGrant
             | ActionKind::RandomlyExileTopCards
             | ActionKind::ShuffleLibrary
+            | ActionKind::ShuffleGraveyard
             | ActionKind::ReorderLibraryObjects
             | ActionKind::ReorderRegionTop
             | ActionKind::ChooseInspectedLibraryTopPlacement
@@ -202,6 +203,9 @@ fn evaluate_region_action(
                 look,
                 count,
             }
+        }
+        (ActionKind::ShuffleGraveyard, [player]) => {
+            CoreActionEffect::ShuffleGraveyard(player_value(registers, player.index)?)
         }
         (ActionKind::ShuffleLibrary, [player]) => CoreActionEffect::ShuffleLibrary(
             crate::state::LibraryShuffle::whole(player_value(registers, player.index)?),

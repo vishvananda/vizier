@@ -677,3 +677,6 @@ mod marshland_bloodcaster;
 
 #[path = "printed_recipient_roots/judgment.rs"]
 mod judgment;
+
+#[path = "printed_recipient_roots/search_for_survivors.rs"]
+mod search_for_survivors;

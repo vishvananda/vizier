@@ -15,6 +15,7 @@ pub(in crate::game) fn action(value: ActionKind) -> bool {
         | ActionKind::GrantExtraTurnAfterNext | ActionKind::ControlPlayerNextCombat | ActionKind::InspectHand
         | ActionKind::RelocateObject | ActionKind::LoseGame | ActionKind::SearchRegion
         | ActionKind::RandomlyExileTopCards | ActionKind::ShuffleLibrary | ActionKind::SacrificeObject
+        | ActionKind::ShuffleGraveyard
         | ActionKind::ReorderRegionTop | ActionKind::MayShuffleLibrary | ActionKind::MayDrawCards
         | ActionKind::ColorChoice | ActionKind::OptionalLifeGain | ActionKind::OrderRegionCardsIntoRegion
         | ActionKind::RepeatedRegionCardChoiceWithOptionalManaPayment | ActionKind::DiscardHands

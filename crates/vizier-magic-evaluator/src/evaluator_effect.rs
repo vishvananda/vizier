@@ -742,6 +742,7 @@ pub enum CoreActionEffect {
         count: u16,
     },
     ShuffleLibrary(crate::state::LibraryShuffle),
+    ShuffleGraveyard(PlayerId),
     ReorderLibrary(crate::state::LibraryReorder),
     Exploit {
         target: TargetRef,

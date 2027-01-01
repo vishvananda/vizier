@@ -587,6 +587,13 @@ pub(super) const fn ordered_zone_contract(kind: ActionKind) -> ActionContract {
             ActionVisibility::ControllerPrivate,
             ActionSuspension::Never,
         ),
+        ActionKind::ShuffleGraveyard => (
+            &[ValueType::Player],
+            &[Capability::RegionQuery],
+            RESOLUTION_OR_TRIGGER,
+            ActionVisibility::Public,
+            ActionSuspension::Never,
+        ),
         ActionKind::ShuffleLibrary => (
             &[ValueType::Player],
             &[],

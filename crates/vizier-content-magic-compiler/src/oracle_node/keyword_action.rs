@@ -488,6 +488,18 @@ pub fn lower_keyword(
             controller_acts(lowering, operation, actor)?;
             super::assimilate::lower(lowering, scope, object)
         }
+        ir::KeywordAction::ShuffleGraveyard => {
+            let player = lowering.field("actor", |lowering| {
+                players::lower_single_player(lowering, scope, actor)
+            })?;
+            apply(
+                scope,
+                ActionKind::ShuffleGraveyard,
+                vec![player],
+                MAXIMUM_BOUNDED_ITEMS,
+            );
+            Ok(())
+        }
         ir::KeywordAction::LoseGame => lose_game(lowering, scope, actor),
         ir::KeywordAction::EndTheTurn => {
             end_the_turn(scope);
@@ -819,7 +831,6 @@ pub fn lower_keyword(
         | ir::KeywordAction::LoseUnspentMana
         | ir::KeywordAction::DoubleUnspentMana
         | ir::KeywordAction::DrawGame
-        | ir::KeywordAction::ShuffleGraveyard
         | ir::KeywordAction::VisitAttractions
         | ir::KeywordAction::TakeExtraTurnSkippingUntap
         | ir::KeywordAction::ChooseDamageNumber
