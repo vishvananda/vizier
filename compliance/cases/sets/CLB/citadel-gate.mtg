@@ -34,7 +34,7 @@ actions {
   A choose for $untap_chosen choice 0 = untap;
   A activate $fixed_source ability printed 3 producing white;
   A activate $chosen_source ability printed 3 producing blue;
-  A cast $fixed_spell targeting A;
+  A cast $fixed_spell;
   A payment spend white;
   A payment commit;
   A cast $chosen_spell targeting $permission;

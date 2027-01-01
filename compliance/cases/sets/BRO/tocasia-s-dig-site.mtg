@@ -27,7 +27,7 @@ state {
 actions {
   A activate $mana_site ability printed 1;
   A cast $payment targeting $witness;
-  A cast "Reach Through Mists" as $extra_draw targeting A;
+  A cast "Reach Through Mists" as $extra_draw;
   A activate $surveil_site ability printed 2;
   A choose for $surveil_site choice 0 = $surveilled;
 }

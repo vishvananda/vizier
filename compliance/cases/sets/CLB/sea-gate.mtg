@@ -38,7 +38,7 @@ actions {
   A payment spend blue;
   A payment commit;
   A choose for $fixed_spell choice 0 = tap;
-  A cast $chosen_spell targeting A;
+  A cast $chosen_spell;
   A payment spend white;
   A payment commit;
 }
