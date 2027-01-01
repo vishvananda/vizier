@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOS.zimones-experiment-short";
+case = "Zimone's Experiment reveals fewer than two cards from a short library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:SOS"];
+covers = ["609.3", "701.20a"];
+
+state {
+  card oracle "5faa9e54-1cc4-48c0-bbfa-a495087c36d6" as $spell { owner = A; zone = A.hand; }
+  mana A = { green: 4 };
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+  }
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = [$bear];
+}

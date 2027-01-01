@@ -902,3 +902,12 @@ mod beckoning_will_o_wisp;
 
 #[path = "printed_recipient_roots/triarch_stalker.rs"]
 mod triarch_stalker;
+
+#[path = "printed_recipient_roots/follow_the_lumarets.rs"]
+mod follow_the_lumarets;
+
+#[path = "printed_recipient_roots/observed_selection.rs"]
+mod observed_selection;
+
+#[path = "printed_recipient_roots/zimones_experiment.rs"]
+mod zimones_experiment;
