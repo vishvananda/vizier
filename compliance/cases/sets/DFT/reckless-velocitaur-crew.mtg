@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.DFT.reckless-velocitaur-crew";
+case = "Reckless Velocitaur crews alongside a second creature while another Pilot watches";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:DFT"];
+covers = ["603.2", "702.122b", "611.2c"];
+
+state {
+  card oracle "367420cb-e77b-4d0c-9a83-0deee28f6d36" as $pilot {
+    owner = A; controller = A; zone = battlefield;
+    role = permanent; controlled_since = before_current_turn;
+  }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $courser {
+    owner = A; controller = A; zone = battlefield;
+    role = permanent; controlled_since = before_current_turn;
+  }
+  card oracle "bc822c9a-633f-4830-9cb3-9af6a80622e4" as $vehicle {
+    owner = A; controller = A; zone = battlefield;
+    role = permanent; controlled_since = before_current_turn;
+  }
+  card oracle "6498e3e9-1a7b-4b47-9e7c-cdbd8928c9c8" as $mount {
+    owner = A; controller = A; zone = battlefield;
+    role = permanent; controlled_since = before_current_turn;
+  }
+  card oracle "367420cb-e77b-4d0c-9a83-0deee28f6d36" as $observer {
+    owner = A; controller = A; zone = battlefield;
+    role = permanent; controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $vehicle ability printed 1 choosing { sacrifice = $pilot; sacrifice = $courser; };
+}

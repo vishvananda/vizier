@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DFT.reckless-velocitaur-returned-mount";
+case = "Reckless Velocitaur loses track of the Mount that leaves and returns in response";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:DFT"];
+covers = ["603.2", "702.171c", "400.7"];
+
+state {
+  card oracle "367420cb-e77b-4d0c-9a83-0deee28f6d36" as $pilot {
+    owner = A; controller = A; zone = battlefield;
+    role = permanent; controlled_since = before_current_turn;
+  }
+  card oracle "6498e3e9-1a7b-4b47-9e7c-cdbd8928c9c8" as $mount {
+    owner = A; controller = A; zone = battlefield;
+    role = permanent; controlled_since = before_current_turn;
+  }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $shift {
+    owner = A; zone = A.hand;
+  }
+  mana A = { white: 1 };
+}
+
+actions {
+  A activate $mount ability printed 2 hold choosing { sacrifice = $pilot; };
+  A cast $shift targeting $mount;
+}

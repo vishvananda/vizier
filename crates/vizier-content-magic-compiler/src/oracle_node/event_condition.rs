@@ -398,6 +398,13 @@ fn admit(lowering: &mut Lowering, event: &ir::EventSpec, spec: &TriggerSpec) -> 
                     | TriggerEventKind::BecomesUntapped
                     | TriggerEventKind::AbilityActivated
                     | TriggerEventKind::StepOrPhase
+                    // Each creature pays for one permanent (702.122b,
+                    // 702.171c). The boundary tests the condition of the
+                    // turn while the resolution retains that permanent.
+                    | TriggerEventKind::ObjectAct(
+                        vizier_content_magic::ObjectAct::Crews
+                            | vizier_content_magic::ObjectAct::Saddles
+                    )
                     | TriggerEventKind::PlayerAction(_)
             ) || kind == TriggerEventKind::Damage && damage_amount_observer(spec.subject)
         })
@@ -668,6 +675,28 @@ pub(super) fn restore(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn crew_and_saddle_refuse_a_guard_that_payment_can_change() {
+        for event in [ir::PairEvent::Crews, ir::PairEvent::Saddles] {
+            let pair = ir::EventSpec::Pair {
+                event,
+                objects: ir::ObjectFilter::SameObject(ir::ObjectRef::Source),
+                others: ir::ObjectFilter::Any,
+            };
+            let filtered = |condition| ir::EventSpec::Filtered {
+                event: Box::new(pair.clone()),
+                condition,
+            };
+            let main = filtered(ir::Condition::Window(ir::TurnWindow::MainPhase));
+            assert!(trigger::lower_event(&mut Lowering::default(), &main).is_ok());
+            let tapped = filtered(ir::Condition::ObjectMatches {
+                object: ir::ObjectRef::Source,
+                filter: ir::ObjectFilter::Tapped,
+            });
+            assert!(trigger::lower_event(&mut Lowering::default(), &tapped).is_err());
+        }
+    }
 
     #[test]
     fn a_revealed_first_draw_takes_no_condition_of_its_event() {
