@@ -344,6 +344,27 @@ pub(super) fn evaluate(
     if let Some(result) = evaluate_resumable_action(kind, inputs, registers, item_bound, effects) {
         return result;
     }
+    evaluate_later_action(
+        kind,
+        inputs,
+        registers,
+        captures,
+        invalid_captures,
+        item_bound,
+        effects,
+    )
+}
+
+/// The actions after the resumable ones, down to the basic actions.
+fn evaluate_later_action(
+    kind: ActionKind,
+    inputs: &[Register],
+    registers: &RegisterFile,
+    captures: &BTreeMap<u16, RuntimeValue>,
+    invalid_captures: &std::collections::BTreeSet<u16>,
+    item_bound: u16,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
     if kind == ActionKind::CreateDyingCreatureExileReplacement {
         return evaluate_dying_creature_exile(inputs, registers, effects);
     }

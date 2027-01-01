@@ -1053,6 +1053,19 @@ fn evaluate_runtime_query(
             registers.insert(out.index, RuntimeValue::Int(tag));
             Ok(())
         }
+        _ => evaluate_player_query(queries, out, kind, inputs, registers),
+    }
+}
+
+/// The queries about players, their sets, seats and relations, then the rest.
+fn evaluate_player_query(
+    queries: &dyn RuntimeQueries,
+    out: vizier_rules::Register,
+    kind: QueryKind,
+    inputs: &[vizier_rules::Register],
+    registers: &mut RegisterFile,
+) -> Result<(), EvaluationError> {
+    match (kind, inputs) {
         (QueryKind::PlayerSetSize, [players]) => {
             let values = player_set_value(registers, players.index)?;
             let count =

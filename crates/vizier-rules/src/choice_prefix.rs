@@ -565,6 +565,93 @@ pub fn proliferation_count(program: &Program, position: &ChoicePosition) -> Opti
     .then_some(*count)
 }
 
+/// Whether the state at a later pause does not give the value of this
+/// completed operation again.
+fn gives_another_value(
+    program: &Program,
+    before: &[(usize, usize, &Operation)],
+    order: usize,
+    choice: &Operation,
+    last_change: Option<usize>,
+) -> bool {
+    let (_, _, operation) = before[order];
+    !read_only(operation)
+            // A card that the offer played has left the library, so the top
+            // cards are other cards at the next pause (rule 608.2g).
+            || offers_plays(choice) && reads_library_top(operation)
+            || reads_state(operation)
+                && last_change.is_some_and(|last| order < last)
+                && !(reads_same_player(program, operation)
+                    && before[order + 1..]
+                        .iter()
+                        .all(|(_, _, later)| keeps_controllers(later)))
+            // A total that was read before a completed instruction: the
+            // state after it holds what that instruction added.
+            || matches!(operation, Operation::LoadCapture { capture_tag, .. }
+                if running_total(*capture_tag)
+                    && last_change.is_some_and(|last| order < last))
+            // The state after a die roll does not hold its result.
+            || matches!(
+                operation,
+                Operation::LoadCapture { capture_tag, .. } if die_capture(*capture_tag)
+            )
+            // A completed move wrote its arrivals to a capture that the
+            // state after it does not hold.
+            || matches!(operation, Operation::LoadCapture { capture_tag, .. }
+                if before[..order]
+                    .iter()
+                    .any(|(_, _, earlier)| wrote_arrivals(earlier, *capture_tag)))
+            // An earlier selection gives its objects in a capture that the
+            // state after it does not hold.
+            || matches!(operation, Operation::LoadCapture { .. })
+                && before.iter().any(|(_, _, operation)| {
+                    suspends(operation) && matches!(operation, Operation::ApplyAction { .. })
+                })
+            // The record holds what the finished visits gathered.
+            || matches!(
+                operation,
+                Operation::LoadCapture { capture_tag, .. } if gathered_capture(*capture_tag)
+                    && !matches!(*capture_tag,
+                        crate::GATHERED_CREATURE_TYPES_CAPTURE | crate::GATHERED_COLORS_CAPTURE)
+            )
+}
+
+/// The branch condition and the cards of a guess among mana values whose
+/// options an offered play reads.
+fn guess_options(
+    program: &Program,
+    position: &ChoicePosition,
+    before: &[(usize, usize, &Operation)],
+    choice: &Operation,
+) -> Result<Option<(Register, Register)>, StagedGap> {
+    let mut guess_guard = None;
+    if offers_plays(choice) {
+        for (level, _, operation) in before {
+            if let Operation::Select {
+                selector: SelectorKind::ManaValueGuessOptions,
+                inputs,
+                ..
+            } = operation
+            {
+                let [_, cards, _] = inputs.as_slice() else {
+                    return Err(StagedGap::ChoiceShape);
+                };
+                let Some((index, ChoiceBranch::Then)) = position.branches.get(*level) else {
+                    return Err(StagedGap::Position);
+                };
+                let blocks = position.blocks(program).ok_or(StagedGap::Position)?;
+                let Some(Operation::If { condition, .. }) = blocks[*level].get(*index) else {
+                    return Err(StagedGap::Position);
+                };
+                if guess_guard.replace((*condition, *cards)).is_some() {
+                    return Err(StagedGap::Position);
+                }
+            }
+        }
+    }
+    Ok(guess_guard)
+}
+
 /// `staged_choice` with the condition that refuses the position.
 fn rebuild(
     program: &Program,
@@ -659,32 +746,8 @@ fn rebuild(
     let mut chosen = BTreeSet::new();
     let mut kept = BTreeMap::new();
     let mut needed = live.values().copied().collect::<Vec<_>>();
-    let mut guess_guard = None;
-    if offers_plays(choice) {
-        for (level, _, operation) in &before {
-            if let Operation::Select {
-                selector: SelectorKind::ManaValueGuessOptions,
-                inputs,
-                ..
-            } = operation
-            {
-                let [_, cards, _] = inputs.as_slice() else {
-                    return Err(StagedGap::ChoiceShape);
-                };
-                let Some((index, ChoiceBranch::Then)) = position.branches.get(*level) else {
-                    return Err(StagedGap::Position);
-                };
-                let blocks = position.blocks(program).ok_or(StagedGap::Position)?;
-                let Some(Operation::If { condition, .. }) = blocks[*level].get(*index) else {
-                    return Err(StagedGap::Position);
-                };
-                if guess_guard.replace((*condition, *cards)).is_some() {
-                    return Err(StagedGap::Position);
-                }
-                needed.push(*condition);
-            }
-        }
-    }
+    let guess_guard = guess_options(program, position, &before, choice)?;
+    needed.extend(guess_guard.map(|(condition, _)| condition));
     if retained {
         for (level, index, operation) in &before {
             if let Operation::Capture { capture_tag, value } = operation
@@ -794,45 +857,7 @@ fn rebuild(
         let (level, index, operation) = before[order];
         // The state after the effects does not give this value again.
         if frozen == Some(register)
-            || !read_only(operation)
-            // A card that the offer played has left the library, so the top
-            // cards are other cards at the next pause (rule 608.2g).
-            || offers_plays(choice) && reads_library_top(operation)
-            || reads_state(operation)
-                && last_change.is_some_and(|last| order < last)
-                && !(reads_same_player(program, operation)
-                    && before[order + 1..]
-                        .iter()
-                        .all(|(_, _, later)| keeps_controllers(later)))
-            // A total that was read before a completed instruction: the
-            // state after it holds what that instruction added.
-            || matches!(operation, Operation::LoadCapture { capture_tag, .. }
-                if running_total(*capture_tag)
-                    && last_change.is_some_and(|last| order < last))
-            // The state after a die roll does not hold its result.
-            || matches!(
-                operation,
-                Operation::LoadCapture { capture_tag, .. } if die_capture(*capture_tag)
-            )
-            // A completed move wrote its arrivals to a capture that the
-            // state after it does not hold.
-            || matches!(operation, Operation::LoadCapture { capture_tag, .. }
-                if before[..order]
-                    .iter()
-                    .any(|(_, _, earlier)| wrote_arrivals(earlier, *capture_tag)))
-            // An earlier selection gives its objects in a capture that the
-            // state after it does not hold.
-            || matches!(operation, Operation::LoadCapture { .. })
-                && before.iter().any(|(_, _, operation)| {
-                    suspends(operation) && matches!(operation, Operation::ApplyAction { .. })
-                })
-            // The record holds what the finished visits gathered.
-            || matches!(
-                operation,
-                Operation::LoadCapture { capture_tag, .. } if gathered_capture(*capture_tag)
-                    && !matches!(*capture_tag,
-                        crate::GATHERED_CREATURE_TYPES_CAPTURE | crate::GATHERED_COLORS_CAPTURE)
-            )
+            || gives_another_value(program, &before, order, choice, last_change)
         {
             // "Its controller" is the player at the later instruction, so a
             // player from before a change of control is not that player

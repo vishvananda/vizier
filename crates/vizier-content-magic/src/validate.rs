@@ -1441,7 +1441,37 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
             })
         })
     });
-    let static_replacement_valid = ability.kind != AbilityKind::Static
+    let static_replacement_valid = static_replacement_is_valid(ability, catalog);
+    activation_valid
+        && crate::inspected_library_hand::valid_modes(ability, catalog)
+        && resolution_payment_valid
+        && resolution_object_choice_valid
+        && resolution_objects_valid
+        && dynamic_resolution_staging_valid
+        && resolution_payment_programs_valid
+        && trigger_captures_valid
+        && continuous_programs_valid
+        && mode_continuous_valid
+        && continuous_group_is_valid(catalog, ability)
+        && static_replacement_valid
+        && ability.programs.event_body.is_none_or(|program| {
+            catalog.program(program).is_some_and(|program| {
+                // The body of a replaced event, or the read-only number of a
+                // count rule.
+                program.kind == vizier_rules::ProgramKind::TriggerResolution
+                    || (program.kind == vizier_rules::ProgramKind::TriggerCondition
+                        && crate::guards_declared_rule(program))
+            })
+        })
+        && ability
+            .static_contributions
+            .iter()
+            .all(|contribution| static_contribution::valid(contribution, catalog))
+}
+
+/// Whether the replacement program of a static ability is one that the engine runs.
+fn static_replacement_is_valid(ability: &AbilityDefinition, catalog: &DefinitionCatalog) -> bool {
+    ability.kind != AbilityKind::Static
         || ability.programs.replacement.is_none_or(|program| {
             catalog.program(program).is_some_and(|program| {
                 // A counter choice requires the exact escaped-source condition.
@@ -1502,32 +1532,7 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
                             | crate::StaticOperation::EntersExilesCreatureCardsWithVariableCounters { .. })
                     )
             })
-        });
-    activation_valid
-        && crate::inspected_library_hand::valid_modes(ability, catalog)
-        && resolution_payment_valid
-        && resolution_object_choice_valid
-        && resolution_objects_valid
-        && dynamic_resolution_staging_valid
-        && resolution_payment_programs_valid
-        && trigger_captures_valid
-        && continuous_programs_valid
-        && mode_continuous_valid
-        && continuous_group_is_valid(catalog, ability)
-        && static_replacement_valid
-        && ability.programs.event_body.is_none_or(|program| {
-            catalog.program(program).is_some_and(|program| {
-                // The body of a replaced event, or the read-only number of a
-                // count rule.
-                program.kind == vizier_rules::ProgramKind::TriggerResolution
-                    || (program.kind == vizier_rules::ProgramKind::TriggerCondition
-                        && crate::guards_declared_rule(program))
-            })
         })
-        && ability
-            .static_contributions
-            .iter()
-            .all(|contribution| static_contribution::valid(contribution, catalog))
 }
 
 fn valid_resolution_payment_cost(ability: &AbilityDefinition, catalog: &DefinitionCatalog) -> bool {

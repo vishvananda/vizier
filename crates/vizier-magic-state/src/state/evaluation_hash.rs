@@ -190,35 +190,7 @@ impl CanonicalEncode for super::EvaluationRequest {
                 }
                 hash.bool(request.permanent_exceptions);
             }
-            Self::CounterChoice(request) => {
-                hash.bytes(b"resolution-counter-choice-v1");
-                hash.value(&request.player);
-                hash_len(hash, request.holders.len());
-                for object in &request.holders {
-                    hash.value(object);
-                }
-                hash.bool(request.destination.is_some());
-                if let Some(object) = &request.destination {
-                    hash.value(object);
-                }
-                hash.u32(request.minimum);
-                hash.u32(request.maximum);
-                hash_len(hash, request.picks.len());
-                for pick in &request.picks {
-                    hash.u32(u32::from(pick.holder));
-                    hash.u32(pick.kind.0);
-                    hash.u32(u32::from(pick.number));
-                    hash.bool(pick.more);
-                }
-                if let Some(kind) = request.kind {
-                    hash.bytes(b"resolution-counter-choice-kind-v1");
-                    hash.u32(kind.0);
-                }
-                if let Some(donor) = &request.donor {
-                    hash.bytes(b"resolution-counter-choice-donor-v1");
-                    hash.value(donor);
-                }
-            }
+            Self::CounterChoice(request) => hash_resolution_counter_choice(hash, request),
             Self::SimultaneousSacrifice(request) => {
                 hash.bytes(b"resolution-simultaneous-sacrifice-v1");
                 hash.value(request);
@@ -468,34 +440,74 @@ impl CanonicalEncode for super::EvaluationRequest {
                 }
             }
             Self::CoordinatedLandSelection(request) => {
-                hash.tag(6);
-                hash.u32(request.controller.0);
-                hash_len(hash, request.players.len());
-                for player in &request.players {
-                    hash.u32(player.0);
-                }
-                match request.phase {
-                    super::CoordinatedLandSelectionPhase::Tap { player } => {
-                        hash.tag(1);
-                        hash.u32(player);
-                    }
-                    super::CoordinatedLandSelectionPhase::ChoosePlains { player, creature } => {
-                        hash.tag(2);
-                        hash.u32(player);
-                        hash.u32(creature);
-                    }
-                }
-                hash_len(hash, request.tapped.len());
-                for tapped in &request.tapped {
-                    hash.u32(tapped.player.0);
-                    hash.value(&tapped.creature);
-                }
-                hash_len(hash, request.chosen_plains.len());
-                for object in &request.chosen_plains {
-                    hash.value(object);
-                }
+                hash_coordinated_land_selection(hash, request)
             }
         }
+    }
+}
+
+fn hash_resolution_counter_choice(
+    hash: &mut CanonicalHasher,
+    request: &super::CounterChoiceInstruction,
+) {
+    hash.bytes(b"resolution-counter-choice-v1");
+    hash.value(&request.player);
+    hash_len(hash, request.holders.len());
+    for object in &request.holders {
+        hash.value(object);
+    }
+    hash.bool(request.destination.is_some());
+    if let Some(object) = &request.destination {
+        hash.value(object);
+    }
+    hash.u32(request.minimum);
+    hash.u32(request.maximum);
+    hash_len(hash, request.picks.len());
+    for pick in &request.picks {
+        hash.u32(u32::from(pick.holder));
+        hash.u32(pick.kind.0);
+        hash.u32(u32::from(pick.number));
+        hash.bool(pick.more);
+    }
+    if let Some(kind) = request.kind {
+        hash.bytes(b"resolution-counter-choice-kind-v1");
+        hash.u32(kind.0);
+    }
+    if let Some(donor) = &request.donor {
+        hash.bytes(b"resolution-counter-choice-donor-v1");
+        hash.value(donor);
+    }
+}
+
+fn hash_coordinated_land_selection(
+    hash: &mut CanonicalHasher,
+    request: &super::CoordinatedLandSelectionInstruction,
+) {
+    hash.tag(6);
+    hash.u32(request.controller.0);
+    hash_len(hash, request.players.len());
+    for player in &request.players {
+        hash.u32(player.0);
+    }
+    match request.phase {
+        super::CoordinatedLandSelectionPhase::Tap { player } => {
+            hash.tag(1);
+            hash.u32(player);
+        }
+        super::CoordinatedLandSelectionPhase::ChoosePlains { player, creature } => {
+            hash.tag(2);
+            hash.u32(player);
+            hash.u32(creature);
+        }
+    }
+    hash_len(hash, request.tapped.len());
+    for tapped in &request.tapped {
+        hash.u32(tapped.player.0);
+        hash.value(&tapped.creature);
+    }
+    hash_len(hash, request.chosen_plains.len());
+    for object in &request.chosen_plains {
+        hash.value(object);
     }
 }
 

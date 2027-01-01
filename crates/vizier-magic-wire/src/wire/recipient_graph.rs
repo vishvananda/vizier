@@ -662,23 +662,7 @@ pub fn decode_reference_graph(
             .into_iter()
             .map(semantic_effect)
             .collect::<Wired<_>>()?,
-        rules_history: message
-            .rules_history
-            .into_iter()
-            .map(|fact| {
-                super::decode_history_fact(fact)?.try_map(
-                    ids::semantic_reference,
-                    |turn| Ok(ids::semantic_turn(*turn)),
-                    |flow| {
-                        if *flow == ids::flow() {
-                            Ok(())
-                        } else {
-                            Err(invalid("graph.rules_history.flow"))
-                        }
-                    },
-                )
-            })
-            .collect::<Wired<_>>()?,
+        rules_history: decode_recipient_history(message.rules_history)?,
         snapshots: message
             .snapshots
             .into_iter()
@@ -690,16 +674,7 @@ pub fn decode_reference_graph(
             .into_iter()
             .map(|event| ids::semantic_event(vizier_core::EventSeq(event)))
             .collect(),
-        history: SemanticHistory {
-            current_turn: SemanticTurn(history.current_turn),
-            turn_started_at: SemanticTimestamp(history.turn_started_at),
-            timestamps: history
-                .timestamps
-                .into_iter()
-                .map(SemanticTimestamp)
-                .collect(),
-            turns: history.turns.into_iter().map(SemanticTurn).collect(),
-        },
+        history: semantic_history(history),
         locations: SemanticLocations {
             regions: message
                 .regions
@@ -710,6 +685,39 @@ pub fn decode_reference_graph(
     };
     validate_decoded_graph(&graph, pack)?;
     Ok(graph)
+}
+
+fn decode_recipient_history(
+    rows: Vec<mtg::HistoryFact>,
+) -> Wired<Vec<vizier_magic::SemanticHistoryFact>> {
+    rows.into_iter()
+        .map(|fact| {
+            super::decode_history_fact(fact)?.try_map(
+                ids::semantic_reference,
+                |turn| Ok(ids::semantic_turn(*turn)),
+                |flow| {
+                    if *flow == ids::flow() {
+                        Ok(())
+                    } else {
+                        Err(invalid("graph.rules_history.flow"))
+                    }
+                },
+            )
+        })
+        .collect()
+}
+
+fn semantic_history(history: proto::History) -> SemanticHistory {
+    SemanticHistory {
+        current_turn: SemanticTurn(history.current_turn),
+        turn_started_at: SemanticTimestamp(history.turn_started_at),
+        timestamps: history
+            .timestamps
+            .into_iter()
+            .map(SemanticTimestamp)
+            .collect(),
+        turns: history.turns.into_iter().map(SemanticTurn).collect(),
+    }
 }
 
 fn validate_decoded_graph(graph: &SemanticReferenceGraph, pack: &CardPack) -> Wired<()> {

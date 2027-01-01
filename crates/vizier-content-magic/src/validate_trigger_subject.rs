@@ -304,6 +304,11 @@ pub(super) fn valid_trigger_subject(
             && trigger.additional_events.is_empty()
             && trigger.controller_scope == crate::TriggerControllerScope::Any;
     }
+    plain_subject(ability, trigger)
+}
+
+/// The subjects that need no more than the event and the subject kind.
+fn plain_subject(ability: &AbilityDefinition, trigger: &crate::TriggerDefinition) -> bool {
     ((matches!(trigger.event, crate::TriggerEventKind::ClassLevel(level) if level >= 2)
         || matches!(trigger.event, crate::TriggerEventKind::SagaChapter(chapter) if chapter > 0)
         || matches!(

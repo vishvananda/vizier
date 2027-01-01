@@ -336,6 +336,57 @@ fn verify_operations<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributio
     Ok((work, flow))
 }
 
+fn verify_select<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
+    out: Register,
+    inputs: &[Register],
+    maximum: u16,
+    selector: crate::SelectorKind,
+    registers: &mut BTreeMap<u16, ValueType>,
+    state: &mut VerifyState<'_, Q, A, C>,
+) -> Result<(u64, Flow), VerificationError> {
+    check_bound(maximum)?;
+    let result = self::selector::verify_inputs(selector, inputs, registers)?;
+    // An ordinary scalar of the same type does not identify each
+    // player's answer. Bind the operand to the verified loop capture.
+    if matches!(
+        selector,
+        crate::SelectorKind::ObjectsWithOwnersChosenType
+            | crate::SelectorKind::ObjectsWithControllersChosenColor
+    ) {
+        let tag = if selector == crate::SelectorKind::ObjectsWithOwnersChosenType {
+            crate::GATHERED_CREATURE_TYPES_CAPTURE
+        } else {
+            crate::GATHERED_COLORS_CAPTURE
+        };
+        if !state.program.operations.iter().any(|op| {
+            matches!(op,
+                    Operation::LoadCapture { out, capture_tag }
+                        if *capture_tag == tag && inputs.get(1) == Some(out))
+        }) {
+            return Err(VerificationError::new(
+                VerificationErrorKind::CaptureTimeMismatch,
+                "the selector requires the gathered answers in turn order",
+            ));
+        }
+    }
+    require_output(out, result, registers)?;
+    state
+        .used_capabilities
+        .insert(Capability::CandidateSelection);
+    if matches!(
+        selector,
+        crate::SelectorKind::ObjectsInGraveyardsOfPlayers
+            | crate::SelectorKind::ObjectsInHandsOfPlayers
+    ) {
+        state.used_capabilities.insert(Capability::RegionQuery);
+    }
+    Ok((
+        work_price::selection(selector, inputs.len(), maximum)
+            .expect("bounded selection work cannot overflow"),
+        Flow::Continues,
+    ))
+}
+
 fn verify_operation<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
     operation: &Operation<Q, A, C>,
     registers: &mut BTreeMap<u16, ValueType>,
@@ -374,49 +425,7 @@ fn verify_operation<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution
             inputs,
             maximum,
             selector,
-        } => {
-            check_bound(*maximum)?;
-            let result = self::selector::verify_inputs(*selector, inputs, registers)?;
-            // An ordinary scalar of the same type does not identify each
-            // player's answer. Bind the operand to the verified loop capture.
-            if matches!(
-                *selector,
-                crate::SelectorKind::ObjectsWithOwnersChosenType
-                    | crate::SelectorKind::ObjectsWithControllersChosenColor
-            ) {
-                let tag = if *selector == crate::SelectorKind::ObjectsWithOwnersChosenType {
-                    crate::GATHERED_CREATURE_TYPES_CAPTURE
-                } else {
-                    crate::GATHERED_COLORS_CAPTURE
-                };
-                if !state.program.operations.iter().any(|op| {
-                    matches!(op,
-                    Operation::LoadCapture { out, capture_tag }
-                        if *capture_tag == tag && inputs.get(1) == Some(out))
-                }) {
-                    return Err(VerificationError::new(
-                        VerificationErrorKind::CaptureTimeMismatch,
-                        "the selector requires the gathered answers in turn order",
-                    ));
-                }
-            }
-            require_output(*out, result, registers)?;
-            state
-                .used_capabilities
-                .insert(Capability::CandidateSelection);
-            if matches!(
-                *selector,
-                crate::SelectorKind::ObjectsInGraveyardsOfPlayers
-                    | crate::SelectorKind::ObjectsInHandsOfPlayers
-            ) {
-                state.used_capabilities.insert(Capability::RegionQuery);
-            }
-            Ok((
-                work_price::selection(*selector, inputs.len(), *maximum)
-                    .expect("bounded selection work cannot overflow"),
-                Flow::Continues,
-            ))
-        }
+        } => verify_select(*out, inputs, *maximum, *selector, registers, state),
         Operation::SelectMatching {
             out,
             objects,

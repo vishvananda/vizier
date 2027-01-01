@@ -135,53 +135,9 @@ pub(super) fn export(
     } else {
         None
     };
-    let evaluated = if enlist {
-        crate::game::enlist_attack::validate(engine, cursor)
-            .map_err(|_| SimulationError::InvalidObservation)?;
-        true
-    } else if crate::game::resolution_evaluation::devour::pending(engine) {
-        crate::game::resolution_evaluation::devour::public::validate_history(engine, cursor)
-            .map_err(|_| SimulationError::InvalidObservation)?;
-        true
-    } else if resource_payment.is_some() || sacrifice_slots.is_some() {
-        engine
-            .validate_in_flight()
-            .map_err(|_| SimulationError::InvalidObservation)?;
-        true
-    } else if cursor
-        .evaluation
-        .as_ref()
-        .is_some_and(|evaluation| crate::game::milled_card_selection::owns(engine, evaluation))
-    {
-        engine
-            .validate_in_flight()
-            .map_err(|_| SimulationError::InvalidObservation)?;
-        true
-    } else if selection_prefix::matches_retained(engine, cursor)
-        || super::voting_payoff::is_evaluated(engine, cursor)?
-    {
-        true
-    } else if let Some(evaluation) = &cursor.evaluation {
-        let rebuilt = crate::game::resolution_evaluation::rebuild_object_group_prefix(
-            engine,
-            cursor.subject.object(),
-            cursor.decision_player,
-            *kind,
-            &cursor.object_group_selections,
-        )
-        .map(|(evaluation, _)| evaluation)
-        .ok();
-        if rebuilt.as_ref().is_none_or(|rebuilt| {
-            !crate::game::resolution_evaluation::equivalent_region_card_pending(
-                engine, rebuilt, evaluation,
-            )
-        }) || engine.validate_in_flight().is_err()
-        {
-            return Ok(None);
-        }
-        true
-    } else {
-        false
+    let validated = resource_payment.is_some() || sacrifice_slots.is_some();
+    let Some(evaluated) = evaluated_prefix(engine, cursor, *kind, enlist, validated)? else {
+        return Ok(None);
     };
     // Direct families recheck the complete prior prefix against their shared
     // production planners before any permitted answer is exported.
@@ -269,6 +225,66 @@ pub(super) fn export(
         prior,
         prior_placements: super::placement_prefix::bound_prior(engine, context, cursor)?,
     }))
+}
+
+/// Recheck the resolution that waits on this group. `None` says that no
+/// answer can be exported.
+fn evaluated_prefix(
+    engine: &MagicEngine,
+    cursor: &crate::game::in_flight::InFlightAction,
+    kind: crate::ObjectGroupChoiceKind,
+    enlist: bool,
+    validated: bool,
+) -> Result<Option<bool>, SimulationError> {
+    let evaluated = if enlist {
+        crate::game::enlist_attack::validate(engine, cursor)
+            .map_err(|_| SimulationError::InvalidObservation)?;
+        true
+    } else if crate::game::resolution_evaluation::devour::pending(engine) {
+        crate::game::resolution_evaluation::devour::public::validate_history(engine, cursor)
+            .map_err(|_| SimulationError::InvalidObservation)?;
+        true
+    } else if validated {
+        engine
+            .validate_in_flight()
+            .map_err(|_| SimulationError::InvalidObservation)?;
+        true
+    } else if cursor
+        .evaluation
+        .as_ref()
+        .is_some_and(|evaluation| crate::game::milled_card_selection::owns(engine, evaluation))
+    {
+        engine
+            .validate_in_flight()
+            .map_err(|_| SimulationError::InvalidObservation)?;
+        true
+    } else if selection_prefix::matches_retained(engine, cursor)
+        || super::voting_payoff::is_evaluated(engine, cursor)?
+    {
+        true
+    } else if let Some(evaluation) = &cursor.evaluation {
+        let rebuilt = crate::game::resolution_evaluation::rebuild_object_group_prefix(
+            engine,
+            cursor.subject.object(),
+            cursor.decision_player,
+            kind,
+            &cursor.object_group_selections,
+        )
+        .map(|(evaluation, _)| evaluation)
+        .ok();
+        if rebuilt.as_ref().is_none_or(|rebuilt| {
+            !crate::game::resolution_evaluation::equivalent_region_card_pending(
+                engine, rebuilt, evaluation,
+            )
+        }) || engine.validate_in_flight().is_err()
+        {
+            return Ok(None);
+        }
+        true
+    } else {
+        false
+    };
+    Ok(Some(evaluated))
 }
 
 fn sacrifice_slots(
