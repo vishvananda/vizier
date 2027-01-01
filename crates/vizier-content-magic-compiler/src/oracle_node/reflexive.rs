@@ -362,11 +362,12 @@ fn created(
     } else {
         (None, condition.as_ref(), named)
     };
+    let unfiltered = named.map(|result| (result, receipt::Test::Performed(None)));
     let (test, intervening) = match condition.map(|condition| {
-        let read = receipt::tested(condition);
+        let read = receipt::tested(scope, condition);
         (condition, read)
     }) {
-        None => (named.map(|result| (result, None)), None),
+        None => (unfiltered, None),
         Some((_, Some((read, filter)))) => {
             if named.is_some_and(|named| named != read) {
                 return Err(refuse(
@@ -377,13 +378,13 @@ fn created(
             }
             (Some((read, filter)), None)
         }
-        Some((condition, None)) => (named.map(|result| (result, None)), Some(condition)),
+        Some((condition, None)) => (unfiltered, Some(condition)),
     };
     let several = matches!(given, Some(Given::Set(_)));
     check_creator(lowering, scope, operation, several)?;
     // The reflexive ability can read numbers of what the instruction moved.
     let outer = lowering.lifting.take();
-    lowering.lifting = Some(readable(scope, test.map(|(result, _)| result), given));
+    lowering.lifting = Some(readable(scope, test, given));
     let inherits = event_subject::inheritable(scope);
     let inherits_player = scope.event_player != EventPlayer::Unavailable;
     let lowered = payment_reflexive::child(
@@ -425,7 +426,7 @@ fn created(
             let count = counts
                 .get(place)
                 .ok_or_else(|| refuse(lowering, operation, "value of the first ability"))?;
-            *number = Lifted::Paid(super::values::lower_int(lowering, scope, count)?);
+            *number = Lifted::Computed(super::values::lower_int(lowering, scope, count)?);
         }
     }
     // Each read has its own parameter and capture. Another number parameter,
@@ -460,7 +461,8 @@ fn created(
         None
     };
     let performed = match test {
-        Some((result, filter)) => {
+        Some((_, receipt::Test::Revealed(set))) => Some(receipt::when_not_empty(scope, set)),
+        Some((result, receipt::Test::Performed(filter))) => {
             let Some(performed) = receipt::performed(lowering, scope, result, filter, reads) else {
                 return Err(refuse(lowering, operation, "reflexive performed result"));
             };
@@ -558,9 +560,17 @@ fn created(
     Ok(())
 }
 
-/// The numbers of the resolving ability that the child can read: what it paid,
-/// its die results and the excess damage of its event.
-fn readable(scope: &Scope, performed: Option<u32>, given: Option<Given>) -> Lifting {
+/// Only a value bound to this reveal can cross into its child. A reveal
+/// has no transition object and supplies no announced X of its own.
+fn readable(
+    scope: &Scope,
+    test: Option<(u32, receipt::Test<'_>)>,
+    given: Option<Given>,
+) -> Lifting {
+    let performed = match test {
+        Some((result, receipt::Test::Performed(_))) => Some(result),
+        Some((_, receipt::Test::Revealed(_))) | None => None,
+    };
     let paid = scope
         .paid_amounts
         .iter()
@@ -571,10 +581,19 @@ fn readable(scope: &Scope, performed: Option<u32>, given: Option<Given>) -> Lift
         Some(Given::Excess(excess)) => Some(excess),
         Some(Given::Set(_)) | None => None,
     };
-    Lifting::new(performed, scope.offered_x, paid)
+    let mut lifting = Lifting::new(performed, scope.offered_x, paid)
         .with_rolls(rolled)
         .with_excess(excess)
-        .with_amount(scope.damage_amount)
+        .with_amount(scope.damage_amount);
+    if let Some((_, receipt::Test::Revealed(set))) = test {
+        lifting.revealed = scope
+            .bound_numbers
+            .iter()
+            .filter(|number| number.revealed == Some(set))
+            .map(|number| (number.result, number.value))
+            .gather::<Vec<_>>();
+    }
+    lifting
 }
 
 /// The bodies that no queued reflexive trigger can run.

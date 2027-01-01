@@ -307,3 +307,119 @@ fn an_intervening_clause_guards_the_creation_and_the_ability() {
         .unwrap();
     assert!(!program.operations.iter().any(creates));
 }
+
+fn check_revealed_value(text: &str) {
+    let catalog = catalog("Instant", text);
+    let (creator, child) = pair(&catalog);
+    assert!(creator.targets.is_empty());
+    assert_eq!(child.targets.len(), 1);
+    let body = program(&catalog, creator);
+    let (read, value) = body
+        .iter()
+        .enumerate()
+        .find_map(|(index, op)| {
+            if let Operation::AggregateObjects {
+                out,
+                measure: vizier_rules::ObjectMeasure::Number(vizier_rules::ObjectNumber::ManaValue),
+                reduction: vizier_rules::ObjectReduction::Sum,
+                ..
+            } = op
+            {
+                Some((index, *out))
+            } else {
+                None
+            }
+        })
+        .expect("mana value of the stopping card");
+    let reorder = body
+        .iter()
+        .position(|op| {
+            matches!(
+                op,
+                Operation::ApplyAction {
+                    kind: ActionKind::ReorderLibraryObjects,
+                    ..
+                }
+            )
+        })
+        .unwrap();
+    assert!(read < reorder);
+    assert!(!body.iter().any(creates));
+    assert!(body[reorder + 1..].iter().any(|op| matches!(
+        op,
+        Operation::If { then_operations, else_operations, .. }
+            if else_operations.is_empty()
+                && then_operations.iter().any(creates)
+                && then_operations.iter().any(|step| matches!(
+                    step,
+                    Operation::Capture { capture_tag, value: held }
+                        if *capture_tag == vizier_rules::REFLEXIVE_VALUE_CAPTURE_BASE
+                            && *held == value
+                ))
+    )));
+    let child_program = catalog.program(child.programs.resolution.unwrap()).unwrap();
+    assert_eq!(
+        child_program
+            .parameters
+            .iter()
+            .filter(|p| p.value_type == vizier_rules::ValueType::Int)
+            .count(),
+        1
+    );
+}
+
+#[test]
+fn revealed_creature_mana_value_is_captured_before_the_move() {
+    check_revealed_value(
+        "Reveal cards from the top of your library until you reveal a creature card. Put that card into your hand and the rest on the bottom of your library in a random order. When you reveal a creature card this way, put X +1/+1 counters on target creature you control, where X is the mana value of that card.",
+    );
+}
+
+#[test]
+fn revealed_nonland_mana_value_is_captured_before_the_reorder() {
+    check_revealed_value(
+        "Reveal cards from the top of your library until you reveal a nonland card. Put the revealed cards on the bottom of your library in a random order. When you reveal a nonland card this way, Node Probe deals damage equal to that card's mana value to any target.",
+    );
+}
+
+#[test]
+fn reflexive_reveal_requires_the_bound_number_and_the_same_observation() {
+    use super::bindings::Scope;
+    use super::context::Lowering;
+    use oracle_ir_grammar::model::ir;
+
+    let mut scope = Scope::default();
+    let set = scope.emitter.register(vizier_rules::ValueType::ObjectSet);
+    let shown = scope.emitter.register(vizier_rules::ValueType::ObjectSet);
+    let owner = scope.controller();
+    scope.result = Some(7);
+    let filter =
+        ir::ObjectFilter::CardType(oracle_ir_grammar::model::mtg_types::CardType::Creature);
+    super::card_sets::walked(&mut scope, owner, shown, set, true, &filter);
+    let observed = |id, filter| ir::ObjectSet::Matching {
+        objects: Box::new(ir::ObjectSet::Observed(ir::ResultId(id))),
+        filter,
+    };
+    let condition = |id, filter| ir::Condition::Compare {
+        left: ir::Expr::CountObjects(Box::new(observed(id, filter))),
+        test: ir::NumberTest::Compare {
+            comparison: ir::Comparison::GreaterOrEqual,
+            value: ir::Expr::Constant(1),
+        },
+    };
+    assert!(super::receipt::tested(&scope, &condition(8, filter.clone())).is_none());
+    assert!(super::receipt::tested(&scope, &condition(7, ir::ObjectFilter::Any)).is_none());
+    assert!(matches!(
+        super::receipt::tested(&scope, &condition(7, filter)),
+        Some((7, super::receipt::Test::Revealed(held))) if held == set
+    ));
+
+    let mut lifting = super::receipt_value::Lifting::new(None, None, Vec::new());
+    lifting.revealed.push((9, scope.emitter.constant(0)));
+    let mut lowering = Lowering::default();
+    lowering.lifting = Some(lifting);
+    let mut child = Scope::default();
+    let bound = |id| ir::Expr::BoundValue(ir::ResultId(id));
+    assert!(super::receipt_value::read(&mut lowering, &mut child, &bound(7)).is_none());
+    assert!(super::receipt_value::read(&mut lowering, &mut child, &bound(9)).is_some());
+}

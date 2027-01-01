@@ -378,10 +378,25 @@ pub(super) fn bind_number(
         return Ok(());
     }
     let register = lowering.field("value", |lowering| lower_int(lowering, scope, value))?;
+    // Only a public walk's own stopping card can supply a numeric capture
+    // for a reflexive reveal. Keep the set register to prove the identity
+    // of that observation even after a later instruction moves the card.
+    let revealed = if let ir::Expr::ObjectProperty {
+        object: ir::ObjectRef::Query { objects, index: 0 },
+        property: ir::Property::ManaValue,
+        information: ir::Information::CurrentOrLastKnown,
+    } = value
+        && matches!(objects.as_ref(), ir::ObjectSet::Matching { .. })
+    {
+        super::card_sets::stopped_at(scope, objects)
+    } else {
+        None
+    };
     scope.bound_numbers.push(super::bindings::BoundNumber {
         result,
         value: register,
         signed: may_be_negative(scope, value),
+        revealed,
     });
     Ok(())
 }

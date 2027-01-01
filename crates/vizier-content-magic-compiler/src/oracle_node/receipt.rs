@@ -969,9 +969,16 @@ fn makes(did: Did, made: &Operation) -> bool {
     false
 }
 
-/// The result that a reflexive condition tests, with its filter. `None` is a
-/// condition that reads something other than one receipt.
-pub(super) fn tested(condition: &ir::Condition) -> Option<(u32, Option<&ir::ObjectFilter>)> {
+/// What proves the reflexive event. A reveal tests the original admitted
+/// set, even if its only member has since left the library (rule 603.12).
+#[derive(Clone, Copy)]
+pub(super) enum Test<'a> {
+    Performed(Option<&'a ir::ObjectFilter>),
+    Revealed(Register),
+}
+
+/// The result that a reflexive condition tests and how to test it.
+pub(super) fn tested<'a>(scope: &Scope, condition: &'a ir::Condition) -> Option<(u32, Test<'a>)> {
     if let ir::Condition::ObjectMatches {
         object: ir::ObjectRef::Result {
             result, index: 0, ..
@@ -979,7 +986,7 @@ pub(super) fn tested(condition: &ir::Condition) -> Option<(u32, Option<&ir::Obje
         filter,
     } = condition
     {
-        return Some((result.0, Some(filter)));
+        return Some((result.0, Test::Performed(Some(filter))));
     }
     let ir::Condition::Compare {
         left: ir::Expr::CountObjects(objects),
@@ -999,7 +1006,13 @@ pub(super) fn tested(condition: &ir::Condition) -> Option<(u32, Option<&ir::Obje
         return None;
     }
     if let ir::ObjectSet::Transition { result, .. } = objects.as_ref() {
-        return Some((result.0, None));
+        return Some((result.0, Test::Performed(None)));
+    }
+    if let ir::ObjectSet::Matching { objects: seen, .. } = objects.as_ref()
+        && let ir::ObjectSet::Observed(result) = seen.as_ref()
+    {
+        let set = super::card_sets::stopped_at(scope, objects)?;
+        return Some((result.0, Test::Revealed(set)));
     }
     let ir::ObjectSet::Matching { objects, filter } = objects.as_ref() else {
         return None;
@@ -1007,7 +1020,7 @@ pub(super) fn tested(condition: &ir::Condition) -> Option<(u32, Option<&ir::Obje
     let ir::ObjectSet::Transition { result, .. } = objects.as_ref() else {
         return None;
     };
-    Some((result.0, Some(filter)))
+    Some((result.0, Test::Performed(Some(filter))))
 }
 
 /// What a bound receipt tells the reflexive trigger.

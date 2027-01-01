@@ -1254,6 +1254,8 @@ pub struct BoundNumber {
     pub result: u32,
     pub value: Register,
     pub signed: bool,
+    /// The public, at-most-one-card set whose mana value this binding read.
+    pub revealed: Option<Register>,
 }
 
 #[derive(Clone, Copy, Debug)]

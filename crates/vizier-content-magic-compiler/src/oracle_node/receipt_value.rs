@@ -25,8 +25,8 @@ pub(super) enum Lifted {
     Object(ObjectNumber),
     /// The X that the creator announced or paid (rule 107.3).
     X,
-    /// The register that holds the paid amount.
-    Paid(Register),
+    /// A number already evaluated by the creator.
+    Computed(Register),
     /// How many objects the instruction moved: the creating program reads
     /// the expression at this place of `Lifting::counts`.
     Count(usize),
@@ -41,6 +41,8 @@ pub(super) struct Lifting {
     paid_x: Option<u32>,
     /// The payments whose paid amounts the ability can read.
     paid: Vec<(u32, Register)>,
+    /// Bound values read from the public card that ended this reveal.
+    pub(super) revealed: Vec<(u32, Register)>,
     /// The die results that the creator rolled (rule 706).
     rolled: Vec<(u32, Register)>,
     /// The one object of the receipt, when the reflexive body acts on it.
@@ -66,6 +68,7 @@ impl Lifting {
             result,
             paid_x,
             paid,
+            revealed: Vec::new(),
             rolled: Vec::new(),
             object: None,
             excess: None,
@@ -147,22 +150,33 @@ pub(super) fn read(
     expr: &ir::Expr,
 ) -> Option<Register> {
     let lifting = lowering.lifting.as_mut()?;
+    if let ir::Expr::BoundValue(result) = expr
+        && scope.offered_x != Some(result.0)
+        && !scope
+            .bound_numbers
+            .iter()
+            .any(|local| local.result == result.0)
+        && let Some(&(_, value)) = lifting.revealed.iter().find(|(id, _)| *id == result.0)
+    {
+        lifting.numbers.push(Lifted::Computed(value));
+        return Some(scope.emitter.parameter(ValueType::Int));
+    }
     if let ir::Expr::Performed(result) = expr
         && let Some(&(_, amount)) = lifting.paid.iter().find(|(id, _)| *id == result.0)
     {
-        lifting.numbers.push(Lifted::Paid(amount));
+        lifting.numbers.push(Lifted::Computed(amount));
         return Some(scope.emitter.parameter(ValueType::Int));
     }
     if let ir::Expr::DieResult(result) = expr
         && let Some(&(_, rolled)) = lifting.rolled.iter().find(|(id, _)| *id == result.0)
     {
-        lifting.numbers.push(Lifted::Paid(rolled));
+        lifting.numbers.push(Lifted::Computed(rolled));
         return Some(scope.emitter.parameter(ValueType::Int));
     }
     if matches!(expr, ir::Expr::Game(ir::GameValue::ExcessDamageThisWay))
         && let Some(excess) = lifting.excess
     {
-        lifting.numbers.push(Lifted::Paid(excess));
+        lifting.numbers.push(Lifted::Computed(excess));
         return Some(scope.emitter.parameter(ValueType::Int));
     }
     // The creator reads the amount and gives it on (rule 603.12).
@@ -301,7 +315,7 @@ pub(super) fn capture(
 ) {
     for (tag, number) in (vizier_rules::REFLEXIVE_VALUE_CAPTURE_BASE..).zip(numbers) {
         let value = match (number, object, x) {
-            (Lifted::Paid(amount), _, _) => *amount,
+            (Lifted::Computed(amount), _, _) => *amount,
             (Lifted::X, _, Some(x)) => x,
             (Lifted::Object(number), Some(object), _) => {
                 let value = scope.emitter.register(ValueType::Int);
@@ -315,7 +329,7 @@ pub(super) fn capture(
                 });
                 value
             }
-            // The caller has made each count a paid amount.
+            // The caller has computed each count.
             (Lifted::Count(_), _, _) | (Lifted::X, _, None) | (Lifted::Object(_), None, _) => {
                 continue;
             }

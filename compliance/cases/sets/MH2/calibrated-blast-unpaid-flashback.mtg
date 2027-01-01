@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH2.calibrated-blast-unpaid-flashback";
+case = "Calibrated Blast cannot be cast from the graveyard for its printed cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MH2"];
+covers = ["702.34a", "601.2h"];
+
+state {
+  card oracle "d9f5fc77-40df-4872-b633-6bf5a22a8831" as $spell { zone = A.graveyard; owner = A; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { zone = battlefield; owner = B; role = permanent; controller = B; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "075fd933-689c-4199-85bd-e7994d936145" as $revealed;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain;
+  }
+  mana A = { red: 3 };
+}
+
+actions {
+  A cast $spell;
+}

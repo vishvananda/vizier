@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.FIC.yunas-whistle-first-creature";
+case = "Yuna's Whistle moves the first creature to hand and puts four counters on the chosen creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:FIC"];
+covers = ["603.12", "603.3d", "608.2h", "202.3", "122.1a"];
+
+state {
+  card oracle "39bf633c-41a6-496d-8aef-1ab7befb503d" as $spell { zone = A.hand; owner = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { zone = battlefield; owner = B; role = permanent; controller = B; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $next;
+    card oracle "075fd933-689c-4199-85bd-e7994d936145" as $revealed;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt;
+  }
+  mana A = { green: 3 };
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = object $bear;
+  A pass priority;
+  B pass priority;
+}

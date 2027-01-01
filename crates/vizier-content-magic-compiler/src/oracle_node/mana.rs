@@ -2539,6 +2539,7 @@ mod tests {
                 result: 7,
                 value: count,
                 signed: false,
+                revealed: None,
             });
         let production = repeat(
             unit(ir::ManaColor::Colorless, ir::Expr::Constant(1)),
@@ -2804,12 +2805,12 @@ fn controller_tap_replacement_requires_a_full_color_domain() {
             })
             .collect::<Vec<_>>();
         let body: ir::Program = serde_json::from_value(serde_json::json!({
-            "instructions":[{"kind":"Effect","args":{"result":4294967294_u32,
+            "instructions":[{"kind":"Effect","args":{"result":4_294_967_294_u32,
                 "operation":{"kind":"CreateReplacement","args":{
                     "event":{"ProduceMana":{"by":{"kind":"AbilityController"},
                         "sources":{"kind":"CardType","args":"Land"}}},
                     "duration":"EndOfTurn","limit":"UntilExpired",
-                    "body":{"instructions":[{"kind":"Effect","args":{"result":4294967295_u32,
+                    "body":{"instructions":[{"kind":"Effect","args":{"result":4_294_967_295_u32,
                         "operation":{"kind":"ModifyEvent","args":{
                             "change":{"AddMana":{"ChooseOne":options}}
                         }}

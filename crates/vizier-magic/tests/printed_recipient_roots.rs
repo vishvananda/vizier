@@ -608,3 +608,12 @@ mod harvest_mage;
 
 #[path = "printed_recipient_roots/created_departure.rs"]
 mod created_departure;
+
+#[path = "printed_recipient_roots/calibrated_blast.rs"]
+mod calibrated_blast;
+
+#[path = "printed_recipient_roots/reveal_trigger.rs"]
+mod reveal_trigger;
+
+#[path = "printed_recipient_roots/yunas_whistle.rs"]
+mod yunas_whistle;
