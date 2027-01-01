@@ -984,13 +984,11 @@ mod slot_address_tests {
         let bear = pack
             .id_for_oracle("14c8f55d-d177-4c25-a931-ebeb9e6062a0")
             .unwrap();
-        let warden = pack
-            .id_for_oracle("f3fad295-1af2-4ecc-8546-b121ad6be27b")
-            .unwrap();
         let forest = pack
             .id_for_oracle("b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6")
             .unwrap();
-        let cards = [(bear, a), (bear, b), (warden, b), (forest, b)]
+        // No entry trigger: setup refuses a position that needs a decision.
+        let cards = [(bear, a), (bear, b), (bear, b), (forest, b)]
             .into_iter()
             .map(|(definition, owner)| PuzzleCard {
                 definition,
