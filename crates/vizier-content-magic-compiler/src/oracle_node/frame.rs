@@ -33,6 +33,8 @@ mod event_frame;
 mod mana_frame;
 mod modal_trigger;
 mod noted_mana;
+mod scope_facts;
+use scope_facts::{frame_parent, frame_resolution, successor_zone_of};
 mod shared_limit;
 mod staged;
 mod targeted;
@@ -2183,18 +2185,7 @@ fn frame_scope(lowering: &Lowering, frame: Frame, modal: bool, whole_spell_form:
                     | Frame::SourceDeparture { .. }
                     | Frame::ObservedDeparture
             ),
-        resolution: match (frame, modal) {
-            (_, true) => Resolution::Other,
-            (Frame::Spell, false) => Resolution::Spell,
-            (Frame::Activated { .. }, false) => Resolution::Activated,
-            (
-                Frame::Triggered { .. }
-                | Frame::AuraSuccessor
-                | Frame::SourceDeparture { .. }
-                | Frame::ObservedDeparture,
-                false,
-            ) => Resolution::Triggered,
-        },
+        resolution: frame_resolution(frame, modal),
         damage_amount: if let Frame::Triggered { damage_amount, .. } = frame {
             damage_amount
         } else {
@@ -2209,25 +2200,7 @@ fn frame_scope(lowering: &Lowering, frame: Frame, modal: bool, whole_spell_form:
         } else {
             super::event_subject::Role::None
         },
-        schedule_parent: if let Frame::Triggered {
-            schedule_parent, ..
-        } = frame
-            && !modal
-        {
-            schedule_parent
-        } else if !modal
-            && matches!(
-                frame,
-                Frame::SourceDeparture {
-                    battlefield: true,
-                    ..
-                }
-            )
-        {
-            super::delayed::general::Parent::SourceMayLeave
-        } else {
-            super::delayed::general::Parent::Unproved
-        },
+        schedule_parent: frame_parent(frame, modal),
         // A mode can read the player of the event: the ability stores that
         // player before its controller chooses the modes (rule 603.3c).
         event_player: if let Frame::Triggered { event_player, .. } = frame
@@ -2359,19 +2332,7 @@ fn frame_scope(lowering: &Lowering, frame: Frame, modal: bool, whole_spell_form:
                     ..
                 }
             ),
-        event_successor_zone: if modal {
-            None
-        } else if let Frame::Triggered {
-            event_successor_zone,
-            ..
-        } = frame
-        {
-            event_successor_zone
-        } else if let Frame::SourceDeparture { successor_zone, .. } = frame {
-            successor_zone
-        } else {
-            None
-        },
+        event_successor_zone: successor_zone_of(frame, modal),
         bindings: frame.source_bindings(),
         ..Scope::default()
     }

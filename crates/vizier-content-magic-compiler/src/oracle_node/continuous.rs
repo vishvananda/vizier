@@ -847,6 +847,64 @@ fn object_group(
     Ok(group)
 }
 
+/// A rule over objects needs subjects and a duration that it can keep.
+fn check_rule_subjects(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    effect: &Effect<'_>,
+    (changes, duration): (&[Change], &DurationKind),
+    describes_set: bool,
+) -> Lowered<()> {
+    let walls = Emission::Restriction(RestrictionKind::CantBeBlockedByWalls);
+    if changes.iter().any(|c| c.kind == walls)
+        && (changes.len() != 1
+            || !matches!(effect.duration, ir::Duration::EndOfTurn)
+            || !stable_attack_rule_subject(effect.affected, effect.evaluation))
+    {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Slot("wall restriction duration or subject"),
+        ));
+    }
+    // A timed rule is kept on captured objects. It also applies to later
+    // members of a described set (rule 611.2c), which it cannot keep.
+    let timed = |c: &Change| {
+        matches!(c.kind, Emission::Restriction(_) | Emission::Prohibition(_)) && c.kind != walls
+    };
+    if changes.iter().any(timed) {
+        if !fixed_subjects(scope, effect) {
+            return Err(lowering.refuse(
+                "Operation",
+                operation,
+                NodeCapability::Engine("timed rule over a live set of objects"),
+            ));
+        }
+        // A restriction effect keeps no duration condition but the control
+        // of its source, which is part of the duration.
+        if let DurationKind::WhileConditions(conditions) = duration
+            && !is_source_control(conditions)
+        {
+            return Err(lowering.refuse(
+                "Duration",
+                effect.duration,
+                NodeCapability::Engine("timed rule while a condition holds"),
+            ));
+        }
+    }
+    // A described set must not be frozen. A set of identities is fixed as
+    // the effect begins (rule 611.2c).
+    if describes_set && !fixed_subjects(scope, effect) {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("rule over a set that no predicate describes"),
+        ));
+    }
+    Ok(())
+}
+
 fn ordinary_object_effect(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -994,52 +1052,15 @@ fn ordinary_object_effect(
             NodeCapability::Binding("conditional keyword subject"),
         ));
     }
-    let walls = Emission::Restriction(RestrictionKind::CantBeBlockedByWalls);
-    if changes.iter().any(|c| c.kind == walls)
-        && (changes.len() != 1
-            || !matches!(effect.duration, ir::Duration::EndOfTurn)
-            || !stable_attack_rule_subject(effect.affected, effect.evaluation))
-    {
-        return Err(lowering.refuse(
-            "Operation",
-            operation,
-            NodeCapability::Slot("wall restriction duration or subject"),
-        ));
-    }
-    // A timed rule is kept on captured objects. It also applies to later
-    // members of a described set (rule 611.2c), which it cannot keep.
-    let timed = |c: &Change| {
-        matches!(c.kind, Emission::Restriction(_) | Emission::Prohibition(_)) && c.kind != walls
-    };
-    if changes.iter().any(timed) {
-        if !fixed_subjects(scope, effect) {
-            return Err(lowering.refuse(
-                "Operation",
-                operation,
-                NodeCapability::Engine("timed rule over a live set of objects"),
-            ));
-        }
-        // A restriction effect keeps no duration condition but the control
-        // of its source, which is part of the duration.
-        if let DurationKind::WhileConditions(conditions) = &duration
-            && !is_source_control(conditions)
-        {
-            return Err(lowering.refuse(
-                "Duration",
-                effect.duration,
-                NodeCapability::Engine("timed rule while a condition holds"),
-            ));
-        }
-    }
-    // A described set must not be frozen. A set of identities is fixed as
-    // the effect begins (rule 611.2c).
-    if matches!(affected, Objects::Set(..)) && !fixed_subjects(scope, effect) {
-        return Err(lowering.refuse(
-            "Operation",
-            operation,
-            NodeCapability::Engine("rule over a set that no predicate describes"),
-        ));
-    }
+    let describes_set = matches!(affected, Objects::Set(..));
+    check_rule_subjects(
+        lowering,
+        scope,
+        operation,
+        effect,
+        (&changes, &duration),
+        describes_set,
+    )?;
     let present = source_presence(lowering, scope, effect.duration, &duration)?;
     if matches!(scope.resolution, Resolution::Activated)
         && let Some(source) = scope.bindings.bound_source_object()
@@ -2021,6 +2042,63 @@ fn produced_mana_color(
     })
 }
 
+/// The power and toughness that a pump adds.
+fn lower_pump(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    subject: Option<&ir::ObjectRef>,
+    power: &ir::Expr,
+    toughness: &ir::Expr,
+) -> Lowered<Change> {
+    // Literal modifiers need no scalar captures. The contribution
+    // carries their values independently of later instructions.
+    if (scope.before_delay || scope.pending_registration)
+        && let (ir::Expr::Constant(power), ir::Expr::Constant(toughness)) = (power, toughness)
+    {
+        return Ok(Change {
+            kind: Emission::Contribution(ContributionKind::ModifyPowerToughness),
+            values: Vec::new(),
+            constants: Some(vec![*power, *toughness]),
+        });
+    }
+    // The scheduler's public capture contract permits this exact
+    // snapshot: a target's power floored at zero, and literal zero.
+    if scope.before_delay
+        && matches!(toughness, ir::Expr::Constant(0))
+        && let Some(target @ ir::ObjectRef::Target { slot, index }) = subject
+        && matches!(power, ir::Expr::ObjectProperty {
+            object: ir::ObjectRef::Target { slot: other, index: other_index },
+            property: ir::Property::Power,
+            information: ir::Information::CurrentOrLastKnown,
+        } if slot.0 == other.0 && index == other_index)
+    {
+        let raw = lowering.field("power", |lowering| {
+            values::object_property::lower(lowering, scope, power, target, &ir::Property::Power)
+        })?;
+        let zero = scope.emitter.constant(0);
+        let nonnegative = scope.emitter.register(ValueType::Int);
+        scope.emitter.push(Operation::CheckedSubtractFloorZero {
+            out: nonnegative,
+            left: raw,
+            right: zero,
+        });
+        return Ok(Change {
+            kind: Emission::Contribution(ContributionKind::ModifyPowerToughness),
+            values: vec![nonnegative, zero],
+            constants: None,
+        });
+    }
+    let power = lowering.field("power", |lowering| pump_amount(lowering, scope, power));
+    let toughness = lowering.field("toughness", |lowering| {
+        pump_amount(lowering, scope, toughness)
+    });
+    Ok(Change {
+        kind: Emission::Contribution(ContributionKind::ModifyPowerToughness),
+        values: vec![power?, toughness?],
+        constants: None,
+    })
+}
+
 /// A characteristic change and the values it reads, lowered where the
 /// spell resolves.
 fn lower_change(
@@ -2031,60 +2109,7 @@ fn lower_change(
 ) -> Lowered<Change> {
     match change {
         ir::Change::Pump { power, toughness } => {
-            // Literal modifiers need no scalar captures. The contribution
-            // carries their values independently of later instructions.
-            if (scope.before_delay || scope.pending_registration)
-                && let (ir::Expr::Constant(power), ir::Expr::Constant(toughness)) =
-                    (power, toughness)
-            {
-                return Ok(Change {
-                    kind: Emission::Contribution(ContributionKind::ModifyPowerToughness),
-                    values: Vec::new(),
-                    constants: Some(vec![*power, *toughness]),
-                });
-            }
-            // The scheduler's public capture contract permits this exact
-            // snapshot: a target's power floored at zero, and literal zero.
-            if scope.before_delay
-                && matches!(toughness, ir::Expr::Constant(0))
-                && let Some(target @ ir::ObjectRef::Target { slot, index }) = subject
-                && matches!(power, ir::Expr::ObjectProperty {
-                    object: ir::ObjectRef::Target { slot: other, index: other_index },
-                    property: ir::Property::Power,
-                    information: ir::Information::CurrentOrLastKnown,
-                } if slot.0 == other.0 && index == other_index)
-            {
-                let raw = lowering.field("power", |lowering| {
-                    values::object_property::lower(
-                        lowering,
-                        scope,
-                        power,
-                        target,
-                        &ir::Property::Power,
-                    )
-                })?;
-                let zero = scope.emitter.constant(0);
-                let nonnegative = scope.emitter.register(ValueType::Int);
-                scope.emitter.push(Operation::CheckedSubtractFloorZero {
-                    out: nonnegative,
-                    left: raw,
-                    right: zero,
-                });
-                return Ok(Change {
-                    kind: Emission::Contribution(ContributionKind::ModifyPowerToughness),
-                    values: vec![nonnegative, zero],
-                    constants: None,
-                });
-            }
-            let power = lowering.field("power", |lowering| pump_amount(lowering, scope, power));
-            let toughness = lowering.field("toughness", |lowering| {
-                pump_amount(lowering, scope, toughness)
-            });
-            Ok(Change {
-                kind: Emission::Contribution(ContributionKind::ModifyPowerToughness),
-                values: vec![power?, toughness?],
-                constants: None,
-            })
+            lower_pump(lowering, scope, subject, power, toughness)
         }
         ir::Change::DoubleStats { stats, times } => {
             lower_double(lowering, scope, change, subject, stats, times)

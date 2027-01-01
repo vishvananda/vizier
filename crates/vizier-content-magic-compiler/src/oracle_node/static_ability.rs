@@ -26,6 +26,8 @@ use crate::{
 
 #[path = "static_ability_artifact.rs"]
 mod artifact;
+#[path = "static_atom_types.rs"]
+mod atom_types;
 use artifact::artifact_name;
 
 #[path = "static_contributions.rs"]
@@ -1478,37 +1480,7 @@ impl Atoms {
                 lowering.field("Not", |lowering| self.add(lowering, inner, true))
             }
             ir::ObjectFilter::CardType(card_type) => {
-                let Some(kind) = vocabulary::permanent_type(card_type) else {
-                    return Err(lowering.refuse(
-                        "CardType",
-                        card_type,
-                        NodeCapability::Slot("card type"),
-                    ));
-                };
-                // Each positive atom in AllOf is required. A negative atom
-                // excludes its type even if another listed type is present.
-                if negated {
-                    if self.types.contains(&kind) {
-                        return Err(repeated(lowering));
-                    }
-                    if !self.excluded_types.contains(&kind) {
-                        self.excluded_types.push(kind);
-                    }
-                } else {
-                    if self.type_union {
-                        return Err(repeated(lowering));
-                    }
-                    if self.excluded_types.contains(&kind) {
-                        return Err(repeated(lowering));
-                    }
-                    if !self.types.contains(&kind) {
-                        self.types.push(kind);
-                    }
-                    if self.types.len() > 1 {
-                        self.type_match = crate::StaticTypeMatch::All;
-                    }
-                }
-                Ok(())
+                self.add_card_type(lowering, filter, card_type, negated)
             }
             ir::ObjectFilter::Subtype(subtype) if !negated => {
                 let name = lowering.field("Subtype", |lowering| {
@@ -1658,24 +1630,7 @@ impl Atoms {
             }
             ir::ObjectFilter::State(state) if !negated => self.add_state(lowering, filter, *state),
             ir::ObjectFilter::Chosen(ir::ValueKind::CreatureType) if !negated => {
-                if lowering.single_entry_value() != Some(crate::EntryValueKind::CreatureType)
-                    && lowering.entry_value
-                        != Some(super::replacement::EntryChoice::CreatureTypeAndColor)
-                {
-                    return Err(lowering.refuse(
-                        "ObjectFilter",
-                        filter,
-                        NodeCapability::Binding("entry creature type"),
-                    ));
-                }
-                if self
-                    .relation
-                    .replace(StaticObjectRelation::ChosenCreatureType)
-                    .is_some()
-                {
-                    return Err(repeated(lowering));
-                }
-                Ok(())
+                self.add_chosen_creature_type(lowering, filter)
             }
             ir::ObjectFilter::Chosen(ir::ValueKind::Color) if !negated => {
                 if !super::chosen_filter::declared(lowering, crate::EntryValueKind::Color) {

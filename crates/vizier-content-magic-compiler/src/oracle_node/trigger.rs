@@ -804,6 +804,80 @@ fn chosen_mana(operand: &ir::Operand) -> bool {
         if family == "ManaProduce" && form == "ManaOfTheChosenColor" && operands.is_empty())
 }
 
+/// The trigger of an event between two objects.
+fn pair_event(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+    relation: &ir::PairEvent,
+    objects: &ir::ObjectFilter,
+    others: &ir::ObjectFilter,
+) -> Lowered<NodeTrigger> {
+    if matches!(relation, ir::PairEvent::Exploits) {
+        if !is_source(objects) {
+            return moves::controlled_exploit(lowering, event, objects, others);
+        }
+        // Exploit records the actual sacrifice and its source incarnation.
+        let mut exploited = spec(TriggerEventKind::ZoneChange, TriggerSubject::Any);
+        exploited.from_zone = Some(AbilityZone::Battlefield);
+        exploited.zone_change_reason = ZoneChangeReasonFilter::ExploitedBySource;
+        if !matches!(others, ir::ObjectFilter::CardType(CardType::Creature)) {
+            // The trigger tests the sacrificed creature as it last was.
+            let subject = lowering.field("others", |lowering| {
+                zone_subject(lowering, others, SubjectView::Departure)
+            })?;
+            exploited.object_filter = subject.predicate;
+            exploited.controller_scope = subject.scope;
+            exploited.exclude_source = subject.exclude_source;
+        }
+        return Ok(NodeTrigger::single(exploited, false));
+    }
+    if let Some(act) = object_act::act(*relation) {
+        return object_act::lower(lowering, event, (*relation, act), objects, others);
+    }
+    let role = match relation {
+        ir::PairEvent::Blocks => TriggerSubject::CombatBlocker,
+        ir::PairEvent::BecomesBlockedBy => TriggerSubject::CombatAttacker,
+        // The permanent is read as it is after it transforms (rule
+        // 701.27): it is one that both filters describe.
+        ir::PairEvent::TransformsInto => {
+            return transforms_into(lowering, event, objects, others);
+        }
+        ir::PairEvent::Crews
+        | ir::PairEvent::Saddles
+        | ir::PairEvent::BecomesAttachedTo
+        | ir::PairEvent::Exploits
+        | ir::PairEvent::Enlists
+        | ir::PairEvent::Mentors
+        | ir::PairEvent::BecomesUnattachedFrom
+        | ir::PairEvent::ChampionedWith
+        | ir::PairEvent::Stations
+        | ir::PairEvent::EntersAttachedTo => {
+            return Err(lowering.refuse(
+                TYPE,
+                event,
+                NodeCapability::Engine(object_gap::pair_event_gap(*relation)),
+            ));
+        }
+    };
+    if let Some(pair) = super::event_pair::battlefield_observation(role, objects, others) {
+        return Ok(NodeTrigger::single(pair, false));
+    }
+    if !is_source(objects) {
+        return Err(lowering.field("objects", |lowering| refuse_subject(lowering, objects)));
+    }
+    let other = lowering.field("others", |lowering| {
+        subject(lowering, others, SubjectView::Live)
+    })?;
+    // The collector evaluates the predicate on the opposite
+    // creature once per declared pair (rules 509.3a and 509.3d).
+    if other.includes_source || other.exclude_source || other.scope != TriggerControllerScope::Any {
+        return Err(lowering.field("others", |lowering| refuse_subject(lowering, others)));
+    }
+    let mut pair = spec(TriggerEventKind::CombatBlock, role);
+    pair.object_filter = other.predicate;
+    Ok(NodeTrigger::single(pair, true))
+}
+
 fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTrigger> {
     let host = lowering.host_type() == Some(PermanentType::Creature);
     if let Some((kind, subject, predicate)) =
@@ -1020,75 +1094,7 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
             event: relation,
             objects,
             others,
-        } => {
-            if matches!(relation, ir::PairEvent::Exploits) {
-                if !is_source(objects) {
-                    return moves::controlled_exploit(lowering, event, objects, others);
-                }
-                // Exploit records the actual sacrifice and its source incarnation.
-                let mut exploited = spec(TriggerEventKind::ZoneChange, TriggerSubject::Any);
-                exploited.from_zone = Some(AbilityZone::Battlefield);
-                exploited.zone_change_reason = ZoneChangeReasonFilter::ExploitedBySource;
-                if !matches!(others, ir::ObjectFilter::CardType(CardType::Creature)) {
-                    // The trigger tests the sacrificed creature as it last was.
-                    let subject = lowering.field("others", |lowering| {
-                        zone_subject(lowering, others, SubjectView::Departure)
-                    })?;
-                    exploited.object_filter = subject.predicate;
-                    exploited.controller_scope = subject.scope;
-                    exploited.exclude_source = subject.exclude_source;
-                }
-                return Ok(NodeTrigger::single(exploited, false));
-            }
-            if let Some(act) = object_act::act(*relation) {
-                return object_act::lower(lowering, event, (*relation, act), objects, others);
-            }
-            let role = match relation {
-                ir::PairEvent::Blocks => TriggerSubject::CombatBlocker,
-                ir::PairEvent::BecomesBlockedBy => TriggerSubject::CombatAttacker,
-                // The permanent is read as it is after it transforms (rule
-                // 701.27): it is one that both filters describe.
-                ir::PairEvent::TransformsInto => {
-                    return transforms_into(lowering, event, objects, others);
-                }
-                ir::PairEvent::Crews
-                | ir::PairEvent::Saddles
-                | ir::PairEvent::BecomesAttachedTo
-                | ir::PairEvent::Exploits
-                | ir::PairEvent::Enlists
-                | ir::PairEvent::Mentors
-                | ir::PairEvent::BecomesUnattachedFrom
-                | ir::PairEvent::ChampionedWith
-                | ir::PairEvent::Stations
-                | ir::PairEvent::EntersAttachedTo => {
-                    return Err(lowering.refuse(
-                        TYPE,
-                        event,
-                        NodeCapability::Engine(object_gap::pair_event_gap(*relation)),
-                    ));
-                }
-            };
-            if let Some(pair) = super::event_pair::battlefield_observation(role, objects, others) {
-                return Ok(NodeTrigger::single(pair, false));
-            }
-            if !is_source(objects) {
-                return Err(lowering.field("objects", |lowering| refuse_subject(lowering, objects)));
-            }
-            let other = lowering.field("others", |lowering| {
-                subject(lowering, others, SubjectView::Live)
-            })?;
-            // The collector evaluates the predicate on the opposite
-            // creature once per declared pair (rules 509.3a and 509.3d).
-            if other.includes_source
-                || other.exclude_source
-                || other.scope != TriggerControllerScope::Any
-            {
-                return Err(lowering.field("others", |lowering| refuse_subject(lowering, others)));
-            }
-            let mut pair = spec(TriggerEventKind::CombatBlock, role);
-            pair.object_filter = other.predicate;
-            Ok(NodeTrigger::single(pair, true))
-        }
+        } => pair_event(lowering, event, relation, objects, others),
         ir::EventSpec::Activated { .. } => super::event_activated::lower(lowering, event),
         ir::EventSpec::Batch {
             event: inner,

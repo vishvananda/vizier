@@ -308,6 +308,95 @@ pub(super) fn after_control(
     created(lowering, scope, &plain(body), Some(Given::Set(set)))
 }
 
+/// The test of the receipt, and the intervening "if" that is left.
+fn receipt_test<'a>(
+    lowering: &mut Lowering,
+    scope: &Scope,
+    operation: &ir::Operation,
+    condition: Option<&'a ir::Condition>,
+    named: Option<u32>,
+) -> Lowered<(Option<(u32, receipt::Test<'a>)>, Option<&'a ir::Condition>)> {
+    let unfiltered = named.map(|result| (result, receipt::Test::Performed(None)));
+    Ok(
+        match condition.map(|condition| {
+            let read = receipt::tested(scope, condition);
+            (condition, read)
+        }) {
+            None => (unfiltered, None),
+            Some((_, Some((read, filter)))) => {
+                if named.is_some_and(|named| named != read) {
+                    return Err(refuse(
+                        lowering,
+                        operation,
+                        "reflexive intervening condition",
+                    ));
+                }
+                (Some((read, filter)), None)
+            }
+            Some((condition, None)) => (unfiltered, Some(condition)),
+        },
+    )
+}
+
+/// How the ability learns that the instruction happened.
+fn performance(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    (test, given): (Option<(u32, receipt::Test<'_>)>, Option<Given>),
+    reads: bool,
+) -> Lowered<Option<receipt::Performed>> {
+    Ok(match test {
+        Some((_, receipt::Test::Revealed(set))) => Some(receipt::when_not_empty(scope, set)),
+        Some((result, receipt::Test::Performed(filter))) => {
+            let Some(performed) = receipt::performed(lowering, scope, result, filter, reads) else {
+                return Err(refuse(lowering, operation, "reflexive performed result"));
+            };
+            Some(performed?)
+        }
+        None => given.map(|given| match given {
+            Given::Set(set) => receipt::when_not_empty(scope, set),
+            Given::Excess(excess) => receipt::when_positive(scope, excess),
+        }),
+    })
+}
+
+/// The paid count that only the announcement of a mode reads.
+fn paid_mode_count(
+    lowering: &mut Lowering,
+    scope: &Scope,
+    operation: &ir::Operation,
+    child: &NodeBody,
+    (named, reads_object): (Option<u32>, bool),
+    numbers: &mut Vec<Lifted>,
+) -> Lowered<()> {
+    // A count used only at announcement is a public capture, not a
+    // parameter of a mode's resolution program.
+    if let Some(crate::ModeCountTestSpec::PaidTimes(_)) = child
+        .modes
+        .as_ref()
+        .and_then(|modes| modes.maximum_condition.as_ref())
+        .map(|count| &count.test)
+    {
+        if !numbers.is_empty()
+            || reads_object
+            || child.observed_permanent.is_some()
+            || child.event_player.is_some()
+        {
+            return Err(refuse(
+                lowering,
+                operation,
+                "other captures beside a paid mode count",
+            ));
+        }
+        let paid = named
+            .and_then(|id| scope.paid_amounts.get(&id))
+            .ok_or_else(|| refuse(lowering, operation, "paid mode count"))?;
+        numbers.push(Lifted::Computed(*paid));
+    }
+    Ok(())
+}
+
 /// `given` shows an event that no instruction result names. Such a creator of
 /// a set can have several targets, because the event cannot happen unless each
 /// of them is legal.
@@ -362,24 +451,7 @@ fn created(
     } else {
         (None, condition.as_ref(), named)
     };
-    let unfiltered = named.map(|result| (result, receipt::Test::Performed(None)));
-    let (test, intervening) = match condition.map(|condition| {
-        let read = receipt::tested(scope, condition);
-        (condition, read)
-    }) {
-        None => (unfiltered, None),
-        Some((_, Some((read, filter)))) => {
-            if named.is_some_and(|named| named != read) {
-                return Err(refuse(
-                    lowering,
-                    operation,
-                    "reflexive intervening condition",
-                ));
-            }
-            (Some((read, filter)), None)
-        }
-        Some((condition, None)) => (unfiltered, Some(condition)),
-    };
+    let (test, intervening) = receipt_test(lowering, scope, operation, condition, named)?;
     let several = matches!(given, Some(Given::Set(_)));
     check_creator(lowering, scope, operation, several)?;
     // The reflexive ability can read numbers of what the instruction moved.
@@ -443,30 +515,14 @@ fn created(
     {
         return Err(refuse(lowering, operation, "value of the first ability"));
     }
-    // A count used only at announcement is a public capture, not a
-    // parameter of a mode's resolution program.
-    if let Some(crate::ModeCountTestSpec::PaidTimes(_)) = child
-        .modes
-        .as_ref()
-        .and_then(|modes| modes.maximum_condition.as_ref())
-        .map(|count| &count.test)
-    {
-        if !numbers.is_empty()
-            || reads_object
-            || child.observed_permanent.is_some()
-            || child.event_player.is_some()
-        {
-            return Err(refuse(
-                lowering,
-                operation,
-                "other captures beside a paid mode count",
-            ));
-        }
-        let paid = named
-            .and_then(|id| scope.paid_amounts.get(&id))
-            .ok_or_else(|| refuse(lowering, operation, "paid mode count"))?;
-        numbers.push(Lifted::Computed(*paid));
-    }
+    paid_mode_count(
+        lowering,
+        scope,
+        operation,
+        &child,
+        (named, reads_object),
+        &mut numbers,
+    )?;
     let mut child = child;
     if reads_object {
         object_first(lowering, operation, &mut child)?;
@@ -484,19 +540,7 @@ fn created(
     } else {
         None
     };
-    let performed = match test {
-        Some((_, receipt::Test::Revealed(set))) => Some(receipt::when_not_empty(scope, set)),
-        Some((result, receipt::Test::Performed(filter))) => {
-            let Some(performed) = receipt::performed(lowering, scope, result, filter, reads) else {
-                return Err(refuse(lowering, operation, "reflexive performed result"));
-            };
-            Some(performed?)
-        }
-        None => given.map(|given| match given {
-            Given::Set(set) => receipt::when_not_empty(scope, set),
-            Given::Excess(excess) => receipt::when_positive(scope, excess),
-        }),
-    };
+    let performed = performance(lowering, scope, operation, (test, given), reads)?;
     let (happened, object) = performed.map_or((None, None), |performed| {
         (performed.happened, performed.object)
     });

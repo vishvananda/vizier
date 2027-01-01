@@ -237,6 +237,130 @@ fn has_unbound_facts(later: &Scope) -> bool {
         || later.resolution_keyword.is_some()
 }
 
+/// Whether a scheduled payload that reads creator values captures the source.
+fn creator_capture(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    (body, program): (&ir::Program, &Program),
+    (reference, awaits, unbound_facts): (Option<Reference>, bool, bool),
+    (controller, tokens): (Option<Register>, usize),
+) -> Lowered<bool> {
+    let beside_source = reference.and_then(Reference::beside_source);
+    lowering.field("body", |lowering| {
+        super::super::frame::ordered(lowering, body, program)
+    })?;
+    let inputs = if beside_source.is_some() {
+        Inputs::beside_source(program, controller, tokens)
+    } else {
+        Inputs::of(program, controller, tokens)
+    };
+    let refusal = if unbound_facts {
+        Some("delayed trigger body with a whole-ability decision")
+    } else if program
+        .operations
+        .iter()
+        .all(|operation| matches!(operation, Operation::Return))
+    {
+        Some("delayed trigger body of this effect")
+    } else if inputs.is_none() {
+        Some("delayed trigger body that reads several creator objects or values")
+    } else {
+        None
+    };
+    if let Some(refusal) = refusal {
+        return Err(lowering.refuse("Program", body, NodeCapability::Engine(refusal)));
+    }
+    let asks = program
+        .required_capabilities
+        .contains(&Capability::PlayerDecision)
+        && !asks_only_coin_calls(program)
+        || program
+            .required_capabilities
+            .contains(&Capability::CostPayment)
+            && !pays_as_required(&program.operations);
+    if asks {
+        let gap = NodeCapability::Engine("delayed trigger body with a decision or payment");
+        lowering.field("body", |lowering| {
+            super::super::frame::delayed_waits(lowering, body, program, awaits, gap)
+        })?;
+    }
+    // A creating trigger that reads an event value captures it, and the
+    // linked schema admits no such trigger.
+    // The ability, its source and its token definitions are not values
+    // of the event.
+    let own = [
+        scope.bindings.bound_controller(),
+        scope.bindings.bound_source_object(),
+        // The members of the event stay with this ability.
+        scope
+            .event_members
+            .and_then(super::super::event_members::Members::input),
+    ];
+    let reads_event = scope.resolution == Resolution::Triggered
+        && scope.emitter.parameters().iter().any(|parameter| {
+            !matches!(
+                parameter.value_type,
+                ValueType::Target | ValueType::Ability | ValueType::Definition
+            ) && !own.contains(&Some(*parameter))
+        });
+    if reads_event {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("delayed trigger after an event value"),
+        ));
+    }
+    Ok(match inputs {
+        Some(Inputs::Source) => true,
+        // The linked schema reads this pair after an attack or block as
+        // a schedule without captures. The payload binds its source.
+        Some(Inputs::SourceThenController) => {
+            reference.is_some_and(Reference::is_named)
+                || scope.schedule_parent != Parent::AttackOrBlock
+        }
+        Some(Inputs::Unnamed) | None => false,
+    })
+}
+
+/// A scheduled copy of the object that left keeps its predecessor.
+fn capture_departed_copy(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    // The payload reads the source alone and states no other fact.
+    plain: bool,
+) -> Lowered<()> {
+    use vizier_content_magic::SCHEDULED_PREDECESSOR_CAPTURE;
+    use vizier_rules::{CaptureKind, CaptureSpec};
+
+    if !plain || !scope.emitter.has_no_captures() || !scope.emitter.nothing_precedes() {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("scheduled copy beside other captured facts"),
+        ));
+    }
+    scope.observed_permanent = Some(ObservedPermanent::Departure);
+    let value = event_subject::observed_object(scope).ok_or_else(|| {
+        lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Binding("departed object for a scheduled copy"),
+        )
+    })?;
+    scope.emitter.capture(CaptureSpec {
+        tag: SCHEDULED_PREDECESSOR_CAPTURE,
+        kind: CaptureKind::LastKnownReference,
+        value_type: ValueType::Object,
+    });
+    scope.emitter.push(Operation::Capture {
+        capture_tag: SCHEDULED_PREDECESSOR_CAPTURE,
+        value,
+    });
+    Ok(())
+}
+
 /// Lower the body in its own scope and schedule it. The work is one walk of
 /// the body and of its program.
 pub(super) fn lower(
@@ -395,40 +519,12 @@ pub(super) fn lower(
         return Ok(());
     }
     if departure_copy {
-        use vizier_content_magic::SCHEDULED_PREDECESSOR_CAPTURE;
-        use vizier_rules::{CaptureKind, CaptureSpec};
-
-        if unbound_facts
-            || !continuous.is_empty()
-            || !scope.emitter.has_no_captures()
-            || !scope.emitter.nothing_precedes()
-            || !program.captures.is_empty()
-            || later.observed_object.is_none()
-            || Inputs::of(&program, controller, tokens.len()) != Some(Inputs::Source)
-        {
-            return Err(lowering.refuse(
-                "Operation",
-                operation,
-                NodeCapability::Engine("scheduled copy beside other captured facts"),
-            ));
-        }
-        scope.observed_permanent = Some(ObservedPermanent::Departure);
-        let value = event_subject::observed_object(scope).ok_or_else(|| {
-            lowering.refuse(
-                "Operation",
-                operation,
-                NodeCapability::Binding("departed object for a scheduled copy"),
-            )
-        })?;
-        scope.emitter.capture(CaptureSpec {
-            tag: SCHEDULED_PREDECESSOR_CAPTURE,
-            kind: CaptureKind::LastKnownReference,
-            value_type: ValueType::Object,
-        });
-        scope.emitter.push(Operation::Capture {
-            capture_tag: SCHEDULED_PREDECESSOR_CAPTURE,
-            value,
-        });
+        let plain = !unbound_facts
+            && continuous.is_empty()
+            && program.captures.is_empty()
+            && later.observed_object.is_some()
+            && Inputs::of(&program, controller, tokens.len()) == Some(Inputs::Source);
+        capture_departed_copy(lowering, scope, operation, plain)?;
     }
     if counts_arrivals
         && (unbound_facts
@@ -452,80 +548,14 @@ pub(super) fn lower(
     let captures_source = if established {
         false
     } else {
-        lowering.field("body", |lowering| {
-            super::super::frame::ordered(lowering, body, &program)
-        })?;
-        let inputs = if beside_source.is_some() {
-            Inputs::beside_source(&program, controller, tokens.len())
-        } else {
-            Inputs::of(&program, controller, tokens.len())
-        };
-        let refusal = if unbound_facts {
-            Some("delayed trigger body with a whole-ability decision")
-        } else if program
-            .operations
-            .iter()
-            .all(|operation| matches!(operation, Operation::Return))
-        {
-            Some("delayed trigger body of this effect")
-        } else if inputs.is_none() {
-            Some("delayed trigger body that reads several creator objects or values")
-        } else {
-            None
-        };
-        if let Some(refusal) = refusal {
-            return Err(lowering.refuse("Program", body, NodeCapability::Engine(refusal)));
-        }
-        let asks = program
-            .required_capabilities
-            .contains(&Capability::PlayerDecision)
-            && !asks_only_coin_calls(&program)
-            || program
-                .required_capabilities
-                .contains(&Capability::CostPayment)
-                && !pays_as_required(&program.operations);
-        if asks {
-            let gap = NodeCapability::Engine("delayed trigger body with a decision or payment");
-            lowering.field("body", |lowering| {
-                super::super::frame::delayed_waits(lowering, body, &program, awaits, gap)
-            })?;
-        }
-        // A creating trigger that reads an event value captures it, and the
-        // linked schema admits no such trigger.
-        // The ability, its source and its token definitions are not values
-        // of the event.
-        let own = [
-            scope.bindings.bound_controller(),
-            scope.bindings.bound_source_object(),
-            // The members of the event stay with this ability.
-            scope
-                .event_members
-                .and_then(super::super::event_members::Members::input),
-        ];
-        let reads_event = scope.resolution == Resolution::Triggered
-            && scope.emitter.parameters().iter().any(|parameter| {
-                !matches!(
-                    parameter.value_type,
-                    ValueType::Target | ValueType::Ability | ValueType::Definition
-                ) && !own.contains(&Some(*parameter))
-            });
-        if reads_event {
-            return Err(lowering.refuse(
-                "Operation",
-                operation,
-                NodeCapability::Engine("delayed trigger after an event value"),
-            ));
-        }
-        match inputs {
-            Some(Inputs::Source) => true,
-            // The linked schema reads this pair after an attack or block as
-            // a schedule without captures. The payload binds its source.
-            Some(Inputs::SourceThenController) => {
-                reference.is_some_and(Reference::is_named)
-                    || scope.schedule_parent != Parent::AttackOrBlock
-            }
-            Some(Inputs::Unnamed) | None => false,
-        }
+        creator_capture(
+            lowering,
+            scope,
+            operation,
+            (body, &program),
+            (reference, awaits, unbound_facts),
+            (controller, tokens.len()),
+        )?
     };
     let program_reads_players_only = program
         .parameters
