@@ -151,6 +151,7 @@ fn walk(
             | Some(
                 EvaluationRequest::ObjectSelection(_)
                 | EvaluationRequest::Discover(_)
+                | EvaluationRequest::Bidding(_)
                 | EvaluationRequest::BoundedPlayerDraws(_)
                 | EvaluationRequest::PublicLibraryPiles(_)
                 | EvaluationRequest::CounterDistribution(_)

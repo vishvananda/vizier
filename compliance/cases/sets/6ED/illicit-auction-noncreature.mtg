@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.6ED.illicit-auction-noncreature";
+case = "The auction cannot target a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:6ED"];
+covers = ["601.2c", "608.2c", "119.3", "611.2a", "613.1b"];
+
+state {
+  card oracle "dea8c725-455e-4668-877a-df388fe22255" as $spell { owner = A; zone = A.hand; }
+  mana A = { red: 5 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear {
+    owner = B;
+    controller = B;
+    zone = battlefield;
+    role = permanent;
+    controlled_since = before_current_turn;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest {
+    owner = B;
+    controller = B;
+    zone = battlefield;
+    role = permanent;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $spell targeting $forest;
+}

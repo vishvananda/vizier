@@ -34,6 +34,7 @@ pub(in crate::game) fn current(
             | EvaluationRequest::Discover(_)
             | EvaluationRequest::ConniveDiscard(_)
             | EvaluationRequest::ConniveCounter(_)
+            | EvaluationRequest::Bidding(_)
             | EvaluationRequest::BoundedPlayerDraws(_)
             | EvaluationRequest::PublicLibraryPiles(_)
             | EvaluationRequest::CounterDistribution(_)

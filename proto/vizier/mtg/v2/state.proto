@@ -25,6 +25,22 @@ message LibraryPileProgress {
   optional bool choose_second = 4;
 }
 
+// The public answers, including passes. A consumer derives the high bid
+// from these answers and the opening terms in the pinned program.
+message BiddingProgress {
+  message Turn {
+    uint32 player = 1;
+    oneof action {
+      int64 offer = 2;
+      bool pass = 3;
+      bool leave = 4;
+    }
+  }
+  uint32 controller = 1;
+  bool fixed_zero = 2;
+  repeated Turn turns = 3;
+}
+
 // Bounded public draw choices and the corresponding committed draw counts.
 message BoundedDrawProgress {
   message Participant {

@@ -378,6 +378,7 @@ pub(in crate::game) fn resume(
             EvaluationRequest::Vote(_)
                 | EvaluationRequest::Clash(_)
                 | EvaluationRequest::CoordinatedLandSelection(_)
+                | EvaluationRequest::Bidding(_)
                 | EvaluationRequest::BoundedPlayerDraws(_)
                 | EvaluationRequest::PublicLibraryPiles(_)
                 | EvaluationRequest::CounterDistribution(_)

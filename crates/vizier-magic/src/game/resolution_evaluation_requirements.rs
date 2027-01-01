@@ -13,6 +13,7 @@ pub(super) const fn uses_evaluator(kind: ActionKind) -> bool {
             | ActionKind::ObjectSelection
             | ActionKind::ShuffleGraveyard
             | ActionKind::BindLibrarySelection
+            | ActionKind::ConductBidding
             | ActionKind::ConductVote
             | ActionKind::Awaken
             | ActionKind::CipherEncode

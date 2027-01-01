@@ -453,6 +453,44 @@ pub struct OutsideCardInstruction {
     pub top_of_library: bool,
 }
 
+pub use vizier_engine::bidding::{BidAction, Position as BidPosition, Turn as BidTurn};
+
+/// Public answers only. Rebuild the winner and next question from the
+/// production opening terms and turn ring, never from a supplied tally.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BiddingInstruction {
+    pub controller: PlayerId,
+    pub fixed_zero: bool,
+    pub turns: Vec<BidTurn<PlayerId>>,
+}
+
+impl BiddingInstruction {
+    #[must_use]
+    pub fn position(
+        &self,
+        ring: &[PlayerId],
+        playing: impl Fn(PlayerId) -> bool,
+    ) -> Option<BidPosition<PlayerId>> {
+        let mut order = Vec::with_capacity(ring.len());
+        for &player in ring {
+            if playing(player)
+                || self.turns.iter().any(|turn| turn.player == player && turn.action == BidAction::Leave)
+            {
+                order.push(player);
+            }
+        }
+        if self.turns.iter().any(|turn| turn.action == BidAction::Leave && playing(turn.player)) {
+            return None;
+        }
+        vizier_engine::bidding::position(
+            &order,
+            self.controller,
+            self.fixed_zero.then_some(0),
+            &self.turns,
+        )
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EvaluationRequest {
     Vote(Box<super::VotingInstruction>),
@@ -461,6 +499,7 @@ pub enum EvaluationRequest {
     CounterDistribution(CounterDistributionInstruction),
     StackCopy(StackCopyInstruction),
     CounterChoice(super::CounterChoiceInstruction),
+    Bidding(Box<BiddingInstruction>),
     BoundedPlayerDraws(BoundedDrawBatch),
     SimultaneousSacrifice(super::SimultaneousSacrificeInstruction),
     PlayersObjectSelection(super::PlayersObjectSelectionInstruction),

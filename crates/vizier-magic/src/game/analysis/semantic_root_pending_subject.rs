@@ -181,6 +181,9 @@ pub(super) fn restore_subject(
                                                     vizier_rules::ActionKind::DistributeCountersAtResolution,
                                                 ),
                                             )
+                                            || (graph.bidding.is_some() && program.required_capabilities.contains(
+                                                &vizier_rules::Capability::CoreAction(vizier_rules::ActionKind::ConductBidding),
+                                            ))
                                             || (graph.bounded_draw_progress.is_some()
                                                 && vizier_content_magic::bounded_player_draws::decode(program).is_some())
                                     })

@@ -120,7 +120,7 @@ pub(in crate::game) fn concede(
         || (!matches!(cursor.stage, InFlightStage::DamageOrder { .. })
             && !matches!(
                 evaluation.requests.front(),
-                Some(EvaluationRequest::Vote(_) | EvaluationRequest::ResourcePayment(_))
+                Some(EvaluationRequest::Vote(_) | EvaluationRequest::Bidding(_) | EvaluationRequest::ResourcePayment(_))
             )
             && !instruction_payment
             && !nothing_left_to_choose(engine, meta.player, cursor, evaluation)
@@ -140,6 +140,12 @@ pub(in crate::game) fn concede(
     let mut evaluation = evaluation.clone();
     drop_departed_candidates(engine, &mut evaluation, meta.player);
     let mut plan = super::resolution_prefix(engine, object);
+    if let Some(EvaluationRequest::Bidding(bid)) = evaluation.requests.front_mut() {
+        bid.turns.push(crate::state::BidTurn {
+            player: meta.player,
+            action: crate::state::BidAction::Leave,
+        });
+    }
     if let Some(EvaluationRequest::Vote(vote)) = evaluation.requests.front() {
         plan.before.extend_from_slice(departure);
         let cause = CauseRef::Command(meta.command_id);
@@ -268,6 +274,7 @@ fn ends_with_controller(evaluation: &ProgramEvaluation) -> bool {
         evaluation.requests.front(),
         Some(
             EvaluationRequest::EntryInteger(_)
+                | EvaluationRequest::Bidding(_)
                 | EvaluationRequest::OutsideCard(_)
                 | EvaluationRequest::CounterChoice(_)
                 | EvaluationRequest::Clash(_)

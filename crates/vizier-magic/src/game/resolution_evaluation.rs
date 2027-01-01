@@ -194,6 +194,8 @@ pub(in crate::game) use request_prefix::{
     rebuild_random_hand_life as rebuild_random_hand_life_prefix,
     rebuild_vote as rebuild_voting_prefix,
 };
+#[path = "resolution_evaluation_bidding.rs"]
+pub(in crate::game) mod bidding;
 #[path = "resolution_evaluation_bounded_draws.rs"]
 pub(in crate::game) mod bounded_draws;
 #[path = "resolution_evaluation_draw.rs"]
@@ -1139,6 +1141,9 @@ pub(super) fn validate(engine: &MagicEngine, cursor: &InFlightAction) -> Result<
         }
         Some(crate::state::EvaluationRequest::ObjectSelection(request)) => {
             object_selection::validate(engine, cursor, request)?;
+        }
+        Some(crate::state::EvaluationRequest::Bidding(_)) => {
+            bidding::validate(engine, cursor, evaluation)?;
         }
         Some(crate::state::EvaluationRequest::BoundedPlayerDraws(_)) => {}
         Some(crate::state::EvaluationRequest::SimultaneousSacrifice(request)) => {

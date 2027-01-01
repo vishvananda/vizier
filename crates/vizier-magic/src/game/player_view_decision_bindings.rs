@@ -57,6 +57,7 @@ pub(super) fn validate_pinned_wait(
     {
         return Err(Wrong("decision.object_group.damage_recipient"));
     }
+    validate_bidding(view, graph, pack)?;
     public_devour_wait::validate_pinned(graph, pack)?;
     public_object_wait::validate_pinned(graph, pack)?;
     public_revealed_wait::validate_pinned(graph, pack)?;
@@ -77,6 +78,41 @@ pub(super) fn validate_pinned_wait(
     validate_exile_face_wait(graph, pack)?;
     validate_optional_sacrifice_or_damage(graph, pack)?;
     validate_batch_optional_payments(graph, pack)
+}
+
+fn validate_bidding(
+    view: &MagicView,
+    graph: &SemanticReferenceGraph,
+    pack: &crate::CardPack,
+) -> Result<(), PlayerViewError> {
+    use vizier_rules::{ActionKind, Operation};
+    let Some(progress) = &graph.bidding else {
+        return Ok(());
+    };
+    graph.validate_bidding().map_err(|_| Wrong("decision.bidding.history"))?;
+    let pending = graph.pending_variables.as_ref().ok_or(Wrong("decision.bidding.variable"))?;
+    let SemanticPendingSubject::ResolutionAbility(handle) = pending.subject else {
+        return Err(Wrong("decision.bidding.subject"));
+    };
+    let program = graph.stack.iter().find(|row| row.object == handle)
+        .and_then(|row| row.spell.as_ref())
+        .and_then(|spell| spell.representation.card_definition())
+        .and_then(|card| pack.spell_ability_definition(card))
+        .and_then(|ability| ability.programs.resolution)
+        .and_then(|id| pack.catalog().program(id))
+        .ok_or(Wrong("decision.bidding.program"))?;
+    if !program.operations.windows(2).any(|pair| matches!(pair, [
+        Operation::ConstBool { out, value },
+        Operation::ApplyAction { kind: ActionKind::ConductBidding, inputs, .. }
+    ] if *value == progress.fixed_zero && inputs.get(1) == Some(out))) {
+        return Err(Wrong("decision.bidding.opening"));
+    }
+    if let Some(visible) = &view.variable
+        && visible.cancelable != (pending.variables[0].minimum.get() > 0)
+    {
+        return Err(Wrong("decision.bidding.pass"));
+    }
+    Ok(())
 }
 
 fn validate_optional_sacrifice_or_damage(
@@ -375,6 +411,7 @@ fn permitted_public_wait(graph: &SemanticReferenceGraph) -> bool {
         .is_some_and(|control| control.authority != graph.viewer)
         && (crate::game::dredge::public_wait(graph)
             || crate::game::loss_replacement::public_order(graph, None)
+            || graph.bidding.is_some()
             || graph.pending_venture.is_some()
             || graph.pending_object_group.as_ref().is_some_and(|pending| {
                 pending.resource_payment.is_some() && pending.candidates.is_empty()
@@ -518,7 +555,7 @@ fn validate_announcement_options(
         if decision.subject != pending.decision_player || decision.variables != pending.variables {
             return Err(Wrong("decision.variable.options"));
         }
-    } else if graph.pending_variables.is_some() {
+    } else if graph.pending_variables.is_some() && graph.bidding.is_none() {
         return Err(Wrong("decision.variable.missing"));
     }
     if let Some(pending) = &graph.pending_value_choice

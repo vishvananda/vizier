@@ -42,6 +42,7 @@ pub(super) fn committed_outcome(engine: &MagicEngine, outcome: MagicOutcome) -> 
                 .in_flight
                 .as_ref()
                 .is_some_and(|cursor| super::bounded_draws::progress(cursor).is_some())
+            || super::bidding::pending(engine).is_some()
             || super::entry_integer::pending(engine)
             || super::clash::pending(engine)
             || super::called_coins::pending(engine)

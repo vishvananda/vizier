@@ -490,6 +490,7 @@ pub(super) fn plan(
         | CoreActionEffect::DrawThenDiscardChosen { .. }
         | CoreActionEffect::LibraryTopChoiceAfterDraw { .. }
         | CoreActionEffect::RegionCardSelection(_)
+        | CoreActionEffect::Bidding(_)
         | CoreActionEffect::BoundedPlayerDraws(_)
         | CoreActionEffect::MillAllThenReturnEvenCreature { .. }
         | CoreActionEffect::OfferCraftedCreatureAttacking { .. }

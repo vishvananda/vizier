@@ -59,6 +59,9 @@ pub(super) fn evaluated_requests(
     if let Some(request) = super::object_selection::evaluated_request(effects) {
         return Some([request].into());
     }
+    if let [ProgramEffect::CoreAction(CoreActionEffect::Bidding(request))] = effects {
+        return Some([EvaluationRequest::Bidding(request.clone())].into());
+    }
     if let [ProgramEffect::CoreAction(CoreActionEffect::BoundedPlayerDraws(request))] = effects {
         return Some([EvaluationRequest::BoundedPlayerDraws(request.clone())].into());
     }
@@ -387,6 +390,7 @@ pub(super) fn step(
         EvaluationRequest::ObjectSelection(request) => {
             super::object_selection::step(view, object, evaluation, cause, &request)
         }
+        EvaluationRequest::Bidding(_) => super::bidding::step(view, object, evaluation, cause),
         EvaluationRequest::BoundedPlayerDraws(_) => {
             super::bounded_draws::step(view, object, evaluation, cause)
         }
@@ -547,6 +551,8 @@ pub(super) fn validate(
                 super::object_selection::validate_sight(engine, evaluation, request)?;
                 continue;
             }
+            EvaluationRequest::Bidding(_) if evaluation.requests.len() == 1 => continue,
+            EvaluationRequest::Bidding(_) => return Err(EngineFault::InvalidInFlightCursor),
             EvaluationRequest::BoundedPlayerDraws(_) => continue,
             EvaluationRequest::PublicLibraryPiles(request) => {
                 super::public_library_piles::validate_evaluation(engine, evaluation, request)?;

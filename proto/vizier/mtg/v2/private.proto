@@ -1070,6 +1070,7 @@ message EvaluationRequest {
     EvaluationCounterAdjustment adjust_existing_counters = 33;
     EvaluationPublicLibraryPiles public_library_piles = 32;
     EvaluationCounterDistribution counter_distribution = 34;
+    vizier.mtg.v2.BiddingProgress bidding = 42;
     EvaluationBoundedPlayerDraws bounded_player_draws = 35;
     EvaluationSimultaneousSacrifice simultaneous_sacrifice = 36;
     EvaluationObjectCoinFlips object_coin_flips = 38;

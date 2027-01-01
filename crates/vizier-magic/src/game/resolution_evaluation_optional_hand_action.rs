@@ -105,7 +105,7 @@ pub(in crate::game) fn action(value: ActionKind) -> bool {
         | ActionKind::HarnessObject
         | ActionKind::AttackingTokenBatchWithDelayedSacrifice | ActionKind::Riot | ActionKind::Champion
         | ActionKind::RequireAttackAtPlayer | ActionKind::InstantiateCopy | ActionKind::ReversibleAuraForm
-        | ActionKind::Tribute | ActionKind::ConductVote | ActionKind::Haunt | ActionKind::Recruit
+        | ActionKind::Tribute | ActionKind::ConductBidding | ActionKind::ConductVote | ActionKind::Haunt | ActionKind::Recruit
         | ActionKind::Amplify | ActionKind::Cloak | ActionKind::BindLibrarySelection
         | ActionKind::InspectObject | ActionKind::PhaseOutObjects | ActionKind::TurnExiledCardsFaceUp
         | ActionKind::GainSuspend | ActionKind::PlotExiledCards | ActionKind::PhaseOutControlledPermanents

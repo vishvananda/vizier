@@ -1300,7 +1300,7 @@ fn restore_variables(
         .is_some();
     if !players.contains(&variables.command_player)
         || !players.contains(&variables.decision_player)
-        || authority != Some(graph.viewer)
+        || (authority != Some(graph.viewer) && graph.bidding.is_none())
         || (matches!(
             variables.subject,
             SemanticPendingSubject::Cast(_)
@@ -1347,6 +1347,13 @@ fn restore_variables(
         variables.command_player,
         variables.mana_ability.as_ref(),
     )?;
+    if let Some(progress) = &graph.bidding {
+        graph.validate_bidding()?;
+        cursor.evaluation = Some(
+            crate::game::resolution_evaluation::bidding::rebuild(engine, subject.object(), progress)
+                .map_err(|_| Error::InvalidObservation)?,
+        );
+    }
     if let Some(progress) = &graph.bounded_draw_progress {
         if variables.effect_entry || !variables.prior.is_empty() || variables.mana_ability.is_some()
         {

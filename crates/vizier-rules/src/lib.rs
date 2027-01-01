@@ -142,6 +142,8 @@ mod soulbond_action_contract;
 mod token_copy_action_contract;
 pub use resource_production_contract::ResourceLifetime;
 mod verify;
+mod bidding_action;
+pub use bidding_action::{WINNING_BID_CAPTURE, WINNING_BIDDER_CAPTURE};
 mod voting_action_contract;
 pub use object_selection_contract::{
     DISCARDED_CARDS_CAPTURE, DISCARDED_COUNT_CAPTURE, FIRST_RESERVED_CAPTURE, FIRST_RESULT_CAPTURE,

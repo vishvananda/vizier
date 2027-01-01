@@ -62,6 +62,10 @@ impl MagicEngine {
         subject: super::in_flight::InFlightSubject,
     ) -> bool {
         use super::in_flight::InFlightSubject;
+        if let Some(bid) = super::resolution_evaluation::bidding::pending(self) {
+            return bid.fixed_zero
+                || bid.turns.iter().any(|turn| matches!(turn.action, crate::state::BidAction::Offer(_)));
+        }
         match subject {
             InFlightSubject::ResolutionAbility(object)
                 if super::chosen_life_payment::is_payment(self.rules_query(), object) =>
@@ -576,6 +580,10 @@ impl MagicEngine {
         let subject = in_flight.subject;
         let decision_player = in_flight.decision_player;
         let Some(selections) = selections else {
+            if super::resolution_evaluation::bidding::request(in_flight).is_some() {
+                let cursor = in_flight.clone();
+                return super::resolution_evaluation::bidding::answer(self, &cursor, None);
+            }
             if let Some(outcome) = super::resolution_evaluation::exile_play::cancel_cast(self) {
                 return outcome;
             }
@@ -617,6 +625,13 @@ impl MagicEngine {
         let Some(variable_choices) = variable_choices(variables, selections) else {
             return rejected(CommandRejection::IllegalVariableDecision);
         };
+        if super::resolution_evaluation::bidding::request(in_flight).is_some() {
+            let Some(amount) = variable_choices.variables.get(&VariableId(0)) else {
+                return rejected(CommandRejection::IllegalVariableDecision);
+            };
+            let cursor = in_flight.clone();
+            return super::resolution_evaluation::bidding::answer(self, &cursor, Some(amount.get()));
+        }
         let mut choices = prior_choices.clone();
         choices.variables.extend(variable_choices.variables);
         if super::kicker_variable::awaits(self, subject, prior_choices) {
