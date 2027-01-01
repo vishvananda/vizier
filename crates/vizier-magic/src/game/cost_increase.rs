@@ -1994,7 +1994,9 @@ mod graveyard_name_tests {
 
 #[cfg(test)]
 mod command_source_tests {
+    use super::super::test_support::move_to_zone;
     use super::*;
+    use crate::state::ObjectRole;
     use crate::state::{Color, ZoneKind};
     use crate::{CardPack, PuzzleCard, PuzzleSetup};
     use vizier_core::MatchId;
@@ -2007,7 +2009,7 @@ mod command_source_tests {
         ].iter().map(ToString::to_string).collect::<Vec<_>>().join("\n");
         let pack = CardPack::from_json_lines(&source).unwrap();
         let cards = [
-            ("Eminence Probe", ZoneKind::Command),
+            ("Eminence Probe", ZoneKind::Exile),
             ("Dragon Probe", ZoneKind::Hand),
         ]
         .into_iter()
@@ -2020,7 +2022,7 @@ mod command_source_tests {
             attached_to: None,
         })
         .collect();
-        let engine = MagicEngine::new_puzzle(
+        let mut engine = MagicEngine::new_puzzle(
             MatchId([88; 16]),
             [88; 32],
             pack,
@@ -2030,6 +2032,16 @@ mod command_source_tests {
             },
         )
         .unwrap();
+        // A puzzle places no card in the command zone, so move it there.
+        let eminence = engine.objects_in(engine.location(ZoneKind::Exile, None))[0];
+        move_to_zone(
+            &mut engine,
+            eminence,
+            ZoneKind::Command,
+            None,
+            ObjectRole::ZoneCard,
+            900,
+        );
         assert!(engine.rules_query().has_static_free_battlefield());
         let command = engine.objects_in(engine.location(ZoneKind::Command, None))[0];
         assert_eq!(engine.static_cost_source_candidates(), vec![command]);
