@@ -1,0 +1,15 @@
+legal;
+turn.phase = beginning;
+turn.step = upkeep;
+turn.active_player = B;
+priority.holder = B;
+stack.objects = [];
+$aura.zone = battlefield;
+$aura.controller = A;
+$bear.zone = battlefield;
+$bear.owner = B;
+$bear.controller = B;
+$mountain.zone = battlefield;
+$mountain.controller = A;
+$forest.owner = A;
+$forest.zone = A.graveyard;

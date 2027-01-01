@@ -482,3 +482,6 @@ mod bothersome_quasit;
 
 #[path = "printed_recipient_roots/cheering_crowd.rs"]
 mod cheering_crowd;
+
+#[path = "printed_recipient_roots/custody_battle.rs"]
+mod custody_battle;

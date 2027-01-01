@@ -772,6 +772,26 @@ pub(super) fn supports_payment_targets(scope: &Scope, targets: &[crate::TargetSp
     let [target] = targets else {
         return false;
     };
+    // The stack retains the announced player. The controller's optional
+    // sacrifice asks for an object only after target validation (603.3d,
+    // 608.2b). On decline or unavailability there is no chosen permanent to
+    // bind and the effect can still read the player from the target group.
+    if scope.resolution == Resolution::Triggered
+        && scope.bindings.single_player_target()
+        && target.minimum == 1
+        && target.maximum == 1
+        && !scope.optional_resolution
+        && scope.object_choice.is_none()
+        && scope.number_choice.is_none()
+        && cost.controller == crate::TriggerPlayer::AbilityController
+        && cost.chooser == crate::ResolutionSacrificeChooser::Controller
+        && cost.minimum == 0
+        && !cost.source_only
+        && cost.unless_opponent_counters.is_none()
+        && cost.effect_on == crate::ResolutionSacrificeOutcome::DeclinedOrUnavailable
+    {
+        return true;
+    }
     if scope.source_entry
         && scope.resolution == Resolution::Triggered
         && scope.bindings.single_player_target()
@@ -787,6 +807,10 @@ pub(super) fn supports_payment_targets(scope: &Scope, targets: &[crate::TargetSp
         && scope.source_entry
         && scope.bindings.division.is_some()
 }
+
+#[cfg(test)]
+#[path = "sacrifice_target_tests.rs"]
+mod sacrifice_target_tests;
 
 /// Event parameters must identify one object without consuming an
 /// unrelated source or a different target in its place.
