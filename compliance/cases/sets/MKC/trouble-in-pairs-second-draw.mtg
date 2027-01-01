@@ -1,6 +1,6 @@
 compliance = 5;
 id = "set.MKC.trouble-in-pairs-second-draw";
-case = "An opponent who draws three cards draws a second card once";
+case = "An opponent who draws two cards draws the second card once";
 rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
@@ -11,15 +11,15 @@ state {
   turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
   priority { holder = B; started_with = B; passed = []; }
   card oracle "f349f58b-8cc8-45e4-9565-2b46fdf976c9" as $trouble { owner = A; controller = A; zone = battlefield; }
-  card "Mountain" as $bottom { owner = A; zone = library; }
-  card "Forest" as $top { owner = A; zone = library; }
-  card oracle "550c74d4-1fcb-406a-b02a-639a760a4380" as $recall { owner = B; zone = B.hand; }
-  mana B = { blue: 1 };
-  card "Mountain" as $b1 { owner = B; zone = library; }
-  card "Mountain" as $b2 { owner = B; zone = library; }
-  card "Mountain" as $b3 { owner = B; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bottom { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top { owner = A; zone = library; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $recall { owner = B; zone = B.hand; }
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2 { owner = B; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b3 { owner = B; zone = library; }
 }
 
 actions {
-  B cast $recall targeting B;
+  B cast $recall;
 }

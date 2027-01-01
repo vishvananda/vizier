@@ -1,6 +1,6 @@
 compliance = 5;
 id = "set.MKC.trouble-in-pairs-extra-turn";
-case = "The extra turn of an opponent is skipped";
+case = "The extra turn of an opponent is skipped and one spell draws none";
 rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
@@ -11,10 +11,11 @@ state {
   turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
   priority { holder = B; started_with = B; passed = []; }
   card oracle "f349f58b-8cc8-45e4-9565-2b46fdf976c9" as $trouble { owner = A; controller = A; zone = battlefield; }
-  card "Mountain" as $bottom { owner = A; zone = library; }
-  card "Forest" as $top { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bottom { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top { owner = A; zone = library; }
   card oracle "d0209d3f-3f7e-4fd5-bce5-10bce6f29c86" as $walk { owner = B; zone = B.hand; }
   mana B = { blue: 1, colorless: 1 };
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; zone = library; }
 }
 
 actions {

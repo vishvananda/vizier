@@ -20,4 +20,5 @@ state {
 actions {
   C attack [$first, $second] at A;
   checkpoint;
+  C pass priority; A pass priority; B pass priority;
 }

@@ -1,6 +1,6 @@
 compliance = 5;
 id = "set.SLD.super-state-other-creature";
-case = "An unenchanted creature deals combat damage to one opponent alone";
+case = "Only the damage of the enchanted creature is dealt again";
 rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
@@ -17,5 +17,5 @@ state {
 
 actions {
   A cast $state targeting $bears;
-  A attack [$archers] at B;
+  A attack [$bears, $archers] at B;
 }
