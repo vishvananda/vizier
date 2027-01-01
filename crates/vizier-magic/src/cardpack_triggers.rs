@@ -18,12 +18,14 @@ pub(crate) fn graveyard_entry_observer(ability: &AbilityDefinition) -> bool {
 }
 
 /// Whether the ability functions only in a graveyard and waits there for
-/// another object to leave the battlefield (rules 113.6b and 603.10a).
+/// another object to leave the battlefield or a graveyard (603.10a).
 pub(crate) fn graveyard_departure_observer(ability: &AbilityDefinition) -> bool {
     ability.active_zones.zones == [AbilityZone::Graveyard]
         && ability.trigger.as_ref().is_some_and(|trigger| {
             trigger.observes(TriggerEventKind::ZoneChange)
-                && trigger.from_zone == Some(AbilityZone::Battlefield)
+                && (trigger.from_zone == Some(AbilityZone::Battlefield)
+                    || trigger.from_zone == Some(AbilityZone::Graveyard)
+                        && trigger.to_zone.is_none())
                 && trigger.subject != TriggerSubject::Source
         })
 }

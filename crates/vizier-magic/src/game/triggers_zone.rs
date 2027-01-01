@@ -653,7 +653,7 @@ fn emblem_sources(
 }
 
 /// The cards in graveyards that wait for a permanent to enter or to leave, or
-/// for a card to be put into a graveyard (rule 113.6m). The work is linear in
+/// for a card to enter or leave a graveyard (rule 113.6m). The work is linear in
 /// the graveyard cards, and only for a pack that has such a card and an event
 /// of a permanent or of a graveyard.
 fn graveyard_zone_sources(
@@ -685,14 +685,15 @@ fn graveyard_zone_sources(
     };
     if !batch.transitions.iter().any(|transition| {
         permanent(&transition.last_known.object.role)
+            || is_graveyard(transition.from.location)
             || transition.successors.iter().any(|successor| {
                 permanent(&successor.object.role) || is_graveyard(successor.object.location)
             })
     }) {
         return Ok(());
     }
-    // A leaves-the-battlefield ability looks back (rule 603.10a): a card that
-    // this event moves was not yet in the graveyard.
+    // Departure triggers look back (rule 603.10a). A newly arrived card
+    // was not in the graveyard when the departure happened.
     let arrived = batch
         .transitions
         .iter()

@@ -356,11 +356,10 @@ pub(super) fn trigger_sources(
                 .iter()
                 .copied()
                 .filter(|id| {
-                    query
-                        .pack
-                        .catalog()
-                        .ability(*id)
-                        .is_some_and(observes_own_graveyard_departure)
+                    query.pack.catalog().ability(*id).is_some_and(|ability| {
+                        observes_own_graveyard_departure(ability)
+                            || crate::cardpack::graveyard_departure_observer(ability)
+                    })
                 })
                 .collect();
             (abilities, known.effective_owner)

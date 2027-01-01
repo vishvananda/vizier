@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ORI.ereboss-titan-wrath";
+case = "All creatures are checked before simultaneous destruction removes the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ORI"];
+covers = ["702.12b", "611.3a"];
+
+state {
+  card oracle "1341b64e-1f8f-4613-abea-a337cd0169de" as $titan { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "34515b16-c9a4-4f98-8c77-416a7a523407" as $wrath { owner = A; zone = A.hand; }
+  mana A = { white: 4 };
+}
+
+actions {
+  A cast $wrath;
+}

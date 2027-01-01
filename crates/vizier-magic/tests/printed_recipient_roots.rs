@@ -473,3 +473,6 @@ mod not_of_this_world;
 
 #[path = "printed_recipient_roots/golgari_brownscale.rs"]
 mod golgari_brownscale;
+
+#[path = "printed_recipient_roots/ereboss_titan.rs"]
+mod ereboss_titan;

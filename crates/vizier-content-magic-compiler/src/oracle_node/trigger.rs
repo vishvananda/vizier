@@ -1962,9 +1962,11 @@ fn other_object_event(
         return Ok(NodeTrigger::single(trigger, false));
     }
     match event {
-        // Each card that leaves a graveyard is one trigger of a permanent
-        // (rules 603.2 and 603.10a).
-        ir::ObjectEvent::LeavesGraveyard if lowering.battlefield_only() => {
+        // Each departing card is one event for both permanent and graveyard
+        // observers (rules 603.2 and 603.10a).
+        ir::ObjectEvent::LeavesGraveyard
+            if lowering.battlefield_only() || lowering.graveyard_only() =>
+        {
             batch::graveyard_cards(lowering, objects)
         }
         ir::ObjectEvent::BecomesTapped => {

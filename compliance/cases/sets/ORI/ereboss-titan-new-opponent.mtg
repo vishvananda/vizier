@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ORI.ereboss-titan-new-opponent";
+case = "An opposing controller of a reanimated creature disables indestructible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ORI"];
+covers = ["702.12b", "611.3a", "110.2"];
+
+state {
+  card oracle "1341b64e-1f8f-4613-abea-a337cd0169de" as $titan { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = A; zone = A.hand; }
+  card oracle "a044474a-cd72-4e9d-bd8d-a08f2de9cdc0" as $spell { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = B.graveyard; }
+  mana A = { black: 4 };
+}
+
+actions {
+  A cast $spell targeting $bear;
+  A cast $kill targeting $titan;
+}

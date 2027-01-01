@@ -486,11 +486,16 @@ pub(super) fn owner_of_graveyard(filter: &ir::ObjectFilter, named: &mut usize) -
     }
     if let ir::ObjectFilter::InZone(ir::ZoneScope::Players {
         zone: ir::EventZone::Graveyard,
-        players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+        players,
     }) = filter
+        && matches!(
+            players,
+            ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+                | ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
+        )
     {
         *named += 1;
-        return ir::ObjectFilter::OwnedBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController));
+        return ir::ObjectFilter::OwnedBy(players.clone());
     }
     filter.clone()
 }
@@ -566,4 +571,53 @@ fn card_answers(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::CardName(_)
         | ObjectPredicate::CountsAsNamed(_) => false,
     }
+}
+
+#[test]
+fn a_graveyard_observer_tests_the_opposing_owner_on_each_card() {
+    use ir::{EventZone, ObjectFilter, PlayerRef, PlayerSet, ZoneScope};
+    use oracle_ir_grammar::model::mtg_types::CardType;
+
+    fn checks_opponent(predicate: &ObjectPredicate) -> bool {
+        matches!(predicate, ObjectPredicate::OwnedByOpponentOf(_))
+            || matches!(predicate, ObjectPredicate::All(parts) if parts.iter().any(checks_opponent))
+    }
+
+    let lower = |zone, player, extra| {
+        let mut lowering = Lowering::default();
+        lowering.zones = Some(vec![zone]);
+        let mut parts = vec![
+            ObjectFilter::CardType(CardType::Creature),
+            ObjectFilter::InZone(ZoneScope::Players {
+                zone: EventZone::Graveyard,
+                players: PlayerSet::OpponentsOf(player),
+            }),
+        ];
+        if extra {
+            parts.push(ObjectFilter::Tapped);
+        }
+        super::lower_event(
+            &mut lowering,
+            &ir::EventSpec::Object {
+                event: ir::ObjectEvent::LeavesGraveyard,
+                objects: ObjectFilter::AllOf(parts),
+            },
+        )
+    };
+    let node = lower(AbilityZone::Graveyard, PlayerRef::AbilityController, false).unwrap();
+    assert_eq!(node.spec.subject, TriggerSubject::Any);
+    assert_eq!(node.spec.from_zone, Some(AbilityZone::Graveyard));
+    assert!(node.spec.to_zone.is_none());
+    let Some(crate::TargetSpecPredicate::ObjectMatching {
+        domain: TargetObjectDomain::Graveyard,
+        predicate,
+        ..
+    }) = node.spec.object_filter
+    else {
+        panic!("a card predicate in the original graveyard");
+    };
+    assert!(checks_opponent(&predicate));
+    assert!(lower(AbilityZone::Exile, PlayerRef::AbilityController, false).is_err());
+    assert!(lower(AbilityZone::Graveyard, PlayerRef::Active, false).is_err());
+    assert!(lower(AbilityZone::Graveyard, PlayerRef::AbilityController, true).is_err());
 }
