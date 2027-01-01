@@ -641,6 +641,11 @@ fn restore_object_group(
         return Err(Error::InvalidObservation);
     }
     if engine.decision_authority(choice.decision_player) != Some(graph.viewer) {
+        if crate::game::resolution_evaluation::creature_types::piles::pinned(graph, &engine.pack)
+            && players_selection::restore(engine, graph, bindings, choice, subject, hypothesis)?
+        {
+            return Ok(());
+        }
         return if library_top::restore_public_reveal(engine, graph, bindings, choice, subject)? {
             Ok(())
         } else {

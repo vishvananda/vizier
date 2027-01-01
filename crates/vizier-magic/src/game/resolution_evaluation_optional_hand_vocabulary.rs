@@ -84,6 +84,7 @@ pub(super) fn selector(value: SelectorKind) -> Selection {
         | SelectorKind::UnionOfOrderedObjectSubsets | SelectorKind::ObjectsInSetWithCardProperty
         | SelectorKind::ObjectsInGraveyardsOfPlayers | SelectorKind::ObjectsInSetByRegionCardType
         | SelectorKind::ObjectSetUnion | SelectorKind::ObjectsThatMayBeGivenUp
+        | SelectorKind::ObjectsWithOwnersChosenType | SelectorKind::ObjectsWithControllersChosenColor
         | SelectorKind::ObjectsInHandsOfPlayers | SelectorKind::BranchOptions
         | SelectorKind::PresentObjects | SelectorKind::SourcesOfAbilities
         | SelectorKind::ObjectsExiledWithObject | SelectorKind::PlayersInTurnOrderFrom

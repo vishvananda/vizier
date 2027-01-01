@@ -76,6 +76,7 @@ pub const fn gathered_capture(tag: u16) -> bool {
         tag,
         GATHERED_PLAYERS_CAPTURE
             | crate::GATHERED_CREATURE_TYPES_CAPTURE
+            | crate::GATHERED_COLORS_CAPTURE
             | GATHERED_OBJECTS_CAPTURE
             | GATHERED_DISCARDS_CAPTURE
             | GATHERED_AMOUNT_CAPTURE
@@ -331,6 +332,7 @@ pub(super) fn gathered_records(
     [
         GATHERED_PLAYERS_CAPTURE,
         crate::GATHERED_CREATURE_TYPES_CAPTURE,
+        crate::GATHERED_COLORS_CAPTURE,
         GATHERED_OBJECTS_CAPTURE,
         GATHERED_DISCARDS_CAPTURE,
         GATHERED_AMOUNT_CAPTURE,
@@ -355,21 +357,27 @@ pub(super) fn gathered_records(
             // An earlier pass of a repeated process added to the amounts.
             || *wanted == TALLIED_PLAYERS_CAPTURE
                 && remaining.iter().any(|operation| within(operation, &writes)))
-            && (retained || remaining.iter().any(|operation| within(operation, &uses)))
+            && (retained
+                // Rebuild later choices from these public answers. A LoadCapture
+                // before the wait may have used them to compute the domain.
+                || matches!(*wanted,
+                    crate::GATHERED_CREATURE_TYPES_CAPTURE | crate::GATHERED_COLORS_CAPTURE)
+                || remaining.iter().any(|operation| within(operation, &uses)))
     })
 }
 
 /// A visit gathers exactly one public answer for its own player. The
 /// collection and option registers must be bound by the enclosing program.
-pub(super) fn type_visit<Q, A, C>(
+pub(super) fn public_visit<Q, A, C>(
     operation: &crate::OperationIr<Q, A, C>,
-) -> Option<(Register, Register)> {
+) -> Option<(Register, Register, u16)> {
     use crate::{DecisionKind, OperationIr};
     let OperationIr::ForEach {
         collection,
         item,
         operations,
-        ..
+        authority: crate::IterationAuthority::FiniteCollection,
+        maximum: crate::MAXIMUM_BOUNDED_ITEMS,
     } = operation
     else {
         return None;
@@ -379,26 +387,44 @@ pub(super) fn type_visit<Q, A, C>(
             out,
             player,
             options,
-            kind: DecisionKind::CreatureType,
+            kind,
             maximum: 1,
             ..
         },
         OperationIr::Capture {
-            capture_tag: crate::GATHERED_CREATURE_TYPES_CAPTURE,
+            capture_tag,
             value,
         },
     ] = operations.as_slice()
     else {
         return None;
     };
-    (item.value_type == ValueType::Player && item == player && out == value)
-        .then_some((*collection, *options))
+    let domain = matches!(
+        (*kind, *capture_tag),
+        (DecisionKind::CreatureType, crate::GATHERED_CREATURE_TYPES_CAPTURE)
+            | (DecisionKind::Color, crate::GATHERED_COLORS_CAPTURE)
+    );
+    (domain && item.value_type == ValueType::Player && item == player && out == value)
+        .then_some((*collection, *options, *capture_tag))
 }
 
 /// The same domain and chooser contract binds verification, public
 /// continuation export and independent recipient admission.
 #[must_use]
 pub fn gathers_creature_types<Q, A, C>(program: &crate::ProgramIr<Q, A, C>) -> bool {
+    gathers(program, crate::GATHERED_CREATURE_TYPES_CAPTURE, crate::SelectorKind::CreatureTypeOptions)
+}
+
+#[must_use]
+pub fn gathers_colors<Q, A, C>(program: &crate::ProgramIr<Q, A, C>) -> bool {
+    gathers(program, crate::GATHERED_COLORS_CAPTURE, crate::SelectorKind::ColorOptions)
+}
+
+fn gathers<Q, A, C>(
+    program: &crate::ProgramIr<Q, A, C>,
+    capture_tag: u16,
+    selector: crate::SelectorKind,
+) -> bool {
     use crate::{OperationIr, SelectorKind};
     let Some(index) = program
         .operations
@@ -407,7 +433,7 @@ pub fn gathers_creature_types<Q, A, C>(program: &crate::ProgramIr<Q, A, C>) -> b
     else {
         return false;
     };
-    let Some((collection, options)) = type_visit(&program.operations[index]) else {
+    let Some((collection, options, tag)) = public_visit(&program.operations[index]) else {
         return false;
     };
     let selected = |register, domain| {
@@ -416,6 +442,7 @@ pub fn gathers_creature_types<Q, A, C>(program: &crate::ProgramIr<Q, A, C>) -> b
                 if *out == register && *selector == domain && inputs.is_empty())
         })
     };
-    selected(collection, SelectorKind::PlayersInTurnOrder)
-        && selected(options, SelectorKind::CreatureTypeOptions)
+    tag == capture_tag
+        && selected(collection, SelectorKind::PlayersInTurnOrder)
+        && selected(options, selector)
 }

@@ -635,6 +635,13 @@ impl CanonicalEncode for EvaluationValue {
                     hash.u32(value.0);
                 }
             }
+            Self::PlayerColors(values) => {
+                hash.tag(35);
+                hash_len(hash, values.len());
+                for value in values {
+                    hash.value(&super::TypedValue::Color(*value));
+                }
+            }
             Self::CreatureTypes(values) => {
                 hash.tag(34);
                 hash_len(hash, values.len());

@@ -543,6 +543,21 @@ fn gather(
         return Ok(());
     }
     let added = require(registers, value.index, value.value_type)?.clone();
+    if capture_tag == vizier_rules::GATHERED_COLORS_CAPTURE {
+        let held = state
+            .captures
+            .entry(capture_tag)
+            .or_insert_with(|| RuntimeValue::PlayerColors(Vec::new()));
+        let (RuntimeValue::PlayerColors(answers), RuntimeValue::Color(color)) = (held, added)
+        else {
+            return Err(EvaluationError::UnsupportedOperation("color answer"));
+        };
+        if answers.len() >= usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
+            return Err(EvaluationError::UnsupportedOperation("too many color answers"));
+        }
+        answers.push(color);
+        return Ok(());
+    }
     if capture_tag == vizier_rules::GATHERED_CREATURE_TYPES_CAPTURE {
         let held = state
             .captures

@@ -1245,6 +1245,33 @@ fn candidates(
         let Some((zone, filter)) = card_choice::own_pile(cards, binding) else {
             return Err(refuse(lowering));
         };
+        // The binding was proved to be the owner of this pile above. Keep
+        // that relation when selecting all graveyards in a single pass.
+        if zone == RegionKind::Graveyard
+            && let ir::ObjectFilter::ChosenBy {
+                kind: ir::ValueKind::CreatureType,
+                player: ir::PlayerRef::Bound(chooser),
+            } = filter
+            && chooser.0 == binding
+            && let Some(answers) = scope.chosen_subtypes
+        {
+            let cards = objects::select_region(
+                lowering,
+                scope,
+                objects::Region::AllGraveyards,
+                filter::Filter::default(),
+            )?;
+            return Ok(Candidates {
+                objects: super::player_types::matching(
+                    scope,
+                    cards,
+                    answers,
+                    SelectorKind::ObjectsWithOwnersChosenType,
+                ),
+                permanents: None,
+                hands: false,
+            });
+        }
         let test = lowering.field("filter", |lowering| {
             card_choice::card_filter(lowering, scope, filter)
         })?;

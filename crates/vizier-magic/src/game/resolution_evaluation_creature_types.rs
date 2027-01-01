@@ -3,21 +3,20 @@
 //! do not identify the answers when choices repeat or no object matches.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use vizier_content_magic::SubtypeId;
 use vizier_core::PlayerId;
-use vizier_rules::{GATHERED_CREATURE_TYPES_CAPTURE as TYPES, choice_prefix::StagedChoice};
+use vizier_rules::{
+    GATHERED_COLORS_CAPTURE as COLORS, GATHERED_CREATURE_TYPES_CAPTURE as TYPES,
+    ScalarChoiceKind, choice_prefix::StagedChoice,
+};
 
 use crate::game::{EngineFault, MagicEngine};
-use crate::state::{DecisionValue, EvaluationValue, ProgramEvaluation};
+use crate::state::{Color, DecisionValue, EvaluationValue, ProgramEvaluation};
 
 /// The capture travels in the answers, ahead of any later scalar decisions,
 /// so it has no entry in the list of recorded objects and numbers.
-fn take(staged: &mut StagedChoice) -> bool {
-    let Some(index) = staged.kept_captures.iter().position(|tag| *tag == TYPES) else {
-        return false;
-    };
-    staged.kept_captures.remove(index);
-    true
+fn take(staged: &mut StagedChoice) -> Option<u16> {
+    let index = staged.kept_captures.iter().position(|tag| matches!(*tag, TYPES | COLORS))?;
+    Some(staged.kept_captures.remove(index))
 }
 
 fn completed(engine: &MagicEngine, visit: Option<u32>) -> Option<usize> {
@@ -29,14 +28,23 @@ fn completed(engine: &MagicEngine, visit: Option<u32>) -> Option<usize> {
     }
 }
 
-fn answers(evaluation: &ProgramEvaluation) -> Option<&[SubtypeId]> {
-    let Some(value) = evaluation.continuation.state.captures.get(&TYPES) else {
-        return Some(&[]);
+fn answers(
+    engine: &MagicEngine,
+    evaluation: &ProgramEvaluation,
+    tag: u16,
+) -> Option<Vec<DecisionValue>> {
+    let Some(value) = evaluation.continuation.state.captures.get(&tag) else {
+        return Some(Vec::new());
     };
-    let EvaluationValue::CreatureTypes(ids) = value else {
+    if tag == COLORS {
+        let EvaluationValue::PlayerColors(colors) = value else { return None };
+        return Some(colors.iter().copied().map(DecisionValue::Color).collect());
+    }
+    let EvaluationValue::CreatureTypes(ids) = value else { return None };
+    if !ids.iter().all(|id| engine.pack.creature_types.contains(id)) {
         return None;
-    };
-    Some(ids)
+    }
+    Some(ids.iter().copied().map(DecisionValue::CreatureType).collect())
 }
 
 pub(super) fn record(
@@ -45,21 +53,11 @@ pub(super) fn record(
     staged: &mut StagedChoice,
     visit: Option<u32>,
 ) -> Option<Vec<DecisionValue>> {
-    if !take(staged) {
+    let Some(tag) = take(staged) else {
         return Some(Vec::new());
-    }
-    let ids = answers(evaluation)?;
-    if ids.len() != completed(engine, visit)?
-        || !ids.iter().all(|id| engine.pack.creature_types.contains(id))
-    {
-        return None;
-    }
-    Some(
-        ids.iter()
-            .copied()
-            .map(DecisionValue::CreatureType)
-            .collect(),
-    )
+    };
+    let values = answers(engine, evaluation, tag)?;
+    (values.len() == completed(engine, visit)?).then_some(values)
 }
 
 pub(super) fn restore<'a>(
@@ -69,9 +67,9 @@ pub(super) fn restore<'a>(
     visit: Option<u32>,
     answers: &'a [DecisionValue],
 ) -> Result<&'a [DecisionValue], EngineFault> {
-    if !take(staged) {
+    let Some(tag) = take(staged) else {
         return Ok(answers);
-    }
+    };
     let invalid = EngineFault::InvalidInFlightChoices;
     let (completed, rest) = answers
         .split_at_checked(completed(engine, visit).ok_or(invalid)?)
@@ -79,23 +77,28 @@ pub(super) fn restore<'a>(
     if rest.len() != staged.answers.len() {
         return Err(invalid);
     }
-    let mut ids = Vec::with_capacity(completed.len());
-    for answer in completed {
-        let DecisionValue::CreatureType(id) = answer else {
-            return Err(invalid);
-        };
-        if !engine.pack.creature_types.contains(id) {
-            return Err(invalid);
+    if completed.is_empty() {
+        return Ok(rest);
+    }
+    let value = if tag == COLORS {
+        let mut colors = Vec::with_capacity(completed.len());
+        for answer in completed {
+            let DecisionValue::Color(color) = answer else { return Err(invalid) };
+            colors.push(*color);
         }
-        ids.push(*id);
-    }
-    if !ids.is_empty() {
-        evaluation
-            .continuation
-            .state
-            .captures
-            .insert(TYPES, EvaluationValue::CreatureTypes(ids));
-    }
+        EvaluationValue::PlayerColors(colors)
+    } else {
+        let mut ids = Vec::with_capacity(completed.len());
+        for answer in completed {
+            let DecisionValue::CreatureType(id) = answer else { return Err(invalid) };
+            if !engine.pack.creature_types.contains(id) {
+                return Err(invalid);
+            }
+            ids.push(*id);
+        }
+        EvaluationValue::CreatureTypes(ids)
+    };
+    evaluation.continuation.state.captures.insert(tag, value);
     Ok(rest)
 }
 
@@ -105,19 +108,18 @@ pub(super) fn validate_visit(
     engine: &MagicEngine,
     evaluation: &ProgramEvaluation,
     player: PlayerId,
+    domain: ScalarChoiceKind,
 ) -> Result<(), EngineFault> {
     let invalid = EngineFault::InvalidInFlightChoices;
-    let (program, _) = engine
-        .pack
-        .verified_program(evaluation.program)
-        .ok_or(invalid)?;
-    if !program.captures.iter().any(|capture| capture.tag == TYPES) {
+    let (program, _) = engine.pack.verified_program(evaluation.program).ok_or(invalid)?;
+    let Some(capture) = program.captures.iter().find(|capture| matches!(capture.tag, TYPES | COLORS))
+    else {
         return Ok(());
-    }
-    if !public_program(program) {
+    };
+    if public_domain(program) != Some(domain) {
         return Err(invalid);
     }
-    let ids = answers(evaluation).ok_or(invalid)?;
+    let ids = answers(engine, evaluation, capture.tag).ok_or(invalid)?;
     let iteration = evaluation
         .continuation
         .cursor
@@ -132,22 +134,27 @@ pub(super) fn validate_visit(
             .players_in_apnap_order_iter()
             .map(EvaluationValue::Player)
             .eq(iteration.values.iter().cloned())
-        || !ids.iter().all(|id| engine.pack.creature_types.contains(id))
     {
         return Err(invalid);
     }
     Ok(())
 }
 
-/// The observer may only retain a public spell decision over the entire
-/// type domain. Recheck the verified program, independently of wire values.
-fn public_program(program: &vizier_rules::Program) -> bool {
-    vizier_rules::choice_prefix::gathers_creature_types(program)
-        && program
-            .operations
-            .iter()
-            .take_while(|op| !matches!(op, vizier_rules::Operation::ForEach { .. }))
-            .all(vizier_rules::choice_prefix::read_only)
+/// Only a full public domain before any effect can be exported to an observer.
+fn public_domain(program: &vizier_rules::Program) -> Option<ScalarChoiceKind> {
+    if !program.operations.iter()
+        .take_while(|op| !matches!(op, vizier_rules::Operation::ForEach { .. }))
+        .all(vizier_rules::choice_prefix::read_only)
+    {
+        return None;
+    }
+    if vizier_rules::choice_prefix::gathers_creature_types(program) {
+        Some(ScalarChoiceKind::CreatureType)
+    } else if vizier_rules::choice_prefix::gathers_colors(program) {
+        Some(ScalarChoiceKind::Color)
+    } else {
+        None
+    }
 }
 
 pub(in crate::game) fn public_visit(engine: &MagicEngine, evaluation: &ProgramEvaluation) -> bool {
@@ -155,10 +162,19 @@ pub(in crate::game) fn public_visit(engine: &MagicEngine, evaluation: &ProgramEv
         return false;
     };
     matches!(evaluation.requests.front(), Some(crate::state::EvaluationRequest::ValueChoice(request))
-        if request.domain == vizier_rules::ScalarChoiceKind::CreatureType)
-        && public_program(program)
+        if public_domain(program) == Some(request.domain))
         && evaluation.continuation.cursor.frames.len() == 1
         && evaluation.continuation.cursor.frames[0].iteration.is_some()
+}
+
+fn apnap(graph: &crate::SemanticReferenceGraph) -> Option<Vec<PlayerId>> {
+    let ring = &graph.topology.player_ring;
+    let first = ring.iter().position(|player| *player == graph.turn.player.id())?;
+    Some(ring[first..].iter().chain(&ring[..first]).copied().filter(|player| {
+        graph.players.iter().any(|row| {
+            row.id == *player && row.participation == crate::SemanticParticipation::Playing
+        })
+    }).collect())
 }
 
 /// No secret answer or candidate is encoded here. This is a wait for a
@@ -173,28 +189,13 @@ pub(in crate::game) fn public_wait(graph: &crate::SemanticReferenceGraph) -> boo
         return false;
     };
     let handle = match pending.subject {
-        SemanticValueChoiceSubject::Spell(handle) => handle,
-        SemanticValueChoiceSubject::Ability(_) => return false,
+        SemanticValueChoiceSubject::Spell(handle) | SemanticValueChoiceSubject::Ability(handle) => handle,
     };
     let Some(visit) = progress.visit.and_then(|visit| usize::try_from(visit).ok()) else {
         return false;
     };
-    let ring = &graph.topology.player_ring;
-    let Some(first) = ring
-        .iter()
-        .position(|player| *player == graph.turn.player.id())
-    else {
-        return false;
-    };
-    let chooser = ring[first..]
-        .iter()
-        .chain(&ring[..first])
-        .filter(|player| {
-            graph.players.iter().any(|row| {
-                row.id == **player && row.participation == crate::SemanticParticipation::Playing
-            })
-        })
-        .nth(visit);
+    let Some(players) = apnap(graph) else { return false };
+    let chooser = players.get(visit);
     control.subject == pending.decision_player
         && chooser == Some(&pending.decision_player)
         && graph.resolving
@@ -214,14 +215,9 @@ pub(in crate::game) fn public_wait(graph: &crate::SemanticReferenceGraph) -> boo
         && progress.selections.is_empty()
         && progress.values.is_empty()
         && !pending.candidates.is_empty()
-        && pending
-            .candidates
-            .iter()
-            .all(|value| matches!(value, DecisionValue::CreatureType(_)))
-        && progress
-            .answers
-            .iter()
-            .all(|value| pending.candidates.contains(value))
+        && (pending.candidates.iter().all(|value| matches!(value, DecisionValue::CreatureType(_)))
+            || Color::ALL.into_iter().map(DecisionValue::Color).eq(pending.candidates.iter().copied()))
+        && progress.answers.iter().all(|value| pending.candidates.contains(value))
 }
 
 pub(in crate::game) fn pinned(
@@ -231,25 +227,29 @@ pub(in crate::game) fn pinned(
     let Some(pending) = &graph.pending_value_choice else {
         return false;
     };
-    let handle = match pending.subject {
-        crate::SemanticValueChoiceSubject::Spell(handle) => handle,
-        crate::SemanticValueChoiceSubject::Ability(_) => return false,
-    };
-    public_wait(graph)
-        && graph
-            .stack
-            .iter()
+    let definition = match pending.subject {
+        crate::SemanticValueChoiceSubject::Spell(handle) => graph.stack.iter()
             .find(|entry| entry.object == handle)
             .and_then(|entry| entry.spell.as_ref())
             .and_then(|row| row.representation.card_definition())
-            .and_then(|card| pack.spell_ability_definition(card))
-            .and_then(|definition| definition.programs.resolution)
-            .and_then(|id| pack.catalog().program(id))
-            .is_some_and(public_program)
-        && pack
-            .creature_types
-            .iter()
-            .copied()
-            .map(DecisionValue::CreatureType)
-            .eq(pending.candidates.iter().copied())
+            .and_then(|card| pack.spell_ability_definition(card)),
+        crate::SemanticValueChoiceSubject::Ability(handle) => graph.stack.iter()
+            .find(|entry| entry.object == handle && entry.spell.is_none())
+            .and_then(|entry| entry.references.triggered.as_ref())
+            .and_then(|trigger| pack.catalog().ability(trigger.definition)),
+    };
+    let domain = definition
+        .and_then(|ability| ability.programs.resolution)
+        .and_then(|id| pack.catalog().program(id))
+        .and_then(public_domain);
+    public_wait(graph)
+        && ((domain == Some(ScalarChoiceKind::CreatureType)
+            && pack.creature_types.iter().copied().map(DecisionValue::CreatureType)
+                .eq(pending.candidates.iter().copied()))
+            || (domain == Some(ScalarChoiceKind::Color)
+                && Color::ALL.into_iter().map(DecisionValue::Color)
+                    .eq(pending.candidates.iter().copied())))
 }
+
+#[path = "resolution_evaluation_public_piles.rs"]
+pub(in crate::game) mod piles;

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C14.grave-sifter-changeling";
+case = "A changeling matches an otherwise absent type and may return with another matching card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:C14"];
+covers = ["101.4", "608.2d", "608.2e", "205.3m", "404.1", "603.6a", "702.73a"];
+
+state {
+  mana A = { green: 6 };
+  card oracle "07a26388-773e-4614-a3de-f133c6694d59" as $source { owner = A; zone = A.hand; }
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $wild { owner = A; zone = A.graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = A.graveyard; }
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $theirs { owner = B; zone = B.graveyard; }
+}
+
+actions {
+  A cast $source;
+  A choose for $source choice 0 = "Bear";
+  B choose for $source choice 0 = "Angel";
+  A choose for $source choice 0 = [$wild, $bear];
+  B choose for $source choice 0 = [$theirs];
+}

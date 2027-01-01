@@ -107,6 +107,11 @@ pub(super) fn encode(value: &EvaluationValue) -> private::EvaluationValue {
                     value: value.index(),
                 })
             }
+            EvaluationValue::PlayerColors(values) => {
+                Kind::PlayerColors(private::EvaluationPlayerColors {
+                    values: values.iter().copied().map(super::encode_color).collect(),
+                })
+            }
             EvaluationValue::CreatureTypes(values) => {
                 Kind::CreatureTypes(private::EvaluationCreatureTypes {
                     values: values
@@ -197,6 +202,15 @@ pub(super) fn decode(value: private::EvaluationValue) -> Result<EvaluationValue,
         Kind::CreatureType(value) => {
             EvaluationValue::CreatureType(vizier_content_magic::SubtypeId::from_index(value.value))
         }
+        Kind::PlayerColors(value) => {
+            bounded_items(value.values.len())?;
+            if value.values.is_empty() {
+                return Err(invalid());
+            }
+            EvaluationValue::PlayerColors(
+                value.values.into_iter().map(super::decode_color).collect::<Result<_, _>>()?,
+            )
+        }
         Kind::CreatureTypes(value) => {
             bounded_items(value.values.len())?;
             if value.values.is_empty() {
@@ -240,4 +254,19 @@ fn ordered_type_answers_preserve_repeats_and_reject_bad_lengths() {
         let bad = EvaluationValue::CreatureTypes(vec![first; count]);
         assert!(decode(encode(&bad)).is_err());
     }
+}
+
+#[test]
+fn public_player_colors_preserve_order_and_reject_bad_domains() {
+    use crate::state::Color;
+    let value = EvaluationValue::PlayerColors(vec![Color::Green, Color::Red, Color::Green]);
+    assert_eq!(decode(encode(&value)).unwrap(), value);
+    for count in [0, usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) + 1] {
+        let bad = EvaluationValue::PlayerColors(vec![Color::White; count]);
+        assert!(decode(encode(&bad)).is_err());
+    }
+    let mut forged = encode(&value);
+    let Some(private::evaluation_value::Kind::PlayerColors(colors)) = &mut forged.kind else { unreachable!() };
+    colors.values[0] = i32::MAX;
+    assert!(decode(forged).is_err());
 }

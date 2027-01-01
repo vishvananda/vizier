@@ -72,6 +72,11 @@ pub fn selection(kind: SelectorKind, input_count: usize, maximum: u16) -> Option
             let tests = u64::try_from(input_count.checked_sub(2)? / 2).ok()?;
             return bounded(SELECTION_BASE.checked_add(tests)?, 1 + tests, maximum);
         }
+        SelectorKind::ObjectsWithOwnersChosenType
+        | SelectorKind::ObjectsWithControllersChosenColor => {
+            let visits = QUERY * u64::from(crate::MAXIMUM_BOUNDED_ITEMS);
+            return bounded(SELECTION_BASE + visits, 2 * QUERY, maximum);
+        }
         SelectorKind::ObjectsInSetByPower => QUERY + INTEGER,
         SelectorKind::ObjectsInGraveyardsOfPlayers | SelectorKind::ObjectsInHandsOfPlayers => {
             let owner_work = QUERY * u64::from(crate::MAXIMUM_BOUNDED_ITEMS);

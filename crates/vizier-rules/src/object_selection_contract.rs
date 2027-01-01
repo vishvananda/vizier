@@ -40,6 +40,8 @@ pub const GATHERED_PLAYERS_CAPTURE: u16 = 65_470;
 /// Public creature type answers in visit order (rules 101.4 and 608.2d).
 /// Each visit appends a subtype. A subtype predicate reads their union.
 pub const GATHERED_CREATURE_TYPES_CAPTURE: u16 = 65_439;
+/// One public color per player in visit order, including duplicate colors.
+pub const GATHERED_COLORS_CAPTURE: u16 = 65_456;
 /// The objects that the visits of a loop named, in the order of the visits.
 /// A capture of a set adds its objects.
 pub const GATHERED_OBJECTS_CAPTURE: u16 = 65_471;
@@ -197,6 +199,7 @@ const _: () = {
         REFLEXIVE_PLAYER_CAPTURE,
         GATHERED_PLAYERS_CAPTURE,
         GATHERED_CREATURE_TYPES_CAPTURE,
+        GATHERED_COLORS_CAPTURE,
         GATHERED_OBJECTS_CAPTURE,
         GATHERED_DISCARDS_CAPTURE,
         GATHERED_AMOUNT_CAPTURE,
@@ -247,6 +250,10 @@ const _: () = {
         crate::DIE_ODD_CAPTURE,
         crate::DIE_DIFFERENT_CAPTURE,
         crate::DIE_FACE_CAPTURES[0],
+        crate::DIE_FACE_CAPTURES[1],
+        crate::DIE_FACE_CAPTURES[2],
+        crate::DIE_FACE_CAPTURES[3],
+        crate::DIE_FACE_CAPTURES[4],
         crate::DIE_FACE_CAPTURES[5],
     ];
     let mut index = 0;

@@ -226,6 +226,7 @@ fn names_departed(view: &MagicEngine, value: &EvaluationValue) -> bool {
         | EvaluationValue::PlayerSet(_)
         | EvaluationValue::Subtype(_)
         | EvaluationValue::CreatureTypes(_)
+        | EvaluationValue::PlayerColors(_)
         | EvaluationValue::CreatureType(_)
         | EvaluationValue::DamageResult(_) => false,
     }
