@@ -557,3 +557,6 @@ mod oskar;
 
 #[path = "printed_recipient_roots/galvanoth.rs"]
 mod galvanoth;
+
+#[path = "printed_recipient_roots/inspected_hand.rs"]
+mod inspected_hand;

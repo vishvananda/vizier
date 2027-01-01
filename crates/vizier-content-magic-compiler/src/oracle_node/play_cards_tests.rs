@@ -123,6 +123,19 @@ fn one(terms: OfferTerms, card_types: i64, maximum: Bound) -> Offer {
 }
 
 #[test]
+fn an_inspected_hand_offers_one_optional_free_spell() {
+    for text in [
+        "Whenever this creature deals combat damage to a player, look at that player's hand. You may cast a spell from among those cards without paying its mana cost.",
+        "Whenever this creature deals combat damage to a player, you may look at that player's hand. If you do, you may cast a spell from among those cards without paying its mana cost.",
+    ] {
+        assert_eq!(
+            offers("Creature — Horror", text),
+            [one(FREE, 0, Bound::Unlimited)]
+        );
+    }
+}
+
+#[test]
 fn a_cast_from_hand_carries_the_condition_on_the_spell() {
     let either =
         i64::from(RegionCardType::Instant.runtime_bit() | RegionCardType::Sorcery.runtime_bit());

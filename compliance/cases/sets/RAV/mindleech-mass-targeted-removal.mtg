@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RAV.mindleech-mass-targeted-removal";
+case = "The caster picks the victim and the instant goes to its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:RAV"];
+covers = ["603.2", "608.2g", "118.9", "601.2c", "400.3"];
+
+state {
+  card oracle "facc2d6f-3f28-4b87-b643-44fdf939a2b5" as $source { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $spell { owner = B; zone = B.hand; }
+}
+
+actions {
+  A attack [$source] at B;
+  A choose for $source choice 0 = true;
+  A choose for $source choice 0 = $spell;
+  A choose for $spell choice 0 = $victim;
+  A pass priority;
+  B pass priority;
+}

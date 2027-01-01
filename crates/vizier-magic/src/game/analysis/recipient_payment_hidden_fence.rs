@@ -1,6 +1,9 @@
 //! Cost movement may return a previously visible card without sampling a face.
+#![forbid(clippy::wildcard_enum_match_arm)]
 use crate::MagicEngine;
-use crate::state::{CardComponentId, ZoneKind};
+use crate::game::in_flight::InFlightSubject;
+use crate::game::resolution_evaluation::draw_cast;
+use crate::state::{CardComponentId, CastMethod, ObjectRole, ZoneKind};
 use std::collections::{BTreeMap, BTreeSet};
 use vizier_content_magic::CardDefId;
 use vizier_core::{ObjectId, PlayerId};
@@ -11,6 +14,7 @@ pub(super) struct HiddenFence {
     libraries: BTreeMap<PlayerId, Vec<ObjectId>>,
     known_cards: BTreeSet<(Vec<CardComponentId>, CardDefId)>,
     announced_cast: Option<crate::game::cost_query_regions::library_cast::AnnouncedLibraryCast>,
+    hand_cast: Option<AnnouncedHandCast>,
     /// The library that stays when the cost takes cards from the top.
     paid_library: Option<(PlayerId, Vec<ObjectId>)>,
 }
@@ -65,6 +69,7 @@ impl HiddenFence {
             announced_cast: crate::game::cost_query_regions::library_cast::announced(
                 engine, viewer,
             ),
+            hand_cast: AnnouncedHandCast::announced(engine, viewer),
             paid_library: crate::game::additional_cost::library_top::library_after_cost(engine),
         }
     }
@@ -94,16 +99,17 @@ impl HiddenFence {
                     .iter()
                     .all(|card| cards.contains(card) || self.known_return(engine, *card))
             } else {
-                // A public object returned as a cost can enter its owner's
-                // hidden hand. Preserve every previously hidden occurrence and
-                // permit only additions whose exact components were known
-                // before payment; a sampled draw cannot acquire that grant.
-                after
-                    .iter()
-                    .filter(|card| cards.contains(card))
-                    .copied()
-                    .collect::<Vec<_>>()
-                    == *cards
+                // A suspended cast may still be in hand. Once it leaves, only
+                // its physical spell on the stack excuses that one departure.
+                // All other occurrences stay in order and every addition
+                // still needs independent pre-payment knowledge.
+                let kept = after.iter().filter(|card| cards.contains(card));
+                (kept.clone().eq(cards)
+                    || self.hand_cast.as_ref().is_some_and(|cast| {
+                        cast.owner == *player
+                            && kept.eq(cards.iter().filter(|card| **card != cast.object))
+                            && cast.completed(engine)
+                    }))
                     && after
                         .iter()
                         .all(|card| cards.contains(card) || self.known_return(engine, *card))
@@ -124,6 +130,90 @@ impl HiddenFence {
                             .contains(&(card.components().to_vec(), definition))
                     })
             })
+    }
+}
+
+/// A resolving offer can let the payer cast an inspected card from
+/// another player's hand. The command that began resolution need not
+/// belong to the caster or to the card's owner.
+struct AnnouncedHandCast {
+    object: ObjectId,
+    owner: PlayerId,
+    caster: PlayerId,
+    definition: CardDefId,
+    components: Vec<CardComponentId>,
+}
+
+impl AnnouncedHandCast {
+    fn announced(engine: &MagicEngine, viewer: PlayerId) -> Option<Self> {
+        let request = draw_cast::instruction(engine)?;
+        request.offer.as_ref()?;
+        let cursor = engine.in_flight.as_ref()?;
+        let object = match cursor.subject {
+            InFlightSubject::Cast(object) | InFlightSubject::CastBack(object) => object,
+            InFlightSubject::ActivatedAbility(_)
+            | InFlightSubject::ResolutionAbility(_)
+            | InFlightSubject::ResolutionSpell(_)
+            | InFlightSubject::SpecialAction(_)
+            | InFlightSubject::PlayLand(_)
+            | InFlightSubject::TurnUntap(_)
+            | InFlightSubject::CombatDamage
+            | InFlightSubject::CombatDamageAssignment
+            | InFlightSubject::CombatDeclaration
+            | InFlightSubject::ReturnEntry(_)
+            | InFlightSubject::TurnBoundary
+            | InFlightSubject::TriggerPlacement(_)
+            | InFlightSubject::OpeningHand => return None,
+        };
+        let caster = cursor.decision_player;
+        draw_cast::cast_context(engine, object, caster)?;
+        let owner = engine.owner(object)?;
+        let state = engine.state.active_object(object)?;
+        if owner == caster
+            || engine.decision_authority(caster) != Some(viewer)
+            || state.location != engine.location(ZoneKind::Hand, Some(owner))
+            || !request.drawn.contains(&object)
+        {
+            return None;
+        }
+        let definition = engine.recipient_definition(viewer, object)?;
+        let card = state.representation.card_like()?;
+        (!card.components().is_empty()).then(|| Self {
+            object,
+            owner,
+            caster,
+            definition,
+            components: card.components().to_vec(),
+        })
+    }
+
+    fn completed(&self, engine: &MagicEngine) -> bool {
+        let mut successors = engine.stack_objects().iter().filter_map(|object| {
+            let state = engine.state.active_object(*object)?;
+            let card = state.representation.card_like()?;
+            (card.components() == self.components).then_some((state, card))
+        });
+        let Some((state, card)) = successors.next() else {
+            return false;
+        };
+        if successors.next().is_some()
+            || card.card_definition() != Some(self.definition)
+            || engine.owner(state.id) != Some(self.owner)
+        {
+            return false;
+        }
+        match &state.role {
+            ObjectRole::Spell(spell) => {
+                spell.controller == self.caster
+                    && spell.cast_from == engine.location(ZoneKind::Hand, Some(self.owner))
+                    && spell.cast_via != CastMethod::Copy
+            }
+            ObjectRole::ZoneCard
+            | ObjectRole::Permanent(_)
+            | ObjectRole::StackAbility(_)
+            | ObjectRole::InherentAbility(_)
+            | ObjectRole::Emblem { .. } => false,
+        }
     }
 }
 

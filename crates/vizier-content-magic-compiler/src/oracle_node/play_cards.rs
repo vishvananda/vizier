@@ -326,6 +326,25 @@ struct Offer {
     spell: SpellCondition,
 }
 
+/// Offer one spell from a set the player just inspected. The choice of a
+/// spell is optional even when looking was mandatory (rules 118.9 and 608.2g).
+pub(super) fn offer_free_cast(scope: &mut Scope, player: Register, cards: Register) {
+    let offer = Offer {
+        player,
+        cards,
+        terms: OfferTerms {
+            terms: vizier_rules::PlayTerms {
+                free: true,
+                ..vizier_rules::PlayTerms::NORMAL
+            },
+            ..OfferTerms::default()
+        },
+        plays: 1,
+        spell: SpellCondition::default(),
+    };
+    emit(scope, &offer, cards);
+}
+
 fn emit(scope: &mut Scope, offer: &Offer, cards: Register) {
     let terms = scope.emitter.constant(offer.terms.code());
     let plays = scope.emitter.constant(i64::from(offer.plays));

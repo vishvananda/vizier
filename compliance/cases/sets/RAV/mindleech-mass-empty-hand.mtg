@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.RAV.mindleech-mass-empty-hand";
+case = "An accepted look at an empty hand offers no spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:RAV"];
+covers = ["603.5", "608.2g"];
+
+state {
+  card oracle "facc2d6f-3f28-4b87-b643-44fdf939a2b5" as $source { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$source] at B;
+  A choose for $source choice 0 = true;
+}

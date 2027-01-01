@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.PC2.silent-blade-oni-blocked";
+case = "Damage to the blocker alone never opens the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:PC2"];
+covers = ["510.1c", "603.2"];
+
+state {
+  card oracle "4f515250-0f1f-4fb7-aa75-b703b81ccd4a" as $source { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $spell { owner = B; zone = B.hand; }
+}
+
+actions {
+  A attack [$source] at B hold;
+  B block [$blocker -> $source];
+}

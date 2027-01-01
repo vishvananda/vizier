@@ -2269,6 +2269,20 @@ mod prepared_selection;
 use prepared_selection::inspect_selection;
 pub(super) use prepared_selection::optional_move;
 
+fn inspect_hand(scope: &mut Scope, viewer: Register, owner: Register, random_card: bool) {
+    let random = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::ConstBool {
+        out: random,
+        value: random_card,
+    });
+    apply(
+        scope,
+        ActionKind::InspectHand,
+        vec![viewer, owner, random],
+        1,
+    );
+}
+
 /// Record a private observation for the ability controller. The read of the
 /// observed cards follows the look, so later moves do not change it.
 fn inspect(
@@ -2337,17 +2351,7 @@ fn inspect(
         objects::inspect_zone(lowering, scope, objects)
     })? {
         objects::Inspection::Hand(owner) => {
-            let random = scope.emitter.register(ValueType::Bool);
-            scope.emitter.push(Operation::ConstBool {
-                out: random,
-                value: random_card,
-            });
-            apply(
-                scope,
-                ActionKind::InspectHand,
-                vec![viewer, owner, random],
-                1,
-            );
+            inspect_hand(scope, viewer, owner, random_card);
             if !random_card {
                 super::card_sets::looked_at_hand(scope, owner);
                 if own && let Some(players) = hand_players(objects) {

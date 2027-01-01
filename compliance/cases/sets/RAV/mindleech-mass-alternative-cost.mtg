@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RAV.mindleech-mass-alternative-cost";
+case = "The free cast uses its own alternative cost even with mana available for dash";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:RAV"];
+covers = ["118.9a", "601.2b", "608.2g"];
+
+state {
+  card oracle "facc2d6f-3f28-4b87-b643-44fdf939a2b5" as $source { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "c18ab011-c5e0-4174-b623-d89e4d745ce6" as $spell { owner = B; zone = B.hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $redone { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $redtwo { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$source] at B;
+  A choose for $source choice 0 = true;
+  A choose for $source choice 0 = $spell;
+  A pass priority;
+  B pass priority;
+}

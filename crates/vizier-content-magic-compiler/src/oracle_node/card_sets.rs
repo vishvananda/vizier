@@ -787,7 +787,7 @@ pub(super) fn looked(scope: &mut Scope, owner: Register, count: Register, maximu
 }
 
 /// Every card of one hand. Work: one visit of each card of that hand.
-fn hand_cards(scope: &mut Scope, owner: Register) -> Register {
+pub(super) fn hand_cards(scope: &mut Scope, owner: Register) -> Register {
     let hand = movement::resolve_region(scope, RegionKind::Hand, Some(owner));
     let cards = scope.emitter.register(ValueType::ObjectSet);
     scope.emitter.require(Capability::CandidateSelection);
