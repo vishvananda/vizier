@@ -21,6 +21,14 @@ Retribution identifies the other creature from the opponent’s choice.
 Planetarium of Wan Shi Tong requires the look and limits the optional
 cast to once each turn.
 
+[Rift Elemental](https://github.com/vishvananda/oracle-grammar/issues/186)
+remains unsupported. The second counter payment selects suspended cards
+in shared exile and omits the owner restriction. Keep that payment closed
+until the exported filter checks the activating player’s ownership and
+both execution paths verify the choice. Test an opponent’s suspended
+card separately from a permanent that player owns and the activator
+controls.
+
 ## Oracle Grammar 0.36.0
 
 The [previous release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s248-g0.36.0-r4)
