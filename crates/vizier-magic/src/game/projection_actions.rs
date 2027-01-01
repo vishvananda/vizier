@@ -1240,6 +1240,7 @@ impl MagicEngine {
             && !super::super::emerge::offering::permits_instant_speed(self, object, viewer)
             && !self.sorcery_timing(viewer)
             && !self.flash_permitted(viewer, object, selected_back)
+            && (back || !self.has_target_flash(definition))
         {
             return false;
         }

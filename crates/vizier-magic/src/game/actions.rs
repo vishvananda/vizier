@@ -605,6 +605,7 @@ impl MagicEngine {
             && !super::emerge::offering::elected(self, object, &choices)
             && !self.sorcery_timing(meta.player)
             && !self.flash_permitted(meta.player, object, selected_back_face)
+            && (back || !self.has_target_flash(definition))
         {
             return rejected(CommandRejection::SorceryTiming);
         }
@@ -823,6 +824,22 @@ impl MagicEngine {
         self.finish_cast_with_payment(meta, subject, choices, sources, prefer_life.into(), None)
     }
 
+    fn check_cast_timing(
+        &self,
+        subject: super::in_flight::InFlightSubject,
+        caster: PlayerId,
+        choices: &StackChoices,
+    ) -> Result<(), CommandRejection> {
+        if !cast_target_restrictions::timing_allows(self, subject, caster, choices) {
+            return Err(CommandRejection::SorceryTiming);
+        }
+        // Casts during resolution can use a different transaction player.
+        if !super::spell_casting_prohibition::within_spell_limit(self, caster) {
+            return Err(CommandRejection::CastTimingRestriction);
+        }
+        Ok(())
+    }
+
     pub(super) fn finish_cast_with_payment(
         &mut self,
         meta: MagicCommandMeta,
@@ -834,9 +851,8 @@ impl MagicEngine {
     ) -> MagicOutcome {
         let object = subject.object();
         let caster = super::cast_method::controller(self, object, meta.player);
-        // Casts during resolution can use a different transaction player.
-        if !super::spell_casting_prohibition::within_spell_limit(self, caster) {
-            return rejected(CommandRejection::CastTimingRestriction);
+        if let Err(reason) = self.check_cast_timing(subject, caster, choices) {
+            return rejected(reason);
         }
         let (transaction_meta, _) = super::delayed_free_cast::cast_meta(self, subject, meta);
         let suspend_stack = super::delayed_free_cast::cast_context(self, object, caster);
@@ -1469,7 +1485,7 @@ impl MagicEngine {
             || groups.clone(),
             |choices| super::splice::target_groups(self, subject, choices, groups.clone()),
         );
-        cast_target_restrictions::filter(self, subject, &mut groups);
+        cast_target_restrictions::filter(self, subject, source_controller, &mut groups);
         // An ability on the stack cannot target itself (rule 115.5).
         if matches!(
             subject,
@@ -1559,14 +1575,12 @@ impl MagicEngine {
                 subject,
                 super::in_flight::InFlightSubject::Cast(obj)
                     | super::in_flight::InFlightSubject::CastBack(obj)
-                    if self.card_definition(obj).is_some_and(|def| {
-                        self.pack.has_casting_restriction(
-                            def,
-                            vizier_content_magic::CardCastingRestriction::NoUntappedPermanentTargets,
-                        ) || self.pack.has_casting_restriction(
-                            def,
-                            vizier_content_magic::CardCastingRestriction::NoUntappedCreatureTargets,
-                        )
+                    if self.card_definition(obj).and_then(|id| self.pack.get(id)).is_some_and(|card| {
+                        use vizier_content_magic::CardCastingRestriction as Restriction;
+                        let rules = &card.casting_restrictions;
+                        rules.contains(&Restriction::NoUntappedPermanentTargets)
+                            || rules.contains(&Restriction::NoUntappedCreatureTargets)
+                            || rules.contains(&Restriction::FlashIfTargetsControlledPermanent)
                     })
             )
             && let Some(ability) = self.ability_for_subject(subject)

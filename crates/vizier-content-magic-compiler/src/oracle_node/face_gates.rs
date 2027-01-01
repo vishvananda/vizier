@@ -31,6 +31,11 @@ pub(crate) fn uncounterable_declaration(ability: &NodeAbility) -> bool {
 /// spell (rules 601.2f and 702.34a).
 pub(crate) fn joins_flashback(group: &NodeGroup) -> bool {
     match &group.declaration {
+        // This permission only changes when the spell can be proposed.
+        // Both zones use the same target check before paying (601.3b).
+        Some(NodeDeclaration::Restriction(
+            crate::CardCastingRestriction::FlashIfTargetsControlledPermanent,
+        )) => true,
         Some(NodeDeclaration::AdditionalCosts(costs)) => {
             !costs.is_empty() && costs.iter().all(mandatory_object_cost)
         }

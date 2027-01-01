@@ -1129,6 +1129,12 @@ pub(crate) fn lower_printed<'a>(
             vizier_content_magic::noncreature_subtype_card_type(name)
                 == Some(crate::PermanentType::Land)
         });
+    lowering.single_spell_target = card.abilities.iter().any(|part| {
+        matches!(part, ir::Ability::Spell { announcement, .. }
+            if announcement.modes.is_none()
+                && matches!(announcement.targets.as_slice(), [target]
+                    if matches!(&target.count, ir::Count::Exactly(ir::Expr::Constant(1)))))
+    });
     lowering.printed_face = Some(context::PrintedFace {
         name: card.name.clone(),
         modal_spell: card.abilities.iter().any(context::modal_spell),

@@ -140,6 +140,7 @@ impl CompiledCard {
                 CardCastingRestriction::NoPermanentNamedOnBattlefield => 9,
                 CardCastingRestriction::NoUntappedPermanentTargets => 12,
                 CardCastingRestriction::NoUntappedCreatureTargets => 13,
+                CardCastingRestriction::FlashIfTargetsControlledPermanent => 14,
             });
         }
         hash_len(&mut hash, self.card.faces.len());

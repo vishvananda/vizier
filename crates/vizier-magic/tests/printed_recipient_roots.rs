@@ -527,3 +527,6 @@ mod face_down_creature;
 
 #[path = "printed_recipient_roots/flash.rs"]
 mod flash;
+
+#[path = "printed_recipient_roots/target_flash.rs"]
+mod target_flash;

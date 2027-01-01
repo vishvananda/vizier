@@ -57,6 +57,22 @@ pub(super) fn flash(
     ability: &ir::Ability,
     condition: &ir::Condition,
 ) -> Lowered<NodeAbility> {
+    if lowering.single_spell_target
+        && matches!(
+            condition,
+            ir::Condition::TargetsMatch {
+                object: ir::ObjectRef::Source,
+                kind: ir::ObjectKind::Permanent,
+                filter: ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(
+                    ir::PlayerRef::AbilityController
+                )),
+            }
+        )
+    {
+        return Ok(super::face_rule(super::NodeDeclaration::Restriction(
+            crate::CardCastingRestriction::FlashIfTargetsControlledPermanent,
+        )));
+    }
     if matches!(condition, ir::Condition::TargetsMatch { .. }) {
         return Err(lowering.refuse(
             TYPE,

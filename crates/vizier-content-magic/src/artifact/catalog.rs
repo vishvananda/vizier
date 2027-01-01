@@ -579,6 +579,7 @@ fn encode_card(
             crate::CardCastingRestriction::NoPermanentNamedOnBattlefield => 9,
             crate::CardCastingRestriction::NoUntappedPermanentTargets => 12,
             crate::CardCastingRestriction::NoUntappedCreatureTargets => 13,
+            crate::CardCastingRestriction::FlashIfTargetsControlledPermanent => 14,
         });
     }
     Ok(())
@@ -647,6 +648,7 @@ fn decode_card(decoder: &mut Decoder<'_>, local: bool) -> Result<CardDefinition,
                 9 => Ok(crate::CardCastingRestriction::NoPermanentNamedOnBattlefield),
                 12 => Ok(crate::CardCastingRestriction::NoUntappedPermanentTargets),
                 13 => Ok(crate::CardCastingRestriction::NoUntappedCreatureTargets),
+                14 => Ok(crate::CardCastingRestriction::FlashIfTargetsControlledPermanent),
                 tag => Err(unknown("card_casting_restriction", tag)),
             })?
             .into_iter()

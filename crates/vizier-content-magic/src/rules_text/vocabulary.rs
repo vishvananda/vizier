@@ -146,6 +146,9 @@ pub const fn casting_restriction_text(restriction: CardCastingRestriction) -> &'
         CardCastingRestriction::NoPermanentNamedOnBattlefield => {
             "Cast this spell only if no permanents named this card are on the battlefield."
         }
+        CardCastingRestriction::FlashIfTargetsControlledPermanent => {
+            "You may cast this spell as though it had flash if it targets a permanent you control."
+        }
         CardCastingRestriction::NoUntappedPermanentTargets => {
             "You can't choose an untapped permanent as this spell's target as you cast it."
         }
@@ -162,6 +165,7 @@ pub fn parse_casting_restriction(value: &str) -> Option<CardCastingRestriction> 
         CardCastingRestriction::DeclareBlockersStep,
         CardCastingRestriction::CombatBeforeBlockers,
         CardCastingRestriction::BeforeCombatDamage,
+        CardCastingRestriction::FlashIfTargetsControlledPermanent,
         CardCastingRestriction::NoUntappedPermanentTargets,
         CardCastingRestriction::NoUntappedCreatureTargets,
     ]

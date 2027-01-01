@@ -223,6 +223,7 @@ fn hash_cards(hash: &mut CanonicalHasher, catalog: &DefinitionCatalog) {
                 crate::CardCastingRestriction::NoPermanentNamedOnBattlefield => 9,
                 crate::CardCastingRestriction::NoUntappedPermanentTargets => 12,
                 crate::CardCastingRestriction::NoUntappedCreatureTargets => 13,
+                crate::CardCastingRestriction::FlashIfTargetsControlledPermanent => 14,
             });
         }
     }

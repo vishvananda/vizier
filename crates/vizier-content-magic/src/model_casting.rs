@@ -9,6 +9,8 @@ pub enum CardCastingRestriction {
     /// The same restriction as an Aura of a creature prints it. Every target
     /// of such a spell is a creature (rule 303.4a).
     NoUntappedCreatureTargets,
+    /// During proposal only, a permanent controlled by the caster grants flash.
+    FlashIfTargetsControlledPermanent,
 }
 
 /// Spell-level bound on the chosen value of X, independent of its effects.

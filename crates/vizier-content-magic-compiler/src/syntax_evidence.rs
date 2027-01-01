@@ -201,6 +201,8 @@ fn frame_location(subject: &FrameSyntaxSubject) -> String {
                 CardCastingRestriction::CombatBeforeBlockers => "combat-before-blockers",
                 CardCastingRestriction::BeforeCombatDamage => "before-combat-damage",
                 CardCastingRestriction::NoPermanentNamedOnBattlefield => "no-named-permanent",
+                CardCastingRestriction::FlashIfTargetsControlledPermanent =>
+                    "flash-if-targets-controlled-permanent",
                 CardCastingRestriction::NoUntappedPermanentTargets =>
                     "no-untapped-permanent-targets",
                 CardCastingRestriction::NoUntappedCreatureTargets => "no-untapped-creature-targets",
