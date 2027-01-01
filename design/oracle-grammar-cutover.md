@@ -29,6 +29,18 @@ both execution paths verify the choice. Test an opponent’s suspended
 card separately from a permanent that player owns and the activator
 controls.
 
+[Anowon, the Ruin Thief](https://github.com/vishvananda/oracle-grammar/issues/187)
+counts damage sources in the exported mill amount. Keep it unsupported
+until the reading sums qualifying combat damage to each player. A single
+Rogue dealing two damage must mill two cards. If only the second is a
+creature card, the controller must draw once.
+
+[Quintorius, Loremaster](https://github.com/vishvananda/oracle-grammar/issues/188)
+has an immediate casting choice in the export. The printed ability grants
+permission through end of turn. Keep that ability unsupported until the
+permission survives resolution and expires at the right time. Check the
+free cost and the replacement for a spell going to a graveyard.
+
 ## Oracle Grammar 0.36.0
 
 The [previous release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s248-g0.36.0-r4)
