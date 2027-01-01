@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.OARC.tooth-claw-and-tail-land";
+case = "A land cannot be a target of Tooth, Claw, and Tail";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OARC", "Tooth, Claw, and Tail"];
+covers = ["115.1"];
+
+state {
+  turn { number = 3; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.scheme_deck bottom_to_top { card oracle "d218019c-b4e9-42d2-b060-a57ae4da7aa5" as $n { owner = A; } card oracle "ceede28d-57f0-415a-a8cf-bc5d97203cd2" as $s { owner = A; } }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $r { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $d { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m3 { owner = B; } }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $s choice 0 = [$a, $r, $f];
+}
