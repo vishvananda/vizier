@@ -966,6 +966,14 @@ pub(super) fn valid_cast_cost(
     if offer_of(engine, ability).is_some() {
         return true;
     }
+    // A granted keyword price and a granted flashback price are no offers
+    // of a spell cost. Each is checked against its live grant.
+    if super::combat_cost_grant::stated(&engine.pack, id).is_some() {
+        return super::combat_cost_grant::payment(engine, caster, subject, choices, None).is_some();
+    }
+    if super::flashback::elected(engine, subject, caster, choices).is_some() {
+        return true;
+    }
     if super::escape::elected(engine, subject, caster, choices).is_some() {
         return super::casting_form::selected_cost(engine, subject, choices).is_none();
     }
