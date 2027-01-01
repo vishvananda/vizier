@@ -923,6 +923,9 @@ pub enum TargetPredicateInput {
     /// is or was last known (rules 603.7c and 608.2h): the first object that
     /// the ability stored.
     EventObject(vizier_rules::ObjectNumber),
+    /// Cards in the current target candidate's controller's graveyard,
+    /// read separately for each candidate (rules 601.2c and 608.2b).
+    ControllerGraveyardSize,
     /// The number of times the source was kicked, as the object is or was
     /// last known (rules 702.33d and 400.7d). Only a count of targets reads
     /// it.

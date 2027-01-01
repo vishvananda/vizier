@@ -1781,6 +1781,7 @@ impl AbilityTargetQueries<'_> {
             | Input::DefendingPlayer
             | Input::ActivePlayer
             | Input::EventObject(_)
+            | Input::ControllerGraveyardSize
             | Input::SourceTimesKicked
             | Input::ScaledX { .. }
             | Input::Subtype(_) => None,

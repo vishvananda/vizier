@@ -2411,6 +2411,7 @@ pub(super) fn described_untap(
             | filter::Input::DefendingPlayer
             | filter::Input::ActivePlayer
             | filter::Input::EventObject(_)
+            | filter::Input::ControllerGraveyardSize
             | filter::Input::EventAmount
             | filter::Input::EventPlayer => false,
         });
@@ -2539,6 +2540,7 @@ pub(super) fn entry_program(
             | filter::Input::DefendingPlayer
             | filter::Input::ActivePlayer
             | filter::Input::EventObject(_)
+            | filter::Input::ControllerGraveyardSize
             | filter::Input::EventAmount
             | filter::Input::SourceSuccessor
             | filter::Input::EventSuccessor => false,

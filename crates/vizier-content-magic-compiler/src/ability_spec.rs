@@ -354,6 +354,7 @@ impl SelectionPredicateSpec {
             | TargetSpecPredicateInput::DefendingPlayer
             | TargetSpecPredicateInput::ActivePlayer
             | TargetSpecPredicateInput::EventObject(_)
+            | TargetSpecPredicateInput::ControllerGraveyardSize
             | TargetSpecPredicateInput::SourceTimesKicked
             | TargetSpecPredicateInput::ScaledX { .. }
             | TargetSpecPredicateInput::EventAmount => None,

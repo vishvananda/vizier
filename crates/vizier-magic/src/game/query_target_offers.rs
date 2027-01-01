@@ -345,6 +345,7 @@ impl RulesQuery<'_> {
             | TargetPredicateInput::DefendingPlayer
             | TargetPredicateInput::ActivePlayer
             | TargetPredicateInput::EventObject(_)
+            | TargetPredicateInput::ControllerGraveyardSize
             | TargetPredicateInput::EventPlayer
             | TargetPredicateInput::Subtype(_) => 0,
         };

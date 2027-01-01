@@ -138,6 +138,9 @@ pub enum TargetSpecPredicateInput {
     /// is or was last known (rules 603.7c and 608.2h): the first object that
     /// the ability stored.
     EventObject(vizier_rules::ObjectNumber),
+    /// Cards in the current target candidate's controller's graveyard,
+    /// read separately for each candidate (rules 601.2c and 608.2b).
+    ControllerGraveyardSize,
     /// The number of times the source was kicked, which a count of targets
     /// reads.
     SourceTimesKicked,
@@ -224,6 +227,7 @@ impl TargetSpecPredicate {
                 | TargetSpecPredicateInput::DefendingPlayer
                 | TargetSpecPredicateInput::ActivePlayer
                 | TargetSpecPredicateInput::EventObject(_)
+                | TargetSpecPredicateInput::ControllerGraveyardSize
                 | TargetSpecPredicateInput::SourceTimesKicked
                 | TargetSpecPredicateInput::ScaledX { .. }
                 | TargetSpecPredicateInput::EventAmount => None,

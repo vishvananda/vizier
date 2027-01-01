@@ -68,6 +68,7 @@ pub(super) fn hash_selection_predicate(
             crate::TargetSpecPredicateInput::EventPlayer => hash.tag(6),
             crate::TargetSpecPredicateInput::EventAmount => hash.tag(7),
             crate::TargetSpecPredicateInput::SourceTimesKicked => hash.tag(12),
+            crate::TargetSpecPredicateInput::ControllerGraveyardSize => hash.tag(15),
             crate::TargetSpecPredicateInput::ScaledX { times, plus } => {
                 hash.tag(14);
                 hash.tag(*times);

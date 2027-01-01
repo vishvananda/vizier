@@ -170,6 +170,7 @@ fn bind(
                 | TargetPredicateInput::DefendingPlayer
                 | TargetPredicateInput::ActivePlayer
                 | TargetPredicateInput::EventObject(_)
+                | TargetPredicateInput::ControllerGraveyardSize
                 | TargetPredicateInput::SourceTimesKicked
                 | TargetPredicateInput::ScaledX { .. }
                 | TargetPredicateInput::EventAmount => None,

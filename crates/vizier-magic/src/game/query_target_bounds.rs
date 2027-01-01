@@ -86,6 +86,7 @@ pub(super) fn read(
             | TargetPredicateInput::ActivePlayer
             | TargetPredicateInput::EventPlayer
             | TargetPredicateInput::SourceTimesKicked
+            | TargetPredicateInput::ControllerGraveyardSize
             | TargetPredicateInput::ScaledX { .. }
             | TargetPredicateInput::Subtype(_) => None,
         })
@@ -180,6 +181,7 @@ fn computed(input: &TargetPredicateInput) -> bool {
         | TargetPredicateInput::ActivePlayer
         | TargetPredicateInput::EventPlayer
         | TargetPredicateInput::SourceTimesKicked
+        | TargetPredicateInput::ControllerGraveyardSize
         | TargetPredicateInput::ScaledX { .. }
         | TargetPredicateInput::Subtype(_) => false,
     }

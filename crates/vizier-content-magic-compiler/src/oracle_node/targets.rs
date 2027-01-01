@@ -1364,6 +1364,10 @@ pub(super) fn target_reads(kind: &ir::TargetKind) -> filter::Reads {
         on_stack,
         spell_or_permanent: either,
         spell_target: spell,
+        controlled_target: spell
+            || matches!(kind, ir::TargetKind::Object(domain)
+                if domain.kind == ir::ObjectKind::Permanent
+                    && domain.zones == [ir::EventZone::Battlefield]),
         target: true,
         ..filter::Reads::default()
     }
@@ -2200,6 +2204,9 @@ pub(super) fn target_inputs(inputs: Vec<Input>) -> Option<Vec<TargetSpecPredicat
             Input::DefendingPlayer => Some(TargetSpecPredicateInput::DefendingPlayer),
             Input::ActivePlayer => Some(TargetSpecPredicateInput::ActivePlayer),
             Input::EventObject(number) => Some(TargetSpecPredicateInput::EventObject(number)),
+            Input::ControllerGraveyardSize => {
+                Some(TargetSpecPredicateInput::ControllerGraveyardSize)
+            }
             Input::SourceSuccessor => Some(TargetSpecPredicateInput::SourceSuccessor),
             Input::EventAmount => Some(TargetSpecPredicateInput::EventAmount),
             Input::EventSuccessor => Some(TargetSpecPredicateInput::EventSuccessor),
@@ -2526,6 +2533,65 @@ pub(crate) fn active_player_nonwall(filter: &ir::ObjectFilter) -> bool {
         && filters.iter().any(|f| matches!(f, Filter::ControlledBy(PlayerSet::One(PlayerRef::Active))))
         && filters.iter().any(|f| matches!(f, Filter::Not(excluded)
             if matches!(excluded.as_ref(), Filter::Subtype(SubType::Wall)))))
+}
+
+#[test]
+fn candidate_graveyard_size_requires_the_unfiltered_controller_zone() {
+    use vizier_content_magic::TargetObjectDomain;
+    use vizier_rules::{IntegerComparison, ObjectNumber};
+
+    let mut value = serde_json::json!({
+        "modes":null, "targets":[{
+            "chooser":null, "constraints":[], "count":{"Exactly":{"kind":"Constant","args":1}},
+            "distribute":null, "filter":{"kind":"Property","args":{
+                "property":"ManaValue","test":{"kind":"Compare","args":{
+                    "comparison":"LessOrEqual","value":{"kind":"CountObjects","args":{
+                        "kind":"Zone","args":{"kind":"Card","filter":{"kind":"Any"},
+                        "scope":{"Players":{"zone":"Graveyard","players":{"kind":"One",
+                        "args":{"kind":"ControllerOf","args":{"kind":"Candidate"}}}}}}
+                    }}
+                }}
+            }},
+            "kind":{"Object":{"kind":"Spell","zones":["Stack"]}}, "players":null, "slot":0
+        }]
+    });
+    let lower = |value: &serde_json::Value| {
+        let announcement: ir::Announcement = serde_json::from_value(value.clone()).unwrap();
+        lower_announcement(
+            &mut Lowering::default(),
+            &mut Scope::default(),
+            &announcement,
+            false,
+        )
+    };
+    for domain in [TargetObjectDomain::Spell, TargetObjectDomain::Permanent] {
+        if domain == TargetObjectDomain::Permanent {
+            value["targets"][0]["kind"]["Object"] =
+                serde_json::json!({"kind":"Permanent","zones":["Battlefield"]});
+        }
+        assert_eq!(
+            lower(&value).unwrap()[0].predicate,
+            TargetSpecPredicate::ObjectMatching {
+                domain,
+                predicate: ObjectPredicate::CompareInput {
+                    number: ObjectNumber::ManaValue,
+                    comparison: IntegerComparison::LessThanOrEqual,
+                    input: 0,
+                },
+                inputs: vec![TargetSpecPredicateInput::ControllerGraveyardSize],
+            }
+        );
+    }
+    let zone = "/targets/0/filter/args/test/args/value/args/args";
+    for (path, changed) in [
+        ("/scope/Players/zone", serde_json::json!("Hand")),
+        ("/filter", serde_json::json!({"kind":"CardType","args":"Creature"})),
+        ("/scope/Players/players/args/kind", serde_json::json!("OwnerOf")),
+    ] {
+        let mut wrong = value.clone();
+        *wrong.pointer_mut(&format!("{zone}{path}")).unwrap() = changed;
+        assert!(lower(&wrong).is_err());
+    }
 }
 
 #[test]

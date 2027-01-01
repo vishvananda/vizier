@@ -213,6 +213,7 @@ fn lower_pool(lowering: &mut Lowering, objects: &ir::ObjectSet) -> Lowered<Entry
             | Input::DefendingPlayer
             | Input::ActivePlayer
             | Input::EventObject(_)
+            | Input::ControllerGraveyardSize
             | Input::EventPlayer => Err(refuse(
                 lowering,
                 "no entry copy filter that reads the source or a result",

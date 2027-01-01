@@ -1246,6 +1246,7 @@ fn hash_target_inputs(hash: &mut CanonicalHasher, inputs: &[crate::TargetPredica
             crate::TargetPredicateInput::EventPlayer => hash.tag(6),
             crate::TargetPredicateInput::EventAmount => hash.tag(7),
             crate::TargetPredicateInput::SourceTimesKicked => hash.tag(12),
+            crate::TargetPredicateInput::ControllerGraveyardSize => hash.tag(15),
             crate::TargetPredicateInput::ScaledX { times, plus } => {
                 hash.tag(14);
                 hash.tag(*times);

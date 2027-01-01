@@ -1,7 +1,8 @@
 //! The bound of a numeric test in the shared predicate. A printed constant
-//! stays in the atom. Each other expression is a value of the instruction and
-//! not of the candidate: the owner of `ir::Expr` computes it once, before the
-//! selection, and the atom reads it as an integer input (rule 608.2h).
+//! stays in the atom. Each target reads its own controller's graveyard size.
+//! For other expressions the owner of `ir::Expr` computes the instruction's
+//! value once, before the selection. The atom reads it as an integer input
+//! (rule 608.2h).
 //!
 //! A caller that performs the predicate in the program its scope emits
 //! supplies that input (`filter::Reads::computed`). A target supplies the
@@ -20,6 +21,25 @@ use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::filter::Reads;
 use super::{target_bound, values};
+
+/// Count every card in the current candidate controller's graveyard.
+/// A different player, object kind or card restriction changes the count.
+pub(super) fn controller_graveyard_size(value: &ir::Expr) -> bool {
+    let ir::Expr::CountObjects(objects) = value else {
+        return false;
+    };
+    matches!(
+        objects.as_ref(),
+        ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Players {
+                zone: ir::EventZone::Graveyard,
+                players: ir::PlayerSet::One(ir::PlayerRef::ControllerOf(candidate)),
+            },
+            kind: ir::ObjectKind::Card,
+            filter: ir::ObjectFilter::Any,
+        } if matches!(candidate.as_ref(), ir::ObjectRef::Candidate)
+    )
+}
 
 /// The right side of a comparison.
 pub(super) enum Bound {

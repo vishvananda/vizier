@@ -135,6 +135,7 @@ fn object_filter(
             | Input::DefendingPlayer
             | Input::ActivePlayer
             | Input::EventObject(_)
+            | Input::ControllerGraveyardSize
             | Input::EventPlayer => None,
         })
         .gather::<Option<Vec<_>>>();

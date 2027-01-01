@@ -995,6 +995,7 @@ impl TargetSpecPredicate {
                     | crate::TargetSpecPredicateInput::DefendingPlayer
                     | crate::TargetSpecPredicateInput::ActivePlayer
                     | crate::TargetSpecPredicateInput::EventObject(_)
+                    | crate::TargetSpecPredicateInput::ControllerGraveyardSize
                     | crate::TargetSpecPredicateInput::SourceTimesKicked
                     | crate::TargetSpecPredicateInput::ScaledX { .. }
                     | crate::TargetSpecPredicateInput::EventAmount => None,

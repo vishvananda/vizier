@@ -215,6 +215,7 @@ pub(super) fn selection_predicate_with_programs(
                 | crate::TargetSpecPredicateInput::DefendingPlayer
                 | crate::TargetSpecPredicateInput::ActivePlayer
                 | crate::TargetSpecPredicateInput::EventObject(_)
+                | crate::TargetSpecPredicateInput::ControllerGraveyardSize
                 | crate::TargetSpecPredicateInput::SourceTimesKicked
                 | crate::TargetSpecPredicateInput::ScaledX { .. }
                 | crate::TargetSpecPredicateInput::EventAmount => {
@@ -264,6 +265,7 @@ pub(super) fn selection_predicate(
                         | crate::TargetSpecPredicateInput::DefendingPlayer
                         | crate::TargetSpecPredicateInput::ActivePlayer
                         | crate::TargetSpecPredicateInput::EventObject(_)
+                        | crate::TargetSpecPredicateInput::ControllerGraveyardSize
                         | crate::TargetSpecPredicateInput::SourceTimesKicked
                         | crate::TargetSpecPredicateInput::ScaledX { .. }
                         | crate::TargetSpecPredicateInput::EventAmount => {

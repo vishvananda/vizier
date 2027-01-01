@@ -963,6 +963,7 @@ fn described(
             | Input::DefendingPlayer
             | Input::ActivePlayer
             | Input::EventObject(_)
+            | Input::ControllerGraveyardSize
             | Input::SourceSuccessor
             | Input::EventAmount
             | Input::EventSuccessor => None,
