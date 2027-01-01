@@ -45,7 +45,7 @@ pub enum AlternativeCast {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum NodeDeclaration {
     AlternativeCast(AlternativeCast),
-    GraveyardDiscardPermission,
+    GraveyardDiscardPermission(vizier_content_magic::GraveyardDiscard),
     Mutate(ManaCostExpr),
     MutateGraveyardPermission,
     /// The ordered non-backup abilities printed below this keyword (rule 702.165).

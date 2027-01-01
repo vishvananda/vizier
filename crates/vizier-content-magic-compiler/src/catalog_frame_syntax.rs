@@ -47,7 +47,7 @@ pub enum FrameDefinition {
         time_counters: u32,
     },
     MutateGraveyardPermission(bool),
-    GraveyardDiscardPermission(bool),
+    GraveyardDiscardPermission(vizier_content_magic::GraveyardDiscard),
     /// A flashback cost with parts other than mana.
     Flashback {
         mana: ManaCostExpr,
@@ -240,10 +240,9 @@ pub(crate) fn capture(
             ExpectedFrame::Ready(FrameDefinition::MutateGraveyardPermission(permission))
         }
         FrameSyntaxSubject::GraveyardDiscardPermission => {
-            let permission = face.graveyard_discard_permission;
-            if !permission {
-                return Err(CatalogError::InvalidReference);
-            }
+            let permission = face
+                .graveyard_discard_permission
+                .ok_or(CatalogError::InvalidReference)?;
             ExpectedFrame::Ready(FrameDefinition::GraveyardDiscardPermission(permission))
         }
         FrameSyntaxSubject::PartnerWith(ref partner) => {
@@ -435,7 +434,7 @@ fn project(catalog: &DefinitionCatalog, subject: &FrameSubject) -> Option<FrameD
             FrameDefinition::MutateGraveyardPermission(face.mutate?.from_graveyard)
         }
         FrameSyntaxSubject::GraveyardDiscardPermission => {
-            FrameDefinition::GraveyardDiscardPermission(face.graveyard_discard_permission)
+            FrameDefinition::GraveyardDiscardPermission(face.graveyard_discard_permission?)
         }
         FrameSyntaxSubject::PartnerWith(ref partner) => catalog
             .card(subject.card)?

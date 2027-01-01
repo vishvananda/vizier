@@ -1,14 +1,14 @@
-//! Graveyard discard casting announcements disclose the selected cost card.
+//! Graveyard discard casting announcements disclose the selected cost cards.
 #![forbid(clippy::wildcard_enum_match_arm)]
 use super::MagicEngine;
 use crate::state::MagicCost as _;
 use crate::state::{LastKnownId, ObjectReference, ObjectRole, ObjectState, StackChoices, ZoneKind};
 
-pub(in crate::game) fn paid_card(
+fn paid_cards<'a>(
     engine: &MagicEngine,
     object: &ObjectState,
-    choices: &StackChoices,
-) -> Option<LastKnownId> {
+    choices: &'a StackChoices,
+) -> Option<&'a [ObjectReference]> {
     let spell = match &object.role {
         ObjectRole::Spell(spell) => spell,
         ObjectRole::ZoneCard
@@ -37,7 +37,12 @@ pub(in crate::game) fn paid_card(
     let groups = spell.cost.additional_object_cost_group_count(
         vizier_content_magic::ActivationSourceDisposition::None,
     )?;
-    if groups == 0
+    let count = if graveyard_discard {
+        super::graveyard_discard::count(&engine.pack, face)?
+    } else {
+        1
+    };
+    if groups < count
         || groups != choices.ordered_objects.len()
         || choices
             .ordered_objects
@@ -47,25 +52,27 @@ pub(in crate::game) fn paid_card(
     {
         return None;
     }
-    let ObjectReference::LastKnown(id) = choices.ordered_objects.first()? else {
-        return None;
-    };
-    let snapshot = engine.printed_hand_snapshot(*id)?;
-    let is_land = engine
-        .pack
-        .catalog()
-        .registries
-        .card_types
-        .id_for("Land")
-        .is_some_and(|land| {
-            snapshot
-                .characteristics
-                .type_line
-                .card_types
-                .contains(&land)
-        });
-    (snapshot.effective_owner == spell.controller && (jump_start || graveyard_discard || is_land))
-        .then_some(*id)
+    // Only the slots of the elected discard cost disclose hand information.
+    // Any further cost selections must already be public.
+    let paid = choices.ordered_objects.get(..count)?;
+    let mut first = None;
+    for reference in paid {
+        let ObjectReference::LastKnown(id) = reference else {
+            return None;
+        };
+        let snapshot = engine.printed_hand_snapshot(*id)?;
+        if snapshot.effective_owner != spell.controller || first == Some(snapshot.object.id) {
+            return None;
+        }
+        first = Some(snapshot.object.id);
+        if retrace {
+            let land = engine.pack.catalog().registries.card_types.id_for("Land")?;
+            if !snapshot.characteristics.type_line.card_types.contains(&land) {
+                return None;
+            }
+        }
+    }
+    Some(paid)
 }
 
 pub(in crate::game) fn public_selection(
@@ -73,18 +80,18 @@ pub(in crate::game) fn public_selection(
     object: &ObjectState,
     choices: &StackChoices,
 ) -> bool {
-    paid_card(engine, object, choices).is_some()
-        && choices.ordered_objects[1..].iter().all(|reference| {
-            let ObjectReference::LastKnown(id) = reference else {
-                return false;
-            };
-            engine
-                .rules_query()
-                .last_known(*id)
-                .is_some_and(|snapshot| {
-                    snapshot.visibility == crate::state::VisibilityScope::Public
-                })
-        })
+    let Some(paid) = paid_cards(engine, object, choices) else {
+        return false;
+    };
+    choices.ordered_objects[paid.len()..].iter().all(|reference| {
+        let ObjectReference::LastKnown(id) = reference else {
+            return false;
+        };
+        engine
+            .rules_query()
+            .last_known(*id)
+            .is_some_and(|snapshot| snapshot.visibility == crate::state::VisibilityScope::Public)
+    })
 }
 
 impl MagicEngine {
@@ -98,7 +105,8 @@ impl MagicEngine {
                 | ObjectRole::InherentAbility(_)
                 | ObjectRole::Emblem { .. } => return false,
             };
-            paid_card(self, object, &spell.choices) == Some(id)
+            paid_cards(self, object, &spell.choices)
+                .is_some_and(|paid| paid.contains(&ObjectReference::LastKnown(id)))
         };
         let query = self.rules_query();
         self.stack_objects()

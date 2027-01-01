@@ -2332,8 +2332,8 @@ pub(super) fn bind_declaration(
 ) -> Option<crate::FrameSyntax> {
     use super::casting::{Declaration, alternative_frames::FrameCost};
     use oracle_node::NodeDeclaration;
-    if matches!(declaration, NodeDeclaration::GraveyardDiscardPermission) {
-        if face.graveyard_discard_permission {
+    if let NodeDeclaration::GraveyardDiscardPermission(count) = declaration {
+        if face.graveyard_discard_permission.is_some() {
             return None;
         }
         let source = printed_clause?;
@@ -2357,7 +2357,7 @@ pub(super) fn bind_declaration(
             text,
             (index, line, start),
         );
-        face.graveyard_discard_permission = true;
+        face.graveyard_discard_permission = Some(*count);
         crate::compiler_graveyard_discard::record(coverage);
         return Some(frame);
     }
@@ -2386,7 +2386,7 @@ pub(super) fn bind_declaration(
         )),
         NodeDeclaration::Kicker(cost, _) => Declaration::Kicker(cost.clone()),
         NodeDeclaration::AlternativeCast(_)
-        | NodeDeclaration::GraveyardDiscardPermission
+        | NodeDeclaration::GraveyardDiscardPermission(_)
         | NodeDeclaration::AdditionalCosts(_)
         | NodeDeclaration::TargetCountCost(_)
         | NodeDeclaration::ManaForX(_)

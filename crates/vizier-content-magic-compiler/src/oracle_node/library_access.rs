@@ -224,7 +224,7 @@ fn look_rule(objects: &ir::ObjectSet) -> Option<StaticLookRule> {
 
 enum Access {
     Alternative(super::mechanic_cast::AlternativeCast),
-    GraveyardDiscard,
+    GraveyardDiscard(vizier_content_magic::GraveyardDiscard),
     Look,
     Reveal,
     Types(u32),
@@ -314,14 +314,14 @@ pub(super) fn player_rules(
                 PartRole::Printed,
             ));
         }
-        if let Access::GraveyardDiscard = access {
+        if let Access::GraveyardDiscard(count) = access {
             return Ok(group::part(
                 NodeAbility::Group(Box::new(NodeGroup {
                     kind: GroupKind::Cast,
                     keyword: "",
                     listed: false,
                     declaration: Some(
-                        super::mechanic_cast::NodeDeclaration::GraveyardDiscardPermission,
+                        super::mechanic_cast::NodeDeclaration::GraveyardDiscardPermission(count),
                     ),
                     parts: Vec::new(),
                     catalog: None,
@@ -366,7 +366,7 @@ pub(super) fn player_rules(
                 separate = true;
                 program
             }
-            Access::Alternative(_) | Access::GraveyardDiscard | Access::Permission(_) => {
+            Access::Alternative(_) | Access::GraveyardDiscard(_) | Access::Permission(_) => {
                 unreachable!("handled above")
             }
             Access::Reveal | Access::Look | Access::Types(_) => {
@@ -379,7 +379,7 @@ pub(super) fn player_rules(
         };
         Ok(group::part(restriction(program), PartRole::Printed))
     })?;
-    if parts.len() != 1 && parts.iter().any(|part| matches!(&part.ability, NodeAbility::Group(group) if matches!(group.declaration, Some(super::mechanic_cast::NodeDeclaration::AlternativeCast(_) | super::mechanic_cast::NodeDeclaration::GraveyardDiscardPermission | super::mechanic_cast::NodeDeclaration::MutateGraveyardPermission)))) {
+    if parts.len() != 1 && parts.iter().any(|part| matches!(&part.ability, NodeAbility::Group(group) if matches!(group.declaration, Some(super::mechanic_cast::NodeDeclaration::AlternativeCast(_) | super::mechanic_cast::NodeDeclaration::GraveyardDiscardPermission(_) | super::mechanic_cast::NodeDeclaration::MutateGraveyardPermission)))) {
         return Err(lowering.refuse("Change", &changes, NodeCapability::Slot("combined alternative permission")));
     }
     if parts.len() == 1 {
@@ -694,9 +694,9 @@ fn change(
             NodeCapability::Slot("graveyard alternative scope"),
         ));
     }
-    if graveyard_permission::source_discard_cast(rule) {
+    if let Some(count) = graveyard_permission::source_discard_cast(rule) {
         if lowering.zones.as_deref() == Some(&[crate::AbilityZone::Graveyard]) {
-            return Ok(Access::GraveyardDiscard);
+            return Ok(Access::GraveyardDiscard(count));
         }
         return Err(lowering.refuse(
             "PlayerRule",

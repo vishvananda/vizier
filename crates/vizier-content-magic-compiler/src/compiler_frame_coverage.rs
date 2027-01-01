@@ -151,7 +151,7 @@ fn face_fields(face: &NormalizedFace) -> impl Iterator<Item = FrameSyntaxSubject
         (madness_cost.is_some(), Subject::MadnessCost),
         (miracle_cost.is_some(), Subject::MiracleCost),
         (
-            *graveyard_discard_permission,
+            graveyard_discard_permission.is_some(),
             Subject::GraveyardDiscardPermission,
         ),
         (buyback.is_some(), Subject::BuybackCost),

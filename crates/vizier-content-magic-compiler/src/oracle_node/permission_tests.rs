@@ -703,11 +703,17 @@ fn graveyard_discard_cast_binds_face_and_preserves_metadata() {
     let (path, card) = compiler.compile_with_path(&input, &rules);
     assert_eq!(path, CompilePath::Node, "{card:?}");
     let card = card.unwrap();
-    assert!(card.card.faces[0].graveyard_discard_permission);
+    assert_eq!(
+        card.card.faces[0].graveyard_discard_permission,
+        Some(vizier_content_magic::GraveyardDiscard::One)
+    );
     let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
     let catalog = crate::build_catalog(vec![card], &linked).unwrap();
     vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
-    assert!(catalog.faces[0].graveyard_discard_permission);
+    assert_eq!(
+        catalog.faces[0].graveyard_discard_permission,
+        Some(vizier_content_magic::GraveyardDiscard::One)
+    );
 }
 
 #[test]

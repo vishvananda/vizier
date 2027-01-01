@@ -257,7 +257,7 @@ pub fn lower_scoped(
                     group.declaration,
                     Some(
                         super::mechanic_cast::NodeDeclaration::AlternativeCast(_)
-                            | super::mechanic_cast::NodeDeclaration::GraveyardDiscardPermission
+                            | super::mechanic_cast::NodeDeclaration::GraveyardDiscardPermission(_)
                             | super::mechanic_cast::NodeDeclaration::MutateGraveyardPermission
                     )
                 ) =>

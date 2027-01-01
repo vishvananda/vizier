@@ -758,6 +758,7 @@ impl MagicEngine {
                 | StaticRestriction::DyingSourceToLibrary { .. }
                 | StaticRestriction::SourceToLibraryShuffled
                 | StaticRestriction::SourceLeavesBattlefieldExile
+                | StaticRestriction::CountersFollowBetweenZones
                 | StaticRestriction::RegeneratesWhenDestroyed
                 | StaticRestriction::CountersReplaceDestruction
                 | StaticRestriction::RollExtraDie
@@ -1102,6 +1103,7 @@ impl<'a> crate::game::query::RulesQuery<'a> {
                 | StaticRestriction::DyingSourceToLibrary { .. }
                 | StaticRestriction::SourceToLibraryShuffled
                 | StaticRestriction::SourceLeavesBattlefieldExile
+                | StaticRestriction::CountersFollowBetweenZones
                 | StaticRestriction::RegeneratesWhenDestroyed
                 | StaticRestriction::CountersReplaceDestruction
                 | StaticRestriction::RollExtraDie

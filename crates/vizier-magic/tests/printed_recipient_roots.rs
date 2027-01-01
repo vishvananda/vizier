@@ -929,3 +929,12 @@ mod liars_pendulum;
 
 #[path = "printed_recipient_roots/master_of_predicaments.rs"]
 mod master_of_predicaments;
+
+#[path = "printed_recipient_roots/carried.rs"]
+mod carried;
+
+#[path = "printed_recipient_roots/immortal.rs"]
+mod immortal;
+
+#[path = "printed_recipient_roots/skullbriar.rs"]
+mod skullbriar;

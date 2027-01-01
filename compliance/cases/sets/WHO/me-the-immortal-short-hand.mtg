@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.WHO.me-the-immortal-short-hand";
+case = "Me, the Immortal cannot be cast from the graveyard with just one card in hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:WHO"];
+covers = ["118.3", "601.2h"];
+
+state {
+  card oracle "26ad696e-9f17-4110-9c59-b9211e662900" as $me { zone = A.graveyard; owner = A; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { zone = A.hand; owner = A; }
+  mana A = { green: 3, blue: 1, red: 1 };
+}
+
+actions {
+  A cast $me choosing { discard = $first; };
+}

@@ -1406,6 +1406,7 @@ impl MagicEngine {
                 | StaticRestriction::DyingSourceToLibrary { .. }
                 | StaticRestriction::SourceToLibraryShuffled
                 | StaticRestriction::SourceLeavesBattlefieldExile
+                | StaticRestriction::CountersFollowBetweenZones
                 | StaticRestriction::RegeneratesWhenDestroyed
                 | StaticRestriction::CountersReplaceDestruction
                 | StaticRestriction::RollExtraDie

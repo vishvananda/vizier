@@ -282,7 +282,7 @@ pub(super) fn decode(
             None
         },
         miracle_cost: None,
-        graveyard_discard_permission: false,
+        graveyard_discard_permission: None,
         madness_cost: if features.madness() {
             decoder.option(decode_id)?
         } else {

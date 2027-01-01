@@ -79,9 +79,9 @@ fn binding_refuses_missing_cost_changed_cost_or_permission() {
                 changed
                     .faces
                     .iter_mut()
-                    .find(|face| face.graveyard_discard_permission)
+                    .find(|face| face.graveyard_discard_permission.is_some())
                     .unwrap()
-                    .graveyard_discard_permission = false;
+                    .graveyard_discard_permission = None;
             }
             _ => unreachable!(),
         }

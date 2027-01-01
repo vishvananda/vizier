@@ -405,7 +405,7 @@ fn bestow_and_madness_catalog_markers_keep_distinct_costs() {
             face.splice.clear();
             face.gift = None;
             face.escape = None;
-            face.graveyard_discard_permission = false;
+            face.graveyard_discard_permission = None;
             face.bestow_cost = None;
             face.buyback = None;
             face.madness_cost = None;

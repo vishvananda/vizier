@@ -17,7 +17,7 @@ pub(super) fn matches_source_clause(clause: &str) -> bool {
             .strip_prefix("this ")
             .or_else(|| subject.strip_prefix("This ")),
         Some("permanent" | "card" | "token")
-    ) && cursor.take("by discarding a card ")
+    ) && (cursor.take("by discarding a card ") || cursor.take("by discarding two cards "))
         && cursor.take("in addition to paying its other costs.")
         && cursor.is_finished()
 }

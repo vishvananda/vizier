@@ -483,7 +483,7 @@ pub use mana::{
 };
 pub use meld::MeldPair;
 pub use meld_attack_program::meld_attack_life_prefix;
-pub use model::LoyaltyCost;
+pub use model::{GraveyardDiscard, LoyaltyCost};
 pub use model::{
     AbilityDefId, AbilityDefinition, AbilityKind, AbilityLink, AbilityLinkRole, AbilityOwner,
     AbilityPrograms, AbilityTrait, AbilityZone, ActivationAuthority, ActivationCondition,

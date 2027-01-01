@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.WHO.me-the-immortal-hand-cast";
+case = "Me, the Immortal needs no discard from hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:WHO"];
+covers = ["601.2a", "601.2f"];
+
+state {
+  card oracle "26ad696e-9f17-4110-9c59-b9211e662900" as $me { zone = A.hand; owner = A; }
+  mana A = { green: 3, blue: 1, red: 1 };
+}
+
+actions {
+  A cast $me;
+}

@@ -673,6 +673,18 @@ fn validate_spell_divisions(
         let crate::state::ObjectRole::Spell(spell) = &row.role else {
             return Err(SimulationError::InvalidObservation);
         };
+        if spell.cast_via
+            == crate::state::CastMethod::Alternative(
+                crate::game::graveyard_discard::GRAVEYARD_DISCARD_CAST,
+            )
+            && (entry.spell.as_ref().is_none_or(|card| {
+                card.references.ordered != entry.references.ordered
+            }) || !crate::game::graveyard_cast_discard_recipient::public_selection(
+                engine, row, &spell.choices,
+            ))
+        {
+            return Err(SimulationError::InvalidObservation);
+        }
         engine
             .validate_retained_announcement(object, spell)
             .map_err(|_| SimulationError::InvalidObservation)?;

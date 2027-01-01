@@ -148,7 +148,7 @@ pub struct NormalizedFace {
     /// Printed miracle alternative cost (CR 702.94); its reveal grants casting.
     pub miracle_cost: Option<vizier_content_magic::ManaCostExpr>,
     /// Additional discard cost that permits casting this card from its graveyard.
-    pub graveyard_discard_permission: bool,
+    pub graveyard_discard_permission: Option<vizier_content_magic::GraveyardDiscard>,
     pub buyback: Option<crate::compiler_buyback::BuybackSpec>,
     /// Mutate cost and permission parsed from Oracle text.
     pub mutate: Option<MutateSpec>,
@@ -702,7 +702,7 @@ fn normalize_face(input: FaceInput) -> Result<NormalizedFace, NormalizeError> {
         suspend: None,
         madness_cost: None,
         miracle_cost: None,
-        graveyard_discard_permission: false,
+        graveyard_discard_permission: None,
         buyback: None,
         mutate: None,
         splice: Vec::new(),

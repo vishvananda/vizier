@@ -88,9 +88,10 @@ impl MagicEngine {
         }
         if let InFlightSubject::Cast(object) = subject
             && let Some(owner) = self.owner(object)
-            && let Some(cost) = super::super::graveyard_discard::selected_cost(self, object, owner)
+            && let Some((cost, count)) =
+                super::super::graveyard_discard::selected_cost(self, object, owner)
         {
-            costs.push(cost);
+            costs.extend(std::iter::repeat_n(cost, count));
         }
         if let InFlightSubject::Cast(object) | InFlightSubject::CastBack(object) = subject {
             costs.extend(super::super::play_grant::offered_parts(self, object));

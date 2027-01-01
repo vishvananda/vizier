@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.WHO.me-the-immortal-exile";
+case = "Me, the Immortal retains a keyword through exile and back";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:WHO"];
+covers = ["122.1b", "122.2", "400.7"];
+
+state {
+  card oracle "26ad696e-9f17-4110-9c59-b9211e662900" as $me { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; counters = { "+1/+1": 1, menace: 2 }; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $blink { zone = A.hand; owner = A; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A cast $blink targeting $me;
+}

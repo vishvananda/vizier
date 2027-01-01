@@ -675,6 +675,8 @@ pub enum StaticRestriction {
     /// This permanent is exiled instead of leaving the battlefield to any
     /// other zone.
     SourceLeavesBattlefieldExile,
+    /// All counter kinds follow the source except into a hand or library.
+    CountersFollowBetweenZones,
     /// "If this creature would be destroyed, regenerate it."
     RegeneratesWhenDestroyed,
     /// "If another creature you control with a +1/+1 counter on it would be
@@ -1944,6 +1946,9 @@ fn decode_empty_restriction(operations: &[Operation]) -> Option<StaticRestrictio
         }
         RestrictionKind::LethalDamageUsesPower => Some(StaticRestriction::LethalDamageUsesPower),
         RestrictionKind::BlockedOnlyByAll => Some(StaticRestriction::BlockedOnlyByAll),
+        RestrictionKind::CountersFollowBetweenZones => {
+            Some(StaticRestriction::CountersFollowBetweenZones)
+        }
         RestrictionKind::CantBeBlockedExceptByThreeOrMore => {
             Some(StaticRestriction::CantBeBlockedExceptByThreeOrMore)
         }

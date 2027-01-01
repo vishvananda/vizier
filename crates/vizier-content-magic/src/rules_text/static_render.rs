@@ -1606,6 +1606,9 @@ fn render_evasion_restriction(
              anywhere else."
                 .to_owned(),
         )]),
+        StaticRestriction::CountersFollowBetweenZones => Ok(vec![RulesTextToken::Text(
+            "Counters remain on this object as it moves to any zone other than a player's hand or library.".to_owned(),
+        )]),
         StaticRestriction::CountersReplaceDestruction => Ok(counters_replace_destruction()),
         StaticRestriction::RegeneratesWhenDestroyed => Ok(vec![RulesTextToken::Text(
             "If this permanent would be destroyed, regenerate it.".to_owned(),
