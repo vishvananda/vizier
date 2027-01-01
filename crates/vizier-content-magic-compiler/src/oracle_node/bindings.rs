@@ -758,6 +758,8 @@ pub struct Scope {
     /// The member that an effect on a set is being created for, while its
     /// values are read.
     pub(super) affected_item: Option<Register>,
+    /// A player rule's beneficiary when its use triggers another program.
+    pub(super) affected_player: Option<Register>,
     /// The effect being lowered grants a static ability for a duration, so
     /// the recipient holds an instance of it.
     pub(super) static_instance: bool,

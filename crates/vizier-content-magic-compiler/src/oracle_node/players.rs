@@ -209,6 +209,7 @@ pub fn lower_player(
 ) -> Lowered<Register> {
     match player {
         ir::PlayerRef::AbilityController => Ok(scope.controller()),
+        ir::PlayerRef::Affected if let Some(player) = scope.affected_player => Ok(player),
         ir::PlayerRef::AsOf { moment, player: of }
             if matches!(moment.as_ref(), ir::Moment::ThisSpellCast)
                 && matches!(

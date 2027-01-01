@@ -484,6 +484,13 @@ fn check(
         definition,
         &ability.captured,
     );
+    // This trigger is created only on the beneficiary's turn. A trigger
+    // on the stack cannot cross the turn boundary (rules 500.2 and 514).
+    if crate::game::play_grant_use::static_source(engine.pack.catalog(), definition).is_some()
+        && !matches!(captured, [TypedValue::Player(player)] if engine.active_player() == Some(*player))
+    {
+        return Err(SimulationError::InvalidObservation);
+    }
     if !super::super::trigger_capture_schema::valid(definition, engine.pack.catalog(), captured)
         || ability.program != stacked_program(definition)
     {

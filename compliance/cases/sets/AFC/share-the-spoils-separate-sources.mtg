@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.AFC.share-the-spoils-separate-sources";
+case = "Two independent sources permit one spell from each record";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:AFC"];
+covers = ["607.1", "607.2a", "603.2", "601.3"];
+
+state {
+  card oracle "d39af66c-4997-48b8-a704-f21d93247d7d" as $first { owner = A; zone = A.hand; }
+  card oracle "d39af66c-4997-48b8-a704-f21d93247d7d" as $second { owner = A; zone = A.hand; }
+  zone A.library top_to_bottom {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+  zone B.library top_to_bottom {
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite;
+    card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bnext;
+  }
+  mana A = { red: 4 };
+}
+
+actions {
+  A cast $first;
+  A cast $second;
+  A cast $memnite;
+  A cast $thopter;
+}

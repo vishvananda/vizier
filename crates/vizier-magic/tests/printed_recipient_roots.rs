@@ -653,3 +653,9 @@ mod bioplasm;
 
 #[path = "printed_recipient_roots/lorcan.rs"]
 mod lorcan;
+
+#[path = "printed_recipient_roots/ian_malcolm.rs"]
+mod ian_malcolm;
+
+#[path = "printed_recipient_roots/share_the_spoils.rs"]
+mod share_the_spoils;

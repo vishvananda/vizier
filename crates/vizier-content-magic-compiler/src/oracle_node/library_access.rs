@@ -451,7 +451,7 @@ pub(super) fn timed_permission(
             NodeCapability::Engine(crate::oracle_node::play_terms::USE_LIMIT),
         ));
     }
-    let permission = play_permission::lower(lowering, rule, true)?;
+    let permission = play_permission::lower(lowering, rule, play_permission::ScopeKind::Timed)?;
     // Only the permanents' abilities are read for offers.
     if vizier_content_magic::decode_spell_cost_offer(&permission.program).is_some() {
         return Err(lowering.refuse(
@@ -653,6 +653,12 @@ fn change(
     ) {
         return rule_change::player_static(lowering, players, rule).map(Access::Other);
     }
+    if matches!(players, ir::PlayerSet::All)
+        && matches!(rule, ir::PlayerRule::PlayPermission { .. })
+    {
+        return play_permission::lower(lowering, rule, play_permission::ScopeKind::All)
+            .map(|permission| Access::Permission(Box::new(permission)));
+    }
     if !matches!(
         players,
         ir::PlayerSet::One(ir::PlayerRef::AbilityController)
@@ -743,7 +749,7 @@ fn change(
             return Ok(Access::Types(types));
         }
     }
-    play_permission::lower(lowering, rule, false)
+    play_permission::lower(lowering, rule, play_permission::ScopeKind::Controller)
         .map(|permission| Access::Permission(Box::new(permission)))
 }
 

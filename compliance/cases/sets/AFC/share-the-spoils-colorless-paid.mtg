@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.AFC.share-the-spoils-colorless-paid";
+case = "Colorless mana pays the colorless symbol";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:AFC"];
+covers = ["107.4c", "601.2h", "609.4b"];
+
+state {
+  card oracle "d39af66c-4997-48b8-a704-f21d93247d7d" as $share { owner = A; zone = A.hand; }
+  zone A.library top_to_bottom {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $aprize;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $anext;
+  }
+  zone B.library top_to_bottom {
+    card oracle "38538aff-b6f9-4c30-992e-7fd78da3c44a" as $bprize;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bnext;
+  }
+  mana A = { red: 1, colorless: 4 };
+}
+
+actions {
+  A cast $share;
+  A cast $bprize;
+}

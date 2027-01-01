@@ -193,8 +193,8 @@ pub const GRANTED_SPELL_LINK_ROLE: AbilityLinkRole = AbilityLinkRole::Custom(5);
 /// pays for.
 pub const MANA_SPENT_LINK_ROLE: AbilityLinkRole = AbilityLinkRole::Custom(6);
 
-/// The link of a play permission to the ability that the permitted spell or
-/// land gets.
+/// The link of a play permission to an ability granted to the spell or
+/// land, or to a trigger that observes the use of the permission.
 pub const PLAY_RIDER_LINK_ROLE: AbilityLinkRole = AbilityLinkRole::Custom(7);
 
 /// The second created watcher of an ability whose resolution creates two

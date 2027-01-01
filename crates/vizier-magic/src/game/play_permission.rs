@@ -18,6 +18,8 @@
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 
+#[path = "play_permission_records.rs"]
+pub(crate) mod records_view;
 #[path = "play_permission_timed.rs"]
 pub(in crate::game) mod timed;
 
@@ -233,8 +235,9 @@ pub(super) fn flashes(
     })
 }
 
-/// The permanents of `player` with a permission for the cards of their exile
-/// record, by the card that each record names.
+/// The records accessible to `player`, indexed by exiled incarnation. A
+/// shared permission applies only to the active player, including on turns
+/// of opponents of the permanent's controller.
 fn record_holders(engine: &MagicEngine, player: PlayerId) -> Arc<RecordHolders> {
     if let Some(found) = payment_memo::record_holders(&engine.state, player) {
         return found;
@@ -253,12 +256,20 @@ fn record_holders(engine: &MagicEngine, player: PlayerId) -> Arc<RecordHolders> 
         let Ok(current) = engine.current_characteristics_shared(source) else {
             continue;
         };
-        if current.controller != Some(player)
-            || !current
-                .abilities
-                .iter()
-                .filter_map(|id| catalog.ability(*id))
-                .any(names_record)
+        if !current
+            .abilities
+            .iter()
+            .filter_map(|id| catalog.ability(*id))
+            .any(|ability| {
+                rows(pack, ability).any(|(_, row)| {
+                    matches!(row.permission.cards, PlayPermissionCards::ExiledWith(_))
+                        && if row.permission.window == PlayWindow::EachPlayersTurn {
+                            engine.active_player() == Some(player)
+                        } else {
+                            current.controller == Some(player)
+                        }
+                })
+            })
         {
             continue;
         }
@@ -311,6 +322,7 @@ pub(super) fn record_mana(engine: &MagicEngine, player: PlayerId, card: ObjectId
     .filter(|permission| {
         let cards = permission.row.permission.cards;
         (matches!(cards, PlayPermissionCards::ExiledWith(_)) || marked::is_mark(cards))
+            && !used_up(engine, player, permission)
             && accepts(
                 &engine.pack,
                 Some((engine.rules_query(), card)),
@@ -364,7 +376,8 @@ fn live(
             let Ok(current) = engine.current_characteristics_shared(source) else {
                 continue;
             };
-            if current.controller != Some(player) {
+            let controlled = current.controller == Some(player);
+            if !controlled && (zone != PlayZone::Exile || !own_turn) {
                 continue;
             }
             for ability in current
@@ -374,7 +387,8 @@ fn live(
                 .filter(|ability| functions_in(ability, AbilityZone::Battlefield))
             {
                 for (_, row) in rows(pack, ability) {
-                    if names(row.permission.cards)
+                    if (controlled || row.permission.window == PlayWindow::EachPlayersTurn)
+                        && names(row.permission.cards)
                         && applies(row.permission, row.permission.cards)
                         && marked::names_card(query, player, card, &row)
                         && query
@@ -440,10 +454,12 @@ fn live(
         applies(row.permission, cards)
     }));
     found.retain(|permission| {
-        // "Cards you own exiled with this" (rule 108.3).
-        (permission.row.permission.cards != PlayPermissionCards::ExiledWith(RecordOwner::Permitted)
-            || query.owner(card) == Some(player))
-            && arrival::names_card(query, card, &permission.row)
+        if let PlayPermissionCards::ExiledWith(owner) = permission.row.permission.cards
+            && !owner_allows(owner, player, query.owner(card))
+        {
+            return false;
+        }
+        arrival::names_card(query, card, &permission.row)
     });
     // The card's own permission functions in the zone it names (rule 113.6).
     if query.owner(card) != Some(player) {
@@ -480,6 +496,16 @@ fn live(
         }
     }
     found
+}
+
+/// Ownership belongs to the card, independent of the controller of the
+/// source and of the spell it becomes (rules 108.3 and 112.2).
+fn owner_allows(owner: RecordOwner, player: PlayerId, card_owner: Option<PlayerId>) -> bool {
+    match owner {
+        RecordOwner::Any => true,
+        RecordOwner::Permitted => card_owner == Some(player),
+        RecordOwner::NotPermitted => card_owner.is_some_and(|other| other != player),
+    }
 }
 
 fn accepts(

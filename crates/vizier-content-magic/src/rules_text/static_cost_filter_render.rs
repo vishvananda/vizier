@@ -101,13 +101,16 @@ pub(super) fn play_permissions(
     permissions: &[crate::StaticPlayPermission<'_>],
 ) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
     use vizier_rules::{
-        EntryTerm, ExileMark, PlayActions, PlayFrequency, PlayPermissionCards, PlayWindow,
-        PlayZone, RecordOwner,
+        EntryTerm, ExileMark, GrantMana, PlayActions, PlayFrequency, PlayPermissionCards,
+        PlayWindow, PlayZone, RecordOwner,
     };
     let mut sentences = Vec::with_capacity(permissions.len());
     for row in permissions {
         let permission = row.permission;
         let lead = match (permission.frequency, permission.window) {
+            (PlayFrequency::OnceEachTurn, PlayWindow::EachPlayersTurn) => {
+                "Once during each player's turn, that player may"
+            }
             (PlayFrequency::OnceEachTurn, PlayWindow::OwnTurn) => {
                 "Once during each of your turns, you may"
             }
@@ -116,7 +119,8 @@ pub(super) fn play_permissions(
             (PlayFrequency::Unlimited, PlayWindow::AnyTurn) => "You may",
             // A static permission states no count of uses, and only a grant
             // asks about the game.
-            (PlayFrequency::Total(_), _)
+            (PlayFrequency::Unlimited, PlayWindow::EachPlayersTurn)
+            | (PlayFrequency::Total(_), _)
             | (
                 _,
                 PlayWindow::Attacked(_)
@@ -128,7 +132,10 @@ pub(super) fn play_permissions(
                 return Err(RulesTextErrorKind::InvalidProgramShape("play permission"));
             }
         };
+        let shared = permission.window == PlayWindow::EachPlayersTurn;
         let action = match permission.actions {
+            PlayActions::Spells if shared => "cast a spell",
+            PlayActions::LandsAndSpells if shared => "play a land or cast a spell",
             PlayActions::Lands => "play lands",
             PlayActions::Spells => "cast spells",
             PlayActions::LandsAndSpells => "play lands and cast spells",
@@ -159,9 +166,15 @@ pub(super) fn play_permissions(
                 if let PlayPermissionCards::ExiledWith(owner) = permission.cards {
                     let owned = match owner {
                         RecordOwner::Any => "",
+                        RecordOwner::Permitted if shared => "they own ",
                         RecordOwner::Permitted => "you own ",
+                        RecordOwner::NotPermitted => "they don't own ",
                     };
-                    format!("{named}, from among the cards {owned}exiled with this,")
+                    if shared {
+                        format!("{named} from among the cards {owned}exiled with this")
+                    } else {
+                        format!("{named}, from among the cards {owned}exiled with this,")
+                    }
                 } else if let PlayPermissionCards::Marked(mark) = permission.cards
                     && let Some((kind, _)) = marked
                 {
@@ -183,7 +196,17 @@ pub(super) fn play_permissions(
             PlayZone::LibraryTop => "the top of your library",
             PlayZone::GraveyardOrExile => "your graveyard or exile",
         };
-        sentences.push(format!("{lead} {object} from {zone}."));
+        if shared {
+            sentences.push(format!("{lead} {object}."));
+            match permission.terms.mana {
+                GrantMana::AnyType => sentences.push("Mana of any type can be spent to cast a spell this way.".to_owned()),
+                GrantMana::AnyColor => sentences.push("That player may spend mana as though it were mana of any color to cast a spell this way.".to_owned()),
+                GrantMana::Normal => {}
+                GrantMana::ColorlessAsAnyColor => return Err(RulesTextErrorKind::InvalidProgramShape("play permission")),
+            }
+        } else {
+            sentences.push(format!("{lead} {object} from {zone}."));
+        }
         sentences.extend(
             match permission.terms.entry {
                 EntryTerm::None => None,

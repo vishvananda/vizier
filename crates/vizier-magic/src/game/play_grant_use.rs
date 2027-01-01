@@ -5,8 +5,11 @@
 //! and the registration of the card triggers on it. A card can be played once,
 //! because the play ends the incarnation.
 //!
+//! A limited static permission uses a different event. Its public receipt
+//! identifies the source, linked trigger and beneficiary (rule 603.12).
+//!
 //! Work: one pass over the active effects for each use of a grant, and one for
-//! each such event.
+//! each such event. A static use visits only its linked group.
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 
@@ -22,6 +25,78 @@ use crate::state::{
     CommittedEvent, EffectId, EffectKind, EffectState, MagicEventKind, MagicState, ObjectReference,
     PerformedKeywordAction, RulesSource, TypedValue,
 };
+
+/// Resolve the link in both directions. A gift has a different trigger
+/// event and a timed grant has no link to a static ability.
+pub(super) fn static_source(
+    catalog: &vizier_content_magic::DefinitionCatalog,
+    child: &vizier_content_magic::AbilityDefinition,
+) -> Option<AbilityDefId> {
+    use vizier_content_magic::{
+        AbilityLinkRole, PLAY_RIDER_LINK_ROLE, PlayerAction, TriggerEventKind,
+    };
+    if child.link?.role != PLAY_RIDER_LINK_ROLE
+        || child.trigger.as_ref()?.event
+            != TriggerEventKind::PlayerAction(PlayerAction::UsePlayPermission)
+        || !super::trigger_event_values::names_event_player(catalog, child)
+    {
+        return None;
+    }
+    let parent = catalog.linked_ability_with_role(child.id, AbilityLinkRole::LinkedReference)?;
+    let ability = catalog.ability(parent)?;
+    ability
+        .programs
+        .continuous
+        .iter()
+        .filter_map(|id| catalog.program(*id))
+        .filter_map(vizier_content_magic::decode_static_play_permissions)
+        .flatten()
+        .any(|row| row.permission.window == vizier_rules::PlayWindow::EachPlayersTurn)
+        .then_some(parent)
+}
+
+/// A committed play of a land or a paid cast writes the same use receipt.
+/// Queue its linked trigger in the normal APNAP pass. The player using the
+/// permission and the player controlling the trigger can be different.
+pub(super) fn collect_static(
+    query: RulesQuery<'_>,
+    event: &CommittedEvent,
+    effect: &EffectState,
+    output: &mut Vec<ObservedTrigger>,
+) -> Result<(), EngineFault> {
+    let catalog = query.pack.catalog();
+    let [TypedValue::AbilityDefinition(parent)] = effect.captured.as_slice() else {
+        return Ok(());
+    };
+    let Some(child) = catalog
+        .linked_ability_with_role(*parent, vizier_content_magic::PLAY_RIDER_LINK_ROLE)
+        .and_then(|id| catalog.ability(id))
+        .filter(|child| static_source(catalog, child) == Some(*parent))
+    else {
+        return Ok(());
+    };
+    let key = super::graveyard_spell_permission::spent_key(query, effect)
+        .ok_or(EngineFault::InvalidResolutionEffect)?;
+    let RulesSource::Object(source) = &effect.source else {
+        return Err(EngineFault::InvalidResolutionEffect);
+    };
+    let controller = match source {
+        ObjectReference::Live(id) => query.controller(*id),
+        ObjectReference::LastKnown(id) => query
+            .last_known(*id)
+            .and_then(|known| known.characteristics.controller),
+    }
+    .ok_or(EngineFault::InvalidResolutionEffect)?;
+    output.push(ObservedTrigger {
+        address: query.address(),
+        ability: child.clone(),
+        source: source.clone(),
+        controller,
+        caused_by: event.sequence,
+        captured: vec![TypedValue::Player(key.player)],
+    });
+    Ok(())
+}
 
 /// The registration for one card that a grant names.
 pub(super) fn watch(

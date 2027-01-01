@@ -19,6 +19,30 @@ use super::group::{self, NodePart, PartRole};
 pub(super) enum Rider<'a> {
     Ability(&'a ir::Ability),
     ThisTurn(&'a ir::Keyword),
+    /// A linked trigger observes the permission's committed use.
+    OnUse(&'a ir::Program),
+}
+
+/// Read a trigger of the affected player's use separately from an ability
+/// granted to the played spell or land. The event covers both kinds of play.
+pub(super) fn on_use<'a>(
+    effects: &'a [ir::Operand],
+    action: &ir::CardPlayAction,
+) -> Option<Rider<'a>> {
+    let [ir::Operand::Event(event), ir::Operand::Program(body)] = effects else {
+        return None;
+    };
+    let observed: &ir::EventSpec = event;
+    (matches!(action, ir::CardPlayAction::Either)
+        && matches!(
+            observed,
+            ir::EventSpec::Player {
+                players: ir::PlayerSet::One(ir::PlayerRef::Affected),
+                event: ir::PlayerEvent::PlaysCard,
+                objects: None,
+            }
+        ))
+    .then_some(Rider::OnUse(body))
 }
 
 /// The gift that the effects of a permission state. `None` for every other
@@ -74,12 +98,20 @@ pub(super) fn attach(
             NodeCapability::Engine(super::play_terms::EFFECT),
         )
     };
+    if let Rider::OnUse(body) = rider {
+        if zone != PlayZone::Exile || !matches!(cards, PlayPermissionCards::ExiledWith(_)) {
+            return Err(refused(lowering));
+        }
+        let child = super::play_grant_use::static_trigger(lowering, rule, body)?;
+        return Ok((program, Some(child)));
+    }
     if cards != PlayPermissionCards::ZoneCards
         || !matches!(zone, PlayZone::Graveyard | PlayZone::LibraryTop)
     {
         return Err(refused(lowering));
     }
     let (gift, child) = match rider {
+        Rider::OnUse(_) => return Err(refused(lowering)),
         Rider::Ability(ability) => (PlayGift::Ability, Some(child(lowering, ability)?)),
         Rider::ThisTurn(keyword) => {
             let Some(keyword) = super::granted_keyword(keyword) else {

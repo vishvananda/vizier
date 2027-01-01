@@ -137,7 +137,8 @@ impl MagicEngine {
             } else {
                 ObjectRole::ZoneCard
             };
-            let owner = (card.zone != ZoneKind::Battlefield).then_some(card.owner);
+            let owner = (!matches!(card.zone, ZoneKind::Battlefield | ZoneKind::Exile))
+                .then_some(card.owner);
             let mut request = ZoneChangeRequest::move_to(
                 object,
                 engine.state.active_game_id(),

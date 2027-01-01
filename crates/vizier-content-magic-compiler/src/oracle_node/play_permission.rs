@@ -42,17 +42,23 @@ fn refuse(lowering: &mut Lowering, rule: &ir::PlayerRule, gap: &'static str) -> 
 pub(super) struct StaticPermission {
     pub program: Program,
     pub added: Vec<AdditionalCostSpec>,
-    /// The linked ability that a permitted spell or land gets.
+    /// The linked ability a play grants or triggers.
     pub gift: Option<NodePart>,
 }
 
-/// Lower one `PlayPermission` of the ability's controller.
-/// `timed` is a permission that a resolution gives for a time, whose use
-/// limit counts uses of that one effect.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum ScopeKind {
+    Controller,
+    All,
+    /// The use limit counts uses of one resolving effect.
+    Timed,
+}
+
+/// Lower a permission, preserving who may use it.
 pub(super) fn lower(
     lowering: &mut Lowering,
     rule: &ir::PlayerRule,
-    timed: bool,
+    scope: ScopeKind,
 ) -> Lowered<StaticPermission> {
     let ir::PlayerRule::PlayPermission {
         cards,
@@ -77,11 +83,37 @@ pub(super) fn lower(
             "counters paid to play under a permission",
         ));
     }
+    if scope == ScopeKind::All
+        && (exile_record::zone(cards).is_none()
+            || !matches!(
+                terms.as_deref().and_then(|terms| terms.during.as_ref()),
+                Some(ir::PlayerSet::One(ir::PlayerRef::Affected))
+            )
+            || cast_effects.is_some())
+    {
+        return Err(gap(
+            lowering,
+            rule,
+            "each player's permission outside their own turn or exile record",
+        ));
+    }
     // Flash is not a term of the cost: the permission's action says it.
     // A gift is not a term of the cost either.
-    let rider = terms
-        .as_ref()
-        .and_then(|stated| play_rider::split(&stated.effects));
+    let rider = terms.as_ref().and_then(|stated| {
+        if scope == ScopeKind::All {
+            play_rider::on_use(&stated.effects, action)
+        } else {
+            play_rider::split(&stated.effects)
+        }
+    });
+    if scope == ScopeKind::All
+        && rider.is_none()
+        && terms
+            .as_deref()
+            .is_some_and(|terms| !terms.effects.is_empty())
+    {
+        return Err(gap(lowering, rule, play_terms::EFFECT));
+    }
     let mut terms = terms.clone();
     let flash = terms
         .as_mut()
@@ -102,7 +134,7 @@ pub(super) fn lower(
         action,
         filter,
         flash,
-        timed,
+        scope,
         rider: rider.as_ref(),
     };
     permitted(lowering, rule, &stated, &read)
@@ -155,7 +187,7 @@ pub(super) fn special_action(
         action,
         filter: &ir::ObjectFilter::Any,
         flash: false,
-        timed: false,
+        scope: ScopeKind::Controller,
         rider: None,
     };
     permitted(lowering, rule, &stated, &read)
@@ -206,7 +238,7 @@ struct Stated<'a> {
     /// The spells that the permission casts may be cast as though they had
     /// flash.
     flash: bool,
-    timed: bool,
+    scope: ScopeKind,
     rider: Option<&'a play_rider::Rider<'a>>,
 }
 
@@ -232,9 +264,10 @@ fn permitted(
         action,
         filter,
         flash,
-        timed,
+        scope,
         rider,
     } = stated;
+    let timed = scope == ScopeKind::Timed;
     if let ir::ObjectSet::Zone {
         scope:
             ir::ZoneScope::Players {
@@ -268,8 +301,13 @@ fn permitted(
         });
     }
     let (frequency, window) = timing(read, timed).map_err(|name| gap(lowering, rule, name))?;
+    let window = if scope == ScopeKind::All {
+        PlayWindow::EachPlayersTurn
+    } else {
+        window
+    };
     let (zone, permitted, selected) =
-        cards_of(lowering, cards).map_err(|name| gap(lowering, rule, name))?;
+        cards_of(lowering, cards, scope).map_err(|name| gap(lowering, rule, name))?;
     let origin = match zone {
         // No card selection names both zones.
         PlayZone::Graveyard | PlayZone::GraveyardOrExile => ir::EventZone::Graveyard,
@@ -625,13 +663,30 @@ type Selected = (PlayZone, PlayPermissionCards, Vec<ir::ObjectFilter>);
 /// The zone, and the filters of the zone's cards: the card itself, the
 /// controller's graveyard, the top card of the controller's library or the
 /// cards of the source's exile record.
-fn cards_of(lowering: &Lowering, cards: &ir::ObjectSet) -> Result<Selected, &'static str> {
+fn cards_of(
+    lowering: &Lowering,
+    cards: &ir::ObjectSet,
+    scope: ScopeKind,
+) -> Result<Selected, &'static str> {
     if let Some(filters) = exile_record::record_filters(cards) {
         // The record takes only the cards that an instruction exiles.
         if lowering.exile.has_unrecorded_writer() {
             return Err("record of the cards that a cost or a replacement exiles");
         }
-        let (owner, filters) = record_owner(filters);
+        let (owner, filters) = if scope == ScopeKind::All {
+            match filters.as_slice() {
+                [] => (RecordOwner::Any, Vec::new()),
+                [ir::ObjectFilter::OwnedBy(ir::PlayerSet::OthersThan(ir::PlayerRef::Affected))] => {
+                    (RecordOwner::NotPermitted, Vec::new())
+                }
+                [ir::ObjectFilter::OwnedBy(ir::PlayerSet::One(ir::PlayerRef::Affected))] => {
+                    (RecordOwner::Permitted, Vec::new())
+                }
+                _ => return Err("ownership of cards in a shared exile record"),
+            }
+        } else {
+            record_owner(filters)
+        };
         return Ok((
             PlayZone::Exile,
             PlayPermissionCards::ExiledWith(owner),

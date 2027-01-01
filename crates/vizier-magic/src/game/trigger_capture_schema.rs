@@ -268,10 +268,19 @@ pub(super) fn valid(
     let Some(trigger) = &ability.trigger else {
         return false;
     };
-    // The effect of a use of a permission reads no value of the grant.
+    // A static permission captures the player who used it. A registration
+    // created by a resolving grant reads no player from this event.
     if trigger.event
         == TriggerEventKind::PlayerAction(vizier_content_magic::PlayerAction::UsePlayPermission)
     {
+        if ability
+            .link
+            .is_some_and(|link| link.role == vizier_content_magic::PLAY_RIDER_LINK_ROLE)
+        {
+            return trigger.captures.is_empty()
+                && matches!(values, [TypedValue::Player(_)])
+                && super::play_grant_use::static_source(catalog, ability).is_some();
+        }
         return values.is_empty() && trigger.captures.is_empty();
     }
     if ability.link.is_some()

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.AFC.share-the-spoils-land-then-spell";
+case = "A land and a spell share a single permission";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:AFC"];
+covers = ["305.1", "305.2", "603.2", "607.2a"];
+
+state {
+  card oracle "d39af66c-4997-48b8-a704-f21d93247d7d" as $share { owner = A; zone = A.hand; }
+  zone A.library top_to_bottom {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $aprize;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $anext;
+  }
+  zone B.library top_to_bottom {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bprize;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bnext;
+  }
+  mana A = { red: 4 };
+}
+
+actions {
+  A cast $share;
+  A play $bprize;
+  A cast $aprize;
+}

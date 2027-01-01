@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.REX.ian-malcolm-chaotician-both-draw";
+case = "Each player has a separate draw count and only the foreign card is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:REX"];
+covers = ["108.3", "121.2", "603.2", "607.2a"];
+
+state {
+  card oracle "57ff1665-0a7b-4d98-bd8f-cc07cf04f701" as $ian {
+    owner = B;
+    controller = B;
+    zone = battlefield;
+    role = permanent;
+    controlled_since = before_current_turn;
+  }
+  card oracle "550c74d4-1fcb-406a-b02a-639a760a4380" as $draw { owner = A; zone = A.hand; }
+  zone B.library top_to_bottom {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $first;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $third;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $prize;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $next;
+  }
+  card oracle "550c74d4-1fcb-406a-b02a-639a760a4380" as $again { owner = A; zone = A.hand; }
+  zone A.library top_to_bottom {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $myfirst;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mysecond;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mythird;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $myprize;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mynext;
+  }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A cast $draw targeting B;
+  A cast $again targeting A;
+  A cast $prize;
+}

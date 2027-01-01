@@ -917,6 +917,9 @@ pub(super) fn validate_pinned_offers(
     decision_bindings::validate_pinned_wait(view, graph, pack)?;
     let view = &*offer_view(view, graph);
     library_bindings::validate(view, graph, pack)?;
+    if !crate::game::play_permission::records_view::valid(graph, pack, Some(view)) {
+        return Err(PlayerViewError::InconsistentFact("offer.exile_record"));
+    }
     emblem_sources(view, graph, pack)?;
     card_mana_sources(view, graph, pack)?;
     for zone in &graph.zones {

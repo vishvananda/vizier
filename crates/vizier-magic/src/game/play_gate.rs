@@ -179,6 +179,7 @@ pub(super) fn open(query: RulesQuery<'_>, effect: &EffectState, player: PlayerId
     };
     match window {
         PlayWindow::AnyTurn | PlayWindow::OwnTurn => true,
+        PlayWindow::EachPlayersTurn => false, // Static permissions only.
         // Only the creatures of the active player attack, so the attackers of
         // this turn are the player's when the turn is theirs.
         PlayWindow::Attacked(count) => {

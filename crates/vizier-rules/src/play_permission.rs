@@ -50,6 +50,8 @@ pub enum RecordOwner {
     Any,
     /// Cards that the permitted player owns (rule 108.3).
     Permitted,
+    /// Cards belonging to players other than the permitted player.
+    NotPermitted,
 }
 
 /// Whose marked cards a permission names.
@@ -301,6 +303,9 @@ pub enum PlayFrequency {
 pub enum PlayWindow {
     AnyTurn,
     OwnTurn,
+    /// Each player has the permission during their own turn, regardless of
+    /// who controls the permanent that grants it.
+    EachPlayersTurn,
     /// "During any turn you attacked with three or more creatures": this turn
     /// of the permitted player, once at least this many of their attackers
     /// satisfied the predicate of the grant as they were declared. No
@@ -329,7 +334,7 @@ impl PlayWindow {
     #[must_use]
     pub const fn is_gated(self) -> bool {
         match self {
-            Self::AnyTurn | Self::OwnTurn => false,
+            Self::AnyTurn | Self::OwnTurn | Self::EachPlayersTurn => false,
             Self::Attacked(_)
             | Self::AttackedWithSource
             | Self::Controls
@@ -348,6 +353,7 @@ impl PlayWindow {
             Self::Controls => 7,
             Self::CastSpell => 28,
             Self::LoreOnSource => 48,
+            Self::EachPlayersTurn => 50,
             Self::Attacked(count) => {
                 if count == 0 || count > MAXIMUM_WINDOW_ATTACKERS {
                     return 0;
@@ -360,6 +366,7 @@ impl PlayWindow {
             // the life payment.
             Self::AnyTurn | Self::OwnTurn => code + if life { 2 } else { 0 },
             Self::Attacked(_)
+            | Self::EachPlayersTurn
             | Self::AttackedWithSource
             | Self::Controls
             | Self::CastSpell
@@ -378,7 +385,8 @@ impl PlayWindow {
             10..=27 => (Self::Attacked((tag - 8) / 2), tag % 2 == 1),
             28 | 29 => (Self::CastSpell, tag == 29),
             48 | 49 => (Self::LoreOnSource, tag == 49),
-            0 | 9 | 30..=47 | 50.. => return None,
+            50 => (Self::EachPlayersTurn, false),
+            0 | 9 | 30..=47 | 51.. => return None,
         })
     }
 }
@@ -429,6 +437,18 @@ impl PlayPermission {
         {
             return false;
         }
+        if matches!(self.window, PlayWindow::EachPlayersTurn)
+            && !(matches!(self.cards, PlayPermissionCards::ExiledWith(_))
+                && matches!(self.frequency, PlayFrequency::OnceEachTurn)
+                && matches!(
+                    self.actions,
+                    PlayActions::Spells | PlayActions::LandsAndSpells
+                )
+                && !self.terms.life
+                && self.terms.mana_price_code() < 3)
+        {
+            return false;
+        }
         let keeps_mana =
             !self.terms.free && !self.terms.life && matches!(self.terms.mana, GrantMana::Normal);
         let zone = match self.cards {
@@ -462,7 +482,7 @@ impl PlayPermission {
                         }
                         && match self.window {
                             PlayWindow::AnyTurn => true,
-                            PlayWindow::OwnTurn => false,
+                            PlayWindow::OwnTurn | PlayWindow::EachPlayersTurn => false,
                             // A use count would be spent through a closed
                             // window.
                             PlayWindow::AttackedWithSource
@@ -486,6 +506,9 @@ impl PlayPermission {
                     && !self.terms.life
                     && match owner {
                         RecordOwner::Any => matches!(self.terms.entry, EntryTerm::None),
+                        RecordOwner::NotPermitted => {
+                            code == 2 && matches!(self.window, PlayWindow::EachPlayersTurn)
+                        }
                         // A finality counter has one tag, without other terms.
                         RecordOwner::Permitted => code < 3 || code == Self::FINALITY_CODE,
                     }
@@ -616,6 +639,9 @@ impl PlayPermission {
             PlayPermissionCards::OwnCard if code == 0 => 1,
             PlayPermissionCards::ZoneCards if code == 0 => 2,
             PlayPermissionCards::Granted if code < 12 => 3 + code,
+            // Tag 16 was noncanonical. An own-card permission without
+            // terms already has tag 1.
+            PlayPermissionCards::ExiledWith(RecordOwner::NotPermitted) if code == 2 => 16,
             PlayPermissionCards::ExiledWith(RecordOwner::Any) if code < 12 => 232 + code,
             PlayPermissionCards::ExiledWith(RecordOwner::Permitted) if code < 3 => 251 + code,
             PlayPermissionCards::ExiledWith(RecordOwner::Permitted)
@@ -668,7 +694,11 @@ impl PlayPermission {
                 cards - 247,
             ),
             255 => (PlayPermissionCards::Marked(ExileMark::Any), 0),
-            16..=231 => (
+            16 => (
+                PlayPermissionCards::ExiledWith(RecordOwner::NotPermitted),
+                2,
+            ),
+            17..=231 => (
                 match (cards - 16) % 3 {
                     0 => PlayPermissionCards::OwnCard,
                     1 => PlayPermissionCards::ZoneCards,
@@ -713,7 +743,10 @@ impl PlayPermission {
             terms,
         };
         // One tag names one combination.
-        if permission.cards_tag() != tags[1] {
+        if permission.cards_tag() != tags[1]
+            || (tags[1] == 16 || matches!(window, PlayWindow::EachPlayersTurn))
+                && !permission.is_supported()
+        {
             return None;
         }
         Some(permission)

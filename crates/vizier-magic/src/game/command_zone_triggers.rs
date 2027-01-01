@@ -284,6 +284,18 @@ pub(super) fn collect_boundary_zone_triggers(
         Vec::new()
     };
     let collected = context.observed_triggers.len();
+    if let MagicEventKind::EffectCreated(effect) = &event.kind
+        && context.pack.reads_exile_record()
+        && matches!(&effect.kind, crate::state::EffectKind::Query(rule)
+            if rule.query == crate::game::graveyard_spell_permission::USED_GRAVEYARD_GRANT)
+    {
+        super::super::play_grant_use::collect_static(
+            context.queries.query(transaction.state()),
+            event,
+            effect,
+            context.observed_triggers,
+        )?;
+    }
     collect_player_actions(transaction, context, event, &mut events)?;
     if !removals.is_empty() {
         collect_damage_counter_removals(transaction, context, event, removals, &mut events)?;

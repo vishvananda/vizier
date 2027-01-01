@@ -420,6 +420,9 @@ impl MagicEngine {
         graph.validate_pending_continuation()?;
         graph.validate_topology()?;
         graph.validate_library_cast_sources()?;
+        if !crate::game::play_permission::records_view::valid(graph, &pack, None) {
+            return Err(Error::InvalidObservation);
+        }
         let roster = players::validate_roster(graph, hypothesis)?;
         let ids = roster.as_slice();
         graph.validate_named_conjure(&pack)?;

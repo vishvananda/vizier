@@ -1,6 +1,36 @@
 use super::{PlayPermission, PlayTerms};
 
 #[test]
+fn active_player_record_tags_are_canonical() {
+    let tags = [2, 16, 2, 2, 50];
+    let read = PlayPermission::from_tags(tags).unwrap();
+    assert_eq!(read.tags(), tags);
+    assert_eq!(read.terms.mana, super::GrantMana::AnyType);
+    assert_eq!(
+        read.cards,
+        super::PlayPermissionCards::ExiledWith(super::RecordOwner::NotPermitted)
+    );
+    let shared = [2, 233, 3, 2, 50];
+    let spell_or_land = PlayPermission::from_tags(shared).unwrap();
+    assert_eq!(spell_or_land.tags(), shared);
+    assert_eq!(spell_or_land.terms.mana, super::GrantMana::AnyColor);
+    assert!(spell_or_land.lands() && spell_or_land.spells());
+    for malformed in [
+        [2, 233, 3, 2, 51],
+        [2, 233, 3, 1, 50],
+        [1, 16, 2, 2, 50],
+        [2, 16, 2, 1, 50],
+        [2, 16, 2, 2, 2],
+        [2, 16, 2, 2, 51],
+        [2, 16, 2, 2, 255],
+        [2, 16, 1, 2, 50],
+        [2, 2, 2, 2, 50],
+    ] {
+        assert_eq!(PlayPermission::from_tags(malformed), None);
+    }
+}
+
+#[test]
 fn every_term_code_that_decodes_encodes_to_itself() {
     let mut accepted = 0;
     for code in 0..=u8::MAX {
