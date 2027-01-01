@@ -76,7 +76,15 @@ fn declared(
     }
     let lowered = frame::lower_ability(lowering, child)?;
     if matches!(&lowered, NodeAbility::Activated(a) if a.keyword.is_none() && !a.equip)
-        || matches!(&lowered, NodeAbility::Triggered(t) if t.body.scheduled.is_none() && t.trigger.alternatives.is_empty())
+        // A scheduled payload is linked to the printed trigger. Grant
+        // just that trigger's ordinal, retaining its own link (603.7).
+        || matches!(&lowered, NodeAbility::Triggered(t)
+            if t.trigger.alternatives.is_empty()
+                && t.body.scheduled.as_ref().is_none_or(|part| {
+                    part.role == super::group::PartRole::Scheduled
+                        && matches!(&part.ability, NodeAbility::Triggered(child)
+                            if child.body.scheduled.is_none())
+                }))
         || matches!(&lowered, NodeAbility::Static(s) if s.grant.is_none() && s.zones.is_none())
     {
         return Ok(lowered);

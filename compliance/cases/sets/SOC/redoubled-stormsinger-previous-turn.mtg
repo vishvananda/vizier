@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOC.redoubled-stormsinger-previous-turn";
+case = "Goblins that entered on a prior turn are ineligible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:SOC"];
+covers = ["608.2h", "508.4"];
+
+state {
+  card oracle "792c4d38-41e6-49eb-bd4e-de0a5ac8330f" as $singer { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "d0d2c45b-b6e3-4999-bdab-976e8f0d6617" as $fodder { owner = A; zone = A.hand; }
+  mana A = { red: 2 };
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $drawa { owner = A; zone = A.library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $drawb { owner = B; zone = B.library; }
+}
+
+actions {
+  A cast $fodder;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [$singer] at B;
+}

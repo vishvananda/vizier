@@ -72,15 +72,117 @@ pub(in crate::game) fn created_members(
         })
 }
 
+/// An attack trigger can copy a whole set and hand that proposal's
+/// receipt to a step trigger. A grant changes the source, never this link.
+fn attack_copy_schedule(
+    program: &vizier_rules::Program,
+) -> Option<vizier_rules::ScheduleBoundaryKind> {
+    use vizier_rules::{Operation, ProgramKind, ProposalKind, ValueType};
+
+    if program.kind != ProgramKind::TriggerResolution
+        || !program.captures.iter().any(|spec| spec.tag == vizier_rules::CREATED_OBJECTS_CAPTURE)
+    {
+        return None;
+    }
+    let attacking = program.operations.iter().find_map(|op| {
+        if let Operation::ProposeEventWithResult {
+            kind: ProposalKind::CreateTokenCopy,
+            inputs,
+            ..
+        } = op
+            && let [set, _, _, _, _, attack, ..] = inputs.as_slice()
+            && set.value_type == ValueType::ObjectSet
+        {
+            return Some(*attack);
+        }
+        None
+    })?;
+    if !program.operations.contains(&Operation::ConstBool { out: attacking, value: true })
+        || !crate::game::trigger_capture_schema::created_tokens::schedules_created_tokens(program)
+    {
+        return None;
+    }
+    delayed_arrivals::created_schedule(program).filter(|boundary| {
+        matches!(
+            boundary.step,
+            vizier_rules::ScheduleStep::EndOfCombat | vizier_rules::ScheduleStep::End
+        )
+    })
+}
+
+/// Validate the same receipt while it waits and when it is on the stack.
+/// Modification, controller and combat membership can all change in between.
+/// Check the token substrate, not the creator of its copied values.
+pub(in crate::game) fn attack_copy_members(
+    query: RulesQuery<'_>,
+    child: &vizier_content_magic::AbilityDefinition,
+    source: &ObjectReference,
+    members: &[TypedValue],
+    registration: Option<&crate::state::EffectState>,
+) -> bool {
+    use vizier_content_magic::{AbilityLinkRole, TriggerStep};
+    let catalog = query.pack.catalog();
+    let parent = child
+        .link
+        .filter(|link| link.role == AbilityLinkRole::Pair)
+        .and_then(|_| catalog.linked_ability_with_role(child.id, AbilityLinkRole::LinkedReference))
+        .and_then(|id| catalog.ability(id))
+        .and_then(|ability| ability.programs.resolution);
+    let Some(boundary) = parent
+        .and_then(|id| catalog.program(id))
+        .and_then(attack_copy_schedule)
+    else {
+        return !registration.is_some_and(|effect| {
+            catalog.program(effect.program).and_then(attack_copy_schedule).is_some()
+        });
+    };
+    if let Some(effect) = registration {
+        let crate::state::EffectKind::DelayedTrigger(delayed) = &effect.kind else {
+            return false;
+        };
+        if Some(effect.program) != parent
+            || effect.controller.is_none()
+            || effect.duration != crate::state::Duration::Permanent
+            || delayed.event_kind != super::schedule_event_kind(boundary)
+            || delayed.source_policy != crate::state::SourceSnapshotPolicy::LastKnownAtTrigger
+            || delayed.predicate.is_some()
+            || delayed.cancellation_cost.is_some()
+        {
+            return false;
+        }
+    }
+    child.trigger.as_ref().is_some_and(|trigger| {
+        trigger.step == Some(TriggerStep::from(boundary.step))
+    }) && crate::game::trigger_capture_schema::created_tokens::valid(child, catalog, members)
+        && created_members(query, source, members)
+        && members.iter().all(|value| {
+            let TypedValue::Object(reference) = value else {
+                return false;
+            };
+            crate::game::object_provenance::created_by(query, reference, source) == Some(true)
+        })
+}
+
 /// A delayed trigger awaiting source departure carries a live source last.
-/// Other registrations have their own contracts.
+/// A step trigger instead keeps only the public creation receipt.
 pub(in crate::game) fn valid_registration(
     query: RulesQuery<'_>,
     effect: &crate::state::EffectState,
 ) -> bool {
     use crate::state::{Duration, EffectKind, RulesSource};
     match &effect.kind {
-        EffectKind::DelayedTrigger(_) => {}
+        EffectKind::DelayedTrigger(delayed) => {
+            let catalog = query.pack.catalog();
+            if let Some(child) = catalog.ability(delayed.ability)
+                && let RulesSource::Object(source) = &effect.source
+            {
+                if !attack_copy_members(query, child, source, &effect.captured, Some(effect)) {
+                    return false;
+                }
+            } else if catalog.program(effect.program).and_then(attack_copy_schedule).is_some() {
+                return false;
+            }
+        }
         EffectKind::Continuous(_)
         | EffectKind::Replacement(_)
         | EffectKind::Prevention(_)

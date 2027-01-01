@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOC.redoubled-stormsinger-opposing-tokens";
+case = "Stormsinger ignores opposing tokens created in response";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:SOC"];
+covers = ["608.2h", "508.4"];
+
+state {
+  card oracle "792c4d38-41e6-49eb-bd4e-de0a5ac8330f" as $singer { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = B; zone = B.hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plain1 { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plain2 { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$singer] at B hold;
+  A pass priority;
+  B cast $alarm;
+}

@@ -374,10 +374,22 @@ pub(super) fn of_set(
             NodeCapability::Engine("token copy that names no creating effect"),
         ));
     }
-    // An attacker replaces the combat record once for each proposal. The one
-    // token of a copy that the controller chooses is one proposal.
+    // A set is one proposal. Its members share a combat plan and each
+    // entrant chooses a defender (508.4). One copy per member keeps the
+    // receipt bounded by the selected set before replacements.
+    let attacking_set = entry.attacking
+        && members == Members::Each
+        && scope.loop_player.is_none()
+        && matches!(
+            objects,
+            ir::ObjectSet::Zone {
+                scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+                kind: ir::ObjectKind::Permanent,
+                ..
+            }
+        );
     if entry.attacking
-        && !(matches!(members, Members::Chosen)
+        && !((members == Members::Chosen || attacking_set)
             && matches!(
                 players,
                 ir::PlayerSet::One(ir::PlayerRef::AbilityController)
@@ -405,7 +417,7 @@ pub(super) fn of_set(
         players,
         token,
         entry,
-        (set.0, false),
+        (set.0, attacking_set),
         exceptions,
     )
 }
@@ -1070,6 +1082,10 @@ fn creature_types(
         .map(str::to_owned)
         .gather())
 }
+
+#[cfg(test)]
+#[path = "copy_set_receipt_tests.rs"]
+mod set_receipt_tests;
 
 #[cfg(test)]
 #[path = "copy_exiled_attacker_tests.rs"]
