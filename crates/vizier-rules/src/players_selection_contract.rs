@@ -161,7 +161,9 @@ mod tests {
         for unknown in [-1, 7, 255] {
             assert_eq!(ChoosingPlayers::from_operand(unknown), None);
         }
-        for unknown in [8, 29, 255] {
+        let graveyards = ObjectSetZoneChangeMode::IntoOwnersGraveyards;
+        assert_eq!(ObjectSetZoneChangeMode::from_operand(29), Some(graveyards));
+        for unknown in [8, 30, 255] {
             assert_eq!(ObjectSetZoneChangeMode::from_operand(unknown), None);
         }
         let input = [

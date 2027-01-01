@@ -234,8 +234,8 @@ const ORACLE_GRAMMAR_DEFAULT_CORE_RULESET: Hash256 = Hash256([
 
 // Exact capability registry of the published supported cardpack.
 const ORACLE_GRAMMAR_PUBLISHED_CORE_RULESET: Hash256 = Hash256([
-    142, 35, 1, 213, 54, 27, 235, 68, 78, 103, 114, 183, 92, 250, 53, 104, 34, 239, 82, 233, 51,
-    36, 183, 99, 147, 123, 77, 203, 220, 235, 204, 208,
+    58, 82, 63, 65, 231, 182, 144, 253, 185, 7, 117, 142, 237, 46, 231, 224, 216, 51, 199, 235,
+    183, 104, 236, 107, 171, 87, 25, 26, 165, 122, 111, 206,
 ]);
 
 // The combined main and dungeon registry preserves main's action tags.

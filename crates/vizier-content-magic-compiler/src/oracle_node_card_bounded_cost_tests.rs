@@ -48,7 +48,7 @@ fn soul_immolation_pinned_reading_and_attribution() {
         .unwrap();
     assert_eq!(template.format_version, 1);
     assert_eq!(template.schema_version, 248);
-    assert_eq!(template.grammar, "76ed7c12aa94c515");
+    assert_eq!(template.grammar, "2ac09b961a71585f");
     assert_eq!(template.text, ORACLE);
     let paths = [
         (AstPath(vec![PathStep::Index(0)]), 0..177),

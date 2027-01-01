@@ -762,6 +762,13 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
     ) -> Option<bool> {
         RuntimeQueries::object_has_subtype_id(&self.query, object, subtype)
     }
+    fn object_has_any_subtype_id(
+        &self,
+        object: &ObjectReference,
+        subtypes: &[vizier_content_magic::SubtypeId],
+    ) -> Option<bool> {
+        RuntimeQueries::object_has_any_subtype_id(&self.query, object, subtypes)
+    }
     fn object_has_subtype(&self, object: &ObjectReference, subtype: &str) -> Option<bool> {
         RuntimeQueries::object_has_subtype(&self.query, object, subtype)
     }
@@ -916,6 +923,9 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
     }
     fn object_toxic_value(&self, object: &ObjectReference) -> Option<i64> {
         RuntimeQueries::object_toxic_value(&self.query, object)
+    }
+    fn distinct_mana_costs(&self, objects: &[ObjectReference]) -> Option<i64> {
+        RuntimeQueries::distinct_mana_costs(&self.query, objects)
     }
     fn object_mana_value(&self, object: &ObjectReference) -> Option<i64> {
         RuntimeQueries::object_mana_value(&self.query, object)
