@@ -453,7 +453,7 @@ pub(crate) fn cavern_regains_mana_ability_without_creature_tap_restrictions() {
             "A activate $morph ability printed 2; A activate $morph ability printed 2; ",
             "A activate $morph ability printed 1; A cast $payment targeting $target hold; ",
             "A payment spend colorless; A payment spend green; A payment commit; ",
-            "A cast $cantrip targeting A;",
+            "A cast $cantrip;",
         ),
     );
     for path in PATHS {
