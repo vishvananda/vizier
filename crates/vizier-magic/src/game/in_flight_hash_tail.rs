@@ -125,6 +125,8 @@ pub(super) fn hash_replacement_option(
         crate::ReplacementChoiceKind::CountHalved => 23,
         crate::ReplacementChoiceKind::CountOfTokens => 24,
         crate::ReplacementChoiceKind::CopyAttachedTokens => 25,
+        crate::ReplacementChoiceKind::MayCopyCreatureTokens => 26,
+        crate::ReplacementChoiceKind::TokenCopyCreature => 27,
     });
     if let Some(source) = option.source {
         hash.tag(1);

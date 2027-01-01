@@ -54,6 +54,8 @@ const fn outcome_of(kind: ReplacementChoiceKind) -> Option<GainOutcome> {
         | ReplacementChoiceKind::CountIncreased
         | ReplacementChoiceKind::CountHalved
         | ReplacementChoiceKind::CopyAttachedTokens
+        | ReplacementChoiceKind::MayCopyCreatureTokens
+        | ReplacementChoiceKind::TokenCopyCreature
         | ReplacementChoiceKind::CountOfTokens => None,
     }
 }
@@ -642,7 +644,7 @@ pub(super) fn resume(
     };
     let selected = options.iter().copied().find(|candidate| candidate.id == option);
     if selected.is_none() && !(option == 0 && !options.is_empty() && options.iter().all(|candidate| {
-        candidate.kind == ReplacementChoiceKind::CopyAttachedTokens
+        candidate.kind.optional_token_copy()
     })) {
         return rejected(CommandRejection::IllegalObjectDecision);
     }

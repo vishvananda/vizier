@@ -106,7 +106,7 @@ pub(super) fn restore(
         }
     };
     record_pending(engine, meta, outcome.clone());
-    let mut chosen = choice.prior.iter();
+    let mut chosen = choice.prior.iter().enumerate();
     let answers = choice.prior.len() + choice.declines.len();
     for index in 0..answers {
         let MagicOutcome::SuspendedReplacement(prompt) = outcome else {
@@ -116,19 +116,18 @@ pub(super) fn restore(
             return Err(invalid);
         }
         let option = if choice.declines.contains(&u32::try_from(index).map_err(|_| invalid)?) {
-            if !prompt.options.iter().all(|candidate| candidate.kind == crate::ReplacementChoiceKind::CopyAttachedTokens) {
+            if !prompt.options.iter().all(|candidate| candidate.kind.optional_token_copy()) {
                 return Err(invalid);
             }
             0
         } else {
-            let previous = *chosen.next().ok_or(invalid)?;
+            let (position, &previous) = chosen.next().ok_or(invalid)?;
             let source = bound_battlefield(graph, bindings, previous)?;
             let selected = prompt.options.iter()
                 .find(|option| option.source == Some(source))
                 .ok_or(invalid)?;
             if !choice.token_copies.is_empty()
-                && choice.token_copies.contains(&previous)
-                    != (selected.kind == crate::ReplacementChoiceKind::CopyAttachedTokens)
+                && !choice.matches_copy_role(choice.options.len() + position, previous, selected.kind)
             {
                 return Err(invalid);
             }
@@ -176,7 +175,7 @@ pub(super) fn restore(
             .position(|option| option.source == Some(source))
             .ok_or(invalid)?;
         let mut option = remaining.remove(index);
-        if choice.token_copies.contains(&handle) != (option.kind == crate::ReplacementChoiceKind::CopyAttachedTokens) {
+        if !choice.matches_copy_role(rebound.len(), handle, option.kind) {
             return Err(invalid);
         }
         option.id = u32::try_from(rebound.len() + 1).map_err(|_| invalid)?;

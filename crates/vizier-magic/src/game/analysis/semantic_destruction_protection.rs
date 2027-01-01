@@ -85,6 +85,8 @@ pub(in crate::game::analysis) fn bind_option(
         | ReplacementChoiceKind::CountIncreased
         | ReplacementChoiceKind::CountHalved
         | ReplacementChoiceKind::CopyAttachedTokens
+        | ReplacementChoiceKind::MayCopyCreatureTokens
+        | ReplacementChoiceKind::TokenCopyCreature
         | ReplacementChoiceKind::CountOfTokens => return Err(invalid),
     })
 }

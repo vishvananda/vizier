@@ -974,6 +974,12 @@ fn validate_replacement_request(
     value: &mtg::ReplacementSelectionRequest,
 ) -> Result<(), FrameError> {
     bounded(value.options.len(), "replacement.options")?;
+    let creature = mtg::ReplacementChoiceKind::TokenCopyCreature as i32;
+    if value.options.iter().any(|option| option.kind == creature)
+        && value.options.iter().any(|option| option.kind != creature)
+    {
+        return invalid(FrameErrorKind::InvalidShape, "replacement.token_copy");
+    }
     if value.options.is_empty() {
         return invalid(FrameErrorKind::EmptyCollection, "replacement.options");
     }
@@ -1005,7 +1011,9 @@ fn validate_replacement_request(
                     return invalid(FrameErrorKind::InvalidShape, "replacement.death");
                 }
             }
-            mtg::ReplacementChoiceKind::CopyAttachedTokens => {
+            mtg::ReplacementChoiceKind::CopyAttachedTokens
+            | mtg::ReplacementChoiceKind::MayCopyCreatureTokens
+            | mtg::ReplacementChoiceKind::TokenCopyCreature => {
                 if option.source.is_none() {
                     return invalid(FrameErrorKind::InvalidShape, "replacement.token_copy");
                 }

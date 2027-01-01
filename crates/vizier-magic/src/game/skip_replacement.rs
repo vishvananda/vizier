@@ -1350,6 +1350,8 @@ fn selected_draw_program(
                     | ReplacementChoiceKind::CountIncreased
                     | ReplacementChoiceKind::CountHalved
                     | ReplacementChoiceKind::CopyAttachedTokens
+                    | ReplacementChoiceKind::MayCopyCreatureTokens
+                    | ReplacementChoiceKind::TokenCopyCreature
                     | ReplacementChoiceKind::CountOfTokens => false,
                 }
         })

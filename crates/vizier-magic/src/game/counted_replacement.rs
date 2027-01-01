@@ -198,7 +198,7 @@ const fn rank(change: CountChange) -> u8 {
         | CountChange::Becomes(_)
         | CountChange::KindsOfSource => 1,
         CountChange::Also => 2,
-        CountChange::Instead | CountChange::MayCopyAttached { .. } => 3,
+        CountChange::Instead | CountChange::MayCopyAttached { .. } | CountChange::MayCopyOtherCreature => 3,
         CountChange::Times(_) => 4,
         CountChange::Half => 5,
     }
@@ -214,7 +214,7 @@ fn changed(amount: i64, change: CountChange) -> Result<i64, EngineFault> {
         CountChange::Half => Some(amount / 2),
         CountChange::Also
         | CountChange::AlsoFixed(_)
-        | CountChange::MayCopyAttached { .. }
+        | CountChange::MayCopyAttached { .. } | CountChange::MayCopyOtherCreature
         | CountChange::Instead
         | CountChange::Each
         | CountChange::Becomes(_)
@@ -356,7 +356,7 @@ fn stated_change(
         | CountChange::Half
         | CountChange::Also
         | CountChange::AlsoFixed(_)
-        | CountChange::MayCopyAttached { .. }
+        | CountChange::MayCopyAttached { .. } | CountChange::MayCopyOtherCreature
         | CountChange::Instead
         | CountChange::Each
         | CountChange::Becomes(_)
@@ -400,7 +400,7 @@ fn entry_forms(
             | CountChange::Half
             | CountChange::Also
             | CountChange::AlsoFixed(_)
-            | CountChange::MayCopyAttached { .. }
+            | CountChange::MayCopyAttached { .. } | CountChange::MayCopyOtherCreature
             | CountChange::Instead
             | CountChange::Each
             | CountChange::Computed { .. }
@@ -481,7 +481,7 @@ fn entry_counts(query: RulesQuery<'_>, rule: &Applicable) -> Vec<(CounterKindId,
         | CountChange::Half
         | CountChange::Also
         | CountChange::AlsoFixed(_)
-        | CountChange::MayCopyAttached { .. }
+        | CountChange::MayCopyAttached { .. } | CountChange::MayCopyOtherCreature
         | CountChange::Instead
         | CountChange::Each
         | CountChange::Computed { .. }
@@ -1074,6 +1074,7 @@ impl CountRules {
         query: RulesQuery<'_>,
         controller: PlayerId,
         asked: Batch,
+        models: &[(ObjectId, ObjectId)],
         mut described: impl FnMut(
             Batch,
             &mut dyn FnMut(RulesQuery<'_>, ObjectId) -> Result<bool, EngineFault>,
@@ -1103,7 +1104,11 @@ impl CountRules {
             if total == 0 {
                 continue;
             }
-            let host = if rule.event == CountEvent::FirstTokens {
+            let host = if rule.change == CountChange::MayCopyOtherCreature {
+                Some(models.iter().find_map(|(source, creature)| {
+                    (*source == rule.source).then_some(*creature)
+                }).ok_or(EngineFault::InvalidInFlightChoices)?)
+            } else if rule.event == CountEvent::FirstTokens {
                 Some(query.attached_object(rule.source).ok_or(EngineFault::Characteristics)?)
             } else {
                 None
@@ -1147,7 +1152,7 @@ fn apply_token_rule(
         }
         CountChange::Also => batches.extend(added(total, false)),
         CountChange::AlsoFixed(count) => batches.extend(added(i64::from(count), false)),
-        CountChange::MayCopyAttached { .. } => {
+        CountChange::MayCopyAttached { .. } | CountChange::MayCopyOtherCreature => {
             let [definition] = rule.tokens.as_slice() else {
                 return Err(EngineFault::AbilityDefinition);
             };
@@ -1723,6 +1728,7 @@ const fn choice_of(change: CountChange) -> ReplacementChoiceKind {
         | CountChange::KindsOfSource => ReplacementChoiceKind::CountIncreased,
         CountChange::Half => ReplacementChoiceKind::CountHalved,
         CountChange::MayCopyAttached { .. } => ReplacementChoiceKind::CopyAttachedTokens,
+        CountChange::MayCopyOtherCreature => ReplacementChoiceKind::MayCopyCreatureTokens,
         CountChange::Also | CountChange::Instead | CountChange::Each => {
             ReplacementChoiceKind::CountOfTokens
         }

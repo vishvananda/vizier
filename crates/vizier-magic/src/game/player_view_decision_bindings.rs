@@ -1047,12 +1047,10 @@ fn validate_resolution_options(
                         return Err(Wrong("decision.replacement.life_gain"));
                     }
                     if !pending.valid_token_order()
-                        || !decision.options.iter()
-                            .filter(|option| option.kind == ReplacementChoiceKind::CopyAttachedTokens)
-                            .map(|option| option.source)
-                            .eq(pending.token_copies.iter()
-                                .filter(|source| pending.options.contains(source))
-                                .map(|source| Some(source.0)))
+                        || !decision.options.iter().zip(&pending.options).enumerate()
+                            .all(|(index, (option, &source))| {
+                                pending.matches_copy_role(index, source, option.kind)
+                            })
                     {
                         return Err(Wrong("decision.replacement.token_copy"));
                     }

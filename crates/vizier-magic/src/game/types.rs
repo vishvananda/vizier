@@ -502,6 +502,10 @@ pub enum ReplacementChoiceKind {
     CountOfTokens,
     /// May create as many copies of the attached permanent instead.
     CopyAttachedTokens,
+    /// Optional replacement. Choosing it requires a separate creature choice.
+    MayCopyCreatureTokens,
+    /// Choose one creature as the model for the whole token event.
+    TokenCopyCreature,
 }
 
 impl ReplacementChoiceKind {
@@ -522,6 +526,8 @@ impl ReplacementChoiceKind {
             | Self::CountIncreased
             | Self::CountHalved
             | Self::CopyAttachedTokens
+            | Self::MayCopyCreatureTokens
+            | Self::TokenCopyCreature
             | Self::CountOfTokens => false,
         }
     }
@@ -535,12 +541,38 @@ impl ReplacementChoiceKind {
         )
     }
 
+    #[must_use]
+    pub(in crate::game) const fn optional_token_copy(self) -> bool {
+        match self {
+            Self::CopyAttachedTokens | Self::MayCopyCreatureTokens => true,
+            Self::TokenCopyCreature
+            | Self::DeathExile
+            | Self::DeathReturnToHand
+            | Self::DeathToLibrary
+            | Self::SkipDraw
+            | Self::SkipTurn
+            | Self::LifeGainWithDraw
+            | Self::LifeGainAsLoss
+            | Self::LifeGainPrevented
+            | Self::Regeneration
+            | Self::UmbraArmor
+            | Self::AuraIndestructible
+            | Self::DestructionRemoveDamage
+            | Self::ShieldCounter
+            | Self::CountMultiplied
+            | Self::CountIncreased
+            | Self::CountHalved
+            | Self::CountOfTokens => false,
+        }
+    }
+
     /// A rule that changes a number of counters or tokens.
     #[must_use]
     pub const fn is_count(self) -> bool {
         matches!(
             self,
-            Self::CountMultiplied | Self::CountIncreased | Self::CountHalved | Self::CountOfTokens | Self::CopyAttachedTokens
+            Self::CountMultiplied | Self::CountIncreased | Self::CountHalved | Self::CountOfTokens
+                | Self::CopyAttachedTokens | Self::MayCopyCreatureTokens | Self::TokenCopyCreature
         )
     }
 
@@ -1561,8 +1593,8 @@ pub struct VisibleReplacementDecision {
 
 impl VisibleReplacementDecision {
     pub(in crate::game) fn mandatory_order(&self) -> bool {
-        if self.options.iter().any(|option| option.kind == ReplacementChoiceKind::CopyAttachedTokens) {
-            return self.options.iter().any(|option| option.kind != ReplacementChoiceKind::CopyAttachedTokens);
+        if self.options.iter().any(|option| option.kind.optional_token_copy()) {
+            return self.options.iter().any(|option| !option.kind.optional_token_copy());
         }
         self.options.first().is_some_and(|option| {
             option.kind == ReplacementChoiceKind::LifeGainWithDraw

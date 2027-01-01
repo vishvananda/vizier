@@ -531,6 +531,9 @@ message PendingLifeGainReplacement {
   repeated TokenCreationGroup token_groups = 212;
   // Budget at the start of a suspended interpreter chunk.
   optional uint64 token_remaining_work = 213;
+  // Only for a choice of creature. Options first, then nondeclined answers.
+  // A creature can also be a replacement source at a different position.
+  repeated vizier.mtg.v2.ReplacementChoiceKind token_kinds = 214;
 }
 
 message TokenCreationGroup {

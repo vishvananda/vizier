@@ -7,11 +7,11 @@
 use super::{
     Applicable, BoundaryPlan, CountRules, EngineFault, InFlightAction, InFlightSubject, MagicEngine,
     MagicEventKind, ObjectId, ObjectReference, ObjectRole, PendingOrder, PendingReplacementOption,
-    PlayerId, Question, RuleReplacementProposal, RuleReplacementSelection,
+    PlayerId, Question, ReplacementChoiceKind, RuleReplacementProposal, RuleReplacementSelection,
     RulesQuery, choice_of, options, order_answers, satisfies, stands,
 };
 use crate::game::evaluator::RuntimeQueries as _;
-use crate::state::{HistoryFactKind, PlayerTally};
+use crate::state::{HistoryFactKind, PlayerTally, ZoneKind};
 use vizier_content_magic::PermanentType;
 use vizier_rules::{CountChange, CountEvent};
 
@@ -28,13 +28,44 @@ fn creator(event: &MagicEventKind) -> Option<PlayerId> {
     ).then_some(permanent.base_controller)
 }
 
+/// This choice does not target. Test current types here, then read copiable
+/// values through the same entry planner as any other token copy.
+fn eligible(query: RulesQuery<'_>, source: ObjectId, id: ObjectId) -> bool {
+    id != source
+        && query.object(id).is_some_and(|object| {
+            matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)
+        })
+        && query.object_has_permanent_type(
+            &ObjectReference::Live(id), PermanentType::Creature,
+        ) == Some(true)
+}
+
+fn models(query: RulesQuery<'_>, source: ObjectId) -> Result<Vec<PendingReplacementOption>, EngineFault> {
+    query.objects_in(query.location(ZoneKind::Battlefield, None))
+        .iter().copied()
+        .filter(|id| eligible(query, source, *id))
+        .enumerate()
+        .map(|(index, id)| Ok(PendingReplacementOption {
+            id: u32::try_from(index + 1).map_err(|_| EngineFault::InvalidInFlightChoices)?,
+            kind: ReplacementChoiceKind::TokenCopyCreature,
+            source: Some(id),
+            effect: None,
+        }))
+        .collect()
+}
+
 fn available(query: RulesQuery<'_>, player: PlayerId, rule: &Applicable) -> bool {
-    let CountChange::MayCopyAttached { creature } = rule.change else {
-        return false;
-    };
     if rule.controller != player {
         return false;
     }
+    if rule.change == CountChange::MayCopyOtherCreature {
+        return query.active_flow().turn.player.active() == Some(player)
+            && query.objects_in(query.location(ZoneKind::Battlefield, None))
+                .iter().any(|id| eligible(query, rule.source, *id));
+    }
+    let CountChange::MayCopyAttached { creature } = rule.change else {
+        return false;
+    };
     let Some(host) = query.attached_object(rule.source) else {
         return false;
     };
@@ -46,9 +77,16 @@ fn available(query: RulesQuery<'_>, player: PlayerId, rule: &Applicable) -> bool
     ) == Some(true))
 }
 
+/// Once the player has chosen to replace, the next answer must supply
+/// its model before any further replacement can be applied.
+struct Order {
+    rules: Question,
+    choosing_for: Option<ObjectId>,
+}
+
 /// Do not read the history or allocate a candidate list on the ordinary path.
-fn question(rules: &CountRules, query: RulesQuery<'_>, player: PlayerId) -> Option<Question> {
-    if !rules.rules.iter().any(|rule| available(query, player, rule))
+fn question(rules: &CountRules, query: RulesQuery<'_>, player: PlayerId) -> Option<Order> {
+    if !rules.rules.iter().any(|rule| rule.event == CountEvent::FirstTokens && rule.controller == player)
         || crate::game::turn_history::this_turn(query).any(|fact| {
             matches!(fact, HistoryFactKind::Tallied {
                 player: who,
@@ -69,16 +107,17 @@ fn question(rules: &CountRules, query: RulesQuery<'_>, player: PlayerId) -> Opti
             sources.push((rule.source, rule.change));
         }
     }
-    Some(Question { chooser: player, sources })
+    let rules = Question { chooser: player, sources };
+    asks(&rules).then_some(Order { rules, choosing_for: None })
 }
 
 fn asks(question: &Question) -> bool {
-    question.sources.iter().any(|(_, change)| matches!(change, CountChange::MayCopyAttached { .. }))
+    question.sources.iter().any(|(_, change)| choice_of(*change).optional_token_copy())
 }
 
 /// If a single mandatory change remains, the planner can apply it itself.
-fn wait(question: &Question) -> bool {
-    asks(question) || question.sources.len() > 1
+fn wait(next: &Order) -> bool {
+    next.choosing_for.is_some() || asks(&next.rules) || next.rules.sources.len() > 1
 }
 
 fn filtered(rules: &CountRules, source: ObjectId) -> Option<&Applicable> {
@@ -91,25 +130,43 @@ fn filtered(rules: &CountRules, source: ObjectId) -> Option<&Applicable> {
 /// A decline is available only when all remaining changes are optional.
 fn apply(
     rules: &CountRules,
-    question: &mut Question,
+    query: RulesQuery<'_>,
+    next: &mut Order,
     answer: &RuleReplacementSelection,
-) -> Result<(), EngineFault> {
-    if !answer.is_valid() {
-        return Err(EngineFault::InvalidInFlightChoices);
+) -> Result<Option<(ObjectId, Option<ObjectId>)>, EngineFault> {
+    let invalid = EngineFault::InvalidInFlightChoices;
+    if !wait(next) || !answer.is_valid() {
+        return Err(invalid);
     }
+    if let Some(source) = next.choosing_for.take() {
+        let selected = answer.selected.ok_or(invalid)?;
+        let creature = selected.source.ok_or(invalid)?;
+        if selected.kind != ReplacementChoiceKind::TokenCopyCreature
+            || !eligible(query, source, creature)
+        {
+            return Err(invalid);
+        }
+        return Ok(Some((source, Some(creature))));
+    }
+    let question = &mut next.rules;
     if let Some(option) = answer.selected {
         let index = question.sources.iter().position(|(source, change)| {
             Some(*source) == option.source && choice_of(*change) == option.kind
         }).ok_or(EngineFault::InvalidInFlightChoices)?;
-        question.sources.remove(index);
+        let (source, change) = question.sources.remove(index);
+        if change == CountChange::MayCopyOtherCreature {
+            next.choosing_for = Some(source);
+        } else {
+            return Ok(Some((source, None)));
+        }
     } else if asks(question) && question.sources.iter().all(|(source, change)| {
-        matches!(change, CountChange::MayCopyAttached { .. }) || filtered(rules, *source).is_some()
+        choice_of(*change).optional_token_copy() || filtered(rules, *source).is_some()
     }) {
         question.sources.clear();
     } else {
         return Err(EngineFault::InvalidInFlightChoices);
     }
-    Ok(())
+    Ok(None)
 }
 
 impl CountRules {
@@ -120,7 +177,8 @@ impl CountRules {
         engine: &MagicEngine,
         player: PlayerId,
         pending: &[MagicEventKind],
-    ) -> Result<(), EngineFault> {
+    ) -> Result<Vec<(ObjectId, ObjectId)>, EngineFault> {
+        let mut models = Vec::new();
         let mut chosen = Vec::<ObjectId>::new();
         let cursor = crate::game::life_replacement::pending(engine);
         let mut defer = false;
@@ -130,12 +188,11 @@ impl CountRules {
             for answer in order_answers(cursor).filter(|answer| {
                 matches!(answer.proposal, RuleReplacementProposal::TokenCreation { player: who, .. } if who == player)
             }) {
-                if !wait(&next) {
-                    return Err(EngineFault::InvalidInFlightChoices);
-                }
-                apply(self, &mut next, answer)?;
-                if let Some(source) = answer.selected.and_then(|option| option.source) {
+                if let Some((source, model)) = apply(self, engine.rules_query(), &mut next, answer)? {
                     chosen.push(source);
+                    if let Some(creature) = model {
+                        models.push((source, creature));
+                    }
                 }
             }
             defer = wait(&next);
@@ -149,7 +206,7 @@ impl CountRules {
             self.rules.sort_by_key(|rule| chosen.iter().position(|source| *source == rule.source)
                 .unwrap_or(usize::MAX));
         }
-        Ok(())
+        Ok(models)
     }
 }
 
@@ -184,8 +241,7 @@ pub(super) fn pending<'a>(
                     break;
                 };
                 answers.next();
-                apply(rules, &mut next, answer)?;
-                if let Some(source) = answer.selected.and_then(|option| option.source)
+                if let Some((source, _)) = apply(rules, query, &mut next, answer)?
                     && let Some(rule) = rules.rules.iter().find(|rule| rule.source == source
                         && matches!(rule.event, CountEvent::Tokens | CountEvent::FirstTokens))
                 {
@@ -195,6 +251,12 @@ pub(super) fn pending<'a>(
             }
             if !wait(&next) {
                 continue;
+            }
+            if let Some(source) = next.choosing_for {
+                let proposal = RuleReplacementProposal::TokenCreation {
+                    player, occurrence: *occurrence, input, groups: groups.to_vec(),
+                };
+                return Ok(Some(PendingOrder { proposal, options: models(query, source)? }));
             }
             // One printed batch plus any additional kinds supplied by the
             // already applied rules. A later instruction is a separate event.
@@ -215,7 +277,7 @@ pub(super) fn pending<'a>(
                 samples.push((*definition, object));
             }
             let mut applicable = Vec::new();
-            for (source, change) in next.sources {
+            for (source, change) in next.rules.sources {
                 if let Some(rule) = filtered(rules, source) {
                     let mut found = false;
                     for (_, object) in &samples {
@@ -308,36 +370,33 @@ pub(in crate::game) fn validate(
             return Err(invalid);
         }
         if player == who {
-            apply(&rules, &mut next, answer)?;
+            apply(&rules, engine.rules_query(), &mut next, answer)?;
         }
         count = count.checked_add(1).ok_or(invalid)?;
     }
-    if occurrence != count || !wait(&next) || offered.is_empty()
-        || next.sources.iter().any(|(source, _)| {
-            filtered(&rules, *source).is_none()
-                && !offered.iter().any(|option| option.source == Some(*source))
-        })
-    {
+    if occurrence != count || !wait(&next) || offered.is_empty() {
         return Err(invalid);
     }
-    // A recipient may use another arena order. Bind by source and kind.
-    for (index, option) in offered.iter().enumerate() {
-        if usize::try_from(option.id).ok() != Some(index + 1)
-            || option.effect.is_some()
-            || offered[..index].iter().any(|other| other.source == option.source)
-            || !next.sources.iter().any(|(source, change)| {
-                option.source == Some(*source) && option.kind == choice_of(*change)
-            })
-        {
+    if let Some(source) = next.choosing_for {
+        let expected = models(engine.rules_query(), source)?;
+        if expected.len() != offered.len() || offered.iter().enumerate().any(|(index, option)| {
+            usize::try_from(option.id).ok() != Some(index + 1)
+                || option.effect.is_some()
+                || option.kind != ReplacementChoiceKind::TokenCopyCreature
+                || offered[..index].iter().any(|other| other.source == option.source)
+                || !expected.iter().any(|candidate| candidate.source == option.source)
+        }) {
             return Err(invalid);
         }
+    } else {
+        validate_sources(&rules, &next.rules, offered)?;
     }
     // The predicate depends on the proposed tokens, which the cursor
     // intentionally does not serialize. Re-plan the uncommitted proposal
-    // with its authenticated inputs. Never trust a filtered source or an
-    // omission just because the corresponding permanent is on the field.
+    // with its authenticated inputs.
     if evaluated || rules.rules.iter().any(|rule| {
-        rule.event == CountEvent::Tokens && rule.predicate.is_some()
+        rule.change == CountChange::MayCopyOtherCreature
+            || (rule.event == CountEvent::Tokens && rule.predicate.is_some())
     }) {
         let mut replay = engine.clone();
         let meta = cursor.meta;
@@ -355,6 +414,34 @@ pub(in crate::game) fn validate(
             || expected.options.iter().any(|item| !offered.iter().any(|option| {
                 option.kind == item.kind && option.source == item.source
             }))
+        {
+            return Err(invalid);
+        }
+    }
+    Ok(())
+}
+
+fn validate_sources(
+    rules: &CountRules,
+    next: &Question,
+    offered: &[PendingReplacementOption],
+) -> Result<(), EngineFault> {
+    let invalid = EngineFault::InvalidInFlightChoices;
+    if next.sources.iter().any(|(source, _)| {
+            filtered(rules, *source).is_none()
+                && !offered.iter().any(|option| option.source == Some(*source))
+        })
+    {
+        return Err(invalid);
+    }
+    // A recipient may use another arena order. Bind by source and kind.
+    for (index, option) in offered.iter().enumerate() {
+        if usize::try_from(option.id).ok() != Some(index + 1)
+            || option.effect.is_some()
+            || offered[..index].iter().any(|other| other.source == option.source)
+            || !next.sources.iter().any(|(source, change)| {
+                option.source == Some(*source) && option.kind == choice_of(*change)
+            })
         {
             return Err(invalid);
         }

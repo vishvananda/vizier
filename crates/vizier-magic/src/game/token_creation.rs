@@ -272,10 +272,12 @@ fn replaced_batches(
     if rules.is_empty() {
         return Ok(vec![asked]);
     }
-    if engine.pack.runtime_index.has_first_token_rules() {
-        rules.order_tokens(engine, controller, pending)?;
-    }
-    rules.tokens(query, controller, asked, |batch, read| {
+    let models = if engine.pack.runtime_index.has_first_token_rules() {
+        rules.order_tokens(engine, controller, pending)?
+    } else {
+        Vec::new()
+    };
+    rules.tokens(query, controller, asked, &models, |batch, read| {
         let replacement = batch
             .host
             .map(|host| replacement_entry(engine, controller, host))

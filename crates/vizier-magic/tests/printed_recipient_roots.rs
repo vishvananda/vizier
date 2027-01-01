@@ -911,3 +911,6 @@ mod observed_selection;
 
 #[path = "printed_recipient_roots/zimones_experiment.rs"]
 mod zimones_experiment;
+
+#[path = "printed_recipient_roots/esix.rs"]
+mod esix;
