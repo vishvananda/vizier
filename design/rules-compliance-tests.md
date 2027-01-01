@@ -1011,9 +1011,9 @@ The corpus defines three suite families:
   Comprehensive Rules release. The order follows the rulebook so maintainers
   can audit coverage. Foundation cases may also count toward this suite.
 - `sets/<CODE>` covers the mechanics, unique Oracle behavior, and card-specific
-  interactions associated with one canonical uppercase three-character set
-  code. The suite manifest may select shared foundation or rules cases and add
-  set-owned cases.
+  interactions associated with one canonical uppercase set code of three to
+  five characters. The suite manifest may select shared foundation or rules
+  cases and add set-owned cases.
 
 The Comprehensive Rules ledger assigns each numbered entry one disposition:
 

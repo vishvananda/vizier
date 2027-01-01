@@ -16,7 +16,7 @@ set_codes=()
 membership_arguments=()
 for requested_set in "$@"; do
   set_code=$(printf '%s' "$requested_set" | tr '[:lower:]' '[:upper:]')
-  if [[ ! $set_code =~ ^[A-Z0-9]{3}$ ]]; then
+  if [[ ! $set_code =~ ^[A-Z0-9]{3,5}$ ]]; then
     echo "invalid set code: $requested_set" >&2
     exit 2
   fi

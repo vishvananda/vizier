@@ -33,7 +33,7 @@ _DISPOSITIONS = {"tested", "cross_reference", "non_executable", "out_of_scope", 
 _SET_DISPOSITIONS = {"suite", "equivalent_to", "pending"}
 _IMPORT_STATUSES = {"compiled", "unsupported", "pending"}
 _VERIFICATION_STATUSES = {"verified", "partial", "pending"}
-_SET_CODE = re.compile(r"[A-Z0-9]{3}")
+_SET_CODE = re.compile(r"[A-Z0-9]{3,5}")
 
 
 INSTANCE_TAG = "class:instance"

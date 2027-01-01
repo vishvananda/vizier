@@ -83,13 +83,15 @@ printing and the coverage report applies it to each Oracle card; both read
 the same Oracle-level facts. An Oracle card is a playable paper card when:
 
 - its layout is a card that goes in a deck. Tokens, double-faced tokens,
-  emblems, art-series cards, Jumpstart front cards, planes, schemes and
-  vanguards are not. Neither are sticker sheets, which "are not cards"
-  (CR 123.2);
+  emblems, art-series cards, Jumpstart front cards and vanguards are not.
+  Neither are sticker sheets, which "are not cards" (CR 123.2). Planes,
+  phenomena and schemes count: a player brings them in a planar or scheme
+  deck (rules 901 and 904);
 - it has an English paper printing released by the default-card snapshot date.
   Digital-only cards, including Alchemy's rebalanced `A-` printings, have none.
   Previews of unreleased products wait for a later snapshot; and
-- some format lists it as legal, restricted or banned.
+- some format lists it as legal, restricted or banned. No format lists planes
+  and schemes, so this condition does not apply to them.
 
 The legality condition decides Un-set ("funny") cards the same way as every
 other card. Black-bordered Unfinity cards, Attractions included, are legal in
@@ -149,11 +151,10 @@ with promotional products. `--sets` prints the planned codes for
 `scripts/update-card-set.sh`. The report names each set the importer rejects
 and the cards that no other set covers.
 
-The card pipeline keys sets by three-character codes in paths, case IDs and
-agent contracts, so the importer rejects Scryfall's longer codes, which mostly
-belong to promotional products. At the 2026-12-24 snapshot, 32,702 cards are
-playable. The 216 imported sets cover all but two of them: Sewers of
-Estark and Windseeker Centaur, which appear only in `PHPR`.
+The card pipeline keys sets by codes of three to five characters in paths,
+case IDs and agent contracts. The importer rejects a longer code. At the
+2026-12-24 snapshot, 33,067 cards are playable, 365 of them planes, phenomena
+and schemes. The 226 imported sets cover all of them.
 
 ## 2. Trace the production path
 

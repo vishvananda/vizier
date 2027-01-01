@@ -29,7 +29,7 @@ import supported_cards
 
 ROOT = SCRIPT_DIR.parent
 NAMESPACE = "set-playtest"
-SET_CODE = re.compile(r"^[A-Z0-9]{3}$")
+SET_CODE = re.compile(r"^[A-Z0-9]{3,5}$")
 JOBS_VARIABLE = "VIZIER_PLAYTEST_JOBS"
 DEFAULT_JOBS = 8
 TOOLS = ("cardpack", "rules-text-report")

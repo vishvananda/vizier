@@ -14,18 +14,20 @@ from __future__ import annotations
 
 # Game components that are not cards a player puts in a deck: tokens and
 # emblems are created by effects, art-series and Jumpstart front cards are
-# collectibles, and planes, schemes and vanguards are oversized cards for
-# casual variants played outside the deck.
+# collectibles, and vanguards are oversized avatars for a casual variant.
+# Planes, phenomena and schemes stay in the corpus: their rules are rules
+# 901 and 904, and a player brings them in a deck of their own.
 EXCLUDED_LAYOUTS = frozenset({
     "art_series",
     "double_faced_token",
     "emblem",
     "front_card",
-    "planar",
-    "scheme",
     "token",
     "vanguard",
 })
+# No tournament format lists planes and schemes, so their legalities say
+# nothing. The comprehensive rules define the variants that use them.
+VARIANT_LAYOUTS = frozenset({"planar", "scheme"})
 # Unfinity sticker sheets "are not cards and have no characteristics"
 # (CR 123.2); Scryfall still lists them with the normal layout.
 NON_CARD_TYPE_LINES = frozenset({"Stickers"})
@@ -78,6 +80,8 @@ def exclusion(card: dict) -> str | None:
     component = non_card_component(card)
     if component is not None:
         return component
+    if card_layouts(card) & VARIANT_LAYOUTS:
+        return None
     if not recognized_by_tournament_rules(card):
         return NOT_LEGAL
     return None

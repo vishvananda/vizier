@@ -16,7 +16,7 @@ LEGAL = {"vintage": "legal"}
 NOT_LEGAL = {"vintage": "not_legal"}
 SET_TYPES = {
     "lea": "core", "2ed": "core", "arn": "expansion", "xyz": "expansion",
-    "cmd": "commander", "ppp": "promo", "pxyz": "promo", "phpr": "promo",
+    "cmd": "commander", "ppp": "promo", "promoxyz": "promo", "promobook": "promo",
     "unh": "funny", "ydmu": "alchemy", "nxt": "expansion", "c99": "commander",
     "r99": "expansion",
 }
@@ -31,8 +31,8 @@ CARDS = {
     "Alpha Bear": ({}, [("lea", "1", False, {}), ("2ed", "1", True, {})]),
     "Old Card": ({}, [("arn", "1", False, {})]),
     "New Card": ({}, [("xyz", "1", False, {})]),
-    "Promo First": ({}, [("pxyz", "1", False, {}), ("xyz", "2", True, {})]),
-    "Promo Only": ({}, [("phpr", "1", False, {})]),
+    "Promo First": ({}, [("promoxyz", "1", False, {}), ("xyz", "2", True, {})]),
+    "Promo Only": ({}, [("promobook", "1", False, {})]),
     "Promo Reprinted": ({}, [("ppp", "1", False, {}), ("cmd", "2", True, {})]),
     "Commander Card": ({}, [("cmd", "1", False, {})]),
     "Reprinted Later": ({}, [("c99", "1", False, {}), ("r99", "1", True, {})]),
@@ -159,11 +159,11 @@ class CardCoverageTests(unittest.TestCase):
     def test_missing_cards_name_the_set_the_importer_rejects(self) -> None:
         report = self.fixture.report()
         self.assertEqual(report["missing"], {
-            "only in sets the importer rejects: PHPR (set code is not three characters)":
+            "only in sets the importer rejects: PROMOBOOK (set code is not three to five characters)":
                 ["Promo Only"],
         })
-        rejected = "set code is not three characters"
-        self.assertEqual(report["rejected_sets"], {"PHPR": rejected, "PXYZ": rejected})
+        rejected = "set code is not three to five characters"
+        self.assertEqual(report["rejected_sets"], {"PROMOBOOK": rejected, "PROMOXYZ": rejected})
 
     def test_cli_prints_the_sets_to_import(self) -> None:
         output = io.StringIO()

@@ -15,7 +15,7 @@ from repository_paths import ROOT
 
 
 DEFAULT_SET_CODE = "2ED"
-SET_CODE = re.compile(r"^[A-Z0-9]{3}$")
+SET_CODE = re.compile(r"^[A-Z0-9]{3,5}$")
 SUPPORT_ROOT = ROOT / "fixtures" / "card-support" / DEFAULT_SET_CODE
 COLLECTION = SUPPORT_ROOT / "collection.json"
 CARDS = SUPPORT_ROOT / "cards"

@@ -11,7 +11,7 @@ if [[ $# -lt 2 ]]; then
 fi
 set_code=$(printf '%s' "$1" | tr '[:lower:]' '[:upper:]')
 shift
-if [[ ! $set_code =~ ^[A-Z0-9]{3}$ ]]; then
+if [[ ! $set_code =~ ^[A-Z0-9]{3,5}$ ]]; then
   echo "a valid set code is required" >&2
   exit 2
 fi

@@ -57,6 +57,15 @@ class PlayableCardTests(unittest.TestCase):
                     card_corpus.NOT_LEGAL,
                 )
 
+    def test_planes_and_schemes_count_without_a_format(self) -> None:
+        nowhere = {"vintage": "not_legal"}
+        for layout in ["planar", "scheme"]:
+            with self.subTest(layout=layout):
+                self.assertIsNone(card_corpus.exclusion(card(layout=layout, legalities=nowhere)))
+        self.assertEqual(
+            card_corpus.exclusion(card(layout="vanguard", legalities=nowhere)), "layout vanguard"
+        )
+
     def test_funny_cards_follow_the_same_legality_rule(self) -> None:
         acorn = card(set_type="funny", security_stamp="acorn",
                      legalities={"vintage": "not_legal"})

@@ -997,7 +997,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
         (
             case_id
             for case_id in options.pending_set_case
-            if re.fullmatch(r"set\.[A-Z0-9]{3}\.[a-z0-9_]+", case_id) is None
+            if re.fullmatch(r"set\.[A-Z0-9]{3,5}\.[a-z0-9_]+", case_id) is None
         ),
         None,
     )

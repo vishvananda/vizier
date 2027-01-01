@@ -486,7 +486,7 @@ fn validate_inventory(inventory: &SetInventory) -> Result<(), ScryfallSetImportE
             "unsupported schema version",
         ));
     }
-    if inventory.set_code.len() != 3
+    if !(3..=5).contains(&inventory.set_code.len())
         || !inventory
             .set_code
             .bytes()

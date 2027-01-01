@@ -171,7 +171,7 @@ def describe_set(
     try:
         card_support.canonical_set_code(code)
     except ValueError:
-        facts.error = "set code is not three characters"
+        facts.error = "set code is not three to five characters"
         return facts
     try:
         card_set.member_original_sets(members, originals)

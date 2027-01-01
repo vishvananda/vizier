@@ -29,7 +29,7 @@ fi
 
 set_code=$(printf '%s' "$1" | tr '[:lower:]' '[:upper:]')
 shift
-if [[ ! $set_code =~ ^[A-Z0-9]{3}$ ]]; then
+if [[ ! $set_code =~ ^[A-Z0-9]{3,5}$ ]]; then
   echo "invalid set code: $set_code" >&2
   exit 2
 fi

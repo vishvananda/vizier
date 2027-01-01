@@ -462,7 +462,7 @@ print('complete')
         for arguments, variables in (
             (("--check",), {}),
             (("--check", "ARN", "arn"), {}),
-            (("--check", "ARNX"), {}),
+            (("--check", "ARNXYZ"), {}),
             (("--check", "ARN"), {"VIZIER_PLAYTEST_JOBS": "0"}),
         ):
             with self.subTest(arguments=arguments, variables=variables):
