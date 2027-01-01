@@ -8,7 +8,7 @@
     "vizier_magic::game::projection::useful_action_tests::mana_abilities_alone_do_not_make_a_priority_window_useful"
   ],
   "schema_version": 1,
-  "selected_test_count": 11944,
+  "selected_test_count": 11948,
   "selected_tests": [
     "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_feature_context_is_refused",
     "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_theory_is_refused",
@@ -999,6 +999,7 @@
     "vizier_compliance::execute::activation_choices::tests::explicit_self_choice_does_not_substitute_another_creature",
     "vizier_compliance::execute::activation_choices::tests::manual_activation_payment_preserves_only_an_explicit_hold",
     "vizier_compliance::execute::activation_choices::tests::named_source_sacrifice_remains_implicit_for_a_real_source_cost",
+    "vizier_compliance::execute::cast_spell::cast_target_tests::a_declaration_of_no_target_needs_no_target_offer",
     "vizier_compliance::execute::cast_spell::cast_target_tests::cast_choices_are_consumed_after_selecting_the_form",
     "vizier_compliance::execute::cast_spell::cast_target_tests::printed_targetless_spell_refuses_a_named_creature",
     "vizier_compliance::execute::cast_spell::cast_target_tests::rejected_extra_target_cancels_pending_payment",
@@ -9118,6 +9119,7 @@
     "vizier_magic::game::converge::tests::convoke_contributions_do_not_count_as_spent_mana_colors",
     "vizier_magic::game::cost_colored::tests::a_unit_that_the_cost_cannot_take_reduces_generic_mana_only_if_it_spills",
     "vizier_magic::game::cost_colored::tests::each_color_takes_the_hybrid_symbol_that_the_other_colors_leave",
+    "vizier_magic::game::cost_increase::command_source_tests::a_command_zone_card_reduces_a_spell_beside_an_empty_battlefield",
     "vizier_magic::game::cost_increase::graveyard_name_tests::cast_pricing_uses_the_actor_not_the_card_owner",
     "vizier_magic::game::cost_increase::graveyard_name_tests::count_uses_only_other_cards_in_casters_graveyard",
     "vizier_magic::game::cost_increase::graveyard_name_tests::separate_sources_reduce_only_generic_mana_for_their_controller",
@@ -9988,6 +9990,7 @@
     "vizier_magic::game::play_grant_use::tests::a_registration_fires_for_the_player_of_its_grant_only",
     "vizier_magic::game::play_permission::choice_tests::library_cast_choice_reads_current_card_types_and_needs_a_choice",
     "vizier_magic::game::play_permission::record_scale_tests::a_thousand_recorded_cards_keep_the_permission_reads_linear",
+    "vizier_magic::game::play_permission::records_view::tests::a_stated_condition_does_not_refute_the_controllers_offer",
     "vizier_magic::game::play_permission::records_view::tests::spent_record_needs_an_independent_live_grant_for_the_offered_face",
     "vizier_magic::game::play_permission::records_view::tests::spent_shared_land_play_cannot_borrow_a_controller_only_spell_permission",
     "vizier_magic::game::player_loops2_scale_tests::a_loop_over_creatures_is_linear_work",
@@ -10854,6 +10857,7 @@
     "vizier_magic::game::unearth_tests::unearth_concurrent_instances_exile_only_the_returned_incarnations",
     "vizier_magic::game::unearth_tests::unearth_resolution_does_not_follow_a_departed_graveyard_incarnation",
     "vizier_magic::game::variable_flagbearer_price_tests::x_price_requires_a_payable_compulsory_target",
+    "vizier_magic::game::variant_deck::proof_tests::battlefield_proofs_do_not_hold_beside_a_variant_card",
     "vizier_magic::game::yuriko_the_tigers_shadow_tests::a_blocked_attacker_cannot_pay_commander_ninjutsu",
     "vizier_magic::game::yuriko_the_tigers_shadow_tests::commander_ninjutsu_from_command_and_hand_uses_the_same_ability_cost",
     "vizier_magic::game::zone_move::committed_capture_tests::exact_arrival_capture_preserves_multiple_successors_and_rejects_duplicates",
@@ -11955,7 +11959,7 @@
     "vizier_search::tests::step_mcts_accepts_game_owned_positions_and_distinct_action_types",
     "vizier_search::tests::widening_with_a_stable_action_prefix_matches_full_enumeration"
   ],
-  "selected_tests_sha256": "3e7e36270681b3275468c8ec0f3836ef1ce99d5653cafa6c1d28f94cfeb8fa35",
+  "selected_tests_sha256": "6b54c368bf5c7d11282b98882da999cbd74bd99034792c8ee4c2092c1f8145eb",
   "separate_lanes": {
     "bot": [
       "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_feature_context_is_refused",
