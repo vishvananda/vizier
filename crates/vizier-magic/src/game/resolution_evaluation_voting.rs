@@ -198,7 +198,15 @@ pub(super) fn validate(engine: &MagicEngine, cursor: &InFlightAction) -> Result<
         || request.objects != expected.objects
         || request.partner != history::partner(engine, cursor.subject.object(), &request.domain)?
         || evaluation.requests.len() != 1
-        || evaluation.continuation != recovered.continuation
+        || !super::staged_prefix::agrees(
+            engine
+                .pack
+                .verified_program(evaluation.program)
+                .ok_or(EngineFault::AbilityProgram)?
+                .0,
+            &evaluation.continuation,
+            &recovered.continuation,
+        )
     {
         return Err(EngineFault::InvalidInFlightCursor);
     }
