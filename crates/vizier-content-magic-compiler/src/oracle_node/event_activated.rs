@@ -1,4 +1,4 @@
-//! Observing an activation without binding the activated object.
+//! The subjects and costs of observed activations (rules 106.12 and 603.2).
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::trigger::{self, NodeTrigger};
 use crate::gather::Gather as _;
@@ -439,6 +439,19 @@ pub(super) fn mana_tap(subject: TriggerSubject, filter: crate::TargetSpecPredica
 
 pub(super) fn land_tap(lowering: &mut Lowering, filter: &ir::ObjectFilter) -> Lowered<NodeTrigger> {
     if lowering.battlefield_only() {
+        // A land may have further qualifications. Read them on the
+        // activated permanent, with the watcher as the predicate's source.
+        if conjuncts(filter).iter().any(|part| {
+            matches!(
+                part,
+                ir::ObjectFilter::CardType(oracle_ir_grammar::model::mtg_types::CardType::Land)
+            )
+        }) {
+            let predicate = tapped_land_filter(lowering, filter)?;
+            let mut observer = mana_tap(TriggerSubject::Any, predicate);
+            observer.spec.from_zone = Some(crate::AbilityZone::Battlefield);
+            return Ok(observer);
+        }
         if let ir::ObjectFilter::Subtype(kind) = filter
             && let Some(name) = super::vocabulary::land_subtype_name(kind)
         {
@@ -461,6 +474,66 @@ pub(super) fn land_tap(lowering: &mut Lowering, filter: &ir::ObjectFilter) -> Lo
         filter,
         NodeCapability::Engine("mana tap observer that tests its land with a predicate"),
     ))
+}
+
+/// The source can leave while paying for the activation. Use only tests
+/// available both on the battlefield and on its retained characteristics.
+fn tapped_land_filter(
+    lowering: &mut Lowering,
+    objects: &ir::ObjectFilter,
+) -> Lowered<crate::TargetSpecPredicate> {
+    use super::{bindings::Scope, filter, targets};
+
+    if matches!(objects, ir::ObjectFilter::CardType(_)) {
+        return Ok(crate::TargetSpecPredicate::PermanentTypes(vec![
+            crate::PermanentType::Land,
+        ]));
+    }
+    let description = filter::lower_reading(
+        lowering,
+        &mut Scope::default(),
+        filter::Reads {
+            source: true,
+            names: true,
+            ..filter::Reads::default()
+        },
+        objects,
+    )?;
+    let refuse = |lowering: &mut Lowering| {
+        lowering.refuse(
+            "ObjectFilter",
+            objects,
+            NodeCapability::Engine("unavailable input in a mana activation observation"),
+        )
+    };
+    let Some(predicate) = description.predicate.as_ref() else {
+        return Err(refuse(lowering));
+    };
+    if description.zone.is_some()
+        || !description.inputs.iter().all(|input| {
+            matches!(
+                input,
+                filter::Input::Source | filter::Input::Controller | filter::Input::Subtype(_)
+            )
+        })
+    {
+        return Err(refuse(lowering));
+    }
+    if !trigger::last_known(predicate) {
+        return Err(lowering.refuse(
+            "ObjectFilter",
+            objects,
+            NodeCapability::Engine(trigger::retention_gap(predicate)),
+        ));
+    }
+    predicate.visit(&mut |node| {
+        if matches!(node, vizier_rules::ObjectPredicate::SharesWithExiled { .. }) {
+            lowering.exile.read_comparison();
+        }
+    });
+    targets::matching(vizier_content_magic::TargetObjectDomain::Permanent, description)
+        .map(|(_, predicate)| predicate)
+        .ok_or_else(|| refuse(lowering))
 }
 
 /// A tap and an activation without the tap symbol form one subscription.
@@ -556,6 +629,90 @@ pub(super) fn tap_or_activation(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn printed(text: &str) -> crate::CompiledCard {
+        let source = super::super::tests::probe_source("Artifact", text);
+        let rules = crate::default_ruleset().unwrap();
+        let (path, result) = crate::OracleGrammarCompiler::shared()
+            .unwrap()
+            .compile_with_path(&source, &rules);
+        assert_eq!(path, super::super::CompilePath::Node, "{result:?}");
+        let card = result.unwrap();
+        let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+        let catalog = crate::build_catalog(vec![card.clone()], &linked).unwrap();
+        vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+        card
+    }
+
+    #[test]
+    fn land_tap_binds_the_activated_permanent_by_role() {
+        let card = printed(
+            "Whenever a land is tapped for mana, return it to its owner's hand.",
+        );
+        let ability = &card.abilities[0];
+        let trigger = ability.spec.trigger.as_ref().unwrap();
+        assert_eq!(trigger.event, TriggerEventKind::AbilityActivated);
+        assert_eq!(trigger.from_zone, Some(crate::AbilityZone::Battlefield));
+        assert_eq!(trigger.activation_kind_filter, TriggerActivationKindFilter::Mana);
+        assert_eq!(
+            trigger.activation_cost_filter,
+            crate::TriggerActivationCostFilter::TapsSource
+        );
+        assert_eq!(
+            ability.trigger_captures,
+            Some(vec![crate::TriggerCapture::ActivatedObject])
+        );
+        assert!(ability.spec.targets.is_empty());
+        assert!(
+            vizier_content_magic::event_parameter(
+                &ability.program,
+                vizier_content_magic::EventRole::Object
+            )
+            .is_some()
+        );
+    }
+
+    #[test]
+    fn same_type_mana_filters_on_the_observers_exile_record() {
+        use vizier_rules::{ObjectPredicate, ObjectQuality, SharedQuality, ValueType};
+        let card = printed(
+            "When this artifact enters, you may exile target land you control.\n\
+             Whenever a land with the same name as the exiled card is tapped for mana, its controller adds one mana of any type that land produced.",
+        );
+        assert!(card.abilities[0].trigger_optional);
+        let ability = &card.abilities[1];
+        let trigger = ability.spec.trigger.as_ref().unwrap();
+        let Some(crate::TargetSpecPredicate::ObjectMatching {
+            domain: vizier_content_magic::TargetObjectDomain::Permanent,
+            predicate: ObjectPredicate::All(parts),
+            inputs,
+        }) = &trigger.object_filter
+        else {
+            panic!("expected the conjunction on the activated permanent");
+        };
+        assert_eq!(inputs, &[crate::TargetSpecPredicateInput::Source]);
+        assert!(parts.iter().any(|part| matches!(part, ObjectPredicate::CardTypes(_))));
+        assert!(parts.contains(&ObjectPredicate::SharesWithExiled {
+            quality: SharedQuality::Of(ObjectQuality::Name),
+            input: 0,
+        }));
+        assert!(
+            ability.program.parameters.iter().map(|p| p.value_type)
+                .eq([ValueType::Player, ValueType::Int])
+        );
+        assert_eq!(trigger.controller_scope, TriggerControllerScope::Any);
+    }
+
+    #[test]
+    fn a_record_comparison_requires_a_single_exile_writer() {
+        let mut links = super::super::linked_exile::Face::default();
+        links.read_comparison();
+        assert!(links.bind(&mut [], None).is_err());
+        links.record_move(true, false);
+        assert!(links.bind(&mut [], None).is_ok());
+        links.record_move(true, false);
+        assert!(links.bind(&mut [], None).is_err());
+    }
 
     #[test]
     fn attached_activation_keeps_cost_kind_and_subject_filters() {

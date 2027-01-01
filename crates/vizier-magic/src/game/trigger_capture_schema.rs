@@ -812,12 +812,21 @@ fn matches_event(
         }
         TriggerEventKind::SpellCast => spell_cast_values_match(trigger, values),
         TriggerEventKind::AbilityActivated => {
-            matches!(values, [Player(_)])
-                || ((trigger.captures.as_slice()
-                    == [vizier_content_magic::TriggerCapture::ActivatedObject]
-                    || trigger.captures.as_slice()
-                        == [vizier_content_magic::TriggerCapture::ActivatedStackAbility])
-                    && matches!(values, [Player(_), Object(_)]))
+            // A mana trigger resolves immediately and has no stack or
+            // queue entry (605.4a). A stack trigger keeps every declared
+            // input, even after the activated permanent has left.
+            if ability.traits.contains(&vizier_content_magic::AbilityTrait::ManaAbility) {
+                return false;
+            }
+            if trigger.captures.as_slice()
+                == [vizier_content_magic::TriggerCapture::ActivatedObject]
+                || trigger.captures.as_slice()
+                    == [vizier_content_magic::TriggerCapture::ActivatedStackAbility]
+            {
+                matches!(values, [Player(_), Object(_)])
+            } else {
+                matches!(values, [Player(_)])
+            }
         }
         TriggerEventKind::LandPlayed => matches!(values, [Player(_)]),
         TriggerEventKind::ObjectAct(_) => {
