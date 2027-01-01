@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.HOB.the-eagles-are-coming-unkicked-two";
+case = "Two targets require paying kicker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:HOB"];
+covers = ["601.2b", "601.2c", "702.33a", "608.2b", "603.7a", "603.7c"];
+
+state {
+  turn { number = 3; active = A; phase = ending; step = end; }
+  card oracle "169a4a77-12ff-4997-9550-bdcd456aa2f7" as $spell { owner = A; zone = A.hand; }
+  mana A = { white: 2 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $wing { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 1]; target_group 1 = [$bear, $wing]; }
+}

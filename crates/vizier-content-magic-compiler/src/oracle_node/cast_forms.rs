@@ -134,7 +134,12 @@ pub(super) fn has_shared_procedure(body: &NodeBody) -> bool {
         || body
             .scheduled
             .as_ref()
-            .is_some_and(|part| !part.is_created_watch())
+            .is_some_and(|part| {
+                // Each form may supply a different count to the same
+                // scheduled ability. two_forms checks equality of the child.
+                !part.is_created_watch()
+                    && vizier_content_magic::scheduled_count::schedule(&body.program).is_none()
+            })
         || !body.continuous_grants.is_empty()
         || body.controller_sacrifice.is_some()
         // The found cards of a library search are the choice of that form.

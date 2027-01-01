@@ -1079,3 +1079,9 @@ mod expand_the_sphere;
 
 #[path = "printed_recipient_roots/tromell.rs"]
 mod tromell;
+
+#[path = "printed_recipient_roots/arrival_count.rs"]
+mod arrival_count;
+
+#[path = "printed_recipient_roots/chosen_difference.rs"]
+mod chosen_difference;

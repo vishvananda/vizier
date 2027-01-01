@@ -92,6 +92,7 @@ pub mod continuous_group;
 pub mod crafted_attacker_program;
 pub mod created_departure;
 pub mod delayed_arrivals;
+pub mod scheduled_count;
 pub mod discarded_card_exile;
 pub mod radiance_program;
 pub mod read_ahead;

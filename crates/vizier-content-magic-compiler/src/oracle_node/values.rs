@@ -1951,6 +1951,11 @@ fn extrema(
         Extremum::Minimum => "Minimum",
         Extremum::Maximum => "Maximum",
     };
+    if matches!(kind, Extremum::Maximum)
+        && let Some(span) = super::aggregate::chosen_span(scope, a, b)
+    {
+        return Ok(span);
+    }
     let zero = matches!(a, ir::Expr::Constant(0)) || matches!(b, ir::Expr::Constant(0));
     let (left, right) = binary_operands(lowering, scope, (form, a, b))?;
     let (left, right) = if matches!(a, ir::Expr::Constant(0)) {

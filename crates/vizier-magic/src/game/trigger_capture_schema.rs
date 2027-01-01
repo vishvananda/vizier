@@ -77,6 +77,9 @@ pub(super) fn valid(
             .and_then(|id| catalog.program(id))
             .is_some_and(|program| super::finished_vote::valid(program, values));
     }
+    if vizier_content_magic::scheduled_count::producer(catalog, ability, None).is_some() {
+        return super::effect_capture_layout::hand_count(values);
+    }
     if let Some(schema) = super::schedule::step_links::schema(catalog, ability) {
         return schema.valid(values);
     }

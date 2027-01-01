@@ -416,6 +416,66 @@ fn reduce(
     Ok(out)
 }
 
+/// A pair has no public order. The maximum of the two opposite differences
+/// of a characteristic is its range over the chosen set. With only one
+/// member, or none, both extrema coincide (rules 107.2, 609.3). Read the
+/// selection immediately, while every member is still the chosen permanent.
+pub(super) fn chosen_span(scope: &mut Scope, a: &ir::Expr, b: &ir::Expr) -> Option<Register> {
+    fn operand(expr: &ir::Expr) -> Option<(u32, u32, ObjectNumber)> {
+        let ir::Expr::ObjectProperty {
+            object: ir::ObjectRef::Result {
+                result,
+                phase: ir::ObjectPhase::After,
+                index,
+            },
+            property,
+            information: ir::Information::CurrentOrLastKnown,
+        } = expr
+        else {
+            return None;
+        };
+        let number = if matches!(property, ir::Property::Power) {
+            ObjectNumber::Power
+        } else if matches!(property, ir::Property::Toughness) {
+            ObjectNumber::Toughness
+        } else {
+            return None;
+        };
+        Some((result.0, *index, number))
+    }
+
+    let (ir::Expr::Subtract(left, right), ir::Expr::Subtract(reverse, forward)) = (a, b) else {
+        return None;
+    };
+    let first = operand(left)?;
+    let second = operand(right)?;
+    let (result, index, number) = first;
+    if operand(reverse)? != second
+        || operand(forward)? != first
+        || !matches!((index, second.1), (0, 1) | (1, 0))
+        || second.0 != result
+        || second.2 != number
+        || !scope.chosen_results.contains(&result)
+    {
+        return None;
+    }
+    let &(objects, 2) = scope.selections.get(&result)? else {
+        return None;
+    };
+    if !matches!(
+        scope.emitter.current_block().last(),
+        Some(Operation::LoadCapture { out, capture_tag: vizier_rules::SELECTED_OBJECTS_CAPTURE })
+            if *out == objects
+    ) {
+        return None;
+    }
+    let left = total(scope, objects, number, ObjectReduction::Maximum);
+    let right = total(scope, objects, number, ObjectReduction::Minimum);
+    let out = scope.emitter.register(vizier_rules::ValueType::Int);
+    scope.emitter.push(Operation::CheckedSubtract { out, left, right });
+    Some(out)
+}
+
 pub(super) fn total(
     scope: &mut Scope,
     objects: Register,
@@ -746,3 +806,7 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+#[path = "chosen_span_tests.rs"]
+mod chosen_span_tests;

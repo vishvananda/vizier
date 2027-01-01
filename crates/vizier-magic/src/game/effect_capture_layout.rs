@@ -529,6 +529,32 @@ pub(crate) fn delayed_trigger_captures_disclosable<O: Ord, C>(
         .all(|value| matches!(value, TypedValue::Object(_) | TypedValue::Player(_)))
 }
 
+/// A public movement total has no object identity to disclose. Both the
+/// waiting effect and the trigger on the stack use the same numeric domain.
+pub(super) fn hand_count<O, C>(values: &[TypedValue<O, C>]) -> bool {
+    let [value] = values else {
+        return false;
+    };
+    match value {
+        TypedValue::Integer(count) => {
+            (0..=i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)).contains(&count.get())
+        }
+        TypedValue::Object(_)
+        | TypedValue::Player(_)
+        | TypedValue::AbilityDefinition(_)
+        | TypedValue::BasicLandType(_)
+        | TypedValue::Bool(_)
+        | TypedValue::CardDefinition(_)
+        | TypedValue::CardName(_)
+        | TypedValue::Color(_)
+        | TypedValue::Component(_)
+        | TypedValue::KeywordAbility(_)
+        | TypedValue::CreatureType(_)
+        | TypedValue::CardType(_)
+        | TypedValue::Rule(_) => false,
+    }
+}
+
 pub(crate) fn delayed_registration_disclosable<O: Ord, C>(
     catalog: &vizier_content_magic::DefinitionCatalog,
     program: vizier_content_magic::ProgramId,
@@ -539,6 +565,16 @@ pub(crate) fn delayed_registration_disclosable<O: Ord, C>(
         super::schedule::predecessor::registration_layout(catalog, program, trigger, captured)
     {
         return valid;
+    }
+    if let Some(child) = catalog.ability(trigger.ability)
+        && vizier_content_magic::scheduled_count::producer(catalog, child, None).is_some()
+    {
+        return vizier_content_magic::scheduled_count::producer(catalog, child, Some(program))
+            .is_some_and(|boundary| super::schedule::turn_gate::has_kind(boundary, trigger.event_kind))
+            && trigger.source_policy == crate::state::SourceSnapshotPolicy::LastKnownAtTrigger
+            && trigger.cancellation_cost.is_none()
+            && trigger.predicate.is_none()
+            && hand_count(captured);
     }
     if let Some(schema) = catalog
         .ability(trigger.ability)

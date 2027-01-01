@@ -82,6 +82,20 @@ pub(super) fn lower(
         }
         body
     };
+    // A shared scheduled payload belongs beside the spell. It needs its
+    // own link and internal ordinal, without the spell's kicker identity.
+    let mut body = body;
+    let counted = body.scheduled.take_if(|_| {
+        vizier_content_magic::scheduled_count::schedule(&body.program).is_some()
+    });
+    let mut parts = vec![NodePart::new(
+        NodeAbility::Spell(body),
+        "spell.kicker",
+        "spell.kicker",
+    )];
+    if let Some(child) = counted {
+        parts.push(*child);
+    }
     Ok(NodeAbility::Group(Box::new(NodeGroup {
         kind: GroupKind::Mechanic,
         keyword: "Kicker",
@@ -90,11 +104,7 @@ pub(super) fn lower(
             crate::KickerCost::once(mana),
             components,
         )),
-        parts: vec![NodePart::new(
-            NodeAbility::Spell(body),
-            "spell.kicker",
-            "spell.kicker",
-        )],
+        parts,
         catalog: None,
     })))
 }
