@@ -1701,6 +1701,15 @@
         "Forgotten Ancient may move any number of its +1/+1 counters to other creatures at the beginning of upkeep.",
         "MoveChosenCountersOfKind takes counters from several donors for one recipient. Repeating it would split one allocation into separate decisions and could reuse the same supply. A distribution of new counters leaves the donor unchanged."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "CompleteManifestDread",
+      "operation": "Finish manifest dread for a set of players after their private choices. Check each chosen card against its library and commit the entries together (rule 701.62).",
+      "consumers": [
+        "Unidentified Hovership asks the owners of the cards it exiled to manifest dread when it leaves the battlefield.",
+        "ManifestFromInspectedLibraryTop acts on one inspected library. Repeating it could commit one entry before the other players choose. ManifestCards alone cannot put the remaining inspected cards into their graveyards or record a player who performed the action with an empty library."
+      ]
     }
   ]
 }
