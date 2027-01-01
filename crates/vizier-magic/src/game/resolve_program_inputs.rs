@@ -167,8 +167,9 @@ fn spell_program_inputs_inner(
         .collect()
 }
 
-/// A group of player targets binds no parameter. The program reads its members
-/// through the selector, so an unvalidated player is the controller.
+/// A group of targets that can hold players and that the program reads through
+/// the selector binds no parameter, so an unvalidated player is the controller
+/// (rule 109.5): "deals 2 damage to each of up to three targets".
 pub(super) fn reads_player_group(
     program: &vizier_rules::Program,
     ability: &vizier_content_magic::AbilityDefinition,
@@ -177,14 +178,20 @@ pub(super) fn reads_player_group(
         let predicate = group.predicate.individual();
         matches!(
             *predicate,
-            vizier_content_magic::TargetPredicate::Player
+            vizier_content_magic::TargetPredicate::Any
+                | vizier_content_magic::TargetPredicate::Player
                 | vizier_content_magic::TargetPredicate::OpponentPlayer
+                | vizier_content_magic::TargetPredicate::PlayerOrPlaneswalker
+                | vizier_content_magic::TargetPredicate::OpponentPlayerOrPlaneswalker
+                | vizier_content_magic::TargetPredicate::PlayerAttackedThisTurn
+                | vizier_content_magic::TargetPredicate::PlayerHolding { .. }
         ) && (group.minimum, group.maximum) != (1, 1)
     }) && program.operations.iter().any(|operation| {
         matches!(
             operation,
             vizier_rules::Operation::Select {
-                selector: vizier_rules::SelectorKind::LegalTargetsInGroup,
+                selector: vizier_rules::SelectorKind::LegalTargets
+                    | vizier_rules::SelectorKind::LegalTargetsInGroup,
                 ..
             }
         )
