@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RTR.tablet-of-the-guilds-wolf";
+case = "Only green of Watchwolf matches the red and green pair";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:RTR"];
+covers = ["105.4", "614.1c", "603.4", "607.2d", "119.3"];
+
+state {
+  card oracle "71ce7034-1400-4e7c-9ef3-37baed669faf" as $relic { owner = A; zone = A.hand; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { owner = A; zone = A.hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = A.hand; }
+  mana A = { white: 3 };
+}
+
+actions {
+  A cast $relic;
+  A choose for $relic choice 0 = 4;
+  A choose for $relic choice 0 = 5;
+  A play $forest;
+  A cast $wolf;
+}

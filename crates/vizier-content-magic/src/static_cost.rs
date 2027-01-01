@@ -189,6 +189,11 @@ pub enum StaticCostModifier<'a> {
     SpellChosenCardTypeReduction {
         generic: u32,
     },
+    /// CR 601.2f. Reduce generic mana for each color in the intersection
+    /// of the spell's colors and the source's linked entry choice.
+    SpellChosenColorReduction {
+        generic: u32,
+    },
     /// Generic reduction per card in the caster's graveyard sharing a name
     /// with the spell being cast (CR 601.2f).
     SpellGraveyardNameReduction {

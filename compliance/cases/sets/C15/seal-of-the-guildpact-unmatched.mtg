@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.C15.seal-of-the-guildpact-unmatched";
+case = "A green spell receives no discount from blue and red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:C15"];
+covers = ["105.4", "614.1c", "607.2d", "601.2f", "118.7a"];
+
+state {
+  card oracle "9a2d60bc-3024-4a1b-ad74-81645fd227c4" as $relic { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = A.hand; }
+  mana A = { green: 6 };
+}
+
+actions {
+  A cast $relic;
+  A choose for $relic choice 0 = 2;
+  A choose for $relic choice 0 = 4;
+  A cast $bear;
+}

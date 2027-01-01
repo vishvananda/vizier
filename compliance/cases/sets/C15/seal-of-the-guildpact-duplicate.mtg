@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.C15.seal-of-the-guildpact-duplicate";
+case = "The second entry choice cannot repeat blue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:C15"];
+covers = ["105.4", "614.1c"];
+
+state {
+  card oracle "9a2d60bc-3024-4a1b-ad74-81645fd227c4" as $relic { owner = A; zone = A.hand; }
+  mana A = { blue: 5 };
+}
+
+actions {
+  A cast $relic;
+  A choose for $relic choice 0 = 2;
+  A choose for $relic choice 0 = 2;
+}

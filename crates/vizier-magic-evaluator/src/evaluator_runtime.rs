@@ -936,6 +936,14 @@ pub trait RuntimeQueries {
     fn object_power(&self, _object: &ObjectReference) -> Option<i64> {
         None
     }
+    /// Count the colors of the object among the source's entry choices.
+    fn matching_chosen_colors(
+        &self,
+        _source: &ObjectReference,
+        _object: &ObjectReference,
+    ) -> Option<i64> {
+        None
+    }
     /// Mana-kind tag, or colorless when no color was recorded.
     fn object_chosen_color(&self, _object: &ObjectReference) -> Option<i64> {
         None

@@ -28,6 +28,19 @@ mod presence;
 mod record_numbers;
 mod unlowered;
 
+/// Read the intersection once per evaluation, using the original source
+/// and observed object even when either has left (rules 607.2d and 608.2h).
+pub(super) fn matching_colors(scope: &mut Scope, source: Register, object: Register) -> Register {
+    let out = scope.emitter.register(ValueType::Int);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::Query {
+        out,
+        kind: QueryKind::MatchingChosenColors,
+        inputs: vec![source, object],
+    });
+    out
+}
+
 /// The deployed name-group action counts controlled battlefield artifacts.
 pub(super) fn controlled_artifact_name_group(expr: &ir::Expr) -> bool {
     let ir::Expr::LargestSharedGroup {
@@ -954,6 +967,18 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
             } else {
                 Err(lowering.refuse("Expr", expr, unlowered::gap(expr)))
             }
+        }
+        ir::Expr::ChosenColorsOf(ir::ObjectRef::EventSubject)
+            if lowering.entry_value == Some(super::replacement::EntryChoice::ColorPair)
+                && scope.subject_role == super::event_subject::Role::CastSpell
+                && scope.resolution == super::bindings::Resolution::Triggered =>
+        {
+            let source = scope
+                .bindings
+                .source_characteristics(&mut scope.emitter)
+                .ok_or_else(|| lowering.refuse("Expr", expr, unlowered::gap(expr)))?;
+            let spell = super::event_subject::cast_spell(scope);
+            Ok(matching_colors(scope, source, spell))
         }
         ir::Expr::DistributedShare(..)
         | ir::Expr::DistributionUpTo(..)

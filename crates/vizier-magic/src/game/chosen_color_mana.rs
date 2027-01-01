@@ -4,6 +4,40 @@ use super::query::RulesQuery;
 use crate::state::{CHOSEN_COLOR_DESIGNATION, ObjectReference, TypedValue};
 use vizier_content_magic::ManaColor;
 
+pub(super) const PAIR_RULE: crate::state::RuleTag = crate::state::RuleTag(70610);
+
+/// Only a linked pair on this incarnation contributes. A source with no
+/// choices (for example a later copy) counts zero, as required by rule 607.
+pub(super) fn matching(
+    query: RulesQuery<'_>,
+    source: &ObjectReference,
+    colors: vizier_content_magic::ColorSet,
+) -> Option<u32> {
+    let source = query.reference_object(source)?;
+    let mut mask = 0;
+    for designation in source.designations.iter() {
+        if designation.kind == CHOSEN_COLOR_DESIGNATION
+            && designation.source == crate::state::RulesSource::Rule(PAIR_RULE)
+        {
+            let TypedValue::Color(color) = designation.value else {
+                return None;
+            };
+            mask |= mana_color(color).runtime_bit();
+        }
+    }
+    Some((mask & colors.bits()).count_ones())
+}
+
+fn mana_color(color: crate::state::Color) -> ManaColor {
+    match color {
+        crate::state::Color::White => ManaColor::White,
+        crate::state::Color::Blue => ManaColor::Blue,
+        crate::state::Color::Black => ManaColor::Black,
+        crate::state::Color::Red => ManaColor::Red,
+        crate::state::Color::Green => ManaColor::Green,
+    }
+}
+
 pub(super) fn current(query: RulesQuery<'_>, object: &ObjectReference) -> Option<i64> {
     let object = query.reference_object(object)?;
     let color = object.designations.iter().rev().find_map(|designation| {
@@ -15,14 +49,7 @@ pub(super) fn current(query: RulesQuery<'_>, object: &ObjectReference) -> Option
             })
     });
     Some(color.map_or(ManaColor::Colorless as i64, |color| {
-        let color = match color {
-            crate::state::Color::White => ManaColor::White,
-            crate::state::Color::Blue => ManaColor::Blue,
-            crate::state::Color::Black => ManaColor::Black,
-            crate::state::Color::Red => ManaColor::Red,
-            crate::state::Color::Green => ManaColor::Green,
-        };
-        color as i64
+        mana_color(color) as i64
     }))
 }
 

@@ -475,6 +475,7 @@ fn query_and_proposal_tags_remain_stable() {
         (QueryKind::SpellUsedTeamwork, 73),
         (QueryKind::SourceCanTransform, 74),
         (QueryKind::ObjectChosenColor, 75),
+        (QueryKind::MatchingChosenColors, 246),
         (QueryKind::EmergeSacrificeToughness, 76),
         (QueryKind::ControlledPermanentColorCount, 77),
         (QueryKind::VoidCondition, 78),
@@ -705,6 +706,7 @@ fn integrated_foundation_restrictions_have_distinct_stable_tags() {
     for (kind, tag) in [
         (RestrictionKind::InstantSorcerySpellCostReduction, 113),
         (RestrictionKind::SpellCostReductionForChosenCardType, 147),
+        (RestrictionKind::SpellCostReductionPerChosenColor, 217),
         (RestrictionKind::SpellCostReductionForCharacteristics, 148),
         (RestrictionKind::SpellCostReductionForSubtype, 149),
         (RestrictionKind::SpellCostReductionForEitherSubtype, 150),
@@ -967,6 +969,17 @@ fn graveyard_name_cost_reduction_has_its_own_typed_restriction() {
         inputs: vec![boolean],
     };
     assert!(crate::verify(&wrong_type, &registry).is_err());
+}
+
+#[test]
+fn matching_chosen_colors_reads_source_and_observed_object() {
+    use crate::{Capability, ProgramQuery, ValueType};
+    let contract = QueryKind::MatchingChosenColors.contract();
+    assert_eq!(contract.inputs, &[ValueType::Object, ValueType::Object]);
+    assert_eq!(contract.output, ValueType::Int);
+    assert_eq!(contract.capability, Some(Capability::StateQuery));
+    assert_eq!(QueryKind::from_tag(u8::MAX), None);
+    assert_eq!(RestrictionKind::from_tag(u8::MAX), None);
 }
 
 #[test]

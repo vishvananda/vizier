@@ -739,6 +739,24 @@ impl MagicEngine {
                         StaticCostModifier::ControllerNonmanaActivationReduction { .. }
                     );
                     match modifier {
+                        StaticCostModifier::SpellChosenColorReduction { generic } => {
+                            // The selected face supplies its own colors. Lock the
+                            // reduction before paying any costs (rule 601.2f).
+                            let count = super::chosen_color_mana::matching(
+                                self.rules_query(),
+                                &ObjectReference::Live(source),
+                                subject_characteristics.colors,
+                            )?;
+                            if count > 0 {
+                                matched.push((
+                                    RulesSource::Object(ObjectReference::Live(source)),
+                                    StaticGenericCostModification::Reduce {
+                                        amount: generic.saturating_mul(count),
+                                        minimum_total_mana: 0,
+                                    },
+                                ));
+                            }
+                        }
                         StaticCostModifier::SpellSacrificeSwampPerBlackManaSymbol
                         | StaticCostModifier::ActivatedAbilitySacrificeSwampPerBlackManaSymbol => {
                             let (land, color) =
@@ -1439,7 +1457,8 @@ impl MagicEngine {
             }
             (
                 InFlightSubject::Cast(_) | InFlightSubject::CastBack(_),
-                StaticCostModifier::SpellReduction { .. },
+                StaticCostModifier::SpellReduction { .. }
+                | StaticCostModifier::SpellChosenColorReduction { .. },
             ) => caster
                 .or(characteristics.controller)
                 .is_some_and(|caster| self.controller(modifier_source) == Some(caster)),
@@ -1700,6 +1719,7 @@ const fn cost_modification(modifier: StaticCostModifier<'_>) -> StaticGenericCos
         }
         StaticCostModifier::SelfSpellReductionByCount { .. }
         | StaticCostModifier::SpellGraveyardNameReduction { .. }
+        | StaticCostModifier::SpellChosenColorReduction { .. }
         | StaticCostModifier::SpellSacrificeSwampPerBlackManaSymbol
         | StaticCostModifier::ActivatedAbilitySacrificeSwampPerBlackManaSymbol
         | StaticCostModifier::CommanderSpellReductionPerCast => {

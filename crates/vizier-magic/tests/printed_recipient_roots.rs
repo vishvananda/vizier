@@ -1103,3 +1103,12 @@ mod matoc;
 
 #[path = "printed_recipient_roots/taii_wakeen.rs"]
 mod taii_wakeen;
+
+#[path = "printed_recipient_roots/paired_entry_colors.rs"]
+mod paired_entry_colors;
+
+#[path = "printed_recipient_roots/seal_of_the_guildpact.rs"]
+mod seal_of_the_guildpact;
+
+#[path = "printed_recipient_roots/tablet_of_the_guilds.rs"]
+mod tablet_of_the_guilds;
