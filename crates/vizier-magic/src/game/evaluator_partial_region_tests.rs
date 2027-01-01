@@ -479,3 +479,52 @@ fn a_scan_of_a_thousand_cards_stops_at_the_match_on_the_bottom() {
         }])
     );
 }
+
+#[test]
+fn filtered_walk_exhausts_a_miss_and_stops_at_the_first_of_two_matches() {
+    let player = Register::new(0, ValueType::Player);
+    let library = Register::new(1, ValueType::Region);
+    let one = Register::new(2, ValueType::Int);
+    let count = Register::new(3, ValueType::Int);
+    let matches = Register::new(4, ValueType::ObjectSet);
+    let scanned = Register::new(5, ValueType::ObjectSet);
+    let size = Register::new(6, ValueType::Int);
+    for (hits, expected) in [(0, 5), (2, 4)] {
+        let knowledge = RuntimeRegionObjects::complete((1..=5).map(object).collect());
+        assert_eq!(
+            run(
+                knowledge,
+                vec![
+                    Operation::ConstInt { out: one, value: 1 },
+                    Operation::ConstInt {
+                        out: count,
+                        value: hits,
+                    },
+                    Operation::Select {
+                        out: matches,
+                        selector: SelectorKind::BottomObjectsInRegion,
+                        inputs: vec![library, count],
+                        maximum: 2,
+                    },
+                    Operation::Select {
+                        out: scanned,
+                        selector: SelectorKind::TopObjectsThroughMatch,
+                        inputs: vec![library, matches, one],
+                        maximum: 5,
+                    },
+                    Operation::Query {
+                        out: size,
+                        kind: QueryKind::ObjectSetSize,
+                        inputs: vec![scanned],
+                    },
+                    life_change(player, size),
+                    Operation::Return,
+                ],
+            ),
+            Ok(vec![ProgramEffect::LifeChange {
+                player: PlayerId(1),
+                amount: expected,
+            }])
+        );
+    }
+}

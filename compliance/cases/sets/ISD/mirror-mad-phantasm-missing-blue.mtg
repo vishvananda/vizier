@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ISD.mirror-mad-phantasm-missing-blue";
+case = "Mirror-Mad Phantasm cannot activate with only red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ISD"];
+covers = ["602.2b", "601.2h"];
+
+state {
+  card oracle "fd26127d-6807-41e3-9dcf-20ef257d71d3" as $spirit {
+    zone = battlefield;
+    role = permanent;
+    owner = A;
+    controller = A;
+    controlled_since = before_current_turn;
+  }
+  mana A = { red: 2 };
+}
+
+actions {
+  A activate $spirit ability printed 2;
+}

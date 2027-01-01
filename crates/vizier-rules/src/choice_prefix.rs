@@ -2350,6 +2350,60 @@ pub(crate) fn changes_reads(operation: &Operation) -> bool {
     !informs && changes_state(operation)
 }
 
+/// A filtered library walk must see the committed shuffle, including cards
+/// moved into the library before it (rule 608.2c). Track the two branches
+/// independently so a shuffle in one cannot affect a walk in the other.
+/// Decisions with their own suspension protocol remain with their owners.
+#[must_use]
+pub fn walk_after_shuffle(program: &Program) -> bool {
+    fn follows(block: &[Operation], shuffled: &mut bool) -> bool {
+        for operation in block {
+            if let Operation::If {
+                then_operations,
+                else_operations,
+                ..
+            } = operation
+            {
+                let mut alternative = *shuffled;
+                if follows(then_operations, shuffled) || follows(else_operations, &mut alternative)
+                {
+                    return true;
+                }
+                *shuffled |= alternative;
+            } else if matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::ShuffleLibrary,
+                    ..
+                }
+            ) {
+                *shuffled = true;
+            } else if *shuffled
+                && matches!(
+                    operation,
+                    Operation::Select {
+                        selector: SelectorKind::TopObjectsThroughMatch,
+                        ..
+                    }
+                )
+            {
+                return true;
+            }
+        }
+        false
+    }
+
+    program
+        .required_capabilities
+        .contains(&crate::Capability::CoreAction(ActionKind::ShuffleLibrary))
+        && !program
+            .required_capabilities
+            .contains(&crate::Capability::PlayerDecision)
+        && follows(&program.operations, &mut false)
+        && program.operations.iter().all(completes)
+        && !program.operations.iter().any(bypasses_cursor)
+}
+
 /// Whether a private look, or a reveal of the top cards of a library, follows
 /// an operation that can change those zones: earlier in the same block, in a
 /// block around it, or anywhere in a repetition that holds it. Only the

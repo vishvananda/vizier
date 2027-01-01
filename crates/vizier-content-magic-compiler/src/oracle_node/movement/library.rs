@@ -401,9 +401,12 @@ fn edits(operation: &Operation) -> Option<Edits> {
 
 /// Whether the instruction cursor commits each instruction before the next one
 /// reads (rule 608.2c), so a shuffle keeps its printed place. A move with a
-/// result puts a program on the cursor. A program with a decision answers to
-/// the staged rules instead, and an action without the cursor takes it off.
+/// result or a filtered walk after a shuffle puts a program on the cursor.
+/// Programs with decisions must pass the staged rules instead.
 pub(in super::super) fn commits_in_order(program: &Program) -> bool {
+    if choice_prefix::walk_after_shuffle(program) {
+        return true;
+    }
     !program
         .required_capabilities
         .contains(&Capability::PlayerDecision)

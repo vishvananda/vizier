@@ -548,3 +548,6 @@ mod ghost_ark;
 
 #[path = "printed_recipient_roots/grim_captains_locker.rs"]
 mod grim_captains_locker;
+
+#[path = "printed_recipient_roots/library_walk.rs"]
+mod library_walk;

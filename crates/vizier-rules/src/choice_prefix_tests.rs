@@ -1182,3 +1182,38 @@ fn counter_kind_choice_rebuilds_from_the_selected_donor() {
     *maximum = 2;
     assert!(!staged_sequence(&invalid));
 }
+
+#[test]
+fn a_filtered_walk_needs_a_preceding_shuffle_on_the_same_path() {
+    let shuffle = || act(ActionKind::ShuffleLibrary, vec![OWNER], false);
+    let walk = || Operation::Select {
+        out: Register::new(7, ValueType::ObjectSet),
+        selector: SelectorKind::TopObjectsThroughMatch,
+        inputs: vec![
+            Register::new(5, ValueType::Region),
+            Register::new(6, ValueType::ObjectSet),
+            COUNT,
+        ],
+        maximum: 8,
+    };
+    let branch = |then_operations, else_operations| Operation::If {
+        condition: Register::new(8, ValueType::Bool),
+        then_operations,
+        else_operations,
+    };
+    let retained = |ops| {
+        let mut body = program(ops);
+        body.required_capabilities
+            .insert(crate::Capability::CoreAction(ActionKind::ShuffleLibrary));
+        super::walk_after_shuffle(&body)
+    };
+    assert!(retained(vec![branch(vec![shuffle(), walk()], vec![])]));
+    assert!(retained(vec![branch(vec![shuffle()], vec![]), walk()]));
+    assert!(!retained(vec![branch(vec![shuffle()], vec![walk()])]));
+    assert!(!retained(vec![walk(), shuffle()]));
+    assert!(!retained(vec![
+        shuffle(),
+        walk(),
+        act(ActionKind::MayMoveObject, vec![], true),
+    ]));
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ISD.mirror-mad-phantasm-owner";
+case = "Mirror-Mad Phantasm uses the owner’s library and returns under that player’s control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ISD"];
+covers = ["108.3", "110.2a", "118.12", "608.2c", "701.24a"];
+
+state {
+  card oracle "fd26127d-6807-41e3-9dcf-20ef257d71d3" as $spirit {
+    zone = battlefield;
+    role = permanent;
+    owner = B;
+    controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $sentinel { owner = A; zone = A.library; }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A activate $spirit ability printed 2;
+}

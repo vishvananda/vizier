@@ -489,15 +489,11 @@ fn reads_counters_after_destruction(program: &vizier_rules::Program) -> bool {
         })
 }
 
-pub(super) fn handles(program: &vizier_rules::Program) -> bool {
+fn copy_needs_targets(program: &vizier_rules::Program) -> bool {
     use vizier_rules::{ActionKind, Capability};
-    // A copy beside other effects is one instruction of the sequence.
-    if stack_copy::sequenced(program) {
-        return true;
-    }
     // Only the effect path asks for the new targets of a copy of another
     // object that is the one effect of its program.
-    if [
+    [
         ActionKind::CopyStackObject,
         ActionKind::CopyStackObjectForEach,
         ActionKind::DemonstrateCopy,
@@ -507,7 +503,16 @@ pub(super) fn handles(program: &vizier_rules::Program) -> bool {
         program
             .required_capabilities
             .contains(&Capability::CoreAction(kind))
-    }) {
+    })
+}
+
+pub(super) fn handles(program: &vizier_rules::Program) -> bool {
+    use vizier_rules::{ActionKind, Capability};
+    // A copy beside other effects is one instruction of the sequence.
+    if stack_copy::sequenced(program) {
+        return true;
+    }
+    if copy_needs_targets(program) {
         return false;
     }
     if is_blessing_branch(program)
@@ -524,6 +529,7 @@ pub(super) fn handles(program: &vizier_rules::Program) -> bool {
             .contains(&Capability::CoreAction(ActionKind::RepeatProcessCapped))
         || staged_prefix::rebuilds(program)
         // A look after an effect reads what the effect left.
+        || vizier_rules::choice_prefix::walk_after_shuffle(program)
         || vizier_rules::choice_prefix::looks_after_change(program)
         // A test of an object reads what the earlier instructions left.
         || vizier_rules::choice_prefix::tests_after_effect(program)

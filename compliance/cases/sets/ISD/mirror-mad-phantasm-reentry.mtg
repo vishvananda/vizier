@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ISD.mirror-mad-phantasm-reentry";
+case = "Mirror-Mad Phantasm returns as a new permanent from an otherwise empty library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ISD"];
+covers = ["602.2b", "118.12", "608.2c", "701.24a", "701.20a", "400.7"];
+
+state {
+  card oracle "fd26127d-6807-41e3-9dcf-20ef257d71d3" as $spirit {
+    zone = battlefield;
+    role = permanent;
+    owner = A;
+    controller = A;
+    controlled_since = before_current_turn;
+    tapped = true;
+    counters = { "+1/+1": 1 };
+  }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A activate $spirit ability printed 2;
+}
