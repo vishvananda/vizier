@@ -8,6 +8,8 @@ pub(in crate::game) mod arrivals;
 pub(super) mod exile_receipt;
 #[path = "schedule_registered_turn.rs"]
 pub(in crate::game) mod registered_turn;
+#[path = "schedule_step_links.rs"]
+pub(in crate::game) mod step_links;
 #[path = "schedule_turn_gate.rs"]
 pub(super) mod turn_gate;
 use vizier_content_magic::{AbilityDefId, DefinitionCatalog, ProgramId};
@@ -279,12 +281,20 @@ pub(super) fn program_event<'a>(
     engine: impl Into<RulesQuery<'a>>,
     id: EffectId,
     context: ScheduledProgramContext,
-    ability: AbilityDefId,
+    payload: impl Into<Payload>,
     boundary: ScheduleBoundaryKind,
     captures: &[ProgramCapture],
 ) -> Result<MagicEventKind, EngineFault> {
     let engine = engine.into();
-    program_event_with_cancellation(engine, id, context, ability, boundary, captures, None)
+    program_event_with_cancellation(
+        engine,
+        id,
+        context,
+        payload.into(),
+        boundary,
+        captures,
+        None,
+    )
 }
 
 pub(super) fn program_for_object_controller_event<'a>(
@@ -347,7 +357,7 @@ pub(super) fn cancellable_program_event<'a>(
         engine,
         id,
         context,
-        ability,
+        ability.into(),
         boundary,
         captures,
         Some(cancellation),
@@ -358,12 +368,36 @@ fn program_event_with_cancellation(
     engine: RulesQuery<'_>,
     id: EffectId,
     context: ScheduledProgramContext,
-    ability: AbilityDefId,
+    payload: Payload,
     boundary: ScheduleBoundaryKind,
     captures: &[ProgramCapture],
     cancellation: Option<ScheduleCancellation>,
 ) -> Result<MagicEventKind, EngineFault> {
-    let linked = linked_program(engine, ability)?;
+    let ability = payload.creator;
+    let linked = if payload.second {
+        let catalog = engine.pack.catalog();
+        let child = catalog
+            .linked_ability_with_role(ability, vizier_content_magic::DELAYED_FOLLOWUP_LINK_ROLE)
+            .and_then(|id| catalog.ability(id))
+            .ok_or(EngineFault::AbilityDefinition)?;
+        if !captures.is_empty()
+            || cancellation.is_some()
+            || catalog
+                .ability(ability)
+                .and_then(|source| source.programs.resolution)
+                != Some(context.provenance_program)
+            || !step_links::schema(catalog, child).is_some_and(|schema| {
+                schema.program == context.provenance_program
+                    && schema.boundary == boundary
+                    && !schema.player
+            })
+        {
+            return Err(EngineFault::InvalidResolutionEffect);
+        }
+        child.id
+    } else {
+        linked_program(engine, ability)?
+    };
     let event_kind = schedule_event_kind(boundary);
     let captures = &creator_captures(engine, ability, linked, captures)[..];
     // A schedule over a set of objects receives that set and no other capture.

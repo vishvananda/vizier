@@ -706,6 +706,7 @@ fn finish(
         _,
         _,
         Some(ProgramEffect::ScheduleProgram {
+            second,
             ability,
             boundary,
             captures,
@@ -729,7 +730,10 @@ fn finish(
                 controller: spell.controller,
                 provenance_program: spell.program,
             },
-            ability,
+            super::schedule::Payload {
+                creator: ability,
+                second,
+            },
             boundary,
             &captures,
         ) {

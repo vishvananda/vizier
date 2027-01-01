@@ -17,6 +17,7 @@ pub(super) fn push(
     let event = match effect {
         ProgramEffect::ScheduleProgram {
             ability: definition,
+            second,
             boundary,
             captures,
         } => {
@@ -25,7 +26,10 @@ pub(super) fn push(
                 engine,
                 effect_id,
                 context(ability.controller),
-                *definition,
+                super::super::schedule::Payload {
+                    creator: *definition,
+                    second: *second,
+                },
                 *boundary,
                 captures,
             )?

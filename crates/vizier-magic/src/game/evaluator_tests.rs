@@ -1263,6 +1263,7 @@ fn schedule_actions_preserve_linked_ability_boundary_and_capture() {
             ],
         ),
         Ok(vec![ProgramEffect::ScheduleProgram {
+            second: false,
             ability,
             boundary: ScheduleBoundaryKind::any(vizier_rules::ScheduleStep::EndOfCombat),
             captures: vec![ProgramCapture {

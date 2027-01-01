@@ -208,6 +208,9 @@ impl ProgramAction for ActionKind {
             crate::library_selection_operands::agree(inputs, constants)
         } else if self == Self::PlayersObjectSelection {
             crate::players_selection_contract::agree(inputs, constants)
+        } else if self == Self::ScheduleProgram && inputs.len() == 3 {
+            // Index zero is implicit. The only other link is the second payload.
+            constants.get(&inputs[2].index) == Some(&1)
         } else if self == Self::CreateDelayedTriggeredAbility && inputs.len() == 4 {
             // The first payload has no index, so the only one is one.
             constants.get(&inputs[3].index) == Some(&1)
@@ -261,6 +264,12 @@ impl ProgramAction for ActionKind {
                     ValueType::Int,
                 ]
             }
+            // A second, separately registered, capture-free step payload.
+            Self::ScheduleProgram if kind == ProgramKind::Resolution => &[
+                ValueType::Ability,
+                ValueType::ScheduleBoundary,
+                ValueType::Int,
+            ],
             // A fourth operand names the second payload of the ability.
             Self::CreateDelayedTriggeredAbility
                 if matches!(

@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.ALL.arcane-denial-first";
+case = "The optional draw can resolve while the mandatory draw remains on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ALL"];
+covers = ["701.6a", "603.7d", "603.3b", "503.1", "608.2d", "121.2"];
+state {
+  turn { number = 3; active = A; phase = postcombat_main; step = none; }
+  mana B = { blue: 2 };
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $spell { zone = A.hand; owner = A; }
+  card oracle "ab1cc360-b9de-48d9-9983-4dfe4a7d2a37" as $denial { zone = B.hand; owner = B; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a3;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b3;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+  }
+}
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B cast $denial targeting $spell;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $denial choice 0 = ordered [2, 1];
+  B pass priority;
+  A pass priority;
+  A choose for $denial choice 0 = 2;
+}

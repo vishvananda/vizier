@@ -32,6 +32,19 @@ pub(super) fn lower(
             NodeCapability::Engine("a number of draws chosen by several players"),
         ));
     };
+    let player = lowering.field("players", |lowering| {
+        players::lower_player(lowering, scope, player)
+    })?;
+    for_player(lowering, scope, player, amount)
+}
+
+/// The chooser may be a player locked in when a delayed trigger was created.
+pub(in crate::oracle_node) fn for_player(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    player: vizier_rules::Register,
+    amount: &ir::Expr,
+) -> Lowered<()> {
     // The options of one choice are the numbers from zero.
     let options = if let ir::Expr::Constant(most) = amount {
         u8::try_from(*most)
@@ -48,9 +61,6 @@ pub(super) fn lower(
             NodeCapability::Engine("a chosen number beyond the options of one choice"),
         ));
     };
-    let player = lowering.field("players", |lowering| {
-        players::lower_player(lowering, scope, player)
-    })?;
     let number = resolution_choice::ask(scope, player, options);
     propose(
         scope,

@@ -538,6 +538,7 @@ pub(super) fn finish_declined(
         return faulted(EngineFault::StackObject);
     };
     let delayed = ProgramEffect::ScheduleProgram {
+        second: false,
         ability: context.ability,
         boundary: vizier_rules::ScheduleBoundaryKind::any(vizier_rules::ScheduleStep::EndOfCombat),
         captures: vec![ProgramCapture {

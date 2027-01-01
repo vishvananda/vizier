@@ -55,6 +55,7 @@ fn created_receipt_schedule_preserves_members_and_bounds() {
             effects,
             vec![ProgramEffect::ScheduleProgram {
                 ability,
+                second: false,
                 boundary,
                 captures: expected
             }]
@@ -79,4 +80,46 @@ fn created_receipt_schedule_preserves_members_and_bounds() {
         .is_err()
     );
     assert!(effects.is_empty());
+}
+
+#[test]
+fn independent_step_link_requires_index_one_and_drops_the_first_capture() {
+    let ability = AbilityDefId::from_index(3);
+    let boundary = ScheduleBoundaryKind::any(ScheduleStep::Upkeep);
+    let inputs = [
+        Register::new(0, ValueType::Ability),
+        Register::new(1, ValueType::ScheduleBoundary),
+        Register::new(2, ValueType::Int),
+    ];
+    for index in [-1, 0, 1, 2] {
+        let mut registers = RegisterFile::new(3);
+        registers.insert(0, RuntimeValue::Ability(ability));
+        registers.insert(1, RuntimeValue::ScheduleBoundary(boundary));
+        registers.insert(2, RuntimeValue::Int(index));
+        let mut effects = Vec::new();
+        let status = super::evaluate_effect_action(
+            ActionKind::ScheduleProgram,
+            &inputs,
+            &registers,
+            &BTreeMap::from([(42, RuntimeValue::Int(99))]),
+            &BTreeSet::new(),
+            1,
+            &mut effects,
+        );
+        if index == 1 {
+            status.unwrap();
+            assert_eq!(
+                effects,
+                vec![ProgramEffect::ScheduleProgram {
+                    ability,
+                    boundary,
+                    second: true,
+                    captures: Vec::new(),
+                }]
+            );
+        } else {
+            assert!(status.is_err());
+            assert!(effects.is_empty());
+        }
+    }
 }

@@ -832,6 +832,7 @@ impl MagicEngine {
                     .ok_or(crate::game::EngineFault::AbilityDefinition)?,
             };
             let event = if let ProgramEffect::ScheduleProgram {
+                second,
                 ability,
                 boundary,
                 captures,
@@ -841,7 +842,10 @@ impl MagicEngine {
                     self.rules_query(),
                     id,
                     context,
-                    ability,
+                    crate::game::schedule::Payload {
+                        creator: ability,
+                        second,
+                    },
                     boundary,
                     &captures,
                 )?

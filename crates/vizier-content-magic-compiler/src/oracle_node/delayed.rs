@@ -3003,3 +3003,67 @@ fn registered_attack(
 #[cfg(test)]
 #[path = "delayed_regeneration_control_tests.rs"]
 mod regeneration_control_tests;
+
+#[test]
+fn a_named_player_and_the_caster_get_distinct_step_payloads() {
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let source = super::tests::probe_source(
+        "Instant",
+        "Counter target spell. Its controller may draw up to two cards at the beginning of the next turn's upkeep.\nYou draw a card at the beginning of the next turn's upkeep.",
+    );
+    let (path, result) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(path, super::CompilePath::Node);
+    let card = result.unwrap();
+    let [creator, first, second] = card.abilities.as_slice() else {
+        panic!("a spell and two independent step abilities")
+    };
+    assert_ne!(first.ordinal, second.ordinal);
+    assert_eq!(
+        first.link.as_ref().unwrap().role,
+        crate::AbilityLinkRole::Pair
+    );
+    assert_eq!(
+        second.link.as_ref().unwrap().role,
+        vizier_content_magic::DELAYED_FOLLOWUP_LINK_ROLE
+    );
+    assert_eq!(
+        first.link.as_ref().unwrap().group,
+        second.link.as_ref().unwrap().group
+    );
+    let registered = creator
+        .program
+        .operations
+        .iter()
+        .filter_map(|op| {
+            if let Operation::ApplyAction {
+                kind: ActionKind::ScheduleProgram,
+                inputs,
+                ..
+            } = op
+            {
+                return Some(inputs.len());
+            }
+            None
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(registered, [2, 3]);
+    let drawer = vizier_content_magic::event_parameter(
+        &first.program,
+        vizier_content_magic::EventRole::Player,
+    )
+    .unwrap();
+    assert!(first.program.operations.iter().any(|op| matches!(op,
+        Operation::Choose { player, kind: vizier_rules::DecisionKind::Branch, .. } if *player == drawer)));
+    assert!(second.program.captures.is_empty());
+    assert!(
+        !second
+            .program
+            .operations
+            .iter()
+            .any(|op| matches!(op, Operation::Choose { .. }))
+    );
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+}

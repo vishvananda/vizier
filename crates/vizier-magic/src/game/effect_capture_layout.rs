@@ -458,6 +458,17 @@ pub(crate) fn delayed_registration_disclosable<O: Ord, C>(
     trigger: &crate::state::DelayedTriggerEffect,
     captured: &[TypedValue<O, C>],
 ) -> bool {
+    if let Some(schema) = catalog
+        .ability(trigger.ability)
+        .and_then(|child| super::schedule::step_links::schema(catalog, child))
+    {
+        return schema.program == program
+            && super::schedule::turn_gate::has_kind(schema.boundary, trigger.event_kind)
+            && trigger.source_policy == crate::state::SourceSnapshotPolicy::LastKnownAtTrigger
+            && trigger.cancellation_cost.is_none()
+            && trigger.predicate.is_none()
+            && schema.valid(captured);
+    }
     if catalog
         .ability(trigger.ability)
         .is_some_and(|ability| super::rebound::is_ability_for_catalog(catalog, ability))

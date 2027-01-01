@@ -19,6 +19,7 @@ pub(super) fn plan(
     let event = match effect {
         ProgramEffect::ScheduleProgram {
             ability,
+            second,
             boundary,
             captures,
         } => {
@@ -27,7 +28,10 @@ pub(super) fn plan(
                 engine,
                 id,
                 context(spell.controller),
-                *ability,
+                super::super::schedule::Payload {
+                    creator: *ability,
+                    second: *second,
+                },
                 *boundary,
                 captures,
             )?

@@ -25,6 +25,7 @@ pub(crate) fn scheduled_search_keeps_three_choices_from_four_candidates() {
             crate::state::LibraryShuffle::whole(player),
         )),
         ProgramEffect::ScheduleProgram {
+            second: false,
             ability: AbilityDefId::from_index(0),
             boundary: ScheduleBoundaryKind::any(ScheduleStep::Upkeep),
             captures: Vec::new(),

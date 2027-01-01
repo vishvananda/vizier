@@ -32,7 +32,7 @@ mod choices;
 mod damage;
 mod damage_from_each;
 mod divided_counters;
-mod draw_up_to;
+pub(super) mod draw_up_to;
 mod resolution_counters;
 mod top_card;
 use damage::deal_damage;

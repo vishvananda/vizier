@@ -1339,6 +1339,7 @@ pub enum ProgramEffect {
     },
     ScheduleProgram {
         ability: AbilityDefId,
+        second: bool,
         boundary: vizier_rules::ScheduleBoundaryKind,
         captures: Vec<ProgramCapture>,
     },

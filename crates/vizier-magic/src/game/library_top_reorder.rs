@@ -1,4 +1,3 @@
-use vizier_content_magic::AbilityDefId;
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::ScheduleBoundaryKind;
 
@@ -66,7 +65,7 @@ struct Choice {
 
 #[derive(Clone)]
 struct Schedule {
-    ability: AbilityDefId,
+    payload: super::schedule::Payload,
     boundary: ScheduleBoundaryKind,
     captures: Vec<ProgramCapture>,
 }
@@ -1061,7 +1060,7 @@ fn finish_reorder_tail(
                 controller,
                 provenance_program,
             },
-            schedule.ability,
+            schedule.payload,
             schedule.boundary,
             schedule.captures.as_slice(),
         ) {

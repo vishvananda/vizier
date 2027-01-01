@@ -264,6 +264,12 @@ pub(super) fn lower(
             NodeCapability::Engine(missing_schedule(operation)),
         ));
     };
+    if scope.resolution == Resolution::Spell
+        && scope.loop_player.is_none()
+        && let Some(result) = players::lower(lowering, scope, operation, body, boundary)
+    {
+        return result;
+    }
     if let Some(gap) = frame_gap(scope) {
         return Err(lowering.refuse("Operation", operation, NodeCapability::Engine(gap)));
     }
@@ -574,9 +580,16 @@ fn pays_as_required(body: &[Operation]) -> bool {
     found
 }
 
+#[path = "delayed_players.rs"]
+mod players;
+
 /// The delayed registration and continuous contributions name the same
 /// resolving ability, including its announced variables.
 pub(super) fn register(scope: &mut Scope, boundary: ScheduleBoundaryKind) {
+    register_step(scope, boundary, false);
+}
+
+fn register_step(scope: &mut Scope, boundary: ScheduleBoundaryKind, second: bool) {
     let linked = scope.ability();
     let timing = scope.emitter.register(ValueType::ScheduleBoundary);
     scope.emitter.push(Operation::ConstScheduleBoundary {
@@ -586,9 +599,13 @@ pub(super) fn register(scope: &mut Scope, boundary: ScheduleBoundaryKind) {
     scope
         .emitter
         .require(Capability::CoreAction(ActionKind::ScheduleProgram));
+    let mut inputs = vec![linked, timing];
+    if second {
+        inputs.push(scope.emitter.constant(1));
+    }
     scope.emitter.push(Operation::ApplyAction {
         kind: ActionKind::ScheduleProgram,
-        inputs: vec![linked, timing],
+        inputs,
         continuation_slot: None,
         item_bound: 1,
     });

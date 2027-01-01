@@ -1665,6 +1665,7 @@ fn push_ordinary_created_effect(
         }
         ProgramEffect::ScheduleProgram {
             ability: definition,
+            second,
             boundary,
             captures,
         } => {
@@ -1677,7 +1678,10 @@ fn push_ordinary_created_effect(
                     controller: ability.controller,
                     provenance_program: ability.program,
                 },
-                definition,
+                super::schedule::Payload {
+                    creator: definition,
+                    second,
+                },
                 boundary,
                 &captures,
             )?);

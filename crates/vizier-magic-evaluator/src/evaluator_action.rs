@@ -202,6 +202,19 @@ fn read_from_the_program(kind: ActionKind) -> bool {
         )
 }
 
+fn is_perpetual_action(kind: ActionKind) -> bool {
+    matches!(
+        kind,
+        ActionKind::PerpetualPowerToughness
+            | ActionKind::PerpetualKeyword
+            | ActionKind::PerpetualCost
+            | ActionKind::PerpetualAnyMana
+            | ActionKind::PerpetualCharacteristic
+            | ActionKind::PerpetualSubtype
+            | ActionKind::PerpetualAbility
+    )
+}
+
 pub(super) fn evaluate(
     kind: ActionKind,
     inputs: &[Register],
@@ -223,16 +236,7 @@ pub(super) fn evaluate(
     if kind == ActionKind::SimultaneousSacrifice {
         return simultaneous_sacrifice::evaluate(inputs, registers, item_bound, effects);
     }
-    if matches!(
-        kind,
-        ActionKind::PerpetualPowerToughness
-            | ActionKind::PerpetualKeyword
-            | ActionKind::PerpetualCost
-            | ActionKind::PerpetualAnyMana
-            | ActionKind::PerpetualCharacteristic
-            | ActionKind::PerpetualSubtype
-            | ActionKind::PerpetualAbility
-    ) {
+    if is_perpetual_action(kind) {
         return perpetual::evaluate(kind, inputs, registers, effects);
     }
     if matches!(
@@ -1633,6 +1637,21 @@ fn evaluate_effect_action(
                 duration: duration_value(registers, duration.index)?,
             });
         }
+        (ActionKind::ScheduleProgram, [ability, boundary, index]) => {
+            // This index names an independent, capture-free payload. No
+            // scalar or object of the previous registration is passed on.
+            if int_value(registers, index.index)? != 1 {
+                return Err(EvaluationError::UnsupportedAction(kind));
+            }
+            if invalid_captures.is_empty() {
+                effects.push(ProgramEffect::ScheduleProgram {
+                    ability: ability_value(registers, ability.index)?,
+                    second: true,
+                    boundary: schedule_boundary_value(registers, boundary.index)?,
+                    captures: Vec::new(),
+                });
+            }
+        }
         (ActionKind::ScheduleProgram, [ability, boundary]) => {
             if invalid_captures.is_empty() {
                 // A movement receipt is one typed capture, including when no
@@ -1663,6 +1682,7 @@ fn evaluate_effect_action(
                 };
                 effects.push(ProgramEffect::ScheduleProgram {
                     ability: ability_value(registers, ability.index)?,
+                    second: false,
                     boundary: schedule_boundary_value(registers, boundary.index)?,
                     captures,
                 });

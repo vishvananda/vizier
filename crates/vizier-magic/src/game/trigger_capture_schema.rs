@@ -70,6 +70,9 @@ pub(super) fn valid(
     catalog: &DefinitionCatalog,
     values: &[TypedValue],
 ) -> bool {
+    if let Some(schema) = super::schedule::step_links::schema(catalog, ability) {
+        return schema.valid(values);
+    }
     // An event body stores the values of the replaced event.
     if ability.programs.event_body.is_some() {
         return values.iter().all(|value| {

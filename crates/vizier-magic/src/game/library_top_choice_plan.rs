@@ -81,6 +81,7 @@ fn without_schedule_tail(effects: &[ProgramEffect]) -> &[ProgramEffect] {
 
 fn schedule_from_effects(effects: &[ProgramEffect]) -> Option<Schedule> {
     let ProgramEffect::ScheduleProgram {
+        second,
         ability,
         boundary,
         captures,
@@ -89,7 +90,10 @@ fn schedule_from_effects(effects: &[ProgramEffect]) -> Option<Schedule> {
         return None;
     };
     Some(Schedule {
-        ability: *ability,
+        payload: super::super::schedule::Payload {
+            creator: *ability,
+            second: *second,
+        },
         boundary: *boundary,
         captures: captures.clone(),
     })
