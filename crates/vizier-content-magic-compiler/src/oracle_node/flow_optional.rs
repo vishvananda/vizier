@@ -273,6 +273,30 @@ fn ask_when_able(
         };
         let count = scope.emitter.constant(*count);
         Some(super::accepted_payment::at_least(scope, set, count))
+    } else if let [
+        ir::Instruction::Effect {
+            operation:
+                ir::Operation::Sacrifice {
+                    players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                    objects: objects @ ir::ObjectSet::Zone {
+                        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+                        kind: ir::ObjectKind::Permanent,
+                        filter: ir::ObjectFilter::Subtype(_),
+                    },
+                    choose: Some(ir::Count::AsManyAsCan(ir::Expr::Constant(1))),
+                },
+            ..
+        },
+        ..,
+    ] = body.instructions.as_slice()
+    {
+        // 608.2d and 701.21a. An optional sacrifice is available only if
+        // the decider controls an eligible, sacrificeable permanent.
+        let available = operation::sacrifice::sacrificed_set(lowering, scope, objects)?;
+        let player = scope.controller();
+        let candidates = operation::sacrifice::under_control(lowering, scope, player, available)?;
+        let one = scope.emitter.constant(1);
+        Some(super::accepted_payment::at_least(scope, candidates, one))
     } else if let Some(count) = mills(body) {
         let player = scope.controller();
         Some(super::accepted_payment::library_holds(scope, player, count))

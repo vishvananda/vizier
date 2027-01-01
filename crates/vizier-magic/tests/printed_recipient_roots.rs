@@ -848,3 +848,12 @@ mod recipient_choice;
 
 #[path = "printed_recipient_roots/vial_smasher.rs"]
 mod vial_smasher;
+
+#[path = "printed_recipient_roots/doctor_flashback.rs"]
+mod doctor_flashback;
+
+#[path = "printed_recipient_roots/flashback_support.rs"]
+mod flashback_support;
+
+#[path = "printed_recipient_roots/newt_flashback.rs"]
+mod newt_flashback;

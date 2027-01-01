@@ -2,7 +2,10 @@
 
 use vizier_content_magic::{AdditionalCostDefinition, CostExprId, FaceDefId, FaceDefinition};
 
+use super::in_flight::InFlightSubject;
 use super::{MagicEngine, ObjectId, PlayerId};
+use crate::state::StackChoices;
+use vizier_content_magic::AbilityDefId;
 use crate::CardPack;
 use crate::state::{CastMethod, ObjectRole, RuleTag, ZoneKind};
 
@@ -23,8 +26,107 @@ pub(super) fn cost_id(
     super::casting_abilities::flashback(&engine.pack, face, held.as_deref())
 }
 
+/// The price of each other grant. The default is the printed flashback
+/// cost when present. Even when its mana matches, the printed alternative
+/// may require additional payments that do not belong to a grant.
+pub(super) fn alternatives(
+    engine: &MagicEngine,
+    subject: InFlightSubject,
+    player: PlayerId,
+) -> Vec<(AbilityDefId, CostExprId)> {
+    let InFlightSubject::Cast(object) = subject else {
+        return Vec::new();
+    };
+    if !engine.pack.rules_graveyard_cards()
+        || !engine.object_in_player_region(object, ZoneKind::Graveyard, player)
+        || engine.owner(object) != Some(player)
+    {
+        return Vec::new();
+    }
+    let pack = &engine.pack;
+    let Some(face) = engine.card_definition(object).and_then(|id| pack.default_face(id)) else {
+        return Vec::new();
+    };
+    let Some(current) = super::casting_abilities::held(engine, object) else {
+        return Vec::new();
+    };
+    let Some(primary) = super::casting_abilities::flashback(pack, face, Some(&current)) else {
+        return Vec::new();
+    };
+    let mut prices = Vec::new();
+    let has_parts = face.flashback_cost == Some(primary) && !face.flashback_additional_costs.is_empty();
+    for &id in &current.abilities {
+        let Some(price) = super::casting_abilities::named_flashback(pack, face, id) else {
+            continue;
+        };
+        let same = |other| pack.catalog().cost(price) == pack.catalog().cost(other);
+        if (has_parts || !same(primary)) && !prices.iter().any(|&(_, cost)| same(cost)) {
+            prices.push((id, price));
+        }
+    }
+    prices
+}
+
+/// Resolve the election against the current incarnation, never against
+/// just the pack. This also rejects an expired or unrelated grant.
+pub(super) fn elected(
+    engine: &MagicEngine,
+    subject: InFlightSubject,
+    player: PlayerId,
+    choices: &StackChoices,
+) -> Option<CostExprId> {
+    let named = choices.offered?;
+    alternatives(engine, subject, player)
+        .into_iter()
+        .find_map(|(id, cost)| (id == named).then_some(cost))
+}
+
+pub(super) fn label(engine: &MagicEngine, price: CostExprId) -> Option<String> {
+    let mana = engine.pack.catalog().cost(price)?.symbols.iter()
+        .map(vizier_content_magic::mana_symbol_text)
+        .collect::<String>();
+    Some(format!("Flashback — {mana}"))
+}
+
+/// The one kind of offered flashback price that can ask the player for X.
+/// The election itself is checked against the live grant at each boundary.
+pub(super) fn variable_election(
+    engine: &MagicEngine,
+    subject: InFlightSubject,
+) -> Option<AbilityDefId> {
+    let InFlightSubject::Cast(object) = subject else {
+        return None;
+    };
+    let id = super::offered_cost::elected(engine, object)?;
+    let face = engine.pack.default_face(engine.card_definition(object)?)?;
+    let price = super::casting_abilities::named_flashback(&engine.pack, face, id)?;
+    engine.pack.cost_contains_x(price).then_some(id)
+}
+
+/// An alternative cost without X forces the X in the mana cost to zero
+/// (107.3b). The default grant is not necessarily a named election.
+pub(super) fn fixed_price(
+    engine: &MagicEngine,
+    object: ObjectId,
+    player: PlayerId,
+    choices: &StackChoices,
+) -> bool {
+    if !engine.pack.rules_graveyard_cards() {
+        return false;
+    }
+    let cost = if choices.offered.is_some() {
+        elected(engine, InFlightSubject::Cast(object), player, choices)
+    } else {
+        cost_id(engine, object, player).filter(|_| face(engine, object).is_none())
+    };
+    cost.is_some_and(|cost| !engine.pack.cost_contains_x(cost))
+}
+
 /// The face whose printed flashback cost a cast of this graveyard card pays.
 pub(super) fn face(engine: &MagicEngine, object: ObjectId) -> Option<&FaceDefinition> {
+    if super::offered_cost::elected(engine, object).is_some() {
+        return None;
+    }
     let cost = cost_id(engine, object, engine.owner(object)?)?;
     engine
         .pack
@@ -33,12 +135,12 @@ pub(super) fn face(engine: &MagicEngine, object: ObjectId) -> Option<&FaceDefini
 }
 
 /// The parts other than mana that a spell's flashback cast paid.
-pub(in crate::game) fn paid_parts(
-    pack: &CardPack,
-    cast_via: CastMethod,
+pub(in crate::game) fn paid_parts<'a>(
+    pack: &'a CardPack,
+    spell: &crate::state::SpellState,
     face: FaceDefId,
-) -> &[AdditionalCostDefinition] {
-    if cast_via != CastMethod::Alternative(FLASHBACK_CAST) {
+) -> &'a [AdditionalCostDefinition] {
+    if spell.cast_via != CastMethod::Alternative(FLASHBACK_CAST) || spell.choices.offered.is_some() {
         return &[];
     }
     pack.catalog()

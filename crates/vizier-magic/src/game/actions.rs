@@ -647,7 +647,8 @@ impl MagicEngine {
         // An offered cost states X as zero (rule 107.3b), so X is not asked.
         if self.subject_has_variable_cost(subject)
             && choices.collect_evidence().is_none()
-            && super::offered_cost::cost_of(&self.pack, &choices).is_none()
+            && (super::offered_cost::cost_of(&self.pack, &choices).is_none()
+                || super::flashback::variable_election(self, subject).is_some())
         {
             if !self
                 .payable_variable_range(meta.player, subject)
@@ -1251,6 +1252,12 @@ impl MagicEngine {
             })
         {
             crate::state::CastMethod::Alternative(super::escape::ESCAPE_CAST)
+        } else if choices.offered.is_some()
+            && self.owner(object).is_some_and(|owner| {
+                super::flashback::elected(self, subject, owner, choices).is_some()
+            })
+        {
+            crate::state::CastMethod::Alternative(super::flashback::FLASHBACK_CAST)
         } else if super::offered_cost::cost_of(&self.pack, choices).is_some() {
             crate::state::CastMethod::Alternative(super::offered_cost::CAST_TAG)
         } else if super::mutate::selected(self, object, choices) {

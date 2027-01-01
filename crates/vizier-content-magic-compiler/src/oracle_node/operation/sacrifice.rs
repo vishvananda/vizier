@@ -942,7 +942,7 @@ fn of_shared_targets(scope: &Scope, players: &ir::PlayerSet, objects: &ir::Objec
 }
 
 /// The members of the matching set that one player controls.
-fn under_control(
+pub(in crate::oracle_node) fn under_control(
     lowering: &mut Lowering,
     scope: &mut Scope,
     player: super::Register,

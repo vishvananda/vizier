@@ -422,6 +422,7 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
                         && [
                             crate::game::graveyard_power_cast::HARMONIZE_CAST,
                             crate::game::escape::ESCAPE_CAST,
+                            crate::game::flashback::FLASHBACK_CAST,
                             crate::game::jump_start::JUMP_START_CAST,
                             crate::game::retrace::RETRACE_CAST,
                         ]

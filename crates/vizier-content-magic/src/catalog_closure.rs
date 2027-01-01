@@ -232,7 +232,7 @@ fn dependencies(
         }
         DefinitionRow::Program(id) => {
             let program = catalog.program(id).ok_or(missing)?;
-            if let Some(grant @ crate::GrantedCasting::FixedEscape { .. }) =
+            if let Some(grant @ (crate::GrantedCasting::FixedEscape { .. } | crate::GrantedCasting::FixedFlashback { .. })) =
                 crate::casting_grant::restriction(&program.operations)
             {
                 let cost = grant.fixed_cost_id(catalog).ok_or(missing)?;

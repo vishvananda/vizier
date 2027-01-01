@@ -106,6 +106,7 @@ impl MagicEngine {
         }
         // The other parts of a flashback cost are paid with its mana.
         if let InFlightSubject::Cast(object) = subject
+            && choices.offered.is_none()
             && let Some(face) = super::super::flashback::face(self, object)
         {
             let mut parts = face.flashback_additional_costs.clone();

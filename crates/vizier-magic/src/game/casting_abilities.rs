@@ -77,8 +77,8 @@ fn own_mana_cost(pack: &CardPack, face: &FaceDefinition) -> Option<CostExprId> {
         .then_some(face.mana_cost)
 }
 
-/// The flashback cost of the card: the printed one, or the card's mana cost
-/// for a granted one (rule 702.34a).
+/// The default flashback price. Each other grant remains independently
+/// electable under rule 118.9a.
 pub(crate) fn flashback(
     pack: &CardPack,
     face: &FaceDefinition,
@@ -86,12 +86,41 @@ pub(crate) fn flashback(
 ) -> Option<CostExprId> {
     face.flashback_cost
         .filter(|_| keeps(pack, face, current, "Flashback"))
-        .or_else(|| {
-            granted(pack, current)
-                .any(|grant| grant == GrantedCasting::Flashback)
-                .then(|| own_mana_cost(pack, face))
-                .flatten()
-        })
+        .or_else(|| granted(pack, current).find_map(|grant| flashback_price(pack, face, grant)))
+}
+
+fn flashback_price(
+    pack: &CardPack,
+    face: &FaceDefinition,
+    grant: GrantedCasting,
+) -> Option<CostExprId> {
+    match grant {
+        GrantedCasting::Flashback => own_mana_cost(pack, face),
+        GrantedCasting::FixedFlashback { .. } => grant.fixed_cost_id(pack.catalog()),
+        GrantedCasting::Escape { .. }
+        | GrantedCasting::FixedEscape { .. }
+        | GrantedCasting::Retrace
+        | GrantedCasting::JumpStart
+        | GrantedCasting::Mayhem
+        | GrantedCasting::Harmonize => None,
+    }
+}
+
+/// A quoted casting ability, resolved by its own definition. A caller
+/// authorizing a cast must also verify current membership on the recipient.
+pub(super) fn named_flashback(
+    pack: &CardPack,
+    face: &FaceDefinition,
+    id: vizier_content_magic::AbilityDefId,
+) -> Option<CostExprId> {
+    let ability = pack.catalog().ability(id)?;
+    ability.programs.continuous.iter().find_map(|program| {
+        if let Some(StaticRestriction::CastingAbility(grant)) = pack.static_restriction(*program) {
+            flashback_price(pack, face, *grant)
+        } else {
+            None
+        }
+    })
 }
 
 /// The escape cost of the card (rule 702.138).
@@ -119,6 +148,7 @@ fn escape_price(
             .fixed_cost_id(pack.catalog())
             .map(|cost| EscapeDefinition { cost, exile_count }),
         GrantedCasting::Flashback
+        | GrantedCasting::FixedFlashback { .. }
         | GrantedCasting::Retrace
         | GrantedCasting::JumpStart
         | GrantedCasting::Mayhem

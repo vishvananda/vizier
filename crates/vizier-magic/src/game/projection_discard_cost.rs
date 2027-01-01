@@ -265,7 +265,7 @@ impl MagicEngine {
         }
         costs.extend_from_slice(crate::game::flashback::paid_parts(
             &self.pack,
-            spell.cast_via,
+            spell,
             card.face.face,
         ));
         // The announced X is part of the public announcement.

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.OTJ.archmages-newt-saddle";
+case = "A rider of power three pays for saddle and the granted cost is zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:OTJ"];
+covers = ["702.171a", "702.171b", "702.34a"];
+
+state {
+  card oracle "75ffebc4-8db9-4de6-a330-e3f41cdccecc" as $newt { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = A.graveyard; }
+  mana A = { white: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; counters = { plus_one_plus_one: 1 }; }
+}
+
+actions {
+  A activate $newt ability printed 2 choosing { sacrifice = $bear; }
+  A attack [$newt] at B;
+  A choose for $newt choice 0 = $bolt;
+  A pass priority;
+  B pass priority;
+  A cast $bolt targeting B;
+}

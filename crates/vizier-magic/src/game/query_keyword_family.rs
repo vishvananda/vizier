@@ -118,7 +118,9 @@ impl RulesQuery<'_> {
                     ability.programs.continuous.iter().any(|program| {
                         matches!(
                             self.pack.static_restriction(*program),
-                            Some(StaticRestriction::CastingAbility(GrantedCasting::Flashback))
+                            Some(StaticRestriction::CastingAbility(
+                                GrantedCasting::Flashback | GrantedCasting::FixedFlashback { .. }
+                            ))
                         )
                     })
                 })

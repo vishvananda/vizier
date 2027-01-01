@@ -1,8 +1,8 @@
 //! A player may choose one alternative cost for a spell (rules 118.9,
-//! 118.9a and 601.2b). The election includes collect evidence, escape
-//! granted to a graveyard card (rule 702.138), and prices offered by
-//! static or resolving abilities. Printed and keyword alternatives
-//! follow the choice of the mana cost.
+//! 118.9a and 601.2b). The election includes collect evidence, escape and
+//! flashback granted to a graveyard card (rules 702.138 and 702.34), and
+//! prices offered by static or resolving abilities. Printed and keyword
+//! alternatives follow the choice of the mana cost.
 //! An activation with an offer of {0} for its keyword cost asks the same
 //! decision, with the one offer that `keyword_offer` names.
 //!
@@ -350,7 +350,7 @@ fn waiting_choices(
 /// The offers that the announcement of this spell lists.
 fn offers(engine: &MagicEngine, player: PlayerId, subject: InFlightSubject) -> Vec<Offer> {
     let back = matches!(subject, InFlightSubject::CastBack(_));
-    let mut result = escape_offers(engine, player, subject);
+    let mut result = graveyard_offers(engine, player, subject);
     if !collect_evidence_cast::alternative_allowed(engine, subject.object(), player, back) {
         return result;
     }
@@ -365,10 +365,13 @@ fn offers(engine: &MagicEngine, player: PlayerId, subject: InFlightSubject) -> V
     result
 }
 
-fn escape_offers(engine: &MagicEngine, player: PlayerId, subject: InFlightSubject) -> Vec<Offer> {
-    super::escape::alternatives(engine, subject, player)
-        .into_iter()
-        .filter_map(|(ability, _)| {
+fn graveyard_offers(engine: &MagicEngine, player: PlayerId, subject: InFlightSubject) -> Vec<Offer> {
+    let escape = super::escape::alternatives(engine, subject, player);
+    let flashback = super::flashback::alternatives(engine, subject, player);
+    escape.into_iter()
+        .map(|(ability, _)| ability)
+        .chain(flashback.into_iter().map(|(ability, _)| ability))
+        .filter_map(|ability| {
             let choices = choices_of(engine, subject, ability);
             engine
                 .additional_costs_have_completion(player, subject, &choices)
@@ -545,6 +548,17 @@ pub(super) fn label(engine: &MagicEngine, cursor: &InFlightAction, mode: ModeId)
         {
             return label;
         }
+        if let InFlightSubject::Cast(object) = cursor.subject
+            && !super::flashback::alternatives(engine, cursor.subject, cursor.meta.player).is_empty()
+            && let Some(price) = super::flashback::cost_id(engine, object, cursor.meta.player)
+            && let Some(label) = super::flashback::label(engine, price)
+        {
+            return if super::flashback::face(engine, object).is_some() {
+                format!("{label} (printed)")
+            } else {
+                label
+            };
+        }
         return "Pay mana cost".to_owned();
     }
     if mode == EVIDENCE {
@@ -564,19 +578,22 @@ pub(super) fn label(engine: &MagicEngine, cursor: &InFlightAction, mode: ModeId)
         .checked_sub(FIRST_OFFER)
         .and_then(|index| usize::try_from(index).ok())
         .and_then(|index| {
-            escape_offers(engine, cursor.meta.player, cursor.subject)
+            graveyard_offers(engine, cursor.meta.player, cursor.subject)
                 .get(index)
                 .copied()
         })
-        && let Some(price) = super::escape::elected(
-            engine,
-            cursor.subject,
-            cursor.meta.player,
-            &choices_of(engine, cursor.subject, offer.ability),
-        )
-        && let Some(label) = super::escape::label(engine, &price)
     {
-        return label;
+        let choices = choices_of(engine, cursor.subject, offer.ability);
+        if let Some(price) = super::escape::elected(engine, cursor.subject, cursor.meta.player, &choices)
+            && let Some(label) = super::escape::label(engine, &price)
+        {
+            return label;
+        }
+        if let Some(price) = super::flashback::elected(engine, cursor.subject, cursor.meta.player, &choices)
+            && let Some(label) = super::flashback::label(engine, price)
+        {
+            return label;
+        }
     }
     let source = if let InFlightSubject::ActivatedAbility(activation) = cursor.subject {
         super::keyword_offer::offer(engine, cursor.meta.player, activation)
@@ -767,7 +784,12 @@ fn take(
     };
     let mut choices = choices_of(engine, subject, offer.ability);
     choices.waiver_declined = declined(engine, object);
-    if super::escape::elected(engine, subject, meta.player, &choices).is_some() {
+    let flashback = super::flashback::elected(engine, subject, meta.player, &choices);
+    if flashback.is_some_and(|cost| engine.pack.cost_contains_x(cost)) {
+        // A grant at the card's own mana cost can include X (107.3a).
+        choices.variables.clear();
+    }
+    if flashback.is_some() || super::escape::elected(engine, subject, meta.player, &choices).is_some() {
         // resume_cast_choices restores the unchanged election on refusal.
         return engine.resume_cast_choices(meta, object, choices);
     }
@@ -955,6 +977,9 @@ pub(super) fn payment_options(
             .pack
             .locked_cost_payment_options(price.cost, &choices.variables);
     }
+    if let Some(cost) = super::flashback::elected(engine, subject, player, choices) {
+        return engine.pack.locked_cost_payment_options(cost, &choices.variables);
+    }
     let Some(stated) = offer_of(engine, engine.pack.catalog().ability(ability)?) else {
         // Recheck the actual waiting record, never a live source or a card
         // name. An expired or spent record cannot authorize payment.
@@ -1012,8 +1037,8 @@ fn priced_options(
     }])
 }
 
-/// A grant may exile fewer cards than the printed cost requires.
-pub(super) fn escape_options(
+/// Graveyard grants may avoid extra payments in a printed alternative cost.
+pub(super) fn graveyard_options(
     engine: &MagicEngine,
     subject: InFlightSubject,
     player: PlayerId,
@@ -1022,7 +1047,7 @@ pub(super) fn escape_options(
     super::cost_increase::AppliedStaticCostModifiers,
     u32,
 )> {
-    escape_offers(engine, player, subject)
+    graveyard_offers(engine, player, subject)
         .into_iter()
         .filter_map(|offer| {
             let choices = choices_of(engine, subject, offer.ability);

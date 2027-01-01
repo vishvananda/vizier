@@ -23,7 +23,9 @@ const MOST_LISTED: i64 = 200;
 impl MagicEngine {
     /// The least mana that the total cost asks for at this X.
     pub(super) fn mana_demand_at(&self, subject: InFlightSubject, value: i64) -> Option<i64> {
-        self.requirements_options_with_static_modifiers(subject, &choices_for_x(value))?
+        let mut choices = choices_for_x(value);
+        choices.offered = crate::game::flashback::variable_election(self, subject);
+        self.requirements_options_with_static_modifiers(subject, &choices)?
             .iter()
             .map(|(requirements, _)| {
                 requirements.iter().fold(0_i64, |total, requirement| {

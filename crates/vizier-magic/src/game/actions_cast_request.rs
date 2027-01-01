@@ -23,13 +23,8 @@ pub(super) fn request(
     );
     let mut request = engine
         .cast_request_face(subject, in_flight, request)?
-        // A rebuilt root reads a counted flashback cost only when the card
-        // says that the cast was a flashback cast.
-        .with_cast_method(super::cast_method::face_marker(method).or_else(|| {
-            engine
-                .flashback_x_parts(subject)
-                .map(|_| super::flashback::FLASHBACK_CAST)
-        }))
+        // Preserve the elected graveyard method after a grant falls off.
+        .with_cast_method(super::cast_method::face_marker(method))
         .with_face_down(None)
         .with_completed_cast();
     let current_face = engine
