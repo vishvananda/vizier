@@ -38,7 +38,7 @@ pub(crate) use crate::state::PLAY_GRANTED_CARD;
 
 pub(in crate::game) use vizier_magic_evaluator::payloads::PlayGrantRequested as Requested;
 
-const fn action_code(actions: PlayActions) -> i64 {
+pub(super) const fn action_code(actions: PlayActions) -> i64 {
     match actions {
         PlayActions::Lands => -1,
         PlayActions::Spells => -2,
@@ -55,7 +55,12 @@ const fn action_permits(actions: PlayActions, land: bool) -> bool {
     }
 }
 
-fn code_permits(pack: &crate::CardPack, definition: CardDefId, code: i64, face: FaceDefId) -> bool {
+pub(super) fn code_permits(
+    pack: &crate::CardPack,
+    definition: CardDefId,
+    code: i64,
+    face: FaceDefId,
+) -> bool {
     let land = pack.is_land_face(face);
     if code == action_code(PlayActions::Lands) {
         return land;
@@ -85,18 +90,28 @@ fn code(
     let Some(predicate) = &requested.predicate else {
         return Some(action_code(requested.actions));
     };
+    filtered_code(pack, definition, requested.actions, |face| {
+        super::cost_spell_filter::face_matches_words(
+            pack,
+            Some((engine, object)),
+            face,
+            predicate,
+            &requested.words,
+        )
+    })
+}
+
+/// The action and the predicate both constrain the mask at creation.
+pub(super) fn filtered_code(
+    pack: &crate::CardPack,
+    definition: CardDefId,
+    actions: PlayActions,
+    accepts: impl Fn(FaceDefId) -> bool,
+) -> Option<i64> {
     let card = pack.catalog().card(definition)?;
     let mut mask = 0_i64;
     for (position, face) in card.faces.iter().take(63).enumerate() {
-        if action_permits(requested.actions, pack.is_land_face(*face))
-            && super::cost_spell_filter::face_matches_words(
-                pack,
-                Some((engine, object)),
-                *face,
-                predicate,
-                &requested.words,
-            )
-        {
+        if action_permits(actions, pack.is_land_face(*face)) && accepts(*face) {
             mask |= 1_i64 << position;
         }
     }
@@ -248,6 +263,45 @@ struct Grant {
     open: bool,
 }
 
+/// The exact payload emitted for one incarnation. A counted grant ends
+/// when its last use is spent. Unknown terms and extra captures never grant.
+pub(super) struct GrantFields<'a, O> {
+    pub card: &'a O,
+    pub code: i64,
+    pub terms: PlayTerms,
+    pub remaining: Option<u8>,
+}
+
+pub(super) fn grant_fields<O, C>(captures: &[TypedValue<O, C>]) -> Option<GrantFields<'_, O>> {
+    let [
+        TypedValue::Object(card),
+        TypedValue::Integer(code),
+        TypedValue::Integer(terms),
+        rest @ ..,
+    ] = captures
+    else {
+        return None;
+    };
+    let remaining = if rest.is_empty() {
+        None
+    } else {
+        let [TypedValue::Integer(left)] = rest else {
+            return None;
+        };
+        let left = u8::try_from(left.get()).ok()?;
+        if !(1..=253).contains(&left) {
+            return None;
+        }
+        Some(left)
+    };
+    Some(GrantFields {
+        card,
+        code: code.get(),
+        terms: PlayTerms::from_code(u8::try_from(terms.get()).ok()?)?,
+        remaining,
+    })
+}
+
 /// The active grants of `player` for this incarnation.
 fn grants(
     engine: RulesQuery<'_>,
@@ -260,28 +314,18 @@ fn grants(
             let EffectKind::Query(rule) = &effect.kind else {
                 return None;
             };
-            let [
-                TypedValue::Object(ObjectReference::Live(card)),
-                TypedValue::Integer(code),
-                TypedValue::Integer(terms),
-                ..,
-            ] = effect.captured.as_slice()
-            else {
-                return None;
-            };
+            let fields = grant_fields(&effect.captured)?;
             if rule.query != PLAY_GRANTED_CARD
                 || rule.kind != RuleQueryKind::Permission
                 || effect.controller != Some(player)
-                || *card != object
+                || fields.card != &ObjectReference::Live(object)
                 || !engine.duration_active(&effect.duration)
             {
                 return None;
             }
             Some(Grant {
-                code: code.get(),
-                terms: u8::try_from(terms.get())
-                    .ok()
-                    .and_then(PlayTerms::from_code)?,
+                code: fields.code,
+                terms: fields.terms,
                 open: super::play_gate::open(engine, effect, player),
             })
         })

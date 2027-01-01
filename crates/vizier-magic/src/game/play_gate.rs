@@ -28,6 +28,30 @@ type Gate<'a> = (PlayWindow, Option<&'a ObjectPredicate>, &'a [Register]);
 
 /// The first gated permission of the program: a program makes at most one.
 fn gate(operations: &[Operation]) -> Option<Gate<'_>> {
+    find_permission(operations, &|permission, predicate, words| {
+        permission
+            .window
+            .is_gated()
+            .then_some((permission.window, predicate, words))
+    })
+}
+
+/// A recipient without the gate witness cannot use the grant as evidence
+/// of another route to play a recorded card.
+pub(super) fn has_gate(operations: &[Operation]) -> bool {
+    gate(operations).is_some()
+}
+
+/// Read the same permission instructions for active gates and for checking
+/// that a recipient's effect has the terms its program actually grants.
+pub(super) fn find_permission<'a, T>(
+    operations: &'a [Operation],
+    visit: &impl Fn(
+        vizier_rules::PlayPermission,
+        Option<&'a ObjectPredicate>,
+        &'a [Register],
+    ) -> Option<T>,
+) -> Option<T> {
     operations.iter().find_map(|operation| {
         if let Operation::EmitPlayPermission {
             permission,
@@ -40,22 +64,20 @@ fn gate(operations: &[Operation]) -> Option<Gate<'_>> {
                 .len()
                 .checked_sub(3)
                 .and_then(|end| inputs.get(..end))?;
-            permission
-                .window
-                .is_gated()
-                .then_some((permission.window, predicate.as_ref(), words))
+            visit(*permission, predicate.as_ref(), words)
         } else if let Operation::If {
             then_operations,
             else_operations,
             ..
         } = operation
         {
-            gate(then_operations).or_else(|| gate(else_operations))
+            find_permission(then_operations, visit)
+                .or_else(|| find_permission(else_operations, visit))
         } else if let Operation::ForEach { operations, .. }
         | Operation::Simultaneous { operations, .. }
         | Operation::ProposeZoneMoveThen { operations, .. } = operation
         {
-            gate(operations)
+            find_permission(operations, visit)
         } else {
             None
         }
@@ -63,7 +85,7 @@ fn gate(operations: &[Operation]) -> Option<Gate<'_>> {
 }
 
 /// The constant subtype word of a register.
-fn word(operations: &[Operation], register: Register) -> Option<&str> {
+pub(super) fn word(operations: &[Operation], register: Register) -> Option<&str> {
     operations.iter().find_map(|operation| {
         if let Operation::ConstSubtype { out, value } = operation
             && *out == register
