@@ -505,6 +505,7 @@ fn permitted_public_wait(graph: &SemanticReferenceGraph) -> bool {
             || graph.damage_recipient_player().is_some()
             || commander_redirect_group(graph)
             || public_revealed_wait::permitted(graph)
+            || public_revealed_wait::graveyard_order(graph)
             || creature_types::piles::permitted(graph)
             || draw_return_choice::permitted(graph)
             || draw_cast_wait(graph)
@@ -777,6 +778,7 @@ fn validate_object_group(
                         .decision_control
                         .is_some_and(|control| control.authority != graph.viewer))
                 || public_revealed_wait::permitted(graph)
+                || public_revealed_wait::graveyard_order(graph)
                 || creature_types::piles::permitted(graph)
                 || draw_return_choice::permitted(graph)
                 || (pending.resource_payment.is_some()
