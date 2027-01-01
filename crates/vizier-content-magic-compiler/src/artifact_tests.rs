@@ -1454,12 +1454,11 @@ mod tests {
 
             // A supported local format tag still cannot relabel official bytes:
             // the section hash binds both its version and its payload.
+            // The local tag of a section is the official tag plus one.
             let tag = u16::from_le_bytes([artifact[header], artifact[header + 1]]);
-            if let Some(version) = match tag {
-                2 => Some(220_u16),
-                3 => Some(87_u16),
-                _ => None,
-            } {
+            let official = u16::from_le_bytes([artifact[header + 2], artifact[header + 3]]);
+            if matches!(tag, 2 | 3) {
+                let version = official + 1;
                 let mut relabeled = artifact.clone();
                 relabeled[header + 2..header + 4].copy_from_slice(&version.to_le_bytes());
                 assert!(matches!(
