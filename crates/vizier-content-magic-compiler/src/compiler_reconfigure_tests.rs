@@ -115,7 +115,8 @@ fn reconfigure_alternatives_keep_their_own_cost_and_command() {
             assert_eq!(mana.symbols, [crate::ManaSymbol::Generic(2)]);
             assert!(ability.additional_costs.is_empty());
         } else {
-            assert!(activation.mana_cost.is_none());
+            let mana = catalog.cost(activation.mana_cost.unwrap()).unwrap();
+            assert!(mana.symbols.is_empty());
             assert!(matches!(
                 ability.additional_costs.as_slice(),
                 [

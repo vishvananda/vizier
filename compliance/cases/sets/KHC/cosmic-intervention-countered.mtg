@@ -8,7 +8,7 @@ tags = ["class:instance", "set:KHC"];
 covers = ["701.6a", "704.5g"];
 
 state {
-  turn { number = 3; active = A; phase = postcombat_main; }
+  turn { number = 3; active = A; phase = postcombat_main; step = none; }
   card oracle "cddccc2a-a76e-48b3-b4dd-dfeab89e1619" as $cosmic { owner = A; zone = A.hand; }
   card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = B.hand; }
   card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = A.hand; }

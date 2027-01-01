@@ -14,7 +14,7 @@ state {
   card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $enemy { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
   mana A = { white: 1 };
   mana B = { white: 1 };
-  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; counters = { plus_one_plus_one: 1 }; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; counters = { "+1/+1": 1 }; }
 }
 
 actions {

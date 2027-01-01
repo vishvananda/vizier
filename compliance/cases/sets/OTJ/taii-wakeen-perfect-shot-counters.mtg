@@ -9,7 +9,7 @@ covers = ["613.4c", "120.3e", "603.2", "121.1"];
 
 state {
   card oracle "17327d50-be12-423d-9d37-d6bae519f50c" as $taii { owner = A; controller = A; role = permanent; controlled_since = before_current_turn; zone = battlefield; }
-  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; role = permanent; controlled_since = before_current_turn; zone = battlefield; counters = { plus_one_plus_one: 1 }; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; role = permanent; controlled_since = before_current_turn; zone = battlefield; counters = { "+1/+1": 1 }; }
   card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = A.hand; }
   card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top { owner = A; zone = A.library; }
   mana A = { red: 1 };

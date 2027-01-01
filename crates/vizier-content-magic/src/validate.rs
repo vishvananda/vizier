@@ -482,6 +482,7 @@ fn valid_trigger_shape(ability: &AbilityDefinition, trigger: &crate::TriggerDefi
                 || trigger.observes(crate::TriggerEventKind::DrawCard)
                 || trigger.observes(crate::TriggerEventKind::ZoneChange)
                 || trigger.observes(crate::TriggerEventKind::SpellCast)
+                || trigger.observes(crate::TriggerEventKind::SpellCopied)
                 || matches!(trigger.event, crate::TriggerEventKind::PlayerAction(_)))
                 && ability.traits.contains(&AbilityTrait::UsesAttachedObject)))
 }
@@ -1035,6 +1036,14 @@ fn valid_untyped_selected_effects(
         if !selector.permanent_types.is_empty()
             || !selector.subtypes.is_empty()
             || selector.predicate.is_some()
+        {
+            return true;
+        }
+        // No layer changes a settled designation, so it can guard each effect
+        // that a permanent has on itself.
+        if selector.object_relation == crate::StaticObjectRelation::Source
+            && let Some(StaticObjectFilter::State(fact)) = selector.object_filter
+            && fact.settled()
         {
             return true;
         }

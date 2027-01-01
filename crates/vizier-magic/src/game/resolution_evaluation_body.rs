@@ -310,7 +310,18 @@ pub(super) fn leave(
         .ok_or(EngineFault::ProgramEvaluation)?;
     let (next, initial, events, remaining) =
         engine.query_staged_state_with_cursor(state, None, |view| {
-            let before = view.active_flow().stack.live_resolving();
+            // The body can make a player leave the game. Their objects leave at
+            // once, and the resolution goes on without them (rule 608.2m).
+            let before = view
+                .active_flow()
+                .stack
+                .resolving
+                .as_ref()
+                .map(|reference| {
+                    crate::state::object_information::incarnation(&view.state, reference)
+                        .ok_or(EngineFault::StackObject)
+                })
+                .transpose()?;
             let mutation = switch(view, before, object, since, draw_floor, illegal_slots);
             let (state, initial, events) =
                 preview(view, &view.state, object, cause, vec![mutation])?;

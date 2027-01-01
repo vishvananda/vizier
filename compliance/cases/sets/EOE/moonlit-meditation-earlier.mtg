@@ -12,7 +12,7 @@ state {
   card oracle "075fd933-689c-4199-85bd-e7994d936145" as $host { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
   card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = A.hand; }
   card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $again { owner = A; zone = A.hand; }
-  mana A = { blue: 1, white: 8 };
+  mana A = { blue: 8, white: 8 };
 }
 
 actions {
