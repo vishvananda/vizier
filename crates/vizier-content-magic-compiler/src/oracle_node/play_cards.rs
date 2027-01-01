@@ -139,6 +139,31 @@ pub(super) fn is_one_cast(program: &ir::Program) -> bool {
     )
 }
 
+/// An offer can constrain the spell face while still naming exactly the
+/// card the controller inspected. Leave that filter to the offer (601.3e).
+pub(super) fn offers_inspected_top(program: &ir::Program) -> bool {
+    let Some((
+        ir::Operation::PlayCards {
+            action: ir::CardPlayAction::CastSpell,
+            cards,
+            ..
+        },
+        ir::PlayerRef::AbilityController,
+    )) = sole_offer(program)
+    else {
+        return false;
+    };
+    let set = if let ir::ObjectSet::Matching { objects, .. } = cards {
+        objects.as_ref()
+    } else {
+        cards
+    };
+    matches!(
+        objects::prefix(set),
+        Ok((ir::PlayerRef::AbilityController, 1))
+    )
+}
+
 fn one(count: &ir::Count) -> bool {
     matches!(
         count,

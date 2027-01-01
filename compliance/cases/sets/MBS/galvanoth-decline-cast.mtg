@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MBS.galvanoth-decline-cast";
+case = "Declining a legal cast leaves the inspected card on top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MBS"];
+covers = ["603.5", "608.2g"];
+
+state {
+  turn { number = 4; active = B; phase = ending; step = end; }
+  priority { holder = B; started_with = B; }
+  card oracle "0b4fa1ba-9597-4db1-a77c-975ed839f57f" as $beast {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $reserve { zone = B.library; owner = B; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land {
+    zone = battlefield; role = permanent; owner = B; controller = B;
+    controlled_since = before_current_turn;
+  }
+  card oracle "6e880df6-fc00-43d2-a9c8-f575f40b78c6" as $top { zone = A.library; owner = A; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $beast choice 0 = true;
+  A choose for $beast choice 0 = [];
+}

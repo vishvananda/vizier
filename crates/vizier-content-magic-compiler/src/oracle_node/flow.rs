@@ -1885,7 +1885,15 @@ fn lower_optional(
     if super::play_cards::is_one_cast(body)
         && let Some(cast) = super::play_cards::lower_optional(lowering, scope, decider, body)
     {
-        return cast;
+        cast?;
+        if sole
+            && scope.extent == Extent::Whole
+            && scope.inspection == Some(inspection::Stage::Looked)
+            && super::play_cards::offers_inspected_top(body)
+        {
+            scope.inspection = Some(inspection::Stage::Offered);
+        }
+        return Ok(());
     }
     if !matches!(decider, ir::PlayerRef::AbilityController) && !defender && !searcher_decides {
         return offered(lowering, scope, decider, body);

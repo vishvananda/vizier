@@ -1,6 +1,5 @@
-//! Bind privately inspected library cards to a conditional reveal.
-//! The enclosing player action pays for a look or a reveal. Only a
-//! successful reveal makes the payoff available to the continuation.
+//! Bind a private look to a cast offer or a conditional reveal. The offer
+//! asks its own question and never pays the cost of a public reveal.
 
 use super::{Extent, Lowered, Lowering, NodeCapability, Payment, Resolution, Scope, body, objects};
 use oracle_ir_grammar::model::ir;
@@ -12,6 +11,7 @@ use vizier_rules::{
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::oracle_node) enum Stage {
     Looked,
+    Offered,
     Matched(Test),
     Revealed,
     RevealedCardType(vizier_content_magic::RegionCardType),
@@ -91,12 +91,12 @@ fn continue_paid(lowering: &mut Lowering, scope: &mut Scope, program: &ir::Progr
     result?;
     if !matches!(
         scope.inspection,
-        Some(Stage::Revealed | Stage::RevealedCardType(_))
+        Some(Stage::Offered | Stage::Revealed | Stage::RevealedCardType(_))
     ) {
         return Err(lowering.refuse(
             "Program",
             program,
-            NodeCapability::Engine("a reveal of an inspected card after a payment"),
+            NodeCapability::Engine("a reveal or offer of the inspected card after a payment"),
         ));
     }
     Ok(())
@@ -152,8 +152,8 @@ pub(super) fn guard(
     ))
 }
 
-/// The ordinary resolution owns the payoff. The two decisions prepend
-/// inspection and reveal, reserving their registers and continuation slots.
+/// Prepend only the inspection decisions. The ordinary resolution owns
+/// the payoff, including any decision to cast the inspected card.
 pub(in crate::oracle_node) fn finish(
     lowering: &mut Lowering,
     program: &ir::Program,
@@ -164,23 +164,24 @@ pub(in crate::oracle_node) fn finish(
         lowering.refuse(
             "Program",
             program,
-            NodeCapability::Engine("private look and reveal"),
+            NodeCapability::Engine("private look and continuation"),
         )
-    };
-    let test = match scope.inspection {
-        Some(Stage::Revealed) => Test::SharesSourceCreatureType,
-        Some(Stage::RevealedCardType(kind)) => Test::CardType(kind),
-        None | Some(Stage::Looked | Stage::Matched(_)) => return Err(invalid(lowering)),
     };
     if scope.optional_resolution || scope.payment.is_some() || scope.scheduled.is_some() {
         return Err(invalid(lowering));
     }
-    let prefix = inspection::prefix(test);
+    let test = match scope.inspection {
+        Some(Stage::Offered) => None,
+        Some(Stage::Revealed) => Some(Test::SharesSourceCreatureType),
+        Some(Stage::RevealedCardType(kind)) => Some(Test::CardType(kind)),
+        None | Some(Stage::Looked | Stage::Matched(_)) => return Err(invalid(lowering)),
+    };
+    let prefix = test.map_or_else(inspection::look_prefix, inspection::prefix);
     let size = prefix.len();
     let composed = with_prefix(resolution.clone(), prefix).ok_or_else(|| invalid(lowering))?;
     // The replayed forms keep no capture. The cursor captures again what a
     // payoff such as a pump takes after the last wait.
-    *resolution = if test == Test::SharesSourceCreatureType
+    *resolution = if test == Some(Test::SharesSourceCreatureType)
         && resolution.captures.is_empty()
         && replayed(&composed, resolution)
     {
@@ -290,7 +291,16 @@ fn with_prefix(mut payoff: Program, mut operations: Vec<Operation>) -> Option<Pr
         .map(|r| map(*r))
         .collect::<Vec<_>>();
     let mut body = payoff.operations.clone();
-    crate::compiler_program_remap::operations(&mut body, &map, 2);
+    // Only the reveal prefix tests the inspected card and asks for a
+    // second Boolean. A cast offer owns its own choice in the payoff.
+    let reveal = matches!(
+        operations.last(),
+        Some(Operation::ProposeEvent {
+            kind: vizier_rules::ProposalKind::Reveal,
+            ..
+        })
+    );
+    crate::compiler_program_remap::operations(&mut body, &map, if reveal { 2 } else { 1 });
     operations.extend(body);
     let has_ability = payoff
         .parameters
@@ -308,11 +318,14 @@ fn with_prefix(mut payoff: Program, mut operations: Vec<Operation>) -> Option<Pr
     payoff.required_capabilities.extend([
         Capability::CandidateSelection,
         Capability::PlayerDecision,
-        Capability::StateQuery,
         Capability::RegionQuery,
         Capability::CoreAction(ActionKind::InspectLibraryTop),
-        Capability::RevealProposal,
     ]);
+    if reveal {
+        payoff
+            .required_capabilities
+            .extend([Capability::StateQuery, Capability::RevealProposal]);
+    }
     Some(payoff)
 }
 
@@ -321,6 +334,98 @@ mod tests {
     use super::*;
     use vizier_content_magic::{PermanentType, RegionCardType};
     use vizier_rules::{ObjectPredicate, ProgramKind, ProposalKind, QueryKind, SelectorKind};
+
+    #[test]
+    fn optional_look_guards_one_private_spell_offer() {
+        let source = crate::oracle_node::tests::probe_source(
+            "Enchantment",
+            "At the beginning of your upkeep, you may look at the top card of your library. \
+             You may cast it without paying its mana cost if it's an instant or sorcery spell.",
+        );
+        let rules = crate::default_ruleset().unwrap();
+        let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+        let (path, card) = compiler.compile_with_path(&source, &rules);
+        assert_eq!(path, crate::oracle_node::CompilePath::Node);
+        let card = card.unwrap();
+        let program = &card.abilities[0].program;
+        assert!(choice_prefix::staged_sequence(program));
+        assert!(
+            !program
+                .required_capabilities
+                .contains(&Capability::RevealProposal)
+        );
+        let [
+            Operation::Select { .. },
+            Operation::Choose {
+                out: answer,
+                continuation_slot: 0,
+                ..
+            },
+            Operation::If {
+                condition,
+                then_operations,
+                else_operations,
+            },
+            Operation::Return,
+        ] = program.operations.as_slice()
+        else {
+            panic!("expected one optional inspection")
+        };
+        assert_eq!(answer, condition);
+        assert!(else_operations.is_empty());
+        let [
+            Operation::ConstInt { value: 1, .. },
+            Operation::ApplyAction {
+                kind: ActionKind::InspectLibraryTop,
+                ..
+            },
+            ..,
+            Operation::ApplyAction {
+                kind: ActionKind::OfferPlays,
+                inputs,
+                continuation_slot: Some(1),
+                ..
+            },
+        ] = then_operations.as_slice()
+        else {
+            panic!("expected the offer inside the look branch")
+        };
+        let [player, cards, terms, plays, face] = inputs.as_slice() else {
+            panic!("expected one spell offer without a mana value bound")
+        };
+        assert_eq!(*player, Register::new(1, ValueType::Player));
+        assert!(then_operations.iter().any(|op| matches!(
+            op,
+            Operation::Select {
+                selector: SelectorKind::TopObjectsInRegion,
+                maximum: 1,
+                out,
+                ..
+            } if out == cards
+        )));
+        let constant = |register: &Register| {
+            then_operations
+                .iter()
+                .find_map(|operation| {
+                    if let Operation::ConstInt { out, value } = operation
+                        && out == register
+                    {
+                        return Some(*value);
+                    }
+                    None
+                })
+                .unwrap()
+        };
+        let terms = vizier_rules::OfferTerms::from_code(constant(terms)).unwrap();
+        assert!(terms.terms.free && !terms.mandatory && !terms.lands);
+        assert_eq!(constant(plays), 1);
+        let face =
+            vizier_rules::OfferFace::from_code(u32::try_from(constant(face)).unwrap()).unwrap();
+        assert_eq!(
+            face.card_types,
+            RegionCardType::Instant.runtime_bit() | RegionCardType::Sorcery.runtime_bit()
+        );
+    }
 
     #[test]
     fn inspected_card_type_gates_a_second_resumable_election() {

@@ -1,5 +1,5 @@
-//! Two independent optional actions, with a test of the inspected card
-//! between them. No zone change occurs before the reveal.
+//! A private optional inspection can lead to another decision, including
+//! a conditional reveal. The look alone never reveals or moves a card.
 use vizier_rules::{
     ActionKind, DecisionKind, Operation, QueryKind, RegionKind, Register, SelectorKind, ValueType,
 };
@@ -11,17 +11,11 @@ pub enum Test {
 }
 
 #[must_use]
-pub fn prefix(test: Test) -> Vec<Operation> {
-    let source = Register::new(0, ValueType::Object);
+pub fn look_prefix() -> Vec<Operation> {
     let player = Register::new(1, ValueType::Player);
     let options = Register::new(2, ValueType::DecisionOptionSet);
     let looked = Register::new(3, ValueType::Bool);
-    let matching = Register::new(4, ValueType::Bool);
-    let revealed = Register::new(5, ValueType::Bool);
     let count = Register::new(6, ValueType::Int);
-    let library = Register::new(7, ValueType::Region);
-    let top = Register::new(8, ValueType::ObjectSet);
-    let viewers = Register::new(9, ValueType::PlayerSet);
     let mut operations = choice(player, options, looked, 0);
     operations.extend([
         proceed_if(looked),
@@ -36,6 +30,20 @@ pub fn prefix(test: Test) -> Vec<Operation> {
             item_bound: 1,
         },
     ]);
+    operations
+}
+
+#[must_use]
+pub fn prefix(test: Test) -> Vec<Operation> {
+    let mut operations = look_prefix();
+    let source = Register::new(0, ValueType::Object);
+    let player = Register::new(1, ValueType::Player);
+    let matching = Register::new(4, ValueType::Bool);
+    let revealed = Register::new(5, ValueType::Bool);
+    let count = Register::new(6, ValueType::Int);
+    let library = Register::new(7, ValueType::Region);
+    let top = Register::new(8, ValueType::ObjectSet);
+    let viewers = Register::new(9, ValueType::PlayerSet);
     let select_top = [
         Operation::ResolveRegion {
             out: library,

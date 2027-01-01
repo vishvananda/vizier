@@ -1,0 +1,9 @@
+legal;
+turn.active_player = A;
+turn.step = upkeep;
+A.cards_drawn = 0;
+A.spells_cast = 1;
+stack.objects = [];
+$beast.zone = battlefield;
+$top.zone = A.graveyard;
+$land.zone = B.graveyard;

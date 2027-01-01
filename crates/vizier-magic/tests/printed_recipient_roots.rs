@@ -554,3 +554,6 @@ mod library_walk;
 
 #[path = "printed_recipient_roots/oskar.rs"]
 mod oskar;
+
+#[path = "printed_recipient_roots/galvanoth.rs"]
+mod galvanoth;
