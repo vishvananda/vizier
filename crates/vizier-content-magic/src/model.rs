@@ -1442,7 +1442,7 @@ pub enum StaticObjectFilter {
     HasKeyword(crate::GrantedKeyword),
     /// Any instance of toxic, independent of its numeric value (rule 702.164).
     HasToxic,
-    /// A state that layers 1 to 5 settle.
+    /// A settled state or a later fact admitted only for its rule reader.
     State(vizier_rules::ObjectStateFact),
 }
 
@@ -1473,7 +1473,7 @@ impl StaticObjectFilter {
             ..STATE_FILTER_TAG => u8::try_from(STATE_FILTER_TAG - tag)
                 .ok()
                 .and_then(vizier_rules::ObjectStateFact::from_tag)
-                // A rule also compares power with toughness, after the layers.
+                // Admission checks the reader of each post-layer state.
                 .filter(|fact| {
                     fact.settled()
                         || matches!(
@@ -1483,6 +1483,7 @@ impl StaticObjectFilter {
                                 | vizier_rules::ObjectStateFact::PowerAboveBase
                                 | vizier_rules::ObjectStateFact::PowerDiffersFromBase
                                 | vizier_rules::ObjectStateFact::NoAbilities
+                                | vizier_rules::ObjectStateFact::Goaded
                         )
                 })
                 .map(Self::State),

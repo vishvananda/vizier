@@ -363,6 +363,7 @@ mod tests {
             StaticObjectFilter::Modified,
             StaticObjectFilter::State(vizier_rules::ObjectStateFact::Commander),
             StaticObjectFilter::State(vizier_rules::ObjectStateFact::FaceDown),
+            StaticObjectFilter::State(vizier_rules::ObjectStateFact::Goaded),
         ] {
             let mut value = contribution(StaticObjectRelation::OtherThanSource);
             value.selector.object_filter = Some(filter);

@@ -476,3 +476,6 @@ mod golgari_brownscale;
 
 #[path = "printed_recipient_roots/ereboss_titan.rs"]
 mod ereboss_titan;
+
+#[path = "printed_recipient_roots/bothersome_quasit.rs"]
+mod bothersome_quasit;

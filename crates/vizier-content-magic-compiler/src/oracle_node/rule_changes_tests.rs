@@ -171,6 +171,20 @@ fn stated(type_line: &str, text: &str) -> Vec<vizier_rules::RestrictionKind> {
 }
 
 #[test]
+fn goad_is_read_by_a_blocking_rule_and_never_by_a_layer_modifier() {
+    let restrictions = stated(
+        "Creature — Demon",
+        "Goaded creatures your opponents control can't block.",
+    );
+    assert!(restrictions.contains(&vizier_rules::RestrictionKind::CantBlockAttackerPowerAtLeast));
+    refused(
+        "Creature — Demon",
+        "Goaded creatures your opponents control get +1/+1.",
+        NodeCapability::Engine("goaded selector outside a blocking restriction"),
+    );
+}
+
+#[test]
 fn a_static_combat_requirement_is_a_contribution() {
     use vizier_rules::RestrictionKind as Kind;
     let goaded = stated(

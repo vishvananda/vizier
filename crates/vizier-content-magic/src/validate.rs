@@ -881,6 +881,18 @@ fn valid_untyped_selected_effects(
     use crate::{StaticObjectFilter, StaticOperation};
     ability.static_contributions.iter().all(|contribution| {
         let selector = &contribution.selector;
+        // A static effect can goad. Only a blocking restriction can read
+        // the result without introducing a dependency on its own selector.
+        if selector.object_filter
+            == Some(StaticObjectFilter::State(
+                vizier_rules::ObjectStateFact::Goaded,
+            ))
+        {
+            return matches!(
+                catalog.static_operations(contribution.program),
+                Ok([StaticOperation::CantBlock])
+            );
+        }
         // Power and toughness are of the last layer, so only a rule that the
         // engine reads from the whole object selects by them (rule 613.11).
         if matches!(

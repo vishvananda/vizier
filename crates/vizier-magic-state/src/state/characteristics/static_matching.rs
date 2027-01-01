@@ -1,4 +1,5 @@
 //! Match typed static contributions in the zones where their source functions.
+use std::borrow::Cow;
 use std::sync::Arc;
 use vizier_core::PlayerId;
 
@@ -12,7 +13,9 @@ use super::{
     substitute_static_operation,
 };
 use crate::state::{ObjectState, Timestamp, ZoneKind};
-use vizier_content_magic::{AbilityDefinition, StaticContribution, StaticObjectFilter};
+use vizier_content_magic::{
+    AbilityDefinition, StaticContribution, StaticObjectFilter, StaticSelectorDefinition,
+};
 
 #[path = "retained_static_matching.rs"]
 pub(super) mod retained;
@@ -87,6 +90,8 @@ pub(super) struct MatchingScope {
 pub(super) enum LayersRead {
     /// Layer 2 alone, to find the controller of the matched object.
     Control,
+    /// The blocker restrictions that can read goad after all layers (509.1b).
+    Blocking,
     Any,
 }
 
@@ -115,6 +120,17 @@ pub(super) fn matching_static_contributions<'a>(
     object: ObjectId,
     current: &CurrentCharacteristics,
 ) -> Result<Vec<MatchingStaticContribution<'a>>, CharacteristicError> {
+    matching_in_layers(state, catalog, rules, object, current, LayersRead::Any)
+}
+
+pub(super) fn matching_in_layers<'a>(
+    state: &MagicState,
+    catalog: &'a DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object: ObjectId,
+    current: &CurrentCharacteristics,
+    layers: LayersRead,
+) -> Result<Vec<MatchingStaticContribution<'a>>, CharacteristicError> {
     matching_static_contributions_for_scope(
         state,
         catalog,
@@ -126,7 +142,7 @@ pub(super) fn matching_static_contributions<'a>(
             include_retained: true,
             granted: true,
             defer_keywords: false,
-            layers: LayersRead::Any,
+            layers,
         },
     )
 }
@@ -238,6 +254,43 @@ fn sets_controller(
         .any(super::static_monarch_control::sets_controller))
 }
 
+/// Only blocker restrictions read goad after all layers (509.1b).
+/// The query for goaders also reads static contributions, so leave the
+/// predicate out of that query and evaluate it at most once per object.
+fn goad_matcher<'a>(
+    state: &'a MagicState,
+    catalog: &'a DefinitionCatalog,
+    rules: &'a CharacteristicRules,
+    object: ObjectId,
+    layers: LayersRead,
+) -> impl FnMut(&mut Cow<'_, StaticSelectorDefinition>) -> Result<bool, CharacteristicError> + 'a {
+    let mut goaded = None;
+    move |selector| {
+        if selector.object_filter
+            != Some(StaticObjectFilter::State(
+                vizier_rules::ObjectStateFact::Goaded,
+            ))
+        {
+            return Ok(true);
+        }
+        if layers != LayersRead::Blocking {
+            return Ok(false);
+        }
+        let matches = if let Some(cached) = goaded {
+            cached
+        } else {
+            let value =
+                !super::required_blocking::goaders(state, catalog, rules, object)?.is_empty();
+            goaded = Some(value);
+            value
+        };
+        if matches {
+            selector.to_mut().object_filter = None;
+        }
+        Ok(matches)
+    }
+}
+
 pub(super) fn matching_static_contributions_for_scope<'a>(
     state: &MagicState,
     catalog: &'a DefinitionCatalog,
@@ -270,6 +323,7 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
     let matched = (layers == LayersRead::Control).then_some(object);
     let mut contributions = Vec::new();
     let mut no_abilities_gated = Vec::new();
+    let mut matches_goad = goad_matcher(state, catalog, rules, object, layers);
     let granted = if from_abilities {
         static_granted::statics(state, catalog, rules, target.game)?
     } else {
@@ -339,10 +393,7 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
                     object == source_id && selector.object_relation.describes_source_alone();
                 // A zone domain describes objects that are not permanents.
                 let zones = selector.object_relation.zone_domain().is_some();
-                let spell_grant = selector.spell_grant_filter().is_some_and(|filter| {
-                    matches!(target.role, ObjectRole::Spell(_))
-                        && filter.matches_spell(catalog, &current.type_line, current.colors)
-                });
+                let spell_grant = grants_to_spell(catalog, &selector, target, current);
                 let graveyard_grant = is_graveyard_creature_grant(catalog, &selector);
                 // Nonpermanent sources only grant their own zone-scoped abilities.
                 if !supplies_others && !self_grant {
@@ -355,6 +406,9 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
                     && !graveyard_grant
                     && !static_selector::is_unrestricted(&selector)
                 {
+                    continue;
+                }
+                if !matches_goad(&mut selector)? {
                     continue;
                 }
                 let required = filtered_keyword(catalog, selector.object_filter.as_ref());
@@ -507,9 +561,21 @@ fn retain_unindexed<T>(items: &mut Vec<T>, excluded: &[usize]) {
     });
 }
 
+fn grants_to_spell(
+    catalog: &DefinitionCatalog,
+    selector: &StaticSelectorDefinition,
+    target: &ObjectState,
+    current: &CurrentCharacteristics,
+) -> bool {
+    matches!(target.role, ObjectRole::Spell(_))
+        && selector
+            .spell_grant_filter()
+            .is_some_and(|filter| filter.matches_spell(catalog, &current.type_line, current.colors))
+}
+
 fn is_graveyard_creature_grant(
     catalog: &DefinitionCatalog,
-    selector: &vizier_content_magic::StaticSelectorDefinition,
+    selector: &StaticSelectorDefinition,
 ) -> bool {
     selector.object_relation
         == vizier_content_magic::StaticObjectRelation::CardsInSourceControllerGraveyard
@@ -523,7 +589,7 @@ fn is_graveyard_creature_grant(
 
 fn excludes_creature_type(
     catalog: &DefinitionCatalog,
-    selector: &vizier_content_magic::StaticSelectorDefinition,
+    selector: &StaticSelectorDefinition,
 ) -> bool {
     catalog
         .registries
@@ -714,7 +780,7 @@ fn contribution_matches(
     rules: &CharacteristicRules,
     (object, current): (ObjectId, &CurrentCharacteristics),
     (source, controller): (ObjectId, vizier_core::PlayerId),
-    selector: &vizier_content_magic::StaticSelectorDefinition,
+    selector: &StaticSelectorDefinition,
     program: vizier_content_magic::ProgramId,
 ) -> Result<bool, CharacteristicError> {
     use vizier_content_magic::StaticObjectRelation;

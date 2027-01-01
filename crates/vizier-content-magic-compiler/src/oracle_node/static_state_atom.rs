@@ -40,6 +40,7 @@ impl Atoms {
             | ObjectStateFact::Saddled
             | ObjectStateFact::RingBearer
             // Only a rule reads these, and admission checks that.
+            | ObjectStateFact::Goaded
             | ObjectStateFact::PowerBelowToughness
             | ObjectStateFact::PowerEqualsToughness
             | ObjectStateFact::PowerAboveBase
@@ -84,9 +85,7 @@ impl Atoms {
             | ObjectStateFact::HasAdventure
             | ObjectStateFact::ControlledSinceTurnBegan
             | ObjectStateFact::OneTarget
-            | ObjectStateFact::Damaged
-            // A static ability can goad, so a selector cannot read goad.
-            | ObjectStateFact::Goaded => {
+            | ObjectStateFact::Damaged => {
                 return Err(lowering.refuse(
                     "ObjectFilter",
                     filter,

@@ -353,7 +353,14 @@ pub fn combat_participation_restrictions_for_player(
     let current = derive_characteristics_shared(state, catalog, rules, object)?;
     let mut restrictions = Vec::new();
     let mut query = super::CharacteristicQuery::reference(state, catalog, rules);
-    for contribution in matching_static_contributions(state, catalog, rules, object, &current)? {
+    for contribution in super::static_matching::matching_in_layers(
+        state,
+        catalog,
+        rules,
+        object,
+        &current,
+        super::static_matching::LayersRead::Blocking,
+    )? {
         if crate::state::ignored_restrictions::ignored(
             state,
             contribution.source,

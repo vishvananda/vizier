@@ -288,6 +288,7 @@ fn state_adjective(
         ObjectStateFact::Monstrous => "monstrous ",
         ObjectStateFact::RingBearer => "Ring-bearer ",
         ObjectStateFact::Saddled => "saddled ",
+        ObjectStateFact::Goaded => "goaded ",
         ObjectStateFact::PowerBelowToughness
         | ObjectStateFact::PowerEqualsToughness
         | ObjectStateFact::PowerAboveBase
@@ -326,8 +327,7 @@ fn state_adjective(
         | ObjectStateFact::HasAdventure
         | ObjectStateFact::ControlledSinceTurnBegan
         | ObjectStateFact::OneTarget
-        | ObjectStateFact::Damaged
-        | ObjectStateFact::Goaded => {
+        | ObjectStateFact::Damaged => {
             return Err(RulesTextErrorKind::InvalidProgramShape(
                 "static selector state",
             ));

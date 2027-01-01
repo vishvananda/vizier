@@ -271,6 +271,33 @@ pub(super) fn or_predicate(
     changes: &[ir::Change],
     plain: impl Fn(&mut Lowering) -> Lowered<Affected>,
 ) -> Lowered<Affected> {
+    let selected = select(lowering, affected, changes, plain)?;
+    // Static abilities can themselves goad. Only the blocker restriction
+    // reader asks this question after those abilities have settled.
+    if let Affected::Selector(selector) = &selected
+        && selector.object_filter == Some(StaticObjectFilter::State(ObjectStateFact::Goaded))
+        && !matches!(
+            changes,
+            [ir::Change::Rule(ir::RuleChange::Prohibit(
+                ir::ObjectAction::Block(ir::ObjectFilter::Any)
+            ))]
+        )
+    {
+        return Err(lowering.refuse(
+            "EffectSubjects",
+            affected,
+            NodeCapability::Engine("goaded selector outside a blocking restriction"),
+        ));
+    }
+    Ok(selected)
+}
+
+fn select(
+    lowering: &mut Lowering,
+    affected: &ir::EffectSubjects,
+    changes: &[ir::Change],
+    plain: impl Fn(&mut Lowering) -> Lowered<Affected>,
+) -> Lowered<Affected> {
     if let Some(affected) = lowering.trial(&plain) {
         return Ok(affected);
     }

@@ -506,6 +506,8 @@ mod fuse;
 mod fuse_tests;
 mod gift;
 mod goad_requirement;
+#[cfg(test)]
+mod goaded_blocking_tests;
 mod graveyard_cast_discard_recipient;
 mod graveyard_discard;
 mod graveyard_land_play;
