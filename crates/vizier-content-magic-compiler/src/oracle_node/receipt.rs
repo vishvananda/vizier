@@ -83,7 +83,7 @@ enum Did {
     Destroy,
     /// `one` is a sacrifice of one permanent by one player, where "that
     /// creature" has one meaning.
-    Sacrifice { one: bool },
+    Sacrifice { one: bool, one_each: bool },
 }
 
 /// Lower a draw and the discard after it as their one action. A later "this
@@ -523,6 +523,7 @@ fn did(scope: &Scope, operation: &ir::Operation) -> Option<Did> {
         };
         return Some(Did::Sacrifice {
             one: one_object && matches!(players, ir::PlayerSet::One(_)),
+            one_each: one_object && choose.is_some() && matches!(players, ir::PlayerSet::All),
         });
     }
     if let ir::Operation::PutCounters { placements } = operation {
@@ -563,13 +564,56 @@ fn did(scope: &Scope, operation: &ir::Operation) -> Option<Did> {
     None
 }
 
+/// A positive count of the controller's share of a one-per-player
+/// sacrifice identifies a single object for "another" in that branch.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Share {
+    pub(super) result: u32,
+    pub(super) members: Option<Register>,
+}
+
+pub(super) fn tested_share(scope: &Scope, condition: &ir::Condition) -> Option<Share> {
+    let ir::Condition::Compare {
+        left: ir::Expr::CountObjects(objects),
+        test:
+            ir::NumberTest::Compare {
+                comparison,
+                value: ir::Expr::Constant(value),
+            },
+    } = condition
+    else {
+        return None;
+    };
+    let ir::ObjectSet::MovedBy {
+        result,
+        player: ir::PlayerRef::AbilityController,
+        phase: ir::ObjectPhase::Before,
+    } = objects.as_ref()
+    else {
+        return None;
+    };
+    if !matches!(
+        (comparison, value),
+        (ir::Comparison::Greater, 0) | (ir::Comparison::GreaterOrEqual, 1)
+    ) || !matches!(
+        scope.receipts.get(&result.0)?.did,
+        Did::Sacrifice { one_each: true, .. }
+    ) {
+        return None;
+    }
+    Some(Share {
+        result: result.0,
+        members: None,
+    })
+}
+
 /// Whether the noted instruction of `result` is a sacrifice of one permanent
 /// by one player.
 pub(super) fn one_sacrificed(scope: &Scope, result: u32) -> bool {
     scope
         .receipts
         .get(&result)
-        .is_some_and(|receipt| matches!(receipt.did, Did::Sacrifice { one: true }))
+        .is_some_and(|receipt| matches!(receipt.did, Did::Sacrifice { one: true, .. }))
 }
 
 /// The zone that the noted move of `result` puts its objects into, when every
@@ -1048,7 +1092,9 @@ fn receipted(
             object: None,
         })),
         Did::Destroy | Did::Damage => None,
-        Did::Sacrifice { one } => sacrifice_performed(lowering, scope, result, one, filter, reads),
+        Did::Sacrifice { one, .. } => {
+            sacrifice_performed(lowering, scope, result, one, filter, reads)
+        }
         Did::Move { cards, .. } => {
             if filter.is_some() && !cards {
                 return None;
@@ -1552,3 +1598,87 @@ pub(super) use counts::{
     Counted, before_one, cannot_discard, count, departed, discarded_one, graveyard_set, members,
     sacrifice_matches, tapped_set, turned_set,
 };
+
+#[test]
+fn only_a_positive_share_of_one_sacrifice_per_player_binds_an_object() {
+    use serde_json::{from_value, json};
+
+    let scope_for = |amount: u32| {
+        let operation: ir::Operation = from_value(json!({
+            "kind": "Sacrifice", "args": {
+                "players": {"kind": "All"},
+                "objects": {"kind": "Zone", "args": {
+                    "scope": {"Shared": "Battlefield"},
+                    "kind": "Permanent",
+                    "filter": {"kind": "CardType", "args": "Creature"}
+                }},
+                "choose": {"AsManyAsCan": {"kind": "Constant", "args": amount}}
+            }
+        }))
+        .unwrap();
+        let mut scope = Scope::default();
+        let chosen = scope.emitter.register(ValueType::ObjectSet);
+        let mark = scope.emitter.mark();
+        super::operation::apply(
+            &mut scope,
+            ActionKind::BatchSacrifice,
+            vec![chosen],
+            MAXIMUM_BOUNDED_ITEMS,
+        );
+        note(&mut scope, 3, &operation, mark);
+        scope
+    };
+    let condition = |result: u32, comparison: &str, number: u32| -> ir::Condition {
+        from_value(json!({
+            "kind": "Compare", "args": {
+                "left": {"kind": "CountObjects", "args": {"kind": "MovedBy", "args": {
+                    "result": result, "phase": "Before", "player": {"kind": "AbilityController"}
+                }}},
+                "test": {"kind": "Compare", "args": {
+                    "comparison": comparison,
+                    "value": {"kind": "Constant", "args": number}
+                }}
+            }
+        }))
+        .unwrap()
+    };
+    let scope = scope_for(1);
+    let positive = condition(3, "Greater", 0);
+    assert_eq!(tested_share(&scope, &positive).unwrap().result, 3);
+    assert!(tested_share(&scope, &condition(3, "GreaterOrEqual", 1)).is_some());
+    assert!(tested_share(&scope, &condition(3, "GreaterOrEqual", 0)).is_none());
+    assert!(tested_share(&scope, &condition(2, "Greater", 0)).is_none());
+    assert!(tested_share(&scope_for(2), &positive).is_none());
+
+    // The branch reads the same set as the guard, before asking for its
+    // sole member's new incarnation in the graveyard.
+    let mut scope = scope;
+    scope
+        .participation
+        .gathered(3, vizier_rules::GATHERED_PLAYERS_CAPTURE);
+    scope.sacrifice_share = tested_share(&scope, &positive);
+    let mut lowering = Lowering::default();
+    super::flow::lower_condition(&mut lowering, &mut scope, &positive).unwrap();
+    let own = scope.sacrifice_share.unwrap().members.unwrap();
+    let difference = |result: u32| ir::ObjectSet::Difference {
+        objects: Box::new(ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Players {
+                zone: ir::EventZone::Graveyard,
+                players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+            },
+            kind: ir::ObjectKind::Card,
+            filter: ir::ObjectFilter::Any,
+        }),
+        excluding: Box::new(ir::ObjectSet::One(ir::ObjectRef::Recorded {
+            result: ir::ResultId(result),
+            by: None,
+        })),
+    };
+    assert!(objects::lower_objects(&mut lowering, &mut scope, &difference(3)).is_ok());
+    assert!(objects::lower_objects(&mut lowering, &mut scope, &difference(2)).is_err());
+    let program = scope.emitter.finish(vizier_rules::ProgramKind::Resolution);
+    assert!(program.operations.iter().any(|op| matches!(
+        op,
+        Operation::Query { kind: QueryKind::SoleObject, inputs, .. } if inputs.as_slice() == [own]
+    )));
+}

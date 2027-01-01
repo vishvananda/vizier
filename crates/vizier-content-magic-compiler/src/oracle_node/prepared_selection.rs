@@ -10,13 +10,14 @@ fn chosen_set(
     scope: &mut Scope,
     operation: &ir::Operation,
     step: &ir::SelectionStep,
+    count: &ir::Count,
     player: &ir::PlayerRef,
     action: &ir::Operation,
 ) -> Lowered<()> {
     let choice = super::super::choose::Choice {
         player,
         objects: &step.objects,
-        count: &step.count,
+        count,
         constraints: &step.constraints,
     };
     let (set, maximum, _) = super::super::choose::pick(lowering, scope, operation, &choice)?;
@@ -88,6 +89,62 @@ fn attachment_host(
             super::attach_host::attach(lowering, scope, actor, attachments, objects, action)
         })
     })
+}
+
+/// A player may move exactly one card of their choice. Their zero-or-one
+/// selection is both the decision and its object (CR 608.2d). An empty
+/// domain leaves no question. No other action can observe an empty move.
+pub(in crate::oracle_node) fn optional_move(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    decider: &ir::PlayerRef,
+    body: &ir::Program,
+) -> Option<Lowered<()>> {
+    let [
+        ir::Instruction::Effect {
+            operation: operation @ ir::Operation::WithSelections { steps, action },
+            result,
+        },
+    ] = body.instructions.as_slice()
+    else {
+        return None;
+    };
+    let [step] = steps.as_slice() else {
+        return None;
+    };
+    if result.0 != u32::MAX
+        || scope.prepared_set.is_some()
+        || !scope.selections.is_empty()
+        || !matches!(decider, ir::PlayerRef::AbilityController)
+        || !matches!(
+            step.chooser,
+            ir::SelectionChooser::Players(ir::PlayerSet::One(ir::PlayerRef::AbilityController))
+        )
+        || !matches!(step.count, ir::Count::Exactly(ir::Expr::Constant(1)))
+        || !step.constraints.is_empty()
+        || !matches!(&step.objects, ir::ObjectSet::Difference { objects, .. }
+        if matches!(objects.as_ref(), ir::ObjectSet::Zone {
+            kind: ir::ObjectKind::Card,
+            scope: ir::ZoneScope::Players { zone: ir::EventZone::Graveyard, .. },
+            ..
+        }))
+        || !matches!(action.as_ref(), ir::Operation::Move {
+            objects: ir::ObjectSet::Prepared(id),
+            destination: ir::MovementDestination::OwnersHand(_),
+            qualifiers,
+        } if id.0 == step.binding.0 && qualifiers.is_empty())
+    {
+        return None;
+    }
+    Some(chosen_set(
+        lowering,
+        scope,
+        operation,
+        step,
+        &ir::Count::UpTo(ir::Expr::Constant(1)),
+        decider,
+        action,
+    ))
 }
 
 pub(super) fn inspect_selection(
@@ -252,7 +309,15 @@ pub(super) fn inspect_selection(
             || super::super::card_sets::among_found(scope, &step.objects))
         && scope.prepared_set.is_none()
     {
-        return chosen_set(lowering, scope, operation, step, player, action);
+        return chosen_set(
+            lowering,
+            scope,
+            operation,
+            step,
+            &step.count,
+            player,
+            action,
+        );
     }
     Err(lowering.refuse("Operation", operation, gap(steps)))
 }

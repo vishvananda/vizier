@@ -667,72 +667,9 @@ pub(super) fn tests_payment(condition: &ir::Condition, result: &ir::ResultId) ->
     None
 }
 
-/// Lower a branch in an isolated scope. Its optional and mana nodes each
-/// bind their own operand; the caller consumes only the resulting fact.
-fn observed_optional_reward(program: &ir::Program) -> Option<super::mana::ObservedManaReward> {
-    let mut branch = Scope {
-        observed_reward_stage: Some(super::bindings::ObservedRewardStage::Optional),
-        ..Scope::default()
-    };
-    body::lower_program(&mut Lowering::default(), &mut branch, program).ok()?;
-    branch.observed_reward
-}
-
-/// Compose the two independently lowered optional rewards with the snow
-/// predicate. The deployed procedure accepts exactly one normal amount and
-/// a second, greater snow-only choice, with one shared spending restriction.
-fn observed_snow_choice(
-    scope: &mut Scope,
-    condition: &ir::Condition,
-    then: &ir::Program,
-    otherwise: &ir::Program,
-    sole: bool,
-) -> bool {
-    if !sole
-        || !scope.whole_step
-        || !matches!(
-            scope.event_player,
-            super::bindings::EventPlayer::ManaActivator { .. }
-        )
-        || !scope.emitter.program_is_empty()
-        || !matches!(
-            condition,
-            ir::Condition::ObjectMatches {
-                object: ir::ObjectRef::EventSubject,
-                filter: ir::ObjectFilter::Supertype(
-                    oracle_ir_grammar::model::mtg_types::SuperType::Snow
-                ),
-            }
-        )
-    {
-        return false;
-    }
-    let (Some(normal), Some(snow)) = (
-        observed_optional_reward(otherwise),
-        observed_optional_reward(then),
-    ) else {
-        return false;
-    };
-    let ([base], [first, extra]) = (normal.amounts.as_slice(), snow.amounts.as_slice()) else {
-        return false;
-    };
-    if normal.color != snow.color
-        || normal.restriction != snow.restriction
-        || normal.restriction != crate::ManaSpendRestrictionSpec::cumulative_upkeep()
-        || base != first
-        || extra <= base
-    {
-        return false;
-    }
-    scope.snow_mana_bonus = Some(super::bindings::ObservedSnowBonus {
-        color: normal.color,
-        normal: *base,
-        extra: *extra,
-    });
-    scope.mana_restriction = Some(normal.restriction);
-    scope.optional_resolution = true;
-    true
-}
+#[path = "flow_observed_mana.rs"]
+mod observed_mana;
+use observed_mana::observed_snow_choice;
 
 pub(super) fn lower_instruction(
     lowering: &mut Lowering,
@@ -1056,15 +993,26 @@ pub(super) fn lower_if(
     {
         return result;
     }
+    let outer = scope.sacrifice_share;
+    let share = super::receipt::tested_share(scope, condition);
+    scope.sacrifice_share = share;
     let tests = lowering.field("condition", |lowering| {
         branch_guard::lower(lowering, scope, condition)
     });
+    let positive = scope.sacrifice_share.or(outer);
     let (then, otherwise) = super::event_successor::exclusive(
         lowering,
         scope,
-        |lowering, scope| branch(lowering, scope, "then", then),
-        |lowering, scope| branch(lowering, scope, "otherwise", otherwise),
+        |lowering, scope| {
+            scope.sacrifice_share = if inverted { outer } else { positive };
+            branch(lowering, scope, "then", then)
+        },
+        |lowering, scope| {
+            scope.sacrifice_share = if inverted { positive } else { outer };
+            branch(lowering, scope, "otherwise", otherwise)
+        },
     );
+    scope.sacrifice_share = outer;
     let (tests, mut then_branch, mut else_branch) = (tests?, then?, otherwise?);
     if inverted {
         std::mem::swap(&mut then_branch, &mut else_branch);
@@ -1986,6 +1934,11 @@ fn lower_optional(
             super::keyword_action::lower_optional_keyword(lowering, scope, operation, actor, action)
     {
         return result;
+    }
+    if scope.sacrifice_share.is_some()
+        && let Some(choice) = super::operation::optional_move(lowering, scope, decider, body)
+    {
+        return choice;
     }
     if !sole
         || scope.extent != Extent::Whole

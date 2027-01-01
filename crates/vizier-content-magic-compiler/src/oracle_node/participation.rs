@@ -97,6 +97,15 @@ pub(super) fn condition(
 ) -> Option<Lowered<Register>> {
     let (player, result) = who_did(condition)?;
     let participants = *scope.participation.0.get(&result)?;
+    // A gathered player set can answer who could act, but cannot identify
+    // the permanent that player actually sacrificed. Let the receipt owner
+    // count and bind the same pre-move objects for this guard (rule 608.2h).
+    if scope
+        .sacrifice_share
+        .is_some_and(|share| share.result == result && share.members.is_none())
+    {
+        return None;
+    }
     Some(
         lowering
             .field("player", |lowering| {

@@ -497,3 +497,6 @@ mod unnatural_hunger;
 
 #[path = "printed_recipient_roots/psychic_purge.rs"]
 mod psychic_purge;
+
+#[path = "printed_recipient_roots/deadly_brew.rs"]
+mod deadly_brew;

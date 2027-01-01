@@ -1052,6 +1052,8 @@ pub struct Scope {
     pub(super) countered_abilities: BTreeMap<u32, u16>,
     /// The sacrificed permanent that later instructions read, by result.
     pub(super) sacrificed: BTreeMap<u32, Register>,
+    /// One controller's share, scoped to the successful test of that result.
+    pub(super) sacrifice_share: Option<super::receipt::Share>,
     /// A resolution payment's actual amount and its player, retained for a
     /// later expression that reads this instruction result.
     pub(super) variable_payment: Option<(u32, Register, Register)>,

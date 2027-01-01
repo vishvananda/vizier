@@ -422,6 +422,17 @@ fn share(
             inputs: vec![all, player],
             maximum: MAXIMUM_BOUNDED_ITEMS,
         });
+        // Keep the exact pre-move controller partition used by the test.
+        // Ownership after the move cannot identify the sacrificing player.
+        if let Some(share) = &mut scope.sacrifice_share
+            && share.result == named.result
+            && share.members.is_none()
+            && named.filter.is_none()
+            && matches!(named.player, Some(ir::PlayerRef::AbilityController))
+            && matches!(members, Members::LastKnown(_))
+        {
+            share.members = Some(own);
+        }
         let own = if let Some(filter) = named.filter.as_ref() {
             let theirs = match members {
                 Members::LastKnown(_) => Members::LastKnown(own),
@@ -1009,7 +1020,7 @@ pub(in crate::oracle_node) fn sacrificed_one(scope: &mut Scope, result: u32) -> 
     }
     let receipt = scope.receipts.get(&result)?.clone();
     let optional = in_open_branch(scope, &receipt.made);
-    if !matches!(receipt.did, Did::Sacrifice { one: true })
+    if !matches!(receipt.did, Did::Sacrifice { one: true, .. })
         || !(optional || scope.emitter.in_program(&receipt.made))
     {
         return None;

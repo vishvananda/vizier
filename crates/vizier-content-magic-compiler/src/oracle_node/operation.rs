@@ -2270,6 +2270,7 @@ pub fn apply(scope: &mut Scope, kind: ActionKind, inputs: Vec<Register>, item_bo
 #[path = "prepared_selection.rs"]
 mod prepared_selection;
 use prepared_selection::inspect_selection;
+pub(super) use prepared_selection::optional_move;
 
 /// Record a private observation for the ability controller. The read of the
 /// observed cards follows the look, so later moves do not change it.

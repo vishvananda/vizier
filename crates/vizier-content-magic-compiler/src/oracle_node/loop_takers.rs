@@ -10,7 +10,7 @@
 //! Work: one visit of each player for each named instruction.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use oracle_ir_grammar::model::ir;
 use oracle_ir_grammar::model::visit::{Visitor, Walk};
@@ -25,11 +25,19 @@ use super::flow::accepted_payment;
 use super::values::query_int;
 use super::{flow, joint_step, participation, players, receipt};
 
+/// A count of the controller's pre-move share can use the objects of a
+/// sacrifice receipt. Other tests still need the gathered players.
+#[derive(Debug)]
+enum Read {
+    ControllerShare,
+    Players,
+}
+
 /// The instruction results that the conditions of one program name.
 #[derive(Debug, Default)]
 pub(super) struct Named {
     /// Named by a test of one player.
-    members: BTreeSet<u32>,
+    members: BTreeMap<u32, Read>,
     /// Named only by a count of the opponents who did not.
     failures: BTreeSet<u32>,
 }
@@ -42,14 +50,24 @@ impl Named {
     }
 
     pub(super) fn contains(&self, result: u32) -> bool {
-        self.members.contains(&result) || self.failures.contains(&result)
+        self.members.contains_key(&result) || self.failures.contains(&result)
     }
 }
 
 impl Visitor for Named {
     fn condition(&mut self, condition: &ir::Condition) -> bool {
-        if let Some((_, result)) = participation::who_did(condition) {
-            self.members.insert(result);
+        if let Some((player, result)) = participation::who_did(condition) {
+            if matches!(player, ir::PlayerRef::AbilityController)
+                && matches!(condition, ir::Condition::Compare {
+                    left: ir::Expr::CountObjects(objects), ..
+                } if matches!(objects.as_ref(), ir::ObjectSet::MovedBy {
+                    phase: ir::ObjectPhase::Before, ..
+                }))
+            {
+                self.members.entry(result).or_insert(Read::ControllerShare);
+            } else {
+                self.members.insert(result, Read::Players);
+            }
         }
         true
     }
@@ -68,7 +86,7 @@ impl Visitor for Named {
 /// What a player must have to do the instruction.
 enum Act<'a> {
     Discard,
-    Sacrifice(&'a ir::ObjectFilter),
+    Sacrifice(&'a ir::ObjectFilter, i64),
 }
 
 struct Performed<'a> {
@@ -93,10 +111,25 @@ pub(super) fn record(
     };
     // `joint_step` counts the opponents who could not discard one card from
     // the discard itself.
-    let counted = !named.members.contains(&performed.result)
+    let counted = !named.members.contains_key(&performed.result)
         && matches!(performed.act, Act::Discard)
         && matches!(performed.players, ir::PlayerSet::OpponentsOf(..));
     if !named.contains(performed.result) || counted || scope.loop_player.is_some() {
+        return Ok(());
+    }
+    // A direct sacrifice of one per player has a receipt at program
+    // scope. Skip the pre-choice scan only when every read uses that
+    // partition. A loop, another player or a failure count still needs it.
+    if performed.binding.is_none()
+        && scope.emitter.depth() == 0
+        && matches!(performed.act, Act::Sacrifice(_, 1))
+        && matches!(performed.players, ir::PlayerSet::All)
+        && matches!(
+            named.members.get(&performed.result),
+            Some(Read::ControllerShare)
+        )
+        && !named.failures.contains(&performed.result)
+    {
         return Ok(());
     }
     let visited = lowering.field("players", |lowering| {
@@ -116,7 +149,7 @@ pub(super) fn record(
         scope.loop_player = Some((binding, item));
         let can = match performed.act {
             Act::Discard => Ok(holds_a_card(scope, item)),
-            Act::Sacrifice(filter) => {
+            Act::Sacrifice(filter, _) => {
                 let payer = ir::PlayerRef::Bound(ir::LoopBinding(binding));
                 accepted_payment::can_sacrifice(lowering, scope, (&payer, filter))
             }
@@ -217,12 +250,38 @@ fn act(operation: &ir::Operation) -> Option<(Act<'_>, &ir::PlayerSet)> {
             },
         choose:
             Some(
-                ir::Count::AsManyAsCan(ir::Expr::Constant(1..))
-                | ir::Count::Exactly(ir::Expr::Constant(1..)),
+                ir::Count::AsManyAsCan(ir::Expr::Constant(amount @ 1..))
+                | ir::Count::Exactly(ir::Expr::Constant(amount @ 1..)),
             ),
     } = operation
     else {
         return None;
     };
-    Some((Act::Sacrifice(filter), players))
+    Some((Act::Sacrifice(filter, *amount), players))
+}
+
+#[test]
+fn other_participation_reads_keep_the_gather_in_either_order() {
+    let share = ir::Condition::Compare {
+        left: ir::Expr::CountObjects(Box::new(ir::ObjectSet::MovedBy {
+            result: ir::ResultId(3),
+            player: ir::PlayerRef::AbilityController,
+            phase: ir::ObjectPhase::Before,
+        })),
+        test: ir::NumberTest::Compare {
+            comparison: ir::Comparison::Greater,
+            value: ir::Expr::Constant(0),
+        },
+    };
+    let other = ir::Condition::PlayerTook {
+        result: ir::ResultId(3),
+        player: ir::PlayerRef::EventSubject,
+    };
+    let mut named = Named::default();
+    named.condition(&share);
+    assert!(matches!(named.members.get(&3), Some(Read::ControllerShare)));
+    named.condition(&other);
+    assert!(matches!(named.members.get(&3), Some(Read::Players)));
+    named.condition(&share);
+    assert!(matches!(named.members.get(&3), Some(Read::Players)));
 }

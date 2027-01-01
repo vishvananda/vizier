@@ -51,7 +51,39 @@ pub(super) fn lower(
             NodeCapability::Engine("difference from a set that is no zone"),
         ));
     }
-    let excluded = if matches!(
+    let excluded = if let ir::ObjectSet::One(ir::ObjectRef::Recorded { result, by: None }) =
+        excluding.as_ref()
+        && let Some(share) = scope.sacrifice_share
+        && result.0 == share.result
+        && let Some(members) = share.members
+        && matches!(
+            domain.as_ref(),
+            ir::ObjectSet::Zone {
+                scope: ir::ZoneScope::Players {
+                    zone: ir::EventZone::Graveyard,
+                    ..
+                },
+                kind: ir::ObjectKind::Card,
+                ..
+            }
+        ) {
+        // CR 400.7. "Another" compares with the immediate successor of
+        // the object sacrificed by the player named in the positive guard.
+        let before = scope.emitter.register(ValueType::Object);
+        let after = scope.emitter.register(ValueType::Object);
+        scope.emitter.require(Capability::StateQuery);
+        scope.emitter.push(Operation::Query {
+            out: before,
+            kind: QueryKind::SoleObject,
+            inputs: vec![members],
+        });
+        scope.emitter.push(Operation::Query {
+            out: after,
+            kind: QueryKind::ImmediateSuccessor,
+            inputs: vec![before],
+        });
+        after
+    } else if matches!(
         excluding.as_ref(),
         ir::ObjectSet::One(ir::ObjectRef::Source)
     ) {
