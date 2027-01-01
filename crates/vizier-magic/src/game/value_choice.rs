@@ -46,6 +46,13 @@ pub(super) fn project(engine: &MagicEngine, viewer: PlayerId) -> Option<VisibleV
                         ),
                     )
             });
+    let guess = if let Some(evaluation) = &cursor.evaluation
+        && matches!(candidates.first(), Some(DecisionValue::Bool(_)))
+    {
+        super::resolution_evaluation::guess::question(engine, evaluation).ok()?
+    } else {
+        None
+    };
     Some(VisibleValueDecision {
         id: cursor.decision,
         revision: cursor.decision_revision,
@@ -83,6 +90,9 @@ pub(super) fn project(engine: &MagicEngine, viewer: PlayerId) -> Option<VisibleV
                     .get(*subtype)
                     .map_or_else(String::new, |entry| entry.external_id.clone()),
                 DecisionValue::Color(color) => format!("{color:?}"),
+                DecisionValue::Bool(value) if guess.is_some() => {
+                    guess.as_ref().expect("matched question").label(*value)
+                }
                 DecisionValue::Bool(value) if tap_state.is_some() => {
                     match (tap_state.expect("matched tap-state question"), *value) {
                         (0, true) => "Tap",

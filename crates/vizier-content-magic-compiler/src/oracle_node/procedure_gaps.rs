@@ -137,8 +137,6 @@ pub(super) fn unrun(operation: &ir::Operation) -> Option<&'static str> {
         "no limit on an announced X that the body states"
     } else if let O::Bid { .. } = operation {
         "no round of bids"
-    } else if let O::Guess { .. } = operation {
-        "no hidden choice that another player guesses"
     } else if let O::RedistributeLife(..) = operation {
         "no redistribution of life totals"
     } else if let O::FightEach { .. } = operation {

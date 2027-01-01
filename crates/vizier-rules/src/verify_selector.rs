@@ -190,6 +190,14 @@ pub(super) const fn selector_signature(kind: SelectorKind) -> (&'static [ValueTy
             &[ValueType::Int, ValueType::Int],
             ValueType::DecisionOptionSet,
         ),
+        SelectorKind::HandNameGuessOptions => (
+            &[ValueType::Player, ValueType::CardName],
+            ValueType::DecisionOptionSet,
+        ),
+        SelectorKind::ManaValueGuessOptions => (
+            &[ValueType::Player, ValueType::ObjectSet, ValueType::Int],
+            ValueType::DecisionOptionSet,
+        ),
         SelectorKind::PossibleBranchOptions
         | SelectorKind::PlayerChoiceOptions
         | SelectorKind::OpponentChoiceOptions

@@ -295,6 +295,7 @@ fn enter(
     evaluation: &mut ProgramEvaluation,
     index: usize,
     branch: ChoiceBranch,
+    guess_guard: Option<vizier_rules::Register>,
 ) -> Result<(), EngineFault> {
     move_to(&mut evaluation.continuation.cursor, index)?;
     let Operation::If { condition, .. } = evaluation
@@ -304,6 +305,17 @@ fn enter(
     else {
         return Err(EngineFault::InvalidInFlightCursor);
     };
+    if Some(*condition) == guess_guard
+        && (branch != ChoiceBranch::Then
+            || evaluation
+                .continuation
+                .registers
+                .values
+                .get(usize::from(condition.index))
+                != Some(&Some(EvaluationValue::Bool(true))))
+    {
+        return Err(EngineFault::InvalidInFlightChoices);
+    }
     store(
         evaluation,
         condition.index,
@@ -665,11 +677,17 @@ fn seek(
             .insert(earlier.capture, value.clone());
         store(evaluation, earlier.register.index, Some(value));
     }
+    if let Some((_, cards)) = staged.guess_guard {
+        super::guess::validate_hand_card(engine, evaluation, context.controller(), cards)?;
+    }
     for (recorded, value) in staged.answers.iter().zip(answers) {
         // The answer of a numbered option is the number of the option.
         let option = recorded.kind == vizier_rules::DecisionKind::Branch
             && matches!(value, DecisionValue::VoteOption(_));
-        if value.domain().decision_kind() != recorded.kind && !option {
+        if matches!(&value, DecisionValue::CardName(name)
+            if engine.pack.catalog().registries.card_names.get(*name).is_none())
+            || value.domain().decision_kind() != recorded.kind && !option
+        {
             return Err(EngineFault::InvalidInFlightChoices);
         }
         store(
@@ -705,7 +723,13 @@ fn seek(
                 visit_loop(engine, context, object, evaluation, *index, visit)?;
             }
             (Some((index, branch @ (ChoiceBranch::Then | ChoiceBranch::Else))), _) => {
-                enter(program, evaluation, *index, *branch)?;
+                enter(
+                    program,
+                    evaluation,
+                    *index,
+                    *branch,
+                    staged.guess_guard.map(|(guard, _)| guard),
+                )?;
             }
             (Some((_, ChoiceBranch::Each)), None) => {
                 return Err(EngineFault::InvalidInFlightChoices);

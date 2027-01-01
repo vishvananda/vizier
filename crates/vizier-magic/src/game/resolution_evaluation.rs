@@ -48,6 +48,8 @@ pub(in crate::game) mod counter_adjustment;
 pub(in crate::game) mod counter_choice;
 #[path = "resolution_evaluation_counter_distribution.rs"]
 pub(in crate::game) mod counter_distribution;
+#[path = "resolution_evaluation_guess.rs"]
+pub(in crate::game) mod guess;
 #[path = "resolution_evaluation_kept_question.rs"]
 mod kept_question;
 #[path = "resolution_evaluation_kinship_prefix.rs"]

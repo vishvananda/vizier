@@ -289,6 +289,14 @@ pub fn lower(
             None => scope.card_selections.remove(&result),
         };
         scope.selections.insert(result, (chosen, maximum));
+        scope.single_hand_choice = (matches!(choice.player, ir::PlayerRef::AbilityController)
+            && matches!(choice.count, ir::Count::AsManyAsCan(ir::Expr::Constant(1)))
+            && choice.constraints.is_empty()
+            && matches!(
+                super::objects::controller_hand_filter(choice.objects),
+                Some(ir::ObjectFilter::Any)
+            ))
+        .then_some((result, chosen));
         if matches!(choice.count, ir::Count::AnyNumber) {
             scope.any_number_choices.insert(result);
         } else {

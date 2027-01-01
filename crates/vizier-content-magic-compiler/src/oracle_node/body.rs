@@ -483,9 +483,17 @@ pub fn lower_program(
     let outer_affected = scope.affected_sets.clone();
     let outer_cards = scope.card_sets.enter();
     let outer_search = super::search::enter_block(scope);
+    let entered_with_guess = scope.guess.is_some();
     let unread = scope.unread_choice.is_some();
     let mut result = lower_sequence(lowering, scope, program);
     result = finish::check(lowering, scope, program, result);
+    if result.is_ok() && !entered_with_guess && scope.guess.is_some() {
+        result = Err(lowering.refuse(
+            "Program",
+            program,
+            NodeCapability::Binding("a guess without its result test"),
+        ));
+    }
     // A choice whose answer nothing reads would lose the printed meaning.
     if result.is_ok() && !unread && scope.unread_choice.is_some() {
         lowering.refuse(
@@ -743,8 +751,18 @@ fn check_pending_step(
             ..
         }
     ) && !super::move_results::reads_revealed_hand(&instructions[position])
+        && !super::guess::tests_answer(&instructions[position])
     {
         scope.revealed_hand = None;
+    }
+    if matches!(scope.guess, Some(super::guess::Receipt::Card { .. }))
+        && !super::guess::tests_answer(&instructions[position])
+    {
+        return Err(lowering.refuse(
+            "Instruction",
+            &instructions[position],
+            NodeCapability::Binding("the result of a private card guess"),
+        ));
     }
     if let Some(stakes) = scope.life_stakes
         && !super::coin::accepts_stakes(stakes, &instructions[position])

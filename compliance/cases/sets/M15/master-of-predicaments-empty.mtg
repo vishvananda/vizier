@@ -1,0 +1,16 @@
+compliance = 5;
+id = "set.M15.master-of-predicaments-empty";
+case = "No question is asked without a card in hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:M15"];
+covers = ["510.2", "603.2", "608.2d", "608.2g", "601.2"];
+
+state {
+  card oracle "503447d9-2489-46d7-b5aa-a14bbb22dcc8" as $source { owner = A; zone = battlefield; controller = A; role = permanent; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$source] at B;
+}

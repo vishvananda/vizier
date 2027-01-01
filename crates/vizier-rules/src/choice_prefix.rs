@@ -304,6 +304,9 @@ fn holds(operation: &Operation, wanted: &impl Fn(&Operation) -> bool) -> bool {
 /// record of the pause.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StagedChoice {
+    /// A cast offered on a private guess must re-prove the branch from
+    /// the selected card and the public answer in each recipient root.
+    pub guess_guard: Option<(Register, Register)>,
     /// The operations to evaluate again in each block of the position, in
     /// program order.
     pub replay: Vec<Vec<usize>>,
@@ -613,6 +616,32 @@ fn rebuild(
     let mut chosen = BTreeSet::new();
     let mut kept = BTreeMap::new();
     let mut needed = live.values().copied().collect::<Vec<_>>();
+    let mut guess_guard = None;
+    if offers_plays(choice) {
+        for (level, _, operation) in &before {
+            if let Operation::Select {
+                selector: SelectorKind::ManaValueGuessOptions,
+                inputs,
+                ..
+            } = operation
+            {
+                let [_, cards, _] = inputs.as_slice() else {
+                    return Err(StagedGap::ChoiceShape);
+                };
+                let Some((index, ChoiceBranch::Then)) = position.branches.get(*level) else {
+                    return Err(StagedGap::Position);
+                };
+                let blocks = position.blocks(program).ok_or(StagedGap::Position)?;
+                let Some(Operation::If { condition, .. }) = blocks[*level].get(*index) else {
+                    return Err(StagedGap::Position);
+                };
+                if guess_guard.replace((*condition, *cards)).is_some() {
+                    return Err(StagedGap::Position);
+                }
+                needed.push(*condition);
+            }
+        }
+    }
     if retained {
         for (level, index, operation) in &before {
             if let Operation::Capture { capture_tag, value } = operation
@@ -785,6 +814,7 @@ fn rebuild(
         }
     }
     Ok(StagedChoice {
+        guess_guard,
         replay: replay
             .into_iter()
             .map(|block| block.into_iter().collect())

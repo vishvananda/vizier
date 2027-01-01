@@ -816,6 +816,9 @@ pub(super) fn lower_if(
     then: &ir::Program,
     otherwise: &ir::Program,
 ) -> Lowered<()> {
+    if let Some(result) = super::guess::guard(lowering, scope, condition, then, otherwise) {
+        return result;
+    }
     if let Some(result) = recipient_riders::lower(lowering, scope, condition, then, otherwise) {
         return result;
     }
