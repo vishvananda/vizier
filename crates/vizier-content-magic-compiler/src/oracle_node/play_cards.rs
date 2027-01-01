@@ -1117,6 +1117,7 @@ impl SpellCondition {
             | filter::Input::DefendingPlayer
             | filter::Input::ActivePlayer
             | filter::Input::EventObject(_)
+            | filter::Input::ControllerGraveyardSize
             | filter::Input::EventAmount
             | filter::Input::EventPlayer => None,
         };

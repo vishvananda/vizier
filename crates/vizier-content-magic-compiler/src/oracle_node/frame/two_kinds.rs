@@ -368,6 +368,16 @@ pub(super) fn lower_union(
     if !matches!(target.kind, ir::TargetKind::Object(_)) {
         return None;
     }
+    if let ir::TargetKind::Object(domain) = &target.kind
+        && domain.kind == ir::ObjectKind::Any
+        && matches!(
+            domain.zones.as_slice(),
+            [ir::EventZone::Battlefield, ir::EventZone::Exile]
+                | [ir::EventZone::Exile, ir::EventZone::Battlefield]
+        )
+    {
+        return zone_alternatives(lowering, frame, announcement, target, program);
+    }
     let (spell_filter, permanent_filter) = either_kind(&target.filter)?;
     let mode = |domain: ir::ObjectDomain, filter: ir::ObjectFilter| {
         let mut one = target.clone();
@@ -434,6 +444,79 @@ pub(super) fn lower_union(
                 Kind::Permanent,
             ),
         ],
+    ))
+}
+
+/// A zone in one branch of a disjunction constrains that branch only.
+/// Lower each with its own domain and join the checked programs only if
+/// the target is the sole difference (rules 115.1 and 608.2b).
+fn zone_alternatives(
+    lowering: &mut Lowering,
+    frame: Frame,
+    announcement: &ir::Announcement,
+    target: &ir::TargetSpec,
+    program: &ir::Program,
+) -> Option<Lowered<NodeBody>> {
+    use ir::ObjectFilter as F;
+    let F::AnyOf(branches) = &target.filter else {
+        return None;
+    };
+    let [first, second] = branches.as_slice() else {
+        return None;
+    };
+    let branch = |filter: &F| {
+        let F::AllOf(terms) = filter else {
+            return None;
+        };
+        let mut members = terms.clone();
+        let position = members.iter().position(|term| matches!(term, F::InZone(_)))?;
+        let F::InZone(ir::ZoneScope::Shared(zone)) = members.remove(position) else {
+            return None;
+        };
+        if members.is_empty() || members.iter().any(|term| matches!(term, F::InZone(_))) {
+            return None;
+        }
+        let kind = if zone == ir::EventZone::Exile {
+            ir::ObjectKind::Card
+        } else if zone == ir::EventZone::Battlefield {
+            ir::ObjectKind::Permanent
+        } else {
+            return None;
+        };
+        let mut choice = target.clone();
+        choice.kind = ir::TargetKind::Object(ir::ObjectDomain {
+            kind,
+            zones: vec![zone],
+        });
+        choice.filter = if members.len() == 1 {
+            members.pop()?
+        } else {
+            F::AllOf(members)
+        };
+        Some(ir::Mode {
+            announcement: ir::Announcement {
+                modes: None,
+                targets: vec![choice],
+            },
+            body: program.clone(),
+            weight: 1,
+            requires: None,
+        })
+    };
+    let left = branch(first)?;
+    let right = branch(second)?;
+    let a = &left.announcement.targets[0];
+    let b = &right.announcement.targets[0];
+    let (left_kind, right_kind) = (kind(a)?, kind(b)?);
+    if left_kind == right_kind {
+        return None;
+    }
+    Some(join_in_frame(
+        lowering,
+        frame,
+        announcement,
+        &[(&left, a, left_kind), (&right, b, right_kind)],
+        false,
     ))
 }
 
@@ -647,6 +730,57 @@ fn predicate(
         ));
     };
     Ok((domain, predicate, inputs))
+}
+
+#[test]
+fn guarded_zone_branches_keep_their_own_predicates() {
+    let mut value = serde_json::json!({
+        "modes":null, "targets":[{
+            "chooser":null,"constraints":[],"count":{"Exactly":{"kind":"Constant","args":1}},
+            "distribute":null,"filter":{"kind":"AnyOf","args":[
+                {"kind":"AllOf","args":[{"kind":"State","args":"Suspended"},
+                    {"kind":"InZone","args":{"Shared":"Exile"}}]},
+                {"kind":"AllOf","args":[{"kind":"InZone","args":{"Shared":"Battlefield"}},
+                    {"kind":"Not","args":{"kind":"CardType","args":"Land"}}]}
+            ]},"kind":{"Object":{"kind":"Any","zones":["Battlefield","Exile"]}},
+            "players":null,"slot":0
+        }]
+    });
+    let program: ir::Program = serde_json::from_value(serde_json::json!({
+        "instructions":[{"kind":"Effect","args":{"result":u32::MAX,"operation":{
+            "kind":"Move","args":{"destination":{"OwnersHand":{"counters":[],"states":[]}},
+            "objects":{"kind":"One","args":{"kind":"Target","args":{"index":0,"slot":0}}},
+            "qualifiers":[]}
+        }}}]
+    }))
+    .unwrap();
+    let lower = |value: &serde_json::Value| {
+        let announcement = serde_json::from_value(value.clone()).unwrap();
+        super::lower_plain_spell(&mut Lowering::default(), &announcement, &program)
+    };
+    let body = lower(&value).unwrap();
+    assert!(body.modes.is_none());
+    assert_eq!(body.targets.len(), 1);
+    let TargetSpecPredicate::KindsMatching { kinds, inputs } = &body.targets[0].predicate else {
+        panic!("expected one multi-zone target");
+    };
+    assert!(inputs.is_empty());
+    assert_eq!(
+        kinds[0],
+        (Domain::Exile, ObjectPredicate::State(vizier_rules::ObjectStateFact::Suspended))
+    );
+    assert_eq!(
+        kinds[1],
+        (Domain::Permanent, ObjectPredicate::Not(Box::new(
+            ObjectPredicate::CardTypes(crate::PermanentType::Land.runtime_bit())
+        )))
+    );
+    let mut duplicate = value.clone();
+    duplicate["targets"][0]["filter"]["args"][0]["args"][1]["args"]["Shared"] =
+        serde_json::json!("Battlefield");
+    assert!(lower(&duplicate).is_err());
+    value["targets"][0]["filter"]["args"][0]["args"][0] = serde_json::json!({"kind":"Any"});
+    assert!(lower(&value).is_err());
 }
 
 #[cfg(test)]

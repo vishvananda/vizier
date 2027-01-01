@@ -82,6 +82,7 @@ fn encode_filter(encoder: &mut Encoder, filter: &TriggerRuleFilter) -> Result<()
             | TargetPredicateInput::DefendingPlayer
             | TargetPredicateInput::ActivePlayer
             | TargetPredicateInput::EventObject(_)
+            | TargetPredicateInput::ControllerGraveyardSize
             | TargetPredicateInput::SourceTimesKicked
             | TargetPredicateInput::ScaledX { .. }
             | TargetPredicateInput::EventAmount => {

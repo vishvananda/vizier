@@ -1651,6 +1651,7 @@ pub(super) fn object_predicate(
             | Input::DefendingPlayer
             | Input::ActivePlayer
             | Input::EventObject(_)
+            | Input::ControllerGraveyardSize
             | Input::EventAmount
             | Input::EventPlayer => None,
         })

@@ -85,6 +85,9 @@ pub(super) fn validate_target_counts(
             } else {
                 &[]
             };
+        if group_inputs.contains(&&crate::TargetPredicateInput::ControllerGraveyardSize) {
+            return Err(ArtifactError::InvalidReference);
+        }
         for input in group_inputs.into_iter().chain(inputs) {
             if let crate::TargetPredicateInput::Counted { program, .. } = input
                 && !catalog
@@ -167,14 +170,14 @@ pub(crate) fn validate_matching_predicate(
     inputs: &[crate::TargetPredicateInput],
     subtype_count: usize,
 ) -> Result<(), ArtifactError> {
-    validate_candidate(predicate, inputs, subtype_count, false)
+    validate_candidate(predicate, inputs, subtype_count, None)
 }
 
 fn validate_candidate(
     predicate: &vizier_rules::ObjectPredicate,
     inputs: &[crate::TargetPredicateInput],
     subtype_count: usize,
-    spell_target: bool,
+    domain: Option<crate::TargetObjectDomain>,
 ) -> Result<(), ArtifactError> {
     use vizier_rules::ObjectPredicate;
     let types = inputs
@@ -187,6 +190,13 @@ fn validate_candidate(
             | crate::TargetPredicateInput::EventPlayer
             | crate::TargetPredicateInput::DefendingPlayer
             | crate::TargetPredicateInput::ActivePlayer => Ok(vizier_rules::ValueType::Player),
+            crate::TargetPredicateInput::ControllerGraveyardSize => {
+                use crate::TargetObjectDomain::{Permanent, Spell};
+                if !matches!(domain, Some(Spell | Permanent)) {
+                    return Err(ArtifactError::InvalidReference);
+                }
+                Ok(vizier_rules::ValueType::Int)
+            }
             crate::TargetPredicateInput::SourceTimesKicked
             | crate::TargetPredicateInput::ScaledX { .. }
             | crate::TargetPredicateInput::EventAmount => Ok(vizier_rules::ValueType::Int),
@@ -217,6 +227,13 @@ fn validate_candidate(
         .collect::<Result<Vec<_>, _>>()?;
     vizier_rules::verify_predicate_inputs(predicate, &types)
         .map_err(|_| ArtifactError::InvalidReference)?;
+    for (index, input) in inputs.iter().enumerate() {
+        if *input == crate::TargetPredicateInput::ControllerGraveyardSize
+            && !candidate_comparison(predicate, index)
+        {
+            return Err(ArtifactError::InvalidReference);
+        }
+    }
     let mut known = true;
     predicate.visit(&mut |node| {
         known &= match node {
@@ -237,7 +254,9 @@ fn validate_candidate(
                 vizier_rules::ObjectNumber::ControllerGraveyardCardCount => false,
                 // Only a live spell target reads the turn's cast sequence.
                 // Verification requires equality with a positive literal.
-                vizier_rules::ObjectNumber::CastPositionThisTurn => spell_target,
+                vizier_rules::ObjectNumber::CastPositionThisTurn => {
+                    domain == Some(crate::TargetObjectDomain::Spell)
+                }
                 vizier_rules::ObjectNumber::Power
                 | vizier_rules::ObjectNumber::Toughness
                 | vizier_rules::ObjectNumber::ManaValue
@@ -306,6 +325,36 @@ fn validate_candidate(
     } else {
         Err(ArtifactError::InvalidReference)
     }
+}
+
+/// The count belongs to the outer target. No relation may use the same
+/// input in a predicate about a different object.
+fn candidate_comparison(predicate: &vizier_rules::ObjectPredicate, index: usize) -> bool {
+    use vizier_rules::ObjectPredicate;
+    fn check(
+        node: &ObjectPredicate,
+        index: usize,
+        outer: bool,
+        found: &mut bool,
+    ) -> bool {
+        if node.inputs().any(|(slot, _)| usize::from(slot) == index) {
+            if !outer || !matches!(node, ObjectPredicate::CompareInput { .. }) {
+                return false;
+            }
+            *found = true;
+        }
+        let same = outer
+            && matches!(
+                node,
+                ObjectPredicate::All(_) | ObjectPredicate::Any(_) | ObjectPredicate::Not(_)
+            );
+        node.children()
+            .iter()
+            .all(|child| check(child, index, same, found))
+    }
+
+    let mut found = false;
+    check(predicate, index, true, &mut found) && found
 }
 
 /// Before X is chosen the engine accepts every candidate of a comparison with
@@ -429,12 +478,7 @@ fn validate_target_predicate_order(
                 ) || !inputs.is_empty()
                     || *predicate != vizier_rules::ObjectPredicate::All(Vec::new())
                 {
-                    validate_candidate(
-                        predicate,
-                        inputs,
-                        subtype_count,
-                        *domain == crate::TargetObjectDomain::Spell,
-                    )?;
+                    validate_candidate(predicate, inputs, subtype_count, Some(*domain))?;
                 }
                 (None, false)
             }
@@ -634,6 +678,31 @@ mod entry_history_tests {
 mod controller_count_selection_tests {
     use super::*;
     use vizier_rules::{IntegerComparison, ObjectNumber, ObjectPredicate};
+
+    #[test]
+    fn target_graveyard_bound_needs_the_current_spell_or_permanent() {
+        use crate::TargetObjectDomain::{Exile, Graveyard, Permanent, Spell};
+        let comparison = ObjectPredicate::CompareInput {
+            number: ObjectNumber::ManaValue,
+            comparison: IntegerComparison::LessThanOrEqual,
+            input: 0,
+        };
+        let inputs = vec![crate::TargetPredicateInput::ControllerGraveyardSize];
+        assert!(validate_matching_predicate(&comparison, &inputs, 0).is_err());
+        let valid = |domain, predicate| {
+            let target = TargetPredicate::ObjectMatching {
+                domain,
+                predicate,
+                inputs: inputs.clone(),
+            };
+            validate_target_predicate(&target, 0, 0, 0, 0).is_ok()
+        };
+        assert!(valid(Spell, comparison.clone()));
+        assert!(valid(Permanent, comparison.clone()));
+        assert!(!valid(Graveyard, comparison.clone()));
+        assert!(!valid(Exile, comparison.clone()));
+        assert!(!valid(Permanent, ObjectPredicate::AttachedTo(Box::new(comparison))));
+    }
 
     #[test]
     fn cast_order_requires_a_live_spell_target_and_a_positive_literal() {

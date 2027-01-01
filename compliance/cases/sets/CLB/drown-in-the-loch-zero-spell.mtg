@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CLB.drown-in-the-loch-zero-spell";
+case = "A zero-mana spell is eligible with no cards in either graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:CLB"];
+covers = ["601.2c", "701.6a"];
+
+state {
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $robot { owner = A; zone = A.hand; }
+  card oracle "0f264e5b-264e-4e97-9a8d-8ae1d6a286ce" as $drown { owner = B; zone = B.hand; }
+  mana B = { blue: 1, black: 1 };
+}
+
+actions {
+  A cast $robot hold;
+  A pass priority;
+  B cast $drown choosing {
+    mode_group 1 = [mode 1];
+    target_group 1 = [$robot];
+  };
+}

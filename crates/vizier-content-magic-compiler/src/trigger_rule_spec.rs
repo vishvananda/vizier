@@ -60,6 +60,7 @@ impl TriggerRuleSpec {
                 | TargetSpecPredicateInput::DefendingPlayer
                 | TargetSpecPredicateInput::ActivePlayer
                 | TargetSpecPredicateInput::EventObject(_)
+                | TargetSpecPredicateInput::ControllerGraveyardSize
                 | TargetSpecPredicateInput::SourceTimesKicked
                 | TargetSpecPredicateInput::ScaledX { .. }
                 | TargetSpecPredicateInput::EventAmount => None,
@@ -94,6 +95,7 @@ impl TriggerRuleSpec {
                             | TargetSpecPredicateInput::DefendingPlayer
                             | TargetSpecPredicateInput::ActivePlayer
                             | TargetSpecPredicateInput::EventObject(_)
+                            | TargetSpecPredicateInput::ControllerGraveyardSize
                             | TargetSpecPredicateInput::SourceTimesKicked
                             | TargetSpecPredicateInput::ScaledX { .. }
                             | TargetSpecPredicateInput::EventAmount => {

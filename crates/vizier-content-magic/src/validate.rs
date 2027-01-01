@@ -833,6 +833,7 @@ fn valid_selector_predicate(definition: &crate::SelectionPredicateDefinition) ->
                             | crate::TargetPredicateInput::DefendingPlayer
                             | crate::TargetPredicateInput::ActivePlayer => Some(ValueType::Player),
                             crate::TargetPredicateInput::Subtype(_) => Some(ValueType::Subtype),
+                            crate::TargetPredicateInput::ControllerGraveyardSize => None,
                             crate::TargetPredicateInput::SourceTimesKicked
                             | crate::TargetPredicateInput::ScaledX { .. }
                             | crate::TargetPredicateInput::EventAmount

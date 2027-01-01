@@ -1052,3 +1052,12 @@ mod chosen_mana;
 
 #[path = "printed_recipient_roots/gauntlet_of_power.rs"]
 mod gauntlet_of_power;
+
+#[path = "printed_recipient_roots/drown_in_the_loch.rs"]
+mod drown_in_the_loch;
+
+#[path = "printed_recipient_roots/target_predicate_helpers.rs"]
+mod target_predicate_helpers;
+
+#[path = "printed_recipient_roots/vensers_diffusion.rs"]
+mod vensers_diffusion;

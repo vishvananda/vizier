@@ -491,6 +491,7 @@ fn encode_target_inputs(
             crate::TargetPredicateInput::EventPlayer => encoder.u8(6),
             crate::TargetPredicateInput::EventAmount => encoder.u8(7),
             crate::TargetPredicateInput::SourceTimesKicked => encoder.u8(12),
+            crate::TargetPredicateInput::ControllerGraveyardSize => encoder.u8(15),
             crate::TargetPredicateInput::ScaledX { times, plus } => {
                 encoder.u8(14);
                 encoder.u8(*times);
@@ -528,6 +529,7 @@ fn decode_target_inputs(
         6 => Ok(crate::TargetPredicateInput::EventPlayer),
         7 => Ok(crate::TargetPredicateInput::EventAmount),
         12 => Ok(crate::TargetPredicateInput::SourceTimesKicked),
+        15 => Ok(crate::TargetPredicateInput::ControllerGraveyardSize),
         14 => Ok(crate::TargetPredicateInput::ScaledX {
             times: decoder.u8()?,
             plus: decoder.u8()?,
@@ -1575,6 +1577,20 @@ mod type_line_tests;
 mod controller_count_event_input_tests {
     use super::*;
     use vizier_rules::ObjectNumber;
+
+    #[test]
+    fn candidate_graveyard_input_round_trip_rejects_unknown_tag() {
+        let input = crate::TargetPredicateInput::ControllerGraveyardSize;
+        let mut encoder = Encoder::default();
+        encode_target_inputs(&mut encoder, std::slice::from_ref(&input)).unwrap();
+        let mut bytes = encoder.finish();
+        let mut decoder = Decoder::new(&bytes).unwrap();
+        assert_eq!(decode_target_inputs(&mut decoder).unwrap(), vec![input]);
+        decoder.finish().unwrap();
+        assert_eq!(bytes.last(), Some(&15));
+        *bytes.last_mut().unwrap() = 255;
+        assert!(decode_target_inputs(&mut Decoder::new(&bytes).unwrap()).is_err());
+    }
 
     #[test]
     fn event_input_refuses_controller_counts_and_unknown_numbers() {

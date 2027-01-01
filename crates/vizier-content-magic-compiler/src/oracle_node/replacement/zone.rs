@@ -360,6 +360,7 @@ fn graveyard_exile(
         | filter::Input::DefendingPlayer
         | filter::Input::ActivePlayer
         | filter::Input::EventObject(_)
+        | filter::Input::ControllerGraveyardSize
         | filter::Input::EventPlayer => false,
     });
     // A rule that names this object from anywhere is a rule of every zone,

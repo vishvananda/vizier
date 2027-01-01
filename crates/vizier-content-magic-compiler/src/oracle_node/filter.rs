@@ -416,6 +416,8 @@ pub struct Reads {
     pub spell_or_permanent: bool,
     /// Each candidate is a spell already on the stack, considered as a target.
     pub spell_target: bool,
+    /// A spell or permanent target with a live controller (rule 109.4).
+    pub controlled_target: bool,
     /// The caller admits only spells that the ability's controller casts.
     pub caster_is_controller: bool,
     /// The candidates are the targets of an ability, so a comparison bound
@@ -453,6 +455,9 @@ pub enum Input {
     ActivePlayer,
     /// A number of the object of the event, which only a target reads.
     EventObject(vizier_rules::ObjectNumber),
+    /// Cards in the current target candidate's controller's graveyard,
+    /// read separately for each candidate (rules 601.2c and 608.2b).
+    ControllerGraveyardSize,
     /// The number that a reflexive ability captured, which only a target
     /// reads.
     EventAmount,
@@ -520,6 +525,13 @@ pub fn registers(
                         "PlayerRef",
                         &ir::PlayerRef::EventSubject,
                         NodeCapability::Binding("event player"),
+                    ));
+                }
+                Input::ControllerGraveyardSize => {
+                    return Err(lowering.refuse(
+                        "ObjectRef",
+                        &ir::ObjectRef::Candidate,
+                        NodeCapability::Binding("target candidate"),
                     ));
                 }
                 Input::EventObject(_) | Input::EventAmount => {
@@ -1952,6 +1964,20 @@ fn property_test(
         return Ok(ObjectPredicate::State(ObjectStateFact::PowerAboveBase));
     }
     let number = lowering.field("property", |lowering| property_number(lowering, property));
+    // Only an outer comparison names this candidate. A member of an
+    // attachment or other relation has a different controller.
+    if inputs.reads.controlled_target
+        && inputs.conjunctive
+        && !inputs.host
+        && let ir::NumberTest::Compare { comparison, value } = test
+        && filter_number::controller_graveyard_size(value)
+    {
+        return Ok(ObjectPredicate::CompareInput {
+            number: number?,
+            comparison: lowering.field("test", |lowering| fixed_comparison(lowering, comparison))?,
+            input: inputs.index(Input::ControllerGraveyardSize),
+        });
+    }
     if let ir::NumberTest::Compare {
         comparison: ir::Comparison::SameParity,
         value: ir::Expr::ChosenParity,

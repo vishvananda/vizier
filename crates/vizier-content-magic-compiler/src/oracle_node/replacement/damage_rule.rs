@@ -534,6 +534,7 @@ fn party(
         | filter::Input::DefendingPlayer
         | filter::Input::ActivePlayer
         | filter::Input::EventObject(_)
+        | filter::Input::ControllerGraveyardSize
         | filter::Input::EventPlayer => false,
     });
     if !bound || lowered.zone.is_some() {

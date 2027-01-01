@@ -570,6 +570,7 @@ fn predicate_with_layer_exception(
             | Input::DefendingPlayer
             | Input::ActivePlayer
             | Input::EventObject(_)
+            | Input::ControllerGraveyardSize
             | Input::EventAmount
             | Input::EventPlayer => {
                 let missing = NodeCapability::Binding("value that a static selector reads");

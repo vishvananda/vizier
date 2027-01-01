@@ -208,6 +208,9 @@ fn target_inputs(
                 crate::TargetSpecPredicateInput::DefendingPlayer => {
                     vizier_content_magic::TargetPredicateInput::DefendingPlayer
                 }
+                crate::TargetSpecPredicateInput::ControllerGraveyardSize => {
+                    vizier_content_magic::TargetPredicateInput::ControllerGraveyardSize
+                }
                 crate::TargetSpecPredicateInput::EventObject(number) => {
                     vizier_content_magic::TargetPredicateInput::EventObject(*number)
                 }
