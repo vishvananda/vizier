@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOS.sundering-archaic-over-limit";
+case = "Two colors and colorless mana cannot exile a three-mana permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:SOS"];
+covers = ["400.7d", "601.2h", "603.3d", "608.2b"];
+
+state {
+  card oracle "b095526e-94a4-416b-83de-d6271804ccf3" as $archaic { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  card oracle "a2529491-7389-4cfa-92d2-145eda779603" as $ingot { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $relic { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $own { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  mana A = { white: 2, blue: 2, colorless: 2 };
+}
+
+actions {
+  A cast $archaic;
+  A choose for $archaic choice 0 = [$ingot];
+}

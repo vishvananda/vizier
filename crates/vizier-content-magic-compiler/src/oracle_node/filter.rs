@@ -1973,6 +1973,14 @@ fn property_test(
     let reads = inputs.reads;
     let negated = inputs.negated;
     let compared = lowering.field("test", |lowering| {
+        if reads.target
+            && !reads.computed
+            && !negated
+            && number == Ok(vizier_rules::ObjectNumber::ManaValue)
+            && let Some(bound) = super::target_bound::entry_payment(lowering, scope, test)?
+        {
+            return Ok((vizier_rules::IntegerComparison::LessThanOrEqual, bound));
+        }
         numeric_test(lowering, scope, reads, test)
     });
     let (number, (comparison, bound)) = (number?, compared?);

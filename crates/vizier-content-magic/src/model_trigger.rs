@@ -1406,6 +1406,24 @@ impl TriggerObservationCondition {
 }
 
 impl TriggerDefinition {
+    /// The single number that a target reads of the source's casting
+    /// payment when it enters (rules 400.7d and 603.3d).
+    #[must_use]
+    pub fn entry_target_payment(&self) -> Option<TriggerCapture> {
+        let [measure @ (TriggerCapture::SpellManaSpent | TriggerCapture::SpellColorsSpent)] =
+            self.captures.as_slice()
+        else {
+            return None;
+        };
+        (self.event == TriggerEventKind::ZoneChange
+            && self.subject == TriggerSubject::Source
+            && self.to_zone == Some(AbilityZone::Battlefield)
+            && self.additional_events.is_empty()
+            && self.intervening_condition.is_none()
+            && self.condition_program.is_none())
+        .then_some(*measure)
+    }
+
     /// A zone check on the activation source, independent of who activated it.
     #[must_use]
     pub fn observes_graveyard_activation(&self) -> bool {

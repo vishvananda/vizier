@@ -794,3 +794,12 @@ mod riptide_replicator;
 
 #[path = "printed_recipient_roots/volraths_laboratory.rs"]
 mod volraths_laboratory;
+
+#[path = "printed_recipient_roots/astelli_reclaimer.rs"]
+mod astelli_reclaimer;
+
+#[path = "printed_recipient_roots/entry_target_payment.rs"]
+mod entry_target_payment;
+
+#[path = "printed_recipient_roots/sundering_archaic.rs"]
+mod sundering_archaic;
