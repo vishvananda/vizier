@@ -296,6 +296,11 @@ fn local_card_input(
             ));
         }
     };
+    let has_type = |name: &str| {
+        card.card_types
+            .iter()
+            .any(|card_type| card_type.eq_ignore_ascii_case(name))
+    };
     let mut source = CardSource {
         id: None,
         local_id: None,
@@ -308,6 +313,10 @@ fn local_card_input(
             "class"
         } else if card.subtypes.iter().any(|subtype| subtype == "Saga") {
             "saga"
+        } else if has_type("scheme") {
+            "scheme"
+        } else if has_type("plane") || has_type("phenomenon") {
+            "planar"
         } else {
             "normal"
         }

@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.variant-decks.local-plane";
+case = "The face-up local plane gives its bonus to an attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "plane"];
+covers = ["311.4", "901.7"];
+
+definitions {
+  card @plane { name = "Generic Plane"; types = [plane]; subtypes = [Dominaria]; nonexistent_mana_cost = true; colors = []; oracle_text = "Creatures you control get +2/+2."; }
+  card @other { name = "Generic Other Plane"; types = [plane]; subtypes = [Dominaria]; nonexistent_mana_cost = true; colors = []; oracle_text = "Creatures you control get +0/+4."; }
+  card @body { name = "Generic Body"; types = [creature]; power = 1; toughness = 1; }
+}
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card @plane as $p { owner = A; zone = command; }
+  zone A.planar_deck bottom_to_top { card @other as $q { owner = A; } }
+  card @body as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card @body as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card "Island" as $l1 { owner = A; } card "Island" as $l2 { owner = A; } }
+  zone B.library bottom_to_top { card "Island" as $m1 { owner = B; } card "Island" as $m2 { owner = B; } }
+}
+
+actions {
+  A attack [$a] at B hold;
+}
