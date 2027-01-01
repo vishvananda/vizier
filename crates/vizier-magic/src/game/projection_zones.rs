@@ -82,35 +82,6 @@ impl MagicEngine {
             .collect()
     }
 
-    /// The cards of `library` that a waiting instruction shows to `viewer`:
-    /// those that it reorders, exiles or plots. A resolution that waits for the
-    /// objects of a cost has not looked at the library yet, also when a later
-    /// instruction looks there.
-    fn cards_looked_at(
-        &self,
-        library: crate::state::RegionId,
-        viewer: PlayerId,
-    ) -> Option<Vec<ObjectId>> {
-        let in_flight = self.in_flight.as_ref()?;
-        if matches!(
-            in_flight.stage,
-            crate::game::in_flight::InFlightStage::ObjectGroupChoice {
-                kind: crate::ObjectGroupChoiceKind::CostPayment,
-                ..
-            }
-        ) || in_flight.address != self.rules_query().address()
-            || self.decision_authority(in_flight.decision_player) != Some(viewer)
-        {
-            return None;
-        }
-        let subject = in_flight.subject.object_opt()?;
-        crate::game::library_top_reorder::visible_region_objects(self, subject, library)
-            .or_else(|| {
-                crate::game::library_top_exile::visible_region_objects(self, subject, library)
-            })
-            .or_else(|| crate::game::plot_library::visible_region_objects(self, subject, library))
-    }
-
     pub(in crate::game) fn visible_region_objects(
         &self,
         region: crate::state::RegionId,
@@ -127,12 +98,18 @@ impl MagicEngine {
         owner: Option<PlayerId>,
     ) -> Option<Vec<ObjectId>> {
         let in_flight = self.in_flight.as_ref()?;
+        // A choice of objects to pay a cost precedes any inspection in
+        // the effect. Apply this check once, before reading the library.
         if matches!(
             in_flight.stage,
             crate::game::in_flight::InFlightStage::Payment(_)
                 | crate::game::in_flight::InFlightStage::Targets { .. }
                 | crate::game::in_flight::InFlightStage::Variables { .. }
                 | crate::game::in_flight::InFlightStage::Modes { .. }
+                | crate::game::in_flight::InFlightStage::ObjectGroupChoice {
+                    kind: crate::ObjectGroupChoiceKind::CostPayment,
+                    ..
+                }
         ) || in_flight.address != query.address()
             || self.decision_authority(in_flight.decision_player) != Some(viewer)
         {
@@ -143,11 +120,9 @@ impl MagicEngine {
             crate::game::library_top_reorder::visible_region_objects(self, subject, region.id)
                 .or_else(|| {
                     crate::game::library_top_exile::visible_region_objects(self, subject, region.id)
-                        .or_else(|| {
-                            crate::game::plot_library::visible_region_objects(
-                                self, subject, region.id,
-                            )
-                        })
+                })
+                .or_else(|| {
+                    crate::game::plot_library::visible_region_objects(self, subject, region.id)
                 })
         {
             return Some(objects);
@@ -248,15 +223,11 @@ impl MagicEngine {
         {
             return Cow::Borrowed(region.loose_objects.as_slice());
         }
-        if region.kind == ZoneKind::Library {
-            if let Some(objects) = self.cards_looked_at(region.id, viewer) {
-                return Cow::Owned(objects);
-            }
-            if let Some(objects) =
+        if region.kind == ZoneKind::Library
+            && let Some(objects) =
                 self.in_flight_visible_library_objects(query, region, viewer, owner)
-            {
-                return Cow::Owned(objects);
-            }
+        {
+            return Cow::Owned(objects);
         }
         // A currently controlled decision may expose the subject's hand even
         // before its resolution commits an object knowledge grant. Keep that

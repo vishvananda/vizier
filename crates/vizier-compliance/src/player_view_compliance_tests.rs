@@ -399,7 +399,14 @@ fn evaluated_library_inspections_agree_through_player_view() {
 #[test]
 fn recorded_public_sacrifice_costs_agree_through_player_view() {
     crate::aura_granted_control_packet_tests::cases_agree("ransom-");
-    for case in ["sets/ICE/drought", "sets/LEG/sword-of-the-ages"] {
+    for case in [
+        "sets/ICE/drought",
+        "sets/LEG/sword-of-the-ages",
+        "foundation/flow67/scry-after-a-paid-sacrifice",
+        "foundation/flow67/surveil-after-a-paid-sacrifice",
+        "sets/FIN/namazu-trader-declines",
+        "sets/RNA/undercity-scavenger-left",
+    ] {
         compare(&format!("compliance/cases/{case}.mtg"));
     }
 }
