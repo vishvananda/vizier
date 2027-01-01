@@ -884,3 +884,12 @@ mod ezio_auditore_da_firenze;
 
 #[path = "printed_recipient_roots/hunting_velociraptor.rs"]
 mod hunting_velociraptor;
+
+#[path = "printed_recipient_roots/harness.rs"]
+mod harness;
+
+#[path = "printed_recipient_roots/mind_stone.rs"]
+mod mind_stone;
+
+#[path = "printed_recipient_roots/soul_stone.rs"]
+mod soul_stone;

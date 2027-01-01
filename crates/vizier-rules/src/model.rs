@@ -1114,6 +1114,7 @@ tagged_kinds! {
         TransferCounters = 222 => crate::counter_move_action_contract::transfer_contract(),
         Phasing = 223 => effect_action_contract::contract(kind),
         SolveCase = 224 => effect_action_contract::status_change(),
+        HarnessObject = 1329 => effect_action_contract::status_change(),
         AttackingTokenBatchWithDelayedSacrifice = 225 => crate::attacking_tokens_contract::contract(),
         Riot = 226 => entry_integer_decision_contract(),
         Champion = 227 => effect_action_contract::champion(),

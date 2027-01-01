@@ -294,7 +294,8 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
     // Relations are the caller's: combat derives some, and the rest are
     // stored records installed once both endpoints exist.
     let references = &row.references;
-    if !references.valid_spell_copy_shape()
+    if !row.harness_is_valid()
+        || !references.valid_spell_copy_shape()
         || (references.spell_is_copy
             && (row.permanent.is_some()
                 || cast_from != engine.location(crate::state::ZoneKind::Stack, None)

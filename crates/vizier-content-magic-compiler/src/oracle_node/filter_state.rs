@@ -90,6 +90,7 @@ fn unread(fact: ObjectStateFact, reads: Reads) -> Option<&'static str> {
         | ObjectStateFact::PowerAboveBase
         | ObjectStateFact::PowerDiffersFromBase
         | ObjectStateFact::Suspected
+        | ObjectStateFact::Harnessed
         | ObjectStateFact::Suspended
         | ObjectStateFact::Prepared
         | ObjectStateFact::Renowned
@@ -180,7 +181,8 @@ fn fact(state: ir::ObjectState) -> Result<ObjectStateFact, &'static str> {
         S::PowerAboveBase => Ok(ObjectStateFact::PowerAboveBase),
         S::PowerDiffersFromBase => Ok(ObjectStateFact::PowerDiffersFromBase),
         S::RingBearer => Ok(ObjectStateFact::RingBearer),
-        S::Harnessed | S::Worthy => Err("unread designation"),
+        S::Harnessed => Ok(ObjectStateFact::Harnessed),
+        S::Worthy => Err("unread designation"),
         S::BlockingAlone | S::BlockedThisTurn | S::HadToAttack | S::CouldntAttack => {
             Err("combat history")
         }

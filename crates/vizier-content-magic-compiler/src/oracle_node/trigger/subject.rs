@@ -223,6 +223,7 @@ fn state_gap(fact: ObjectStateFact) -> &'static str {
         | ObjectStateFact::PowerAboveBase
         | ObjectStateFact::PowerDiffersFromBase
         | ObjectStateFact::Suspected
+        | ObjectStateFact::Harnessed
         | ObjectStateFact::Prepared
         | ObjectStateFact::Renowned
         | ObjectStateFact::Monstrous

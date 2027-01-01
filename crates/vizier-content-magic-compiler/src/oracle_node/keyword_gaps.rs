@@ -34,7 +34,6 @@ pub(super) fn gap(action: &ir::KeywordAction) -> NodeCapability {
         A::TimeTravel { .. } => "no time travel inside another program",
         A::Intensify { .. } => "no digital intensity",
         A::Forage => "no choice between the two ways to forage",
-        A::Harness { .. } => "no harnessed designation",
         A::Fateseal { .. } => "a fateseal count outside the bounded library window",
         A::Cipher { .. } => "no encoding outside the resolving cipher spell",
         // Rule 702.50a: the copy is of the spell, which has left the stack,
@@ -109,6 +108,7 @@ pub(super) fn gap(action: &ir::KeywordAction) -> NodeCapability {
         | A::Connive { .. }
         | A::TakeExtraTurn { .. }
         | A::Prepare { .. }
+        | A::Harness { .. }
         | A::Unprepare { .. }
         | A::Detain { .. }
         | A::Goad { .. }

@@ -145,6 +145,14 @@ pub(super) fn evaluate_object_action(
         ActionKind::RoomDoorChange => {
             Some(super::super::room::evaluate(inputs, registers, effects))
         }
+        ActionKind::HarnessObject => Some(match inputs {
+            [target] => target_value(registers, target.index).map(|target| {
+                effects.push(ProgramEffect::CoreAction(CoreActionEffect::HarnessObject {
+                    target: target.clone(),
+                }));
+            }),
+            _ => Err(EvaluationError::UnsupportedAction(kind)),
+        }),
         ActionKind::SolveCase => Some(match inputs {
             [target] => target_value(registers, target.index).map(|target| {
                 effects.push(ProgramEffect::CoreAction(CoreActionEffect::SolveCase {

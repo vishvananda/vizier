@@ -300,6 +300,14 @@ pub(super) fn plan(
         CoreActionEffect::Specialize { target, color } => {
             super::specialize::plan(engine, target, *color, sink.mutations)?;
         }
+        CoreActionEffect::HarnessObject { target } => {
+            super::permanent_designation::plan(
+                super::permanent_designation::Mark::Harnessed,
+                engine,
+                target,
+                sink.mutations,
+            )?;
+        }
         CoreActionEffect::SolveCase { target } => {
             super::case::plan(engine, target, sink.mutations)?;
         }

@@ -302,6 +302,13 @@ pub(super) fn validate(
                         && value.duration == Duration::Permanent
                         && value.source
                             == crate::state::RulesSource::Rule(crate::game::ascend::RULE))
+                    || (value.kind == crate::state::HARNESSED_DESIGNATION
+                        && *prepared
+                        && value.slot == 0
+                        && value.duration == Duration::Permanent
+                        && value.source == crate::state::RulesSource::Rule(
+                            crate::game::permanent_designation::HARNESS_RULE,
+                        ))
                     || (value.kind == crate::state::SOLVED_DESIGNATION
                         && *prepared
                         && value.slot == 0

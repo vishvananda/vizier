@@ -46,6 +46,8 @@ pub const BLOCKED_THIS_TURN_DESIGNATION: DesignationKindId = DesignationKindId(1
 pub const SUSPECTED_DESIGNATION: DesignationKindId = DesignationKindId(22);
 pub const SADDLED_DESIGNATION: DesignationKindId = DesignationKindId(17);
 pub const SOLVED_DESIGNATION: DesignationKindId = DesignationKindId(25);
+/// Harnessed belongs to a single battlefield incarnation.
+pub const HARNESSED_DESIGNATION: DesignationKindId = DesignationKindId(70_558);
 pub const ENDURING_STORY_DESIGNATION: DesignationKindId = DesignationKindId(30);
 pub const RIOT_HASTE_DESIGNATION: DesignationKindId = DesignationKindId(26);
 /// Haste that spent mana gave the spell this permanent was (CR 106.6a).

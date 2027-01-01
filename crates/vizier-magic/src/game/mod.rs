@@ -140,6 +140,7 @@ mod available_mana_scale_tests;
 mod cardpack_parts_tests;
 mod cascade;
 mod case;
+mod permanent_designation;
 mod champion;
 mod class_level;
 #[cfg(test)]

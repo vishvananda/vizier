@@ -370,6 +370,25 @@ pub struct SemanticObjectState<H = SemanticSnapshotHandle> {
 }
 
 impl<H> SemanticObjectState<H> {
+    /// The public designation may occur once on a permanent, including its
+    /// last-known row. Copies and zone successors have their own records.
+    #[must_use]
+    pub fn harness_is_valid(&self) -> bool {
+        let mut marks = self
+            .designations
+            .iter()
+            .filter(|record| record.kind == crate::state::HARNESSED_DESIGNATION);
+        marks.next().is_none_or(|record| {
+            self.permanent.is_some()
+                && record.slot == 0
+                && record.value == crate::state::TypedValue::Bool(true)
+                && record.duration == crate::state::Duration::Permanent
+                && record.source
+                    == SemanticCostSource::Rule(crate::game::permanent_designation::HARNESS_RULE)
+                && marks.next().is_none()
+        })
+    }
+
     #[must_use]
     pub fn foretell_timing_is_valid(&self) -> bool {
         (self.representation.face_down_rule() == Some(crate::game::foretell::FORETELL_FACE_DOWN))

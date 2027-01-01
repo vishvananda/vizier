@@ -29,6 +29,7 @@ pub enum ObjectStateFact {
     /// A creature whose power is not its base power.
     PowerDiffersFromBase,
     Suspected,
+    Harnessed,
     Suspended,
     Prepared,
     Renowned,
@@ -144,6 +145,7 @@ impl ObjectStateFact {
             Self::PowerAboveBase => 53,
             Self::PowerDiffersFromBase => 54,
             Self::Suspected => 9,
+            Self::Harnessed => 168,
             Self::Suspended => 10,
             Self::Prepared => 11,
             Self::Renowned => 12,
@@ -205,6 +207,7 @@ impl ObjectStateFact {
             53 => Some(Self::PowerAboveBase),
             54 => Some(Self::PowerDiffersFromBase),
             9 => Some(Self::Suspected),
+            168 => Some(Self::Harnessed),
             10 => Some(Self::Suspended),
             11 => Some(Self::Prepared),
             12 => Some(Self::Renowned),
@@ -265,6 +268,7 @@ impl ObjectStateFact {
             | Self::Blocked
             | Self::Unblocked
             | Self::Suspected
+            | Self::Harnessed
             | Self::Prepared
             | Self::Renowned
             | Self::Monstrous
@@ -332,6 +336,7 @@ impl ObjectStateFact {
             | Self::PowerAboveBase
             | Self::PowerDiffersFromBase
             | Self::Suspected
+            | Self::Harnessed
             | Self::Prepared
             | Self::Renowned
             | Self::Monstrous
@@ -415,6 +420,7 @@ impl ObjectStateFact {
             | Self::PowerAboveBase
             | Self::PowerDiffersFromBase
             | Self::Suspected
+            | Self::Harnessed
             | Self::Suspended
             | Self::Prepared
             | Self::Renowned
@@ -476,6 +482,7 @@ impl ObjectStateFact {
             | Self::PowerAboveBase
             | Self::PowerDiffersFromBase
             | Self::Suspected
+            | Self::Harnessed
             | Self::Suspended
             | Self::Prepared
             | Self::Renowned
@@ -509,6 +516,15 @@ impl ObjectStateFact {
 #[cfg(test)]
 mod tests {
     use super::ObjectStateFact;
+
+    #[test]
+    fn harness_is_a_designation_of_the_permanent() {
+        let fact = ObjectStateFact::Harnessed;
+        assert_eq!(ObjectStateFact::from_tag(168), Some(fact));
+        assert_eq!(fact.tag(), 168);
+        assert!(fact.settled() && fact.last_known());
+        assert!(!fact.on_spell() && !fact.lasting());
+    }
 
     #[test]
     fn turned_face_up_is_a_turn_fact_of_a_permanent() {

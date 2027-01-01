@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MSH.the-mind-stone-new-object";
+case = "The Mind Stone returns a harnessed permanent without its old designation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MSH"];
+covers = ["400.7", "513.1", "503.1", "603.2"];
+
+state {
+  turn { number = 3; active = A; phase = postcombat_main; step = none; }
+  card oracle "b175e826-09e8-4fae-9f2e-b902f95b282d" as $stone { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "92cfba68-12f6-4f97-9187-0f6a39656a0f" as $blackstone { owner = B; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $cost { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; zone = B.graveyard; }
+  mana A = { black: 7, white: 6 };
+}
+
+actions {
+  A activate $blackstone ability printed 3 choosing { exile = $cost; };
+  A activate $stone ability printed 3;
+  A pass priority;
+  B pass priority;
+  A choose for $stone choice 0 = [$blackstone];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

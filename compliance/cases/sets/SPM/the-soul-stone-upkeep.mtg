@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SPM.the-soul-stone-upkeep";
+case = "The Soul Stone returns a creature from its controller’s graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:SPM"];
+covers = ["602.2", "601.2h", "603.2", "603.3d", "503.1", "400.7"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; }
+  card oracle "92cfba68-12f6-4f97-9187-0f6a39656a0f" as $stone { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  mana A = { black: 7 };
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $cost { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = A.graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; zone = B.graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  B pass priority;
+  A activate $stone ability printed 3 choosing { exile = $cost; };
+  B pass priority;
+  A pass priority;
+  A choose for $stone choice 0 = [$bear];
+  A pass priority;
+  B pass priority;
+}

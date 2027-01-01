@@ -55,6 +55,7 @@ fn each_supported_state_is_one_atom() {
             ObjectStateFact::PowerEqualsToughness,
         ),
         (S::Suspected, ObjectStateFact::Suspected),
+        (S::Harnessed, ObjectStateFact::Harnessed),
         (S::Suspended, ObjectStateFact::Suspended),
         (S::Prepared, ObjectStateFact::Prepared),
         (S::Renowned, ObjectStateFact::Renowned),
@@ -107,7 +108,7 @@ fn each_supported_state_is_one_atom() {
         "{:?}",
         lowered.predicate
     );
-    for state in [S::HasAdventure, S::Harnessed] {
+    for state in [S::HasAdventure, S::Worthy] {
         assert!(
             filter::lower_filter(
                 &mut Lowering::default(),

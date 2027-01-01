@@ -56,6 +56,7 @@ enum Guard {
     SourceAttacking,
     SourcePaired,
     SourceOnBattlefield,
+    SourceState(vizier_rules::ObjectStateFact),
     AttachedSubtype(String),
     AttachedSupertype(vizier_content_magic::Supertype),
     AttachedBlocking,
@@ -596,6 +597,15 @@ pub fn lower_conditional(
             // "• Khans — ..." is an ability that the permanent has while
             // that word is chosen (rule 607.2d).
             Guard::Condition(_) => matches!(printed, ir::Condition::ChosenWord(_)),
+            // A settled designation is read on the recipient of the grant.
+            // A zone guard still has to agree with the grant's active zones.
+            Guard::SourceState(_) => true,
+            Guard::All(guards) => {
+                guards.iter().any(|guard| matches!(guard, Guard::SourceState(_)))
+                    && guards.iter().all(|guard| {
+                        matches!(guard, Guard::SourceState(_) | Guard::SourceOnBattlefield)
+                    })
+            }
             Guard::SourcePaired
             | Guard::SourceOnBattlefield
             | Guard::SourceAttacking
@@ -604,7 +614,6 @@ pub fn lower_conditional(
             | Guard::AttachedSubtype(_)
             | Guard::AttachedSupertype(_)
             | Guard::AttachedBlocking
-            | Guard::All(_)
             | Guard::SourceKeyword(..)
             | Guard::Declared(_) => false,
         };
@@ -926,7 +935,10 @@ fn guard_static(
             unreachable!("selector guard handled above")
         }
         Guard::Condition(condition) => condition,
-        Guard::AttachedSubtype(_) | Guard::AttachedSupertype(_) | Guard::AttachedBlocking => {
+        Guard::SourceState(_)
+        | Guard::AttachedSubtype(_)
+        | Guard::AttachedSupertype(_)
+        | Guard::AttachedBlocking => {
             return Err(lowering.refuse(
                 TYPE,
                 ability,
@@ -1302,7 +1314,10 @@ fn catalog_condition(lowering: &mut Lowering, condition: &ir::Condition) -> Lowe
             Guard::Condition(inner) => Ok(Guard::Condition(EffectCondition::Not(Box::new(inner)))),
             Guard::SourceTapped(tapped) => Ok(Guard::SourceTapped(!tapped)),
             Guard::AttachedTapped(tapped) => Ok(Guard::AttachedTapped(!tapped)),
-            Guard::Declared(_) | Guard::SourceKeyword(..) | Guard::SourceOnBattlefield => {
+            Guard::Declared(_)
+            | Guard::SourceKeyword(..)
+            | Guard::SourceState(_)
+            | Guard::SourceOnBattlefield => {
                 Err(refuse(lowering))
             }
             Guard::SourcePaired => Err(lowering.refuse(
@@ -1521,6 +1536,10 @@ fn source_state(lowering: &mut Lowering, filter: &ir::ObjectFilter) -> Lowered<O
         ir::ObjectFilter::InZone(ir::ZoneScope::Shared(ir::EventZone::Battlefield))
     ) {
         return Ok(Some(Guard::SourceOnBattlefield));
+    }
+    if let ir::ObjectFilter::State(state @ ir::ObjectState::Harnessed) = filter {
+        let fact = super::filter_state::lower(lowering, filter, *state, Default::default())?;
+        return Ok(Some(Guard::SourceState(fact)));
     }
     if matches!(filter, ir::ObjectFilter::State(ir::ObjectState::Equipped)) {
         return Ok(Some(Guard::Condition(EffectCondition::SourceEquipped)));

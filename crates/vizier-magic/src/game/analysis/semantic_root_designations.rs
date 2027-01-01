@@ -389,6 +389,10 @@ pub(super) fn root_designations(
                         && designation.slot == 0 && matches!(designation.duration, Duration::UntilEndOfTurn(_))
                         && designation.source == SemanticCostSource::Rule(crate::game::saddle::SADDLE_RULE))
                         || (designation.kind == PREPARED && *prepared && preparation)
+                        || (designation.kind == crate::state::HARNESSED_DESIGNATION
+                            && *prepared && designation.slot == 0
+                            && designation.duration == Duration::Permanent
+                            && designation.source == SemanticCostSource::Rule(crate::game::permanent_designation::HARNESS_RULE))
                         || (designation.kind == crate::state::SOLVED_DESIGNATION && *prepared && designation.slot == 0
                             && designation.duration == Duration::Permanent && designation.source == SemanticCostSource::Rule(crate::game::case::RULE))
                         || (designation.kind == crate::state::RIOT_HASTE_DESIGNATION && *prepared && designation.slot == 0
