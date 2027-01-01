@@ -152,7 +152,7 @@ pub(super) fn lower(choice: &ValueChoiceSpec) -> Option<Program> {
             ScalarChoiceKind::CardName,
             EffectRecipient::Target,
             ChosenValueUse::CompareTopCard { missed_damage },
-        ) if *missed_damage >= 0 => Some(compare_top_card(*missed_damage)),
+        ) if *missed_damage >= 0 => Some(compare_top_card(Some(*missed_damage))),
         (
             ScalarChoiceKind::CardName,
             EffectRecipient::AbilityController,
@@ -470,7 +470,7 @@ fn record_basic_land_type() -> Program {
     )
 }
 
-pub(crate) fn compare_top_card(missed_damage: i64) -> Program {
+pub(crate) fn compare_top_card(missed_damage: Option<i64>) -> Program {
     let player = Register::new(0, ValueType::Player);
     let options = Register::new(1, ValueType::DecisionOptionSet);
     let chosen = Register::new(2, ValueType::CardName);
@@ -483,108 +483,104 @@ pub(crate) fn compare_top_card(missed_damage: i64) -> Program {
     let target = Register::new(9, ValueType::Target);
     let hand = Register::new(10, ValueType::Region);
     let graveyard = Register::new(11, ValueType::Region);
-    let damage = Register::new(12, ValueType::Int);
-    program(
-        vec![player],
-        [
-            Capability::CandidateSelection,
-            Capability::PlayerDecision,
-            Capability::RegionQuery,
-            Capability::StateQuery,
-            Capability::RevealProposal,
-            Capability::ZoneMoveProposal,
-            Capability::DamageProposal,
-        ],
-        vec![
-            Operation::Select {
-                out: options,
-                selector: SelectorKind::CardNameOptions,
-                inputs: vec![],
-                maximum: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+    let mut capabilities = vec![
+        Capability::CandidateSelection,
+        Capability::PlayerDecision,
+        Capability::RegionQuery,
+        Capability::StateQuery,
+        Capability::RevealProposal,
+        Capability::ZoneMoveProposal,
+    ];
+    let mut operations = vec![
+        Operation::Select {
+            out: options,
+            selector: SelectorKind::CardNameOptions,
+            inputs: vec![],
+            maximum: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+        },
+        Operation::Choose {
+            out: chosen,
+            player,
+            options,
+            kind: DecisionKind::NameCard,
+            continuation_slot: 0,
+            maximum: 1,
+        },
+        Operation::ResolveRegion {
+            out: library,
+            kind: RegionKind::Library,
+            owner: Some(player),
+        },
+        Operation::ConstInt {
+            out: count,
+            value: 1,
+        },
+        Operation::Select {
+            out: cards,
+            selector: SelectorKind::TopObjectsInRegion,
+            inputs: vec![library, count],
+            maximum: 1,
+        },
+        Operation::Select {
+            out: viewers,
+            selector: SelectorKind::PlayersInTurnOrder,
+            inputs: vec![],
+            maximum: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+        },
+        Operation::ProposeEvent {
+            kind: ProposalKind::Reveal,
+            inputs: vec![cards, viewers],
+        },
+        Operation::ResolveRegion {
+            out: hand,
+            kind: RegionKind::Hand,
+            owner: Some(player),
+        },
+        Operation::ResolveRegion {
+            out: graveyard,
+            kind: RegionKind::Graveyard,
+            owner: Some(player),
+        },
+    ];
+    let mut else_operations = vec![Operation::ProposeEvent {
+        kind: ProposalKind::ZoneMove,
+        inputs: vec![target, graveyard, player],
+    }];
+    if let Some(value) = missed_damage {
+        let damage = Register::new(12, ValueType::Int);
+        capabilities.push(Capability::DamageProposal);
+        operations.push(Operation::ConstInt { out: damage, value });
+        else_operations.push(Operation::ProposeEvent {
+            kind: ProposalKind::Damage,
+            inputs: vec![player, damage],
+        });
+    }
+    operations.push(Operation::ForEach {
+        collection: cards,
+        item: card,
+        maximum: 1,
+        authority: IterationAuthority::FiniteCollection,
+        operations: vec![
+            Operation::Query {
+                out: matches,
+                kind: QueryKind::ObjectHasCardName,
+                inputs: vec![card, chosen],
             },
-            Operation::Choose {
-                out: chosen,
-                player,
-                options,
-                kind: DecisionKind::NameCard,
-                continuation_slot: 0,
-                maximum: 1,
+            Operation::AsTarget {
+                out: target,
+                input: card,
             },
-            Operation::ResolveRegion {
-                out: library,
-                kind: RegionKind::Library,
-                owner: Some(player),
-            },
-            Operation::ConstInt {
-                out: count,
-                value: 1,
-            },
-            Operation::Select {
-                out: cards,
-                selector: SelectorKind::TopObjectsInRegion,
-                inputs: vec![library, count],
-                maximum: 1,
-            },
-            Operation::Select {
-                out: viewers,
-                selector: SelectorKind::PlayersInTurnOrder,
-                inputs: vec![],
-                maximum: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
-            },
-            Operation::ProposeEvent {
-                kind: ProposalKind::Reveal,
-                inputs: vec![cards, viewers],
-            },
-            Operation::ResolveRegion {
-                out: hand,
-                kind: RegionKind::Hand,
-                owner: Some(player),
-            },
-            Operation::ResolveRegion {
-                out: graveyard,
-                kind: RegionKind::Graveyard,
-                owner: Some(player),
-            },
-            Operation::ConstInt {
-                out: damage,
-                value: missed_damage,
-            },
-            Operation::ForEach {
-                collection: cards,
-                item: card,
-                maximum: 1,
-                authority: IterationAuthority::FiniteCollection,
-                operations: vec![
-                    Operation::Query {
-                        out: matches,
-                        kind: QueryKind::ObjectHasCardName,
-                        inputs: vec![card, chosen],
-                    },
-                    Operation::AsTarget {
-                        out: target,
-                        input: card,
-                    },
-                    Operation::If {
-                        condition: matches,
-                        then_operations: vec![Operation::ProposeEvent {
-                            kind: ProposalKind::ZoneMove,
-                            inputs: vec![target, hand, player],
-                        }],
-                        else_operations: vec![
-                            Operation::ProposeEvent {
-                                kind: ProposalKind::ZoneMove,
-                                inputs: vec![target, graveyard, player],
-                            },
-                            Operation::ProposeEvent {
-                                kind: ProposalKind::Damage,
-                                inputs: vec![player, damage],
-                            },
-                        ],
-                    },
-                ],
+            Operation::If {
+                condition: matches,
+                then_operations: vec![Operation::ProposeEvent {
+                    kind: ProposalKind::ZoneMove,
+                    inputs: vec![target, hand, player],
+                }],
+                else_operations,
             },
         ],
-    )
+    });
+    program(vec![player], capabilities, operations)
 }
 
 fn consult_library(initial_exile: u32) -> Program {

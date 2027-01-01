@@ -72,9 +72,14 @@ pub(super) fn render_card_name_reveal_top_card(
     output.extend(ability_activation_prefix(catalog, face, ability)?);
     output.text("Target ");
     output.extend(target_phrase(catalog, target)?);
-    output.text(" chooses a card name, then reveals the top card of their library. If that card has the chosen name, that player puts it into their hand. Otherwise, they put it into their graveyard and ");
-    output.extend(object_subject(catalog, face, false));
-    output.text(format!(" deals {damage} damage to them."));
+    output.text(" chooses a card name, then reveals the top card of their library. If that card has the chosen name, that player puts it into their hand.");
+    if let Some(damage) = damage {
+        output.text(" Otherwise, they put it into their graveyard and ");
+        output.extend(object_subject(catalog, face, false));
+        output.text(format!(" deals {damage} damage to them."));
+    } else {
+        output.text(" If it doesn't, the player puts it into their graveyard.");
+    }
     if let Some(activation) = &ability.activation {
         output.extend(activation_suffix(catalog, face, activation));
     }

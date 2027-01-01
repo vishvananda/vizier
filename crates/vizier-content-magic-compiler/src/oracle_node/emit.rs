@@ -331,7 +331,7 @@ impl Emitter {
     }
 
     /// The scalar-name continuation owns the body after its one player target.
-    pub(super) fn named_top(&mut self, player: Register, damage: i64) -> bool {
+    pub(super) fn named_top(&mut self, player: Register, damage: Option<i64>) -> bool {
         let mut program = crate::compiler_value_choice::compare_top_card(damage);
         if !self.validated_target_prefix(player)
             || self.targets != program.parameters
@@ -341,7 +341,7 @@ impl Emitter {
         }
         self.operations = program.operations;
         self.capabilities = program.required_capabilities;
-        self.next = 13;
+        self.next = if damage.is_some() { 13 } else { 12 };
         self.continuations = 1;
         self.prelude_end = 0;
         self.sole_end = Some(self.operations.len());

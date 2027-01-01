@@ -210,7 +210,7 @@ impl ProgramDecoder<'_> {
 
     pub(in crate::rules_text) fn card_name_reveal_top_card(
         &self,
-    ) -> Result<i64, RulesTextErrorKind> {
+    ) -> Result<Option<i64>, RulesTextErrorKind> {
         let invalid = || {
             RulesTextErrorKind::InvalidProgramShape(
                 "named top-card comparison and ordered movement",
@@ -269,10 +269,7 @@ impl ProgramDecoder<'_> {
                 kind: RegionKind::Graveyard,
                 owner: Some(graveyard_owner),
             },
-            Operation::ConstInt {
-                out: damage,
-                value: damage_amount,
-            },
+            damage @ ..,
             Operation::ForEach {
                 collection,
                 item,
@@ -319,7 +316,6 @@ impl ProgramDecoder<'_> {
             || comparison_inputs != &[*item, *chosen]
             || target_input != item
             || condition != matches
-            || *damage_amount < 0
         {
             return Err(invalid());
         }
@@ -328,20 +324,34 @@ impl ProgramDecoder<'_> {
                 kind: ProposalKind::ZoneMove,
                 inputs: vec![*target, *hand, *player],
             }]
-            || *else_operations
-                != [
-                    Operation::ProposeEvent {
-                        kind: ProposalKind::ZoneMove,
-                        inputs: vec![*target, *graveyard, *player],
-                    },
-                    Operation::ProposeEvent {
-                        kind: ProposalKind::Damage,
-                        inputs: vec![*player, *damage],
-                    },
-                ]
         {
             return Err(invalid());
         }
-        Ok(*damage_amount)
+        let [
+            Operation::ProposeEvent {
+                kind: ProposalKind::ZoneMove,
+                inputs: moved,
+            },
+            tail @ ..,
+        ] = else_operations.as_slice()
+        else {
+            return Err(invalid());
+        };
+        if moved != &[*target, *graveyard, *player] {
+            return Err(invalid());
+        }
+        match (damage, tail) {
+            ([], []) => Ok(None),
+            (
+                [Operation::ConstInt { out, value }],
+                [
+                    Operation::ProposeEvent {
+                        kind: ProposalKind::Damage,
+                        inputs,
+                    },
+                ],
+            ) if *value >= 0 && inputs == &[*player, *out] => Ok(Some(*value)),
+            _ => Err(invalid()),
+        }
     }
 }

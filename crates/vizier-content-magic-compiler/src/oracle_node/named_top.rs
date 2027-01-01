@@ -245,24 +245,33 @@ pub(super) fn conditional(
     };
     let binding = scope.named_top.take().ok_or_else(|| invalid(lowering))?;
     let result = binding.revealed.ok_or_else(|| invalid(lowering))?;
-    let Some(Fact::Branch {
-        test: Predicate::Exists(exists),
-        yes,
-        no,
-    }) = instruction(node)
-    else {
-        return Err(invalid(lowering));
+    let branch = instruction(node).ok_or_else(|| invalid(lowering))?;
+    // An empty observation makes both moves no-ops. A separate damage
+    // instruction, however, must be guarded by the observation's existence.
+    let (comparison, guarded) = match &branch {
+        Fact::Branch {
+            test: Predicate::Exists(exists),
+            yes,
+            no,
+        } if *exists == result && no.is_empty() => (yes.as_slice(), true),
+        Fact::Branch {
+            test: Predicate::Named(_),
+            ..
+        } => (std::slice::from_ref(&branch), false),
+        Fact::Branch {
+            test: Predicate::Exists(_),
+            ..
+        }
+        | Fact::Move { .. }
+        | Fact::Damage { .. } => return Err(invalid(lowering)),
     };
-    if !scope.final_step || exists != result || !no.is_empty() {
-        return Err(invalid(lowering));
-    }
     let [
         Fact::Branch {
             test: Predicate::Named(named),
             yes,
             no,
         },
-    ] = yes.as_slice()
+    ] = comparison
     else {
         return Err(invalid(lowering));
     };
@@ -280,16 +289,23 @@ pub(super) fn conditional(
             result: missed,
             hand: false,
         },
-        Fact::Damage { player, amount },
+        tail @ ..,
     ] = no.as_slice()
     else {
         return Err(invalid(lowering));
     };
-    if *named != result
+    let damage = match tail {
+        [] => None,
+        [Fact::Damage { player, amount }] if guarded && *player == binding.identity => {
+            Some(*amount)
+        }
+        _ => return Err(invalid(lowering)),
+    };
+    if !scope.final_step
+        || *named != result
         || *matching != result
         || *missed != result
-        || *player != binding.identity
-        || !scope.emitter.named_top(binding.player, *amount)
+        || !scope.emitter.named_top(binding.player, damage)
     {
         return Err(invalid(lowering));
     }
@@ -429,6 +445,78 @@ mod tests {
         let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
         let catalog = crate::build_catalog(vec![card], &linked).unwrap();
         vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    }
+
+    #[test]
+    fn named_top_direct_comparison_emits_only_the_two_moves() {
+        let source: crate::CardSource = serde_json::from_str(
+            r#"{"oracle_id":"f1ae89ff-b23b-44b2-a30c-6f2ae3216189","name":"Petra Sphinx","layout":"normal","mana_cost":"{2}{W}{W}{W}","type_line":"Creature — Sphinx","oracle_text":"{T}: Target player chooses a card name, then reveals the top card of their library. If that card has the chosen name, that player puts it into their hand. If it doesn't, the player puts it into their graveyard.","power":"3","toughness":"4"}"#,
+        )
+        .unwrap();
+        let reader = crate::OracleGrammarCompiler::shared().unwrap();
+        let rules = crate::default_ruleset().unwrap();
+        let (path, compiled) = reader.compile_with_path(&source, &rules);
+        assert_eq!(path, super::super::CompilePath::Node);
+        let card = compiled.unwrap();
+        let program = &card.abilities[0].program;
+        assert!(
+            !program
+                .required_capabilities
+                .contains(&Capability::DamageProposal)
+        );
+        let [
+            ..,
+            Operation::ForEach {
+                operations,
+                maximum: 1,
+                ..
+            },
+            Operation::Return,
+        ] = program.operations.as_slice()
+        else {
+            panic!("expected bounded comparison");
+        };
+        let Some(Operation::If {
+            then_operations,
+            else_operations,
+            ..
+        }) = operations.last()
+        else {
+            panic!("expected name test");
+        };
+        for branch in [then_operations, else_operations] {
+            assert!(matches!(
+                branch.as_slice(),
+                [Operation::ProposeEvent {
+                    kind: ProposalKind::ZoneMove,
+                    ..
+                }]
+            ));
+        }
+        vizier_rules::verify(program, &vizier_rules::NativeRegistry::default()).unwrap();
+        let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+        let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+        vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    }
+
+    #[test]
+    fn named_top_direct_comparison_requires_an_observed_move_on_both_paths() {
+        let mut direct = branch()["args"]["then"]["instructions"][0].clone();
+        assert!(!lower_branch(direct.clone()), "unguarded damage");
+        direct["args"]["otherwise"]["instructions"]
+            .as_array_mut()
+            .unwrap()
+            .pop();
+        assert!(lower_branch(direct.clone()));
+        let mut bad = direct.clone();
+        bad["args"]["otherwise"]["instructions"][0]["args"]["operation"]["args"]["objects"]["args"] =
+            1.into();
+        assert!(!lower_branch(bad));
+        let mut bad = direct.clone();
+        bad["args"]["otherwise"] = direct["args"]["then"].clone();
+        assert!(!lower_branch(bad));
+        direct["args"]["otherwise"]["instructions"] = serde_json::json!([]);
+        assert!(!lower_branch(direct));
     }
 
     fn branch() -> serde_json::Value {
