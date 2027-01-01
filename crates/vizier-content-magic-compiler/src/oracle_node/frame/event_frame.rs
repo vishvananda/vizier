@@ -342,12 +342,15 @@ fn trigger_event_player(
     } else if single
         && (unconditional || tested_at_event)
         && spec.event == TriggerEventKind::AbilityActivated
-        && spec.activation_kind_filter == crate::TriggerActivationKindFilter::Mana
-        && spec.activation_cost_filter == crate::TriggerActivationCostFilter::TapsSource
+        && spec
+            .activation_kind_filter
+            .observes_production(spec.activation_cost_filter)
         && spec.controller_scope != crate::TriggerControllerScope::OpponentOfSourceController
     {
         EventPlayer::ManaActivator {
             own: spec.controller_scope == crate::TriggerControllerScope::SourceController,
+            chosen_color: spec.activation_kind_filter
+                == crate::TriggerActivationKindFilter::ManaOfChosenColor,
         }
     } else if single
         && unconditional

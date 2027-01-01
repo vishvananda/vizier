@@ -23,7 +23,7 @@ pub(super) fn mutation<'a>(
         super::mana_unit_restrictions::for_units(engine, &source, restrictions)
             .ok_or(EngineFault::AbilityDefinition)?;
     let snow = engine.source_is_snow(&source)?;
-    after.push(crate::state::ManaUnit {
+    let added = crate::state::ManaUnit {
         kind,
         amount: i64::from(amount).into(),
         source,
@@ -33,7 +33,10 @@ pub(super) fn mutation<'a>(
         snow,
         cast_only: None,
         expires,
-    });
+    };
+    let rewards = super::mana_activation_triggers::resolution_rewards(engine, player, &added)?;
+    after.push(added);
+    after.extend(rewards);
     Ok(MagicEventKind::ManaChanged {
         game: engine.address().game,
         player,

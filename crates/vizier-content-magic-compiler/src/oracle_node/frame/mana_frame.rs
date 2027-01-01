@@ -562,6 +562,24 @@ pub(super) fn check_mana_trigger(
     trigger: &super::trigger::NodeTrigger,
     body: &NodeBody,
 ) -> Lowered<()> {
+    if trigger.spec.activation_kind_filter == crate::TriggerActivationKindFilter::ManaOfChosenColor
+        && (!trigger.alternatives.is_empty()
+            || !trigger.spec.additional_events.is_empty()
+            || trigger.captures.is_some()
+            || trigger.spec.observation_condition.is_some()
+            || trigger.spec.intervening_condition.is_some()
+            || body.event_player.is_none()
+            || body.optional_resolution
+            || body.modes.is_some()
+            || !body.targets.is_empty()
+            || vizier_content_magic::chosen_mana_recipient(&body.program) != body.event_player)
+    {
+        return Err(lowering.refuse(
+            TYPE,
+            ability,
+            NodeCapability::Engine("unbound chosen-color mana reward"),
+        ));
+    }
     if trigger.spec.activation_kind_filter == crate::TriggerActivationKindFilter::Mana
         && body
             .program

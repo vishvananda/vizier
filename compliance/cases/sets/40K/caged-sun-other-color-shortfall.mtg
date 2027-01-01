@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.40K.caged-sun-other-color-shortfall";
+case = "Caged Sun cannot fund Grizzly Bears after blue was chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:40K"];
+covers = ["601.2h", "605.1b", "605.4a"];
+
+state {
+  mana A = { colorless: 6 };
+  card oracle "09b895ff-e729-48d1-bfc1-ea5fd7adda6a" as $artifact {
+    owner = A; zone = A.hand;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest {
+    owner = A; zone = A.hand;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear {
+    owner = A; zone = A.hand;
+  }
+}
+
+actions {
+  A cast $artifact;
+  A choose for $artifact choice 0 = 2;
+  A play $forest;
+  A activate $forest ability printed 1;
+  A cast $bear;
+}

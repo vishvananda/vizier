@@ -799,6 +799,11 @@ pub(super) fn lower_event(lowering: &mut Lowering, event: &ir::EventSpec) -> Low
 #[path = "trigger/while_activating.rs"]
 mod while_activating;
 
+fn chosen_mana(operand: &ir::Operand) -> bool {
+    matches!(operand, ir::Operand::Term { family, form, operands }
+        if family == "ManaProduce" && form == "ManaOfTheChosenColor" && operands.is_empty())
+}
+
 fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTrigger> {
     let host = lowering.host_type() == Some(PermanentType::Creature);
     if let Some((kind, subject, predicate)) =
@@ -856,6 +861,36 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
                     other_zone_change(lowering, event, objects, from.as_ref(), to)
                 }
             })
+        }
+        ir::EventSpec::ManaAdded {
+            players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+            abilities: ir::ObjectFilter::AbilityOf(objects),
+            mana,
+        } if lowering.battlefield_only()
+            && chosen_mana(mana)
+            && matches!(objects.as_ref(), ir::ObjectFilter::CardType(CardType::Land)) =>
+        {
+            let mut observed = spec(TriggerEventKind::AbilityActivated, TriggerSubject::Any);
+            observed.from_zone = Some(AbilityZone::Battlefield);
+            observed.controller_scope = TriggerControllerScope::SourceController;
+            observed.activation_kind_filter = TriggerActivationKindFilter::ManaOfChosenColor;
+            observed.object_filter = Some(TargetSpecPredicate::PermanentTypes(vec![
+                PermanentType::Land,
+            ]));
+            Ok(NodeTrigger::single(observed, true))
+        }
+        ir::EventSpec::TappedForManaOf {
+            objects,
+            by: None,
+            mana,
+        } if lowering.battlefield_only() && chosen_mana(mana) => {
+            let predicate = lowering.field("objects", |lowering| {
+                object_act::described(lowering, objects)
+            })?;
+            let mut observed = super::event_activated::mana_tap(TriggerSubject::Any, predicate);
+            observed.spec.from_zone = Some(AbilityZone::Battlefield);
+            observed.spec.activation_kind_filter = TriggerActivationKindFilter::ManaOfChosenColor;
+            Ok(observed)
         }
         ir::EventSpec::Object {
             event: ir::ObjectEvent::TappedForMana,

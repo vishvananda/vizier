@@ -451,6 +451,29 @@ fn valid_trigger_shape(ability: &AbilityDefinition, trigger: &crate::TriggerDefi
             || trigger.observes(crate::TriggerEventKind::AbilityActivated))
         && (trigger.activation_kind_filter == crate::TriggerActivationKindFilter::Any
             || trigger.observes(crate::TriggerEventKind::AbilityActivated))
+        && (trigger.activation_kind_filter != crate::TriggerActivationKindFilter::ManaOfChosenColor
+            || (trigger.event == crate::TriggerEventKind::AbilityActivated
+                && trigger.additional_events.is_empty()
+                && trigger.subject == crate::TriggerSubject::Any
+                && trigger.from_zone == Some(AbilityZone::Battlefield)
+                && trigger.object_filter.is_some()
+                && trigger.captures.is_empty()
+                && trigger.condition_program.is_none()
+                && trigger.observation_condition.is_none()
+                && trigger.intervening_condition.is_none()
+                && !trigger.exclude_source
+                && ability.traits.contains(&AbilityTrait::ManaAbility)
+                && !ability.traits.contains(&AbilityTrait::OptionalResolution)
+                && matches!(
+                    (trigger.activation_cost_filter, trigger.controller_scope),
+                    (
+                        crate::TriggerActivationCostFilter::Any,
+                        crate::TriggerControllerScope::SourceController
+                    ) | (
+                        crate::TriggerActivationCostFilter::TapsSource,
+                        crate::TriggerControllerScope::Any
+                    )
+                )))
         && valid_trigger_subject(ability, trigger)
         && valid_combat_role_trigger_shape(ability, trigger)
         && !(trigger.subject == crate::TriggerSubject::Source && trigger.exclude_source)
@@ -1305,7 +1328,16 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
                     .flatten()
                     .all(|program| catalog.program(program).is_some())
         });
-    let trigger_captures_valid = trigger_captures::valid(ability, catalog);
+    let trigger_captures_valid = trigger_captures::valid(ability, catalog)
+        && ability.trigger.as_ref().is_none_or(|trigger| {
+            trigger.activation_kind_filter != crate::TriggerActivationKindFilter::ManaOfChosenColor
+                || ability
+                    .programs
+                    .resolution
+                    .and_then(|id| catalog.program(id))
+                    .and_then(crate::chosen_mana_recipient)
+                    .is_some()
+        });
     let continuous_programs_valid = ability.programs.continuous.iter().all(|program| {
         catalog.program(*program).is_some_and(|program| {
             captures_are_available(&program.captures, &ability.captures)

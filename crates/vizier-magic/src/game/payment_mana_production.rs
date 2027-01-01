@@ -886,6 +886,23 @@ impl MagicEngine {
         let definition = self
             .effective_mana_ability_definition(activation.source, activation.ability_ordinal)
             .ok_or(crate::game::EngineFault::AbilityDefinition)?;
+        if !self.state.effects().is_empty()
+            && self.pack.has_mana_activation_triggers()
+            && let Some(owner) = self.rules_query().controller(activation.source)
+            && owner != controller
+        {
+            // Permission to activate another player's source does not move a
+            // reward naming that permanent's controller into the payer's pool.
+            let produced = self.mana_production_for(controller, activation)?;
+            mana_activation_triggers::credit_land_controller(
+                self.rules_query(),
+                activation,
+                controller,
+                owner,
+                produced.units(),
+                mutations,
+            )?;
+        }
         // A legal activation can produce no mana. Skip the evaluated resource
         // effects even when the selected ability produced no mana units.
         for effect in effects.into_iter().skip_while(|effect| {
@@ -1065,13 +1082,13 @@ impl MagicEngine {
             self.restrict_other_mana(player, activation, &mut units)?;
         }
         if (self.pack.has_mana_activation_triggers() || !self.state.effects().is_empty())
-            && let Some(produced_kind) = units.first().map(|unit| unit.kind)
+            && !units.is_empty()
         {
             units.extend(mana_activation_triggers::additional_mana_units_for(
                 self.rules_query(),
                 player,
                 activation,
-                produced_kind,
+                &units,
                 self.state.next_event,
                 None,
             )?);
@@ -1236,12 +1253,12 @@ impl MagicEngine {
             return Ok(vec![super::convoke::unit(activation)]);
         }
         let mut units = self.mana_production_for(player, activation)?.into_units();
-        if let Some(produced_kind) = units.first().map(|unit| unit.kind) {
+        if !units.is_empty() {
             units.extend(mana_activation_triggers::additional_mana_units_for(
                 self.rules_query(),
                 player,
                 activation,
-                produced_kind,
+                &units,
                 self.state.next_event,
                 accepted_triggered_mana,
             )?);

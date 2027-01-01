@@ -718,9 +718,26 @@ pub enum TriggerActivationKindFilter {
     Exhaust,
     /// A power-up ability (rule 702.193).
     PowerUp,
+    /// One or more mana of the observer's recorded color in this production.
+    ManaOfChosenColor,
     /// An ability of one of the keywords of an [`activation_keyword`] mask
     /// that is not empty.
     Keyword(u8),
+}
+
+impl TriggerActivationKindFilter {
+    /// A mana tap observes the activation with its tap cost. A mana addition
+    /// can also come from an ability without that cost (rules 106.12, 605.1b).
+    #[must_use]
+    pub const fn observes_production(self, cost: TriggerActivationCostFilter) -> bool {
+        matches!(
+            (self, cost),
+            (
+                Self::Mana | Self::ManaOfChosenColor,
+                TriggerActivationCostFilter::TapsSource
+            ) | (Self::ManaOfChosenColor, TriggerActivationCostFilter::Any)
+        )
+    }
 }
 
 /// The keywords that an activation trigger can name: boast (rule 702.142),

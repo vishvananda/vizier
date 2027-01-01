@@ -1775,9 +1775,9 @@ fn ability_shape_from_spec(
     };
     if spec.trigger.as_ref().is_some_and(|trigger| {
         trigger.event == crate::TriggerEventKind::AbilityActivated
-            && ((trigger.activation_kind_filter == crate::TriggerActivationKindFilter::Mana
-                && trigger.activation_cost_filter
-                    == crate::TriggerActivationCostFilter::TapsSource
+            && ((trigger
+                .activation_kind_filter
+                .observes_production(trigger.activation_cost_filter)
                 && spec.targets.is_empty()
                 && adds_mana_immediately(&ability.program))
                 || spec.effects.iter().any(|effect| {

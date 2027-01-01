@@ -1,0 +1,11 @@
+legal;
+$forest.tapped = true;
+$mountain.tapped = true;
+$rival.power = 3;
+B.mana[0].source = $forest;
+B.mana[0].kind = green;
+B.mana[1].source = $artifact;
+B.mana[1].kind = green;
+B.mana[1].amount = 1;
+B.mana[2].source = $mountain;
+B.mana[2].kind = red;

@@ -1043,3 +1043,12 @@ mod controlled_exile_return;
 
 #[path = "printed_recipient_roots/offered_spell_destination.rs"]
 mod offered_spell_destination;
+
+#[path = "printed_recipient_roots/caged_sun.rs"]
+mod caged_sun;
+
+#[path = "printed_recipient_roots/chosen_mana.rs"]
+mod chosen_mana;
+
+#[path = "printed_recipient_roots/gauntlet_of_power.rs"]
+mod gauntlet_of_power;

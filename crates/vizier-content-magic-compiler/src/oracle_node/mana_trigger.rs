@@ -50,13 +50,21 @@ pub(super) fn bonus(
     } else {
         None
     };
-    let own = scope.event_player == EventPlayer::ManaActivator { own: true }
-        && matches!(
-            players,
-            ir::PlayerSet::One(ir::PlayerRef::AbilityController)
-        );
+    let EventPlayer::ManaActivator { own, chosen_color } = scope.event_player else {
+        return Err(refusal(lowering, production, "mana without an observed player"));
+    };
+    let you = matches!(players, ir::PlayerSet::One(ir::PlayerRef::AbilityController));
+    let recipient_matches = if own {
+        you
+    } else {
+        matches!(players, ir::PlayerSet::One(ir::PlayerRef::ControllerOf(object))
+            if matches!(object.as_ref(), ir::ObjectRef::EventSubject))
+    };
+    if chosen_color && !recipient_matches {
+        return Err(refusal(lowering, production, "recipient of the observed mana"));
+    }
     let player = lowering.field("players", |lowering| {
-        if own {
+        if own && you {
             players::lower_player(lowering, scope, &ir::PlayerRef::EventSubject)
         } else {
             players::lower_single_player(lowering, scope, players)

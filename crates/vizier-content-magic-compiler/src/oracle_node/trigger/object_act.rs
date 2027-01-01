@@ -206,7 +206,10 @@ fn is_source(filter: &ir::ObjectFilter) -> bool {
     matches!(filter, ir::ObjectFilter::SameObject(ir::ObjectRef::Source))
 }
 
-fn described(lowering: &mut Lowering, objects: &ir::ObjectFilter) -> Lowered<TargetSpecPredicate> {
+pub(super) fn described(
+    lowering: &mut Lowering,
+    objects: &ir::ObjectFilter,
+) -> Lowered<TargetSpecPredicate> {
     let filter = filter::lower_reading(
         lowering,
         &mut Scope::default(),

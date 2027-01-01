@@ -20,6 +20,10 @@ use crate::state::{
     ManaUnit, ObjectReference, ObjectRole, RuleQueryKind, RuleTag, TypedValue, ZoneKind,
 };
 
+#[cfg(test)]
+#[path = "chosen_mana_tests.rs"]
+mod chosen_mana_tests;
+
 /// The captured land type of a change of every nonbasic land.
 pub(super) const NONBASIC_LANDS: i64 = -1;
 
@@ -283,7 +287,7 @@ fn collect_observation(
     observation: &ActivationObservation,
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
-    let matches = matching_sources(query, observation)?;
+    let matches = matching_activations(query, observation, &[])?;
     let tapped = tapped_reference(query, observation.object)?;
     let first = output.len();
     output.extend(
@@ -329,11 +333,46 @@ fn collect_observation(
     super::trigger_rule::apply_uncaused(query, output, first)
 }
 
+<<<<<<< 7cb6e1abc354789afcb969aead0692fa59838ab6
+=======
+#[cfg(test)]
+pub(super) fn additional_mana_units(
+    query: RulesQuery<'_>,
+    activation: ManaAbilityActivation,
+    produced_kind: ManaKind,
+    produced_by: EventSeq,
+    accepted_optional: Option<&[TriggeredManaSelection]>,
+) -> Result<Vec<ManaUnit>, EngineFault> {
+    let player = query
+        .mana_source_player(activation.source)
+        .ok_or(EngineFault::ManaAbilityPlayer)?;
+    let produced = ManaUnit {
+        kind: produced_kind,
+        amount: 1_i64.into(),
+        source: ObjectReference::Live(activation.source),
+        produced_by,
+        restrictions: Vec::new(),
+        riders: Vec::new(),
+        snow: false,
+        cast_only: None,
+        expires: ManaExpiry::Step,
+    };
+    additional_mana_units_for(
+        query,
+        player,
+        activation,
+        &[produced],
+        produced_by,
+        accepted_optional,
+    )
+}
+
+>>>>>>> 4992ea43f8c6902d504a038c1b10a960b8aae6cc
 pub(super) fn additional_mana_units_for(
     query: RulesQuery<'_>,
     player: PlayerId,
     activation: ManaAbilityActivation,
-    produced_kind: ManaKind,
+    produced: &[ManaUnit],
     produced_by: EventSeq,
     accepted_optional: Option<&[TriggeredManaSelection]>,
 ) -> Result<Vec<ManaUnit>, EngineFault> {
@@ -350,15 +389,40 @@ pub(super) fn additional_mana_units_for(
     {
         return Ok(Vec::new());
     }
+    let Some(first) = produced.first() else {
+        return Ok(Vec::new());
+    };
+    let matches = triggered_mana_matches(query, activation, player, produced_by, produced)?;
+    rewards(
+        query,
+        &ObjectReference::Live(activation.source),
+        player,
+        first.kind,
+        produced_by,
+        matches,
+        accepted_optional,
+    )
+}
+
+fn rewards(
+    query: RulesQuery<'_>,
+    producer: &ObjectReference,
+    player: PlayerId,
+    produced_kind: ManaKind,
+    produced_by: EventSeq,
+    matches: Vec<MatchingAbility>,
+    accepted_optional: Option<&[TriggeredManaSelection]>,
+) -> Result<Vec<ManaUnit>, EngineFault> {
     let mut units = Vec::new();
-    let matches = triggered_mana_matches(query, activation, player, produced_by)?;
     let rules = if matches.is_empty() {
         Rules::default()
     } else {
         Rules::current(query)?
     };
     for matched in matches {
-        if !is_triggered_mana_ability(&matched.ability) {
+        if !is_triggered_mana_ability(&matched.ability)
+            || (observes_color(&matched) && matched.captured_player != player)
+        {
             continue;
         }
         let selection = accepted_optional.and_then(|accepted| {
@@ -377,7 +441,7 @@ pub(super) fn additional_mana_units_for(
         }
         let Some(unit) = triggered_mana_unit(
             query,
-            activation,
+            producer,
             selection
                 .and_then(|answer| answer.produced_kind)
                 .unwrap_or(produced_kind),
@@ -395,6 +459,91 @@ pub(super) fn additional_mana_units_for(
         units.extend(std::iter::repeat_n(unit, instances * matched.instances));
     }
     Ok(units)
+}
+
+/// A permission can split the activation's player from the controller
+/// of the tapped permanent. Only the latter receives this mandatory bonus.
+pub(super) fn credit_land_controller(
+    query: RulesQuery<'_>,
+    activation: ManaAbilityActivation,
+    activator: PlayerId,
+    controller: PlayerId,
+    produced: &[ManaUnit],
+    mutations: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    let Some(first) = produced.first() else {
+        return Ok(());
+    };
+    let mut matches =
+        triggered_mana_matches(query, activation, activator, first.produced_by, produced)?;
+    matches.retain(observes_color);
+    let units = rewards(
+        query,
+        &ObjectReference::Live(activation.source),
+        controller,
+        first.kind,
+        first.produced_by,
+        matches,
+        None,
+    )?;
+    if units.is_empty() {
+        return Ok(());
+    }
+    let before = mutations
+        .iter()
+        .rev()
+        .find_map(|mutation| match mutation {
+            MagicEventKind::ManaChanged { player, after, .. } if *player == controller => {
+                Some(after)
+            }
+            _ => None,
+        })
+        .or_else(|| query.player(controller).map(|state| &state.mana))
+        .ok_or(EngineFault::TriggerPlayer)?
+        .clone();
+    let mut after = before.clone();
+    after.extend(units);
+    mutations.push(MagicEventKind::ManaChanged {
+        game: query.address().game,
+        player: controller,
+        before,
+        after,
+    });
+    Ok(())
+}
+
+/// A land's ability can add mana on resolution without a mana activation.
+/// Such an addition never satisfies a tap-for-mana subscription.
+pub(super) fn resolution_rewards(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+    added: &ManaUnit,
+) -> Result<Vec<ManaUnit>, EngineFault> {
+    if !query.pack.has_mana_activation_triggers()
+        || activation_origin(query, &added.source) != ActivationOrigin::Permanent
+        || !has_activation_trigger_sources(query)
+    {
+        return Ok(Vec::new());
+    }
+    let characteristics = activation_characteristics(query, &added.source)?;
+    let matches = matching_sources(query, |_, trigger, source, controller| {
+        Ok((trigger.activation_kind_filter == TriggerActivationKindFilter::ManaOfChosenColor
+            && trigger.activation_cost_filter == TriggerActivationCostFilter::Any
+            && controller == player
+            && matches!(&trigger.object_filter, Some(TargetPredicate::PermanentTypes(types))
+                if types.iter().any(|kind| characteristics.type_line.card_types.contains(kind)))
+            && color_added(query, source, &added.source, std::slice::from_ref(added)))
+        .then_some(player))
+    })?;
+    rewards(
+        query,
+        &added.source,
+        player,
+        added.kind,
+        added.produced_by,
+        matches,
+        None,
+    )
 }
 
 pub(super) fn optional_selections(
@@ -418,7 +567,7 @@ pub(super) fn optional_selections(
         return Ok(Vec::new());
     }
     let mut offers = Vec::new();
-    for matched in triggered_mana_matches(query, activation, player, produced_by)? {
+    for matched in triggered_mana_matches(query, activation, player, produced_by, &[])? {
         if !is_triggered_mana_ability(&matched.ability)
             || !matched
                 .ability
@@ -432,7 +581,7 @@ pub(super) fn optional_selections(
         }
         let Some(unit) = triggered_mana_unit(
             query,
-            activation,
+            &ObjectReference::Live(activation.source),
             produced_kind,
             produced_by,
             &matched,
@@ -507,7 +656,7 @@ pub(super) fn choices(
     }
     let mut identities = BTreeSet::new();
     let mut result = Vec::new();
-    for matched in triggered_mana_matches(query, activation, player, produced_by)? {
+    for matched in triggered_mana_matches(query, activation, player, produced_by, &[])? {
         if !is_triggered_mana_ability(&matched.ability) {
             continue;
         }
@@ -553,8 +702,14 @@ pub(super) fn choices(
             std::slice::from_ref(&first.kind)
         };
         for &kind in offered {
-            let Some(unit) =
-                triggered_mana_unit(query, activation, kind, produced_by, &matched, None)?
+            let Some(unit) = triggered_mana_unit(
+                query,
+                &ObjectReference::Live(activation.source),
+                kind,
+                produced_by,
+                &matched,
+                None,
+            )?
             else {
                 continue;
             };
@@ -606,6 +761,7 @@ fn triggered_mana_matches(
     activation: ManaAbilityActivation,
     player: PlayerId,
     caused_by: EventSeq,
+    produced: &[ManaUnit],
 ) -> Result<Vec<MatchingAbility>, EngineFault> {
     if query.object(activation.source).is_none() {
         return Err(EngineFault::Characteristics);
@@ -615,12 +771,11 @@ fn triggered_mana_matches(
     }
     let (characteristics, taps_source, is_mana_ability, tracking) =
         activation_shape(query, activation, &ObjectReference::Live(activation.source))?;
-    // Each trigger tests the tapped permanent, which need not be a land
-    // (rule 106.12).
-    if !(taps_source && is_mana_ability) {
+    // An addition need not involve the tap symbol (rule 106.12).
+    if !is_mana_ability || (!taps_source && produced.is_empty()) {
         return Ok(Vec::new());
     }
-    matching_sources(
+    matching_activations(
         query,
         &ActivationObservation {
             object: activation.source,
@@ -636,6 +791,7 @@ fn triggered_mana_matches(
             origin: activation_origin(query, &ObjectReference::Live(activation.source)),
             caused_by,
         },
+        produced,
     )
 }
 
@@ -1000,9 +1156,87 @@ struct MatchingAbility {
     instances: usize,
 }
 
-fn matching_sources(
+fn observes_color(matched: &MatchingAbility) -> bool {
+    matched.ability.trigger.as_ref().is_some_and(|trigger| {
+        trigger.activation_kind_filter == TriggerActivationKindFilter::ManaOfChosenColor
+    })
+}
+
+/// Observe the final output of this ability, before rewards. Other sources
+/// can add mana beside it. No choice is represented by the colorless tag,
+/// which must never match an actual colorless production (rule 105.4).
+fn color_added(
+    query: RulesQuery<'_>,
+    observer: ObjectId,
+    producer: &ObjectReference,
+    produced: &[ManaUnit],
+) -> bool {
+    if produced.is_empty() {
+        return false;
+    }
+    let chosen = super::chosen_color_mana::current(query, &ObjectReference::Live(observer));
+    produced.iter().any(|unit| {
+        &unit.source == producer
+            && unit.amount.get() > 0
+            && unit.kind != ManaKind::Colorless
+            && chosen == Some(mana_kind_tag(unit.kind))
+    })
+}
+
+fn matching_activations(
     query: RulesQuery<'_>,
     observation: &ActivationObservation,
+    produced: &[ManaUnit],
+) -> Result<Vec<MatchingAbility>, EngineFault> {
+    matching_sources(query, |ability, trigger, source, controller| {
+        if trigger.activation_kind_filter == TriggerActivationKindFilter::ManaOfChosenColor {
+            let producer = ObjectReference::Live(observation.object);
+            if !color_added(query, source, &producer, produced) {
+                return Ok(None);
+            }
+        } else if !produced.is_empty() && !observation.taps_source {
+            return Ok(None);
+        }
+        if !matches_activation(query, ability, trigger, source, controller, observation)? {
+            return Ok(None);
+        }
+        let captured_player = match trigger.controller_scope {
+            TriggerControllerScope::Any
+                if trigger.activation_kind_filter == TriggerActivationKindFilter::ManaOfChosenColor =>
+            {
+                observation.characteristics.controller.ok_or(EngineFault::TriggerPlayer)?
+            }
+            TriggerControllerScope::Any => observation.controller,
+            // An opponent's activation stores that opponent for a
+            // program that names the player of the event, which an
+            // immediate mana ability then gives its mana.
+            TriggerControllerScope::OpponentOfSourceController
+                if super::trigger_event_values::names_event_player(
+                    query.pack.catalog(),
+                    ability,
+                ) =>
+            {
+                observation.controller
+            }
+            TriggerControllerScope::SourceController
+            | TriggerControllerScope::OpponentOfSourceController => controller,
+            TriggerControllerScope::AttachedController
+            | TriggerControllerScope::ChosenPlayer => {
+                return Err(EngineFault::TriggerConditionProgramUnhandled);
+            }
+        };
+        Ok(Some(captured_player))
+    })
+}
+
+fn matching_sources(
+    query: RulesQuery<'_>,
+    mut recipient: impl FnMut(
+        &AbilityDefinition,
+        &vizier_content_magic::TriggerDefinition,
+        ObjectId,
+        PlayerId,
+    ) -> Result<Option<PlayerId>, EngineFault>,
 ) -> Result<Vec<MatchingAbility>, EngineFault> {
     let mut matches = Vec::new();
     for source in activation_trigger_sources(query).iter() {
@@ -1029,28 +1263,8 @@ fn matching_sources(
                 .trigger
                 .as_ref()
                 .ok_or(EngineFault::ZoneTriggerMissingMetadata)?;
-            if !matches_activation(query, ability, trigger, *source, controller, observation)? {
+            let Some(captured_player) = recipient(ability, trigger, *source, controller)? else {
                 continue;
-            }
-            let captured_player = match trigger.controller_scope {
-                TriggerControllerScope::Any => observation.controller,
-                // An opponent's activation stores that opponent for a
-                // program that names the player of the event, which an
-                // immediate mana ability then gives its mana.
-                TriggerControllerScope::OpponentOfSourceController
-                    if super::trigger_event_values::names_event_player(
-                        query.pack.catalog(),
-                        ability,
-                    ) =>
-                {
-                    observation.controller
-                }
-                TriggerControllerScope::SourceController
-                | TriggerControllerScope::OpponentOfSourceController => controller,
-                TriggerControllerScope::AttachedController
-                | TriggerControllerScope::ChosenPlayer => {
-                    return Err(EngineFault::TriggerConditionProgramUnhandled);
-                }
             };
             if trigger.condition_program.is_some()
                 && !condition_holds(
@@ -1177,7 +1391,9 @@ fn matches_activation(
         TriggerActivationCostFilter::TapsSource => observation.taps_source,
     } && match trigger.activation_kind_filter {
         TriggerActivationKindFilter::Any => true,
-        TriggerActivationKindFilter::Mana => observation.is_mana_ability,
+        TriggerActivationKindFilter::Mana | TriggerActivationKindFilter::ManaOfChosenColor => {
+            observation.is_mana_ability
+        }
         TriggerActivationKindFilter::NonMana => !observation.is_mana_ability,
         TriggerActivationKindFilter::Loyalty => observation.is_loyalty_ability,
         TriggerActivationKindFilter::Exhaust => observation.tracking == ActivationTracking::Exhaust,
@@ -1237,7 +1453,7 @@ fn is_triggered_mana_ability(ability: &AbilityDefinition) -> bool {
 
 fn triggered_mana_unit(
     query: RulesQuery<'_>,
-    activation: ManaAbilityActivation,
+    producer: &ObjectReference,
     produced_kind: ManaKind,
     produced_by: EventSeq,
     matched: &MatchingAbility,
@@ -1290,7 +1506,7 @@ fn triggered_mana_unit(
                 RuntimeValue::Player(matched.captured_player),
                 RuntimeValue::Object(
                     query
-                        .information_reference(&ObjectReference::Live(activation.source))
+                        .information_reference(producer)
                         .ok_or(EngineFault::Characteristics)?,
                 ),
             ]
@@ -1305,7 +1521,7 @@ fn triggered_mana_unit(
                 RuntimeValue::Player(matched.captured_player),
                 RuntimeValue::Object(
                     query
-                        .information_reference(&ObjectReference::Live(activation.source))
+                        .information_reference(producer)
                         .ok_or(EngineFault::Characteristics)?,
                 ),
                 RuntimeValue::Int(chosen_amount.map_or(0, |amount| i64::from(amount.get()))),

@@ -407,6 +407,7 @@ fn hash_abilities(hash: &mut CanonicalHasher, catalog: &DefinitionCatalog) {
                     crate::TriggerActivationKindFilter::Loyalty => 4,
                     crate::TriggerActivationKindFilter::Exhaust => 5,
                     crate::TriggerActivationKindFilter::PowerUp => 6,
+                    crate::TriggerActivationKindFilter::ManaOfChosenColor => 7,
                     crate::TriggerActivationKindFilter::Keyword(mask) => 32 + mask,
                 });
                 hash_option_dense_id(hash, trigger.condition_program);
