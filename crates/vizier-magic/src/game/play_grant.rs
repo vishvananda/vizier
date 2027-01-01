@@ -508,8 +508,33 @@ pub(super) fn may_cast_paid(engine: &MagicEngine, player: PlayerId, object: Obje
 pub(super) fn exiles(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> bool {
     awaits_cast(engine, object) && {
         let mut grants = open_grants(engine.rules_query(), player, object).peekable();
-        grants.peek().is_some() && grants.all(|grant| grant.terms.exiles)
+        grants.peek().is_some()
+            && grants.all(|grant| grant.terms.graveyard == vizier_rules::SpellGraveyard::Exile)
     }
+}
+
+/// The selected free grant replaces a graveyard move. A different grant of
+/// the same face without that restriction lets the player avoid it. Paid
+/// permissions do not waive the cost and cannot supply this term.
+pub(super) fn bottom_grant(
+    engine: &MagicEngine,
+    player: PlayerId,
+    object: ObjectId,
+    back: bool,
+) -> bool {
+    if !awaits_cast(engine, object) {
+        return false;
+    }
+    let Some(face) = super::play_permission::announced_face(engine, object, back) else {
+        return false;
+    };
+    let mut free = permitting(engine, player, object, face)
+        .filter(|grant| grant.terms.free)
+        .peekable();
+    free.peek().is_some()
+        && free
+            .all(|grant| grant.terms.graveyard == vizier_rules::SpellGraveyard::OwnersLibraryBottom)
+        && super::play_permission::timed::free_rule(engine, player, object, face).is_none()
 }
 
 /// How the grants of a player price the cast of a card. A grant that waives
@@ -769,4 +794,119 @@ pub(super) fn may_play_land(engine: &MagicEngine, player: PlayerId, object: Obje
     .peekable();
     faces.peek().is_some()
         && faces.all(|face| permitting(engine, player, object, face).next().is_some())
+}
+
+#[cfg(test)]
+mod graveyard_destination_tests {
+    use super::*;
+    use crate::game::test_support::{BEARS, move_to_zone, object_in, setup_battlefield};
+    use crate::state::{CastMethod, PhaseKind};
+    use crate::{CommandOrigin, MagicCommand, MagicCommandMeta, MagicOutcome};
+    use vizier_core::{ActorId, ClientCommandId, MatchId};
+    use vizier_rules::{DurationKind, SpellGraveyard};
+
+    #[test]
+    fn free_grant_tracks_one_exiled_card_and_ends_when_the_spell_enters() {
+        const CRAB: &str = "075fd933-689c-4199-85bd-e7994d936145";
+        let source = concat!(
+            r#"{"oracle_id":"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6","name":"Forest","layout":"normal","type_line":"Basic Land — Forest","oracle_text":"({T}: Add {G}.)","produced_mana":["G"]}"#,
+            "\n",
+            r#"{"oracle_id":"14c8f55d-d177-4c25-a931-ebeb9e6062a0","name":"Grizzly Bears","layout":"normal","mana_cost":"{1}{G}","type_line":"Creature — Bear","power":"2","toughness":"2","oracle_text":""}"#,
+            "\n",
+            r#"{"oracle_id":"075fd933-689c-4199-85bd-e7994d936145","name":"Fortress Crab","layout":"normal","mana_cost":"{3}{U}","type_line":"Creature — Crab","power":"1","toughness":"6","oracle_text":""}"#,
+        );
+        let (mut engine, _, mut driver, cards, _) =
+            setup_battlefield(MatchId([96; 16]), source, &[BEARS, CRAB, BEARS], &[]);
+        let player = PlayerId(1);
+        for _ in 0..8 {
+            if engine.active_flow().turn.phase == PhaseKind::PrecombatMain {
+                break;
+            }
+            driver.pass_window(&mut engine);
+        }
+        move_to_zone(
+            &mut engine,
+            cards[1],
+            ZoneKind::Exile,
+            None,
+            ObjectRole::ZoneCard,
+            901,
+        );
+        move_to_zone(
+            &mut engine,
+            cards[2],
+            ZoneKind::Exile,
+            None,
+            ObjectRole::ZoneCard,
+            902,
+        );
+        let card = object_in(&engine, None, ZoneKind::Exile, CRAB);
+        let other = object_in(&engine, None, ZoneKind::Exile, BEARS);
+        let request = Requested {
+            cards: vec![ObjectReference::Live(card)],
+            player,
+            duration: DurationKind::UntilEndOfTurn,
+            zone: PlayZone::Exile,
+            actions: PlayActions::Spells,
+            terms: PlayTerms {
+                free: true,
+                graveyard: SpellGraveyard::OwnersLibraryBottom,
+                ..PlayTerms::NORMAL
+            },
+            predicate: None,
+            words: Vec::new(),
+            uses: None,
+            cost: None,
+            used: None,
+        };
+        let source = ObjectReference::Live(cards[0]);
+        let mut events = Vec::new();
+        let mut ids = engine.rules_query().next_effect_ids(1).unwrap().into_iter();
+        create(
+            engine.rules_query(),
+            &mut ids,
+            &source,
+            player,
+            crate::game::query_spell_program::CORE_SPELL_PROGRAM,
+            &request,
+            &mut events,
+        )
+        .unwrap();
+        let meta = MagicCommandMeta {
+            match_id: engine.match_id(),
+            command_id: ClientCommandId(903),
+            actor: ActorId(1),
+            player,
+            base_revision: engine.state.revision,
+            origin: CommandOrigin::System,
+        };
+        let outcome = engine.commit(meta, RulesSource::Object(source), events);
+        assert!(matches!(outcome, MagicOutcome::Committed(_)), "{outcome:?}");
+        assert!(bottom_grant(&engine, player, card, false));
+        assert!(!bottom_grant(&engine, player, other, false));
+        assert!(!bottom_grant(&engine, PlayerId(2), card, false));
+        driver.commit(
+            &mut engine,
+            player,
+            MagicCommand::CastSpell { object: card },
+        );
+        let spell = object_in(&engine, None, ZoneKind::Stack, CRAB);
+        assert_eq!(
+            engine.rules_query().stack_spell(spell).unwrap().cast_via,
+            CastMethod::Alternative(crate::game::cast_method::OFFER_BOTTOM_CAST)
+        );
+        driver.resolve(&mut engine);
+        let permanent = object_in(&engine, None, ZoneKind::Battlefield, CRAB);
+        assert!(!bottom_grant(&engine, player, permanent, false));
+        move_to_zone(
+            &mut engine,
+            permanent,
+            ZoneKind::Graveyard,
+            Some(player),
+            ObjectRole::ZoneCard,
+            904,
+        );
+        object_in(&engine, Some(player), ZoneKind::Graveyard, CRAB);
+        object_in(&engine, None, ZoneKind::Exile, BEARS);
+    }
 }

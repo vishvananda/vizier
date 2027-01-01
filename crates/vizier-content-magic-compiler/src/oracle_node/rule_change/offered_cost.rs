@@ -523,7 +523,7 @@ pub(in crate::oracle_node) fn hand_permission(
         || read.entry_spells.is_some()
         || read.terms.entry != EntryTerm::None
         || read.terms.mana != GrantMana::Normal
-        || read.terms.exiles
+        || read.terms.graveyard != vizier_rules::SpellGraveyard::Unchanged
     {
         return Err(refuse_hand(
             lowering,

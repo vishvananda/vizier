@@ -472,7 +472,7 @@ pub(super) fn timed_permission(
     let changes = vizier_content_magic::contributed_play_permissions(&permission.program)
         .is_some_and(|rows| {
             rows.iter().any(|row| {
-                row.permission.terms.exiles
+                row.permission.terms.graveyard != vizier_rules::SpellGraveyard::Unchanged
                     || row.permission.terms.entry != vizier_rules::EntryTerm::None
             })
         });

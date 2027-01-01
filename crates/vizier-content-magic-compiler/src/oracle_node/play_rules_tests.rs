@@ -496,7 +496,7 @@ fn a_play_once_a_turn_is_a_limited_permission() {
                 row.permission.zone == vizier_rules::PlayZone::Graveyard
                     && row.permission.frequency == vizier_rules::PlayFrequency::OnceEachTurn
                     && row.permission.window == vizier_rules::PlayWindow::OwnTurn
-                    && row.permission.terms.exiles
+                    && row.permission.terms.graveyard == vizier_rules::SpellGraveyard::Exile
             })
         })
     });

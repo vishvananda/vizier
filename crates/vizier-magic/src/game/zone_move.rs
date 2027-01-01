@@ -610,6 +610,25 @@ pub(super) fn spell_after_stack<'a>(
     };
     if is_spell_copy {
         Ok(ZoneChangeRequest::retire(object))
+    } else if matches!(&value.role, ObjectRole::Spell(spell)
+        if spell.cast_via == crate::state::CastMethod::Alternative(super::cast_method::OFFER_BOTTOM_CAST))
+    {
+        if engine.owner(object) != Some(owner) {
+            return Err(EngineFault::SpellOwner);
+        }
+        // Both the spell and its destination were public. A recipient
+        // knows its new position until something obscures that edge.
+        Ok(ZoneChangeRequest::move_to(
+            object,
+            engine.address().game,
+            engine.location(ZoneKind::Library, Some(owner)),
+            RegionPlacement::Bottom,
+            ObjectRole::ZoneCard,
+        )
+        .with_library_placement(crate::state::LibraryPlacementEvidence {
+            edge: crate::state::LibraryEdge::Bottom,
+            order: crate::state::LibraryPlacementOrder::Public,
+        }))
     } else if matches!(
         &value.role,
         ObjectRole::Spell(spell)
@@ -632,14 +651,18 @@ pub(super) fn spell_after_stack<'a>(
     }
 }
 
-/// Whether an effect of another object says that this spell is exiled instead
-/// of going to a graveyard, such as the permission that let a player cast it.
+/// Whether another effect replaces the graveyard move of this spell,
+/// such as the permission that let a player cast it.
 /// That replacement applies only to a graveyard move. A self-replacement effect
 /// that names another zone applies before it (rules 614.15 and 616.1a).
-pub(super) fn exiled_instead_of_graveyard(query: RulesQuery<'_>, object: ObjectId) -> bool {
+pub(super) fn replaces_graveyard(query: RulesQuery<'_>, object: ObjectId) -> bool {
     query.stack_spell(object).is_some_and(|spell| {
-        spell.cast_via
-            == crate::state::CastMethod::Alternative(super::cast_method::OFFER_EXILE_CAST)
+        matches!(
+            spell.cast_via,
+            crate::state::CastMethod::Alternative(
+                super::cast_method::OFFER_EXILE_CAST | super::cast_method::OFFER_BOTTOM_CAST
+            )
+        )
     })
 }
 
@@ -656,9 +679,7 @@ pub(super) fn countered_to(
     let target = crate::game::object_target(target)?;
     let owner = query.owner(target).ok_or(EngineFault::SpellOwner)?;
     // The ordinary move of a card goes to the graveyard of its owner.
-    if ordinary != to_graveyard(query, target, owner)?
-        && !exiled_instead_of_graveyard(query, target)
-    {
+    if ordinary != to_graveyard(query, target, owner)? && !replaces_graveyard(query, target) {
         return Ok(ordinary);
     }
     let (zone, player, placement) = match destination {

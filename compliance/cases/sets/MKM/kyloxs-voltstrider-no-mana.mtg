@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MKM.kyloxs-voltstrider-no-mana";
+case = "Kylox's Voltstrider cannot cast an instant or sorcery without paying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MKM"];
+covers = ["601.2h", "608.2g"];
+
+state {
+  card oracle "e7b746c8-1b32-42ed-8328-4e16274209d8" as $volt { owner = A; zone = battlefield; controller = A; role = permanent; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = A.graveyard; }
+  card oracle "387b6b07-a283-412d-94c3-f7f1dc76e858" as $axe { owner = A; zone = A.graveyard; }
+}
+actions {
+  A activate $volt ability printed 1 choosing { exile = $bolt; exile = $axe; };
+  A attack [$volt] at B;
+  A choose for $volt choice 0 = $bolt;
+}

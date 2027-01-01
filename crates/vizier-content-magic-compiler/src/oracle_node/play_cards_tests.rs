@@ -34,7 +34,7 @@ const FREE: OfferTerms = OfferTerms {
         free: true,
         life: false,
         mana: GrantMana::Normal,
-        exiles: false,
+        graveyard: vizier_rules::SpellGraveyard::Unchanged,
         entry: EntryTerm::None,
     },
 };
@@ -176,7 +176,7 @@ fn each_part_of_an_offer_is_read_by_itself() {
             OfferTerms {
                 copies: 0,
                 terms: PlayTerms {
-                    exiles: true,
+                    graveyard: vizier_rules::SpellGraveyard::Exile,
                     ..FREE.terms
                 },
                 ..FREE
@@ -240,5 +240,20 @@ fn a_cast_without_a_may_cannot_be_declined() {
             "The owner of target nonenchantment permanent shuffles it into their library, then exiles the top card of their library. If it's a land card, they put it onto the battlefield. Otherwise, they may cast it without paying its mana cost.",
         ),
         [one(FREE, 0, Bound::Unlimited)]
+    );
+}
+
+#[test]
+fn linked_offer_keeps_normal_cost_face_test_and_stack_destination() {
+    let mut terms = OfferTerms::default();
+    terms.terms.graveyard = vizier_rules::SpellGraveyard::OwnersLibraryBottom;
+    let either =
+        i64::from(RegionCardType::Instant.runtime_bit() | RegionCardType::Sorcery.runtime_bit());
+    assert_eq!(
+        offers(
+            "Creature — Wizard",
+            "Whenever this creature attacks, you may cast an instant or sorcery spell from among cards exiled with it. If that spell would be put into a graveyard, put it on the bottom of its owner's library instead.",
+        ),
+        [one(terms, either, Bound::Unlimited)]
     );
 }

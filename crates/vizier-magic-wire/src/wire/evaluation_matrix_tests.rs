@@ -742,7 +742,7 @@ fn requests() -> VecDeque<EvaluationRequest> {
                     lands: true,
                     terms: vizier_rules::PlayTerms {
                         free: true,
-                        exiles: true,
+                        graveyard: vizier_rules::SpellGraveyard::Exile,
                         ..vizier_rules::PlayTerms::NORMAL
                     },
                     ..vizier_rules::OfferTerms::default()

@@ -755,6 +755,7 @@ fn emit(
         | Source::Joined(_)
         | Source::ExiledSelf
         | Source::OwnGraveyard
+        | Source::ExileTarget
         | Source::Milled(_)
         | Source::Looked { .. }
         | Source::Countered { .. }
@@ -799,15 +800,21 @@ fn emit(
     if let Some(body) = used {
         inputs.push(super::play_grant_use::lower(lowering, scope, rule, body)?);
     }
+    let permission = PlayPermission {
+        zone,
+        cards: PlayPermissionCards::Granted,
+        actions,
+        frequency,
+        window,
+        terms,
+    };
+    if terms.graveyard == vizier_rules::SpellGraveyard::OwnersLibraryBottom
+        && !permission.is_supported()
+    {
+        return Err(gap(lowering, rule, "terms of the library-bottom grant"));
+    }
     scope.emitter.push(Operation::EmitPlayPermission {
-        permission: PlayPermission {
-            zone,
-            cards: PlayPermissionCards::Granted,
-            actions,
-            frequency,
-            window,
-            terms,
-        },
+        permission,
         predicate,
         inputs,
     });
@@ -908,6 +915,8 @@ enum Source {
     Joined(u32),
     /// The card of the source, which the ability moved to exile.
     ExiledSelf,
+    /// An announced card in the exile record of the source.
+    ExileTarget,
     /// Announced cards of the controller's graveyard.
     OwnGraveyard,
     /// The arrivals of the controller's mill of this instruction.
@@ -948,6 +957,7 @@ impl Source {
             | Self::Joined(_)
             | Self::Offered(_)
             | Self::ExiledSelf
+            | Self::ExileTarget
             | Self::Arrived { .. }
             | Self::Looked { .. }
             | Self::Own { .. }
@@ -1115,16 +1125,22 @@ fn card_source(scope: &mut Scope, cards: &ir::ObjectSet) -> Result<Source, &'sta
             .ok_or("permission for target cards");
     }
     if let ir::ObjectSet::One(ir::ObjectRef::Target { slot, index }) = cards {
-        return scope
+        let target = scope
             .bindings
             .target(slot.0, *index)
-            .filter(|target| {
-                scope
-                    .bindings
-                    .own_graveyard_targets
-                    .contains(&target.register)
-            })
-            .map(|_| Source::OwnGraveyard)
+            .ok_or("permission for target cards")?;
+        if scope
+            .bindings
+            .linked_exile_targets
+            .contains(&target.register)
+        {
+            return Ok(Source::ExileTarget);
+        }
+        return scope
+            .bindings
+            .own_graveyard_targets
+            .contains(&target.register)
+            .then_some(Source::OwnGraveyard)
             .ok_or("permission for target cards");
     }
     // "The cards they exiled this way": the part that this player owns of an
@@ -1231,6 +1247,7 @@ fn joined_source(scope: &mut Scope, parts: &[ir::ObjectSet]) -> Result<Source, &
             | Source::ExiledSelf
             | Source::Offered(_)
             | Source::OwnGraveyard
+            | Source::ExileTarget
             | Source::Milled(_)
             | Source::Looked { .. }
             | Source::Countered { .. }

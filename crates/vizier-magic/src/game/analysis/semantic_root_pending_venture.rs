@@ -531,6 +531,9 @@ pub(in crate::game::analysis) mod graph {
             {
                 return Err(invalid());
             }
+            let linked = request.offer.as_ref().is_some_and(|offer| {
+                offer.terms.terms.graveyard == vizier_rules::SpellGraveyard::OwnersLibraryBottom
+            });
             let mut cursor = InFlightAction::for_resolution_object_choice(
                 &engine.state,
                 meta,
@@ -545,6 +548,17 @@ pub(in crate::game::analysis) mod graph {
             cursor.evaluation = Some(evaluation);
             cursor.refresh_hash();
             engine.in_flight = Some(cursor);
+            // A record can contain uncastable cards too. Membership alone
+            // cannot authorize a selected spell or its payment.
+            if linked
+                && let Some(card) = selected
+                && !crate::game::resolution_evaluation::draw_cast::current_candidates(
+                    engine, object,
+                )
+                .is_some_and(|cards| cards.contains(&card))
+            {
+                return Err(invalid());
+            }
             Ok(())
         }
     }

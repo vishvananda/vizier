@@ -216,6 +216,13 @@ fn permitted(
     stated: &Stated<'_>,
     read: &play_terms::Read<'_>,
 ) -> Lowered<StaticPermission> {
+    if read.terms.graveyard == vizier_rules::SpellGraveyard::OwnersLibraryBottom {
+        return Err(gap(
+            lowering,
+            rule,
+            "library-bottom replacement of a static permission",
+        ));
+    }
     if read.condition.is_some() {
         return Err(gap(lowering, rule, play_condition::GAP));
     }

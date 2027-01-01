@@ -6,7 +6,7 @@
 //! optional operands are the greatest mana value of a spell and then a
 //! subtype that the spell must have.
 
-use crate::PlayTerms;
+use crate::{PlayTerms, SpellGraveyard};
 
 /// The most cards that one offer can hold and the most plays it can give. A
 /// count of "any number" is this value.
@@ -17,7 +17,7 @@ pub const MAXIMUM_OFFERED_PLAYS: u16 = 1024;
 pub struct OfferTerms {
     /// The player can play a land (rules 305.2 and 305.3).
     pub lands: bool,
-    /// The terms of a permitted cast. An offer states `free` and `exiles`.
+    /// The terms of a permitted cast. A graveyard replacement applies to the spell.
     pub terms: PlayTerms,
     /// The offer is of copies of the cards, this many of each (rule 707.12).
     /// Zero offers the cards themselves. A copy that no play takes ceases to
@@ -141,13 +141,18 @@ impl OfferTerms {
     /// The place of the mana spending term, above the parts.
     const MANA: i64 = OfferedParts::END * Self::PARTS;
     /// Above each term.
-    const END: i64 = 4 * Self::MANA;
+    const BOTTOM: i64 = 4 * Self::MANA;
+    const END: i64 = 2 * Self::BOTTOM;
 
     #[must_use]
     pub const fn code(self) -> i64 {
         (if self.lands { Self::LANDS } else { 0 })
             | (if self.terms.free { 0 } else { Self::PAID })
-            | (if self.terms.exiles { Self::EXILES } else { 0 })
+            | match self.terms.graveyard {
+                SpellGraveyard::Unchanged => 0,
+                SpellGraveyard::Exile => Self::EXILES,
+                SpellGraveyard::OwnersLibraryBottom => Self::BOTTOM,
+            }
             | (self.copies as i64 * Self::COPIES)
             | (if self.one_per_owner {
                 Self::ONE_PER_OWNER
@@ -174,6 +179,10 @@ impl OfferTerms {
     pub const fn from_code(code: i64) -> Option<Self> {
         if code < 0
             || code >= Self::END
+            || (code & Self::BOTTOM != 0
+                && (code & (Self::EXILES | Self::LANDS | Self::LIFE) != 0
+                    || code & Self::PAID == 0
+                    || code % Self::ONE_PER_OWNER >= Self::COPIES))
             || (code & Self::LIFE != 0 && code & Self::PAID == 0)
             || (code % Self::MANA >= Self::PARTS && code & Self::PAID != 0)
         {
@@ -188,13 +197,19 @@ impl OfferTerms {
             terms: PlayTerms {
                 free: code & Self::PAID == 0,
                 life: code & Self::LIFE != 0,
-                mana: match code / Self::MANA {
+                mana: match (code % Self::BOTTOM) / Self::MANA {
                     0 => crate::GrantMana::Normal,
                     1 => crate::GrantMana::AnyColor,
                     2 => crate::GrantMana::AnyType,
                     _ => crate::GrantMana::ColorlessAsAnyColor,
                 },
-                exiles: code & Self::EXILES != 0,
+                graveyard: if code & Self::EXILES != 0 {
+                    SpellGraveyard::Exile
+                } else if code & Self::BOTTOM != 0 {
+                    SpellGraveyard::OwnersLibraryBottom
+                } else {
+                    SpellGraveyard::Unchanged
+                },
                 entry: crate::EntryTerm::None,
             },
         })
@@ -274,5 +289,33 @@ impl OfferFace {
             },
             nonlegendary: code & (1 << 28) != 0,
         })
+    }
+}
+
+#[cfg(test)]
+mod destination_tests {
+    use super::*;
+
+    #[test]
+    fn stack_graveyard_destination_is_exact_and_refuses_conflicts() {
+        let ordinary = OfferTerms::default();
+        assert_eq!(ordinary.code(), 2);
+        let mut exile = ordinary;
+        exile.terms.graveyard = SpellGraveyard::Exile;
+        assert_eq!(exile.code(), 6);
+        for mana in [
+            crate::GrantMana::Normal,
+            crate::GrantMana::AnyColor,
+            crate::GrantMana::AnyType,
+        ] {
+            let mut bottom = ordinary;
+            bottom.terms.mana = mana;
+            bottom.terms.graveyard = SpellGraveyard::OwnersLibraryBottom;
+            assert_eq!(OfferTerms::from_code(bottom.code()), Some(bottom));
+            assert_eq!(OfferTerms::from_code(bottom.code() | exile.code()), None);
+            assert_eq!(OfferTerms::from_code(bottom.code() | (1 << 22)), None);
+            assert_eq!(OfferTerms::from_code(bottom.code() & !2), None);
+        }
+        assert_eq!(OfferTerms::from_code(-1), None);
     }
 }

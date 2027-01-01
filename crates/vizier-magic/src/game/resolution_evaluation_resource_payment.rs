@@ -1313,8 +1313,16 @@ pub(in crate::game) mod draw_cast {
                 .iter()
                 .copied()
                 .collect::<std::collections::BTreeSet<_>>();
+            // A single play of original cards has no earlier use that
+            // could have consumed part of its set. In particular, removing
+            // an exiled card must not shrink a linked offer in a root.
+            let whole_record = request.count == 1
+                && request.offer.as_ref().is_some_and(|offer| {
+                    offer.terms.terms.graveyard == vizier_rules::SpellGraveyard::OwnersLibraryBottom
+                });
             if plays == 0
                 || plays > request.count
+                || (whole_record && drawn.len() != named.len())
                 || drawn.iter().any(|&card| {
                     // A copy stands for the card that the instruction names.
                     let card_named =

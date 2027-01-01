@@ -86,10 +86,10 @@ pub(super) fn resolved_move(
     }) && matches!(ordinary.destination, ZoneDestination::Move { .. })
     {
         let graveyard = query.location(ZoneKind::Graveyard, Some(owner));
-        // Rule 616.1 lets the controller choose between the hand and the exile
+        // Rule 616.1 lets the controller choose between the hand and the destination
         // of another effect. The engine does not ask and takes the hand.
         if matches!(&ordinary.destination, ZoneDestination::Move { location, .. } if *location == graveyard)
-            || super::zone_move::exiled_instead_of_graveyard(query, object)
+            || super::zone_move::replaces_graveyard(query, object)
         {
             return ZoneChangeRequest::move_to(
                 object,

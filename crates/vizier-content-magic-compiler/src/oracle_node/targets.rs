@@ -3014,6 +3014,9 @@ pub(super) fn note_card_target(
     ) {
         scope.bindings.own_graveyard_targets.insert(register);
     }
+    if exiled_card(target) && exiled_with_source_filter(target).is_some() {
+        scope.bindings.linked_exile_targets.insert(register);
+    }
 }
 
 fn bind_graveyard_target(

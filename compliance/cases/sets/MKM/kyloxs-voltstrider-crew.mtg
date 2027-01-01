@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MKM.kyloxs-voltstrider-crew";
+case = "Kylox's Voltstrider can attack by crewing without collecting any evidence";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MKM"];
+covers = ["702.122a", "607.2a", "608.2g"];
+
+state {
+  card oracle "e7b746c8-1b32-42ed-8328-4e16274209d8" as $volt { owner = A; zone = battlefield; controller = A; role = permanent; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; controller = A; role = permanent; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = A.graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $red { owner = A; zone = battlefield; controller = A; role = permanent; controlled_since = before_current_turn; }
+}
+actions {
+  A activate $volt ability printed 3 choosing { sacrifice = $bear; };
+  A attack [$volt] at B;
+}

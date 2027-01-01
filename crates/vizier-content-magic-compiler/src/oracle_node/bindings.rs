@@ -1580,6 +1580,8 @@ pub struct Bindings {
     pub(super) ante_targets: BTreeSet<Register>,
     /// Targets that the text names as cards of the controller's graveyard.
     pub(super) own_graveyard_targets: BTreeSet<Register>,
+    /// Exile-card targets linked to this source at announcement (607.2a).
+    pub(super) linked_exile_targets: BTreeSet<Register>,
     /// A card in the controller's graveyard has that player as its owner.
     pub(super) controller_graveyard_targets: BTreeSet<Register>,
     /// Unqualified creature cards in the controller's graveyard. A return to

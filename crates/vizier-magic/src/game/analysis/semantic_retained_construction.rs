@@ -374,7 +374,13 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
             );
             // Aftermath's pinned face or an explicit graveyard cast marker
             // fixes a physical spell's origin; a virtual copy was not cast.
-            let cast_from = if known.is_some_and(|card| {
+            let cast_from = if cast_method == Some(crate::game::cast_method::OFFER_BOTTOM_CAST) {
+                if references.spell_is_copy || known.is_none() {
+                    return Err(SimulationError::InvalidObservation);
+                }
+                // Both the linked offer and the free grant name cards in exile.
+                engine.location(crate::state::ZoneKind::Exile, None)
+            } else if known.is_some_and(|card| {
                 matches!(
                     card.substrate,
                     crate::state::CardSubstrate::Components { .. }

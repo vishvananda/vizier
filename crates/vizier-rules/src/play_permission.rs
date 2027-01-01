@@ -80,6 +80,16 @@ pub enum EntryTerm {
     Tapped,
 }
 
+/// Replacement for this spell's move from the stack to a graveyard (614.1a).
+/// This changes neither a move to another zone nor a permanent's later move.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum SpellGraveyard {
+    #[default]
+    Unchanged,
+    Exile,
+    OwnersLibraryBottom,
+}
+
 /// What a permission changes about a play. Each term is stated at most once.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct PlayTerms {
@@ -90,9 +100,7 @@ pub struct PlayTerms {
     /// rather than paying its mana cost (rules 118.9 and 119.4). X is zero.
     pub life: bool,
     pub mana: GrantMana,
-    /// A permitted spell that would be put into a graveyard is exiled
-    /// instead (rule 614.1a).
-    pub exiles: bool,
+    pub graveyard: SpellGraveyard,
     pub entry: EntryTerm,
 }
 
@@ -113,7 +121,7 @@ impl PlayTerms {
         free: false,
         life: false,
         mana: GrantMana::Normal,
-        exiles: false,
+        graveyard: SpellGraveyard::Unchanged,
         entry: EntryTerm::None,
     };
 
@@ -121,12 +129,26 @@ impl PlayTerms {
     /// a price in life.
     const MANA_CODES: u8 = 72;
 
+    // A grant of a free cast from exile with no other terms.
+    const FREE_BOTTOM: u8 = 217;
+
     /// A small code: the mana term, with three more for a free cast, six more
     /// for a spell that is exiled, twelve for each entry term and 72 for a
     /// price in life. Colorless mana as any color has 144 more; no term has
     /// it together with a price in life.
     #[must_use]
     pub const fn code(self) -> u8 {
+        if matches!(self.graveyard, SpellGraveyard::OwnersLibraryBottom) {
+            return if self.free
+                && !self.life
+                && matches!(self.mana, GrantMana::Normal)
+                && matches!(self.entry, EntryTerm::None)
+            {
+                Self::FREE_BOTTOM
+            } else {
+                u8::MAX
+            };
+        }
         if matches!(self.mana, GrantMana::ColorlessAsAnyColor) {
             return 2 * Self::MANA_CODES + self.mana_price_code();
         }
@@ -147,12 +169,25 @@ impl PlayTerms {
             EntryTerm::PlusOneCreature => 4,
             EntryTerm::Tapped => 5,
         };
-        mana + if self.free { 3 } else { 0 } + if self.exiles { 6 } else { 0 } + 12 * entry
+        mana + if self.free { 3 } else { 0 }
+            + if matches!(self.graveyard, SpellGraveyard::Exile) {
+                6
+            } else {
+                0
+            }
+            + 12 * entry
     }
 
     /// Refuses every unknown code.
     #[must_use]
     pub const fn from_code(code: u8) -> Option<Self> {
+        if code == Self::FREE_BOTTOM {
+            return Some(Self {
+                free: true,
+                graveyard: SpellGraveyard::OwnersLibraryBottom,
+                ..Self::NORMAL
+            });
+        }
         if code >= 3 * Self::MANA_CODES {
             return None;
         }
@@ -180,7 +215,11 @@ impl PlayTerms {
             free: code % 6 >= 3,
             life,
             mana,
-            exiles: code % 12 >= 6,
+            graveyard: if code % 12 >= 6 {
+                SpellGraveyard::Exile
+            } else {
+                SpellGraveyard::Unchanged
+            },
             entry,
         })
     }
@@ -380,6 +419,11 @@ impl PlayPermission {
     /// entry term. A term changes casts, not land plays.
     #[must_use]
     pub const fn is_supported(self) -> bool {
+        if matches!(self.terms.graveyard, SpellGraveyard::OwnersLibraryBottom)
+            && !self.bottom_grant()
+        {
+            return false;
+        }
         if matches!(self.terms.mana, GrantMana::ColorlessAsAnyColor)
             && self.cards_tag() != Self::COLORLESS_GRANT
         {
@@ -392,7 +436,8 @@ impl PlayPermission {
                 PlayZone::Graveyard | PlayZone::Exile => {
                     keeps_mana
                         && (matches!(self.zone, PlayZone::Graveyard)
-                            || (!self.terms.exiles && matches!(self.terms.entry, EntryTerm::None)))
+                            || (matches!(self.terms.graveyard, SpellGraveyard::Unchanged)
+                                && matches!(self.terms.entry, EntryTerm::None)))
                         && matches!(self.actions, PlayActions::Spells)
                         && matches!(self.frequency, PlayFrequency::Unlimited)
                 }
@@ -525,7 +570,18 @@ impl PlayPermission {
         ]
     }
 
+    const BOTTOM_GRANT: u8 = 15;
     const COLORLESS_GRANT: u8 = 250;
+
+    const fn bottom_grant(self) -> bool {
+        matches!(self.cards, PlayPermissionCards::Granted)
+            && matches!(self.zone, PlayZone::Exile)
+            && matches!(self.actions, PlayActions::Spells)
+            && self.terms.free
+            && !self.terms.life
+            && matches!(self.terms.mana, GrantMana::Normal)
+            && matches!(self.terms.entry, EntryTerm::None)
+    }
 
     /// The terms code of a finality counter with no other term.
     const FINALITY_CODE: u8 = 12;
@@ -534,6 +590,13 @@ impl PlayPermission {
     /// granted permission with cost terms have the tags 1 to 14; every other
     /// combination is from 16.
     const fn cards_tag(self) -> u8 {
+        if matches!(self.terms.graveyard, SpellGraveyard::OwnersLibraryBottom) {
+            return if self.bottom_grant() {
+                Self::BOTTOM_GRANT
+            } else {
+                0
+            };
+        }
         let code = self.terms.mana_price_code();
         // Only a granted permission with no other term spends colorless mana
         // as any color.
@@ -613,9 +676,12 @@ impl PlayPermission {
                 },
                 (cards - 16) / 3,
             ),
-            0 | 15 => return None,
+            Self::BOTTOM_GRANT => (PlayPermissionCards::Granted, PlayTerms::FREE_BOTTOM),
+            0 => return None,
         };
-        if code >= PlayTerms::MANA_CODES && tags[1] != Self::COLORLESS_GRANT {
+        if code >= PlayTerms::MANA_CODES
+            && !matches!(tags[1], Self::COLORLESS_GRANT | Self::BOTTOM_GRANT)
+        {
             return None;
         }
         let Some(mut terms) = PlayTerms::from_code(code) else {

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MKM.kyloxs-voltstrider-sorcery";
+case = "Kylox's Voltstrider casts a sorcery during combat at its printed price";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MKM"];
+covers = ["607.2a", "608.2g", "601.2h", "614.1a"];
+
+state {
+  card oracle "e7b746c8-1b32-42ed-8328-4e16274209d8" as $volt { owner = A; zone = battlefield; controller = A; role = permanent; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = A.graveyard; }
+  card oracle "387b6b07-a283-412d-94c3-f7f1dc76e858" as $axe { owner = A; zone = A.graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $top { owner = A; zone = A.library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land1 { owner = A; zone = battlefield; controller = A; role = permanent; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land2 { owner = A; zone = battlefield; controller = A; role = permanent; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land3 { owner = A; zone = battlefield; controller = A; role = permanent; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land4 { owner = A; zone = battlefield; controller = A; role = permanent; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land5 { owner = A; zone = battlefield; controller = A; role = permanent; controlled_since = before_current_turn; }
+}
+actions {
+  A activate $volt ability printed 1 choosing { exile = $bolt; exile = $axe; };
+  A attack [$volt] at B;
+  A choose for $volt choice 0 = $axe;
+  A choose for $axe choice 0 = B;
+  A payment auto;
+  B block [];
+}

@@ -985,7 +985,13 @@ impl MagicEngine {
         let cast_via = super::disturb::cast_method(self, subject, caster)
             .or_else(|| super::converted_cast::cast_method(self, subject, caster))
             .unwrap_or_else(|| super::cast_method::select(self, object, caster, suspend_stack));
-        let cast_via = self.selected_alternative_cast_method(subject, &locked_choices, cast_via);
+        let cast_via = self.paid_cast_method(
+            subject,
+            caster,
+            &locked_choices,
+            !resolving_cast && !declined,
+            cast_via,
+        );
         locked_choices.waiver_declined |= declined;
         locked_choices.set_main_phase_caster(super::addendum::capture(self, caster, spell_program));
         locked_choices.held_as_cast =
@@ -1070,25 +1076,27 @@ impl MagicEngine {
             .plan
             .random_discards
             .extend(additional_random_discards);
-        // The spell leaves the hand before a random cost selects from it
-        // (rule 601.2a).
-        if !prepared.plan.random_discards.is_empty() {
-            let plan = &mut prepared.plan;
-            if let Some(spell) = plan
-                .zone_change_batches
-                .iter()
-                .position(|batch| batch.iter().any(|request| request.object == object))
-            {
-                let batch = plan.zone_change_batches.remove(spell);
-                plan.before_zone_change_batches.push(batch);
-            }
-        }
+        Self::move_spell_before_random_discard(&mut prepared.plan, object);
         if let Some(outcome) =
             super::resolution_evaluation::draw_cast::finish_cast(self, transaction_meta, &prepared)
         {
             return outcome;
         }
         self.finish_prepared_paid_cast(transaction_meta, prepared, in_flight, retain_cast_face)
+    }
+
+    fn move_spell_before_random_discard(plan: &mut super::command::BoundaryPlan, object: ObjectId) {
+        // The spell leaves the hand before a random cost selects from it
+        // (rule 601.2a).
+        if !plan.random_discards.is_empty()
+            && let Some(spell) = plan
+                .zone_change_batches
+                .iter()
+                .position(|batch| batch.iter().any(|request| request.object == object))
+        {
+            let batch = plan.zone_change_batches.remove(spell);
+            plan.before_zone_change_batches.push(batch);
+        }
     }
 
     #[inline(never)]
@@ -1194,6 +1202,38 @@ impl MagicEngine {
         self.retain_cast_face_selection(object)
             || delayed_free_cast
             || super::resolution_evaluation::discover_evaluation(self).is_some()
+    }
+
+    fn paid_cast_method(
+        &self,
+        subject: super::in_flight::InFlightSubject,
+        caster: PlayerId,
+        choices: &StackChoices,
+        allow_bottom: bool,
+        cast_via: crate::state::CastMethod,
+    ) -> crate::state::CastMethod {
+        let object = subject.object();
+        let cast_via = if allow_bottom
+            && cast_via == crate::state::CastMethod::Normal
+            && !self.state.effects().is_empty()
+            && super::play_grant::bottom_grant(
+                self,
+                caster,
+                object,
+                matches!(subject, super::in_flight::InFlightSubject::CastBack(_)),
+            ) {
+            crate::state::CastMethod::Alternative(super::cast_method::OFFER_BOTTOM_CAST)
+        } else {
+            cast_via
+        };
+        // A paid offer can also have a price election. The locked choices
+        // retain that payment, while this marker belongs to the spell.
+        if cast_via == crate::state::CastMethod::Alternative(super::cast_method::OFFER_BOTTOM_CAST)
+        {
+            cast_via
+        } else {
+            self.selected_alternative_cast_method(subject, choices, cast_via)
+        }
     }
 
     fn selected_alternative_cast_method(

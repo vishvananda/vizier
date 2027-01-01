@@ -451,6 +451,22 @@ fn read(
         ));
     }
     let mut offered_terms = offer_terms(lowering, terms)?;
+    // A timed permission needs an explicit duration and the grant owner.
+    // The grammar can lose that duration on a free play with a destination.
+    // Only ordinary paid offers of spells are supported with this term.
+    if offered_terms.terms.graveyard == vizier_rules::SpellGraveyard::OwnersLibraryBottom
+        && (lands
+            || copies.is_some()
+            || offered_terms.terms.free
+            || offered_terms.terms.life
+            || !super::exile_record::names(cards))
+    {
+        return Err(lowering.refuse(
+            "PlayTerms",
+            terms,
+            NodeCapability::Engine("library-bottom replacement outside a paid exile-record offer"),
+        ));
+    }
     let player = lowering.field("actor", |lowering| {
         players::lower_player(lowering, scope, caster)
     })?;

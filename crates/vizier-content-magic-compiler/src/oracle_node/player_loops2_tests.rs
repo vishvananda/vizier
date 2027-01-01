@@ -900,7 +900,7 @@ fn a_cast_from_each_opposing_graveyard_is_one_offer() {
         terms: vizier_rules::PlayTerms {
             free: true,
             life: false,
-            exiles: true,
+            graveyard: vizier_rules::SpellGraveyard::Exile,
             ..vizier_rules::PlayTerms::default()
         },
         copies: 0,

@@ -205,7 +205,7 @@ pub(super) fn play_permissions(
             }
             .map(str::to_owned),
         );
-        if permission.terms.exiles {
+        if permission.terms.graveyard == vizier_rules::SpellGraveyard::Exile {
             sentences.push(
                 "If a spell cast this way would be put into your graveyard, exile it instead."
                     .to_owned(),

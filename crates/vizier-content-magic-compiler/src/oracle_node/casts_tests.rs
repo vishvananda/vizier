@@ -46,7 +46,11 @@ fn grants(card: &crate::CompiledCard) -> Vec<(PlayZone, bool, Option<DurationKin
                             None
                         }
                     });
-                    Some((permission.zone, terms.exiles, duration))
+                    Some((
+                        permission.zone,
+                        terms.graveyard == vizier_rules::SpellGraveyard::Exile,
+                        duration,
+                    ))
                 })
                 .gather::<Vec<_>>()
         })
@@ -166,7 +170,11 @@ fn a_static_permission_holds_its_terms_and_its_added_cost() {
         });
         let expected = PlayTerms {
             entry,
-            exiles,
+            graveyard: if exiles {
+                vizier_rules::SpellGraveyard::Exile
+            } else {
+                vizier_rules::SpellGraveyard::Unchanged
+            },
             ..PlayTerms::NORMAL
         };
         assert_eq!(found, Some((expected, 1)), "{text}");

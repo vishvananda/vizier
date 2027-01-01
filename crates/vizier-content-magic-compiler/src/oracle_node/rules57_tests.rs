@@ -63,7 +63,7 @@ fn an_offered_cast_keeps_its_mana_spending_term() {
     let offer = vizier_rules::OfferTerms {
         terms: vizier_rules::PlayTerms {
             mana: vizier_rules::GrantMana::AnyType,
-            exiles: true,
+            graveyard: vizier_rules::SpellGraveyard::Exile,
             ..vizier_rules::PlayTerms::NORMAL
         },
         ..vizier_rules::OfferTerms::default()

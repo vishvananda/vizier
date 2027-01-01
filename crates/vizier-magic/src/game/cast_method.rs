@@ -6,24 +6,27 @@ use crate::state::{CastMethod, RuleTag};
 /// A spell that an offer cast with the term that it is exiled instead of
 /// being put into a graveyard.
 pub(super) const OFFER_EXILE_CAST: RuleTag = RuleTag(70_461);
+/// This cast replaces a stack-to-graveyard move with the owner's library bottom.
+pub(crate) const OFFER_BOTTOM_CAST: RuleTag = RuleTag(70_462);
 
 /// The method of a cast that an instruction makes while it resolves (rule
 /// 608.2g). It is no suspend, flashback or other permission of the card.
 fn resolving_offer(engine: &MagicEngine, object: ObjectId, player: PlayerId) -> Option<CastMethod> {
+    use vizier_rules::SpellGraveyard;
     let request = super::resolution_evaluation::draw_cast::instruction(engine)?;
     if request.copy.is_some() || request.exile_play.is_some() {
         return None;
     }
     super::resolution_evaluation::draw_cast::cast_context(engine, object, player)?;
     Some(
-        if request
+        match request
             .offer
             .as_ref()
-            .is_some_and(|offer| offer.terms.terms.exiles)
+            .map(|offer| offer.terms.terms.graveyard)
         {
-            CastMethod::Alternative(OFFER_EXILE_CAST)
-        } else {
-            CastMethod::Normal
+            None | Some(SpellGraveyard::Unchanged) => CastMethod::Normal,
+            Some(SpellGraveyard::Exile) => CastMethod::Alternative(OFFER_EXILE_CAST),
+            Some(SpellGraveyard::OwnersLibraryBottom) => CastMethod::Alternative(OFFER_BOTTOM_CAST),
         },
     )
 }
@@ -202,7 +205,8 @@ pub(super) fn pays_a_card_cost(spell: &crate::state::SpellState) -> bool {
 pub(super) const fn face_marker(method: CastMethod) -> Option<RuleTag> {
     match method {
         CastMethod::Alternative(rule)
-            if rule.0 == super::madness::MADNESS_CAST.0
+            if rule.0 == OFFER_BOTTOM_CAST.0
+                || rule.0 == super::madness::MADNESS_CAST.0
                 || rule.0 == super::jump_start::JUMP_START_CAST.0
                 || rule.0 == super::graveyard_discard::GRAVEYARD_DISCARD_CAST.0
                 || rule.0 == super::retrace::RETRACE_CAST.0

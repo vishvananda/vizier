@@ -8,7 +8,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use oracle_ir_grammar::model::ir;
-use vizier_rules::{CounterKind, EntryTerm, GrantMana, PlayTerms};
+use vizier_rules::{CounterKind, EntryTerm, GrantMana, PlayTerms, SpellGraveyard};
 use vizier_rules::{OfferedPart, OfferedParts};
 
 use super::vocabulary;
@@ -119,7 +119,9 @@ pub(super) fn read<'a>(
                 return Err("spending rule for one kind of mana");
             }
         };
-        read.terms.exiles = *into_exile;
+        if *into_exile {
+            read.terms.graveyard = SpellGraveyard::Exile;
+        }
         read.condition = condition.as_ref();
         if !effects.is_empty() {
             let (entry, spells) = entry_effect(effects).ok_or(EFFECT)?;
@@ -132,8 +134,11 @@ pub(super) fn read<'a>(
         if *may_look {
             return Err("look at the cards of a permission");
         }
-        if then.is_some() {
-            return Err("destination of a card that a permission plays");
+        if let Some(destination) = then {
+            if *into_exile || !matches!(destination, ir::Destination::OwnersLibraryBottom) {
+                return Err("destination of a card that a permission plays");
+            }
+            read.terms.graveyard = SpellGraveyard::OwnersLibraryBottom;
         }
         if face_down.is_some() {
             return Err("face-down cast that a permission allows");
@@ -142,10 +147,18 @@ pub(super) fn read<'a>(
     for effect in cast_effects.unwrap_or_default() {
         match effect {
             ir::PermissionCastEffect::ReplaceStackGraveyard { destination } => {
-                if !matches!(destination, ir::Destination::Exile) {
+                let term = if matches!(destination, ir::Destination::Exile) {
+                    SpellGraveyard::Exile
+                } else if matches!(destination, ir::Destination::OwnersLibraryBottom) {
+                    SpellGraveyard::OwnersLibraryBottom
+                } else {
                     return Err("this destination of a permitted spell that leaves the stack");
+                };
+                if read.terms.graveyard != SpellGraveyard::Unchanged && read.terms.graveyard != term
+                {
+                    return Err("conflicting destinations of a permitted spell");
                 }
-                read.terms.exiles = true;
+                read.terms.graveyard = term;
             }
             ir::PermissionCastEffect::EnterBattlefieldWithCounters { spell, counters } => {
                 if read.terms.entry != EntryTerm::None {

@@ -635,3 +635,6 @@ mod quagnoth;
 
 #[path = "printed_recipient_roots/large_arrival_groups.rs"]
 mod large_arrival_groups;
+
+#[path = "printed_recipient_roots/voltstrider.rs"]
+mod voltstrider;
