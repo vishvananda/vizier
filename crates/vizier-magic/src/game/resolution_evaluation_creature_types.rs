@@ -198,10 +198,9 @@ pub(in crate::game) fn public_wait(graph: &crate::SemanticReferenceGraph) -> boo
     let chooser = players.get(visit);
     control.subject == pending.decision_player
         && chooser == Some(&pending.decision_player)
-        && graph.resolving
-            == Some(SemanticResolvingReference::Object(
-                SemanticObjectReference::Present(handle),
-            ))
+        && graph.resolving == Some(SemanticResolvingReference::Object(
+            SemanticObjectReference::Present(handle),
+        ))
         && pending.committed_prefix
         && pending.prior.is_empty()
         && pending.historical_queries.is_empty()
@@ -220,10 +219,7 @@ pub(in crate::game) fn public_wait(graph: &crate::SemanticReferenceGraph) -> boo
         && progress.answers.iter().all(|value| pending.candidates.contains(value))
 }
 
-pub(in crate::game) fn pinned(
-    graph: &crate::SemanticReferenceGraph,
-    pack: &crate::CardPack,
-) -> bool {
+pub(in crate::game) fn pinned(graph: &crate::SemanticReferenceGraph, pack: &crate::CardPack) -> bool {
     let Some(pending) = &graph.pending_value_choice else {
         return false;
     };

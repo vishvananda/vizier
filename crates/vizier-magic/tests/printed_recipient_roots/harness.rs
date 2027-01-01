@@ -70,13 +70,13 @@ fn fixture(source: &str, soul: bool, mind: bool) -> MagicEngine {
     .unwrap();
     let mut id = 1;
     while game.state().active_flow_context().unwrap().flow().turn.phase != PhaseKind::PrecombatMain {
-        committed(pass(&mut game, &mut id));
+        committed(&pass(&mut game, &mut id));
     }
     game
 }
 
 #[track_caller]
-fn committed(outcome: MagicOutcome) {
+fn committed(outcome: &MagicOutcome) {
     assert!(matches!(outcome, MagicOutcome::Committed(_)), "{outcome:?}");
 }
 
@@ -100,8 +100,8 @@ fn status(game: &MagicEngine, oracle: &str) -> (bool, usize) {
 }
 
 fn resolve(game: &mut MagicEngine, id: &mut u64) {
-    committed(pass(game, id));
-    committed(pass(game, id));
+    committed(&pass(game, id));
+    committed(&pass(game, id));
 }
 
 fn harness(game: &mut MagicEngine, id: &mut u64, oracle: &str) {
@@ -127,7 +127,7 @@ fn harness(game: &mut MagicEngine, id: &mut u64, oracle: &str) {
         Vec::new()
     };
     let pending = game.pending_command_id().unwrap();
-    committed(issued_payment_with_picks(game, &payment, pending, &picks));
+    committed(&issued_payment_with_picks(game, &payment, pending, &picks));
     *id = pending.0 + 1;
     assert_eq!(status(game, oracle), (true, 0));
     if soul {
@@ -180,7 +180,7 @@ fn choose(game: &mut MagicEngine, target: ObjectId, optional: bool, take: bool) 
         }],
     };
     let mut id = game.pending_command_id().unwrap().0;
-    committed(issued(game, &mut id, A, &command));
+    committed(&issued(game, &mut id, A, &command));
     for viewer in [A, B] {
         view_roundtrip_and_root(game, viewer, "harness", "trigger on stack");
     }

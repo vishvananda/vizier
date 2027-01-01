@@ -48,13 +48,13 @@ pub(super) fn position(
     .unwrap();
     let mut id = 1;
     while game.state().active_flow_context().unwrap().flow().turn.phase != PhaseKind::PrecombatMain {
-        committed(pass(&mut game, &mut id));
+        committed(&pass(&mut game, &mut id));
     }
     both(&game);
     (game, id)
 }
 
-pub(super) fn committed(outcome: MagicOutcome) {
+pub(super) fn committed(outcome: &MagicOutcome) {
     assert!(matches!(outcome, MagicOutcome::Committed(_)), "{outcome:?}");
 }
 
@@ -99,7 +99,7 @@ fn pay(game: &MagicEngine, times: usize) -> MagicCommand {
 /// receipt is a legal positive payment.
 pub(super) fn pay_twice(game: &mut MagicEngine, id: &mut u64) {
     both(game);
-    committed(pass(game, id));
+    committed(&pass(game, id));
     let outcome = pass(game, id);
     assert!(
         matches!(outcome, MagicOutcome::Committed(_) | MagicOutcome::SuspendedPayment(_)),
@@ -119,7 +119,7 @@ pub(super) fn pay_twice(game: &mut MagicEngine, id: &mut u64) {
     }
     let mut decline = local.clone();
     let payment = decline.pending_payment().unwrap();
-    committed(resume(
+    committed(&resume(
         &mut decline,
         &MagicCommand::ChoosePayment {
             decision_id: payment.id,
@@ -171,7 +171,7 @@ pub(super) fn check_prompt(game: &MagicEngine) {
         let pending = local.pending_mode_decision().unwrap();
         assert_eq!(pending.maximum, 2);
         assert_eq!(pending.authority, A);
-        committed(resume(&mut local, &pending.choose_none().unwrap()));
+        committed(&resume(&mut local, &pending.choose_none().unwrap()));
         resolve(&mut local, &mut 800);
         assert_eq!((life(&local, A), life(&local, B)), (20, 20));
 

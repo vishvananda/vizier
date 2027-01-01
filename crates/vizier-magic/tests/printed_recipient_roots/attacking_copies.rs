@@ -60,13 +60,13 @@ pub(crate) fn position(
     draft.fork(1, MatchId([84; 16])).unwrap()
 }
 
-pub(crate) fn committed(outcome: MagicOutcome) {
+pub(crate) fn committed(outcome: &MagicOutcome) {
     assert!(matches!(outcome, MagicOutcome::Committed(_)), "{outcome:?}");
 }
 
 pub(crate) fn round(game: &mut MagicEngine, id: &mut u64) {
     for _ in game.players() {
-        committed(pass(game, id));
+        committed(&pass(game, id));
     }
 }
 
@@ -85,7 +85,7 @@ pub(crate) fn attack(game: &mut MagicEngine, id: &mut u64, oracle: &str, defende
     assert!(matches!(submit(game, id, A, bad), MagicOutcome::Rejected(_)));
     assert_eq!(game.state().canonical_hash(), before);
     *id += 1;
-    committed(issued(game, id, A, &declaration(vec![object])));
+    committed(&issued(game, id, A, &declaration(vec![object])));
 }
 
 pub(crate) fn tokens(game: &MagicEngine) -> Vec<ObjectId> {
@@ -127,7 +127,7 @@ pub(crate) fn unblocked(game: &mut MagicEngine, id: &mut u64) {
             assert_eq!(order.player, A);
             let choice = order.choose(order.candidates.clone()).unwrap();
             *id = game.pending_command_id().unwrap().0;
-            committed(submit(game, id, A, choice));
+            committed(&submit(game, id, A, choice));
             continue;
         }
         let context = game.state().active_flow_context().unwrap();
@@ -136,7 +136,7 @@ pub(crate) fn unblocked(game: &mut MagicEngine, id: &mut u64) {
             return;
         }
         if matches!(flow.priority, PriorityState::Window { .. }) {
-            committed(pass(game, id));
+            committed(&pass(game, id));
         } else {
             assert_eq!(flow.turn.step, Some(StepKind::DeclareBlockers));
             let blocker = game.players().into_iter().find(|player| {
@@ -146,7 +146,7 @@ pub(crate) fn unblocked(game: &mut MagicEngine, id: &mut u64) {
                     .any(|offer| offer.kind == VisibleActionKind::DeclareBlockers)
             }).expect("next defender");
             let command = MagicCommand::DeclareBlockers { blocks: vec![] };
-            committed(issued(game, id, blocker, &command));
+            committed(&issued(game, id, blocker, &command));
         }
     }
     panic!("did not reach postcombat main");

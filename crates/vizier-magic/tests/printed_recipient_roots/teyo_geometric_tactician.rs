@@ -86,7 +86,7 @@ fn printed_teyo_draws_only_for_controller_and_target_opponent() {
     let outcome = common::issued(&mut game, &mut id, A, &command);
     pay(&mut game, &mut id, outcome);
     for _ in game.players() {
-        committed(common::pass(&mut game, &mut id));
+        committed(&common::pass(&mut game, &mut id));
     }
     for player in game.players() {
         let local = root(&game, player).unwrap();
