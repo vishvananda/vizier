@@ -163,7 +163,7 @@ use turn_codec::{semantic_turn, turn};
 
 /// Version of the graph message's layout and of where handles travel in it.
 /// The graph schema versions the meanings separately.
-pub const RECIPIENT_GRAPH_CODEC_VERSION: u32 = 87;
+pub const RECIPIENT_GRAPH_CODEC_VERSION: u32 = 88;
 /// An encoded graph above this size rejects before decoding.
 pub const MAXIMUM_RECIPIENT_GRAPH_BYTES: usize = 16 * 1024 * 1024;
 

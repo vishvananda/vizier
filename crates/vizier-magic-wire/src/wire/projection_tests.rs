@@ -1047,8 +1047,8 @@ fn emitted_projection_is_accepted_by_public_client_and_prior_versions_are_reject
     assert!(view.priority.grant_id > 0);
     assert_eq!(view.priority.holder, Some(PlayerId(2)));
     let native = encode_view(&view, PROJECTION_EPOCH_INITIAL);
-    assert_eq!(native.schema_version, 163);
-    assert_eq!(vizier_client_protocol::MTG_SCHEMA_VERSION, 163);
+    assert_eq!(native.schema_version, 164);
+    assert_eq!(vizier_client_protocol::MTG_SCHEMA_VERSION, 164);
     let snapshot = client_mtg::MagicViewSnapshot::decode(native.encode_to_vec().as_slice())
         .expect("decode emitted projection with public schema");
     let mut envelope = client_wire::ServerEnvelope {
@@ -1065,7 +1065,7 @@ fn emitted_projection_is_accepted_by_public_client_and_prior_versions_are_reject
         ..Default::default()
     };
     validate_server_envelope(&envelope).expect("client accepts current wire projection");
-    for prior in [125, 126, 127, 128, 157, 158, 159, 160, 161, 162] {
+    for prior in [125, 126, 127, 128, 157, 158, 159, 160, 161, 162, 163] {
         let Some(client_wire::server_envelope::Payload::MtgSnapshot(payload)) =
             &mut envelope.payload
         else {
