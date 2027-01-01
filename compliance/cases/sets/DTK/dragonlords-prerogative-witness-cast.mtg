@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.DTK.dragonlords-prerogative-witness-cast";
+case = "A revealed changeling can be cast before the counter resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:DTK"];
+covers = ["601.2b", "601.2i", "701.6a", "121.2", "701.20a", "400.7"];
+
+state {
+  mana A = { blue: 8 };
+  mana B = { blue: 2 };
+  card oracle "46bc0aaf-987f-4c8d-b98b-50b90f97c9a3" as $spell { zone = A.hand; owner = A; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { zone = B.hand; owner = B; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { zone = A.hand; owner = A; }
+  card oracle "0bb2b3cc-d3e6-40e9-a5da-d589e8e8f0bd" as $witness { zone = A.hand; owner = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $subject { zone = battlefield; role = permanent; owner = B; controller = B; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { zone = A.library; owner = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { zone = A.library; owner = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $third { zone = A.library; owner = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fourth { zone = A.library; owner = A; }
+}
+
+actions {
+  A cast $spell hold choosing {
+    variable x = 1;
+    sacrifice = $witness;
+  };
+  A cast $witness targeting $subject hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $counter targeting $spell;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DTK.dragonlords-prerogative-wrong-zone";
+case = "A Dragon permanent cannot pay the reveal cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:DTK"];
+covers = ["601.2b", "601.2h"];
+
+state {
+  mana A = { blue: 6 };
+  mana B = { blue: 2 };
+  card oracle "46bc0aaf-987f-4c8d-b98b-50b90f97c9a3" as $spell { zone = A.hand; owner = A; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { zone = B.hand; owner = B; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { zone = A.hand; owner = A; }
+  card oracle "3f48f6a7-906d-4287-8440-06bfabc93b89" as $witness { zone = A.hand; owner = A; }
+  card oracle "3f48f6a7-906d-4287-8440-06bfabc93b89" as $dragon { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { zone = A.library; owner = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { zone = A.library; owner = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $third { zone = A.library; owner = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fourth { zone = A.library; owner = A; }
+}
+
+actions {
+  A cast $spell hold choosing {
+    variable x = 1;
+    sacrifice = $dragon;
+  };
+}

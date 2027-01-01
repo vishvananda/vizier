@@ -79,10 +79,7 @@ impl MagicEngine {
             })
             .filter(|_| printed.is_empty())
             .map_or(printed, |cost| cost.additional_costs.as_slice());
-        matches!(
-            costs,
-            [AdditionalCostDefinition::Behold { exiled: false, .. }]
-        )
+        crate::game::additional_cost::behold::paid_witness(costs, &spell.choices)
     }
 
     /// The source that an activation exiled from a hand as its cost went to

@@ -716,3 +716,6 @@ mod izoni_center_of_the_web;
 
 #[path = "printed_recipient_roots/lamplight_phoenix.rs"]
 mod lamplight_phoenix;
+
+#[path = "printed_recipient_roots/held_counter_guard.rs"]
+mod held_counter_guard;

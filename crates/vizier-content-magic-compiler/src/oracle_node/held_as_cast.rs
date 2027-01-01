@@ -132,15 +132,26 @@ fn beside(
         effects: Vec::new(),
         duration: None,
     };
+    // A scoped rule already has a guard. Keep it on its printed part,
+    // separately from the condition that the caster records.
+    let mut held = held?;
+    let guarded = if let NodeAbility::Group(group) = &mut held
+        && group.kind == GroupKind::Conditional
+        && group.parts.len() == 1
+        && group.parts[0].condition.is_some()
+        && group.declaration.is_none()
+        && group.catalog.is_none()
+    {
+        group.parts.remove(0)
+    } else {
+        part(held, None, None)
+    };
     Ok(NodeAbility::Group(Box::new(NodeGroup {
         kind: GroupKind::Mechanic,
         keyword: "",
         listed: false,
         declaration: None,
-        parts: vec![
-            part(held?, None, None),
-            part(holder, Some(condition), Some(MECHANIC)),
-        ],
+        parts: vec![guarded, part(holder, Some(condition), Some(MECHANIC))],
         catalog: None,
     })))
 }
@@ -181,9 +192,19 @@ pub(super) fn holding(
     if lowering.held_condition || !reveal {
         return None;
     }
-    let tree = serde_json::to_value(ability).ok()?;
+    let objects = if let ir::Ability::Scoped {
+        condition: Some(guard),
+        zones,
+        ..
+    } = ability
+        && matches!(zones.as_slice(), [ir::EventZone::Stack])
+    {
+        super::cast_facts::as_cast_pair(guard, lowering.optional_cost())?.clone()
+    } else {
+        controlled(&serde_json::to_value(ability).ok()?)?
+    };
     let condition = ir::Condition::Compare {
-        left: ir::Expr::CountObjects(Box::new(of_the_caster(controlled(&tree)?)?)),
+        left: ir::Expr::CountObjects(Box::new(of_the_caster(objects)?)),
         test: ir::NumberTest::Compare {
             comparison: ir::Comparison::GreaterOrEqual,
             value: ir::Expr::Constant(1),

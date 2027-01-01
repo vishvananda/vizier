@@ -37,6 +37,13 @@ pub(in crate::game) fn matches(
     // A reveal names a card from hand alone.
     let hand_only = engine.ability_for_subject(subject).is_some_and(|ability| {
         ability.additional_costs.iter().any(|cost| {
+            // The printed optional part is still wrapped at candidate
+            // enumeration, even when the payment list has expanded it.
+            let cost = if let AdditionalCostDefinition::Counted { each, .. } = cost {
+                each.as_ref()
+            } else {
+                cost
+            };
             matches!(
                 cost,
                 AdditionalCostDefinition::Behold {
@@ -155,6 +162,26 @@ pub(in crate::game) fn preflight_choices(
     prospective
 }
 
+/// A committed optional reveal has the same witness as the mandatory
+/// cost. Keep selection and later public history on the same predicate.
+pub(in crate::game) fn paid_witness(
+    costs: &[AdditionalCostDefinition],
+    choices: &StackChoices,
+) -> bool {
+    let mut paid = std::borrow::Cow::Borrowed(costs);
+    if costs
+        .iter()
+        .any(|cost| matches!(cost, AdditionalCostDefinition::Counted { .. }))
+        && super::counted::expand(paid.to_mut(), choices).is_none()
+    {
+        return false;
+    }
+    matches!(
+        paid.as_ref(),
+        [AdditionalCostDefinition::Behold { exiled: false, .. }]
+    )
+}
+
 fn hand_reveal(
     engine: &MagicEngine,
     player: PlayerId,
@@ -166,16 +193,12 @@ fn hand_reveal(
         .ability_for_subject(subject)?
         .additional_costs
         .as_slice();
-    let mut costs = super::super::casting_branch::selected_cost(engine, subject, choices)
+    let costs = super::super::casting_branch::selected_cost(engine, subject, choices)
         .filter(|_| printed.is_empty())
-        .map_or(printed, |cost| cost.additional_costs.as_slice())
-        .to_vec();
-    // An optional reveal is a behold only when its caster chose it.
-    super::counted::expand(&mut costs, choices)?;
-    // An exiled card shows itself as it arrives.
-    let [AdditionalCostDefinition::Behold { exiled: false, .. }] = costs.as_slice() else {
+        .map_or(printed, |cost| cost.additional_costs.as_slice());
+    if !paid_witness(costs, choices) {
         return None;
-    };
+    }
     if choices.ordered_objects.len() <= engine.static_sacrifice_count(subject) {
         return None;
     }

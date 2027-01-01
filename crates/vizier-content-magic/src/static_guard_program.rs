@@ -316,6 +316,20 @@ fn settled(operations: &[Operation], reading: Reading) -> bool {
         | Operation::CountMoves { .. }
         | Operation::Return
         | Operation::Fail { .. } => true,
+        // A held condition and the election of an optional reveal are
+        // historical facts. Do not admit other cast queries that may read
+        // characteristics, or a fact code supplied by the caller.
+        Operation::Query {
+            kind: QueryKind::ObjectCastTest,
+            inputs,
+            ..
+        } => matches!(inputs.as_slice(), [_, code] if operations.iter().any(|op| {
+            matches!(op, Operation::ConstInt { out, value }
+                if out == code && *value == i64::from(crate::CastTest {
+                    fact: crate::CastFact::HeldOrPaid,
+                    negated: false,
+                }.code()))
+        })),
         Operation::Query { kind, .. } => {
             settled_query(*kind) || reading == Reading::Declaration && layered_query(*kind)
         }
@@ -688,5 +702,36 @@ mod level_up_tests {
         }
         let printed = ObjectPredicate::KeywordFamily(KeywordFamilyFact::Flashback);
         assert!(settled_predicate(&printed, Reading::Settled));
+    }
+}
+
+#[cfg(test)]
+mod held_guard_tests {
+    use super::{Operation, QueryKind, Reading, Register, ValueType, settled};
+    use crate::{CastFact, CastTest};
+
+    #[test]
+    fn held_guard_requires_the_local_cast_test_code() {
+        let source = Register::new(0, ValueType::Object);
+        let code = Register::new(1, ValueType::Int);
+        let test = Operation::Query {
+            out: Register::new(2, ValueType::Bool),
+            kind: QueryKind::ObjectCastTest,
+            inputs: vec![source, code],
+        };
+        let literal = |value| Operation::ConstInt { out: code, value };
+        let held = CastTest {
+            fact: CastFact::HeldOrPaid,
+            negated: false,
+        };
+        let accepted = |value| settled(&[literal(value), test.clone()], Reading::Settled);
+        assert!(accepted(i64::from(held.code())));
+        let other = CastTest {
+            fact: CastFact::ManaPaid,
+            negated: false,
+        };
+        assert!(!accepted(i64::from(other.code())));
+        assert!(!accepted(i64::MAX));
+        assert!(!settled(&[test], Reading::Settled));
     }
 }

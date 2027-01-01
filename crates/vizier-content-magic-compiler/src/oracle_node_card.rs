@@ -1274,10 +1274,21 @@ fn bind_additional_costs(
                 NodeAbility::Group(group) if matches!(group.declaration,
                     Some(oracle_node::NodeDeclaration::Maximum(_))))
             && abilities[1].line == abilities[0].line;
+        // A guarded stack rule between the cost and the spell makes no
+        // announcement. The cost still binds to the spell body. Keep the
+        // intervening rule and its observation together in printed order.
+        let held_rule = abilities.len() == 3
+            && cost_indices == [0]
+            && matches!(&abilities[1].ability, NodeAbility::Group(group)
+                if group.kind == oracle_node::GroupKind::Mechanic
+                    && matches!(group.parts.as_slice(), [rule, holder]
+                        if rule.condition.is_some()
+                            && oracle_node::face_gates::uncounterable_declaration(&rule.ability)
+                            && holder.mechanic_id == Some(oracle_node::HELD_AS_CAST_MECHANIC)));
         let valid = if aftermath {
             abilities.len() == 3
         } else {
-            abilities.len() == 2 || flashback || limited
+            abilities.len() == 2 || flashback || limited || held_rule
         };
         if !valid {
             return Err(FaceRefusal::Declaration);
@@ -1285,7 +1296,7 @@ fn bind_additional_costs(
         let cost_index = cost_indices[0];
         let (prefix, rest) = abilities.split_at_mut(cost_index + 1);
         let cost = &mut prefix[cost_index];
-        let (limit, rest) = rest.split_at_mut(usize::from(limited));
+        let (limit, rest) = rest.split_at_mut(usize::from(limited || held_rule));
         let Some(spell) = rest.first_mut() else {
             return Err(FaceRefusal::Declaration);
         };

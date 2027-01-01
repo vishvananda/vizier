@@ -369,6 +369,53 @@ fn held_or_revealed(
     .then_some(CastFact::HeldOrPaid)
 }
 
+/// A scoped rule can state both facts directly about the caster. The
+/// payment is evidence of a reveal only for the optional cost that reveals
+/// one card of exactly the requested type. Keep the battlefield set itself
+/// for the end-of-cast observation (rule 601.2i).
+pub(super) fn as_cast_pair(
+    condition: &ir::Condition,
+    optional: Option<OptionalCost>,
+) -> Option<&ir::ObjectSet> {
+    let ir::Condition::AnyOf(parts) = condition else {
+        return None;
+    };
+    let [first, second] = parts.as_slice() else {
+        return None;
+    };
+    [(first, second), (second, first)]
+        .into_iter()
+        .find_map(|(controlled, revealed)| {
+            let ir::Condition::AsCast {
+                player: ir::PlayerRef::AbilityController,
+                action: ir::AsCastAction::Controlled(objects),
+            } = controlled
+            else {
+                return None;
+            };
+            let ir::Condition::AsCast {
+                player: ir::PlayerRef::AbilityController,
+                action: ir::AsCastAction::Revealed(ir::ObjectFilter::Subtype(subtype)),
+            } = revealed
+            else {
+                return None;
+            };
+            let Some(OptionalCost::Reveal(paid)) = optional else {
+                return None;
+            };
+            (super::vocabulary::creature_type_name(subtype) == Some(paid)
+                && matches!(
+                    objects,
+                    ir::ObjectSet::Zone {
+                        kind: ir::ObjectKind::Permanent,
+                        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+                        ..
+                    }
+                ))
+            .then_some(objects)
+        })
+}
+
 /// The test of the condition "if you revealed a Dragon card or controlled a
 /// Dragon as you cast this spell". It is one filter of the source, or two
 /// conditions about it, as the reading of the sentence left it.
@@ -382,6 +429,8 @@ pub(super) fn held_condition(
     } = condition
     {
         held_or_revealed(parts, optional)?
+    } else if as_cast_pair(condition, optional).is_some() {
+        CastFact::HeldOrPaid
     } else if let ir::Condition::AnyOf(parts) = condition {
         let [first, second] = parts.as_slice() else {
             return None;
@@ -583,4 +632,47 @@ fn cast_origin(by: Option<&ir::PlayerSet>, from: Option<&ir::ZoneScope>) -> Opti
         origin,
         by_controller,
     })
+}
+
+#[cfg(test)]
+mod held_tests {
+    use super::{CastFact, OptionalCost, held_condition, ir};
+
+    #[test]
+    fn direct_as_cast_facts_require_the_matching_optional_reveal() {
+        let mut condition: ir::Condition = serde_json::from_value(serde_json::json!({
+            "kind": "AnyOf",
+            "args": [
+                {"kind":"AsCast", "args":{
+                    "player":{"kind":"AbilityController"},
+                    "action":{"Controlled":{"kind":"Zone", "args":{
+                        "scope":{"Shared":"Battlefield"},
+                        "kind":"Permanent",
+                        "filter":{"kind":"Subtype","args":"Goblin"}
+                    }}}
+                }},
+                {"kind":"AsCast", "args":{
+                    "player":{"kind":"AbilityController"},
+                    "action":{"Revealed":{"kind":"Subtype","args":"Goblin"}}
+                }}
+            ]
+        }))
+        .unwrap();
+        let paid = Some(OptionalCost::Reveal("Goblin"));
+        assert_eq!(
+            held_condition(&condition, paid).unwrap().fact,
+            CastFact::HeldOrPaid
+        );
+        assert!(held_condition(&condition, None).is_none());
+        assert!(held_condition(&condition, Some(OptionalCost::Other)).is_none());
+        assert!(held_condition(&condition, Some(OptionalCost::Reveal("Elf"))).is_none());
+        if let ir::Condition::AnyOf(parts) = &mut condition {
+            parts.reverse();
+        }
+        assert!(held_condition(&condition, paid).is_some());
+        if let ir::Condition::AnyOf(parts) = &mut condition {
+            parts.pop();
+        }
+        assert!(held_condition(&condition, paid).is_none());
+    }
 }
