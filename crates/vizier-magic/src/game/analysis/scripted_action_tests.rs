@@ -175,7 +175,7 @@ fn manual_mana_choices_bind_only_the_current_source_and_ordinal() {
         ),
         Err(SimulationError::InvalidAction)
     );
-    // An offer without a fixed kind lets production validate the chosen mana.
+    // When the ability offers no choice, its output is not a command input.
     context
         .view
         .actions
@@ -187,23 +187,20 @@ fn manual_mana_choices_bind_only_the_current_source_and_ordinal() {
             &context,
             &kind(source, ordinal, Some(ManaKind::Blue.into()))
         ),
+        Err(SimulationError::InvalidAction)
+    );
+    assert_eq!(
+        validate_offer(&context, &kind(source, ordinal, None)),
         Ok(())
     );
     assert_eq!(
-        validate_offer(
-            &context,
-            &kind(source, ordinal + 1, Some(ManaKind::Blue.into()))
-        ),
+        validate_offer(&context, &kind(source, ordinal + 1, None)),
         Err(SimulationError::InvalidAction)
     );
     assert_eq!(
         validate_offer(
             &context,
-            &kind(
-                crate::AnalysisHandle(u64::MAX),
-                ordinal,
-                Some(ManaKind::Blue.into())
-            )
+            &kind(crate::AnalysisHandle(u64::MAX), ordinal, None)
         ),
         Err(SimulationError::InvalidAction)
     );

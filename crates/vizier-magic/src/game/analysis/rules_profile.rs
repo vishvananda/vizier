@@ -850,6 +850,8 @@ const CORE_HASH_EXCLUDED_ACTIONS: &[vizier_rules::ActionKind] = &[
     vizier_rules::ActionKind::ConductVote,
     vizier_rules::ActionKind::ObjectSelection,
     vizier_rules::ActionKind::ShuffleGraveyard,
+    vizier_rules::ActionKind::DiscoverWithResult,
+    vizier_rules::ActionKind::ReplaceNextGameLoss,
     vizier_rules::ActionKind::BatchSacrifice,
     vizier_rules::ActionKind::BindReanimatedAura,
     vizier_rules::ActionKind::InitializeDayAsEnters,

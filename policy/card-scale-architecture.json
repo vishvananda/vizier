@@ -1414,6 +1414,15 @@
         "reason": "RollDie gives the result of one die, and RollDice gives the total of several dice, how many are odd and how many differ (rule 706). RollKeepHighest gives the highest result and records one roll, because an ignored roll never happens (rule 706.6). RollDie is RollDice with one die and is a candidate to merge into it."
       },
       {
+        "id": "ActionKind::prefix:Shuffle",
+        "members": [
+          "ShuffleGraveyard",
+          "ShuffleLibrary",
+          "ShuffleResolvingSpellIntoLibrary"
+        ],
+        "reason": "ShuffleGraveyard reorders the public graveyard in place (rules 404.1 and 404.2). ShuffleLibrary edits the hidden library and can leave cards aside. Both use the same permutation and replay checks. ShuffleResolvingSpellIntoLibrary sets the spell’s destination as it finishes resolving (rule 608.2n). Its owner shuffles even if the card moves elsewhere (rule 701.24c)."
+      },
+      {
         "id": "ActionKind::prefix:Token",
         "members": [
           "TokenCopyWithKeywordException",
@@ -1773,6 +1782,7 @@
       "ActionKind::RepeatCoinFlipDamage",
       "ActionKind::RepeatProcessCapped",
       "ActionKind::RepeatedRegionCardChoiceWithOptionalManaPayment",
+      "ActionKind::ReplaceNextGameLoss",
       "ActionKind::RequireAttackAtPlayer",
       "ActionKind::ResolveRandomBinaryOutcome",
       "ActionKind::ReturnCraftedSource",
@@ -1785,6 +1795,7 @@
       "ActionKind::ScheduleCancellableProgram",
       "ActionKind::SearchBasicLandToBattlefield",
       "ActionKind::ShieldObjectFromChosenSource",
+      "ActionKind::ShuffleGraveyard",
       "ActionKind::ShuffleHandIntoLibrary",
       "ActionKind::SolveCase",
       "ActionKind::SpecialDamagePrevention",

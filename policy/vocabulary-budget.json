@@ -1710,6 +1710,33 @@
         "Unidentified Hovership asks the owners of the cards it exiled to manifest dread when it leaves the battlefield.",
         "ManifestFromInspectedLibraryTop acts on one inspected library. Repeating it could commit one entry before the other players choose. ManifestCards alone cannot put the remaining inspected cards into their graveyards or record a player who performed the action with an empty library."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ShuffleGraveyard",
+      "operation": "Randomize the order of a graveyard without moving its cards to another zone (rules 404.1 and 404.2).",
+      "consumers": [
+        "Search for Survivors reorders the graveyard before an opponent chooses a random card from it.",
+        "ShuffleLibrary cannot change the graveyard. A random selection alone would leave the other cards in their original order. Moving the cards out and back would change their identities."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ReplaceNextGameLoss",
+      "operation": "Replace the next game loss this turn with a sequence of instructions. Consume the replacement before applying those instructions (rules 614.1a and 614.6).",
+      "consumers": [
+        "Stunning Reversal lets the player draw seven cards and sets their life total to one instead of losing the game.",
+        "A rule that keeps a player from losing cannot apply the instructions or consume a single replacement. Adjusting life alone cannot replace a loss for drawing from an empty library."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "DiscoverWithResult",
+      "operation": "Preserve the result of discover for the next instruction, including the mana value of the card that was discovered (rule 701.57).",
+      "consumers": [
+        "Hit the Mother Lode creates tapped Treasure tokens for the difference between ten and the mana value of the discovered card. The compiler also records discover results for Hurl into History, Zoyowa’s Justice, Daring Discovery and Walk with the Ancestors.",
+        "Discover leaves no result for the next instruction. The card may already have moved to the stack or hand, and a hand lookup cannot determine which card was discovered."
+      ]
     }
   ]
 }
