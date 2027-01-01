@@ -181,7 +181,8 @@ fn hash_move<H: StateHasher>(hash: &mut H, value: &HistoryMove) {
     if !value.departed && value.to == Some(vizier_rules::HistoryZone::Stack) {
         let count =
             u8::from(value.cast_names[0].is_some()) + u8::from(value.cast_names[1].is_some());
-        hash.tag(count);
+        // The low two bits are the number of names (zero through two).
+        hash.tag(count | u8::from(value.treasure_mana) << 2);
         for name in value.cast_names.iter().flatten() {
             hash.u32(name.index());
         }

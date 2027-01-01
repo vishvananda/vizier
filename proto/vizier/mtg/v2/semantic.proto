@@ -88,6 +88,8 @@ message HistoryMove {
   RecordedDamage damage = 20;
   // At most two public spell names in face order, only on a face-up cast.
   repeated uint32 cast_names = 21;
+  // Public payment fact on an actual cast arrival only.
+  bool treasure_mana = 23;
 }
 message RecordedDamage {
   bool combat = 1;

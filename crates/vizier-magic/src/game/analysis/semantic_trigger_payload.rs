@@ -663,6 +663,12 @@ fn check(
         }
     } else if definition.trigger.as_ref().is_some_and(|trigger| {
         trigger.event == vizier_content_magic::TriggerEventKind::StateTrigger
+            || (trigger.event == vizier_content_magic::TriggerEventKind::SpellCast
+                && trigger.subject == vizier_content_magic::TriggerSubject::Source
+                && trigger.captures.is_empty()
+                && definition.link.is_some_and(|link| {
+                    link.role == vizier_content_magic::GRANTED_SPELL_LINK_ROLE
+                }))
     }) {
         let [TypedValue::Object(reference)] = &ability.captured[..] else {
             return Err(SimulationError::IncompleteKnowledge);

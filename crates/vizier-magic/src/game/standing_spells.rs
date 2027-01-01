@@ -11,7 +11,7 @@ use vizier_content_magic::{
 };
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{
-    CastOrigin, HistoryZone, ObjectPredicate, ProhibitedPlayers, SpellAbility, SpellChange,
+    CastOrigin, ObjectPredicate, ProhibitedPlayers, SpellAbility, SpellChange,
     SpellFrequency, StandingSpan, StandingSpells,
 };
 
@@ -128,6 +128,16 @@ pub(super) fn describes(
         };
         return spell.satisfies_counted(query, live, predicate, number) == Some(true);
     }
+    if let Some(ObjectPredicate::ManaSpentFrom { activation: false, source }) = predicate {
+        return cast_event
+            && rule.frequency == SpellFrequency::FirstEachTurn
+            && rule.origin.is_none()
+            && **source == ObjectPredicate::Subtype(0)
+            && words == ["Treasure"]
+            && object.is_some_and(|spell| {
+                super::filtered_history::first_treasure_cast(query, caster, spell)
+            });
+    }
     let known;
     let spell = match object.filter(|_| predicate.is_some_and(asks_commander)) {
         Some(card) => {
@@ -157,18 +167,20 @@ pub(super) fn cast_from(
     object: ObjectId,
     origin: CastOrigin,
 ) -> bool {
-    let zone = match origin {
-        CastOrigin::Hand => query.location(ZoneKind::Hand, Some(caster)),
-        CastOrigin::Exile => query.location(ZoneKind::Exile, None),
-        CastOrigin::Graveyard => query.location(ZoneKind::Graveyard, Some(caster)),
-    };
     query.object(object).is_some_and(|value| {
         let from = if let ObjectRole::Spell(spell) = &value.role {
             spell.cast_from
         } else {
             value.location
         };
-        from.region == zone.region
+        match origin {
+            CastOrigin::Hand => !super::cast_origin::outside_hand(query, caster, from),
+            CastOrigin::OutsideHand => super::cast_origin::outside_hand(query, caster, from),
+            CastOrigin::Exile => from.region == query.location(ZoneKind::Exile, None).region,
+            CastOrigin::Graveyard => {
+                from.region == query.location(ZoneKind::Graveyard, Some(caster)).region
+            }
+        }
     })
 }
 
@@ -210,13 +222,9 @@ pub(super) fn first_this_turn(
     words: &[String],
     own: Option<ObjectId>,
 ) -> bool {
-    // A record keeps the zone that a spell left and not the owner of a
-    // graveyard, so only the shared exile zone is read.
-    let from = match origin {
-        None => None,
-        Some(CastOrigin::Exile) => Some(HistoryZone::Exile),
-        Some(CastOrigin::Hand | CastOrigin::Graveyard) => return false,
-    };
+    if matches!(origin, Some(CastOrigin::Hand | CastOrigin::Graveyard)) {
+        return false;
+    }
     let source_object = ObjectReference::Live(live.source);
     let mut inputs = words
         .iter()
@@ -239,7 +247,7 @@ pub(super) fn first_this_turn(
         &inputs,
         &substitutions,
         own,
-        from,
+        origin,
     ) == Some(false)
 }
 

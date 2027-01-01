@@ -24,6 +24,13 @@ pub(super) fn verify(
     registers: &BTreeMap<u16, ValueType>,
 ) -> Result<(), VerificationError> {
     let standing = next.and_then(|next| next.standing);
+    if next.is_some_and(|rule| {
+        rule.origin == Some(CastOrigin::OutsideHand)
+            || standing.is_some_and(|limit| limit.origin == Some(CastOrigin::OutsideHand))
+                && (!rule.first_cast_trigger(changes) || rule.predicate.is_some())
+    }) {
+        return Err(arity("outside the caster's hand requires a first cast trigger"));
+    }
     let timed = standing.is_some_and(|standing| standing.span != StandingSpan::Static);
     match program {
         ProgramKind::ContinuousContribution if standing.is_some() && !timed => {
@@ -155,6 +162,13 @@ fn verify_standing(
         .any(|input| input.value_type == ValueType::Int)
     {
         return verify_counted_cascade(parameters, inputs, next, changes, registers);
+    }
+    if matches!(next.predicate, Some(ObjectPredicate::ManaSpentFrom { .. }))
+        && !(next.first_paid_cast(changes)
+            && parameters.is_empty()
+            && matches!(inputs, [word] if word.value_type == ValueType::Subtype))
+    {
+        return Err(arity("a paid cast trigger reads one source subtype"));
     }
     super::require_words_then_source(inputs, parameters, registers)?;
     if let Some(predicate) = &next.predicate {

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WHO.the-twelfth-doctor-opponent-choice";
+case = "An opponent cannot choose whether the caster demonstrates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:WHO"];
+covers = ["601.2i", "603.3", "702.144a", "707.10"];
+
+state {
+  card oracle "9ecf19ba-754e-4bb3-b526-fe9df87a0f08" as $doctor { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $thought { owner = A; zone = A.graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $mine { owner = A; zone = A.library; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $again { owner = A; zone = A.library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $theirs { owner = B; zone = B.library; }
+  mana A = { blue: 3 };
+}
+
+actions {
+  A cast $thought;
+  B choose for $thought choice 0 = true;
+}

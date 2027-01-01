@@ -228,6 +228,46 @@ pub(in crate::game) fn public_token_choice(
         .then(|| (ability.controller, vec![object]))
 }
 
+/// Demonstrate's optional instruction exposes just its own public trigger
+/// before either copy is made. Later questions use their own decision owners.
+pub(super) fn is_demonstrate(
+    ability: &vizier_content_magic::AbilityDefinition,
+    program: &vizier_rules::Program,
+) -> bool {
+    use vizier_content_magic::{AbilityTrait, AbilityZone, TriggerEventKind, TriggerSubject};
+    let [spell] = program.parameters.as_slice() else {
+        return false;
+    };
+    ability.traits.contains(&AbilityTrait::OptionalResolution)
+        && ability.active_zones.zones == [AbilityZone::Stack]
+        && ability.trigger.as_ref().is_some_and(|trigger| {
+            trigger.event == TriggerEventKind::SpellCast
+                && trigger.subject == TriggerSubject::Source
+                && trigger.additional_events.is_empty()
+                && trigger.captures.is_empty()
+                && trigger.condition_program.is_none()
+                && trigger.intervening_condition.is_none()
+        })
+        && ability.targets.is_empty()
+        && ability.mode_choice.is_none()
+        && ability.resolution_payment.is_none()
+        && ability.resolution_sacrifice.is_none()
+        && ability.resolution_object_choice.is_none()
+        && ability.resolution_number_choice.is_none()
+        && program.kind == vizier_rules::ProgramKind::TriggerResolution
+        && program.captures.is_empty()
+        && spell.value_type == vizier_rules::ValueType::Object
+        && matches!(program.operations.as_slice(), [
+            Operation::ApplyAction {
+                kind: ActionKind::DemonstrateCopy,
+                inputs,
+                continuation_slot: None,
+                item_bound: 1,
+            },
+            Operation::Return,
+        ] if inputs.as_slice() == [*spell])
+}
+
 pub(in crate::game) fn public_spell_copy_choice(
     engine: &MagicEngine,
     object: ObjectId,
@@ -365,6 +405,7 @@ fn instruction(engine: &MagicEngine, ability: &StackAbilityState) -> Option<Opti
     }
     if definition.is_some_and(|definition| {
         vizier_content_magic::casualty::is_optional_observed_copy(definition, program)
+            || is_demonstrate(definition, program)
     }) {
         return Some(OptionalInstruction::ObservedSpellCopy);
     }

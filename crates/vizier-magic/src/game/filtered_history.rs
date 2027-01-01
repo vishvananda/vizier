@@ -387,12 +387,64 @@ fn unseen(query: RulesQuery<'_>, object: &ObjectReference) -> Result<HistoryMove
         kindred: false,
         sacrificed: false,
         kicked: false,
+        treasure_mana: false,
         face_down: false,
         keywords: SmallVec::new(),
         cast_names: [None, None],
         damage: None,
         controller: None,
         owner: RuntimeQueries::object_owner(&query, object).ok_or(EngineFault::Characteristics)?,
+    })
+}
+
+/// Read each positive payment once, irrespective of how many mana its
+/// source made. A sacrificed source is read as it last existed (608.2h).
+fn spent_from_subtype(
+    query: RulesQuery<'_>,
+    object: &ObjectState,
+    subtype: SubtypeId,
+) -> Option<bool> {
+    let spell = cast_spell(&object.role)?;
+    for paid in &spell.payment.payments {
+        if paid.amount <= GameInt::ZERO {
+            continue;
+        }
+        if let crate::state::RulesSource::Object(source) = &paid.source {
+            let source = query.as_it_last_was(source)?;
+            if query.object_has_subtype_id(&source, subtype)? {
+                return Some(true);
+            }
+        }
+    }
+    Some(false)
+}
+
+/// The first qualifying receipt decides, even if the spell has long since
+/// resolved or the granting permanent only recently entered. During a cast
+/// inside a resolution the current receipt may still be in flight.
+pub(super) fn first_treasure_cast(
+    query: RulesQuery<'_>,
+    caster: PlayerId,
+    spell: ObjectId,
+) -> bool {
+    for kind in super::turn_history::this_turn(query) {
+        let HistoryFactKind::Moved { object, change } = kind else {
+            continue;
+        };
+        if change.to != Some(HistoryZone::Stack) || change.departed
+            || change.controller != Some(caster)
+        {
+            continue;
+        }
+        if object.as_ref() == Some(&ObjectReference::Live(spell)) {
+            return change.treasure_mana;
+        }
+        if change.treasure_mana {
+            return false;
+        }
+    }
+    query.pack.treasure_payment.is_some_and(|subtype| {
+        query.object(spell).and_then(|row| spent_from_subtype(query, row, subtype)) == Some(true)
     })
 }
 
@@ -403,6 +455,10 @@ fn cast_facts(
     change: &mut HistoryMove,
 ) -> Result<(), EngineFault> {
     change.kicked = super::kicker_record::times_kicked(spell) > 0;
+    if let Some(treasure) = query.pack.treasure_payment {
+        change.treasure_mana = spent_from_subtype(query, spell, treasure)
+            .ok_or(EngineFault::Characteristics)?;
+    }
     change.face_down = face_down(spell);
     if let Some((face, _)) = query.plain_static_free_face(spell.id) {
         change.cast_names = [Some(face.name), None];
@@ -554,6 +610,7 @@ fn try_fast_static_free_characteristics(
         kindred,
         sacrificed: false,
         kicked: false,
+        treasure_mana: false,
         face_down: false,
         keywords: SmallVec::new(),
         cast_names: [None, None],
@@ -657,6 +714,7 @@ fn characteristics_slow(
         kindred,
         sacrificed: false,
         kicked: false,
+        treasure_mana: false,
         face_down: false,
         keywords: SmallVec::new(),
         cast_names: [None, None],
@@ -915,8 +973,9 @@ pub(super) fn cast_earlier(
     inputs: &[PredicateInput<'_>],
     substitutions: &[TextWordSubstitution],
     own: Option<ObjectId>,
-    from: Option<HistoryZone>,
+    origin: Option<vizier_rules::CastOrigin>,
 ) -> Option<bool> {
+    use vizier_rules::CastOrigin;
     let mut facts = super::turn_history::this_turn(query);
     while let Some(kind) = facts.next() {
         let HistoryFactKind::Moved { object, change } = kind else {
@@ -926,7 +985,13 @@ pub(super) fn cast_earlier(
             || change.departed
             || change.attacked
             || change.controller != Some(caster)
-            || from.is_some() && change.from != from
+            || match origin {
+                None => false,
+                Some(CastOrigin::Exile) => change.from != Some(HistoryZone::Exile),
+                // Another player's hand is recorded as no named origin.
+                Some(CastOrigin::OutsideHand) => change.from == Some(HistoryZone::Hand),
+                Some(CastOrigin::Hand | CastOrigin::Graveyard) => return None,
+            }
         {
             continue;
         }

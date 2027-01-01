@@ -396,6 +396,36 @@ pub struct NextSpell {
     pub origin: Option<CastOrigin>,
 }
 
+impl NextSpell {
+    /// A linked trigger collected at cast completion, after payment. These
+    /// rules can test facts that are not known during cost determination.
+    #[must_use]
+    pub fn first_cast_trigger(&self, changes: &[SpellChange]) -> bool {
+        !self.this_turn
+            && self.origin.is_none()
+            && matches!(self.standing, Some(StandingSpells {
+                players: ProhibitedPlayers::Controller,
+                frequency: SpellFrequency::FirstEachTurn,
+                span: StandingSpan::Static,
+                ..
+            }))
+            && matches!(changes, [SpellChange::GrantAbility(
+                SpellAbility::Cascade | SpellAbility::Demonstrate
+                | SpellAbility::Storm | SpellAbility::Ripple
+            )])
+    }
+
+    /// The single subtype word is checked when decoding the static rule.
+    #[must_use]
+    pub fn first_paid_cast(&self, changes: &[SpellChange]) -> bool {
+        self.first_cast_trigger(changes)
+            && self.standing.is_some_and(|rule| rule.origin.is_none())
+            && matches!(&self.predicate, Some(ObjectPredicate::ManaSpentFrom {
+                activation: false, source
+            }) if **source == ObjectPredicate::Subtype(0))
+    }
+}
+
 /// Whose spells a rule changes, which of them and for how long.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct StandingSpells {
@@ -447,6 +477,8 @@ pub enum CastOrigin {
     /// The hand of the caster.
     Hand,
     Exile,
+    /// Any zone except this caster's hand, including another player's hand.
+    OutsideHand,
     /// The graveyard of the caster.
     Graveyard,
 }
@@ -459,6 +491,7 @@ impl CastOrigin {
             Self::Hand => 1,
             Self::Exile => 2,
             Self::Graveyard => 3,
+            Self::OutsideHand => 4,
         }
     }
 
@@ -469,6 +502,7 @@ impl CastOrigin {
             1 => Some(Self::Hand),
             2 => Some(Self::Exile),
             3 => Some(Self::Graveyard),
+            4 => Some(Self::OutsideHand),
             _ => None,
         }
     }

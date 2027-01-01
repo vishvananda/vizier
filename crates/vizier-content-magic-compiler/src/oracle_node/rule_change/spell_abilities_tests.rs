@@ -219,3 +219,62 @@ fn counted_grant_refuses_other_shapes_and_candidate_reads() {
         NodeCapability::Engine("computed bound in a filter that the engine evaluates alone")
     );
 }
+
+fn first_cast(spells: Value) -> Value {
+    json!({"Objects": {"kind": "Zone", "args": {
+        "scope": {"Shared": "Stack"}, "kind": "Spell",
+        "filter": {"kind": "NthCast", "args": {
+            "by": {"kind": "One", "args": {"kind": "AbilityController"}},
+            "ordinal": {"kind": "Constant", "args": 1},
+            "scope": "Turn",
+            "spells": spells
+        }}
+    }}})
+}
+
+#[test]
+fn first_cast_origin_is_relative_to_the_candidate_caster() {
+    let excluded = json!({"kind": "Not", "args": {"kind": "Cast", "args": {
+        "by": null,
+        "from": {"Players": {"zone": "Hand", "players": {
+            "kind": "One", "args": {"kind": "CasterOf", "args": {"kind": "Candidate"}}
+        }}}
+    }}});
+    let mut subject = first_cast(excluded);
+    let program = lower_subjects(subject.clone(), &grant("Demonstrate")).unwrap().unwrap();
+    assert!(matches!(vizier_content_magic::decode_static_restriction(&program),
+        Ok(vizier_content_magic::StaticRestriction::SpellRule {
+            rule: StandingSpells {
+                players: ProhibitedPlayers::Controller,
+                frequency: SpellFrequency::FirstEachTurn,
+                origin: Some(CastOrigin::OutsideHand),
+                span: StandingSpan::Static,
+            },
+            predicate: None,
+            changes,
+            ..
+        }) if changes == [SpellChange::GrantAbility(SpellAbility::Demonstrate)]));
+    assert_eq!(CastOrigin::from_tag(CastOrigin::OutsideHand.tag()), Some(CastOrigin::OutsideHand));
+    assert_eq!(CastOrigin::from_tag(255), None);
+    subject["Objects"]["args"]["filter"]["args"]["ordinal"]["args"] = json!(2);
+    assert!(lower_subjects(subject, &grant("Demonstrate")).is_none_or(|result| result.is_err()));
+}
+
+#[test]
+fn first_paid_cast_constrains_the_word_and_the_granted_ability() {
+    let subject = first_cast(json!({"kind": "ManaSpentFrom", "args":
+        {"kind": "Subtype", "args": "Treasure"}}));
+    let mut program = lower_subjects(subject.clone(), &grant("Cascade")).unwrap().unwrap();
+    assert!(matches!(vizier_content_magic::decode_static_restriction(&program),
+        Ok(vizier_content_magic::StaticRestriction::SpellRule {
+            rule: StandingSpells { frequency: SpellFrequency::FirstEachTurn, .. },
+            predicate: Some(ObjectPredicate::ManaSpentFrom { activation: false, source }),
+            words, ..
+        }) if *source == ObjectPredicate::Subtype(0) && words == ["Treasure"]));
+    let Operation::ConstSubtype { value, .. } = &mut program.operations[0] else {
+        panic!("expected source subtype");
+    };
+    *value = "Food".into();
+    assert!(vizier_content_magic::decode_static_restriction(&program).is_err());
+    assert!(lower_subjects(subject, &grant("Convoke")).is_none_or(|result| result.is_err()));
+}

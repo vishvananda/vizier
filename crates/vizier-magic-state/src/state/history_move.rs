@@ -47,6 +47,9 @@ pub struct HistoryMove {
     pub sacrificed: bool,
     /// The cast spell was kicked (rule 702.33d).
     pub kicked: bool,
+    /// At least one mana from a Treasure paid for this cast (rule 601.2h).
+    /// The source and the payment itself are not retained here.
+    pub treasure_mana: bool,
     /// The spell was cast face down, or the permanent entered so (rules
     /// 708.3 and 708.4).
     pub face_down: bool,
@@ -85,13 +88,14 @@ impl HistoryMove {
     /// A pair describes two participants at one instant, without a cast receipt.
     #[must_use]
     pub fn valid_pair_face(&self) -> bool {
-        self.cast_names == [None, None] && self.consistent()
+        !self.treasure_mana && self.cast_names == [None, None] && self.consistent()
     }
 
     /// Every retained public name belongs to the same pinned catalog.
     #[must_use]
     pub fn valid_cast_names(&self, catalog: &vizier_content_magic::DefinitionCatalog) -> bool {
         self.consistent()
+            && (!self.treasure_mana || catalog.registries.subtypes.id_for("Treasure").is_some())
             && self
                 .cast_names
                 .iter()
@@ -109,6 +113,11 @@ impl HistoryMove {
             && (self.to == Some(HistoryZone::Stack) || !self.kicked && self.keywords.is_empty())
             && (matches!(self.to, Some(HistoryZone::Stack | HistoryZone::Battlefield))
                 || !self.face_down)
+            && (!self.treasure_mana
+                || self.to == Some(HistoryZone::Stack)
+                    && !self.departed
+                    && self.controller.is_some()
+                    && (self.face_down || self.cast_names[0].is_some()))
             && (self.cast_names == [None, None]
                 || self.to == Some(HistoryZone::Stack)
                     && !self.departed

@@ -1001,3 +1001,12 @@ mod esoteric_duplicator;
 
 #[path = "printed_recipient_roots/ochre_jelly.rs"]
 mod ochre_jelly;
+
+#[path = "printed_recipient_roots/first_cast.rs"]
+mod first_cast;
+
+#[path = "printed_recipient_roots/rain_of_riches.rs"]
+mod rain_of_riches;
+
+#[path = "printed_recipient_roots/the_twelfth_doctor.rs"]
+mod the_twelfth_doctor;

@@ -57,6 +57,16 @@ pub(crate) fn restriction(
             program, constants, inputs, next, changes,
         ));
     }
+    // The history retains one payment fact, not arbitrary predicates on
+    // vanished mana sources. Require the exact subtype operand and frame.
+    let paid = next.first_paid_cast(changes)
+        && program.parameters.is_empty()
+        && matches!(constants, [Operation::ConstSubtype { value, .. }] if value == "Treasure");
+    if standing.origin == Some(CastOrigin::OutsideHand)
+        && (!next.first_cast_trigger(changes) || next.predicate.is_some())
+    {
+        return Some(Err(StaticRestrictionError));
+    }
     if program.kind != ProgramKind::ContinuousContribution
         || !program.captures.is_empty()
         || !program.required_capabilities.is_empty()
@@ -70,9 +80,10 @@ pub(crate) fn restriction(
             .predicate
             .as_ref()
             .map_or(constants.is_empty(), |predicate| {
-                crate::granted_spell_predicate_is_supported(predicate, changes)
+                paid || crate::granted_spell_predicate_is_supported(predicate, changes)
             })
         || standing.frequency == SpellFrequency::FirstEachTurn
+            && !paid
             && !next.predicate.as_ref().is_none_or(history_predicate)
     {
         return Some(Err(StaticRestrictionError));
