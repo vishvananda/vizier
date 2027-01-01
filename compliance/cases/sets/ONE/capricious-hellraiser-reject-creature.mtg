@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ONE.capricious-hellraiser-reject-creature";
+case = "A creature in the random batch cannot be chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ONE"];
+covers = ["608.2d", "707.12"];
+
+state {
+  card oracle "eb7b024c-da9b-4544-8648-0ac0395cf7fc" as $dragon { owner = A; zone = A.hand; }
+  mana A = { red: 6 };
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = A.graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = A.graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = A.graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $old { owner = A; zone = exile; }
+}
+
+actions {
+  A cast $dragon;
+  A choose for $dragon choice 0 = [$bear];
+}

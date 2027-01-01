@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.ONE.capricious-hellraiser-empty-yard";
+case = "An empty graveyard creates no copy offer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ONE"];
+covers = ["609.3", "608.2d"];
+
+state {
+  card oracle "eb7b024c-da9b-4544-8648-0ac0395cf7fc" as $dragon { owner = A; zone = A.hand; }
+  mana A = { red: 6 };
+}
+
+actions {
+  A cast $dragon;
+}

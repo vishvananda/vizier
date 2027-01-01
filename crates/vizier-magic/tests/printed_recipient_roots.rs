@@ -1028,3 +1028,12 @@ mod quicksilver_elemental;
 
 #[path = "printed_recipient_roots/snapshot_activations.rs"]
 mod snapshot_activations;
+
+#[path = "printed_recipient_roots/capricious_hellraiser.rs"]
+mod capricious_hellraiser;
+
+#[path = "printed_recipient_roots/chandra_pyromaster.rs"]
+mod chandra_pyromaster;
+
+#[path = "printed_recipient_roots/exile_copy_offer.rs"]
+mod exile_copy_offer;
