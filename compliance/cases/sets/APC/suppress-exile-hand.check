@@ -1,0 +1,12 @@
+legal;
+$spell.zone = A.graveyard;
+$safe.zone = A.hand;
+$one.zone = exile;
+$one.face_down = true;
+$two.zone = exile;
+$two.face_down = true;
+$one.owner = B;
+$two.owner = B;
+$prior.zone = exile;
+$prior.face_down = false;
+stack.objects = [];

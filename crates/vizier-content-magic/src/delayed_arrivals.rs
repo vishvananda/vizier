@@ -18,7 +18,37 @@ use vizier_rules::{
 /// The schedule of a program that captures a set for one later ability.
 #[must_use]
 pub fn schedule(program: &Program) -> Option<ScheduleBoundaryKind> {
-    schedule_with_capture(program, SCHEDULED_SET_CAPTURE)
+    let boundary = schedule_with_capture(program, SCHEDULED_SET_CAPTURE)?;
+    if boundary.step == vizier_rules::ScheduleStep::CapturedPlayerNextTurnEnd
+        && !has_turn_player(program, boundary)
+    {
+        return None;
+    }
+    Some(boundary)
+}
+
+/// A waiting registration admits a player in addition to its objects only
+/// when this schedule writes a player target immediately before it.
+fn has_turn_player(program: &Program, boundary: ScheduleBoundaryKind) -> bool {
+    use vizier_rules::SCHEDULED_TURN_PLAYER_CAPTURE;
+    program.operations.windows(4).any(|ops| {
+        matches!(ops, [
+            Operation::AsTarget { out: target, input: player },
+            Operation::Capture { capture_tag: SCHEDULED_TURN_PLAYER_CAPTURE, value },
+            Operation::ConstScheduleBoundary { out: when, value: timing },
+            Operation::ApplyAction {
+                kind: ActionKind::ScheduleProgram,
+                inputs,
+                continuation_slot: None,
+                item_bound: 1,
+            },
+        ] if player.value_type == ValueType::Player
+            && target.value_type == ValueType::Target
+            && target == value
+            && *timing == boundary
+            && matches!(inputs.as_slice(), [ability, operand]
+                if ability.value_type == ValueType::Ability && operand == when))
+    })
 }
 
 /// The boundary of a schedule that captures objects created by its producer.

@@ -557,7 +557,11 @@ pub(crate) fn delayed_registration_disclosable<O: Ord, C>(
             && catalog.ability(trigger.ability).and_then(|child| {
                 vizier_content_magic::delayed_arrivals::producer(catalog, child)
             }) == Some(program)
-            && super::schedule::arrivals::valid(captured);
+            && super::schedule::arrivals::valid_turn_registration(trigger.event_kind, captured);
+    }
+    // A waiting player is never admitted by the reference-only fallback.
+    if trigger.event_kind == super::schedule::turn_gate::PLAYER_TURN_WAITS {
+        return false;
     }
     if trigger.event_kind == super::schedule::GRANT_USE_SCHEDULE {
         // The card that the grant names, and the player that it permits.

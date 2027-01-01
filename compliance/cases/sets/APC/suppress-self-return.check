@@ -1,0 +1,13 @@
+legal;
+turn.active_player = B;
+turn.step = end;
+$first.zone = B.hand;
+$second.zone = B.hand;
+$first.face_down = false;
+$second.face_down = false;
+$spell.zone = B.graveyard;
+$prior.zone = exile;
+$safe.zone = A.hand;
+$other.zone = A.hand;
+$drawn.zone = B.hand;
+stack.objects = [];

@@ -172,6 +172,7 @@ pub(super) fn registered_event_kind(kind: RuleTag) -> bool {
             kind,
             turn_gate::THAT_TURN_WAITS
                 | turn_gate::NEXT_TURN_WAITS
+                | turn_gate::PLAYER_TURN_WAITS
                 | CATALOG_EVENT_SCHEDULE
                 | CATALOG_CONTROLLER_CHANGE_SCHEDULE
                 | CATALOG_SPELL_CAST_SCHEDULE
@@ -400,7 +401,8 @@ fn program_event_with_cancellation(
     };
     let event_kind = schedule_event_kind(boundary);
     let captures = &creator_captures(engine, ability, linked, captures)[..];
-    // A schedule over a set of objects receives that set and no other capture.
+    // A scheduled set supplies the payload. The player that gates the turn
+    // belongs only to the waiting registration.
     let set = captures.iter().find_map(|capture| {
         (capture.tag == vizier_rules::SCHEDULED_SET_CAPTURE).then_some(&capture.value)
     });
@@ -414,6 +416,22 @@ fn program_event_with_cancellation(
         Some(_) => return Err(EngineFault::InvalidResolutionEffect),
         None => typed_captures(captures)?,
     };
+    if boundary.step == ScheduleStep::CapturedPlayerNextTurnEnd {
+        let [
+            ProgramCapture {
+                tag: vizier_rules::SCHEDULED_SET_CAPTURE,
+                ..
+            },
+            ProgramCapture {
+                tag: vizier_rules::SCHEDULED_TURN_PLAYER_CAPTURE,
+                value: ProgramCaptureValue::Target(TargetRef::Player(player)),
+            },
+        ] = captures
+        else {
+            return Err(EngineFault::InvalidResolutionEffect);
+        };
+        typed_captures.push(TypedValue::Player(*player));
+    }
     if cancellation.is_none() && reads_no_capture(engine, linked, &typed_captures) {
         typed_captures.clear();
     }
@@ -835,6 +853,7 @@ pub(super) const fn schedule_event_kind(boundary: ScheduleBoundaryKind) -> RuleT
             NEXT_CONTROLLER_END_STEP_SCHEDULE
         }
         (ScheduleStep::ThatTurnEnd, None) => turn_gate::THAT_TURN_WAITS,
+        (ScheduleStep::CapturedPlayerNextTurnEnd, None) => turn_gate::PLAYER_TURN_WAITS,
         (ScheduleStep::NextTurnEnd, Some(DurationPlayer::EffectController)) => {
             turn_gate::NEXT_TURN_WAITS
         }
@@ -843,7 +862,20 @@ pub(super) const fn schedule_event_kind(boundary: ScheduleBoundaryKind) -> RuleT
             CONTROLLER_THIS_TURN_MAIN_PHASE_SCHEDULE
         }
         // No such schedule decodes: its tag is zero.
-        (_, Some(DurationPlayer::PermittedPlayer))
+        (
+            ScheduleStep::Upkeep
+            | ScheduleStep::EndOfCombat
+            | ScheduleStep::ThisTurnEndOfCombat
+            | ScheduleStep::End
+            | ScheduleStep::Draw
+            | ScheduleStep::Cleanup
+            | ScheduleStep::ThatTurnEnd
+            | ScheduleStep::NextTurnEnd
+            | ScheduleStep::CapturedPlayerNextTurnEnd
+            | ScheduleStep::ThisTurnMainPhase,
+            Some(DurationPlayer::PermittedPlayer),
+        )
+        | (ScheduleStep::CapturedPlayerNextTurnEnd, Some(DurationPlayer::EffectController))
         | (ScheduleStep::ThatTurnEnd, Some(DurationPlayer::EffectController))
         | (ScheduleStep::NextTurnEnd, None) => RuleTag(0),
     }
@@ -859,9 +891,10 @@ const fn object_controller_schedule_event_kind(boundary: ScheduleBoundaryKind) -
         ScheduleStep::Cleanup => RuleTag(603_029),
         // A captured controller has no later turn to wait for, and no
         // printed schedule of its main phase.
-        ScheduleStep::ThatTurnEnd | ScheduleStep::NextTurnEnd | ScheduleStep::ThisTurnMainPhase => {
-            RuleTag(0)
-        }
+        ScheduleStep::ThatTurnEnd
+        | ScheduleStep::NextTurnEnd
+        | ScheduleStep::CapturedPlayerNextTurnEnd
+        | ScheduleStep::ThisTurnMainPhase => RuleTag(0),
     }
 }
 
@@ -1294,9 +1327,10 @@ impl BoundarySelector {
         let step = match step {
             ScheduleStep::Upkeep => StepKind::Upkeep,
             ScheduleStep::EndOfCombat | ScheduleStep::ThisTurnEndOfCombat => StepKind::EndOfCombat,
-            ScheduleStep::End | ScheduleStep::ThatTurnEnd | ScheduleStep::NextTurnEnd => {
-                StepKind::End
-            }
+            ScheduleStep::End
+            | ScheduleStep::ThatTurnEnd
+            | ScheduleStep::NextTurnEnd
+            | ScheduleStep::CapturedPlayerNextTurnEnd => StepKind::End,
             ScheduleStep::Draw => StepKind::Draw,
             ScheduleStep::Cleanup => StepKind::Cleanup,
             ScheduleStep::ThisTurnMainPhase => {
@@ -1510,6 +1544,7 @@ mod tests {
     fn waiting_turn_tags_are_registered_but_unknown_tags_are_not() {
         assert!(registered_event_kind(turn_gate::THAT_TURN_WAITS));
         assert!(registered_event_kind(turn_gate::NEXT_TURN_WAITS));
+        assert!(registered_event_kind(turn_gate::PLAYER_TURN_WAITS));
         assert!(!registered_event_kind(RuleTag(999_999)));
     }
 

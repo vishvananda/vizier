@@ -56,6 +56,22 @@ fn filter_arrivals(
     Ok(captured)
 }
 
+/// A waiting registration has one additional player operand. The turn gate
+/// consumes it before the end step and the trigger sees only the set.
+pub(in crate::game) fn valid_turn_registration<O: Ord, C>(
+    event_kind: crate::state::RuleTag,
+    captured: &[TypedValue<O, C>],
+) -> bool {
+    if event_kind == super::turn_gate::PLAYER_TURN_WAITS {
+        let [objects @ .., TypedValue::Player(_)] = captured else {
+            return false;
+        };
+        valid(objects)
+    } else {
+        valid(captured)
+    }
+}
+
 /// Later departures may have converted a captured reference to LKI.
 /// The delayed payload intersects these exact references with exile.
 pub(in crate::game) fn valid<O: Ord, C>(values: &[TypedValue<O, C>]) -> bool {
@@ -124,4 +140,38 @@ fn exile_arrivals_reject_forged_references_and_allow_subsequent_departures() {
     assert!(valid(&[lki]));
     let extra: TypedValue = TypedValue::Bool(false);
     assert!(!valid(&[extra]));
+}
+
+#[test]
+fn only_a_waiting_group_accepts_a_trailing_turn_player() {
+    let waiting = super::turn_gate::PLAYER_TURN_WAITS;
+    let armed = super::NEXT_END_STEP_SCHEDULE;
+    let player: TypedValue = TypedValue::Player(vizier_core::PlayerId(2));
+    let object: TypedValue = TypedValue::Object(ObjectReference::Live(
+        vizier_core::ObjectId::from_parts(0, 1),
+    ));
+    assert!(valid_turn_registration(
+        waiting,
+        std::slice::from_ref(&player)
+    ));
+    assert!(!valid_turn_registration(
+        armed,
+        std::slice::from_ref(&player)
+    ));
+    assert!(!valid_turn_registration(
+        waiting,
+        std::slice::from_ref(&object)
+    ));
+    assert!(valid_turn_registration(
+        armed,
+        std::slice::from_ref(&object)
+    ));
+    assert!(!valid_turn_registration(
+        waiting,
+        &[player.clone(), object.clone()]
+    ));
+    assert!(!valid_turn_registration(
+        waiting,
+        &[object.clone(), object, player]
+    ));
 }

@@ -1654,17 +1654,29 @@ fn evaluate_effect_action(
         }
         (ActionKind::ScheduleProgram, [ability, boundary]) => {
             if invalid_captures.is_empty() {
+                let boundary = schedule_boundary_value(registers, boundary.index)?;
                 // A movement receipt is one typed capture, including when no
                 // objects arrived. Only scheduling can export this group.
                 let captures = if let Some(RuntimeValue::ObjectSet(objects)) =
                     captures.get(&vizier_rules::SCHEDULED_SET_CAPTURE)
                 {
-                    // The creator named this set for the schedule, which takes
-                    // no other value of the resolution.
-                    vec![ProgramCapture {
+                    let mut group = vec![ProgramCapture {
                         tag: vizier_rules::SCHEDULED_SET_CAPTURE,
                         value: ProgramCaptureValue::ObjectSet(objects.clone()),
-                    }]
+                    }];
+                    if boundary.step == vizier_rules::ScheduleStep::CapturedPlayerNextTurnEnd {
+                        let tag = vizier_rules::SCHEDULED_TURN_PLAYER_CAPTURE;
+                        let Some(RuntimeValue::Target(TargetRef::Player(player))) =
+                            captures.get(&tag)
+                        else {
+                            return Err(EvaluationError::UnsupportedAction(kind));
+                        };
+                        group.push(ProgramCapture {
+                            tag,
+                            value: ProgramCaptureValue::Target(TargetRef::Player(*player)),
+                        });
+                    }
+                    group
                 } else if let Some(RuntimeValue::ObjectSet(objects)) =
                     captures.get(&vizier_rules::CREATED_OBJECTS_CAPTURE)
                 {
@@ -1683,7 +1695,7 @@ fn evaluate_effect_action(
                 effects.push(ProgramEffect::ScheduleProgram {
                     ability: ability_value(registers, ability.index)?,
                     second: false,
-                    boundary: schedule_boundary_value(registers, boundary.index)?,
+                    boundary,
                     captures,
                 });
             }
@@ -1992,10 +2004,11 @@ fn program_captures(
         // A set that the resolution named for its schedule belongs to that
         // schedule. A later instruction creates its effect without it.
         .filter(|(tag, value)| {
-            !matches!(
-                **tag,
-                vizier_rules::SCHEDULED_SET_CAPTURE | vizier_rules::CREATED_OBJECTS_CAPTURE
-            ) || value.value_type() != ValueType::ObjectSet
+            **tag != vizier_rules::SCHEDULED_TURN_PLAYER_CAPTURE
+                && (!matches!(
+                    **tag,
+                    vizier_rules::SCHEDULED_SET_CAPTURE | vizier_rules::CREATED_OBJECTS_CAPTURE
+                ) || value.value_type() != ValueType::ObjectSet)
         })
         .map(|(tag, value)| {
             let value = match value {

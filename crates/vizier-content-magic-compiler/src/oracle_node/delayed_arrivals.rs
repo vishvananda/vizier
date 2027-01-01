@@ -18,8 +18,8 @@ use oracle_ir_grammar::model::ir;
 use oracle_ir_grammar::model::visit::{Visitor, Walk};
 use vizier_rules::{
     Capability, CaptureKind, CaptureSpec, MAXIMUM_BOUNDED_ITEMS, Operation, ProgramKind,
-    RegionKind, Register, SCHEDULED_SET_CAPTURE, ScheduleBoundaryKind, ScheduleStep, SelectorKind,
-    ValueType,
+    RegionKind, Register, SCHEDULED_SET_CAPTURE, SCHEDULED_TURN_PLAYER_CAPTURE,
+    ScheduleBoundaryKind, ScheduleStep, SelectorKind, ValueType,
 };
 
 use super::super::bindings::{Extent, Resolution, Scope, TargetGroup};
@@ -56,14 +56,45 @@ impl Visitor for Moved {
     }
 }
 
+/// An explicit next turn and its step must name the same player. Only a
+/// resolved player target can supply this additional public operand.
+fn turn_player(operation: &ir::Operation) -> Option<&ir::PlayerRef> {
+    let ir::Operation::CreateDelayedTrigger {
+        start: ir::DelayedStart::PlayersNextTurn(player @ ir::PlayerRef::Target { slot, index }),
+        event,
+        expires: None,
+        intervening_if: None,
+        ..
+    } = operation
+    else {
+        return None;
+    };
+    let ir::EventSpec::Turn {
+        players:
+            ir::PlayerSet::One(ir::PlayerRef::Target {
+                slot: subject,
+                index: subject_index,
+            }),
+        point: ir::TurnPoint::EndStepBegins,
+    } = event.as_ref()
+    else {
+        return None;
+    };
+    (slot.0 == subject.0 && index == subject_index).then_some(player)
+}
+
 /// `None` when the body does not read the set of one move of its creator.
 pub(super) fn register(
     lowering: &mut Lowering,
     scope: &mut Scope,
     operation: &ir::Operation,
     body: &ir::Program,
-    boundary: ScheduleBoundaryKind,
 ) -> Option<Lowered<()>> {
+    let boundary = if turn_player(operation).is_some() {
+        ScheduleBoundaryKind::any(ScheduleStep::CapturedPlayerNextTurnEnd)
+    } else {
+        super::general::boundary(operation)?
+    };
     let mut moved = Moved::default();
     body.walk(&mut moved);
     moved.0.retain(|result| {
@@ -100,7 +131,10 @@ pub(super) fn register(
         Some("delayed trigger of a mode")
     } else if !matches!(
         boundary.step,
-        ScheduleStep::End | ScheduleStep::Upkeep | ScheduleStep::EndOfCombat
+        ScheduleStep::End
+            | ScheduleStep::Upkeep
+            | ScheduleStep::EndOfCombat
+            | ScheduleStep::CapturedPlayerNextTurnEnd
     ) {
         Some("delayed trigger of arrivals at this step")
     } else if scope.extent == Extent::Branch {
@@ -233,6 +267,31 @@ fn schedule(
         capture_tag: SCHEDULED_SET_CAPTURE,
         value: set,
     });
+    if let Some(player) = turn_player(operation) {
+        if !scope
+            .emitter
+            .capture_available(SCHEDULED_TURN_PLAYER_CAPTURE)
+        {
+            return Err(invalid(lowering, "second delayed turn player"));
+        }
+        let player = super::super::players::lower_player(lowering, scope, player)?;
+        // Preserve a target even when the target is the controller. A bare
+        // controller parameter belongs to the resolving program alone.
+        let target = scope.emitter.register(ValueType::Target);
+        scope.emitter.push(Operation::AsTarget {
+            out: target,
+            input: player,
+        });
+        scope.emitter.capture(CaptureSpec {
+            tag: SCHEDULED_TURN_PLAYER_CAPTURE,
+            kind: CaptureKind::ChosenValue,
+            value_type: ValueType::Target,
+        });
+        scope.emitter.push(Operation::Capture {
+            capture_tag: SCHEDULED_TURN_PLAYER_CAPTURE,
+            value: target,
+        });
+    }
     let condition = super::super::delayed_presence::attach(
         lowering,
         scope,
@@ -295,4 +354,33 @@ fn arrivals(
         return Err(invalid(lowering, "delayed trigger of one moved object"));
     };
     Ok((set, region))
+}
+
+#[test]
+fn next_turn_player_requires_matching_target_and_step() {
+    use serde_json::json;
+    let target = json!({"kind":"Target","args":{"slot":0,"index":0}});
+    let mut value = json!({
+        "kind": "CreateDelayedTrigger",
+        "args": {
+            "body": {"instructions":[]},
+            "start": {"PlayersNextTurn": target},
+            "event": {"Turn": {
+                "players": {"kind":"One","args":target},
+                "point": "EndStepBegins"
+            }},
+            "expires": null,
+            "intervening_if": null
+        }
+    });
+    let recognizes = |input: &serde_json::Value| {
+        let operation: ir::Operation = serde_json::from_value(input.clone()).unwrap();
+        turn_player(&operation).is_some()
+    };
+    assert!(recognizes(&value));
+    value["args"]["event"]["Turn"]["players"]["args"]["args"]["slot"] = 1.into();
+    assert!(!recognizes(&value));
+    value["args"]["event"]["Turn"]["players"]["args"] = target;
+    value["args"]["event"]["Turn"]["point"] = "UpkeepBegins".into();
+    assert!(!recognizes(&value));
 }

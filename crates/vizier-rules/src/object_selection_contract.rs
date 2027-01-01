@@ -170,6 +170,10 @@ pub const SCHEDULED_REFERENCE_CAPTURE: u16 = 65_480;
 /// receives these objects and no other capture (rule 603.7c).
 pub const SCHEDULED_SET_CAPTURE: u16 = 65_479;
 
+/// The player whose next turn opens a schedule. This value travels only
+/// until the turn begins, never into the triggered program (rule 603.7e).
+pub const SCHEDULED_TURN_PLAYER_CAPTURE: u16 = 65_478;
+
 /// The first tag of the captures that have a meaning of their own. A capture
 /// that a program only counts up to take stays below it.
 pub const FIRST_RESERVED_CAPTURE: u16 = 65_420;
@@ -219,6 +223,7 @@ const _: () = {
         PERFORMED_DEPARTURES_TO_CAPTURE,
         SCHEDULED_REFERENCE_CAPTURE,
         SCHEDULED_SET_CAPTURE,
+        SCHEDULED_TURN_PLAYER_CAPTURE,
         crate::CLASH_WIN_CAPTURE,
         crate::ENTRY_OFFER_CAPTURE,
         crate::CHOSEN_DAMAGE_SOURCE_CAPTURE,

@@ -13,7 +13,7 @@
 use vizier_core::PlayerId;
 use vizier_rules::{ScheduleBoundaryKind, ScheduleStep};
 
-use crate::state::RuleTag;
+use crate::state::{RuleTag, TypedValue};
 
 use crate::state::{
     Duration, EffectKind, EffectState, MagicEventKind, RulesSource, TurnGrant, TurnId, TurnIdRef,
@@ -25,13 +25,17 @@ use crate::game::query::RulesQuery;
 pub(in crate::game) const THAT_TURN_WAITS: RuleTag = RuleTag(603_040);
 /// Waits for the next turn of the controller.
 pub(in crate::game) const NEXT_TURN_WAITS: RuleTag = RuleTag(603_060);
+/// Waits for the next turn of a player named at creation.
+pub(in crate::game) const PLAYER_TURN_WAITS: RuleTag = RuleTag(603_087);
 /// Whether a trigger of this schedule can have this kind: the kind that it was
 /// registered with, or the end-step kind that it has after its turn began.
 pub(in crate::game) fn has_kind(boundary: ScheduleBoundaryKind, kind: RuleTag) -> bool {
     super::schedule_event_kind(boundary) == kind
         || matches!(
             boundary.step,
-            ScheduleStep::ThatTurnEnd | ScheduleStep::NextTurnEnd
+            ScheduleStep::ThatTurnEnd
+                | ScheduleStep::NextTurnEnd
+                | ScheduleStep::CapturedPlayerNextTurnEnd
         ) && kind == super::NEXT_END_STEP_SCHEDULE
 }
 
@@ -43,6 +47,9 @@ fn opens(effect: &EffectState, active: PlayerId, granted: Option<&TurnGrant>) ->
     // Each turn that begins after the creation is a later turn.
     if delayed.event_kind == NEXT_TURN_WAITS {
         return effect.controller == Some(active);
+    }
+    if delayed.event_kind == PLAYER_TURN_WAITS {
+        return matches!(effect.captured.last(), Some(TypedValue::Player(player)) if *player == active);
     }
     let Some(granted) = granted else {
         return false;
@@ -73,6 +80,11 @@ pub(in crate::game) fn open(
         .map(|(id, effect)| {
             let mut after = effect.clone();
             if let EffectKind::DelayedTrigger(delayed) = &mut after.kind {
+                if delayed.event_kind == PLAYER_TURN_WAITS {
+                    // Only the turn gate reads the player. Once armed, keep
+                    // the exact object set (including an empty one).
+                    after.captured.pop();
+                }
                 delayed.event_kind = super::NEXT_END_STEP_SCHEDULE;
             }
             after.duration = Duration::UntilEndOfTurn(TurnIdRef { game, flow, turn });

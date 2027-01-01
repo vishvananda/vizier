@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.APC.suppress-wait-other-end";
+case = "Suppress targeting its caster stays dormant at the opponent's end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:APC"];
+covers = ["603.7b", "513.1"];
+
+state {
+  turn { number = 3; active = A; phase = postcombat_main; step = none; }
+  mana A = { black: 3 };
+  card oracle "b39651ad-1c05-45f8-b036-536c4d7324c0" as $spell { owner = A; zone = A.hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $held { owner = A; zone = A.hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $drawn { owner = B; zone = B.library; }
+}
+
+actions {
+  A cast $spell targeting A;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+}

@@ -593,3 +593,6 @@ mod madness_cast;
 
 #[path = "printed_recipient_roots/welcome_to_the_fold.rs"]
 mod welcome_to_the_fold;
+
+#[path = "printed_recipient_roots/suppress.rs"]
+mod suppress;

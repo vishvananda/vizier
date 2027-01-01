@@ -179,6 +179,9 @@ pub enum ScheduleStep {
     /// waits until a later turn of its controller begins and lapses with it.
     /// A skipped turn never begins (rules 603.7b and 614.10).
     NextTurnEnd,
+    /// Wait until the captured player's next turn starts. The turn operand
+    /// is separate from the controller and the delayed ability's inputs.
+    CapturedPlayerNextTurnEnd,
     /// "At the beginning of your next main phase this turn": the precombat or
     /// a postcombat main phase, whichever begins first (rule 505.1a). The
     /// schedule lapses when its turn ends without another main phase.
@@ -220,11 +223,27 @@ impl ScheduleBoundaryKind {
             (ScheduleStep::NextTurnEnd, Some(DurationPlayer::EffectController)) => 33,
             (ScheduleStep::ThisTurnMainPhase, None) => 53,
             (ScheduleStep::ThisTurnMainPhase, Some(DurationPlayer::EffectController)) => 54,
+            (ScheduleStep::CapturedPlayerNextTurnEnd, None) => 55,
             // Only a permission names its permitted player, and a granted turn
             // names no player. No schedule has this tag, so every decoder
             // refuses it.
-            (_, Some(DurationPlayer::PermittedPlayer))
-            | (ScheduleStep::ThatTurnEnd, Some(DurationPlayer::EffectController))
+            (
+                ScheduleStep::Upkeep
+                | ScheduleStep::EndOfCombat
+                | ScheduleStep::ThisTurnEndOfCombat
+                | ScheduleStep::End
+                | ScheduleStep::Draw
+                | ScheduleStep::Cleanup
+                | ScheduleStep::ThatTurnEnd
+                | ScheduleStep::NextTurnEnd
+                | ScheduleStep::CapturedPlayerNextTurnEnd
+                | ScheduleStep::ThisTurnMainPhase,
+                Some(DurationPlayer::PermittedPlayer),
+            )
+            | (
+                ScheduleStep::CapturedPlayerNextTurnEnd | ScheduleStep::ThatTurnEnd,
+                Some(DurationPlayer::EffectController),
+            )
             | (ScheduleStep::NextTurnEnd, None) => 0,
         }
     }
@@ -248,6 +267,7 @@ impl ScheduleBoundaryKind {
             33 => Self::controller(ScheduleStep::NextTurnEnd),
             53 => Self::any(ScheduleStep::ThisTurnMainPhase),
             54 => Self::controller(ScheduleStep::ThisTurnMainPhase),
+            55 => Self::any(ScheduleStep::CapturedPlayerNextTurnEnd),
             _ => return None,
         })
     }
@@ -270,4 +290,16 @@ pub(crate) mod cleanup_tests {
         );
         assert_eq!(ScheduleBoundaryKind::from_tag(14), None);
     }
+}
+
+#[test]
+fn captured_turn_boundary_has_an_independent_stable_tag() {
+    let boundary = ScheduleBoundaryKind::any(ScheduleStep::CapturedPlayerNextTurnEnd);
+    assert_eq!(boundary.tag(), 55);
+    assert_eq!(ScheduleBoundaryKind::from_tag(55), Some(boundary));
+    assert_eq!(ScheduleBoundaryKind::from_tag(255), None);
+    assert_eq!(
+        ScheduleBoundaryKind::controller(ScheduleStep::CapturedPlayerNextTurnEnd).tag(),
+        0
+    );
 }

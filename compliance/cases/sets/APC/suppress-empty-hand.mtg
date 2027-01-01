@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.APC.suppress-empty-hand";
+case = "Suppress can target an empty hand and leaves later draws alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:APC"];
+covers = ["608.2c", "603.7b"];
+
+state {
+  turn { number = 3; active = B; phase = postcombat_main; step = none; }
+  mana B = { black: 3 };
+  card oracle "b39651ad-1c05-45f8-b036-536c4d7324c0" as $spell { owner = B; zone = B.hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $drawn { owner = A; zone = A.library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $prior { owner = A; zone = exile; }
+}
+
+actions {
+  B cast $spell targeting A;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}
