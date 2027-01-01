@@ -29,6 +29,23 @@ fn number(value: Option<&NumberExpr>) -> Option<GameInt> {
     }
 }
 
+/// The source's public choice (rule 607.2d), shared by characteristics
+/// and permissions. Other creature type records are unrelated.
+pub(super) fn chosen_creature_type(
+    designations: &[crate::SemanticDesignation],
+) -> Option<vizier_content_magic::SubtypeId> {
+    designations.iter().find_map(|designation| {
+        if designation.kind == crate::state::CHOSEN_CREATURE_TYPE_DESIGNATION
+            && designation.slot == 0
+            && let TypedValue::CreatureType(subtype) = designation.value
+        {
+            Some(subtype)
+        } else {
+            None
+        }
+    })
+}
+
 /// The values of this face of a card that `owner` has in `zone`, or `None`
 /// when the public facts do not settle them.
 pub(crate) fn values(
@@ -100,18 +117,7 @@ pub(crate) fn values(
             abilities: &row.characteristics.abilities,
             controller,
             time: permanent.battlefield_timestamp.0,
-            chosen_creature_type: row.designations.iter().find_map(|designation| {
-                if designation.kind != crate::state::CHOSEN_CREATURE_TYPE_DESIGNATION
-                    || designation.slot != 0
-                {
-                    return None;
-                }
-                if let TypedValue::CreatureType(subtype) = designation.value {
-                    Some(subtype)
-                } else {
-                    None
-                }
-            }),
+            chosen_creature_type: chosen_creature_type(&row.designations),
             itself: false,
         });
     }

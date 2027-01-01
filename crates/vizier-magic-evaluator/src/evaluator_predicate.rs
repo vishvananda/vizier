@@ -32,6 +32,9 @@ type SetMembers = std::collections::BTreeMap<u16, std::collections::BTreeSet<Obj
 #[derive(Debug, Clone, Copy)]
 pub enum PredicateInput<'a> {
     Object(&'a ObjectReference),
+    /// A source whose only admitted read is its creature type choice. A
+    /// recipient can supply this public fact without a native object ID.
+    SourceCreatureType(Option<SubtypeId>),
     /// A set that an earlier instruction of the program computed.
     Objects(&'a [ObjectReference]),
     Player(PlayerId),
@@ -481,6 +484,7 @@ impl Context<'_> {
                 PredicateInput::SubtypeName(name) => queries.object_has_subtype(object, name),
                 PredicateInput::Player(_)
                 | PredicateInput::Object(_)
+                | PredicateInput::SourceCreatureType(_)
                 | PredicateInput::Objects(_)
                 | PredicateInput::Int(_)
                 | PredicateInput::Color(_)
@@ -743,10 +747,23 @@ impl Context<'_> {
                     .ok_or_else(missing)?
             }
             ObjectPredicate::ChosenBySource { kind, source } => {
-                let PredicateInput::Object(source) = self.input(*source)? else {
-                    return Err(missing());
+                let choice = match self.input(*source)? {
+                    PredicateInput::Object(source) => queries.chosen_quality(source, *kind)?,
+                    PredicateInput::SourceCreatureType(subtype)
+                        if *kind == EntryValueKind::CreatureType =>
+                    {
+                        subtype.map(ChosenQuality::CreatureType)
+                    }
+                    PredicateInput::SourceCreatureType(_)
+                    | PredicateInput::Objects(_)
+                    | PredicateInput::Player(_)
+                    | PredicateInput::Subtype(_)
+                    | PredicateInput::SubtypeName(_)
+                    | PredicateInput::Int(_)
+                    | PredicateInput::Color(_)
+                    | PredicateInput::CardName(_) => return Err(missing()),
                 };
-                match queries.chosen_quality(source, *kind)? {
+                match choice {
                     Some(quality) => self.has_quality(object, quality)?,
                     None => self.negated,
                 }
@@ -1003,6 +1020,7 @@ impl Context<'_> {
         match self.input(input)? {
             PredicateInput::Object(object) => Ok(object),
             PredicateInput::Player(_)
+            | PredicateInput::SourceCreatureType(_)
             | PredicateInput::Objects(_)
             | PredicateInput::Subtype(_)
             | PredicateInput::SubtypeName(_)
@@ -1016,6 +1034,7 @@ impl Context<'_> {
         match self.input(input)? {
             PredicateInput::Player(player) => Ok(player),
             PredicateInput::Object(_)
+            | PredicateInput::SourceCreatureType(_)
             | PredicateInput::Objects(_)
             | PredicateInput::Subtype(_)
             | PredicateInput::SubtypeName(_)

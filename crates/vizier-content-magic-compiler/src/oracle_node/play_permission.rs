@@ -359,7 +359,20 @@ fn permitted(
             "no permission of a card filters that card",
         ));
     }
-    let (predicate, words) = predicate(lowering, rule, conjuncts, zone == PlayZone::Graveyard)?;
+    let source = !timed
+        && lowering.origin != AbilityOrigin::Emblem
+        && zone == PlayZone::LibraryTop
+        && actions == PlayActions::Spells
+        && !flash
+        && read.alternate.is_none()
+        && rider.is_none();
+    let (predicate, words, binds_source) = read_predicate(
+        lowering,
+        rule,
+        conjuncts,
+        zone == PlayZone::Graveyard,
+        source,
+    )?;
     if let Some(predicate) = &predicate {
         if actions == PlayActions::Lands && !lands_only(predicate) {
             return Err(refuse(
@@ -484,6 +497,7 @@ fn permitted(
         permission,
         predicate,
         words,
+        binds_source,
     }])
     .and_then(|program| match price {
         Some(mana) => with_permission_price(program, mana),
@@ -833,8 +847,19 @@ pub(in crate::oracle_node) fn predicate(
     conjuncts: Vec<&ir::ObjectFilter>,
     arrivals: bool,
 ) -> Lowered<(Option<ObjectPredicate>, Vec<String>)> {
+    read_predicate(lowering, rule, conjuncts, arrivals, false)
+        .map(|(predicate, words, _)| (predicate, words))
+}
+
+fn read_predicate(
+    lowering: &mut Lowering,
+    rule: &ir::PlayerRule,
+    conjuncts: Vec<&ir::ObjectFilter>,
+    arrivals: bool,
+    source: bool,
+) -> Lowered<(Option<ObjectPredicate>, Vec<String>, bool)> {
     if conjuncts.is_empty() {
-        return Ok((None, Vec::new()));
+        return Ok((None, Vec::new(), false));
     }
     let combined = if let [single] = conjuncts.as_slice() {
         (*single).clone()
@@ -842,14 +867,14 @@ pub(in crate::oracle_node) fn predicate(
         ir::ObjectFilter::AllOf(conjuncts.into_iter().cloned().gather())
     };
     let mut scope = Scope::default();
-    let lowered = lowering.field("filter", |lowering| {
+    let mut lowered = lowering.field("filter", |lowering| {
         filter::lower_reading(
             lowering,
             &mut scope,
             filter::Reads {
                 zone: false,
                 exile: false,
-                source: false,
+                source,
                 names: false,
                 card_subtypes: true,
                 computed: false,
@@ -867,6 +892,12 @@ pub(in crate::oracle_node) fn predicate(
             &combined,
         )
     })?;
+    // The permission program binds the source after any literal subtype words.
+    // Its encoder checks that only a creature type choice reads that object.
+    let binds_source = source && matches!(lowered.inputs.last(), Some(filter::Input::Source));
+    if binds_source {
+        lowered.inputs.pop();
+    }
     let words = lowered
         .inputs
         .into_iter()
@@ -893,7 +924,7 @@ pub(in crate::oracle_node) fn predicate(
                 .as_ref()
                 .is_none_or(spell_cost_predicate_is_supported) =>
         {
-            Ok((lowered.predicate, words))
+            Ok((lowered.predicate, words, binds_source))
         }
         Some(_) | None => Err(refuse(
             lowering,
@@ -1065,6 +1096,7 @@ pub(super) fn joined(parts: &[NodePart]) -> Option<Program> {
                 permission: row.permission,
                 predicate: row.predicate.cloned(),
                 words: row.words.iter().map(str::to_owned).collect(),
+                binds_source: row.binds_source,
             });
         }
     }
@@ -1078,3 +1110,7 @@ pub(super) fn is_limited(program: &Program) -> bool {
             .any(|row| row.permission.frequency != PlayFrequency::Unlimited)
     })
 }
+
+#[cfg(test)]
+#[path = "play_permission_choice_tests.rs"]
+mod choice_tests;

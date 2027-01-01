@@ -30,7 +30,7 @@ use super::in_flight::InFlightSubject;
 use super::query::RulesQuery;
 use crate::state::{
     CopiableValues, CurrentCharacteristics, GameInt, MagicState, ObjectLocation, ObjectReference,
-    ObjectRole, StackChoices, TargetRef, VariableId,
+    ObjectRole, StackChoices, TargetRef, TextWordSubstitution, VariableId,
 };
 
 /// The operands of one modifier and the permanent it comes from.
@@ -426,6 +426,16 @@ impl AsCast<'_> {
     }
 }
 
+/// The operands of one static play permission, including the source's
+/// public creature type choice when its predicate binds that input.
+#[derive(Clone, Copy)]
+pub(super) struct PermissionFilter<'a> {
+    pub predicate: &'a ObjectPredicate,
+    pub words: SpellFilterWords<'a>,
+    pub substitutions: &'a [TextWordSubstitution],
+    pub source: Option<PredicateInput<'a>>,
+}
+
 /// Whether the face that a player plays from a zone satisfies the predicate
 /// of a permission (rule 601.3e).
 pub(super) fn face_matches(
@@ -433,15 +443,12 @@ pub(super) fn face_matches(
     card: Option<(RulesQuery<'_>, ObjectId)>,
     face_id: FaceDefId,
     variables: &std::collections::BTreeMap<crate::state::VariableId, crate::state::GameInt>,
-    predicate: &ObjectPredicate,
-    words: SpellFilterWords<'_>,
-    substitutions: &[crate::state::TextWordSubstitution],
+    filter: PermissionFilter<'_>,
 ) -> bool {
     let mana_value = pack
         .mana_value(face_id, variables)
         .map(crate::state::GameInt::get);
-    face_of(pack, card, face_id, mana_value)
-        .is_some_and(|card| face_holds(&card, predicate, words, substitutions))
+    face_of(pack, card, face_id, mana_value).is_some_and(|card| face_holds(&card, filter))
 }
 
 /// `face_matches` for a face that shows the values in `current`, as a
@@ -450,36 +457,31 @@ pub(super) fn shown_face_matches(
     pack: &crate::CardPack,
     face_id: FaceDefId,
     current: &CurrentCharacteristics,
-    predicate: &ObjectPredicate,
-    words: SpellFilterWords<'_>,
-    substitutions: &[crate::state::TextWordSubstitution],
+    filter: PermissionFilter<'_>,
 ) -> bool {
     let mana_value = pack
         .mana_value(face_id, &BTreeMap::new())
         .map(crate::state::GameInt::get);
     AsCast::face(pack, face_id, mana_value).is_some_and(|mut card| {
         card.read(current);
-        face_holds(&card, predicate, words, substitutions)
+        face_holds(&card, filter)
     })
 }
 
-fn face_holds(
-    card: &AsCast<'_>,
-    predicate: &ObjectPredicate,
-    words: SpellFilterWords<'_>,
-    substitutions: &[crate::state::TextWordSubstitution],
-) -> bool {
-    let inputs = words
+fn face_holds(card: &AsCast<'_>, filter: PermissionFilter<'_>) -> bool {
+    let inputs = filter
+        .words
         .iter()
         .map(PredicateInput::SubtypeName)
+        .chain(filter.source)
         .collect::<Vec<_>>();
-    // Every supported atom reads the face. No atom reads the object.
+    // The subject is the face. Its object identity is never queried.
     predicate_holds(
         card,
         &ObjectReference::Live(ObjectId::from_parts(0, 1)),
-        predicate,
+        filter.predicate,
         &inputs,
-        substitutions,
+        filter.substitutions,
     )
     .unwrap_or(false)
 }

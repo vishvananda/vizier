@@ -1961,7 +1961,8 @@ pub enum OperationIr<Q, A = ActionKind, C = ContributionKind> {
     /// Permit the player to play cards from a zone (rules 116.2a and
     /// 601.3). `predicate` accepts a card by the characteristics of the face
     /// that is played; no predicate accepts every card. `inputs` hold the
-    /// subtype words the predicate reads.
+    /// subtype words the predicate reads. A static library cast may
+    /// additionally bind its source object after the words (rule 607.2d).
     EmitPlayPermission {
         permission: crate::PlayPermission,
         predicate: Option<ObjectPredicate>,

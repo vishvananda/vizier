@@ -17,6 +17,8 @@ pub struct StaticPlayPermission<'a> {
     pub permission: PlayPermission,
     pub predicate: Option<&'a ObjectPredicate>,
     pub words: SpellFilterWords<'a>,
+    /// The input after the subtype words is the permanent that granted the cast.
+    pub binds_source: bool,
 }
 
 /// One permission to encode: the predicate reads `words` by position.
@@ -25,6 +27,7 @@ pub struct PlayPermissionSpec {
     pub permission: PlayPermission,
     pub predicate: Option<ObjectPredicate>,
     pub words: Vec<String>,
+    pub binds_source: bool,
 }
 
 /// The canonical continuous program of the permissions that one printed
@@ -35,7 +38,11 @@ pub fn play_permission_program(specs: &[PlayPermissionSpec]) -> Option<Program> 
         return None;
     }
     let mut operations = Vec::new();
-    let mut next = 0_u16;
+    let source = specs
+        .iter()
+        .any(|spec| spec.binds_source)
+        .then(|| Register::new(0, ValueType::Object));
+    let mut next = u16::from(source.is_some());
     for spec in specs {
         let mut inputs = Vec::with_capacity(spec.words.len());
         for word in &spec.words {
@@ -46,6 +53,15 @@ pub fn play_permission_program(specs: &[PlayPermissionSpec]) -> Option<Program> 
                 value: word.clone(),
             });
             inputs.push(out);
+        }
+        if spec.binds_source {
+            if !spec
+                .permission
+                .binds_creature_choice(spec.predicate.as_ref()?, inputs.len())
+            {
+                return None;
+            }
+            inputs.push(source?);
         }
         operations.push(Operation::EmitPlayPermission {
             permission: spec.permission,
@@ -58,7 +74,7 @@ pub fn play_permission_program(specs: &[PlayPermissionSpec]) -> Option<Program> 
         version: IR_VERSION,
         continuation_version: CONTINUATION_VERSION,
         kind: ProgramKind::ContinuousContribution,
-        parameters: Vec::new(),
+        parameters: source.into_iter().collect(),
         captures: Vec::new(),
         required_capabilities: std::collections::BTreeSet::new(),
         operations,
@@ -81,7 +97,13 @@ pub fn has_static_play_permission(program: &Program) -> bool {
 pub fn decode_static_play_permissions(program: &Program) -> Option<Vec<StaticPlayPermission<'_>>> {
     if !has_static_play_permission(program)
         || program.kind != ProgramKind::ContinuousContribution
-        || !program.parameters.is_empty()
+        || !matches!(
+            program.parameters.as_slice(),
+            [] | [Register {
+                value_type: ValueType::Object,
+                ..
+            }]
+        )
         || !program.captures.is_empty()
     {
         return None;
@@ -96,7 +118,7 @@ pub fn decode_static_play_permissions(program: &Program) -> Option<Vec<StaticPla
         return None;
     }
     let rows = gift.map_or(body, |(rows, _)| rows);
-    decode_rows(priced.map_or(rows, |(rows, _)| rows))
+    decode_rows(priced.map_or(rows, |(rows, _)| rows), &program.parameters)
 }
 
 /// Whether a resolution can give this permission to a player for a time: every
@@ -142,7 +164,8 @@ pub(crate) fn lasts_without_a_source(rows: &[StaticPlayPermission<'_>]) -> bool 
                     | PlayZone::GraveyardOrExile,
                 ) => false,
             };
-            cards
+            !row.binds_source
+                && cards
                 && matches!(
                     permission.frequency,
                     PlayFrequency::Unlimited | PlayFrequency::Total(1)
@@ -162,7 +185,7 @@ pub fn contributed_play_permissions(program: &Program) -> Option<Vec<StaticPlayP
     else {
         return None;
     };
-    decode_rows(body).filter(|rows| lasts_without_a_source(rows))
+    decode_rows(body, &[]).filter(|rows| lasts_without_a_source(rows))
 }
 
 /// The counter kind of a permission for marked cards, and the rest of its
@@ -258,7 +281,10 @@ fn predicate_fits(
     face.map_or(no_words, spell_cost_predicate_is_supported)
 }
 
-fn decode_rows(body: &[Operation]) -> Option<Vec<StaticPlayPermission<'_>>> {
+fn decode_rows<'a>(
+    body: &'a [Operation],
+    parameters: &[Register],
+) -> Option<Vec<StaticPlayPermission<'a>>> {
     let mut permissions = Vec::new();
     let mut first_word = 0;
     for (index, operation) in body.iter().enumerate() {
@@ -273,7 +299,11 @@ fn decode_rows(body: &[Operation]) -> Option<Vec<StaticPlayPermission<'_>>> {
         } = operation
         {
             let words = &body[first_word..index];
-            if words.len() != inputs.len()
+            let bound = inputs.get(words.len()..)?;
+            let binds_source = !bound.is_empty();
+            if (binds_source
+                && (bound != parameters
+                    || !permission.binds_creature_choice(predicate.as_ref()?, words.len())))
                 || !words.iter().zip(inputs).all(|(word, input)| {
                     matches!(word, Operation::ConstSubtype { out, .. } if out == input)
                 })
@@ -292,11 +322,92 @@ fn decode_rows(body: &[Operation]) -> Option<Vec<StaticPlayPermission<'_>>> {
                 permission: *permission,
                 predicate: predicate.as_ref(),
                 words: SpellFilterWords(words),
+                binds_source,
             });
             first_word = index + 1;
         } else {
             return None;
         }
     }
-    (first_word == body.len()).then_some(permissions)
+    (first_word == body.len()
+        && (parameters.is_empty() || permissions.iter().any(|row| row.binds_source)))
+    .then_some(permissions)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use vizier_rules::{EntryValueKind, NativeRegistry, PlayActions, PlayWindow, verify};
+
+    fn chosen() -> PlayPermissionSpec {
+        PlayPermissionSpec {
+            permission: PlayPermission {
+                zone: PlayZone::LibraryTop,
+                cards: PlayPermissionCards::ZoneCards,
+                actions: PlayActions::Spells,
+                frequency: PlayFrequency::Unlimited,
+                window: PlayWindow::AnyTurn,
+                terms: PlayTerms::NORMAL,
+            },
+            predicate: Some(ObjectPredicate::All(vec![
+                ObjectPredicate::Subtype(0),
+                ObjectPredicate::ChosenBySource {
+                    kind: EntryValueKind::CreatureType,
+                    source: 1,
+                },
+            ])),
+            words: vec!["Warrior".to_owned()],
+            binds_source: true,
+        }
+    }
+
+    #[test]
+    fn library_cast_choice_binds_the_source_after_literal_words() {
+        let mut plain = chosen();
+        plain.binds_source = false;
+        plain.predicate = Some(ObjectPredicate::Subtype(0));
+        let program = play_permission_program(&[plain, chosen()]).unwrap();
+        verify(&program, &NativeRegistry::default()).unwrap();
+        assert_eq!(program.parameters, [Register::new(0, ValueType::Object)]);
+        let rows = decode_static_play_permissions(&program).unwrap();
+        assert_eq!(rows.len(), 2);
+        assert!(!rows[0].binds_source);
+        assert!(rows[1].binds_source);
+        assert_eq!(rows[1].words.iter().collect::<Vec<_>>(), ["Warrior"]);
+        assert!(!lasts_without_a_source(&rows));
+    }
+
+    #[test]
+    fn library_cast_choice_rejects_wrong_source_or_predicate() {
+        let program = play_permission_program(&[chosen()]).unwrap();
+        let registry = NativeRegistry::default();
+        let refused = |candidate: &Program| {
+            assert!(verify(candidate, &registry).is_err());
+            assert!(decode_static_play_permissions(candidate).is_none());
+        };
+        let mut missing = program.clone();
+        missing.parameters.clear();
+        refused(&missing);
+        let mut unbound = program.clone();
+        let Operation::EmitPlayPermission { inputs, .. } = &mut unbound.operations[1] else {
+            panic!("permission after word")
+        };
+        inputs.pop();
+        refused(&unbound);
+        let mut wrong = program;
+        let Operation::EmitPlayPermission { predicate, .. } = &mut wrong.operations[1] else {
+            panic!("permission after word")
+        };
+        *predicate = Some(ObjectPredicate::All(vec![
+            ObjectPredicate::Subtype(0),
+            ObjectPredicate::ChosenBySource {
+                kind: EntryValueKind::Color,
+                source: 1,
+            },
+        ]));
+        refused(&wrong);
+        let mut outside = chosen();
+        outside.permission.zone = PlayZone::Graveyard;
+        assert!(play_permission_program(&[outside]).is_none());
+    }
 }

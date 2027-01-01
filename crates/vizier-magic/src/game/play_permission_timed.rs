@@ -158,12 +158,11 @@ pub(in crate::game) fn free_rule(
     let mut limited = Vec::new();
     for permission in &found {
         if !super::accepts(
-            &engine.pack,
-            Some((engine.rules_query(), card)),
+            engine,
+            card,
             face,
             &std::collections::BTreeMap::new(),
-            &permission.row,
-            &permission.substitutions,
+            permission,
         ) {
             continue;
         }

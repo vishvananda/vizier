@@ -1693,7 +1693,7 @@ fn verify_restriction<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
     Ok((work_price::EMISSION, Flow::Continues))
 }
 
-/// A permission the engine reads, whose predicate reads only subtype words.
+/// A permission reads subtype words and, for a static choice, its source.
 fn verify_play_permission<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
     permission: crate::PlayPermission,
     predicate: Option<&crate::ObjectPredicate>,
@@ -1722,7 +1722,7 @@ fn verify_play_permission<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContri
             "a play permission names a supported zone and use",
         ));
     }
-    let words = if granted {
+    let operands = if granted {
         // The effect of each use of the grant names its ability last.
         let inputs = match inputs.split_last() {
             Some((last, rest)) if registers.get(&last.index) == Some(&ValueType::Ability) => rest,
@@ -1746,12 +1746,21 @@ fn verify_play_permission<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContri
     } else {
         inputs
     };
+    let words = if let [words @ .., source] = operands
+        && source.value_type == ValueType::Object
+        && state.program.parameters.as_slice() == [*source]
+        && predicate.is_some_and(|test| permission.binds_creature_choice(test, words.len()))
+    {
+        words
+    } else {
+        operands
+    };
     for input in words {
         require_type(*input, ValueType::Subtype, registers)?;
     }
     if let Some(predicate) = predicate {
-        self::predicate::verify(predicate, words, registers)?;
-    } else if !words.is_empty() {
+        self::predicate::verify(predicate, operands, registers)?;
+    } else if !operands.is_empty() {
         return Err(VerificationError::new(
             VerificationErrorKind::ArityMismatch,
             "a play permission without a predicate reads no inputs",

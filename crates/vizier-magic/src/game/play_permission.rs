@@ -6,8 +6,9 @@
 //! belongs to one ability of one object (rule 400.7) and takes the receipt of
 //! `graveyard_spell_permission`.
 //!
-//! The predicate reads the face that is played, not an effect that changes
-//! the card's characteristics in that zone.
+//! A predicate reads the current characteristics of the shown face or the
+//! printed values of a different face. Each live grant can bind its own
+//! source's entry choice (rules 601.3e and 607.2d).
 //!
 //! Work for one card of a graveyard or library: one pass over the
 //! battlefield's permanents, one over the active effects and one over the
@@ -37,6 +38,8 @@ use vizier_rules::{
 };
 
 use super::MagicEngine;
+use super::cost_spell_filter::PermissionFilter;
+use super::evaluator::PredicateInput;
 use super::graveyard_spell_permission::{GrantKey, recipient_spent, spent};
 use super::payment_memo::{self, PermissionKind, RecordHolders};
 use crate::state::{
@@ -225,12 +228,11 @@ pub(super) fn flashes(
     .iter()
     .any(|permission| {
         accepts(
-            &engine.pack,
-            Some((engine.rules_query(), card)),
+            engine,
+            card,
             face,
             &std::collections::BTreeMap::new(),
-            &permission.row,
-            &permission.substitutions,
+            permission,
         )
     })
 }
@@ -324,12 +326,11 @@ pub(super) fn record_mana(engine: &MagicEngine, player: PlayerId, card: ObjectId
         (matches!(cards, PlayPermissionCards::ExiledWith(_)) || marked::is_mark(cards))
             && !used_up(engine, player, permission)
             && accepts(
-                &engine.pack,
-                Some((engine.rules_query(), card)),
+                engine,
+                card,
                 face,
                 &std::collections::BTreeMap::new(),
-                &permission.row,
-                &permission.substitutions,
+                permission,
             )
     })
     .map(|permission| permission.row.permission.terms.mana)
@@ -509,22 +510,41 @@ fn owner_allows(owner: RecordOwner, player: PlayerId, card_owner: Option<PlayerI
 }
 
 fn accepts(
-    pack: &CardPack,
-    card: Option<(super::query::RulesQuery<'_>, ObjectId)>,
+    engine: &MagicEngine,
+    card: ObjectId,
     face: FaceDefId,
     variables: &std::collections::BTreeMap<crate::state::VariableId, crate::state::GameInt>,
-    row: &StaticPlayPermission<'_>,
-    substitutions: &[TextWordSubstitution],
+    permission: &Live<'_>,
 ) -> bool {
+    let row = &permission.row;
     marked::face_predicate(row).is_none_or(|predicate| {
+        let query = engine.rules_query();
+        let source = row.binds_source.then(|| {
+            let choice = query.object(permission.source).and_then(|object| {
+                crate::state::characteristics::entry_choice(
+                    query.magic_state(),
+                    object,
+                    vizier_rules::EntryValueKind::CreatureType,
+                )
+            });
+            let subtype = if let Some(TypedValue::CreatureType(subtype)) = choice {
+                Some(*subtype)
+            } else {
+                None
+            };
+            PredicateInput::SourceCreatureType(subtype)
+        });
         super::cost_spell_filter::face_matches(
-            pack,
-            card,
+            &engine.pack,
+            Some((query, card)),
             face,
             variables,
-            predicate,
-            row.words,
-            substitutions,
+            PermissionFilter {
+                predicate,
+                words: row.words,
+                substitutions: &permission.substitutions,
+                source,
+            },
         )
     })
 }
@@ -612,14 +632,7 @@ pub(super) fn cast_grants(
         if choices.waiver_declined && permission.row.permission.terms.free {
             continue;
         }
-        if !accepts(
-            &engine.pack,
-            Some((engine.rules_query(), card)),
-            face,
-            &choices.variables,
-            &permission.row,
-            &permission.substitutions,
-        ) {
+        if !accepts(engine, card, face, &choices.variables, &permission) {
             continue;
         }
         let Some(ability) = permission.ability else {
@@ -680,12 +693,11 @@ pub(super) fn priced_in_life(
     .into_iter()
     .filter(|permission| {
         accepts(
-            &engine.pack,
-            Some((engine.rules_query(), card)),
+            engine,
+            card,
             face,
             &std::collections::BTreeMap::new(),
-            &permission.row,
-            &permission.substitutions,
+            permission,
         )
     })
     .peekable();
@@ -829,12 +841,11 @@ fn all_faces(
 ) -> bool {
     faces.iter().all(|face| {
         accepts(
-            &engine.pack,
-            Some((engine.rules_query(), card)),
+            engine,
+            card,
             *face,
             &std::collections::BTreeMap::new(),
-            &permission.row,
-            &permission.substitutions,
+            permission,
         )
     })
 }
@@ -914,12 +925,11 @@ pub(super) fn own_card_allows(engine: &MagicEngine, player: PlayerId, card: Obje
     .any(|permission| {
         permission.row.permission.cards == PlayPermissionCards::OwnCard
             && accepts(
-                &engine.pack,
-                Some((engine.rules_query(), card)),
+                engine,
+                card,
                 face,
                 &std::collections::BTreeMap::new(),
-                &permission.row,
-                &permission.substitutions,
+                permission,
             )
     })
 }
@@ -981,8 +991,17 @@ pub(crate) fn recipient_allows(
         !back && definition.is_some_and(|definition| pack.split_halves(definition).is_none());
     let admits = |row: &StaticPlayPermission<'_>,
                   cards: PlayPermissionCards,
-                  substitutions: &[TextWordSubstitution]| {
+                  substitutions: &[TextWordSubstitution],
+                  designations: &[crate::SemanticDesignation]| {
         let permission = row.permission;
+        let source = row
+            .binds_source
+            .then(|| super::recipient_zone_card::chosen_creature_type(designations));
+        // An opaque occurrence does not disclose a face. It still needs
+        // the public source choice that makes the permission usable.
+        if source == Some(None) && (face.is_none() || (default_face && shown.is_none())) {
+            return false;
+        }
         permission.cards == cards
             && permission.zone == zone
             && (if land {
@@ -992,37 +1011,31 @@ pub(crate) fn recipient_allows(
             })
             && (permission.window == PlayWindow::AnyTurn || own_turn)
             && face.is_none_or(|face| {
-                if !default_face {
-                    return accepts(
+                let Some(predicate) = marked::face_predicate(row) else {
+                    return true;
+                };
+                let filter = PermissionFilter {
+                    predicate,
+                    words: row.words,
+                    substitutions,
+                    source: source.map(PredicateInput::SourceCreatureType),
+                };
+                let printed = |face| {
+                    super::cost_spell_filter::face_matches(
                         pack,
                         None,
                         face,
                         &std::collections::BTreeMap::new(),
-                        row,
-                        substitutions,
-                    );
-                }
-                adventure.is_some_and(|adventure| {
-                    accepts(
-                        pack,
-                        None,
-                        adventure,
-                        &std::collections::BTreeMap::new(),
-                        row,
-                        substitutions,
+                        filter,
                     )
-                }) || shown.is_none_or(|shown| {
-                    marked::face_predicate(row).is_none_or(|predicate| {
-                        super::cost_spell_filter::shown_face_matches(
-                            pack,
-                            face,
-                            shown,
-                            predicate,
-                            row.words,
-                            substitutions,
-                        )
+                };
+                if !default_face {
+                    return printed(face);
+                }
+                adventure.is_some_and(printed)
+                    || shown.is_none_or(|shown| {
+                        super::cost_spell_filter::shown_face_matches(pack, face, shown, filter)
                     })
-                })
             })
     };
     let from_battlefield = graph
@@ -1048,6 +1061,7 @@ pub(crate) fn recipient_allows(
                             &row,
                             PlayPermissionCards::ZoneCards,
                             &source.characteristics.text_substitutions,
+                            &source.designations,
                         ) && (row.permission.frequency == PlayFrequency::Unlimited
                             || !recipient_spent(graph, player, source.handle, ability.id, program))
                     })
@@ -1066,7 +1080,8 @@ pub(crate) fn recipient_allows(
         .filter_map(|id| catalog.ability(*id))
         .filter(|ability| emblem_permits(ability))
         .any(|ability| {
-            rows(pack, ability).any(|(_, row)| admits(&row, PlayPermissionCards::ZoneCards, &[]))
+            rows(pack, ability)
+                .any(|(_, row)| admits(&row, PlayPermissionCards::ZoneCards, &[], &[]))
         });
     if of_emblem {
         return true;
@@ -1081,7 +1096,7 @@ pub(crate) fn recipient_allows(
                 .and_then(contributed_play_permissions)
                 .is_some_and(|rows| {
                     rows.iter()
-                        .any(|row| admits(row, PlayPermissionCards::ZoneCards, &[]))
+                        .any(|row| admits(row, PlayPermissionCards::ZoneCards, &[], &[]))
                 })
     });
     if resolved {
@@ -1102,7 +1117,7 @@ pub(crate) fn recipient_allows(
                 .filter(|ability| functions_in(ability, own_zone))
                 .any(|ability| {
                     rows(pack, ability)
-                        .any(|(_, row)| admits(&row, PlayPermissionCards::OwnCard, &[]))
+                        .any(|(_, row)| admits(&row, PlayPermissionCards::OwnCard, &[], &[]))
                 })
         })
 }
@@ -1115,3 +1130,7 @@ mod marked;
 #[cfg(test)]
 #[path = "play_permission_record_scale_tests.rs"]
 mod record_scale_tests;
+
+#[cfg(test)]
+#[path = "play_permission_choice_tests.rs"]
+mod choice_tests;

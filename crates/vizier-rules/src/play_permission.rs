@@ -402,6 +402,35 @@ pub struct PlayPermission {
 }
 
 impl PlayPermission {
+    /// A library cast filter can consult its permanent's entry choice
+    /// (rule 607.2d). Only this atom can read the trailing object parameter.
+    #[must_use]
+    pub fn binds_creature_choice(self, predicate: &crate::ObjectPredicate, words: usize) -> bool {
+        use crate::{EntryValueKind, ObjectPredicate, ValueType};
+        if self.zone != PlayZone::LibraryTop
+            || self.cards != PlayPermissionCards::ZoneCards
+            || self.actions != PlayActions::Spells
+        {
+            return false;
+        }
+        let mut reads = false;
+        let mut valid = true;
+        predicate.visit(&mut |atom| {
+            if let Some((index, ValueType::Object)) = atom.input() {
+                reads = true;
+                valid &= usize::from(index) == words
+                    && matches!(
+                        atom,
+                        ObjectPredicate::ChosenBySource {
+                            kind: EntryValueKind::CreatureType,
+                            ..
+                        }
+                    );
+            }
+        });
+        reads && valid
+    }
+
     #[must_use]
     pub const fn lands(self) -> bool {
         match self.actions {
