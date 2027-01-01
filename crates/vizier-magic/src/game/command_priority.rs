@@ -457,7 +457,8 @@ fn snapshot_settled_damage_observations(
     } else {
         None
     };
-    let fr = if pack.has_assassin_subtype() {
+    // A commander qualifies too, and no card of the pack need be an Assassin.
+    let fr = if pack.has_assassin_subtype() || state.has_objects_with_designations() {
         crate::game::freerunning::after_damage(state, pack, rules, damage, false)?
     } else {
         Vec::new()

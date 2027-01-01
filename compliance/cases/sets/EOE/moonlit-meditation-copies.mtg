@@ -9,7 +9,7 @@ covers = ["303.4a", "111.2", "614.1a", "707.2"];
 
 state {
   card oracle "df702b0c-e011-497f-ae29-9876efac4a4c" as $rule { owner = A; zone = A.hand; }
-  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; tapped = true; counters = { plus_one_plus_one: 1 }; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; tapped = true; counters = { "+1/+1": 1 }; }
   card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = A.hand; }
   mana A = { blue: 1, white: 8 };
 }

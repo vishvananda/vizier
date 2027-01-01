@@ -1759,7 +1759,20 @@ pub(super) fn check_damage_watch_condition(
             Err(lowering.refuse(TYPE, ability, damage_watch_gap()))
         };
     }
-    if printed && watches && !condition.is_some_and(|program| program.captures.is_empty()) {
+    // The observer itself compares the amount with a number or a toughness.
+    let observed = trigger.alternatives.is_empty()
+        && matches!(
+            trigger.spec.observation_condition,
+            Some(
+                crate::TriggerObservationCondition::RecipientDamageEquals(_)
+                    | crate::TriggerObservationCondition::DamageEqualsToughness(_)
+            )
+        );
+    if printed
+        && watches
+        && !observed
+        && !condition.is_some_and(|program| program.captures.is_empty())
+    {
         return Err(lowering.refuse(TYPE, ability, damage_watch_gap()));
     }
     Ok(())

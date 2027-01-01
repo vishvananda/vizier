@@ -9,9 +9,9 @@ covers = ["601.2f", "601.2h"];
 
 state {
   card oracle "72a9a85d-7cfc-4b3c-82db-9d35be6c0982" as $bilbo { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
-  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
   card oracle "b1385b03-cb4b-4812-857f-7421f1df39af" as $revitalize { owner = A; zone = A.hand; }
   card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; zone = A.library; }
+  mana A = { white: 1 };
 }
 
 actions {

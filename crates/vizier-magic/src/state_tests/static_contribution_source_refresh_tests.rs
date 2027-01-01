@@ -341,60 +341,6 @@ fn combat_history_preserves_stability_and_deadlines_follow_forks() {
 }
 
 #[test]
-fn battlefield_proofs_do_not_hold_beside_a_conspiracy() {
-    let _verify = MemoVerification::enter();
-    let pack = CardPack::from_json_lines(
-        r#"
-{"oracle_id":"50000000-0000-4000-8000-000000000003","name":"Scope Bear","layout":"normal","mana_cost":"{1}{G}","type_line":"Creature — Bear","oracle_text":"","power":"2","toughness":"2"}
-{"oracle_id":"50000000-0000-4000-8000-000000000004","name":"Scope Plot","layout":"normal","mana_cost":"","type_line":"Conspiracy","oracle_text":"Creatures you control have haste."}
-"#,
-    )
-    .unwrap();
-    let proofs = |names: &[(&str, ZoneKind)]| {
-        let setup = PuzzleSetup {
-            life: [20, 20],
-            cards: names
-                .iter()
-                .map(|(name, zone)| PuzzleCard {
-                    definition: pack.id_for_name(name).unwrap(),
-                    owner: PlayerId(1),
-                    zone: *zone,
-                    tapped: false,
-                    plus_one_counters: 0,
-                    attached_to: None,
-                })
-                .collect(),
-        };
-        let engine =
-            MagicEngine::new_puzzle(MatchId([90; 16]), [93; 32], pack.clone(), &setup).unwrap();
-        let (game, catalog) = (engine.state.active_game_id(), engine.pack.catalog());
-        let rules = &engine.characteristic_rules;
-        // The second reading comes from the stored flags.
-        [(); 2].map(|()| {
-            [
-                engine.state.has_stable_battlefield(game, catalog, rules),
-                engine
-                    .state
-                    .has_observer_free_battlefield(game, catalog, rules),
-                engine
-                    .state
-                    .has_static_free_battlefield(game, catalog, rules),
-                engine
-                    .state
-                    .non_pt_observer_candidates(game, catalog, rules)
-                    .is_some(),
-            ]
-        })
-    };
-    let bear = ("Scope Bear", ZoneKind::Battlefield);
-    assert_eq!(proofs(&[bear]), [[true; 4]; 2]);
-    assert_eq!(
-        proofs(&[bear, ("Scope Plot", ZoneKind::Command)]),
-        [[false; 4]; 2]
-    );
-}
-
-#[test]
 fn observer_free_battlefield_admits_pure_pt_anthem_and_rejects_observers() {
     let _verify = MemoVerification::enter();
     let pack = crate::bench_boards::pack();

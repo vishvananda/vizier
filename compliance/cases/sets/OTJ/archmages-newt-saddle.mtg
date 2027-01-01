@@ -11,7 +11,7 @@ state {
   card oracle "75ffebc4-8db9-4de6-a330-e3f41cdccecc" as $newt { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
   card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = A.graveyard; }
   mana A = { white: 1 };
-  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; counters = { plus_one_plus_one: 1 }; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; counters = { "+1/+1": 1 }; }
 }
 
 actions {

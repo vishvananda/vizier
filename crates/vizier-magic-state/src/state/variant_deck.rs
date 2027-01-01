@@ -16,10 +16,10 @@ pub fn is_variant_deck(region: &super::RegionState) -> bool {
 }
 
 /// Whether cards of the command zone can state rules in this game: a scheme
-/// or planar deck, or a conspiracy (rules 311.4, 314.5 and 315.5). A proof
-/// that reads the battlefield alone does not hold in such a game. A face-down
-/// conspiracy counts, because its owner can turn it up at any time. The work
-/// is linear in the shared command zone.
+/// or planar deck, or a scheme, plane or conspiracy in the shared region
+/// (rules 311.4, 314.5 and 315.5). A proof that reads the battlefield alone
+/// does not hold in such a game. A face-down conspiracy counts, because its
+/// owner can turn it up at any time. The work is linear in that region.
 pub(super) fn command_zone_states_rules(
     state: &MagicState,
     game: GameInstanceId,
@@ -36,18 +36,22 @@ pub(super) fn command_zone_states_rules(
                     .loose_objects
                     .iter()
                     .filter_map(|id| state.objects().get(*id))
-                    .any(|object| is_conspiracy_object(catalog, object)))
+                    .any(|object| is_variant_card(catalog, object)))
     })
 }
 
-fn is_conspiracy_object(catalog: &DefinitionCatalog, object: &ObjectState) -> bool {
+/// Whether `object` is a scheme, plane or conspiracy card.
+fn is_variant_card(catalog: &DefinitionCatalog, object: &ObjectState) -> bool {
     matches!(object.role, ObjectRole::ZoneCard)
         && object
             .representation
             .card_like()
             .and_then(super::entity::CardLikeRepresentation::card_definition)
             .and_then(|definition| catalog.card(definition))
-            .is_some_and(|card| is_conspiracy(catalog, card))
+            .is_some_and(|card| {
+                matches!(card.layout, Layout::Scheme | Layout::Planar)
+                    || is_conspiracy(catalog, card)
+            })
 }
 
 impl GameInstanceState {
@@ -118,8 +122,7 @@ pub fn is_conspiracy(catalog: &DefinitionCatalog, card: &CardDefinition) -> bool
 /// one of those kinds in the shared command region.
 pub fn is_face_up(state: &MagicState, catalog: &DefinitionCatalog, object: &ObjectState) -> bool {
     // Rule 315.5b: a face-down conspiracy has no abilities.
-    matches!(object.role, ObjectRole::ZoneCard)
-        && !super::agenda::is_hidden(object)
+    !super::agenda::is_hidden(object)
         && state
             .instances
             .get(object.game)
@@ -127,15 +130,7 @@ pub fn is_face_up(state: &MagicState, catalog: &DefinitionCatalog, object: &Obje
             .is_some_and(|region| {
                 region.kind == ZoneKind::Command && region.scope == RegionScope::Shared
             })
-        && object
-            .representation
-            .card_like()
-            .and_then(super::entity::CardLikeRepresentation::card_definition)
-            .and_then(|definition| catalog.card(definition))
-            .is_some_and(|card| {
-                matches!(card.layout, Layout::Scheme | Layout::Planar)
-                    || is_conspiracy(catalog, card)
-            })
+        && is_variant_card(catalog, object)
 }
 
 /// The controller of `object` when it is a face-up scheme or conspiracy card,

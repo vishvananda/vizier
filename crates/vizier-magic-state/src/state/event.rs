@@ -815,11 +815,7 @@ fn validate_event_cursor(
         && (observed_start.is_some() || observed_draw_floor.is_some())
         && event.provenance.source != super::RulesSource::Rule(super::SEMANTIC_SETUP_RULE)
         // A resolution that waited for an event body goes on from its start.
-        && !after.is_some_and(|object| {
-            state.objects().get(object).is_some_and(|row| {
-                matches!(row.role, ObjectRole::Spell(_) | ObjectRole::StackAbility(_))
-            })
-        })
+        && !after.is_some_and(|object| waiting_resolution(state, object).is_some())
     {
         Err(EventApplyError::Precondition)
     } else if let MagicEventKind::ObjectKnowledgeGranted { viewer, .. } = &event.kind
@@ -831,6 +827,20 @@ fn validate_event_cursor(
     } else {
         Ok(())
     }
+}
+
+/// The spell or ability that goes on after an event body. The body can make its
+/// owner leave the game, and its last known information then stands for it
+/// (rules 608.2m and 800.4a).
+fn waiting_resolution(state: &MagicState, object: ObjectId) -> Option<super::ObjectReference> {
+    let resolves =
+        |role: &ObjectRole| matches!(role, ObjectRole::Spell(_) | ObjectRole::StackAbility(_));
+    if let Some(row) = state.objects().get(object) {
+        return resolves(&row.role).then_some(super::ObjectReference::Live(object));
+    }
+    let known = state.last_known.latest_for(object)?;
+    resolves(&state.last_known.get(known)?.object.role)
+        .then_some(super::ObjectReference::LastKnown(known))
 }
 
 fn valid_event_visibility(state: &MagicState, visibility: &VisibilityScope) -> bool {
@@ -1617,8 +1627,16 @@ fn change_resolving(
             })
         })
     });
+    let reference = after
+        .map(|object| {
+            if observed_start.is_none() || state.objects().get(object).is_some() {
+                return Ok(super::ObjectReference::Live(object));
+            }
+            waiting_resolution(state, object).ok_or(EventApplyError::UnknownObject)
+        })
+        .transpose()?;
     mutate_flow(state, game, flow, |value| {
-        value.stack.resolving = after.map(super::ObjectReference::Live);
+        value.stack.resolving = reference;
         value.stack.resolving_since = started_at;
         value.stack.resolving_draw_floor = draw_floor;
         value.stack.illegal_slots = after.map_or_else(Vec::new, |_| illegal_slots.to_vec());

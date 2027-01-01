@@ -70,14 +70,19 @@ fn validate(
     match (activation.mana_cost, ability.additional_costs.as_slice()) {
         (Some(cost), []) if catalog.cost(cost).is_some() => Ok(Payment::Mana(cost)),
         (
-            None,
+            Some(mana),
             [
                 crate::AdditionalCostDefinition::PayPlayerCounters {
                     counter: crate::CounterKind::Energy,
                     count,
                 },
             ],
-        ) if *count > 0 => Ok(Payment::Energy(*count)),
+        ) if *count > 0
+            // An activation with no mana component keeps an empty cost.
+            && catalog.cost(mana).is_some_and(|mana| mana.symbols.is_empty()) =>
+        {
+            Ok(Payment::Energy(*count))
+        }
         _ => Err(invalid()),
     }
 }
