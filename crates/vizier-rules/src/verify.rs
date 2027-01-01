@@ -695,11 +695,11 @@ fn verify_aggregate<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution
         ));
     }
     if let crate::ObjectMeasure::Number(number) = measure
-        && number.is_controller_count()
+        && number.requires_literal_comparison()
     {
         return Err(VerificationError::new(
             VerificationErrorKind::InvalidSemanticValue,
-            "controller counts are supported only by literal comparisons",
+            "this live number requires a literal comparison",
         ));
     }
     let grouped = reduction == crate::ObjectReduction::LargestGroup;

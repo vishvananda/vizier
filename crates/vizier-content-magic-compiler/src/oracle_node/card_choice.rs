@@ -276,6 +276,7 @@ pub(super) fn on_a_card(atom: &ObjectPredicate) -> bool {
             | ObjectNumber::BasePower
             | ObjectNumber::BaseToughness
             // A card outside the battlefield need not have a controller.
+            | ObjectNumber::CastPositionThisTurn
             | ObjectNumber::ControllerGraveyardCardCount => false,
         },
         // A card shows its Adventure in every zone (rule 715.2), a commander

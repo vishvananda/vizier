@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.AVR.second-guess-reject-third";
+case = "Second Guess rejects the third spell while the second is still on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:AVR"];
+covers = ["601.2c", "601.2i"];
+
+state {
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $first { owner = A; zone = A.hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = B; zone = B.hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $third { owner = A; zone = A.hand; }
+  card oracle "b036eac6-60db-48ca-b6e1-b42afac959bd" as $guess { owner = A; zone = A.hand; }
+  mana A = { red: 1, blue: 2 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A cast $first hold;
+  A pass priority;
+  B cast $second targeting A hold;
+  B pass priority;
+  A cast $third targeting B hold;
+  A cast $guess targeting $third;
+}

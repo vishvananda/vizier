@@ -467,7 +467,7 @@ fn event_object_number_supported(number: vizier_rules::ObjectNumber) -> bool {
         | ObjectNumber::BaseToughness
         | ObjectNumber::CommandZoneCasts
         | ObjectNumber::ToxicValue => true,
-        ObjectNumber::ControllerGraveyardCardCount => false,
+        ObjectNumber::CastPositionThisTurn | ObjectNumber::ControllerGraveyardCardCount => false,
     }
 }
 

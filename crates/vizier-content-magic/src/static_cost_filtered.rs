@@ -301,6 +301,7 @@ fn supported(predicate: &ObjectPredicate, creature: bool, reading: Reading) -> b
             ObjectNumber::BasePower
             | ObjectNumber::BaseToughness
             | ObjectNumber::CommandZoneCasts | ObjectNumber::ToxicValue
+            | ObjectNumber::CastPositionThisTurn
             | ObjectNumber::ControllerGraveyardCardCount => false,
         },
         ObjectPredicate::OwnedBy(_) | ObjectPredicate::OwnedByOpponentOf(_) => {

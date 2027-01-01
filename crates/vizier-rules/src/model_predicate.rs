@@ -2,7 +2,7 @@
 
 use crate::{EntryValueKind, IntegerComparison, ValueType};
 
-/// An integer read from the candidate or its current controller.
+/// An integer read from the candidate, its controller or its cast history.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum ObjectNumber {
     Power,
@@ -24,6 +24,9 @@ pub enum ObjectNumber {
     ToxicValue,
     /// Cards in the graveyard of the candidate's current controller.
     ControllerGraveyardCardCount,
+    /// The one-based position of a live spell among all casts of this turn
+    /// (rule 601.2i). Zero when the object was not cast, as for a spell copy.
+    CastPositionThisTurn,
 }
 
 impl ObjectNumber {
@@ -33,7 +36,8 @@ impl ObjectNumber {
     pub const fn is_controller_count(self) -> bool {
         match self {
             Self::ControllerGraveyardCardCount => true,
-            Self::Power
+            Self::CastPositionThisTurn
+            | Self::Power
             | Self::Toughness
             | Self::ManaValue
             | Self::ColorCount
@@ -43,6 +47,13 @@ impl ObjectNumber {
             | Self::CommandZoneCasts
             | Self::ToxicValue => false,
         }
+    }
+
+    /// These live values cannot be aggregated or read from recorded
+    /// characteristics, and require a literal `ObjectPredicate::Compare`.
+    #[must_use]
+    pub const fn requires_literal_comparison(self) -> bool {
+        self.is_controller_count() || matches!(self, Self::CastPositionThisTurn)
     }
 
     #[must_use]
@@ -58,6 +69,7 @@ impl ObjectNumber {
             Self::CommandZoneCasts => 109,
             Self::ToxicValue => 110,
             Self::ControllerGraveyardCardCount => 112,
+            Self::CastPositionThisTurn => 114,
         }
     }
 
@@ -74,6 +86,7 @@ impl ObjectNumber {
             109 => Some(Self::CommandZoneCasts),
             110 => Some(Self::ToxicValue),
             112 => Some(Self::ControllerGraveyardCardCount),
+            114 => Some(Self::CastPositionThisTurn),
             _ => None,
         }
     }
@@ -194,7 +207,10 @@ impl ObjectMeasure {
                     | ObjectNumber::CommandZoneCasts
                     | ObjectNumber::ToxicValue),
                 ) => Some(Self::Number(number)),
-                Some(ObjectNumber::ControllerGraveyardCardCount) | None => None,
+                Some(
+                    ObjectNumber::ControllerGraveyardCardCount | ObjectNumber::CastPositionThisTurn,
+                )
+                | None => None,
             },
         }
     }

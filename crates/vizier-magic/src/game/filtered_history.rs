@@ -113,6 +113,15 @@ fn push(
     );
 }
 
+/// Copies made on the stack were never cast (rule 707.10). A copy of a
+/// card that is actually cast uses a casting method like any other spell.
+fn cast_spell(role: &ObjectRole) -> Option<&crate::state::SpellState> {
+    let ObjectRole::Spell(spell) = role else {
+        return None;
+    };
+    (spell.cast_via != crate::state::CastMethod::Copy).then_some(spell)
+}
+
 fn zone_changes(
     state: &MagicState,
     pack: &crate::CardPack,
@@ -153,15 +162,10 @@ fn zone_changes(
             };
             let (from, controlled) = match to {
                 HistoryZone::Battlefield => (from, true),
-                // A stack arrival records a spell cast, never an ability.
                 HistoryZone::Stack => {
-                    let ObjectRole::Spell(spell) = &successor.object.role else {
+                    let Some(spell) = cast_spell(&successor.object.role) else {
                         continue;
                     };
-                    // A spell copied directly on the stack was never cast (707.10).
-                    if spell.cast_via == crate::state::CastMethod::Copy {
-                        continue;
-                    }
                     let another_hand = from == Some(HistoryZone::Hand)
                         && super::cast_origin::outside_hand(
                             query,
@@ -1023,6 +1027,7 @@ fn recorded_number(change: &HistoryMove, number: ObjectNumber) -> Option<i64> {
         ObjectNumber::BasePower
         | ObjectNumber::BaseToughness
         | ObjectNumber::CommandZoneCasts
+        | ObjectNumber::CastPositionThisTurn
         | ObjectNumber::ControllerGraveyardCardCount
         | ObjectNumber::ToxicValue => {
             return None;
@@ -1288,6 +1293,93 @@ mod tests {
     use crate::game::{graveyard_spell_permission, play_permission, test_support};
     use crate::{MagicEngine, PuzzleCard, PuzzleSetup};
     use vizier_core::MatchId;
+
+    #[test]
+    fn cast_position_follows_the_stack_incarnation_across_recasts() {
+        use super::{ObjectPredicate, ObjectRole, cast_spell, predicate_holds};
+        use crate::MagicCommand;
+        use crate::state::CastMethod;
+        use vizier_rules::{IntegerComparison, ObjectNumber};
+
+        let source = include_str!("../../tests/printed_recipient_roots/second_guess.jsonl");
+        let oracle = "7663ac7c-1de3-4250-b96a-fae9dbd66a27";
+        let vanilla = source.lines().find(|row| row.contains(oracle)).unwrap();
+        assert!(!test_support::node_fixture_pack(vanilla).tracks_moves());
+        let pack = test_support::node_fixture_pack(source);
+        assert!(pack.tracks_moves());
+        let player = PlayerId(1);
+        let card = PuzzleCard {
+            definition: pack.id_for_oracle(oracle).unwrap(),
+            owner: player,
+            zone: ZoneKind::Hand,
+            tapped: false,
+            plus_one_counters: 0,
+            attached_to: None,
+        };
+        let mut engine = MagicEngine::new_puzzle(
+            MatchId([137; 16]),
+            [137; 32],
+            pack,
+            &PuzzleSetup {
+                life: [20, 20],
+                cards: vec![card],
+            },
+        )
+        .unwrap();
+        let mut driver = test_support::Driver::new();
+        driver.enter_main(&mut engine);
+        let second = ObjectPredicate::Compare {
+            number: ObjectNumber::CastPositionThisTurn,
+            comparison: IntegerComparison::Equal,
+            value: 2,
+        };
+        let holds = |engine: &MagicEngine, id| {
+            predicate_holds(
+                &engine.rules_query(),
+                &ObjectReference::Live(id),
+                &second,
+                &[],
+                &[],
+            )
+            .unwrap()
+        };
+        let mut previous = None;
+        for place in 1..=3 {
+            let object = test_support::object_in(&engine, Some(player), ZoneKind::Hand, oracle);
+            driver.commit(&mut engine, player, MagicCommand::CastSpell { object });
+            let spell = test_support::object_in(&engine, None, ZoneKind::Stack, oracle);
+            assert_eq!(holds(&engine, spell), place == 2);
+            if let Some(old) = previous {
+                assert_ne!(old, spell);
+                assert!(!holds(&engine, old));
+            }
+            let mut role = engine.rules_query().object(spell).unwrap().role.clone();
+            assert!(cast_spell(&role).is_some());
+            let ObjectRole::Spell(copy) = &mut role else {
+                panic!("expected spell");
+            };
+            copy.cast_via = CastMethod::Copy;
+            assert!(cast_spell(&role).is_none());
+            if place == 3 {
+                driver.checkpoint(&engine);
+                driver.resolve(&mut engine);
+                break;
+            }
+            previous = Some(spell);
+            driver.resolve(&mut engine);
+            let permanent = test_support::object_in(&engine, None, ZoneKind::Battlefield, oracle);
+            assert!(!holds(&engine, permanent));
+            test_support::move_to_zone(
+                &mut engine,
+                permanent,
+                ZoneKind::Hand,
+                Some(player),
+                ObjectRole::ZoneCard,
+                driver.next_command,
+            );
+            driver.next_command += 1;
+        }
+    }
 
     #[test]
     fn graveyard_cards_keep_their_own_characteristics_and_permissions() {

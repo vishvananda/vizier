@@ -513,6 +513,7 @@ fn members(
         | ObjectNumber::ColorCount
         | ObjectNumber::CommandZoneCasts
         | ObjectNumber::ToxicValue
+        | ObjectNumber::CastPositionThisTurn
         | ObjectNumber::ControllerGraveyardCardCount => false,
     };
     if number == ObjectNumber::ManaValue && owned_commanders(objects) {

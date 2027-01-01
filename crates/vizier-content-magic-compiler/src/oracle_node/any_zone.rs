@@ -87,6 +87,7 @@ fn lower_owned(
         stack: false,
         on_stack: false,
         spell_or_permanent: false,
+        spell_target: false,
         caster_is_controller: false,
         target: false,
         rule_numbers: false,

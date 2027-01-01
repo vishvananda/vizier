@@ -242,6 +242,56 @@ struct Stated<'a> {
     rider: Option<&'a play_rider::Rider<'a>>,
 }
 
+fn static_hand_permission(
+    lowering: &mut Lowering,
+    rule: &ir::PlayerRule,
+    stated: &Stated<'_>,
+    read: &play_terms::Read<'_>,
+) -> Lowered<Option<StaticPermission>> {
+    let &Stated {
+        cards,
+        origins,
+        action,
+        filter,
+        flash,
+        rider,
+        ..
+    } = stated;
+    let ir::ObjectSet::Zone {
+        scope:
+            ir::ZoneScope::Players {
+                players:
+                    ir::PlayerSet::One(ir::PlayerRef::Affected | ir::PlayerRef::AbilityController),
+                zone: ir::EventZone::Hand,
+            },
+        kind: ir::ObjectKind::Card,
+        filter: held,
+    } = cards
+    else {
+        return Ok(None);
+    };
+    if flash {
+        return Err(gap(lowering, rule, play_terms::FLASH));
+    }
+    if origins.is_some_and(|origins| !matches!(origins, [ir::EventZone::Hand]))
+        || matches!(action, ir::CardPlayAction::PlayLand)
+    {
+        return Err(refuse(
+            lowering,
+            rule,
+            "permission of this kind over the hand",
+        ));
+    }
+    if rider.is_some() {
+        return Err(gap(lowering, rule, play_terms::EFFECT));
+    }
+    Ok(Some(StaticPermission {
+        program: offered_cost::hand_permission(lowering, rule, [held, filter], read)?,
+        added: Vec::new(),
+        gift: None,
+    }))
+}
+
 fn permitted(
     lowering: &mut Lowering,
     rule: &ir::PlayerRule,
@@ -268,37 +318,8 @@ fn permitted(
         rider,
     } = stated;
     let timed = scope == ScopeKind::Timed;
-    if let ir::ObjectSet::Zone {
-        scope:
-            ir::ZoneScope::Players {
-                players:
-                    ir::PlayerSet::One(ir::PlayerRef::Affected | ir::PlayerRef::AbilityController),
-                zone: ir::EventZone::Hand,
-            },
-        kind: ir::ObjectKind::Card,
-        filter: held,
-    } = cards
-    {
-        if flash {
-            return Err(gap(lowering, rule, play_terms::FLASH));
-        }
-        if origins.is_some_and(|origins| !matches!(origins, [ir::EventZone::Hand]))
-            || matches!(action, ir::CardPlayAction::PlayLand)
-        {
-            return Err(refuse(
-                lowering,
-                rule,
-                "permission of this kind over the hand",
-            ));
-        }
-        if rider.is_some() {
-            return Err(gap(lowering, rule, play_terms::EFFECT));
-        }
-        return Ok(StaticPermission {
-            program: offered_cost::hand_permission(lowering, rule, [held, filter], read)?,
-            added: Vec::new(),
-            gift: None,
-        });
+    if let Some(permission) = static_hand_permission(lowering, rule, stated, read)? {
+        return Ok(permission);
     }
     let (frequency, window) = timing(read, timed).map_err(|name| gap(lowering, rule, name))?;
     let window = if scope == ScopeKind::All {
@@ -882,6 +903,7 @@ fn read_predicate(
                 stack: false,
                 on_stack: false,
                 spell_or_permanent: false,
+                spell_target: false,
                 caster_is_controller: false,
                 target: false,
                 rule_numbers: false,

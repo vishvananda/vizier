@@ -241,6 +241,7 @@ pub fn offered_predicate_is_supported(predicate: &ObjectPredicate, bound: Option
             | ObjectNumber::BaseToughness
             | ObjectNumber::CommandZoneCasts
             | ObjectNumber::ToxicValue
+            | ObjectNumber::CastPositionThisTurn
             | ObjectNumber::ControllerGraveyardCardCount => false,
         };
         return bound == Some(usize::from(*input)) && supported;

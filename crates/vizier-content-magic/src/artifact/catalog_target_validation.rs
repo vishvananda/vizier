@@ -167,6 +167,15 @@ pub(crate) fn validate_matching_predicate(
     inputs: &[crate::TargetPredicateInput],
     subtype_count: usize,
 ) -> Result<(), ArtifactError> {
+    validate_candidate(predicate, inputs, subtype_count, false)
+}
+
+fn validate_candidate(
+    predicate: &vizier_rules::ObjectPredicate,
+    inputs: &[crate::TargetPredicateInput],
+    subtype_count: usize,
+    spell_target: bool,
+) -> Result<(), ArtifactError> {
     use vizier_rules::ObjectPredicate;
     let types = inputs
         .iter()
@@ -182,7 +191,8 @@ pub(crate) fn validate_matching_predicate(
             | crate::TargetPredicateInput::ScaledX { .. }
             | crate::TargetPredicateInput::EventAmount => Ok(vizier_rules::ValueType::Int),
             crate::TargetPredicateInput::EventObject(number) => match number {
-                vizier_rules::ObjectNumber::ControllerGraveyardCardCount => {
+                vizier_rules::ObjectNumber::CastPositionThisTurn
+                | vizier_rules::ObjectNumber::ControllerGraveyardCardCount => {
                     Err(ArtifactError::InvalidReference)
                 }
                 vizier_rules::ObjectNumber::Power
@@ -225,6 +235,9 @@ pub(crate) fn validate_matching_predicate(
             | ObjectPredicate::CompareInput { number, .. }
             | ObjectPredicate::ParityInput { number, .. } => match number {
                 vizier_rules::ObjectNumber::ControllerGraveyardCardCount => false,
+                // Only a live spell target reads the turn's cast sequence.
+                // Verification requires equality with a positive literal.
+                vizier_rules::ObjectNumber::CastPositionThisTurn => spell_target,
                 vizier_rules::ObjectNumber::Power
                 | vizier_rules::ObjectNumber::Toughness
                 | vizier_rules::ObjectNumber::ManaValue
@@ -416,7 +429,12 @@ fn validate_target_predicate_order(
                 ) || !inputs.is_empty()
                     || *predicate != vizier_rules::ObjectPredicate::All(Vec::new())
                 {
-                    validate_matching_predicate(predicate, inputs, subtype_count)?;
+                    validate_candidate(
+                        predicate,
+                        inputs,
+                        subtype_count,
+                        *domain == crate::TargetObjectDomain::Spell,
+                    )?;
                 }
                 (None, false)
             }
@@ -616,6 +634,28 @@ mod entry_history_tests {
 mod controller_count_selection_tests {
     use super::*;
     use vizier_rules::{IntegerComparison, ObjectNumber, ObjectPredicate};
+
+    #[test]
+    fn cast_order_requires_a_live_spell_target_and_a_positive_literal() {
+        use crate::TargetObjectDomain;
+        let place = |value| ObjectPredicate::Compare {
+            number: ObjectNumber::CastPositionThisTurn,
+            comparison: IntegerComparison::Equal,
+            value,
+        };
+        let valid = |domain, predicate| {
+            let target = TargetPredicate::ObjectMatching {
+                domain,
+                predicate,
+                inputs: vec![],
+            };
+            validate_target_predicate(&target, 0, 0, 0, 0).is_ok()
+        };
+        assert!(valid(TargetObjectDomain::Spell, place(2)));
+        assert!(!valid(TargetObjectDomain::Spell, place(0)));
+        assert!(!valid(TargetObjectDomain::Permanent, place(2)));
+        assert!(validate_matching_predicate(&place(2), &[], 0).is_err());
+    }
 
     #[test]
     fn target_and_payment_selection_do_not_admit_controller_counts() {

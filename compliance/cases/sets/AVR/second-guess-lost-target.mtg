@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AVR.second-guess-lost-target";
+case = "A second counter removes the target before Second Guess resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:AVR"];
+covers = ["601.2c", "608.2b", "701.6a"];
+
+state {
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $first { owner = A; zone = A.hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $bird { owner = A; zone = A.hand; }
+  card oracle "b036eac6-60db-48ca-b6e1-b42afac959bd" as $guess { owner = B; zone = B.hand; }
+  mana B = { blue: 2 };
+  card oracle "b036eac6-60db-48ca-b6e1-b42afac959bd" as $early { owner = A; zone = A.hand; }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A cast $first;
+  A cast $bird hold;
+  A cast $early targeting $bird hold;
+  A pass priority;
+  B cast $guess targeting $bird;
+}

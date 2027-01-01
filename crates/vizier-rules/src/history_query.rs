@@ -335,7 +335,7 @@ impl HistoryMoveQuery {
                 matches!(self.event, HistoryEvent::DamageDealt { .. })
             }
             HistoryReduction::Total(number) | HistoryReduction::Greatest(number) => {
-                !number.is_controller_count()
+                !number.requires_literal_comparison()
                     && !matches!(
                         self.event,
                         HistoryEvent::DamageTaken | HistoryEvent::DamageDealt { .. }
@@ -442,6 +442,7 @@ fn recorded(predicate: &ObjectPredicate, cast: bool, entry: bool) -> bool {
             | ObjectNumber::BaseToughness
             | ObjectNumber::CommandZoneCasts
             | ObjectNumber::ToxicValue
+            | ObjectNumber::CastPositionThisTurn
             | ObjectNumber::ControllerGraveyardCardCount => false,
         },
         ObjectPredicate::Keyword(_) => cast,

@@ -270,13 +270,14 @@ fn controller_count_tags_preserve_the_number_and_measure_spaces() {
         (109, ObjectNumber::CommandZoneCasts),
         (110, ObjectNumber::ToxicValue),
         (112, ObjectNumber::ControllerGraveyardCardCount),
+        (114, ObjectNumber::CastPositionThisTurn),
     ];
     for tag in u8::MIN..=u8::MAX {
         let expected = numbers.iter().find(|(n, _)| *n == tag).map(|(_, n)| *n);
         assert_eq!(ObjectNumber::from_tag(tag), expected, "number tag {tag}");
         if let Some(number) = expected {
             assert_eq!(number.tag(), tag);
-            let expected_measure = if number.is_controller_count() {
+            let expected_measure = if number.requires_literal_comparison() {
                 None
             } else {
                 Some(ObjectMeasure::Number(number))
@@ -310,13 +311,25 @@ fn controller_count_tags_preserve_the_number_and_measure_spaces() {
 fn controller_counts_are_admitted_only_in_literal_live_comparisons() {
     use crate::{IntegerComparison, ObjectMeasure, ObjectNumber, ObjectReduction};
     let registry = NativeRegistry::default();
-    for number in [ObjectNumber::ControllerGraveyardCardCount] {
+    for number in [
+        ObjectNumber::ControllerGraveyardCardCount,
+        ObjectNumber::CastPositionThisTurn,
+    ] {
         for comparison in IntegerComparison::ALL {
             let predicate = ObjectPredicate::Compare {
                 number,
                 comparison,
                 value: 3,
             };
+            if number == ObjectNumber::CastPositionThisTurn
+                && comparison != IntegerComparison::Equal
+            {
+                assert_eq!(
+                    refusal(&program(predicate, vec![])),
+                    VerificationErrorKind::InvalidSemanticValue
+                );
+                continue;
+            }
             verify(&program(predicate.clone(), vec![]), &registry).expect("literal comparison");
             assert!(!crate::history_predicate(&predicate));
             let query = crate::HistoryMoveQuery::moves(None, None);
@@ -395,7 +408,10 @@ fn controller_counts_are_admitted_only_in_literal_live_comparisons() {
 #[test]
 fn controller_counts_are_not_selection_test_codes() {
     use crate::{ObjectNumber, SelectionSetTest};
-    for number in [ObjectNumber::ControllerGraveyardCardCount] {
+    for number in [
+        ObjectNumber::ControllerGraveyardCardCount,
+        ObjectNumber::CastPositionThisTurn,
+    ] {
         for test in [
             SelectionSetTest::DifferentNumber(number),
             SelectionSetTest::TotalAtMost(number),
@@ -440,7 +456,7 @@ fn controller_count_measure_space_and_ir_version_are_closed() {
             .map(|(_, quality)| ObjectMeasure::Quality(*quality))
             .or_else(|| {
                 ObjectNumber::from_tag(tag)
-                    .filter(|number| !number.is_controller_count())
+                    .filter(|number| !number.requires_literal_comparison())
                     .map(ObjectMeasure::Number)
             });
         assert_eq!(ObjectMeasure::from_tag(tag), expected, "measure tag {tag}");

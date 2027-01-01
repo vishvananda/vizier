@@ -365,7 +365,7 @@ fn settled(operations: &[Operation], reading: Reading) -> bool {
             objects, measure, ..
         } => match measure {
             ObjectMeasure::Number(number) => {
-                *number != ObjectNumber::ControllerGraveyardCardCount
+                !number.requires_literal_comparison()
                     && (reading == Reading::Declaration
                     || matches!(number, ObjectNumber::ManaValue | ObjectNumber::ColorCount)
                     // A card outside the battlefield has its power and
@@ -562,7 +562,7 @@ fn settled_predicate(predicate: &ObjectPredicate, reading: Reading) -> bool {
             settled_predicate(member, reading)
         }
         ObjectPredicate::Compare { number, .. } => {
-            *number != ObjectNumber::ControllerGraveyardCardCount
+            !number.requires_literal_comparison()
                 && (reading == Reading::Declaration
                     || matches!(number, ObjectNumber::ManaValue | ObjectNumber::ColorCount)
                     || reading == Reading::Modifying

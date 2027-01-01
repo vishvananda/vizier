@@ -47,6 +47,7 @@ pub fn protection_quality_is_supported(predicate: &ObjectPredicate) -> bool {
             | ObjectNumber::BaseToughness
             | ObjectNumber::CommandZoneCasts
             | ObjectNumber::ToxicValue
+            | ObjectNumber::CastPositionThisTurn
             | ObjectNumber::ControllerGraveyardCardCount => false,
         },
         ObjectPredicate::CompareInput { .. }

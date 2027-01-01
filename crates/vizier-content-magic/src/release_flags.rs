@@ -398,8 +398,7 @@ impl ReleaseFlags {
         self
     }
 
-    fn add_program(&mut self, program: &vizier_rules::Program) {
-        self.watch_event_tallies(program);
+    fn add_static_rules(&mut self, program: &vizier_rules::Program) {
         match decode_static_restriction(program).ok() {
             Some(StaticRestriction::RevealFirstDraw { .. }) => self.more |= FIRST_DRAW_REVEALS,
             // A draw that a rule can replace asks its player, as dredge does.
@@ -443,6 +442,11 @@ impl ReleaseFlags {
             }
             None => {}
         }
+    }
+
+    fn add_program(&mut self, program: &vizier_rules::Program) {
+        self.watch_event_tallies(program);
+        self.add_static_rules(program);
         let operations = &program.operations;
         self.set(
             LINKED_SPELL_TRIGGERS,
@@ -1401,8 +1405,14 @@ fn reads_arrival(predicate: &ObjectPredicate) -> bool {
                 | ObjectStateFact::DiscardedThisTurn
                 | ObjectStateFact::PutIntoGraveyardFromLibraryThisTurn
         )
-    ) || matches!(predicate, ObjectPredicate::ActedWith { .. })
-        || predicate.children().iter().any(reads_arrival)
+    ) || matches!(
+        predicate,
+        ObjectPredicate::ActedWith { .. }
+            | ObjectPredicate::Compare {
+                number: vizier_rules::ObjectNumber::CastPositionThisTurn,
+                ..
+            }
+    ) || predicate.children().iter().any(reads_arrival)
 }
 
 /// Whether a static ability runs a program: a guard of the ability or of a

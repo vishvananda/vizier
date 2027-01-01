@@ -762,6 +762,7 @@ fn readable(
             ObjectNumber::BasePower
             | ObjectNumber::BaseToughness
             | ObjectNumber::CommandZoneCasts | ObjectNumber::ToxicValue
+            | ObjectNumber::CastPositionThisTurn
             | ObjectNumber::ControllerGraveyardCardCount => return Err(UNSUPPORTED),
         },
         ObjectPredicate::ControlledBy(_)

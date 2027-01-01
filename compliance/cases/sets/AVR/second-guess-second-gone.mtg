@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AVR.second-guess-second-gone";
+case = "Second Guess has no target when only the third spell remains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:AVR"];
+covers = ["601.2c", "601.2i"];
+
+state {
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $first { owner = A; zone = A.hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $bird { owner = A; zone = A.hand; }
+  card oracle "b036eac6-60db-48ca-b6e1-b42afac959bd" as $guess { owner = B; zone = B.hand; }
+  mana B = { blue: 2 };
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $third { owner = A; zone = A.hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $first;
+  A cast $bird;
+  A cast $third targeting B hold;
+  A pass priority;
+  B cast $guess targeting $third;
+}

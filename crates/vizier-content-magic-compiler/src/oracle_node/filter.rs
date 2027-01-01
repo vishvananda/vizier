@@ -414,6 +414,8 @@ pub struct Reads {
     /// The candidates are spells and permanents together, so a zone of the
     /// filter can tell them apart.
     pub spell_or_permanent: bool,
+    /// Each candidate is a spell already on the stack, considered as a target.
+    pub spell_target: bool,
     /// The caller admits only spells that the ability's controller casts.
     pub caster_is_controller: bool,
     /// The candidates are the targets of an ability, so a comparison bound
@@ -1317,6 +1319,20 @@ fn lower(
         }
         ir::ObjectFilter::Cast { by, from } => {
             stack::cast(lowering, scope, inputs, filter, by.as_ref(), from.as_ref())?
+        }
+        // A target asks where this individual spell occurred in the turn's
+        // cast sequence. Later responses do not change that position.
+        ir::ObjectFilter::NthCast {
+            ordinal: ir::Expr::Constant(place @ 1..),
+            spells,
+            by: None,
+            scope: ir::CastScope::Turn,
+        } if inputs.reads.spell_target && matches!(spells.as_ref(), ir::ObjectFilter::Any) => {
+            ObjectPredicate::Compare {
+                number: vizier_rules::ObjectNumber::CastPositionThisTurn,
+                comparison: vizier_rules::IntegerComparison::Equal,
+                value: *place,
+            }
         }
         ir::ObjectFilter::HasActivatedAbility(abilities) => {
             stack::activated_ability(lowering, inputs, filter, abilities)?

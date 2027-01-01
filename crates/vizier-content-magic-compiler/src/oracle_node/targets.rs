@@ -1363,6 +1363,7 @@ pub(super) fn target_reads(kind: &ir::TargetKind) -> filter::Reads {
         stack: on_stack,
         on_stack,
         spell_or_permanent: either,
+        spell_target: spell,
         target: true,
         ..filter::Reads::default()
     }
@@ -2525,6 +2526,71 @@ pub(crate) fn active_player_nonwall(filter: &ir::ObjectFilter) -> bool {
         && filters.iter().any(|f| matches!(f, Filter::ControlledBy(PlayerSet::One(PlayerRef::Active))))
         && filters.iter().any(|f| matches!(f, Filter::Not(excluded)
             if matches!(excluded.as_ref(), Filter::Subtype(SubType::Wall)))))
+}
+
+#[test]
+fn spell_target_binds_only_the_requested_cast_ordinal() {
+    use ir::{CastScope, Expr, ObjectFilter as F};
+    use vizier_rules::{IntegerComparison, ObjectNumber};
+
+    let mut announcement: ir::Announcement = serde_json::from_value(serde_json::json!({
+        "modes":null, "targets":[{
+            "chooser":null, "constraints":[], "count":{"Exactly":{"kind":"Constant","args":1}},
+            "distribute":null, "filter":{"kind":"Any"},
+            "kind":{"Object":{"kind":"Spell","zones":["Stack"]}}, "players":null, "slot":0
+        }]
+    }))
+    .unwrap();
+    let nth = |ordinal, spells, by, scope| F::NthCast {
+        ordinal: Expr::Constant(ordinal),
+        spells: Box::new(spells),
+        by,
+        scope,
+    };
+    let lower = |announcement: &ir::Announcement, scope: &mut Scope| {
+        lower_announcement(&mut Lowering::default(), scope, announcement, false)
+    };
+    for place in [1, 2, 17] {
+        announcement.targets[0].filter = nth(place, F::Any, None, CastScope::Turn);
+        let mut scope = Scope::default();
+        let targets = lower(&announcement, &mut scope).unwrap();
+        assert_eq!(
+            targets[0].predicate,
+            TargetSpecPredicate::ObjectMatching {
+                domain: vizier_content_magic::TargetObjectDomain::Spell,
+                predicate: ObjectPredicate::Compare {
+                    number: ObjectNumber::CastPositionThisTurn,
+                    comparison: IntegerComparison::Equal,
+                    value: place,
+                },
+                inputs: vec![],
+            }
+        );
+        let bound = scope.bindings.target(0, 0).unwrap();
+        assert!(scope.bindings.spell_targets.contains(&bound.register));
+        assert!(scope.bindings.stack_targets.contains(&bound.register));
+        assert!(scope.bindings.target(0, 1).is_none());
+    }
+    for refused in [
+        nth(0, F::Any, None, CastScope::Turn),
+        nth(2, F::Any, None, CastScope::Game),
+        nth(2, F::CardType(CardType::Creature), None, CastScope::Turn),
+        nth(
+            2,
+            F::Any,
+            Some(ir::PlayerSet::One(ir::PlayerRef::AbilityController)),
+            CastScope::Turn,
+        ),
+    ] {
+        announcement.targets[0].filter = refused;
+        assert!(lower(&announcement, &mut Scope::default()).is_err());
+    }
+    announcement.targets[0].filter = nth(2, F::Any, None, CastScope::Turn);
+    announcement.targets[0].kind = ir::TargetKind::Object(ir::ObjectDomain {
+        kind: ir::ObjectKind::Permanent,
+        zones: vec![ir::EventZone::Battlefield],
+    });
+    assert!(lower(&announcement, &mut Scope::default()).is_err());
 }
 
 #[test]

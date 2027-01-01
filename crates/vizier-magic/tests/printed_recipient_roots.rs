@@ -758,3 +758,6 @@ mod righteous_indignation;
 
 #[path = "printed_recipient_roots/well_of_ideas.rs"]
 mod well_of_ideas;
+
+#[path = "printed_recipient_roots/second_guess.rs"]
+mod second_guess;

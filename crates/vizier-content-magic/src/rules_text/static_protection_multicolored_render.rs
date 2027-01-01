@@ -128,6 +128,7 @@ fn quality_words(
                 | ObjectNumber::BaseToughness
                 | ObjectNumber::CommandZoneCasts
                 | ObjectNumber::ToxicValue
+                | ObjectNumber::CastPositionThisTurn
                 | ObjectNumber::ControllerGraveyardCardCount => return Err(INVALID),
             };
             let bound = match comparison {

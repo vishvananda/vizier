@@ -108,9 +108,16 @@ fn node_is_valid(
         ObjectPredicate::CompareInput { number, .. }
         | ObjectPredicate::ParityInput { number, .. }
         | ObjectPredicate::ExtremeAmongPresent { number, .. }
-            if number.is_controller_count() =>
+            if number.requires_literal_comparison() =>
         {
-            return invalid("controller counts are supported only by literal comparisons");
+            return invalid("this live number requires a literal comparison");
+        }
+        ObjectPredicate::Compare {
+            number: crate::ObjectNumber::CastPositionThisTurn,
+            comparison,
+            value,
+        } if *comparison != crate::IntegerComparison::Equal || *value < 1 => {
+            return invalid("cast position requires equality with a positive ordinal");
         }
         ObjectPredicate::ChosenBySource { kind, .. } if !kind.is_object_quality() => {
             return invalid("predicate reads a chosen value that no object has");

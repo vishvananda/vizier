@@ -351,6 +351,34 @@ fn aggregate_operands_round_trip_and_reject_unknown_tags() {
 }
 
 #[test]
+fn cast_position_wire_requires_a_known_number_and_positive_ordinal() {
+    use vizier_rules::{IntegerComparison, ObjectNumber, verify_predicate_inputs};
+
+    for value in [-1, 0, 1, 2, i64::MAX] {
+        let predicate = ObjectPredicate::Compare {
+            number: ObjectNumber::CastPositionThisTurn,
+            comparison: IntegerComparison::Equal,
+            value,
+        };
+        let mut encoder: Encoder = Encoder::default();
+        crate::encode_predicate(&mut encoder, &predicate).unwrap();
+        let mut bytes = encoder.finish();
+        assert_eq!(&bytes[..2], &[17, 114]);
+        let mut decoder: Decoder = Decoder::new(&bytes).unwrap();
+        let round_trip = crate::decode_predicate(&mut decoder).unwrap();
+        decoder.finish().unwrap();
+        assert_eq!(round_trip, predicate);
+        assert_eq!(verify_predicate_inputs(&round_trip, &[]).is_ok(), value > 0);
+        bytes[1] = 255;
+        let mut decoder: Decoder = Decoder::new(&bytes).unwrap();
+        assert_eq!(
+            crate::decode_predicate(&mut decoder),
+            Err(CodecError::unknown_tag("object_number", 255))
+        );
+    }
+}
+
+#[test]
 fn controller_graveyard_count_wire_and_admission_agree() {
     use vizier_rules::{IntegerComparison, ObjectNumber, ValueType, verify_predicate_inputs};
 

@@ -123,6 +123,25 @@ pub fn object_number(
         ObjectNumber::ManaValue => queries.object_mana_value(object),
         ObjectNumber::CommandZoneCasts => queries.object_command_casts(object),
         ObjectNumber::ToxicValue => queries.object_toxic_value(object),
+        ObjectNumber::CastPositionThisTurn => {
+            use vizier_rules::{HistoryMoveQuery, HistoryReduction, HistoryZone};
+            // A position query can also name a resolved permanent. A target
+            // here has to be the spell itself, never a later incarnation.
+            if !matches!(object, ObjectReference::Live(_))
+                || !queries.object_stack_fact(object, StackFact::Spell)?
+            {
+                return Some(0);
+            }
+            queries.moves_this_turn(
+                HistoryMoveQuery {
+                    reduction: HistoryReduction::Position,
+                    ..HistoryMoveQuery::moves(None, Some(HistoryZone::Stack))
+                },
+                None,
+                &[PredicateInput::Object(object)],
+                &[],
+            )
+        }
         ObjectNumber::ControllerGraveyardCardCount => match object {
             ObjectReference::Live(_) => {
                 queries.player_graveyard_card_count(queries.object_controller(object)?)
@@ -426,6 +445,33 @@ fn has_card_types(
 }
 
 impl Context<'_> {
+    fn matches_source_choice(
+        &self,
+        object: &ObjectReference,
+        kind: EntryValueKind,
+        source: u16,
+    ) -> Result<bool, EvaluationError> {
+        let choice = match self.input(source)? {
+            PredicateInput::Object(source) => self.queries.chosen_quality(source, kind)?,
+            PredicateInput::SourceCreatureType(subtype) if kind == EntryValueKind::CreatureType => {
+                subtype.map(ChosenQuality::CreatureType)
+            }
+            PredicateInput::SourceCreatureType(_)
+            | PredicateInput::Objects(_)
+            | PredicateInput::Player(_)
+            | PredicateInput::Subtype(_)
+            | PredicateInput::Subtypes(_)
+            | PredicateInput::SubtypeName(_)
+            | PredicateInput::Int(_)
+            | PredicateInput::Color(_)
+            | PredicateInput::CardName(_) => return Err(EvaluationError::MissingPredicateQuery),
+        };
+        Ok(match choice {
+            Some(quality) => self.has_quality(object, quality)?,
+            None => self.negated,
+        })
+    }
+
     fn holds(
         &self,
         object: &ObjectReference,
@@ -750,26 +796,7 @@ impl Context<'_> {
                     .ok_or_else(missing)?
             }
             ObjectPredicate::ChosenBySource { kind, source } => {
-                let choice = match self.input(*source)? {
-                    PredicateInput::Object(source) => queries.chosen_quality(source, *kind)?,
-                    PredicateInput::SourceCreatureType(subtype)
-                        if *kind == EntryValueKind::CreatureType =>
-                    {
-                        subtype.map(ChosenQuality::CreatureType)
-                    }
-                    PredicateInput::SourceCreatureType(_)
-                    | PredicateInput::Objects(_)
-                    | PredicateInput::Player(_)
-                    | PredicateInput::Subtype(_)
-                    | PredicateInput::SubtypeName(_)
-                    | PredicateInput::Int(_)
-                    | PredicateInput::Color(_)
-                    | PredicateInput::CardName(_) => return Err(missing()),
-                };
-                match choice {
-                    Some(quality) => self.has_quality(object, quality)?,
-                    None => self.negated,
-                }
+                self.matches_source_choice(object, *kind, *source)?
             }
             ObjectPredicate::CardProperty(property) => queries
                 .object_has_card_property(object, *property)
@@ -935,6 +962,7 @@ impl Context<'_> {
             | ObjectNumber::ColorCount
             | ObjectNumber::CommandZoneCasts
             | ObjectNumber::ToxicValue
+            | ObjectNumber::CastPositionThisTurn
             | ObjectNumber::ControllerGraveyardCardCount => Ok(true),
         }
     }

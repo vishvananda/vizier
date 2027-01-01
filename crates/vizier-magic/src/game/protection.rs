@@ -686,6 +686,7 @@ fn quality_holds(
             | ObjectNumber::BasePower
             | ObjectNumber::BaseToughness
             | ObjectNumber::CommandZoneCasts
+            | ObjectNumber::CastPositionThisTurn
             | ObjectNumber::ControllerGraveyardCardCount
             | ObjectNumber::ToxicValue => return Err(EngineFault::AbilityDefinition),
         },
