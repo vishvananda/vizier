@@ -66,6 +66,13 @@ fn rule(
         })
         .collect::<Option<Vec<_>>>()?;
     let rule = CountRule::from_operands(&stated)?;
+    // A filtered event would require different history from the first
+    // creation of any tokens. No predicate or input is valid on this tag.
+    if rule.event == vizier_rules::CountEvent::FirstTokens
+        && (predicate.is_some() || !operands.is_empty())
+    {
+        return None;
+    }
     let readable = operands.iter().all(|operand| match operand {
         RuleOperand::Word(_) | RuleOperand::You | RuleOperand::Source => true,
         RuleOperand::Number(_)

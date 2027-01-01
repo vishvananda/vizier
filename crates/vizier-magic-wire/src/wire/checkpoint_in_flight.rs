@@ -430,6 +430,17 @@ fn encode_replacement_proposal(
                 amount: *amount,
                 occurrence: *occurrence,
             }),
+            RuleReplacementProposal::TokenCreation { player, occurrence, input, groups } => {
+                Kind::TokenCreation(private::InFlightTokenCreationProposal {
+                    player: Some(encode_player(*player)),
+                    occurrence: *occurrence,
+                    input: input.map(encode_object_id),
+                    groups: groups.iter().map(|(group, target)| private::TokenCreationGroup {
+                        group: *group,
+                        target: target.map(encode_object_id),
+                    }).collect(),
+                })
+            }
             RuleReplacementProposal::CountedEvent { player, occurrence } => {
                 Kind::CountedEvent(private::InFlightCountedReplacementProposal {
                     player: Some(encode_player(*player)),
@@ -516,6 +527,35 @@ fn decode_replacement_proposal(
             amount: value.amount,
             occurrence: value.occurrence,
         }),
+        Kind::TokenCreation(value) => {
+            if value.groups.len() > vizier_magic::MAX_ENUMERATED_OBJECT_CANDIDATES
+                || (value.input.is_some() && !value.groups.is_empty())
+            {
+                return Err(WireError::new(
+                    WireErrorKind::OutOfRange,
+                    "in_flight.replacement.token_creation.groups",
+                ));
+            }
+            let mut groups = Vec::new();
+            for group in value.groups {
+                if groups.iter().any(|(id, _)| *id == group.group) {
+                    return Err(WireError::new(
+                        WireErrorKind::OutOfRange,
+                        "in_flight.replacement.token_creation.group",
+                    ));
+                }
+                groups.push((group.group, group.target.map(decode_object_id).transpose()?));
+            }
+            Ok(RuleReplacementProposal::TokenCreation {
+                player: decode_player(required(
+                    value.player,
+                    "in_flight.replacement.token_creation.player",
+                )?),
+                occurrence: value.occurrence,
+                input: value.input.map(decode_object_id).transpose()?,
+                groups,
+            })
+        }
         Kind::CountedEvent(value) => Ok(RuleReplacementProposal::CountedEvent {
             player: decode_player(required(
                 value.player,

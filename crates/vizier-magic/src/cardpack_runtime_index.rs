@@ -93,6 +93,7 @@ const HAS_DELVE: u64 = 1 << 55;
 const HAS_IMPROVISE: u64 = 1 << 56;
 const HAS_PHASING: u64 = 1 << 57;
 const HAS_EPIC: u64 = 1 << 58;
+const HAS_FIRST_TOKEN_RULES: u64 = 1 << 62;
 const HAS_INFECT_RECIPIENTS: u64 = 1 << 60;
 const HAS_FINAL_CHAPTER_OBSERVERS: u64 = 1 << 59;
 
@@ -270,6 +271,11 @@ impl PackRuntimeIndex {
     #[must_use]
     pub(crate) const fn has_attachment_information(&self) -> bool {
         self.flags & HAS_ATTACHMENT_INFORMATION != 0
+    }
+
+    #[must_use]
+    pub(crate) const fn has_first_token_rules(&self) -> bool {
+        self.flags & HAS_FIRST_TOKEN_RULES != 0
     }
 
     #[must_use]
@@ -984,9 +990,15 @@ fn scan_static_restrictions(static_restrictions: &CatalogTable<Option<StaticRest
             StaticRestriction::ReplaceLifeGainWithDraw
             | StaticRestriction::ReplaceLifeGain { .. }
             | StaticRestriction::PlayersCantGainLife => flags |= HAS_LIFE_REPLACEMENT,
+            StaticRestriction::CountRule(body) => {
+                if body.rule.event == vizier_rules::CountEvent::FirstTokens {
+                    flags |= HAS_FIRST_TOKEN_RULES;
+                } else {
+                    flags |= HAS_DRAW_REPLACEMENT;
+                }
+            }
             StaticRestriction::Dredge { .. }
             | StaticRestriction::DrawRule(_)
-            | StaticRestriction::CountRule(_)
             | StaticRestriction::ReplaceDrawWithRevealTopCreature
             | StaticRestriction::SkipDrawDuringDrawStep
             | StaticRestriction::OptionalSkipDrawDuringDrawStep

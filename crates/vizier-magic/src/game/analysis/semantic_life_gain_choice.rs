@@ -21,9 +21,47 @@ pub struct SemanticPendingLifeGainReplacement {
     pub options: Vec<AnalysisHandle>,
     /// Source choices already made by this viewer in the same uncommitted plan.
     pub prior: Vec<AnalysisHandle>,
+    /// Optional copy sources in offer order, then those already applied.
+    pub token_copies: Vec<AnalysisHandle>,
+    /// Zero-based indices of declines among prior answers.
+    pub declines: Vec<u32>,
+    /// An already selected object belongs to this chooser only.
+    pub token_input: Option<AnalysisHandle>,
+    pub populate_remaining: i64,
+    pub token_remaining_work: Option<u64>,
+    pub token_groups: Vec<(u32, Option<AnalysisHandle>)>,
     /// The permanents or cards of a payment that was chosen before the
     /// question, in the same uncommitted plan.
     pub paid: Vec<AnalysisHandle>,
+}
+
+impl SemanticPendingLifeGainReplacement {
+    /// Declines consume an answer position without binding a hidden object.
+    #[must_use]
+    pub fn valid_token_order(&self) -> bool {
+        let count = self.prior.len().saturating_add(self.declines.len());
+        let request = self.token_input.is_some() || !self.token_groups.is_empty();
+        let staged = request || self.token_remaining_work.is_some();
+        count <= MAXIMUM_LIFE_GAIN_ANSWERS
+            && (!staged || (self.counted && self.paid.is_empty()))
+            && self.token_remaining_work.is_none_or(|work| !request && work > 0)
+            && self.populate_remaining >= 0
+            && (self.populate_remaining == 0 || self.token_input.is_some())
+            && self.token_input.is_none_or(|input| input.0 != 0 && self.token_groups.is_empty())
+            && self.token_groups.len() <= crate::MAX_ENUMERATED_OBJECT_CANDIDATES
+            && self.token_groups.iter().enumerate().all(|(index, (group, target))| {
+                *group != 0 && target.is_none_or(|id| id.0 != 0)
+                    && !self.token_groups[..index].iter().any(|(id, _)| id == group)
+            })
+            && self.token_copies.len() <= self.options.len().saturating_add(self.prior.len())
+            && self.options.len() <= crate::MAX_ENUMERATED_OBJECT_CANDIDATES
+            && (self.counted || (self.token_copies.is_empty() && self.declines.is_empty()))
+            && self.options.len() >= if self.token_copies.is_empty() { 2 } else { 1 }
+            && self.declines.windows(2).all(|pair| pair[0] < pair[1])
+            && self.declines.last().is_none_or(|last| usize::try_from(*last).is_ok_and(|index| index < count))
+            && self.options.iter().chain(&self.prior).filter(|handle| self.token_copies.contains(handle))
+                .eq(self.token_copies.iter())
+    }
 }
 
 pub(super) fn export(
@@ -40,7 +78,8 @@ pub(super) fn export(
     let Some((player, amount, occurrence)) = asked(proposal) else {
         return Ok(None);
     };
-    let counted = matches!(proposal, RuleReplacementProposal::CountedEvent { .. });
+    let counted = matches!(proposal, RuleReplacementProposal::CountedEvent { .. }
+        | RuleReplacementProposal::TokenCreation { .. });
     let Some(stack_object) = life::pending_stack_object(engine) else {
         return Ok(None);
     };
@@ -54,17 +93,57 @@ pub(super) fn export(
         return Ok(None);
     }
     let mut prior = Vec::new();
-    for answer in &cursor.rule_replacement_selections {
+    let mut declines = Vec::new();
+    for (index, answer) in cursor.rule_replacement_selections.iter().enumerate() {
         let Some((player, _, _)) = asked(&answer.proposal) else {
-            return Ok(None);
-        };
-        let Some(source) = answer.selected.and_then(|selected| selected.source) else {
             return Ok(None);
         };
         if engine.decision_authority(player) != Some(context.view.viewer) {
             return Ok(None);
         }
-        prior.push(context.bound_object(source)?);
+        if let Some(source) = answer.selected.and_then(|selected| selected.source) {
+            prior.push(context.bound_object(source)?);
+        } else if answer.selected.is_none() && matches!(answer.proposal, RuleReplacementProposal::TokenCreation { .. }) {
+            declines.push(u32::try_from(index).map_err(|_| SimulationError::InvalidObservation)?);
+        } else {
+            return Ok(None);
+        }
+    }
+    let mut token_input = None;
+    let mut token_groups = Vec::new();
+    let mut populate_remaining = 0;
+    let mut token_remaining_work = None;
+    if let RuleReplacementProposal::TokenCreation { input, groups, .. } = proposal {
+        if let Some(evaluation) = &cursor.evaluation && input.is_none() && groups.is_empty() {
+            let work = evaluation.continuation.state.remaining_work;
+            let fresh = crate::game::resolution_evaluation::token_order::rebuild(
+                engine, stack_object, player, 0, false, false, Some(work),
+            ).map_err(|_| SimulationError::IncompleteKnowledge)?;
+            if !crate::game::resolution_evaluation::same_read(engine, &fresh, evaluation) {
+                return Err(SimulationError::IncompleteKnowledge);
+            }
+            token_remaining_work = Some(work);
+        }
+        token_input = input.map(|id| context.bound_object(id)).transpose()?;
+        for (group, target) in groups {
+            token_groups.push((*group, target.map(|id| context.bound_object(id)).transpose()?));
+        }
+        if let Some(crate::state::EvaluationRequest::Populate(request)) =
+            cursor.evaluation.as_ref().and_then(|evaluation| evaluation.requests.front())
+        {
+            populate_remaining = request.remaining;
+        }
+    }
+    let mut token_copies = options.iter()
+        .filter(|option| option.kind == crate::ReplacementChoiceKind::CopyAttachedTokens)
+        .map(|option| context.bound_object(option.source.ok_or(SimulationError::InvalidObservation)?))
+        .collect::<Result<Vec<_>, _>>()?;
+    if matches!(proposal, RuleReplacementProposal::TokenCreation { .. }) {
+        for selected in cursor.rule_replacement_selections.iter().filter_map(|answer| answer.selected) {
+            if selected.kind == crate::ReplacementChoiceKind::CopyAttachedTokens {
+                token_copies.push(context.bound_object(selected.source.ok_or(SimulationError::InvalidObservation)?)?);
+            }
+        }
     }
     let options = options
         .iter()
@@ -86,6 +165,12 @@ pub(super) fn export(
         occurrence,
         options,
         prior,
+        token_copies,
+        declines,
+        token_input,
+        populate_remaining,
+        token_remaining_work,
+        token_groups,
         paid,
     }))
 }
@@ -101,7 +186,8 @@ pub(in crate::game) const fn asked(
             amount,
             occurrence,
         } => Some((*player, *amount, *occurrence)),
-        RuleReplacementProposal::CountedEvent { player, occurrence } => {
+        RuleReplacementProposal::TokenCreation { player, occurrence, .. }
+        | RuleReplacementProposal::CountedEvent { player, occurrence } => {
             Some((*player, 0, *occurrence))
         }
         RuleReplacementProposal::Destruction { .. }

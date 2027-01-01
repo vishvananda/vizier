@@ -74,6 +74,7 @@ variant_names!(proposal_name, PROPOSALS, RuleReplacementProposal, {
     RuleReplacementProposal::Turn { .. } => turn,
     RuleReplacementProposal::LifeGain { .. } => life_gain,
     RuleReplacementProposal::CountedEvent { .. } => counted_event,
+    RuleReplacementProposal::TokenCreation { .. } => token_creation,
     RuleReplacementProposal::DeathZoneMove { .. } => death_zone_move,
     RuleReplacementProposal::Destruction { .. } => destruction,
 });
@@ -289,6 +290,15 @@ fn stages() -> Vec<InFlightStage> {
                 occurrence: 1,
             },
             options: vec![replacement_option(ReplacementChoiceKind::LifeGainWithDraw)],
+        },
+        InFlightStage::ReplacementChoice {
+            proposal: RuleReplacementProposal::TokenCreation {
+                player: PlayerId(2),
+                occurrence: 0,
+                input: None,
+                groups: vec![(1, None)],
+            },
+            options: vec![replacement_option(ReplacementChoiceKind::CopyAttachedTokens)],
         },
         InFlightStage::ReplacementChoice {
             proposal: RuleReplacementProposal::CountedEvent {

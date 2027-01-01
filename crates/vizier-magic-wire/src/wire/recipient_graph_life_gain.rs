@@ -1,4 +1,5 @@
-//! Encode a public life-gain replacement continuation.
+//! Encode a public life-gain or counted replacement continuation.
+#![forbid(clippy::wildcard_enum_match_arm)]
 
 use std::collections::BTreeSet;
 use vizier_core::PlayerId;
@@ -21,6 +22,14 @@ pub(super) fn encode(
         occurrence: value.occurrence,
         options: value.options.iter().map(|handle| handle.0).collect(),
         prior: value.prior.iter().map(|handle| handle.0).collect(),
+        token_copies: value.token_copies.iter().map(|handle| handle.0).collect(),
+        declines: value.declines.clone(),
+        token_input: value.token_input.map(|handle| handle.0),
+        populate_remaining: value.populate_remaining,
+        token_remaining_work: value.token_remaining_work,
+        token_groups: value.token_groups.iter().map(|(group, target)| proto::TokenCreationGroup {
+            group: *group, target: target.map(|handle| handle.0),
+        }).collect(),
         paid: value.paid.iter().map(|handle| handle.0).collect(),
     })
 }
@@ -37,6 +46,14 @@ pub(super) fn decode(
         occurrence: value.occurrence,
         options: value.options.into_iter().map(AnalysisHandle).collect(),
         prior: value.prior.into_iter().map(AnalysisHandle).collect(),
+        token_copies: value.token_copies.into_iter().map(AnalysisHandle).collect(),
+        declines: value.declines,
+        token_input: value.token_input.map(AnalysisHandle),
+        populate_remaining: value.populate_remaining,
+        token_remaining_work: value.token_remaining_work,
+        token_groups: value.token_groups.into_iter().map(|group| {
+            (group.group, group.target.map(AnalysisHandle))
+        }).collect(),
         paid: value.paid.into_iter().map(AnalysisHandle).collect(),
     };
     validate(&result)?;
@@ -50,8 +67,8 @@ fn validate(value: &SemanticPendingLifeGainReplacement) -> Wired<()> {
     // A question of the order of count rules states no gain.
     if (value.gain <= 0) != value.counted
         || value.gain < 0
-        || value.options.len() < 2
         || value.options.len() > vizier_magic::MAX_ENUMERATED_OBJECT_CANDIDATES
+        || !value.valid_token_order()
         || value.prior.len() > 64
         || value.paid.len() > vizier_magic::MAX_ENUMERATED_OBJECT_CANDIDATES
         || value.paid.iter().collect::<BTreeSet<_>>().len() != value.paid.len()

@@ -268,6 +268,22 @@ pub(in crate::game) fn resume(
         }
         Err(error) => return faulted(error),
     };
+    if engine.pack.runtime_index.has_first_token_rules() {
+        let mut groups = Vec::new();
+        for selection in selections {
+            if let Some(target) = selection.targets.first() {
+                let id = match target {
+                    Target::Player(player) if player.0 == selection.group_id => None,
+                    Target::Object(id) => Some(*id),
+                    Target::Player(_) => return faulted(EngineFault::InvalidInFlightChoices),
+                };
+                groups.push((selection.group_id, id));
+            }
+        }
+        if let Some(outcome) = super::token_order::pause(engine, meta, &plan, None, &groups) {
+            return outcome;
+        }
+    }
     let mut evaluation = cursor
         .evaluation
         .clone()

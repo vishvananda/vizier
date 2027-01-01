@@ -1110,6 +1110,9 @@ pub(super) fn validate(engine: &MagicEngine, cursor: &InFlightAction) -> Result<
         return Err(EngineFault::InvalidInFlightCursor);
     }
     request::validate(engine, evaluation)?;
+    if token_order::active(cursor) {
+        return token_order::validate(engine, cursor, evaluation);
+    }
     if ordered_observation::pending(engine, evaluation) {
         let rebuilt = ordered_observation::rebuild(
             engine,
@@ -1351,6 +1354,7 @@ pub(in crate::game) fn run(
         cause: CauseRef::Command(meta.command_id),
         available: crate::game::commander_redirect::evaluation_credit(engine),
         cursor: (prefix.is_some()
+            || engine.in_flight.as_ref().is_some_and(token_order::active)
             || !evaluation.requests.is_empty()
             || evaluation.awaits_discard_placement)
             .then(|| engine.in_flight.clone())
@@ -1488,7 +1492,8 @@ fn prepare(
         mut cursor,
     } = preparation;
     let mut initial = InitialPlan::default();
-    let mut retain_answers = !evaluation.requests.is_empty()
+    let mut retain_answers = cursor.as_ref().is_some_and(token_order::active)
+        || !evaluation.requests.is_empty()
         || evaluation.awaits_discard_placement
         || matches!(pending, Some(Prefix::ResumeHandRestock));
     loop {
@@ -2148,6 +2153,23 @@ fn evaluate_step(
     )?;
     counter_receipt::attribute(view, evaluation, &chunk.effects, &mut plan)?;
     plan.before.extend(resolving_copies);
+    if let Some(order) = crate::game::counted_replacement::evaluated_creation(
+        view, &plan, None, &[],
+    )? {
+        let super::in_flight::RuleReplacementProposal::TokenCreation { player, .. } =
+            order.proposal else { return Err(EngineFault::InvalidInFlightChoices) };
+        *evaluation = before;
+        let (state, initial, events) = stage_prepared(
+            view, object, cause, resolution_prefix(view, object),
+        )?;
+        return Ok(Step {
+            state, initial, events,
+            decision: Some((player, InFlightStage::ReplacementChoice {
+                proposal: order.proposal, options: order.options,
+            })),
+            pending: None, complete: false, work_required: None,
+        });
+    }
     let copy_answers = evaluation.entry_copy_answers.clone();
     if freeze_entry_plan(
         view,
@@ -2185,6 +2207,9 @@ pub(in crate::game) use body::same_read;
 
 #[path = "resolution_evaluation_counter_receipt.rs"]
 mod counter_receipt;
+
+#[path = "resolution_evaluation_token_order.rs"]
+pub(in crate::game) mod token_order;
 
 #[path = "resolution_evaluation_creation_result.rs"]
 mod creation_result;

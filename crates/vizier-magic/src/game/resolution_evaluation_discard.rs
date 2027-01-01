@@ -418,6 +418,11 @@ fn finish(
         Ok(value) => value,
         Err(error) => return faulted(error),
     };
+    if let [card] = cards
+        && let Some(outcome) = super::token_order::pause(engine, meta, &plan, Some(*card), &[])
+    {
+        return outcome;
+    }
     match engine.prepare_boundary_plan(plan.clone()) {
         Ok(BoundaryPreparation::Ready(_)) => run(
             engine,

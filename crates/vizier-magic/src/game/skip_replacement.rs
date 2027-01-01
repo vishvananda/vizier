@@ -804,6 +804,7 @@ fn current_draw_choice_with_turn_boundary(
         }
         RuleReplacementProposal::Turn { .. }
         | RuleReplacementProposal::LifeGain { .. }
+        | RuleReplacementProposal::TokenCreation { .. }
         | RuleReplacementProposal::CountedEvent { .. }
         | RuleReplacementProposal::DeathZoneMove { .. }
         | RuleReplacementProposal::Destruction { .. } => {
@@ -818,7 +819,8 @@ fn current_draw_choice_with_turn_boundary(
             } => candidate_player == draw_player && selected_occurrence <= occurrence,
             RuleReplacementProposal::Turn { .. }
             | RuleReplacementProposal::LifeGain { .. }
-            | RuleReplacementProposal::CountedEvent { .. }
+            | RuleReplacementProposal::TokenCreation { .. }
+        | RuleReplacementProposal::CountedEvent { .. }
             | RuleReplacementProposal::DeathZoneMove { .. }
             | RuleReplacementProposal::Destruction { .. } => false,
         };
@@ -1347,6 +1349,7 @@ fn selected_draw_program(
                     | ReplacementChoiceKind::CountMultiplied
                     | ReplacementChoiceKind::CountIncreased
                     | ReplacementChoiceKind::CountHalved
+                    | ReplacementChoiceKind::CopyAttachedTokens
                     | ReplacementChoiceKind::CountOfTokens => false,
                 }
         })
@@ -1601,6 +1604,7 @@ const fn proposal_player(proposal: &RuleReplacementProposal) -> vizier_core::Pla
         RuleReplacementProposal::Draw { player, .. }
         | RuleReplacementProposal::Turn { player, .. }
         | RuleReplacementProposal::LifeGain { player, .. }
+        | RuleReplacementProposal::TokenCreation { player, .. }
         | RuleReplacementProposal::CountedEvent { player, .. }
         | RuleReplacementProposal::DeathZoneMove { player, .. }
         | RuleReplacementProposal::Destruction { player, .. } => *player,

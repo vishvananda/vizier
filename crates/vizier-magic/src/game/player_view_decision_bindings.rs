@@ -1037,6 +1037,16 @@ fn validate_resolution_options(
                     {
                         return Err(Wrong("decision.replacement.life_gain"));
                     }
+                    if !pending.valid_token_order()
+                        || !decision.options.iter()
+                            .filter(|option| option.kind == ReplacementChoiceKind::CopyAttachedTokens)
+                            .map(|option| option.source)
+                            .eq(pending.token_copies.iter()
+                                .filter(|source| pending.options.contains(source))
+                                .map(|source| Some(source.0)))
+                    {
+                        return Err(Wrong("decision.replacement.token_copy"));
+                    }
                     // The order of count rules is asked the same way.
                     let kind = if pending.counted {
                         ReplacementChoiceKind::CountMultiplied

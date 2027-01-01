@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ECL.mirrormind-crown-noncreature";
+case = "Mirrormind Crown cannot equip a noncreature artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ECL"];
+covers = ["702.6a"];
+
+state {
+  card oracle "353db389-b829-4e66-85d5-6018bc87c3e0" as $rule { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $host { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $legal { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  mana A = { white: 8 };
+}
+
+actions {
+  A activate $rule ability printed 2 targeting $host;
+}

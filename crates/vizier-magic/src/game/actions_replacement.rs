@@ -28,6 +28,7 @@ impl MagicEngine {
             );
         }
         if let in_flight::RuleReplacementProposal::LifeGain { .. }
+        | in_flight::RuleReplacementProposal::TokenCreation { .. }
         | in_flight::RuleReplacementProposal::CountedEvent { .. } = proposal
         {
             return crate::game::life_replacement::validate(self, in_flight, proposal, options);
@@ -50,6 +51,7 @@ impl MagicEngine {
                 *player == in_flight.decision_player
             }
             in_flight::RuleReplacementProposal::LifeGain { .. }
+            | in_flight::RuleReplacementProposal::TokenCreation { .. }
             | in_flight::RuleReplacementProposal::CountedEvent { .. }
             | in_flight::RuleReplacementProposal::DeathZoneMove { .. }
             | in_flight::RuleReplacementProposal::Destruction { .. } => {
@@ -71,6 +73,7 @@ impl MagicEngine {
                 )
             }
             in_flight::RuleReplacementProposal::LifeGain { .. }
+            | in_flight::RuleReplacementProposal::TokenCreation { .. }
             | in_flight::RuleReplacementProposal::CountedEvent { .. }
             | in_flight::RuleReplacementProposal::DeathZoneMove { .. }
             | in_flight::RuleReplacementProposal::Destruction { .. } => {

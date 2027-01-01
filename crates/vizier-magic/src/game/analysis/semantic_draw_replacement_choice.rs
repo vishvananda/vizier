@@ -157,6 +157,7 @@ pub(super) fn export(
                     | ReplacementChoiceKind::CountMultiplied
                     | ReplacementChoiceKind::CountIncreased
                     | ReplacementChoiceKind::CountHalved
+                    | ReplacementChoiceKind::CopyAttachedTokens
                     | ReplacementChoiceKind::CountOfTokens,
                 ..
             }) => return Ok(None),

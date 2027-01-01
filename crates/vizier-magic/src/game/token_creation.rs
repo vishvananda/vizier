@@ -71,6 +71,17 @@ pub(super) fn plan_with_entry_counters(
 ) -> Result<(), EngineFault> {
     let kind = super::counter_kind_from_runtime_tag(counter)
         .ok_or(EngineFault::InvalidResolutionEffect)?;
+    plan_with_counters(engine, source, sink, (definition, controller, count), copied, (kind, amount))
+}
+
+pub(super) fn plan_with_counters(
+    engine: &MagicEngine,
+    source: &CoreActionSource<'_>,
+    sink: &mut CoreActionSink<'_>,
+    (definition, controller, count): (TokenDefId, PlayerId, u16),
+    copied: Option<&ObjectReference>,
+    (kind, amount): (crate::state::CounterKindId, i64),
+) -> Result<(), EngineFault> {
     let added = (amount > 0).then(|| (kind, crate::state::GameInt::from(amount)));
     let mut events = match copied {
         Some(copied) => plan_copy_count_after(
@@ -200,6 +211,7 @@ fn plan_batch(
         definition,
         count: i64::from(count),
         copy: entry.is_some(),
+        host: None,
         asked: true,
     };
     let mut reserved = pending
@@ -212,19 +224,30 @@ fn plan_batch(
     // token that a replacement adds to the creation (rule 614.1a).
     let is_printed =
         |batch: &Batch| batch.definition == definition && batch.copy == entry.is_some();
-    for batch in replaced_batches(engine, source, controller, asked, (entry, given))? {
+    for batch in replaced_batches(engine, source, controller, asked, (entry, given), pending)? {
+        let replacement = batch
+            .host
+            .map(|host| replacement_entry(engine, controller, host))
+            .transpose()?;
+        let copy = replacement.as_ref().or(entry.filter(|_| batch.copy));
         let events = create_batch(
             engine,
             source,
             controller,
             batch,
             (
-                entry.filter(|_| batch.copy),
+                copy,
                 added.filter(|_| batch.asked),
-                given.filter(|_| is_printed(&batch)),
+                given.filter(|_| batch.host.is_none() && is_printed(&batch)),
             ),
             reserved,
         )?;
+        if let Some(entry) = copy
+            && let Some(MagicEventKind::ObjectCreated { object, .. }) = events.first()
+            && lacks_host(engine, &entry.copy.copiable, pending, events.first(), object.id)?
+        {
+            continue;
+        }
         reserved = reserved
             .checked_add(events.len())
             .ok_or(EngineFault::Arena)?;
@@ -239,16 +262,24 @@ fn replaced_batches(
     controller: PlayerId,
     asked: Batch,
     (entry, given): (Option<&CopyEntry>, Given),
+    pending: &[MagicEventKind],
 ) -> Result<Vec<Batch>, EngineFault> {
     if !engine.pack.has_count_rules() || asked.count == 0 {
         return Ok(vec![asked]);
     }
     let query = engine.rules_query();
-    let rules = CountRules::gather(query)?;
+    let mut rules = CountRules::gather(query)?;
     if rules.is_empty() {
         return Ok(vec![asked]);
     }
+    if engine.pack.runtime_index.has_first_token_rules() {
+        rules.order_tokens(engine, controller, pending)?;
+    }
     rules.tokens(query, controller, asked, |batch, read| {
+        let replacement = batch
+            .host
+            .map(|host| replacement_entry(engine, controller, host))
+            .transpose()?;
         let first = engine
             .state
             .objects()
@@ -260,12 +291,12 @@ fn replaced_batches(
             source,
             controller,
             batch.definition,
-            entry.filter(|_| batch.copy),
+            replacement.as_ref().or(entry.filter(|_| batch.copy)),
             &CounterBag::new(),
         );
         give(
             &mut created,
-            given.filter(|_| batch.definition == asked.definition),
+            given.filter(|_| batch.host.is_none() && batch.definition == asked.definition),
         );
         let MagicEventKind::ObjectCreated { object, .. } = created else {
             return Err(EngineFault::Arena);
@@ -673,13 +704,35 @@ fn plan_with_copiable_values(
     (pending, added): (&[MagicEventKind], Added),
     values: (&ObjectReference, CopiedValues, CopySize),
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let (target, values, size) = values;
+    let entry = copy_entry(engine, controller, (target, values))?;
+    let given = size.map(|(x, toughness)| (None, Some(crate::state::CreationSize {
+        x,
+        toughness: Some(toughness),
+    })));
+    plan_batch(
+        engine,
+        source,
+        controller,
+        definition,
+        count,
+        pending,
+        (Some(&entry), added, given),
+    )
+}
+
+/// Prepare both faces, entry counters and provenance once for a copy.
+fn copy_entry(
+    engine: &MagicEngine,
+    controller: PlayerId,
+    values: (&ObjectReference, CopiedValues),
+) -> Result<CopyEntry, EngineFault> {
     let (
         target,
         CopiedValues {
             up: copiable,
             other,
         },
-        size,
     ) = values;
     // A token has no object until it enters, so a condition program is given
     // the identity that the first token will take (rule 614.12).
@@ -706,7 +759,7 @@ fn plan_with_copiable_values(
     let back_up = other.as_ref().is_some_and(|other| other.back_up);
     let nonmodal = other.as_ref().is_some_and(|other| other.nonmodal);
     let other_face = other.map(|other| Box::new(other.values));
-    let entry = CopyEntry {
+    Ok(CopyEntry {
         copy: CopyState {
             copiable,
             copied_from: target.clone(),
@@ -718,33 +771,17 @@ fn plan_with_copiable_values(
         },
         counters,
         back_up,
-    };
-    let given = size.map(|(x, toughness)| {
-        (
-            None,
-            Some(crate::state::CreationSize {
-                x,
-                toughness: Some(toughness),
-            }),
-        )
-    });
-    let batch = plan_batch(
-        engine,
-        source,
-        controller,
-        definition,
-        count,
-        pending,
-        (Some(&entry), added, given),
-    )?;
-    let Some(MagicEventKind::ObjectCreated { object, .. }) = batch.first() else {
-        return Ok(batch);
-    };
-    let id = object.id;
-    if lacks_host(engine, &entry.copy.copiable, pending, batch.first(), id)? {
-        return Ok(Vec::new());
-    }
-    Ok(batch)
+    })
+}
+
+fn replacement_entry(
+    engine: &MagicEngine,
+    controller: PlayerId,
+    host: ObjectId,
+) -> Result<CopyEntry, EngineFault> {
+    let object = engine.rules_query().object(host).ok_or(EngineFault::Characteristics)?;
+    let values = CopiedValues::of(engine, object)?;
+    copy_entry(engine, controller, (&ObjectReference::Live(host), values))
 }
 
 /// Whether the copy is an Aura with nothing to enchant, so no token is created

@@ -329,6 +329,30 @@ fn observe_into(
             cards,
         } => draw_facts(state, pack, rules, (*game, *player, cards), facts)?,
         MagicEventKind::ObjectCreated { object, .. } => {
+            // The creator can acquire a first-event rule later in this turn.
+            // Record the act from creation, never from a zone change, an
+            // authored permanent or a later controller of the token.
+            if pack.runtime_index.has_first_token_rules()
+                && matches!(
+                    object.representation.card_like().map(|card| &card.substrate),
+                    Some(crate::state::CardSubstrate::Token { .. })
+                )
+                && let ObjectRole::Permanent(permanent) = &object.role
+                && let Some(context) = state.active_or_enclosing_flow(object.game)
+            {
+                facts.push(
+                    object.game,
+                    observation(
+                        context.address().flow,
+                        context.flow().turn.turn,
+                        HistoryObservationKind::Tallied {
+                            player: permanent.base_controller,
+                            tally: PlayerTally::TokenCreated,
+                            amount: GameInt::new(1),
+                        },
+                    ),
+                );
+            }
             tapped_for_ability_facts(state, pack, rules, object, facts)?;
             if matches!(object.role, ObjectRole::Permanent(_)) {
                 super::celebration::created_entry(state, pack, rules, object, facts)?;

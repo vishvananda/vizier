@@ -12,6 +12,8 @@
 pub enum CountEvent {
     Counters,
     Tokens,
+    /// The first creation by this player this turn (rule 614.7).
+    FirstTokens,
     /// The entry of a described permanent, which then enters with more
     /// counters of one kind (rules 122.6a and 614.1c).
     Entry,
@@ -42,6 +44,7 @@ impl CountEvent {
         match self {
             Self::Counters | Self::ModularCounters => true,
             Self::Tokens
+            | Self::FirstTokens
             | Self::Entry
             | Self::NextEntry
             | Self::Mill
@@ -70,6 +73,9 @@ pub enum CountChange {
     /// That many of the rule's token in place of those tokens. Scry: that
     /// many cards are drawn in place of the scry.
     Instead,
+    /// The player may create as many copies of the host. A creature guard
+    /// restricts the host in addition to requiring the attachment.
+    MayCopyAttached { creature: bool },
     /// In place of each token, one of each of the rule's tokens.
     Each,
     /// Entry: as many counters as the number that the read-only program of
@@ -221,10 +227,12 @@ impl CountRule {
             CountChange::Computed { register } => (8, u32::from(register)),
             CountChange::Becomes(form) => (9, form.packed()),
             CountChange::KindsOfSource => (10, 0),
+            CountChange::MayCopyAttached { creature } => (11, u32::from(creature)),
         };
         let event = match self.event {
             CountEvent::Counters => 1,
             CountEvent::Tokens => 2,
+            CountEvent::FirstTokens => 28,
             CountEvent::Entry => 3,
             CountEvent::NextEntry => 27,
             CountEvent::Mill => 4,
@@ -254,6 +262,7 @@ impl CountRule {
         let event = match head / 16 {
             1 => CountEvent::Counters,
             2 => CountEvent::Tokens,
+            28 => CountEvent::FirstTokens,
             3 => CountEvent::Entry,
             27 => CountEvent::NextEntry,
             4 => CountEvent::Mill,
@@ -285,6 +294,7 @@ impl CountRule {
             },
             (9, packed) => CountChange::Becomes(EntryForm::unpacked(packed)?),
             (10, 0) => CountChange::KindsOfSource,
+            (11, 0 | 1) => CountChange::MayCopyAttached { creature: amount == 1 },
             _ => return None,
         };
         let rule = Self {
@@ -325,12 +335,21 @@ impl CountRule {
                     && self.players.is_none()
                     && self.counter.is_some()
             }
+            CountEvent::FirstTokens => {
+                matches!(self.change, CountChange::MayCopyAttached { .. })
+                    && self.by == CountPlayers::You
+                    && self.players.is_none()
+                    && !self.permanents
+                    && !self.effect_only
+                    && self.counter.is_none()
+            }
             CountEvent::Tokens => {
                 !matches!(
                     self.change,
                     CountChange::Half
                         | CountChange::Computed { .. }
                         | CountChange::Becomes(_)
+                        | CountChange::MayCopyAttached { .. }
                         | CountChange::KindsOfSource
                 ) && self.players.is_none()
                     && !self.permanents
@@ -359,6 +378,7 @@ impl CountRule {
                     | CountChange::Also
                     | CountChange::AlsoFixed(_)
                     | CountChange::Instead
+                    | CountChange::MayCopyAttached { .. }
                     | CountChange::Each => false,
                 };
                 counters && self.permanents && self.players.is_none() && !self.effect_only
@@ -394,6 +414,7 @@ impl CountRule {
             CountChange::Also
             | CountChange::AlsoFixed(_)
             | CountChange::Instead
+            | CountChange::MayCopyAttached { .. }
             | CountChange::Each => true,
             CountChange::Times(_)
             | CountChange::Plus(_)
@@ -408,6 +429,38 @@ impl CountRule {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn first_token_copy_operands_are_closed() {
+        for creature in [false, true] {
+            let rule = CountRule {
+                event: CountEvent::FirstTokens,
+                change: CountChange::MayCopyAttached { creature },
+                effect_only: false,
+                by: CountPlayers::You,
+                players: None,
+                permanents: false,
+                counter: None,
+            };
+            let operands = rule.operands();
+            assert_eq!(CountRule::from_operands(&operands), Some(rule));
+            for (slot, value) in [
+                (0, 28 * 16 + 6),
+                (0, 2 * 16 + 11),
+                (0, 255 * 16 + 11),
+                (1, 2),
+                (2, 1),
+                (3, 3),
+                (4, 1),
+                (5, 1),
+                (6, 1),
+            ] {
+                let mut invalid = operands;
+                invalid[slot] = value;
+                assert_eq!(CountRule::from_operands(&invalid), None);
+            }
+        }
+    }
 
     #[test]
     fn next_entry_accepts_only_a_fixed_counter_addition() {

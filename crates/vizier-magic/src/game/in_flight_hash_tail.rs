@@ -49,6 +49,23 @@ pub(super) fn hash_replacement_proposal(
             hash.i64(*amount);
             hash.u32(*occurrence);
         }
+        RuleReplacementProposal::TokenCreation { player, occurrence, input, groups } => {
+            hash.tag(7);
+            hash.u32(player.0);
+            hash.u32(*occurrence);
+            hash.bool(input.is_some());
+            if let Some(id) = input {
+                hash_object(hash, *id);
+            }
+            hash.u64(groups.len() as u64);
+            for (group, target) in groups {
+                hash.u32(*group);
+                hash.bool(target.is_some());
+                if let Some(id) = target {
+                    hash_object(hash, *id);
+                }
+            }
+        }
         RuleReplacementProposal::CountedEvent { player, occurrence } => {
             hash.tag(5);
             hash.u32(player.0);
@@ -107,6 +124,7 @@ pub(super) fn hash_replacement_option(
         crate::ReplacementChoiceKind::CountIncreased => 22,
         crate::ReplacementChoiceKind::CountHalved => 23,
         crate::ReplacementChoiceKind::CountOfTokens => 24,
+        crate::ReplacementChoiceKind::CopyAttachedTokens => 25,
     });
     if let Some(source) = option.source {
         hash.tag(1);

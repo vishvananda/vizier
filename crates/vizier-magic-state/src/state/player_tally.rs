@@ -98,6 +98,8 @@ pub enum PlayerTally {
     ExhaustActivated,
     /// One spell or ability whose modes the player chose.
     DilemmaFaced,
+    /// A token created by the player this turn (rule 111.2).
+    TokenCreated,
     /// One card that the player drew (rule 121.1).
     CardDrawn,
     /// One `CardDrawn` of the turn before, which the history keeps as that
@@ -163,6 +165,7 @@ impl PlayerTally {
             Self::GraveyardAbilityActivated => 220,
             Self::ExhaustActivated => 221,
             Self::DilemmaFaced => 222,
+            Self::TokenCreated => 213,
             Self::CardDrawn => 223,
             Self::DrewLastTurn => 224,
             Self::RolledSix => 244,
@@ -217,6 +220,7 @@ impl PlayerTally {
             | Self::GraveyardAbilityActivated
             | Self::ExhaustActivated
             | Self::DilemmaFaced
+            | Self::TokenCreated
             | Self::CardDrawn
             | Self::DrewLastTurn
             | Self::RolledSix
@@ -260,6 +264,7 @@ impl PlayerTally {
             220 => Some(Self::GraveyardAbilityActivated),
             221 => Some(Self::ExhaustActivated),
             222 => Some(Self::DilemmaFaced),
+            213 => Some(Self::TokenCreated),
             223 => Some(Self::CardDrawn),
             224 => Some(Self::DrewLastTurn),
             244 => Some(Self::RolledSix),
