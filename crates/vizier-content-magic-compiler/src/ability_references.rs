@@ -2001,6 +2001,7 @@ impl crate::CompiledAbility {
                 [
                     ActionKind::ManifestFromInspectedLibraryTop,
                     ActionKind::ManifestCards,
+                    ActionKind::CompleteManifestDread,
                     ActionKind::Cloak,
                     ActionKind::Earthbend,
                 ]

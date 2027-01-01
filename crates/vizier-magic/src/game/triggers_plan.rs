@@ -999,6 +999,12 @@ fn stage_before_requests(
                 mutation,
                 MagicEventKind::ObjectKnowledgeGranted { grants, .. }
                     if grants.iter().any(|grant| moved.contains(&grant.object))
+            ) || matches!(
+                mutation,
+                // A manifested card must already be face down as it enters.
+                MagicEventKind::FaceStateChanged { object, after, .. }
+                    if after.face_down == Some(super::super::manifest::MANIFEST_FACE_DOWN)
+                        && moved.contains(object)
             )
         });
     *mutations = rest;

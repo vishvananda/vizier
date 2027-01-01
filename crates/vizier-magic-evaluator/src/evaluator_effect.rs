@@ -284,6 +284,10 @@ pub enum CoreActionEffect {
         kind: vizier_rules::HideawayProcedureKind,
         count: u16,
     },
+    CompleteManifestDread {
+        players: Vec<PlayerId>,
+        chosen: Vec<ObjectReference>,
+    },
     ManifestCards {
         rule: crate::state::RuleTag,
         objects: Vec<ObjectReference>,

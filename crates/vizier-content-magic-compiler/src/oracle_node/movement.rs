@@ -840,16 +840,27 @@ pub(super) fn linked(
         arrival,
     } = destination
     {
-        let eligible = matches!(visibility, ir::ExileVisibility::FaceUp)
+        let ordinary = matches!(visibility, ir::ExileVisibility::FaceUp)
             && arrival.counters.is_empty()
             && arrival.states.is_empty()
             && scope.extent == super::bindings::Extent::Whole
-            && scope.emitter.body_is_empty()
+            && scope.emitter.body_is_empty();
+        let eligible = ordinary
             && (scope.source_entry
                 || (scope.resolution == super::bindings::Resolution::Activated
                     && !scope.optional_resolution))
             && super::objects::sole_permanent(scope, objects);
-        lowering.exile.record_move(eligible);
+        // An optional singleton stays a group. Only the return procedure
+        // needs a scalar target. The ordinary record keeps actual arrivals.
+        let singleton = matches!(objects, ir::ObjectSet::Targets(ir::TargetSlot(0)))
+            && scope
+                .bindings
+                .group(0)
+                .is_some_and(|group| group.maximum == 1 && group.permanent);
+        lowering.exile.record_move(
+            eligible,
+            ordinary && scope.source_entry && (eligible || singleton),
+        );
         if eligible && scope.source_entry {
             lowering.exile.record_entry_writer();
         }

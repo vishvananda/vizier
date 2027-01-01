@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DSK.unidentified-hovership-own-card";
+case = "Unidentified Hovership lets the controller manifest their own top card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:DSK"];
+covers = ["607.2a", "701.62a"];
+
+state {
+  card oracle "bde67dfb-706b-4942-a365-984ea6e97a2b" as $ship { zone = A.hand; owner = A; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $destroy { zone = A.hand; owner = A; }
+  card oracle "b4c404d8-9f2d-4429-ac36-449ae319abb7" as $five { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; }
+  }
+  mana A = { white: 5 };
+}
+
+actions {
+  A cast $ship;
+  A choose for $ship choice 0 = [$five];
+  A pass priority;
+  B pass priority;
+  A cast $destroy targeting $ship;
+  A choose for $ship choice 0 = object $forest;
+}

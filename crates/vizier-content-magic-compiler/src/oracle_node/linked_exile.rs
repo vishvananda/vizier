@@ -27,6 +27,8 @@ pub(crate) struct Face {
     ambiguous: bool,
     /// An entry of the source writes the link.
     entry_writer: bool,
+    owner_writer: Option<usize>,
+    owner_reader: Option<usize>,
     /// An ability of the face exiles by a cost or a replacement effect, which
     /// the engine's record of exiled cards does not take.
     unrecorded: bool,
@@ -39,9 +41,16 @@ impl Face {
 
     /// Keep ordinary exiles ordinary until the return operand asks for a
     /// record. A competing move cannot supply or share the same link.
-    pub(super) fn record_move(&mut self, eligible: bool) {
+    pub(super) fn record_move(&mut self, eligible: bool, owner_writer: bool) {
+        self.owner_writer = (owner_writer && !self.has_exile_move()).then_some(self.ordinal);
         if !eligible || self.writer.replace(self.ordinal).is_some() {
             self.ambiguous = true;
+        }
+    }
+
+    pub(super) fn read_owner(&mut self) {
+        if self.owner_reader.replace(self.ordinal).is_some() {
+            self.owner_writer = None;
         }
     }
 
@@ -93,6 +102,24 @@ impl Face {
         lowered: &mut [NodeAbility],
         imprint: Option<acquired::Link>,
     ) -> Result<Option<acquired::Link>, FaceRefusal> {
+        if let Some(reader) = self.owner_reader {
+            let writer = self.owner_writer.ok_or(FaceRefusal::LinkedExile)?;
+            if self.reader.is_some()
+                || self.hideaway.is_some()
+                || self.unrecorded
+                || imprint.is_some()
+                || writer >= reader
+                || !matches!(lowered.get(writer), Some(NodeAbility::Triggered(entry))
+                    if zone_trigger(entry, true) && entry.body.targets.len() == 1)
+                || !matches!(lowered.get(reader), Some(NodeAbility::Triggered(leave))
+                    if zone_trigger(leave, false) && leave.body.targets.is_empty())
+            {
+                return Err(FaceRefusal::LinkedExile);
+            }
+            // The ordinary move records only actual arrivals. No return
+            // action or persistent scheduled effect is needed.
+            return Ok(None);
+        }
         let Some((reader, release)) = self.reader else {
             return if let Some(writer) = self.hideaway {
                 if self.ambiguous || self.writer.is_some() || imprint.is_some() {

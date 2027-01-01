@@ -349,10 +349,7 @@ pub(super) const fn contract(kind: ActionKind) -> ActionContract {
         ActionKind::CreateDepartureExileReplacement => departure_exile(),
         ActionKind::GainLifeEqualToDamageDealtBoundedByRecipient => damage_result_life_gain(),
         ActionKind::PutEntryCounters => entry_counters(),
-        ActionKind::GrantEntryKeyword | ActionKind::GrantEntryAbility => ActionContract {
-            inputs: &[ValueType::Target, ValueType::Int],
-            ..entry_counters()
-        },
+        ActionKind::GrantEntryKeyword | ActionKind::GrantEntryAbility => grant_entry_trait(),
         ActionKind::MoveAttachedObject | ActionKind::RelocateAttachedObjectWithTapState => {
             attached_object_move()
         }
@@ -361,13 +358,10 @@ pub(super) const fn contract(kind: ActionKind) -> ActionContract {
         ActionKind::PhaseOutAttachedObjectUntilNextUntap => {
             attached_object_phase_out_until_next_untap()
         }
-        ActionKind::ProduceColoredMana => ActionContract {
-            inputs: &[ValueType::Player, ValueType::Color, ValueType::Int],
-            allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
-            ..attached_object_phase_out_until_next_untap()
-        },
+        ActionKind::ProduceColoredMana => produce_colored_mana(),
         ActionKind::MarkLandWithCounteredBasicLandType => countered_basic_land_type(),
         ActionKind::ManifestCards => manifest_cards(),
+        ActionKind::CompleteManifestDread => complete_manifest_dread(),
         ActionKind::ManifestFromInspectedLibraryTop => manifest_dread(),
         ActionKind::Fight => fight(),
         ActionKind::CreateMarkedLandCounterCleanup => marked_land_counter_cleanup(),
@@ -490,6 +484,29 @@ const fn proliferate() -> ActionContract {
         suspension: ActionSuspension::TypedContinuation,
         base_work: 2,
         per_item_work: 1,
+    }
+}
+
+const fn produce_colored_mana() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Player, ValueType::Color, ValueType::Int],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        ..attached_object_phase_out_until_next_untap()
+    }
+}
+
+const fn complete_manifest_dread() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::PlayerSet, ValueType::ObjectSet],
+        per_item_work: 4,
+        ..manifest_cards()
+    }
+}
+
+const fn grant_entry_trait() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Target, ValueType::Int],
+        ..entry_counters()
     }
 }
 

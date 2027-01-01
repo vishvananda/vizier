@@ -923,6 +923,30 @@ pub fn query_player(
     out
 }
 
+/// A linked card may be gone, or the same entry ability may have
+/// exiled several cards (607.2a, 607.3). The subject is the set of their
+/// owners. Each player acts once, even if they own several of the cards.
+pub(super) fn linked_owners(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    actor: &ir::PlayerSet,
+) -> Option<Lowered<Register>> {
+    if let ir::PlayerSet::One(ir::PlayerRef::OwnerOf(object)) = actor
+        && let ir::ObjectRef::Query { objects, index: 0 } = object.as_ref()
+        && super::objects::cards_exiled_with_source(objects)
+        && scope.bindings.source_departed()
+        && scope.resolution == Resolution::Triggered
+        && scope.extent == super::bindings::Extent::Whole
+        && scope.final_step
+        && scope.emitter.body_is_empty()
+        && !scope.bindings.announces()
+    {
+        lowering.exile.read_owner();
+        return super::exile_record::read(lowering, scope, objects);
+    }
+    None
+}
+
 /// A player set that names exactly one player.
 pub fn lower_single_player(
     lowering: &mut Lowering,

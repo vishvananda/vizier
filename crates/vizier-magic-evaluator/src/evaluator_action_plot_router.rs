@@ -14,7 +14,10 @@ pub(super) fn evaluate(
     }
     if matches!(
         kind,
-        ActionKind::Cloak | ActionKind::ManifestCards | ActionKind::ManifestFromInspectedLibraryTop
+        ActionKind::Cloak
+            | ActionKind::ManifestCards
+            | ActionKind::ManifestFromInspectedLibraryTop
+            | ActionKind::CompleteManifestDread
     ) {
         return Some(super::manifest::evaluate(
             kind, inputs, registers, bound, effects,

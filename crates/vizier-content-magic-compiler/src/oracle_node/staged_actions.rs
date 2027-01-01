@@ -428,19 +428,58 @@ pub(super) fn amass(
     )
 }
 
-fn manifest_dread(registers: &mut Registers, player: Register, slot: u16) -> Vec<Operation> {
-    let two = registers.new_register(ValueType::Int);
-    let library = registers.new_register(ValueType::Region);
-    let looked = registers.new_register(ValueType::ObjectSet);
-    let one = registers.new_register(ValueType::Int);
-    let required = registers.new_register(ValueType::Bool);
-    let ordered = registers.new_register(ValueType::Bool);
-    let chosen = registers.new_register(ValueType::ObjectSet);
-    let rest = registers.new_register(ValueType::ObjectSet);
-    let graveyard = registers.new_register(ValueType::Region);
-    let card = registers.new_register(ValueType::Object);
-    let target = registers.new_register(ValueType::Target);
-    vec![
+/// A private selection belongs to one visit of the player loop. Use the
+/// same cursor instructions as consecutive manifest dread actions so each
+/// visit supplies its own actor, inspection and selected-card capture.
+pub(super) fn manifest_visit(
+    scope: &mut super::bindings::Scope,
+    player: Register,
+    participants: u16,
+    selections: u16,
+) {
+    let emitter = &mut scope.emitter;
+    let slot = emitter.continuation();
+    emitter.capture(CaptureSpec {
+        tag: SELECTED_OBJECTS_CAPTURE,
+        kind: CaptureKind::ChosenValue,
+        value_type: ValueType::ObjectSet,
+    });
+    for capability in [
+        Capability::CandidateSelection,
+        Capability::PlayerDecision,
+        Capability::RegionQuery,
+        Capability::ZoneMoveProposal,
+    ] {
+        emitter.require(capability);
+    }
+    let (operations, _, chosen) = manifest_choice(&mut |kind| emitter.register(kind), player, slot);
+    for operation in operations {
+        if let Operation::ApplyAction { kind, .. } = &operation {
+            emitter.require(Capability::CoreAction(*kind));
+            for capability in kind.contract().required_capabilities {
+                emitter.require(*capability);
+            }
+        }
+        emitter.push(operation);
+    }
+    for (capture_tag, value) in [(participants, player), (selections, chosen)] {
+        emitter.push(Operation::Capture { capture_tag, value });
+    }
+}
+
+fn manifest_choice(
+    register: &mut impl FnMut(ValueType) -> Register,
+    player: Register,
+    slot: u16,
+) -> (Vec<Operation>, Register, Register) {
+    let two = register(ValueType::Int);
+    let library = register(ValueType::Region);
+    let looked = register(ValueType::ObjectSet);
+    let one = register(ValueType::Int);
+    let required = register(ValueType::Bool);
+    let ordered = register(ValueType::Bool);
+    let chosen = register(ValueType::ObjectSet);
+    let operations = vec![
         Operation::ConstInt { out: two, value: 2 },
         apply(
             ActionKind::InspectLibraryTop,
@@ -478,6 +517,18 @@ fn manifest_dread(registers: &mut Registers, player: Register, slot: u16) -> Vec
             out: chosen,
             capture_tag: SELECTED_OBJECTS_CAPTURE,
         },
+    ];
+    (operations, looked, chosen)
+}
+
+fn manifest_dread(registers: &mut Registers, player: Register, slot: u16) -> Vec<Operation> {
+    let (mut operations, looked, chosen) =
+        manifest_choice(&mut |kind| registers.new_register(kind), player, slot);
+    let rest = registers.new_register(ValueType::ObjectSet);
+    let graveyard = registers.new_register(ValueType::Region);
+    let card = registers.new_register(ValueType::Object);
+    let target = registers.new_register(ValueType::Target);
+    operations.extend([
         // The other card is known before the chosen one leaves the library.
         Operation::SelectMatching {
             out: rest,
@@ -508,5 +559,6 @@ fn manifest_dread(registers: &mut Registers, player: Register, slot: u16) -> Vec
                 },
             ],
         },
-    ]
+    ]);
+    operations
 }

@@ -998,6 +998,7 @@ tagged_kinds! {
         Connive = 145 => connive_contract::contract(),
         SubsetPhaseOut = 146 => connive_plan_contract::contract(),
         ManifestCards = 147 => effect_action_contract::contract(kind),
+        CompleteManifestDread = 1208 => effect_action_contract::contract(kind),
         Unearth = 148 => effect_action_contract::contract(kind),
         PrepareObject = 149 => effect_action_contract::contract(kind),
         IncreaseSpeed = 150 => simple_action_contract(kind),

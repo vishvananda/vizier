@@ -84,6 +84,89 @@ pub(super) fn plan(
     plan_entry(engine, objects, entry, sink.mutations, sink.requests)
 }
 
+/// Rule 701.62. All private choices precede the entry batch. A participant
+/// with an empty library still performs the keyword action. Resolve from the
+/// same library tops the choices used and reject extra or missing picks.
+/// Work is two library reads per player and a bounded set of selected IDs.
+pub(super) fn complete_dread(
+    query: RulesQuery<'_>,
+    players: &[PlayerId],
+    chosen: &[ObjectReference],
+    sink: &mut CoreActionSink<'_>,
+) -> Result<(), EngineFault> {
+    use crate::state::{ObjectRole, PerformedKeywordAction};
+    use std::collections::BTreeSet;
+
+    let mut picks = BTreeSet::new();
+    for card in chosen {
+        let ObjectReference::Live(id) = card else {
+            return Err(EngineFault::InvalidResolutionEffect);
+        };
+        if !picks.insert(*id) {
+            return Err(EngineFault::InvalidResolutionEffect);
+        }
+    }
+    let mut visited = BTreeSet::new();
+    let mut manifested = Vec::new();
+    let game = query.address().game;
+    let after = sink
+        .after
+        .as_deref_mut()
+        .ok_or(EngineFault::InvalidResolutionEffect)?;
+    for &player in players {
+        if !query.player_is_playing(player) || !visited.insert(player) {
+            return Err(EngineFault::InvalidResolutionEffect);
+        }
+        let library = query.objects_in(query.location(ZoneKind::Library, Some(player)));
+        let top = &library[library.len().saturating_sub(2)..];
+        let mut selected = false;
+        for &card in top.iter().rev() {
+            if picks.remove(&card) {
+                if selected {
+                    return Err(EngineFault::InvalidResolutionEffect);
+                }
+                selected = true;
+                plan_cards(
+                    query,
+                    &[ObjectReference::Live(card)],
+                    player,
+                    sink.mutations,
+                    &mut manifested,
+                )?;
+            } else {
+                sink.requests.push(ZoneChangeRequest::move_to(
+                    card,
+                    game,
+                    query.location(ZoneKind::Graveyard, Some(player)),
+                    RegionPlacement::Top,
+                    ObjectRole::ZoneCard,
+                ));
+            }
+        }
+        if !selected && !top.is_empty() {
+            return Err(EngineFault::InvalidResolutionEffect);
+        }
+        after.push(MagicEventKind::KeywordActionPerformed {
+            game,
+            player,
+            action: PerformedKeywordAction::ManifestDread,
+            amount: 0,
+            object: None,
+            other: None,
+        });
+    }
+    if !picks.is_empty() {
+        return Err(EngineFault::InvalidResolutionEffect);
+    }
+    if !manifested.is_empty() {
+        sink.before_requests
+            .as_deref_mut()
+            .ok_or(EngineFault::InvalidResolutionEffect)?
+            .push(manifested);
+    }
+    Ok(())
+}
+
 pub(super) fn plan_cards(
     engine: RulesQuery<'_>,
     objects: &[ObjectReference],

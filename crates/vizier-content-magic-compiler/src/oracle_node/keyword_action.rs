@@ -405,6 +405,53 @@ fn play_subgame(
     Ok(())
 }
 
+fn manifest_dread(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    actor: &ir::PlayerSet,
+) -> Lowered<()> {
+    if let Some(cards) = players::linked_owners(lowering, scope, actor) {
+        use super::receipt::{GATHERED_SETS_SPENT, gathered_set, load};
+        use vizier_rules::{GATHERED_OBJECTS_CAPTURE, GATHERED_PLAYERS_CAPTURE};
+
+        let cards = cards?;
+        let Some((participants, selections)) =
+            gathered_set(scope, GATHERED_PLAYERS_CAPTURE, ValueType::PlayerSet).zip(gathered_set(
+                scope,
+                GATHERED_OBJECTS_CAPTURE,
+                ValueType::ObjectSet,
+            ))
+        else {
+            return refuse_each(lowering, operation, GATHERED_SETS_SPENT);
+        };
+        // Rules 607.3 and 608.2f. One visit per affected player, then
+        // one simultaneous manifest after all private choices.
+        super::zone_groups::each_owner(scope, cards, MAXIMUM_BOUNDED_ITEMS, |scope, actor| {
+            super::staged_actions::manifest_visit(scope, actor, participants, selections);
+        });
+        let players = load(scope, participants, ValueType::PlayerSet);
+        let chosen = load(scope, selections, ValueType::ObjectSet);
+        apply(
+            scope,
+            ActionKind::CompleteManifestDread,
+            vec![players, chosen],
+            MAXIMUM_BOUNDED_ITEMS,
+        );
+    } else {
+        let player = single_actor(lowering, scope, actor)?;
+        apply(
+            scope,
+            ActionKind::ManifestFromInspectedLibraryTop,
+            vec![player],
+            2,
+        );
+    }
+    scope.keyword_actions.insert("Manifest dread");
+    scope.keyword_actions.insert("Manifest");
+    Ok(())
+}
+
 /// One player performs one keyword action.
 pub fn lower_keyword(
     lowering: &mut Lowering,
@@ -661,16 +708,7 @@ pub fn lower_keyword(
         // Rule 701.62a: inspect the top two cards, manifest one, and put
         // the rest into the graveyard. The action owns the private choice.
         ir::KeywordAction::ManifestDread { times: None } => {
-            let player = single_actor(lowering, scope, actor)?;
-            apply(
-                scope,
-                ActionKind::ManifestFromInspectedLibraryTop,
-                vec![player],
-                2,
-            );
-            scope.keyword_actions.insert("Manifest dread");
-            scope.keyword_actions.insert("Manifest");
-            Ok(())
+            manifest_dread(lowering, scope, operation, actor)
         }
         ir::KeywordAction::Monstrosity { .. } | ir::KeywordAction::Adapt { .. } => {
             grow_source(lowering, scope, operation, actor, action)

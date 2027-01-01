@@ -945,6 +945,7 @@ const CORE_HASH_EXCLUDED_ACTIONS: &[vizier_rules::ActionKind] = &[
     vizier_rules::ActionKind::ReturnCardTransformed,
     vizier_rules::ActionKind::PlotExiledCards,
     vizier_rules::ActionKind::ReduceSpeed,
+    vizier_rules::ActionKind::CompleteManifestDread,
 ];
 
 pub(super) fn core_hash(pack: &CardPack) -> Result<Hash256, CombatAnalysisError> {

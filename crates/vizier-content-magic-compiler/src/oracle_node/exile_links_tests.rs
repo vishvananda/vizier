@@ -20,6 +20,54 @@ fn compiles(type_line: &str, text: &str) -> Option<crate::CompiledCard> {
     card
 }
 
+#[test]
+fn departure_reads_only_the_owner_of_a_single_entry_exile() {
+    let entry =
+        "When this artifact enters, exile up to one target creature with toughness 5 or less.";
+    let leave =
+        "When this artifact leaves the battlefield, the exiled card's owner manifests dread.";
+    let linked = compiles("Artifact", &format!("{entry}\n{leave}")).unwrap();
+    assert_eq!(reads_record(&linked), 1);
+    assert_eq!(reads_record(&compiles("Artifact", entry).unwrap()), 0);
+    assert!(compiles("Artifact", leave).is_none());
+    assert!(compiles("Artifact", &format!("{entry}\n{entry}\n{leave}")).is_none());
+    let reader = &linked.abilities[1].program;
+    assert!(vizier_rules::choice_prefix::staged_sequence(reader));
+    assert!(reader.operations.iter().any(|operation| matches!(operation,
+        Operation::ApplyAction {
+            kind: vizier_rules::ActionKind::CompleteManifestDread,
+            inputs,
+            item_bound: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+            ..
+        } if inputs.iter().map(|r| r.value_type).eq([ValueType::PlayerSet, ValueType::ObjectSet])
+    )));
+    let owners = reader.operations.iter().find_map(|operation| {
+        if let Operation::ForEach {
+            item,
+            operations,
+            maximum: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+            ..
+        } = operation
+            && item.value_type == ValueType::Player
+        {
+            return Some((*item, operations));
+        }
+        None
+    });
+    let (owner, visit) = owners.expect("one bounded player loop");
+    assert!(visit.iter().any(|op| matches!(op,
+        Operation::Select { selector: SelectorKind::ObjectsInSetOwnedByPlayer, inputs, .. }
+            if inputs.last() == Some(&owner)
+    )));
+    assert!(visit.iter().any(|op| matches!(op,
+        Operation::If { then_operations, .. } if then_operations.iter().any(|step| matches!(step,
+            Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::BindLibrarySelection, inputs, ..
+            } if inputs.first() == Some(&owner) && inputs.last() == Some(&owner)
+        ))
+    )));
+}
+
 fn reads_record(card: &crate::CompiledCard) -> usize {
     card.abilities
         .iter()

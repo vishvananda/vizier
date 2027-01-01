@@ -322,7 +322,7 @@ fn exile_parts(
     // library can be one that "the exiled cards" names, so no other exile of
     // the face can supply that link (rule 607.2a).
     if names_hidden_cards(parts) {
-        lowering.exile.record_move(false);
+        lowering.exile.record_move(false, false);
     }
     let (cards, player) = lowering.field("objects", |lowering| -> Lowered<_> {
         let parts = select_parts(lowering, scope, objects, parts)?;
@@ -976,6 +976,18 @@ fn shuffle_group(
 
 /// Each player who owns one of the cards shuffles their library once.
 fn shuffle_owners(scope: &mut Scope, cards: Register, maximum: u16) {
+    each_owner(scope, cards, maximum, |scope, player| {
+        operation::apply(scope, ActionKind::ShuffleLibrary, vec![player], 1);
+    });
+}
+
+/// Visit each distinct owner once, in turn order (101.4, 607.3).
+pub(super) fn each_owner(
+    scope: &mut Scope,
+    cards: Register,
+    maximum: u16,
+    emit: impl FnOnce(&mut Scope, Register),
+) {
     let every = players::turn_order(scope);
     let item = scope.emitter.register(ValueType::Player);
     scope.emitter.open_block();
@@ -1002,7 +1014,7 @@ fn shuffle_owners(scope: &mut Scope, cards: Register, maximum: u16) {
         right: one,
     });
     scope.emitter.open_block();
-    operation::apply(scope, ActionKind::ShuffleLibrary, vec![item], 1);
+    emit(scope, item);
     let then_operations = scope.emitter.close_block();
     scope.emitter.push(Operation::If {
         condition: holds,

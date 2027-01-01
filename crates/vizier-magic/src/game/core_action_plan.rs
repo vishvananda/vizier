@@ -183,6 +183,9 @@ pub(super) fn plan(
         | CoreActionEffect::ReturnTargetAndAllAttachedAurasToOwnersHands { .. } => {
             plan_aura_return(engine, source, action, sink)?;
         }
+        CoreActionEffect::CompleteManifestDread { players, chosen } => {
+            super::manifest::complete_dread(query, players, chosen, sink)?;
+        }
         CoreActionEffect::AddResource {
             player,
             kind,

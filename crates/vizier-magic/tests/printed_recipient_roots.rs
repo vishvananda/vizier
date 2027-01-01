@@ -572,3 +572,6 @@ mod named_top;
 
 #[path = "printed_recipient_roots/chrome_courier.rs"]
 mod chrome_courier;
+
+#[path = "printed_recipient_roots/linked_owner.rs"]
+mod linked_owner;

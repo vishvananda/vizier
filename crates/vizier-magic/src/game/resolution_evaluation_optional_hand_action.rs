@@ -69,7 +69,7 @@ pub(in crate::game) fn action(value: ActionKind) -> bool {
         | ActionKind::AttachSourceToTarget | ActionKind::TurnSourceFaceUp | ActionKind::TransformObject
         | ActionKind::Fight | ActionKind::Proliferate | ActionKind::Explore | ActionKind::Amass
         | ActionKind::MadnessChoice | ActionKind::Connive | ActionKind::SubsetPhaseOut
-        | ActionKind::ManifestCards | ActionKind::Unearth | ActionKind::PrepareObject
+        | ActionKind::ManifestCards | ActionKind::CompleteManifestDread | ActionKind::Unearth | ActionKind::PrepareObject
         | ActionKind::IncreaseSpeed | ActionKind::ReduceSpeed | ActionKind::Cascade | ActionKind::PlotCard | ActionKind::PlotLibraryTop
         | ActionKind::AdvanceClassLevel | ActionKind::Monstrosity | ActionKind::TokenCreationAttached
         | ActionKind::ExertObject | ActionKind::Earthbend | ActionKind::ZoneMoveWithTapState

@@ -18,6 +18,27 @@ pub(super) fn evaluate(
     if kind == ActionKind::ManifestFromInspectedLibraryTop {
         return evaluate_dread(inputs, registers, item_bound, effects);
     }
+    if kind == ActionKind::CompleteManifestDread {
+        let [players, chosen] = inputs else {
+            return Err(EvaluationError::UnsupportedAction(kind));
+        };
+        let players = super::player_set_value(registers, players.index)?;
+        let chosen = object_set_value(registers, chosen.index)?;
+        let actual = players.len().max(chosen.len());
+        if actual > usize::from(item_bound) {
+            return Err(EvaluationError::SelectionBoundExceeded {
+                actual,
+                maximum: item_bound,
+            });
+        }
+        effects.push(ProgramEffect::CoreAction(
+            CoreActionEffect::CompleteManifestDread {
+                players: players.to_vec(),
+                chosen: chosen.to_vec(),
+            },
+        ));
+        return Ok(());
+    }
     let [objects, controller, ref entry @ ..] = *inputs else {
         return Err(EvaluationError::UnsupportedAction(kind));
     };
