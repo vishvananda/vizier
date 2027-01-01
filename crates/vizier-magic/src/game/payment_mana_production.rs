@@ -121,18 +121,17 @@ impl MagicEngine {
         let replacements = self.land_tap_mana_replacements(activation.source)?;
         let source = ObjectReference::Live(activation.source);
         if !replacements.kinds.is_empty() {
+            let amounts = replacements.amounts.as_deref().unwrap_or_default();
             let (kind, index) = match activation.mana_kind {
-                Some(ManaPick::Replacement { kind, amount_index })
-                    if replacements.amounts.len() > 1 =>
-                {
+                Some(ManaPick::Replacement { kind, amount_index }) if amounts.len() > 1 => {
                     (kind, usize::from(amount_index))
                 }
                 Some(ManaPick::Kind(kind))
-                    if replacements.amounts.len() <= 1 && replacements.kinds.len() > 1 =>
+                    if amounts.len() <= 1 && replacements.kinds.len() > 1 =>
                 {
                     (kind, 0)
                 }
-                None if replacements.amounts.len() <= 1 && replacements.kinds.len() == 1 => {
+                None if amounts.len() <= 1 && replacements.kinds.len() == 1 => {
                     (replacements.kinds[0], 0)
                 }
                 Some(
@@ -143,11 +142,8 @@ impl MagicEngine {
             if !replacements.kinds.contains(&kind) {
                 return Err(EngineFault::ManaAbilityShape);
             }
-            if !replacements.amounts.is_empty() {
-                let amount = *replacements
-                    .amounts
-                    .get(index)
-                    .ok_or(EngineFault::ManaAbilityShape)?;
+            if !amounts.is_empty() {
+                let amount = *amounts.get(index).ok_or(EngineFault::ManaAbilityShape)?;
                 replace_whole_production(units, &source, kind, amount);
                 return Ok(());
             }
@@ -582,7 +578,7 @@ impl MagicEngine {
                     intrinsic_activation.mana_kind = Some(kind.into());
                 } else if replaces_mana {
                     intrinsic_activation.mana_kind = self
-                        .intrinsic_mana_kinds(activation.source, ability)
+                        .intrinsic_mana_kinds(activation.source, ability)?
                         .first()
                         .copied()
                         .map(Into::into);
@@ -1003,7 +999,11 @@ impl MagicEngine {
                 .current_characteristics_shared(object)
                 .map_err(|_| (EngineFault::Characteristics, None))?;
         }
-        for activation in self.available_mana_abilities(player) {
+        let offers = self.mana_abilities_with_funding(player, false);
+        if let Some(fault) = offers.fault {
+            return Err((fault, None));
+        }
+        for activation in offers.activations {
             self.mana_production(activation)
                 .map_err(|fault| (fault, Some(activation)))?;
         }

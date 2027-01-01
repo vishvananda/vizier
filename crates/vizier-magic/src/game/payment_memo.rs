@@ -10,6 +10,7 @@ use std::sync::Arc;
 
 use vizier_core::{ObjectId, PlayerId};
 
+use super::effective_mana::ManaOffers;
 use super::in_flight::{InFlightAction, InFlightStage, InFlightSubject};
 use super::mana::ManaSpendPermissions;
 use super::payment::ManaProductionQuery;
@@ -32,11 +33,12 @@ struct Memo {
         ),
         super::payment::qualification::ManaKinds,
     >,
+    whole_tap_amounts: FastMap<(FlowAddress, ObjectId), Arc<[i64]>>,
     /// The static restrictions live on the battlefield, once asked.
     live_static_restrictions: Option<LiveStaticRestrictions>,
     activation_trigger_sources: Option<(FlowAddress, Arc<[ObjectId]>)>,
     spend_permissions: FastMap<PlayerId, ManaSpendPermissions>,
-    structural_abilities: FastMap<(PlayerId, bool, bool), Vec<ManaAbilityActivation>>,
+    structural_abilities: FastMap<(PlayerId, bool, bool), ManaOffers>,
 }
 
 #[derive(Default)]
@@ -247,6 +249,26 @@ pub(in crate::game) fn qualified_land_mana_kinds(
     Ok(result)
 }
 
+/// A source's multiplier products depend on the board, independently of
+/// which outcome is being priced. Remember only complete, checked domains.
+pub(super) fn whole_tap_amounts(
+    state: &MagicState,
+    key: (FlowAddress, ObjectId),
+    compute: impl FnOnce() -> Result<Arc<[i64]>, EngineFault>,
+) -> Result<Arc<[i64]>, EngineFault> {
+    if let Some(amounts) = find(state, |memo| memo.whole_tap_amounts.get(&key).cloned()) {
+        if crate::state::verifying_memos() {
+            crate::state::check_memo("whole tap amounts", &amounts, &compute()?);
+        }
+        return Ok(amounts);
+    }
+    let amounts = compute()?;
+    with_memo(state, |memo| {
+        memo.whole_tap_amounts.insert(key, Arc::clone(&amounts));
+    });
+    Ok(amounts)
+}
+
 /// What one activation produces, once asked.
 pub(super) fn unit(
     state: &MagicState,
@@ -333,7 +355,7 @@ pub(super) fn structural_abilities(
     player: PlayerId,
     sacrifice_costs: bool,
     check_count: bool,
-) -> Option<Vec<ManaAbilityActivation>> {
+) -> Option<ManaOffers> {
     find(state, |memo| {
         memo.structural_abilities
             .get(&(player, sacrifice_costs, check_count))
@@ -346,11 +368,11 @@ pub(super) fn remember_structural_abilities(
     player: PlayerId,
     sacrifice_costs: bool,
     check_count: bool,
-    abilities: &[ManaAbilityActivation],
+    abilities: &ManaOffers,
 ) {
     with_memo(state, |memo| {
         memo.structural_abilities
-            .insert((player, sacrifice_costs, check_count), abilities.to_vec());
+            .insert((player, sacrifice_costs, check_count), abilities.clone());
     });
 }
 

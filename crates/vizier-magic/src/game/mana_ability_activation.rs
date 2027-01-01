@@ -123,8 +123,11 @@ impl MagicEngine {
             if !asks_x && !self.additional_costs_have_completion(meta.player, subject, &choices) {
                 return rejected(CommandRejection::CannotPay);
             }
-            let mana_kind_choices =
-                self.effective_mana_ability_kind_choices(object, selected.ability_ordinal);
+            let Ok(mana_kind_choices) =
+                self.effective_mana_ability_kind_choices(object, selected.ability_ordinal)
+            else {
+                return rejected(CommandRejection::ManaSourceUnavailable);
+            };
             if mana_kind_choices.is_empty() != selected.mana_kind.is_none()
                 || selected.mana_kind.is_some_and(|kind| {
                     !self.mana_pick_offered(

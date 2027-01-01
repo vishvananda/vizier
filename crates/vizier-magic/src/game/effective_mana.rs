@@ -3,8 +3,21 @@ use vizier_core::{ObjectId, PlayerId};
 
 use super::query::RulesQuery;
 use super::turn::LiveStaticRestriction;
-use super::{MagicEngine, ManaAbilityActivation};
+use super::{EngineFault, MagicEngine, ManaAbilityActivation};
 use crate::state::{ObjectRole, ZoneKind};
+
+/// An empty choice list can mean a legal activation without a selection.
+/// A failed query offers no activation and remains visible to checked costs.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(super) struct ManaOffers {
+    pub(super) activations: Vec<ManaAbilityActivation>,
+    pub(super) fault: Option<EngineFault>,
+}
+
+pub(super) struct ManaPicks {
+    pub(super) values: Vec<crate::state::ManaPick>,
+    pub(super) amounts: Option<std::sync::Arc<[i64]>>,
+}
 
 impl MagicEngine {
     pub(super) fn structurally_available_mana_abilities(
@@ -12,6 +25,7 @@ impl MagicEngine {
         player: PlayerId,
     ) -> Vec<ManaAbilityActivation> {
         self.memoized_structural_mana_abilities(player, false, true)
+            .activations
     }
 
     pub(super) fn mana_abilities_with_sacrifice_costs(
@@ -19,6 +33,7 @@ impl MagicEngine {
         player: PlayerId,
     ) -> Vec<ManaAbilityActivation> {
         self.memoized_structural_mana_abilities(player, true, true)
+            .activations
     }
 
     pub(super) fn potential_counted_mana_abilities(
@@ -31,14 +46,15 @@ impl MagicEngine {
             sacrifice_costs,
             !self.pack.has_counted_mana_conditions(),
         )
+        .activations
     }
 
-    fn memoized_structural_mana_abilities(
+    pub(super) fn memoized_structural_mana_abilities(
         &self,
         player: PlayerId,
         sacrifice_costs: bool,
         check_count: bool,
-    ) -> Vec<ManaAbilityActivation> {
+    ) -> ManaOffers {
         if let Some(abilities) = super::payment_memo::structural_abilities(
             &self.state,
             player,
@@ -70,7 +86,7 @@ impl MagicEngine {
         player: PlayerId,
         sacrifice_costs: bool,
         check_count: bool,
-    ) -> Vec<ManaAbilityActivation> {
+    ) -> ManaOffers {
         let _span = crate::state::profile::span("mana_structural_uncached");
         let verifying = crate::state::verifying_memos();
         let observer_free = self.rules_query().has_static_free_battlefield();
@@ -81,14 +97,15 @@ impl MagicEngine {
             super::turn::LiveStaticRestrictions::EMPTY
         } else {
             let Ok(rules) = self.live_static_restrictions() else {
-                return Vec::new();
+                return ManaOffers::default();
             };
             rules
         };
         let creature = self.pack.creature_type();
         let mut query = self.characteristic_query();
         let battlefield = self.objects_in(self.location(crate::state::ZoneKind::Battlefield, None));
-        let mut result = Vec::new();
+        let mut found = ManaOffers::default();
+        let result = &mut found.activations;
         for &source in battlefield {
             let Some(state) = self.state.objects().get(source) else {
                 continue;
@@ -237,7 +254,14 @@ impl MagicEngine {
                 {
                     continue;
                 }
-                let picks = self.effective_mana_picks(source, ability_ordinal, ability, stable);
+                let picks =
+                    match self.effective_mana_picks(source, ability_ordinal, ability, stable) {
+                        Ok(picks) => picks.values,
+                        Err(error) => {
+                            found.fault.get_or_insert(error);
+                            continue;
+                        }
+                    };
                 if sacrifice_costs {
                     for activation in offers(source, ability_ordinal, picks) {
                         result.extend(super::payment::nested_sacrifice::offers(
@@ -264,10 +288,10 @@ impl MagicEngine {
                 &rules,
                 observer_free,
                 verifying,
-                &mut result,
+                &mut found,
             );
         }
-        result
+        found
     }
 
     /// The mana abilities of the cards of `player`'s hand and graveyard that
@@ -280,7 +304,7 @@ impl MagicEngine {
         rules: &[LiveStaticRestriction],
         observer_free: bool,
         verifying: bool,
-        found: &mut Vec<ManaAbilityActivation>,
+        found: &mut ManaOffers,
     ) {
         for (zone, ability_zone) in [
             (ZoneKind::Hand, AbilityZone::Hand),
@@ -312,7 +336,7 @@ impl MagicEngine {
                 if fast_skip && !verifying {
                     continue;
                 }
-                let before_len = found.len();
+                let before_len = found.activations.len();
                 let printed = super::effective_ability_identity::intrinsic_ability_ids(
                     self.pack.catalog(),
                     &state.representation,
@@ -342,16 +366,21 @@ impl MagicEngine {
                             check_count,
                         )
                     {
-                        found.extend(offers(
-                            source,
-                            ability_ordinal,
-                            self.effective_mana_picks(source, ability_ordinal, ability, false),
-                        ));
+                        match self.effective_mana_picks(source, ability_ordinal, ability, false) {
+                            Ok(picks) => found.activations.extend(offers(
+                                source,
+                                ability_ordinal,
+                                picks.values,
+                            )),
+                            Err(error) => {
+                                found.fault.get_or_insert(error);
+                            }
+                        }
                     }
                 }
                 if fast_skip && verifying {
                     assert_eq!(
-                        found.len(),
+                        found.activations.len(),
                         before_len,
                         "fast card mana skip disagreed with derived abilities for {source:?}"
                     );
@@ -473,38 +502,49 @@ impl MagicEngine {
         &self,
         object: ObjectId,
         ordinal: u32,
-    ) -> Vec<crate::state::ManaPick> {
+    ) -> Result<Vec<crate::state::ManaPick>, EngineFault> {
         let Some(ability) = self.effective_mana_ability_definition(object, ordinal) else {
-            return Vec::new();
+            // Non-mana activations also check whether a color is outstanding.
+            return Ok(Vec::new());
         };
-        self.effective_mana_picks(object, ordinal, ability, false)
+        Ok(self
+            .effective_mana_picks(object, ordinal, ability, false)?
+            .values)
     }
 
-    fn effective_mana_picks(
+    pub(super) fn effective_mana_picks(
         &self,
         object: ObjectId,
         ordinal: u32,
         ability: &AbilityDefinition,
         stable: bool,
-    ) -> Vec<crate::state::ManaPick> {
-        let intrinsic = self.intrinsic_mana_kinds(object, ability);
+    ) -> Result<ManaPicks, EngineFault> {
+        let intrinsic = self.intrinsic_mana_kinds(object, ability)?;
         if !stable
             && let Some(cost) = &ability.activation
             && cost.taps_source
-            && (!intrinsic.is_empty() || cost.mana_kind_choices.is_empty())
-            && let Ok(replacements) = self.land_tap_mana_replacements(object)
-            && !replacements.kinds.is_empty()
         {
-            return replacements.picks();
+            let replacements = self.land_tap_mana_replacements(object)?;
+            if !replacements.kinds.is_empty()
+                && (!intrinsic.is_empty() || cost.mana_kind_choices.is_empty())
+            {
+                return Ok(ManaPicks {
+                    values: replacements.picks(),
+                    amounts: replacements.amounts,
+                });
+            }
         }
-        self.mana_picks(object, ordinal, ability, &intrinsic)
+        Ok(ManaPicks {
+            values: self.mana_picks(object, ordinal, ability, &intrinsic),
+            amounts: None,
+        })
     }
 
     pub(super) fn intrinsic_mana_kinds(
         &self,
         object: ObjectId,
         ability: &AbilityDefinition,
-    ) -> Vec<crate::state::ManaKind> {
+    ) -> Result<Vec<crate::state::ManaKind>, EngineFault> {
         let activation = ability.activation.as_ref();
         let intrinsic = activation.map_or_else(Vec::new, |activation| {
             activation
@@ -538,29 +578,35 @@ impl MagicEngine {
             });
         let intrinsic = if let Some(scope) = program.and_then(vizier_content_magic::land_mana_scope)
             && let Some(controller) = self.controller(object)
-            && let Ok(kinds) = self
-                .rules_query()
-                .qualified_land_mana_kinds(controller, scope)
         {
+            let kinds = self
+                .rules_query()
+                .qualified_land_mana_kinds(controller, scope)?;
             let available = intrinsic
                 .into_iter()
                 .filter(|kind| kinds.contains(*kind))
                 .collect::<Vec<_>>();
             if available.is_empty() {
                 // An undefined choice still permits an activation with no output.
-                return available;
+                return Ok(available);
             }
             available
         } else {
             intrinsic
         };
-        match activation.and_then(|a| a.mana_colors_among.as_ref()) {
-            Some(predicate) => {
-                super::mana_colors_among::narrow(self.rules_query(), object, predicate, intrinsic)
-            }
-            None => intrinsic,
-        }
+        Ok(
+            match activation.and_then(|a| a.mana_colors_among.as_ref()) {
+                Some(predicate) => super::mana_colors_among::narrow(
+                    self.rules_query(),
+                    object,
+                    predicate,
+                    intrinsic,
+                ),
+                None => intrinsic,
+            },
+        )
     }
+
     fn effective_mana_abilities_with_ordinals(
         &self,
         object: ObjectId,

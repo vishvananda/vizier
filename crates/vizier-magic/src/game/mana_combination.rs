@@ -94,7 +94,7 @@ impl MagicEngine {
         {
             return None;
         }
-        let kinds = self.intrinsic_mana_kinds(object, ability);
+        let kinds = self.intrinsic_mana_kinds(object, ability).ok()?;
         let first = combination.parts().next()?.0;
         if !self.divides_mana(ability)
             || combination.parts().any(|(kind, _)| !kinds.contains(&kind))

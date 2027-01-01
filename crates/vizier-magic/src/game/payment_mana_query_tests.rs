@@ -141,6 +141,171 @@ fn verified_mana_failure_is_distinct_from_an_unavailable_query() {
     );
 }
 
+fn whole_tap_fixture(
+    copies: usize,
+    announced: bool,
+) -> (MagicEngine, ManaAbilityActivation, ObjectId) {
+    let extra = r#"{"oracle_id":"00000000-0000-4000-8000-000000000992","name":"Query Change","layout":"normal","mana_cost":"{B}","type_line":"Enchantment","oracle_text":"If a land is tapped for mana, it produces {B} instead of any other type and amount."}
+{"oracle_id":"00000000-0000-4000-8000-000000000993","name":"Query Double","layout":"normal","mana_cost":"{G}","type_line":"Enchantment","oracle_text":"If you tap a permanent for mana, it produces twice as much of that mana instead."}
+{"oracle_id":"00000000-0000-4000-8000-000000000994","name":"Query Discard","layout":"normal","mana_cost":"","type_line":"Land","oracle_text":"{T}, Discard a card: Add {G}."}"#;
+    let pack = CardPack::from_json_lines(&format!("{CARDS}\n{extra}")).unwrap();
+    let player = PlayerId(1);
+    let card = |name, zone| PuzzleCard {
+        definition: pack.id_for_name(name).unwrap(),
+        owner: player,
+        zone,
+        tapped: false,
+        plus_one_counters: 0,
+        attached_to: None,
+    };
+    let land = if announced {
+        "Query Discard"
+    } else {
+        "Query Forest"
+    };
+    let mut cards = vec![
+        card(land, ZoneKind::Battlefield),
+        card("Query Change", ZoneKind::Battlefield),
+        card("Query Change", ZoneKind::Hand),
+    ];
+    cards.extend((0..copies).map(|_| card("Query Double", ZoneKind::Battlefield)));
+    let engine = MagicEngine::new_puzzle(
+        MatchId([194; 16]),
+        [194; 32],
+        pack,
+        &PuzzleSetup {
+            life: [20, 20],
+            cards,
+        },
+    )
+    .unwrap();
+    let source = engine.objects_in(engine.location(ZoneKind::Battlefield, None))[0];
+    let spell = engine.objects_in(engine.location(ZoneKind::Hand, Some(player)))[0];
+    let tap = ManaAbilityActivation {
+        source,
+        ability_ordinal: 0,
+        mana_kind: None,
+        sacrifice: None,
+        counters_removed: None,
+    };
+    (engine, tap, spell)
+}
+
+#[test]
+fn whole_tap_overflow_cannot_be_offered_planned_or_announced() {
+    use crate::game::test_support::Driver;
+    use crate::game::{AbilityActivation, MagicCommand, MagicOutcome};
+    use crate::state::{ManaKind, ManaRequirement};
+
+    let player = PlayerId(1);
+    for announced in [false, true] {
+        let (engine, tap, spell) = whole_tap_fixture(63, announced);
+        let before = engine.serialization_record();
+        assert_eq!(
+            engine.effective_mana_ability_kind_choices(tap.source, tap.ability_ordinal),
+            Err(EngineFault::ManaAbilityEffect)
+        );
+        assert!(engine.available_priority_mana_abilities(player).is_empty());
+        assert!(
+            engine
+                .potential_counted_mana_abilities(player, false)
+                .is_empty()
+        );
+        let requirements = [ManaRequirement::Generic(1_i64.into())];
+        assert_eq!(
+            engine.auto_pay_plan_with_selected(player, spell, &requirements, &[]),
+            None
+        );
+        if !announced {
+            // A checked cost query still sees the error after the offer memo is warm.
+            assert_eq!(
+                engine.validate_recipient_payment_mana_queries(player),
+                Err(SimulationError::RulesFault(EngineFault::ManaAbilityEffect))
+            );
+        }
+        let mut commands = vec![MagicCommand::ActivateAbility {
+            activation: AbilityActivation {
+                source: tap.source,
+                ability_ordinal: 0,
+            },
+        }];
+        for mana_kind in [
+            None,
+            Some(ManaKind::Green.into()),
+            Some(ManaPick::Replacement {
+                kind: ManaKind::Black,
+                amount_index: 0,
+            }),
+        ] {
+            commands.push(MagicCommand::ActivateManaAbility {
+                activation: ManaAbilityActivation { mana_kind, ..tap },
+            });
+        }
+        for command in commands {
+            let mut projection = crate::ViewerProjection::for_player_view(player, 7);
+            assert!(
+                engine
+                    .player_view_action_for_command(&mut projection, player, &command)
+                    .is_err()
+            );
+            let mut branch = engine.clone();
+            let outcome = Driver::new().submit(&mut branch, player, command, String::new());
+            assert!(matches!(outcome, MagicOutcome::Rejected(_)), "{outcome:?}");
+            assert_eq!(branch.state(), engine.state());
+        }
+        assert_eq!(engine.serialization_record(), before);
+    }
+}
+
+#[test]
+fn whole_tap_announcements_share_checked_amounts_and_reject_stale_indices() {
+    use crate::game::MagicCommand;
+    use crate::state::ManaKind;
+
+    let player = PlayerId(1);
+    let (engine, _, _) = whole_tap_fixture(2, true);
+    let mut projection = crate::ViewerProjection::for_player_view(player, 7);
+    let view = engine.project_with(&mut projection);
+    let labels = view
+        .actions
+        .iter()
+        .filter_map(|offer| {
+            if let Some(ManaPick::Replacement {
+                kind: ManaKind::Black,
+                amount_index,
+            }) = offer.mana_kind
+            {
+                Some((amount_index, offer.label.as_str()))
+            } else {
+                None
+            }
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        labels,
+        [(0, "Add {B}"), (1, "Add {B}{B}"), (2, "Add {B}{B}{B}{B}")]
+    );
+    let (engine, tap, _) = whole_tap_fixture(0, false);
+    let command = |mana_kind| MagicCommand::ActivateManaAbility {
+        activation: ManaAbilityActivation { mana_kind, ..tap },
+    };
+    let mut projection = crate::ViewerProjection::for_player_view(player, 7);
+    assert!(
+        engine
+            .player_view_action_for_command(&mut projection, player, &command(None))
+            .is_ok()
+    );
+    let stale = ManaPick::Replacement {
+        kind: ManaKind::Black,
+        amount_index: 0,
+    };
+    assert!(
+        engine
+            .player_view_action_for_command(&mut projection, player, &command(Some(stale)))
+            .is_err()
+    );
+}
+
 #[test]
 fn failed_characteristics_do_not_keep_the_original_mana_kind() {
     let (mut engine, activation, _) = fixture("Query Forest");

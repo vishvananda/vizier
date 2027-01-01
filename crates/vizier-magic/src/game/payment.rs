@@ -727,21 +727,21 @@ impl MagicEngine {
     }
 
     pub(super) fn available_mana_abilities(&self, player: PlayerId) -> Vec<ManaAbilityActivation> {
-        self.mana_abilities_with_funding(player, false)
+        self.mana_abilities_with_funding(player, false).activations
     }
 
     pub(super) fn available_priority_mana_abilities(
         &self,
         player: PlayerId,
     ) -> Vec<ManaAbilityActivation> {
-        self.mana_abilities_with_funding(player, true)
+        self.mana_abilities_with_funding(player, true).activations
     }
 
     fn mana_abilities_with_funding(
         &self,
         player: PlayerId,
         may_open_payment: bool,
-    ) -> Vec<ManaAbilityActivation> {
+    ) -> super::effective_mana::ManaOffers {
         let _span = crate::state::profile::span("mana_available");
         let player_state = self.player(player);
         let permissions = {
@@ -754,7 +754,9 @@ impl MagicEngine {
         };
         // Each color choice has the same activation cost and funding sources.
         let mut payment_plans = BTreeMap::new();
-        self.structurally_available_mana_abilities(player)
+        let mut offers = self.memoized_structural_mana_abilities(player, false, true);
+        offers.activations = offers
+            .activations
             .into_iter()
             // Variable activations at priority use the ordinary announcement.
             // Payment sources bind the variable as part of their selection.
@@ -800,7 +802,8 @@ impl MagicEngine {
                                     )
                             })
             })
-            .collect()
+            .collect();
+        offers
     }
 
     pub(super) fn mana_activation_requirements(

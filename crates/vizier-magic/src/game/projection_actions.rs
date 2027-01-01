@@ -798,6 +798,23 @@ impl MagicEngine {
                 if auto_payment_sources.is_none() {
                     continue;
                 }
+                // Check the full choice domain before issuing either the generic
+                // announcement or a mana selection. Keep the ordered amounts
+                // alongside their indices for all of this ability's labels.
+                let mana_choices = if ability
+                    .activation
+                    .as_ref()
+                    .is_some_and(|cost| cost.is_mana_ability)
+                {
+                    let Ok(picks) =
+                        self.effective_mana_picks(source, ability_ordinal, ability, false)
+                    else {
+                        continue;
+                    };
+                    Some(picks)
+                } else {
+                    None
+                };
                 // Action labels have no recipient-side text recipe yet. Keep the
                 // existing typed renderer for human offers; only search may
                 // omit them. Permanent/stack prose still uses client recipes.
@@ -829,17 +846,9 @@ impl MagicEngine {
                 // explicit color. Expose those exact producer-owned choices
                 // alongside the interactive activation, without treating a
                 // payment search cutoff as absence of this capability.
-                if ability
-                    .activation
-                    .as_ref()
-                    .is_some_and(|cost| cost.is_mana_ability)
-                {
-                    let choices = self.effective_mana_ability_kind_choices(source, ability_ordinal);
-                    let choices = if choices.is_empty() {
-                        vec![None]
-                    } else {
-                        choices.into_iter().map(Some).collect()
-                    };
+                if let Some(picks) = mana_choices {
+                    let default_pick = picks.values.is_empty().then_some(None);
+                    let choices = picks.values.into_iter().map(Some).chain(default_pick);
                     let source_handle = projection.handle(source);
                     for mana in choices {
                         if builder.offers.iter().any(|offer| {
@@ -850,33 +859,19 @@ impl MagicEngine {
                         }) {
                             continue;
                         }
+                        let Some(label) = activation_mana_label(mana, picks.amounts.as_deref())
+                        else {
+                            continue;
+                        };
                         builder.push(
                             VisibleActionKind::ActivateManaAbility,
                             Some(projection.handle(source)),
-                            mana.map_or("Activate mana ability", |pick| {
-                                pick.kind()
-                                    .map_or("Add a combination of mana", mana_add_label)
-                            }),
+                            &label,
                         );
                         let offer = builder.offers.last_mut().expect("inserted offer");
                         offer.ability_ordinal = Some(ability_ordinal);
                         offer.ability_definition = Some(ability.id);
                         offer.mana_kind = mana;
-                        match mana {
-                            Some(crate::state::ManaPick::Combination(combination)) => {
-                                offer.label = combination_label(combination);
-                            }
-                            Some(crate::state::ManaPick::Replacement { kind, amount_index }) => {
-                                if let Ok(replacements) = self.land_tap_mana_replacements(source)
-                                    && let Some(amount) =
-                                        replacements.amounts.get(usize::from(amount_index))
-                                {
-                                    offer.label =
-                                        format!("Add {}", mana_output_label(kind, *amount));
-                                }
-                            }
-                            Some(crate::state::ManaPick::Kind(_)) | None => {}
-                        }
                     }
                 }
             }
@@ -1748,4 +1743,21 @@ fn emblem_sources(
             })
         })
         .collect()
+}
+
+fn activation_mana_label(
+    mana: Option<crate::state::ManaPick>,
+    amounts: Option<&[i64]>,
+) -> Option<std::borrow::Cow<'static, str>> {
+    use crate::state::ManaPick;
+    use std::borrow::Cow;
+    Some(match mana {
+        Some(ManaPick::Combination(combination)) => Cow::Owned(combination_label(combination)),
+        Some(ManaPick::Replacement { kind, amount_index }) => {
+            let amount = *amounts?.get(usize::from(amount_index))?;
+            Cow::Owned(format!("Add {}", mana_output_label(kind, amount)))
+        }
+        Some(ManaPick::Kind(kind)) => Cow::Borrowed(mana_add_label(kind)),
+        None => Cow::Borrowed("Activate mana ability"),
+    })
 }

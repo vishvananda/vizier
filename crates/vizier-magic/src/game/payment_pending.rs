@@ -747,6 +747,7 @@ impl MagicEngine {
                     activation.source,
                     activation.ability_ordinal,
                 )
+                .ok()?
                 .into_iter()
                 .map(|kind| ManaAbilityActivation {
                     source: activation.source,

@@ -47,7 +47,9 @@ pub(crate) fn fixed_and_recorded_choices_offer_only_current_source_outputs() {
                 Color::Red => ManaKind::Red,
                 Color::Green => ManaKind::Green,
             });
-            let options = engine.effective_mana_ability_kind_choices(objects[0], 1);
+            let options = engine
+                .effective_mana_ability_kind_choices(objects[0], 1)
+                .unwrap();
             assert_eq!(
                 options.len(),
                 if chosen.is_some_and(|color| color != fixed) {
@@ -82,7 +84,7 @@ pub(crate) fn fixed_and_recorded_choices_offer_only_current_source_outputs() {
             }
             assert_eq!(
                 engine.effective_mana_ability_kind_choices(objects[1], 1),
-                vec![fixed.into()]
+                Ok(vec![fixed.into()])
             );
         }
     }

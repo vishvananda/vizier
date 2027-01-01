@@ -469,6 +469,23 @@ impl MagicEngine {
         if !self.activation_source_can_pay(meta.player, activation, &ability) {
             return rejected(CommandRejection::CannotPay);
         }
+        // A generic announcement can suspend before reaching mana selection.
+        // Validate its choices before opening any such decision.
+        if ability
+            .activation
+            .as_ref()
+            .is_some_and(|cost| cost.is_mana_ability)
+            && self
+                .effective_mana_picks(
+                    activation.source,
+                    activation.ability_ordinal,
+                    &ability,
+                    false,
+                )
+                .is_err()
+        {
+            return rejected(CommandRejection::ManaSourceUnavailable);
+        }
         let subject = super::in_flight::InFlightSubject::ActivatedAbility(activation);
         // The player elects between the keyword cost and an offer of {0} as
         // they activate (rules 601.2b and 602.2b).
@@ -1311,8 +1328,15 @@ impl MagicEngine {
             sacrifice: None,
             counters_removed: None,
         };
-        let mana_kind_choices =
-            self.effective_mana_ability_kind_choices(activation.source, activation.ability_ordinal);
+        let mana_kind_choices = match self
+            .effective_mana_ability_kind_choices(activation.source, activation.ability_ordinal)
+        {
+            Ok(choices) => choices,
+            Err(error) => {
+                self.in_flight = suspended;
+                return faulted(error);
+            }
+        };
         if selected_mana_kind.is_some_and(|kind| {
             !self.mana_pick_offered(
                 activation.source,
@@ -1973,10 +1997,12 @@ impl MagicEngine {
         activation: AbilityActivation,
         choices: &StackChoices,
     ) -> bool {
-        !removes_no_counter(choices)
-            && !self
-                .effective_mana_ability_kind_choices(activation.source, activation.ability_ordinal)
-                .is_empty()
+        match self
+            .effective_mana_ability_kind_choices(activation.source, activation.ability_ordinal)
+        {
+            Ok(kinds) => !removes_no_counter(choices) && !kinds.is_empty(),
+            Err(_) => true,
+        }
     }
 }
 

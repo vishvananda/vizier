@@ -18,13 +18,14 @@ use crate::state::{
 #[derive(Debug, PartialEq, Eq)]
 pub(in crate::game) struct LandTapReplacements {
     pub(in crate::game) kinds: Vec<crate::state::ManaKind>,
-    pub(in crate::game) amounts: Vec<i64>,
+    pub(in crate::game) amounts: Option<std::sync::Arc<[i64]>>,
 }
 
 impl LandTapReplacements {
     pub(in crate::game) fn picks(&self) -> Vec<crate::state::ManaPick> {
         use crate::state::ManaPick;
-        if self.amounts.len() <= 1 {
+        let amounts = self.amounts.as_deref().unwrap_or_default();
+        if amounts.len() <= 1 {
             if self.kinds.len() == 1 {
                 return Vec::new();
             }
@@ -33,7 +34,7 @@ impl LandTapReplacements {
         self.kinds
             .iter()
             .flat_map(|&kind| {
-                (0..self.amounts.len()).map(move |index| ManaPick::Replacement {
+                (0..amounts.len()).map(move |index| ManaPick::Replacement {
                     kind,
                     amount_index: u8::try_from(index).expect("bounded replacement outcomes"),
                 })
@@ -596,7 +597,7 @@ impl<'a> RulesQuery<'a> {
         if !whole && !chooses_color {
             return Ok(LandTapReplacements {
                 kinds,
-                amounts: Vec::new(),
+                amounts: None,
             });
         }
         if let Some(controller) = current.controller {
@@ -614,6 +615,18 @@ impl<'a> RulesQuery<'a> {
         // The same choices must be offered even if an independent root
         // allocates its permanent and effect identities in another order.
         kinds.sort_unstable();
+        let amounts = crate::game::payment_memo::whole_tap_amounts(
+            self.state,
+            (self.address(), source),
+            || self.whole_tap_amounts(source),
+        )?;
+        Ok(LandTapReplacements {
+            kinds,
+            amounts: Some(amounts),
+        })
+    }
+
+    fn whole_tap_amounts(&self, source: ObjectId) -> Result<std::sync::Arc<[i64]>, EngineFault> {
         let mut amounts = BTreeSet::from([1]);
         let mut result = Ok(());
         crate::state::mana_multiplier_factors(
@@ -629,10 +642,7 @@ impl<'a> RulesQuery<'a> {
         )
         .map_err(|_| EngineFault::Characteristics)?;
         result?;
-        Ok(LandTapReplacements {
-            kinds,
-            amounts: amounts.into_iter().collect(),
-        })
+        Ok(amounts.into_iter().collect())
     }
 
     pub(in crate::game) fn address(&self) -> FlowAddress {

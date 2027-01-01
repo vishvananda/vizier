@@ -355,7 +355,7 @@ fn validate_offer(context: &Context, kind: &Kind) -> Result<(), SimulationError>
                 } => {
                     offer.source == Some(source.0)
                         && offer.ability_ordinal == Some(*ordinal)
-                        && offer.mana_kind.is_none_or(|fixed| {
+                        && offer.mana_kind.map_or(mana.is_none(), |fixed| {
                             Some(fixed) == *mana
                                 // A division that is not listed binds to the
                                 // offer of one of its colors. The engine
