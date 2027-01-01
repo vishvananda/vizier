@@ -560,3 +560,6 @@ mod galvanoth;
 
 #[path = "printed_recipient_roots/inspected_hand.rs"]
 mod inspected_hand;
+
+#[path = "printed_recipient_roots/linked_return.rs"]
+mod linked_return;

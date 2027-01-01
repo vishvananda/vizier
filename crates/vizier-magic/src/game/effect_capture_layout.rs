@@ -290,6 +290,52 @@ pub(crate) fn query_captures_match<O, C>(
         }
 }
 
+/// A linked return cannot acquire a trigger from another producer through a
+/// recipient graph. Other operations retain their existing layout checks.
+pub(crate) fn linked_set_producer_matches<O, C, E>(
+    catalog: &vizier_content_magic::DefinitionCatalog,
+    program: vizier_content_magic::ProgramId,
+    scheduled: &ScheduledEffect<O, E>,
+    captured: &[TypedValue<O, C>],
+) -> bool {
+    use super::linked_exile::{OBSERVED_SET, RELEASED_SET, REPLACEABLE_SET, SET_EXILE_RULE};
+    use vizier_rules::LinkedExileSetFollowup as Followup;
+
+    let followup = if scheduled.operation == OBSERVED_SET {
+        let [TypedValue::Object(_), TypedValue::AbilityDefinition(child)] = captured else {
+            return false;
+        };
+        let Some(parent) = catalog.linked_ability_with_role(
+            *child,
+            vizier_content_magic::AbilityLinkRole::LinkedReference,
+        ) else {
+            return false;
+        };
+        if super::reflexive_creation::companion(catalog, parent) != Some(*child)
+            || catalog.ability(parent).and_then(|a| a.programs.resolution) != Some(program)
+        {
+            return false;
+        }
+        Followup::ObserveControlledEntry
+    } else if matches!(scheduled.operation, REPLACEABLE_SET | RELEASED_SET) {
+        Followup::ReturnPrevious
+    } else {
+        return true;
+    };
+    scheduled.event_kind == SET_EXILE_RULE
+        && !scheduled.tracked.is_empty()
+        && catalog.program(program).is_some_and(|producer| {
+            vizier_rules::inspect_invocations(producer)
+                .actions
+                .iter()
+                .any(|action| {
+                    action.kind == vizier_rules::ActionKind::ManageLinkedExileSet
+                        && action.integer_inputs.as_slice()
+                            == [None, Some(i64::from(followup.tag()))]
+                })
+        })
+}
+
 /// Returns the capture shape of a scheduled operation. Tracked objects are a
 /// separate field mapped through the object closure.
 pub(crate) fn scheduled_layout<O, E>(scheduled: &ScheduledEffect<O, E>) -> Option<CaptureLayout> {
@@ -297,6 +343,14 @@ pub(crate) fn scheduled_layout<O, E>(scheduled: &ScheduledEffect<O, E>) -> Optio
     let operation = (scheduled.operation, scheduled.event_kind);
     if operation == (super::haunt::OPERATION, super::haunt::RULE) {
         return Some(CaptureLayout::Fixed(&[]));
+    }
+    if operation
+        == (
+            super::linked_exile::OBSERVED_SET,
+            super::linked_exile::SET_EXILE_RULE,
+        )
+    {
+        return Some(CaptureLayout::Fixed(&[Object, AbilityDefinition]));
     }
     if operation == (super::champion::OPERATION, super::champion::RULE) {
         return Some(CaptureLayout::Fixed(&[AbilityDefinition]));
@@ -310,6 +364,16 @@ pub(crate) fn scheduled_layout<O, E>(scheduled: &ScheduledEffect<O, E>) -> Optio
             == (
                 super::linked_exile::TARGET_EXILE_RETURN_OPERATION,
                 super::linked_exile::TARGET_EXILE_RULE,
+            )
+        || operation
+            == (
+                super::linked_exile::REPLACEABLE_SET,
+                super::linked_exile::SET_EXILE_RULE,
+            )
+        || operation
+            == (
+                super::linked_exile::RELEASED_SET,
+                super::linked_exile::SET_EXILE_RULE,
             )
         || operation
             == (

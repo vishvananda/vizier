@@ -162,7 +162,14 @@ fn map(
             else {
                 return Err(SimulationError::IncompleteKnowledge);
             };
-            if !layout.matches(&effect.captured) {
+            if !layout.matches(&effect.captured)
+                || !crate::game::effect_capture_layout::linked_set_producer_matches(
+                    closure.engine.pack.catalog(),
+                    effect.program,
+                    scheduled,
+                    &effect.captured,
+                )
+            {
                 return Err(SimulationError::InvalidObservation);
             }
         }

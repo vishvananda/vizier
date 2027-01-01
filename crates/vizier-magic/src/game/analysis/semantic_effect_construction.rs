@@ -91,6 +91,15 @@ fn local_effect(
         kind,
         captured,
     } = effect;
+    if let crate::state::EffectKind::Scheduled(scheduled) = kind
+        && (!crate::game::effect_capture_layout::scheduled_layout(scheduled)
+            .is_some_and(|layout| layout.matches(captured))
+            || !crate::game::effect_capture_layout::linked_set_producer_matches(
+                catalog, *program, scheduled, captured,
+            ))
+    {
+        return Err(SimulationError::InvalidObservation);
+    }
     if let crate::state::EffectKind::DelayedTrigger(delayed) = kind
         && (!crate::game::effect_capture_layout::delayed_registration_disclosable(
             catalog, *program, delayed, captured,

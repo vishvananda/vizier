@@ -54,6 +54,24 @@ tagged_kinds! {
     }
 }
 
+tagged_kinds! {
+    tag = u8;
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub enum LinkedExileSetFollowup {
+        /// A successful exile ends the duration of earlier sets of this source.
+        ReturnPrevious = 1,
+        /// Each actual return under the ability controller creates a trigger.
+        ObserveControlledEntry = 2,
+    }
+}
+
+impl LinkedExileSetFollowup {
+    #[must_use]
+    pub fn from_operand(value: i64) -> Option<Self> {
+        u8::try_from(value).ok().and_then(Self::from_tag)
+    }
+}
+
 impl LinkedExileProcedureKind {
     #[must_use]
     pub fn from_operand(value: i64) -> Option<Self> {
@@ -188,6 +206,23 @@ mod selected_exile_mode_tests {
         assert_eq!(ObjectSetZoneChangeMode::from_operand(4), Some(mode));
         for value in [-1, 0, 8, 256] {
             assert_eq!(ObjectSetZoneChangeMode::from_operand(value), None);
+        }
+    }
+}
+
+#[cfg(test)]
+mod linked_set_tests {
+    use super::LinkedExileSetFollowup as Followup;
+
+    #[test]
+    fn linked_set_followups_refuse_unassigned_operands() {
+        assert_eq!(Followup::from_operand(1), Some(Followup::ReturnPrevious));
+        assert_eq!(
+            Followup::from_operand(2),
+            Some(Followup::ObserveControlledEntry)
+        );
+        for value in [-1, 0, 3, 255, 257] {
+            assert_eq!(Followup::from_operand(value), None);
         }
     }
 }

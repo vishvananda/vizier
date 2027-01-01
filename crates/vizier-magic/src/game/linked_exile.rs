@@ -29,6 +29,11 @@ pub(super) const TARGET_EXILE_RULE: RuleTag = RuleTag(702_028);
 pub(super) const TARGET_EXILE_RETURN_OPERATION: EffectKindId = EffectKindId(9);
 pub(super) const SET_EXILE_RULE: RuleTag = RuleTag(702_032);
 pub(super) const SET_EXILE_RETURN_OPERATION: EffectKindId = EffectKindId(43);
+/// A subsequent successful exile can release this set before its source leaves.
+pub(super) const REPLACEABLE_SET: EffectKindId = EffectKindId(56);
+pub(super) const RELEASED_SET: EffectKindId = EffectKindId(57);
+/// This set holds a linked trigger for each qualifying battlefield return.
+pub(super) const OBSERVED_SET: EffectKindId = EffectKindId(58);
 /// A set of cards of a hand, or of a graveyard: they return to that zone.
 pub(super) const HAND_EXILE_RETURN_OPERATION: EffectKindId = EffectKindId(53);
 pub(super) const GRAVEYARD_EXILE_RETURN_OPERATION: EffectKindId = EffectKindId(54);
@@ -197,10 +202,13 @@ fn releasable(state: &MagicState) -> Option<Release<'_>> {
         let EffectKind::Scheduled(scheduled) = &effect.kind else {
             return None;
         };
-        let [TypedValue::Object(ObjectReference::LastKnown(primary_lki))] =
-            effect.captured.as_slice()
-        else {
-            return None;
+        let primary_lki = match effect.captured.as_slice() {
+            [TypedValue::Object(ObjectReference::LastKnown(primary))] => *primary,
+            [
+                TypedValue::Object(ObjectReference::LastKnown(primary)),
+                TypedValue::AbilityDefinition(_),
+            ] if scheduled.operation == OBSERVED_SET => *primary,
+            _ => return None,
         };
         let target_only = scheduled.operation == TARGET_EXILE_RETURN_OPERATION
             && scheduled.event_kind == TARGET_EXILE_RULE;
@@ -217,12 +225,14 @@ fn releasable(state: &MagicState) -> Option<Release<'_>> {
         };
         ((target_only || linked_group || whole_set)
             && !scheduled.tracked.is_empty()
-            && (target_only && target_gone || source_released(state, effect)))
+            && (target_only && target_gone
+                || scheduled.operation == RELEASED_SET
+                || source_released(state, effect)))
         .then_some(Release {
             effect_id,
             effect,
             scheduled,
-            primary_lki: *primary_lki,
+            primary_lki,
         })
     })
 }

@@ -114,6 +114,12 @@ pub(super) fn admits(engine: &MagicEngine, effect: &SemanticEffectState) -> bool
             scheduled.operation != crate::game::damage_history::DAMAGE_HISTORY_OPERATION
                 && matches!(effect.source, SemanticCostSource::Object(_))
                 && current_duration(&effect.duration)
+                && crate::game::effect_capture_layout::linked_set_producer_matches(
+                    engine.pack.catalog(),
+                    effect.program,
+                    scheduled,
+                    &effect.captured,
+                )
                 && crate::game::effect_capture_layout::scheduled_layout(scheduled)
                     .is_some_and(|layout| layout.matches(&effect.captured))
         }

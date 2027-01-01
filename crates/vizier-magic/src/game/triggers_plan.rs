@@ -647,6 +647,7 @@ fn plan_linked_exile_effect(
         ProgramEffect::ExileSetUntilSourceLeaves {
             objects,
             until_monarch,
+            followup,
         } => {
             mutations.extend(super::super::linked_exile::begin_set(
                 engine,
@@ -654,6 +655,7 @@ fn plan_linked_exile_effect(
                 ability,
                 objects,
                 *until_monarch,
+                *followup,
             )?);
         }
         ProgramEffect::ImprintExiledTarget { target } => {

@@ -1225,6 +1225,7 @@ pub enum ProgramEffect {
         /// The cards return when an opponent becomes the monarch, not when
         /// the source leaves the battlefield.
         until_monarch: bool,
+        followup: Option<vizier_rules::LinkedExileSetFollowup>,
     },
     ImprintExiledTarget {
         target: TargetRef,

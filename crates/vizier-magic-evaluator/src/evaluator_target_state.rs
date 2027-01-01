@@ -79,16 +79,35 @@ pub(super) fn evaluate(
                 },
             );
         }
-        (ActionKind::ManageLinkedExileSet, [objects]) => {
+        (ActionKind::ManageLinkedExileSet, [objects] | [objects, _]) => {
+            let followup = if let [_, mode] = inputs {
+                Some(
+                    vizier_rules::LinkedExileSetFollowup::from_operand(int_value(
+                        registers, mode.index,
+                    )?)
+                    .ok_or(EvaluationError::UnsupportedAction(kind))?,
+                )
+            } else {
+                None
+            };
+            let objects = object_set_value(registers, objects.index)?;
+            if objects.len() > usize::from(item_bound) {
+                return Err(EvaluationError::SelectionBoundExceeded {
+                    actual: objects.len(),
+                    maximum: item_bound,
+                });
+            }
             effects.push(ProgramEffect::ExileSetUntilSourceLeaves {
-                objects: object_set_value(registers, objects.index)?.to_vec(),
+                objects: objects.to_vec(),
                 until_monarch: false,
+                followup,
             });
         }
         (ActionKind::ManageMonarchExile, [objects]) => {
             effects.push(ProgramEffect::ExileSetUntilSourceLeaves {
                 objects: object_set_value(registers, objects.index)?.to_vec(),
                 until_monarch: true,
+                followup: None,
             });
         }
         (ActionKind::ManageLinkedExile, [target, mode]) => {

@@ -108,6 +108,7 @@ impl ProgramAction for ActionKind {
             Self::ReturnCardTransformed => &[ValueType::Target],
             // TurnFaceDown defaults to the ordinary 2/2 profile.
             Self::TurnFaceDown
+            | Self::ManageLinkedExileSet
             | Self::AddResource
             | Self::ProduceColoredMana
             | Self::CombatTargetPaymentChoice
@@ -206,7 +207,12 @@ impl ProgramAction for ActionKind {
     }
 
     fn operands_agree(self, inputs: &[Register], constants: &BTreeMap<u16, i64>) -> bool {
-        if self == Self::BindLibrarySelection {
+        if self == Self::ManageLinkedExileSet && inputs.len() == 2 {
+            constants
+                .get(&inputs[1].index)
+                .and_then(|value| crate::LinkedExileSetFollowup::from_operand(*value))
+                .is_some()
+        } else if self == Self::BindLibrarySelection {
             crate::library_selection_operands::agree(inputs, constants)
         } else if self == Self::TurnFaceDown {
             match inputs {

@@ -206,8 +206,8 @@ mod target_roles;
 mod top_exile_play_program;
 pub use mutate_program::mutate_resolution_program;
 pub use procedure_kind::{
-    HideawayProcedureKind, LinkedExileProcedureKind, ObjectSetZoneChangeMode,
-    RandomHandProcedureKind, ResourceSequenceKind, ResourceSequenceMode,
+    HideawayProcedureKind, LinkedExileProcedureKind, LinkedExileSetFollowup,
+    ObjectSetZoneChangeMode, RandomHandProcedureKind, ResourceSequenceKind, ResourceSequenceMode,
 };
 pub use program_invocations::{
     ActionInvocation, ProgramInvocations, actions_are_isolated_beside, inspect_invocations,

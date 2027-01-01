@@ -17,6 +17,10 @@ use super::bindings::{Resolution, Scope, TargetGroup};
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::{objects, operation};
 
+#[path = "return_after_arrival.rs"]
+mod arrival;
+pub(super) use arrival::lower as arrival;
+
 /// The event that ends a temporary exile.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Ends {

@@ -447,6 +447,9 @@ pub fn lower_program(
     if let Some(result) = super::mana::mana_choice::choice_among(lowering, scope, program) {
         return result;
     }
+    if let Some(result) = return_after::arrival(lowering, scope, program) {
+        return result;
+    }
     if let Some(result) = super::object_payments::lower(lowering, scope, program) {
         return result;
     }
