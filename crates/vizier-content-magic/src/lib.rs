@@ -94,6 +94,9 @@ pub mod discarded_card_exile;
 pub mod radiance_program;
 pub mod read_ahead;
 pub mod riot;
+/// The last-known battlefield object of the creating trigger's event
+/// passed to a scheduled ability (rules 603.7c, 603.10a and 608.2h).
+pub const SCHEDULED_PREDECESSOR_CAPTURE: u16 = 65_395;
 pub mod scheduled_exile_return;
 pub mod selected_sacrifice;
 pub mod simultaneous_sacrifice;

@@ -6,6 +6,8 @@ use super::query::RulesQuery;
 pub(in crate::game) mod arrivals;
 #[path = "schedule_exile_receipt.rs"]
 pub(super) mod exile_receipt;
+#[path = "schedule_predecessor.rs"]
+pub(in crate::game) mod predecessor;
 #[path = "schedule_registered_turn.rs"]
 pub(in crate::game) mod registered_turn;
 #[path = "schedule_step_links.rs"]

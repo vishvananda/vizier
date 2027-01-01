@@ -24,6 +24,7 @@ use vizier_rules::{
 use super::super::bindings::{Bindings, Extent, Resolution, Scope};
 use super::super::context::{Lowered, Lowering, NodeCapability};
 use super::super::delayed_captures::Reference;
+use super::super::event_subject::{self, ObservedPermanent};
 use super::super::trigger::NodeTrigger;
 
 /// What the creating trigger proves to a recipient of its delayed trigger.
@@ -274,8 +275,8 @@ pub(super) fn lower(
         return Err(lowering.refuse("Operation", operation, NodeCapability::Engine(gap)));
     }
     let end_step = boundary == ScheduleBoundaryKind::any(ScheduleStep::End);
-    // The catalog already holds recipient contracts for these two bodies and
-    // for the opponent control program below. They capture nothing.
+    // Draw and token programs bind their own operands. A token recipe
+    // can additionally read a predecessor, checked after lowering below.
     let held = super::next_upkeep_draw(operation) || end_step && token_body;
     // A spell's source is the spell, which no later step can name. A cost
     // can move the source of an activated ability before the trigger exists,
@@ -285,8 +286,24 @@ pub(super) fn lower(
             || scope.resolution == Resolution::Activated && scope.activated_source_stays)
         && scope.schedule_parent != Parent::SourceMayLeave
         && scope.bindings.has_source();
+    // A copy of the object that left must bind its predecessor, even when
+    // the creator also has access to the card it became. The copy and all
+    // its entry operands read the same information (603.10a, 608.2h).
+    let departure_copy = end_step
+        && token_body
+        && scope.resolution == Resolution::Triggered
+        && (scope.observed_permanent == Some(ObservedPermanent::Departure)
+            || scope.schedule_parent == Parent::SourceMayLeave
+                && scope.bindings.source_departed())
+        && body.instructions.iter().any(|instruction| {
+            matches!(instruction, ir::Instruction::Effect {
+                operation: ir::Operation::CreateTokens { tokens, .. }, ..
+            } if tokens.iter().any(|token| matches!(token.recipe,
+                ir::TokenRecipe::Copy { object: ir::ObjectRef::EventSubject, .. })))
+        });
     let mut later = Scope {
         resolution: Resolution::Triggered,
+        observed_permanent: departure_copy.then_some(ObservedPermanent::Departure),
         delayed_boundary_payload: end_step,
         bindings: if names_source {
             Bindings::with_captured_source()
@@ -294,7 +311,9 @@ pub(super) fn lower(
             Bindings::default()
         },
         scheduled_source_subject: names_source && scope.schedule_parent.source_is_subject(),
-        scheduled_departure: scope.event_is_source && scope.bindings.source_departed(),
+        scheduled_departure: !departure_copy
+            && scope.event_is_source
+            && scope.bindings.source_departed(),
         delayed_captured: names_source,
         event_successor_zone: scope.event_successor_zone,
         outer_moves: scope
@@ -372,6 +391,42 @@ pub(super) fn lower(
         scope.scheduled = Some(Box::new(super::super::group::scheduled_part(step, program)));
         register(scope, boundary);
         return Ok(());
+    }
+    if departure_copy {
+        use vizier_content_magic::SCHEDULED_PREDECESSOR_CAPTURE;
+        use vizier_rules::{CaptureKind, CaptureSpec};
+
+        if unbound_facts
+            || !continuous.is_empty()
+            || !scope.emitter.has_no_captures()
+            || !scope.emitter.nothing_precedes()
+            || !program.captures.is_empty()
+            || later.observed_object.is_none()
+            || Inputs::of(&program, controller, tokens.len()) != Some(Inputs::Source)
+        {
+            return Err(lowering.refuse(
+                "Operation",
+                operation,
+                NodeCapability::Engine("scheduled copy beside other captured facts"),
+            ));
+        }
+        scope.observed_permanent = Some(ObservedPermanent::Departure);
+        let value = event_subject::observed_object(scope).ok_or_else(|| {
+            lowering.refuse(
+                "Operation",
+                operation,
+                NodeCapability::Binding("departed object for a scheduled copy"),
+            )
+        })?;
+        scope.emitter.capture(CaptureSpec {
+            tag: SCHEDULED_PREDECESSOR_CAPTURE,
+            kind: CaptureKind::LastKnownReference,
+            value_type: ValueType::Object,
+        });
+        scope.emitter.push(Operation::Capture {
+            capture_tag: SCHEDULED_PREDECESSOR_CAPTURE,
+            value,
+        });
     }
     let established = super::next_upkeep_draw(operation)
         || end_step && token_body && !tokens.is_empty()
@@ -584,6 +639,10 @@ fn pays_as_required(body: &[Operation]) -> bool {
 #[cfg(test)]
 #[path = "delayed_departure_tests.rs"]
 mod departure_tests;
+
+#[cfg(test)]
+#[path = "delayed_predecessor_tests.rs"]
+mod predecessor_tests;
 
 #[path = "delayed_players.rs"]
 mod players;

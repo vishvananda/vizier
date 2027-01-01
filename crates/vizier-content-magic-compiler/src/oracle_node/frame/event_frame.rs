@@ -118,6 +118,7 @@ fn departure_frame(
     }
     if departs {
         return Some(Frame::SourceDeparture {
+            battlefield: spec.from_zone == Some(AbilityZone::Battlefield),
             successor_zone: captures::event_successor_zone(
                 trigger,
                 options.card_readable,

@@ -498,6 +498,10 @@ fn check(
     ) {
         return Err(SimulationError::InvalidObservation);
     }
+    if !crate::game::schedule::predecessor::valid_trigger(engine.rules_query(), definition, ability)
+    {
+        return Err(SimulationError::InvalidObservation);
+    }
     if !super::super::trigger_capture_schema::valid(definition, engine.pack.catalog(), captured)
         || ability.program != stacked_program(definition)
     {

@@ -992,3 +992,12 @@ mod hidden_grants;
 
 #[path = "printed_recipient_roots/ixhel.rs"]
 mod ixhel;
+
+#[path = "printed_recipient_roots/departed_copy.rs"]
+mod departed_copy;
+
+#[path = "printed_recipient_roots/esoteric_duplicator.rs"]
+mod esoteric_duplicator;
+
+#[path = "printed_recipient_roots/ochre_jelly.rs"]
+mod ochre_jelly;

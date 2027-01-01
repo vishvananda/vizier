@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AFR.ochre-jelly-threshold";
+case = "Exactly two counters meet Split’s intervening condition";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:AFR"];
+covers = ["603.4", "707.2"];
+
+state {
+  turn { number = 1; active = A; phase = postcombat_main; step = none; }
+  card oracle "2b757d32-09a3-49cd-ada4-84b5335178ce" as $ooze { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; counters = { "+1/+1": 2 }; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = A.hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $bolt targeting $ooze;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

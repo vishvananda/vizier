@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AFR.ochre-jelly-two-hits";
+case = "Two hits kill a five-counter Jelly and its copy enters with two counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:AFR"];
+covers = ["603.7a", "608.2h", "122.6a"];
+
+state {
+  turn { number = 1; active = A; phase = postcombat_main; step = none; }
+  card oracle "2b757d32-09a3-49cd-ada4-84b5335178ce" as $ooze { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; counters = { "+1/+1": 5 }; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = A.hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = A.hand; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A cast $bolt targeting $ooze;
+  A cast $shock targeting $ooze;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}
