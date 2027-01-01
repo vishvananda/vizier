@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.NPH.phyrexian-unlife-simultaneous";
+case = "Two attackers see the same positive starting life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:NPH"];
+covers = ["120.3a", "120.3b", "120.4c", "704.5a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 1; counters = { poison: 1 }; }
+  card oracle "6598d988-d60e-4441-88b6-8d0995c4675a" as $unlife {
+    zone = battlefield; role = permanent; owner = B; controller = B;
+    controlled_since = before_current_turn;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker0 {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker1 {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$attacker0, $attacker1] at B;
+}

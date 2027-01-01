@@ -485,3 +485,6 @@ mod cheering_crowd;
 
 #[path = "printed_recipient_roots/custody_battle.rs"]
 mod custody_battle;
+
+#[path = "printed_recipient_roots/phyrexian_unlife.rs"]
+mod phyrexian_unlife;

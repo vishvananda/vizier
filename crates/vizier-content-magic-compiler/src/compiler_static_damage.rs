@@ -93,6 +93,7 @@ pub(crate) fn program(
     let value_register = Register::new(4, ValueType::Int);
     let (outcome, value) = match outcome {
         StaticDamageOutcome::Prevent => (1, 0),
+        StaticDamageOutcome::AsInfect => (7, 0),
         StaticDamageOutcome::RedirectToSource => (2, 0),
         StaticDamageOutcome::ControllerLifeFloor { minimum } => (3, minimum),
         StaticDamageOutcome::RedirectToAttachedObject => (4, 0),

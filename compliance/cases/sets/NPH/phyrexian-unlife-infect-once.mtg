@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.NPH.phyrexian-unlife-infect-once";
+case = "Infect at zero gives poison only once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:NPH"];
+covers = ["120.3a", "120.3b", "120.4c", "704.5a", "702.90b"];
+
+state {
+  player A { life = 20; }
+  player B { life = 2; counters = { poison: 1 }; }
+  card oracle "6598d988-d60e-4441-88b6-8d0995c4675a" as $unlife {
+    zone = battlefield; role = permanent; owner = B; controller = B;
+    controlled_since = before_current_turn;
+  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell0 { zone = A.hand; owner = A; }
+  card oracle "9d95d173-5c7f-4e0c-bcdc-9b90fcd7339b" as $attacker1 {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $spell0 targeting B;
+  A attack [$attacker1] at B;
+}

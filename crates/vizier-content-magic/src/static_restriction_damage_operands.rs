@@ -70,6 +70,7 @@ pub(super) fn decode_damage_outcome(
         (4, 0) => Ok(StaticDamageOutcome::RedirectToAttachedObject),
         (5, 0) => Ok(StaticDamageOutcome::RedirectToAttachedObjectController),
         (6, 0) => Ok(StaticDamageOutcome::RedirectToSourceController),
+        (7, 0) => Ok(StaticDamageOutcome::AsInfect),
         _ => Err(StaticRestrictionError),
     }
 }
@@ -77,6 +78,25 @@ pub(super) fn decode_damage_outcome(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn infect_result_needs_a_player_recipient_and_no_operand() {
+        let outcome = decode_damage_outcome(7, 0).unwrap();
+        assert_eq!(outcome, StaticDamageOutcome::AsInfect);
+        assert!(decode_damage_outcome(7, 1).is_err());
+        assert!(decode_damage_outcome(255, 0).is_err());
+        let admits = |recipient| {
+            super::super::damage_validation::allows(
+                &StaticDamageSource::Any,
+                recipient,
+                StaticDamageCondition::Always,
+                outcome,
+            )
+        };
+        assert!(admits(StaticDamageRecipient::Controller));
+        assert!(!admits(StaticDamageRecipient::Source));
+        assert!(!admits(StaticDamageRecipient::All));
+    }
 
     #[test]
     fn controller_creatures_is_a_known_recipient_and_unknown_is_rejected() {

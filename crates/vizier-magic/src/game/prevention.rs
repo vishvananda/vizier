@@ -910,7 +910,12 @@ impl RulesQuery<'_> {
             else {
                 continue;
             };
-            if matches!(outcome, StaticDamageOutcome::ControllerLifeFloor { .. }) {
+            // These rules change the results of damage once the source,
+            // amount and final recipient are known (120.4c).
+            if matches!(
+                outcome,
+                StaticDamageOutcome::ControllerLifeFloor { .. } | StaticDamageOutcome::AsInfect
+            ) {
                 continue;
             }
             let interception = DamageInterception::StaticAbility {
@@ -956,7 +961,8 @@ impl RulesQuery<'_> {
                     | StaticDamageOutcome::ColorlessSourceForColors { .. } => {
                         DamageInterceptionKind::Prevention
                     }
-                    StaticDamageOutcome::ControllerLifeFloor { .. } => unreachable!(),
+                    StaticDamageOutcome::ControllerLifeFloor { .. }
+                    | StaticDamageOutcome::AsInfect => unreachable!(),
                 },
                 source: Some(restriction.source),
             });
@@ -1494,7 +1500,8 @@ impl RulesQuery<'_> {
             // A colorless-source override decodes from its own restriction
             // kind, so it never reaches an applied interception.
             StaticDamageOutcome::ColorlessSourceForColors { .. }
-            | StaticDamageOutcome::ControllerLifeFloor { .. } => {
+            | StaticDamageOutcome::ControllerLifeFloor { .. }
+            | StaticDamageOutcome::AsInfect => {
                 return Err(EngineFault::ProgramEvaluation);
             }
         }

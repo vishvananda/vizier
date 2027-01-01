@@ -166,6 +166,8 @@ fn fixed(
         Some(ir::EventChange::PreventDamage(ir::DamagePrevention::All))
     ) {
         StaticDamageOutcome::Prevent
+    } else if matches!(change, Some(ir::EventChange::DamageAsInfect)) {
+        StaticDamageOutcome::AsInfect
     } else if let Some(ir::EventChange::RedirectDamage {
         amount: ir::DamageRedirectAmount::All,
         recipients,

@@ -92,6 +92,7 @@ const HAS_DELVE: u64 = 1 << 55;
 const HAS_IMPROVISE: u64 = 1 << 56;
 const HAS_PHASING: u64 = 1 << 57;
 const HAS_EPIC: u64 = 1 << 58;
+const HAS_INFECT_RECIPIENTS: u64 = 1 << 60;
 
 const CARD_MAY_HAVE_MANA_ABILITY: u16 = 1 << 0;
 const CARD_MAY_HAVE_NON_MANA_ACTIVATED: u16 = 1 << 1;
@@ -257,6 +258,11 @@ impl PackRuntimeIndex {
     #[must_use]
     pub(crate) const fn reads_exile_record(&self) -> bool {
         self.flags & HAS_EXILE_RECORD_READERS != 0
+    }
+
+    #[must_use]
+    pub(crate) const fn has_infect_recipients(&self) -> bool {
+        self.flags & HAS_INFECT_RECIPIENTS != 0
     }
 
     #[must_use]
@@ -948,6 +954,10 @@ fn scan_static_restrictions(static_restrictions: &CatalogTable<Option<StaticRest
             continue;
         };
         match restriction {
+            StaticRestriction::DamageInterception {
+                outcome: vizier_content_magic::StaticDamageOutcome::AsInfect,
+                ..
+            } => flags |= HAS_INFECT_RECIPIENTS,
             StaticRestriction::SpellRule { .. } => flags |= HAS_STANDING_SPELL_RULES,
             StaticRestriction::OpponentDiscardToBattlefield { .. } => {
                 flags |= HAS_DISCARD_TO_BATTLEFIELD;

@@ -315,6 +315,9 @@ impl StaticDamageCondition {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StaticDamageOutcome {
+    /// The final player recipient takes this damage as if the source had
+    /// infect (rules 120.3b, 702.90b). The source gains no ability.
+    AsInfect,
     Prevent,
     RedirectToSource,
     RedirectToAttachedObject,
@@ -2165,11 +2168,15 @@ fn decode_card_type_damage_restriction(
     } else {
         StaticDamageSource::CardTypes(card_types)
     };
+    let outcome = decode_damage_outcome(*outcome, *value)?;
+    if outcome == StaticDamageOutcome::AsInfect {
+        return Err(StaticRestrictionError);
+    }
     Ok(Some(StaticRestriction::DamageInterception {
         source,
         recipient: decode_damage_recipient(*recipient)?,
         condition: decode_damage_condition(*condition)?,
-        outcome: decode_damage_outcome(*outcome, *value)?,
+        outcome,
     }))
 }
 

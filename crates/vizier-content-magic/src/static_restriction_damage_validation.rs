@@ -18,7 +18,7 @@ pub(super) fn allows(
             recipient,
             StaticDamageRecipient::Controller | StaticDamageRecipient::ControllerAndOtherPermanents
         ),
-        StaticDamageOutcome::RedirectToAttachedObject => {
+        StaticDamageOutcome::AsInfect | StaticDamageOutcome::RedirectToAttachedObject => {
             source == &StaticDamageSource::Any
                 && recipient == StaticDamageRecipient::Controller
                 && condition == StaticDamageCondition::Always

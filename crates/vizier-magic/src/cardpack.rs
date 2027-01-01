@@ -392,6 +392,10 @@ impl CardPack {
         self.runtime_index.has_event_bodies()
     }
 
+    pub(crate) fn has_infect_recipients(&self) -> bool {
+        self.runtime_index.has_infect_recipients()
+    }
+
     pub(crate) fn has_attachment_information(&self) -> bool {
         self.runtime_index.has_attachment_information()
     }

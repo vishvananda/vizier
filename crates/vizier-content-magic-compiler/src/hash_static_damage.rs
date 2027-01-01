@@ -78,6 +78,7 @@ pub(super) fn hash_interception(
     });
     match outcome {
         StaticDamageOutcome::Prevent => hash.tag(1),
+        StaticDamageOutcome::AsInfect => hash.tag(8),
         StaticDamageOutcome::RedirectToSource => hash.tag(2),
         StaticDamageOutcome::RedirectToAttachedObject => hash.tag(5),
         StaticDamageOutcome::RedirectToAttachedObjectController => hash.tag(6),
