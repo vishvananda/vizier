@@ -15,6 +15,10 @@ use super::super::context::{Host, Lowered, Lowering, NodeCapability};
 use super::super::{card_choice, choose, objects, players, vocabulary};
 use crate::{GrantedKeyword, PermanentType, TokenSpec};
 
+#[path = "copy_defenders.rs"]
+mod defenders;
+pub(in crate::oracle_node) use defenders::by_defender;
+
 /// How the creating instruction puts the tokens onto the battlefield.
 #[derive(Clone, Copy)]
 pub(super) struct Entry {

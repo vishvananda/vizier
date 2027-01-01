@@ -292,6 +292,28 @@ pub(crate) mod token_attacking {
         pending: &[MagicEventKind],
         creations: &[MagicEventKind],
     ) -> Result<Vec<MagicEventKind>, EngineFault> {
+        plan_entry(engine, controller, attack, pending, creations, false)
+    }
+
+    pub(in crate::game) fn plan_copy(
+        engine: &MagicEngine,
+        controller: PlayerId,
+        attack: TokenAttack,
+        pending: &[MagicEventKind],
+        creations: &[MagicEventKind],
+    ) -> Result<Vec<MagicEventKind>, EngineFault> {
+        let check_type = matches!(attack, TokenAttack::Stated(_));
+        plan_entry(engine, controller, attack, pending, creations, check_type)
+    }
+
+    fn plan_entry(
+        engine: &MagicEngine,
+        controller: PlayerId,
+        attack: TokenAttack,
+        pending: &[MagicEventKind],
+        creations: &[MagicEventKind],
+        check_type: bool,
+    ) -> Result<Vec<MagicEventKind>, EngineFault> {
         let query = engine.rules_query();
         // Several creations of one instruction share the combat record.
         let combat = pending
@@ -344,6 +366,16 @@ pub(crate) mod token_attacking {
         let mut after = combat.clone();
         for event in creations {
             if let MagicEventKind::ObjectCreated { object, .. } = event {
+                // A replacement may have substituted a noncreature, and an
+                // exiled card need not be a creature in its new zone. Such a
+                // token still enters and belongs to the receipt (506.3a).
+                if check_type
+                    && !query.with_prospective_created_permanent(object, |prospective, id| {
+                        crate::game::damage_interception_policy::is_creature(&prospective, id)
+                    })?
+                {
+                    continue;
+                }
                 let events = crate::game::ninjutsu::enter_attacking_in_combat(
                     query, object.id, &entry, &after,
                 )?;
@@ -363,6 +395,9 @@ pub(crate) mod token_attacking {
                     }
                 }
             }
+        }
+        if check_type && after.attackers.len() == combat.attackers.len() {
+            return Ok(Vec::new());
         }
         Ok(vec![MagicEventKind::CombatChanged {
             game: query.address().game,

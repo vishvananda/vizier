@@ -295,6 +295,7 @@ fn finish_event_player(
             // it, and a payment by "you" resumes this program with the same
             // values (rule 603.12).
             let reflexive = creates_reflexive(body);
+            let created = schedules_created_set(body);
             // These parts read the parameters again.
             if (body.object_choice.is_some() && !selection)
                 || body.payment.as_ref().is_some_and(|payment| {
@@ -306,7 +307,7 @@ fn finish_event_player(
                         && !(payment.payer == crate::TriggerPlayer::ActivePlayer
                             && body.payment_alternate.is_some())
                 })
-                || (body.scheduled.is_some() && !cancellable && !reflexive)
+                || (body.scheduled.is_some() && !cancellable && !reflexive && !created)
             {
                 return Err(lowering.refuse(
                     "Program",
@@ -319,7 +320,7 @@ fn finish_event_player(
             body.event_player = Some(player);
             // A created ability cannot take a captured "you", so this
             // program names the player of the event by role instead.
-            if !reflexive {
+            if !reflexive && !created {
                 bind_controller(lowering, body)?;
             }
             // The engine knows a selection by its exact program, so it has
@@ -340,6 +341,31 @@ enum Input {
     Own,
     /// A flag or a count that the event stores after its values.
     Stored,
+}
+
+/// The schedule consumes only the resolved creation's identity set. No
+/// event player or controller capture is forwarded to the delayed program.
+pub(super) fn schedules_created_set(body: &NodeBody) -> bool {
+    body.scheduled.as_ref().is_some_and(|part| {
+        part.role == super::super::group::PartRole::Scheduled
+    }) && matches!(
+        body.program.operations.as_slice(),
+        [
+            ..,
+            Operation::ProposeEventWithResult {
+                kind: vizier_rules::ProposalKind::CreateTokenCopy,
+                out,
+                inputs,
+            },
+            Operation::Capture {
+                capture_tag: vizier_rules::CREATED_OBJECTS_CAPTURE,
+                value,
+            },
+            Operation::ConstScheduleBoundary { .. },
+            Operation::ApplyAction { kind: ActionKind::ScheduleProgram, .. },
+            Operation::Return,
+        ] if out == value && inputs.last().is_some_and(|r| r.value_type == ValueType::PlayerSet)
+    )
 }
 
 /// Whether the body creates a reflexive trigger (rule 603.12).
@@ -435,6 +461,7 @@ fn bind(
     let by_role = !inputs.stores_no_object
         && (requested
             || (inputs.counted_amount && inputs.amount.is_some())
+            || (schedules_created_set(body) && body.event_player.is_some())
             || card_beside_player
             || beside_dealer
             || (creates_reflexive(body)

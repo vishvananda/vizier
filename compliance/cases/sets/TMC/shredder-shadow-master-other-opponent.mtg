@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.TMC.shredder-shadow-master-other-opponent";
+case = "The original and its nonlegendary copy hit different players";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:TMC"];
+covers = ["508.4", "707.9", "120.3a", "511.2"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 21; }
+  card oracle "ee82947d-1cf0-4c53-84d4-81f81c6201ee" as $master { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$master] at C;
+  A choose for $master choice 0 = ordered [2, 1];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

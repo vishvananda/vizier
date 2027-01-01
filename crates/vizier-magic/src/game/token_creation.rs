@@ -527,7 +527,20 @@ pub(super) fn plan_effect(
                 (copied, *count, *size),
                 (pending, None),
             )?;
-            if *tapped {
+            if *tapped && matches!(attacking, TokenAttack::Stated(_)) {
+                // A replacement may add tokens with different entry rules.
+                for event in &mut events {
+                    if let MagicEventKind::ObjectCreated { object, .. } = event
+                        && let ObjectRole::Permanent(permanent) = &object.role
+                        && engine.rules_query().entry_tap_by_rule(
+                            permanent.base_controller,
+                            super::entry_restriction::Entrant::Created(object),
+                        )? != super::entry_restriction::EntryTap::Untapped
+                    {
+                        enter_tapped(std::slice::from_mut(event))?;
+                    }
+                }
+            } else if *tapped {
                 let keep_untapped = if let Some(MagicEventKind::ObjectCreated { object, .. }) =
                     events.first()
                     && let ObjectRole::Permanent(permanent) = &object.role
@@ -543,11 +556,11 @@ pub(super) fn plan_effect(
                     enter_tapped(&mut events)?;
                 }
             }
-            if *attacking {
-                events.extend(super::token_attacking::plan(
+            if *attacking != TokenAttack::Not {
+                events.extend(super::token_attacking::plan_copy(
                     engine,
                     *controller,
-                    TokenAttack::Chosen,
+                    *attacking,
                     pending,
                     &events,
                 )?);
@@ -577,6 +590,37 @@ pub(super) fn plan_effect(
         } => plan_copy_after(engine, source, *controller, *definition, *target, pending),
         _ => unreachable!("create-token effect dispatcher"),
     }
+}
+
+/// A single proposal can put copies against several players. Their creation
+/// events must stay adjacent, followed by the one change from the original
+/// combat to the record with all the new attackers (508.4, 608.2f).
+pub(super) fn append_planned(
+    pending: &mut Vec<MagicEventKind>,
+    effect: &ProgramEffect,
+    mut created: Vec<MagicEventKind>,
+) {
+    if matches!(
+        effect,
+        ProgramEffect::CopyObjectTokens { attacking: TokenAttack::Stated(_), .. }
+    ) && let [.., MagicEventKind::ObjectCreated { .. }, MagicEventKind::CombatChanged {
+        before: first, after: Some(after), ..
+    }] = pending.as_slice()
+        && after.attackers.last().is_some_and(|a| {
+            a.origin == crate::state::AttackOrigin::PutAttackingStated
+        })
+    {
+        if let Some(MagicEventKind::CombatChanged { before, .. }) = created.last_mut() {
+            if before.as_ref() == Some(after) {
+                before.clone_from(first);
+                pending.pop();
+            }
+        } else if let Some(combat) = pending.pop() {
+            // Even a later noncreature copy enters with this same batch.
+            created.push(combat);
+        }
+    }
+    pending.append(&mut created);
 }
 
 /// Copy the rules' copiable values, reserving identities from preceding effects.

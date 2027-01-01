@@ -84,6 +84,11 @@ pub(super) fn lower(
             NodeCapability::Engine("player loop in a chosen order or direction"),
         ));
     };
+    if let Some(batch) =
+        super::tokens::copy::by_defender(lowering, scope, domain, binding.0, body)
+    {
+        return batch;
+    }
     super::discard_share::entering(scope, instruction);
     // The engine has one batch action for every player's whole hand.
     if let Some(transfer) = super::hands::transfer(instruction) {
