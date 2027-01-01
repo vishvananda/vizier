@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TRC.janice-rand-essential-aide";
+case = "A commander that enters gets a counter and a land card enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Janice Rand, Essential Aide"];
+covers = ["508.1", "603.2", "903.3"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "2130193c-3518-4a7d-9cb3-ea65aec845b4" as $janice { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0b6fa658-a344-4202-866b-e19997e32ff2" as $leader { owner = A; zone = A.hand; commander = A; }
+  mana A = { red: 2, green: 2 };
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $rest; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A cast $leader;
+}

@@ -813,9 +813,10 @@ fn shared_subject(trigger: &NodeTrigger) -> bool {
         })
 }
 
-/// An entry and a face-up event each name one observed permanent. The
-/// entry must capture its successor; the face-up observer keeps its object
-/// directly. They are separate occurrences and need separate subscriptions.
+/// An entry beside a face-up or attack event of described permanents names
+/// one observed permanent for each. The entry must capture its successor; the
+/// other observer keeps its object directly. They are separate occurrences and
+/// need separate subscriptions.
 pub(super) fn entry_and_face_up(trigger: &NodeTrigger) -> bool {
     use crate::{AbilityZone, TriggerEventKind, TriggerSubject};
     if trigger.alternatives.len() != 1 {
@@ -836,7 +837,10 @@ pub(super) fn entry_and_face_up(trigger: &NodeTrigger) -> bool {
     };
     let face_up = |spec: &crate::TriggerSpec| {
         valid(spec)
-            && spec.event == TriggerEventKind::TurnsFaceUp
+            && matches!(
+                spec.event,
+                TriggerEventKind::TurnsFaceUp | TriggerEventKind::AttackersDeclared
+            )
             && super::group_trigger::is_described(spec)
     };
     let other = &trigger.alternatives[0];
