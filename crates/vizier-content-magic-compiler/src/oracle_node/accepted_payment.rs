@@ -52,7 +52,7 @@ struct Prepared<'c, 'a> {
 enum Step<'c, 'a> {
     /// The payment instruction paid the mana part.
     Paid,
-    Act(&'c ir::Program),
+    Act(&'c ir::Program, Option<Register>),
     Objects {
         candidates: Register,
         needed: Register,
@@ -1154,7 +1154,7 @@ fn prepare<'c, 'a>(
             Prepared {
                 offered,
                 hidden,
-                step: Step::Act(program),
+                step: Step::Act(program, other.then_some(player)),
             }
         }
         Cost::Arrived { zone, destination } => arrived_card(scope, *zone, destination),
@@ -1774,13 +1774,15 @@ fn carry_out(
 ) -> Lowered<()> {
     match step {
         Step::Paid => {}
-        Step::Act(program) => {
+        Step::Act(program, actor) => {
+            let previous_actor = std::mem::replace(&mut scope.other_payer, *actor);
             let start = scope.emitter.current_block().len();
             let paying = std::mem::replace(&mut scope.paying_cost, true);
             let lowered = lowering.field("cost", |lowering| {
                 body::lower_program(lowering, scope, program)
             });
             scope.paying_cost = paying;
+            scope.other_payer = previous_actor;
             lowered?;
             if part.is_some() {
                 let taken = moved_target(scope, start, program);

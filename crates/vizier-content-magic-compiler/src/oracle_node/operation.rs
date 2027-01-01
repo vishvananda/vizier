@@ -2836,12 +2836,24 @@ fn put_counters(
             if source_placement {
                 scope.source_counter_placement = Some((kind, recipient, counter));
             }
-            propose(
-                scope,
-                ProposalKind::CounterChange,
-                Capability::CounterChangeProposal,
-                &[recipient, counter, amount],
-            );
+            if let Some(actor) = scope.other_payer {
+                // A cost is its own instruction. Its receipt makes the
+                // change visible to the paid branch (rules 118.12, 608.2c).
+                let out = scope.emitter.register(ValueType::Int);
+                scope.emitter.require(Capability::CounterChangeProposal);
+                scope.emitter.push(Operation::ProposeEventWithResult {
+                    out,
+                    kind: ProposalKind::CounterChange,
+                    inputs: vec![recipient, counter, amount, actor],
+                });
+            } else {
+                propose(
+                    scope,
+                    ProposalKind::CounterChange,
+                    Capability::CounterChangeProposal,
+                    &[recipient, counter, amount],
+                );
+            }
         },
     )?;
     if scope.resolution == super::bindings::Resolution::Activated

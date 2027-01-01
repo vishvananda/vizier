@@ -2136,6 +2136,7 @@ fn evaluate_step(
         chunk.effects.clone(),
         chunk.complete,
     )?;
+    counter_receipt::attribute(view, evaluation, &chunk.effects, &mut plan)?;
     plan.before.extend(resolving_copies);
     let copy_answers = evaluation.entry_copy_answers.clone();
     if freeze_entry_plan(

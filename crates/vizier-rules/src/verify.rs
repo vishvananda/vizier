@@ -921,6 +921,14 @@ fn verify_proposal<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>
             ));
         }
         state.used_capabilities.insert(Capability::ZoneMoveProposal);
+    } else if out.is_some() && kind == ProposalKind::CounterChange && inputs.len() == 4 {
+        // Only a resolution step with a counter receipt can name the
+        // player who performs the change. The cursor binds that player.
+        use ValueType::{Int, Player, Target};
+        require_inputs(inputs, &[Target, Int, Int, Player], registers)?;
+        state
+            .used_capabilities
+            .insert(Capability::CounterChangeProposal);
     } else {
         proposal_signature(kind, inputs, registers, &mut state.used_capabilities)?;
     }

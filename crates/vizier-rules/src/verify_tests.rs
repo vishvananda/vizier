@@ -21,6 +21,46 @@ mod scry_tests;
 mod selector_tests;
 
 #[test]
+fn explicit_counter_actor_requires_player_and_resolution_receipt() {
+    let target = Register::new(0, ValueType::Target);
+    let counter = Register::new(1, ValueType::Int);
+    let amount = Register::new(2, ValueType::Int);
+    let actor = Register::new(3, ValueType::Player);
+    let out = Register::new(4, ValueType::Int);
+    let registry = NativeRegistry::default();
+    let kind = ProposalKind::CounterChange;
+    let mut program = Program {
+        version: IR_VERSION,
+        continuation_version: CONTINUATION_VERSION,
+        kind: ProgramKind::TriggerResolution,
+        parameters: vec![target, counter, amount, actor],
+        captures: Vec::new(),
+        required_capabilities: BTreeSet::from([Capability::CounterChangeProposal]),
+        operations: vec![Operation::Return, Operation::Return],
+    };
+    for (suffix, valid) in [
+        (vec![], true),
+        (vec![actor], true),
+        (vec![amount], false),
+        (vec![actor, actor], false),
+    ] {
+        let mut inputs = vec![target, counter, amount];
+        inputs.extend(suffix);
+        program.operations[0] = Operation::ProposeEventWithResult { out, kind, inputs };
+        assert_eq!(verify(&program, &registry).is_ok(), valid);
+    }
+    let inputs = vec![target, counter, amount, actor];
+    program.operations[0] = Operation::ProposeEvent {
+        kind,
+        inputs: inputs.clone(),
+    };
+    assert!(verify(&program, &registry).is_err());
+    program.kind = ProgramKind::ActivatedCost;
+    program.operations[0] = Operation::ProposeEventWithResult { out, kind, inputs };
+    assert!(verify(&program, &registry).is_err());
+}
+
+#[test]
 fn zone_move_proposals_verify_optional_tapped_arrival() {
     let target = Register::new(0, ValueType::Target);
     let region = Register::new(1, ValueType::Region);

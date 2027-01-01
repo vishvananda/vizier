@@ -1369,9 +1369,9 @@ fn draw<'a>(terms: Terms<'a>, count: &ir::Expr) -> Cost<'a> {
     )
 }
 
-/// Counters that the ability's controller puts on the source or on its lone
-/// target. Who puts a counter is part of the event, so no other payer has a
-/// reading.
+/// The controller may pay on the source or its lone target. An observed
+/// player may put counters on the source if that incarnation is still present
+/// (rules 118.3 and 122.6). The accepted instruction retains the payer.
 fn put_counters<'a>(
     lowering: &Lowering,
     scope: &Scope,
@@ -1384,7 +1384,12 @@ fn put_counters<'a>(
     let ir::Recipients::Objects(ir::ObjectSet::One(object)) = &placement.recipients else {
         return None;
     };
-    if !matches!(terms.player, ir::PlayerRef::AbilityController) || placement.selection.is_some() {
+    let observed = matches!(terms.player, ir::PlayerRef::EventSubject)
+        && matches!(object, ir::ObjectRef::Source)
+        && scope.resolution == Resolution::Triggered;
+    if placement.selection.is_some()
+        || !(observed || matches!(terms.player, ir::PlayerRef::AbilityController))
+    {
         return None;
     }
     let needs = if matches!(object, ir::ObjectRef::Source) {

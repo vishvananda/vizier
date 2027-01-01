@@ -479,3 +479,6 @@ mod ereboss_titan;
 
 #[path = "printed_recipient_roots/bothersome_quasit.rs"]
 mod bothersome_quasit;
+
+#[path = "printed_recipient_roots/cheering_crowd.rs"]
+mod cheering_crowd;

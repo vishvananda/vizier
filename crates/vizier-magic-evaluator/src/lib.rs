@@ -585,7 +585,7 @@ fn evaluate_result_proposal(
     // still resolves (113.7a). The entry point has already checked the
     // legality of declared targets (608.2b).
     if kind == ProposalKind::CounterChange
-        && let [recipient, _, _] = inputs
+        && let [recipient, _, _, ..] = inputs
         && state.invalid_registers.contains(&recipient.index)
     {
         registers.insert(out.index, RuntimeValue::Int(0));
@@ -1676,7 +1676,14 @@ fn evaluate_proposal_with_result(
             )),
             face_down: None,
         },
-        (ProposalKind::CounterChange, [target, counter_kind, amount]) => {
+        (ProposalKind::CounterChange, [target, counter_kind, amount, actor @ ..])
+            if actor.len() <= 1 =>
+        {
+            // The cursor reads the actor from this instruction's registers
+            // before committing the receipt. Check its type here too.
+            if let [player] = actor {
+                player_value(registers, player.index)?;
+            }
             ProgramEffect::CounterChange {
                 target: target_value(registers, target.index)?.clone(),
                 counter_kind: int_value(registers, counter_kind.index)?,

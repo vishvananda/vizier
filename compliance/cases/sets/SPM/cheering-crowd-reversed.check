@@ -1,0 +1,10 @@
+legal;
+$crowd.power = 3;
+$crowd.toughness = 3;
+$crowd.counter["+1/+1"] = 1;
+$crowd.counter["charge"] = 3;
+A.mana[0].kind = colorless;
+A.mana[0].amount = 4;
+turn.phase = precombat_main;
+stack.objects = [];
+priority.holder = A;

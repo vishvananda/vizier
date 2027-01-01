@@ -1060,6 +1060,9 @@ pub struct Scope {
     /// The instructions being lowered are the payment of an accepted cost, so
     /// an owner may read an operand that only a payment makes exact.
     pub(super) paying_cost: bool,
+    /// The acting player when a cost assigns its action to someone other
+    /// than the resolving spell or ability's controller.
+    pub(super) other_payer: Option<Register>,
     /// The payment is one visit of a loop, so what it takes is gathered.
     pub(super) gathered_payment: Option<super::flow::accepted_payment::Taken>,
     /// The result of the payments of any amount that the players of a loop

@@ -6,6 +6,59 @@ use crate::game::{EngineFault, MagicEngine};
 use crate::state::{CommittedEvent, EvaluationValue, MagicEventKind, ProgramEvaluation, TargetRef};
 use vizier_rules::{Operation, ProposalKind};
 
+/// An explicit actor belongs to this counter receipt alone (rule 122.6).
+/// Bind it before the reducer records or replaces the event. The normal
+/// resolving-controller default applies to a proposal without an actor.
+pub(super) fn attribute(
+    engine: &MagicEngine,
+    evaluation: &ProgramEvaluation,
+    effects: &[ProgramEffect],
+    plan: &mut super::BoundaryPlan,
+) -> Result<(), EngineFault> {
+    let [ProgramEffect::CounterChange { target, .. }] = effects else {
+        return Ok(());
+    };
+    let program = engine
+        .pack
+        .catalog()
+        .program(evaluation.program)
+        .ok_or(EngineFault::AbilityProgram)?;
+    let Some(Operation::ProposeEventWithResult {
+        kind: ProposalKind::CounterChange,
+        inputs,
+        ..
+    }) = evaluation.continuation.previous_instruction(program)
+    else {
+        return Ok(());
+    };
+    let [_, _, _, actor] = inputs.as_slice() else {
+        return Ok(());
+    };
+    let Some(Some(EvaluationValue::Player(player))) = evaluation
+        .continuation
+        .registers
+        .values
+        .get(usize::from(actor.index))
+    else {
+        return Err(EngineFault::ProgramEvaluation);
+    };
+    for event in plan
+        .before
+        .iter_mut()
+        .chain(&mut plan.middle)
+        .chain(&mut plan.post_middle)
+        .chain(&mut plan.after)
+    {
+        if let MagicEventKind::ObjectCounterChanged { object, by, .. } = event {
+            if target != &TargetRef::Object(*object) || by.is_some() {
+                return Err(EngineFault::InvalidResolutionEffect);
+            }
+            *by = Some(*player);
+        }
+    }
+    Ok(())
+}
+
 pub(super) fn observe(
     engine: &MagicEngine,
     object: vizier_core::ObjectId,
