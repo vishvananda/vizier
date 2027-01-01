@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.40K.caged-sun-manual-mana";
+case = "Caged Sun adds a separate green mana from the artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:40K"];
+covers = ["106.12", "605.1b", "605.4a"];
+
+state {
+  mana A = { colorless: 6 };
+  card oracle "09b895ff-e729-48d1-bfc1-ea5fd7adda6a" as $artifact {
+    owner = A; zone = A.hand;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest {
+    owner = A; zone = A.hand;
+  }
+}
+
+actions {
+  A cast $artifact;
+  A choose for $artifact choice 0 = 5;
+  A play $forest;
+  A activate $forest ability printed 1;
+}

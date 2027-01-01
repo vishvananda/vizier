@@ -159,6 +159,35 @@ pub(super) fn install_current(
         .chain(graph.zones.iter().flat_map(|zone| &zone.cards))
         .chain(graph.stack.iter().filter_map(|entry| entry.spell.as_ref()))
     {
+        // A printed observer reads one permanent entry choice from this
+        // incarnation. A permanent that became a copy need not have made it.
+        let pack = &setup.engine().pack;
+        if row.permanent.is_some()
+            && pack.has_mana_activation_triggers()
+            && row.representation.known().is_some_and(|card| card.copy.is_none())
+            && row.characteristics.abilities.iter().any(|id| {
+                pack.catalog()
+                    .ability(*id)
+                    .and_then(|ability| ability.trigger.as_ref())
+                    .is_some_and(|trigger| {
+                        trigger.activation_kind_filter
+                            == vizier_content_magic::TriggerActivationKindFilter::ManaOfChosenColor
+                    })
+            })
+        {
+            let mut colors = row
+                .designations
+                .iter()
+                .filter(|row| row.kind == crate::state::CHOSEN_COLOR_DESIGNATION);
+            if !colors.next().is_some_and(|record| {
+                record.slot == 0
+                    && record.duration == crate::state::Duration::Permanent
+                    && record.source == SemanticCostSource::Rule(crate::state::RuleTag(48))
+            }) || colors.next().is_some()
+            {
+                return Err(SimulationError::InvalidObservation);
+            }
+        }
         if row.designations.is_empty() {
             continue;
         }

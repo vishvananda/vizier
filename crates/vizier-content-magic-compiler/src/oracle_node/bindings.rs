@@ -1211,6 +1211,9 @@ pub enum EventPlayer {
     /// is that player.
     ManaActivator {
         own: bool,
+        /// A production filter binds the recipient of the addition or
+        /// the controller of the tapped permanent, respectively.
+        chosen_color: bool,
     },
     /// One immediate mana reward whose extra parameter can name the
     /// produced kind or the source of the trigger (605.4a).

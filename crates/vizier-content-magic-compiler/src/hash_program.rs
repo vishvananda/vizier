@@ -143,6 +143,7 @@ pub(super) fn hash_ability_spec(hash: &mut CanonicalHasher, value: &crate::Abili
             crate::TriggerActivationKindFilter::Loyalty => 4,
             crate::TriggerActivationKindFilter::Exhaust => 5,
             crate::TriggerActivationKindFilter::PowerUp => 6,
+            crate::TriggerActivationKindFilter::ManaOfChosenColor => 7,
             crate::TriggerActivationKindFilter::Keyword(mask) => 32 + mask,
         });
         trigger_condition::hash(hash, trigger.intervening_condition.as_ref());
