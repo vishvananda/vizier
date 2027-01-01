@@ -145,6 +145,51 @@ fn an_act_of_one_object_on_another_has_an_observer() {
     }
 }
 
+/// Both alternatives keep their own subtype test. The condition reads the
+/// turn at payment, and the body takes the second object (rules 603.2, 611.2c).
+#[test]
+fn crew_and_saddle_keep_the_object_beside_the_event_condition() {
+    for text in [
+        "Whenever this creature saddles a Mount or crews a Vehicle during your main phase, that Mount or Vehicle gets +2/+0 and gains trample until end of turn.",
+        "Whenever this creature saddles a Mount or crews a Vehicle during your main phase, that Mount or Vehicle gains flying until end of turn.",
+    ] {
+        let card = admitted("Creature — Pilot", text);
+        assert_eq!(card.abilities.len(), 2);
+        for act in [ObjectAct::Crews, ObjectAct::Saddles] {
+            let ability = card
+                .abilities
+                .iter()
+                .find(|ability| {
+                    ability.spec.trigger.as_ref().is_some_and(|trigger| {
+                        trigger.event == TriggerEventKind::ObjectAct(act)
+                    })
+                })
+                .unwrap();
+            let trigger = ability.spec.trigger.as_ref().unwrap();
+            assert_eq!(trigger.subject, TriggerSubject::Source);
+            let guard = trigger.observation_condition.as_ref().unwrap();
+            assert!(matches!(
+                guard.observation(),
+                Some(crate::TriggerObservationCondition::ActsOn(Some(_)))
+            ));
+            assert_eq!(
+                guard.event_condition().unwrap().kind,
+                vizier_rules::ProgramKind::TriggerEventCondition
+            );
+            assert!(trigger.intervening_condition.is_none());
+            assert_eq!(
+                ability
+                    .program
+                    .parameters
+                    .iter()
+                    .filter(|p| p.value_type == vizier_rules::ValueType::Object)
+                    .count(),
+                1
+            );
+        }
+    }
+}
+
 /// No record names a creature that stations or mentors, and no test reads
 /// what an object that was unattached from last was.
 #[test]

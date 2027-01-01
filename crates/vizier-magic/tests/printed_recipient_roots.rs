@@ -776,3 +776,12 @@ mod remembered_player;
 
 #[path = "printed_recipient_roots/soul_scourge.rs"]
 mod soul_scourge;
+
+#[path = "printed_recipient_roots/canyon_vaulter.rs"]
+mod canyon_vaulter;
+
+#[path = "printed_recipient_roots/pilot_actions.rs"]
+mod pilot_actions;
+
+#[path = "printed_recipient_roots/reckless_velocitaur.rs"]
+mod reckless_velocitaur;

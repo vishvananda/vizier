@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DFT.reckless-velocitaur-borrowed";
+case = "Reckless Velocitaur uses the turn of the controller who borrowed it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:DFT"];
+covers = ["603.2", "702.171c", "603.3a", "611.2c"];
+
+state {
+  card oracle "367420cb-e77b-4d0c-9a83-0deee28f6d36" as $pilot {
+    owner = B; controller = B; zone = battlefield;
+    role = permanent; controlled_since = before_current_turn;
+  }
+  card oracle "6498e3e9-1a7b-4b47-9e7c-cdbd8928c9c8" as $mount {
+    owner = A; controller = A; zone = battlefield;
+    role = permanent; controlled_since = before_current_turn;
+  }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $treason {
+    owner = A; zone = A.hand;
+  }
+  mana A = { red: 3 };
+}
+
+actions {
+  A cast $treason targeting $pilot;
+  A activate $mount ability printed 2 choosing { sacrifice = $pilot; };
+}
