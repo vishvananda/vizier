@@ -329,27 +329,6 @@ fn collect_observation(
     super::trigger_rule::apply_uncaused(query, output, first)
 }
 
-#[cfg(test)]
-pub(super) fn additional_mana_units(
-    query: RulesQuery<'_>,
-    activation: ManaAbilityActivation,
-    produced_kind: ManaKind,
-    produced_by: EventSeq,
-    accepted_optional: Option<&[TriggeredManaSelection]>,
-) -> Result<Vec<ManaUnit>, EngineFault> {
-    let player = query
-        .mana_source_player(activation.source)
-        .ok_or(EngineFault::ManaAbilityPlayer)?;
-    additional_mana_units_for(
-        query,
-        player,
-        activation,
-        produced_kind,
-        produced_by,
-        accepted_optional,
-    )
-}
-
 pub(super) fn additional_mana_units_for(
     query: RulesQuery<'_>,
     player: PlayerId,

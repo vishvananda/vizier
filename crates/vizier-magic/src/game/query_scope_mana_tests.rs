@@ -211,8 +211,9 @@ fn triggered_mana_uses_only_the_selected_games_multiplier() {
         ),
         (engine.rules_query(), watchers[1], sources[1], sources[0]),
     ] {
-        let units = mana_activation_triggers::additional_mana_units(
+        let units = mana_activation_triggers::additional_mana_units_for(
             query,
+            PlayerId(1),
             activation(own),
             ManaKind::Green,
             engine.state.next_event,
@@ -225,8 +226,9 @@ fn triggered_mana_uses_only_the_selected_games_multiplier() {
         assert_eq!(units[0].amount.get(), 1);
         assert_eq!(units[0].produced_by, engine.state.next_event);
         assert_eq!(
-            mana_activation_triggers::additional_mana_units(
+            mana_activation_triggers::additional_mana_units_for(
                 query,
+                PlayerId(1),
                 activation(foreign),
                 ManaKind::Green,
                 engine.state.next_event,
