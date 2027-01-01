@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.MOC.path-of-the-ghosthunter";
+case = "Two Spirit tokens with flying are created, a tied vote makes chaos ensue, and Plummet can destroy a Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 7;
+tags = ["set:MOC", "Path of the Ghosthunter"];
+covers = ["701.38a", "701.38b", "901.9a", "608.2c", "111.4"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "c5f0da12-b76f-42fb-a52e-cd09535e72fb" as $paliano { owner = A; zone = command; }
+  zone A.planar_deck bottom_to_top {
+    card oracle "cd8ce6f1-9753-40a7-a625-5ed63c15c29e" as $pan { owner = A; }
+  }
+  card oracle "b79c3ae8-ac25-4a16-a981-a41721040fad" as $card { owner = A; zone = hand; }
+    card oracle "85bde6ac-3dd4-4946-8b57-24f57e3eae2b" as $plummet { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; }
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; }
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+  A choose for $card choice 0 = 1;
+  B choose for $card choice 0 = 2;
+  A pass priority;
+  B pass priority;
+  A cast $plummet targeting $created_token_1;
+}
