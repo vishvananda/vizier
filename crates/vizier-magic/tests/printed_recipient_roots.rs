@@ -512,3 +512,6 @@ mod arcane_denial;
 
 #[path = "printed_recipient_roots/autumns_veil.rs"]
 mod autumns_veil;
+
+#[path = "printed_recipient_roots/kondas_banner.rs"]
+mod kondas_banner;

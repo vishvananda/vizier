@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CHK.kondas-banner-holdout-nonlegendary";
+case = "Konda's Banner holdout-nonlegendary";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:CHK"];
+covers = ["105.2", "205.3m", "301.5", "613.1", "702.6"];
+state {
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "a355908b-4359-4bfe-9bc4-ccf721ab3a13" as $banner { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "befb211f-37ca-4083-98d4-9ff1f28be3f2" as $host { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  mana A = { colorless: 4 };
+}
+actions {
+  A activate $banner ability printed 4 targeting $host;
+  A activate $banner ability printed 4 targeting $bear;
+}

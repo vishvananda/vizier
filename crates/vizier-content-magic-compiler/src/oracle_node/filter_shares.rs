@@ -7,7 +7,7 @@
 
 use oracle_ir_grammar::model::ir;
 use vizier_content_magic::RegionCardType;
-use vizier_rules::{ObjectPredicate, ObjectQuality, SharedQuality, SharedWith};
+use vizier_rules::{ObjectPredicate, ObjectQuality, PresentSet, SharedQuality, SharedWith};
 
 use super::{Input, Inputs};
 use crate::oracle_node::bindings::Scope;
@@ -137,6 +137,24 @@ pub(super) fn one(
         && objects::cards_exiled_with_source(objects)
     {
         return Ok(shares_with_exiled(inputs, quality));
+    }
+    // A static selector holds no computed host register. Its source is an
+    // input, and the only battlefield object with that source attached is the
+    // host. If the source is unattached the present set has no member.
+    if !inputs.reads.computed
+        && inputs.reads.source
+        && let ir::ObjectRef::AttachedTo(host) = object
+        && matches!(host.as_ref(), ir::ObjectRef::Source)
+    {
+        let source = inputs.index(Input::Source);
+        return Ok(ObjectPredicate::SharesWithPresent {
+            quality,
+            with: SharedWith::AnyOf,
+            set: PresentSet::Battlefield,
+            member: Box::new(ObjectPredicate::HasAttached(Box::new(
+                ObjectPredicate::SameObject(source),
+            ))),
+        });
     }
     let reads_host = inputs.reads.computed || (scope.static_value && inputs.reads.source);
     let input = if let ir::ObjectRef::AttachedTo(host) = object
@@ -318,4 +336,82 @@ pub(super) fn most_common_in_library(
         SharedWith::MostCommonOf,
     );
     set(lowering, scope, inputs, filter, compared, &library)
+}
+
+#[cfg(test)]
+mod equipped_host_tests {
+    use super::*;
+    use crate::oracle_node::filter::{self, Reads};
+
+    #[test]
+    fn static_sharing_reads_only_the_permanent_attached_to_source() {
+        for (property, expected) in [
+            ("Colors", ObjectQuality::Color),
+            ("CreatureTypes", ObjectQuality::CreatureType),
+        ] {
+            let filter: ir::ObjectFilter = serde_json::from_value(serde_json::json!({
+                "kind": "Shares", "args": { "property": property,
+                    "with": {"kind":"AttachedTo", "args":{"kind":"Source"}} }
+            }))
+            .unwrap();
+            let lowered = filter::lower_target_reading(
+                &mut Lowering::default(),
+                &mut Scope::default(),
+                Reads {
+                    source: true,
+                    ..Reads::default()
+                },
+                &filter,
+            )
+            .unwrap();
+            assert_eq!(lowered.inputs, vec![Input::Source]);
+            assert_eq!(
+                lowered.predicate,
+                Some(ObjectPredicate::SharesWithPresent {
+                    quality: SharedQuality::Of(expected),
+                    with: SharedWith::AnyOf,
+                    set: PresentSet::Battlefield,
+                    member: Box::new(ObjectPredicate::HasAttached(Box::new(
+                        ObjectPredicate::SameObject(0),
+                    ))),
+                })
+            );
+            assert!(
+                filter::lower_target_reading(
+                    &mut Lowering::default(),
+                    &mut Scope::default(),
+                    Reads::default(),
+                    &filter,
+                )
+                .is_err()
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn printed_host_comparisons_roundtrip_artifact_and_display() {
+    let source = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../vizier-magic/tests/printed_recipient_roots/kondas_banner.jsonl"
+    ))
+    .lines()
+    .next()
+    .unwrap();
+    let card: crate::CardSource = serde_json::from_str(source).unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let (path, result) = compiler.compile_with_path(&card, &rules);
+    assert_eq!(path, crate::oracle_node::CompilePath::Node);
+    let bytes =
+        crate::artifact::encode_structured_fixture_artifact(vec![result.unwrap()], &rules).unwrap();
+    let pack = crate::load_cardpack(&bytes).unwrap();
+    let text = crate::RulesTextRenderer::new(&pack.catalog, crate::ReminderPolicy::None)
+        .render_card(pack.catalog.cards[0].id)
+        .plain_text(&pack.catalog)
+        .unwrap();
+    assert!(text.contains("share a color"), "{text:?}");
+    assert!(text.contains("share a creature type"), "{text:?}");
+    assert!(text.contains("legendary creature"), "{text:?}");
 }

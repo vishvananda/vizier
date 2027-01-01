@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CHK.kondas-banner-host-departs";
+case = "Konda's Banner host-departs";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:CHK"];
+covers = ["105.2", "205.3m", "301.5", "613.1", "702.6"];
+state {
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "a355908b-4359-4bfe-9bc4-ccf721ab3a13" as $banner { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "1a20e805-c80b-4710-917b-706d29ec395e" as $host { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { zone = B.hand; owner = B; }
+  mana B = { red: 1 };
+  mana A = { colorless: 2 };
+}
+actions {
+  A activate $banner ability printed 4 targeting $host;
+  A pass priority;
+  B cast $shock targeting $host;
+}
