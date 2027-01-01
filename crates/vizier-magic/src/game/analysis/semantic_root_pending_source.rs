@@ -123,7 +123,9 @@ pub(super) fn restore(
         | ObjectRole::InherentAbility(_)
         | ObjectRole::Emblem { .. } => unreachable!("checked stack role"),
     };
-    for _ in 0..32 {
+    // A query over many objects yields often. The bound only stops a program
+    // that never ends.
+    for _ in 0..4096 {
         if !matches!(outcome, MagicOutcome::WorkYield(_)) {
             break;
         }
