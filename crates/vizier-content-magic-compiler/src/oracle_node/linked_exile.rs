@@ -29,6 +29,8 @@ pub(crate) struct Face {
     entry_writer: bool,
     owner_writer: Option<usize>,
     owner_reader: Option<usize>,
+    /// A stored event predicate compares the subject to this source's record.
+    comparison: bool,
     /// An ability of the face exiles by a cost or a replacement effect, which
     /// the engine's record of exiled cards does not take.
     unrecorded: bool,
@@ -46,6 +48,10 @@ impl Face {
         if !eligible || self.writer.replace(self.ordinal).is_some() {
             self.ambiguous = true;
         }
+    }
+
+    pub(super) fn read_comparison(&mut self) {
+        self.comparison = true;
     }
 
     pub(super) fn read_owner(&mut self) {
@@ -102,6 +108,19 @@ impl Face {
         lowered: &mut [NodeAbility],
         imprint: Option<acquired::Link>,
     ) -> Result<Option<acquired::Link>, FaceRefusal> {
+        // A comparison uses the ordinary record of actual arrivals (607.2a).
+        // Check the whole face here, including writers after the reader.
+        if self.comparison
+            && (self.writer.is_none()
+                || self.ambiguous
+                || self.unrecorded
+                || self.hideaway.is_some()
+                || self.reader.is_some()
+                || self.owner_reader.is_some()
+                || imprint.is_some())
+        {
+            return Err(FaceRefusal::LinkedExile);
+        }
         if let Some(reader) = self.owner_reader {
             let writer = self.owner_writer.ok_or(FaceRefusal::LinkedExile)?;
             if self.reader.is_some()

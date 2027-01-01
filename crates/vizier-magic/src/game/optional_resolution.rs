@@ -6,6 +6,8 @@ use super::{MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::state::{
     ObjectReference, ObjectRole, StackAbilityKind, StackAbilityState, TargetRef, TypedValue,
 };
+#[path = "optional_resolution_exile.rs"]
+pub(in crate::game) mod exile;
 #[path = "optional_resolution_prompt.rs"]
 mod prompt;
 pub(super) use prompt::is_pending;

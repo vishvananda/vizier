@@ -208,6 +208,19 @@ pub(super) fn restore(
     ) {
         return Err(Error::InvalidObservation);
     }
+    if crate::game::optional_resolution::exile::ability(engine, object).is_some()
+        && (choice.explicit_look
+            || !choice.retained_candidates.is_empty()
+            || !chosen.is_empty()
+            || !choice.inspected.is_empty()
+            || !choice.ordered_inspection.is_empty()
+            || crate::game::optional_resolution::exile::choice(engine, object)
+                .is_none_or(|(player, expected)| {
+                    player != choice.decision_player || expected != candidates || expected != [object]
+                }))
+    {
+        return Err(Error::InvalidObservation);
+    }
     if crate::game::optional_resolution::public_combat_damage_choice(engine, object)
         .or_else(|| crate::game::optional_resolution::public_token_choice(engine, object))
         .or_else(|| crate::game::optional_resolution::public_spell_copy_choice(engine, object))

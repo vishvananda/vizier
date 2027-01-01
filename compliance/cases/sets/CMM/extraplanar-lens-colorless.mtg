@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CMM.extraplanar-lens-colorless";
+case = "Extraplanar Lens can add colorless mana produced by Wastes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:CMM"];
+covers = ["106.1b", "605.4a", "607.2a"];
+
+state {
+  mana A = { colorless: 3 };
+  card oracle "e48f9fc7-72cf-4c3a-b3b3-d237edc01310" as $lens {
+    zone = A.hand; owner = A;
+  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $original {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $copy {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $lens;
+  A choose for $lens choice 0 = $original;
+  A pass priority;
+  B pass priority;
+  A choose for $lens choice 0 = true;
+  A activate $copy ability printed 1;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CMM.extraplanar-lens-empty-record";
+case = "Extraplanar Lens finds no eligible land when its controller has none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:CMM"];
+covers = ["603.3d", "607.2a"];
+
+state {
+  mana A = { colorless: 3 };
+  card oracle "e48f9fc7-72cf-4c3a-b3b3-d237edc01310" as $lens {
+    zone = A.hand; owner = A;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $peer {
+    zone = battlefield; role = permanent; owner = B; controller = B;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $lens;
+  A pass priority;
+  B activate $peer ability printed 1;
+}

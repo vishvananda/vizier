@@ -33,6 +33,30 @@ fn announced_player(
     Some(*player)
 }
 
+fn announced_permanent(
+    graph: &SemanticReferenceGraph,
+    choice: &SemanticPendingObjectChoice,
+) -> bool {
+    let Some(entry) = graph.stack.iter().find(|row| choice.candidates == [row.object]) else {
+        return false;
+    };
+    let [group] = entry.references.target_groups.as_slice() else {
+        return false;
+    };
+    let [target] = group.as_slice() else {
+        return false;
+    };
+    match target {
+        SemanticReferenceTarget::Object(SemanticObjectReference::Present(handle)) => {
+            graph.battlefield.iter().any(|row| row.handle == *handle)
+        }
+        SemanticReferenceTarget::Object(SemanticObjectReference::Snapshot(_))
+        | SemanticReferenceTarget::DepartedAbility
+        | SemanticReferenceTarget::Player(_)
+        | SemanticReferenceTarget::Team(_) => false,
+    }
+}
+
 fn pending(
     graph: &SemanticReferenceGraph,
 ) -> Option<(&SemanticPendingObjectChoice, &SemanticTriggeredAnnouncement)> {
@@ -158,6 +182,11 @@ pub(super) fn validate_pinned(
                         choice.candidates == [entry.object]
                             && entry.references.source.as_ref() == Some(spell)
                     });
+            }
+            if crate::game::optional_resolution::exile::supports(ability, program) {
+                return trigger.controller == choice.decision_player
+                    && !choice.explicit_look
+                    && announced_permanent(graph, choice);
             }
             if vizier_content_magic::optional_token_program::supports(ability, program)
                 || vizier_content_magic::casualty::is_optional_observed_copy(ability, program)

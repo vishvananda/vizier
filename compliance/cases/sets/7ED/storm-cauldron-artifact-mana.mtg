@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.7ED.storm-cauldron-artifact-mana";
+case = "Storm Cauldron ignores a nonland mana source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:7ED"];
+covers = ["106.12", "603.2"];
+
+state {
+  card oracle "5a51b168-02d1-4eb4-8ccc-614ab6f6cffa" as $cauldron {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $ring ability printed 1;
+}

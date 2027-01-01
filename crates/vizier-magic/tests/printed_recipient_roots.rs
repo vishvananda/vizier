@@ -1112,3 +1112,12 @@ mod seal_of_the_guildpact;
 
 #[path = "printed_recipient_roots/tablet_of_the_guilds.rs"]
 mod tablet_of_the_guilds;
+
+#[path = "printed_recipient_roots/extraplanar_lens.rs"]
+mod extraplanar_lens;
+
+#[path = "printed_recipient_roots/mana_tap.rs"]
+mod mana_tap;
+
+#[path = "printed_recipient_roots/storm_cauldron.rs"]
+mod storm_cauldron;
