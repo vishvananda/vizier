@@ -41,7 +41,7 @@ fn attacking() -> MagicEngine {
     let before = game.state().canonical_hash();
     assert!(matches!(submit(&mut game, &mut id, A, invalid), MagicOutcome::Rejected(_)));
     assert_eq!(game.state().canonical_hash(), before);
-    committed(issued(&mut game, &mut id, A, &choose));
+    committed(&issued(&mut game, &mut id, A, &choose));
     round(&mut game, &mut id);
     object_in(&game, None, ZoneKind::Exile, BEAR);
     attack(&mut game, &mut id, BREAKER, C);

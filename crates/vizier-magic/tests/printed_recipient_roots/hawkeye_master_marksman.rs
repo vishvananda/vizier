@@ -27,10 +27,10 @@ fn attacking() -> MagicEngine {
     while game.state().active_flow_context().unwrap().flow().turn.step
         != Some(StepKind::DeclareAttackers)
     {
-        committed(pass(&mut game, &mut id));
+        committed(&pass(&mut game, &mut id));
     }
     let attacker = object_in(&game, None, ZoneKind::Battlefield, HAWKEYE);
-    committed(issued(
+    committed(&issued(
         &mut game,
         &mut id,
         A,
@@ -68,7 +68,7 @@ fn attacking_pays_for_two_distinct_targeted_modes() {
                 }
             })
             .collect();
-        committed(resume(
+        committed(&resume(
             engine,
             &MagicCommand::ChooseTargets {
                 decision_id: decision.id,
@@ -88,13 +88,13 @@ fn damage_precedes_private_discard_without_repeating_on_resume() {
     let mut game = attacking();
     modes(&mut game, &[2, 3]);
     let target = game.pending_target_decision().unwrap();
-    committed(resume(
+    committed(&resume(
         &mut game,
         &target.choose_single(Target::Player(B)).unwrap(),
     ));
     both(&game);
     let mut id = 950;
-    committed(pass(&mut game, &mut id));
+    committed(&pass(&mut game, &mut id));
     let outcome = pass(&mut game, &mut id);
     assert!(game.pending_object_choice_decision().is_some(), "{outcome:?}");
     assert_eq!(life(&game, B), 18);
@@ -103,7 +103,7 @@ fn damage_precedes_private_discard_without_repeating_on_resume() {
         let before = region(engine, A, ZoneKind::Library).len();
         let card = object_in(engine, Some(A), ZoneKind::Hand, FOREST);
         let pending = engine.pending_object_choice_decision().unwrap();
-        committed(resume(engine, &pending.choose(card).unwrap()));
+        committed(&resume(engine, &pending.choose(card).unwrap()));
         assert_eq!(region(engine, A, ZoneKind::Library).len() + 1, before);
         object_in(engine, Some(A), ZoneKind::Graveyard, FOREST);
         assert_eq!(life(engine, B), 18);

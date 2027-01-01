@@ -27,10 +27,10 @@ fn green_payments_gate_graveyard_and_life_modes() {
     let outcome = issued(&mut game, &mut id, A, &MagicCommand::CastSpell { object });
     if let MagicOutcome::SuspendedPayment(payment) = outcome {
         let command = game.pending_command_id().unwrap();
-        committed(issued_payment(&mut game, &payment, command));
+        committed(&issued_payment(&mut game, &payment, command));
         id = command.0 + 1;
     } else {
-        committed(outcome);
+        committed(&outcome);
     }
     both(&game);
     resolve(&mut game, &mut id);
@@ -40,7 +40,7 @@ fn green_payments_gate_graveyard_and_life_modes() {
     let mut copy = chooser(&game);
     for engine in [&mut copy, &mut game] {
         let target = engine.pending_target_decision().unwrap();
-        committed(resume(engine, &target.choose_single(Target::Player(B)).unwrap()));
+        committed(&resume(engine, &target.choose_single(Target::Player(B)).unwrap()));
     }
     resolve_both(&game, (24, 20));
     resolve(&mut game, &mut 1_000);

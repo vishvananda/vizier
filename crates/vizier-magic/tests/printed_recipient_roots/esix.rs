@@ -51,13 +51,13 @@ fn fixture(other: bool, doubled: bool) -> (MagicEngine, u64) {
         if turn.phase == PhaseKind::PrecombatMain && turn.step.is_none() {
             return (game, id);
         }
-        committed(pass(&mut game, &mut id));
+        committed(&pass(&mut game, &mut id));
     }
     panic!("did not reach first main phase");
 }
 
 #[track_caller]
-fn committed(result: MagicOutcome) {
+fn committed(result: &MagicOutcome) {
     assert!(matches!(result, MagicOutcome::Committed(_)), "{result:?}");
 }
 
@@ -66,15 +66,15 @@ fn cast(game: &mut MagicEngine, id: &mut u64) {
     let result = issued(game, id, A, &MagicCommand::CastSpell { object });
     if let MagicOutcome::SuspendedPayment(payment) = result {
         *id = game.pending_command_id().unwrap().0;
-        committed(issued_payment(game, &payment, ClientCommandId(*id)));
+        committed(&issued_payment(game, &payment, ClientCommandId(*id)));
         *id += 1;
     } else {
-        committed(result);
+        committed(&result);
     }
 }
 
 fn resolve(game: &mut MagicEngine, id: &mut u64) -> MagicOutcome {
-    committed(pass(game, id));
+    committed(&pass(game, id));
     pass(game, id)
 }
 
@@ -150,7 +150,7 @@ fn creature_choice_is_required_bound_and_reconstructed() {
         let mut next = 500;
         let result = resolve(&mut branch, &mut next);
         suspended(&branch, &result);
-        committed(answer(&mut branch, &mut next, None));
+        committed(&answer(&mut branch, &mut next, None));
         assert_eq!(tokens(&branch), [(1, 1); 2]);
     }
     let result = resolve(&mut game, &mut id);
@@ -162,7 +162,7 @@ fn creature_choice_is_required_bound_and_reconstructed() {
     let mut next = copy.pending_command_id().unwrap().0;
     let result = answer(&mut copy, &mut next, Some(ESIX));
     suspended(&copy, &result);
-    committed(answer(&mut copy, &mut next, Some(BEARS)));
+    committed(&answer(&mut copy, &mut next, Some(BEARS)));
     assert_eq!(tokens(&copy), [(2, 2); 2]);
 
     // A different answer to the earlier decision is stale. An exact
@@ -201,12 +201,12 @@ fn creature_choice_is_required_bound_and_reconstructed() {
         assert!(matches!(forged, Err(SimulationError::InvalidObservation)));
     }
     let mut copy = root(&game, A).expect("mandatory model choice");
-    committed(answer(&mut copy, &mut next, Some(CRAB)));
+    committed(&answer(&mut copy, &mut next, Some(CRAB)));
     assert_eq!(tokens(&copy), [(1, 6); 2]);
-    committed(answer(&mut game, &mut id, Some(CRAB)));
+    committed(&answer(&mut game, &mut id, Some(CRAB)));
     check_both(&game, &[(1, 6); 2]);
     cast(&mut game, &mut id);
-    committed(resolve(&mut game, &mut id));
+    committed(&resolve(&mut game, &mut id));
     check_both(&game, &[(1, 1), (1, 1), (1, 6), (1, 6)]);
 }
 
@@ -222,7 +222,7 @@ fn preceding_doubler_survives_both_questions() {
     let result = answer(&mut copy, &mut id, Some(ESIX));
     suspended(&copy, &result);
     let mut chosen = root(&copy, A).unwrap();
-    committed(answer(&mut chosen, &mut id, Some(CRAB)));
+    committed(&answer(&mut chosen, &mut id, Some(CRAB)));
     check_both(&chosen, &[(1, 6); 4]);
 }
 
@@ -234,16 +234,16 @@ fn first_event_counts_after_decline_or_without_another_creature() {
         let result = resolve(&mut game, &mut id);
         if other {
             suspended(&game, &result);
-            committed(answer(&mut game, &mut id, None));
+            committed(&answer(&mut game, &mut id, None));
         } else {
-            committed(result);
+            committed(&result);
         }
         check_both(&game, &[(1, 1); 2]);
         for viewer in [A, B] {
             let mut copy = root(&game, viewer).unwrap();
             let mut next = 800;
             cast(&mut copy, &mut next);
-            committed(resolve(&mut copy, &mut next));
+            committed(&resolve(&mut copy, &mut next));
             assert_eq!(tokens(&copy), [(1, 1); 4]);
         }
     }

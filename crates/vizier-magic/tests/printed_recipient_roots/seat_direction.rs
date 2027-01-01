@@ -91,17 +91,17 @@ pub(crate) fn root(game: &MagicEngine, viewer: PlayerId) -> Result<MagicEngine, 
     )
 }
 
-pub(crate) fn committed(result: MagicOutcome) {
+pub(crate) fn committed(result: &MagicOutcome) {
     assert!(matches!(result, MagicOutcome::Committed(_)), "{result:?}");
 }
 
 pub(crate) fn pay(game: &mut MagicEngine, id: &mut u64, result: MagicOutcome) {
     if let MagicOutcome::SuspendedPayment(payment) = result {
         let pending = game.pending_command_id().unwrap();
-        committed(common::issued_payment(game, &payment, pending));
+        committed(&common::issued_payment(game, &payment, pending));
         *id = pending.0 + 1;
     } else {
-        committed(result);
+        committed(&result);
     }
 }
 
@@ -113,7 +113,7 @@ fn cast(game: &mut MagicEngine, id: &mut u64, player: PlayerId, oracle: &str) {
 
 pub(crate) fn resolve(game: &mut MagicEngine, id: &mut u64) {
     for _ in game.players() {
-        committed(common::pass(game, id));
+        committed(&common::pass(game, id));
     }
 }
 
@@ -127,7 +127,7 @@ fn until_main(game: &mut MagicEngine, id: &mut u64, actor: PlayerId) {
         {
             return;
         }
-        committed(common::advance_quietly(game, id));
+        committed(&common::advance_quietly(game, id));
     }
     panic!("missing precombat main phase");
 }
@@ -162,7 +162,7 @@ pub(crate) fn start(source: &str, oracle: &str) -> (MagicEngine, u64) {
         for player in [A, B, C] {
             until_main(&mut game, &mut id, player);
             let object = knight::object_in(&game, Some(player), ZoneKind::Hand, LAND);
-            committed(common::submit(
+            committed(&common::submit(
                 &mut game,
                 &mut id,
                 player,
@@ -196,7 +196,7 @@ pub(crate) fn wait(game: &mut MagicEngine, id: &mut u64) {
         }
         let result = common::advance_quietly(game, id);
         if !matches!(result, MagicOutcome::SuspendedValueChoice(_)) {
-            committed(result);
+            committed(&result);
         }
     }
     panic!("expected direction choice");
@@ -215,7 +215,7 @@ fn answer(game: &mut MagicEngine, option: u16) -> u64 {
         value: DecisionValue::VoteOption(option),
     };
     let mut id = game.pending_command_id().unwrap().0;
-    committed(common::issued(game, &mut id, A, &command));
+    committed(&common::issued(game, &mut id, A, &command));
     id
 }
 
@@ -244,7 +244,7 @@ pub(crate) fn to_attacks(game: &mut MagicEngine, id: &mut u64, actor: PlayerId) 
         {
             return;
         }
-        committed(common::advance_quietly(game, id));
+        committed(&common::advance_quietly(game, id));
     }
     panic!("missing attack declaration");
 }
@@ -289,7 +289,7 @@ fn declarations(game: &MagicEngine, player: PlayerId, permitted: Option<PlayerId
             let mut branch = game.clone();
             let mut id = 9_000;
             if permitted.is_none_or(|allowed| allowed == defender) {
-                committed(common::issued(&mut branch, &mut id, player, &command));
+                committed(&common::issued(&mut branch, &mut id, player, &command));
             } else {
                 let mut projection = ViewerProjection::for_player_view(player, 7);
                 assert!(matches!(
