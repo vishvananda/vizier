@@ -233,8 +233,13 @@ fn evaluate_query(
     state.invalid_registers.remove(&out.index);
     if has_invalid_register(inputs, &state.invalid_registers) {
         state.invalid_registers.insert(out.index);
-    } else if kind == QueryKind::ActivePlayer {
-        match queries.active_player() {
+    } else if kind == QueryKind::ActivePlayer || kind == QueryKind::RememberedPlayer {
+        let player = if kind == QueryKind::RememberedPlayer {
+            queries.remembered_player()
+        } else {
+            queries.active_player()
+        };
+        match player {
             RuntimeLookup::Present(player) => {
                 registers.insert(out.index, RuntimeValue::Player(player));
             }

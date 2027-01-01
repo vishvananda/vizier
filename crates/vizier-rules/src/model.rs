@@ -507,6 +507,9 @@ tagged_kinds! {
         PlayerAttacksPlayer = 179,
         /// The player an Aura is attached to.
         AttachedPlayer = 180,
+        /// The player noted by the linked ability on the resolving ability's
+        /// source. Absent when no such ability resolved (CR 607, 608.2h).
+        RememberedPlayer = 249,
         /// The player chosen for an object.
         ChosenPlayer = 181,
         /// The object that an object chose as it entered, while it lasts.
@@ -865,6 +868,8 @@ tagged_kinds! {
         CounterStackObject = 5 => simple_action_contract(kind),
         DestroyObject = 6 => simple_action_contract(kind),
         DestroyObjects = 23 => simple_action_contract(kind),
+        /// Note the player on the source for use by a linked ability.
+        RememberPlayer = 1301 => simple_action_contract(kind),
         RegenerateObject = 7 => simple_action_contract(kind),
         CreateContinuousEffect = 8 => effect_action_contract::contract(kind),
         EntryContinuousEffect = 490 => effect_action_contract::contract(kind),

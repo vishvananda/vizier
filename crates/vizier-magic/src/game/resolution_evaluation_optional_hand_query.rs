@@ -78,6 +78,7 @@ pub(in crate::game) fn query(value: QueryKind) -> bool {
         | QueryKind::PlayerAttackedPlayerLastTurn | QueryKind::PlayerExtreme
         | QueryKind::PlayerGroupExtreme | QueryKind::PlayerCounterExtreme
         | QueryKind::ChosenAnchorWord | QueryKind::AbilityActionUntaken
+        | QueryKind::RememberedPlayer
         | QueryKind::ObjectDirectlyAboveSourceByCardTypeCount | QueryKind::AbilityResolutionsThisTurn
         | QueryKind::AnnouncedShare | QueryKind::PermanentCastingMana
         | QueryKind::PlayerSetSize | QueryKind::PlayerCopies

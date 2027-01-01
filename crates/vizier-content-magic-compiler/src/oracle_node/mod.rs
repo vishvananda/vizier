@@ -631,6 +631,7 @@ mod player_events2_tests;
 mod player_events_tests;
 mod player_extreme;
 mod player_facts;
+mod player_link;
 mod player_loop;
 #[cfg(test)]
 mod player_loop_tests;
@@ -990,6 +991,7 @@ pub(crate) use tokens::token_links::TokenLinks;
 /// Cold inputs accumulated across successfully lowered abilities of one face.
 #[derive(Clone, Default)]
 pub(crate) struct LinkInputs {
+    pub(crate) remembered_player: player_link::Face,
     freerunning_x_costs: usize,
     casting_costs: Vec<(u32, Vec<crate::AdditionalCostSpec>)>,
     pub(crate) forest_definitions: Vec<(usize, conditional_stats::ForestDefinition)>,
@@ -1232,6 +1234,16 @@ fn lower_with(
         );
     }
 
+    if let Some(role) = lowering.player_link
+        && let Ok(node) = &lowered
+        && !links.remembered_player.bind(node, role)
+    {
+        lowering.refuse(
+            "Ability",
+            ability,
+            context::NodeCapability::Binding("ambiguous or misplaced player link"),
+        );
+    }
     let names = std::mem::take(&mut lowering.card_names);
     let token_links = std::mem::take(&mut lowering.token_links);
     let exile = lowering.exile;

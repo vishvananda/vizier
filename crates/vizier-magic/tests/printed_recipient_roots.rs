@@ -767,3 +767,12 @@ mod paranormal_analyst;
 
 #[path = "printed_recipient_roots/casting_of_bones.rs"]
 mod casting_of_bones;
+
+#[path = "printed_recipient_roots/laquatus_champion.rs"]
+mod laquatus_champion;
+
+#[path = "printed_recipient_roots/remembered_player.rs"]
+mod remembered_player;
+
+#[path = "printed_recipient_roots/soul_scourge.rs"]
+mod soul_scourge;

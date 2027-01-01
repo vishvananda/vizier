@@ -125,6 +125,7 @@ pub(super) fn validate(
         crate::game::attachment_information::snapshots(values)
             .map_err(|_| SimulationError::InvalidObservation)?;
     }
+    let mut linked = false;
     for value in values {
         use crate::game::phasing::{NEXT_TURN_PHASE_IN as PHASE_IN, PHASING_RULE};
         use crate::state::{
@@ -223,6 +224,7 @@ pub(super) fn validate(
             }
             TypedValue::Player(_) => {
                 value.kind == PLAYER
+                    || value.kind == crate::game::remembered_player::MARKER
                     || value.kind == BLOCK_HISTORY
                     || ((value.kind == crate::state::DECLARED_DEFENDER
                         || value.kind == crate::state::ATTACKED_PLAYER)
@@ -399,6 +401,7 @@ pub(super) fn validate(
             }
             TypedValue::AbilityDefinition(_) => {
                 crate::game::ability_resolutions::per_ability_use(value.kind)
+                    || value.kind == crate::game::remembered_player::MARKER
                     || (value.kind == crate::game::activation::GRANTED_ACTIVATION_MARKER
                         && value.slot == 0
                         && matches!(value.source, crate::state::RulesSource::Object(_))
@@ -428,9 +431,13 @@ pub(super) fn validate(
             | TypedValue::KeywordAbility(_)
             | TypedValue::Rule(_) => false,
         };
+        linked |= value.kind == crate::game::remembered_player::MARKER;
         if !supported || matches!(value.duration, Duration::UntilEvent(_)) {
             return Err(SimulationError::IncompleteKnowledge);
         }
+    }
+    if linked && !crate::game::remembered_player::valid(engine.pack.catalog(), values) {
+        return Err(SimulationError::InvalidObservation);
     }
     Ok(())
 }

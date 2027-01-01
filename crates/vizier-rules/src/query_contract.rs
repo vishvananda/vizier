@@ -184,7 +184,10 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
         QueryKind::ObjectBlockedOrWasBlockedSinceLastUpkeep => {
             state_query(&[ValueType::Target, ValueType::Player], ValueType::Bool)
         }
-        QueryKind::ActivePlayer | QueryKind::GiftRecipient | QueryKind::ModeChooser => {
+        QueryKind::ActivePlayer
+        | QueryKind::RememberedPlayer
+        | QueryKind::GiftRecipient
+        | QueryKind::ModeChooser => {
             (&[], ValueType::Player, Some(Capability::StateQuery))
         }
         QueryKind::OpponentsAtLeast | QueryKind::TurnWindow => {

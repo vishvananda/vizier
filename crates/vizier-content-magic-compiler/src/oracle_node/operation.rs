@@ -464,6 +464,9 @@ pub(super) fn dispatch_operation(
         ir::Operation::CreatePerpetualEffect { .. } => {
             super::perpetual::lower(lowering, scope, operation)
         }
+        ir::Operation::Note(ir::NoteKind::Player(player)) => {
+            super::player_link::note(lowering, scope, player)
+        }
         ir::Operation::Note(_) => super::mana::note(lowering, scope, operation),
         ir::Operation::CreateEmblem { .. } => super::emblem::step(lowering, scope, operation),
         ir::Operation::GameEffect { effect, until } => {

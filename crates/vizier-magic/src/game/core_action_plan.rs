@@ -391,6 +391,11 @@ pub(super) fn plan(
             super::stack_sweep::plan(engine, source, objects, *counter, sink)?;
         }
         CoreActionEffect::Airbend { target } => super::airbend::plan(engine, source, target, sink)?,
+        CoreActionEffect::RememberPlayer { player } => {
+            if let Some(event) = super::remembered_player::record(query, source, *player)? {
+                sink.mutations.push(event);
+            }
+        }
         CoreActionEffect::RegenerateObject { target } => {
             plan_regeneration(engine, source, target, sink)?;
         }

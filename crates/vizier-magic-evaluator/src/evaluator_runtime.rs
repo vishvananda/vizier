@@ -984,6 +984,9 @@ pub trait RuntimeQueries {
     fn proliferated_number(&self, _player: PlayerId, _times: i64) -> Option<i64> {
         None
     }
+    fn remembered_player(&self) -> RuntimeLookup<PlayerId> {
+        RuntimeLookup::Unavailable
+    }
     fn ability_resolutions_this_turn(&self) -> Option<i64> {
         None
     }

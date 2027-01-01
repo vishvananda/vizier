@@ -580,6 +580,9 @@ pub enum CoreActionEffect {
         target: TargetRef,
         destination: Option<vizier_rules::CounterDestination>,
     },
+    RememberPlayer {
+        player: PlayerId,
+    },
     RegenerateObject {
         target: TargetRef,
     },

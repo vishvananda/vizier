@@ -29,6 +29,7 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::ConjureMark
             | QueryKind::ConjuredSince
             | QueryKind::IntensityAdded
+            | QueryKind::RememberedPlayer
             | QueryKind::AbilityResolutionsThisTurn
             | QueryKind::AnnouncedShare
             | QueryKind::PermanentCastingMana
@@ -187,6 +188,7 @@ pub const fn reads_resolution(kind: QueryKind) -> bool {
             | QueryKind::ConjureMark
             | QueryKind::ConjuredSince
             | QueryKind::IntensityAdded
+            | QueryKind::RememberedPlayer
             | QueryKind::AbilityResolutionsThisTurn
             | QueryKind::AnnouncedShare
             | QueryKind::PermanentCastingMana

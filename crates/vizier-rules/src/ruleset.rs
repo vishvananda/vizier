@@ -446,6 +446,7 @@ const fn query_capability<A: ProgramAction>(query: QueryKind) -> Option<Capabili
         | QueryKind::PlayerGroupExtreme
         | QueryKind::PlayerCounterExtreme
         | QueryKind::AbilityActionUntaken
+        | QueryKind::RememberedPlayer
         | QueryKind::AbilityResolutionsThisTurn
         | QueryKind::AnnouncedShare
         | QueryKind::PermanentCastingMana

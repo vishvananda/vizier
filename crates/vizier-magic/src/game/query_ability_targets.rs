@@ -347,6 +347,9 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
     fn spell_was_kicked(&self) -> Option<bool> {
         Some(self.choices.times_kicked > 0)
     }
+    fn remembered_player(&self) -> RuntimeLookup<PlayerId> {
+        crate::game::remembered_player::read(self.query, &self.source, self.ability)
+    }
     fn ability_resolutions_this_turn(&self) -> Option<i64> {
         Some(crate::game::ability_resolutions::count(
             self.query,
