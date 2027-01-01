@@ -1150,9 +1150,13 @@ impl MagicEngine {
             self.in_flight = suspended;
             return faulted(error);
         }
-        if let Err(error) =
-            super::core_action_face_up::as_turned_face_up(self, source, paid_x, &mut turned)
-        {
+        if let Err(error) = super::core_action_face_up::as_turned_face_up(
+            self,
+            meta.player,
+            source,
+            paid_x,
+            &mut turned,
+        ) {
             self.in_flight = suspended;
             return faulted(error);
         }

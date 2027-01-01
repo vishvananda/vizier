@@ -813,6 +813,10 @@ tagged_kinds! {
         /// Dice this player rolled this turn (rule 706). It is kept only
         /// for a pack that asks.
         DiceRolled = 216,
+        /// Permanents that entered face down under this player's control this turn.
+        FaceDownEntries = 217,
+        /// Permanents this player turned face up this turn (rule 708).
+        PermanentsTurnedFaceUp = 218,
     }
 }
 

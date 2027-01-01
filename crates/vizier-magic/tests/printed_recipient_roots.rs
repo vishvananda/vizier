@@ -731,3 +731,6 @@ mod koya;
 
 #[path = "printed_recipient_roots/lives.rs"]
 mod lives;
+
+#[path = "printed_recipient_roots/oblivious_bookworm.rs"]
+mod oblivious_bookworm;

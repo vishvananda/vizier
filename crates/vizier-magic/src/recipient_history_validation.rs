@@ -9,7 +9,7 @@ use super::{
 use crate::recipient::ObservationCursor;
 use crate::state::{
     Happening, HistoryFactKind, HistoryMove, HistoryObservationError, HistoryObservationKind,
-    HistoryRecipient, HistorySpan, RulesHistoryFamily,
+    HistoryRecipient, HistorySpan, PlayerTally, RulesHistoryFamily,
 };
 use std::collections::BTreeSet;
 use vizier_core::PlayerId;
@@ -291,6 +291,11 @@ pub(super) fn observation(
         }
         HistoryObservationKind::Moved { object, change } => history_move(*object, change, players)?,
         HistoryObservationKind::Tallied {
+            tally: PlayerTally::FaceDownEntry | PlayerTally::TurnedPermanentFaceUp,
+            amount,
+            ..
+        } if amount.get() != 1 => return Err(HistoryError::Fact),
+        HistoryObservationKind::Tallied {
             player: tallied,
             amount,
             ..
@@ -506,6 +511,11 @@ fn fact_kind(
             history_move(Some(*object), object_face, players)?;
         }
         HistoryFactKind::Moved { object, change } => history_move(*object, change, players)?,
+        HistoryFactKind::Tallied {
+            tally: PlayerTally::FaceDownEntry | PlayerTally::TurnedPermanentFaceUp,
+            amount,
+            ..
+        } if amount.get() != 1 => return Err(HistoryError::Fact),
         HistoryFactKind::Tallied {
             player: tallied,
             amount,

@@ -577,7 +577,7 @@ pub(super) fn turn_face_up(
         },
     ];
     if let Err(error) =
-        super::core_action_face_up::as_turned_face_up(engine, object, 0, &mut before)
+        super::core_action_face_up::as_turned_face_up(engine, meta.player, object, 0, &mut before)
     {
         return faulted(error);
     }

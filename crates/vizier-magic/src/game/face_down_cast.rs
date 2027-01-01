@@ -346,13 +346,25 @@ pub(super) fn finish(
         },
         cast_event: engine.state.next_event,
     }));
-    let cast_request = ZoneChangeRequest::move_to(
+    let mut origins = Vec::new();
+    if engine.pack.tracks_player_acts()
+        && let Err(error) = super::cast_record::entry_for_role(
+            engine.rules_query(),
+            &spell,
+            engine.state.next_timestamp,
+            &mut origins,
+        )
+    {
+        return faulted(error);
+    }
+    let mut cast_request = ZoneChangeRequest::move_to(
         selected,
         engine.state.active_game_id(),
         engine.location(ZoneKind::Stack, None),
         RegionPlacement::Top,
         spell,
     );
+    cast_request.entering_designations = origins;
     let mut after = vec![super::resolve::stop_resolving(engine, stack_object)];
     match super::knowledge::moved_object_mutation(
         engine.rules_query(),
@@ -600,8 +612,27 @@ pub(super) fn apply_combat_reveals(
         crate::state::apply_committed_batch_production(&mut calculation.to_mut().state, &[event])
             .map_err(|_| EngineFault::EventApply)?;
         mutations.push(mutation);
+        record_replacement_actor(calculation.rules_query(), object, mutations);
     }
     Ok(())
+}
+
+/// The card came from the acting player's hand (see `candidates_for_ability`).
+/// Both ownership and control of the permanent can change after that cast.
+/// Combat also reads this record after applying the face-up event.
+pub(super) fn record_replacement_actor(
+    query: super::query::RulesQuery<'_>,
+    object: ObjectId,
+    mutations: &mut Vec<MagicEventKind>,
+) {
+    if query.pack.tracks_player_acts()
+        && let Some(state) = query.object(object)
+        && let Some(Some(cast)) = super::cast_record::object_origin(query, state)
+        && cast.zone == vizier_rules::CastZone::Hand
+        && let Some(player) = cast.owner
+    {
+        super::core_action_face_up::record_actor(query, player, mutations);
+    }
 }
 
 fn reveal_before_events(
@@ -651,6 +682,7 @@ fn reveal_before_events(
                 && let Some(mutation) = reveal_mutation(engine, object)
             {
                 result.push(mutation);
+                record_replacement_actor(engine.rules_query(), object, &mut result);
             }
         }
         result.push(event);

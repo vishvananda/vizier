@@ -97,6 +97,8 @@ pub(super) fn read(query: RulesQuery<'_>, player: PlayerId, fact: PlayerFact) ->
         PlayerFact::NonlandDiscardEvents => (PlayerTally::NonlandDiscardEvent, false),
         PlayerFact::LandArrivalEvents => (PlayerTally::LandArrivalEvent, false),
         PlayerFact::DiceRolled => (PlayerTally::DieRolled, false),
+        PlayerFact::FaceDownEntries => (PlayerTally::FaceDownEntry, false),
+        PlayerFact::PermanentsTurnedFaceUp => (PlayerTally::TurnedPermanentFaceUp, false),
         PlayerFact::DilemmasFaced => (PlayerTally::DilemmaFaced, false),
         PlayerFact::CardsDrawnLastTurn => (PlayerTally::DrewLastTurn, true),
         PlayerFact::ExcessDamagedPermanents => (PlayerTally::ExcessDamagedPermanent, false),
@@ -523,6 +525,10 @@ pub(super) fn looks(state: &MagicState, event: &MagicEventKind, facts: &mut Obse
                     (*player, PlayerTally::LibrarySearched, one),
                     facts,
                 );
+            }
+            PerformedKeywordAction::TurnPermanentFaceUp => {
+                let turned = (*player, PlayerTally::TurnedPermanentFaceUp, one);
+                push(state, *game, turned, facts);
             }
             PerformedKeywordAction::Explore => {
                 push(state, *game, (*player, PlayerTally::Explored, one), facts);

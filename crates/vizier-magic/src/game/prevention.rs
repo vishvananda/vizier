@@ -549,7 +549,14 @@ impl RulesQuery<'_> {
             infect::capture_recipients(&query, &mut damage)?;
             Ok(damage)
         })?;
-        mutations.extend(reveals);
+        for reveal in reveals {
+            let MagicEventKind::FaceStateChanged { object, .. } = &reveal else {
+                return Err(EngineFault::EventApply);
+            };
+            let id = *object;
+            mutations.push(reveal);
+            super::face_down_cast::record_replacement_actor(*self, id, &mut mutations);
+        }
         let keep_event = !damage.assignments.is_empty() || !damage.prevention.is_empty();
         Ok(DamageResolution::Complete {
             damage: keep_event.then_some(damage),

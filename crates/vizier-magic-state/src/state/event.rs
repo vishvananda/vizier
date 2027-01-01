@@ -349,6 +349,9 @@ pub enum PerformedKeywordAction {
     Train,
     /// CR 702.30a: the echo cost of the object was paid.
     PayEcho,
+    /// CR 708. The actor turning a permanent face up can differ from its
+    /// controller after the change.
+    TurnPermanentFaceUp,
 }
 
 impl PerformedKeywordAction {
@@ -388,6 +391,7 @@ impl PerformedKeywordAction {
             Self::Teamwork => 147,
             Self::Train => 148,
             Self::PayEcho => 149,
+            Self::TurnPermanentFaceUp => 150,
         }
     }
 
@@ -427,6 +431,7 @@ impl PerformedKeywordAction {
             147 => Some(Self::Teamwork),
             148 => Some(Self::Train),
             149 => Some(Self::PayEcho),
+            150 => Some(Self::TurnPermanentFaceUp),
             _ => None,
         }
     }

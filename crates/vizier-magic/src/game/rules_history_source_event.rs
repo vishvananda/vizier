@@ -71,6 +71,7 @@ pub(super) fn records_history(event: &MagicEventKind) -> bool {
             | PerformedKeywordAction::Explore
             | PerformedKeywordAction::PlayLandFromExile
             | PerformedKeywordAction::PlayLandElsewhere
+            | PerformedKeywordAction::TurnPermanentFaceUp
             | PerformedKeywordAction::LoseNoncreatureToOpponent
             | PerformedKeywordAction::LoseCreatureSpellToOpponent
             // History counts each die for a pack that asks, and each six.

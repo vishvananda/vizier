@@ -115,6 +115,10 @@ pub enum PlayerTally {
     LandArrivalEvent,
     /// One die that the player rolled.
     DieRolled,
+    /// A permanent entered face down under the player's control.
+    FaceDownEntry,
+    /// The player turned a permanent face up.
+    TurnedPermanentFaceUp,
 }
 
 impl PlayerTally {
@@ -166,6 +170,8 @@ impl PlayerTally {
             Self::NonlandDiscardEvent => 251,
             Self::LandArrivalEvent => 252,
             Self::DieRolled => 253,
+            Self::FaceDownEntry => 217,
+            Self::TurnedPermanentFaceUp => 218,
         }
     }
 
@@ -217,7 +223,9 @@ impl PlayerTally {
             | Self::DiscardEvent
             | Self::NonlandDiscardEvent
             | Self::LandArrivalEvent
-            | Self::DieRolled => false,
+            | Self::DieRolled
+            | Self::FaceDownEntry
+            | Self::TurnedPermanentFaceUp => false,
         }
     }
 
@@ -259,6 +267,8 @@ impl PlayerTally {
             251 => Some(Self::NonlandDiscardEvent),
             252 => Some(Self::LandArrivalEvent),
             253 => Some(Self::DieRolled),
+            217 => Some(Self::FaceDownEntry),
+            218 => Some(Self::TurnedPermanentFaceUp),
             91 => Some(Self::CombatDamagedSinceTheirTurn),
             130 => Some(Self::NoncreatureDestroyedByOpponent),
             131 => Some(Self::CreatureSpellCounteredByOpponent),

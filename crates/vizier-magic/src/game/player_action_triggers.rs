@@ -319,6 +319,7 @@ fn performed(
                 | PerformedKeywordAction::VisitAttraction
                 | PerformedKeywordAction::PlayLandFromExile
                 | PerformedKeywordAction::PlayLandElsewhere
+                | PerformedKeywordAction::TurnPermanentFaceUp
                 | PerformedKeywordAction::LoseNoncreatureToOpponent
                 | PerformedKeywordAction::LoseCreatureSpellToOpponent
                 | PerformedKeywordAction::UsePlayPermission => return performed,

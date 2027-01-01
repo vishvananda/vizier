@@ -5,6 +5,7 @@ use vizier_content_magic::StaticOperation;
 
 pub(super) fn plan(
     engine: &MagicEngine,
+    player: vizier_core::PlayerId,
     action: &super::evaluator::CoreActionEffect,
     sink: &mut CoreActionSink<'_>,
 ) -> Result<(), EngineFault> {
@@ -39,7 +40,7 @@ pub(super) fn plan(
         if *plus_one_counter {
             add_counter(engine, *object, sink.mutations)?;
         }
-        as_turned_face_up(engine, *object, 0, sink.mutations)?;
+        as_turned_face_up(engine, player, *object, 0, sink.mutations)?;
     }
     Ok(())
 }
@@ -50,10 +51,15 @@ pub(super) fn plan(
 /// paid to turn it face up, zero without such a payment.
 pub(super) fn as_turned_face_up(
     engine: &MagicEngine,
+    player: vizier_core::PlayerId,
     object: vizier_core::ObjectId,
     x: i64,
     mutations: &mut Vec<crate::state::MagicEventKind>,
 ) -> Result<(), EngineFault> {
+    // The face transition alone cannot identify who performed the action.
+    // Only a successful action reaches this point. Keep the actor, without
+    // linking a public history fact to the card or its hidden face.
+    record_actor(engine.rules_query(), player, mutations);
     let Some(card) = engine
         .state
         .objects()
@@ -120,6 +126,23 @@ pub(super) fn as_turned_face_up(
         )?;
     }
     Ok(())
+}
+
+pub(super) fn record_actor(
+    query: super::query::RulesQuery<'_>,
+    player: vizier_core::PlayerId,
+    mutations: &mut Vec<crate::state::MagicEventKind>,
+) {
+    if query.pack.tracks_player_acts() {
+        mutations.push(crate::state::MagicEventKind::KeywordActionPerformed {
+            game: query.address().game,
+            player,
+            action: crate::state::PerformedKeywordAction::TurnPermanentFaceUp,
+            amount: 0,
+            object: None,
+            other: None,
+        });
+    }
 }
 
 /// The number that the program of `object` counts as it turns face up.

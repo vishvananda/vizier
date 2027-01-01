@@ -1372,6 +1372,29 @@ impl Closure<'_> {
             .representation
             .card_like()
             .ok_or(SimulationError::IncompleteKnowledge)?;
+        if card.face.face_down
+            == Some(crate::game::face_down_cast::FACE_DOWN_CAST_WITH_REVEAL_REPLACEMENTS)
+            && matches!(region.kind, ZoneKind::Battlefield | ZoneKind::Stack)
+            && self.engine.pack.tracks_player_acts()
+        {
+            let query = self.engine.rules_query();
+            let actor = crate::game::cast_record::recorded_hand(
+                query,
+                object
+                    .designations
+                    .iter()
+                    .filter(|record| record.kind == crate::state::CAST_ORIGIN_DESIGNATION)
+                    .map(|record| &record.value),
+                region.kind == ZoneKind::Stack,
+            )
+            .ok_or(SimulationError::InvalidObservation)?;
+            let cast = crate::game::cast_record::object_origin(query, object)
+                .flatten()
+                .ok_or(SimulationError::InvalidObservation)?;
+            if cast.zone != vizier_rules::CastZone::Hand || cast.owner != Some(actor) {
+                return Err(SimulationError::InvalidObservation);
+            }
+        }
         let representation = if card.face.face_down.is_some() && !visibility.definition_visible {
             super::SemanticRowRepresentation::OpaqueFaceDown(
                 super::semantic_representation::export_opaque(self.engine, card)?,

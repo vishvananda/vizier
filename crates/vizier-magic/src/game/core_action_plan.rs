@@ -344,7 +344,9 @@ pub(super) fn plan(
             destination,
             controller: _,
         } => plan_exile_object_face_down(query, source, target, *destination, sink)?,
-        CoreActionEffect::TurnSourceFaceUp { .. } => plan_face_up(engine, action, sink)?,
+        CoreActionEffect::TurnSourceFaceUp { .. } => {
+            plan_face_up(engine, source.controller, action, sink)?;
+        }
         CoreActionEffect::ShuffleGraveyard(player) => sink
             .mutations
             .push(super::shuffle::graveyard_event(engine, *player)?),
@@ -410,34 +412,15 @@ pub(super) fn plan(
         CoreActionEffect::AttachmentTapState { tapped } => {
             attached_tapped::plan(engine, &query, source, *tapped, sink)?;
         }
-        CoreActionEffect::InspectObject { viewer, target } => {
-            plan_inspect_object(query, source, *viewer, target, sink)?;
+        CoreActionEffect::InspectObject { .. }
+        | CoreActionEffect::InspectHandObjects { .. }
+        | CoreActionEffect::InspectHand { .. }
+        | CoreActionEffect::InspectLibraryTop { .. }
+        | CoreActionEffect::InspectLibraryObjects { .. } => {
+            plan_inspection(engine, source, action, sink)?;
         }
-        CoreActionEffect::InspectHandObjects {
-            viewer,
-            player,
-            objects,
-        } => plan_named_hand_inspection(query, source, *viewer, *player, objects, sink)?,
-        CoreActionEffect::InspectHand {
-            viewer,
-            player,
-            random_card,
-        } => plan_inspect_hand(engine, source, *viewer, *player, *random_card, sink)?,
         CoreActionEffect::PlotCard { target, player: _ } => {
             plan_plot_card(query, source, target, sink)?;
-        }
-        CoreActionEffect::InspectLibraryTop {
-            viewer,
-            player,
-            count,
-        } => plan_library_inspection(query, source, *viewer, *player, *count, sink.mutations)?,
-        CoreActionEffect::InspectLibraryObjects {
-            viewer,
-            player,
-            objects,
-        } => {
-            let players = (*viewer, *player);
-            plan_named_library_inspection(engine, source, players, objects, sink)?;
         }
         CoreActionEffect::PhaseOutObjects { objects } => {
             plan_phase_out_objects(engine, source, objects, sink)?;
@@ -533,6 +516,48 @@ pub(super) fn plan(
         }
     }
     Ok(())
+}
+
+fn plan_inspection(
+    engine: &MagicEngine,
+    source: &CoreActionSource<'_>,
+    action: &CoreActionEffect,
+    sink: &mut CoreActionSink<'_>,
+) -> Result<(), EngineFault> {
+    let query = engine.rules_query();
+    if let CoreActionEffect::InspectObject { viewer, target } = action {
+        plan_inspect_object(query, source, *viewer, target, sink)
+    } else if let CoreActionEffect::InspectHandObjects {
+        viewer,
+        player,
+        objects,
+    } = action
+    {
+        plan_named_hand_inspection(query, source, *viewer, *player, objects, sink)
+    } else if let CoreActionEffect::InspectHand {
+        viewer,
+        player,
+        random_card,
+    } = action
+    {
+        plan_inspect_hand(engine, source, *viewer, *player, *random_card, sink)
+    } else if let CoreActionEffect::InspectLibraryTop {
+        viewer,
+        player,
+        count,
+    } = action
+    {
+        plan_library_inspection(query, source, *viewer, *player, *count, sink.mutations)
+    } else if let CoreActionEffect::InspectLibraryObjects {
+        viewer,
+        player,
+        objects,
+    } = action
+    {
+        plan_named_library_inspection(engine, source, (*viewer, *player), objects, sink)
+    } else {
+        Err(EngineFault::InvalidResolutionEffect)
+    }
 }
 
 fn plan_phase_out_objects(

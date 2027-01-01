@@ -1,7 +1,8 @@
 //! Capture event-time entry control and card types before later changes erase them.
 use super::{EngineFault, query::RulesQuery};
 use crate::state::{
-    HistoryObservation, HistoryObservationKind, MagicState, ObjectRole, ZoneChangeBatch, ZoneKind,
+    GameInt, HistoryObservation, HistoryObservationKind, MagicState, ObjectRole, PlayerTally,
+    ZoneChangeBatch, ZoneKind,
 };
 use vizier_core::ObjectId;
 
@@ -21,6 +22,24 @@ pub(super) fn entry_fact(
     let characteristics = query
         .current_characteristics_shared(object)
         .map_err(|_| EngineFault::ZoneTriggerRegion)?;
+    let Some(controller) = characteristics.controller else {
+        return Ok(());
+    };
+    // Use the same resolved entry controller for every permanent, including a
+    // face-down land. Later face changes are not entries (rules 400.7, 708).
+    if query.pack.tracks_player_acts()
+        && current
+            .representation
+            .card_like()
+            .is_some_and(|card| card.face.face_down.is_some())
+    {
+        super::player_facts::push(
+            query.magic_state(),
+            current.game,
+            (controller, PlayerTally::FaceDownEntry, GameInt::new(1)),
+            facts,
+        );
+    }
     if query
         .pack
         .land_type()
@@ -28,9 +47,6 @@ pub(super) fn entry_fact(
     {
         return Ok(());
     }
-    let Some(controller) = characteristics.controller else {
-        return Ok(());
-    };
     facts.push(
         current.game,
         HistoryObservation {

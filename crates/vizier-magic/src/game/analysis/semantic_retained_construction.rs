@@ -306,6 +306,27 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
     {
         return Err(SimulationError::InvalidObservation);
     }
+    // A stack witness can come from a temporary library slot. Only the
+    // original hand recorded for this cast identifies the reveal actor.
+    let masked_hand = if row.representation.face_down_rule()
+        == Some(crate::game::face_down_cast::FACE_DOWN_CAST_WITH_REVEAL_REPLACEMENTS)
+        && (row.permanent.is_some() || references.choices.is_some())
+        && engine.pack.tracks_player_acts()
+    {
+        Some(
+            crate::game::cast_record::recorded_hand(
+                engine.rules_query(),
+                row.designations
+                    .iter()
+                    .filter(|record| record.kind == crate::state::CAST_ORIGIN_DESIGNATION)
+                    .map(|record| &record.value),
+                references.choices.is_some(),
+            )
+            .ok_or(SimulationError::InvalidObservation)?,
+        )
+    } else {
+        None
+    };
     let role = match (&row.permanent, &references.choices) {
         (Some(permanent), None) => {
             let binder = RefCell::new(binder);
@@ -374,7 +395,17 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
             );
             // Aftermath's pinned face or an explicit graveyard cast marker
             // fixes a physical spell's origin; a virtual copy was not cast.
-            let cast_from = if cast_method == Some(crate::game::cast_method::OFFER_BOTTOM_CAST) {
+            let cast_from = if let Some(actor) = masked_hand {
+                if references.spell_is_copy
+                    || cast_method
+                        != Some(
+                            crate::game::face_down_cast::FACE_DOWN_CAST_WITH_REVEAL_REPLACEMENTS,
+                        )
+                {
+                    return Err(SimulationError::InvalidObservation);
+                }
+                engine.location(crate::state::ZoneKind::Hand, Some(actor))
+            } else if cast_method == Some(crate::game::cast_method::OFFER_BOTTOM_CAST) {
                 if references.spell_is_copy || known.is_none() {
                     return Err(SimulationError::InvalidObservation);
                 }
@@ -469,7 +500,9 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
             }))
         }
         (None, None) if references.source.is_none() => ObjectRole::ZoneCard,
-        _ => return Err(SimulationError::InvalidObservation),
+        (Some(_), Some(_)) | (None, Some(_) | None) => {
+            return Err(SimulationError::InvalidObservation);
+        }
     };
     Ok(role)
 }

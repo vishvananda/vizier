@@ -594,7 +594,17 @@ impl MagicEngine {
         let created = self.state.next_timestamp;
         super::kicker_record::entry(spell, created, designations)?;
         super::cast_costs::entry(spell, created, designations)?;
-        if self.pack.records_cast_origins() {
+        // A reveal replacement credits the player whose hand supplied the cast,
+        // even if the resulting permanent has since changed hands.
+        if self.pack.records_cast_origins()
+            || (self.pack.tracks_player_acts()
+                && matches!(
+                    &spell.role,
+                    ObjectRole::Spell(cast) if cast.cast_via == crate::state::CastMethod::Alternative(
+                        super::face_down_cast::FACE_DOWN_CAST_WITH_REVEAL_REPLACEMENTS,
+                    )
+                ))
+        {
             super::cast_record::entry(self.rules_query(), spell, created, designations)?;
         }
         Ok(())

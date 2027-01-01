@@ -9,7 +9,7 @@
 use super::SemanticEffectBinder;
 use crate::state::{
     Happening, HistoryFact, HistoryFactKind, HistoryMove, HistorySpan, LastKnownId, MagicEventKind,
-    ObjectReference,
+    ObjectReference, PlayerTally,
 };
 use crate::{MagicEngine, SemanticObjectReference, SemanticTurn, SimulationError};
 use std::cell::Cell;
@@ -193,6 +193,21 @@ pub fn reconstruct(
             |_| Ok(turn),
             |()| Ok(flow),
         )?;
+        // These are single, public occurrences. No card identity is needed
+        // to reconstruct the actor, even after a control or zone change.
+        if let HistoryFactKind::Tallied {
+            player,
+            tally: PlayerTally::FaceDownEntry | PlayerTally::TurnedPermanentFaceUp,
+            amount,
+        } = &mapped.kind
+            && (mapped.turn != engine.active_flow().turn.turn
+                || mapped.span != HistorySpan::Turn
+                || amount.get() != 1
+                || !engine.card_pack().tracks_player_acts()
+                || !engine.active_game().players.contains_key(player))
+        {
+            return Err(SimulationError::InvalidObservation);
+        }
         if let Some((object, event)) = mapped.kind.permanent_event() {
             let observed = match event {
                 Happening::TurnedFaceUp => engine.card_pack().watches_face_up_changes(),

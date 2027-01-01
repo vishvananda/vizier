@@ -349,6 +349,7 @@ fn sole_act(action: PerformedKeywordAction) -> Option<ObjectAct> {
         | PerformedKeywordAction::Counter
         | PerformedKeywordAction::PlayLandFromExile
         | PerformedKeywordAction::PlayLandElsewhere
+        | PerformedKeywordAction::TurnPermanentFaceUp
         | PerformedKeywordAction::LoseNoncreatureToOpponent
         | PerformedKeywordAction::LoseCreatureSpellToOpponent
         | PerformedKeywordAction::UsePlayPermission
@@ -447,6 +448,7 @@ fn acts(kind: &MagicEventKind) -> SmallVec<[Act<'_>; 2]> {
                 | PerformedKeywordAction::Counter
                 | PerformedKeywordAction::PlayLandFromExile
                 | PerformedKeywordAction::PlayLandElsewhere
+                | PerformedKeywordAction::TurnPermanentFaceUp
                 | PerformedKeywordAction::LoseNoncreatureToOpponent
                 | PerformedKeywordAction::LoseCreatureSpellToOpponent
                 | PerformedKeywordAction::UsePlayPermission

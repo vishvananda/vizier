@@ -180,6 +180,41 @@ fn origin_of(value: i64) -> Option<CastOriginRead> {
     })
 }
 
+/// Both the known and opaque forms of a masked creature must state one
+/// public cast record. A change of spell controller can make its two players
+/// different. The player whose hand was used remains the one who cast it.
+pub(super) fn recorded_hand<'a, O: 'a, C: 'a>(
+    query: RulesQuery<'_>,
+    mut origins: impl Iterator<Item = &'a TypedValue<O, C>>,
+    on_stack: bool,
+) -> Option<PlayerId> {
+    let origin = match origins.next()? {
+        TypedValue::Integer(value) => origin_of(value.get())?,
+        TypedValue::Bool(_)
+        | TypedValue::Player(_)
+        | TypedValue::Object(_)
+        | TypedValue::Component(_)
+        | TypedValue::AbilityDefinition(_)
+        | TypedValue::BasicLandType(_)
+        | TypedValue::CardDefinition(_)
+        | TypedValue::CardName(_)
+        | TypedValue::CreatureType(_)
+        | TypedValue::CardType(_)
+        | TypedValue::Color(_)
+        | TypedValue::KeywordAbility(_)
+        | TypedValue::Rule(_) => return None,
+    };
+    let actor = origin.owner?;
+    (origins.next().is_none()
+        && origin.zone == CastZone::Hand
+        // The stack record was made at cast time. The permanent's
+        // second record is made when the spell finishes resolving.
+        && (!on_stack || origin.caster == actor)
+        && query.player(actor).is_some()
+        && query.player(origin.caster).is_some())
+    .then_some(actor)
+}
+
 /// Whether `value` is a record that this module makes.
 pub(crate) fn valid_origin(value: i64) -> bool {
     origin_of(value).is_some()
@@ -193,10 +228,18 @@ pub(super) fn entry(
     created_at: Timestamp,
     designations: &mut Vec<DesignationState>,
 ) -> Result<(), EngineFault> {
-    let Some(value) = spell_origin(query, &spell.role)
-        .flatten()
-        .and_then(origin_value)
-    else {
+    entry_for_role(query, &spell.role, created_at, designations)
+}
+
+/// A face-down cast with automatic reveals needs its original hand on the
+/// stack too, so recipient reconstruction can restore the same casting zone.
+pub(super) fn entry_for_role(
+    query: RulesQuery<'_>,
+    role: &ObjectRole,
+    created_at: Timestamp,
+    designations: &mut Vec<DesignationState>,
+) -> Result<(), EngineFault> {
+    let Some(value) = spell_origin(query, role).flatten().and_then(origin_value) else {
         return Ok(());
     };
     let id = designations

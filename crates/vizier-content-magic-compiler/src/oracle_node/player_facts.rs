@@ -2,8 +2,8 @@
 //! commanders they have cast this game.
 //!
 //! One query answers each fact from committed state in one pass over the
-//! records that keep it. A count is read only where the program has changed
-//! nothing, so it cannot miss an earlier instruction of its own.
+//! records that keep it. Reads after a change require the instruction
+//! cursor, so counts include completed effects of this resolution.
 
 use oracle_ir_grammar::model::{ir, mtg_types::CardType};
 use vizier_rules::{
@@ -448,7 +448,7 @@ fn commander_casts(event: &ir::EventSpec) -> Option<Fact<'_>> {
 }
 
 fn this_turn<'a>(event: &'a ir::EventSpec, measure: &ir::HistoryMeasure) -> Option<Fact<'a>> {
-    if let Some(fact) = loyalty(event, measure) {
+    if let Some(fact) = face_events(event, measure).or_else(|| loyalty(event, measure)) {
         return Some(fact);
     }
     if let ir::EventSpec::Discard {
@@ -500,6 +500,45 @@ fn this_turn<'a>(event: &'a ir::EventSpec, measure: &ir::HistoryMeasure) -> Opti
         return Some((PlayerFact::LibrarySearches, players));
     }
     matches!(event, ir::PlayerEvent::Surveils).then_some((PlayerFact::Surveils, players))
+}
+
+/// The records preserve only the actor or entry controller, never a card
+/// identity or later properties of the permanent (rules 400.7 and 708).
+fn face_events<'a>(event: &'a ir::EventSpec, measure: &ir::HistoryMeasure) -> Option<Fact<'a>> {
+    use ir::ObjectFilter as F;
+
+    if !matches!(measure, ir::HistoryMeasure::Occurrences) {
+        return None;
+    }
+    if let ir::EventSpec::Player {
+        event: ir::PlayerEvent::TurnsFaceUp,
+        players,
+        objects: Some(objects),
+    } = event
+        && super::search_quality::all_permanent_types(objects)
+    {
+        return Some((PlayerFact::PermanentsTurnedFaceUp, players));
+    }
+    let ir::EventSpec::ZoneChange {
+        from: None,
+        to: ir::EventZone::Battlefield,
+        objects: F::AllOf(parts),
+    } = event
+    else {
+        return None;
+    };
+    let ([
+        F::State(ir::ObjectState::FaceDown),
+        F::ControlledBy(players),
+    ]
+    | [
+        F::ControlledBy(players),
+        F::State(ir::ObjectState::FaceDown),
+    ]) = parts.as_slice()
+    else {
+        return None;
+    };
+    Some((PlayerFact::FaceDownEntries, players))
 }
 
 /// "A creature or planeswalker an opponent controlled was dealt excess
@@ -606,6 +645,8 @@ pub(super) fn count(
             || matches!(
                 fact,
                 PlayerFact::ExcessDamagedPermanents
+                    | PlayerFact::FaceDownEntries
+                    | PlayerFact::PermanentsTurnedFaceUp
                     | PlayerFact::CombatDamageEvents
                     | PlayerFact::NoncombatDamageEvents
             ))
@@ -775,3 +816,7 @@ pub(in crate::oracle_node) fn read(
     });
     out
 }
+
+#[cfg(test)]
+#[path = "face_event_history_tests.rs"]
+mod face_event_history_tests;
