@@ -311,6 +311,8 @@ tagged_kinds! {
         /// The attacking player declares the blocks of each combat (rules
         /// 101.1 and 509.1a). No operands.
         AttackingPlayerChoosesBlocks = 227,
+        /// Only the nearest opponent in the chosen direction and their planeswalkers.
+        AttackInChosenDirection = 219,
         /// The card that has this ability has a casting ability that a rule
         /// or an effect gives to cards (rule 113.6). The operands are its form
         /// and the count of cards that an escape cost exiles.
@@ -559,6 +561,7 @@ impl RestrictionKind {
             }
             Self::MayAssignCombatDamageAsUnblocked
             | Self::AttackingPlayerChoosesBlocks
+            | Self::AttackInChosenDirection
             | Self::DefenderAssignsAttackersDamage
             | Self::AttacksEachCombatIfAble
             | Self::AssignCombatDamageUsingToughness

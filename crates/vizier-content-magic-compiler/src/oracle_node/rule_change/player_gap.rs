@@ -35,7 +35,7 @@ pub(super) fn gap(rule: &ir::PlayerRule) -> &'static str {
         R::KeywordAccess { .. } => "keyword action from another zone",
         R::Decides(..) => "no other player makes this decision",
         R::MustAttack { .. } => "no attack requirement of a player rule",
-        R::AttackOnly(..) => "no restriction of the defenders",
+        R::AttackOnly(..) => "unsupported group of allowed defenders",
         R::AttackedOnlyBy(..) => "no restriction of the attackers of a player",
         R::AttackWithoutTapping { .. } => "attack without tapping",
         R::BlockerLimit(..) => "no limit on the number of blockers",

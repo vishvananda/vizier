@@ -1472,6 +1472,11 @@ fn render_evasion_restriction(
         StaticRestriction::CantBeBlocked => source_rule(face, " can't be blocked."),
         StaticRestriction::CantBeBlockedUnlessAttackingOwnerOrOwnersPermanent => source_rule(face, owner_bound_evasion::SUFFIX),
         StaticRestriction::AttackingPlayerChoosesBlocks => source_rule(face, ": the attacking player chooses how each creature blocks each combat."),
+        StaticRestriction::AttackInChosenDirection(_) => {
+            let mut output = TokenBuilder::default();
+            output.text("Each player may attack only the nearest opponent in the last chosen direction and planeswalkers controlled by that opponent.");
+            Ok(output.finish())
+        }
         StaticRestriction::DefenderAssignsAttackersDamage => Ok(defender_assigns(catalog, face)),
         StaticRestriction::MayAssignCombatDamageAsUnblocked => Ok(super::static_assign_as_unblocked_render::render()),
         StaticRestriction::CantBeBlockedByLowerPower => Ok(super::static_blocker_power_render::lower_power()),

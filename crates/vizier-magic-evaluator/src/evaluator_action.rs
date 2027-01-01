@@ -229,6 +229,18 @@ pub(super) fn evaluate(
     if read_from_the_program(kind) {
         return Ok(());
     }
+    if kind == ActionKind::RecordSourceDirection {
+        let [answer] = inputs else {
+            return Err(EvaluationError::UnsupportedAction(kind));
+        };
+        let direction =
+            vizier_content_magic::SeatDirection::from_option(int_value(registers, answer.index)?)
+                .ok_or(EvaluationError::UnsupportedAction(kind))?;
+        effects.push(ProgramEffect::CoreAction(
+            CoreActionEffect::RecordSourceDirection(direction),
+        ));
+        return Ok(());
+    }
     if kind == ActionKind::BoundedPlayerDraws {
         return bounded_player_draws(inputs, registers, effects);
     }

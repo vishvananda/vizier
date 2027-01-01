@@ -380,6 +380,7 @@ fn restriction_place(
         | R::MayAssignCombatDamageAsUnblocked
         | R::RedirectUnblockedCombatDamageToSource
         | R::AttackingPlayerChoosesBlocks
+        | R::AttackInChosenDirection
         | R::DefenderAssignsAttackersDamage => Err("guarded combat damage rule"),
         R::CantActivateAbilities | R::TapPowerBonus { .. } => Err("guarded activation rule"),
         R::CantPhaseIn | R::CantPhaseOut => Err("guarded phasing rule"),

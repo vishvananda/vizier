@@ -22,6 +22,39 @@ use crate::{
     decode_static_play_permissions, decode_static_restriction, has_static_play_permission,
 };
 
+/// Resolution operand holding a public direction choice.
+pub const DIRECTION_CAPTURE: CaptureSpec = CaptureSpec {
+    tag: vizier_rules::CHOSEN_DIRECTION_CAPTURE,
+    kind: CaptureKind::ChosenValue,
+    value_type: ValueType::Int,
+};
+
+/// Directions are numbered in printed order, independently of seat ids.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SeatDirection {
+    Left,
+    Right,
+}
+
+impl SeatDirection {
+    #[must_use]
+    pub const fn from_option(option: i64) -> Option<Self> {
+        match option {
+            0 => Some(Self::Left),
+            1 => Some(Self::Right),
+            _ => None,
+        }
+    }
+
+    #[must_use]
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Left => "Left",
+            Self::Right => "Right",
+        }
+    }
+}
+
 /// A rule about players that a resolution fixes for some of them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PlayerRuleContribution {
@@ -31,6 +64,8 @@ pub enum PlayerRuleContribution {
     /// under this capture tag (rule 201.4). The engine states the name in the
     /// predicate of the prohibition.
     NamedProhibition(u16, StaticRestriction),
+    /// The second capture fixes a direction, never a particular defender.
+    AttackDirection(u16),
     /// More land plays in each of the player's turns (rule 305.2).
     LandPlays(StaticLandPlayPermission),
     /// A permission to play cards of the player's graveyard, which the reader
@@ -298,9 +333,48 @@ pub fn is_fixed_player_restriction(program: &Program) -> bool {
     )
 }
 
+/// A directional attack restriction has two linked inputs. The player
+/// anchors the duration. The direction was chosen during this resolution.
+#[must_use]
+pub fn directional_player_rule_contribution(tag: u16) -> Option<Program> {
+    let kind = vizier_rules::RestrictionKind::AttackInChosenDirection;
+    (tag != DIRECTION_CAPTURE.tag).then(|| Program {
+        version: vizier_rules::IR_VERSION,
+        continuation_version: vizier_rules::CONTINUATION_VERSION,
+        kind: ProgramKind::ContinuousContribution,
+        parameters: vec![],
+        captures: vec![player_capture(tag), DIRECTION_CAPTURE],
+        required_capabilities: kind.required_capability().into_iter().collect(),
+        operations: vec![
+            Operation::LoadCapture {
+                out: Register::new(0, ValueType::Int),
+                capture_tag: DIRECTION_CAPTURE.tag,
+            },
+            Operation::EmitRestriction {
+                kind,
+                inputs: vec![],
+            },
+            Operation::LoadCapture {
+                out: Register::new(1, ValueType::Target),
+                capture_tag: tag,
+            },
+            Operation::Return,
+        ],
+    })
+}
+
 /// The capture tag and the rule of a player rule contribution.
 #[must_use]
 pub fn decode_player_rule_contribution(program: &Program) -> Option<(u16, PlayerRuleContribution)> {
+    if let [player, direction] = program.captures.as_slice()
+        && *direction == DIRECTION_CAPTURE
+        && directional_player_rule_contribution(player.tag).as_ref() == Some(program)
+    {
+        return Some((
+            player.tag,
+            PlayerRuleContribution::AttackDirection(direction.tag),
+        ));
+    }
     if let [player, name] = program.captures.as_slice()
         && name.value_type == ValueType::CardName
     {
@@ -366,6 +440,7 @@ fn decode_named(
         (
             _,
             PlayerRuleContribution::NamedProhibition(..)
+            | PlayerRuleContribution::AttackDirection(_)
             | PlayerRuleContribution::LandPlays(_)
             | PlayerRuleContribution::Play
             | PlayerRuleContribution::LibraryLook,
@@ -390,6 +465,35 @@ mod tests {
         };
         program.operations.push(Operation::Return);
         program
+    }
+
+    #[test]
+    fn directional_contribution_rejects_an_unbound_or_aliased_answer() {
+        let mut program = directional_player_rule_contribution(1).unwrap();
+        assert_eq!(
+            decode_player_rule_contribution(&program),
+            Some((
+                1,
+                PlayerRuleContribution::AttackDirection(DIRECTION_CAPTURE.tag)
+            ))
+        );
+        assert!(directional_player_rule_contribution(DIRECTION_CAPTURE.tag).is_none());
+        assert!(decode_static_restriction(&program).is_err());
+        program.captures[1].tag = 8;
+        assert!(decode_player_rule_contribution(&program).is_none());
+        assert_eq!(SeatDirection::from_option(0), Some(SeatDirection::Left));
+        assert_eq!(SeatDirection::from_option(1), Some(SeatDirection::Right));
+        assert_eq!(SeatDirection::from_option(2), None);
+        assert_eq!(SeatDirection::from_option(-1), None);
+        assert_eq!(
+            RestrictionKind::from_tag(219),
+            Some(RestrictionKind::AttackInChosenDirection)
+        );
+        assert_eq!(RestrictionKind::from_tag(255), None);
+        assert_eq!(
+            vizier_rules::ActionKind::from_tag(1311),
+            Some(vizier_rules::ActionKind::RecordSourceDirection)
+        );
     }
 
     #[test]

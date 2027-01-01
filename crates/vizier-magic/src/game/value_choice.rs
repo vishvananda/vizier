@@ -31,6 +31,21 @@ pub(super) fn project(engine: &MagicEngine, viewer: PlayerId) -> Option<VisibleV
     let coin_call = super::resolution_evaluation::called_coins::current(cursor).is_some();
     let amounts = super::resolution_evaluation::chooses_amount(engine);
     let tap_state = staged_optional_tap_state(engine);
+    let direction = candidates == [DecisionValue::VoteOption(0), DecisionValue::VoteOption(1)]
+        && cursor
+            .evaluation
+            .as_ref()
+            .and_then(|evaluation| engine.pack.verified_program(evaluation.program))
+            .is_some_and(|(program, _)| {
+                program
+                    .captures
+                    .contains(&vizier_content_magic::DIRECTION_CAPTURE)
+                    || program.required_capabilities.contains(
+                        &vizier_rules::Capability::CoreAction(
+                            vizier_rules::ActionKind::RecordSourceDirection,
+                        ),
+                    )
+            });
     Some(VisibleValueDecision {
         id: cursor.decision,
         revision: cursor.decision_revision,
@@ -41,6 +56,12 @@ pub(super) fn project(engine: &MagicEngine, viewer: PlayerId) -> Option<VisibleV
             .map(|value| match value {
                 // A vote names its options. A choice among instructions
                 // numbers them in the printed order.
+                DecisionValue::VoteOption(index) if direction => {
+                    vizier_content_magic::SeatDirection::from_option(i64::from(*index))
+                        .expect("two direction options")
+                        .label()
+                        .to_owned()
+                }
                 DecisionValue::VoteOption(index) if amounts => index.to_string(),
                 DecisionValue::VoteOption(index) => {
                     super::resolution_evaluation::voting::option_label(engine, *index)

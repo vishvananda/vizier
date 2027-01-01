@@ -1016,6 +1016,7 @@ impl MagicEngine {
             return self.can_attack_base(object, player);
         }
         self.can_attack_base(object, player)
+            && super::super::attack_direction::allows(self.rules_query(), player, defender, target)
             && self.static_restrictions_allow_attack(object, defender, target)
             // "You can't be attacked" protects the player alone, not their
             // planeswalkers or battles (rule 508.1b).
@@ -1312,6 +1313,7 @@ impl MagicEngine {
                 | StaticRestriction::CantBeBlockedByGreaterPower
                 | StaticRestriction::MayAssignCombatDamageAsUnblocked
                 | StaticRestriction::AttackingPlayerChoosesBlocks
+                | StaticRestriction::AttackInChosenDirection(_)
                 | StaticRestriction::DefenderAssignsAttackersDamage
                 | StaticRestriction::CantBeBlockedByLowerPower
                 | StaticRestriction::CantBeBlockedByBlockerPowerAtMost { .. }

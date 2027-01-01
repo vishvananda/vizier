@@ -182,6 +182,39 @@ pub(super) fn bind(
     kind: ir::ValueKind,
     terms: &ir::ChoiceTerms,
 ) -> Lowered<()> {
+    if kind == ir::ValueKind::Direction
+        && public_controller(choosers, terms)
+        && exactly(terms, 1)
+        && !terms.ordered
+        && terms.options.is_empty()
+        && scope.choice.is_none()
+        && scope.unread_choice.is_none()
+        && scope.chosen_direction.is_none()
+        && scope.whole_step
+        && scope.emitter.body_is_empty()
+        && !scope.bindings.announces()
+        && matches!(scope.resolution, Resolution::Triggered | Resolution::Activated)
+    {
+        use vizier_rules::{ActionKind, DecisionKind, SelectorKind, ValueType};
+        let count = scope.emitter.constant(2);
+        let chosen = super::listed_choice::ask_from(
+            scope,
+            SelectorKind::BranchOptions,
+            vec![count],
+            DecisionKind::Branch,
+            ValueType::Int,
+            2,
+        );
+        // A stand-alone choice is the record read by a linked ability.
+        // Otherwise the player rule must consume it in this resolution.
+        if scope.final_step {
+            super::listed_choice::read(scope, chosen);
+            super::operation::apply(scope, ActionKind::RecordSourceDirection, vec![chosen], 1);
+        } else {
+            scope.chosen_direction = Some(chosen);
+        }
+        return Ok(());
+    }
     // The optional controller choice is one deployed action, including its
     // decline. The enclosing flow supplies the decision role independently.
     if lowering.origin == super::context::AbilityOrigin::Printed

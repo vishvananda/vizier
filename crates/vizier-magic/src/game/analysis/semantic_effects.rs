@@ -175,7 +175,8 @@ fn map(
         }
     }
     let engine = closure.engine;
-    if !crate::game::regeneration_reflexive::validate(engine.rules_query(), effect)
+    if !crate::game::player_rule_effect::valid_direction(engine.rules_query(), effect)
+        || !crate::game::regeneration_reflexive::validate(engine.rules_query(), effect)
         || !crate::game::schedule::arrivals::valid_registration(engine.rules_query(), effect)
         || !crate::game::loss_replacement::validate(engine.rules_query(), effect)
     {

@@ -417,6 +417,8 @@ pub enum StaticRestriction {
     CantBeBlockedByWalls,
     /// The attacking player declares the blocks (rule 509.1a).
     AttackingPlayerChoosesBlocks,
+    /// A resolution fixes the direction. A permanent reads its latest choice.
+    AttackInChosenDirection(Option<crate::SeatDirection>),
     /// The controller of the source assigns the combat damage of the
     /// creatures that attack them.
     DefenderAssignsAttackersDamage,
@@ -1954,6 +1956,9 @@ fn decode_empty_restriction(operations: &[Operation]) -> Option<StaticRestrictio
         RestrictionKind::CantBeBlockedByWalls => Some(StaticRestriction::CantBeBlockedByWalls),
         RestrictionKind::DefenderAssignsAttackersDamage => {
             Some(StaticRestriction::DefenderAssignsAttackersDamage)
+        }
+        RestrictionKind::AttackInChosenDirection => {
+            Some(StaticRestriction::AttackInChosenDirection(None))
         }
         RestrictionKind::AttackingPlayerChoosesBlocks => {
             Some(StaticRestriction::AttackingPlayerChoosesBlocks)

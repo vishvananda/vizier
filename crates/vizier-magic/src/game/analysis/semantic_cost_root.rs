@@ -558,6 +558,26 @@ fn source_independent_captured_rule(
     let EffectKind::Query(query) = &effect.kind else {
         return false;
     };
+    if query.query == crate::game::player_rule_effect::PLAYER_STATIC_RULE
+        && let [TypedValue::Player(controller), TypedValue::Bool(_)] = effect.captured.as_slice()
+    {
+        return query.kind == RuleQueryKind::Restriction
+            && query.predicate.is_none()
+            && query.priority == 0
+            && effect.controller == Some(*controller)
+            && matches!(effect.duration, Duration::UntilNextTurn { player, .. } if player == *controller)
+            && matches!(
+                engine
+                    .pack
+                    .catalog()
+                    .program(effect.program)
+                    .and_then(vizier_content_magic::decode_player_rule_contribution),
+                Some((
+                    _,
+                    vizier_content_magic::PlayerRuleContribution::AttackDirection(_)
+                ))
+            );
+    }
     let subject = match (query.kind, query.query) {
         (RuleQueryKind::Requirement, attack_requirement::ATTACK_IF_ABLE) => matches!(
             effect.captured.as_slice(),

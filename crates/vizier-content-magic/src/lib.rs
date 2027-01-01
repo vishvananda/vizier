@@ -371,6 +371,7 @@ mod static_library_top_permission;
 mod static_look_rule;
 pub use player_rule_contribution::{
     PlayerRuleContribution, decode_player_rule_contribution, is_fixed_player_restriction,
+    DIRECTION_CAPTURE, SeatDirection, directional_player_rule_contribution,
     named_player_rule_contribution, player_rule_contribution,
 };
 pub use static_look_rule::{

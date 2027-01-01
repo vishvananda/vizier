@@ -254,6 +254,7 @@ pub(super) fn root_designations(
     standing: Option<(SemanticSnapshotHandle, ObjectId)>,
 ) -> Result<Vec<DesignationState>, SimulationError> {
     let scope = (engine.state.active_game_id(), engine.active_flow_id());
+    let mut direction_seen = false;
     let mut linked = false;
     let records = values
         .iter()
@@ -271,6 +272,11 @@ pub(super) fn root_designations(
                 PREPARED_DESIGNATION as PREPARED, PREPARED_SOURCE_DESIGNATION as PREPARED_SOURCE,
                 TypedValue,
             };
+            if designation.kind == crate::game::attack_direction::CHOICE
+                && std::mem::replace(&mut direction_seen, true)
+            {
+                return Err(SimulationError::InvalidObservation);
+            }
             let preparation = designation.slot == 0
                 && designation.duration == Duration::Permanent
                 && designation.source
@@ -388,6 +394,9 @@ pub(super) fn root_designations(
                         || (designation.kind == crate::state::RIOT_HASTE_DESIGNATION && *prepared && designation.slot == 0
                             && designation.duration == Duration::Permanent
                             && designation.source == SemanticCostSource::Rule(crate::state::RuleTag(702_136)))
+                        || (designation.kind == crate::game::attack_direction::CHOICE
+                            && designation.slot == 0 && designation.duration == Duration::Permanent
+                            && designation.source == SemanticCostSource::Rule(crate::game::attack_direction::RULE))
                         || (designation.kind == crate::state::RENOWNED_DESIGNATION
                             && *prepared && designation.slot == 0
                             && designation.duration == Duration::Permanent

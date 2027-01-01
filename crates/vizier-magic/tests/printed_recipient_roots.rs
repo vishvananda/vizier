@@ -812,3 +812,12 @@ mod grave_sifter;
 
 #[path = "printed_recipient_roots/selective_obliteration.rs"]
 mod selective_obliteration;
+
+#[path = "printed_recipient_roots/mystic_barrier.rs"]
+mod mystic_barrier;
+
+#[path = "printed_recipient_roots/seat_direction.rs"]
+mod seat_direction;
+
+#[path = "printed_recipient_roots/teyo_geometric_tactician.rs"]
+mod teyo_geometric_tactician;

@@ -914,6 +914,7 @@ const CORE_HASH_EXCLUDED_ACTIONS: &[vizier_rules::ActionKind] = &[
     vizier_rules::ActionKind::WinGame,
     vizier_rules::ActionKind::ExchangeControl,
     vizier_rules::ActionKind::EmblemCreation,
+    vizier_rules::ActionKind::RecordSourceDirection,
     vizier_rules::ActionKind::ManageLinkedExileSet,
     vizier_rules::ActionKind::ManageMonarchExile,
     vizier_rules::ActionKind::ForbidDamagePreventionThisTurn,

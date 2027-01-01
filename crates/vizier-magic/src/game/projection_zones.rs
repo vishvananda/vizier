@@ -690,6 +690,7 @@ impl MagicEngine {
                 | StaticRestriction::CantActivateAbilities
                 | StaticRestriction::MayAssignCombatDamageAsUnblocked
                 | StaticRestriction::AttackingPlayerChoosesBlocks
+                | StaticRestriction::AttackInChosenDirection(_)
                 | StaticRestriction::DefenderAssignsAttackersDamage
                 | StaticRestriction::AssignCombatDamageUsingToughness
                 | StaticRestriction::LethalDamageUsesPower
@@ -1030,6 +1031,7 @@ impl<'a> crate::game::query::RulesQuery<'a> {
                 | StaticRestriction::CantBeBlockedByGreaterPower
                 | StaticRestriction::MayAssignCombatDamageAsUnblocked
                 | StaticRestriction::AttackingPlayerChoosesBlocks
+                | StaticRestriction::AttackInChosenDirection(_)
                 | StaticRestriction::DefenderAssignsAttackersDamage
                 | StaticRestriction::PlayersTopCardsRevealed
                 | StaticRestriction::AssignCombatDamageUsingToughness
