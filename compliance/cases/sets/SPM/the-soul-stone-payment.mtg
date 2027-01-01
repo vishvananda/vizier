@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.SPM.the-soul-stone-payment";
+case = "The Soul Stone exiles a controlled creature and taps before resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:SPM"];
+covers = ["602.2", "601.2h"];
+
+state {
+  card oracle "92cfba68-12f6-4f97-9187-0f6a39656a0f" as $stone { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  mana A = { black: 7 };
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $cost { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A activate $stone ability printed 3 hold choosing { exile = $cost; };
+}

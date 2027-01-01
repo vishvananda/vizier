@@ -377,6 +377,9 @@ pub enum CoreActionEffect {
     SuspectObject {
         target: TargetRef,
     },
+    HarnessObject {
+        target: TargetRef,
+    },
     SolveCase {
         target: TargetRef,
     },

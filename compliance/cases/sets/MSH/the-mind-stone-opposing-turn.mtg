@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSH.the-mind-stone-opposing-turn";
+case = "The Mind Stone does not trigger at the other player’s end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MSH"];
+covers = ["513.1", "603.2"];
+
+state {
+  turn { number = 3; active = B; phase = postcombat_main; step = none; }
+  card oracle "b175e826-09e8-4fae-9f2e-b902f95b282d" as $stone { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  mana A = { white: 6 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  B pass priority;
+  A activate $stone ability printed 3;
+  B pass priority;
+  A pass priority;
+}

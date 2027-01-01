@@ -283,6 +283,7 @@ fn state_adjective(
         ObjectStateFact::Blocked => "blocked ",
         ObjectStateFact::Unblocked => "unblocked ",
         ObjectStateFact::Suspected => "suspected ",
+        ObjectStateFact::Harnessed => "harnessed ",
         ObjectStateFact::Prepared => "prepared ",
         ObjectStateFact::Renowned => "renowned ",
         ObjectStateFact::Monstrous => "monstrous ",

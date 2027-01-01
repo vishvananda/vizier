@@ -929,6 +929,9 @@ fn object_row<H: Copy>(
     row: &SemanticObjectState<H>,
     handle: impl Fn(H) -> u64,
 ) -> Wired<proto::ObjectRow> {
+    if !row.harness_is_valid() {
+        return Err(invalid("graph.row.designations.harness"));
+    }
     if !row.foretell_timing_is_valid() {
         return Err(invalid("graph.row.foretold_at"));
     }
@@ -1075,6 +1078,9 @@ fn semantic_row<H>(
             .map(|time| nonzero(time, "graph.row.foretold_at").map(SemanticTimestamp))
             .transpose()?,
     };
+    if !row.harness_is_valid() {
+        return Err(invalid("graph.row.designations.harness"));
+    }
     if !row.foretell_timing_is_valid() {
         return Err(invalid("graph.row.foretold_at"));
     }

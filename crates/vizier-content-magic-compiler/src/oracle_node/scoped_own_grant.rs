@@ -39,6 +39,10 @@ pub(super) fn lower(
             grant.condition = Some(condition.clone());
             true
         }
+        Guard::SourceState(fact) if own && grant.selector.object_filter.is_none() && fact.settled() => {
+            grant.selector.object_filter = Some(vizier_content_magic::StaticObjectFilter::State(*fact));
+            true
+        }
         Guard::SourceTapped(tapped) if own && grant.selector.tapped.is_none() => {
             grant.selector.tapped = Some(*tapped);
             true
@@ -68,6 +72,7 @@ pub(super) fn lower(
         | Guard::SourceAttacking
         | Guard::SourcePaired
         | Guard::SourceOnBattlefield
+        | Guard::SourceState(_)
         | Guard::AttachedSubtype(_)
         | Guard::AttachedSupertype(_)
         | Guard::AttachedBlocking

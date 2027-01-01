@@ -57,6 +57,7 @@ pub(super) fn holds(
         | ObjectStateFact::OnBattlefield
         | ObjectStateFact::FaceDown
         | ObjectStateFact::Suspected
+        | ObjectStateFact::Harnessed
         | ObjectStateFact::Prepared
         | ObjectStateFact::Renowned
         | ObjectStateFact::Monstrous

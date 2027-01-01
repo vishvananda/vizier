@@ -36,6 +36,10 @@ pub fn recorded_object_state(
                 .is_some_and(|card| card.face.face_down.is_some()),
         ),
         ObjectStateFact::Suspected => Some(designated(crate::state::SUSPECTED_DESIGNATION)),
+        ObjectStateFact::Harnessed => Some(
+            matches!(object.role, ObjectRole::Permanent(_))
+                && designated(crate::state::HARNESSED_DESIGNATION),
+        ),
         ObjectStateFact::Prepared => Some(designated(crate::state::PREPARED_DESIGNATION)),
         ObjectStateFact::Renowned => Some(designated(crate::state::RENOWNED_DESIGNATION)),
         ObjectStateFact::Monstrous => Some(designated(crate::state::MONSTROUS_DESIGNATION)),
@@ -209,6 +213,7 @@ pub fn settled_object_state(
         | ObjectStateFact::OnBattlefield
         | ObjectStateFact::FaceDown
         | ObjectStateFact::Suspected
+        | ObjectStateFact::Harnessed
         | ObjectStateFact::Prepared
         | ObjectStateFact::Renowned
         | ObjectStateFact::Monstrous
@@ -337,6 +342,7 @@ pub fn turn_object_state(
         | ObjectStateFact::PowerAboveBase
         | ObjectStateFact::PowerDiffersFromBase
         | ObjectStateFact::Suspected
+        | ObjectStateFact::Harnessed
         | ObjectStateFact::Suspended
         | ObjectStateFact::Prepared
         | ObjectStateFact::Renowned
@@ -428,6 +434,7 @@ pub fn turn_object_state(
         | ObjectStateFact::PowerAboveBase
         | ObjectStateFact::PowerDiffersFromBase
         | ObjectStateFact::Suspected
+        | ObjectStateFact::Harnessed
         | ObjectStateFact::Suspended
         | ObjectStateFact::Prepared
         | ObjectStateFact::Renowned

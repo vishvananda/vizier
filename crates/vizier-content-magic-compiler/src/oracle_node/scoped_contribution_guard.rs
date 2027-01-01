@@ -147,6 +147,19 @@ pub(super) fn apply(
                 NodeCapability::Engine("condition that the host selector cannot hold"),
             ));
         }
+        Guard::SourceState(fact) => {
+            if contribution.selector.object_relation != crate::StaticObjectRelation::Source
+                || contribution.selector.object_filter.is_some()
+                || !fact.settled()
+            {
+                return Err(lowering.refuse(
+                    TYPE,
+                    ability,
+                    NodeCapability::Engine("source state on a different or filtered recipient"),
+                ));
+            }
+            contribution.selector.object_filter = Some(StaticObjectFilter::State(fact));
+        }
         Guard::SourceTapped(tapped) => {
             if contribution.selector.object_relation == crate::StaticObjectRelation::Source {
                 if contribution.selector.tapped.is_some() {

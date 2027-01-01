@@ -170,6 +170,13 @@ pub(super) fn player_events(
                 after: participation,
             });
         }
+        if row
+            .designations
+            .iter()
+            .any(|record| record.kind == crate::state::HARNESSED_DESIGNATION)
+        {
+            return Err(SimulationError::InvalidObservation);
+        }
         let designations = super::root_designations(engine, &row.designations, binder, None)?;
         if current.designations != designations {
             events.push(MagicEventKind::PlayerDesignationsChanged {

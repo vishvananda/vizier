@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.MSH.the-mind-stone-missing-white";
+case = "The Mind Stone requires white mana to harness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MSH"];
+covers = ["602.2", "601.2h"];
+
+state {
+  card oracle "b175e826-09e8-4fae-9f2e-b902f95b282d" as $stone { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  mana A = { black: 6 };
+}
+
+actions {
+  A activate $stone ability printed 3;
+}

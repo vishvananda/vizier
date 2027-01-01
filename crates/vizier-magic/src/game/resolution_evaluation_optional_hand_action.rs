@@ -102,6 +102,7 @@ pub(in crate::game) fn action(value: ActionKind) -> bool {
         | ActionKind::Embalm | ActionKind::Hideaway | ActionKind::TakeExclusiveDesignation
         | ActionKind::VentureIntoUndercity | ActionKind::RevealCreatureWithCountersAndHexproof
         | ActionKind::Airbend | ActionKind::TransferCounters | ActionKind::Phasing | ActionKind::SolveCase
+        | ActionKind::HarnessObject
         | ActionKind::AttackingTokenBatchWithDelayedSacrifice | ActionKind::Riot | ActionKind::Champion
         | ActionKind::RequireAttackAtPlayer | ActionKind::InstantiateCopy | ActionKind::ReversibleAuraForm
         | ActionKind::Tribute | ActionKind::ConductVote | ActionKind::Haunt | ActionKind::Recruit

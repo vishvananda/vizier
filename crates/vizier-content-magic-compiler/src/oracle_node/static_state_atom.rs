@@ -34,6 +34,7 @@ impl Atoms {
             | ObjectStateFact::Blocked
             | ObjectStateFact::Unblocked
             | ObjectStateFact::Suspected
+            | ObjectStateFact::Harnessed
             | ObjectStateFact::Prepared
             | ObjectStateFact::Renowned
             | ObjectStateFact::Monstrous

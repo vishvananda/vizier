@@ -750,6 +750,12 @@ pub fn lower_keyword(
             apply(scope, ActionKind::GrantExtraTurnAfterNext, vec![player], 1);
             Ok(())
         }
+        ir::KeywordAction::Harness { object } => {
+            controller_acts(lowering, operation, actor)?;
+            let target = permanent_operand(lowering, scope, object, "harness permanent")?;
+            apply(scope, ActionKind::HarnessObject, vec![target], 1);
+            Ok(())
+        }
         ir::KeywordAction::Prepare { object } | ir::KeywordAction::Unprepare { object } => {
             let prepare = matches!(action, ir::KeywordAction::Prepare { .. });
             prepare_object(lowering, scope, operation, actor, object, prepare)
@@ -832,7 +838,6 @@ pub fn lower_keyword(
         | ir::KeywordAction::Endure { .. }
         | ir::KeywordAction::TimeTravel { .. }
         | ir::KeywordAction::Forage
-        | ir::KeywordAction::Harness { .. }
         | ir::KeywordAction::Cipher { .. }
         | ir::KeywordAction::Unsuspect { .. }
         | ir::KeywordAction::Paradigm { .. }
@@ -1950,6 +1955,7 @@ pub fn lower_keyword_each(
         // (rule 701.27c).
         ir::ObjectKeywordAction::Transform
         | ir::ObjectKeywordAction::Prepare
+        | ir::ObjectKeywordAction::Harness
         | ir::ObjectKeywordAction::TurnFaceDown => {
             controller_acts(lowering, operation, actor)?;
             if !battlefield_permanents(lowering, scope, objects) {
@@ -1961,6 +1967,8 @@ pub fn lower_keyword_each(
             }
             let kind = if matches!(action, ir::ObjectKeywordAction::Transform) {
                 ActionKind::TransformObject
+            } else if matches!(action, ir::ObjectKeywordAction::Harness) {
+                ActionKind::HarnessObject
             } else if matches!(action, ir::ObjectKeywordAction::Prepare) {
                 ActionKind::PrepareObject
             } else {
@@ -2114,7 +2122,6 @@ pub fn lower_keyword_each(
         }
         ir::ObjectKeywordAction::Intensify
         | ir::ObjectKeywordAction::Saddle
-        | ir::ObjectKeywordAction::Harness
         | ir::ObjectKeywordAction::Paradigm
         | ir::ObjectKeywordAction::UnlockDoor
         | ir::ObjectKeywordAction::LockOrUnlockDoor
