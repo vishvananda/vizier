@@ -105,6 +105,7 @@ pub(super) fn render_attached_destroy(
         | TriggerEventKind::PlayerAction(_)
         | TriggerEventKind::EvidenceCollected
         | TriggerEventKind::DayNightChanged
+        | TriggerEventKind::FinishVoting
         | TriggerEventKind::Reflexive
         | TriggerEventKind::MiracleRevealed
         | TriggerEventKind::RoomFullyUnlocked

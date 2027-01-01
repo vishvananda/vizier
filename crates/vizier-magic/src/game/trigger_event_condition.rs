@@ -138,6 +138,7 @@ fn observer_tests_condition(event: TriggerEventKind) -> bool {
         | TriggerEventKind::ObjectAct(_)
         | TriggerEventKind::FinalChapterTriggered => true,
         TriggerEventKind::DayNightChanged
+        | TriggerEventKind::FinishVoting
         | TriggerEventKind::EvidenceCollected
         | TriggerEventKind::Reflexive
         | TriggerEventKind::LastCounterRemoved(_)

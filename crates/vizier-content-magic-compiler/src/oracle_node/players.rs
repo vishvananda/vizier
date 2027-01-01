@@ -1368,6 +1368,31 @@ fn member_tests(
             })
             .map(|_| ());
     }
+    // An extra vote may put a player in both sets. The negative comparison
+    // asks for a vote outside the controller's choices, never a complement.
+    if let ir::Condition::VotedAs {
+        player: ir::PlayerRef::Bound(voter),
+        other: ir::PlayerRef::AbilityController,
+        same,
+    } = condition
+        && !negated
+        && voter.0 == binding
+        && let Some(sets) = &mut scope.voter_sets
+    {
+        let role = vizier_content_magic::completed_vote::Comparison::from_same(*same);
+        let players = *sets[usize::from(*same)].get_or_insert_with(|| {
+            let value = scope.emitter.parameter(ValueType::PlayerSet);
+            let spec = role.capture();
+            scope.emitter.capture(spec);
+            scope.emitter.push_prelude(Operation::Capture {
+                capture_tag: spec.tag,
+                value,
+            });
+            value
+        });
+        tests.push(PlayerTest::Among(players));
+        return Ok(());
+    }
     if let ir::Condition::VotedFor {
         player: ir::PlayerRef::Bound(voter),
         option,

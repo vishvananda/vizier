@@ -8,6 +8,8 @@ use super::{
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum TriggerEventKind {
+    /// One completed vote, after the last ballot and before any payoff (CR 701.38).
+    FinishVoting,
     DayNightChanged,
     EvidenceCollected,
     /// An explicitly bound trigger created by a resolving ability (CR 603.12).
@@ -619,6 +621,7 @@ impl TriggerEventKind {
     #[must_use]
     pub const fn tag(self) -> u8 {
         match self {
+            Self::FinishVoting => 73,
             Self::DayNightChanged => 32,
             Self::EvidenceCollected => 27,
             Self::Reflexive => 33,

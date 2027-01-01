@@ -240,6 +240,7 @@ pub(super) fn step(
         .ballots
         .as_ref()
         .ok_or(EngineFault::InvalidInFlightCursor)?;
+    let mut plan = super::resolution_prefix(view, object);
     let decision = if let Some(voter) = ballots.next_voter() {
         Some((
             *voter,
@@ -262,6 +263,10 @@ pub(super) fn step(
         ))
     } else {
         let present = &of_players(view, &retained, ballots)?;
+        // The final answer precedes even a payoff that removes an observer.
+        if view.pack.has_vote_observers() && history::is_vote(&retained.domain) {
+            plan.before.extend(crate::game::finished_vote::collect(view, present)?);
+        }
         // The highest and the lowest number are asked of players; a vote is an
         // action that is counted also when its voter has left (rule 800.4i).
         let ballots = if matches!(retained.domain, VoteDomain::Number { .. }) {
@@ -354,8 +359,7 @@ pub(super) fn step(
     } else {
         evaluation.requests.pop_front();
     }
-    let (state, initial, events) =
-        super::stage_prepared(view, object, cause, super::resolution_prefix(view, object))?;
+    let (state, initial, events) = super::stage_prepared(view, object, cause, plan)?;
     Ok(Step {
         state,
         initial,

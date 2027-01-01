@@ -147,6 +147,7 @@ fn tests_condition(event: TriggerEventKind) -> bool {
         | TriggerEventKind::AnyCountersPlaced
         | TriggerEventKind::CounterPlaced(_)
         | TriggerEventKind::DayNightChanged
+        | TriggerEventKind::FinishVoting
         | TriggerEventKind::TurnsFaceUp
         | TriggerEventKind::Transforms
         | TriggerEventKind::PhasesIn

@@ -2241,6 +2241,14 @@ fn player_event_trigger(
                 sacrifice(lowering, controller, objects)
             })
         }
+        (ir::PlayerEvent::FinishVoting, None)
+            if matches!(players, ir::PlayerSet::All) && lowering.battlefield_only() =>
+        {
+            Ok(NodeTrigger::single(
+                spec(TriggerEventKind::FinishVoting, TriggerSubject::Any),
+                true,
+            ))
+        }
         (ir::PlayerEvent::DayNightChanges, None) if matches!(players, ir::PlayerSet::All) => {
             Ok(NodeTrigger::single(
                 spec(TriggerEventKind::DayNightChanged, TriggerSubject::Any),

@@ -221,6 +221,7 @@ pub(in crate::game) const fn collected(event: TriggerEventKind, once: bool) -> b
         | TriggerEventKind::LifeGain
         | TriggerEventKind::LifeChange => !once,
         TriggerEventKind::DayNightChanged
+        | TriggerEventKind::FinishVoting
         | TriggerEventKind::EvidenceCollected
         | TriggerEventKind::Reflexive
         | TriggerEventKind::LastCounterRemoved(_)

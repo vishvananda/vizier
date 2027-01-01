@@ -830,3 +830,12 @@ mod mirrormind_crown;
 
 #[path = "printed_recipient_roots/moonlit_meditation.rs"]
 mod moonlit_meditation;
+
+#[path = "printed_recipient_roots/erestor_vote.rs"]
+mod erestor_vote;
+
+#[path = "printed_recipient_roots/grudge_vote.rs"]
+mod grudge_vote;
+
+#[path = "printed_recipient_roots/vote_helpers.rs"]
+mod vote_helpers;

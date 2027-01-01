@@ -1,0 +1,12 @@
+legal;
+$judge.zone = A.graveyard;
+stack.objects = [];
+$bear.zone = exile;
+battlefield.objects = [$brago, $crab, $created_token_1, $erestor];
+$created_token_1.controller = B;
+$created_token_1.owner = B;
+$created_token_1.tapped = false;
+$created_token_1.definition = "portable:token:Treasure Token";
+$top.zone = A.library;
+$middle.zone = A.hand;
+$bottom.zone = A.library;

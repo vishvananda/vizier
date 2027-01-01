@@ -1830,6 +1830,7 @@ pub(super) fn unbound_trigger() -> Frame {
         source_dealer: false,
         damage_amount: super::super::bindings::EventAmount::Unavailable,
         clash_outcome: false,
+        finished_vote: false,
         observes_object: false,
         attached_tap_source: false,
         pair: None,

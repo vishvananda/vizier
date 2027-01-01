@@ -493,6 +493,8 @@ fn triggered_parameters(
             definition,
             program,
         ));
+    // Player-set members never supply a scalar player input ("you").
+    let vote = super::super::finished_vote::observes(definition);
     // The members of a grouped event are one set, never "it".
     let keeps_members = super::super::event_members::keeps(definition);
     let mut objects = captured
@@ -665,7 +667,7 @@ fn triggered_parameters(
                         TargetRef::Player(player) => player,
                         TargetRef::Object(_) | TargetRef::Team(_) => return None,
                     }
-                } else if controller_parameter == Some(*parameter) {
+                } else if vote || controller_parameter == Some(*parameter) {
                     ability.controller
                 } else if definition.trigger.as_ref().is_some_and(|trigger| {
                     matches!(
@@ -775,6 +777,10 @@ fn triggered_parameters(
                     attachment.push(engine.information_reference(&reference)?);
                 }
                 Some(RuntimeValue::ObjectSet(attachment))
+            }
+            ValueType::PlayerSet if vote => {
+                super::super::finished_vote::input(program, *parameter, captured)
+                    .map(RuntimeValue::PlayerSet)
             }
             ValueType::ObjectSet if keeps_members => Some(RuntimeValue::ObjectSet(
                 super::super::event_members::input(engine, captured)?,

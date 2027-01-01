@@ -216,6 +216,7 @@ pub(super) const fn trigger_event_tag(value: TriggerEventKind) -> u8 {
         TriggerEventKind::FinalChapterTriggered => 72,
         TriggerEventKind::EvidenceCollected => 27,
         TriggerEventKind::MiracleRevealed => 29,
+        TriggerEventKind::FinishVoting => 73,
         TriggerEventKind::DayNightChanged => 32,
         TriggerEventKind::RoomFullyUnlocked => 30,
         TriggerEventKind::RoomDoorUnlocked => 34,
@@ -282,6 +283,7 @@ pub(super) fn decode_trigger_event(tag: u8) -> Result<TriggerEventKind, Artifact
         70 => TriggerEventKind::Specializes,
         71 => TriggerEventKind::AttractionVisited,
         36 => TriggerEventKind::BecomesMonstrous,
+        73 => TriggerEventKind::FinishVoting,
         32 => TriggerEventKind::DayNightChanged,
         20 => TriggerEventKind::DrawCard,
         31 => TriggerEventKind::EnlistedAsAttacker,
@@ -657,5 +659,15 @@ fn final_chapter_observer_tag_is_round_tripped_and_unknown_tags_refused() {
     assert_eq!(trigger_event_tag(event), 72);
     assert_eq!(event.tag(), 72);
     assert_eq!(decode_trigger_event(72).unwrap(), event);
+    assert!(decode_trigger_event(255).is_err());
+}
+
+#[cfg(test)]
+#[test]
+fn finish_voting_has_a_distinct_trigger_tag() {
+    let event = TriggerEventKind::FinishVoting;
+    assert_eq!(event.tag(), 73);
+    assert_eq!(trigger_event_tag(event), 73);
+    assert_eq!(decode_trigger_event(73).unwrap(), event);
     assert!(decode_trigger_event(255).is_err());
 }

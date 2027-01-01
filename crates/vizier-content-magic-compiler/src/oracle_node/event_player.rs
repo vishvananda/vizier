@@ -88,6 +88,7 @@ fn observer_supplies(
             ) && crate::stores_player_on_request(event, spec.subject, captures)
         }
         TriggerEventKind::DayNightChanged
+        | TriggerEventKind::FinishVoting
         | TriggerEventKind::EvidenceCollected
         | TriggerEventKind::Reflexive
         | TriggerEventKind::LastCounterRemoved(_)

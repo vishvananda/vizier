@@ -237,6 +237,7 @@ pub fn stores_player_on_request(
         }
         TriggerEventKind::ObjectAct(_)
         | TriggerEventKind::DayNightChanged
+        | TriggerEventKind::FinishVoting
         | TriggerEventKind::EvidenceCollected
         | TriggerEventKind::Reflexive
         | TriggerEventKind::LastCounterRemoved(_)
@@ -468,6 +469,7 @@ fn listed_event_values(
             }
         }
         TriggerEventKind::DayNightChanged
+        | TriggerEventKind::FinishVoting
         | TriggerEventKind::EvidenceCollected
         | TriggerEventKind::Reflexive
         | TriggerEventKind::LastCounterRemoved(_)
