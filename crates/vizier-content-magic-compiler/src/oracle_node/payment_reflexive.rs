@@ -315,6 +315,7 @@ mod tests {
         vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
         let parent = catalog.ability(catalog.faces[0].abilities[0]).unwrap();
         let crate::ResolutionPaymentCost::CollectEvidence {
+            exile_event_card: false,
             minimum_mana_value,
             reflexive_ordinal: Some(ordinal),
         } = parent.resolution_payment.as_ref().unwrap().cost
@@ -363,6 +364,7 @@ mod tests {
         assert!(matches!(
             parent.resolution_payment.as_ref().unwrap().cost,
             crate::ResolutionPaymentCost::CollectEvidence {
+                exile_event_card: false,
                 minimum_mana_value: 4,
                 reflexive_ordinal: None
             }

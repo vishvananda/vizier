@@ -523,3 +523,97 @@ fn evidence_alternative_retains_spree_costs_and_atomic_payment() {
         driver.checkpoint(&engine);
     }
 }
+
+#[test]
+fn compound_evidence_separates_inputs_and_redirected_arrivals() {
+    use crate::game::test_support::{Driver, move_to_zone};
+    use crate::state::{ObjectRole, RulesSource, TargetRef, TypedValue};
+    let pack = CardPack::from_json_lines(CARDS).unwrap();
+    let player = PlayerId(1);
+    let cards = [ZERO, TWO, THREE].map(|oracle| PuzzleCard {
+        definition: pack.id_for_oracle(oracle).unwrap(),
+        owner: player,
+        zone: ZoneKind::Graveyard,
+        tapped: false,
+        plus_one_counters: 0,
+        attached_to: None,
+    });
+    let setup = PuzzleSetup {
+        life: [20, 20],
+        cards: cards.into(),
+    };
+    let mut engine = MagicEngine::new_puzzle(MatchId([121; 16]), [121; 32], pack, &setup).unwrap();
+    let [first, two, three] = [ZERO, TWO, THREE]
+        .map(|oracle| object_in(&engine, Some(player), ZoneKind::Graveyard, oracle));
+    let captured = [TypedValue::Object(ObjectReference::Live(first))];
+    assert_eq!(
+        graveyard_arrival(engine.rules_query(), &captured),
+        Some(first)
+    );
+    let cost = Payment {
+        player,
+        minimum: 4,
+        arrival: Arrival::Required(first),
+    };
+    assert_eq!(
+        cost.plan(&engine, None).unwrap(),
+        (StackChoices::default(), Vec::new())
+    );
+    assert!(cost.plan(&engine, Some(&[two, three, first])).is_err());
+    let (mut choices, requests) = cost.plan(&engine, Some(&[two, three])).unwrap();
+    assert_eq!(
+        requests.iter().map(|r| r.object).collect::<Vec<_>>(),
+        [first, two, three]
+    );
+    let evidence = (
+        4,
+        vec![ObjectReference::Live(two), ObjectReference::Live(three)],
+    );
+    assert_eq!(choices.collect_evidence(), Some(&evidence));
+    // Model a redirect of part zero. The successful exiles of part one
+    // cannot stand in for it, even though they share the same destination.
+    let hand = engine.location(ZoneKind::Hand, Some(player));
+    let redirected =
+        super::super::zone_move::plan(&engine, &TargetRef::Object(first), hand, player)
+            .unwrap()
+            .unwrap();
+    let (_, events) = engine
+        .preview_boundary_prefix_events(
+            Driver::new().meta(&engine, player),
+            RulesSource::Object(ObjectReference::Live(first)),
+            super::super::command::BoundaryPlan {
+                middle_zone_change_batches: vec![vec![redirected], requests[1..].to_vec()],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+    receipt(&requests, &events, &mut choices).unwrap();
+    assert!(choices.ordered_objects.is_empty());
+    assert_eq!(choices.collect_evidence(), Some(&evidence));
+    move_to_zone(
+        &mut engine,
+        first,
+        ZoneKind::Hand,
+        Some(player),
+        ObjectRole::ZoneCard,
+        1,
+    );
+    let returned = object_in(&engine, Some(player), ZoneKind::Hand, ZERO);
+    move_to_zone(
+        &mut engine,
+        returned,
+        ZoneKind::Graveyard,
+        Some(player),
+        ObjectRole::ZoneCard,
+        2,
+    );
+    assert_eq!(graveyard_arrival(engine.rules_query(), &captured), None);
+    assert!(
+        !Payment {
+            player,
+            minimum: 4,
+            arrival: Arrival::Unavailable
+        }
+        .accepts(engine.rules_query(), &[two, three])
+    );
+}

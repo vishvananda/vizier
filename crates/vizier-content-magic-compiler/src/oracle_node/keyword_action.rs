@@ -182,6 +182,7 @@ pub(super) fn lower_optional_keyword(
             })?;
             scope.payment = Some(crate::ResolutionPaymentSpec {
                 cost: crate::ResolutionPaymentCostSpec::CollectEvidence {
+                    exile_event_card: false,
                     minimum_mana_value,
                     reflexive: None,
                 },
@@ -452,6 +453,23 @@ fn manifest_dread(
     Ok(())
 }
 
+fn shuffle_graveyard(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    actor: &ir::PlayerSet,
+) -> Lowered<()> {
+    let player = lowering.field("actor", |lowering| {
+        players::lower_single_player(lowering, scope, actor)
+    })?;
+    apply(
+        scope,
+        ActionKind::ShuffleGraveyard,
+        vec![player],
+        MAXIMUM_BOUNDED_ITEMS,
+    );
+    Ok(())
+}
+
 /// One player performs one keyword action.
 pub fn lower_keyword(
     lowering: &mut Lowering,
@@ -488,18 +506,7 @@ pub fn lower_keyword(
             controller_acts(lowering, operation, actor)?;
             super::assimilate::lower(lowering, scope, object)
         }
-        ir::KeywordAction::ShuffleGraveyard => {
-            let player = lowering.field("actor", |lowering| {
-                players::lower_single_player(lowering, scope, actor)
-            })?;
-            apply(
-                scope,
-                ActionKind::ShuffleGraveyard,
-                vec![player],
-                MAXIMUM_BOUNDED_ITEMS,
-            );
-            Ok(())
-        }
+        ir::KeywordAction::ShuffleGraveyard => shuffle_graveyard(lowering, scope, actor),
         ir::KeywordAction::LoseGame => lose_game(lowering, scope, actor),
         ir::KeywordAction::EndTheTurn => {
             end_the_turn(scope);

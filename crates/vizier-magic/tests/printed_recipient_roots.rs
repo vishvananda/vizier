@@ -707,3 +707,12 @@ mod extract_brain;
 
 #[path = "printed_recipient_roots/realmwalker.rs"]
 mod realmwalker;
+
+#[path = "printed_recipient_roots/evidence_payment.rs"]
+mod evidence_payment;
+
+#[path = "printed_recipient_roots/izoni_center_of_the_web.rs"]
+mod izoni_center_of_the_web;
+
+#[path = "printed_recipient_roots/lamplight_phoenix.rs"]
+mod lamplight_phoenix;

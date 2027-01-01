@@ -243,6 +243,7 @@ fn payment_cost(value: &ResolutionPaymentCost, add: &mut impl FnMut(DefinitionRo
             }
         }
         ResolutionPaymentCost::CollectEvidence {
+            exile_event_card: _,
             minimum_mana_value: _,
             reflexive_ordinal: _,
         }

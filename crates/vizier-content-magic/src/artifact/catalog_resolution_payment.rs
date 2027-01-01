@@ -20,8 +20,15 @@ pub(in crate::artifact) fn encode_resolution_payment(
                 encode_id(encoder, *cost);
                 encoder.u32(*reflexive_ordinal);
             }
-            cost @ crate::ResolutionPaymentCost::PlayerCounters { .. } => {
-                super::reflexive_payment::encode(encoder, cost);
+            crate::ResolutionPaymentCost::PlayerCounters {
+                counter,
+                minimum,
+                reflexive_ordinal,
+            } => {
+                encoder.u8(23);
+                encoder.u8(super::super::counter_kind_tag(*counter));
+                encoder.u16(*minimum);
+                encoder.u32(*reflexive_ordinal);
             }
             crate::ResolutionPaymentCost::Fixed(cost) => {
                 encoder.u8(1);
@@ -167,10 +174,14 @@ pub(in crate::artifact) fn encode_resolution_payment(
                 encoder.u16(*amount);
             }
             crate::ResolutionPaymentCost::CollectEvidence {
+                exile_event_card,
                 minimum_mana_value,
                 reflexive_ordinal,
             } => {
-                encoder.u8(21);
+                if *exile_event_card && reflexive_ordinal.is_some() {
+                    return Err(ArtifactError::InvalidReference);
+                }
+                encoder.u8(if *exile_event_card { 31 } else { 21 });
                 encoder.u16(*minimum_mana_value);
                 encoder.bool(reflexive_ordinal.is_some());
                 if let Some(ordinal) = reflexive_ordinal {
@@ -296,14 +307,7 @@ pub(in crate::artifact) fn decode_resolution_payment(
             7 => crate::ResolutionPaymentCost::Life {
                 amount: decoder.u16()?,
             },
-            21 => crate::ResolutionPaymentCost::CollectEvidence {
-                minimum_mana_value: decoder.u16()?,
-                reflexive_ordinal: if decoder.bool()? {
-                    Some(decoder.u32()?)
-                } else {
-                    None
-                },
-            },
+            tag @ (21 | 31) => super::reflexive_payment::decode(decoder, tag)?,
             10 => crate::ResolutionPaymentCost::AnteTopCardOfLibrary,
             29 => crate::ResolutionPaymentCost::CostList {
                 mana: decoder.option(decode_id)?,

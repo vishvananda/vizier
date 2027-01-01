@@ -901,7 +901,7 @@ fn moved_cards(scope: &Scope, objects: &ir::ObjectSet) -> bool {
 
 /// The zone of the card that the trigger's zone change made, when the trigger
 /// can capture that card and no other instruction has bound it.
-fn arrived(scope: &Scope, objects: &ir::ObjectSet) -> Option<RegionKind> {
+pub(super) fn arrived(scope: &Scope, objects: &ir::ObjectSet) -> Option<RegionKind> {
     let ir::ObjectSet::One(ir::ObjectRef::Query { objects, index: 0 }) = objects else {
         return None;
     };

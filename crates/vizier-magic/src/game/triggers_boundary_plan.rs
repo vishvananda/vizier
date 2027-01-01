@@ -69,10 +69,11 @@ pub(super) fn stack_effect_boundary_plan(
         before,
         before_zone_change_batches: source_plan.zone_change_batches,
         middle,
-        middle_zone_change_batches: (!payment_zone_changes.is_empty())
-            .then_some(payment_zone_changes)
-            .into_iter()
-            .collect(),
+        middle_zone_change_batches: super::collect_evidence::batches(
+            engine,
+            object,
+            payment_zone_changes,
+        ),
         post_middle: payment_after,
         conditional_zone_moves,
         library_edits: Vec::new(),

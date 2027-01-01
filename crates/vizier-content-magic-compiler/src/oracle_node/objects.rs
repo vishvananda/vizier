@@ -1095,6 +1095,12 @@ pub fn lower_objects(
     if let Some(members) = super::event_members::acted(lowering, scope, objects) {
         return members;
     }
+    if let ir::ObjectSet::One(object) = objects
+        && !scope.paid.is_empty()
+        && let Some(set) = super::paid::one(scope, object)
+    {
+        return Ok(Objects::Set(set, 1));
+    }
     if let Some(paid) = super::paid::acted(lowering, scope, objects) {
         return paid.map(|set| Objects::Set(set, MAXIMUM_BOUNDED_ITEMS));
     }

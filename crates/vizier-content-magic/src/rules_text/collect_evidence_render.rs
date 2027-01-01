@@ -18,6 +18,7 @@ pub(super) fn render(
     let trigger = ability.trigger.as_ref().ok_or_else(invalid)?;
     let payment = ability.resolution_payment.as_ref().ok_or_else(invalid)?;
     let ResolutionPaymentCost::CollectEvidence {
+        exile_event_card: false,
         minimum_mana_value,
         reflexive_ordinal,
     } = payment.cost

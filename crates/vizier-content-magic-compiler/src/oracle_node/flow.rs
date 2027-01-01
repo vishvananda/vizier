@@ -2149,8 +2149,14 @@ fn payment(
     if let Some(result) = payment_distributed_counters::lower(lowering, scope, pair, sole) {
         return result;
     }
-    // Only a payment that the program makes records what it took, so a
-    // consequence that names those objects needs that owner.
+    if sole
+        && !lowering.payment_in_program
+        && let Some(result) = accepted_payment::evidence(lowering, scope, operation, pair)
+    {
+        return result;
+    }
+    // Other payments whose consequence names the paid objects must
+    // record them in the program itself.
     if (accepted_payment::guarded_top_mana(pair)
         || super::paid::uses_receipt(accepted_payment::outcomes(pair).0, pair.receipt))
         && let Some(result) = accepted_payment::lower(lowering, scope, pair)

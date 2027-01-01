@@ -29,6 +29,19 @@ pub(super) fn valid_capture(
                         })
                         .count()
                 };
+                // A separate cost takes the event card before the program
+                // starts. Only its actual successor set is a program input.
+                if ability.resolution_payment.as_ref().is_some_and(|payment| {
+                    matches!(
+                        payment.cost,
+                        crate::ResolutionPaymentCost::CollectEvidence {
+                            exile_event_card: true,
+                            ..
+                        }
+                    )
+                }) {
+                    return crate::ResolutionPaymentCost::valid_evidence_receipt(program);
+                }
                 count(ValueType::Object) == 1
                     && (1..=1 + ability.targets.len()).contains(&count(ValueType::Player))
                     && program.parameters.iter().all(|parameter| {
@@ -54,4 +67,28 @@ fn marked_source(program: &Program, parameter: Register) -> bool {
                 capture.tag == *capture_tag && capture.kind == CaptureKind::SourceAtCreation
             }))
     })
+}
+
+impl crate::ResolutionPaymentCost {
+    /// When payment exiles the event card separately from the evidence,
+    /// resolution receives the cards that this first part actually moved.
+    /// A player parameter, when present, names the controller.
+    #[must_use]
+    pub fn valid_evidence_receipt(program: &Program) -> bool {
+        let count = |kind| {
+            program
+                .parameters
+                .iter()
+                .filter(|p| p.value_type == kind)
+                .count()
+        };
+        count(ValueType::ObjectSet) == 1
+            && count(ValueType::Player) <= 1
+            && program.parameters.iter().all(|parameter| {
+                matches!(
+                    parameter.value_type,
+                    ValueType::ObjectSet | ValueType::Player | ValueType::Definition
+                )
+            })
+    }
 }

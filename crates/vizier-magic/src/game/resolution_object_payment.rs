@@ -237,14 +237,9 @@ fn finish(
     object: ObjectId,
     selected: Option<&[ObjectId]>,
 ) -> MagicOutcome {
-    if let Some((player, minimum)) = super::collect_evidence::payment(engine.rules_query(), object)
+    if let Some(payment) = super::collect_evidence::payment(engine.rules_query(), object)
         && let Some(selected) = selected
-        && !super::collect_evidence::valid_selection(
-            engine.rules_query(),
-            player,
-            minimum,
-            selected,
-        )
+        && !payment.accepts(engine.rules_query(), selected)
     {
         return rejected(CommandRejection::IllegalObjectDecision);
     }
@@ -272,9 +267,8 @@ fn prepare(
     object: ObjectId,
     selected: Option<&[ObjectId]>,
 ) -> Result<(StackChoices, Vec<crate::state::ZoneChangeRequest>), EngineFault> {
-    if let Some((player, minimum)) = super::collect_evidence::payment(engine.rules_query(), object)
-    {
-        return super::collect_evidence::prepare(engine, player, minimum, selected);
+    if let Some(payment) = super::collect_evidence::payment(engine.rules_query(), object) {
+        return payment.plan(engine, selected);
     }
     if super::resolution_card_payment::offers(engine.rules_query(), object) {
         return super::resolution_card_payment::prepare(engine, object, selected);
@@ -363,6 +357,9 @@ pub(in crate::game) fn record_performed_count(
     choices: &mut StackChoices,
 ) -> Result<(), EngineFault> {
     use crate::state::{MagicEventKind, ZoneDestination};
+    if super::collect_evidence::with_arrival(definition) && !requests.is_empty() {
+        return super::collect_evidence::receipt(requests, events, choices);
+    }
     let Some(ResolutionPaymentCost::MoveSelectedPermanents {
         quantity_variable, ..
     }) = definition

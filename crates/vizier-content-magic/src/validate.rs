@@ -1606,13 +1606,25 @@ fn valid_resolution_payment_cost(ability: &AbilityDefinition, catalog: &Definiti
                         *minimum == 0 && *maximum == vizier_rules::MAXIMUM_BOUNDED_ITEMS
                     })
             }
-            // The stage moves the payer's own library card, so the payer
-            // must be a player this ability actually names.
             crate::ResolutionPaymentCost::CollectEvidence {
+                exile_event_card,
                 minimum_mana_value,
                 reflexive_ordinal,
             } => {
                 *minimum_mana_value > 0
+                    && (!*exile_event_card
+                        || (reflexive_ordinal.is_none()
+                            && payment.payer == crate::TriggerPlayer::AbilityController
+                            && payment.effect_on == crate::ResolutionPaymentOutcome::Paid
+                            && payment.preparation_program.is_none()
+                            && payment.alternate_program.is_none()
+                            && ability.kind == crate::AbilityKind::Triggered
+                            && ability.targets.is_empty()
+                            && ability.trigger.as_ref().is_some_and(|trigger| {
+                                trigger.to_zone == Some(crate::AbilityZone::Graveyard)
+                                    && trigger.additional_events.is_empty()
+                                    && zone_successor::valid_capture(ability, catalog, trigger)
+                            })))
                     && reflexive_ordinal.is_none_or(|ordinal| {
                         catalog.abilities.iter().any(|companion| {
                             companion.owner == ability.owner

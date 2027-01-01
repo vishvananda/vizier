@@ -111,10 +111,11 @@ pub(super) fn payment_plan(
         before,
         before_zone_change_batches: context.source_plan.zone_change_batches.clone(),
         middle: payment_before,
-        middle_zone_change_batches: (!context.payment_zone_changes.is_empty())
-            .then(|| context.payment_zone_changes.clone())
-            .into_iter()
-            .collect(),
+        middle_zone_change_batches: crate::game::collect_evidence::batches(
+            engine,
+            object,
+            context.payment_zone_changes.clone(),
+        ),
         post_middle: payment_after,
         conditional_zone_moves: Vec::new(),
         library_edits: Vec::new(),
@@ -150,10 +151,11 @@ pub(in crate::game) fn payment_prefix(
         before_zone_change_batches: source_plan.zone_change_batches,
         middle: payment_before,
         post_middle: payment_after,
-        middle_zone_change_batches: (!context.zone_change_requests.is_empty())
-            .then_some(context.zone_change_requests)
-            .into_iter()
-            .collect(),
+        middle_zone_change_batches: crate::game::collect_evidence::batches(
+            engine,
+            object,
+            context.zone_change_requests,
+        ),
         mana_activations: source_plan.mana_activations,
         random_discards: source_plan.random_discards,
         ..BoundaryPlan::default()

@@ -818,6 +818,7 @@ fn ward_cost(lowering: &mut Lowering, cost: &ir::Cost) -> Lowered<ResolutionPaym
         ] => positive(*amount)
             .map(
                 |minimum_mana_value| ResolutionPaymentCostSpec::CollectEvidence {
+                    exile_event_card: false,
                     minimum_mana_value,
                     reflexive: None,
                 },

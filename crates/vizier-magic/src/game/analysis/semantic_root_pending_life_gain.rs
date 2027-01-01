@@ -146,6 +146,8 @@ fn restored_payment(
     if objects
         .iter()
         .any(|object| !choice.candidates.contains(object))
+        || crate::game::collect_evidence::payment(engine.rules_query(), object)
+            .is_some_and(|payment| !payment.accepts(engine.rules_query(), &objects))
     {
         return Err(invalid);
     }

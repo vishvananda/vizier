@@ -316,10 +316,14 @@ fn runs_only_here(
 ) -> bool {
     (super::reads_committed_results(&program.operations)
         || vizier_content_magic::any_operation(&program.operations, &|operation| {
+            use vizier_rules::Operation;
+            // An action can ask internally, without a separate Choose operation.
             matches!(
                 operation,
-                vizier_rules::Operation::Choose { .. } | vizier_rules::Operation::PayCost { .. }
-            )
+                Operation::Choose { .. } | Operation::PayCost { .. }
+            ) || matches!(operation, Operation::ApplyAction { kind, .. }
+                    if super::requirements::uses_evaluator(*kind)
+                        && vizier_rules::choice_prefix::suspends(operation))
         }))
         && crate::game::triggers::stack_parameters(
             engine,
@@ -358,6 +362,8 @@ pub(in crate::game) fn begin_after_payment(
         Ok(value) => value,
         Err(error) => return faulted(error),
     };
+    let arrival = crate::game::collect_evidence::with_arrival(definition);
+    let mut staged = None;
     if let Some(requests) = prefix.middle_zone_change_batches.first()
         && definition
             .resolution_payment
@@ -366,7 +372,7 @@ pub(in crate::game) fn begin_after_payment(
                 matches!(
                     payment.cost,
                     vizier_content_magic::ResolutionPaymentCost::MoveSelectedPermanents { .. }
-                )
+                ) || arrival
             })
     {
         let Some(reference) = engine.rules_query().resolution_reference(object) else {
@@ -377,7 +383,12 @@ pub(in crate::game) fn begin_after_payment(
             crate::state::RulesSource::Object(reference),
             prefix.clone(),
         ) {
-            Ok((_, events)) => events,
+            Ok((state, events)) => {
+                if arrival {
+                    staged = Some(state);
+                }
+                events
+            }
             Err(error) => return faulted(error),
         };
         if let Err(error) = crate::game::resolution_object_payment::record_performed_count(
@@ -408,11 +419,20 @@ pub(in crate::game) fn begin_after_payment(
         }
         choices = ability.choices.clone();
     }
-    let evaluation = match crate::game::triggers::new_stack_evaluation_with_choices(
-        engine.rules_query(),
-        &ability,
-        &choices,
-    ) {
+    // An arrival exists only in the preview. Bind the receipt in that
+    // state, while the prefix still owns the actual payment transaction.
+    let bind = |engine: &MagicEngine| {
+        crate::game::triggers::new_stack_evaluation_with_choices(
+            engine.rules_query(),
+            &ability,
+            &choices,
+        )
+    };
+    let bound = match staged {
+        Some(state) => engine.query_staged_state(state, bind),
+        None => bind(engine),
+    };
+    let evaluation = match bound {
         Ok(value) => value,
         Err(error) => return faulted(error),
     };

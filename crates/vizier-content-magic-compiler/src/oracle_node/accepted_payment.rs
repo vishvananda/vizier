@@ -27,6 +27,10 @@ use vizier_rules::{
     SACRIFICED_OBJECTS_CAPTURE, SELECTED_OBJECTS_CAPTURE, SpellExitZone, choice_prefix,
 };
 
+#[path = "evidence_payment.rs"]
+mod evidence_payment;
+pub(super) use evidence_payment::evidence;
+
 #[path = "paid_top.rs"]
 mod paid_top;
 

@@ -316,9 +316,11 @@ pub(super) fn push_resolution_payment_cost(
             ResolutionPaymentCost::Fixed(id)
         }
         crate::ability_spec::ResolutionPaymentCostSpec::CollectEvidence {
+            exile_event_card,
             minimum_mana_value,
             reflexive,
         } => ResolutionPaymentCost::CollectEvidence {
+            exile_event_card: *exile_event_card,
             minimum_mana_value: *minimum_mana_value,
             reflexive_ordinal: reflexive.as_ref().map(|value| value.ordinal),
         },

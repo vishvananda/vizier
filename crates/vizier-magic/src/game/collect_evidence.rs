@@ -8,7 +8,86 @@ use super::{EngineFault, MagicEngine, ObjectGroupChoiceKind};
 use crate::ObjectGroupChoiceSpec;
 use crate::state::{ObjectLocation, ObjectReference, StackChoices, ZoneChangeRequest, ZoneKind};
 
-pub(super) fn payment(query: RulesQuery<'_>, object: ObjectId) -> Option<(PlayerId, u16)> {
+/// The first part is independent of the evidence. In particular the event
+/// card can belong to another player, or might already have left (CR 400.7).
+#[derive(Clone, Copy)]
+enum Arrival {
+    NotRequired,
+    Unavailable,
+    Required(ObjectId),
+}
+
+pub(super) struct Payment {
+    player: PlayerId,
+    minimum: u16,
+    arrival: Arrival,
+}
+
+impl Payment {
+    pub(super) fn prompt(&self) -> String {
+        let minimum = self.minimum;
+        let action = match self.arrival {
+            Arrival::NotRequired => "Collect evidence",
+            Arrival::Required(_) | Arrival::Unavailable => {
+                "Exile the triggering card and collect evidence"
+            }
+        };
+        format!(
+            "{action} {minimum}. Choose cards from your graveyard with total mana value {minimum} or greater, or decline."
+        )
+    }
+
+    pub(super) fn accepts(&self, query: RulesQuery<'_>, selected: &[ObjectId]) -> bool {
+        match self.arrival {
+            Arrival::Unavailable => return false,
+            Arrival::Required(card) if selected.contains(&card) => return false,
+            Arrival::Required(_) | Arrival::NotRequired => {}
+        }
+        valid_selection(query, self.player, self.minimum, selected)
+    }
+
+    pub(super) fn plan(
+        &self,
+        engine: &MagicEngine,
+        selected: Option<&[ObjectId]>,
+    ) -> Result<(StackChoices, Vec<ZoneChangeRequest>), EngineFault> {
+        let (mut choices, mut requests) = prepare(engine, self.player, self.minimum, selected)?;
+        if let (Some(selected), Arrival::Required(card)) = (selected, self.arrival) {
+            if selected.contains(&card) {
+                return Err(EngineFault::DecisionRouting);
+            }
+            let request = super::zone_move::plan(
+                engine,
+                &crate::state::TargetRef::Object(card),
+                engine.location(ZoneKind::Exile, None),
+                engine.owner(card).ok_or(EngineFault::ZoneChange)?,
+            )?
+            .ok_or(EngineFault::ZoneChange)?;
+            requests.insert(0, request);
+            choices
+                .ordered_objects
+                .insert(0, ObjectReference::Live(card));
+        } else if selected.is_some() && matches!(self.arrival, Arrival::Unavailable) {
+            return Err(EngineFault::DecisionRouting);
+        }
+        Ok((choices, requests))
+    }
+}
+
+fn graveyard_arrival(
+    query: RulesQuery<'_>,
+    captured: &[crate::state::TypedValue],
+) -> Option<ObjectId> {
+    let [crate::state::TypedValue::Object(ObjectReference::Live(card))] = captured else {
+        return None;
+    };
+    let owner = query.owner(*card)?;
+    let graveyard = query.optional_location(ZoneKind::Graveyard, Some(owner))?;
+    let row = query.object(*card)?;
+    (row.location == graveyard && !row.is_token()).then_some(*card)
+}
+
+pub(super) fn payment(query: RulesQuery<'_>, object: ObjectId) -> Option<Payment> {
     let ability = query.resolution_ability(object)?;
     let payment = query
         .pack
@@ -17,13 +96,86 @@ pub(super) fn payment(query: RulesQuery<'_>, object: ObjectId) -> Option<(Player
         .resolution_payment
         .as_ref()?;
     let ResolutionPaymentCost::CollectEvidence {
-        minimum_mana_value, ..
+        minimum_mana_value,
+        exile_event_card,
+        ..
     } = payment.cost
     else {
         return None;
     };
     let player = super::triggers::resolution_trigger_player(query, &ability, payment.payer)?;
-    Some((player, minimum_mana_value))
+    let arrival = if exile_event_card {
+        graveyard_arrival(query, &ability.captured).map_or(Arrival::Unavailable, Arrival::Required)
+    } else {
+        Arrival::NotRequired
+    };
+    Some(Payment {
+        player,
+        minimum: minimum_mana_value,
+        arrival,
+    })
+}
+
+/// Keep the two printed actions in order in both the payment preview and the
+/// committed transaction. The chosen evidence moves as one batch.
+pub(super) fn batches(
+    engine: &MagicEngine,
+    object: ObjectId,
+    requests: Vec<ZoneChangeRequest>,
+) -> Vec<Vec<ZoneChangeRequest>> {
+    if requests.is_empty() {
+        return Vec::new();
+    }
+    if requests.len() > 1
+        && let Some(ability) = engine.rules_query().resolution_ability(object)
+        && engine
+            .pack
+            .catalog()
+            .ability(ability.definition)
+            .is_some_and(with_arrival)
+    {
+        let mut requests = requests;
+        let evidence = requests.split_off(1);
+        return vec![requests, evidence];
+    }
+    vec![requests]
+}
+
+pub(super) fn with_arrival(definition: &vizier_content_magic::AbilityDefinition) -> bool {
+    definition
+        .resolution_payment
+        .as_ref()
+        .is_some_and(|payment| {
+            matches!(
+                payment.cost,
+                ResolutionPaymentCost::CollectEvidence {
+                    exile_event_card: true,
+                    ..
+                }
+            )
+        })
+}
+
+/// CostObjects(Performed, After, [0]) names only the first part's actual
+/// arrival. A redirect or a prevented move yields no card in exile. Keep the
+/// remaining inputs separately as evidence, even when their total exceeds N.
+pub(super) fn receipt(
+    requests: &[ZoneChangeRequest],
+    events: &[crate::state::CommittedEvent],
+    choices: &mut StackChoices,
+) -> Result<(), EngineFault> {
+    let first = requests.first().ok_or(EngineFault::DecisionRouting)?;
+    let crate::state::ZoneDestination::Move { location, .. } = first.destination else {
+        return Err(EngineFault::ZoneChange);
+    };
+    if choices.ordered_objects.first() != Some(&ObjectReference::Live(first.object)) {
+        return Err(EngineFault::DecisionRouting);
+    }
+    let arrivals = super::zone_move::captured_committed_arrivals(events, &[first.object], location)
+        .filter(|set| set.len() <= 1)
+        .ok_or(EngineFault::ZoneChange)?;
+    choices.ordered_objects = arrivals;
+    Ok(())
 }
 
 pub(super) fn event(
@@ -34,7 +186,7 @@ pub(super) fn event(
     if outcome != vizier_content_magic::ResolutionPaymentOutcome::Paid {
         return None;
     }
-    let (player, _) = payment(query, object)?;
+    let player = payment(query, object)?.player;
     let ability = query.resolution_ability(object)?;
     let parent = query.pack.catalog().ability(ability.definition)?;
     let ResolutionPaymentCost::CollectEvidence {
@@ -137,9 +289,13 @@ pub(super) fn current_choice(
     query: RulesQuery<'_>,
     object: ObjectId,
 ) -> Option<(PlayerId, ObjectGroupChoiceSpec)> {
-    let (player, minimum) = payment(query, object)?;
-    let candidates = candidates(query, player);
-    let affordable = valid_selection(query, player, minimum, &candidates);
+    let payment = payment(query, object)?;
+    let player = payment.player;
+    let mut candidates = candidates(query, player);
+    if let Arrival::Required(card) = payment.arrival {
+        candidates.retain(|candidate| *candidate != card);
+    }
+    let affordable = payment.accepts(query, &candidates);
     Some((
         player,
         ObjectGroupChoiceSpec {
@@ -182,17 +338,16 @@ pub(super) fn prepare(
         .ok_or(EngineFault::ZoneChange)?;
         requests.push(request);
     }
-    Ok((
-        StackChoices {
-            ordered_objects: selected
-                .iter()
-                .copied()
-                .map(ObjectReference::Live)
-                .collect(),
-            ..StackChoices::default()
-        },
-        requests,
-    ))
+    let mut choices = StackChoices {
+        ordered_objects: selected
+            .iter()
+            .copied()
+            .map(ObjectReference::Live)
+            .collect(),
+        ..StackChoices::default()
+    };
+    choices.set_collect_evidence(Some((minimum, choices.ordered_objects.clone())));
+    Ok((choices, requests))
 }
 
 #[cfg(test)]

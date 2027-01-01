@@ -111,9 +111,17 @@ impl MagicEngine {
             subject: in_flight.decision_player,
             authority,
             cancelable: self.pending_object_group_can_cancel(),
-            prompt: resolution_evaluation::public_library_piles::group_prompt(self)
-                .unwrap_or_else(|| self.object_group_prompt(*kind, spell))
-                .to_owned(),
+            prompt: if *kind == ObjectGroupChoiceKind::CostPayment
+                && let Some(object) = spell
+                && let Some(payment) =
+                    super::super::collect_evidence::payment(self.rules_query(), object)
+            {
+                payment.prompt()
+            } else {
+                resolution_evaluation::public_library_piles::group_prompt(self)
+                    .unwrap_or_else(|| self.object_group_prompt(*kind, spell))
+                    .to_owned()
+            },
             kind: *kind,
             minimum: *minimum,
             maximum: *maximum,

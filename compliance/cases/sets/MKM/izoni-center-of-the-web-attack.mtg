@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MKM.izoni-center-of-the-web-attack";
+case = "The attack trigger can combine cards and omit a larger one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MKM"];
+covers = ["118.12", "508.3a", "701.59a"];
+
+state {
+  card oracle "8074afbf-190b-4a24-b939-cc559bdffe38" as $izoni { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = A.graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; zone = A.graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A attack [$izoni] at B;
+  A choose for $izoni choice 0 = [$bear, $second];
+}

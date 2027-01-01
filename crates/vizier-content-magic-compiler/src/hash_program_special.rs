@@ -891,9 +891,15 @@ pub(super) fn hash_resolution_payment(
             hash.u32(u32::from(*amount));
         }
         crate::ability_spec::ResolutionPaymentCostSpec::CollectEvidence {
+            exile_event_card,
             minimum_mana_value,
             reflexive,
-        } => collect_evidence::hash(hash, *minimum_mana_value, reflexive.as_ref()),
+        } => collect_evidence::hash(
+            hash,
+            *exile_event_card,
+            *minimum_mana_value,
+            reflexive.as_ref(),
+        ),
         crate::ability_spec::ResolutionPaymentCostSpec::AnteTopCardOfLibrary => hash.tag(10),
     }
     hash_trigger_player(hash, payment.payer);

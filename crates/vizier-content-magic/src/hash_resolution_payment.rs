@@ -165,10 +165,11 @@ pub(super) fn hash_resolution_payment(
             hash.u32(u32::from(*amount));
         }
         crate::ResolutionPaymentCost::CollectEvidence {
+            exile_event_card,
             minimum_mana_value,
             reflexive_ordinal,
         } => {
-            hash.tag(21);
+            hash.tag(if *exile_event_card { 31 } else { 21 });
             hash.u32(u32::from(*minimum_mana_value));
             hash.bool(reflexive_ordinal.is_some());
             if let Some(ordinal) = reflexive_ordinal {

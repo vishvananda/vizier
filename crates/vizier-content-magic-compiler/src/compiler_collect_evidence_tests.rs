@@ -25,6 +25,7 @@ pub(crate) fn ward_threshold_cost_round_trips_and_renders_from_typed_payment() {
         assert_eq!(
             payment.cost,
             vizier_content_magic::ResolutionPaymentCost::CollectEvidence {
+                exile_event_card: false,
                 minimum_mana_value: threshold,
                 reflexive_ordinal: None
             }

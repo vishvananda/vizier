@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MKM.izoni-center-of-the-web-decline";
+case = "An affordable collection can be declined";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MKM"];
+covers = ["118.12", "603.6a", "701.59a", "701.6a"];
+
+state {
+  card oracle "8074afbf-190b-4a24-b939-cc559bdffe38" as $izoni { owner = A; zone = A.hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; zone = A.graveyard; }
+  mana A = { black: 1, green: 5 };
+}
+
+actions {
+  A cast $izoni;
+  A cancel decision;
+}

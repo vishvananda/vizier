@@ -203,6 +203,9 @@ pub enum ResolutionPaymentCostSpec {
     },
     /// Exile a chosen subset of the payer's graveyard with at least this mana value.
     CollectEvidence {
+        /// Also exile the captured zone-change successor as a separate cost.
+        /// It cannot contribute to the chosen cards' mana value.
+        exile_event_card: bool,
         minimum_mana_value: u16,
         reflexive: Option<crate::compiler_collect_evidence::ReflexiveSpec>,
     },

@@ -65,7 +65,9 @@ pub(super) fn render(
             output.extend(mana_cost_tokens(catalog, cost)?);
         }
         ResolutionPaymentCost::CollectEvidence {
-            minimum_mana_value, ..
+            exile_event_card: false,
+            minimum_mana_value,
+            ..
         } if minimum_mana_value > 0 => {
             output.text(format!("Ward—Collect evidence {minimum_mana_value}."));
         }

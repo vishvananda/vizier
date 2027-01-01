@@ -1,32 +1,7 @@
-use super::super::{ArtifactError, Decoder, Encoder};
-use crate::ResolutionPaymentCost;
+#![forbid(clippy::wildcard_enum_match_arm)]
 
-pub(super) fn encode(encoder: &mut Encoder, cost: &ResolutionPaymentCost) {
-    match cost {
-        ResolutionPaymentCost::PlayerCounters {
-            counter,
-            minimum,
-            reflexive_ordinal,
-        } => {
-            encoder.u8(23);
-            encoder.u8(super::super::counter_kind_tag(*counter));
-            encoder.u16(*minimum);
-            encoder.u32(*reflexive_ordinal);
-        }
-        ResolutionPaymentCost::CollectEvidence {
-            minimum_mana_value,
-            reflexive_ordinal,
-        } => {
-            encoder.u8(21);
-            encoder.u16(*minimum_mana_value);
-            encoder.bool(reflexive_ordinal.is_some());
-            if let Some(ordinal) = reflexive_ordinal {
-                encoder.u32(*ordinal);
-            }
-        }
-        _ => unreachable!("reflexive cost dispatch"),
-    }
-}
+use super::super::{ArtifactError, Decoder};
+use crate::ResolutionPaymentCost;
 
 pub(super) fn decode(
     decoder: &mut Decoder<'_>,
@@ -38,9 +13,13 @@ pub(super) fn decode(
             minimum: decoder.u16()?,
             reflexive_ordinal: decoder.u32()?,
         },
-        21 => ResolutionPaymentCost::CollectEvidence {
+        21 | 31 => ResolutionPaymentCost::CollectEvidence {
+            exile_event_card: tag == 31,
             minimum_mana_value: decoder.u16()?,
             reflexive_ordinal: if decoder.bool()? {
+                if tag == 31 {
+                    return Err(ArtifactError::InvalidReference);
+                }
                 Some(decoder.u32()?)
             } else {
                 None
