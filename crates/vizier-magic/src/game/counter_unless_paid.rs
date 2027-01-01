@@ -739,7 +739,16 @@ fn finish_resolution_ability(
     let mut requests = Vec::new();
     let mut countered = Vec::new();
     if !paid {
-        match engine.counter_request(&TargetRef::Object(payment.target)) {
+        // A modal spell can wait in an ability cursor. Inspect the actual
+        // stack object. An ability of a colored source remains an ability.
+        let target = TargetRef::Object(payment.target);
+        let query = engine.rules_query();
+        let request = if query.stack_spell(object).is_some() {
+            super::zone_move::counter_request_by(query, &target, Some(object))
+        } else {
+            engine.counter_request(&target)
+        };
+        match request {
             Ok(Some(request)) => {
                 if engine
                     .rules_query()
@@ -877,7 +886,11 @@ fn finish(
                 Err(error) => return faulted(error),
             },
             UnpaidOutcome::CounterTarget => {
-                match engine.counter_request(&TargetRef::Object(payment.target)) {
+                match super::zone_move::counter_request_by(
+                    engine.rules_query(),
+                    &TargetRef::Object(payment.target),
+                    Some(spell_object),
+                ) {
                     Ok(Some(request)) => {
                         if engine
                             .rules_query()

@@ -680,6 +680,16 @@ pub(super) fn counter_request(
     query: RulesQuery<'_>,
     target: &TargetRef,
 ) -> Result<Option<ZoneChangeRequest>, EngineFault> {
+    counter_request_by(query, target, None)
+}
+
+/// Only a resolving spell identifies a countering spell. Abilities and
+/// checks independent of any effect supply no spell (rule 701.6a).
+pub(super) fn counter_request_by(
+    query: RulesQuery<'_>,
+    target: &TargetRef,
+    countering_spell: Option<ObjectId>,
+) -> Result<Option<ZoneChangeRequest>, EngineFault> {
     let target = crate::game::object_target(target)?;
     let Some(value) = query.object(target) else {
         return Ok(None);
@@ -703,7 +713,11 @@ pub(super) fn counter_request(
                 payment
                     .riders
                     .contains(&super::mana::UNCOUNTERABLE_SPELL_RIDER)
-            }) && !super::spell_prohibition::spell_cant_be_countered(query, target)? =>
+            }) && !super::spell_prohibition::spell_cant_be_countered(
+                query,
+                target,
+                countering_spell,
+            )? =>
         {
             let owner = query.owner(target).ok_or(EngineFault::SpellOwner)?;
             Ok(Some(spell_after_stack(query, target, owner)?))

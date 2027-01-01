@@ -669,6 +669,7 @@ fn hash_next_spell(hash: &mut CanonicalHasher, next: Option<&crate::NextSpell>) 
 fn hash_spell_change(hash: &mut CanonicalHasher, change: &crate::SpellChange) {
     hash.tag(change.tag());
     match change {
+        crate::SpellChange::CantBeCounteredBySpells { colors } => hash.tag(*colors),
         crate::SpellChange::CantBeCountered
         | crate::SpellChange::AsThoughFlash
         | crate::SpellChange::EntersTapped

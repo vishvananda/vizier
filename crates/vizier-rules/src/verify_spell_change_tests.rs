@@ -205,3 +205,59 @@ fn counted_standing_cascade_rejects_other_operands_and_shapes() {
         assert!(!accepted(&program), "unexpectedly verified: {program:?}");
     }
 }
+
+#[test]
+fn countering_spell_colors_require_a_live_controlled_spell_rule() {
+    let player = Register::new(0, ValueType::Player);
+    let registers = BTreeMap::from([(player.index, ValueType::Player)]);
+    let allowed = |standing, changes: &[SpellChange]| {
+        let next = NextSpell {
+            predicate: None,
+            this_turn: false,
+            standing,
+            origin: None,
+        };
+        super::verify(
+            ProgramKind::Resolution,
+            &[player],
+            &[player],
+            Some(&next),
+            changes,
+            &registers,
+        )
+        .is_ok()
+    };
+    let rule = StandingSpells {
+        players: ProhibitedPlayers::Controller,
+        frequency: SpellFrequency::EveryControlled,
+        origin: None,
+        span: StandingSpan::ThisTurn,
+    };
+    let change = |colors| SpellChange::CantBeCounteredBySpells { colors };
+    for colors in 1..=31 {
+        assert!(allowed(Some(rule), &[change(colors)]));
+    }
+    for colors in [0, 32, 33, 255] {
+        assert!(!allowed(Some(rule), &[change(colors)]));
+    }
+    assert_eq!(change(6).tag(), 12);
+    assert!(!change(6).stands());
+    assert!(!change(6).applies_as_cast());
+    assert!(!allowed(None, &[change(6)]));
+    assert!(!allowed(Some(rule), &[change(2), change(4)]));
+    assert!(!allowed(
+        Some(StandingSpells {
+            frequency: SpellFrequency::Every,
+            ..rule
+        }),
+        &[change(6)]
+    ));
+    assert!(!allowed(
+        Some(StandingSpells {
+            origin: Some(CastOrigin::Hand),
+            ..rule
+        }),
+        &[change(6)]
+    ));
+    assert!(allowed(Some(rule), &[SpellChange::CantBeCountered]));
+}

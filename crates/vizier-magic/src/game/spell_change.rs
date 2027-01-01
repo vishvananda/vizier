@@ -563,6 +563,7 @@ pub(super) fn cost_change(
             | SpellAbility::Casualty(_) => 0,
         },
         SpellChange::CantBeCountered
+        | SpellChange::CantBeCounteredBySpells { .. }
         | SpellChange::EntersWithCounters { .. }
         | SpellChange::EntersWithCountersRead { .. }
         | SpellChange::AsThoughFlash
@@ -874,11 +875,12 @@ pub(super) fn resolves_instead(
 pub(super) fn cant_be_countered(
     query: RulesQuery<'_>,
     spell: ObjectId,
+    countering_spell: Option<ObjectId>,
 ) -> Result<bool, EngineFault> {
     Ok(
         changes_to(query, spell)?.contains(&&SpellChange::CantBeCountered)
             || ruled(query, spell, &SpellChange::CantBeCountered)?
-            || timed_uncounterable(query, spell)?,
+            || timed_uncounterable(query, spell, countering_spell)?,
     )
 }
 
@@ -886,7 +888,11 @@ pub(super) fn cant_be_countered(
 /// can't be countered. It binds each described spell of its players, also one
 /// that was cast before the rule began (rule 611.2c). A copy that is not cast
 /// is not a spell that its controller cast (rule 707.10).
-fn timed_uncounterable(query: RulesQuery<'_>, spell: ObjectId) -> Result<bool, EngineFault> {
+fn timed_uncounterable(
+    query: RulesQuery<'_>,
+    spell: ObjectId,
+    countering_spell: Option<ObjectId>,
+) -> Result<bool, EngineFault> {
     if records(query, AWAITED_SPELL_CHANGE).next().is_none() {
         return Ok(false);
     }
@@ -904,13 +910,32 @@ fn timed_uncounterable(query: RulesQuery<'_>, spell: ObjectId) -> Result<bool, E
     let announced =
         cost_spell_filter::announced(query, spell, None, &characteristics, &BTreeMap::new())
             .ok_or(EngineFault::Characteristics)?;
-    Ok(awaiting(query, caster, |next, words| {
+    let active = awaiting(query, caster, |next, words| {
         next.standing
             .is_some_and(|standing| !copy || standing.frequency == SpellFrequency::EveryControlled)
             && accepts(query, caster, (&announced, spell), next, words)
-    })?
-    .iter()
-    .any(|(_, _, changes)| changes.contains(&SpellChange::CantBeCountered)))
+    })?;
+    let mut blocked = 0;
+    for (_, _, changes) in active {
+        if changes.contains(&SpellChange::CantBeCountered) {
+            return Ok(true);
+        }
+        if let [SpellChange::CantBeCounteredBySpells { colors }] = changes {
+            blocked |= *colors;
+        }
+    }
+    // Read the colors of the spell attempting the counter now. Neither
+    // the source of an ability nor the top object by itself is that spell.
+    let Some(source) = countering_spell.filter(|_| blocked != 0) else {
+        return Ok(false);
+    };
+    if query.stack_spell(source).is_none() {
+        return Ok(false);
+    }
+    let actual = query
+        .current_characteristics_shared(source)
+        .map_err(|_| EngineFault::Characteristics)?;
+    Ok(actual.colors.bits() & blocked != 0)
 }
 
 /// Whether an effect or a static rule makes `change` to the spell.

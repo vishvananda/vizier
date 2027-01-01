@@ -48,10 +48,22 @@ pub(super) fn lower(
             },
         ] = abilities.as_slice()
         && family == "SpellEffect"
-        && form == "CantBeCountered"
-        && operands.is_empty()
     {
-        return Some(uncounterable_rule(lowering, scope, effect, change));
+        let prohibition = match (form.as_str(), operands.as_slice()) {
+            ("CantBeCountered", []) => SpellChange::CantBeCountered,
+            ("CantBeCounteredBySpells", [ir::Operand::Filter(filter)]) => {
+                let colors = rule_change::targeting::spell_colors(filter)?;
+                SpellChange::CantBeCounteredBySpells { colors }
+            }
+            _ => return None,
+        };
+        return Some(uncounterable_rule(
+            lowering,
+            scope,
+            effect,
+            change,
+            prohibition,
+        ));
     }
     None
 }
@@ -74,6 +86,7 @@ fn uncounterable_rule(
     scope: &mut Scope,
     effect: &Effect<'_>,
     change: &ir::Change,
+    prohibition: SpellChange,
 ) -> Lowered<()> {
     if !resolving(scope)
         || !matches!(effect.evaluation, ir::EffectEvaluation::LiveObjects)
@@ -106,7 +119,7 @@ fn uncounterable_rule(
             }),
             origin: None,
         }),
-        changes: vec![SpellChange::CantBeCountered],
+        changes: vec![prohibition],
     });
     Ok(())
 }

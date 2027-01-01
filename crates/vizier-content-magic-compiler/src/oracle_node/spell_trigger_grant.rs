@@ -41,6 +41,7 @@ fn keywords(program: &Program) -> Vec<ir::Mechanic> {
                     | SpellAbility::Emerge,
                 )
                 | SpellChange::CantBeCountered
+                | SpellChange::CantBeCounteredBySpells { .. }
                 | SpellChange::ReduceGeneric(_)
                 | SpellChange::IncreaseGeneric(_)
                 | SpellChange::ReduceGenericRead

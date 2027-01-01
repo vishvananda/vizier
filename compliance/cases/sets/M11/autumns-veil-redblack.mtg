@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M11.autumns-veil-redblack";
+case = "A red and black spell cannot target a protected creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:M11"];
+covers = ["611.2c", "601.2c"];
+
+state {
+  card oracle "03f5946b-e000-4b39-a49f-1c31668b51bd" as $veil { zone = A.hand; owner = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "6257c2fd-005f-41e3-8a72-af76df1eb134" as $terminate { zone = B.hand; owner = B; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { zone = battlefield; role = permanent; owner = B; controller = B; controlled_since = before_current_turn; }
+  mana A = { green: 1 };
+  mana B = { red: 1, black: 1 };
+}
+
+actions {
+  A cast $veil;
+  A pass priority;
+  B cast $terminate targeting $bear;
+}

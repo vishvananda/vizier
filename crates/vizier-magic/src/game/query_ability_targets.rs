@@ -1237,6 +1237,14 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         if *object == self.source {
             return Some(false);
         }
+        // Count the same spells the sweep will actually counter.
+        if self.query.pack.catalog().ability(self.ability)?.kind
+            == vizier_content_magic::AbilityKind::Spell
+            && let (ObjectReference::Live(spell), ObjectReference::Live(target)) =
+                (&self.source, object)
+        {
+            return crate::game::stack_sweep::counterable(self.query, *target, Some(*spell)).ok();
+        }
         self.query.object_counterable(object)
     }
     fn object_stack_fact(

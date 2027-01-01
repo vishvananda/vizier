@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.M11.autumns-veil-leak";
+case = "Declining to pay for a blue counter still leaves the protected spell on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:M11"];
+covers = ["611.2c", "701.6a", "608.2d"];
+
+state {
+  card oracle "03f5946b-e000-4b39-a49f-1c31668b51bd" as $veil { zone = A.hand; owner = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = A.hand; owner = A; }
+  card oracle "c61fe162-2202-4e56-9ba0-393547f9875f" as $leak { zone = B.hand; owner = B; }
+  mana A = { green: 3 };
+  mana B = { blue: 2 };
+}
+
+actions {
+  A cast $veil;
+  A cast $bear hold;
+  A pass priority;
+  B cast $leak targeting $bear hold;
+  B pass priority;
+  A pass priority;
+  A payment cancel;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M11.autumns-veil-absorb";
+case = "A blue and white counter resolves and still gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:M11"];
+covers = ["611.2c", "701.6a", "608.2c"];
+
+state {
+  card oracle "03f5946b-e000-4b39-a49f-1c31668b51bd" as $veil { zone = A.hand; owner = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = A.hand; owner = A; }
+  card oracle "132ca99a-a3c7-4ed6-b4d0-0edcd7140ca2" as $absorb { zone = B.hand; owner = B; }
+  mana A = { green: 3 };
+  mana B = { blue: 2, white: 1 };
+}
+
+actions {
+  A cast $veil;
+  A cast $bear hold;
+  A pass priority;
+  B cast $absorb targeting $bear;
+}

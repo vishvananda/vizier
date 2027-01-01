@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M11.autumns-veil-other";
+case = "The targeting rule leaves the opposing creature eligible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:M11"];
+covers = ["611.2c", "601.2c"];
+
+state {
+  card oracle "03f5946b-e000-4b39-a49f-1c31668b51bd" as $veil { zone = A.hand; owner = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = A.hand; owner = A; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { zone = battlefield; role = permanent; owner = B; controller = B; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { zone = B.hand; owner = B; }
+  mana A = { green: 3 };
+  mana B = { blue: 1 };
+}
+
+actions {
+  A cast $veil;
+  A cast $bear;
+  A pass priority;
+  B cast $bounce targeting $crab;
+}

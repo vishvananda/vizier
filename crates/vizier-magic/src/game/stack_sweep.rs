@@ -14,11 +14,21 @@ use super::{EngineFault, MagicEngine};
 use crate::state::{ObjectReference, ObjectRole, TargetRef};
 
 /// Whether countering this object of the stack moves it.
-pub(super) fn counterable(query: RulesQuery<'_>, object: ObjectId) -> Result<bool, EngineFault> {
+pub(super) fn counterable(
+    query: RulesQuery<'_>,
+    object: ObjectId,
+    countering_spell: Option<ObjectId>,
+) -> Result<bool, EngineFault> {
     let inherent = query
         .object(object)
         .is_some_and(|value| matches!(value.role, ObjectRole::InherentAbility(_)));
-    Ok(inherent || super::zone_move::counter_request(query, &TargetRef::Object(object))?.is_some())
+    Ok(inherent
+        || super::zone_move::counter_request_by(
+            query,
+            &TargetRef::Object(object),
+            countering_spell,
+        )?
+        .is_some())
 }
 
 pub(super) fn plan(
@@ -50,7 +60,7 @@ pub(super) fn plan(
         } else if counter {
             super::core_action_plan::plan_counter_stack(
                 query,
-                source.controller,
+                source,
                 &TargetRef::Object(object),
                 None,
                 sink,

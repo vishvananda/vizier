@@ -49,6 +49,10 @@ pub(super) fn verify(
     if changes.is_empty()
         || changes.len() > MAXIMUM_SPELL_CHANGES
         || !changes.iter().all(SpellChange::is_positive)
+        || (changes
+            .iter()
+            .any(|change| matches!(change, SpellChange::CantBeCounteredBySpells { .. }))
+            && (!timed || next.is_some_and(|rule| rule.origin.is_some())))
         || (next.is_none() && changes.iter().any(SpellChange::applies_as_cast))
         || (changes.len() > 1 && changes.iter().any(SpellChange::grants_trigger))
         || (next.is_some()
@@ -201,6 +205,11 @@ fn verify_counted_cascade(
 /// described spells can't be countered. A rule
 /// about each spell that a player controls only keeps them from a counter.
 fn timed_rule(standing: StandingSpells, changes: &[SpellChange]) -> bool {
+    if let [SpellChange::CantBeCounteredBySpells { .. }] = changes {
+        return standing.frequency == SpellFrequency::EveryControlled
+            && standing.players == ProhibitedPlayers::Controller
+            && standing.origin.is_none();
+    }
     let read = changes.iter().all(|change| {
         matches!(
             change,

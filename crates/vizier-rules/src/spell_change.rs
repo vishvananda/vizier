@@ -12,6 +12,11 @@ pub const MAXIMUM_SPELL_CHANGES: usize = 8;
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum SpellChange {
     CantBeCountered,
+    /// A rule on controlled spells. Only a countering spell with a named
+    /// color is prevented (rules 611.2c and 701.6a).
+    CantBeCounteredBySpells {
+        colors: u8,
+    },
     /// The spell costs less generic mana to cast (rule 601.2f).
     ReduceGeneric(u32),
     /// The spell costs more generic mana to cast (rule 601.2f).
@@ -209,6 +214,7 @@ impl SpellChange {
             Self::KeywordCost { .. } => 9,
             Self::EntersWithCountersRead { .. } => 10,
             Self::ResolvesInstead(_) => 11,
+            Self::CantBeCounteredBySpells { .. } => 12,
         }
     }
 
@@ -223,7 +229,8 @@ impl SpellChange {
             | Self::GrantAbility(_)
             | Self::AsThoughFlash
             | Self::KeywordCost { .. } => true,
-            Self::CantBeCountered
+            Self::CantBeCounteredBySpells { .. }
+            | Self::CantBeCountered
             | Self::EntersWithCounters { .. }
             | Self::EntersWithCountersRead { .. }
             | Self::EntersTapped
@@ -236,7 +243,8 @@ impl SpellChange {
     pub const fn grants_trigger(&self) -> bool {
         match self {
             Self::GrantAbility(ability) => ability.triggers(),
-            Self::CantBeCountered
+            Self::CantBeCounteredBySpells { .. }
+            | Self::CantBeCountered
             | Self::ReduceGeneric(_)
             | Self::IncreaseGeneric(_)
             | Self::EntersWithCounters { .. }
@@ -275,7 +283,8 @@ impl SpellChange {
                 | SpellAbility::Casualty(_)
                 | SpellAbility::Emerge => true,
             },
-            Self::ReduceGeneric(_)
+            Self::CantBeCounteredBySpells { .. }
+            | Self::ReduceGeneric(_)
             | Self::IncreaseGeneric(_)
             | Self::ReduceGenericRead
             | Self::EntersWithCounters { .. }
@@ -295,6 +304,7 @@ impl SpellChange {
             | Self::ReduceGenericRead
             | Self::EntersWithCountersRead { .. }
             | Self::ResolvesInstead(ResolveInstead::Plotted | ResolveInstead::Hand) => true,
+            Self::CantBeCounteredBySpells { colors } => (1..=31).contains(colors),
             Self::ResolvesInstead(ResolveInstead::Suspended(counters)) => *counters > 0,
             Self::ReduceGeneric(amount)
             | Self::IncreaseGeneric(amount)

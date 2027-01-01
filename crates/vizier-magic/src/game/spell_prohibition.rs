@@ -9,8 +9,9 @@ use super::{EngineFault, MagicEngine, query::RulesQuery};
 pub(super) fn spell_cant_be_countered(
     query: RulesQuery<'_>,
     spell: ObjectId,
+    countering_spell: Option<ObjectId>,
 ) -> Result<bool, EngineFault> {
-    if super::spell_change::cant_be_countered(query, spell)? {
+    if super::spell_change::cant_be_countered(query, spell, countering_spell)? {
         return Ok(true);
     }
     let characteristics = query

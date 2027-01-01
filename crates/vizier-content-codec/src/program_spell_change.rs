@@ -99,6 +99,7 @@ pub(super) fn encode_spell_changes<E: From<CodecError>>(
     encode_vec(encoder, changes, |encoder, change| {
         encoder.u8(change.tag());
         match change {
+            SpellChange::CantBeCounteredBySpells { colors } => encoder.u8(*colors),
             SpellChange::CantBeCountered
             | SpellChange::AsThoughFlash
             | SpellChange::EntersTapped
@@ -240,6 +241,41 @@ pub(super) fn decode_spell_change<E: From<CodecError>>(
             3 => ResolveInstead::Hand,
             tag => return Err(unknown::<E>("resolve_instead", tag)),
         }),
+        12 => {
+            let colors = decoder.u8()?;
+            if !(1..=31).contains(&colors) {
+                return Err(unknown::<E>("countering_spell_colors", colors));
+            }
+            SpellChange::CantBeCounteredBySpells { colors }
+        }
         tag => return Err(unknown::<E>("spell_change", tag)),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn countering_spell_color_masks_keep_previous_tags_and_refuse_unknowns() {
+        let changes = [
+            SpellChange::CantBeCountered,
+            SpellChange::CantBeCounteredBySpells { colors: 6 },
+            SpellChange::AsThoughFlash,
+        ];
+        let mut encoder = Encoder::<CodecError>::default();
+        encode_spell_changes(&mut encoder, &changes).unwrap();
+        let bytes = encoder.finish();
+        assert_eq!(&bytes[4..], &[1, 12, 6, 6]);
+        let mut decoder = Decoder::<CodecError>::new(&bytes).unwrap();
+        assert_eq!(decoder.u32().unwrap(), 3);
+        for change in changes {
+            assert_eq!(decode_spell_change(&mut decoder).unwrap(), change);
+        }
+        decoder.finish().unwrap();
+        for bytes in [&[12, 0][..], &[12, 32], &[12, 255], &[12], &[255]] {
+            let mut decoder = Decoder::<CodecError>::new(bytes).unwrap();
+            assert!(decode_spell_change(&mut decoder).is_err());
+        }
+    }
 }

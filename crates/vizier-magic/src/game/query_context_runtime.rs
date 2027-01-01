@@ -339,7 +339,7 @@ impl RuntimeQueries for RulesQuery<'_> {
         let ObjectReference::Live(object) = object else {
             return Some(false);
         };
-        crate::game::stack_sweep::counterable(*self, *object).ok()
+        crate::game::stack_sweep::counterable(*self, *object, None).ok()
     }
 
     fn object_stack_fact(

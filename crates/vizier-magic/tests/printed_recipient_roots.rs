@@ -509,3 +509,6 @@ mod exotic_pets;
 
 #[path = "printed_recipient_roots/arcane_denial.rs"]
 mod arcane_denial;
+
+#[path = "printed_recipient_roots/autumns_veil.rs"]
+mod autumns_veil;

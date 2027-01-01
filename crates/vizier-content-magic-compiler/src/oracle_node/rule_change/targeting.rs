@@ -88,6 +88,11 @@ pub(in crate::oracle_node) fn keeps_out_colored_spells(
     let [source] = terms.source.as_slice() else {
         return None;
     };
+    Some((spell_colors(source)?, terms.opponents))
+}
+
+/// A fixed color or a disjunction of fixed colors describing a spell.
+pub(in crate::oracle_node) fn spell_colors(source: &ir::ObjectFilter) -> Option<u8> {
     let named = if let ir::ObjectFilter::AnyOf(parts) = source {
         parts.as_slice()
     } else {
@@ -100,7 +105,7 @@ pub(in crate::oracle_node) fn keeps_out_colored_spells(
         };
         colors.insert(crate::oracle_node::vocabulary::fixed_color(color)?);
     }
-    (colors.bits() != 0).then_some((colors.bits(), terms.opponents))
+    (colors.bits() != 0).then_some(colors.bits())
 }
 
 /// The program of a targeting rule, or `None` for every other rule and for a

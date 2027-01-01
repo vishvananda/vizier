@@ -378,7 +378,7 @@ pub(super) fn plan(
             target,
             destination,
         } => {
-            plan_counter_stack(query, source.controller, target, *destination, sink)?;
+            plan_counter_stack(query, source, target, *destination, sink)?;
         }
         CoreActionEffect::SweepStackObjects { objects, counter } => {
             super::stack_sweep::plan(engine, source, objects, *counter, sink)?;
@@ -430,11 +430,7 @@ pub(super) fn plan(
             plan_named_library_inspection(engine, source, players, objects, sink)?;
         }
         CoreActionEffect::PhaseOutObjects { objects } => {
-            let staged = super::phasing::state_after(engine, &source.source, sink.mutations)?;
-            sink.mutations
-                .extend(super::phasing::phase_out_objects_for_state(
-                    engine, &staged, objects,
-                )?);
+            plan_phase_out_objects(engine, source, objects, sink)?;
         }
         CoreActionEffect::GainSuspend {
             objects,
@@ -526,6 +522,20 @@ pub(super) fn plan(
             plan_resumable_action(query, source, action)?;
         }
     }
+    Ok(())
+}
+
+fn plan_phase_out_objects(
+    engine: &MagicEngine,
+    source: &CoreActionSource<'_>,
+    objects: &[ObjectReference],
+    sink: &mut CoreActionSink<'_>,
+) -> Result<(), EngineFault> {
+    let staged = super::phasing::state_after(engine, &source.source, sink.mutations)?;
+    sink.mutations
+        .extend(super::phasing::phase_out_objects_for_state(
+            engine, &staged, objects,
+        )?);
     Ok(())
 }
 
@@ -1346,12 +1356,19 @@ fn plan_plot_card(
 
 pub(super) fn plan_counter_stack(
     query: RulesQuery<'_>,
-    controller: PlayerId,
+    source: &CoreActionSource<'_>,
     target: &TargetRef,
     destination: Option<vizier_rules::CounterDestination>,
     sink: &mut CoreActionSink<'_>,
 ) -> Result<(), EngineFault> {
-    if let Some(request) = super::zone_move::counter_request(query, target)? {
+    let controller = source.controller;
+    let spell = match (&source.site, &source.stack_object) {
+        (ResolutionSite::Spell, ObjectReference::Live(id)) => Some(*id),
+        (ResolutionSite::Spell, ObjectReference::LastKnown(_)) | (ResolutionSite::Trigger, _) => {
+            None
+        }
+    };
+    if let Some(request) = super::zone_move::counter_request_by(query, target, spell)? {
         if let Ok(id) = crate::game::object_target(target)
             && query
                 .object(id)
