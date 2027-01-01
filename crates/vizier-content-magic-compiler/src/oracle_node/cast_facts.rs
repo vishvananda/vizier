@@ -28,6 +28,11 @@ pub(super) fn optional_cost(abilities: &[ir::Ability]) -> Option<OptionalCost> {
         while let ir::Ability::WithPresentation { ability: inner, .. } = ability {
             ability = inner;
         }
+        if let ir::Ability::Casting(ir::CastingRule::ReduceForEachPaid { cost, .. }) = ability
+            && super::counted_cost::fixed_evidence(cost)
+        {
+            return Some(OptionalCost::Evidence);
+        }
         let ir::Ability::Casting(ir::CastingRule::AdditionalCost {
             cost,
             optional: true,

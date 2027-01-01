@@ -418,3 +418,68 @@ fn repeated_mana_and_evidence_reject_unrepresented_operands() {
         repetition: ir::CostRepetition::Once,
     }));
 }
+
+#[test]
+fn collecting_evidence_reduces_a_spell_once_for_the_entire_payment() {
+    use vizier_content_magic::{CostAmount, EvidenceRequirement};
+
+    let mut probe = source(
+        "As an additional cost to cast this spell, you may collect evidence 6. This spell costs {2} less to cast if evidence was collected. (To collect evidence 6, exile cards with total mana value 6 or greater from your graveyard.)\nTarget creature you control gets +2/+0 until end of turn. It deals damage equal to its power to target creature you don't control.",
+    );
+    probe.mana_cost = Some("{3}{G}".to_owned());
+    probe.keywords = vec!["Collect evidence".to_owned()];
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let (path, result) = compiler.compile_with_path(&probe, &rules);
+    assert_eq!(path, CompilePath::Node, "{result:?}");
+    let card = result.unwrap();
+    let [spell] = card.abilities.as_slice() else {
+        panic!("the payment belongs to the spell");
+    };
+    assert_eq!(spell.spec.targets.len(), 2);
+    assert_eq!(
+        spell.spec.additional_costs,
+        [AdditionalCostSpec::Extension(
+            AdditionalCostExtension::Counted {
+                each: Box::new(AdditionalCostSpec::Extension(
+                    AdditionalCostExtension::CollectEvidence(EvidenceRequirement::Fixed(6))
+                )),
+                amount: CostAmount::Optional,
+                reduces: 2,
+            }
+        )]
+    );
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
+        .render_card(catalog.cards[0].id);
+    assert!(rendered.is_complete(), "{:?}", rendered.errors);
+    let text = rendered.plain_text(&catalog).unwrap();
+    assert!(text.contains("you may collect evidence 6."));
+    assert!(text.contains("costs {2} less to cast if evidence was collected."));
+}
+
+#[test]
+fn an_evidence_reduction_requires_a_fixed_threshold_and_generic_discount() {
+    use oracle_ir_grammar::model::ir;
+    let accepts = |amount, reduction| {
+        let ability = ir::Ability::Casting(ir::CastingRule::ReduceForEachPaid {
+            cost: ir::Cost {
+                parts: vec![ir::CostPart::Keyword {
+                    action: ir::CostKeyword::CollectEvidence,
+                    amount,
+                }],
+            },
+            reductions: vec![ir::ManaReduction {
+                color: None,
+                amount: reduction,
+            }],
+        });
+        super::lower(0, &ability, std::slice::from_ref(&ability)).is_ok()
+    };
+    assert!(accepts(Some(ir::Expr::Constant(4)), ir::Expr::Constant(1)));
+    assert!(!accepts(None, ir::Expr::Constant(1)));
+    assert!(!accepts(Some(ir::Expr::AnnouncedX), ir::Expr::Constant(1)));
+    assert!(!accepts(Some(ir::Expr::Constant(4)), ir::Expr::AnnouncedX));
+    assert!(!accepts(Some(ir::Expr::Constant(4)), ir::Expr::Constant(0)));
+}

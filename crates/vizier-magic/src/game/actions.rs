@@ -956,9 +956,11 @@ impl MagicEngine {
             .get(object)
             .expect("validated object")
             .location;
-        let additional_cost_count = self
+        // Count the elected parts after expansion. The printed ability can
+        // wrap an evidence payment in an optional cost (rules 601.2b, 701.59).
+        let (additional_cost_count, evidence_count) = self
             .additional_costs_for_subject(subject, choices)
-            .map_or(0, |costs| object_cost_groups(&costs));
+            .map_or((0, 0), |costs| cast_cost_counts(&costs));
         let Some(locked_cost) = self.locked_cast_cost(
             subject,
             choices,
@@ -1052,7 +1054,8 @@ impl MagicEngine {
                 return faulted(error);
             }
         };
-        if let Err(error) = finish_plan(self, object, caster, &mut prepared, choices) {
+        let collected = evidence_count + usize::from(choices.collect_evidence().is_some());
+        if let Err(error) = finish_plan(self, object, caster, &mut prepared, collected) {
             self.in_flight = in_flight;
             return faulted(error);
         }
@@ -1861,20 +1864,19 @@ impl MagicEngine {
 
 #[path = "actions_helpers.rs"]
 mod helpers;
-/// The groups of objects that a payment of `costs` records. Counters that
-/// leave a permanent are none beside the other parts of a list.
-fn object_cost_groups(costs: &[vizier_content_magic::AdditionalCostDefinition]) -> usize {
-    let alone = costs.len() == 1;
-    costs
-        .iter()
-        .filter(|cost| {
-            alone
-                || !matches!(
-                    cost,
-                    vizier_content_magic::AdditionalCostDefinition::RemoveAnyCounters { .. }
-                )
-        })
-        .count()
+/// Count payment groups and evidence requirements in the expanded cost.
+/// A counter removal shares the other costs' groups unless paid alone.
+fn cast_cost_counts(costs: &[vizier_content_magic::AdditionalCostDefinition]) -> (usize, usize) {
+    use vizier_content_magic::AdditionalCostDefinition;
+    let mut groups = 0;
+    let mut evidence = 0;
+    for cost in costs {
+        if costs.len() == 1 || !matches!(cost, AdditionalCostDefinition::RemoveAnyCounters { .. }) {
+            groups += 1;
+        }
+        evidence += usize::from(matches!(cost, AdditionalCostDefinition::CollectEvidence(_)));
+    }
+    (groups, evidence)
 }
 
 #[allow(

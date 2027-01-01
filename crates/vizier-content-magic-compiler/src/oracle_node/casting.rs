@@ -304,6 +304,56 @@ pub(super) fn reduced_for_each_controlled(
     reduction::lower(lowering, ability, &[each])
 }
 
+/// A single election leaves the printed part intact, including its threshold.
+/// The reduction applies once per payment, regardless of how many cards pay it.
+fn optional_once(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    payment: &ir::Cost,
+    reduces: u16,
+) -> Lowered<NodeAbility> {
+    if payment
+        .parts
+        .iter()
+        .any(|part| matches!(part, ir::CostPart::ManaAnyNumberOfTimes(..)))
+    {
+        return Err(lowering.refuse(
+            TYPE,
+            ability,
+            NodeCapability::Engine(untaken_optional_cost(payment)),
+        ));
+    }
+    let costs = match cost::revealed_creature_type(payment) {
+        Some(subtype) => vec![cost::behold(subtype, None, false, true)],
+        None => printed_components(lowering, ability, payment)?,
+    };
+    let [each] = costs.as_slice() else {
+        return Err(lowering.refuse(
+            TYPE,
+            ability,
+            NodeCapability::Engine("an optional cost of several parts that are paid together"),
+        ));
+    };
+    if matches!(
+        each,
+        crate::AdditionalCostSpec::Extension(crate::AdditionalCostExtension::Counted { .. })
+    ) || lowering.mana_x
+    {
+        return Err(lowering.refuse(
+            TYPE,
+            ability,
+            NodeCapability::Engine("two numbers of one cost that one X cannot state"),
+        ));
+    }
+    Ok(face_rule(NodeDeclaration::AdditionalCosts(vec![
+        crate::AdditionalCostSpec::Extension(crate::AdditionalCostExtension::Counted {
+            each: Box::new(each.clone()),
+            amount: vizier_content_magic::CostAmount::Optional,
+            reduces,
+        }),
+    ])))
+}
+
 /// One casting rule of a card.
 pub(super) fn lower(
     lowering: &mut Lowering,
@@ -386,52 +436,7 @@ pub(super) fn lower(
             cost: payment,
             optional: true,
             repetition: ir::CostRepetition::Once,
-        } => {
-            if payment
-                .parts
-                .iter()
-                .any(|part| matches!(part, ir::CostPart::ManaAnyNumberOfTimes(..)))
-            {
-                return Err(lowering.refuse(
-                    TYPE,
-                    ability,
-                    NodeCapability::Engine(untaken_optional_cost(payment)),
-                ));
-            }
-            let costs = match cost::revealed_creature_type(payment) {
-                Some(subtype) => vec![cost::behold(subtype, None, false, true)],
-                None => printed_components(lowering, ability, payment)?,
-            };
-            let [each] = costs.as_slice() else {
-                return Err(lowering.refuse(
-                    TYPE,
-                    ability,
-                    NodeCapability::Engine(
-                        "an optional cost of several parts that are paid together",
-                    ),
-                ));
-            };
-            if matches!(
-                each,
-                crate::AdditionalCostSpec::Extension(
-                    crate::AdditionalCostExtension::Counted { .. }
-                )
-            ) || lowering.mana_x
-            {
-                return Err(lowering.refuse(
-                    TYPE,
-                    ability,
-                    NodeCapability::Engine("two numbers of one cost that one X cannot state"),
-                ));
-            }
-            Ok(face_rule(NodeDeclaration::AdditionalCosts(vec![
-                crate::AdditionalCostSpec::Extension(crate::AdditionalCostExtension::Counted {
-                    each: Box::new(each.clone()),
-                    amount: vizier_content_magic::CostAmount::Optional,
-                    reduces: 0,
-                }),
-            ])))
-        }
+        } => optional_once(lowering, ability, payment, 0),
         ir::CastingRule::AdditionalCost { cost, .. } => Err(lowering.refuse(
             TYPE,
             ability,
@@ -455,6 +460,9 @@ pub(super) fn lower(
                     NodeCapability::Engine("reduction for each optional payment of colored mana"),
                 ));
             };
+            if super::counted_cost::fixed_evidence(payment) {
+                return optional_once(lowering, ability, payment, reduces);
+            }
             let costs = super::counted_cost::any_number(lowering, payment, reduces)?;
             if super::counted_cost::conflicts(&costs, lowering.mana_x) {
                 return Err(lowering.refuse(

@@ -35,6 +35,11 @@ const fn variable(amount: CostAmount) -> VariableId {
 fn announced(amount: CostAmount, choices: &StackChoices) -> Option<i64> {
     let value = choices.variables.get(&variable(amount));
     let value = value.copied().map(GameInt::get);
+    // The same bound applies to expansion and to the mana quote, including
+    // when an independent root reads the recorded announcement.
+    if amount == CostAmount::Optional {
+        return value.filter(|count| (0..=1).contains(count));
+    }
     value.or((amount == CostAmount::AnyNumberBesideX).then_some(0))
 }
 
@@ -89,6 +94,26 @@ fn counted(
     });
     let part = parts.next()?;
     parts.next().is_none().then_some(part)
+}
+
+/// The threshold and generic reduction for a single evidence election.
+/// Other counted parts use their ordinary number prompt.
+pub(in crate::game) fn evidence_reduction(
+    engine: &MagicEngine,
+    subject: InFlightSubject,
+) -> Option<(u16, u16)> {
+    let costs = &engine.ability_for_subject(subject)?.additional_costs;
+    let (each, amount, reduces) = counted(costs)?;
+    if amount != CostAmount::Optional || reduces == 0 {
+        return None;
+    }
+    let AdditionalCostDefinition::CollectEvidence(
+        vizier_content_magic::EvidenceRequirement::Fixed(threshold),
+    ) = each
+    else {
+        return None;
+    };
+    Some((*threshold, reduces))
 }
 
 /// The values of X that a counted cost allows. One pass over the zone that

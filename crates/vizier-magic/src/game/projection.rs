@@ -999,17 +999,33 @@ impl MagicEngine {
             return None;
         };
         let authority = self.decision_authority(in_flight.decision_player)?;
-        let resolution = matches!(
-            in_flight.subject,
-            super::in_flight::InFlightSubject::ResolutionAbility(_)
-        );
-        let resolution_effect = match in_flight.subject {
-            super::in_flight::InFlightSubject::ResolutionAbility(object) => self
-                .resolution_effect_variable(object)
-                .is_ok_and(|variable| variable.is_some()),
-            InFlightSubject::Cast(_)
-            | InFlightSubject::CastBack(_)
-            | InFlightSubject::PlayLand(_)
+        if authority != viewer {
+            return None;
+        }
+        let prompt = match in_flight.subject {
+            InFlightSubject::ResolutionAbility(object) => {
+                if self
+                    .resolution_effect_variable(object)
+                    .is_ok_and(|variable| variable.is_some())
+                {
+                    "Choose amount"
+                } else {
+                    "Choose amount to pay"
+                }
+                .to_owned()
+            }
+            InFlightSubject::Cast(_) | InFlightSubject::CastBack(_) => {
+                super::additional_cost::counted::evidence_reduction(self, in_flight.subject)
+                    .map_or_else(
+                        || "Choose X".to_owned(),
+                        |(threshold, reduces)| {
+                            format!(
+                                "Collect evidence {threshold}? Choose 0 to decline or 1 to pay {{{reduces}}} less."
+                            )
+                        },
+                    )
+            }
+            InFlightSubject::PlayLand(_)
             | InFlightSubject::ActivatedAbility(_)
             | InFlightSubject::ResolutionSpell(_)
             | InFlightSubject::ReturnEntry(_)
@@ -1020,22 +1036,15 @@ impl MagicEngine {
             | InFlightSubject::CombatDeclaration
             | InFlightSubject::TurnBoundary
             | InFlightSubject::TriggerPlacement(_)
-            | InFlightSubject::OpeningHand => false,
+            | InFlightSubject::OpeningHand => "Choose X".to_owned(),
         };
-        (authority == viewer).then(|| VisibleVariableDecision {
+        Some(VisibleVariableDecision {
             id: in_flight.decision,
             revision: in_flight.decision_revision,
             subject: in_flight.decision_player,
             authority,
             cancelable: self.variable_choice_can_cancel(in_flight.subject),
-            prompt: if resolution_effect {
-                "Choose amount"
-            } else if resolution {
-                "Choose amount to pay"
-            } else {
-                "Choose X"
-            }
-            .to_owned(),
+            prompt,
             variables: variables.clone(),
         })
     }

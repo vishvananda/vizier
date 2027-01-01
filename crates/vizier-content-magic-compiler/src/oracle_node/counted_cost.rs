@@ -49,7 +49,7 @@ impl CountedPart {
                 }
             }
             ir::CastingRule::ReduceForEachPaid { cost, .. } => {
-                (cost.parts.len() == 1).then(|| Self::first(true))
+                (cost.parts.len() == 1 && !fixed_evidence(cost)).then(|| Self::first(true))
             }
             ir::CastingRule::AdditionalCost { .. }
             | ir::CastingRule::Permission { .. }
@@ -451,6 +451,18 @@ pub(super) fn lower(
         | ir::CostPart::EnergyEqualToOwnManaValue => return Err(unstated(lowering, part)),
     };
     Ok(wrap(AdditionalCostSpec::Extension(each), amount))
+}
+
+/// Evidence is a single payment of a total mana value (rule 701.59).
+/// Its election cannot stand in for the number of objects exiled.
+pub(super) fn fixed_evidence(cost: &ir::Cost) -> bool {
+    matches!(
+        cost.parts.as_slice(),
+        [ir::CostPart::Keyword {
+            action: ir::CostKeyword::CollectEvidence,
+            amount: Some(ir::Expr::Constant(_)),
+        }]
+    )
 }
 
 /// "You may sacrifice any number of creatures", with the mana that each one

@@ -581,3 +581,6 @@ mod guarded_emblems;
 
 #[path = "printed_recipient_roots/neerdiv.rs"]
 mod neerdiv;
+
+#[path = "printed_recipient_roots/evidence_reduction.rs"]
+mod evidence_reduction;

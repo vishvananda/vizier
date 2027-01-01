@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MKM.bite-down-on-crime-excess";
+case = "Bite Down on Crime can include noncreatures and zero mana value in a payment above six";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MKM"];
+covers = ["601.2b", "601.2f", "601.2h", "701.59a"];
+
+state {
+  card oracle "ff387264-31da-4f6b-88c6-2843f56acbda" as $spell { zone = A.hand; owner = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { zone = battlefield; role = permanent; owner = B; controller = B; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $four { zone = A.graveyard; owner = A; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $one { zone = A.graveyard; owner = A; }
+  card oracle "f2c43b85-8c42-4b23-84c2-bec8d6230039" as $gear { zone = A.graveyard; owner = A; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { zone = A.graveyard; owner = A; }
+  mana A = { green: 1, colorless: 1 };
+}
+
+actions {
+  A cast $spell choosing {
+    variable x = 1;
+    target_group 1 = [$bear];
+    target_group 2 = [$crab];
+    exile = $one;
+    exile = $four;
+    exile = $land;
+    exile = $gear;
+  };
+}

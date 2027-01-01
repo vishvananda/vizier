@@ -331,24 +331,10 @@ pub(super) fn finish_plan(
     object: ObjectId,
     player: PlayerId,
     prepared: &mut super::controlled_play::PreparedCast,
-    choices: &StackChoices,
+    collected: usize,
 ) -> Result<(), EngineFault> {
     super::cascade::finish_cast_plan(engine, object, player, prepared)?;
-    let printed = engine
-        .ability_for_subject(InFlightSubject::Cast(object))
-        .map_or(0, |ability| {
-            ability
-                .additional_costs
-                .iter()
-                .filter(|cost| {
-                    matches!(
-                        cost,
-                        vizier_content_magic::AdditionalCostDefinition::CollectEvidence(_)
-                    )
-                })
-                .count()
-        });
-    for _ in 0..printed + usize::from(choices.collect_evidence().is_some()) {
+    for _ in 0..collected {
         prepared
             .plan
             .after
