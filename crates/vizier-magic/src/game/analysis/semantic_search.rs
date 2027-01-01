@@ -1,6 +1,7 @@
 //! Belief search over worlds built from one recipient's reference graph. Each
 //! world is a sampled hypothesis made into an independent root; the search
 //! never consults the live engine the graph came from.
+#![forbid(clippy::wildcard_enum_match_arm)]
 use std::collections::BTreeMap;
 
 use super::{RecipientHypothesisSource, SemanticHiddenRights, SemanticReferenceGraph};
@@ -741,7 +742,54 @@ impl MagicEngine {
                     }
                 }
                 SimulationActionKind::CommitPayment => {}
-                _ => return Err(SimulationError::InvalidAction),
+                SimulationActionKind::ChooseStartingPlayer { .. }
+                | SimulationActionKind::Keep
+                | SimulationActionKind::Mulligan
+                | SimulationActionKind::PlayLand(_)
+                | SimulationActionKind::Cast(_)
+                | SimulationActionKind::PlayBackFace(_)
+                | SimulationActionKind::Attack { .. }
+                | SimulationActionKind::Block(_)
+                | SimulationActionKind::Damage(_)
+                | SimulationActionKind::SelectCards(_)
+                | SimulationActionKind::ChooseDiscardPlacement(_)
+                | SimulationActionKind::PaySource { .. }
+                | SimulationActionKind::PaySpecial(_)
+                | SimulationActionKind::ActivateSpecialMana(_)
+                | SimulationActionKind::SpendFloating(_)
+                | SimulationActionKind::CancelPayment
+                | SimulationActionKind::PayAlternativeLife
+                | SimulationActionKind::Bargain
+                | SimulationActionKind::Teamwork
+                | SimulationActionKind::Kick
+                | SimulationActionKind::KickSecond
+                | SimulationActionKind::Replicate(_)
+                | SimulationActionKind::Buyback
+                | SimulationActionKind::Splice { .. }
+                | SimulationActionKind::ActivateMana { .. }
+                | SimulationActionKind::ActivateAbility { .. }
+                | SimulationActionKind::ChooseTarget(_)
+                | SimulationActionKind::ChooseTargets(_)
+                | SimulationActionKind::CancelTarget
+                | SimulationActionKind::ChooseVariables(_)
+                | SimulationActionKind::ChooseModes(_)
+                | SimulationActionKind::ChooseObject(_)
+                | SimulationActionKind::ChooseProliferate { .. }
+                | SimulationActionKind::ChooseComponent(_)
+                | SimulationActionKind::ChooseManaAbility { .. }
+                | SimulationActionKind::SacrificeForPayment(_)
+                | SimulationActionKind::RemoveCounterForPayment(_)
+                | SimulationActionKind::ChooseTappedState { .. }
+                | SimulationActionKind::ChooseBasicLandType(_)
+                | SimulationActionKind::ChooseVenture(_)
+                | SimulationActionKind::ChooseBoolean(_)
+                | SimulationActionKind::ChooseScalar(_)
+                | SimulationActionKind::ChooseTextWord { .. }
+                | SimulationActionKind::ChooseDamageInterception(_)
+                | SimulationActionKind::ChooseReplacement(_)
+                | SimulationActionKind::OrderTriggers(_)
+                | SimulationActionKind::CancelChoice
+                | SimulationActionKind::Pass => return Err(SimulationError::InvalidAction),
             }
         }
         Ok(sources)

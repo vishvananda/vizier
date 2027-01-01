@@ -161,8 +161,6 @@ pub(super) fn unrun(operation: &ir::Operation) -> Option<&'static str> {
         "no card definition drawn from the whole card pool"
     } else if let O::CopyEach { .. } = operation {
         "no copy of each of several objects that are chosen at resolution"
-    } else if let O::TurnFaceDownAs { .. } = operation {
-        "no face-down turn with characteristics that the effect states"
     } else if let O::ActivateMatchingAbilitiesInResolution { .. } = operation {
         "no activation of abilities that an effect orders"
     } else if let O::DraftExternalLoyaltyAbilities { .. } = operation {

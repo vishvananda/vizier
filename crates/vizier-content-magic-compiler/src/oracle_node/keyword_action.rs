@@ -89,7 +89,7 @@ fn prepare_object(
 
 /// A permanent for an action that does nothing to an object that left (rules
 /// 400.7 and 608.2b): the source, an announced permanent or the source's host.
-fn permanent_operand(
+pub(super) fn permanent_operand(
     lowering: &mut Lowering,
     scope: &mut Scope,
     object: &ir::ObjectRef,

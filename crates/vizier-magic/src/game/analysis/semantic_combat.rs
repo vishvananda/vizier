@@ -1,4 +1,5 @@
 //! Combat facts whose references already have permitted graph bindings.
+#![forbid(clippy::wildcard_enum_match_arm)]
 use super::{Closure, PaymentEvents, SemanticObjectReference};
 use crate::state::{
     BandId, CombatId, CombatMapError, CombatMapper, CombatState, LastKnownId, ObjectReference,
@@ -105,7 +106,11 @@ fn bind_departed(closure: &mut Closure<'_>, combat: &CombatState) -> Result<(), 
                     Some(permanent.battlefield_timestamp),
                     permanent.base_controller,
                 ),
-                _ => (None, known.effective_owner),
+                ObjectRole::ZoneCard
+                | ObjectRole::Spell(_)
+                | ObjectRole::StackAbility(_)
+                | ObjectRole::InherentAbility(_)
+                | ObjectRole::Emblem { .. } => (None, known.effective_owner),
             };
             Ok(DepartedOrder {
                 left: known.observed_at,

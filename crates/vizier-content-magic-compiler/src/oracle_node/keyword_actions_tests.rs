@@ -235,6 +235,55 @@ fn an_ability_turns_its_source_face_down() {
 }
 
 #[test]
+fn a_stated_face_down_profile_is_verified_and_linked_without_printed_types() {
+    use vizier_rules::{FaceDownCreature, ProgramAction, Register, ValueType};
+
+    let card = compile(
+        "Instant",
+        "Turn target creature face down. It's a 2/2 Cyberman artifact creature.",
+    );
+    let (types, subtypes, _) = card.abilities[0].node_characteristic_vocabulary();
+    assert!(types.contains(&crate::PermanentType::Artifact));
+    assert!(types.contains(&crate::PermanentType::Creature));
+    assert!(subtypes.iter().any(|name| name == "Cyberman"));
+
+    let ops = operations(&card);
+    let [target, profile] = ops
+        .iter()
+        .find_map(|op| {
+            if let Operation::ApplyAction {
+                kind: ActionKind::TurnFaceDown,
+                inputs,
+                ..
+            } = op
+            {
+                Some(inputs.as_slice())
+            } else {
+                None
+            }
+        })
+        .unwrap()
+    else {
+        panic!("expected a target and a stated profile");
+    };
+    assert_eq!(target.value_type, ValueType::Target);
+    assert_eq!(profile.value_type, ValueType::Int);
+    assert!(ops.iter().any(|op| matches!(
+        op,
+        Operation::ConstInt { out, value }
+            if out == profile && *value == FaceDownCreature::Cyberman.tag()
+    )));
+    let action = ActionKind::TurnFaceDown;
+    let inputs: [Register; 2] = [*target, *profile];
+    let no_constants = std::collections::BTreeMap::new();
+    assert!(action.operands_agree(&inputs[..1], &no_constants));
+    assert!(!action.operands_agree(&inputs, &no_constants));
+    for tag in [vizier_rules::FACE_DOWN_FOREST_LAND, -1, 255] {
+        assert!(!action.operands_agree(&inputs, &[(profile.index, tag)].into()));
+    }
+}
+
+#[test]
 fn an_instruction_saddles_the_named_permanent() {
     let card = compile(
         "Artifact",

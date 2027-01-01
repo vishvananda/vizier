@@ -163,7 +163,58 @@ fn life_suffix(program: &mut vizier_rules::Program) {
         .iter()
         .find_map(|op| match op {
             Operation::Choose { player, .. } => Some(*player),
-            _ => None,
+            Operation::ConstInt { .. }
+            | Operation::ConstBool { .. }
+            | Operation::ConstDuration { .. }
+            | Operation::ConstScheduleBoundary { .. }
+            | Operation::ConstVoteDomain { .. }
+            | Operation::ConstEntryValueDomain { .. }
+            | Operation::ConstCapturedRule { .. }
+            | Operation::ConstCombatMembership { .. }
+            | Operation::AsObjectSet { .. }
+            | Operation::ConstSubtype { .. }
+            | Operation::LoadCapture { .. }
+            | Operation::Query { .. }
+            | Operation::ResolveRegion { .. }
+            | Operation::Select { .. }
+            | Operation::SelectMatching { .. }
+            | Operation::SelectEntering { .. }
+            | Operation::CountMoves { .. }
+            | Operation::AggregateObjects { .. }
+            | Operation::ValidateTarget { .. }
+            | Operation::CalculateCost { .. }
+            | Operation::PayCost { .. }
+            | Operation::Capture { .. }
+            | Operation::CheckedSubtractFloorZero { .. }
+            | Operation::CheckedAdd { .. }
+            | Operation::CheckedSubtract { .. }
+            | Operation::CompareInt { .. }
+            | Operation::CheckedDivide { .. }
+            | Operation::CheckedNegate { .. }
+            | Operation::CheckedMultiply { .. }
+            | Operation::IntegerFunction { .. }
+            | Operation::AsTarget { .. }
+            | Operation::ProposeEvent { .. }
+            | Operation::ProposeEventWithResult { .. }
+            | Operation::ProposeZoneMoveThen { .. }
+            | Operation::ReplaceDamage { .. }
+            | Operation::NativeCall { .. }
+            | Operation::ApplyAction { .. }
+            | Operation::EmitContribution { .. }
+            | Operation::EmitSpellCostAdjustment { .. }
+            | Operation::ChangeSpell { .. }
+            | Operation::EmitPlayPermission { .. }
+            | Operation::EmitProtection { .. }
+            | Operation::EmitProhibition { .. }
+            | Operation::EmitDamageRule { .. }
+            | Operation::EmitRestriction { .. }
+            | Operation::EmitGraveyardExile { .. }
+            | Operation::If { .. }
+            | Operation::ForEach { .. }
+            | Operation::Simultaneous { .. }
+            | Operation::Return
+            | Operation::Fail { .. }
+            | Operation::ChooseOutsideCard { .. } => None,
         })
         .unwrap();
     let amount = Register::new(515, ValueType::Int);

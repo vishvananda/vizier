@@ -1712,6 +1712,9 @@ fn object_set_subtypes<'a>(
 
 include!("ability_characteristic_references.rs");
 
+#[path = "ability_face_down_references.rs"]
+mod face_down_references;
+
 impl crate::CompiledAbility {
     /// Node-defined characteristics retain their vocabulary in their typed program.
     pub(crate) fn node_characteristic_vocabulary(
@@ -1753,6 +1756,11 @@ impl crate::CompiledAbility {
             // absent from every printed face, including in just one mode.
             let mut types = Vec::new();
             let mut subtypes = Vec::new();
+            for program in
+                std::iter::once(&self.program).chain(self.modes.iter().map(|mode| &mode.program))
+            {
+                face_down_references::collect(program, &mut types, &mut subtypes);
+            }
             for program in std::iter::once(&self.program)
                 .chain(&self.continuous_programs)
                 .chain(self.modes.iter().flat_map(|mode| &mode.continuous_programs))

@@ -56,7 +56,9 @@ fn pending(request: Request, twin: bool) -> MagicEngine {
     };
     let name = match request {
         Request::Discard => "Bazaar of Baghdad",
-        _ => "Observation Device",
+        Request::Observation | Request::Selection | Request::EvaluatedSelection => {
+            "Observation Device"
+        }
     };
     add(name, PlayerId(1), ZoneKind::Battlefield, 1);
     add("Discard Library", PlayerId(1), ZoneKind::Battlefield, 1);
@@ -335,7 +337,16 @@ fn draw_observation_refuses_another_hand_card_or_provenance() {
             5 => {
                 choice.subject = SemanticPendingSubject::ResolutionSpell(match choice.subject {
                     SemanticPendingSubject::ResolutionAbility(handle) => handle,
-                    _ => panic!("ability"),
+                    SemanticPendingSubject::Cast(_)
+                    | SemanticPendingSubject::CastBack(_)
+                    | SemanticPendingSubject::CastFace { .. }
+                    | SemanticPendingSubject::ResolutionSpell(_)
+                    | SemanticPendingSubject::ReturnEntry(_)
+                    | SemanticPendingSubject::RetainedResolutionAbility(_)
+                    | SemanticPendingSubject::SpecialAction(_)
+                    | SemanticPendingSubject::ActivatedAbility { .. }
+                    | SemanticPendingSubject::CombatDeclaration
+                    | SemanticPendingSubject::TurnBoundary => panic!("ability"),
                 });
             }
             _ => unreachable!(),

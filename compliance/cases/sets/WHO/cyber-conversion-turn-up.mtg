@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.WHO.cyber-conversion-turn-up";
+case = "Turning a converted creature face up restores its original characteristics";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:WHO"];
+covers = ["708.2a", "708.8"];
+state {
+  mana A = { blue: 2, red: 2 };
+  card oracle "33761c1a-9848-45bf-b934-123cebab566b" as $conversion { owner = A; zone = A.hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "1fcec3b2-47ba-4c56-9ce1-a4807e8ad262" as $open { owner = A; zone = A.hand; }
+}
+actions {
+  A cast $conversion targeting $crab;
+  A cast $open targeting $crab;
+}

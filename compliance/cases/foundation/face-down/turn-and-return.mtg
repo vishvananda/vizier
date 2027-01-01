@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.face_down.turn_and_return";
+case = "A creature turned face down dies to two damage and returns with new characteristics";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "face-down"];
+covers = ["603.6c", "708.2a", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1, red: 1 };
+  card oracle "905610cd-1461-4f5a-b9c8-19b193b9d513" as $missy { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3607d700-5a05-4e68-8863-3514c68566ef" as $baloth { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6d9746bc-0b72-4ac4-b48a-742b63b1c41b" as $backslide { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $backslide targeting $baloth;
+  A cast $shock targeting $baloth;
+}

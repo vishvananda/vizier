@@ -84,7 +84,26 @@ fn pending_with_sources(count: usize, twin: bool, sources: usize) -> MagicEngine
         match driver.pass_holder(&mut engine) {
             MagicOutcome::SuspendedReplacement(_) => return engine,
             MagicOutcome::Committed(_) => {}
-            other => panic!("advance to revealed draw: {other:?}"),
+            other @ (MagicOutcome::SuspendedValueChoice(_)
+            | MagicOutcome::Rejected(_)
+            | MagicOutcome::SuspendedVariables(_)
+            | MagicOutcome::SuspendedModes(_)
+            | MagicOutcome::Suspended(_)
+            | MagicOutcome::SuspendedObjectChoice(_)
+            | MagicOutcome::SuspendedTapState(_)
+            | MagicOutcome::SuspendedBasicLandType(_)
+            | MagicOutcome::SuspendedTextWord(_)
+            | MagicOutcome::SuspendedManaAbility(_)
+            | MagicOutcome::SuspendedDamageOrder(_)
+            | MagicOutcome::SuspendedObjectGroup(_)
+            | MagicOutcome::SuspendedProliferate(_)
+            | MagicOutcome::SuspendedVenture(_)
+            | MagicOutcome::SuspendedComponent(_)
+            | MagicOutcome::SuspendedDiscardPlacement(_)
+            | MagicOutcome::SuspendedPayment(_)
+            | MagicOutcome::DecisionAborted
+            | MagicOutcome::WorkYield(_)
+            | MagicOutcome::Faulted(_)) => panic!("advance to revealed draw: {other:?}"),
         }
     }
     panic!("no revealed draw");

@@ -87,7 +87,26 @@ fn await_optional_untap(engine: &mut MagicEngine, driver: &mut Driver) {
             PriorityState::Window { .. } => match driver.pass_holder(engine) {
                 MagicOutcome::Committed(_) => {}
                 MagicOutcome::SuspendedTapState(_) => return,
-                outcome => panic!("turn progress: {outcome:?}"),
+                outcome @ (MagicOutcome::SuspendedValueChoice(_)
+                | MagicOutcome::Rejected(_)
+                | MagicOutcome::SuspendedVariables(_)
+                | MagicOutcome::SuspendedModes(_)
+                | MagicOutcome::Suspended(_)
+                | MagicOutcome::SuspendedObjectChoice(_)
+                | MagicOutcome::SuspendedBasicLandType(_)
+                | MagicOutcome::SuspendedTextWord(_)
+                | MagicOutcome::SuspendedManaAbility(_)
+                | MagicOutcome::SuspendedDamageOrder(_)
+                | MagicOutcome::SuspendedReplacement(_)
+                | MagicOutcome::SuspendedObjectGroup(_)
+                | MagicOutcome::SuspendedProliferate(_)
+                | MagicOutcome::SuspendedVenture(_)
+                | MagicOutcome::SuspendedComponent(_)
+                | MagicOutcome::SuspendedDiscardPlacement(_)
+                | MagicOutcome::SuspendedPayment(_)
+                | MagicOutcome::DecisionAborted
+                | MagicOutcome::WorkYield(_)
+                | MagicOutcome::Faulted(_)) => panic!("turn progress: {outcome:?}"),
             },
             PriorityState::Unavailable
                 if engine.active_flow().turn.step == Some(StepKind::DeclareAttackers) =>
@@ -112,7 +131,9 @@ fn await_optional_untap(engine: &mut MagicEngine, driver: &mut Driver) {
                     MagicCommand::DeclareBlockers { blocks: Vec::new() },
                 );
             }
-            state => panic!("unexpected turn progress {state:?}"),
+            state @ (PriorityState::Unavailable | PriorityState::TriggerPlacement { .. }) => {
+                panic!("unexpected turn progress {state:?}")
+            }
         }
     }
     panic!("optional untap not reached");

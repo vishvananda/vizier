@@ -1122,7 +1122,26 @@ fn pending_disenchant_payment_preserves_object_target_handle() {
             MagicOutcome::Committed(_)
         )),
         MagicOutcome::Committed(_) => {}
-        other => panic!("mox cast failed: {other:?}"),
+        other @ (MagicOutcome::SuspendedValueChoice(_)
+        | MagicOutcome::Rejected(_)
+        | MagicOutcome::SuspendedVariables(_)
+        | MagicOutcome::SuspendedModes(_)
+        | MagicOutcome::Suspended(_)
+        | MagicOutcome::SuspendedObjectChoice(_)
+        | MagicOutcome::SuspendedTapState(_)
+        | MagicOutcome::SuspendedBasicLandType(_)
+        | MagicOutcome::SuspendedTextWord(_)
+        | MagicOutcome::SuspendedManaAbility(_)
+        | MagicOutcome::SuspendedDamageOrder(_)
+        | MagicOutcome::SuspendedReplacement(_)
+        | MagicOutcome::SuspendedObjectGroup(_)
+        | MagicOutcome::SuspendedProliferate(_)
+        | MagicOutcome::SuspendedVenture(_)
+        | MagicOutcome::SuspendedComponent(_)
+        | MagicOutcome::SuspendedDiscardPlacement(_)
+        | MagicOutcome::DecisionAborted
+        | MagicOutcome::WorkYield(_)
+        | MagicOutcome::Faulted(_)) => panic!("mox cast failed: {other:?}"),
     }
     for (player, id) in [(viewer, 3), (PlayerId(2), 4)] {
         assert!(matches!(

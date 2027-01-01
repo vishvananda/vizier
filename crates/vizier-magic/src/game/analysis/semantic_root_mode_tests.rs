@@ -245,7 +245,15 @@ fn assert_mode_root(
                     .any(|row| row.object == handle && row.spell.is_none())
             );
         }
-        _ => panic!("ability mode subject"),
+        crate::SemanticPendingSubject::Cast(_)
+        | crate::SemanticPendingSubject::CastBack(_)
+        | crate::SemanticPendingSubject::CastFace { .. }
+        | crate::SemanticPendingSubject::ResolutionSpell(_)
+        | crate::SemanticPendingSubject::ReturnEntry(_)
+        | crate::SemanticPendingSubject::RetainedResolutionAbility(_)
+        | crate::SemanticPendingSubject::SpecialAction(_)
+        | crate::SemanticPendingSubject::CombatDeclaration
+        | crate::SemanticPendingSubject::TurnBoundary => panic!("ability mode subject"),
     }
     let (root, bindings) = MagicEngine::from_semantic_graph_with_bindings(
         root_match,

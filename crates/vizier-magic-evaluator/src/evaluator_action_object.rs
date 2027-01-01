@@ -12,6 +12,28 @@ use super::{
     object_set_value, player_value, renown, target_value,
 };
 
+fn turn_face_down(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    use vizier_rules::FaceDownCreature;
+    let invalid = EvaluationError::UnsupportedAction(ActionKind::TurnFaceDown);
+    let (target, profile) = match inputs {
+        [target] => (target, FaceDownCreature::Plain),
+        [target, profile] => (
+            target,
+            FaceDownCreature::from_tag(int_value(registers, profile.index)?).ok_or(invalid)?,
+        ),
+        _ => return Err(invalid),
+    };
+    effects.push(ProgramEffect::CoreAction(CoreActionEffect::TurnFaceDown {
+        target: target_value(registers, target.index)?.clone(),
+        profile,
+    }));
+    Ok(())
+}
+
 pub(super) fn evaluate_object_action(
     kind: ActionKind,
     inputs: &[Register],
@@ -216,14 +238,7 @@ pub(super) fn evaluate_object_action(
             inputs, registers, effects,
         )),
         ActionKind::Amass => Some(amass::evaluate(inputs, registers, effects)),
-        ActionKind::TurnFaceDown => Some(match inputs {
-            [target] => target_value(registers, target.index).map(|target| {
-                effects.push(ProgramEffect::CoreAction(CoreActionEffect::TurnFaceDown {
-                    target: target.clone(),
-                }));
-            }),
-            _ => Err(EvaluationError::UnsupportedAction(kind)),
-        }),
+        ActionKind::TurnFaceDown => Some(turn_face_down(inputs, registers, effects)),
         ActionKind::TransformObject | ActionKind::PrepareObject => Some(match inputs {
             [target] => {
                 let target = target_value(registers, target.index);

@@ -6,8 +6,8 @@ mod tagged_kinds;
 mod action_contract;
 mod airbend_action_contract;
 mod alternative_counted_token_program;
-/// The face-down profiles that an effect can name as it puts cards onto the
-/// battlefield (rule 708.2a). This one is a plain 2/2 creature.
+/// Face-down profiles named by an effect (rule 708.2a). This one is a plain
+/// 2/2 creature.
 pub const FACE_DOWN_PLAIN: i64 = 0;
 /// A 2/2 Cyberman artifact creature.
 pub const FACE_DOWN_CYBERMAN: i64 = 1;
@@ -15,6 +15,37 @@ pub const FACE_DOWN_CYBERMAN: i64 = 1;
 pub const FACE_DOWN_FOREST_LAND: i64 = 2;
 /// A 5/5 artifact creature.
 pub const FACE_DOWN_FIVE_FIVE_ARTIFACT: i64 = 3;
+
+/// Creature characteristics specified by an effect. A land entry profile
+/// cannot be the operand of a turn with stated creature characteristics.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FaceDownCreature {
+    Plain,
+    Cyberman,
+    FiveFiveArtifact,
+}
+
+impl FaceDownCreature {
+    #[must_use]
+    pub const fn tag(self) -> i64 {
+        match self {
+            Self::Plain => FACE_DOWN_PLAIN,
+            Self::Cyberman => FACE_DOWN_CYBERMAN,
+            Self::FiveFiveArtifact => FACE_DOWN_FIVE_FIVE_ARTIFACT,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(value: i64) -> Option<Self> {
+        match value {
+            FACE_DOWN_PLAIN => Some(Self::Plain),
+            FACE_DOWN_CYBERMAN => Some(Self::Cyberman),
+            FACE_DOWN_FIVE_FIVE_ARTIFACT => Some(Self::FiveFiveArtifact),
+            _ => None,
+        }
+    }
+}
+
 pub use alternative_counted_token_program::{
     AlternativeCountCost, alternative_counted_tokens_and_life,
     decode_alternative_counted_tokens_and_life,

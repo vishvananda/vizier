@@ -24,6 +24,29 @@ pub type SemanticCardRepresentation = CardLikeRepresentation<
     SemanticEvent,
 >;
 
+/// The controller can see the underlying definition. An opaque row carries
+/// no such identity and must separately satisfy `export_opaque`.
+pub(super) fn face_down_definition(
+    visible: crate::VisiblePermanentDefinition,
+    substrate: &CardSubstrate,
+) -> bool {
+    use crate::VisiblePermanentDefinition as Visible;
+    match visible {
+        Visible::FaceDown => true,
+        Visible::Card(id) => match substrate {
+            CardSubstrate::Components { definition, .. }
+            | CardSubstrate::Virtual { definition, .. } => id == *definition,
+            CardSubstrate::Token { .. } | CardSubstrate::Opaque { .. } => false,
+        },
+        Visible::Token(id) => match substrate {
+            CardSubstrate::Token { definition, .. } => id == *definition,
+            CardSubstrate::Components { .. }
+            | CardSubstrate::Virtual { .. }
+            | CardSubstrate::Opaque { .. } => false,
+        },
+    }
+}
+
 /// An opaque face-down occurrence has public characteristics and a rule
 /// profile, but no printed face, substrate, components or card definition.
 /// Its physical card assignment belongs only to a root hypothesis.
@@ -61,6 +84,23 @@ impl SemanticOpaqueFaceDown {
             // before does not change.
             || (self.rule == crate::game::turn_face_down::TURNED_FACE_DOWN
                 && self.mask_payment.is_none())
+            // An entry has no cast marker. A turn can retain one from
+            // the earlier cast, even after a morph was turned face up.
+            || ([
+                crate::game::manifest::CYBERMAN_FACE_DOWN,
+                crate::game::manifest::FIVE_FIVE_ARTIFACT_FACE_DOWN,
+            ]
+            .contains(&self.rule)
+                && self.mask_payment.is_none()
+                && self.cast_method.is_none_or(|method| {
+                    [
+                        crate::game::morph::MORPH_FACE_DOWN,
+                        crate::game::morph::DISGUISE_FACE_DOWN,
+                        crate::game::bestow::BESTOW_CAST,
+                        crate::game::impending::IMPENDING_CAST,
+                    ]
+                    .contains(&method)
+                }))
             || ([
                 crate::game::morph::MORPH_FACE_DOWN,
                 crate::game::morph::DISGUISE_FACE_DOWN,
@@ -72,9 +112,7 @@ impl SemanticOpaqueFaceDown {
                 crate::game::face_down_cast::FACE_DOWN_EXILED_CARD,
                 crate::game::manifest::MANIFEST_FACE_DOWN,
                 crate::game::cloak::CLOAK_FACE_DOWN,
-                crate::game::manifest::CYBERMAN_FACE_DOWN,
                 crate::game::manifest::FOREST_LAND_FACE_DOWN,
-                crate::game::manifest::FIVE_FIVE_ARTIFACT_FACE_DOWN,
                 crate::game::foretell::FORETELL_FACE_DOWN,
                 crate::state::agenda::HIDDEN_AGENDA,
             ]
@@ -97,12 +135,40 @@ impl SemanticOpaqueFaceDown {
                 crate::state::variant_deck::is_conspiracy(pack.catalog(), card)
             });
         }
+        // A prior cast marker also constrains the recipient's physical
+        // hypothesis. Entry or an ordinary turn supplies no such marker.
+        if [
+            crate::game::manifest::CYBERMAN_FACE_DOWN,
+            crate::game::manifest::FIVE_FIVE_ARTIFACT_FACE_DOWN,
+        ]
+        .contains(&self.rule)
+        {
+            return match self.cast_method {
+                None => pack.catalog().card(card).is_some(),
+                Some(crate::game::bestow::BESTOW_CAST) => pack
+                    .default_face(card)
+                    .is_some_and(|face| face.bestow_cost.is_some()),
+                Some(crate::game::impending::IMPENDING_CAST) => {
+                    let mechanic = pack
+                        .catalog()
+                        .registries
+                        .mechanics
+                        .id_for("casting.impending");
+                    crate::game::surge::ability_of(pack, card)
+                        .is_some_and(|ability| Some(ability.mechanic) == mechanic)
+                }
+                Some(
+                    crate::game::morph::MORPH_FACE_DOWN | crate::game::morph::DISGUISE_FACE_DOWN,
+                ) => pack.abilities(card).iter().any(|ability| {
+                    crate::game::morph::ability_face_down_tag(pack, ability) == self.cast_method
+                }),
+                Some(RuleTag(_)) => false,
+            };
+        }
         if [
             crate::game::face_down_cast::FACE_DOWN_EXILED_CARD,
             crate::game::manifest::MANIFEST_FACE_DOWN,
-            crate::game::manifest::CYBERMAN_FACE_DOWN,
             crate::game::manifest::FOREST_LAND_FACE_DOWN,
-            crate::game::manifest::FIVE_FIVE_ARTIFACT_FACE_DOWN,
             crate::game::cloak::CLOAK_FACE_DOWN,
             crate::game::turn_face_down::TURNED_FACE_DOWN,
         ]

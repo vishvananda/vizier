@@ -25,17 +25,56 @@ pub const FOREST_LAND_FACE_DOWN: RuleTag = RuleTag(65);
 /// A 5/5 artifact creature that an effect put face down.
 pub const FIVE_FIVE_ARTIFACT_FACE_DOWN: RuleTag = RuleTag(67);
 
+/// The layer 1b values are the same for entry and for an in-place turn.
+#[must_use]
+pub const fn face_down_creature_rule(profile: vizier_rules::FaceDownCreature) -> RuleTag {
+    use vizier_rules::FaceDownCreature;
+    match profile {
+        FaceDownCreature::Plain => TURNED_FACE_DOWN,
+        FaceDownCreature::Cyberman => CYBERMAN_FACE_DOWN,
+        FaceDownCreature::FiveFiveArtifact => FIVE_FIVE_ARTIFACT_FACE_DOWN,
+    }
+}
+
 /// The rule of each profile that an effect can name as it puts cards onto the
 /// battlefield face down.
 #[must_use]
 pub const fn manifest_entry_profile(profile: i64) -> Option<RuleTag> {
-    match profile {
-        vizier_rules::FACE_DOWN_PLAIN => Some(TURNED_FACE_DOWN),
-        vizier_rules::FACE_DOWN_CYBERMAN => Some(CYBERMAN_FACE_DOWN),
-        vizier_rules::FACE_DOWN_FOREST_LAND => Some(FOREST_LAND_FACE_DOWN),
-        vizier_rules::FACE_DOWN_FIVE_FIVE_ARTIFACT => Some(FIVE_FIVE_ARTIFACT_FACE_DOWN),
-        _ => None,
+    if profile == vizier_rules::FACE_DOWN_FOREST_LAND {
+        return Some(FOREST_LAND_FACE_DOWN);
     }
+    match vizier_rules::FaceDownCreature::from_tag(profile) {
+        Some(creature) => Some(face_down_creature_rule(creature)),
+        None => None,
+    }
+}
+
+#[test]
+fn creature_turn_profiles_share_values_but_exclude_land_entry_and_manifest() {
+    use vizier_rules::FaceDownCreature;
+    for (profile, rule) in [
+        (FaceDownCreature::Plain, TURNED_FACE_DOWN),
+        (FaceDownCreature::Cyberman, CYBERMAN_FACE_DOWN),
+        (
+            FaceDownCreature::FiveFiveArtifact,
+            FIVE_FIVE_ARTIFACT_FACE_DOWN,
+        ),
+    ] {
+        assert_eq!(FaceDownCreature::from_tag(profile.tag()), Some(profile));
+        assert_eq!(face_down_creature_rule(profile), rule);
+        assert_eq!(manifest_entry_profile(profile.tag()), Some(rule));
+        assert_ne!(rule, MANIFEST_FACE_DOWN);
+        assert_ne!(rule, CLOAK_FACE_DOWN);
+    }
+    assert_eq!(
+        manifest_entry_profile(vizier_rules::FACE_DOWN_FOREST_LAND),
+        Some(FOREST_LAND_FACE_DOWN)
+    );
+    assert_eq!(
+        FaceDownCreature::from_tag(vizier_rules::FACE_DOWN_FOREST_LAND),
+        None
+    );
+    assert_eq!(manifest_entry_profile(255), None);
 }
 
 #[must_use]

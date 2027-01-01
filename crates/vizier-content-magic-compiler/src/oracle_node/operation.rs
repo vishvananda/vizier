@@ -33,6 +33,7 @@ mod damage;
 mod damage_from_each;
 mod divided_counters;
 pub(super) mod draw_up_to;
+mod face_down;
 mod resolution_counters;
 mod top_card;
 use damage::deal_damage;
@@ -452,6 +453,10 @@ pub(super) fn dispatch_operation(
         ir::Operation::Conjure { .. } => {
             super::keyword_action::conjure_cards(lowering, scope, operation)
         }
+        ir::Operation::TurnFaceDownAs {
+            objects,
+            as_creature,
+        } => face_down::turn(lowering, scope, operation, objects, as_creature),
         ir::Operation::Seek { .. } => super::chance::seek(lowering, scope, operation),
         ir::Operation::Intensify { cards, owner } => {
             super::intensity::all_cards(lowering, scope, operation, cards, owner)
@@ -590,15 +595,8 @@ pub(super) fn dispatch_operation(
         ir::Operation::EachCounterKind { .. } => {
             adjust_each_counter_kind(lowering, scope, operation)
         }
-        ir::Operation::Together(operations)
-            if !operations
-                .iter()
-                .all(|one| matches!(one, ir::Operation::Sacrifice { .. })) =>
-        {
-            super::together::lower(lowering, scope, operation, operations)
-        }
         ir::Operation::Together(operations) => {
-            super::sacrifice_pair::lower(lowering, scope, operation, operations, None)
+            super::together::lower(lowering, scope, operation, operations)
         }
         ir::Operation::SetTapped { objects, tapped } => {
             set_tapped(lowering, scope, objects, *tapped)
@@ -767,7 +765,6 @@ pub(super) fn dispatch_operation(
         | ir::Operation::ChoosePowerToughness { .. }
         | ir::Operation::RevealUntilGroup { .. }
         | ir::Operation::BeginOnBattlefield { .. }
-        | ir::Operation::TurnFaceDownAs { .. }
         | ir::Operation::CopyEach { .. }
         | ir::Operation::SetX { .. }
         | ir::Operation::ChooseAndPay { .. }

@@ -256,7 +256,25 @@ fn pending(subject: Subject, layout: Layout, twin: bool) -> MagicEngine {
                 );
                 return engine;
             }
-            ref other => panic!("public group announcement: {other:?}"),
+            ref other @ (MagicOutcome::SuspendedValueChoice(_)
+            | MagicOutcome::Rejected(_)
+            | MagicOutcome::SuspendedVariables(_)
+            | MagicOutcome::SuspendedModes(_)
+            | MagicOutcome::Suspended(_)
+            | MagicOutcome::SuspendedObjectChoice(_)
+            | MagicOutcome::SuspendedTapState(_)
+            | MagicOutcome::SuspendedBasicLandType(_)
+            | MagicOutcome::SuspendedTextWord(_)
+            | MagicOutcome::SuspendedManaAbility(_)
+            | MagicOutcome::SuspendedDamageOrder(_)
+            | MagicOutcome::SuspendedReplacement(_)
+            | MagicOutcome::SuspendedProliferate(_)
+            | MagicOutcome::SuspendedVenture(_)
+            | MagicOutcome::SuspendedComponent(_)
+            | MagicOutcome::SuspendedDiscardPlacement(_)
+            | MagicOutcome::DecisionAborted
+            | MagicOutcome::WorkYield(_)
+            | MagicOutcome::Faulted(_)) => panic!("public group announcement: {other:?}"),
         };
         outcome = driver.submit(&mut engine, PlayerId(1), command, String::new());
     }

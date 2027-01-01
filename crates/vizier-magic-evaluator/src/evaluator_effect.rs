@@ -380,6 +380,7 @@ pub enum CoreActionEffect {
     },
     TurnFaceDown {
         target: TargetRef,
+        profile: vizier_rules::FaceDownCreature,
     },
     ReturnTargetAndOwnedAurasToOwnersHands {
         target: TargetRef,

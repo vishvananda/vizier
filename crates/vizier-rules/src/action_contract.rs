@@ -106,7 +106,9 @@ impl ProgramAction for ActionKind {
             Self::ManifestCards => &[ValueType::Int, ValueType::Bool, ValueType::Bool],
             // The object or player that the card enters attached to.
             Self::ReturnCardTransformed => &[ValueType::Target],
-            Self::AddResource
+            // TurnFaceDown defaults to the ordinary 2/2 profile.
+            Self::TurnFaceDown
+            | Self::AddResource
             | Self::ProduceColoredMana
             | Self::CombatTargetPaymentChoice
             | Self::DiscardHand => &[ValueType::Int],
@@ -206,6 +208,16 @@ impl ProgramAction for ActionKind {
     fn operands_agree(self, inputs: &[Register], constants: &BTreeMap<u16, i64>) -> bool {
         if self == Self::BindLibrarySelection {
             crate::library_selection_operands::agree(inputs, constants)
+        } else if self == Self::TurnFaceDown {
+            match inputs {
+                [_] => true,
+                [_, profile] => constants
+                    .get(&profile.index)
+                    .copied()
+                    .and_then(crate::FaceDownCreature::from_tag)
+                    .is_some(),
+                _ => false,
+            }
         } else if self == Self::PlayersObjectSelection {
             crate::players_selection_contract::agree(inputs, constants)
         } else if self == Self::ScheduleProgram && inputs.len() == 3 {

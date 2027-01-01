@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.WHO.cyber-conversion-grant-flight";
+case = "Flying granted after conversion survives the face-down characteristic layer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:WHO"];
+covers = ["708.2a", "613.1f", "702.9b"];
+state {
+  mana A = { blue: 3 };
+  card oracle "33761c1a-9848-45bf-b934-123cebab566b" as $conversion { owner = A; zone = A.hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "f7518456-45ed-41d4-bd3c-5aacea28eb35" as $jump { owner = A; zone = A.hand; }
+}
+actions {
+  A cast $conversion targeting $thopter;
+  A cast $jump targeting $thopter;
+  A attack [$thopter] at B hold;
+}

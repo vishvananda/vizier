@@ -35,27 +35,41 @@ pub(super) fn destination(destination: &ir::MovementDestination) -> bool {
     }
 }
 
+/// The same instruction can define a face-down creature on entry or
+/// when turning a permanent face down in place (rule 708.2a).
+pub(in super::super) fn creature_profile(
+    creature: &ir::FaceDownAs,
+) -> Option<vizier_rules::FaceDownCreature> {
+    use vizier_rules::FaceDownCreature;
+    match creature {
+        ir::FaceDownAs {
+            power: ir::Expr::Constant(2),
+            toughness: ir::Expr::Constant(2),
+            creature_type: Some(CreatureType::Cyberman),
+            artifact: true,
+        } => Some(FaceDownCreature::Cyberman),
+        ir::FaceDownAs {
+            power: ir::Expr::Constant(5),
+            toughness: ir::Expr::Constant(5),
+            creature_type: None,
+            artifact: true,
+        } => Some(FaceDownCreature::FiveFiveArtifact),
+        ir::FaceDownAs {
+            power: ir::Expr::Constant(2),
+            toughness: ir::Expr::Constant(2),
+            creature_type: None,
+            artifact: false,
+        } => Some(FaceDownCreature::Plain),
+        _ => None,
+    }
+}
+
 /// The face-down profile that the arrival states name.
 fn profile(states: &[ir::BattlefieldState]) -> Option<i64> {
     use ir::BattlefieldState as State;
     match states {
         [State::FaceDown] => Some(vizier_rules::FACE_DOWN_PLAIN),
-        [
-            State::FaceDownAs(ir::FaceDownAs {
-                power: ir::Expr::Constant(2),
-                toughness: ir::Expr::Constant(2),
-                creature_type: Some(CreatureType::Cyberman),
-                artifact: true,
-            }),
-        ] => Some(vizier_rules::FACE_DOWN_CYBERMAN),
-        [
-            State::FaceDownAs(ir::FaceDownAs {
-                power: ir::Expr::Constant(5),
-                toughness: ir::Expr::Constant(5),
-                creature_type: None,
-                artifact: true,
-            }),
-        ] => Some(vizier_rules::FACE_DOWN_FIVE_FIVE_ARTIFACT),
+        [State::FaceDownAs(creature)] => Some(creature_profile(creature)?.tag()),
         [State::FaceDownLand(LandType::Forest)] => Some(vizier_rules::FACE_DOWN_FOREST_LAND),
         _ => None,
     }

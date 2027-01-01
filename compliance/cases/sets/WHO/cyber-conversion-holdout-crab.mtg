@@ -1,0 +1,15 @@
+compliance = 5;
+id = "set.WHO.cyber-conversion-holdout-crab";
+case = "Cyber Conversion keeps tap status and applies counters above the new base";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:WHO"];
+covers = ["708.2a", "613.2b", "613.4c"];
+state {
+  card oracle "33761c1a-9848-45bf-b934-123cebab566b" as $conversion { owner = A; zone = A.hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; tapped = true; counters = { "+1/+1": 1 }; }
+}
+actions {
+  A cast $conversion targeting $crab;
+}

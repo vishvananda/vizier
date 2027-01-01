@@ -249,8 +249,8 @@ pub(super) fn plan(
                 super::transform::push_mutation(engine, target, sink.mutations)?;
             }
         }
-        CoreActionEffect::TurnFaceDown { target } => {
-            super::turn_face_down::plan(engine, target, sink.mutations)?;
+        CoreActionEffect::TurnFaceDown { target, profile } => {
+            super::turn_face_down::plan(engine, target, *profile, sink.mutations)?;
         }
         CoreActionEffect::BecomeSaddled { target } => {
             super::saddle::plan(engine, target, sink.mutations)?;

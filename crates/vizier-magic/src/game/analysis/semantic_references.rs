@@ -1,6 +1,7 @@
 //! Recipient-permitted reference topology for native semantic roots. This is one
 //! graph component, not an executable state: complete object provenance, effects and
 //! pending transactions must be supplied and validated by their owning components.
+#![forbid(clippy::wildcard_enum_match_arm)]
 use std::collections::BTreeMap;
 
 use super::semantic_costs::PaymentEvents;
@@ -1287,36 +1288,26 @@ impl Closure<'_> {
                 {
                     return Err(SimulationError::IncompleteKnowledge);
                 }
-                let definition_visible = !matches!(
-                    visible.definition,
-                    crate::VisiblePermanentDefinition::FaceDown
-                );
+                let definition_visible = match visible.definition {
+                    crate::VisiblePermanentDefinition::FaceDown => false,
+                    crate::VisiblePermanentDefinition::Card(_)
+                    | crate::VisiblePermanentDefinition::Token(_) => true,
+                };
                 let characteristics = if object
                     .representation
                     .card_like()
                     .is_some_and(|card| card.face.face_down.is_some())
                 {
-                    let correct_definition = match (
-                        visible.definition,
-                        object
-                            .representation
-                            .card_like()
-                            .map(|card| &card.substrate),
-                    ) {
-                        (
-                            crate::VisiblePermanentDefinition::Card(visible),
-                            Some(
-                                crate::state::CardSubstrate::Components { definition, .. }
-                                | crate::state::CardSubstrate::Virtual { definition, .. },
-                            ),
-                        ) => visible == *definition,
-                        (
-                            crate::VisiblePermanentDefinition::Token(visible),
-                            Some(crate::state::CardSubstrate::Token { definition, .. }),
-                        ) => visible == *definition,
-                        _ => false,
-                    };
-                    if !visible.face_down || (definition_visible && !correct_definition) {
+                    let card = object
+                        .representation
+                        .card_like()
+                        .ok_or(SimulationError::IncompleteKnowledge)?;
+                    if !visible.face_down
+                        || !super::semantic_representation::face_down_definition(
+                            visible.definition,
+                            &card.substrate,
+                        )
+                    {
                         return Err(SimulationError::IncompleteKnowledge);
                     }
                     query

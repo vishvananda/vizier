@@ -11,14 +11,20 @@ use vizier_rules::{MAXIMUM_BOUNDED_ITEMS, Operation, ProposalKind, choice_prefix
 use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability, PathStep};
 
-/// Lower each operation into one simultaneous batch. Work: that of the
-/// operations.
+/// Route simultaneous sacrifices to their shared choice procedure. Otherwise
+/// lower each operation into one simultaneous batch.
 pub(super) fn lower(
     lowering: &mut Lowering,
     scope: &mut Scope,
     together: &ir::Operation,
     operations: &[ir::Operation],
 ) -> Lowered<()> {
+    if operations
+        .iter()
+        .all(|one| matches!(one, ir::Operation::Sacrifice { .. }))
+    {
+        return super::sacrifice_pair::lower(lowering, scope, together, operations, None);
+    }
     scope.emitter.open_block();
     let lowered = operations.iter().enumerate().try_for_each(|(index, one)| {
         lowering.at(PathStep::Index(index), |lowering| {

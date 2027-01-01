@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.WHO.cyber-conversion-departed";
+case = "Cyber Conversion loses its only target when Shock resolves first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:WHO"];
+covers = ["608.2b", "400.7"];
+state {
+  mana A = { blue: 2, red: 1 };
+  card oracle "33761c1a-9848-45bf-b934-123cebab566b" as $conversion { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = A.hand; }
+}
+actions {
+  A cast $conversion targeting $bear hold;
+  A cast $shock targeting $bear;
+}

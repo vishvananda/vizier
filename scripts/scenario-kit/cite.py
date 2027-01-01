@@ -37,11 +37,26 @@ PLUMBING = {"Constant", "WithPresentation", "One", "Target", "Source", "This", "
             "Binding", "Results", "Color", "Subtype", "Supertype", "Not", "Term", "Integer", "You", "Player", "Objects", "Players", "Controller"}
 
 
+def face_down_as(profile, out):
+    """Index the same FaceDownAs characteristics on entry and on a turn in place."""
+    match profile:
+        case {"power": {"kind": "Constant", "args": int(power)},
+              "toughness": {"kind": "Constant", "args": int(toughness)},
+              "artifact": bool(artifact), "creature_type": subtype} if subtype is None or isinstance(subtype, str):
+            words = [f"{power}/{toughness}", subtype, "artifact" if artifact else None, "creature"]
+            out.add(("face_down_as", " ".join(word for word in words if word)))
+
+
 def nodes(value, parent, out):
     """(field, kind) of each node in a tree. A field that only wraps (`args`) takes the name of the field above it."""
     if isinstance(value, dict):
         kind = value.get("kind")
         args = value.get("args")
+        # Only the profile is shared. Keep the two operations distinct.
+        if kind == "TurnFaceDownAs" and isinstance(args, dict):
+            face_down_as(args.get("as_creature"), out)
+        if parent == "states" and "FaceDownAs" in value:
+            face_down_as(value["FaceDownAs"], out)
         if kind == "Move" and isinstance(args, dict) and "destination" in args:    # a move is known by where it goes
             goal = args["destination"]
             out.add((parent, "Move to " + (goal if isinstance(goal, str) else goal.get("kind") or next(iter(goal)))))
@@ -64,7 +79,7 @@ def nodes(value, parent, out):
             nodes(child, parent, out)
 
 
-OPERATIVE = {"operation", "action", "changes", "event", "events", "keyword", "keywords", "parts", "abilities", "ability", "rule", "rules", "static", "effect",
+OPERATIVE = {"face_down_as", "operation", "action", "changes", "event", "events", "keyword", "keywords", "parts", "abilities", "ability", "rule", "rules", "static", "effect",
              "replacement", "restriction", "condition", "trigger", "mana", "body", "instructions"}
 STRUCTURE = {"CreateContinuousEffect", "GrantKeyword", "GrantAbility", "ModifyEvent", "If", "ObjectMatches", "Compare", "Add", "ZoneChange", "Each", "PayCost",
              "PaymentChosen", "ChooseOne", "PlayerAction", "Scoped", "Move", "Keyword", "Ordinary", "Any", "Rule", "Prohibit", "Mechanic", "DeckRule", "With", "Casting", "Replacement", "Cast", "Object", "Player", "Either",

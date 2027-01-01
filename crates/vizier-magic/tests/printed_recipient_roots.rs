@@ -521,3 +521,6 @@ mod historians_boon;
 
 #[path = "printed_recipient_roots/stormscale_anarch.rs"]
 mod stormscale_anarch;
+
+#[path = "printed_recipient_roots/face_down_creature.rs"]
+mod face_down_creature;

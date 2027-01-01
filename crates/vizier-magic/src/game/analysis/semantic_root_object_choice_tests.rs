@@ -29,7 +29,32 @@ fn assert_one_answer_a_card(
                     .expect("an inspected card")
                     .definition
             }
-            _ => panic!("unexpected library answer"),
+            crate::SemanticDecisionKind::Boolean(_)
+            | crate::SemanticDecisionKind::Scalar(_)
+            | crate::SemanticDecisionKind::Component(_)
+            | crate::SemanticDecisionKind::TriggerOrder(_)
+            | crate::SemanticDecisionKind::ManaAbility(_)
+            | crate::SemanticDecisionKind::TappedState { .. }
+            | crate::SemanticDecisionKind::BasicLandType(_)
+            | crate::SemanticDecisionKind::TextWord { .. }
+            | crate::SemanticDecisionKind::CancelTappedState
+            | crate::SemanticDecisionKind::CancelBasicLandType
+            | crate::SemanticDecisionKind::CancelTextWord
+            | crate::SemanticDecisionKind::Replacement(_)
+            | crate::SemanticDecisionKind::DeathReplacement(_)
+            | crate::SemanticDecisionKind::DeclineReplacement
+            | crate::SemanticDecisionKind::CancelObject
+            | crate::SemanticDecisionKind::Objects { .. }
+            | crate::SemanticDecisionKind::Proliferate { .. }
+            | crate::SemanticDecisionKind::DiscardPlacement(_)
+            | crate::SemanticDecisionKind::CancelObjects(_)
+            | crate::SemanticDecisionKind::Variables(_)
+            | crate::SemanticDecisionKind::Modes(_)
+            | crate::SemanticDecisionKind::Targets(_)
+            | crate::SemanticDecisionKind::CancelVariables
+            | crate::SemanticDecisionKind::CancelModes
+            | crate::SemanticDecisionKind::CancelTargets
+            | crate::SemanticDecisionKind::Payment(_) => panic!("unexpected library answer"),
         })
         .collect::<Vec<_>>();
     assert_eq!(answered.len(), cards.len());

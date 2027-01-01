@@ -121,7 +121,24 @@ fn pending_with_leng(twin: bool, with_leng: bool) -> MagicEngine {
                 driver.checkpoint(&engine);
                 return engine;
             }
-            ref other => panic!("Mind Warp announcement: {other:?}"),
+            ref other @ (MagicOutcome::SuspendedValueChoice(_)
+            | MagicOutcome::Rejected(_)
+            | MagicOutcome::SuspendedModes(_)
+            | MagicOutcome::SuspendedObjectChoice(_)
+            | MagicOutcome::SuspendedTapState(_)
+            | MagicOutcome::SuspendedBasicLandType(_)
+            | MagicOutcome::SuspendedTextWord(_)
+            | MagicOutcome::SuspendedManaAbility(_)
+            | MagicOutcome::SuspendedDamageOrder(_)
+            | MagicOutcome::SuspendedReplacement(_)
+            | MagicOutcome::SuspendedObjectGroup(_)
+            | MagicOutcome::SuspendedProliferate(_)
+            | MagicOutcome::SuspendedVenture(_)
+            | MagicOutcome::SuspendedComponent(_)
+            | MagicOutcome::SuspendedDiscardPlacement(_)
+            | MagicOutcome::DecisionAborted
+            | MagicOutcome::WorkYield(_)
+            | MagicOutcome::Faulted(_)) => panic!("Mind Warp announcement: {other:?}"),
         };
         outcome = driver.submit(&mut engine, PlayerId(1), command, String::new());
     }

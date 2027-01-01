@@ -1,5 +1,5 @@
-//! A permanent that an effect turns face down (rule 708.2a). It takes the
-//! plain 2/2 face-down characteristics, which no cast and no exile names.
+//! Turn an existing permanent face down with the characteristics specified
+//! by the effect (rule 708.2a). The object, counters and cast history survive.
 
 use vizier_content_magic::Layout;
 
@@ -18,6 +18,7 @@ pub(super) use vizier_magic_evaluator::payloads::TURNED_FACE_DOWN;
 pub(super) fn plan(
     query: RulesQuery<'_>,
     target: &TargetRef,
+    profile: vizier_rules::FaceDownCreature,
     mutations: &mut Vec<MagicEventKind>,
 ) -> Result<(), EngineFault> {
     let object = super::object_target(target)?;
@@ -35,7 +36,9 @@ pub(super) fn plan(
     }
     let before = card.face.clone();
     let mut after = before.clone();
-    after.face_down = Some(TURNED_FACE_DOWN);
+    after.face_down = Some(vizier_magic_evaluator::payloads::face_down_creature_rule(
+        profile,
+    ));
     mutations.push(MagicEventKind::FaceStateChanged {
         object,
         before,
