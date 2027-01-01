@@ -22,6 +22,36 @@ pub(super) fn form(
     changes: &[ir::Change],
     host: Option<PermanentType>,
 ) -> Option<Lowered<super::super::NodeAbility>> {
+    if lowering.zones.is_none()
+        && !lowering.guards.conditional
+        && matches!(kind, ir::StaticKind::Ordinary)
+        && matches!(
+            affected,
+            ir::EffectSubjects::Objects(ir::ObjectSet::AnyZone(ir::ObjectFilter::SameObject(
+                ir::ObjectRef::Source
+            )))
+        )
+        && matches!(
+            changes,
+            [ir::Change::Rule(ir::RuleChange::Unique(
+                ir::UniqueObjectRule::CountersFollowBetweenZones
+            ))]
+        )
+    {
+        let node = NodeStatic {
+            contribution: None,
+            effects: Vec::new(),
+            program: crate::compiler_effects::constant_restriction_program(
+                Vec::new(),
+                RestrictionKind::CountersFollowBetweenZones,
+            ),
+            zones: Some(vec![crate::AbilityZone::Any]),
+            grant: None,
+            additional_costs: Vec::new(),
+            event_body: None,
+        };
+        return Some(Ok(super::super::NodeAbility::Static(node)));
+    }
     // This rule changes lethal-damage evaluation for the selected creatures.
     // The ordinary selector remains live and includes the source itself.
     if matches!(kind, ir::StaticKind::Ordinary)
@@ -641,4 +671,34 @@ pub(super) fn equipment_capacity(
         ));
     }
     None
+}
+
+#[test]
+fn retention_requires_an_unconditional_all_zone_source() {
+    let rule = ir::Change::Rule(ir::RuleChange::Unique(
+        ir::UniqueObjectRule::CountersFollowBetweenZones,
+    ));
+    let kind = ir::StaticKind::Ordinary;
+    let source = ir::EffectSubjects::Objects(ir::ObjectSet::AnyZone(
+        ir::ObjectFilter::SameObject(ir::ObjectRef::Source),
+    ));
+    let changes = [rule];
+    let mut lowering = Lowering::default();
+    let node = form(&mut lowering, &kind, &source, &changes, None)
+        .unwrap()
+        .unwrap();
+    let super::super::NodeAbility::Static(node) = node else {
+        panic!("expected a static ability");
+    };
+    assert_eq!(node.zones, Some(vec![crate::AbilityZone::Any]));
+    vizier_rules::verify(&node.program, &vizier_rules::NativeRegistry::default()).unwrap();
+    assert!(matches!(
+        vizier_content_magic::decode_static_restriction(&node.program),
+        Ok(vizier_content_magic::StaticRestriction::CountersFollowBetweenZones)
+    ));
+    assert_eq!(RestrictionKind::from_tag(255), None);
+    let all = ir::EffectSubjects::Objects(ir::ObjectSet::AnyZone(ir::ObjectFilter::Any));
+    assert!(form(&mut lowering, &kind, &all, &changes, None).is_none());
+    lowering.zones = Some(vec![crate::AbilityZone::Graveyard]);
+    assert!(form(&mut lowering, &kind, &source, &changes, None).is_none());
 }

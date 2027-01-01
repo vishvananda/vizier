@@ -511,8 +511,22 @@ fn end_step_top_exile_grant_normal_path() {
 fn graveyard_discard_permission_refuses_changed_terms() {
     let mut json = serde_json::json!({"PlayPermission":{"action":"CastSpell","cards":{"kind":"One","args":{"kind":"Source"}},"origins":["Graveyard"],"filter":{"kind":"Any"},"terms":{"cost":{"Additional":{"kind":"Cost","args":{"parts":[{"Discard":{"count":{"kind":"Constant","args":1},"filter":{"kind":"Any"},"random":false}}]}}},"limit":null,"during":null,"spend_as":null,"into_exile":false,"condition":null,"effects":[],"flash":false,"may_look":false,"then":null,"face_down":null,"cast_filter":null},"cast_effects":null,"counter_payment":null}});
     let rule: ir::PlayerRule = serde_json::from_value(json.clone()).unwrap();
-    assert!(graveyard_permission::source_discard_cast(&rule));
+    use vizier_content_magic::GraveyardDiscard;
+    assert_eq!(graveyard_permission::source_discard_cast(&rule), Some(GraveyardDiscard::One));
+    for (amount, expected) in [(0, None), (2, Some(GraveyardDiscard::Two)), (3, None)] {
+        json["PlayPermission"]["terms"]["cost"]["Additional"]["args"]["parts"][0]
+            ["Discard"]["count"]["args"] = serde_json::json!(amount);
+        let rule: ir::PlayerRule = serde_json::from_value(json.clone()).unwrap();
+        assert_eq!(graveyard_permission::source_discard_cast(&rule), expected);
+    }
+    json["PlayPermission"]["terms"]["cost"]["Additional"]["args"]["parts"][0]
+        ["Discard"]["count"]["args"] = serde_json::json!(2);
+    let mut random = json.clone();
+    random["PlayPermission"]["terms"]["cost"]["Additional"]["args"]["parts"][0]
+        ["Discard"]["random"] = serde_json::json!(true);
+    let rule: ir::PlayerRule = serde_json::from_value(random).unwrap();
+    assert_eq!(graveyard_permission::source_discard_cast(&rule), None);
     json["PlayPermission"]["terms"]["flash"] = serde_json::json!(true);
     let rule: ir::PlayerRule = serde_json::from_value(json).unwrap();
-    assert!(!graveyard_permission::source_discard_cast(&rule));
+    assert_eq!(graveyard_permission::source_discard_cast(&rule), None);
 }

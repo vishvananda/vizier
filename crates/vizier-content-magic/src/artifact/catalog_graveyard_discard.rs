@@ -7,7 +7,9 @@ pub(super) fn encode_header(
     encoder: &mut Encoder,
     faces: &crate::CatalogTable<FaceDefinition>,
 ) -> bool {
-    let present = faces.iter().any(|face| face.graveyard_discard_permission);
+    let present = faces
+        .iter()
+        .any(|face| face.graveyard_discard_permission.is_some());
     if present {
         encoder.u32(MARKER);
     }
@@ -31,7 +33,7 @@ pub(super) fn encode(
     faces: &crate::CatalogTable<FaceDefinition>,
 ) -> Result<(), ArtifactError> {
     super::encode_vec(encoder, faces, |encoder, face| {
-        encoder.bool(face.graveyard_discard_permission);
+        encoder.u8(face.graveyard_discard_permission.map_or(0, |count| count as u8));
         Ok(())
     })
 }
@@ -40,8 +42,15 @@ pub(super) fn decode(
     decoder: &mut Decoder<'_>,
     faces: &mut [FaceDefinition],
 ) -> Result<(), ArtifactError> {
-    let permissions = decoder.vec(Decoder::bool)?;
-    if permissions.len() != faces.len() || permissions.iter().all(|permission| !permission) {
+    let permissions = decoder.vec(|decoder| {
+        Ok(match decoder.u8()? {
+            0 => None,
+            1 => Some(crate::GraveyardDiscard::One),
+            2 => Some(crate::GraveyardDiscard::Two),
+            _ => return Err(ArtifactError::InvalidReference),
+        })
+    })?;
+    if permissions.len() != faces.len() || permissions.iter().all(Option::is_none) {
         return Err(ArtifactError::InvalidReference);
     }
     for (face, permission) in faces.iter_mut().zip(permissions) {

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WHO.me-the-immortal-died-and-returned";
+case = "Me, the Immortal keeps counters through death and a new casting";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:WHO"];
+covers = ["122.2", "400.7", "601.2h"];
+
+state {
+  card oracle "26ad696e-9f17-4110-9c59-b9211e662900" as $me { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; counters = { "+1/+1": 1, "first strike": 1 }; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { zone = A.hand; owner = A; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { zone = A.hand; owner = A; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second { zone = A.hand; owner = A; }
+  mana A = { black: 3, green: 3, blue: 2, red: 2 };
+}
+
+actions {
+  A cast $kill targeting $me;
+  A cast $me choosing { discard = $first; discard = $second; };
+}

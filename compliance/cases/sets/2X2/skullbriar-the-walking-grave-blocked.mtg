@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.2X2.skullbriar-the-walking-grave-blocked";
+case = "Skullbriar gets no counter from damage dealt only to a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:2X2"];
+covers = ["510.1c", "603.2", "704.5g"];
+
+state {
+  card oracle "088ac883-6f44-4046-bf19-81c7fd952e55" as $skull { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { zone = battlefield; owner = B; role = permanent; controller = B; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$skull] at B hold;
+  B block [$crab -> $skull];
+}

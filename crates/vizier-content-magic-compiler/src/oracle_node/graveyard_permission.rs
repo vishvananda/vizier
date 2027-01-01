@@ -196,7 +196,9 @@ fn own_turn_permanent_cast(rule: &ir::PlayerRule) -> Option<u16> {
 
 /// A face binding, rather than a static restriction program, owns this
 /// permission. Keep its typed operands available to that binding hook.
-pub(super) fn source_discard_cast(rule: &ir::PlayerRule) -> bool {
+pub(super) fn source_discard_cast(
+    rule: &ir::PlayerRule,
+) -> Option<vizier_content_magic::GraveyardDiscard> {
     let ir::PlayerRule::PlayPermission {
         cards: ir::ObjectSet::One(ir::ObjectRef::Source),
         origins,
@@ -207,10 +209,10 @@ pub(super) fn source_discard_cast(rule: &ir::PlayerRule) -> bool {
         counter_payment: None,
     } = rule
     else {
-        return false;
+        return None;
     };
     if origins.0.as_slice() != [ir::EventZone::Graveyard] {
-        return false;
+        return None;
     }
     let ir::PlayTerms {
         cost: ir::PlayCost::Additional(ir::Operand::Cost(cost)),
@@ -227,15 +229,22 @@ pub(super) fn source_discard_cast(rule: &ir::PlayerRule) -> bool {
         cast_filter: None,
     } = terms.as_ref()
     else {
-        return false;
+        return None;
     };
-    effects.is_empty()
-        && matches!(
-            cost.parts.as_slice(),
-            [ir::CostPart::Discard {
-                count: ir::Expr::Constant(1),
-                filter: ir::ObjectFilter::Any,
-                random: false,
-            }]
-        )
+    if !effects.is_empty() {
+        return None;
+    }
+    let [ir::CostPart::Discard {
+        count: ir::Expr::Constant(count),
+        filter: ir::ObjectFilter::Any,
+        random: false,
+    }] = cost.parts.as_slice()
+    else {
+        return None;
+    };
+    match count {
+        1 => Some(vizier_content_magic::GraveyardDiscard::One),
+        2 => Some(vizier_content_magic::GraveyardDiscard::Two),
+        _ => None,
+    }
 }

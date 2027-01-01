@@ -372,6 +372,8 @@ tagged_kinds! {
         /// This permanent is exiled instead of leaving the battlefield to any
         /// other zone (rules 614.1a and 614.6).
         SourceLeavesBattlefieldExile = 245,
+        /// This object's counters follow it except into a hand or library (122.2).
+        CountersFollowBetweenZones = 218,
         /// The named players can't draw more than this many cards each turn
         /// (rules 101.2 and 121.1).
         DrawLimitPerTurn = 246,
@@ -624,6 +626,7 @@ impl RestrictionKind {
             | Self::LookAtExiledWithSource
             | Self::SourceToLibraryShuffled
             | Self::SourceLeavesBattlefieldExile
+            | Self::CountersFollowBetweenZones
             | Self::RegeneratesWhenDestroyed
             | Self::CountersReplaceDestruction
             | Self::BeginGameOnBattlefield

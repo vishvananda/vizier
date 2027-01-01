@@ -481,6 +481,7 @@ fn build_transition(
             copy,
             face,
         } => {
+            let mut arriving = counters.clone();
             let mut representation = old.representation.clone();
             if let Representation::CardLike(card_like) = &mut representation {
                 // A spell copy's captured values are its intrinsic identity,
@@ -527,6 +528,21 @@ fn build_transition(
                     .and_then(|instance| instance.regions.get(location.region))
                     .map(|region| region.kind)
                     .ok_or(ZoneChangeError::UnknownRegion)?;
+                // Read the departing object's actual abilities, including copy and
+                // ability loss, before the new incarnation resets them (400.7).
+                // A restored row already states its complete counter bag.
+                if !old.counters.is_empty()
+                    && !request.restoration
+                    && !matches!(destination_kind, super::ZoneKind::Hand | super::ZoneKind::Library)
+                    && keeps_counters(catalog, &last_known.characteristics)
+                {
+                    for (&kind, &count) in &old.counters {
+                        let amount = arriving.entry(kind).or_insert(super::GameInt::ZERO);
+                        *amount = amount.checked_add(count).map_err(|_| {
+                            ZoneChangeError::Characteristics(CharacteristicError::NumericOverflow)
+                        })?;
+                    }
+                }
                 if let Some(face) = request.chosen_split_face {
                     let definition = card_like.card_definition().and_then(|id| catalog.card(id));
                     if destination_kind != super::ZoneKind::Stack
@@ -597,8 +613,8 @@ fn build_transition(
                 location: *location,
                 representation,
                 role: role.as_ref().clone(),
-                keyword_counter_stamps: super::keyword_counter_stamps::initial(counters, timestamp),
-                counters: counters.clone(),
+                keyword_counter_stamps: super::keyword_counter_stamps::initial(&arriving, timestamp),
+                counters: arriving,
                 designations: super::perpetual::carried(
                     &old.designations,
                     request.entering_designations.clone(),
@@ -639,6 +655,24 @@ fn build_transition(
         },
         placements,
     ))
+}
+
+fn keeps_counters(catalog: &DefinitionCatalog, current: &super::CurrentCharacteristics) -> bool {
+    current
+        .abilities
+        .iter()
+        .filter_map(|id| catalog.ability(*id))
+        .filter(|ability| {
+            ability.active_zones.zones == [vizier_content_magic::AbilityZone::Any]
+        })
+        .flat_map(|ability| ability.programs.continuous.iter())
+        .filter_map(|id| catalog.program(*id))
+        .any(|program| {
+            matches!(
+                vizier_content_magic::decode_static_restriction(program),
+                Ok(vizier_content_magic::StaticRestriction::CountersFollowBetweenZones)
+            )
+        })
 }
 
 fn successor(object: ObjectId) -> Result<ObjectId, ZoneChangeError> {

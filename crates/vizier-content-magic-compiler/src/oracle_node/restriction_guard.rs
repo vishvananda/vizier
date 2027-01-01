@@ -423,6 +423,7 @@ fn restriction_place(
         | R::DyingSourceToLibrary { .. }
         | R::SourceToLibraryShuffled
         | R::SourceLeavesBattlefieldExile
+        | R::CountersFollowBetweenZones
         | R::RegeneratesWhenDestroyed
         | R::CountersReplaceDestruction
         | R::RollExtraDie

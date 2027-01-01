@@ -345,12 +345,16 @@ impl RulesTextRenderer<'_> {
 }
 
 fn append_graveyard_discard(face: &crate::FaceDefinition, report: &mut RulesTextRenderReport) {
-    if face.graveyard_discard_permission {
+    if let Some(count) = face.graveyard_discard_permission {
+        let cards = match count {
+            crate::GraveyardDiscard::One => "a card",
+            crate::GraveyardDiscard::Two => "two cards",
+        };
         report.blocks.push(super::RulesTextBlock {
             source: super::RulesTextBlockSource::GraveyardDiscard(face.id),
-            tokens: vec![super::RulesTextToken::Text(
-                "You may cast this card from your graveyard by discarding a card in addition to paying its other costs.".to_owned(),
-            )],
+            tokens: vec![super::RulesTextToken::Text(format!(
+                "You may cast this card from your graveyard by discarding {cards} in addition to paying its other costs."
+            ))],
         });
     }
 }

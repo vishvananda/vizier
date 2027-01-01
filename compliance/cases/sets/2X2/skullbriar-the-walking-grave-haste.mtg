@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.2X2.skullbriar-the-walking-grave-haste";
+case = "Skullbriar attacks on the turn it was cast and grows after damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:2X2"];
+covers = ["702.10b", "510.2", "603.2", "122.1a"];
+
+state {
+  card oracle "088ac883-6f44-4046-bf19-81c7fd952e55" as $skull { zone = A.hand; owner = A; }
+  mana A = { black: 1, green: 1 };
+}
+
+actions {
+  A cast $skull;
+  A attack [$skull] at B;
+}

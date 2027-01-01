@@ -1609,6 +1609,14 @@ pub struct CardDefinition {
     pub casting_restrictions: BTreeSet<CardCastingRestriction>,
 }
 
+/// Cards discarded in addition to the other costs of a graveyard cast.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(u8)]
+pub enum GraveyardDiscard {
+    One = 1,
+    Two = 2,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FaceDefinition {
     pub id: FaceDefId,
@@ -1663,8 +1671,8 @@ pub struct FaceDefinition {
     pub madness_cost: Option<CostExprId>,
     /// Alternative cost offered by the linked first-draw reveal trigger (CR 702.94).
     pub miracle_cost: Option<CostExprId>,
-    /// Permission to cast this face from its owner's graveyard by discarding a card.
-    pub graveyard_discard_permission: bool,
+    /// Permission to cast this face from its owner's graveyard by discarding cards.
+    pub graveyard_discard_permission: Option<GraveyardDiscard>,
     /// Alternative cost for a mutating creature spell (CR 702.140).
     pub mutate: Option<crate::MutateDefinition>,
     /// Each printed splice ability offers its own additional cost and host qualification.

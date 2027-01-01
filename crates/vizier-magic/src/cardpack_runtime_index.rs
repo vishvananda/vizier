@@ -1295,7 +1295,7 @@ fn has_simple_cast_costs(face: &FaceDefinition) -> bool {
         && face.suspend.is_none()
         && face.madness_cost.is_none()
         && face.miracle_cost.is_none()
-        && !face.graveyard_discard_permission
+        && face.graveyard_discard_permission.is_none()
         && face.mutate.is_none()
         && face.splice.is_empty()
 }

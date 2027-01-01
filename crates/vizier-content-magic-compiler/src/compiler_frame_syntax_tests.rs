@@ -67,7 +67,7 @@ fn frame_fixture_exercises_each_registered_cost_and_typed_destination() {
                     assert!(face.mutate.as_ref().unwrap().from_graveyard);
                 }
                 FrameSyntaxSubject::GraveyardDiscardPermission => {
-                    assert!(face.graveyard_discard_permission);
+                    assert!(face.graveyard_discard_permission.is_some());
                 }
                 FrameSyntaxSubject::PartnerWith(ref partner) => {
                     assert_eq!(card.card.partner_with.as_ref(), Some(partner));

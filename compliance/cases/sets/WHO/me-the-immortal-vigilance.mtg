@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WHO.me-the-immortal-vigilance";
+case = "Me, the Immortal receives the chosen vigilance counter at the beginning of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:WHO"];
+covers = ["603.2", "608.2d", "122.1b", "702.20b"];
+
+state {
+  card oracle "26ad696e-9f17-4110-9c59-b9211e662900" as $me { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $me choice 0 = 3;
+  A attack [$me] at B;
+}

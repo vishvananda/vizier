@@ -405,7 +405,8 @@ fn stand_cards<'a>(
                 resolving::visit_placement(engine, away.location),
                 away.role.clone(),
             )
-            .with_counters(away.counters)])
+            .with_counters(away.counters)
+            .with_restoration()])
             .map_err(|_| Error::Construction)?;
         // The incarnation stands as it was recorded, not as a permanent that
         // has just entered: its tap epoch and combat designations are the
@@ -610,7 +611,8 @@ fn retire_cards<'a>(
                 placement,
                 back.role,
             )
-            .with_counters(back.counters)])
+            .with_counters(back.counters)
+            .with_restoration()])
             .map_err(|_| Error::Construction)?;
         let transition = &mut batch.transitions[0];
         transition.successors[0].object.keyword_counter_stamps = back.keyword_counter_stamps;

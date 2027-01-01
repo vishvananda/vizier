@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.2X2.skullbriar-the-walking-grave-dies";
+case = "Skullbriar keeps every kind and quantity when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:2X2"];
+covers = ["704.5g", "400.7", "122.2", "122.1a"];
+
+state {
+  card oracle "088ac883-6f44-4046-bf19-81c7fd952e55" as $skull { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; counters = { "+1/+1": 2, charge: 3 }; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { zone = A.hand; owner = A; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $bolt targeting $skull;
+}

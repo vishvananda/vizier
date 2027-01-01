@@ -72,9 +72,9 @@ pub(super) fn hash(hash: &mut CanonicalHasher, face: &FaceDefinition) {
         hash.tag(0xE4);
         super::additional_costs::hash(hash, &face.flashback_additional_costs);
     }
-    if face.graveyard_discard_permission {
+    if let Some(count) = face.graveyard_discard_permission {
         hash.tag(0xE3);
-        hash.bool(true);
+        hash.tag(count as u8);
     }
     if let Some(suspend) = face.suspend {
         hash.tag(0xFC);

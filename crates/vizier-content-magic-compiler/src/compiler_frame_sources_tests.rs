@@ -75,7 +75,7 @@ fn erase(card: &mut CompiledCard, source: &FrameSource) {
         }
         S::MadnessCost => face.madness_cost = None,
         S::MiracleCost => face.miracle_cost = None,
-        S::GraveyardDiscardPermission => face.graveyard_discard_permission = false,
+        S::GraveyardDiscardPermission => face.graveyard_discard_permission = None,
         S::SuspendCost => face.suspend = None,
         S::MutateCost => face.mutate = None,
         S::MutateGraveyardPermission => face.mutate.as_mut().unwrap().from_graveyard = false,
@@ -193,7 +193,7 @@ fn change_value(card: &mut CompiledCard, source: &FrameSource) -> bool {
             .unwrap()
             .symbols
             .push(ManaSymbol::Generic(1)),
-        S::GraveyardDiscardPermission => face.graveyard_discard_permission = false,
+        S::GraveyardDiscardPermission => face.graveyard_discard_permission = None,
         S::SuspendCost => face.suspend.as_mut().unwrap().time_counters += 1,
         S::MutateCost => face
             .mutate

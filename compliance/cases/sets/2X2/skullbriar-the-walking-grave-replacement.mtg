@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.2X2.skullbriar-the-walking-grave-replacement";
+case = "Skullbriar keeps its counters when a replacement sends it to exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:2X2"];
+covers = ["122.2", "400.7", "614.6"];
+
+state {
+  card oracle "088ac883-6f44-4046-bf19-81c7fd952e55" as $skull { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; counters = { "+1/+1": 2 }; }
+  card oracle "f4e32fc1-1b8d-441e-8e76-71f19f98e925" as $leyline { zone = battlefield; owner = B; role = permanent; controller = B; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { zone = A.hand; owner = A; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $bolt targeting $skull;
+}
