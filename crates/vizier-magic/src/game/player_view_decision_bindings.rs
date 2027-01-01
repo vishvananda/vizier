@@ -38,6 +38,12 @@ pub(super) fn validate_pinned_wait(
     graph: &SemanticReferenceGraph,
     pack: &crate::CardPack,
 ) -> Result<(), PlayerViewError> {
+    if view.trigger_order.is_none()
+        && graph.pending_trigger_order.is_some()
+        && !crate::game::loss_replacement::public_order(graph, Some(pack))
+    {
+        return Err(Wrong("decision.trigger_order.public_loss"));
+    }
     public_devour_wait::validate_pinned(graph, pack)?;
     public_object_wait::validate_pinned(graph, pack)?;
     public_revealed_wait::validate_pinned(graph, pack)?;
@@ -352,6 +358,7 @@ fn permitted_public_wait(graph: &SemanticReferenceGraph) -> bool {
         .decision_control
         .is_some_and(|control| control.authority != graph.viewer)
         && (crate::game::dredge::public_wait(graph)
+            || crate::game::loss_replacement::public_order(graph, None)
             || graph.pending_venture.is_some()
             || graph.pending_object_group.as_ref().is_some_and(|pending| {
                 pending.resource_payment.is_some() && pending.candidates.is_empty()
@@ -475,6 +482,7 @@ fn validate_trigger_order(
             }
             Ok(())
         }
+        (None, Some(_)) if crate::game::loss_replacement::public_order(graph, None) => Ok(()),
         (Some(_), None) | (None, Some(_)) => Err(Wrong("decision.trigger_order.continuation")),
     }
 }

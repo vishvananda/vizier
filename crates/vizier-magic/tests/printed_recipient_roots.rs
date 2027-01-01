@@ -680,3 +680,6 @@ mod judgment;
 
 #[path = "printed_recipient_roots/search_for_survivors.rs"]
 mod search_for_survivors;
+
+#[path = "printed_recipient_roots/stunning_reversal.rs"]
+mod stunning_reversal;

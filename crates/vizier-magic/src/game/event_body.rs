@@ -166,7 +166,12 @@ pub(super) fn needs_cursor(query: RulesQuery<'_>, program: &Program) -> bool {
     }
     let draws = draws(query, program);
     if query.effects().any(|(_, effect)| {
-        super::prevention::described::has_body(effect) || draws && draws_a_body(effect)
+        super::prevention::described::has_body(effect)
+            || draws && draws_a_body(effect)
+            || super::loss_replacement::is_rule(effect)
+                && program
+                    .required_capabilities
+                    .contains(&Capability::CoreAction(ActionKind::LoseGame))
     }) {
         return true;
     }
@@ -581,10 +586,11 @@ fn replaces_loss(query: RulesQuery<'_>, trigger: &PendingTrigger) -> bool {
             .catalog()
             .ability(*ability)
             .is_some_and(|definition| {
-                query
-                    .pack
-                    .ability_static_restrictions(definition)
-                    .any(|(_, rule)| *rule == StaticRestriction::ReplaceGameLossWithBody)
+                super::loss_replacement::creates(query.pack.catalog(), definition)
+                    || query
+                        .pack
+                        .ability_static_restrictions(definition)
+                        .any(|(_, rule)| *rule == StaticRestriction::ReplaceGameLossWithBody)
             }),
         PendingTriggerOrigin::Inherent(_) => false,
     }
@@ -641,6 +647,7 @@ pub(super) fn place(
         after: queue.iter().skip(group.len()).cloned().collect(),
     }];
     for (id, trigger) in ids.into_iter().zip(applied) {
+        super::loss_replacement::consume(query, trigger, &mut events)?;
         events.push(MagicEventKind::ObjectCreated {
             object: Box::new(super::triggers::trigger_object(state, query, id, trigger)),
             placement: RegionPlacement::Top,
@@ -680,12 +687,9 @@ pub(super) fn take_next(
         .iter()
         .take_while(|trigger| belongs(trigger) && trigger.placement == TriggerPlacement::Ready)
         .collect::<Vec<_>>();
-    let mut applied = group.iter().enumerate().filter(|(index, trigger)| {
-        !group[index + 1..]
-            .iter()
-            .any(|later| same_event(query, trigger, later))
-    });
-    let (Some((_, record)), None) = (applied.next(), applied.next()) else {
+    // The affected player orders competing replacements. Only place()
+    // has that answer, so it alone may collapse competing records.
+    let [record] = group.as_slice() else {
         return Ok(None);
     };
     let id = state
@@ -695,7 +699,7 @@ pub(super) fn take_next(
         .into_iter()
         .next()
         .ok_or(EngineFault::Arena)?;
-    let events = vec![
+    let mut events = vec![
         MagicEventKind::PendingTriggersChanged {
             game: query.address().game,
             flow: query.address().flow,
@@ -707,6 +711,7 @@ pub(super) fn take_next(
             placement: RegionPlacement::Top,
         },
     ];
+    super::loss_replacement::consume(query, record, &mut events)?;
     Ok(Some((id, events)))
 }
 

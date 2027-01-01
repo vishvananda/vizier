@@ -22,9 +22,8 @@ use super::query::RulesQuery;
 use super::random_discard::RandomDiscardInstruction;
 use super::{EngineFault, MagicEngine};
 use crate::state::{
-    EffectId, EndReason, MagicEventKind, ObjectReference, ObjectRole, RegionPlacement,
-    RegionRandomSelectionEvent, RulesSource, TargetRef, TurnMachineState, TypedValue,
-    ZoneChangeRequest,
+    EffectId, MagicEventKind, ObjectReference, ObjectRole, RegionPlacement,
+    RegionRandomSelectionEvent, RulesSource, TargetRef, TurnMachineState, ZoneChangeRequest,
 };
 
 #[path = "core_action_plan_discard.rs"]
@@ -1326,23 +1325,7 @@ fn plan_loss(
     let Some(after) = sink.after.as_deref_mut() else {
         return Err(EngineFault::InvalidResolutionEffect);
     };
-    if let Some(loss) = super::loss::attempt(
-        query,
-        player,
-        EndReason::Rule(super::loss::DIRECTED_LOSS_RULE),
-    )? {
-        let rules = super::event_body::rules(
-            query,
-            player,
-            &vizier_content_magic::StaticRestriction::ReplaceGameLossWithBody,
-        )?;
-        if rules.is_empty() {
-            after.push(loss);
-        } else {
-            super::event_body::record(query, after, rules, &[TypedValue::Player(player)])?;
-        }
-    }
-    Ok(())
+    super::loss_replacement::directed(query, player, after)
 }
 
 fn plan_plot_card(

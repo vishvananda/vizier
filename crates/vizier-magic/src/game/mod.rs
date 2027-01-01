@@ -582,6 +582,9 @@ mod linked_keyword_cast;
 mod linked_target_exile;
 mod look_permission;
 mod loss;
+mod loss_replacement;
+#[cfg(test)]
+mod loss_replacement_tests;
 mod madness;
 #[cfg(test)]
 mod madness_foundation_tests;

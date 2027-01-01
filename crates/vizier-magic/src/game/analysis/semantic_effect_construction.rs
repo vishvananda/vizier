@@ -222,6 +222,7 @@ fn local_effect(
     }
     if !crate::game::regeneration_reflexive::validate(engine.rules_query(), &local)
         || !crate::game::schedule::arrivals::valid_registration(engine.rules_query(), &local)
+        || !crate::game::loss_replacement::validate(engine.rules_query(), &local)
     {
         return Err(SimulationError::InvalidObservation);
     }

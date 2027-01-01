@@ -496,6 +496,11 @@ fn check(
     {
         return Err(SimulationError::IncompleteKnowledge);
     }
+    if crate::game::loss_replacement::creates(engine.pack.catalog(), definition)
+        && !matches!(captured, [TypedValue::Player(player)] if *player == ability.controller)
+    {
+        return Err(SimulationError::InvalidObservation);
+    }
     // The cause has left the stack. A player slot alone is insufficient:
     // the witnessed discard must have been caused by an opponent.
     if definition

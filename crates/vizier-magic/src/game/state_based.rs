@@ -1385,7 +1385,7 @@ fn terminal_mutations_in_window(
     for (player, reason) in proposed_loss_reasons {
         let allowed = super::loss::allowed(queries.query(state), player, reason)?;
         let replaced_by = if allowed {
-            loss_rules(queries.query(state), player)?
+            super::loss_replacement::rules(queries.query(state), player)?
         } else {
             Vec::new()
         };

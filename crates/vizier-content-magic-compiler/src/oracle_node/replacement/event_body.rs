@@ -20,6 +20,26 @@ pub(super) fn lose_game(
     recipients: &ir::PlayerSet,
     body: &ir::Program,
 ) -> Lowered<NodeAbility> {
+    let lowered = loss_body(lowering, event, recipients, body)?;
+    Ok(NodeAbility::Static(NodeStatic {
+        contribution: None,
+        effects: Vec::new(),
+        zones: None,
+        program: mechanic_cast::restriction(RestrictionKind::ReplaceGameLossWithBody, &[]),
+        grant: None,
+        additional_costs: Vec::new(),
+        event_body: Some(Box::new(lowered)),
+    }))
+}
+
+/// The effect and the static rule replace the same event. Both run all
+/// instructions after cancellation with the affected player as "you".
+fn loss_body(
+    lowering: &mut Lowering,
+    event: &ir::ReplacementEvent,
+    recipients: &ir::PlayerSet,
+    body: &ir::Program,
+) -> Lowered<NodeBody> {
     if !players::is_controller(recipients) {
         return Err(lowering.refuse(
             "ReplacementEvent",
@@ -41,16 +61,55 @@ pub(super) fn lose_game(
             NodeCapability::Engine("no event body beside the replaced event"),
         ));
     }
-    let lowered = lower(lowering, rest, EventAmount::Unavailable)?;
-    Ok(NodeAbility::Static(NodeStatic {
-        contribution: None,
-        effects: Vec::new(),
-        zones: None,
-        program: mechanic_cast::restriction(RestrictionKind::ReplaceGameLossWithBody, &[]),
-        grant: None,
-        additional_costs: Vec::new(),
-        event_body: Some(Box::new(lowered)),
-    }))
+    lower(lowering, rest, EventAmount::Unavailable)
+}
+
+/// A resolution creates one finite replacement (rules 614.1a and 614.5).
+/// Later instructions, including moving the resolving spell, remain in the
+/// creator's program.
+pub(super) fn next_loss(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    event: &ir::ReplacementEvent,
+    limit: &ir::ReplacementLimit,
+    duration: &ir::Duration,
+    body: &ir::Program,
+) -> Lowered<bool> {
+    let ir::ReplacementEvent::Player {
+        event: ir::ReplacedPlayerEvent::LoseGame,
+        players,
+    } = event
+    else {
+        return Ok(false);
+    };
+    if !matches!(limit, ir::ReplacementLimit::NextOccurrence)
+        || !matches!(duration, ir::Duration::EndOfTurn)
+        || scope.created_replacement_frame.is_none()
+        || scope.spell_mode
+        || scope.extent == Extent::Branch
+        || scope.emitter.depth() != 0
+        || !scope.emitter.body_is_empty()
+        || !scope.emitter.has_no_captures()
+        || scope.bindings.announces()
+        || scope.effect_body.is_some()
+    {
+        return Ok(false);
+    }
+    scope.effect_body = Some(Box::new(loss_body(lowering, event, players, body)?));
+    let _controller = scope.controller();
+    let ability = scope.ability();
+    let duration = scope.emitter.register(ValueType::Duration);
+    scope.emitter.push(Operation::ConstDuration {
+        out: duration,
+        value: DurationKind::UntilEndOfTurn,
+    });
+    crate::oracle_node::operation::apply(
+        scope,
+        ActionKind::ReplaceNextGameLoss,
+        vec![ability, duration],
+        1,
+    );
+    Ok(true)
 }
 
 /// "If damage would be dealt to ..., prevent that damage and ...": the rule

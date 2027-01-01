@@ -1,4 +1,5 @@
 //! Recipient-visible queued triggers at a production ordering decision.
+#![forbid(clippy::wildcard_enum_match_arm)]
 
 use super::{Closure, SemanticPendingTriggerOrder, SemanticQueuedTrigger, SimulationError};
 use crate::game::in_flight::InFlightStage;
@@ -17,7 +18,33 @@ pub(super) fn export(
         return Ok(None);
     };
     let queue = &engine.active_flow().pending_triggers;
-    if engine.decision_authority(cursor.decision_player) != Some(viewer)
+    // A queue consisting solely of competing, already public loss rules
+    // carries no private event values. The normal visibility check below
+    // still has to admit every source and capture for this viewer.
+    let public_loss = || {
+        queue.len() > 1
+            && queue.iter().all(|trigger| match &trigger.origin {
+                crate::state::PendingTriggerOrigin::Card { ability, .. } => {
+                    trigger.controller == cursor.decision_player
+                        && trigger.captured.as_slice()
+                            == [crate::state::TypedValue::Player(cursor.decision_player)]
+                        && engine
+                            .pack
+                            .catalog()
+                            .ability(*ability)
+                            .is_some_and(|definition| {
+                                crate::game::loss_replacement::creates(
+                                    engine.pack.catalog(),
+                                    definition,
+                                )
+                            })
+                }
+                crate::state::PendingTriggerOrigin::Inherent(_) => false,
+            })
+    };
+    if engine
+        .decision_authority(cursor.decision_player)
+        .is_none_or(|authority| authority != viewer && !public_loss())
         || engine.boundary_work.is_some()
         || cursor.evaluation.is_some()
         || cursor.boundary_damage.is_some()

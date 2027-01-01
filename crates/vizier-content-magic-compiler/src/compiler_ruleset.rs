@@ -61,6 +61,7 @@ fn build_ruleset(profile: RulesetProfile) -> Result<Ruleset, RulesetError> {
         Capability::CoreAction(ActionKind::RegenerateObject),
         Capability::CoreAction(ActionKind::CreateContinuousEffect),
         Capability::CoreAction(ActionKind::CreateReplacementEffect),
+        Capability::CoreAction(ActionKind::ReplaceNextGameLoss),
         Capability::CoreAction(ActionKind::RestrictObjectUntap),
         Capability::CoreAction(ActionKind::ScheduleProgram),
         Capability::CoreAction(ActionKind::ProgramForObjectControllerSchedule),

@@ -1336,6 +1336,10 @@ pub enum ProgramEffect {
         duration: DurationKind,
         captures: Vec<ProgramCapture>,
     },
+    ReplaceNextGameLoss {
+        ability: AbilityDefId,
+        duration: DurationKind,
+    },
     CreateReplacementEffect {
         ability: AbilityDefId,
         duration: DurationKind,
@@ -1624,6 +1628,7 @@ impl ProgramEffect {
             | Self::EntryContinuousEffect { .. }
             | Self::AttachmentContinuousEffect { .. }
             | Self::CreateReplacementEffect { .. }
+            | Self::ReplaceNextGameLoss { .. }
             | Self::RestrictObjectUntap { .. }
             | Self::ScheduleProgram { .. }
             | Self::ProgramForObjectControllerSchedule { .. }

@@ -861,6 +861,8 @@ tagged_kinds! {
         CreateContinuousEffect = 8 => effect_action_contract::contract(kind),
         EntryContinuousEffect = 490 => effect_action_contract::contract(kind),
         CreateReplacementEffect = 9 => effect_action_contract::contract(kind),
+        /// The next loss of the controller runs the ability's event body.
+        ReplaceNextGameLoss = 1255 => effect_action_contract::contract(kind),
         ScheduleProgram = 10 => simple_action_contract(kind),
         ScheduleCancellableProgram = 76 => simple_action_contract(kind),
         GrantExtraTurn = 11 => simple_action_contract(kind),

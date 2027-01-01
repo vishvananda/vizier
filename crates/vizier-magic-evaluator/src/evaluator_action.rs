@@ -1142,6 +1142,7 @@ const fn is_effect_action(kind: ActionKind) -> bool {
             | ActionKind::Unearth
             | ActionKind::CounteredObjectRelocation
             | ActionKind::CreateReplacementEffect
+            | ActionKind::ReplaceNextGameLoss
             | ActionKind::RestrictObjectUntap
             | ActionKind::ScheduleProgram
             | ActionKind::ProgramForObjectControllerSchedule
@@ -1599,6 +1600,12 @@ fn evaluate_effect_action(
         }
         (ActionKind::Unearth, [_, _, _, _]) => {
             return evaluate_unearth(inputs, registers, effects);
+        }
+        (ActionKind::ReplaceNextGameLoss, [ability, duration]) => {
+            effects.push(ProgramEffect::ReplaceNextGameLoss {
+                ability: ability_value(registers, ability.index)?,
+                duration: duration_value(registers, duration.index)?,
+            });
         }
         (ActionKind::CreateReplacementEffect, [ability, duration, operands @ ..]) => {
             if invalid_captures.is_empty() {

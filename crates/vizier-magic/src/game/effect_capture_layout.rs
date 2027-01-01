@@ -21,6 +21,10 @@ pub(crate) fn query_layouts(query: &RuleQueryEffect) -> Option<&'static [Capture
         AbilityDefinition, Bool, CardName, Integer, LiveOperand, Object, Player, Recipient,
     };
     use RuleQueryKind::{Permission, Requirement, Restriction};
+    if query.query == super::loss_replacement::NEXT_LOSS {
+        return (query.kind == Requirement && query.predicate.is_none() && query.priority == 0)
+            .then_some(&[CaptureLayout::Fixed(&[AbilityDefinition])]);
+    }
     if query.query == super::graveyard_spell_permission::USED_GRAVEYARD_GRANT {
         return (query.kind == Restriction && query.predicate.is_none() && query.priority == 0)
             .then_some(&[CaptureLayout::Fixed(&[AbilityDefinition])]);

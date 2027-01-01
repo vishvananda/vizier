@@ -473,7 +473,12 @@ fn restore_trigger_order(
     use SimulationError as Error;
     if !players.contains(&order.command_player)
         || !players.contains(&order.decision_player)
-        || engine.decision_authority(order.decision_player) != Some(graph.viewer)
+        || engine
+            .decision_authority(order.decision_player)
+            .is_none_or(|authority| {
+                authority != graph.viewer
+                    && !crate::game::loss_replacement::public_order(graph, Some(&engine.pack))
+            })
         || order.queued.len() < 2
     {
         return Err(Error::InvalidObservation);

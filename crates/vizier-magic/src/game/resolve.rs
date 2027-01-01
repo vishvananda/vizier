@@ -1222,6 +1222,7 @@ impl MagicEngine {
             | ProgramEffect::JobSelect { .. }
             | ProgramEffect::CreateCopyToken { .. }
             | ProgramEffect::CreateReplacementEffect { .. }
+            | ProgramEffect::ReplaceNextGameLoss { .. }
             | ProgramEffect::RestrictObjectUntap { .. } => {
                 unreachable!("planned above")
             }

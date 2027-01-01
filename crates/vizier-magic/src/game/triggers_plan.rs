@@ -538,6 +538,7 @@ fn creates_rule_effect(effect: &ProgramEffect) -> bool {
             | ProgramEffect::CreateContinuousEffect { .. }
             | ProgramEffect::AttachmentContinuousEffect { .. }
             | ProgramEffect::CreateReplacementEffect { .. }
+            | ProgramEffect::ReplaceNextGameLoss { .. }
             | ProgramEffect::RestrictObjectUntap { .. }
             | ProgramEffect::ScheduleProgram { .. }
             | ProgramEffect::ProgramForObjectControllerSchedule { .. }

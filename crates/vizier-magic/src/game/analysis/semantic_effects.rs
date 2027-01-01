@@ -177,6 +177,7 @@ fn map(
     let engine = closure.engine;
     if !crate::game::regeneration_reflexive::validate(engine.rules_query(), effect)
         || !crate::game::schedule::arrivals::valid_registration(engine.rules_query(), effect)
+        || !crate::game::loss_replacement::validate(engine.rules_query(), effect)
     {
         return Err(SimulationError::InvalidObservation);
     }

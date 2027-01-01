@@ -10,6 +10,7 @@ pub(in crate::game) fn action(value: ActionKind) -> bool {
         | ActionKind::SetObjectTapped | ActionKind::CounterStackObject | ActionKind::DestroyObject
         | ActionKind::DestroyObjects | ActionKind::RegenerateObject | ActionKind::CreateContinuousEffect
         | ActionKind::EntryContinuousEffect | ActionKind::CreateReplacementEffect
+        | ActionKind::ReplaceNextGameLoss
         | ActionKind::ScheduleProgram | ActionKind::ScheduleCancellableProgram | ActionKind::GrantExtraTurn
         | ActionKind::GrantExtraTurns | ActionKind::ControlPlayerNextTurn
         | ActionKind::GrantExtraTurnAfterNext | ActionKind::ControlPlayerNextCombat | ActionKind::InspectHand

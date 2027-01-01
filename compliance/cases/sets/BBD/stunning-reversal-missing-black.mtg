@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.BBD.stunning-reversal-missing-black";
+case = "Stunning Reversal requires a black mana payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:BBD"];
+covers = ["601.2h"];
+
+state {
+  card oracle "3db00947-d568-45d7-82cd-b54b4fcb1312" as $reversal { owner = A; zone = A.hand; }
+  mana A = { red: 4 };
+}
+
+actions {
+  A cast $reversal;
+}

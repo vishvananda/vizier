@@ -98,6 +98,7 @@ pub(super) const fn contract(kind: ActionKind) -> ActionContract {
         ActionKind::VentureIntoDungeon => super::venture_action_contract::contract(),
         ActionKind::CreateContinuousEffect
         | ActionKind::CreateReplacementEffect
+        | ActionKind::ReplaceNextGameLoss
         | ActionKind::AttachmentContinuousEffect => program_effect(),
         // The object, the battlefield, its controller, and the two operands
         // of an ordinary continuous effect.

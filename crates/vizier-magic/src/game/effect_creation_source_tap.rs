@@ -74,6 +74,7 @@ fn retained_duration(effect: &ProgramEffect) -> Option<&vizier_rules::DurationKi
         | ProgramEffect::EntryContinuousEffect { duration, .. }
         | ProgramEffect::AttachmentContinuousEffect { duration, .. }
         | ProgramEffect::CreateReplacementEffect { duration, .. }
+        | ProgramEffect::ReplaceNextGameLoss { duration, .. }
         | ProgramEffect::RestrictObjectUntap { duration, .. }
         | ProgramEffect::CreateRuleEffect { duration, .. }
         | ProgramEffect::CreateDelayedTriggeredAbility { duration, .. } => Some(duration),

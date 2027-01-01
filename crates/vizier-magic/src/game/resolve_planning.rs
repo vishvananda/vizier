@@ -69,6 +69,18 @@ pub(super) fn plan_created_effect(
     plan: &mut SpellResolutionPlan,
 ) -> Result<bool, EngineFault> {
     match effect {
+        ProgramEffect::ReplaceNextGameLoss { ability, duration } => {
+            let id = plan.effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
+            plan.mutations.push(super::super::loss_replacement::create(
+                engine.rules_query(),
+                id,
+                ObjectReference::Live(spell_object),
+                spell.controller,
+                spell.program,
+                *ability,
+                duration,
+            )?);
+        }
         ProgramEffect::CreateReplacementEffect { .. } => {
             plan_created_replacement_effect(engine, spell_object, spell, effect, plan)?;
         }

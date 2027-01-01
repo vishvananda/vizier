@@ -1784,6 +1784,24 @@ fn push_ordinary_created_effect(
             },
             mutations,
         )?,
+        ProgramEffect::ReplaceNextGameLoss {
+            ability: definition,
+            duration,
+        } => {
+            if definition != ability.definition {
+                return Err(EngineFault::InvalidResolutionEffect);
+            }
+            let id = effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
+            mutations.push(super::loss_replacement::create(
+                engine,
+                id,
+                ability.source.clone(),
+                ability.controller,
+                ability.program,
+                definition,
+                &duration,
+            )?);
+        }
         ProgramEffect::CreateReplacementEffect {
             ability: definition,
             duration,
