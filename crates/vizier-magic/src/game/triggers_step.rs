@@ -3,6 +3,7 @@ use super::{
     SourceTapCondition, TriggerCapture, TypedValue, ZoneKind, card_definition, trigger_controller,
 };
 use crate::game::boundary::BoundaryTransition;
+use vizier_content_magic::EventRole;
 use crate::game::{query::RulesQuery, schedule, trigger_condition};
 
 #[cfg(test)]
@@ -241,6 +242,9 @@ fn collect_source_triggers(
                         matches!(program.parameters.as_slice(), [controller, player]
                     if controller.value_type == vizier_rules::ValueType::Player
                         && player.value_type == vizier_rules::ValueType::Player)
+                            || program.captures.iter().any(|capture| {
+                                capture.tag == EventRole::Player.capture_tag()
+                            })
                     });
                 if step_player_condition && active.is_none() {
                     continue;
