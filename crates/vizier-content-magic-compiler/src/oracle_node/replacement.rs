@@ -52,6 +52,7 @@ mod damage_rule;
 mod damaged_this_way;
 mod departure;
 mod discard;
+mod draw_payment;
 mod draw_rule;
 mod entry_condition;
 pub(super) use entry_condition::reads_cast_record;

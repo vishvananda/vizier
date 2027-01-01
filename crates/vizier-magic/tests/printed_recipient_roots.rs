@@ -956,3 +956,12 @@ mod illicit_auction;
 
 #[path = "printed_recipient_roots/pains_reward.rs"]
 mod pains_reward;
+
+#[path = "printed_recipient_roots/draw_returns.rs"]
+mod draw_returns;
+
+#[path = "printed_recipient_roots/forbidden_crypt.rs"]
+mod forbidden_crypt;
+
+#[path = "printed_recipient_roots/out_of_the_tombs.rs"]
+mod out_of_the_tombs;

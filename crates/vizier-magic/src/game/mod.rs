@@ -437,6 +437,7 @@ mod draw_body_replacement;
 mod draw_choose_cards_pay_life;
 mod draw_ordinal;
 mod draw_replacement_rules;
+mod draw_return_choice;
 mod draw_selection_replacement;
 #[cfg(test)]
 mod draw_then_put_on_library_tests;

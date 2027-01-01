@@ -11,7 +11,7 @@ mod destruction_protection;
 mod voting;
 use std::collections::BTreeSet;
 
-use crate::game::TargetGroupRelation;
+use crate::game::{TargetGroupRelation, draw_return_choice};
 use crate::game::resolution_evaluation::creature_types;
 use crate::{
     MagicView, ObjectGroupChoiceKind, PlayerViewError, ReplacementChoiceKind,
@@ -64,6 +64,7 @@ pub(super) fn validate_pinned_wait(
     if creature_types::piles::permitted(graph) && !creature_types::piles::pinned(graph, pack) {
         return Err(Wrong("decision.object_group.public_types"));
     }
+    draw_return_choice::validate_pinned(graph, pack)?;
     public_library_piles::validate_pinned(view, graph, pack)?;
     if graph.pending_object_group.as_ref().is_some_and(|group| {
         // 903.9b asks while an object resolves and has its own checks.
@@ -422,6 +423,7 @@ fn permitted_public_wait(graph: &SemanticReferenceGraph) -> bool {
             || commander_redirect_group(graph)
             || public_revealed_wait::permitted(graph)
             || creature_types::piles::permitted(graph)
+            || draw_return_choice::permitted(graph)
             || draw_cast_wait(graph)
             || exile_face_wait(graph)
             || public_object_wait::permitted(graph)
@@ -693,6 +695,7 @@ fn validate_object_group(
                         .is_some_and(|control| control.authority != graph.viewer))
                 || public_revealed_wait::permitted(graph)
                 || creature_types::piles::permitted(graph)
+                || draw_return_choice::permitted(graph)
                 || (pending.resource_payment.is_some()
                     && pending.candidates.is_empty()
                     && graph

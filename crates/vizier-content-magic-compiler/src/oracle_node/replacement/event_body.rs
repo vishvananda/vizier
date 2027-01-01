@@ -401,6 +401,11 @@ pub(super) fn in_place_of_draw(
         return Err(refusal);
     };
     let lowered = match players {
+        ProtectedPlayers::Controller
+            if !optional && let Some(payment) = super::draw_payment::payment(&rest) =>
+        {
+            payment.lower(lowering)?
+        }
         ProtectedPlayers::Controller | ProtectedPlayers::Each => {
             match lowering.trial(|lowering| own_draw(lowering, rest.clone())) {
                 Some(lowered) => lowered,

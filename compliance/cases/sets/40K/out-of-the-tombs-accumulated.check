@@ -1,0 +1,9 @@
+legal;
+$tombs.counter["eon"] = 3;
+$land.zone = A.graveyard;
+$bear.zone = A.graveyard;
+$crab.zone = A.graveyard;
+turn.step = upkeep;
+A.cards_drawn = 0;
+result.ended = false;
+stack.objects = [];

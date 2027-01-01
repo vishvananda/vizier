@@ -1,0 +1,12 @@
+legal;
+$tombs.counter["eon"] = 2;
+$bear.zone = A.graveyard;
+$crab.zone = battlefield;
+$crab.controller = A;
+$crab.tapped = false;
+$swamp.zone = A.graveyard;
+$other.zone = B.graveyard;
+turn.step = draw;
+A.cards_drawn = 0;
+result.ended = false;
+stack.objects = [];
