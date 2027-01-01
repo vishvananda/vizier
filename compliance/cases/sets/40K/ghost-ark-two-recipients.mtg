@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.40K.ghost-ark-two-recipients";
+case = "One crew trigger grants two independently payable activations";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:40K"];
+covers = ["611.2c", "702.84a"];
+state {
+  card oracle "bb1b4786-3804-486b-9fd9-85848d24d362" as $ark { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $crew { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bot { owner = A; zone = A.graveyard; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $other { owner = A; zone = A.graveyard; }
+  mana A = { black: 6 };
+}
+actions {
+  A activate $ark ability printed 3 choosing { sacrifice = $crew; };
+  A activate $bot ability granted $bot slot 1;
+  A activate $other ability granted $other slot 1;
+}

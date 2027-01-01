@@ -539,3 +539,12 @@ mod exile_payment;
 
 #[path = "printed_recipient_roots/moonring_mirror.rs"]
 mod moonring_mirror;
+
+#[path = "printed_recipient_roots/graveyard_grants.rs"]
+mod graveyard_grants;
+
+#[path = "printed_recipient_roots/ghost_ark.rs"]
+mod ghost_ark;
+
+#[path = "printed_recipient_roots/grim_captains_locker.rs"]
+mod grim_captains_locker;

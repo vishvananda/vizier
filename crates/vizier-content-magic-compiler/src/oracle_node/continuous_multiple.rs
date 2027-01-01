@@ -461,12 +461,12 @@ pub(super) fn enchant_grant(
 }
 
 /// A keyword whose activated ability functions while its card is in a
-/// graveyard (rule 702.128).
+/// graveyard (rules 702.84 and 702.128).
 pub(super) fn of_card(ability: &ir::Ability) -> bool {
     matches!(
         ability,
         ir::Ability::Mechanic {
-            mechanic: ir::Mechanic::Embalm,
+            mechanic: ir::Mechanic::Embalm | ir::Mechanic::Unearth,
             ..
         }
     )
@@ -818,4 +818,34 @@ pub(super) fn check_grant_recipients(
         ));
     }
     Ok(())
+}
+
+#[test]
+fn granted_unearth_keeps_its_own_scheduled_payload() {
+    use crate::oracle_node::group::PartRole;
+    use crate::oracle_node::{NodeAbility, attachment};
+    use crate::{AbilityZone, ActivationTiming};
+
+    let ability: ir::Ability = serde_json::from_value(serde_json::json!({
+        "kind": "Mechanic",
+        "args": {
+            "mechanic": "Unearth",
+            "cost": {"parts": [{"Mana": [{"Generic": 3}]}]},
+            "amount": null,
+            "filter": null
+        }
+    }))
+    .unwrap();
+    assert!(of_card(&ability));
+    let granted = attachment::lower_granted(&mut Lowering::default(), &ability).unwrap();
+    let Some(NodeAbility::Activated(printed)) = attachment::printed_part(&granted.ability) else {
+        panic!("expected one printed activation");
+    };
+    assert_eq!(printed.activation.timing, ActivationTiming::Sorcery);
+    assert_eq!(printed.activation.zones, Some(vec![AbilityZone::Graveyard]));
+    let NodeAbility::Group(group) = granted.ability else {
+        panic!("expected the linked payload");
+    };
+    assert_eq!(group.parts.len(), 2);
+    assert_eq!(group.parts[1].role, PartRole::Scheduled);
 }

@@ -231,7 +231,13 @@ fn dependencies(
             catalog.cost(id).ok_or(missing)?;
         }
         DefinitionRow::Program(id) => {
-            catalog.program(id).ok_or(missing)?;
+            let program = catalog.program(id).ok_or(missing)?;
+            if let Some(grant @ crate::GrantedCasting::FixedEscape { .. }) =
+                crate::casting_grant::restriction(&program.operations)
+            {
+                let cost = grant.fixed_cost_id(catalog).ok_or(missing)?;
+                add(DefinitionRow::Cost(cost));
+            }
         }
     }
     Ok(())

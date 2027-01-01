@@ -622,6 +622,17 @@ impl CatalogBuilder {
         Ok(id)
     }
 
+    fn register_casting_cost(&mut self, ability: &CompiledAbility) -> Result<(), CatalogError> {
+        if let Ok(vizier_content_magic::StaticRestriction::CastingAbility(grant)) =
+            vizier_content_magic::decode_static_restriction(&ability.program)
+            && let Some(mana) = grant.fixed_cost()
+        {
+            costs::add_typed_mana_cost(&mut self.catalog, Some(&mana))?
+                .ok_or(CatalogError::InvalidReference)?;
+        }
+        Ok(())
+    }
+
     fn add_abilities<'a>(
         &mut self,
         abilities: impl Iterator<Item = &'a CompiledAbility> + Clone,
@@ -649,6 +660,7 @@ impl CatalogBuilder {
                 let ability = bound.as_ref();
                 let id: AbilityDefId = self.catalog.next_ability_id()?;
                 let program: ProgramId = self.catalog.next_program_id()?;
+                self.register_casting_cost(ability)?;
                 self.catalog.push_program(ability.program.clone());
                 let mode_programs = push_mode_programs(&mut self.catalog, ability, program)?;
                 let payment_preparation_program = push_optional_program(

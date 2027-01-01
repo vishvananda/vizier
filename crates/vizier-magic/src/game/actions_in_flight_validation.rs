@@ -5,6 +5,7 @@ use super::super::resolution_object_choice::current_object_choice;
     reason = "the validation shard shares the action module's private engine vocabulary"
 )]
 use super::*;
+use crate::game::in_flight::InFlightStage as Stage;
 use crate::game::random_discard::RandomDiscardWitnessExt as _;
 #[path = "actions_in_flight_division.rs"]
 mod division;
@@ -131,6 +132,41 @@ impl MagicEngine {
             self.validate_in_flight_subject(in_flight)?;
         }
         self.validate_in_flight_mana_sources(in_flight)?;
+        let choices = match &in_flight.stage {
+            Stage::Targets { choices, .. }
+            | Stage::Variables { choices, .. }
+            | Stage::Payment(choices) => Some(choices),
+            Stage::Modes { .. } => Some(&in_flight.cast_choices),
+            Stage::ValueChoice { .. }
+            | Stage::CoinFlipDecision { .. }
+            | Stage::EntryValues(_)
+            | Stage::TriggerOrder { .. }
+            | Stage::ObjectChoice { .. }
+            | Stage::PlayerChoice { .. }
+            | Stage::TapStateChoice { .. }
+            | Stage::TextWordChoice { .. }
+            | Stage::ManaAbilityChoice { .. }
+            | Stage::DamageOrder { .. }
+            | Stage::ReplacementChoice { .. }
+            | Stage::ObjectGroupChoice { .. }
+            | Stage::VentureChoice { .. }
+            | Stage::ProliferateChoice { .. }
+            | Stage::ComponentChoice { .. }
+            | Stage::DiscardPlacementChoice { .. } => None,
+        };
+        if let Some(choices) = choices
+            && let Some(id) = choices.offered
+            && let crate::game::in_flight::InFlightSubject::Cast(object) = in_flight.subject
+            && self
+                .card_definition(object)
+                .and_then(|card| self.pack.default_face(card))
+                .and_then(|face| crate::game::casting_abilities::named_escape(&self.pack, face, id))
+                .is_some()
+            && crate::game::escape::elected(self, in_flight.subject, in_flight.meta.player, choices)
+                .is_none()
+        {
+            return Err(EngineFault::InvalidInFlightChoices);
+        }
         if self.validate_target_authority_in_flight(in_flight)? {
             return Ok(());
         }

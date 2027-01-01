@@ -24,13 +24,20 @@ pub(super) fn public_selection(
     {
         return false;
     }
-    let printed = object
+    let face = object
         .representation
         .card_like()
         .and_then(crate::state::CardLikeRepresentation::card_definition)
-        .and_then(|card| engine.pack.default_face(card))
-        .and_then(|face| face.escape.as_ref());
-    let count = match printed {
+        .and_then(|card| engine.pack.default_face(card));
+    // The spell no longer carries the graveyard grant. The announced
+    // ability, when present, determines the number of public exiles.
+    if let Some(id) = choices.offered
+        && let Some(price) = face
+            .and_then(|face| crate::game::casting_abilities::named_escape(&engine.pack, face, id))
+    {
+        return public_exile_selection(engine, object, choices, usize::from(price.exile_count));
+    }
+    let count = match face.and_then(|face| face.escape.as_ref()) {
         Some(escape) => usize::from(escape.exile_count),
         // A granted escape stays with the card, not with its spell, so the
         // selection states how many cards it exiled.

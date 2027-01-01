@@ -174,7 +174,8 @@ impl MagicEngine {
         }
         if let InFlightSubject::Cast(object) = subject
             && let Some(owner) = self.owner(object)
-            && let Some(escape) = super::super::escape::definition(self, object, owner)
+            && let Some(escape) = super::super::escape::elected(self, subject, owner, choices)
+                .or_else(|| super::super::escape::definition(self, object, owner))
         {
             costs.push(AdditionalCostDefinition::ExileCardsFromYourGraveyard {
                 card_types: Vec::new(),

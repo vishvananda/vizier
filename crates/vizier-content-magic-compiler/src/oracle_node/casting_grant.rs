@@ -20,11 +20,11 @@ pub(super) fn own_mana_cost(cost: &ir::Cost) -> bool {
     )
 }
 
-/// An escape cost: the card's mana cost and a number of other cards of the
+/// An escape cost specifies mana and a number of other cards of the
 /// graveyard to exile (rule 702.138a).
 fn escape(cost: &ir::Cost) -> Option<GrantedCasting> {
     let [
-        ir::CostPart::ManaCostOf(ir::ObjectRef::Source),
+        price,
         ir::CostPart::Move {
             selections,
             destination,
@@ -38,11 +38,32 @@ fn escape(cost: &ir::Cost) -> Option<GrantedCasting> {
     else {
         return None;
     };
-    (matches!(
-        excluded.as_ref(),
-        ir::ObjectFilter::SameObject(ir::ObjectRef::Source)
-    ) && exile_count > 0)
-        .then_some(GrantedCasting::Escape { exile_count })
+    if exile_count == 0
+        || !matches!(
+            excluded.as_ref(),
+            ir::ObjectFilter::SameObject(ir::ObjectRef::Source)
+        )
+    {
+        return None;
+    }
+    if matches!(price, ir::CostPart::ManaCostOf(ir::ObjectRef::Source)) {
+        return Some(GrantedCasting::Escape { exile_count });
+    }
+    let ir::CostPart::Mana(symbols) = price else {
+        return None;
+    };
+    let [
+        ir::ManaSymbol::Generic(generic),
+        ir::ManaSymbol::Color(color),
+    ] = symbols.as_slice()
+    else {
+        return None;
+    };
+    Some(GrantedCasting::FixedEscape {
+        generic: *generic,
+        kind: super::vocabulary::fixed_mana_kind(color)?,
+        exile_count,
+    })
 }
 
 /// The flashback that a grant states: the printed permission of rule

@@ -1202,6 +1202,12 @@ impl MagicEngine {
         let object = subject.object();
         if choices.collect_evidence().is_some() {
             crate::state::CastMethod::Alternative(super::collect_evidence_cast::CAST_TAG)
+        } else if choices.offered.is_some()
+            && self.owner(object).is_some_and(|owner| {
+                super::escape::elected(self, subject, owner, choices).is_some()
+            })
+        {
+            crate::state::CastMethod::Alternative(super::escape::ESCAPE_CAST)
         } else if super::offered_cost::cost_of(&self.pack, choices).is_some() {
             crate::state::CastMethod::Alternative(super::offered_cost::CAST_TAG)
         } else if super::mutate::selected(self, object, choices) {

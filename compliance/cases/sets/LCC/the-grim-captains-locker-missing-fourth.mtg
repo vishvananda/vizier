@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LCC.the-grim-captains-locker-missing-fourth";
+case = "Three other graveyard cards cannot cover the exile cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:LCC"];
+covers = ["702.138a", "601.2h"];
+state {
+  card oracle "29931e18-9dac-46fe-b9a4-72d838d79882" as $locker { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bot { owner = A; zone = A.graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fuel1 { owner = A; zone = A.graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fuel2 { owner = A; zone = A.graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fuel3 { owner = A; zone = A.graveyard; }
+  mana A = { black: 4 };
+}
+actions {
+  A activate $locker ability printed 2;
+  A cast $bot choosing {
+    exile = $fuel1;
+    exile = $fuel2;
+    exile = $fuel3;
+  };
+}

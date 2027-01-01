@@ -1269,12 +1269,18 @@ impl MagicEngine {
         let choices = self
             .cast_payment_choices(subject)
             .unwrap_or(&default_choices);
-        if !self.subject_has_variable_cost(subject)
+        let payable = if !self.subject_has_variable_cost(subject)
             && !self.additional_costs_have_completion(viewer, subject, choices)
         {
-            return false;
-        }
-        let payable = if self.subject_has_variable_cost(subject) {
+            if self.cast_payment_choices(subject).is_some() {
+                return false;
+            }
+            let options = super::super::offered_cost::escape_options(self, subject, viewer);
+            if options.is_empty() || !self.can_pay_one_of(viewer, subject, options) {
+                return false;
+            }
+            true
+        } else if self.subject_has_variable_cost(subject) {
             // An alternative cost need not hold the X of the mana cost (a
             // card exiled from the hand states it, rule 107.3a).
             self.payable_variable_range(viewer, subject)

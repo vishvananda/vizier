@@ -1310,6 +1310,12 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
                 && (crate::decode_static_operations(program).is_ok()
                     || (ability.kind == AbilityKind::Static
                         && (decode_static_restriction(program).is_ok_and(|rule| {
+                            if let crate::StaticRestriction::CastingAbility(
+                                grant @ crate::GrantedCasting::FixedEscape { .. },
+                            ) = rule
+                            {
+                                return grant.fixed_cost_id(catalog).is_some();
+                            }
                             // Devotion is settled before type and ability changes
                             // (rule 700.5a). A guard could itself read devotion.
                             !matches!(

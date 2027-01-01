@@ -1,7 +1,8 @@
 //! Owner of the alternative costs that a permanent offers to a player's
-//! spells (rules 118.9, 118.9a and 601.2b). As a player announces a spell,
-//! one decision lists every way to pay: the mana cost, the collect-evidence
-//! cost and each cost that a static ability offers. At most one is taken. The
+//! spells and escape costs that a card gains in a graveyard (rules
+//! 118.9, 118.9a, 601.2b and 702.138). As a player announces a spell,
+//! one decision lists its default price, collect evidence and the prices
+//! that static abilities offer. At most one is taken. The
 //! printed and keyword alternatives are asked after the mana cost is chosen.
 //! An activation with an offer of {0} for its keyword cost asks the same
 //! decision, with the one offer that `keyword_offer` names.
@@ -65,7 +66,7 @@ impl MagicEngine {
     }
 }
 
-/// One offered cost: the permanent and its ability.
+/// The permanent or graveyard card offering the cost, and its ability.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) struct Offer {
     pub source: ObjectId,
@@ -302,18 +303,32 @@ fn choices_of(
 /// The offers that the announcement of this spell lists.
 fn offers(engine: &MagicEngine, player: PlayerId, subject: InFlightSubject) -> Vec<Offer> {
     let back = matches!(subject, InFlightSubject::CastBack(_));
+    let mut result = escape_offers(engine, player, subject);
     if !collect_evidence_cast::alternative_allowed(engine, subject.object(), player, back) {
-        return Vec::new();
+        return result;
     }
-    offered_by(engine, player)
+    result.extend(offered_by(engine, player).into_iter().filter(|offer| {
+        let choices = StackChoices {
+            offered: Some(offer.ability),
+            ..StackChoices::default()
+        };
+        applies(engine, player, subject, &choices, *offer)
+            && engine.additional_costs_have_completion(player, subject, &choices)
+    }));
+    result
+}
+
+fn escape_offers(engine: &MagicEngine, player: PlayerId, subject: InFlightSubject) -> Vec<Offer> {
+    super::escape::alternatives(engine, subject, player)
         .into_iter()
-        .filter(|offer| {
-            let choices = StackChoices {
-                offered: Some(offer.ability),
-                ..StackChoices::default()
-            };
-            applies(engine, player, subject, &choices, *offer)
-                && engine.additional_costs_have_completion(player, subject, &choices)
+        .filter_map(|(ability, _)| {
+            let choices = choices_of(engine, subject, ability);
+            engine
+                .additional_costs_have_completion(player, subject, &choices)
+                .then(|| Offer {
+                    source: subject.object(),
+                    ability,
+                })
         })
         .collect()
 }
@@ -473,6 +488,13 @@ pub(super) fn mode_contract(
 /// The label of one way to pay.
 pub(super) fn label(engine: &MagicEngine, cursor: &InFlightAction, mode: ModeId) -> String {
     if mode == PRINTED {
+        if let InFlightSubject::Cast(object) = cursor.subject
+            && !super::escape::alternatives(engine, cursor.subject, cursor.meta.player).is_empty()
+            && let Some(price) = super::escape::definition(engine, object, cursor.meta.player)
+            && let Some(label) = super::escape::label(engine, &price)
+        {
+            return label;
+        }
         return "Pay mana cost".to_owned();
     }
     if mode == EVIDENCE {
@@ -483,6 +505,25 @@ pub(super) fn label(engine: &MagicEngine, cursor: &InFlightAction, mode: ModeId)
     }
     if let Some(index) = mode.0.checked_sub(FIRST_PERMISSION) {
         return permission_label(engine, cursor, index);
+    }
+    if let Some(offer) = mode
+        .0
+        .checked_sub(FIRST_OFFER)
+        .and_then(|index| usize::try_from(index).ok())
+        .and_then(|index| {
+            escape_offers(engine, cursor.meta.player, cursor.subject)
+                .get(index)
+                .copied()
+        })
+        && let Some(price) = super::escape::elected(
+            engine,
+            cursor.subject,
+            cursor.meta.player,
+            &choices_of(engine, cursor.subject, offer.ability),
+        )
+        && let Some(label) = super::escape::label(engine, &price)
+    {
+        return label;
     }
     let source = if let InFlightSubject::ActivatedAbility(activation) = cursor.subject {
         super::keyword_offer::offer(engine, cursor.meta.player, activation)
@@ -667,6 +708,10 @@ fn take(
     };
     let mut choices = choices_of(engine, subject, offer.ability);
     choices.waiver_declined = declined(engine, object);
+    if super::escape::elected(engine, subject, meta.player, &choices).is_some() {
+        // resume_cast_choices restores the unchanged election on refusal.
+        return engine.resume_cast_choices(meta, object, choices);
+    }
     if let Some(cursor) = engine.in_flight.as_mut() {
         cursor.cast_choices = choices.clone();
     }
@@ -797,6 +842,11 @@ pub(super) fn payment_options(
         .as_ref()
         .filter(|cursor| cursor.subject == subject)
         .map_or(owner, |cursor| cursor.decision_player);
+    if let Some(price) = super::escape::elected(engine, subject, player, choices) {
+        return engine
+            .pack
+            .locked_cost_payment_options(price.cost, &choices.variables);
+    }
     let stated = engine
         .pack
         .catalog()
@@ -833,6 +883,26 @@ pub(super) fn payment_options(
         life,
         phyrexian: 0,
     }])
+}
+
+/// A grant may exile fewer cards than the printed cost requires.
+pub(super) fn escape_options(
+    engine: &MagicEngine,
+    subject: InFlightSubject,
+    player: PlayerId,
+) -> Vec<(
+    Vec<ManaRequirement>,
+    super::cost_increase::AppliedStaticCostModifiers,
+    u32,
+)> {
+    escape_offers(engine, player, subject)
+        .into_iter()
+        .filter_map(|offer| {
+            let choices = choices_of(engine, subject, offer.ability);
+            engine.spell_payment_options_with_static_modifiers(subject, &choices)
+        })
+        .flatten()
+        .collect()
 }
 
 /// The payment options of every offer of this spell, for the check that the

@@ -339,6 +339,18 @@ pub(super) fn stage_effects(
             vizier_rules::ScheduleBoundaryKind::any(vizier_rules::ScheduleStep::End),
             &[],
         )?);
+        // The move can retire a grant locked to the graveyard card. Its
+        // freed slot precedes the IDs predicted before the move. Allocate
+        // the whole unearth sequence in creation order on the staged state.
+        if state.effects().len() < state.effects().slot_count() {
+            let ids = query.next_effect_ids(mutations.len())?;
+            for (mutation, id) in mutations.iter_mut().zip(ids) {
+                let MagicEventKind::EffectCreated(effect) = mutation else {
+                    return Err(EngineFault::InvalidResolutionEffect);
+                };
+                effect.id = id;
+            }
+        }
     }
     if let Some((effect, keyword)) = context.keyword_until_next_turn {
         let MagicEventKind::EffectCreated(mut grant) = query.keyword_effect(

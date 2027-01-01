@@ -103,18 +103,44 @@ pub(crate) fn escape(
     face.escape
         .clone()
         .filter(|_| keeps(pack, face, current, "Escape"))
-        .or_else(|| {
-            granted(pack, current).find_map(|grant| match grant {
-                GrantedCasting::Escape { exile_count } => {
-                    own_mana_cost(pack, face).map(|cost| EscapeDefinition { cost, exile_count })
-                }
-                GrantedCasting::Flashback
-                | GrantedCasting::Retrace
-                | GrantedCasting::JumpStart
-                | GrantedCasting::Mayhem
-                | GrantedCasting::Harmonize => None,
-            })
-        })
+        .or_else(|| granted(pack, current).find_map(|grant| escape_price(pack, face, grant)))
+}
+
+fn escape_price(
+    pack: &CardPack,
+    face: &FaceDefinition,
+    grant: GrantedCasting,
+) -> Option<EscapeDefinition> {
+    match grant {
+        GrantedCasting::Escape { exile_count } => {
+            own_mana_cost(pack, face).map(|cost| EscapeDefinition { cost, exile_count })
+        }
+        GrantedCasting::FixedEscape { exile_count, .. } => grant
+            .fixed_cost_id(pack.catalog())
+            .map(|cost| EscapeDefinition { cost, exile_count }),
+        GrantedCasting::Flashback
+        | GrantedCasting::Retrace
+        | GrantedCasting::JumpStart
+        | GrantedCasting::Mayhem
+        | GrantedCasting::Harmonize => None,
+    }
+}
+
+/// A grant named by an election. The card loses the ability on leaving
+/// its graveyard, so the spell reads the definition of the elected ability.
+pub(super) fn named_escape(
+    pack: &CardPack,
+    face: &FaceDefinition,
+    id: vizier_content_magic::AbilityDefId,
+) -> Option<EscapeDefinition> {
+    let ability = pack.catalog().ability(id)?;
+    ability.programs.continuous.iter().find_map(|program| {
+        if let Some(StaticRestriction::CastingAbility(grant)) = pack.static_restriction(*program) {
+            escape_price(pack, face, *grant)
+        } else {
+            None
+        }
+    })
 }
 
 /// The mana that a mayhem cast of the card pays (rule 702.187).
