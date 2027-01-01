@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.SLD.kratos-stoic-father-rival-blocks";
+case = "An attacking God counts once for its controller and a dying God for both";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:SLD"];
+covers = ["508.1m", "603.2c", "603.3a", "603.10a", "700.4"];
+
+state {
+  card oracle "c000d5c3-5b0c-4c5c-9919-76640da0a1e4" as $father { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "2c6934b6-67c4-457a-ae8f-59914fd8f256" as $hazoret { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "c000d5c3-5b0c-4c5c-9919-76640da0a1e4" as $rival { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$hazoret] at B hold;
+  B block [$rival -> $hazoret];
+}

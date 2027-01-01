@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SLD.kratos-stoic-father-opposing-end";
+case = "Kratos does not trigger on the opposing end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:SLD"];
+covers = ["513.1", "603.2", "109.5"];
+
+state {
+  turn { number = 1; active = A; phase = postcombat_main; step = none; }
+  player B { life = 20; counters = { experience: 3 }; }
+  card oracle "c000d5c3-5b0c-4c5c-9919-76640da0a1e4" as $rival { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+}

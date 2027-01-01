@@ -755,18 +755,6 @@ pub(super) fn created_controlled_unblocked(event: &ir::EventSpec) -> bool {
     } if super::vocabulary::controlled_creatures(objects))
 }
 
-/// Whether no two of the zone changes start in the same zone.
-fn leave_different_zones<'a>(specs: impl Iterator<Item = &'a TriggerSpec>) -> bool {
-    let mut zones = Vec::new();
-    for spec in specs {
-        match spec.from_zone {
-            Some(zone) if !zones.contains(&zone) => zones.push(zone),
-            Some(_) | None => return false,
-        }
-    }
-    true
-}
-
 /// A group of fights and a group of blocked creatures are two changes, so no
 /// group sees both (rule 603.2c).
 fn fight_beside_block<'a>(specs: impl Iterator<Item = &'a TriggerSpec>) -> bool {
@@ -799,6 +787,9 @@ pub(super) fn lower_event(lowering: &mut Lowering, event: &ir::EventSpec) -> Low
             && (specs().all(|spec| spec.subject == TriggerSubject::SimultaneousMatching)
                 || leave_different_zones(specs())))
         && !fight_beside_block(specs())
+        && !matches!(trigger.alternatives.as_slice(), [other]
+            if trigger.captures.as_deref() == Some(&[])
+                && declaration_and_departure(&trigger.spec, other))
     {
         return Err(lowering.refuse(TYPE, event, NodeCapability::Slot("shared event group")));
     }
@@ -1351,13 +1342,19 @@ fn alternatives(
     let damage_subject = shared_damage_side(&lowered);
     let mut reads_source = true;
     let mut specs: Vec<TriggerSpec> = Vec::new();
-    // A group that keeps no member can stand beside other events when no
-    // other event observes its change: "or mills one or more cards".
+    // A declaration that keeps no member can stand beside a departure.
+    // Check the flattened subscriptions again in lower_event.
+    let separate_declaration = matches!(lowered.as_slice(), [a, b]
+        if a.alternatives.is_empty() && b.alternatives.is_empty()
+            && declaration_and_departure(&a.spec, &b.spec));
     let mut unbound_members = false;
     for next in lowered {
         let unbound_mill = next.spec.zone_change_reason == ZoneChangeReasonFilter::MillByEachPlayer
             && next.captures.as_ref().is_some_and(Vec::is_empty);
-        unbound_members |= unbound_mill;
+        let unbound_declaration = separate_declaration
+            && next.spec.event == TriggerEventKind::AttackersDeclared
+            && next.captures.as_ref().is_some_and(Vec::is_empty);
+        unbound_members |= unbound_mill || unbound_declaration;
         // "Fight or become blocked": two groups of different changes, and
         // neither keeps a member.
         let unbound_combat = next.spec.subject == TriggerSubject::SimultaneousMatching
@@ -1367,7 +1364,8 @@ fn alternatives(
                     | TriggerEventKind::ObjectAct(vizier_content_magic::ObjectAct::Fights)
             )
             && next.captures.as_ref().is_some_and(Vec::is_empty);
-        if next.captures.is_some() && !unbound_mill && !unbound_combat {
+        let unbound = unbound_mill || unbound_declaration || unbound_combat;
+        if next.captures.is_some() && !unbound {
             return Err(lowering.refuse(
                 TYPE,
                 event,
@@ -1521,55 +1519,6 @@ fn alternatives(
         captures: unbound_members.then(Vec::new).or(trigger.captures.clone()),
         ..trigger
     })
-}
-
-/// "This creature or another Human you control enters" is one trigger on the
-/// source or a matching object, not two.
-fn join_source_and_others(
-    lowering: &mut Lowering,
-    event: &ir::EventSpec,
-    specs: Vec<TriggerSpec>,
-) -> Lowered<Vec<TriggerSpec>> {
-    let mut merged: Vec<TriggerSpec> = Vec::new();
-    for spec in specs {
-        let partner = merged.iter_mut().find(|known| {
-            known.event == TriggerEventKind::ZoneChange
-                && spec.event == TriggerEventKind::ZoneChange
-                && known.zone_change_reason == spec.zone_change_reason
-                && known.from_zone == spec.from_zone
-                && known.to_zone == spec.to_zone
-                && ((known.subject == TriggerSubject::Source
-                    && spec.subject == TriggerSubject::Any)
-                    || (known.subject == TriggerSubject::Any
-                        && spec.subject == TriggerSubject::Source))
-        });
-        if let Some(known) = partner {
-            if [
-                known.observation_condition.as_ref(),
-                spec.observation_condition.as_ref(),
-            ]
-            .contains(&Some(&TriggerObservationCondition::ToSourceControllersZone))
-            {
-                return Err(lowering.refuse(
-                    TYPE,
-                    event,
-                    NodeCapability::Slot("mixed graveyard destinations"),
-                ));
-            }
-            if known.subject == TriggerSubject::Source {
-                // The object trigger of the pair carries the filter.
-                let source = std::mem::replace(known, spec);
-                known.subject = TriggerSubject::SourceOrMatching;
-                known.observation_condition = source.observation_condition;
-            } else {
-                known.subject = TriggerSubject::SourceOrMatching;
-            }
-            known.exclude_source = false;
-        } else {
-            merged.push(spec);
-        }
-    }
-    Ok(merged)
 }
 
 /// The source enters the battlefield (rule 603.6a) or dies (rule 700.4).
@@ -2455,6 +2404,10 @@ mod subject_identity_tests;
 #[path = "trigger_subject_tests.rs"]
 mod subject_tests;
 
+#[cfg(test)]
+#[path = "trigger/declaration_departure_tests.rs"]
+mod declaration_departure_tests;
+
 /// The controllers an event's players name: everyone, the ability's
 /// controller or its controller's opponents.
 pub(super) fn scope_of(players: &ir::PlayerSet) -> Option<TriggerControllerScope> {
@@ -2768,8 +2721,8 @@ use counter_spell::caused_counter_spell;
 
 mod joined;
 use joined::{
-    disjoint_from_sacrifice, entry_or_haunted_death, haunted_death, join_full_unlock,
-    shared_damage_side,
+    declaration_and_departure, disjoint_from_sacrifice, entry_or_haunted_death, haunted_death,
+    join_full_unlock, join_source_and_others, leave_different_zones, shared_damage_side,
 };
 
 mod moves;

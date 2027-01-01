@@ -3,7 +3,7 @@
 
 use oracle_ir_grammar::model::ir;
 
-use super::{NodeTrigger, spec};
+use super::{Lowered, Lowering, NodeCapability, NodeTrigger, TYPE, spec};
 use crate::{
     AbilityZone, PermanentType, TargetSpecPredicate, TriggerEventKind, TriggerObservationCondition,
     TriggerSpec, TriggerSubject, ZoneChangeReasonFilter,
@@ -98,4 +98,84 @@ pub(super) fn shared_damage_side(events: &[NodeTrigger]) -> Option<ir::DamageSub
         .iter()
         .all(|event| event.damage_subject == Some(side))
         .then_some(side)
+}
+
+/// One declaration and a single battlefield departure cannot describe the
+/// same occurrence (rules 508.1m, 603.2c and 603.6c). Neither event supplies
+/// a member to the shared body. Keep their counts and predicates independent.
+pub(super) fn declaration_and_departure(first: &TriggerSpec, second: &TriggerSpec) -> bool {
+    let (declaration, departure) = if first.event == TriggerEventKind::AttackersDeclared {
+        (first, second)
+    } else {
+        (second, first)
+    };
+    declaration.event == TriggerEventKind::AttackersDeclared
+        && declaration.subject == TriggerSubject::SimultaneousMatching
+        && declaration.additional_events.is_empty()
+        && departure.event == TriggerEventKind::ZoneChange
+        && departure.subject == TriggerSubject::Any
+        && departure.from_zone == Some(AbilityZone::Battlefield)
+        && departure.zone_change_reason == ZoneChangeReasonFilter::Any
+        && departure.additional_events.is_empty()
+}
+
+/// Whether no two of the zone changes start in the same zone.
+pub(super) fn leave_different_zones<'a>(specs: impl Iterator<Item = &'a TriggerSpec>) -> bool {
+    let mut zones = Vec::new();
+    for spec in specs {
+        match spec.from_zone {
+            Some(zone) if !zones.contains(&zone) => zones.push(zone),
+            Some(_) | None => return false,
+        }
+    }
+    true
+}
+
+/// "This creature or another Human you control enters" is one trigger on the
+/// source or a matching object, not two.
+pub(super) fn join_source_and_others(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+    specs: Vec<TriggerSpec>,
+) -> Lowered<Vec<TriggerSpec>> {
+    let mut merged: Vec<TriggerSpec> = Vec::new();
+    for spec in specs {
+        let partner = merged.iter_mut().find(|known| {
+            known.event == TriggerEventKind::ZoneChange
+                && spec.event == TriggerEventKind::ZoneChange
+                && known.zone_change_reason == spec.zone_change_reason
+                && known.from_zone == spec.from_zone
+                && known.to_zone == spec.to_zone
+                && ((known.subject == TriggerSubject::Source
+                    && spec.subject == TriggerSubject::Any)
+                    || (known.subject == TriggerSubject::Any
+                        && spec.subject == TriggerSubject::Source))
+        });
+        if let Some(known) = partner {
+            if [
+                known.observation_condition.as_ref(),
+                spec.observation_condition.as_ref(),
+            ]
+            .contains(&Some(&TriggerObservationCondition::ToSourceControllersZone))
+            {
+                return Err(lowering.refuse(
+                    TYPE,
+                    event,
+                    NodeCapability::Slot("mixed graveyard destinations"),
+                ));
+            }
+            if known.subject == TriggerSubject::Source {
+                // The object trigger of the pair carries the filter.
+                let source = std::mem::replace(known, spec);
+                known.subject = TriggerSubject::SourceOrMatching;
+                known.observation_condition = source.observation_condition;
+            } else {
+                known.subject = TriggerSubject::SourceOrMatching;
+            }
+            known.exclude_source = false;
+        } else {
+            merged.push(spec);
+        }
+    }
+    Ok(merged)
 }

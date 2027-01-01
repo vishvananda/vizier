@@ -662,3 +662,6 @@ mod share_the_spoils;
 
 #[path = "printed_recipient_roots/lightning_phoenix.rs"]
 mod lightning_phoenix;
+
+#[path = "printed_recipient_roots/kratos.rs"]
+mod kratos;
