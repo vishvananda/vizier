@@ -1194,6 +1194,8 @@ tagged_kinds! {
         DetachAttachedObject = 252 => crate::detach_attached_object_contract::contract(),
         TargetHandOptionalNonlandDiscardByChooser = 253 => decision_contract::contract(kind),
         CreateTokenWithAttachmentCounters = 254 => effect_action_contract::contract(kind),
+        // Resolve one recipe from the linked subtype vocabulary (rules 111.3 and 607.2d).
+        CreateTokensByChosenSubtype = 1305 => effect_action_contract::contract(kind),
         CreateTokensWithEntryCounters = 1080 => effect_action_contract::contract(kind),
         GraveyardAttachmentChoice = 255 => decision_action_contract::contract(kind),
         ReanimateTargetOnSourceHost = 256 => action_contract::return_target_attached_contract(),

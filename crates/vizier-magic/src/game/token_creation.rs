@@ -95,6 +95,45 @@ pub(super) fn plan_with_entry_counters(
     Ok(())
 }
 
+/// Rule 607.2d binds the choice to this object. An ability without
+/// the linked choice creates nothing. The activation's controller still
+/// creates the tokens when the source leaves or changes control (113.7a).
+pub(super) fn plan_chosen_subtype(
+    engine: &MagicEngine,
+    source: &CoreActionSource<'_>,
+    sink: &mut CoreActionSink<'_>,
+    object: &ObjectReference,
+    (controller, count): (PlayerId, u16),
+    (colors, size): (vizier_content_magic::ColorSet, Option<i64>),
+) -> Result<(), EngineFault> {
+    let Some(subtype) = super::entry_values::creature_type::recorded(engine.rules_query(), object)
+    else {
+        return Ok(());
+    };
+    let index = engine
+        .pack
+        .creature_types
+        .iter()
+        .position(|kind| *kind == subtype)
+        .ok_or(EngineFault::InvalidResolutionEffect)?;
+    let definition = *source
+        .token_definitions
+        .get(index)
+        .ok_or(EngineFault::AbilityDefinition)?;
+    let size = size.map(|x| crate::state::CreationSize { x, toughness: None });
+    let mut events = plan_batch(
+        engine,
+        &source.source,
+        controller,
+        definition,
+        count,
+        sink.mutations,
+        (None, None, Some((Some(colors), size))),
+    )?;
+    sink.mutations.append(&mut events);
+    Ok(())
+}
+
 /// Counters that the instruction puts on each token as it enters.
 type Added = Option<(crate::state::CounterKindId, crate::state::GameInt)>;
 

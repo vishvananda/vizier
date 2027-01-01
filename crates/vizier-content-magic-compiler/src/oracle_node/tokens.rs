@@ -4,6 +4,9 @@ use crate::gather::Gather as _;
 #[path = "tokens/token_links.rs"]
 pub(crate) mod token_links;
 
+#[path = "tokens/chosen.rs"]
+pub(super) mod chosen;
+
 #[path = "tokens/rules.rs"]
 mod rules;
 
@@ -872,7 +875,7 @@ fn is_named_bands(ability: &ir::Ability, bearer: &str) -> bool {
 
 /// A token the creating instruction describes.
 fn defined(lowering: &mut Lowering, definition: &ir::TokenDefinition) -> Lowered<TokenSpec> {
-    described(lowering, definition, None)
+    described(lowering, definition, None, None)
 }
 
 /// An Aura token that the creating instruction attaches. Only that
@@ -882,15 +885,16 @@ pub(super) fn defined_aura(
     definition: &ir::TokenDefinition,
     hosts: &[PermanentType],
 ) -> Lowered<TokenSpec> {
-    described(lowering, definition, Some(hosts))
+    described(lowering, definition, Some(hosts), None)
 }
 
 fn described(
     lowering: &mut Lowering,
     definition: &ir::TokenDefinition,
     hosts: Option<&[PermanentType]>,
+    chosen_type: Option<&'static str>,
 ) -> Lowered<TokenSpec> {
-    validate_characteristics(lowering, definition)?;
+    validate_characteristics(lowering, definition, chosen_type.is_some())?;
     let colors = lowering.each("colors", &definition.colors, vocabulary::color);
     let supertypes = lowering.each(
         "supertypes",
@@ -976,6 +980,8 @@ fn described(
             NodeCapability::Slot("noncreature token"),
         ));
     }
+    let mut subtypes = subtypes;
+    subtypes.extend(chosen_type);
     let name = defined_name(lowering, definition, &subtypes)?;
     let token = TokenSpec {
         transform_into: None,
@@ -1147,10 +1153,11 @@ fn defines_size(definition: &ir::TokenDefinition) -> bool {
 fn validate_characteristics(
     lowering: &mut Lowering,
     definition: &ir::TokenDefinition,
+    linked: bool,
 ) -> Lowered<()> {
-    // The token substrate holds a definition and, at most, colors. It has
-    // no subtype of its own.
-    if definition.chosen_color || definition.chosen_creature_type {
+    // Only the linked creation supplies both a subtype-specific definition
+    // and the color recorded by the source.
+    if definition.chosen_color != linked || definition.chosen_creature_type != linked {
         return Err(lowering.refuse(
             "TokenDefinition",
             definition,

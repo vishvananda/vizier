@@ -293,6 +293,7 @@ pub(super) fn plan(
         | CoreActionEffect::SetObjectTapped { .. }
         | CoreActionEffect::Amass { .. }
         | CoreActionEffect::CreateTokenWithAttachmentCounters { .. }
+        | CoreActionEffect::CreateTokensByChosenSubtype { .. }
         | CoreActionEffect::CreateTokensWithEntryCounters { .. }
         | CoreActionEffect::Awaken { .. }
         | CoreActionEffect::Earthbend { .. }
@@ -846,6 +847,19 @@ fn plan_prehandled(
     {
         let army = (*amount, subtype.as_str(), *chosen);
         super::amass::plan(engine, source, sink, *controller, army)?;
+        return Ok(true);
+    }
+    if let CoreActionEffect::CreateTokensByChosenSubtype {
+        object,
+        controller,
+        count,
+        colors,
+        size,
+    } = action
+    {
+        super::token_creation::plan_chosen_subtype(
+            engine, source, sink, object, (*controller, *count), (*colors, *size),
+        )?;
         return Ok(true);
     }
     if let CoreActionEffect::CreateTokensWithEntryCounters {

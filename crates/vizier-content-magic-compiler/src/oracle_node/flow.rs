@@ -683,6 +683,12 @@ pub(super) fn lower_instruction(
             then,
             otherwise,
         } => {
+            if sole
+                && let Some(result) =
+                    super::tokens::chosen::guarded(lowering, scope, condition, then, otherwise)
+            {
+                return result;
+            }
             if observed_snow_choice(scope, condition, then, otherwise, sole) {
                 return Ok(());
             }

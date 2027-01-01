@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.ONS.riptide-replicator-insufficient-x";
+case = "Four mana cannot pay four and X equal to one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ONS"];
+covers = ["107.3a", "601.2f", "601.2h"];
+
+state {
+  card oracle "f526ce8a-27f5-4785-aed3-944b080c9c1a" as $source { owner = A; zone = A.hand; }
+  mana A = { green: 4 };
+}
+
+actions {
+  A cast $source choosing { variable x = 1; }
+}

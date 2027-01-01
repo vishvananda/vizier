@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ONS.riptide-replicator-departed-size";
+case = "After destruction use the last counter total and both entry choices";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ONS"];
+covers = ["113.7a", "607.2d", "608.2h", "111.3"];
+
+state {
+  card oracle "f526ce8a-27f5-4785-aed3-944b080c9c1a" as $source { owner = A; zone = A.hand; }
+  card oracle "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728" as $destroy { owner = A; zone = A.hand; }
+  mana A = { green: 12 };
+}
+
+actions {
+  A cast $source choosing { variable x = 2; }
+  A choose for $source choice 0 = 5;
+  A choose for $source choice 0 = "Bear";
+  A activate $source ability printed 3 hold;
+  A cast $destroy targeting $source;
+}

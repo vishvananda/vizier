@@ -115,6 +115,7 @@ pub(in crate::game) fn action(value: ActionKind) -> bool {
         | ActionKind::RemoveAllCountersFromObject | ActionKind::AttachmentContinuousEffect
         | ActionKind::AttachmentTapState | ActionKind::WinIfArtifactNameGroupAtLeast
         | ActionKind::DetachAttachedObject | ActionKind::TargetHandOptionalNonlandDiscardByChooser
+        | ActionKind::CreateTokensByChosenSubtype
         | ActionKind::CreateTokenWithAttachmentCounters | ActionKind::CreateTokensWithEntryCounters
         | ActionKind::GraveyardAttachmentChoice | ActionKind::ReanimateTargetOnSourceHost
         | ActionKind::AuraReturn | ActionKind::BindReanimatedAura | ActionKind::ExileTopForPlay

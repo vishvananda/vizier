@@ -242,6 +242,13 @@ pub enum CoreActionEffect {
         /// The Army that an earlier selection instruction chose.
         chosen: Option<vizier_core::ObjectId>,
     },
+    CreateTokensByChosenSubtype {
+        object: ObjectReference,
+        controller: PlayerId,
+        count: u16,
+        colors: ColorSet,
+        size: Option<i64>,
+    },
     CreateTokensWithEntryCounters {
         definition: TokenDefId,
         controller: PlayerId,
@@ -1614,6 +1621,7 @@ impl ProgramEffect {
                 | CoreActionEffect::TokenCopyWithKeywordException { .. }
                 | CoreActionEffect::Amass { .. }
                 | CoreActionEffect::CreateTokenWithAttachmentCounters { .. }
+                | CoreActionEffect::CreateTokensByChosenSubtype { .. }
                 | CoreActionEffect::CreateTokensWithEntryCounters { .. }
                 | CoreActionEffect::RegenerateObject { .. }
                 | CoreActionEffect::ArmDelayedTriggerAfterTargetDestruction { .. }

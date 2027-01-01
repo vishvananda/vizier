@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ONS.riptide-replicator-invalid-type";
+case = "An unavailable type handle is refused after choosing a color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ONS"];
+covers = ["205.3m", "614.1c"];
+
+state {
+  card oracle "f526ce8a-27f5-4785-aed3-944b080c9c1a" as $source { owner = A; zone = A.hand; }
+  mana A = { green: 5 };
+}
+
+actions {
+  A cast $source choosing { variable x = 1; }
+  A choose for $source choice 0 = 4;
+  A choose for $source choice 0 = 4294967295;
+}

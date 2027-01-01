@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.STH.volraths-laboratory-unlinked";
+case = "A permanent with neither linked choice creates nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:STH"];
+covers = ["607.2d", "607.5a"];
+
+state {
+  card oracle "f2a6e26c-6bd6-4fca-ba9f-d52d01fc03ef" as $source { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  mana A = { green: 5 };
+}
+
+actions {
+  A activate $source ability printed 2;
+}
