@@ -63,6 +63,45 @@ fn accepted(program: &Program) -> bool {
 }
 
 #[test]
+fn life_alternative_requires_one_unfiltered_next_spell_this_turn() {
+    let player = Register::new(0, ValueType::Player);
+    let registers = BTreeMap::from([(0, ValueType::Player)]);
+    let next = NextSpell {
+        predicate: None,
+        this_turn: true,
+        standing: None,
+        origin: None,
+    };
+    let changes = [SpellChange::OfferLifeByManaValue];
+    let valid = |next: Option<&NextSpell>, changes: &[SpellChange]| {
+        verify(
+            ProgramKind::Resolution,
+            &[player],
+            &[player],
+            next,
+            changes,
+            &registers,
+        )
+        .is_ok()
+    };
+    assert!(valid(Some(&next), &changes));
+    assert!(!valid(None, &changes));
+    assert!(!valid(
+        Some(&next),
+        &[SpellChange::OfferLifeByManaValue, SpellChange::EntersTapped],
+    ));
+    let mut wrong = next.clone();
+    wrong.this_turn = false;
+    assert!(!valid(Some(&wrong), &changes));
+    let mut wrong = next.clone();
+    wrong.origin = Some(CastOrigin::Hand);
+    assert!(!valid(Some(&wrong), &changes));
+    let mut wrong = next;
+    wrong.predicate = Some(ObjectPredicate::Subtype(0));
+    assert!(!valid(Some(&wrong), &changes));
+}
+
+#[test]
 fn counted_standing_cascade_accepts_one_verified_integer_read() {
     let program = counted_program();
     assert!(accepted(&program));

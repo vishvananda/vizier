@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C21.marshland-bloodcaster-removed-in-response";
+case = "The ability resolves for the activating player even after the source leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:C21"];
+covers = ["113.7a", "601.2b"];
+
+state {
+  mana B = { blue: 1 };
+  card oracle "5ecf35b1-0bfd-4c60-a791-5a3b918dd630" as $caster { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { zone = B.hand; owner = B; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = A.hand; owner = A; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A activate $caster ability printed 2 hold;
+  A pass priority;
+  B cast $unsummon targeting $caster;
+  A cast $bear choosing { mode_group 1 = [mode 701594]; };
+}

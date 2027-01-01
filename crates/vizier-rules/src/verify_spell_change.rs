@@ -46,6 +46,23 @@ pub(super) fn verify(
             ));
         }
     }
+    if changes.contains(&SpellChange::OfferLifeByManaValue)
+        && (changes.len() != 1
+            || !matches!(
+                next,
+                Some(NextSpell {
+                    this_turn: true,
+                    predicate: None,
+                    standing: None,
+                    origin: None,
+                })
+            ))
+    {
+        return Err(VerificationError::new(
+            VerificationErrorKind::InvalidSemanticValue,
+            "a life alternative applies alone to the next spell this turn",
+        ));
+    }
     if changes.is_empty()
         || changes.len() > MAXIMUM_SPELL_CHANGES
         || !changes.iter().all(SpellChange::is_positive)

@@ -449,7 +449,8 @@ impl MagicEngine {
         }
 
         if super::casting_form::selected_cost(self, subject, &choices).is_some()
-            && !super::casting_form::available(self, subject)
+            && (!super::casting_form::available(self, subject)
+                || super::offered_cost::cost_of(&self.pack, &choices).is_some())
         {
             return rejected(CommandRejection::IllegalModeDecision);
         }

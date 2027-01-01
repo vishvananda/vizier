@@ -8,11 +8,12 @@
 //! announced spell, `cost_spell_filter::announced`, serves both times.
 //!
 //! The captures of an awaiting record are its player and the position of its
-//! `ChangeSpell` operation in the program, and for a granted trigger also the
-//! linked ability; a bound record holds its spell and that position. All are
-//! public. A granted trigger becomes an ability of the cast spell instead of
-//! a bound record. Each reader makes one pass over the effects and, for each
-//! record of its kind, one pass over that record's program.
+//! `ChangeSpell` operation in the program, and where needed the linked
+//! trigger or the ability that offered a cost. A bound record holds its
+//! spell and that position. All are public. A granted trigger becomes an
+//! ability of the cast spell instead of a bound record. Each reader makes
+//! one pass over the effects and, for each record of its kind, one pass
+//! over that record's program.
 //!
 //! The same readers of a payment and of a counter request also read the
 //! static rules of permanents, which `standing_spells` owns.
@@ -280,6 +281,10 @@ pub(super) fn create(
         }
         captured.push(TypedValue::Integer(GameInt::new(amount.max(0))));
     }
+    if requested.changes == [SpellChange::OfferLifeByManaValue] {
+        let ability = origin.ability.ok_or(EngineFault::AbilityDefinition)?;
+        captured.push(TypedValue::AbilityDefinition(ability.id));
+    }
     if requested.changes.iter().any(SpellChange::grants_trigger) {
         let linked = origin
             .ability
@@ -407,6 +412,38 @@ fn accepts(
             .predicate
             .as_ref()
             .is_none_or(|predicate| cost_spell_filter::describes(spell, object, predicate, words))
+}
+
+/// The verified offer names the next spell without a filter. Several such
+/// records offer the same price and all bind on the first cast, so the
+/// election only needs one stable ability ID (rule 118.9a).
+pub(super) fn life_offer(query: RulesQuery<'_>, caster: PlayerId) -> Option<AbilityDefId> {
+    records(query, AWAITED_SPELL_CHANGE)
+        .filter_map(|(_, record)| {
+            let [
+                TypedValue::Player(player),
+                _,
+                TypedValue::AbilityDefinition(id),
+            ] = record.captured.as_slice()
+            else {
+                return None;
+            };
+            if *player != caster
+                || declared(query, record)?.changes != [SpellChange::OfferLifeByManaValue]
+            {
+                return None;
+            }
+            let ability = query.pack.catalog().ability(*id)?;
+            (ability.programs.resolution == Some(record.program)
+                || ability.mode_choice.as_ref().is_some_and(|choice| {
+                    choice
+                        .modes
+                        .iter()
+                        .any(|mode| mode.program == record.program)
+                }))
+            .then_some(*id)
+        })
+        .min()
 }
 
 /// Whether an awaiting record lets `caster` cast the described spell as
@@ -567,6 +604,7 @@ pub(super) fn cost_change(
         | SpellChange::EntersWithCounters { .. }
         | SpellChange::EntersWithCountersRead { .. }
         | SpellChange::AsThoughFlash
+        | SpellChange::OfferLifeByManaValue
         | SpellChange::EntersTapped
         // `keyword_cost::modifications` reads how the spell is cast.
         | SpellChange::KeywordCost { .. }
@@ -773,7 +811,7 @@ pub(super) fn bind(
     let accepted = awaiting(query, caster, |next, words| {
         accepts(query, caster, (&announced, *object), next, words)
     })?;
-    for (id, record, _) in accepted {
+    for (id, record, declared_changes) in accepted {
         // A rule about each spell stays for the next one. It gives this cast
         // the trigger that it links.
         if declared(query, record)
@@ -785,7 +823,16 @@ pub(super) fn bind(
             }
             continue;
         }
-        match record.captured.as_slice() {
+        // The offering ability identifies a cost only during announcement.
+        // Once cast, the record binds as usual, including on a normal cast.
+        let mut captured = record.captured.as_slice();
+        if declared_changes == [SpellChange::OfferLifeByManaValue] {
+            let [_, _, TypedValue::AbilityDefinition(_)] = captured else {
+                return Err(EngineFault::InvalidResolutionEffect);
+            };
+            captured = &captured[..2];
+        }
+        match captured {
             [_, _, TypedValue::AbilityDefinition(ability)] => {
                 changes.push(super::schedule::consume_next_spell_grant(
                     record,

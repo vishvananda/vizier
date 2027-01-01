@@ -671,3 +671,6 @@ mod tolarian_contempt;
 
 #[path = "printed_recipient_roots/twinning_glass.rs"]
 mod twinning_glass;
+
+#[path = "printed_recipient_roots/marshland_bloodcaster.rs"]
+mod marshland_bloodcaster;

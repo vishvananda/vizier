@@ -55,6 +55,9 @@ pub enum SpellChange {
     /// The resolved spell goes elsewhere instead of its owner's graveyard
     /// (rules 608.2m and 614.6).
     ResolvesInstead(ResolveInstead),
+    /// The caster may pay the announced spell's mana value in life instead
+    /// of its mana cost (rules 118.9 and 601.2b).
+    OfferLifeByManaValue,
 }
 
 /// Where a resolved spell goes instead of the graveyard.
@@ -215,6 +218,7 @@ impl SpellChange {
             Self::EntersWithCountersRead { .. } => 10,
             Self::ResolvesInstead(_) => 11,
             Self::CantBeCounteredBySpells { .. } => 12,
+            Self::OfferLifeByManaValue => 13,
         }
     }
 
@@ -228,6 +232,7 @@ impl SpellChange {
             | Self::ReduceGenericRead
             | Self::GrantAbility(_)
             | Self::AsThoughFlash
+            | Self::OfferLifeByManaValue
             | Self::KeywordCost { .. } => true,
             Self::CantBeCounteredBySpells { .. }
             | Self::CantBeCountered
@@ -249,6 +254,7 @@ impl SpellChange {
             | Self::IncreaseGeneric(_)
             | Self::EntersWithCounters { .. }
             | Self::AsThoughFlash
+            | Self::OfferLifeByManaValue
             | Self::EntersTapped
             | Self::ReduceGenericRead
             | Self::KeywordCost { .. }
@@ -284,6 +290,7 @@ impl SpellChange {
                 | SpellAbility::Emerge => true,
             },
             Self::CantBeCounteredBySpells { .. }
+            | Self::OfferLifeByManaValue
             | Self::ReduceGeneric(_)
             | Self::IncreaseGeneric(_)
             | Self::ReduceGenericRead
@@ -300,6 +307,7 @@ impl SpellChange {
         match self {
             Self::CantBeCountered
             | Self::AsThoughFlash
+            | Self::OfferLifeByManaValue
             | Self::EntersTapped
             | Self::ReduceGenericRead
             | Self::EntersWithCountersRead { .. }

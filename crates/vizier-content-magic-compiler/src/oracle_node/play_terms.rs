@@ -252,7 +252,7 @@ fn suspend_cost(cost: &ir::Operand) -> bool {
 
 /// "... by paying life equal to its mana value": "it" is the spell that is
 /// cast.
-fn life_for_mana_value(cost: &ir::Operand) -> bool {
+pub(super) fn life_for_mana_value(cost: &ir::Operand) -> bool {
     let ir::Operand::Cost(cost) = cost else {
         return false;
     };

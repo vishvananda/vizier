@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.C21.marshland-bloodcaster-sacrifice";
+case = "The life alternative still requires sacrificing a creature for Bone Splinters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:C21"];
+covers = ["118.9d", "601.2h"];
+
+state {
+  card oracle "5ecf35b1-0bfd-4c60-a791-5a3b918dd630" as $caster { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "0c936582-d4c0-4da8-bc7e-49da5a433939" as $splinters { zone = A.hand; owner = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = battlefield; role = permanent; owner = B; controller = B; controlled_since = before_current_turn; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A activate $caster ability printed 2;
+  A cast $splinters targeting $bear choosing { mode_group 1 = [mode 701594]; sacrifice = $caster; };
+}

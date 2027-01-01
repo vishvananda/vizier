@@ -41,22 +41,33 @@ impl Boundary {
     pub(super) fn offered_cast_x(
         &mut self,
         engine: &MagicEngine,
-        payment: &vizier_magic::PendingManaPaymentDecision,
+        player: PlayerId,
+        authority: PlayerId,
     ) -> Result<Option<i64>, ComplianceError> {
         if self.projections.is_empty() {
-            return Ok(engine.pending_offered_cast_x(payment.player));
+            return Ok(engine.pending_offered_cast_x(player));
         }
         let views = self.observe(engine)?;
         let view = views
-            .get(&payment.authority)
-            .ok_or_else(|| ComplianceError::fault("PlayerView payment player"))?;
-        let value = view
-            .recipient()
-            .graph()
-            .pending_payment
+            .get(&authority)
+            .ok_or_else(|| ComplianceError::fault("PlayerView cast authority"))?;
+        let graph = view.recipient().graph();
+        let value = graph
+            .pending_targets
             .as_ref()
-            .filter(|pending| pending.decision_player == payment.player)
-            .and_then(|payment| payment.announcement.choices.as_ref())
+            .filter(|pending| {
+                pending.decision_player == player
+                    && pending.purpose == vizier_magic::SemanticTargetChoicePurpose::Targets
+            })
+            .map(|pending| &pending.announcement)
+            .or_else(|| {
+                graph
+                    .pending_payment
+                    .as_ref()
+                    .filter(|pending| pending.decision_player == player)
+                    .map(|pending| &pending.announcement)
+            })
+            .and_then(|announcement| announcement.choices.as_ref())
             .filter(|choices| choices.offered.is_some())
             .and_then(|choices| choices.variables.iter().find(|(id, _)| id.0 == 0))
             .map(|(_, value)| value.get());

@@ -69,6 +69,7 @@ impl Driver {
             require_answer(engine, next)?;
             return Ok(ActionStatus::Suspended);
         }
+        let asked_for_variables = matches!(outcome, MagicOutcome::SuspendedVariables(_));
         if let MagicOutcome::SuspendedVariables(decision) = outcome {
             let command = if decision.variables.len() > 1 {
                 announced_variables(&decision, cast.choices.as_ref())?
@@ -87,6 +88,17 @@ impl Driver {
                 require_answer(engine, next)?;
                 return Ok(ActionStatus::Suspended);
             }
+            // An alternative cost can fix X at zero and commit on the target
+            // answer alone. Cancel before that answer consumes the offer.
+            if !asked_for_variables
+                && nonzero_x(cast.choices.as_ref())
+                && self
+                    .player_views
+                    .offered_cast_x(engine, decision.player, decision.authority)?
+                    == Some(0)
+            {
+                return self.reject_unused_x(engine, actor, command_id, decision.cancel());
+            }
             let command = self.target_command(engine, decision, cast.choices.as_ref())?;
             outcome = self.submit(engine, Self::meta(engine, actor, command_id), command)?;
         } else if let Some(before) = before_targets
@@ -104,9 +116,17 @@ impl Driver {
         }
         if let MagicOutcome::SuspendedPayment(payment) = outcome {
             if nonzero_x(cast.choices.as_ref())
-                && self.player_views.offered_cast_x(engine, &payment)? == Some(0)
+                && self
+                    .player_views
+                    .offered_cast_x(engine, payment.player, payment.authority)?
+                    == Some(0)
             {
-                return self.reject_unused_x(engine, actor, command_id, &payment);
+                let cancel = MagicCommand::ChoosePayment {
+                    decision_id: payment.id,
+                    decision_revision: payment.expected_revision,
+                    choice: ManaPaymentChoice::Cancel,
+                };
+                return self.reject_unused_x(engine, actor, command_id, cancel);
             }
             if self.hands_over(engine, &payment, false) {
                 self.keep_named_sacrifices(engine, &payment, cast.choices.as_ref())?;
@@ -228,17 +248,9 @@ impl Driver {
         engine: &mut MagicEngine,
         actor: PlayerId,
         command_id: vizier_core::ClientCommandId,
-        payment: &vizier_magic::PendingManaPaymentDecision,
+        cancel: MagicCommand,
     ) -> Result<ActionStatus, ComplianceError> {
-        let outcome = self.submit(
-            engine,
-            Self::meta(engine, actor, command_id),
-            MagicCommand::ChoosePayment {
-                decision_id: payment.id,
-                decision_revision: payment.expected_revision,
-                choice: ManaPaymentChoice::Cancel,
-            },
-        )?;
+        let outcome = self.submit(engine, Self::meta(engine, actor, command_id), cancel)?;
         if !matches!(outcome, MagicOutcome::DecisionAborted) || engine.open_decision().is_some() {
             return Err(ComplianceError::fault("could not cancel invalid cast"));
         }

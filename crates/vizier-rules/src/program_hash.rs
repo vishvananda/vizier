@@ -672,6 +672,7 @@ fn hash_spell_change(hash: &mut CanonicalHasher, change: &crate::SpellChange) {
         crate::SpellChange::CantBeCounteredBySpells { colors } => hash.tag(*colors),
         crate::SpellChange::CantBeCountered
         | crate::SpellChange::AsThoughFlash
+        | crate::SpellChange::OfferLifeByManaValue
         | crate::SpellChange::EntersTapped
         | crate::SpellChange::ReduceGenericRead => {}
         crate::SpellChange::ReduceGeneric(amount) | crate::SpellChange::IncreaseGeneric(amount) => {

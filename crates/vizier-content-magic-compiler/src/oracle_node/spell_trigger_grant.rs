@@ -48,6 +48,7 @@ fn keywords(program: &Program) -> Vec<ir::Mechanic> {
                 | SpellChange::EntersWithCountersRead { .. }
                 | SpellChange::EntersWithCounters { .. }
                 | SpellChange::AsThoughFlash
+                | SpellChange::OfferLifeByManaValue
                 | SpellChange::EntersTapped
                 | SpellChange::KeywordCost { .. }
                 | SpellChange::ResolvesInstead(_) => continue,

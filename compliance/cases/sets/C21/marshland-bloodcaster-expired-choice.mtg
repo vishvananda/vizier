@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.C21.marshland-bloodcaster-expired-choice";
+case = "A life election from the previous turn is no longer available";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:C21"];
+covers = ["514.2", "601.2b"];
+
+state {
+  turn { number = 3; active = A; phase = ending; step = end; }
+  card oracle "5ecf35b1-0bfd-4c60-a791-5a3b918dd630" as $caster { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { zone = A.hand; owner = A; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = B.library; owner = B; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A activate $caster ability printed 2;
+  A payment spend black;
+  A payment spend black;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A cast $shock targeting B choosing { mode_group 1 = [mode 701594]; };
+}

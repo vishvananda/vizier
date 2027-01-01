@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.C21.marshland-bloodcaster-tax-unpaid";
+case = "The life payment alone cannot pay the additional generic mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:C21"];
+covers = ["118.9d", "601.2f", "601.2h"];
+
+state {
+  card oracle "5ecf35b1-0bfd-4c60-a791-5a3b918dd630" as $caster { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "09c96077-3804-4f12-a613-5bebc5e0413f" as $sphere { zone = battlefield; role = permanent; owner = B; controller = B; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { zone = A.hand; owner = A; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A activate $caster ability printed 2;
+  A cast $crab choosing { mode_group 1 = [mode 701594]; };
+}

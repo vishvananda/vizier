@@ -1,14 +1,13 @@
-//! Owner of the alternative costs that a permanent offers to a player's
-//! spells and escape costs that a card gains in a graveyard (rules
-//! 118.9, 118.9a, 601.2b and 702.138). As a player announces a spell,
-//! one decision lists its default price, collect evidence and the prices
-//! that static abilities offer. At most one is taken. The
-//! printed and keyword alternatives are asked after the mana cost is chosen.
+//! A player may choose one alternative cost for a spell (rules 118.9,
+//! 118.9a and 601.2b). The election includes collect evidence, escape
+//! granted to a graveyard card (rule 702.138), and prices offered by
+//! static or resolving abilities. Printed and keyword alternatives
+//! follow the choice of the mana cost.
 //! An activation with an offer of {0} for its keyword cost asks the same
 //! decision, with the one offer that `keyword_offer` names.
 //!
-//! Work: one visit of each ability of the player's permanents and one filter
-//! evaluation for each offer, so linear in the size of the game.
+//! Each election checks the player's static offers and scans only records
+//! waiting for a spell. A cast with no effects bypasses the latter lookup.
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 
@@ -37,13 +36,16 @@ const PRINTED: ModeId = collect_evidence_cast::MODES[0];
 const EVIDENCE: ModeId = collect_evidence_cast::MODES[1];
 /// The election of a rule of a resolution that waives the mana cost.
 const FREE_RULE: ModeId = ModeId(701_593);
+/// An alternative cost that a resolution offered to the next spell.
+const LIFE_BY_VALUE: ModeId = ModeId(701_594);
 /// The first offered cost. The others follow in the order of the list.
 const FIRST_OFFER: u32 = 701_600;
 /// The first permission that the caster can name. The others follow.
 const FIRST_PERMISSION: u32 = 701_700;
 
 impl MagicEngine {
-    /// Return the announced X of a payer's currently offered casting cost.
+    /// The elected cost fixes X before targets. A cast with no mana to pay
+    /// can commit as soon as those targets are chosen.
     #[must_use]
     pub fn pending_offered_cast_x(&self, player: PlayerId) -> Option<i64> {
         let cursor = self.in_flight.as_ref()?;
@@ -55,7 +57,9 @@ impl MagicEngine {
         {
             return None;
         }
-        let InFlightStage::Payment(choices) = &cursor.stage else {
+        let (InFlightStage::Targets { choices, .. } | InFlightStage::Payment(choices)) =
+            &cursor.stage
+        else {
             return None;
         };
         choices.offered?;
@@ -300,6 +304,49 @@ fn choices_of(
     choices
 }
 
+/// A waiting effect prices a spell the player may already cast. It does
+/// not permit a new origin, replace a mandatory price or change timing.
+fn waiting_choices(
+    engine: &MagicEngine,
+    player: PlayerId,
+    subject: InFlightSubject,
+) -> Option<StackChoices> {
+    if engine.state.effects().is_empty() {
+        return None;
+    }
+    let ability = super::spell_change::life_offer(engine.rules_query(), player)?;
+    let object = subject.object();
+    let back = matches!(subject, InFlightSubject::CastBack(_));
+    let face = super::play_permission::announced_face(engine, object, back)?;
+    if engine.pack.is_land_face(face)
+        || !engine.may_cast_at_an_alternative_cost(player, object)
+        || super::delayed_free_cast::cast_context(engine, object, player).is_some()
+        || super::cascade::is_free_cast(engine, object)
+        || super::madness::cast_source(engine, object, player).is_some()
+        || super::miracle::cast_source(engine, object, player).is_some()
+        || super::play_grant::life_price(engine, subject).is_some()
+    {
+        return None;
+    }
+    let waiver = timed::waiver(engine, player, object, back);
+    if matches!(waiver, Some(Waiver::Only))
+        || waiver.is_none() && super::play_grant::free_subject(engine, subject)
+    {
+        return None;
+    }
+    let mut choices = choices_of(engine, subject, ability);
+    choices.waiver_declined = waiver.is_some() || declined(engine, object);
+    if super::play_permission::price(engine, object, back, &choices).is_some()
+        || !engine.additional_costs_have_completion(player, subject, &choices)
+    {
+        return None;
+    }
+    let life = super::cost_spell_filter::announced_mana_value(engine, subject, &choices)?;
+    engine
+        .can_pay_subject_life(player, u64::try_from(life.get()).ok()?, subject)
+        .then_some(choices)
+}
+
 /// The offers that the announcement of this spell lists.
 fn offers(engine: &MagicEngine, player: PlayerId, subject: InFlightSubject) -> Vec<Offer> {
     let back = matches!(subject, InFlightSubject::CastBack(_));
@@ -416,6 +463,9 @@ pub(super) fn election(
     if collect_evidence_cast::can_elect_face(engine, subject.object(), player, back) {
         modes.push(EVIDENCE);
     }
+    if waiting_choices(engine, player, subject).is_some() {
+        modes.push(LIFE_BY_VALUE);
+    }
     let offered = u32::try_from(offers(engine, player, subject).len()).ok()?;
     modes.extend((0..offered).map(|index| ModeId(FIRST_OFFER + index)));
     modes.extend(named_modes);
@@ -499,6 +549,9 @@ pub(super) fn label(engine: &MagicEngine, cursor: &InFlightAction, mode: ModeId)
     }
     if mode == EVIDENCE {
         return "Collect evidence".to_owned();
+    }
+    if mode == LIFE_BY_VALUE {
+        return "Pay life equal to the spell's mana value".to_owned();
     }
     if mode == FREE_RULE {
         return "Cast without paying its mana cost".to_owned();
@@ -678,6 +731,12 @@ fn take(
             engine.begin_cast_without_offered_cost(meta, object)
         };
     }
+    if *selected == LIFE_BY_VALUE {
+        let Some(choices) = waiting_choices(engine, meta.player, subject) else {
+            return rejected(CommandRejection::CannotPay);
+        };
+        return proceed(engine, meta, subject, choices);
+    }
     if *selected == EVIDENCE {
         return collect_evidence_cast::choose_evidence(engine, meta, subject);
     }
@@ -759,6 +818,9 @@ pub(super) fn added_costs<'a>(
 ) -> &'a [vizier_content_magic::AdditionalCostDefinition] {
     cost_of(&engine.pack, choices)
         .and_then(|ability| engine.pack.catalog().ability(ability))
+        // A resolving ability already paid its own costs before it offered
+        // this alternative. Only a static offer can add its own parts.
+        .filter(|ability| offer_of(engine, ability).is_some())
         .map_or(&[][..], |ability| ability.additional_costs.as_slice())
 }
 
@@ -827,6 +889,49 @@ pub(super) fn requirements(mana: [u8; 7]) -> Vec<ManaRequirement> {
     requirements
 }
 
+/// Check the payer and active record again at every retained announcement.
+/// A cast for an offered price cannot also choose another casting form's
+/// alternative cost. Static offers have their own source and filter check.
+pub(super) fn valid_cast_cost(
+    engine: &MagicEngine,
+    caster: PlayerId,
+    subject: InFlightSubject,
+    choices: &StackChoices,
+) -> bool {
+    let Some(id) = cost_of(&engine.pack, choices) else {
+        return true;
+    };
+    let Some(ability) = engine.pack.catalog().ability(id) else {
+        return false;
+    };
+    if offer_of(engine, ability).is_some() {
+        return true;
+    }
+    valid_waiting_cost(engine, caster, subject, choices, id)
+}
+
+fn valid_waiting_cost(
+    engine: &MagicEngine,
+    caster: PlayerId,
+    subject: InFlightSubject,
+    choices: &StackChoices,
+    ability: AbilityDefId,
+) -> bool {
+    if super::spell_change::life_offer(engine.rules_query(), caster) != Some(ability)
+        || super::casting_form::selected_cost(engine, subject, choices).is_some()
+    {
+        return false;
+    }
+    // Rule 107.3b fixes X in the mana cost. A separate kicker cost can
+    // still ask for its own X on a spell without X in its mana cost.
+    choices.variables.get(&VariableId(0)).is_none_or(|x| {
+        let back = matches!(subject, InFlightSubject::CastBack(_));
+        *x == GameInt::ZERO
+            || super::play_permission::announced_face(engine, subject.object(), back)
+                .is_some_and(|face| !engine.pack.face_has_variable_mana_cost(face))
+    })
+}
+
 /// What the offered cost asks in mana. The face that the caster chose after
 /// the election must still be one that the offer is for.
 pub(super) fn payment_options(
@@ -847,11 +952,15 @@ pub(super) fn payment_options(
             .pack
             .locked_cost_payment_options(price.cost, &choices.variables);
     }
-    let stated = engine
-        .pack
-        .catalog()
-        .ability(ability)
-        .and_then(|ability| offer_of(engine, ability))?;
+    let Some(stated) = offer_of(engine, engine.pack.catalog().ability(ability)?) else {
+        // Recheck the actual waiting record, never a live source or a card
+        // name. An expired or spent record cannot authorize payment.
+        let caster = super::play_grant::caster(engine, subject)?;
+        if !valid_waiting_cost(engine, caster, subject, choices, ability) {
+            return None;
+        }
+        return priced_options(engine, subject, choices, Vec::new(), OfferedByValue::Life);
+    };
     // A payment can remove the source. The cost is then already determined
     // (rule 601.2f).
     let sources = offered_by(engine, player);
@@ -861,9 +970,24 @@ pub(super) fn payment_options(
     {
         return None;
     }
-    let mut mana = requirements(stated.mana);
+    priced_options(
+        engine,
+        subject,
+        choices,
+        requirements(stated.mana),
+        stated.by_value,
+    )
+}
+
+fn priced_options(
+    engine: &MagicEngine,
+    subject: InFlightSubject,
+    choices: &StackChoices,
+    mut mana: Vec<ManaRequirement>,
+    by_value: OfferedByValue,
+) -> Option<Vec<crate::cardpack::CostPaymentOption>> {
     let mut life = 0;
-    match stated.by_value {
+    match by_value {
         OfferedByValue::Nothing => {}
         OfferedByValue::GenericMana => {
             let value = super::cost_spell_filter::announced_mana_value(engine, subject, choices)?;
@@ -916,12 +1040,19 @@ pub(super) fn offer_options(
     super::cost_increase::AppliedStaticCostModifiers,
     u32,
 )> {
-    offers(engine, player, subject)
+    let mut options: Vec<_> = offers(engine, player, subject)
         .into_iter()
         .filter_map(|offer| {
             let choices = choices_of(engine, subject, offer.ability);
             engine.spell_payment_options_with_static_modifiers(subject, &choices)
         })
         .flatten()
-        .collect()
+        .collect();
+    if let Some(choices) = waiting_choices(engine, player, subject)
+        && let Some(alternatives) =
+            engine.preflight_spell_payment_options(player, subject, &choices)
+    {
+        options.extend(alternatives);
+    }
+    options
 }

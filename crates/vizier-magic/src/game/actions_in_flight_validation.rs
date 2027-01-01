@@ -1517,6 +1517,12 @@ impl MagicEngine {
         use super::super::in_flight::InFlightSubject as Subject;
         let choices =
             &*crate::game::additional_cost::counted::without_beside_x(self, subject, choices);
+        if choices.offered.is_some()
+            && matches!(subject, Subject::Cast(_) | Subject::CastBack(_))
+            && !super::super::offered_cost::valid_cast_cost(self, caster, subject, choices)
+        {
+            return Err(EngineFault::InvalidInFlightChoices);
+        }
         let variables_valid = self.cast_time_variable_matches(subject, caster, choices)?
             && match subject {
                 Subject::Cast(_) | Subject::CastBack(_)

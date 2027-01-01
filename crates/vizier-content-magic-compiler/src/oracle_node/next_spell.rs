@@ -214,6 +214,11 @@ pub(super) fn effect_on(
     let waiting = match (family.as_str(), form.as_str(), subject) {
         (
             "FuturePlayerEffect",
+            "MayCastTheirNextSpellThisTurnForAlternateCost",
+            ir::EffectSubject::Players(ir::PlayerSet::One(ir::PlayerRef::AbilityController)),
+        ) => alternative_cost(operands),
+        (
+            "FuturePlayerEffect",
             "MayCastTheirNextSpellThisTurnAsThoughItHadFlash"
             | "MayCastTheirNextSpellThisTurnAsThoughItHadFlashWithEffects",
             ir::EffectSubject::Players(ir::PlayerSet::One(ir::PlayerRef::AbilityController)),
@@ -256,6 +261,23 @@ struct Waiting<'a> {
     changes: Vec<SpellChange>,
     amount: Option<&'a ir::Expr>,
     origin: Option<CastOrigin>,
+}
+
+/// A cost that refers to the future spell is evaluated at announcement.
+fn alternative_cost(operands: &[ir::Operand]) -> Option<Waiting<'_>> {
+    let [ir::Operand::Filter(spells), cost] = operands else {
+        return None;
+    };
+    if !matches!(spells, ir::ObjectFilter::Any) || !super::play_terms::life_for_mana_value(cost) {
+        return None;
+    }
+    Some(Waiting {
+        spells,
+        this_turn: true,
+        changes: vec![SpellChange::OfferLifeByManaValue],
+        amount: None,
+        origin: None,
+    })
 }
 
 fn flash_permission(operands: &[ir::Operand]) -> Option<Waiting<'_>> {

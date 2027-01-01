@@ -53,6 +53,32 @@ fn restrictions(catalog: &DefinitionCatalog) -> Vec<StaticRestriction> {
 }
 
 #[test]
+fn next_spell_life_alternative_reads_the_spell_at_announcement() {
+    let catalog = catalog(
+        "Creature — Vampire Warlock",
+        "Flying\n{1}{B}, {T}: Rather than pay the mana cost of the next spell you cast this turn, you may pay life equal to that spell's mana value.",
+    );
+    let ability = catalog
+        .abilities
+        .iter()
+        .find(|ability| ability.activation.is_some())
+        .expect("activated ability");
+    let program = catalog
+        .program(ability.programs.resolution.unwrap())
+        .unwrap();
+    assert!(program.operations.iter().any(|operation| {
+        matches!(operation, Operation::ChangeSpell { inputs, next: Some(next), changes }
+            if inputs.len() == 1
+                && inputs[0].value_type == vizier_rules::ValueType::Player
+                && next.this_turn
+                && next.standing.is_none()
+                && next.predicate.is_none()
+                && next.origin.is_none()
+                && changes == &[SpellChange::OfferLifeByManaValue])
+    }));
+}
+
+#[test]
 fn a_flash_permission_is_a_standing_spell_rule() {
     use ProhibitedPlayers::{Controller, EachPlayer};
     use SpellFrequency::{Every, FirstEachTurn};

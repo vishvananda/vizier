@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.C21.marshland-bloodcaster-dash-life";
+case = "Choosing life casts a creature without electing dash";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:C21"];
+covers = ["118.9a", "601.2b"];
+
+state {
+  card oracle "5ecf35b1-0bfd-4c60-a791-5a3b918dd630" as $caster { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "c18ab011-c5e0-4174-b623-d89e4d745ce6" as $scout { zone = A.hand; owner = A; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A activate $caster ability printed 2;
+  A cast $scout choosing { mode_group 1 = [mode 701594]; };
+}
