@@ -30,6 +30,18 @@ pub(super) fn export_control(
     }))
 }
 
+/// A damage watcher that targets fires once for each damaged permanent, and
+/// its ordered occurrences are public to the player who orders them. Only
+/// this ability keeps its ordered suffix in the graph.
+pub(super) fn keeps_ordered_suffix(ability: &vizier_content_magic::AbilityDefinition) -> bool {
+    use vizier_content_magic::{DamageWatchGrouping, TriggerSubject};
+    !ability.targets.is_empty()
+        && ability.trigger.as_ref().is_some_and(|trigger| {
+            matches!(trigger.subject, TriggerSubject::MatchingDamage(watch)
+                if watch.grouping == DamageWatchGrouping::EachRecipient && watch.permanents)
+        })
+}
+
 impl SemanticReferenceGraph {
     /// A targeted occurrence can have an already ordered suffix from the
     /// same damage observation. Only the actor sees this continuation.
@@ -38,7 +50,6 @@ impl SemanticReferenceGraph {
     /// Rejects a foreign source, ability, controller or capture schema.
     pub fn validate_ordered_triggers(&self, pack: &crate::CardPack) -> Result<(), SimulationError> {
         use crate::{SemanticQueuedTrigger, SemanticTriggerCapture};
-        use vizier_content_magic::{DamageWatchGrouping, TriggerSubject};
 
         let Some(targets) = self
             .pending_targets
@@ -58,13 +69,7 @@ impl SemanticReferenceGraph {
         let first = entry.references.triggered.as_ref().ok_or(invalid)?;
         let catalog = pack.catalog();
         let ability = catalog.ability(first.definition).ok_or(invalid)?;
-        let trigger = ability.trigger.as_ref().ok_or(invalid)?;
-        let TriggerSubject::MatchingDamage(watch) = trigger.subject else {
-            return Err(invalid);
-        };
-        if watch.grouping != DamageWatchGrouping::EachRecipient
-            || !watch.permanents
-            || ability.targets.is_empty()
+        if !keeps_ordered_suffix(ability)
             || targets.purpose != crate::SemanticTargetChoicePurpose::Targets
             || targets.ordered_triggers.len() > crate::MAX_ENUMERATED_OBJECT_CANDIDATES
             || !self.pending

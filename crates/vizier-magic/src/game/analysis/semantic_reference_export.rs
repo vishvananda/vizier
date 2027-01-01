@@ -448,9 +448,16 @@ fn export_announcements(
         && let crate::SemanticPendingSubject::ResolutionAbility(handle) = targets.subject
         && targets.purpose == crate::SemanticTargetChoicePurpose::Targets
         && !engine.active_flow().pending_triggers.is_empty()
-        && stack
-            .iter()
-            .any(|entry| entry.object == handle && entry.references.triggered.is_some())
+        && stack.iter().any(|entry| {
+            entry.object == handle
+                && entry.references.triggered.as_ref().is_some_and(|first| {
+                    engine
+                        .pack
+                        .catalog()
+                        .ability(first.definition)
+                        .is_some_and(super::pending_contract::keeps_ordered_suffix)
+                })
+        })
     {
         targets.ordered_triggers = trigger_order_choice::ordered(closure, &mut namespaces.history)?;
     }
