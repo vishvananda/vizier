@@ -15,6 +15,41 @@ pub fn is_variant_deck(region: &super::RegionState) -> bool {
     region.kind == ZoneKind::Command && matches!(region.scope, RegionScope::Player(_))
 }
 
+/// Whether cards of the command zone can state rules in this game: a scheme
+/// or planar deck, or a conspiracy (rules 311.4, 314.5 and 315.5). A proof
+/// that reads the battlefield alone does not hold in such a game. A face-down
+/// conspiracy counts, because its owner can turn it up at any time. The work
+/// is linear in the shared command zone.
+pub(super) fn command_zone_states_rules(
+    state: &MagicState,
+    game: GameInstanceId,
+    catalog: &DefinitionCatalog,
+) -> bool {
+    let Some(regions) = state.instances.get(game).map(|instance| &instance.regions) else {
+        return false;
+    };
+    regions.values().iter().any(|region| {
+        is_variant_deck(region)
+            || (region.kind == ZoneKind::Command
+                && region.scope == RegionScope::Shared
+                && region
+                    .loose_objects
+                    .iter()
+                    .filter_map(|id| state.objects().get(*id))
+                    .any(|object| is_conspiracy_object(catalog, object)))
+    })
+}
+
+fn is_conspiracy_object(catalog: &DefinitionCatalog, object: &ObjectState) -> bool {
+    matches!(object.role, ObjectRole::ZoneCard)
+        && object
+            .representation
+            .card_like()
+            .and_then(super::entity::CardLikeRepresentation::card_definition)
+            .and_then(|definition| catalog.card(definition))
+            .is_some_and(|card| is_conspiracy(catalog, card))
+}
+
 impl GameInstanceState {
     /// The command region that all players share, which holds the face-up
     /// schemes, planes and conspiracies.

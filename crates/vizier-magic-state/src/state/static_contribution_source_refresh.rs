@@ -113,17 +113,11 @@ impl MagicState {
         } else {
             self.build_full_static_source_index(game, catalog, rules)?
         };
-        let has_variant_deck = self.instances.runtime(game).is_some_and(|runtime| {
-            runtime
-                .state
-                .regions
-                .values()
-                .iter()
-                .any(crate::state::variant_deck::is_variant_deck)
-        });
+        let command_zone_states_rules =
+            crate::state::variant_deck::command_zone_states_rules(self, game, catalog);
         flags_cache.set(Some(BattlefieldFlags {
             mutation: updated.mutation,
-            has_variant_deck,
+            command_zone_states_rules,
             stable: updated.is_stable(),
             observer_free: updated.is_observer_free(),
             static_free: updated.is_static_free(),
