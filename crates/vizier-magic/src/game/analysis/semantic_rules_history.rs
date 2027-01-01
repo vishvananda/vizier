@@ -156,6 +156,15 @@ pub fn reconstruct(
             |_| Ok(turn),
             |()| Ok(flow),
         )?;
+        if let HistoryFactKind::Moved { change, object } = &mapped.kind
+            && change.treasure_mana
+            && (engine.card_pack().treasure_payment.is_none()
+                || mapped.span != HistorySpan::Turn
+                || mapped.turn != engine.active_flow().turn.turn
+                || !possible_payment(engine, object.as_ref()))
+        {
+            return Err(SimulationError::InvalidObservation);
+        }
         // These are single, public occurrences. No card identity is needed
         // to reconstruct the actor, even after a control or zone change.
         if let HistoryFactKind::Tallied {
@@ -243,4 +252,31 @@ pub fn reconstruct(
             after,
         }),
     )
+}
+
+/// A still-bound spell must have paid positive mana from an object. The
+/// source can change types later, and once the spell leaves its payment
+/// need no longer be in the graph (including when a permanent succeeds it).
+fn possible_payment(engine: &MagicEngine, object: Option<&ObjectReference>) -> bool {
+    use crate::state::{CastMethod, GameInt, ObjectRole, RulesSource};
+    let Some(object) = object else {
+        return true;
+    };
+    let Some(row) = engine.rules_query().reference_object(object) else {
+        return false;
+    };
+    match &row.role {
+        ObjectRole::Spell(spell) => {
+            spell.cast_via != CastMethod::Copy
+                && spell.payment.payments.iter().any(|paid| {
+                    paid.amount > GameInt::ZERO && match &paid.source {
+                        RulesSource::Object(_) => true,
+                        RulesSource::Rule(_) | RulesSource::Ability(_) | RulesSource::Format(_) => false,
+                    }
+                })
+        }
+        ObjectRole::Permanent(_) => true,
+        ObjectRole::ZoneCard | ObjectRole::StackAbility(_)
+        | ObjectRole::InherentAbility(_) | ObjectRole::Emblem { .. } => false,
+    }
 }

@@ -575,6 +575,7 @@ mod cast_name_tests {
             kindred: false,
             sacrificed: false,
             kicked: false,
+            treasure_mana: false,
             face_down: false,
             keywords: smallvec::SmallVec::new(),
             cast_names: [None, None],
@@ -582,6 +583,27 @@ mod cast_name_tests {
             owner: PlayerId(1),
             damage: None,
         }
+    }
+
+    #[test]
+    fn recipient_rejects_treasure_mana_in_departure_observations_and_facts() {
+        let players = [PlayerId(1), PlayerId(2)];
+        let change = Arc::new(HistoryMove {
+            from: Some(HistoryZone::Graveyard),
+            to: Some(HistoryZone::Stack),
+            treasure_mana: true,
+            face_down: true,
+            departed: true,
+            ..participant()
+        });
+        let observed = StreamHistoryObservation {
+            flow: HistoryFlowHandle(1),
+            turn: HistoryTurnHandle(1),
+            kind: HistoryObservationKind::Moved { object: None, change: change.clone() },
+        };
+        assert_eq!(observation(&observed, &players), Err(HistoryError::Bound));
+        let fact = HistoryFactKind::Moved { object: None, change };
+        assert_eq!(fact_kind(&fact, &players), Err(HistoryError::Bound));
     }
 
     #[test]

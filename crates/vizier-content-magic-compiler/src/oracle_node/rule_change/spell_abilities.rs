@@ -356,6 +356,19 @@ fn first_each_turn(filter: &ir::ObjectFilter) -> Option<&ir::ObjectFilter> {
     matches!(ordinal, ir::Expr::Constant(1)).then_some(spells.as_ref())
 }
 
+/// The excluded hand belongs to the caster of the candidate, regardless
+/// of which player owns the card.
+fn outside_caster_hand(filter: &ir::ObjectFilter) -> bool {
+    matches!(filter, ir::ObjectFilter::Not(inner)
+        if matches!(inner.as_ref(), ir::ObjectFilter::Cast {
+            by: None,
+            from: Some(ir::ZoneScope::Players {
+                zone: ir::EventZone::Hand,
+                players: ir::PlayerSet::One(ir::PlayerRef::CasterOf(candidate)),
+            }),
+        } if matches!(candidate.as_ref(), ir::ObjectRef::Candidate)))
+}
+
 /// The description of "spells you cast" without the words that name its
 /// caster. `None` is a set of spells which its controller need not cast.
 pub(in crate::oracle_node) fn cast_by_controller(
@@ -443,7 +456,13 @@ pub(in crate::oracle_node) fn lower_set(
     } else {
         return None;
     };
-    let (spells, origin) = split_origin(&players, &spells, None)?;
+    let (spells, origin) = if frequency == SpellFrequency::FirstEachTurn
+        && outside_caster_hand(&spells)
+    {
+        (ir::ObjectFilter::Any, Some(CastOrigin::OutsideHand))
+    } else {
+        split_origin(&players, &spells, None)?
+    };
     let changes = match granted(lowering, changes)? {
         Ok(changes) => changes,
         Err(refused) => return Some(Err(refused)),
@@ -485,6 +504,10 @@ pub(in crate::oracle_node) fn lower_set(
                     })
             });
     let mut scope = Scope::default();
+    let paid = frequency == SpellFrequency::FirstEachTurn
+        && matches!(&spells, ir::ObjectFilter::ManaSpentFrom(source)
+            if matches!(source.as_ref(), ir::ObjectFilter::Subtype(
+                oracle_ir_grammar::model::mtg_types::SubType::Treasure)));
     let described = if counted {
         scope.emitter.read_only();
         scope.bindings = Bindings::with_source();
@@ -523,7 +546,7 @@ pub(in crate::oracle_node) fn lower_set(
         })
     } else {
         let reads_it = |predicate: &_| {
-            vizier_content_magic::granted_spell_predicate_is_supported(predicate, &changes)
+            paid || vizier_content_magic::granted_spell_predicate_is_supported(predicate, &changes)
         };
         described_for(lowering, &mut scope, &spells, reads_it, refuse)
     };
@@ -531,26 +554,27 @@ pub(in crate::oracle_node) fn lower_set(
         Ok(described) => described,
         Err(refused) => return Some(Err(refused)),
     };
-    // A recorded cast keeps fewer facts than the spell that is cast, and not
-    // the zone that it was cast from.
+    let next = NextSpell {
+        predicate,
+        this_turn: false,
+        standing: Some(StandingSpells {
+            players: named,
+            frequency,
+            origin,
+            span: StandingSpan::Static,
+        }),
+        origin: None,
+    };
     if frequency == SpellFrequency::FirstEachTurn
-        && (origin.is_some() || !predicate.as_ref().is_none_or(history_predicate))
+        && !(origin.is_none() && next.predicate.as_ref().is_none_or(history_predicate)
+            || origin == Some(CastOrigin::OutsideHand) && next.first_cast_trigger(&changes)
+            || paid && next.first_paid_cast(&changes))
     {
         return Some(Err(refuse(lowering)));
     }
     scope.emitter.push(Operation::ChangeSpell {
         inputs,
-        next: Some(NextSpell {
-            predicate,
-            this_turn: false,
-            standing: Some(StandingSpells {
-                players: named,
-                frequency,
-                origin,
-                span: StandingSpan::Static,
-            }),
-            origin: None,
-        }),
+        next: Some(next),
         changes,
     });
     Some(Ok(scope

@@ -177,6 +177,8 @@ pub struct CardPackInner {
     /// Whether a program can put a hone counter (rule 122.1j). The pack
     /// reads it from the programs, so no artifact holds it.
     pub(crate) hone_counters: bool,
+    /// Resolved only for packs whose standing spell rules read this payment.
+    pub(crate) treasure_payment: Option<vizier_content_magic::SubtypeId>,
     /// The programs that create an effect of an arrival. A slice of one of
     /// them may have to start again (rule 614.12).
     pub(crate) arrival_programs: Arc<CatalogTable<bool>>,
@@ -920,6 +922,17 @@ impl CardPack {
         let retrace_keyword = catalog.registries.keywords.id_for("Retrace");
         let aftermath_keyword = catalog.registries.keywords.id_for("Aftermath");
         let hone_counters = puts_hone_counters(&catalog);
+        let treasure_payment = static_restrictions.iter().find_map(|entry| {
+            if let Some(StaticRestriction::SpellRule {
+                predicate: Some(vizier_rules::ObjectPredicate::ManaSpentFrom { .. }),
+                ..
+            }) = entry
+            {
+                catalog.registries.subtypes.id_for("Treasure")
+            } else {
+                None
+            }
+        });
         let arrival_programs = Arc::new(arrival_programs(&catalog));
         let bound_keywords =
             ["Daybound", "Nightbound"].map(|name| catalog.registries.keywords.id_for(name));
@@ -944,6 +957,7 @@ impl CardPack {
             static_restrictions: Arc::new(static_restrictions),
             flags,
             hone_counters,
+            treasure_payment,
             arrival_programs,
             runtime_index,
             match_content: None,

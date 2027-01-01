@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BLC.rain-of-riches-two-sources";
+case = "Using both Treasure tokens for one spell grants one cascade";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:BLC"];
+covers = ["601.2h", "603.3", "702.85a"];
+
+state {
+  card oracle "ef1e2d3d-e977-4729-9430-eba6242e5dfe" as $rain { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = A.hand; }
+  card oracle "394fae8f-3757-4e08-b97c-5d7c451f4e72" as $hit { owner = A; zone = A.library; }
+  mana A = { red: 5 };
+}
+
+actions {
+  A cast $rain;
+  A cast $bear;
+  A choose for $bear choice 0 = 1;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -149,6 +149,16 @@ pub(super) fn validate_pinned(
                     announced_player(graph, choice) == Some(choice.decision_player)
                 };
             }
+            if crate::game::optional_resolution::is_demonstrate(ability, program) {
+                let [SemanticTriggerCapture::Object(spell)] = trigger.captures.as_slice() else {
+                    return false;
+                };
+                return trigger.controller == choice.decision_player
+                    && graph.stack.iter().any(|entry| {
+                        choice.candidates == [entry.object]
+                            && entry.references.source.as_ref() == Some(spell)
+                    });
+            }
             if vizier_content_magic::optional_token_program::supports(ability, program)
                 || vizier_content_magic::casualty::is_optional_observed_copy(ability, program)
             {

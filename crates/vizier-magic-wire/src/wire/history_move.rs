@@ -26,6 +26,7 @@ pub(super) fn encode_history_move(value: &HistoryMove) -> wire::HistoryMove {
         kindred: value.kindred,
         sacrificed: value.sacrificed,
         kicked: value.kicked,
+        treasure_mana: value.treasure_mana,
         face_down: value.face_down,
         keywords: value.keywords.iter().map(|id| id.index()).collect(),
         cast_names: value
@@ -105,6 +106,7 @@ pub(super) fn decode_history_move(
         kindred: value.kindred,
         sacrificed: value.sacrificed,
         kicked: value.kicked,
+        treasure_mana: value.treasure_mana,
         face_down: value.face_down,
         keywords: value
             .keywords
@@ -131,6 +133,31 @@ pub(super) fn decode_history_move(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn treasure_mana_receipt_is_confined_to_cast_arrivals() {
+        let mut cast = wire::HistoryMove {
+            to: u32::from(HistoryZone::Stack.tag()),
+            controller: Some(1),
+            owner: 1,
+            face_down: true,
+            treasure_mana: true,
+            ..Default::default()
+        };
+        let decoded = decode_history_move(cast.clone()).unwrap();
+        assert_eq!(encode_history_move(&decoded), cast);
+        assert!(decode_pair_face(cast.clone()).is_err());
+        cast.controller = None;
+        assert!(decode_history_move(cast.clone()).is_err());
+        cast.controller = Some(1);
+        cast.departed = true;
+        assert!(decode_history_move(cast.clone()).is_err());
+        cast.departed = false;
+        cast.to = u32::from(HistoryZone::Battlefield.tag());
+        assert!(decode_history_move(cast.clone()).is_err());
+        cast.to = 255;
+        assert!(decode_history_move(cast).is_err());
+    }
 
     #[test]
     fn only_public_cast_arrivals_carry_names() {
