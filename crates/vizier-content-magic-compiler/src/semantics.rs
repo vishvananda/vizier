@@ -89,6 +89,12 @@ pub fn ruleset_for_cards(base: &Ruleset, cards: &[CompiledCard]) -> Result<Rules
                 &mut names.subtypes,
                 &mut names.supertypes,
             );
+            crate::compiler_buyback::collect_costs(
+                &face.freerunning_additional_costs,
+                &mut names.card_types,
+                &mut names.subtypes,
+                &mut names.supertypes,
+            );
             crate::compiler_buyback::collect(
                 face.buyback.as_ref(),
                 &mut names.card_types,

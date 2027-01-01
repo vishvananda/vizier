@@ -1267,10 +1267,43 @@ fn reconfigure(
     if lowering.host != Some(super::context::Host::EquippedCreature) {
         return Err(lowering.refuse(TYPE, ability, NodeCapability::Slot("equipment")));
     }
-    let mut activation = super::activation::empty();
-    activation.mana_cost = Some(super::mechanic_cast::declared_cost(
-        lowering, ability, parameters,
-    )?);
+    let mut parts = Vec::new();
+    if let Parameters {
+        cost: Some(cost),
+        amount: None,
+        filter: None,
+    } = parameters
+        && let [ir::CostPart::Choice(options)] = cost.parts.as_slice()
+        && let [mana, energy] = options.as_slice()
+        && matches!(mana.parts.as_slice(), [ir::CostPart::Mana(_)])
+        && matches!(energy.parts.as_slice(), [ir::CostPart::Energy(_)])
+    {
+        // As with other activation alternatives that change the mana
+        // component, each option has a separate, fully determined cost.
+        let activations = lowering.field("cost", |lowering| {
+            lowering.each("Choice", options, super::activation::lower_cost)
+        })?;
+        for activation in activations {
+            parts.extend(reconfigure_pair(activation));
+        }
+    } else {
+        let mut activation = super::activation::empty();
+        activation.mana_cost = Some(super::mechanic_cast::declared_cost(
+            lowering, ability, parameters,
+        )?);
+        parts.extend(reconfigure_pair(activation));
+    }
+    Ok(NodeAbility::Group(Box::new(NodeGroup {
+        kind: GroupKind::Mechanic,
+        keyword: "Reconfigure",
+        listed: false,
+        declaration: None,
+        catalog: None,
+        parts,
+    })))
+}
+
+fn reconfigure_pair(mut activation: super::activation::NodeActivation) -> [NodePart; 2] {
     activation.timing = crate::ActivationTiming::Sorcery;
     let part = |body, mechanic| {
         NodePart::new(
@@ -1287,20 +1320,13 @@ fn reconfigure(
     };
     let mut attach = NodeBody::from_program(super::attachment::attach_program());
     attach.targets.push(super::attachment::equip_target());
-    Ok(NodeAbility::Group(Box::new(NodeGroup {
-        kind: GroupKind::Mechanic,
-        keyword: "Reconfigure",
-        listed: false,
-        declaration: None,
-        catalog: None,
-        parts: vec![
-            part(attach, "attachment.reconfigure_attach"),
-            part(
-                NodeBody::from_program(crate::compiler_reconfigure::lower_detach()),
-                "attachment.reconfigure_detach",
-            ),
-        ],
-    })))
+    [
+        part(attach, "attachment.reconfigure_attach"),
+        part(
+            NodeBody::from_program(crate::compiler_reconfigure::lower_detach()),
+            "attachment.reconfigure_detach",
+        ),
+    ]
 }
 
 /// The mana an upkeep or activation cost names when it is only mana.

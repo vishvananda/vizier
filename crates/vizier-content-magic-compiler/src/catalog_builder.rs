@@ -448,6 +448,10 @@ impl CatalogBuilder {
             &face.flashback_additional_costs,
             self.catalog.registries(),
         )?;
+        let freerunning_additional_costs = additional_cost::lower_costs(
+            &face.freerunning_additional_costs,
+            self.catalog.registries(),
+        )?;
         let freerunning_cost =
             costs::add_typed_mana_cost(&mut self.catalog, face.freerunning_cost.as_ref())?;
         let prowl_cost = costs::add_typed_mana_cost(&mut self.catalog, face.prowl_cost.as_ref())?;
@@ -541,6 +545,7 @@ impl CatalogBuilder {
             harmonize_cost,
             mayhem,
             freerunning_cost,
+            freerunning_additional_costs,
             prowl_cost,
             spectacle_cost,
             freerunning_ordinal: crate::compiler_freerunning::ordinal(compiled, face_index),
@@ -1315,6 +1320,12 @@ pub(super) fn collect_registries(
             );
             crate::compiler_buyback::collect_costs(
                 &face.flashback_additional_costs,
+                &mut card_types,
+                &mut subtypes,
+                &mut supertypes,
+            );
+            crate::compiler_buyback::collect_costs(
+                &face.freerunning_additional_costs,
                 &mut card_types,
                 &mut subtypes,
                 &mut supertypes,

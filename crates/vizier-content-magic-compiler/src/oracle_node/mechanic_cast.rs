@@ -87,7 +87,7 @@ pub enum NodeDeclaration {
     },
     /// Mayhem without a printed alternative cost uses the spell's own cost.
     Mayhem(Option<ManaCostExpr>),
-    Freerunning(ManaCostExpr),
+    Freerunning(ManaCostExpr, Vec<crate::AdditionalCostSpec>),
     Harmonize(ManaCostExpr),
     Prowl(ManaCostExpr),
     Sneak(ManaCostExpr),
@@ -798,6 +798,39 @@ pub(super) fn alternative(
 ) -> Lowered<NodeAbility> {
     let mana = declared_cost(lowering, ability, parameters)?;
     Ok(declared(keyword, declaration(mana), Vec::new()))
+}
+
+/// A return in place of the mana cost uses the same controlled-permanent
+/// predicate and payment as a fixed return on an activation (rule 118.9).
+pub(super) fn freerunning(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    parameters: Parameters<'_>,
+) -> Lowered<NodeAbility> {
+    if let Parameters {
+        cost: Some(cost),
+        amount: None,
+        filter: None,
+    } = parameters
+        && let [
+            part @ ir::CostPart::Move {
+                selections,
+                destination: destination @ ir::MovementDestination::OwnersHand(_),
+            },
+        ] = cost.parts.as_slice()
+    {
+        let returned = lowering.field("cost", |lowering| {
+            super::cost::controlled_move(lowering, part, selections, destination, true)
+        })?;
+        return Ok(declared(
+            "Freerunning",
+            NodeDeclaration::Freerunning(ManaCostExpr { symbols: Vec::new() }, vec![returned]),
+            Vec::new(),
+        ));
+    }
+    alternative(lowering, ability, parameters, "Freerunning", |mana| {
+        NodeDeclaration::Freerunning(mana, Vec::new())
+    })
 }
 
 pub(super) fn basic_mayhem(

@@ -822,7 +822,7 @@ fn unchosen_movement(selections: &[ir::CostObjectSelection]) -> NodeCapability {
 
 /// `object_predicates` admits a return whose pool only the engine's object
 /// predicate states, which activation payment matches against each permanent.
-fn controlled_move(
+pub(super) fn controlled_move(
     lowering: &mut Lowering,
     part: &ir::CostPart,
     selections: &[ir::CostObjectSelection],

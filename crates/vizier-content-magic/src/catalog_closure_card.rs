@@ -52,6 +52,7 @@ pub(super) fn face(value: &FaceDefinition, add: &mut impl FnMut(DefinitionRow)) 
         harmonize_cost,
         mayhem,
         freerunning_cost,
+        freerunning_additional_costs: _,
         spectacle_cost,
         prowl_cost,
         prowl_ordinal: _,

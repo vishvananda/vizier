@@ -28,8 +28,26 @@ pub(super) fn append(
             });
             return;
         };
-        tokens.push(RulesTextToken::Text(" ".to_owned()));
-        tokens.extend(cost.symbols.iter().cloned().map(RulesTextToken::ManaSymbol));
+        if face.freerunning_additional_costs.is_empty() {
+            tokens.push(RulesTextToken::Text(" ".to_owned()));
+            tokens.extend(cost.symbols.iter().cloned().map(RulesTextToken::ManaSymbol));
+        } else {
+            let Ok(parts) = super::fragments::additional_cost_tokens(
+                catalog,
+                &face.freerunning_additional_costs,
+            ) else {
+                report.errors.push(RulesTextError {
+                    card: face.card,
+                    ability: None,
+                    mechanic: Some("casting.freerunning".to_owned()),
+                    kind: RulesTextErrorKind::InvalidProgramShape("freerunning cost parts"),
+                });
+                return;
+            };
+            tokens.push(RulesTextToken::Text("—".to_owned()));
+            tokens.extend(parts);
+            tokens.push(RulesTextToken::Text(".".to_owned()));
+        }
     }
     let position = face
         .freerunning_ordinal

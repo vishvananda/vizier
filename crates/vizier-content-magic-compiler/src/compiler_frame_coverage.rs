@@ -115,6 +115,7 @@ fn face_fields(face: &NormalizedFace) -> impl Iterator<Item = FrameSyntaxSubject
         harmonize_cost,
         mayhem,
         freerunning_cost,
+        freerunning_additional_costs: _,
         prowl_cost,
         spectacle_cost,
         disturb_cost,

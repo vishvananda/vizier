@@ -269,8 +269,8 @@ fn encode_base_with(
     if includes_converted_cast {
         converted_cast::encode(&mut encoder, &catalog.faces)?;
     }
-    if includes_freerunning {
-        freerunning::encode(&mut encoder, &catalog.faces)?;
+    if let Some(format) = includes_freerunning {
+        freerunning::encode(&mut encoder, &catalog.faces, format)?;
     }
     if includes_prowl {
         prowl::encode(&mut encoder, &catalog.faces)?;
@@ -403,8 +403,8 @@ fn decode_base_parts(
     if includes_converted_cast {
         converted_cast::decode(&mut decoder, &mut faces)?;
     }
-    if includes_freerunning {
-        freerunning::decode(&mut decoder, &mut faces)?;
+    if let Some(format) = includes_freerunning {
+        freerunning::decode(&mut decoder, &mut faces, format)?;
     }
     if includes_prowl {
         prowl::decode(&mut decoder, &mut faces)?;

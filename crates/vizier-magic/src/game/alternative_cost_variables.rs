@@ -38,6 +38,7 @@ fn holds(engine: &MagicEngine, cost: CostExprId, choices: &StackChoices, states_
 pub(super) fn conditional_valid(
     engine: &MagicEngine,
     object: vizier_core::ObjectId,
+    caster: vizier_core::PlayerId,
     choices: &StackChoices,
 ) -> bool {
     let cost = if choices.prowl == crate::state::ProwlCost::Paid {
@@ -45,6 +46,9 @@ pub(super) fn conditional_valid(
     } else if choices.surged.is_paid() {
         super::surge::cost(engine, object)
     } else {
+        if !super::freerunning::can_elect(engine, object, caster) {
+            return false;
+        }
         super::freerunning::cost(engine, object)
     };
     // A hand card can state the X of an alternative whose mana has none
