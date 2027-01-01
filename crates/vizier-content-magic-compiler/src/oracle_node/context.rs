@@ -299,6 +299,7 @@ pub struct Lowering<'a> {
     pub(super) casts_transformed: bool,
     /// An existential target condition can be applied to one candidate at a time.
     pub(super) single_spell_target: bool,
+    pub(super) player_link: Option<super::player_link::Role>,
     pub(super) meld: Option<super::meld::Stage>,
     pub(super) forest_guard: Option<super::conditional_stats::CombatRole>,
     pub(super) forest_definition: Option<super::conditional_stats::ForestDefinition>,

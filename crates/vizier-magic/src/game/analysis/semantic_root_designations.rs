@@ -254,7 +254,8 @@ pub(super) fn root_designations(
     standing: Option<(SemanticSnapshotHandle, ObjectId)>,
 ) -> Result<Vec<DesignationState>, SimulationError> {
     let scope = (engine.state.active_game_id(), engine.active_flow_id());
-    values
+    let mut linked = false;
+    let records = values
         .iter()
         .zip(engine.state.next_transaction.0..)
         .map(|(designation, id)| {
@@ -318,6 +319,7 @@ pub(super) fn root_designations(
                         && designation.source == SemanticCostSource::Rule(crate::state::RuleTag(716))),
                 TypedValue::Player(_) => {
                     designation.kind == PLAYER
+                        || designation.kind == crate::game::remembered_player::MARKER
                         || ((designation.kind == crate::state::DECLARED_DEFENDER
                             || designation.kind == crate::state::ATTACKED_PLAYER)
                             && designation.slot == 0
@@ -412,6 +414,7 @@ pub(super) fn root_designations(
                 }
                 TypedValue::AbilityDefinition(ability) => {
                     crate::game::ability_resolutions::per_ability_use(designation.kind)
+                        || designation.kind == crate::game::remembered_player::MARKER
                         || crate::game::analysis::semantic_designations::granted_activation(designation)
                         || (crate::game::analysis::semantic_designations::chosen_mode(designation)
                             && engine.pack.catalog().ability(*ability)
@@ -431,6 +434,7 @@ pub(super) fn root_designations(
                 | TypedValue::KeywordAbility(_)
                 | TypedValue::Rule(_) => false,
             };
+            linked |= designation.kind == crate::game::remembered_player::MARKER;
             let attachment_record = attachment_information_record(designation);
             let perpetual_record =
                 crate::game::analysis::semantic_references::layered_row_admitted(designation);
@@ -474,7 +478,11 @@ pub(super) fn root_designations(
                 )?,
             })
         })
-        .collect()
+        .collect::<Result<Vec<_>, SimulationError>>()?;
+    if linked && !crate::game::remembered_player::valid(engine.pack.catalog(), &records) {
+        return Err(SimulationError::InvalidObservation);
+    }
+    Ok(records)
 }
 
 fn bind_reference(

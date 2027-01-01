@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.TOR.soul-scourge-invalid-target";
+case = "Soul Scourge cannot target a permanent with the entry trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:TOR"];
+covers = ["115.1d", "603.3d"];
+
+state {
+  card oracle "d66e89a3-d582-4867-899c-f560b8a5b973" as $source { owner = A; zone = A.hand; }
+  mana A = { black: 5 };
+}
+
+actions {
+  A cast $source;
+  A choose for $source choice 0 = $source;
+}

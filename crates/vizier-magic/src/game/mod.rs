@@ -300,6 +300,7 @@ mod planeswalker_damage_tests;
 mod player_departure;
 pub(crate) mod player_facts;
 pub(in crate::game) mod player_relations;
+mod remembered_player;
 mod random_block_assignment;
 mod repeated_graveyard_choice;
 mod resolution_evaluation_revealed_creature;

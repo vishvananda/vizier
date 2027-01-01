@@ -199,6 +199,13 @@ pub(super) const fn simple_action_contract(kind: ActionKind) -> ActionContract {
             ActionVisibility::Public,
             ActionSuspension::Never,
         ),
+        ActionKind::RememberPlayer => (
+            &[ValueType::Player],
+            &[],
+            &[ProgramKind::TriggerResolution],
+            ActionVisibility::Public,
+            ActionSuspension::Never,
+        ),
         ActionKind::GrantExtraTurn
         | ActionKind::GrantExtraTurnAfterNext
         | ActionKind::IncreaseSpeed | ActionKind::LoseGame => (

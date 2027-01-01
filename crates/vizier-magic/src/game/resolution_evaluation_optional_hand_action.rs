@@ -8,6 +8,7 @@ pub(in crate::game) fn action(value: ActionKind) -> bool {
         ActionKind::ObjectSelection => true,
         ActionKind::AddResource | ActionKind::DiscardRandom | ActionKind::DiscardChosen
         | ActionKind::SetObjectTapped | ActionKind::CounterStackObject | ActionKind::DestroyObject
+        | ActionKind::RememberPlayer
         | ActionKind::DestroyObjects | ActionKind::RegenerateObject | ActionKind::CreateContinuousEffect
         | ActionKind::EntryContinuousEffect | ActionKind::CreateReplacementEffect
         | ActionKind::ReplaceNextGameLoss

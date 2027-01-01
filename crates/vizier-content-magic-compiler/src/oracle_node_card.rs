@@ -1581,6 +1581,9 @@ fn lower_face<'e>(
                 .ok_or(FaceRefusal::Declaration)?,
         )
     };
+    if !link_inputs.remembered_player.complete() {
+        return Err(FaceRefusal::Declaration);
+    }
     // A last-chosen-number reader uses the source's unique entry slot.
     if !link_inputs.number_binding_complete() {
         return Err(FaceRefusal::Declaration);

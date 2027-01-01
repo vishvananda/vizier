@@ -102,5 +102,8 @@ pub fn trigger_controller_parameter(program: &Program) -> Option<Register> {
     })
 }
 
+#[path = "player_link_contract.rs"]
+pub(crate) mod player_link;
+
 #[path = "marked_land_contract.rs"]
 pub(crate) mod marked_land;

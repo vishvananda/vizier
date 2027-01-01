@@ -50,6 +50,7 @@ pub(super) const fn uses_evaluator(kind: ActionKind) -> bool {
             | ActionKind::PutAttackingPlayer
             | ActionKind::SearchBasicLandToBattlefield
             | ActionKind::RegionCardSelection
+            | ActionKind::RememberPlayer
             | ActionKind::GainLifeEqualToDamageDealtBoundedByRecipient
             | ActionKind::Populate
             | ActionKind::Proliferate

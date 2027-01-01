@@ -222,6 +222,9 @@ pub(in crate::artifact) fn validate_catalog(
             }
         }
         finish::validate_ability_programs(ability, &catalog.programs, &catalog.costs)?;
+        if !crate::ability_contract::player_link::valid(catalog, ability) {
+            return Err(ArtifactError::InvalidReference);
+        }
         if !crate::ability_contract::marked_land::valid(catalog, ability) {
             return Err(ArtifactError::InvalidReference);
         }

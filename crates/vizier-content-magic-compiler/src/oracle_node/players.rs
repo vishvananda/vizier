@@ -208,6 +208,9 @@ pub fn lower_player(
     player: &ir::PlayerRef,
 ) -> Lowered<Register> {
     match player {
+        ir::PlayerRef::Prior(ir::PriorPlayer::Remembered) => {
+            super::player_link::read(lowering, scope, player)
+        }
         ir::PlayerRef::AbilityController => Ok(scope.controller()),
         ir::PlayerRef::Affected if let Some(player) = scope.affected_player => Ok(player),
         ir::PlayerRef::AsOf { moment, player: of }

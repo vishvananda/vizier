@@ -58,6 +58,7 @@ fn build_ruleset(profile: RulesetProfile) -> Result<Ruleset, RulesetError> {
         Capability::CoreAction(ActionKind::DestroyObject),
         Capability::CoreAction(ActionKind::DestroyObjects),
         Capability::CoreAction(ActionKind::ObjectSetZoneChange),
+        Capability::CoreAction(ActionKind::RememberPlayer),
         Capability::CoreAction(ActionKind::RegenerateObject),
         Capability::CoreAction(ActionKind::CreateContinuousEffect),
         Capability::CoreAction(ActionKind::CreateReplacementEffect),

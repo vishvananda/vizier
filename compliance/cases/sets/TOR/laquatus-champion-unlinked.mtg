@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.TOR.laquatus-champion-unlinked";
+case = "Laquatus's Champion has no remembered player when it starts in play";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:TOR"];
+covers = ["607.1", "609.3"];
+
+state {
+  card oracle "693ddb18-00d2-4784-90a0-701a64195034" as $source { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = B.hand; }
+  mana B = { red: 1 };
+}
+
+actions {
+  B cast $bolt targeting $source;
+}

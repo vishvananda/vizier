@@ -654,6 +654,12 @@ fn evaluate_basic_action(
             });
             Ok(())
         }
+        (ActionKind::RememberPlayer, [player]) => {
+            effects.push(ProgramEffect::CoreAction(CoreActionEffect::RememberPlayer {
+                player: player_value(registers, player.index)?,
+            }));
+            Ok(())
+        }
         (ActionKind::RegenerateObject, [target]) => {
             effects.push(ProgramEffect::CoreAction(
                 CoreActionEffect::RegenerateObject {
