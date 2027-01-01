@@ -1,0 +1,15 @@
+legal;
+$spell.zone = A.graveyard;
+$subject.zone = A.graveyard;
+stack.objects = [];
+battlefield.objects = [$created_token_1, $created_token_2];
+$created_token_1.owner = B;
+$created_token_1.controller = B;
+$created_token_1.name = "Fortress Crab";
+$created_token_1.power = 2;
+$created_token_1.toughness = 4;
+$created_token_2.owner = B;
+$created_token_2.controller = B;
+$created_token_2.name = "Fortress Crab";
+$created_token_2.power = 2;
+$created_token_2.toughness = 4;

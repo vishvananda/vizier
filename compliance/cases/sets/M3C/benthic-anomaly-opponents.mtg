@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M3C.benthic-anomaly-opponents";
+case = "Each opponent contributes one chosen creature before the template choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:M3C"];
+covers = ["601.2i", "603.2", "608.2d", "608.2h", "707.9b"];
+
+state {
+  card oracle "c12e2563-4ad4-4637-b9ae-72f23cca31d8" as $spell { owner = A; zone = A.hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; counters = { "+1/+1": 1 }; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = C; controller = C; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  mana A = { blue: 7 };
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = [$crab];
+  A choose for $spell choice 0 = [$thopter];
+  A choose for $spell choice 0 = [$crab];
+}

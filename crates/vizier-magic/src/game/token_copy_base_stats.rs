@@ -42,6 +42,6 @@ pub(super) fn plan(
         definition,
         1,
         (pending, None),
-        (copied, values),
+        (copied, values, None),
     )
 }

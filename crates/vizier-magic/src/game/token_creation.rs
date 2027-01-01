@@ -78,7 +78,7 @@ pub(super) fn plan_with_entry_counters(
             &source.source,
             controller,
             definition,
-            (copied, count),
+            (copied, count, None),
             (sink.mutations, added),
         )?,
         None => plan_batch(
@@ -97,6 +97,9 @@ pub(super) fn plan_with_entry_counters(
 
 /// Counters that the instruction puts on each token as it enters.
 type Added = Option<(crate::state::CounterKindId, crate::state::GameInt)>;
+
+/// Signed copiable power and toughness supplied by a creation.
+type CopySize = Option<(i64, i64)>;
 
 /// The colors and the numbers that the instruction gives its tokens (rule
 /// 111.3).
@@ -438,6 +441,7 @@ pub(super) fn plan_effect(
             copied,
         } => embalm::plan(engine, source, *controller, *definition, copied, pending),
         ProgramEffect::CopyObjectTokens {
+            size,
             definition,
             controller,
             copied,
@@ -450,7 +454,7 @@ pub(super) fn plan_effect(
                 source,
                 *controller,
                 *definition,
-                (copied, *count),
+                (copied, *count, *size),
                 (pending, None),
             )?;
             if *tapped {
@@ -537,7 +541,7 @@ pub(super) fn plan_copy_reference_after(
         source,
         controller,
         definition,
-        (target, 1),
+        (target, 1, None),
         (pending, None),
     )
 }
@@ -547,10 +551,10 @@ fn plan_copy_count_after(
     source: &ObjectReference,
     controller: PlayerId,
     definition: TokenDefId,
-    copy: (&ObjectReference, u16),
+    copy: (&ObjectReference, u16, CopySize),
     (pending, added): (&[MagicEventKind], Added),
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
-    let (target, count) = copy;
+    let (target, count, size) = copy;
     if count == 0 {
         return Ok(Vec::new());
     }
@@ -573,8 +577,9 @@ fn plan_copy_count_after(
         .token(definition)
         .ok_or(EngineFault::AbilityDefinition)?;
     values.change_each_face(|copiable| {
-        copy_characteristics::apply_changes(
+        copy_characteristics::apply_creation_changes(
             copiable,
+            size,
             token,
             engine.pack.catalog(),
             &engine.characteristic_rules,
@@ -587,7 +592,7 @@ fn plan_copy_count_after(
         definition,
         count,
         (pending, added),
-        (target, values),
+        (target, values, size),
     )
 }
 
@@ -627,7 +632,7 @@ fn plan_with_copiable_values(
     definition: TokenDefId,
     count: u16,
     (pending, added): (&[MagicEventKind], Added),
-    values: (&ObjectReference, CopiedValues),
+    values: (&ObjectReference, CopiedValues, CopySize),
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     let (
         target,
@@ -635,6 +640,7 @@ fn plan_with_copiable_values(
             up: copiable,
             other,
         },
+        size,
     ) = values;
     // A token has no object until it enters, so a condition program is given
     // the identity that the first token will take (rule 614.12).
@@ -674,6 +680,15 @@ fn plan_with_copiable_values(
         counters,
         back_up,
     };
+    let given = size.map(|(x, toughness)| {
+        (
+            None,
+            Some(crate::state::CreationSize {
+                x,
+                toughness: Some(toughness),
+            }),
+        )
+    });
     let batch = plan_batch(
         engine,
         source,
@@ -681,7 +696,7 @@ fn plan_with_copiable_values(
         definition,
         count,
         pending,
-        (Some(&entry), added, None),
+        (Some(&entry), added, given),
     )?;
     let Some(MagicEventKind::ObjectCreated { object, .. }) = batch.first() else {
         return Ok(batch);

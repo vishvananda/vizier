@@ -1731,9 +1731,10 @@ fn evaluate_creation(
             )?);
             Ok(())
         }
-        (ProposalKind::CreateTokenCopy, [_, _, _, _] | [_, _, _, _, _] | [_, _, _, _, _, _]) => {
-            copy_tokens::evaluate(inputs, registers, effects)
-        }
+        (
+            ProposalKind::CreateTokenCopy,
+            [_, _, _, _] | [_, _, _, _, _] | [_, _, _, _, _, _] | [_, _, _, _, _, _, _, _],
+        ) => copy_tokens::evaluate(inputs, registers, effects),
         (ProposalKind::CreateTokenCopy, [target, definition, player]) => {
             effects.push(ProgramEffect::CreateCopyToken {
                 definition: token_definition_value(registers, definition.index)?,

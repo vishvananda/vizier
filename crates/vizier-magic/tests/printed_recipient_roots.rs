@@ -638,3 +638,9 @@ mod large_arrival_groups;
 
 #[path = "printed_recipient_roots/voltstrider.rs"]
 mod voltstrider;
+
+#[path = "printed_recipient_roots/benthic_anomaly.rs"]
+mod benthic_anomaly;
+
+#[path = "printed_recipient_roots/saw_in_half.rs"]
+mod saw_in_half;

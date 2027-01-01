@@ -72,6 +72,7 @@ impl EvaluationGroupExt for Group {
                 tapped,
             }),
             ProgramEffect::CopyObjectTokens {
+                size: None,
                 copied,
                 definition,
                 controller,
@@ -225,6 +226,7 @@ fn scalar_effect(proposal: &EvaluatedProposal) -> Result<ProgramEffect, Evaluati
             attacking: TokenAttack::Not,
         }),
         EvaluatedProposal::CopyTokens(copy) => Ok(ProgramEffect::CopyObjectTokens {
+            size: None,
             copied: copy.copied.clone(),
             definition: copy.definition,
             controller: copy.controller,

@@ -29,6 +29,21 @@ pub(in crate::game) fn apply_changes(
     catalog: &DefinitionCatalog,
     rules: &crate::state::CharacteristicRules,
 ) -> Result<(), EngineFault> {
+    apply_creation_changes(values, None, token, catalog, rules)
+}
+
+/// A creation can supply a signed size. The definition must request both
+/// operands, and the numbers become copiable before any entry rule runs.
+pub(super) fn apply_creation_changes(
+    values: &mut CopiableValues,
+    size: Option<(i64, i64)>,
+    token: &TokenDefinition,
+    catalog: &DefinitionCatalog,
+    rules: &crate::state::CharacteristicRules,
+) -> Result<(), EngineFault> {
+    if size.is_some() && !token.copy_changes.contains(&CopyChange::SetPowerToughness) {
+        return Err(EngineFault::AbilityDefinition);
+    }
     let line = &token.type_line;
     for change in &token.copy_changes {
         match change {
@@ -148,13 +163,29 @@ pub(in crate::game) fn apply_changes(
                 .map_err(|_| EngineFault::Characteristics)?;
             }
             CopyChange::SetPowerToughness => {
-                let (Some(NumberExpr::Constant(power)), Some(NumberExpr::Constant(toughness))) =
-                    (token.power.as_ref(), token.toughness.as_ref())
-                else {
-                    return Err(EngineFault::AbilityDefinition);
+                use vizier_content_magic::NumberVariable::ChosenX;
+                let fields = (token.power.as_ref(), token.toughness.as_ref());
+                let (power, toughness) = match size {
+                    None => {
+                        let (Some(NumberExpr::Constant(p)), Some(NumberExpr::Constant(t))) = fields
+                        else {
+                            return Err(EngineFault::AbilityDefinition);
+                        };
+                        (*p, *t)
+                    }
+                    Some(stats) => {
+                        let (
+                            Some(NumberExpr::Variable(ChosenX)),
+                            Some(NumberExpr::Variable(ChosenX)),
+                        ) = fields
+                        else {
+                            return Err(EngineFault::AbilityDefinition);
+                        };
+                        stats
+                    }
                 };
-                values.power = Some((*power).into());
-                values.toughness = Some((*toughness).into());
+                values.power = Some(power.into());
+                values.toughness = Some(toughness.into());
                 values
                     .abilities
                     .retain(|id| !defines_power_toughness(catalog, *id));

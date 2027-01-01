@@ -16,6 +16,19 @@ pub(super) fn evaluate(
             vizier_rules::ProposalKind::CreateTokenCopy,
         ));
     };
+    // Unlike the token count these are signed characteristics (107.1b).
+    let size = match entry {
+        [] | [_] | [_, _] => None,
+        [_, _, power, toughness] => Some((
+            int_value(registers, power.index)?,
+            int_value(registers, toughness.index)?,
+        )),
+        _ => {
+            return Err(EvaluationError::UnsupportedProposal(
+                vizier_rules::ProposalKind::CreateTokenCopy,
+            ));
+        }
+    };
     let flag = |index: usize| {
         entry
             .get(index)
@@ -43,6 +56,7 @@ pub(super) fn evaluate(
             .iter()
             .map(|copied| ProgramEffect::CopyObjectTokens {
                 copied: copied.clone(),
+                size,
                 definition,
                 controller,
                 count,

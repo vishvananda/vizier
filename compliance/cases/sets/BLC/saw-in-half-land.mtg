@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BLC.saw-in-half-land";
+case = "A land cannot be the creature target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:BLC"];
+covers = ["601.2c"];
+
+state {
+  card oracle "eea18c55-8695-4ba1-9b38-3e7638692f5f" as $spell { owner = A; zone = A.hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $subject { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  mana A = { black: 3 };
+}
+
+actions {
+  A cast $spell targeting $subject;
+}

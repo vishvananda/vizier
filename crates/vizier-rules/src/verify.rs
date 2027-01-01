@@ -2387,7 +2387,8 @@ fn proposal_signature<A: ProgramAction>(
         // An object source takes a count, then optionally the tapped and
         // attacking entry flags. A set of sources takes the same, and each
         // member is copied.
-        ProposalKind::CreateTokenCopy if inputs.len() >= 4 => {
+        // A computed exception requires both signed values after both flags.
+        ProposalKind::CreateTokenCopy if matches!(inputs.len(), 4..=6 | 8) => {
             let forms =
                 if inputs.first().map(|input| input.value_type) == Some(ValueType::ObjectSet) {
                     COPY_SET_INPUTS
@@ -2425,6 +2426,8 @@ const COPY_OBJECT_INPUTS: &[ValueType] = &[
     ValueType::Int,
     ValueType::Bool,
     ValueType::Bool,
+    ValueType::Int,
+    ValueType::Int,
 ];
 
 const COPY_SET_INPUTS: &[ValueType] = &[
@@ -2434,6 +2437,8 @@ const COPY_SET_INPUTS: &[ValueType] = &[
     ValueType::Int,
     ValueType::Bool,
     ValueType::Bool,
+    ValueType::Int,
+    ValueType::Int,
 ];
 
 /// A count of this turn's moves reads public facts only, and only atoms that a

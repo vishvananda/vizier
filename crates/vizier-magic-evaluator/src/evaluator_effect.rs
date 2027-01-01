@@ -1283,6 +1283,7 @@ pub enum ProgramEffect {
         copied: ObjectReference,
     },
     CopyObjectTokens {
+        size: Option<(i64, i64)>,
         copied: ObjectReference,
         definition: vizier_content_magic::TokenDefId,
         controller: PlayerId,

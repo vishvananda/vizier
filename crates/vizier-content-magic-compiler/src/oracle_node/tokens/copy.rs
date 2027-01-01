@@ -103,13 +103,13 @@ pub(super) fn lower(
         }
     }
     let links = lowering.field("exceptions", |lowering| {
-        apply_exceptions(lowering, &mut spec, exceptions)
+        lower_exceptions(lowering, Some(scope), &mut spec, exceptions)
     });
     let definition = scope.emitter.parameter(ValueType::Definition);
     let visited = lowering.field("players", |lowering| {
         players::visited_players(lowering, scope, players)
     });
-    let (copied, links, visited) = (copied?, links?, visited?);
+    let (copied, (links, size), visited) = (copied?, links?, visited?);
     let single_player = match visited {
         players::Visited::One(player) => Some(player),
         players::Visited::LegalTarget(_) | players::Visited::Each(_) => None,
@@ -148,7 +148,7 @@ pub(super) fn lower(
                 super::count(lowering, scope, &token.amount)
             })?;
             let mut inputs = vec![object, definition, player, count];
-            push_entry_flags(scope, entry, &mut inputs);
+            push_entry_flags(scope, entry, size, &mut inputs);
             inputs
         };
         insert_links(lowering, token, &spec, links)?;
@@ -166,7 +166,7 @@ pub(super) fn lower(
         super::count(lowering, scope, &token.amount)
     })?;
     let mut flags = Vec::new();
-    push_entry_flags(scope, entry, &mut flags);
+    push_entry_flags(scope, entry, size, &mut flags);
     insert_links(lowering, token, &spec, links)?;
     scope.tokens.push(spec);
     scope.emitter.require(Capability::CreateTokenProposal);
@@ -230,9 +230,14 @@ fn copied_register(scope: &mut Scope, copied: Copied) -> Register {
     }
 }
 
-fn push_entry_flags(scope: &mut Scope, entry: Entry, inputs: &mut Vec<Register>) {
+fn push_entry_flags(
+    scope: &mut Scope,
+    entry: Entry,
+    size: Option<[Register; 2]>,
+    inputs: &mut Vec<Register>,
+) {
     // The fifth input enters the tokens tapped, the sixth attacking.
-    let used = if entry.attacking {
+    let used = if entry.attacking || size.is_some() {
         2
     } else {
         usize::from(entry.tapped)
@@ -241,6 +246,9 @@ fn push_entry_flags(scope: &mut Scope, entry: Entry, inputs: &mut Vec<Register>)
         let out = scope.emitter.register(ValueType::Bool);
         scope.emitter.push(Operation::ConstBool { out, value });
         inputs.push(out);
+    }
+    if let Some(size) = size {
+        inputs.extend(size);
     }
 }
 
@@ -321,7 +329,7 @@ fn each_of(
     let (set, retain_creation) = source;
     let mut spec = crate::compiler_token_copy::creature_copy_token();
     let links = lowering.field("exceptions", |lowering| {
-        apply_exceptions(lowering, &mut spec, exceptions)
+        lower_exceptions(lowering, Some(scope), &mut spec, exceptions)
     });
     let definition = scope.emitter.parameter(ValueType::Definition);
     let visited = lowering.field("players", |lowering| {
@@ -330,22 +338,12 @@ fn each_of(
     let count = lowering.field("amount", |lowering| {
         super::count(lowering, scope, &token.amount)
     });
-    let (links, visited, count) = (links?, visited?, count?);
+    let ((links, size), visited, count) = (links?, visited?, count?);
     insert_links(lowering, token, &spec, links)?;
     scope.tokens.push(spec);
     scope.emitter.require(Capability::CreateTokenProposal);
-    // The fifth input enters the tokens tapped, the sixth attacking.
-    let used = if entry.attacking {
-        2
-    } else {
-        usize::from(entry.tapped)
-    };
     let mut flags = Vec::new();
-    for value in [entry.tapped, entry.attacking].into_iter().take(used) {
-        let out = scope.emitter.register(ValueType::Bool);
-        scope.emitter.push(Operation::ConstBool { out, value });
-        flags.push(out);
-    }
+    push_entry_flags(scope, entry, size, &mut flags);
     // One proposal names the whole set, so its tokens enter at one time.
     players::each_player(
         scope,
@@ -600,6 +598,18 @@ pub(in crate::oracle_node) fn apply_exceptions(
     spec: &mut TokenSpec,
     exceptions: &[ir::CopyException],
 ) -> Lowered<Links> {
+    lower_exceptions(lowering, None, spec, exceptions).map(|(links, _)| links)
+}
+
+/// Only a creation proposal has resolution registers. Keep other copies
+/// confined to exceptions their definition can supply on its own.
+fn lower_exceptions(
+    lowering: &mut Lowering,
+    mut scope: Option<&mut Scope>,
+    spec: &mut TokenSpec,
+    exceptions: &[ir::CopyException],
+) -> Lowered<(Links, Option<[Register; 2]>)> {
+    let mut size = None;
     let mut links = Vec::new();
     // "It has haste and dethrone" can name each ability in an exception of
     // its own. Together they are one change of the copy.
@@ -608,12 +618,19 @@ pub(in crate::oracle_node) fn apply_exceptions(
         if let ir::CopyException::AddAbilities(abilities) = exception {
             added.extend(abilities.iter().cloned());
         } else {
-            apply_exception(lowering, spec, &mut links, exception)?;
+            apply_exception(
+                lowering,
+                spec,
+                &mut links,
+                exception,
+                scope.as_deref_mut(),
+                &mut size,
+            )?;
         }
     }
     if !added.is_empty() {
         let added = ir::CopyException::AddAbilities(added);
-        apply_exception(lowering, spec, &mut links, &added)?;
+        apply_exception(lowering, spec, &mut links, &added, None, &mut size)?;
     }
     // "It's a Dinosaur creature" names a card type that a change that sets
     // the card types names too. Setting them says all of it (rule 205.1a).
@@ -638,7 +655,7 @@ pub(in crate::oracle_node) fn apply_exceptions(
             NodeCapability::Engine("two copy exceptions that change one value"),
         ));
     }
-    Ok(links)
+    Ok((links, size))
 }
 
 /// The exceptions of a copy that is not a token, as the changes of one
@@ -681,6 +698,8 @@ fn apply_exception(
     spec: &mut TokenSpec,
     links: &mut Links,
     exception: &ir::CopyException,
+    scope: Option<&mut Scope>,
+    size: &mut Option<[Register; 2]>,
 ) -> Lowered<()> {
     use ir::CopyException as E;
     match exception {
@@ -781,12 +800,25 @@ fn apply_exception(
             links.extend(granted.links);
             spec.copy_changes.push(CopyChange::AddAbilities);
         }
-        E::SetPowerToughness { .. } => {
-            return Err(gap(
-                lowering,
-                exception,
-                "copy with a computed power or toughness",
-            ));
+        E::SetPowerToughness { power, toughness } => {
+            let Some(scope) = scope else {
+                return Err(gap(
+                    lowering,
+                    exception,
+                    "copy with a computed power or toughness",
+                ));
+            };
+            // The signed values belong to one creation event (107.1b,
+            // 608.2h, 707.9b). Evaluate each exactly once for the batch.
+            let power = lowering.field("power", |lowering| {
+                super::values::lower_int(lowering, scope, power)
+            })?;
+            let toughness = lowering.field("toughness", |lowering| {
+                super::values::lower_int(lowering, scope, toughness)
+            })?;
+            *size = Some([power, toughness]);
+            spec.size_at_creation = [true; 2];
+            spec.copy_changes.push(CopyChange::SetPowerToughness);
         }
         E::SetTypes { .. } => {
             return Err(gap(
