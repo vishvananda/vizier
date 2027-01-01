@@ -414,6 +414,7 @@ fn valid_trigger_shape(ability: &AbilityDefinition, trigger: &crate::TriggerDefi
         has_zone_pattern
     } else {
         !has_zone_pattern
+            || trigger.observes_graveyard_activation()
             // The zone of the source of an observed activation.
             // And the printed words of a permanent that watches its own
             // loss of control, which a delayed ability does not have.

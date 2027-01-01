@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.J25.neerdiv-devious-diver-cycled-into-graveyard";
+case = "Cycling starts in hand even when its cost puts the source into the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:J25"];
+covers = ["602.2", "603.2", "702.29a"];
+
+state {
+  card oracle "b015ec84-95b9-4010-afef-d9d0cacb98dd" as $diver { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "6ad18589-ece4-4809-80f6-6764d2822372" as $cerodon { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1;
+  }
+  mana A = { red: 1 };
+}
+
+actions {
+  A activate $cerodon ability printed 1;
+}

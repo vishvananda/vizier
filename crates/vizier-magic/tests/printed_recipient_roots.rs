@@ -578,3 +578,6 @@ mod linked_owner;
 
 #[path = "printed_recipient_roots/guarded_emblems.rs"]
 mod guarded_emblems;
+
+#[path = "printed_recipient_roots/neerdiv.rs"]
+mod neerdiv;

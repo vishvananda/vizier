@@ -97,7 +97,7 @@ pub(super) fn collect(
                 tracking,
                 keywords: 0,
                 characteristics: activated,
-                of_permanent: is_permanent(query, &reference),
+                origin: activation_origin(query, &reference),
                 caused_by,
             },
             output,
@@ -150,7 +150,7 @@ pub(super) fn collect(
                 tracking: activation.tracking,
                 keywords: keywords(pack, definition),
                 characteristics: activation_characteristics(query, &reference)?,
-                of_permanent: is_permanent(query, &reference),
+                origin: activation_origin(query, &reference),
                 caused_by: event.sequence,
             },
             output,
@@ -185,10 +185,46 @@ fn keywords(pack: &CardPack, ability: &AbilityDefinition) -> u8 {
     .fold(0, |mask, bit| mask | bit)
 }
 
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "each flag is one independent fact about the activation"
-)]
+/// The source may have moved to pay its own cost. Its new incarnation
+/// never determines the origin of the activation (rules 400.7 and 602.2).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ActivationOrigin {
+    Permanent,
+    Card(crate::state::ObjectLocation),
+    Other,
+}
+
+impl ActivationOrigin {
+    fn matches_zone(
+        self,
+        query: RulesQuery<'_>,
+        trigger: &vizier_content_magic::TriggerDefinition,
+        controller: PlayerId,
+    ) -> Result<bool, EngineFault> {
+        use vizier_content_magic::AbilityZone;
+        match trigger.from_zone {
+            None => Ok(true),
+            // "An ability of a creature" counts the abilities of permanents (109.2).
+            Some(AbilityZone::Battlefield) => Ok(self == Self::Permanent),
+            Some(AbilityZone::Graveyard) if trigger.observes_graveyard_activation() => {
+                Ok(matches!(self, Self::Card(location)
+                    if location == query.location(ZoneKind::Graveyard, Some(controller))))
+            }
+            Some(
+                AbilityZone::Any
+                | AbilityZone::Library
+                | AbilityZone::Hand
+                | AbilityZone::Graveyard
+                | AbilityZone::Stack
+                | AbilityZone::Exile
+                | AbilityZone::Command
+                | AbilityZone::Ante
+                | AbilityZone::Sideboard,
+            ) => Err(EngineFault::TriggerConditionProgramUnhandled),
+        }
+    }
+}
+
 struct ActivationObservation {
     object: ObjectId,
     stack_object: Option<ObjectId>,
@@ -203,8 +239,7 @@ struct ActivationObservation {
     /// The [`activation_keyword`] mask of the ability.
     keywords: u8,
     characteristics: Arc<CurrentCharacteristics>,
-    /// The source of the ability was a permanent as it was activated.
-    of_permanent: bool,
+    origin: ActivationOrigin,
     caused_by: EventSeq,
 }
 
@@ -225,10 +260,18 @@ fn tapped_reference(
     })
 }
 
-fn is_permanent(query: RulesQuery<'_>, reference: &ObjectReference) -> bool {
-    query
-        .reference_object(reference)
-        .is_some_and(|object| matches!(object.role, ObjectRole::Permanent(_)))
+fn activation_origin(query: RulesQuery<'_>, reference: &ObjectReference) -> ActivationOrigin {
+    let Some(object) = query.reference_object(reference) else {
+        return ActivationOrigin::Other;
+    };
+    match object.role {
+        ObjectRole::Permanent(_) => ActivationOrigin::Permanent,
+        ObjectRole::ZoneCard => ActivationOrigin::Card(object.location),
+        ObjectRole::Spell(_)
+        | ObjectRole::StackAbility(_)
+        | ObjectRole::InherentAbility(_)
+        | ObjectRole::Emblem { .. } => ActivationOrigin::Other,
+    }
 }
 
 fn collect_observation(
@@ -592,7 +635,7 @@ fn triggered_mana_matches(
             tracking,
             keywords: 0,
             characteristics,
-            of_permanent: is_permanent(query, &ObjectReference::Live(activation.source)),
+            origin: activation_origin(query, &ObjectReference::Live(activation.source)),
             caused_by,
         },
     )
@@ -751,7 +794,7 @@ pub(super) fn prospective_triggers(
             tracking,
             keywords: 0,
             characteristics,
-            of_permanent: is_permanent(query, &ObjectReference::Live(activation.source)),
+            origin: activation_origin(query, &ObjectReference::Live(activation.source)),
             caused_by: query.next_event(),
         },
         output,
@@ -1121,10 +1164,6 @@ fn matches_activation(
             )
         })
     }) && trigger.step.is_none()
-        && matches!(
-            trigger.from_zone,
-            None | Some(vizier_content_magic::AbilityZone::Battlefield)
-        )
         && trigger.to_zone.is_none()
         && trigger.source_tap_condition == SourceTapCondition::Any
         && !trigger.exclude_source
@@ -1164,8 +1203,9 @@ fn matches_activation(
         TriggerSubject::AttachedObject => query.attached_object(source) == Some(observation.object),
         _ => unreachable!("validated activation-trigger subject"),
     };
-    // "An ability of a creature" counts the abilities of permanents (109.2).
-    let zone_matches = trigger.from_zone.is_none() || observation.of_permanent;
+    let zone_matches = observation
+        .origin
+        .matches_zone(query, trigger, source_controller)?;
     Ok(filter_matches
         && zone_matches
         && activation_matches

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.J25.neerdiv-devious-diver-scavenge";
+case = "Exiling Slitherhead as a cost preserves its graveyard origin";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:J25"];
+covers = ["400.7", "602.2", "603.2", "603.3", "121.1", "122.1a"];
+
+state {
+  card oracle "b015ec84-95b9-4010-afef-d9d0cacb98dd" as $diver { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  card oracle "4b6966f6-052f-4d1d-a3bf-1d3cc91c71d4" as $head { owner = A; zone = A.graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1;
+  }
+}
+
+actions {
+  A activate $head ability printed 1 targeting $bear;
+}

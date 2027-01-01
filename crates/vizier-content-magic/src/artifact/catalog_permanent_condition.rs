@@ -977,6 +977,12 @@ pub(super) fn validate_trigger(
     if let crate::TriggerObservationCondition::FromSourceControllersZone = condition {
         use crate::AbilityZone::{Battlefield, Exile, Graveyard, Hand, Library};
 
+        if trigger.observes_graveyard_activation() {
+            return (ability.kind == crate::AbilityKind::Triggered
+                && ability.active_zones.zones == [Battlefield])
+            .then_some(())
+            .ok_or(ArtifactError::InvalidReference);
+        }
         let entry = matches!(trigger.from_zone, Some(Graveyard | Hand | Library))
             && trigger.to_zone == Some(Battlefield);
         // Rule 603.10a uses the ability of the departing graveyard object.

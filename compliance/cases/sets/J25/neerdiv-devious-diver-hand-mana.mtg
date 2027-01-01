@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.J25.neerdiv-devious-diver-hand-mana";
+case = "Exiling a mana source from hand does not trigger a graveyard observer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:J25"];
+covers = ["400.7", "603.2", "605.3b"];
+
+state {
+  card oracle "b015ec84-95b9-4010-afef-d9d0cacb98dd" as $diver { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "44e0ffa3-8915-4c1f-8f1a-4aeea1365f07" as $guide { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1;
+  }
+}
+
+actions {
+  A activate $guide ability printed 1;
+}

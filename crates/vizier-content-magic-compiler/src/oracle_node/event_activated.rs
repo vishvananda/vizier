@@ -42,6 +42,15 @@ pub(super) fn lower(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<N
         spec.activation_cost_filter = cost;
         return Ok(NodeTrigger::single(spec, true));
     }
+    if let Some(kind) = graveyard_ability(abilities) {
+        let mut spec = trigger::spec(TriggerEventKind::AbilityActivated, TriggerSubject::Any);
+        spec.controller_scope = controller_scope;
+        spec.activation_kind_filter = kind;
+        spec.from_zone = Some(crate::AbilityZone::Graveyard);
+        spec.observation_condition =
+            Some(crate::TriggerObservationCondition::FromSourceControllersZone);
+        return Ok(NodeTrigger::single(spec, true));
+    }
     if let Some((kind, source)) = permanent_ability(abilities) {
         let mut spec = trigger::spec(TriggerEventKind::AbilityActivated, TriggerSubject::Any);
         spec.controller_scope = controller_scope;
@@ -192,6 +201,39 @@ pub(super) fn excluding_mana(
     })
 }
 
+/// "An ability of a card in your graveyard". The player who activates
+/// the ability and the player whose zone it is are independent tests.
+fn graveyard_ability(filter: &ir::ObjectFilter) -> Option<TriggerActivationKindFilter> {
+    use ir::ObjectFilter as F;
+    let mut source = false;
+    let mut kind = TriggerActivationKindFilter::Any;
+    for part in conjuncts(filter) {
+        if let F::AbilityOf(subject) = part
+            && !source
+            && matches!(
+                subject.as_ref(),
+                F::InZone(ir::ZoneScope::Players {
+                    players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                    zone: ir::EventZone::Graveyard,
+                })
+            )
+        {
+            source = true;
+        } else if kind == TriggerActivationKindFilter::Any
+            && matches!(part, F::Not(inner) if matches!(inner.as_ref(), F::OnStack(ir::StackTrait::Mana)))
+        {
+            kind = TriggerActivationKindFilter::NonMana;
+        } else if kind == TriggerActivationKindFilter::Any
+            && matches!(part, F::OnStack(ir::StackTrait::Mana))
+        {
+            kind = TriggerActivationKindFilter::Mana;
+        } else {
+            return None;
+        }
+    }
+    source.then_some(kind)
+}
+
 /// "An ability of a creature", which can exclude mana abilities. Rule 109.2:
 /// the description names permanents, so an ability of a card in another zone
 /// does not count.
@@ -321,8 +363,7 @@ fn activation_gap(filter: &ir::ObjectFilter) -> &'static str {
         std::slice::from_ref(filter)
     };
     if parts.iter().any(|part| matches!(part, F::AbilityOf(..))) {
-        // The observer tests that the source is a permanent, with its card
-        // types or one subtype, and no other fact or zone of it.
+        // Other source predicates cannot be dropped from the subscription.
         "test of the source of an observed activation"
     } else if parts
         .iter()
@@ -586,6 +627,57 @@ mod tests {
 
     fn event(players: ir::PlayerSet, abilities: ir::ObjectFilter) -> ir::EventSpec {
         ir::EventSpec::Activated { players, abilities }
+    }
+
+    #[test]
+    fn activation_origin_preserves_zone_owner_actor_and_mana_kind() {
+        use ir::{EventZone, ObjectFilter as F, PlayerRef, PlayerSet, ZoneScope};
+        let you = PlayerSet::One(PlayerRef::AbilityController);
+        let in_zone =
+            |zone, players| F::AbilityOf(Box::new(F::InZone(ZoneScope::Players { zone, players })));
+        let own = in_zone(EventZone::Graveyard, you.clone());
+        let mana = F::OnStack(ir::StackTrait::Mana);
+        let nonmana = F::Not(Box::new(mana.clone()));
+        for (actor, scope) in [
+            (you.clone(), TriggerControllerScope::SourceController),
+            (PlayerSet::All, TriggerControllerScope::Any),
+            (
+                PlayerSet::OpponentsOf(PlayerRef::AbilityController),
+                TriggerControllerScope::OpponentOfSourceController,
+            ),
+        ] {
+            for (filter, kind) in [
+                (own.clone(), TriggerActivationKindFilter::Any),
+                (
+                    F::AllOf(vec![mana.clone(), own.clone()]),
+                    TriggerActivationKindFilter::Mana,
+                ),
+                (
+                    F::AllOf(vec![own.clone(), nonmana.clone()]),
+                    TriggerActivationKindFilter::NonMana,
+                ),
+            ] {
+                let lowered = lower(&mut Lowering::default(), &event(actor.clone(), filter))
+                    .unwrap()
+                    .spec;
+                assert_eq!(lowered.controller_scope, scope);
+                assert_eq!(lowered.activation_kind_filter, kind);
+                assert_eq!(lowered.from_zone, Some(crate::AbilityZone::Graveyard));
+                assert_eq!(
+                    lowered.observation_condition,
+                    Some(crate::TriggerObservationCondition::FromSourceControllersZone)
+                );
+            }
+        }
+        for filter in [
+            in_zone(EventZone::Hand, you.clone()),
+            in_zone(EventZone::Graveyard, PlayerSet::All),
+            F::AllOf(vec![own.clone(), own.clone()]),
+            F::AllOf(vec![own.clone(), nonmana, mana]),
+            F::AllOf(vec![own, F::OnStack(ir::StackTrait::Loyalty)]),
+        ] {
+            assert!(lower(&mut Lowering::default(), &event(you.clone(), filter)).is_err());
+        }
     }
 
     #[test]

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.J25.neerdiv-devious-diver-tap";
+case = "An activated tap makes the chosen opponent mill two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:J25"];
+covers = ["115.1d", "603.2", "603.3d", "701.17a"];
+
+state {
+  card oracle "b015ec84-95b9-4010-afef-d9d0cacb98dd" as $diver { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "3608f1f7-8dc5-4dd1-ae91-c830e1de9529" as $icy { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1;
+  }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A activate $icy ability printed 1 targeting $diver;
+  A choose for $diver choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

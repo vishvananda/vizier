@@ -1232,7 +1232,8 @@ impl StackCauseKind {
 pub enum TriggerObservationCondition {
     /// The dying object is the exact permanent haunted by this exiled card.
     HauntedCreatureDies,
-    /// The source moved from the triggering controller's player-owned zone.
+    /// The moving object or the source of an activation originated in
+    /// the triggering controller's player-owned zone.
     FromSourceControllersZone,
     /// The observed object moved to the triggering controller's player-owned zone.
     ToSourceControllersZone,
@@ -1369,6 +1370,34 @@ impl TriggerObservationCondition {
 }
 
 impl TriggerDefinition {
+    /// A zone check on the activation source, independent of who activated it.
+    #[must_use]
+    pub fn observes_graveyard_activation(&self) -> bool {
+        self.event == TriggerEventKind::AbilityActivated
+            && self.additional_events.is_empty()
+            && self.subject == TriggerSubject::Any
+            && self.from_zone == Some(AbilityZone::Graveyard)
+            && self.to_zone.is_none()
+            && self.observation_condition
+                == Some(TriggerObservationCondition::FromSourceControllersZone)
+            && self.object_filter.is_none()
+            && !self.exclude_source
+            && self.activation_cost_filter == TriggerActivationCostFilter::Any
+            && matches!(
+                self.activation_kind_filter,
+                TriggerActivationKindFilter::Any
+                    | TriggerActivationKindFilter::Mana
+                    | TriggerActivationKindFilter::NonMana
+            )
+            && matches!(
+                self.controller_scope,
+                TriggerControllerScope::Any
+                    | TriggerControllerScope::SourceController
+                    | TriggerControllerScope::OpponentOfSourceController
+            )
+            && self.captures.is_empty()
+    }
+
     /// A cause is known for a discard of this card by an opponent's
     /// resolving spell or ability. A discard cost has no such controller.
     #[must_use]
