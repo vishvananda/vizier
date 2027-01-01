@@ -183,6 +183,7 @@ enum Frame {
     AuraSuccessor,
     /// Only the last known characteristics of the source are available.
     SourceDeparture {
+        battlefield: bool,
         successor_zone: Option<crate::AbilityZone>,
     },
     /// The trigger retained the observed departing object.
@@ -2207,6 +2208,16 @@ fn frame_scope(lowering: &Lowering, frame: Frame, modal: bool, whole_spell_form:
             && !modal
         {
             schedule_parent
+        } else if !modal
+            && matches!(
+                frame,
+                Frame::SourceDeparture {
+                    battlefield: true,
+                    ..
+                }
+            )
+        {
+            super::delayed::general::Parent::SourceMayLeave
         } else {
             super::delayed::general::Parent::Unproved
         },
@@ -2349,7 +2360,7 @@ fn frame_scope(lowering: &Lowering, frame: Frame, modal: bool, whole_spell_form:
         } = frame
         {
             event_successor_zone
-        } else if let Frame::SourceDeparture { successor_zone } = frame {
+        } else if let Frame::SourceDeparture { successor_zone, .. } = frame {
             successor_zone
         } else {
             None

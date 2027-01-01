@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.BIG.esoteric-duplicator-another-artifact";
+case = "The ability controller creates a new copy of the sacrificed Mind Stone with tapped set to false";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:BIG"];
+covers = ["603.10a", "608.2h", "707.2"];
+
+state {
+  turn { number = 1; active = A; phase = postcombat_main; step = none; }
+  card oracle "0752fe67-9b8a-42c0-90e3-087d426b2f3b" as $clue { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top { owner = A; zone = A.library; }
+  mana A = { blue: 3 };
+}
+
+actions {
+  A activate $stone ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

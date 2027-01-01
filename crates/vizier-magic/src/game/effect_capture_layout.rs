@@ -534,6 +534,11 @@ pub(crate) fn delayed_registration_disclosable<O: Ord, C>(
     trigger: &crate::state::DelayedTriggerEffect,
     captured: &[TypedValue<O, C>],
 ) -> bool {
+    if let Some(valid) =
+        super::schedule::predecessor::registration_layout(catalog, program, trigger, captured)
+    {
+        return valid;
+    }
     if let Some(schema) = catalog
         .ability(trigger.ability)
         .and_then(|child| super::schedule::step_links::schema(catalog, child))

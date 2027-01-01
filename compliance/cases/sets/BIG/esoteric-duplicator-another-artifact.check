@@ -1,0 +1,10 @@
+legal;
+turn.step = end;
+$created_token_1.zone = battlefield;
+$created_token_1.tapped = false;
+$created_token_1.name = "Mind Stone";
+$created_token_1.controller = A;
+$stone.zone = A.graveyard;
+$clue.zone = battlefield;
+$top.zone = A.hand;
+battlefield.objects = [$clue, $created_token_1];

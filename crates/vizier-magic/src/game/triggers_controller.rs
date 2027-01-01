@@ -38,7 +38,7 @@ pub(super) fn for_active_player(
     })
 }
 
-pub(super) fn observation_matches_in(
+pub(in crate::game) fn observation_matches_in(
     game: &crate::state::GameInstanceState,
     scope: TriggerControllerScope,
     source_controller: PlayerId,

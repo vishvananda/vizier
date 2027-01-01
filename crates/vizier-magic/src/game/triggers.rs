@@ -67,7 +67,7 @@ pub(super) mod step_sources;
 mod targets;
 pub(in crate::game) use targets::all_selected_targets_illegal;
 #[path = "triggers_controller.rs"]
-mod trigger_controller;
+pub(super) mod trigger_controller;
 #[path = "triggers_variable.rs"]
 mod variable;
 pub(super) use control_change::{

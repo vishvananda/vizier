@@ -1,0 +1,13 @@
+legal;
+$ooze.zone = B.graveyard;
+$bolt.zone = A.graveyard;
+stack.objects = [];
+turn.step = end;
+$created_token_1.zone = battlefield;
+$created_token_1.tapped = false;
+$created_token_1.name = "Ochre Jelly";
+$created_token_1.controller = B;
+$created_token_1.counter["+1/+1"] = 1;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+battlefield.objects = [$created_token_1];
