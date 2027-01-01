@@ -234,11 +234,13 @@ pub(super) fn source_discard_cast(
     if !effects.is_empty() {
         return None;
     }
-    let [ir::CostPart::Discard {
-        count: ir::Expr::Constant(count),
-        filter: ir::ObjectFilter::Any,
-        random: false,
-    }] = cost.parts.as_slice()
+    let [
+        ir::CostPart::Discard {
+            count: ir::Expr::Constant(count),
+            filter: ir::ObjectFilter::Any,
+            random: false,
+        },
+    ] = cost.parts.as_slice()
     else {
         return None;
     };

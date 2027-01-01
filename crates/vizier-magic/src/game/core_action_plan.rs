@@ -863,7 +863,12 @@ fn plan_prehandled(
     } = action
     {
         super::token_creation::plan_chosen_subtype(
-            engine, source, sink, object, (*controller, *count), (*colors, *size),
+            engine,
+            source,
+            sink,
+            object,
+            (*controller, *count),
+            (*colors, *size),
         )?;
         return Ok(true);
     }

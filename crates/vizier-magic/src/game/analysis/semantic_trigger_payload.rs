@@ -484,7 +484,8 @@ fn check_spell_actor(
     let compares_names = trigger.observation_condition
         == Some(TriggerObservationCondition::SpellNameInCasterGraveyard);
     if !observes_spell
-        || (!compares_names && trigger.controller_scope != TriggerControllerScope::AttachedController)
+        || (!compares_names
+            && trigger.controller_scope != TriggerControllerScope::AttachedController)
         || !super::super::trigger_event_values::requests_event_player(
             engine.pack.catalog(),
             definition,
@@ -744,9 +745,9 @@ fn check(
             || (trigger.event == vizier_content_magic::TriggerEventKind::SpellCast
                 && trigger.subject == vizier_content_magic::TriggerSubject::Source
                 && trigger.captures.is_empty()
-                && definition.link.is_some_and(|link| {
-                    link.role == vizier_content_magic::GRANTED_SPELL_LINK_ROLE
-                }))
+                && definition
+                    .link
+                    .is_some_and(|link| link.role == vizier_content_magic::GRANTED_SPELL_LINK_ROLE))
     }) {
         let [TypedValue::Object(reference)] = &ability.captured[..] else {
             return Err(SimulationError::IncompleteKnowledge);

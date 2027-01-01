@@ -24,7 +24,10 @@ pub(super) fn validate_instruction(
     Ok(())
 }
 
-pub(super) fn candidates(engine: &MagicEngine, controller: PlayerId) -> Result<Vec<ObjectId>, EngineFault> {
+pub(super) fn candidates(
+    engine: &MagicEngine,
+    controller: PlayerId,
+) -> Result<Vec<ObjectId>, EngineFault> {
     let mut result = Vec::new();
     for id in engine.objects_in(engine.location(ZoneKind::Battlefield, None)) {
         let Some(object) = engine.state.objects().get(*id) else {

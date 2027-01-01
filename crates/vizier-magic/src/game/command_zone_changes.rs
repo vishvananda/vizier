@@ -291,8 +291,10 @@ pub(super) fn stage_zone_changes_with_attachment(
         completed_cast,
     )?;
     let has_request_followup = requests.iter().any(|request| {
-        matches!(request.exile_body, Some(crate::state::ExileBody::DelayedReturn(_)))
-            || request.graveyard_cast_grant.is_some()
+        matches!(
+            request.exile_body,
+            Some(crate::state::ExileBody::DelayedReturn(_))
+        ) || request.graveyard_cast_grant.is_some()
             || request.resolved_epic
             || request.exiled_with.is_some()
     });

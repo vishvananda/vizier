@@ -47,7 +47,16 @@ fn philosopher_grants_each_horror_its_own_payment_permission() {
         if game.pending_target_decision().is_some() {
             break;
         }
-        if !expired && game.state().active_flow_context().unwrap().flow().turn.normal_turn_player == B {
+        if !expired
+            && game
+                .state()
+                .active_flow_context()
+                .unwrap()
+                .flow()
+                .turn
+                .normal_turn_player
+                == B
+        {
             assert!(granted(&game, RAGER).is_none());
             assert!(granted(&game, PHILOSOPHER).is_none());
             assert_eq!(power(&game, PHILOSOPHER), 1);

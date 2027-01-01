@@ -8,6 +8,7 @@
 //! crate may name a concept of one game.
 
 pub mod attachment;
+pub mod bidding;
 pub mod boundary;
 pub mod combat;
 pub mod command;
@@ -82,7 +83,6 @@ pub mod trigger;
 pub mod turn;
 pub mod uniqueness;
 pub mod usage;
-pub mod bidding;
 pub mod voting;
 pub mod work;
 

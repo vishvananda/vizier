@@ -3,7 +3,9 @@
 
 use super::{bound_battlefield, pending_meta, record_pending};
 use crate::game::analysis::semantic_references::life_gain_choice;
-use crate::game::in_flight::{InFlightAction, InFlightSubject, InFlightStage, ObjectGroupSelection, RuleReplacementProposal};
+use crate::game::in_flight::{
+    InFlightAction, InFlightStage, InFlightSubject, ObjectGroupSelection, RuleReplacementProposal,
+};
 use crate::game::life_replacement as life;
 use crate::state::ObjectRole;
 use crate::{
@@ -40,9 +42,12 @@ pub(super) fn restore(
     let object = *bindings.get(&choice.stack_object).ok_or(invalid)?;
     let staged = engine.active_flow().stack.live_resolving() == Some(object);
     if life::pending_stack_object(engine) != Some(object)
-        || staged != (choice.token_input.is_some() || !choice.token_groups.is_empty()
-            || choice.token_remaining_work.is_some())
-        || (!staged && !choice.token_copies.is_empty()
+        || staged
+            != (choice.token_input.is_some()
+                || !choice.token_groups.is_empty()
+                || choice.token_remaining_work.is_some())
+        || (!staged
+            && !choice.token_copies.is_empty()
             && engine.stack_object_after_pass(choice.command_player) != Some(object))
     {
         return Err(invalid);
@@ -61,48 +66,67 @@ pub(super) fn restore(
             return Err(invalid);
         }
         let evaluation = token_order::rebuild(
-            engine, object, choice.decision_player, choice.populate_remaining,
-            choice.token_input.is_some(), !choice.token_groups.is_empty(),
+            engine,
+            object,
+            choice.decision_player,
+            choice.populate_remaining,
+            choice.token_input.is_some(),
+            !choice.token_groups.is_empty(),
             choice.token_remaining_work,
-        ).map_err(|_| invalid)?;
-        let input = choice.token_input.map(|handle| bindings.get(&handle).copied().ok_or(invalid))
+        )
+        .map_err(|_| invalid)?;
+        let input = choice
+            .token_input
+            .map(|handle| bindings.get(&handle).copied().ok_or(invalid))
             .transpose()?;
         let mut groups = Vec::new();
         for &(group, target) in &choice.token_groups {
             if !players.contains(&PlayerId(group)) {
                 return Err(invalid);
             }
-            groups.push((group, target.map(|handle| bound_battlefield(graph, bindings, handle))
-                .transpose()?));
+            groups.push((
+                group,
+                target
+                    .map(|handle| bound_battlefield(graph, bindings, handle))
+                    .transpose()?,
+            ));
         }
         // Reissue the selected request using a fresh cursor. No proposed
         // options or earlier answers are accepted before the planner runs.
         let mut cursor = InFlightAction::after_boundary(
-            &engine.state, meta, InFlightSubject::ResolutionAbility(object),
+            &engine.state,
+            meta,
+            InFlightSubject::ResolutionAbility(object),
             choice.decision_player,
             InFlightStage::ReplacementChoice {
                 proposal: RuleReplacementProposal::TokenCreation {
-                    player: choice.decision_player, occurrence: 0, input, groups,
+                    player: choice.decision_player,
+                    occurrence: 0,
+                    input,
+                    groups,
                 },
                 options: Vec::new(),
             },
-        ).map_err(|_| invalid)?;
+        )
+        .map_err(|_| invalid)?;
         cursor.evaluation = Some(evaluation);
         cursor.refresh_hash();
         engine.in_flight = Some(cursor);
         token_order::resume(engine, meta)
     } else {
         match (life::answered_again(engine, meta, object, paid), role) {
-        (Some(outcome), _) => outcome,
-        (None, ObjectRole::Spell(role)) => engine.resolve_spell(meta, object, &role),
-        (None, ObjectRole::StackAbility(role)) => engine.resolve_stack_ability(meta, object, &role),
-        (
-            None,
-            ObjectRole::ZoneCard
-            | ObjectRole::Permanent(_)
-            | ObjectRole::Emblem { .. }
-            | ObjectRole::InherentAbility(_),
-        ) => return Err(invalid),
+            (Some(outcome), _) => outcome,
+            (None, ObjectRole::Spell(role)) => engine.resolve_spell(meta, object, &role),
+            (None, ObjectRole::StackAbility(role)) => {
+                engine.resolve_stack_ability(meta, object, &role)
+            }
+            (
+                None,
+                ObjectRole::ZoneCard
+                | ObjectRole::Permanent(_)
+                | ObjectRole::Emblem { .. }
+                | ObjectRole::InherentAbility(_),
+            ) => return Err(invalid),
         }
     };
     record_pending(engine, meta, outcome.clone());
@@ -115,19 +139,32 @@ pub(super) fn restore(
         if prompt.authority != graph.viewer || life::pending(engine).is_none() {
             return Err(invalid);
         }
-        let option = if choice.declines.contains(&u32::try_from(index).map_err(|_| invalid)?) {
-            if !prompt.options.iter().all(|candidate| candidate.kind.optional_token_copy()) {
+        let option = if choice
+            .declines
+            .contains(&u32::try_from(index).map_err(|_| invalid)?)
+        {
+            if !prompt
+                .options
+                .iter()
+                .all(|candidate| candidate.kind.optional_token_copy())
+            {
                 return Err(invalid);
             }
             0
         } else {
             let (position, &previous) = chosen.next().ok_or(invalid)?;
             let source = bound_battlefield(graph, bindings, previous)?;
-            let selected = prompt.options.iter()
+            let selected = prompt
+                .options
+                .iter()
                 .find(|option| option.source == Some(source))
                 .ok_or(invalid)?;
             if !choice.token_copies.is_empty()
-                && !choice.matches_copy_role(choice.options.len() + position, previous, selected.kind)
+                && !choice.matches_copy_role(
+                    choice.options.len() + position,
+                    previous,
+                    selected.kind,
+                )
             {
                 return Err(invalid);
             }
@@ -156,9 +193,13 @@ pub(super) fn restore(
     };
     if life_gain_choice::asked(proposal)
         != Some((choice.decision_player, choice.gain, choice.occurrence))
-        || matches!(proposal, RuleReplacementProposal::CountedEvent { .. }
-            | RuleReplacementProposal::TokenCreation { .. }) != choice.counted
-        || matches!(proposal, RuleReplacementProposal::TokenCreation { .. }) == choice.token_copies.is_empty()
+        || matches!(
+            proposal,
+            RuleReplacementProposal::CountedEvent { .. }
+                | RuleReplacementProposal::TokenCreation { .. }
+        ) != choice.counted
+        || matches!(proposal, RuleReplacementProposal::TokenCreation { .. })
+            == choice.token_copies.is_empty()
         || pending.authority != graph.viewer
         || pending.options != *options
         || cursor.rule_replacement_selections.len() != answers

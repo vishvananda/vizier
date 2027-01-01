@@ -131,11 +131,14 @@ impl RulesQuery<'_> {
                 if printed || !self.pack.runtime_index.grants_freerunning {
                     return Some(printed);
                 }
-                let ObjectReference::Live(spell) = reference else {
+                let ObjectReference::Live(spell) = reference.as_ref() else {
                     return Some(false);
                 };
-                crate::game::spell_change::ruled(*self, spell, |change| {
-                    matches!(change, SpellChange::GrantAbility(SpellAbility::Freerunning(_)))
+                crate::game::spell_change::ruled(*self, *spell, |change| {
+                    matches!(
+                        change,
+                        SpellChange::GrantAbility(SpellAbility::Freerunning(_))
+                    )
                 })
                 .ok()
             }

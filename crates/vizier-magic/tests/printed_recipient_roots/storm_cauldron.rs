@@ -42,7 +42,10 @@ fn an_opposing_observer_returns_the_land_through_the_stack() {
             assert!(entry.references.target_groups.is_empty());
             assert!(matches!(
                 ability.captures.as_slice(),
-                [SemanticTriggerCapture::Player(A), SemanticTriggerCapture::Object(_)]
+                [
+                    SemanticTriggerCapture::Player(A),
+                    SemanticTriggerCapture::Object(_)
+                ]
             ));
             let player = graph.players.iter().find(|row| row.id == A).unwrap();
             assert!(player.mana.iter().any(|unit| unit.kind == ManaKind::Blue));

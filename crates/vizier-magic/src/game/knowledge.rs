@@ -331,7 +331,10 @@ pub(super) fn revealed_mutations(
     let mut events = objects_mutations(query, source, viewers, cards)?;
     if let Some(first) = cards.first().and_then(|card| query.owner(*card))
         && cards.iter().any(|card| query.owner(*card) != Some(first))
-        && query.participating_players().iter().all(|p| viewers.contains(p))
+        && query
+            .participating_players()
+            .iter()
+            .all(|p| viewers.contains(p))
         && let Some(owners) = cards
             .iter()
             .map(|card| {
@@ -408,8 +411,11 @@ pub(super) fn reveal_face_down(
     use crate::state::{CardSubstrate, RuleTag};
     let owners = [ZoneKind::Battlefield, ZoneKind::Stack, ZoneKind::Exile]
         .into_iter()
-        .flat_map(|zone| query.rules_objects_in(query.location(zone, None))
-            .map(move |object| (zone, object)))
+        .flat_map(|zone| {
+            query
+                .rules_objects_in(query.location(zone, None))
+                .map(move |object| (zone, object))
+        })
         .filter_map(|(zone, object)| {
             let card = query.object(object)?.representation.card_like()?;
             if card.face.face_down.is_none()

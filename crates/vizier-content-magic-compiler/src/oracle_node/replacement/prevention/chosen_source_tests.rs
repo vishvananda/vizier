@@ -25,7 +25,12 @@ fn damage_source_choice_and_effect_share_the_resolution_color_register() {
     ] {
         let source = crate::oracle_node::tests::probe_source(kind, text);
         let (path, card) = compiler.compile_with_path(&source, &rules);
-        assert_eq!(path, CompilePath::Node, "{:?}", compiler.audit_nodes(&source));
+        assert_eq!(
+            path,
+            CompilePath::Node,
+            "{:?}",
+            compiler.audit_nodes(&source)
+        );
         let card = card.unwrap();
         let activation = card.abilities.last().unwrap();
         let operations = &activation.program.operations;

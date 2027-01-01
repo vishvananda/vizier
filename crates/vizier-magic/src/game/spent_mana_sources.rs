@@ -130,9 +130,9 @@ fn activation_mana(query: RulesQuery<'_>) -> Option<super::mana_spent::CastingMa
     let resolving = query.active_flow().stack.resolving.as_ref()?;
     match &query.reference_object(resolving)?.role {
         ObjectRole::StackAbility(ability) => match ability.kind {
-            crate::state::StackAbilityKind::Activated => {
-                Some(super::mana_spent::CastingMana::from_payment(&ability.payment))
-            }
+            crate::state::StackAbilityKind::Activated => Some(
+                super::mana_spent::CastingMana::from_payment(&ability.payment),
+            ),
             crate::state::StackAbilityKind::Triggered { .. }
             | crate::state::StackAbilityKind::ReflexiveTriggered { .. } => None,
         },

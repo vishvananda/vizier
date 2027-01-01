@@ -931,13 +931,13 @@ fn bound_predicate_holds_for_event(
                 ),
                 // Unlike an announced bound this depends on the target itself.
                 // Read the current controller again on revalidation (608.2b).
-                TargetPredicateInput::ControllerGraveyardSize => PredicateInput::Int(
-                    super::evaluator::object_number(
+                TargetPredicateInput::ControllerGraveyardSize => {
+                    PredicateInput::Int(super::evaluator::object_number(
                         &engine,
                         object,
                         vizier_rules::ObjectNumber::ControllerGraveyardCardCount,
-                    )?,
-                ),
+                    )?)
+                }
                 // A target's check reads these first (`query_target_bounds`).
                 // No other consumer's predicate states one.
                 TargetPredicateInput::ChosenX

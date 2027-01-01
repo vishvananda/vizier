@@ -164,7 +164,10 @@ pub(super) fn install_current(
         let pack = &setup.engine().pack;
         if row.permanent.is_some()
             && pack.has_mana_activation_triggers()
-            && row.representation.known().is_some_and(|card| card.copy.is_none())
+            && row
+                .representation
+                .known()
+                .is_some_and(|card| card.copy.is_none())
             && row.characteristics.abilities.iter().any(|id| {
                 pack.catalog()
                     .ability(*id)

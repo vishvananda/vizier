@@ -7,9 +7,9 @@
 //! reference module is the minimal game the kernel's own suite drives; it is
 //! not a product and acquires no surface beyond these tests.
 
+pub mod attachment;
 #[cfg(test)]
 mod bidding;
-pub mod attachment;
 pub mod component_join;
 #[cfg(test)]
 mod continuation_suffix;

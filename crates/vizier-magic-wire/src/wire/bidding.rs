@@ -4,20 +4,27 @@
 use super::WireError;
 use crate::state::{BidAction, BidTurn, BiddingInstruction};
 use vizier_core::PlayerId;
-use vizier_protocol::vizier::mtg::v2::{BiddingProgress, bidding_progress::{Turn, turn::Action}};
+use vizier_protocol::vizier::mtg::v2::{
+    BiddingProgress,
+    bidding_progress::{Turn, turn::Action},
+};
 
 pub(super) fn encode(value: &BiddingInstruction) -> BiddingProgress {
     BiddingProgress {
         controller: value.controller.0,
         fixed_zero: value.fixed_zero,
-        turns: value.turns.iter().map(|turn| Turn {
-            player: turn.player.0,
-            action: Some(match turn.action {
-                BidAction::Offer(amount) => Action::Offer(amount),
-                BidAction::Pass => Action::Pass(true),
-                BidAction::Leave => Action::Leave(true),
-            }),
-        }).collect(),
+        turns: value
+            .turns
+            .iter()
+            .map(|turn| Turn {
+                player: turn.player.0,
+                action: Some(match turn.action {
+                    BidAction::Offer(amount) => Action::Offer(amount),
+                    BidAction::Pass => Action::Pass(true),
+                    BidAction::Leave => Action::Leave(true),
+                }),
+            })
+            .collect(),
     }
 }
 
@@ -32,7 +39,10 @@ pub(super) fn decode(value: BiddingProgress) -> Result<Box<BiddingInstruction>, 
                 return Err(super::evaluation::invalid());
             }
         };
-        turns.push(BidTurn { player: PlayerId(turn.player), action });
+        turns.push(BidTurn {
+            player: PlayerId(turn.player),
+            action,
+        });
     }
     Ok(Box::new(BiddingInstruction {
         controller: PlayerId(value.controller),

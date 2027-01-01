@@ -231,7 +231,8 @@ pub(in crate::game) fn validate_answers(
             previous = chosen.as_ref();
             continue;
         }
-        let kind = super::answer_kind(choice, previous).ok_or(EngineFault::InvalidInFlightCursor)?;
+        let kind =
+            super::answer_kind(choice, previous).ok_or(EngineFault::InvalidInFlightCursor)?;
         let valid = match (kind, chosen) {
             (EntryValueKind::OtherCreature, None)
             | (EntryValueKind::Color, Some(TypedValue::Color(_))) => true,

@@ -45,7 +45,11 @@ pub(super) fn plan(
         if !super::token_creation::of_definition(object, *definition) {
             // A replacement copy keeps its own copiable values. The later
             // instruction can still refer to this newly created copy.
-            if object.representation.card_like().is_some_and(|card| card.copy.is_some()) {
+            if object
+                .representation
+                .card_like()
+                .is_some_and(|card| card.copy.is_some())
+            {
                 tokens.push(object.id);
             }
             continue;

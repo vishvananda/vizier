@@ -84,8 +84,7 @@ pub(super) fn lower(
             NodeCapability::Engine("player loop in a chosen order or direction"),
         ));
     };
-    if let Some(batch) =
-        super::tokens::copy::by_defender(lowering, scope, domain, binding.0, body)
+    if let Some(batch) = super::tokens::copy::by_defender(lowering, scope, domain, binding.0, body)
     {
         return batch;
     }
@@ -119,8 +118,7 @@ pub(super) fn lower(
     if super::player_types::bind(lowering, scope, domain, binding.0, body) {
         return Ok(());
     }
-    if let Some(lowered) = super::card_sets::reveal_each(lowering, scope, domain, binding.0, body)
-    {
+    if let Some(lowered) = super::card_sets::reveal_each(lowering, scope, domain, binding.0, body) {
         return lowered;
     }
     // Each player chooses, and then one action takes all chosen objects.

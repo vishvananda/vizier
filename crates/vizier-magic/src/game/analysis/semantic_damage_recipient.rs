@@ -23,7 +23,9 @@ impl SemanticReferenceGraph {
         };
         if choice.kind != ObjectGroupChoiceKind::PlayerOrPlaneswalker
             || self.resolving
-                != Some(SemanticResolvingReference::Object(SemanticObjectReference::Present(source)))
+                != Some(SemanticResolvingReference::Object(
+                    SemanticObjectReference::Present(source),
+                ))
             || choice.source != Some(source)
             || choice.minimum != 0
             || choice.maximum != 1
@@ -42,8 +44,13 @@ impl SemanticReferenceGraph {
         {
             return None;
         }
-        let trigger = self.stack.iter().find(|entry| entry.object == source)?
-            .references.triggered.as_ref()?;
+        let trigger = self
+            .stack
+            .iter()
+            .find(|entry| entry.object == source)?
+            .references
+            .triggered
+            .as_ref()?;
         if trigger.controller != choice.decision_player
             || self.decision_control?.subject != choice.decision_player
         {
@@ -51,8 +58,10 @@ impl SemanticReferenceGraph {
         }
         let player = if let [SemanticTriggerCapture::Player(active)] = trigger.captures.as_slice() {
             if self.resolution_progress.as_ref().is_some_and(|record| {
-                record.visit.is_some() || record.wait != 0
-                    || !record.answers.is_empty() || !record.selections.is_empty()
+                record.visit.is_some()
+                    || record.wait != 0
+                    || !record.answers.is_empty()
+                    || !record.selections.is_empty()
                     || !record.values.is_empty()
             }) {
                 return None;
@@ -74,8 +83,11 @@ impl SemanticReferenceGraph {
             }
             *drawn
         };
-        self.players.iter()
-            .any(|state| state.id == player && state.participation == SemanticParticipation::Playing)
+        self.players
+            .iter()
+            .any(|state| {
+                state.id == player && state.participation == SemanticParticipation::Playing
+            })
             .then_some(player)
     }
 
@@ -89,7 +101,9 @@ impl SemanticReferenceGraph {
         let Some(group) = &self.pending_object_group else {
             return false;
         };
-        let Some(trigger) = self.stack.iter()
+        let Some(trigger) = self
+            .stack
+            .iter()
             .find(|entry| Some(entry.object) == group.source)
             .and_then(|entry| entry.references.triggered.as_ref())
         else {
@@ -98,18 +112,29 @@ impl SemanticReferenceGraph {
         if trigger.cardpack_hash != pack.canonical_hash() {
             return false;
         }
-        let Some(program) = pack.catalog().ability(trigger.definition)
+        let Some(program) = pack
+            .catalog()
+            .ability(trigger.definition)
             .and_then(|ability| ability.programs.resolution)
             .and_then(|id| pack.catalog().program(id))
         else {
             return false;
         };
-        let random = program.operations.iter().any(|op| matches!(
-            op,
-            Operation::Choose { kind: DecisionKind::PlayerAtRandom, .. }
-        ));
+        let random = program.operations.iter().any(|op| {
+            matches!(
+                op,
+                Operation::Choose {
+                    kind: DecisionKind::PlayerAtRandom,
+                    ..
+                }
+            )
+        });
         if !program.captures.contains(&RECIPIENT_PLAYER)
-            || random == matches!(trigger.captures.as_slice(), [SemanticTriggerCapture::Player(_)])
+            || random
+                == matches!(
+                    trigger.captures.as_slice(),
+                    [SemanticTriggerCapture::Player(_)]
+                )
         {
             return false;
         }
@@ -120,7 +145,10 @@ impl SemanticReferenceGraph {
         for row in &self.battlefield {
             if row.characteristics.controller == Some(player)
                 && row.characteristics.type_line.card_types.contains(&walker)
-                && row.permanent.as_ref().is_some_and(|permanent| !permanent.phased_out)
+                && row
+                    .permanent
+                    .as_ref()
+                    .is_some_and(|permanent| !permanent.phased_out)
             {
                 if group.candidates.binary_search(&row.handle).is_err() {
                     return false;

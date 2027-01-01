@@ -407,17 +407,25 @@ pub fn lower_conditional(
         return result;
     }
     if otherwise.is_empty()
-        && matches!(condition, ir::Condition::PlayerIsActive(ir::PlayerRef::AbilityController))
-        && let [ir::Ability::Replacement {
-            active: ir::ReplacementActive::Battlefield,
-            event: ir::ReplacementEvent::FirstEachTurn(first),
-            body,
-        }] = then
+        && matches!(
+            condition,
+            ir::Condition::PlayerIsActive(ir::PlayerRef::AbilityController)
+        )
+        && let [
+            ir::Ability::Replacement {
+                active: ir::ReplacementActive::Battlefield,
+                event: ir::ReplacementEvent::FirstEachTurn(first),
+                body,
+            },
+        ] = then
         && matches!(first.as_ref(), ir::ReplacementEvent::Tokens { .. })
     {
         return lowering.field("then", |lowering| {
             super::replacement::first_tokens(
-                lowering, first, body, super::replacement::FirstGuard::YourTurn,
+                lowering,
+                first,
+                body,
+                super::replacement::FirstGuard::YourTurn,
             )
         });
     }
@@ -437,16 +445,21 @@ pub fn lower_conditional(
                 filter: ir::ObjectFilter::CardType(CardType::Creature),
             }
         )
-        && let [ir::Ability::Replacement {
-            active: ir::ReplacementActive::Battlefield,
-            event: ir::ReplacementEvent::FirstEachTurn(first),
-            body,
-        }] = then
+        && let [
+            ir::Ability::Replacement {
+                active: ir::ReplacementActive::Battlefield,
+                event: ir::ReplacementEvent::FirstEachTurn(first),
+                body,
+            },
+        ] = then
         && matches!(first.as_ref(), ir::ReplacementEvent::Tokens { .. })
     {
         return lowering.field("then", |lowering| {
             super::replacement::first_tokens(
-                lowering, first, body, super::replacement::FirstGuard::AttachedToCreature,
+                lowering,
+                first,
+                body,
+                super::replacement::FirstGuard::AttachedToCreature,
             )
         });
     }
@@ -618,7 +631,9 @@ pub fn lower_conditional(
             // A zone guard still has to agree with the grant's active zones.
             Guard::SourceState(_) => true,
             Guard::All(guards) => {
-                guards.iter().any(|guard| matches!(guard, Guard::SourceState(_)))
+                guards
+                    .iter()
+                    .any(|guard| matches!(guard, Guard::SourceState(_)))
                     && guards.iter().all(|guard| {
                         matches!(guard, Guard::SourceState(_) | Guard::SourceOnBattlefield)
                     })
@@ -1334,9 +1349,7 @@ fn catalog_condition(lowering: &mut Lowering, condition: &ir::Condition) -> Lowe
             Guard::Declared(_)
             | Guard::SourceKeyword(..)
             | Guard::SourceState(_)
-            | Guard::SourceOnBattlefield => {
-                Err(refuse(lowering))
-            }
+            | Guard::SourceOnBattlefield => Err(refuse(lowering)),
             Guard::SourcePaired => Err(lowering.refuse(
                 "Condition",
                 condition,

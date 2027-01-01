@@ -20,7 +20,10 @@ fn offer(artifact: &str, at_end: bool) -> MagicEngine {
     if artifact == STONE {
         rows.push((STONE, A, ZoneKind::Battlefield, 0));
     }
-    rows.extend(std::iter::repeat_n((ISLAND, A, ZoneKind::Battlefield, 0), 4));
+    rows.extend(std::iter::repeat_n(
+        (ISLAND, A, ZoneKind::Battlefield, 0),
+        4,
+    ));
     let (mut game, mut id) = setup(CARDS, ISLAND, rows);
     if at_end {
         advance_to_end(&mut game, &mut id, A);
@@ -32,7 +35,12 @@ fn offer(artifact: &str, at_end: bool) -> MagicEngine {
         source: object_in(&game, None, ZoneKind::Battlefield, artifact),
         ability_ordinal: 1,
     };
-    let outcome = issued(&mut game, &mut id, A, &MagicCommand::ActivateAbility { activation });
+    let outcome = issued(
+        &mut game,
+        &mut id,
+        A,
+        &MagicCommand::ActivateAbility { activation },
+    );
     let MagicOutcome::SuspendedPayment(activation_cost) = outcome else {
         panic!("activation payment expected")
     };
@@ -44,9 +52,15 @@ fn offer(artifact: &str, at_end: bool) -> MagicEngine {
         root(&game, viewer).expect("sacrifice trigger above the draw");
         reject_forged_trigger(&game, viewer);
     }
-    assert!(matches!(&pass(&mut game, &mut id), MagicOutcome::Committed(_)));
+    assert!(matches!(
+        &pass(&mut game, &mut id),
+        MagicOutcome::Committed(_)
+    ));
     let result = pass(&mut game, &mut id);
-    assert!(matches!(&result, MagicOutcome::SuspendedPayment(_)), "{result:?}");
+    assert!(
+        matches!(&result, MagicOutcome::SuspendedPayment(_)),
+        "{result:?}"
+    );
     assert_eq!(game.audit_delayed_trigger_effects().count(), 0);
     game
 }
@@ -59,11 +73,16 @@ fn resume(game: &mut MagicEngine, pay: bool) {
         issued_payment(game, &pending, command)
     } else {
         let mut id = command.0;
-        issued(game, &mut id, A, &MagicCommand::ChoosePayment {
-            decision_id: pending.id,
-            decision_revision: pending.expected_revision,
-            choice: ManaPaymentChoice::Cancel,
-        })
+        issued(
+            game,
+            &mut id,
+            A,
+            &MagicCommand::ChoosePayment {
+                decision_id: pending.id,
+                decision_revision: pending.expected_revision,
+                choice: ManaPaymentChoice::Cancel,
+            },
+        )
     };
     assert!(matches!(&result, MagicOutcome::Committed(_)), "{result:?}");
     let mut id = command.0 + 1;

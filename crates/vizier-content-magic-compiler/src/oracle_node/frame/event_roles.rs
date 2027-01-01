@@ -346,26 +346,27 @@ enum Input {
 /// The schedule consumes only the resolved creation's identity set. No
 /// event player or controller capture is forwarded to the delayed program.
 pub(super) fn schedules_created_set(body: &NodeBody) -> bool {
-    body.scheduled.as_ref().is_some_and(|part| {
-        part.role == super::super::group::PartRole::Scheduled
-    }) && matches!(
-        body.program.operations.as_slice(),
-        [
-            ..,
-            Operation::ProposeEventWithResult {
-                kind: vizier_rules::ProposalKind::CreateTokenCopy,
-                out,
-                inputs,
-            },
-            Operation::Capture {
-                capture_tag: vizier_rules::CREATED_OBJECTS_CAPTURE,
-                value,
-            },
-            Operation::ConstScheduleBoundary { .. },
-            Operation::ApplyAction { kind: ActionKind::ScheduleProgram, .. },
-            Operation::Return,
-        ] if out == value && inputs.last().is_some_and(|r| r.value_type == ValueType::PlayerSet)
-    )
+    body.scheduled
+        .as_ref()
+        .is_some_and(|part| part.role == super::super::group::PartRole::Scheduled)
+        && matches!(
+            body.program.operations.as_slice(),
+            [
+                ..,
+                Operation::ProposeEventWithResult {
+                    kind: vizier_rules::ProposalKind::CreateTokenCopy,
+                    out,
+                    inputs,
+                },
+                Operation::Capture {
+                    capture_tag: vizier_rules::CREATED_OBJECTS_CAPTURE,
+                    value,
+                },
+                Operation::ConstScheduleBoundary { .. },
+                Operation::ApplyAction { kind: ActionKind::ScheduleProgram, .. },
+                Operation::Return,
+            ] if out == value && inputs.last().is_some_and(|r| r.value_type == ValueType::PlayerSet)
+        )
 }
 
 /// Whether the body creates a reflexive trigger (rule 603.12).

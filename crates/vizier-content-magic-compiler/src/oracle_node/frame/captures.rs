@@ -239,21 +239,24 @@ pub(super) fn bind_event_captures(
         // A scheduled predecessor must remain verifiable after the parent
         // has left the stack. The recipient can check the former controller
         // and types of the same permanent, or its identity as the source.
-        if body.program.captures.iter().any(|capture| {
-            capture.tag == vizier_content_magic::SCHEDULED_PREDECESSOR_CAPTURE
-        }) && !(observed == event_subject::ObservedPermanent::Departure
-            && trigger.alternatives.is_empty()
-            && trigger.spec.event == TriggerEventKind::ZoneChange
-            && trigger.spec.from_zone == Some(crate::AbilityZone::Battlefield)
-            && trigger.spec.additional_events.is_empty()
-            && (trigger.spec.subject == crate::TriggerSubject::Source
-                || matches!(
-                    trigger.spec.subject,
-                    crate::TriggerSubject::Any | crate::TriggerSubject::SourceOrMatching
-                ) && matches!(
-                    trigger.spec.object_filter,
-                    None | Some(crate::TargetSpecPredicate::PermanentTypes(_))
-                )))
+        if body
+            .program
+            .captures
+            .iter()
+            .any(|capture| capture.tag == vizier_content_magic::SCHEDULED_PREDECESSOR_CAPTURE)
+            && !(observed == event_subject::ObservedPermanent::Departure
+                && trigger.alternatives.is_empty()
+                && trigger.spec.event == TriggerEventKind::ZoneChange
+                && trigger.spec.from_zone == Some(crate::AbilityZone::Battlefield)
+                && trigger.spec.additional_events.is_empty()
+                && (trigger.spec.subject == crate::TriggerSubject::Source
+                    || matches!(
+                        trigger.spec.subject,
+                        crate::TriggerSubject::Any | crate::TriggerSubject::SourceOrMatching
+                    ) && matches!(
+                        trigger.spec.object_filter,
+                        None | Some(crate::TargetSpecPredicate::PermanentTypes(_))
+                    )))
         {
             return Err(lowering.refuse(
                 TYPE,

@@ -625,7 +625,9 @@ pub(super) fn export_progress(
     };
     // The guess concerns an unannounced selection. Even if all card faces
     // are known, identifying which one was picked would answer it.
-    let private_pick = engine.in_flight.as_ref()
+    let private_pick = engine
+        .in_flight
+        .as_ref()
         .and_then(|cursor| cursor.evaluation.as_ref())
         .filter(|_| !record.selections.is_empty())
         .map(|evaluation| crate::game::resolution_evaluation::guess::question(engine, evaluation))

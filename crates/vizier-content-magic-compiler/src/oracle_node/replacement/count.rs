@@ -92,35 +92,44 @@ fn optional_creature_copy(body: &ir::Program) -> bool {
     let [
         ir::Instruction::Effect {
             result: payment,
-            operation: ir::Operation::PayCost {
-                player: PlayerRef::AbilityController,
-                cost,
-                optional: true,
-            },
+            operation:
+                ir::Operation::PayCost {
+                    player: PlayerRef::AbilityController,
+                    cost,
+                    optional: true,
+                },
         },
         ir::Instruction::If {
             condition: ir::Condition::PaymentChosen(paid),
             then,
             otherwise,
         },
-    ] = body.instructions.as_slice() else {
+    ] = body.instructions.as_slice()
+    else {
         return false;
     };
-    let [ir::CostPart::PlayerAction {
-        player: PlayerRef::AbilityController,
-        body: action,
-    }] = cost.parts.as_slice() else {
-        return false;
-    };
-    let [ir::Instruction::Effect {
-        result: chosen,
-        operation: ir::Operation::ChooseObjects {
+    let [
+        ir::CostPart::PlayerAction {
             player: PlayerRef::AbilityController,
-            objects,
-            count: ir::Count::AsManyAsCan(ir::Expr::Constant(1)),
-            constraints,
+            body: action,
         },
-    }] = action.instructions.as_slice() else {
+    ] = cost.parts.as_slice()
+    else {
+        return false;
+    };
+    let [
+        ir::Instruction::Effect {
+            result: chosen,
+            operation:
+                ir::Operation::ChooseObjects {
+                    player: PlayerRef::AbilityController,
+                    objects,
+                    count: ir::Count::AsManyAsCan(ir::Expr::Constant(1)),
+                    constraints,
+                },
+        },
+    ] = action.instructions.as_slice()
+    else {
         return false;
     };
     if paid.0 != payment.0 || chosen.0 == payment.0 || !constraints.is_empty() {
@@ -132,7 +141,10 @@ fn optional_creature_copy(body: &ir::Program) -> bool {
     let [Filter::CardType(CardType::Creature), Filter::Not(excluded)] = filters.as_slice() else {
         return false;
     };
-    let ([replace], [keep]) = (then.instructions.as_slice(), otherwise.instructions.as_slice()) else {
+    let ([replace], [keep]) = (
+        then.instructions.as_slice(),
+        otherwise.instructions.as_slice(),
+    ) else {
         return false;
     };
     let Some(ir::EventChange::ReplaceTokens { copies: 0, tokens }) = modification(replace) else {
@@ -155,20 +167,27 @@ fn optional_creature_copy(body: &ir::Program) -> bool {
 /// One branch leaves the event unchanged. The other replaces the whole
 /// number with ordinary copies, with no changes to their copiable values.
 fn optional_host_copy(body: &ir::Program) -> bool {
-    let [ir::Instruction::Effect {
-        operation: ir::Operation::ChooseAction {
-            actor: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
-            options,
-            villainous: false,
+    let [
+        ir::Instruction::Effect {
+            operation:
+                ir::Operation::ChooseAction {
+                    actor: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                    options,
+                    villainous: false,
+                },
+            ..
         },
-        ..
-    }] = body.instructions.as_slice() else {
+    ] = body.instructions.as_slice()
+    else {
         return false;
     };
     let [ir::Operand::Program(replace), ir::Operand::Program(keep)] = options.as_slice() else {
         return false;
     };
-    let ([replace], [keep]) = (replace.instructions.as_slice(), keep.instructions.as_slice()) else {
+    let ([replace], [keep]) = (
+        replace.instructions.as_slice(),
+        keep.instructions.as_slice(),
+    ) else {
         return false;
     };
     let Some(ir::EventChange::ReplaceTokens { copies: 0, tokens }) = modification(replace) else {
@@ -1212,12 +1231,16 @@ mod first_creation_tests {
                 ]}
             }}
         }});
-        let program = |result: u32, operation: Value| json!({"instructions": [
-            {"kind": "Effect", "args": {"result": result, "operation": operation}}
-        ]});
-        let change = |copies: u32, tokens: Value| json!({"kind": "ModifyEvent", "args": {
-            "change": {"ReplaceTokens": {"copies": copies, "tokens": tokens}}
-        }});
+        let program = |result: u32, operation: Value| {
+            json!({"instructions": [
+                {"kind": "Effect", "args": {"result": result, "operation": operation}}
+            ]})
+        };
+        let change = |copies: u32, tokens: Value| {
+            json!({"kind": "ModifyEvent", "args": {
+                "change": {"ReplaceTokens": {"copies": copies, "tokens": tokens}}
+            }})
+        };
         let token = json!({
             "amount": {"kind": "EventAmount"}, "words": "CreatingEffect",
             "recipe": {"Copy": {"exceptions": [], "object": {"kind": "Result",
@@ -1237,7 +1260,8 @@ mod first_creation_tests {
                     "then": program(19, change(0, json!([recipe]))),
                     "otherwise": program(20, change(1, json!([])))
                 }}
-            ]})).unwrap();
+            ]}))
+            .unwrap();
             optional_creature_copy(&body)
         };
         assert!(accepts(choose.clone(), 18, token.clone()));

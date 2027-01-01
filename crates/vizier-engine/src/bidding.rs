@@ -59,7 +59,10 @@ pub fn position<P: Copy + Eq>(
                 }
                 next %= order.len();
                 if high.is_some_and(|(leader, _)| leader == turn.player) {
-                    while offers.last().is_some_and(|(player, _)| !order.contains(player)) {
+                    while offers
+                        .last()
+                        .is_some_and(|(player, _)| !order.contains(player))
+                    {
                         offers.pop();
                     }
                     high = offers.last().copied();
@@ -85,10 +88,14 @@ pub fn position<P: Copy + Eq>(
     }
     let player = order[next];
     match high {
-        Some((leader, amount)) if leader == player || amount == i64::MAX => {
-            Some(Position::Won { player: leader, amount })
-        }
-        Some((_, amount)) => Some(Position::Ask { player, minimum: amount + 1 }),
+        Some((leader, amount)) if leader == player || amount == i64::MAX => Some(Position::Won {
+            player: leader,
+            amount,
+        }),
+        Some((_, amount)) => Some(Position::Ask {
+            player,
+            minimum: amount + 1,
+        }),
         None => Some(Position::Ask { player, minimum: 0 }),
     }
 }

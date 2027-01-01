@@ -409,8 +409,10 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
             } else if cast_method == Some(crate::game::cast_method::FILTERED_EXILE_CAST) {
                 if references.spell_is_copy
                     || !known.is_some_and(|card| {
-                        matches!(card.substrate, crate::state::CardSubstrate::Components { .. })
-                            && card.copy.is_none()
+                        matches!(
+                            card.substrate,
+                            crate::state::CardSubstrate::Components { .. }
+                        ) && card.copy.is_none()
                     })
                 {
                     return Err(SimulationError::InvalidObservation);

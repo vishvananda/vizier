@@ -57,8 +57,7 @@ pub(super) fn decode(value: proto::PendingProliferate) -> Wired<SemanticPendingP
     if !matches!(
         subject,
         SemanticPendingSubject::ResolutionSpell(_) | SemanticPendingSubject::ResolutionAbility(_)
-    )
-        || value.objects.len() > vizier_magic::MAX_ENUMERATED_OBJECT_CANDIDATES
+    ) || value.objects.len() > vizier_magic::MAX_ENUMERATED_OBJECT_CANDIDATES
         || value.players.len() > MAXIMUM_PLAYER_VIEW_PARTICIPANTS
         || value.command_player == 0
         || value.decision_player == 0

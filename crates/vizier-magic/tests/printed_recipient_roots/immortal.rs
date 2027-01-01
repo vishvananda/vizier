@@ -4,7 +4,9 @@ use crate::common::{issued, issued_payment_with_picks, pass, region};
 use crate::knight::{object_in, resolve, root, root_with_graph, tap_mana};
 use vizier_content_magic::CounterKind;
 use vizier_magic_wire::state::{DecisionValue, ZoneKind};
-use vizier_magic_wire::{MagicCommand, MagicEngine, MagicOutcome, SimulationError, counter_kind_id};
+use vizier_magic_wire::{
+    MagicCommand, MagicEngine, MagicOutcome, SimulationError, counter_kind_id,
+};
 
 const SOURCE: &str = include_str!("immortal.jsonl");
 const ME: &str = "26ad696e-9f17-4110-9c59-b9211e662900";
@@ -30,36 +32,59 @@ fn assert_counters(game: &MagicEngine, zone: ZoneKind, kind: CounterKind) {
         assert_eq!(current.toughness.unwrap().get(), 4);
         assert!(state.keyword_counter_stamps.is_none());
     } else {
-        assert!(state.keyword_counter_stamps.as_ref().unwrap().contains_key(&counter));
+        assert!(
+            state
+                .keyword_counter_stamps
+                .as_ref()
+                .unwrap()
+                .contains_key(&counter)
+        );
         let keyword = vizier_content_magic::GrantedKeyword::from_counter(kind).unwrap();
-        let id = game.card_pack().catalog().registries.keywords.id_for(keyword.oracle_name()).unwrap();
+        let id = game
+            .card_pack()
+            .catalog()
+            .registries
+            .keywords
+            .id_for(keyword.oracle_name())
+            .unwrap();
         assert!(current.keywords.contains(&id));
     }
 }
 
 #[test]
 fn two_discard_slots_survive_payment_stack_and_resolution() {
-    let (mut game, mut id) = setup(SOURCE, &[
-        (ME, ZoneKind::Battlefield, 1),
-        (SWAMP, ZoneKind::Battlefield, 0),
-        (SWAMP, ZoneKind::Battlefield, 0),
-        (SWAMP, ZoneKind::Battlefield, 0),
-        (MURDER, ZoneKind::Hand, 0),
-        (FOREST, ZoneKind::Battlefield, 0),
-        (FOREST, ZoneKind::Battlefield, 0),
-        (FOREST, ZoneKind::Battlefield, 0),
-        (ISLAND, ZoneKind::Battlefield, 0),
-        (MOUNTAIN, ZoneKind::Battlefield, 0),
-        (BEAR, ZoneKind::Hand, 0),
-        (ISLAND, ZoneKind::Hand, 0),
-        (FOREST, ZoneKind::Hand, 0),
-    ]);
+    let (mut game, mut id) = setup(
+        SOURCE,
+        &[
+            (ME, ZoneKind::Battlefield, 1),
+            (SWAMP, ZoneKind::Battlefield, 0),
+            (SWAMP, ZoneKind::Battlefield, 0),
+            (SWAMP, ZoneKind::Battlefield, 0),
+            (MURDER, ZoneKind::Hand, 0),
+            (FOREST, ZoneKind::Battlefield, 0),
+            (FOREST, ZoneKind::Battlefield, 0),
+            (FOREST, ZoneKind::Battlefield, 0),
+            (ISLAND, ZoneKind::Battlefield, 0),
+            (MOUNTAIN, ZoneKind::Battlefield, 0),
+            (BEAR, ZoneKind::Hand, 0),
+            (ISLAND, ZoneKind::Hand, 0),
+            (FOREST, ZoneKind::Hand, 0),
+        ],
+    );
     for viewer in [A, B] {
-        assert_counters(&root(&game, viewer).unwrap(), ZoneKind::Battlefield, CounterKind::PlusOnePlusOne);
+        assert_counters(
+            &root(&game, viewer).unwrap(),
+            ZoneKind::Battlefield,
+            CounterKind::PlusOnePlusOne,
+        );
     }
     kill(&mut game, &mut id);
     for viewer in [A, B] {
-        assert_counters(&root(&game, viewer).unwrap(), ZoneKind::Graveyard, CounterKind::PlusOnePlusOne);
+        assert_counters(
+            &root(&game, viewer).unwrap(),
+            ZoneKind::Graveyard,
+            CounterKind::PlusOnePlusOne,
+        );
     }
     tap_mana(&mut game, &mut id, A, FOREST, 3);
     tap_mana(&mut game, &mut id, A, ISLAND, 1);
@@ -69,10 +94,21 @@ fn two_discard_slots_survive_payment_stack_and_resolution() {
         issued(&mut game, &mut id, A, &MagicCommand::CastSpell { object }),
         MagicOutcome::SuspendedPayment(_)
     ));
-    assert!(matches!(root(&game, B), Err(SimulationError::IncompleteKnowledge)));
-    assert!(root_with_graph(&game, A, |graph| {
-        graph.pending_payment.as_mut().unwrap().offered_sacrifices.pop();
-    }).is_err());
+    assert!(matches!(
+        root(&game, B),
+        Err(SimulationError::IncompleteKnowledge)
+    ));
+    assert!(
+        root_with_graph(&game, A, |graph| {
+            graph
+                .pending_payment
+                .as_mut()
+                .unwrap()
+                .offered_sacrifices
+                .pop();
+        })
+        .is_err()
+    );
     let pending_root = root(&game, A).unwrap();
     for mut paying in [game, pending_root] {
         let payment = paying.pending_payment().unwrap();
@@ -88,13 +124,16 @@ fn two_discard_slots_survive_payment_stack_and_resolution() {
         for viewer in [A, B] {
             let mut stack = root(&paying, viewer).unwrap();
             assert_counters(&stack, ZoneKind::Stack, CounterKind::PlusOnePlusOne);
-            assert!(root_with_graph(&paying, viewer, |graph| {
-                let entry = graph.stack.last_mut().unwrap();
-                let choices = &mut entry.spell.as_mut().unwrap().references.ordered;
-                assert_eq!(choices.len(), 2);
-                choices[1] = choices[0];
-                entry.references.ordered.clone_from(choices);
-            }).is_err());
+            assert!(
+                root_with_graph(&paying, viewer, |graph| {
+                    let entry = graph.stack.last_mut().unwrap();
+                    let choices = &mut entry.spell.as_mut().unwrap().references.ordered;
+                    assert_eq!(choices.len(), 2);
+                    choices[1] = choices[0];
+                    entry.references.ordered.clone_from(choices);
+                })
+                .is_err()
+            );
             let mut local = 200;
             resolve(&mut stack, &mut local);
             assert_counters(&stack, ZoneKind::Battlefield, CounterKind::PlusOnePlusOne);
@@ -105,13 +144,16 @@ fn two_discard_slots_survive_payment_stack_and_resolution() {
 
 #[test]
 fn combat_options_are_bound_to_the_controller_and_follow_me_to_the_graveyard() {
-    let (mut game, mut id) = setup(SOURCE, &[
-        (ME, ZoneKind::Battlefield, 0),
-        (SWAMP, ZoneKind::Battlefield, 0),
-        (SWAMP, ZoneKind::Battlefield, 0),
-        (SWAMP, ZoneKind::Battlefield, 0),
-        (MURDER, ZoneKind::Hand, 0),
-    ]);
+    let (mut game, mut id) = setup(
+        SOURCE,
+        &[
+            (ME, ZoneKind::Battlefield, 0),
+            (SWAMP, ZoneKind::Battlefield, 0),
+            (SWAMP, ZoneKind::Battlefield, 0),
+            (SWAMP, ZoneKind::Battlefield, 0),
+            (MURDER, ZoneKind::Hand, 0),
+        ],
+    );
     for viewer in [A, B] {
         root(&game, viewer).unwrap();
     }
@@ -124,10 +166,21 @@ fn combat_options_are_bound_to_the_controller_and_follow_me_to_the_graveyard() {
             MagicOutcome::Committed(_) | MagicOutcome::SuspendedValueChoice(_)
         ));
     }
-    assert!(matches!(root(&game, B), Err(SimulationError::IncompleteKnowledge)));
-    assert!(root_with_graph(&game, A, |graph| {
-        graph.pending_value_choice.as_mut().unwrap().candidates.pop();
-    }).is_err());
+    assert!(matches!(
+        root(&game, B),
+        Err(SimulationError::IncompleteKnowledge)
+    ));
+    assert!(
+        root_with_graph(&game, A, |graph| {
+            graph
+                .pending_value_choice
+                .as_mut()
+                .unwrap()
+                .candidates
+                .pop();
+        })
+        .is_err()
+    );
     let alternatives = [
         CounterKind::PlusOnePlusOne,
         CounterKind::FirstStrike,
@@ -138,7 +191,10 @@ fn combat_options_are_bound_to_the_controller_and_follow_me_to_the_graveyard() {
         let mut live = root(&game, A).unwrap();
         let choice = live.pending_value_decision().unwrap();
         assert_eq!(choice.authority, A);
-        assert_eq!(choice.candidates, (0..4).map(DecisionValue::VoteOption).collect::<Vec<_>>());
+        assert_eq!(
+            choice.candidates,
+            (0..4).map(DecisionValue::VoteOption).collect::<Vec<_>>()
+        );
         let mut local = live.pending_command_id().unwrap().0;
         let answer = MagicCommand::ChooseValue {
             decision_id: choice.id,

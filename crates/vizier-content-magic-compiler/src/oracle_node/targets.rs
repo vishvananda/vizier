@@ -665,9 +665,10 @@ fn announced(
     let singleton_groups = singleton_groups
         || (lowering.multikicker
             && scope.resolution == super::bindings::Resolution::Spell
-            && announcement.targets.iter().any(|target| {
-                super::target_count_announced::per_kick(&target.count).is_some()
-            }));
+            && announcement
+                .targets
+                .iter()
+                .any(|target| super::target_count_announced::per_kick(&target.count).is_some()));
     let mut position = 0;
     let targets = lowering.each("targets", &announcement.targets, |lowering, target| {
         if scope.attachment_return_group.is_some() {
@@ -2602,8 +2603,14 @@ fn candidate_graveyard_size_requires_the_unfiltered_controller_zone() {
     let zone = "/targets/0/filter/args/test/args/value/args/args";
     for (path, changed) in [
         ("/scope/Players/zone", serde_json::json!("Hand")),
-        ("/filter", serde_json::json!({"kind":"CardType","args":"Creature"})),
-        ("/scope/Players/players/args/kind", serde_json::json!("OwnerOf")),
+        (
+            "/filter",
+            serde_json::json!({"kind":"CardType","args":"Creature"}),
+        ),
+        (
+            "/scope/Players/players/args/kind",
+            serde_json::json!("OwnerOf"),
+        ),
     ] {
         let mut wrong = value.clone();
         *wrong.pointer_mut(&format!("{zone}{path}")).unwrap() = changed;

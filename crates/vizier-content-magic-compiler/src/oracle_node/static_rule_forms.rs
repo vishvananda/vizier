@@ -679,9 +679,9 @@ fn retention_requires_an_unconditional_all_zone_source() {
         ir::UniqueObjectRule::CountersFollowBetweenZones,
     ));
     let kind = ir::StaticKind::Ordinary;
-    let source = ir::EffectSubjects::Objects(ir::ObjectSet::AnyZone(
-        ir::ObjectFilter::SameObject(ir::ObjectRef::Source),
-    ));
+    let source = ir::EffectSubjects::Objects(ir::ObjectSet::AnyZone(ir::ObjectFilter::SameObject(
+        ir::ObjectRef::Source,
+    )));
     let changes = [rule];
     let mut lowering = Lowering::default();
     let node = form(&mut lowering, &kind, &source, &changes, None)

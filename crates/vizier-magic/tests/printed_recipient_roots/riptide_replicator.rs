@@ -26,7 +26,11 @@ fn the_counter_read_is_current_until_creation_and_then_fixed() {
     main_phase(&mut game, &mut id, A);
     charge(&mut game, &mut id, target, CORE);
     REPLICATOR.activate(&mut game, &mut id, A);
-    resolve_tokens(&mut game, &mut id, &[first, (A, "Merfolk", ManaColor::Blue, 4)]);
+    resolve_tokens(
+        &mut game,
+        &mut id,
+        &[first, (A, "Merfolk", ManaColor::Blue, 4)],
+    );
 }
 
 #[test]
@@ -46,14 +50,20 @@ fn a_departed_source_keeps_its_final_charge_count_and_both_choices() {
 
 #[test]
 fn zero_creates_a_token_before_state_based_actions_remove_it() {
-    let artifact = Artifact { x: Some(0), ..REPLICATOR };
+    let artifact = Artifact {
+        x: Some(0),
+        ..REPLICATOR
+    };
     let (mut game, mut id) = artifact.game(&[]);
     artifact.cast(&mut game, &mut id, 4, "Goblin");
     artifact.activate(&mut game, &mut id, A);
     for viewer in [A, B] {
         let mut copy = root(&game, viewer).unwrap();
         let mut next = 2;
-        assert!(matches!(pass(&mut copy, &mut next), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            pass(&mut copy, &mut next),
+            MagicOutcome::Committed(_)
+        ));
         let MagicOutcome::Committed(batch) = pass(&mut copy, &mut next) else {
             panic!("expected token resolution");
         };

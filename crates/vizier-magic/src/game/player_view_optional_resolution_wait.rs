@@ -37,7 +37,11 @@ fn announced_permanent(
     graph: &SemanticReferenceGraph,
     choice: &SemanticPendingObjectChoice,
 ) -> bool {
-    let Some(entry) = graph.stack.iter().find(|row| choice.candidates == [row.object]) else {
+    let Some(entry) = graph
+        .stack
+        .iter()
+        .find(|row| choice.candidates == [row.object])
+    else {
         return false;
     };
     let [group] = entry.references.target_groups.as_slice() else {

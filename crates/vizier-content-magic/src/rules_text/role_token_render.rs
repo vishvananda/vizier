@@ -223,6 +223,7 @@ fn trigger_prefix(trigger: &crate::TriggerDefinition) -> Result<&'static str, Ru
         Event::ZoneChange
         | Event::Reflexive
         | Event::DayNightChanged
+        | Event::FinishVoting
         | Event::EvidenceCollected
         | Event::LastCounterRemoved(_)
         | Event::CounterRemoved(_)

@@ -1,7 +1,7 @@
 //! Original Goblins never enter combat. Their copies survive until the end step.
 use crate::attacking_receipts::{
-    A, B, advance, attack, check_receipt, reject_duplicates, resolve, resolve_delay, setup,
-    tokens, unblocked,
+    A, B, advance, attack, check_receipt, reject_duplicates, resolve, resolve_delay, setup, tokens,
+    unblocked,
 };
 use crate::knight::root;
 use vizier_magic_wire::state::{PhaseKind, StepKind};
@@ -31,7 +31,12 @@ fn recent_tokens_are_copied_once_and_only_copies_are_sacrificed() {
         let mut after = root(&waiting, viewer).expect("postcombat copies");
         assert_eq!(tokens(&after).1.len(), 2);
         let mut last = 3000;
-        advance(&mut after, &mut last, PhaseKind::Ending, Some(StepKind::End));
+        advance(
+            &mut after,
+            &mut last,
+            PhaseKind::Ending,
+            Some(StepKind::End),
+        );
         resolve_delay(&after, 2);
     }
 }

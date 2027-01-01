@@ -69,7 +69,15 @@ fn fixture(source: &str, soul: bool, mind: bool) -> MagicEngine {
     )
     .unwrap();
     let mut id = 1;
-    while game.state().active_flow_context().unwrap().flow().turn.phase != PhaseKind::PrecombatMain {
+    while game
+        .state()
+        .active_flow_context()
+        .unwrap()
+        .flow()
+        .turn
+        .phase
+        != PhaseKind::PrecombatMain
+    {
         committed(&pass(&mut game, &mut id));
     }
     game
@@ -153,7 +161,10 @@ fn until_trigger(game: &mut MagicEngine, id: &mut u64, step: StepKind) {
         }
         let outcome = advance_quietly(game, id);
         assert!(
-            matches!(outcome, MagicOutcome::Committed(_) | MagicOutcome::Suspended(_)),
+            matches!(
+                outcome,
+                MagicOutcome::Committed(_) | MagicOutcome::Suspended(_)
+            ),
             "{outcome:?}"
         );
     }
@@ -196,7 +207,10 @@ fn reject_forgery(game: &MagicEngine, viewer: PlayerId) {
                 .map(|row| &mut row.designations)
                 .find(|rows| rows.iter().any(|row| row.kind == HARNESSED_DESIGNATION))
                 .unwrap();
-            let mark = marks.iter_mut().find(|mark| mark.kind == HARNESSED_DESIGNATION).unwrap();
+            let mark = marks
+                .iter_mut()
+                .find(|mark| mark.kind == HARNESSED_DESIGNATION)
+                .unwrap();
             if duplicate {
                 let copy = mark.clone();
                 marks.push(copy);
@@ -219,7 +233,11 @@ pub(super) fn check(source: &str, oracle: &str) {
         reject_forgery(&before, viewer);
         let mut after = root(&before, viewer).expect("harnessed root");
         assert_eq!(status(&after, oracle), (true, 1));
-        let step = if soul { StepKind::Upkeep } else { StepKind::End };
+        let step = if soul {
+            StepKind::Upkeep
+        } else {
+            StepKind::End
+        };
         until_trigger(&mut after, &mut 200, step);
         for recipient in [A, B] {
             view_roundtrip_and_root(&after, recipient, oracle, "trigger targets");

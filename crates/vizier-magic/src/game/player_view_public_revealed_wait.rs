@@ -35,6 +35,7 @@ pub(super) fn permitted(graph: &SemanticReferenceGraph) -> bool {
                     .any(|card| card.handle == *handle && card.depth == 0))
         }
         ObjectGroupChoiceKind::MiracleReveal
+        | ObjectGroupChoiceKind::PlayerOrPlaneswalker
         | ObjectGroupChoiceKind::SacrificePermanents
         | ObjectGroupChoiceKind::CostPayment
         | ObjectGroupChoiceKind::OpeningHandBottom

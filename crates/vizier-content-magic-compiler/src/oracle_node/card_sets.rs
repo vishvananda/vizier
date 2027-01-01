@@ -1166,10 +1166,12 @@ pub(super) fn reveal_each(
     binding: u32,
     body: &ir::Program,
 ) -> Option<Lowered<()>> {
-    let [ir::Instruction::Effect {
-        operation: ir::Operation::Reveal { objects },
-        result,
-    }] = body.instructions.as_slice()
+    let [
+        ir::Instruction::Effect {
+            operation: ir::Operation::Reveal { objects },
+            result,
+        },
+    ] = body.instructions.as_slice()
     else {
         return None;
     };
@@ -1207,9 +1209,8 @@ pub(super) fn reveal_each(
 /// A public observation across libraries has no single zone owner. Each
 /// member is still an actual card in the observation's original library.
 pub(super) fn public_libraries(scope: &Scope, objects: &ir::ObjectSet) -> bool {
-    root(scope, objects).is_some_and(|set| {
-        !set.private && set.owner.is_none() && set.zone == RegionKind::Library
-    })
+    root(scope, objects)
+        .is_some_and(|set| !set.private && set.owner.is_none() && set.zone == RegionKind::Library)
 }
 
 /// Show cards to all players. The cards stay where they are (rule 701.20b).

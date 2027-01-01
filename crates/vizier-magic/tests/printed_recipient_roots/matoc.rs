@@ -89,18 +89,15 @@ fn damage_activation_pays_two_and_grants_one_play_in_both_roots() {
         let victim = object_in(&game, None, ZoneKind::Battlefield, BEAR);
         let command = decision.choose_single(Target::Object(victim)).unwrap();
         id = game.pending_command_id().unwrap().0;
-        let MagicOutcome::SuspendedPayment(payment) = issued(&mut game, &mut id, A, &command) else {
+        let MagicOutcome::SuspendedPayment(payment) = issued(&mut game, &mut id, A, &command)
+        else {
             panic!("expected graveyard payment");
         };
         check(&game, "payment");
         assert_eq!(payment.sacrifices.len(), 2);
         let command_id = game.pending_command_id().unwrap();
-        let result = issued_payment_with_picks(
-            &mut game,
-            &payment,
-            command_id,
-            &payment.sacrifices,
-        );
+        let result =
+            issued_payment_with_picks(&mut game, &payment, command_id, &payment.sacrifices);
         assert!(matches!(&result, MagicOutcome::Committed(_)));
         assert!(region(&game, A, ZoneKind::Graveyard).is_empty());
         check(&game, "paid");

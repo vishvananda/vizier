@@ -484,6 +484,7 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
                 *event == TriggerEventKind::ZoneChange
             }
             TriggerObservationCondition::ControlledCombatDamageSourceSubtype(_)
+            | TriggerObservationCondition::SpellNameInCasterGraveyard
             | TriggerObservationCondition::HauntedCreatureDies
             | TriggerObservationCondition::PermanentSet(_)
             | TriggerObservationCondition::FriendlyTargetOrdinal(_)

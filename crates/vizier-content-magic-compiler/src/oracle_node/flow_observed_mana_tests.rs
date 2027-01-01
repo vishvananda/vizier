@@ -29,7 +29,10 @@ fn condition() -> ir::Condition {
 
 fn scope() -> Scope {
     Scope {
-        event_player: super::super::bindings::EventPlayer::ManaActivator { own: false },
+        event_player: super::super::bindings::EventPlayer::ManaActivator {
+            own: false,
+            chosen_color: false,
+        },
         whole_step: true,
         ..Scope::default()
     }

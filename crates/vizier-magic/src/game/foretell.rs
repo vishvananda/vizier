@@ -68,7 +68,13 @@ pub(super) fn cost_id(
     object: ObjectId,
     player: PlayerId,
 ) -> Option<CostExprId> {
-    let profile = engine.state.active_object(object)?.representation.card_like()?.face.face_down;
+    let profile = engine
+        .state
+        .active_object(object)?
+        .representation
+        .card_like()?
+        .face
+        .face_down;
     (profile == Some(FORETELL_FACE_DOWN) && can_cast(engine, object, player))
         .then(|| ability(engine, object))
         .flatten()?

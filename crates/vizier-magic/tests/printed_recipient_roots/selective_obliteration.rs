@@ -24,14 +24,20 @@ fn check_result(game: &MagicEngine) {
 
 #[test]
 fn selective_obliteration_both_recipients_resume_public_colors_before_one_exile() {
-    let mut game = start(SOURCE, SPELL, LAND, 5, &[
-        (BEAR, A, ZoneKind::Battlefield),
-        (CRAB, A, ZoneKind::Battlefield),
-        (WOLF, A, ZoneKind::Battlefield),
-        (BEAR, B, ZoneKind::Battlefield),
-        (CRAB, B, ZoneKind::Battlefield),
-        (METAL, B, ZoneKind::Battlefield),
-    ]);
+    let mut game = start(
+        SOURCE,
+        SPELL,
+        LAND,
+        5,
+        &[
+            (BEAR, A, ZoneKind::Battlefield),
+            (CRAB, A, ZoneKind::Battlefield),
+            (WOLF, A, ZoneKind::Battlefield),
+            (BEAR, B, ZoneKind::Battlefield),
+            (CRAB, B, ZoneKind::Battlefield),
+            (METAL, B, ZoneKind::Battlefield),
+        ],
+    );
     let green = DecisionValue::Color(Color::Green);
     let blue = DecisionValue::Color(Color::Blue);
     for viewer in [A, B] {
@@ -44,29 +50,57 @@ fn selective_obliteration_both_recipients_resume_public_colors_before_one_exile(
     let mut forged = game.clone();
     let mut id = forged.pending_command_id().unwrap().0;
     let before = forged.state().canonical_hash();
-    let outcome = submit(&mut forged, &mut id, A, MagicCommand::ChooseValue {
-        decision_id: question.id,
-        decision_revision: question.expected_revision,
-        value: DecisionValue::Bool(false),
-    });
+    let outcome = submit(
+        &mut forged,
+        &mut id,
+        A,
+        MagicCommand::ChooseValue {
+            decision_id: question.id,
+            decision_revision: question.expected_revision,
+            value: DecisionValue::Bool(false),
+        },
+    );
     assert!(matches!(outcome, MagicOutcome::Rejected(_)));
     assert_eq!(forged.state().canonical_hash(), before);
 
-    assert!(matches!(choose(&mut game, A, green), MagicOutcome::SuspendedValueChoice(_)));
+    assert!(matches!(
+        choose(&mut game, A, green),
+        MagicOutcome::SuspendedValueChoice(_)
+    ));
     for viewer in [A, B] {
-        assert!(root_with_graph(&game, viewer, |graph| {
-            let progress = graph.resolution_progress.as_mut().unwrap();
-            assert_eq!(progress.answers, [green]);
-            progress.answers[0] = DecisionValue::Bool(true);
-        }).is_err());
-        assert!(root_with_graph(&game, viewer, |graph| {
-            assert!(graph.pending_value_choice.as_mut().unwrap().candidates.pop().is_some());
-        }).is_err());
+        assert!(
+            root_with_graph(&game, viewer, |graph| {
+                let progress = graph.resolution_progress.as_mut().unwrap();
+                assert_eq!(progress.answers, [green]);
+                progress.answers[0] = DecisionValue::Bool(true);
+            })
+            .is_err()
+        );
+        assert!(
+            root_with_graph(&game, viewer, |graph| {
+                assert!(
+                    graph
+                        .pending_value_choice
+                        .as_mut()
+                        .unwrap()
+                        .candidates
+                        .pop()
+                        .is_some()
+                );
+            })
+            .is_err()
+        );
         let mut branch = root(&game, viewer).unwrap();
-        assert!(matches!(choose(&mut branch, B, blue), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            choose(&mut branch, B, blue),
+            MagicOutcome::Committed(_)
+        ));
         check_result(&branch);
     }
-    assert!(matches!(choose(&mut game, B, blue), MagicOutcome::Committed(_)));
+    assert!(matches!(
+        choose(&mut game, B, blue),
+        MagicOutcome::Committed(_)
+    ));
     check_result(&game);
     for viewer in [A, B] {
         check_result(&root(&game, viewer).unwrap());

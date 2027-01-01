@@ -36,10 +36,15 @@ fn elemental_keeps_the_activation_after_the_donor_leaves() {
     reject_swapped_permission(&game, false);
     let donor = battlefield(&game, WHELP);
     let slot = granted(&game, ELEMENTAL).unwrap();
-    let gained = game.effective_activated_ability_definition(holder, slot).unwrap();
+    let gained = game
+        .effective_activated_ability_definition(holder, slot)
+        .unwrap();
     let original = game.current_characteristics(donor).unwrap();
     assert!(original.abilities.contains(&gained.id));
-    assert!(game.effective_granted_activation_ordinal(holder, holder, 2).is_none());
+    assert!(
+        game.effective_granted_activation_ordinal(holder, holder, 2)
+            .is_none()
+    );
     assert!(granted(&game, BEAR).is_none());
     cast_target(&mut game, &mut id, A, BOLT, donor);
     resolve(&mut game, &mut id);
@@ -52,7 +57,15 @@ fn elemental_keeps_the_activation_after_the_donor_leaves() {
     }
     pump(&mut game, &mut id, ELEMENTAL, 4);
     for _ in 0..48 {
-        if game.state().active_flow_context().unwrap().flow().turn.normal_turn_player == B {
+        if game
+            .state()
+            .active_flow_context()
+            .unwrap()
+            .flow()
+            .turn
+            .normal_turn_player
+            == B
+        {
             break;
         }
         committed(&advance_quietly(&mut game, &mut id));
@@ -84,11 +97,17 @@ fn self_target_adds_one_distinct_instance_without_recursion() {
         let source = battlefield(&copy, ELEMENTAL);
         let slot = granted(&copy, ELEMENTAL).unwrap();
         assert_ne!(slot, 0);
-        assert!(copy.effective_granted_activation_ordinal(source, source, 2).is_none());
+        assert!(
+            copy.effective_granted_activation_ordinal(source, source, 2)
+                .is_none()
+        );
         let mut next = 1000;
         let outcome = issued(&mut copy, &mut next, A, &activation(source, slot));
         assert!(matches!(&outcome, MagicOutcome::Suspended(_)));
         select(&mut copy, &mut next, WHELP, ISLAND);
-        assert!(copy.effective_granted_activation_ordinal(source, source, 2).is_some());
+        assert!(
+            copy.effective_granted_activation_ordinal(source, source, 2)
+                .is_some()
+        );
     }
 }

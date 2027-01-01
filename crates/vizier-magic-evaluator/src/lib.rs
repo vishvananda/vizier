@@ -553,7 +553,9 @@ fn gather(
             return Err(EvaluationError::UnsupportedOperation("color answer"));
         };
         if answers.len() >= usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
-            return Err(EvaluationError::UnsupportedOperation("too many color answers"));
+            return Err(EvaluationError::UnsupportedOperation(
+                "too many color answers",
+            ));
         }
         answers.push(color);
         return Ok(());
@@ -1940,14 +1942,19 @@ mod player_choice_tests {
         let mut registers = RegisterFile::new(2);
         registers.insert(
             0,
-            RuntimeValue::Object(ObjectReference::LastKnown(state::LastKnownId::from_index(1))),
+            RuntimeValue::Object(ObjectReference::LastKnown(state::LastKnownId::from_index(
+                1,
+            ))),
         );
         registers.insert(1, RuntimeValue::Player(PlayerId(2)));
         let mut effects = Vec::new();
         evaluate_proposal(
             &crate::test_queries::NoQueries,
             ProposalKind::RecordChosenValue,
-            &[Register::new(0, ValueType::Object), Register::new(1, ValueType::Player)],
+            &[
+                Register::new(0, ValueType::Object),
+                Register::new(1, ValueType::Player),
+            ],
             &registers,
             &mut effects,
         )

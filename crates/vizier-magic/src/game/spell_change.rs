@@ -928,7 +928,9 @@ pub(super) fn cant_be_countered(
 ) -> Result<bool, EngineFault> {
     Ok(
         changes_to(query, spell)?.contains(&&SpellChange::CantBeCountered)
-            || ruled(query, spell, |change| *change == SpellChange::CantBeCountered)?
+            || ruled(query, spell, |change| {
+                *change == SpellChange::CantBeCountered
+            })?
             || timed_uncounterable(query, spell, countering_spell)?,
     )
 }

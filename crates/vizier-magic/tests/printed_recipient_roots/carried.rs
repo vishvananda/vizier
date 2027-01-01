@@ -32,7 +32,10 @@ pub(super) fn setup(source: &str, rows: &[(&str, ZoneKind, u32)]) -> (MagicEngin
         MatchId([83; 16]),
         [83; 32],
         pack,
-        &PuzzleSetup { life: [20, 20], cards },
+        &PuzzleSetup {
+            life: [20, 20],
+            cards,
+        },
     )
     .unwrap();
     let mut id = 1;
@@ -42,7 +45,10 @@ pub(super) fn setup(source: &str, rows: &[(&str, ZoneKind, u32)]) -> (MagicEngin
         if turn.phase == PhaseKind::PrecombatMain && turn.step.is_none() {
             return (game, id);
         }
-        assert!(matches!(common::pass(&mut game, &mut id), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            common::pass(&mut game, &mut id),
+            MagicOutcome::Committed(_)
+        ));
     }
     panic!("did not reach first main phase")
 }

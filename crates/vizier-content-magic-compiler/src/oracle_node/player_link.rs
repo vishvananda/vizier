@@ -39,9 +39,10 @@ impl Face {
                 if self.writer
                     || event.to_zone != Some(AbilityZone::Battlefield)
                     || body.targets.len() != 1
-                    || !body.program.required_capabilities.contains(
-                        &Capability::CoreAction(ActionKind::RememberPlayer),
-                    )
+                    || !body
+                        .program
+                        .required_capabilities
+                        .contains(&Capability::CoreAction(ActionKind::RememberPlayer))
                 {
                     return false;
                 }
@@ -52,7 +53,13 @@ impl Face {
                     || event.from_zone != Some(AbilityZone::Battlefield)
                     || !body.targets.is_empty()
                     || !body.program.operations.iter().any(|op| {
-                        matches!(op, Operation::Query { kind: QueryKind::RememberedPlayer, .. })
+                        matches!(
+                            op,
+                            Operation::Query {
+                                kind: QueryKind::RememberedPlayer,
+                                ..
+                            }
+                        )
                     })
                 {
                     return false;
@@ -68,12 +75,7 @@ impl Face {
     }
 }
 
-fn bind(
-    lowering: &mut Lowering,
-    scope: &Scope,
-    player: &ir::PlayerRef,
-    role: Role,
-) -> Lowered<()> {
+fn bind(lowering: &mut Lowering, scope: &Scope, player: &ir::PlayerRef, role: Role) -> Lowered<()> {
     if lowering.origin != AbilityOrigin::Printed
         || lowering.printed_face.is_none()
         || lowering.token_source

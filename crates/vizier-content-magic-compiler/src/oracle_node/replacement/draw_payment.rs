@@ -28,18 +28,20 @@ pub(super) fn payment(rest: &[ir::Instruction]) -> Option<Payment<'_>> {
     let [
         Instruction::Effect {
             result,
-            operation: Op::PayCost {
-                player: PlayerRef::AbilityController,
-                optional: false,
-                cost,
-            },
+            operation:
+                Op::PayCost {
+                    player: PlayerRef::AbilityController,
+                    optional: false,
+                    cost,
+                },
         },
         Instruction::If {
             condition: Condition::Not(test),
             then,
             otherwise,
         },
-    ] = rest else {
+    ] = rest
+    else {
         return None;
     };
     if result.0 == u32::MAX
@@ -89,35 +91,46 @@ pub(super) fn payment(rest: &[ir::Instruction]) -> Option<Payment<'_>> {
 /// A direct movement cost or a player action moving the exact selection.
 fn movement_cost(part: &ir::CostPart) -> Option<(&ir::ObjectSet, &ir::MovementDestination)> {
     use ir::{CostPart, Count, Expr, Instruction, ObjectSet, Operation as Op, PlayerRef};
-    if let CostPart::Move { selections, destination } = part {
+    if let CostPart::Move {
+        selections,
+        destination,
+    } = part
+    {
         let [selection] = selections.as_slice() else {
             return None;
         };
         return matches!(selection.choose, Some(Count::Exactly(Expr::Constant(1))))
             .then_some((&selection.objects, destination));
     }
-    let CostPart::PlayerAction { player: PlayerRef::AbilityController, body } = part else {
+    let CostPart::PlayerAction {
+        player: PlayerRef::AbilityController,
+        body,
+    } = part
+    else {
         return None;
     };
     let [
         Instruction::Effect {
             result: choice,
-            operation: Op::ChooseObjects {
-                player: PlayerRef::AbilityController,
-                objects,
-                count: Count::AsManyAsCan(Expr::Constant(1)),
-                constraints,
-            },
+            operation:
+                Op::ChooseObjects {
+                    player: PlayerRef::AbilityController,
+                    objects,
+                    count: Count::AsManyAsCan(Expr::Constant(1)),
+                    constraints,
+                },
         },
         Instruction::Effect {
             result: moved,
-            operation: Op::Move {
-                objects: ObjectSet::Selected(selected),
-                destination,
-                qualifiers,
-            },
+            operation:
+                Op::Move {
+                    objects: ObjectSet::Selected(selected),
+                    destination,
+                    qualifiers,
+                },
         },
-    ] = body.instructions.as_slice() else {
+    ] = body.instructions.as_slice()
+    else {
         return None;
     };
     (choice.0 != u32::MAX
@@ -125,7 +138,7 @@ fn movement_cost(part: &ir::CostPart) -> Option<(&ir::ObjectSet, &ir::MovementDe
         && selected.0 == choice.0
         && constraints.is_empty()
         && qualifiers.is_empty())
-        .then_some((objects, destination))
+    .then_some((objects, destination))
 }
 
 impl Payment<'_> {
@@ -195,15 +208,25 @@ mod tests {
     fn compulsory_draw_returns_compile_as_one_selection_and_a_deferred_draw() {
         let compiler = crate::OracleGrammarCompiler::shared().unwrap();
         let rules = crate::default_ruleset().unwrap();
-        for (text,destination) in [
-            ("At the beginning of your upkeep, put two eon counters on this enchantment, then mill cards equal to the number of eon counters on it.\nIf you would draw a card while your library has no cards in it, instead return a creature card from your graveyard to the battlefield. If you can't, you lose the game.", vizier_rules::RegionKind::Battlefield),
-            ("If you would draw a card, return a card from your graveyard to your hand instead. If you can't, you lose the game.\nIf a card would be put into your graveyard from anywhere, exile that card instead.", vizier_rules::RegionKind::Hand),
+        for (text, destination) in [
+            (
+                "At the beginning of your upkeep, put two eon counters on this enchantment, then mill cards equal to the number of eon counters on it.\nIf you would draw a card while your library has no cards in it, instead return a creature card from your graveyard to the battlefield. If you can't, you lose the game.",
+                vizier_rules::RegionKind::Battlefield,
+            ),
+            (
+                "If you would draw a card, return a card from your graveyard to your hand instead. If you can't, you lose the game.\nIf a card would be put into your graveyard from anywhere, exile that card instead.",
+                vizier_rules::RegionKind::Hand,
+            ),
         ] {
             let source = probe_source("Enchantment", text);
             let (path, result) = compiler.compile_with_path(&source, &rules);
             assert_eq!(path, CompilePath::Node, "{result:?}");
             let card = result.unwrap();
-            let program = card.abilities.iter().find_map(|ability| ability.event_body.as_ref()).unwrap();
+            let program = card
+                .abilities
+                .iter()
+                .find_map(|ability| ability.event_body.as_ref())
+                .unwrap();
             let [controller, later] = program.parameters.as_slice() else {
                 panic!("expected drawing player and later draws")
             };
@@ -215,10 +238,19 @@ mod tests {
             assert!(program.operations.iter().any(|op| matches!(
                 op, Operation::ResolveRegion {kind,..} if *kind == destination
             )));
-            assert!(program.required_capabilities.contains(&Capability::CoreAction(ActionKind::LoseGame)));
-            assert!(program.operations.iter().any(|op| matches!(op, Operation::ProposeEvent {
+            assert!(
+                program
+                    .required_capabilities
+                    .contains(&Capability::CoreAction(ActionKind::LoseGame))
+            );
+            assert!(
+                program
+                    .operations
+                    .iter()
+                    .any(|op| matches!(op, Operation::ProposeEvent {
                 kind: ProposalKind::Draw, inputs
-            } if inputs.as_slice() == [*controller, *later])));
+            } if inputs.as_slice() == [*controller, *later]))
+            );
         }
     }
 
@@ -237,34 +269,58 @@ mod tests {
                 }],
                 "destination":{"OwnersHand":{"counters":[],"states":[]}}
             }}]
-        })).unwrap();
+        }))
+        .unwrap();
         let mut rest = [
             ir::Instruction::Effect {
                 result: ir::ResultId(1),
-                operation: ir::Operation::PayCost { player: payer, optional: false, cost },
+                operation: ir::Operation::PayCost {
+                    player: payer,
+                    optional: false,
+                    cost,
+                },
             },
             ir::Instruction::If {
-                condition: ir::Condition::Not(Box::new(ir::Condition::PaymentChosen(ir::ResultId(1)))),
-                then: ir::Program { instructions: vec![
-                    ir::Instruction::Effect {
-                        result: ir::ResultId(2),
-                        operation: ir::Operation::ModifyEvent { change: ir::EventChange::Cancel },
-                    },
-                    ir::Instruction::Effect {
-                        result: ir::ResultId(3),
-                        operation: ir::Operation::Keyword { actor, action: ir::KeywordAction::LoseGame },
-                    },
-                ]},
-                otherwise: ir::Program {instructions: Vec::new()},
+                condition: ir::Condition::Not(Box::new(ir::Condition::PaymentChosen(
+                    ir::ResultId(1),
+                ))),
+                then: ir::Program {
+                    instructions: vec![
+                        ir::Instruction::Effect {
+                            result: ir::ResultId(2),
+                            operation: ir::Operation::ModifyEvent {
+                                change: ir::EventChange::Cancel,
+                            },
+                        },
+                        ir::Instruction::Effect {
+                            result: ir::ResultId(3),
+                            operation: ir::Operation::Keyword {
+                                actor,
+                                action: ir::KeywordAction::LoseGame,
+                            },
+                        },
+                    ],
+                },
+                otherwise: ir::Program {
+                    instructions: Vec::new(),
+                },
             },
         ];
         assert!(payment(&rest).is_some());
-        let ir::Instruction::Effect { operation: ir::Operation::PayCost { optional, .. }, .. } = &mut rest[0] else {
+        let ir::Instruction::Effect {
+            operation: ir::Operation::PayCost { optional, .. },
+            ..
+        } = &mut rest[0]
+        else {
             unreachable!()
         };
         *optional = true;
         assert!(payment(&rest).is_none());
-        let ir::Instruction::Effect { result, operation: ir::Operation::PayCost { optional, .. } } = &mut rest[0] else {
+        let ir::Instruction::Effect {
+            result,
+            operation: ir::Operation::PayCost { optional, .. },
+        } = &mut rest[0]
+        else {
             unreachable!()
         };
         *optional = false;

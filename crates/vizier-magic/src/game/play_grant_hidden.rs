@@ -36,9 +36,9 @@ pub(super) fn eligible(query: RulesQuery<'_>, object: ObjectId, code: i64) -> bo
         return false;
     };
     query.pack.catalog().card(definition).is_some_and(|card| {
-        card.faces.iter().any(|face| {
-            super::code_permits(query.pack, definition, code, *face)
-        })
+        card.faces
+            .iter()
+            .any(|face| super::code_permits(query.pack, definition, code, *face))
     })
 }
 
@@ -90,8 +90,10 @@ pub(in crate::game) fn printed(pack: &CardPack, program: ProgramId) -> Option<(i
         || grant.frequency != PlayFrequency::Unlimited
         || grant.window != PlayWindow::AnyTurn
         || !grant.is_supported()
-        || !operations.iter().any(|op| matches!(op,
-            Operation::ConstDuration { out, value: DurationKind::Permanent } if out == expiry))
+        || !operations.iter().any(|op| {
+            matches!(op,
+            Operation::ConstDuration { out, value: DurationKind::Permanent } if out == expiry)
+        })
         || !looked_at(operations, *set, *player)
     {
         return None;

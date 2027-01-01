@@ -43,7 +43,12 @@ pub(super) fn valid_targets(ability: &AbilityDefinition, choices: &StackChoices)
     {
         return false;
     }
-    for (index, (spec, group)) in ability.targets.iter().zip(&choices.target_groups).enumerate() {
+    for (index, (spec, group)) in ability
+        .targets
+        .iter()
+        .zip(&choices.target_groups)
+        .enumerate()
+    {
         if usize::try_from(group.restriction.0) != Ok(index + 1) {
             return false;
         }

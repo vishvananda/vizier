@@ -10,7 +10,8 @@ pub fn chosen_mana_recipient(program: &Program) -> Option<Register> {
     };
     let operations = match program.operations.as_slice() {
         [Operation::Capture { capture_tag, value }, rest @ ..]
-            if *capture_tag == crate::token_copy_program::EXPLICIT_SOURCE.tag && value == source =>
+            if *capture_tag == crate::token_copy_program::EXPLICIT_SOURCE.tag
+                && value == source =>
         {
             rest
         }
@@ -41,5 +42,5 @@ pub fn chosen_mana_recipient(program: &Program) -> Option<Register> {
         && player.value_type == ValueType::Player
         && read.as_slice() == [*source]
         && inputs.as_slice() == [*player, *color, *amount])
-        .then_some(*player)
+    .then_some(*player)
 }

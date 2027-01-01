@@ -21,24 +21,34 @@ fn fixture(source: &str, artifact: &str, plains: usize) -> (MagicEngine, u64) {
         (BIRD, A, ZoneKind::Hand),
         (ISLAND, A, ZoneKind::Battlefield),
     ];
-    rows.extend(std::iter::repeat_n((PLAINS, A, ZoneKind::Battlefield), plains));
+    rows.extend(std::iter::repeat_n(
+        (PLAINS, A, ZoneKind::Battlefield),
+        plains,
+    ));
     for owner in [A, B] {
         rows.extend(std::iter::repeat_n((PLAINS, owner, ZoneKind::Library), 4));
     }
-    let cards = rows.into_iter().map(|(oracle, owner, zone)| PuzzleCard {
-        definition: pack.id_for_oracle(oracle).unwrap(),
-        owner,
-        zone,
-        tapped: false,
-        plus_one_counters: 0,
-        attached_to: None,
-    }).collect();
+    let cards = rows
+        .into_iter()
+        .map(|(oracle, owner, zone)| PuzzleCard {
+            definition: pack.id_for_oracle(oracle).unwrap(),
+            owner,
+            zone,
+            tapped: false,
+            plus_one_counters: 0,
+            attached_to: None,
+        })
+        .collect();
     let mut game = MagicEngine::new_puzzle(
         MatchId([76; 16]),
         [76; 32],
         pack,
-        &PuzzleSetup { life: [20, 20], cards },
-    ).unwrap();
+        &PuzzleSetup {
+            life: [20, 20],
+            cards,
+        },
+    )
+    .unwrap();
     let mut id = 1;
     loop {
         let turn = &game.state().active_flow_context().unwrap().flow().turn;
@@ -82,7 +92,10 @@ fn answer(game: &mut MagicEngine, color: u32, previous: Option<u32>) {
     assert_eq!(pending.player, A);
     assert_eq!(
         pending.modes,
-        (1..=5).filter(|n| Some(*n) != previous).map(ModeId).collect::<Vec<_>>()
+        (1..=5)
+            .filter(|n| Some(*n) != previous)
+            .map(ModeId)
+            .collect::<Vec<_>>()
     );
     assert!(pending.choose_none().is_none());
     let mut id = game.pending_command_id().unwrap().0;
@@ -95,7 +108,10 @@ fn answer(game: &mut MagicEngine, color: u32, previous: Option<u32>) {
         };
         let before = game.state().canonical_hash();
         let refusal = submit(game, &mut id, A, forged);
-        assert!(matches!(&refusal, MagicOutcome::Rejected(CommandRejection::IllegalTargetDecision)));
+        assert!(matches!(
+            &refusal,
+            MagicOutcome::Rejected(CommandRejection::IllegalTargetDecision)
+        ));
         assert_eq!(game.state().canonical_hash(), before);
     }
     let choice = pending.choose_modes(vec![ModeId(color)]).unwrap();
@@ -103,7 +119,10 @@ fn answer(game: &mut MagicEngine, color: u32, previous: Option<u32>) {
     if previous.is_some() {
         committed(&result);
     } else {
-        assert!(matches!(&result, MagicOutcome::SuspendedModes(_)), "{result:?}");
+        assert!(
+            matches!(&result, MagicOutcome::SuspendedModes(_)),
+            "{result:?}"
+        );
     }
 }
 
@@ -130,21 +149,29 @@ pub(super) fn enter(
     cast(&mut game, &mut id, artifact);
     committed(&pass(&mut game, &mut id));
     let entry = pass(&mut game, &mut id);
-    assert!(matches!(&entry, MagicOutcome::SuspendedModes(_)), "{entry:?}");
+    assert!(
+        matches!(&entry, MagicOutcome::SuspendedModes(_)),
+        "{entry:?}"
+    );
     check_wait(&game, colors[0], None);
     answer(&mut game, colors[0], None);
     check_wait(&game, colors[1], Some(colors[0]));
     answer(&mut game, colors[1], Some(colors[0]));
     for viewer in [A, B] {
         let forged = root_with_graph(&game, viewer, |graph| {
-            let permanent = graph.battlefield.iter_mut().find(|row| {
-                row.designations.iter().any(|record| {
-                    record.kind == vizier_magic_wire::state::CHOSEN_COLOR_DESIGNATION
+            let permanent = graph
+                .battlefield
+                .iter_mut()
+                .find(|row| {
+                    row.designations.iter().any(|record| {
+                        record.kind == vizier_magic_wire::state::CHOSEN_COLOR_DESIGNATION
+                    })
                 })
-            }).unwrap();
-            let mut choices = permanent.designations.iter_mut().filter(|record| {
-                record.kind == vizier_magic_wire::state::CHOSEN_COLOR_DESIGNATION
-            });
+                .unwrap();
+            let mut choices = permanent
+                .designations
+                .iter_mut()
+                .filter(|record| record.kind == vizier_magic_wire::state::CHOSEN_COLOR_DESIGNATION);
             let first = choices.next().unwrap().value.clone();
             choices.next().unwrap().value = first;
         });
@@ -164,6 +191,7 @@ pub(super) fn check(game: &MagicEngine, stack: usize, life: i64) {
             for player in &graph.players {
                 assert_eq!(player.life.get(), if player.id == A { life } else { 20 });
             }
-        }).expect("independent recipient after casting");
+        })
+        .expect("independent recipient after casting");
     }
 }

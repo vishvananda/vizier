@@ -235,7 +235,14 @@ pub(super) fn one_of_exiled(
     effects: &[ir::Operand],
     until: Option<&ir::Duration>,
 ) -> Option<Lowered<()>> {
-    let [ir::Operand::Term { family, form, operands }] = effects else {
+    let [
+        ir::Operand::Term {
+            family,
+            form,
+            operands,
+        },
+    ] = effects
+    else {
         return None;
     };
     let [ir::Operand::Player(player @ ir::PlayerRef::AbilityController)] = operands.as_slice()
@@ -245,8 +252,14 @@ pub(super) fn one_of_exiled(
     let ir::EffectSubject::Objects(ir::ObjectSet::Union(parts)) = subject else {
         return None;
     };
-    if family != "GroupExiledEffect" || form != "OneMayBePlayedBy"
-        || !matches!(until, Some(ir::Duration::UntilEndOfNextTurn(ir::PlayerRef::AbilityController)))
+    if family != "GroupExiledEffect"
+        || form != "OneMayBePlayedBy"
+        || !matches!(
+            until,
+            Some(ir::Duration::UntilEndOfNextTurn(
+                ir::PlayerRef::AbilityController
+            ))
+        )
         || !scope.arrival_paid
     {
         return None;
@@ -262,8 +275,11 @@ pub(super) fn one_of_exiled(
         };
         let (_, payment) = super::paid::exiled(scope, paid)?;
         let ir::ObjectSet::One(ir::ObjectRef::Result {
-            result, index: 0, phase: ir::ObjectPhase::After,
-        }) = moved else {
+            result,
+            index: 0,
+            phase: ir::ObjectPhase::After,
+        }) = moved
+        else {
             return None;
         };
         move_results::exiled_one(scope, result.0).then_some((payment, result.0))
@@ -273,13 +289,18 @@ pub(super) fn one_of_exiled(
     Some((|| {
         let arrivals = move_results::exiled_arrivals(scope, result).ok_or_else(|| {
             lowering.refuse(
-                "EffectSubject", subject, NodeCapability::Engine("unbound group exile receipt"),
+                "EffectSubject",
+                subject,
+                NodeCapability::Engine("unbound group exile receipt"),
             )
         })?;
         let joined = super::card_sets::union(scope, payment, arrivals);
         let player = scope.controller();
         let expiry = scope.emitter.register(ValueType::Duration);
-        scope.emitter.push(Operation::ConstDuration { out: expiry, value: duration });
+        scope.emitter.push(Operation::ConstDuration {
+            out: expiry,
+            value: duration,
+        });
         scope.emitter.push(Operation::EmitPlayPermission {
             permission: PlayPermission {
                 zone: PlayZone::Exile,

@@ -824,7 +824,12 @@ pub(super) fn freerunning(
         })?;
         return Ok(declared(
             "Freerunning",
-            NodeDeclaration::Freerunning(ManaCostExpr { symbols: Vec::new() }, vec![returned]),
+            NodeDeclaration::Freerunning(
+                ManaCostExpr {
+                    symbols: Vec::new(),
+                },
+                vec![returned],
+            ),
             Vec::new(),
         ));
     }

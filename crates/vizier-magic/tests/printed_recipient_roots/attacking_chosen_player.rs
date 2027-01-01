@@ -34,7 +34,10 @@ fn fixture(cards: &str, oracle: &str) -> MagicEngine {
         MatchId([74; 16]),
         [74; 32],
         pack,
-        &PuzzleSetup { life: [20, 20], cards },
+        &PuzzleSetup {
+            life: [20, 20],
+            cards,
+        },
     )
     .unwrap()
 }
@@ -118,10 +121,13 @@ pub(crate) fn prove(cards: &str, oracle: &str, power: i64, menace: bool, flying:
         }),
         Err(SimulationError::IncompleteKnowledge)
     ));
-    assert!(root_with_graph(&game, A, |graph| {
-        graph.pending_value_choice.as_mut().unwrap().candidates = vec![DecisionValue::Player(A)];
-    })
-    .is_err());
+    assert!(
+        root_with_graph(&game, A, |graph| {
+            graph.pending_value_choice.as_mut().unwrap().candidates =
+                vec![DecisionValue::Player(A)];
+        })
+        .is_err()
+    );
     let mut resumed = root(&game, A).unwrap();
     let next = answer(&mut resumed);
     attack(&mut resumed, next, power, menace);
@@ -129,7 +135,10 @@ pub(crate) fn prove(cards: &str, oracle: &str, power: i64, menace: bool, flying:
     let next = answer(&mut game);
     for viewer in [A, B] {
         let mut copy = root_with_graph(&game, viewer, |graph| {
-            let selected = graph.battlefield.iter().flat_map(|row| &row.designations)
+            let selected = graph
+                .battlefield
+                .iter()
+                .flat_map(|row| &row.designations)
                 .filter(|d| d.kind == LAST_CHOSEN_PLAYER)
                 .collect::<Vec<_>>();
             assert_eq!(selected.len(), 1);
@@ -139,10 +148,18 @@ pub(crate) fn prove(cards: &str, oracle: &str, power: i64, menace: bool, flying:
         attack(&mut copy, 100, power, menace);
         for forged in 0..3 {
             let rejected = root_with_graph(&game, viewer, |graph| {
-                let row = graph.battlefield.iter_mut()
-                    .find(|row| row.designations.iter().any(|d| d.kind == LAST_CHOSEN_PLAYER))
+                let row = graph
+                    .battlefield
+                    .iter_mut()
+                    .find(|row| {
+                        row.designations
+                            .iter()
+                            .any(|d| d.kind == LAST_CHOSEN_PLAYER)
+                    })
                     .unwrap();
-                let record = row.designations.iter_mut()
+                let record = row
+                    .designations
+                    .iter_mut()
                     .find(|d| d.kind == LAST_CHOSEN_PLAYER)
                     .unwrap();
                 if forged == 0 {

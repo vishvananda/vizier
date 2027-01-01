@@ -1,8 +1,13 @@
 //! Shared printed setup and public round checks for life bidding.
-use crate::{common::{issued, issued_payment, pass, wire_pack}, knight::{object_in, root, root_with_graph, tap_mana}};
+use crate::{
+    common::{issued, issued_payment, pass, wire_pack},
+    knight::{object_in, root, root_with_graph, tap_mana},
+};
 use vizier_core::{ClientCommandId, MatchId, PlayerId};
 use vizier_magic_wire::state::{BidAction, PhaseKind, ZoneKind};
-use vizier_magic_wire::{MagicCommand, MagicEngine, MagicOutcome, PuzzleCard, PuzzleSetup, SimulationError, Target};
+use vizier_magic_wire::{
+    MagicCommand, MagicEngine, MagicOutcome, PuzzleCard, PuzzleSetup, SimulationError, Target,
+};
 
 pub(super) const A: PlayerId = PlayerId(1);
 pub(super) const B: PlayerId = PlayerId(2);
@@ -16,7 +21,10 @@ pub(super) fn committed(outcome: &MagicOutcome) {
 
 #[track_caller]
 pub(super) fn waiting(outcome: &MagicOutcome) {
-    assert!(matches!(outcome, MagicOutcome::SuspendedVariables(_)), "{outcome:?}");
+    assert!(
+        matches!(outcome, MagicOutcome::SuspendedVariables(_)),
+        "{outcome:?}"
+    );
 }
 
 pub(super) fn start(
@@ -35,17 +43,27 @@ pub(super) fn start(
     for player in [A, B] {
         rows.extend(std::iter::repeat_n((FOREST, player, ZoneKind::Library), 6));
     }
-    let cards = rows.into_iter().map(|(oracle, owner, zone)| PuzzleCard {
-        definition: pack.id_for_oracle(oracle).unwrap(),
-        owner,
-        zone,
-        tapped: false,
-        plus_one_counters: 0,
-        attached_to: None,
-    }).collect();
+    let cards = rows
+        .into_iter()
+        .map(|(oracle, owner, zone)| PuzzleCard {
+            definition: pack.id_for_oracle(oracle).unwrap(),
+            owner,
+            zone,
+            tapped: false,
+            plus_one_counters: 0,
+            attached_to: None,
+        })
+        .collect();
     let mut game = MagicEngine::new_puzzle(
-        MatchId([91; 16]), [91; 32], pack, &PuzzleSetup { life: [20, 20], cards },
-    ).unwrap();
+        MatchId([91; 16]),
+        [91; 32],
+        pack,
+        &PuzzleSetup {
+            life: [20, 20],
+            cards,
+        },
+    )
+    .unwrap();
     let mut id = 1;
     loop {
         let flow = game.state().active_flow_context().unwrap();
@@ -82,10 +100,19 @@ pub(super) fn start(
 }
 
 pub(super) fn life(game: &MagicEngine, player: PlayerId) -> i64 {
-    game.project(player).players.iter().find(|row| row.id == player).unwrap().life
+    game.project(player)
+        .players
+        .iter()
+        .find(|row| row.id == player)
+        .unwrap()
+        .life
 }
 
-pub(super) fn answer(game: &mut MagicEngine, player: PlayerId, amount: Option<i64>) -> MagicOutcome {
+pub(super) fn answer(
+    game: &mut MagicEngine,
+    player: PlayerId,
+    amount: Option<i64>,
+) -> MagicOutcome {
     let pending = game.pending_variable_decision().unwrap();
     assert_eq!((pending.player, pending.authority), (player, player));
     let command = amount.map_or_else(|| pending.cancel(), |n| pending.choose_x(n.into()).unwrap());
@@ -111,7 +138,11 @@ pub(super) fn question(game: &MagicEngine, player: PlayerId, minimum: i64) {
         assert_eq!(decision.player, player);
         assert_eq!((life(&copy, A), life(&copy, B)), (20, 20));
         assert!(matches!(
-            root_with_graph(game, viewer, |graph| graph.bidding.as_mut().unwrap().fixed_zero ^= true),
+            root_with_graph(game, viewer, |graph| graph
+                .bidding
+                .as_mut()
+                .unwrap()
+                .fixed_zero ^= true),
             Err(SimulationError::InvalidObservation)
         ));
     }
@@ -130,6 +161,9 @@ pub(super) fn forged_raise(game: &MagicEngine) {
             let high = graph.bidding.as_mut().unwrap().turns.last_mut().unwrap();
             high.player = if high.player == A { B } else { A };
         });
-        assert!(matches!(wrong_actor, Err(SimulationError::InvalidObservation)));
+        assert!(matches!(
+            wrong_actor,
+            Err(SimulationError::InvalidObservation)
+        ));
     }
 }

@@ -100,13 +100,15 @@ pub(super) fn plan_exile_set(
         ExileViewer::Player(player) => (Some(player), false, FACE_DOWN_EXILED_CARD),
         ExileViewer::Looker(player) => (Some(player), true, FACE_DOWN_EXILED_CARD),
         ExileViewer::ForetoldLessTwo(player) => {
-            if objects.len() > 1 || objects.iter().any(|object| match object {
-                ObjectReference::Live(id) => query.object(*id).is_some_and(|row| {
-                    row.location != query.location(ZoneKind::Hand, Some(player))
-                        || query.owner(*id) != Some(player)
-                }),
-                ObjectReference::LastKnown(_) => false,
-            }) {
+            if objects.len() > 1
+                || objects.iter().any(|object| match object {
+                    ObjectReference::Live(id) => query.object(*id).is_some_and(|row| {
+                        row.location != query.location(ZoneKind::Hand, Some(player))
+                            || query.owner(*id) != Some(player)
+                    }),
+                    ObjectReference::LastKnown(_) => false,
+                })
+            {
                 return Err(EngineFault::InvalidResolutionEffect);
             }
             (Some(player), false, super::foretell::FORETOLD_LESS_TWO)

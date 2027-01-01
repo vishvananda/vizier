@@ -492,13 +492,15 @@ pub(super) fn resolution_rewards(
     }
     let characteristics = activation_characteristics(query, &added.source)?;
     let matches = matching_sources(query, |_, trigger, source, controller| {
-        Ok((trigger.activation_kind_filter == TriggerActivationKindFilter::ManaOfChosenColor
-            && trigger.activation_cost_filter == TriggerActivationCostFilter::Any
-            && controller == player
-            && matches!(&trigger.object_filter, Some(TargetPredicate::PermanentTypes(types))
+        Ok(
+            (trigger.activation_kind_filter == TriggerActivationKindFilter::ManaOfChosenColor
+                && trigger.activation_cost_filter == TriggerActivationCostFilter::Any
+                && controller == player
+                && matches!(&trigger.object_filter, Some(TargetPredicate::PermanentTypes(types))
                 if types.iter().any(|kind| characteristics.type_line.card_types.contains(kind)))
-            && color_added(query, source, &added.source, std::slice::from_ref(added)))
-        .then_some(player))
+                && color_added(query, source, &added.source, std::slice::from_ref(added)))
+            .then_some(player),
+        )
     })?;
     rewards(
         query,
@@ -1167,9 +1169,13 @@ fn matching_activations(
         }
         let captured_player = match trigger.controller_scope {
             TriggerControllerScope::Any
-                if trigger.activation_kind_filter == TriggerActivationKindFilter::ManaOfChosenColor =>
+                if trigger.activation_kind_filter
+                    == TriggerActivationKindFilter::ManaOfChosenColor =>
             {
-                observation.characteristics.controller.ok_or(EngineFault::TriggerPlayer)?
+                observation
+                    .characteristics
+                    .controller
+                    .ok_or(EngineFault::TriggerPlayer)?
             }
             TriggerControllerScope::Any => observation.controller,
             // An opponent's activation stores that opponent for a
@@ -1185,8 +1191,7 @@ fn matching_activations(
             }
             TriggerControllerScope::SourceController
             | TriggerControllerScope::OpponentOfSourceController => controller,
-            TriggerControllerScope::AttachedController
-            | TriggerControllerScope::ChosenPlayer => {
+            TriggerControllerScope::AttachedController | TriggerControllerScope::ChosenPlayer => {
                 return Err(EngineFault::TriggerConditionProgramUnhandled);
             }
         };

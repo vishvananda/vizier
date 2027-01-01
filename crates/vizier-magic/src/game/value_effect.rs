@@ -37,13 +37,17 @@ pub(super) fn plan(
                 DecisionValue::Player(player) => {
                     // A public resolution choice belongs to the original
                     // permanent. Never write to a successor or a phased-out source.
-                    if !matches!(&object.role, crate::state::ObjectRole::Permanent(p) if !p.phased_out) {
+                    if !matches!(&object.role, crate::state::ObjectRole::Permanent(p) if !p.phased_out)
+                    {
                         return Ok(true);
                     }
                     if source != &RulesSource::Object(ObjectReference::Live(*target)) {
                         return Err(EngineFault::InvalidResolutionEffect);
                     }
-                    (crate::state::LAST_CHOSEN_PLAYER, TypedValue::Player(*player))
+                    (
+                        crate::state::LAST_CHOSEN_PLAYER,
+                        TypedValue::Player(*player),
+                    )
                 }
                 DecisionValue::Color(color) => (
                     crate::state::CHOSEN_COLOR_DESIGNATION,

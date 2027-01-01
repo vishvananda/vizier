@@ -158,7 +158,9 @@ fn gathered_library_exile_binds_look_and_play_to_one_arrival_set() {
     });
     let (receipt, operands) = moves.next().unwrap();
     assert!(moves.next().is_none());
-    let tag = vizier_rules::zone_move_arrivals_capture(receipt).unwrap().tag;
+    let tag = vizier_rules::zone_move_arrivals_capture(receipt)
+        .unwrap()
+        .tag;
     let cards = lowered.operations.iter().find_map(|op| {
         if let Operation::LoadCapture { out, capture_tag } = op
             && *capture_tag == tag
@@ -178,5 +180,8 @@ fn gathered_library_exile_binds_look_and_play_to_one_arrival_set() {
         .as_array_mut()
         .unwrap()
         .remove(0);
-    assert!(compile(body).is_err(), "an unseen card must not become playable");
+    assert!(
+        compile(body).is_err(),
+        "an unseen card must not become playable"
+    );
 }

@@ -31,14 +31,16 @@ pub(super) fn entry_payment(
     use ir::SpentManaAggregation::{Count, DistinctColors, MaximumPerColor};
     let ir::NumberTest::Compare {
         comparison: ir::Comparison::LessOrEqual,
-        value: ir::Expr::ManaSpent {
-            object: ir::ObjectRef::Source,
-            filter: ir::SpentManaFilter {
-                colors: None,
-                snow: false,
+        value:
+            ir::Expr::ManaSpent {
+                object: ir::ObjectRef::Source,
+                filter:
+                    ir::SpentManaFilter {
+                        colors: None,
+                        snow: false,
+                    },
+                aggregation,
             },
-            aggregation,
-        },
     } = test
     else {
         return Ok(None);
@@ -270,9 +272,11 @@ mod tests {
             )
             .unwrap();
             assert_eq!(lowering.spell_measure, Some(measure));
-            assert!(matches!(&targets[0].predicate, TargetSpecPredicate::ObjectMatching {
+            assert!(
+                matches!(&targets[0].predicate, TargetSpecPredicate::ObjectMatching {
                 inputs, ..
-            } if inputs == &[TargetSpecPredicateInput::EventAmount]));
+            } if inputs == &[TargetSpecPredicateInput::EventAmount])
+            );
         }
     }
 
@@ -283,13 +287,15 @@ mod tests {
             ..Scope::default()
         };
         let mut lowering = Lowering::default();
-        assert!(super::super::targets::lower_announcement(
-            &mut lowering,
-            &mut scope,
-            &target("Count"),
-            false,
-        )
-        .is_err());
+        assert!(
+            super::super::targets::lower_announcement(
+                &mut lowering,
+                &mut scope,
+                &target("Count"),
+                false,
+            )
+            .is_err()
+        );
         assert_eq!(lowering.spell_measure, None);
         let mut scope = Scope {
             resolution: Resolution::Triggered,
@@ -297,13 +303,18 @@ mod tests {
             ..Scope::default()
         };
         lowering.spell_measure = Some(TriggerCapture::SpellColorsSpent);
-        assert!(super::super::targets::lower_announcement(
-            &mut lowering,
-            &mut scope,
-            &target("Count"),
-            false,
-        )
-        .is_err());
-        assert_eq!(lowering.spell_measure, Some(TriggerCapture::SpellColorsSpent));
+        assert!(
+            super::super::targets::lower_announcement(
+                &mut lowering,
+                &mut scope,
+                &target("Count"),
+                false,
+            )
+            .is_err()
+        );
+        assert_eq!(
+            lowering.spell_measure,
+            Some(TriggerCapture::SpellColorsSpent)
+        );
     }
 }

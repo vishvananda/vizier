@@ -18,7 +18,12 @@ fn choice_precedes_the_offer_and_uses_the_arrivals_of_one_move() {
     entry.toughness = Some("4".into());
     for (source, copies) in [(loyalty, 3), (entry, 1)] {
         let (path, result) = compiler.compile_with_path(&source, &rules);
-        assert_eq!(path, CompilePath::Node, "{:?}", compiler.audit_nodes(&source));
+        assert_eq!(
+            path,
+            CompilePath::Node,
+            "{:?}",
+            compiler.audit_nodes(&source)
+        );
         let card = result.unwrap();
         let program = &card.abilities.last().unwrap().program;
         assert!(vizier_rules::choice_prefix::staged_sequence(program));
@@ -86,7 +91,8 @@ fn a_missing_transition_cannot_select_from_all_of_exile() {
                 }}
             ]}
         }
-    })).unwrap();
+    }))
+    .unwrap();
     let result = copied_cards(
         &mut Lowering::default(),
         &mut Scope::default(),

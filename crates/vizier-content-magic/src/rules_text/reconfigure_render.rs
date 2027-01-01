@@ -69,10 +69,15 @@ fn validate(
     }
     match (activation.mana_cost, ability.additional_costs.as_slice()) {
         (Some(cost), []) if catalog.cost(cost).is_some() => Ok(Payment::Mana(cost)),
-        (None, [crate::AdditionalCostDefinition::PayPlayerCounters {
-            counter: crate::CounterKind::Energy,
-            count,
-        }]) if *count > 0 => Ok(Payment::Energy(*count)),
+        (
+            None,
+            [
+                crate::AdditionalCostDefinition::PayPlayerCounters {
+                    counter: crate::CounterKind::Energy,
+                    count,
+                },
+            ],
+        ) if *count > 0 => Ok(Payment::Energy(*count)),
         _ => Err(invalid()),
     }
 }
@@ -147,9 +152,13 @@ pub(super) fn render_group(
         }
         let cost = validate(catalog, attach)?;
         let same = match (cost, validate(catalog, detach)?) {
-            (Payment::Mana(left), Payment::Mana(right)) => catalog.cost(left) == catalog.cost(right),
+            (Payment::Mana(left), Payment::Mana(right)) => {
+                catalog.cost(left) == catalog.cost(right)
+            }
             (Payment::Energy(left), Payment::Energy(right)) => left == right,
-            (Payment::Mana(_), Payment::Energy(_)) | (Payment::Energy(_), Payment::Mana(_)) => false,
+            (Payment::Mana(_), Payment::Energy(_)) | (Payment::Energy(_), Payment::Mana(_)) => {
+                false
+            }
         };
         same.then_some(cost).ok_or_else(invalid)
     };

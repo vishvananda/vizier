@@ -334,7 +334,10 @@ fn observe_into(
             // authored permanent or a later controller of the token.
             if pack.runtime_index.has_first_token_rules()
                 && matches!(
-                    object.representation.card_like().map(|card| &card.substrate),
+                    object
+                        .representation
+                        .card_like()
+                        .map(|card| &card.substrate),
                     Some(crate::state::CardSubstrate::Token { .. })
                 )
                 && let ObjectRole::Permanent(permanent) = &object.role

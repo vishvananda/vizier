@@ -27,7 +27,10 @@ fn fixture(source: &str, artifact: &str, cost: usize) -> (MagicEngine, u64) {
         (FOREST, A, ZoneKind::Hand),
         (FOREST, B, ZoneKind::Battlefield),
     ];
-    rows.extend(std::iter::repeat_n((MOUNTAIN, A, ZoneKind::Battlefield), cost));
+    rows.extend(std::iter::repeat_n(
+        (MOUNTAIN, A, ZoneKind::Battlefield),
+        cost,
+    ));
     for owner in [A, B] {
         rows.extend(std::iter::repeat_n((CRAB, owner, ZoneKind::Library), 4));
     }
@@ -80,7 +83,10 @@ fn permanent(game: &MagicEngine, owner: PlayerId, oracle: &str) -> ObjectId {
                 .card_like()
                 .and_then(vizier_magic_wire::state::CardLikeRepresentation::card_definition)
                 == Some(definition)
-                && matches!(&object.role, vizier_magic_wire::state::ObjectRole::Permanent(_))
+                && matches!(
+                    &object.role,
+                    vizier_magic_wire::state::ObjectRole::Permanent(_)
+                )
                 && game.current_characteristics(*id).unwrap().controller == Some(owner)
         })
         .unwrap()
@@ -123,12 +129,24 @@ fn check_tap(game: &mut MagicEngine, id: &mut u64, player: PlayerId, artifact: &
         },
     };
     committed(&issued(game, id, player, &command));
-    let mana = &game.state().active_instance().players.get(&player).unwrap().mana;
+    let mana = &game
+        .state()
+        .active_instance()
+        .players
+        .get(&player)
+        .unwrap()
+        .mana;
     assert_eq!(mana.len(), count);
-    assert!(mana.iter().all(|unit| unit.kind == ManaKind::Green && unit.amount.get() == 1));
+    assert!(
+        mana.iter()
+            .all(|unit| unit.kind == ManaKind::Green && unit.amount.get() == 1)
+    );
     assert_eq!(mana[0].source, ObjectReference::Live(source));
     if count == 2 {
-        assert_eq!(mana[1].source, ObjectReference::Live(permanent(game, A, artifact)));
+        assert_eq!(
+            mana[1].source,
+            ObjectReference::Live(permanent(game, A, artifact))
+        );
         assert!(mana[1].restrictions.is_empty());
     }
 }
@@ -136,7 +154,10 @@ fn check_tap(game: &mut MagicEngine, id: &mut u64, player: PlayerId, artifact: &
 fn cast_bear(game: &mut MagicEngine, id: &mut u64, opposing_power: i64) {
     let object = object_in(game, Some(A), ZoneKind::Hand, BEAR);
     let command = MagicCommand::CastSpell { object };
-    assert!(matches!(&issued(game, id, A, &command), MagicOutcome::SuspendedPayment(_)));
+    assert!(matches!(
+        &issued(game, id, A, &command),
+        MagicOutcome::SuspendedPayment(_)
+    ));
     view_roundtrip_and_root(game, B, "chosen mana", "private payment");
     let mut payer = root(game, A).unwrap();
     let mut next = payer.pending_command_id().unwrap().0;
@@ -149,7 +170,16 @@ fn cast_bear(game: &mut MagicEngine, id: &mut u64, opposing_power: i64) {
         let rebuilt = root(game, viewer).unwrap();
         assert_eq!(power(&rebuilt, A, BEAR), 3);
         assert_eq!(power(&rebuilt, B, BEAR), opposing_power);
-        assert!(rebuilt.state().active_instance().players.get(&A).unwrap().mana.is_empty());
+        assert!(
+            rebuilt
+                .state()
+                .active_instance()
+                .players
+                .get(&A)
+                .unwrap()
+                .mana
+                .is_empty()
+        );
     }
 }
 
@@ -174,7 +204,10 @@ pub(crate) fn exercise(
         committed(&cast);
     }
     committed(&pass(&mut game, &mut id));
-    assert!(matches!(&pass(&mut game, &mut id), MagicOutcome::SuspendedModes(_)));
+    assert!(matches!(
+        &pass(&mut game, &mut id),
+        MagicOutcome::SuspendedModes(_)
+    ));
     for viewer in [A, B] {
         let mut pending = root(&game, viewer).unwrap();
         let decision = pending.pending_mode_decision().unwrap();

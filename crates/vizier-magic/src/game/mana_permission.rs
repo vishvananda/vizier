@@ -157,7 +157,11 @@ impl MagicEngine {
                 && let Some(color) =
                     super::activation::grant_origin::activation_color(self, player, activation)
             {
-                allow_any(&mut permissions, Some(super::mana::color_kind(color)), false);
+                allow_any(
+                    &mut permissions,
+                    Some(super::mana::color_kind(color)),
+                    false,
+                );
             }
             self.allow_own_ability(&mut permissions, player, activation);
         }

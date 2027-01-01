@@ -52,7 +52,10 @@ pub(in crate::game) fn rebuild(
             if !prior.is_empty() {
                 return Err(EngineFault::InvalidInFlightChoices);
             }
-            Ok((super::selection_prefix::rebuild(engine, object, chooser)?, Vec::new()))
+            Ok((
+                super::selection_prefix::rebuild(engine, object, chooser)?,
+                Vec::new(),
+            ))
         }
         Kind::PhaseOutSubset => {
             if !prior.is_empty() {

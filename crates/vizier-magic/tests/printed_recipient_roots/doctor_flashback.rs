@@ -1,7 +1,10 @@
 //! CR 701.21, 603.12, 702.34. The attack and its reflexive trigger are separate.
-use crate::{flashback_support::*, knight};
+use crate::flashback_support::*;
 use vizier_magic_wire::MagicCommand;
-use vizier_magic_wire::state::{DecisionValue, ZoneKind::{Battlefield, Graveyard, Stack}};
+use vizier_magic_wire::state::{
+    DecisionValue,
+    ZoneKind::{Battlefield, Graveyard, Stack},
+};
 
 const SOURCE: &str = include_str!("doctor_flashback.jsonl");
 const DOCTOR: &str = "b3a03768-7676-4b33-a813-cc69dea77c4d";
@@ -9,17 +12,34 @@ const GREEN: &str = "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6";
 
 #[test]
 fn doctor_investigates_and_only_a_paid_attack_grants_flashback() {
-    let mut game = puzzle(SOURCE, &[
-        (DOCTOR, Battlefield, 0), (RED, Battlefield, 0), (GREEN, Battlefield, 0),
-        (BLUE, Battlefield, 0), (BLUE, Battlefield, 0), (BOLT, Graveyard, 0),
-    ]);
+    let mut game = puzzle(
+        SOURCE,
+        &[
+            (DOCTOR, Battlefield, 0),
+            (RED, Battlefield, 0),
+            (GREEN, Battlefield, 0),
+            (BLUE, Battlefield, 0),
+            (BLUE, Battlefield, 0),
+            (BOLT, Graveyard, 0),
+        ],
+    );
     let mut id = 1;
     roots(&game);
     assert_eq!(zone(&game, Stack).len(), 1);
     let before = zone(&game, Battlefield);
     passes(&mut game, &mut id);
-    let clue = zone(&game, Battlefield).into_iter().find(|object| !before.contains(object)).unwrap();
-    assert!(game.state().active_flow_context().unwrap().object(clue).unwrap().is_token());
+    let clue = zone(&game, Battlefield)
+        .into_iter()
+        .find(|object| !before.contains(object))
+        .unwrap();
+    assert!(
+        game.state()
+            .active_flow_context()
+            .unwrap()
+            .object(clue)
+            .unwrap()
+            .is_token()
+    );
     roots(&game);
     attack(&mut game, &mut id, DOCTOR);
     assert!(game.pending_target_decision().is_none());

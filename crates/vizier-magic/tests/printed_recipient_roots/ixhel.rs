@@ -40,10 +40,16 @@ fn land_waits_for_main_and_keeps_its_owner() {
         next_main(&mut copy);
         let mut id = 900;
         let outcome = issued(&mut copy, &mut id, A, &command);
-        assert!(matches!(&outcome, MagicOutcome::Committed(_)), "{outcome:?}");
+        assert!(
+            matches!(&outcome, MagicOutcome::Committed(_)),
+            "{outcome:?}"
+        );
         let land = object_in(&copy, None, ZoneKind::Battlefield, FOREST);
         assert_eq!(copy.object_owner(land), Some(B));
-        assert_eq!(copy.current_characteristics(land).unwrap().controller, Some(A));
+        assert_eq!(
+            copy.current_characteristics(land).unwrap().controller,
+            Some(A)
+        );
         for viewer in [A, B] {
             root(&copy, viewer).expect("after foreign land play");
         }

@@ -88,6 +88,7 @@ pub(in crate::game) fn public_library_reveal(
             | EvaluationRequest::LibraryTopChoice(_)
             | EvaluationRequest::Draw(_)
             | EvaluationRequest::Clash(_)
+            | EvaluationRequest::Bidding(_)
             | EvaluationRequest::Vote(_)
             | EvaluationRequest::CalledCoinSeries(_)
             | EvaluationRequest::LibraryMillWalk(_)
@@ -720,7 +721,9 @@ fn request_chooser(
         Some(EvaluationRequest::CloakSubset(player)) if matches!(family, Family::CloakSubset) => {
             *player
         }
-        Some(EvaluationRequest::Bidding(_)) if matches!(family, Family::Bidding) => return Ok(None),
+        Some(EvaluationRequest::Bidding(_)) if matches!(family, Family::Bidding) => {
+            return Ok(None);
+        }
         Some(EvaluationRequest::BoundedPlayerDraws(_))
             if matches!(family, Family::BoundedPlayerDraws) =>
         {

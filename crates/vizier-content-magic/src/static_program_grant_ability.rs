@@ -113,11 +113,13 @@ fn snapshot(program: &Program) -> Result<Option<StaticOperation>, StaticProgramE
     {
         return Err(StaticProgramError);
     }
-    Ok(Some(StaticOperation::GrantActivatedAbilitiesFromPermanent {
-        target_capture: recipient.tag,
-        donor_capture: lender.tag,
-        spend_color: (mask != 0).then_some(mask),
-    }))
+    Ok(Some(
+        StaticOperation::GrantActivatedAbilitiesFromPermanent {
+            target_capture: recipient.tag,
+            donor_capture: lender.tag,
+            spend_color: (mask != 0).then_some(mask),
+        },
+    ))
 }
 
 #[cfg(test)]

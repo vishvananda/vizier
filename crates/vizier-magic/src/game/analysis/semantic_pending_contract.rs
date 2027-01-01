@@ -40,14 +40,20 @@ impl SemanticReferenceGraph {
         use crate::{SemanticQueuedTrigger, SemanticTriggerCapture};
         use vizier_content_magic::{DamageWatchGrouping, TriggerSubject};
 
-        let Some(targets) = self.pending_targets.as_ref()
+        let Some(targets) = self
+            .pending_targets
+            .as_ref()
             .filter(|targets| !targets.ordered_triggers.is_empty())
         else {
             return Ok(());
         };
         let invalid = SimulationError::InvalidObservation;
-        let entry = self.stack.iter()
-            .find(|entry| targets.subject == crate::SemanticPendingSubject::ResolutionAbility(entry.object))
+        let entry = self
+            .stack
+            .iter()
+            .find(|entry| {
+                targets.subject == crate::SemanticPendingSubject::ResolutionAbility(entry.object)
+            })
             .ok_or(invalid)?;
         let first = entry.references.triggered.as_ref().ok_or(invalid)?;
         let catalog = pack.catalog();
@@ -75,7 +81,10 @@ impl SemanticReferenceGraph {
         }
         for row in &targets.ordered_triggers {
             let (source, announcement) = match row {
-                SemanticQueuedTrigger::Card { source, announcement } => (source, announcement),
+                SemanticQueuedTrigger::Card {
+                    source,
+                    announcement,
+                } => (source, announcement),
                 SemanticQueuedTrigger::Inherent(_) => return Err(invalid),
             };
             let [SemanticTriggerCapture::Integer(amount)] = announcement.captures.as_slice() else {
@@ -214,7 +223,10 @@ impl SemanticReferenceGraph {
     /// authority receives an actionable variable in the client view.
     pub(crate) fn validate_bidding(&self) -> Result<(), SimulationError> {
         use crate::state::BidPosition;
-        use crate::{SemanticObjectReference, SemanticPendingSubject, SemanticParticipation, SemanticResolvingReference};
+        use crate::{
+            SemanticObjectReference, SemanticParticipation, SemanticPendingSubject,
+            SemanticResolvingReference,
+        };
         use SimulationError::InvalidObservation as Invalid;
         let Some(bid) = &self.bidding else {
             return Ok(());
@@ -224,7 +236,10 @@ impl SemanticReferenceGraph {
             return Err(Invalid);
         };
         let resolver = SemanticResolvingReference::Object(SemanticObjectReference::Present(handle));
-        let controller = self.stack.iter().find(|row| row.object == handle)
+        let controller = self
+            .stack
+            .iter()
+            .find(|row| row.object == handle)
             .and_then(|row| row.spell.as_ref())
             .and_then(|row| row.characteristics.controller);
         if self.resolving != Some(resolver)
@@ -241,17 +256,24 @@ impl SemanticReferenceGraph {
             return Err(Invalid);
         }
         let position = bid.position(&self.topology.player_ring, |player| {
-            self.players.iter().any(|row| row.id == player && match row.participation {
-                SemanticParticipation::Playing => true,
-                SemanticParticipation::Lost { .. } | SemanticParticipation::Left { .. }
-                | SemanticParticipation::Conceded { .. } => false,
+            self.players.iter().any(|row| {
+                row.id == player
+                    && match row.participation {
+                        SemanticParticipation::Playing => true,
+                        SemanticParticipation::Lost { .. }
+                        | SemanticParticipation::Left { .. }
+                        | SemanticParticipation::Conceded { .. } => false,
+                    }
             })
         });
         let Some(BidPosition::Ask { player, minimum }) = position else {
             return Err(Invalid);
         };
         if pending.decision_player != player
-            || pending.variables.as_slice() != [crate::game::resolution_evaluation::bidding::variable(minimum)]
+            || pending.variables.as_slice()
+                != [crate::game::resolution_evaluation::bidding::variable(
+                    minimum,
+                )]
         {
             return Err(Invalid);
         }

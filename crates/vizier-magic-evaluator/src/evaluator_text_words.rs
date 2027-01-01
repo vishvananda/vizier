@@ -57,9 +57,7 @@ fn word_operands<'a>(
     registers: &RegisterFile,
 ) -> Option<(&'a [Register], Word)> {
     match operation {
-        Operation::ApplyAction { kind, inputs, .. } => {
-            source_color_word(*kind, inputs, registers)
-        }
+        Operation::ApplyAction { kind, inputs, .. } => source_color_word(*kind, inputs, registers),
         Operation::Select {
             selector, inputs, ..
         } => match (*selector, inputs.as_slice()) {

@@ -92,7 +92,10 @@ fn later_exile_cast_uses_a_new_payment() {
     id = choose(&mut game, Graveyard, &[RELIC, INGOT], &[(Some(A), LOTUS)]);
     resolve(&mut game, &mut id);
     while game.state().active_flow_context().unwrap().flow().turn.step != Some(StepKind::End) {
-        assert!(matches!(advance_quietly(&mut game, &mut id), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            advance_quietly(&mut game, &mut id),
+            MagicOutcome::Committed(_)
+        ));
     }
     for viewer in [A, B] {
         let mut copy = root(&game, viewer).expect("warp trigger");
@@ -114,7 +117,10 @@ fn later_exile_cast_uses_a_new_payment() {
         {
             break;
         }
-        assert!(matches!(advance_quietly(&mut game, &mut id), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            advance_quietly(&mut game, &mut id),
+            MagicOutcome::Committed(_)
+        ));
     }
     let mut copy = root(&game, A).expect("recast permission on a later turn");
     let exiled = object_in(&copy, None, Exile, RECLAIMER);

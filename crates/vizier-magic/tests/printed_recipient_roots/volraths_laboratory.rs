@@ -62,7 +62,10 @@ fn the_returned_card_makes_a_fresh_pair() {
     LAB.cast(&mut game, &mut id, 1, "Bird");
     LAB.activate(&mut game, &mut id, A);
     let old = LAB.object(&game);
-    assert!(matches!(pass(&mut game, &mut id), MagicOutcome::Committed(_)));
+    assert!(matches!(
+        pass(&mut game, &mut id),
+        MagicOutcome::Committed(_)
+    ));
     cast_target(&mut game, &mut id, B, RETURN, old);
     resolve(&mut game, &mut id);
     let bird = (A, "Bird", ManaColor::White, 2);

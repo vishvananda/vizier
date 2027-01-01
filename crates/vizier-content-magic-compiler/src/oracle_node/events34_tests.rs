@@ -156,15 +156,15 @@ fn crew_and_saddle_keep_the_object_beside_the_event_condition() {
         let card = admitted("Creature — Pilot", text);
         assert_eq!(card.abilities.len(), 2);
         for act in [ObjectAct::Crews, ObjectAct::Saddles] {
-            let ability = card
-                .abilities
-                .iter()
-                .find(|ability| {
-                    ability.spec.trigger.as_ref().is_some_and(|trigger| {
-                        trigger.event == TriggerEventKind::ObjectAct(act)
+            let ability =
+                card.abilities
+                    .iter()
+                    .find(|ability| {
+                        ability.spec.trigger.as_ref().is_some_and(|trigger| {
+                            trigger.event == TriggerEventKind::ObjectAct(act)
+                        })
                     })
-                })
-                .unwrap();
+                    .unwrap();
             let trigger = ability.spec.trigger.as_ref().unwrap();
             assert_eq!(trigger.subject, TriggerSubject::Source);
             let guard = trigger.observation_condition.as_ref().unwrap();

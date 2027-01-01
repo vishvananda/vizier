@@ -423,11 +423,12 @@ fn reduce(
 pub(super) fn chosen_span(scope: &mut Scope, a: &ir::Expr, b: &ir::Expr) -> Option<Register> {
     fn operand(expr: &ir::Expr) -> Option<(u32, u32, ObjectNumber)> {
         let ir::Expr::ObjectProperty {
-            object: ir::ObjectRef::Result {
-                result,
-                phase: ir::ObjectPhase::After,
-                index,
-            },
+            object:
+                ir::ObjectRef::Result {
+                    result,
+                    phase: ir::ObjectPhase::After,
+                    index,
+                },
             property,
             information: ir::Information::CurrentOrLastKnown,
         } = expr
@@ -472,7 +473,9 @@ pub(super) fn chosen_span(scope: &mut Scope, a: &ir::Expr, b: &ir::Expr) -> Opti
     let left = total(scope, objects, number, ObjectReduction::Maximum);
     let right = total(scope, objects, number, ObjectReduction::Minimum);
     let out = scope.emitter.register(vizier_rules::ValueType::Int);
-    scope.emitter.push(Operation::CheckedSubtract { out, left, right });
+    scope
+        .emitter
+        .push(Operation::CheckedSubtract { out, left, right });
     Some(out)
 }
 

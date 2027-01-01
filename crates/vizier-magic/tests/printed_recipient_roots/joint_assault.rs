@@ -11,7 +11,9 @@ const FOREST: &str = "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6";
 const FLASH: &str = "e6d13c0d-23ed-41f5-a726-f18d4bb44c9a";
 
 fn size(game: &MagicEngine, creature: &str, expected: i64) {
-    let current = game.current_characteristics(permanent(game, creature)).unwrap();
+    let current = game
+        .current_characteristics(permanent(game, creature))
+        .unwrap();
     assert_eq!(current.power.unwrap().get(), expected);
     assert_eq!(current.toughness.unwrap().get(), expected);
 }
@@ -29,16 +31,20 @@ fn current_pair_is_symmetric_and_only_the_announced_creature_is_targeted() {
             assert_eq!(graph.relations[0].kind, RelationKind::Paired);
             assert_eq!(graph.stack[0].references.target_groups.len(), 1);
             assert_eq!(graph.stack[0].references.target_groups[0].len(), 1);
-        }).unwrap();
+        })
+        .unwrap();
         resolve(&mut stack, &mut serial);
         for recipient in [A, B] {
             let projected = knight::root(&stack, recipient).unwrap();
             size(&projected, WING, 3);
             size(&projected, BOT, 3);
         }
-        assert!(matches!(knight::root_with_graph(&copy, viewer, |graph| {
-            graph.relations.push(graph.relations[0].clone());
-        }), Err(SimulationError::InvalidObservation)));
+        assert!(matches!(
+            knight::root_with_graph(&copy, viewer, |graph| {
+                graph.relations.push(graph.relations[0].clone());
+            }),
+            Err(SimulationError::InvalidObservation)
+        ));
         cast(&mut copy, &mut serial, SHOCK, Some(BOT));
         resolve(&mut copy, &mut serial);
         let mut response = knight::root(&copy, viewer).unwrap();
@@ -59,10 +65,17 @@ fn a_pair_created_in_response_is_found_at_resolution() {
         resolve(&mut copy, &mut serial);
         crate::bond_choice::committed(&crate::common::pass(&mut copy, &mut serial));
         let outcome = crate::common::pass(&mut copy, &mut serial);
-        assert!(matches!(&outcome, vizier_magic_wire::MagicOutcome::SuspendedObjectChoice(_)));
+        assert!(matches!(
+            &outcome,
+            vizier_magic_wire::MagicOutcome::SuspendedObjectChoice(_)
+        ));
         let choice = copy.pending_object_choice_decision().unwrap();
         let command = choice.choose(permanent(&copy, FLASH)).unwrap();
-        crate::bond_choice::committed(&crate::bond_choice::answer(&mut copy, &mut serial, &command));
+        crate::bond_choice::committed(&crate::bond_choice::answer(
+            &mut copy,
+            &mut serial,
+            &command,
+        ));
         resolve(&mut copy, &mut serial);
         size(&copy, WING, 3);
         size(&copy, FLASH, 4);

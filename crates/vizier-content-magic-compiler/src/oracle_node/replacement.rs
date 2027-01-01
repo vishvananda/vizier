@@ -2696,8 +2696,7 @@ fn shared_colors(
         && matches!(
             filter,
             ir::ObjectFilter::SharesColorWithMana(ir::ManaOccurrence::SpentOnActivation)
-        )
-    {
+        ) {
         (QueryKind::ActivationManaColorMask, Vec::new())
     } else if let ir::ObjectFilter::SharesColorWith(ir::ObjectRef::Query { objects, index: 0 }) =
         filter

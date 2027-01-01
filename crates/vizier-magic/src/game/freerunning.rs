@@ -34,32 +34,32 @@ pub(super) fn can_elect(engine: &MagicEngine, object: ObjectId, player: PlayerId
         && super::delayed_free_cast::cast_context(engine, object, player).is_none()
         && super::cascade::cast_context(engine, object, player).is_none()
         && entitled(engine, player)
-}
-
-pub(super) fn entitled(engine: &MagicEngine, player: PlayerId) -> bool {
-    engine
-            .state
-            .active_instance()
-            .players
-            .get(&player)
-            .is_some_and(|state| {
-                state.designations.iter().any(|d| {
-                    d.kind == ENTITLEMENT
-                        && d.value == TypedValue::Bool(true)
-                        && d.duration
-                            == Duration::UntilEndOfTurn(TurnIdRef {
-                                game: engine.state.active_game_id(),
-                                flow: engine.active_flow_id(),
-                                turn: engine.active_flow().turn.turn,
-                            })
-                })
-            })
         && (!has_parts(engine, object)
             || engine.additional_costs_have_completion(
                 player,
                 InFlightSubject::Cast(object),
                 &minimum_choices(engine, object),
             ))
+}
+
+pub(super) fn entitled(engine: &MagicEngine, player: PlayerId) -> bool {
+    engine
+        .state
+        .active_instance()
+        .players
+        .get(&player)
+        .is_some_and(|state| {
+            state.designations.iter().any(|d| {
+                d.kind == ENTITLEMENT
+                    && d.value == TypedValue::Bool(true)
+                    && d.duration
+                        == Duration::UntilEndOfTurn(TurnIdRef {
+                            game: engine.state.active_game_id(),
+                            flow: engine.active_flow_id(),
+                            turn: engine.active_flow().turn.turn,
+                        })
+            })
+        })
 }
 
 pub(super) fn mode_contract(

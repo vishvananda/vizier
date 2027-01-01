@@ -1,7 +1,7 @@
 //! Linked exile, actual created-object receipt, and the next end step.
 use crate::attacking_copies::{
-    A, B, BEAR, C, MURDER, SWAMP, attack, committed, life, position, round, tokens,
-    unblocked, verify_copies,
+    A, B, BEAR, C, MURDER, SWAMP, attack, committed, life, position, round, tokens, unblocked,
+    verify_copies,
 };
 use crate::common::{finish_payment, issued, submit};
 use crate::knight::{cast_target, object_in, root};
@@ -18,7 +18,9 @@ fn attacking() -> MagicEngine {
     let mut game = position(
         SOURCE,
         3,
-        &[BEAR, LIVES, MOUNTAIN, PLAINS, SWAMP, SWAMP, SWAMP, SWAMP, SWAMP],
+        &[
+            BEAR, LIVES, MOUNTAIN, PLAINS, SWAMP, SWAMP, SWAMP, SWAMP, SWAMP,
+        ],
         &[BREAKER, MURDER],
     );
     let mut id = 1;
@@ -39,7 +41,10 @@ fn attacking() -> MagicEngine {
     groups[0].targets = vec![Target::Object(source)];
     id = game.pending_command_id().unwrap().0;
     let before = game.state().canonical_hash();
-    assert!(matches!(submit(&mut game, &mut id, A, invalid), MagicOutcome::Rejected(_)));
+    assert!(matches!(
+        submit(&mut game, &mut id, A, invalid),
+        MagicOutcome::Rejected(_)
+    ));
     assert_eq!(game.state().canonical_hash(), before);
     committed(&issued(&mut game, &mut id, A, &choose));
     round(&mut game, &mut id);

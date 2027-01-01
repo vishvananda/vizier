@@ -11,22 +11,45 @@ const LOOTING: &str = "3d6fa57a-aa53-4b5c-b8af-a7612c823117";
 #[test]
 fn newt_selects_own_mana_or_zero_from_saddle() {
     for saddled in [false, true] {
-        let mut game = puzzle(SOURCE, &[
-            (NEWT, Battlefield, 0), (BEAR, Battlefield, 1),
-            (RED, Battlefield, 0), (BOLT, Graveyard, 0),
-        ]);
+        let mut game = puzzle(
+            SOURCE,
+            &[
+                (NEWT, Battlefield, 0),
+                (BEAR, Battlefield, 1),
+                (RED, Battlefield, 0),
+                (BOLT, Graveyard, 0),
+            ],
+        );
         let mut id = 1;
         roots(&game);
         let newt = knight::object_in(&game, None, Battlefield, NEWT);
         let rider = knight::object_in(&game, None, Battlefield, BEAR);
         if saddled {
-            issue(&mut game, &mut id, A, &MagicCommand::ActivateAbility {
-                activation: AbilityActivation { source: newt, ability_ordinal: 1 },
-            });
+            issue(
+                &mut game,
+                &mut id,
+                A,
+                &MagicCommand::ActivateAbility {
+                    activation: AbilityActivation {
+                        source: newt,
+                        ability_ordinal: 1,
+                    },
+                },
+            );
             let local = pending(&game);
             let offered = local.pending_payment().unwrap();
-            assert!(offered.sacrifices.contains(&knight::object_in(&local, None, Battlefield, BEAR)));
-            assert!(!offered.sacrifices.contains(&knight::object_in(&local, None, Battlefield, NEWT)));
+            assert!(offered.sacrifices.contains(&knight::object_in(
+                &local,
+                None,
+                Battlefield,
+                BEAR
+            )));
+            assert!(!offered.sacrifices.contains(&knight::object_in(
+                &local,
+                None,
+                Battlefield,
+                NEWT
+            )));
             payment(&mut game, &mut id, &[rider]);
             assert!(tapped(&game, rider));
             passes(&mut game, &mut id);
@@ -48,10 +71,16 @@ fn newt_selects_own_mana_or_zero_from_saddle() {
 
 #[test]
 fn newt_keeps_printed_and_granted_flashback_distinct() {
-    let mut game = puzzle(SOURCE, &[
-        (NEWT, Battlefield, 0), (RED, Battlefield, 0),
-        (RED, Battlefield, 0), (RED, Battlefield, 0), (LOOTING, Graveyard, 0),
-    ]);
+    let mut game = puzzle(
+        SOURCE,
+        &[
+            (NEWT, Battlefield, 0),
+            (RED, Battlefield, 0),
+            (RED, Battlefield, 0),
+            (RED, Battlefield, 0),
+            (LOOTING, Graveyard, 0),
+        ],
+    );
     let mut id = 1;
     attack(&mut game, &mut id, NEWT);
     unblocked(&mut game, &mut id);
@@ -60,7 +89,12 @@ fn newt_keeps_printed_and_granted_flashback_distinct() {
     passes(&mut game, &mut id);
     passes(&mut game, &mut id);
     let card = knight::object_in(&game, Some(A), Graveyard, LOOTING);
-    issue(&mut game, &mut id, A, &MagicCommand::CastSpell { object: card });
+    issue(
+        &mut game,
+        &mut id,
+        A,
+        &MagicCommand::CastSpell { object: card },
+    );
     let local = pending(&game);
     let modes = local.pending_mode_decision().unwrap();
     assert_eq!(modes.modes.len(), 2);
@@ -70,8 +104,10 @@ fn newt_keeps_printed_and_granted_flashback_distinct() {
         let choose = modes.choose_one(modes.modes[index]).unwrap();
         issue(&mut branch, &mut next, A, &choose);
         payment(&mut branch, &mut next, &[]);
-        let tapped_count = zone(&branch, Battlefield).into_iter()
-            .filter(|&object| tapped(&branch, object)).count();
+        let tapped_count = zone(&branch, Battlefield)
+            .into_iter()
+            .filter(|&object| tapped(&branch, object))
+            .count();
         assert_eq!(tapped_count, 1 + cost);
         knight::object_in(&branch, None, Stack, LOOTING);
         roots(&branch);

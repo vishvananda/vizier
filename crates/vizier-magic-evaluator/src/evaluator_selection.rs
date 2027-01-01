@@ -1842,7 +1842,10 @@ fn by_player_answer(
             for object in objects {
                 let owner = queries.object_owner(object).ok_or_else(missing)?;
                 let index = *positions.get(&owner).ok_or_else(missing)?;
-                if queries.object_has_subtype_id(object, ids[index]).ok_or_else(missing)? {
+                if queries
+                    .object_has_subtype_id(object, ids[index])
+                    .ok_or_else(missing)?
+                {
                     selected.push(object.clone());
                 }
             }
@@ -1853,7 +1856,8 @@ fn by_player_answer(
             for object in objects {
                 let controller = queries.object_controller(object).ok_or_else(missing)?;
                 let index = *positions.get(&controller).ok_or_else(missing)?;
-                if queries.object_has_color(object, super::chosen_color(colors[index]))
+                if queries
+                    .object_has_color(object, super::chosen_color(colors[index]))
                     .ok_or_else(missing)?
                 {
                     selected.push(object.clone());

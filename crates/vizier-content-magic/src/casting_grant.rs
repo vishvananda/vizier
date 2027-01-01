@@ -218,16 +218,26 @@ fn fixed_flashback_round_trips_and_refuses_noncanonical_prices() {
         assert_eq!(GrantedCasting::from_operands(grant.operands()), Some(grant));
         assert_eq!(restriction(&grant.program().operations), Some(grant));
     }
-    assert_eq!(zero.fixed_cost().unwrap().symbols, vec![ManaSymbol::Generic(0)]);
-    assert_eq!(colored.fixed_cost().unwrap().symbols, vec![
-        ManaSymbol::Generic(2),
-        ManaSymbol::Kind(ManaKind::Red),
-        ManaSymbol::Kind(ManaKind::Green),
-    ]);
+    assert_eq!(
+        zero.fixed_cost().unwrap().symbols,
+        vec![ManaSymbol::Generic(0)]
+    );
+    assert_eq!(
+        colored.fixed_cost().unwrap().symbols,
+        vec![
+            ManaSymbol::Generic(2),
+            ManaSymbol::Kind(ManaKind::Red),
+            ManaSymbol::Kind(ManaKind::Green),
+        ]
+    );
     assert_eq!(GrantedCasting::Flashback.fixed_cost(), None);
     for invalid in [
-        [8, 0], [8, -1], [8, 2 << 32], [8, (3 | (6 << 8)) << 32],
-        [8, (3 | (6 << 16)) << 32], [8, (1 | (1 << 8)) << 32],
+        [8, 0],
+        [8, -1],
+        [8, 2 << 32],
+        [8, (3 | (6 << 8)) << 32],
+        [8, (3 | (6 << 16)) << 32],
+        [8, (1 | (1 << 8)) << 32],
         [i64::MAX, 1 << 32],
     ] {
         assert_eq!(GrantedCasting::from_operands(invalid), None);

@@ -16,10 +16,7 @@ pub(crate) const BEAR: &str = "14c8f55d-d177-4c25-a931-ebeb9e6062a0";
 pub(crate) const RELIC: &str = "2bda1fb1-528c-4e66-89f1-bb1a85e9181e";
 pub(crate) const INGOT: &str = "a2529491-7389-4cfa-92d2-145eda779603";
 
-pub(crate) fn setup(
-    source: &str,
-    rows: &[(&str, PlayerId, ZoneKind)],
-) -> (MagicEngine, u64) {
+pub(crate) fn setup(source: &str, rows: &[(&str, PlayerId, ZoneKind)]) -> (MagicEngine, u64) {
     let pack = wire_pack(source);
     let mut rows = rows.to_vec();
     for player in [A, B] {
@@ -52,7 +49,10 @@ pub(crate) fn setup(
         if flow.flow().turn.phase == PhaseKind::PrecombatMain && flow.flow().turn.step.is_none() {
             break;
         }
-        assert!(matches!(pass(&mut game, &mut id), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            pass(&mut game, &mut id),
+            MagicOutcome::Committed(_)
+        ));
     }
     for viewer in [A, B] {
         root(&game, viewer).expect("initial recipient");
@@ -98,7 +98,10 @@ pub(crate) fn cast_object(
     assert!(matches!(pass(game, id), MagicOutcome::Committed(_)));
     let outcome = pass(game, id);
     assert!(
-        matches!(outcome, MagicOutcome::Suspended(_) | MagicOutcome::Committed(_)),
+        matches!(
+            outcome,
+            MagicOutcome::Suspended(_) | MagicOutcome::Committed(_)
+        ),
         "{outcome:?}"
     );
     assert!(game.pending_target_decision().is_some());
@@ -109,7 +112,10 @@ pub(crate) fn capture(game: &MagicEngine, amount: i64, invalid: i64) {
         root_with_graph(game, viewer, |graph| {
             let trigger = graph.stack[0].references.triggered.as_ref().unwrap();
             assert_eq!(trigger.controller, A);
-            assert_eq!(trigger.captures, [SemanticTriggerCapture::Integer(amount.into())]);
+            assert_eq!(
+                trigger.captures,
+                [SemanticTriggerCapture::Integer(amount.into())]
+            );
         })
         .expect("announced trigger");
         for malformed in [
@@ -119,7 +125,12 @@ pub(crate) fn capture(game: &MagicEngine, amount: i64, invalid: i64) {
             vec![SemanticTriggerCapture::Integer(amount.into()); 2],
         ] {
             let rejected = root_with_graph(game, viewer, |graph| {
-                graph.stack[0].references.triggered.as_mut().unwrap().captures = malformed;
+                graph.stack[0]
+                    .references
+                    .triggered
+                    .as_mut()
+                    .unwrap()
+                    .captures = malformed;
             });
             assert!(rejected.is_err());
         }
@@ -153,7 +164,12 @@ pub(crate) fn choose(
         decision_revision: pending.expected_revision,
         groups: vec![TargetSelection {
             group_id: pending.groups[0].id,
-            targets: vec![Target::Object(object_in(game, illegal[0].0, zone, illegal[0].1))],
+            targets: vec![Target::Object(object_in(
+                game,
+                illegal[0].0,
+                zone,
+                illegal[0].1,
+            ))],
             divisions: Vec::new(),
         }],
     };

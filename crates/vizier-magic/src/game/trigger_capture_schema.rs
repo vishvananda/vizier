@@ -815,7 +815,10 @@ fn matches_event(
             // A mana trigger resolves immediately and has no stack or
             // queue entry (605.4a). A stack trigger keeps every declared
             // input, even after the activated permanent has left.
-            if ability.traits.contains(&vizier_content_magic::AbilityTrait::ManaAbility) {
+            if ability
+                .traits
+                .contains(&vizier_content_magic::AbilityTrait::ManaAbility)
+            {
                 return false;
             }
             if trigger.captures.as_slice()

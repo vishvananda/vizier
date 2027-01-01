@@ -67,7 +67,12 @@ fn paid_cards<'a>(
         first = Some(snapshot.object.id);
         if retrace {
             let land = engine.pack.catalog().registries.card_types.id_for("Land")?;
-            if !snapshot.characteristics.type_line.card_types.contains(&land) {
+            if !snapshot
+                .characteristics
+                .type_line
+                .card_types
+                .contains(&land)
+            {
                 return None;
             }
         }
@@ -83,15 +88,19 @@ pub(in crate::game) fn public_selection(
     let Some(paid) = paid_cards(engine, object, choices) else {
         return false;
     };
-    choices.ordered_objects[paid.len()..].iter().all(|reference| {
-        let ObjectReference::LastKnown(id) = reference else {
-            return false;
-        };
-        engine
-            .rules_query()
-            .last_known(*id)
-            .is_some_and(|snapshot| snapshot.visibility == crate::state::VisibilityScope::Public)
-    })
+    choices.ordered_objects[paid.len()..]
+        .iter()
+        .all(|reference| {
+            let ObjectReference::LastKnown(id) = reference else {
+                return false;
+            };
+            engine
+                .rules_query()
+                .last_known(*id)
+                .is_some_and(|snapshot| {
+                    snapshot.visibility == crate::state::VisibilityScope::Public
+                })
+        })
 }
 
 impl MagicEngine {

@@ -14,21 +14,30 @@ pub(in crate::oracle_node) fn by_defender(
     binding: u32,
     body: &ir::Program,
 ) -> Option<Lowered<()>> {
-    let [ir::Instruction::Effect {
-        result,
-        operation: ir::Operation::CreateTokens {
-            players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
-            tokens,
-            entry,
+    let [
+        ir::Instruction::Effect {
+            result,
+            operation:
+                ir::Operation::CreateTokens {
+                    players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                    tokens,
+                    entry,
+                },
         },
-    }] = body.instructions.as_slice() else {
+    ] = body.instructions.as_slice()
+    else {
         return None;
     };
-    let [token] = tokens.as_slice() else { return None };
-    let [ir::BattlefieldState::Attacking {
-        player: Some(ir::PlayerRef::Bound(player)),
-        or_planeswalker: false,
-    }] = entry.states.as_slice() else {
+    let [token] = tokens.as_slice() else {
+        return None;
+    };
+    let [
+        ir::BattlefieldState::Attacking {
+            player: Some(ir::PlayerRef::Bound(player)),
+            or_planeswalker: false,
+        },
+    ] = entry.states.as_slice()
+    else {
         return None;
     };
     if player.0 != binding
@@ -42,16 +51,24 @@ pub(in crate::oracle_node) fn by_defender(
     {
         return None;
     }
-    let (source, exceptions, own) = if let ir::TokenRecipe::Copy { object, exceptions } = &token.recipe
+    let (source, exceptions, own) = if let ir::TokenRecipe::Copy { object, exceptions } =
+        &token.recipe
         && objects::is_source(scope, object)
     {
         let copied = super::copied_object(lowering, scope, object)
             .map(|copied| super::copied_register(scope, copied));
         (copied, exceptions, true)
-    } else if let ir::TokenRecipe::CopyEach { objects, exceptions } = &token.recipe
+    } else if let ir::TokenRecipe::CopyEach {
+        objects,
+        exceptions,
+    } = &token.recipe
         && objects::cards_exiled_with_source(objects)
     {
-        (super::set_of(lowering, scope, objects).map(|set| set.0), exceptions, false)
+        (
+            super::set_of(lowering, scope, objects).map(|set| set.0),
+            exceptions,
+            false,
+        )
     } else {
         return None;
     };
@@ -72,18 +89,33 @@ pub(in crate::oracle_node) fn by_defender(
         let definition = scope.emitter.parameter(ValueType::Definition);
         let controller = scope.controller();
         let tag = receipt::gathered_set(scope, GATHERED_PLAYERS_CAPTURE, ValueType::PlayerSet)
-            .ok_or_else(|| lowering.refuse(
-                "PlayerSet", domain, NodeCapability::Engine(receipt::GATHERED_SETS_SPENT),
-            ))?;
+            .ok_or_else(|| {
+                lowering.refuse(
+                    "PlayerSet",
+                    domain,
+                    NodeCapability::Engine(receipt::GATHERED_SETS_SPENT),
+                )
+            })?;
         let visited = lowering.field("players", |lowering| {
             players::visited_players(lowering, scope, domain)
         })?;
-        players::each_player(scope, visited, players::Timing::TurnOrder, |scope, value| {
-            scope.emitter.push(Operation::Capture { capture_tag: tag, value });
-        });
+        players::each_player(
+            scope,
+            visited,
+            players::Timing::TurnOrder,
+            |scope, value| {
+                scope.emitter.push(Operation::Capture {
+                    capture_tag: tag,
+                    value,
+                });
+            },
+        );
         let defenders = receipt::load(scope, tag, ValueType::PlayerSet);
         let tapped = scope.emitter.register(ValueType::Bool);
-        scope.emitter.push(Operation::ConstBool { out: tapped, value: entry.tapped });
+        scope.emitter.push(Operation::ConstBool {
+            out: tapped,
+            value: entry.tapped,
+        });
         let inputs = vec![source, definition, controller, count, tapped, defenders];
         let outer = scope.result.replace(result.0);
         super::super::created::record(scope, &inputs);

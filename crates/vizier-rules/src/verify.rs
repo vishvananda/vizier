@@ -179,7 +179,10 @@ fn walk<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
             && (capture.value_type != ValueType::Color
                 || capture.kind != CaptureKind::ChosenValue
                 || !crate::choice_prefix::gathers_colors(program)
-                || !matches!(program.kind, ProgramKind::Resolution | ProgramKind::TriggerResolution))
+                || !matches!(
+                    program.kind,
+                    ProgramKind::Resolution | ProgramKind::TriggerResolution
+                ))
         {
             return Err(VerificationError::new(
                 VerificationErrorKind::CaptureTimeMismatch,
@@ -376,19 +379,21 @@ fn verify_operation<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution
             let result = self::selector::verify_inputs(*selector, inputs, registers)?;
             // An ordinary scalar of the same type does not identify each
             // player's answer. Bind the operand to the verified loop capture.
-            if matches!(*selector,
+            if matches!(
+                *selector,
                 crate::SelectorKind::ObjectsWithOwnersChosenType
-                    | crate::SelectorKind::ObjectsWithControllersChosenColor)
-            {
+                    | crate::SelectorKind::ObjectsWithControllersChosenColor
+            ) {
                 let tag = if *selector == crate::SelectorKind::ObjectsWithOwnersChosenType {
                     crate::GATHERED_CREATURE_TYPES_CAPTURE
                 } else {
                     crate::GATHERED_COLORS_CAPTURE
                 };
-                if !state.program.operations.iter().any(|op| matches!(op,
+                if !state.program.operations.iter().any(|op| {
+                    matches!(op,
                     Operation::LoadCapture { out, capture_tag }
-                        if *capture_tag == tag && inputs.get(1) == Some(out)))
-                {
+                        if *capture_tag == tag && inputs.get(1) == Some(out))
+                }) {
                     return Err(VerificationError::new(
                         VerificationErrorKind::CaptureTimeMismatch,
                         "the selector requires the gathered answers in turn order",
@@ -810,9 +815,10 @@ fn verify_pay_cost<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>
         }
     }
     if cost.repeated {
-        let unit = cost.symbols.iter().any(|symbol| {
-            !matches!(symbol, crate::ManaCostSymbol::Generic(0))
-        })
+        let unit = cost
+            .symbols
+            .iter()
+            .any(|symbol| !matches!(symbol, crate::ManaCostSymbol::Generic(0)))
             && cost.of.is_none()
             && !cost.mandatory
             && !cost.any;
@@ -880,8 +886,10 @@ fn verify_capture<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
         .ok_or_else(|| {
             VerificationError::new(VerificationErrorKind::UnknownCapture, "capture is absent")
         })?;
-    if matches!(capture_tag, crate::GATHERED_CREATURE_TYPES_CAPTURE | crate::GATHERED_COLORS_CAPTURE)
-        && !state.in_iteration
+    if matches!(
+        capture_tag,
+        crate::GATHERED_CREATURE_TYPES_CAPTURE | crate::GATHERED_COLORS_CAPTURE
+    ) && !state.in_iteration
     {
         return Err(VerificationError::new(
             VerificationErrorKind::InvalidSemanticValue,

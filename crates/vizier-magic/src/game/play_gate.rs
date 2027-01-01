@@ -79,14 +79,18 @@ pub(super) fn shared_play(operations: &[Operation]) -> Option<vizier_rules::Play
         {
             return None;
         }
-        let joined = block.iter().any(|op| matches!(op, Operation::Select {
+        let joined = block.iter().any(|op| {
+            matches!(op, Operation::Select {
             out, selector: SelectorKind::ObjectSetUnion, ..
-        } if out == cards));
-        let expires = block.iter().any(|op| matches!(op, Operation::ConstDuration {
+        } if out == cards)
+        });
+        let expires = block.iter().any(|op| {
+            matches!(op, Operation::ConstDuration {
             out, value: DurationKind::UntilNextStep {
                 player: DurationPlayer::EffectController, step: DurationStep::Cleanup,
             },
-        } if out == duration));
+        } if out == duration)
+        });
         (joined && expires).then_some(permission)
     })
 }

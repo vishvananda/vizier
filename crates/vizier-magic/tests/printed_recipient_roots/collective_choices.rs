@@ -24,20 +24,41 @@ pub(super) fn start(
     for player in [A, B] {
         cards.extend(std::iter::repeat_n((BEAR, player, ZoneKind::Library), 3));
     }
-    let cards = cards.into_iter().map(|(oracle, owner, zone)| PuzzleCard {
-        definition: pack.id_for_oracle(oracle).unwrap(),
-        owner,
-        zone,
-        tapped: false,
-        plus_one_counters: 0,
-        attached_to: None,
-    }).collect();
+    let cards = cards
+        .into_iter()
+        .map(|(oracle, owner, zone)| PuzzleCard {
+            definition: pack.id_for_oracle(oracle).unwrap(),
+            owner,
+            zone,
+            tapped: false,
+            plus_one_counters: 0,
+            attached_to: None,
+        })
+        .collect();
     let mut game = MagicEngine::new_puzzle(
-        MatchId([177; 16]), [177; 32], pack, &PuzzleSetup { life: [20, 20], cards },
-    ).unwrap();
+        MatchId([177; 16]),
+        [177; 32],
+        pack,
+        &PuzzleSetup {
+            life: [20, 20],
+            cards,
+        },
+    )
+    .unwrap();
     let mut id = 1;
-    while game.state().active_flow_context().unwrap().flow().turn.phase != PhaseKind::PrecombatMain {
-        assert!(matches!(pass(&mut game, &mut id), MagicOutcome::Committed(_)));
+    while game
+        .state()
+        .active_flow_context()
+        .unwrap()
+        .flow()
+        .turn
+        .phase
+        != PhaseKind::PrecombatMain
+    {
+        assert!(matches!(
+            pass(&mut game, &mut id),
+            MagicOutcome::Committed(_)
+        ));
     }
     for viewer in [A, B] {
         root(&game, viewer).expect("initial recipient");
@@ -65,16 +86,25 @@ pub(super) fn start(
     panic!("no public choice on the stack")
 }
 
-pub(super) fn choose(game: &mut MagicEngine, player: PlayerId, answer: DecisionValue) -> MagicOutcome {
+pub(super) fn choose(
+    game: &mut MagicEngine,
+    player: PlayerId,
+    answer: DecisionValue,
+) -> MagicOutcome {
     let pending = game.pending_value_decision().unwrap();
     assert_eq!((pending.player, pending.authority), (player, player));
     assert!(pending.candidates.contains(&answer));
     let mut id = game.pending_command_id().unwrap().0;
-    issued(game, &mut id, player, &MagicCommand::ChooseValue {
-        decision_id: pending.id,
-        decision_revision: pending.expected_revision,
-        value: answer,
-    })
+    issued(
+        game,
+        &mut id,
+        player,
+        &MagicCommand::ChooseValue {
+            decision_id: pending.id,
+            decision_revision: pending.expected_revision,
+            value: answer,
+        },
+    )
 }
 
 #[test]
@@ -104,13 +134,21 @@ fn collective_selectors_require_the_right_visit_and_replay_the_completed_types()
         assert_eq!(selector.tag(), opcode);
         assert_eq!(SelectorKind::from_tag(opcode), Some(selector));
         assert_eq!(SelectorKind::from_tag(255), None);
-        let card = compiler.compile_json_line(rows.lines().next().unwrap(), &rules).unwrap();
+        let card = compiler
+            .compile_json_line(rows.lines().next().unwrap(), &rules)
+            .unwrap();
         let mut program = card.abilities[0].program.clone();
         assert_eq!(choice_prefix::staged_gap(&program), None);
         assert!(program.operations.iter().any(|op| matches!(op,
             Operation::Select { selector: emitted, .. } if *emitted == selector)));
-        assert_eq!(program.operations.iter()
-            .filter(|op| matches!(op, Operation::Simultaneous { .. })).count(), 1);
+        assert_eq!(
+            program
+                .operations
+                .iter()
+                .filter(|op| matches!(op, Operation::Simultaneous { .. }))
+                .count(),
+            1
+        );
         let positions = choice_prefix::waiting_positions(&program).unwrap();
         assert_eq!(positions.len(), waits);
         for position in &positions {
@@ -119,11 +157,19 @@ fn collective_selectors_require_the_right_visit_and_replay_the_completed_types()
         }
         let registry = NativeRegistry::default();
         verify(&program, &registry).unwrap();
-        let visit = program.operations.iter_mut().find_map(|op| {
-            let Operation::ForEach { operations, .. } = op else { return None };
-            Some(operations)
-        }).unwrap();
-        let Operation::Choose { maximum, .. } = &mut visit[0] else { unreachable!() };
+        let visit = program
+            .operations
+            .iter_mut()
+            .find_map(|op| {
+                let Operation::ForEach { operations, .. } = op else {
+                    return None;
+                };
+                Some(operations)
+            })
+            .unwrap();
+        let Operation::Choose { maximum, .. } = &mut visit[0] else {
+            unreachable!()
+        };
         *maximum = 2;
         assert!(verify(&program, &registry).is_err());
     }

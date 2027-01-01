@@ -456,13 +456,12 @@ pub(in crate::oracle_node) fn lower_set(
     } else {
         return None;
     };
-    let (spells, origin) = if frequency == SpellFrequency::FirstEachTurn
-        && outside_caster_hand(&spells)
-    {
-        (ir::ObjectFilter::Any, Some(CastOrigin::OutsideHand))
-    } else {
-        split_origin(&players, &spells, None)?
-    };
+    let (spells, origin) =
+        if frequency == SpellFrequency::FirstEachTurn && outside_caster_hand(&spells) {
+            (ir::ObjectFilter::Any, Some(CastOrigin::OutsideHand))
+        } else {
+            split_origin(&players, &spells, None)?
+        };
     let changes = match granted(lowering, changes)? {
         Ok(changes) => changes,
         Err(refused) => return Some(Err(refused)),

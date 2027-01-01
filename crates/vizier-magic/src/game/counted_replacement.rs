@@ -198,7 +198,9 @@ const fn rank(change: CountChange) -> u8 {
         | CountChange::Becomes(_)
         | CountChange::KindsOfSource => 1,
         CountChange::Also => 2,
-        CountChange::Instead | CountChange::MayCopyAttached { .. } | CountChange::MayCopyOtherCreature => 3,
+        CountChange::Instead
+        | CountChange::MayCopyAttached { .. }
+        | CountChange::MayCopyOtherCreature => 3,
         CountChange::Times(_) => 4,
         CountChange::Half => 5,
     }
@@ -214,7 +216,8 @@ fn changed(amount: i64, change: CountChange) -> Result<i64, EngineFault> {
         CountChange::Half => Some(amount / 2),
         CountChange::Also
         | CountChange::AlsoFixed(_)
-        | CountChange::MayCopyAttached { .. } | CountChange::MayCopyOtherCreature
+        | CountChange::MayCopyAttached { .. }
+        | CountChange::MayCopyOtherCreature
         | CountChange::Instead
         | CountChange::Each
         | CountChange::Becomes(_)
@@ -356,7 +359,8 @@ fn stated_change(
         | CountChange::Half
         | CountChange::Also
         | CountChange::AlsoFixed(_)
-        | CountChange::MayCopyAttached { .. } | CountChange::MayCopyOtherCreature
+        | CountChange::MayCopyAttached { .. }
+        | CountChange::MayCopyOtherCreature
         | CountChange::Instead
         | CountChange::Each
         | CountChange::Becomes(_)
@@ -400,7 +404,8 @@ fn entry_forms(
             | CountChange::Half
             | CountChange::Also
             | CountChange::AlsoFixed(_)
-            | CountChange::MayCopyAttached { .. } | CountChange::MayCopyOtherCreature
+            | CountChange::MayCopyAttached { .. }
+            | CountChange::MayCopyOtherCreature
             | CountChange::Instead
             | CountChange::Each
             | CountChange::Computed { .. }
@@ -481,7 +486,8 @@ fn entry_counts(query: RulesQuery<'_>, rule: &Applicable) -> Vec<(CounterKindId,
         | CountChange::Half
         | CountChange::Also
         | CountChange::AlsoFixed(_)
-        | CountChange::MayCopyAttached { .. } | CountChange::MayCopyOtherCreature
+        | CountChange::MayCopyAttached { .. }
+        | CountChange::MayCopyOtherCreature
         | CountChange::Instead
         | CountChange::Each
         | CountChange::Computed { .. }
@@ -1105,11 +1111,20 @@ impl CountRules {
                 continue;
             }
             let host = if rule.change == CountChange::MayCopyOtherCreature {
-                Some(models.iter().find_map(|(source, creature)| {
-                    (*source == rule.source).then_some(*creature)
-                }).ok_or(EngineFault::InvalidInFlightChoices)?)
+                Some(
+                    models
+                        .iter()
+                        .find_map(|(source, creature)| {
+                            (*source == rule.source).then_some(*creature)
+                        })
+                        .ok_or(EngineFault::InvalidInFlightChoices)?,
+                )
             } else if rule.event == CountEvent::FirstTokens {
-                Some(query.attached_object(rule.source).ok_or(EngineFault::Characteristics)?)
+                Some(
+                    query
+                        .attached_object(rule.source)
+                        .ok_or(EngineFault::Characteristics)?,
+                )
             } else {
                 None
             };
@@ -2056,7 +2071,8 @@ fn order_answers(
         .filter(|answer| {
             matches!(
                 answer.proposal,
-                RuleReplacementProposal::CountedEvent { .. } | RuleReplacementProposal::TokenCreation { .. }
+                RuleReplacementProposal::CountedEvent { .. }
+                    | RuleReplacementProposal::TokenCreation { .. }
             )
         })
 }
@@ -2104,7 +2120,8 @@ pub(in crate::game) fn validate(
         .iter()
         .filter_map(|answer| {
             if let RuleReplacementProposal::CountedEvent { occurrence, .. }
-            | RuleReplacementProposal::TokenCreation { occurrence, .. } = answer.proposal {
+            | RuleReplacementProposal::TokenCreation { occurrence, .. } = answer.proposal
+            {
                 Some(occurrence)
             } else {
                 None
@@ -2125,7 +2142,9 @@ pub(in crate::game) fn validate(
 
 #[path = "counted_token_order.rs"]
 mod token_order;
-pub(in crate::game) use token_order::{evaluated as evaluated_creation, validate as validate_creation};
+pub(in crate::game) use token_order::{
+    evaluated as evaluated_creation, validate as validate_creation,
+};
 
 #[cfg(test)]
 #[path = "counted_replacement_graveyard_tests.rs"]

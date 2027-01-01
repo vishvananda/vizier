@@ -169,7 +169,10 @@ impl MagicEngine {
         };
         let all = choice.modes.iter().map(|mode| ModeId(mode.ordinal));
         if choice.maximum_condition.is_some_and(|count| {
-            matches!(count.test, vizier_content_magic::ModeCountTest::PaidTimes(_))
+            matches!(
+                count.test,
+                vizier_content_magic::ModeCountTest::PaidTimes(_)
+            )
         }) {
             // A paid count grants no permission to choose a mode without
             // legal targets (rules 603.3c and 700.2b).

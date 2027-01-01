@@ -30,9 +30,12 @@ fn erestor_mixed_votes_scry_after_treasure_from_both_recipient_roots() {
     let (mut game, mut id) = open(SOURCE, &[(ERESTOR, A), (REPRESENTATIVE, B)]);
     vote(&mut game, &mut id, A, BEAR, false);
     vote(&mut game, &mut id, B, CRAB, false);
-    assert!(root_with_graph(&game, B, |graph| {
-        graph.pending_voting.as_mut().unwrap().answers[0] = None;
-    }).is_err());
+    assert!(
+        root_with_graph(&game, B, |graph| {
+            graph.pending_voting.as_mut().unwrap().answers[0] = None;
+        })
+        .is_err()
+    );
     vote(&mut game, &mut id, B, BEAR, true);
     object_in(&game, None, ZoneKind::Exile, BEAR);
     object_in(&game, None, ZoneKind::Battlefield, CRAB);
@@ -40,8 +43,14 @@ fn erestor_mixed_votes_scry_after_treasure_from_both_recipient_roots() {
     for viewer in [A, B] {
         let mut stacked = root(&game, viewer).unwrap();
         let mut next = id + 100;
-        assert!(matches!(pass(&mut stacked, &mut next), MagicOutcome::Committed(_)));
-        assert!(matches!(pass(&mut stacked, &mut next), MagicOutcome::SuspendedObjectGroup(_)));
+        assert!(matches!(
+            pass(&mut stacked, &mut next),
+            MagicOutcome::Committed(_)
+        ));
+        assert!(matches!(
+            pass(&mut stacked, &mut next),
+            MagicOutcome::SuspendedObjectGroup(_)
+        ));
         assert_one_treasure(&stacked);
         for seat in [A, B] {
             view_roundtrip_and_root(&stacked, seat, "Erestor", "scry");
@@ -57,7 +66,10 @@ fn erestor_mixed_votes_scry_after_treasure_from_both_recipient_roots() {
         let draw = library.pop().unwrap();
         assert!(region(&copy, A, ZoneKind::Hand).is_empty());
         let answer = pending.choose(vec![top]).unwrap();
-        assert!(matches!(issued(&mut copy, &mut answer_id, A, &answer), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            issued(&mut copy, &mut answer_id, A, &answer),
+            MagicOutcome::Committed(_)
+        ));
         assert_eq!(region(&copy, A, ZoneKind::Hand).len(), 1);
         assert_eq!(region(&copy, A, ZoneKind::Library)[0], top);
         assert!(!region(&copy, A, ZoneKind::Library).contains(&draw));

@@ -120,7 +120,11 @@ pub(in crate::game) fn concede(
         || (!matches!(cursor.stage, InFlightStage::DamageOrder { .. })
             && !matches!(
                 evaluation.requests.front(),
-                Some(EvaluationRequest::Vote(_) | EvaluationRequest::Bidding(_) | EvaluationRequest::ResourcePayment(_))
+                Some(
+                    EvaluationRequest::Vote(_)
+                        | EvaluationRequest::Bidding(_)
+                        | EvaluationRequest::ResourcePayment(_)
+                )
             )
             && !instruction_payment
             && !nothing_left_to_choose(engine, meta.player, cursor, evaluation)

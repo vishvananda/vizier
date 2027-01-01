@@ -1538,7 +1538,8 @@ fn lower(
             kind: ir::ValueKind::Color,
             player: ir::PlayerRef::ControllerOf(object),
         } if matches!(object.as_ref(), ir::ObjectRef::Candidate)
-            && inputs.reads.computed && inputs.reads.live_permanents =>
+            && inputs.reads.computed
+            && inputs.reads.live_permanents =>
         {
             let Some(answers) = scope.chosen_colors else {
                 return Err(lowering.refuse(
@@ -1982,7 +1983,8 @@ fn property_test(
     {
         return Ok(ObjectPredicate::CompareInput {
             number: number?,
-            comparison: lowering.field("test", |lowering| fixed_comparison(lowering, comparison))?,
+            comparison: lowering
+                .field("test", |lowering| fixed_comparison(lowering, comparison))?,
             input: inputs.index(Input::ControllerGraveyardSize),
         });
     }
@@ -3041,14 +3043,14 @@ mod name_tests {
 /// the caster. No other player or filtered set denotes their whole graveyard.
 pub(super) fn shares_name_in_caster_graveyard(filter: &ir::ObjectFilter) -> bool {
     matches!(filter, ir::ObjectFilter::SharesNameWithAny(objects)
-        if matches!(objects.as_ref(), ir::ObjectSet::Zone {
-            kind: ir::ObjectKind::Card,
-            scope: ir::ZoneScope::Players {
-                players: ir::PlayerSet::One(ir::PlayerRef::Prior(ir::PriorPlayer::That)),
-                zone: ir::EventZone::Graveyard,
-            },
-            filter: ir::ObjectFilter::Any,
-        }))
+    if matches!(objects.as_ref(), ir::ObjectSet::Zone {
+        kind: ir::ObjectKind::Card,
+        scope: ir::ZoneScope::Players {
+            players: ir::PlayerSet::One(ir::PlayerRef::Prior(ir::PriorPlayer::That)),
+            zone: ir::EventZone::Graveyard,
+        },
+        filter: ir::ObjectFilter::Any,
+    }))
 }
 
 /// Cast subscriptions read properties of the announced event spell, including

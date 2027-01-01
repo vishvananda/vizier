@@ -182,7 +182,12 @@ pub(super) const fn contract(kind: ActionKind) -> ActionContract {
         ActionKind::CreateTokensByChosenSubtype => ActionContract {
             // Object with the recorded type, creator, count, color from the
             // creating instruction. A creation size may follow.
-            inputs: &[ValueType::Object, ValueType::Player, ValueType::Int, ValueType::Int],
+            inputs: &[
+                ValueType::Object,
+                ValueType::Player,
+                ValueType::Int,
+                ValueType::Int,
+            ],
             required_capabilities: &[Capability::CreateTokenProposal, Capability::StateQuery],
             ..attachment_counter_creation()
         },

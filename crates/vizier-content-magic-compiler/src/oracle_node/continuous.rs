@@ -2223,7 +2223,9 @@ fn lower_change(
                 return Err(super::acquired::refusal(lowering, change));
             };
             Ok(Change {
-                kind: Emission::Contribution(ContributionKind::GrantActivatedAbilitiesFromPermanent),
+                kind: Emission::Contribution(
+                    ContributionKind::GrantActivatedAbilitiesFromPermanent,
+                ),
                 values: vec![objects::as_target(scope, donor)],
                 constants: Some(vec![i64::from(color)]),
             })

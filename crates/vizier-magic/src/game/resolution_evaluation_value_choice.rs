@@ -207,7 +207,10 @@ pub(super) fn validate_instruction(
     {
         return Err(EngineFault::InvalidInFlightCursor);
     }
-    if matches!(request.domain, ScalarChoiceKind::CreatureType | ScalarChoiceKind::Color) {
+    if matches!(
+        request.domain,
+        ScalarChoiceKind::CreatureType | ScalarChoiceKind::Color
+    ) {
         super::creature_types::validate_visit(engine, evaluation, request.player, request.domain)?;
     }
     if request.domain == ScalarChoiceKind::Boolean {

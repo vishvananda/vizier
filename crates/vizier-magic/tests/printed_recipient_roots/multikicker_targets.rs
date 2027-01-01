@@ -57,7 +57,10 @@ fn puzzle(source: &str, spell: &str, land: &str) -> MagicEngine {
         if flow.flow().turn.phase == PhaseKind::PrecombatMain && flow.flow().turn.step.is_none() {
             return game;
         }
-        assert!(matches!(&pass(&mut game, &mut id), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            &pass(&mut game, &mut id),
+            MagicOutcome::Committed(_)
+        ));
     }
 }
 
@@ -137,7 +140,10 @@ fn pay(game: &mut MagicEngine) {
         decision_revision: payment.expected_revision,
         choice: ManaPaymentChoice::Kick,
     };
-    assert!(matches!(&submit(game, &mut id, A, late), MagicOutcome::Rejected(_)));
+    assert!(matches!(
+        &submit(game, &mut id, A, late),
+        MagicOutcome::Rejected(_)
+    ));
     assert!(matches!(
         &issued_payment(game, &payment, ClientCommandId(id)),
         MagicOutcome::Committed(_)
@@ -170,7 +176,10 @@ fn resolve(mut game: MagicEngine, check: fn(&MagicEngine)) {
     }
     let mut id = 100;
     for _ in 0..2 {
-        assert!(matches!(&pass(&mut game, &mut id), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            &pass(&mut game, &mut id),
+            MagicOutcome::Committed(_)
+        ));
     }
     check(&game);
     for viewer in [A, B] {

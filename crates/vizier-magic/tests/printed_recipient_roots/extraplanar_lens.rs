@@ -21,7 +21,11 @@ fn cast(game: &mut MagicEngine, id: &mut u64) {
     let command = acting.pending_command_id().unwrap();
     committed(&issued_payment(&mut acting, &cost, command));
     match root(game, B) {
-        Ok(waiter) => assert!(waiter.pending_payment().is_none_or(|offer| offer.authority == A)),
+        Ok(waiter) => assert!(
+            waiter
+                .pending_payment()
+                .is_none_or(|offer| offer.authority == A)
+        ),
         Err(SimulationError::IncompleteKnowledge) => {}
         Err(error) => panic!("payment observer: {error:?}"),
     }
@@ -81,8 +85,12 @@ fn answer(game: &mut MagicEngine, id: &mut u64, accept: bool) {
         pending.cancel()
     };
     assert!(
-        game.player_view_action_for_command(&mut ViewerProjection::for_player_view(B, 7), B, &command)
-            .is_err()
+        game.player_view_action_for_command(
+            &mut ViewerProjection::for_player_view(B, 7),
+            B,
+            &command
+        )
+        .is_err()
     );
     *id = game.pending_command_id().unwrap().0;
     committed(&issued(game, id, A, &command));
@@ -104,7 +112,15 @@ fn check_mana(game: &MagicEngine, viewer: PlayerId, accept: bool) {
         }
         assert_eq!(blue, 1);
         assert_eq!(green, if accept { 2 } else { 1 });
-        assert!(graph.players.iter().find(|row| row.id == A).unwrap().mana.is_empty());
+        assert!(
+            graph
+                .players
+                .iter()
+                .find(|row| row.id == A)
+                .unwrap()
+                .mana
+                .is_empty()
+        );
     })
     .unwrap();
 }
@@ -127,7 +143,11 @@ fn the_exiled_name_benefits_either_controller_only_after_acceptance() {
     }
     cast(&mut game, &mut id);
     match root(&game, B) {
-        Ok(waiter) => assert!(waiter.pending_target_decision().is_none_or(|offer| offer.authority == A)),
+        Ok(waiter) => assert!(
+            waiter
+                .pending_target_decision()
+                .is_none_or(|offer| offer.authority == A)
+        ),
         Err(SimulationError::IncompleteKnowledge) => {}
         Err(error) => panic!("target observer: {error:?}"),
     }

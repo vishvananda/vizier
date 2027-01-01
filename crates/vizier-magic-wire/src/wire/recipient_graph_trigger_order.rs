@@ -16,32 +16,33 @@ pub(super) fn encode_pending_trigger_order(
 }
 
 pub(super) fn encode_queue(value: &[SemanticQueuedTrigger]) -> Wired<Vec<proto::References>> {
-    value.iter()
-            .map(|row| {
-                let (source, triggered, inherent) = match row {
-                    SemanticQueuedTrigger::Card {
-                        source,
-                        announcement,
-                    } => (Some(*source), Some(announcement.clone()), None),
-                    SemanticQueuedTrigger::Inherent(announcement) => {
-                        (None, None, Some(announcement.clone()))
-                    }
-                };
-                references(&SemanticObjectReferences {
-                    source_control_epoch: None,
-                    spell_is_copy: false,
-                    sneak_defender: None,
+    value
+        .iter()
+        .map(|row| {
+            let (source, triggered, inherent) = match row {
+                SemanticQueuedTrigger::Card {
                     source,
-                    triggered,
-                    inherent,
-                    choices: None,
-                    paid_cost: None,
-                    activated: None,
-                    target_groups: Vec::new(),
-                    ordered: Vec::new(),
-                })
+                    announcement,
+                } => (Some(*source), Some(announcement.clone()), None),
+                SemanticQueuedTrigger::Inherent(announcement) => {
+                    (None, None, Some(announcement.clone()))
+                }
+            };
+            references(&SemanticObjectReferences {
+                source_control_epoch: None,
+                spell_is_copy: false,
+                sneak_defender: None,
+                source,
+                triggered,
+                inherent,
+                choices: None,
+                paid_cost: None,
+                activated: None,
+                target_groups: Vec::new(),
+                ordered: Vec::new(),
             })
-            .collect()
+        })
+        .collect()
 }
 
 pub(super) fn semantic_pending_trigger_order(
@@ -55,34 +56,35 @@ pub(super) fn semantic_pending_trigger_order(
 }
 
 pub(super) fn semantic_queue(value: Vec<proto::References>) -> Wired<Vec<SemanticQueuedTrigger>> {
-    value.into_iter()
-            .map(|entry| {
-                let references = semantic_references(entry)?;
-                if references.source_control_epoch.is_some()
-                    || references.spell_is_copy
-                    || references.sneak_defender.is_some()
-                    || references.choices.is_some()
-                    || references.paid_cost.is_some()
-                    || references.activated.is_some()
-                    || !references.target_groups.is_empty()
-                    || !references.ordered.is_empty()
-                {
-                    return Err(invalid("graph.pending_trigger_order.queued"));
+    value
+        .into_iter()
+        .map(|entry| {
+            let references = semantic_references(entry)?;
+            if references.source_control_epoch.is_some()
+                || references.spell_is_copy
+                || references.sneak_defender.is_some()
+                || references.choices.is_some()
+                || references.paid_cost.is_some()
+                || references.activated.is_some()
+                || !references.target_groups.is_empty()
+                || !references.ordered.is_empty()
+            {
+                return Err(invalid("graph.pending_trigger_order.queued"));
+            }
+            match (references.source, references.triggered, references.inherent) {
+                (Some(source), Some(announcement), None) => Ok(SemanticQueuedTrigger::Card {
+                    source,
+                    announcement,
+                }),
+                (None, None, Some(announcement)) => {
+                    Ok(SemanticQueuedTrigger::Inherent(announcement))
                 }
-                match (references.source, references.triggered, references.inherent) {
-                    (Some(source), Some(announcement), None) => Ok(SemanticQueuedTrigger::Card {
-                        source,
-                        announcement,
-                    }),
-                    (None, None, Some(announcement)) => {
-                        Ok(SemanticQueuedTrigger::Inherent(announcement))
-                    }
-                    (None, None | Some(_), None)
-                    | (None | Some(_), Some(_), Some(_))
-                    | (Some(_), None, None | Some(_)) => {
-                        Err(invalid("graph.pending_trigger_order.origin"))
-                    }
+                (None, None | Some(_), None)
+                | (None | Some(_), Some(_), Some(_))
+                | (Some(_), None, None | Some(_)) => {
+                    Err(invalid("graph.pending_trigger_order.origin"))
                 }
-            })
-            .collect()
+            }
+        })
+        .collect()
 }

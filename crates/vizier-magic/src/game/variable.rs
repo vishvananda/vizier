@@ -64,7 +64,10 @@ impl MagicEngine {
         use super::in_flight::InFlightSubject;
         if let Some(bid) = super::resolution_evaluation::bidding::pending(self) {
             return bid.fixed_zero
-                || bid.turns.iter().any(|turn| matches!(turn.action, crate::state::BidAction::Offer(_)));
+                || bid
+                    .turns
+                    .iter()
+                    .any(|turn| matches!(turn.action, crate::state::BidAction::Offer(_)));
         }
         match subject {
             InFlightSubject::ResolutionAbility(object)
@@ -630,7 +633,11 @@ impl MagicEngine {
                 return rejected(CommandRejection::IllegalVariableDecision);
             };
             let cursor = in_flight.clone();
-            return super::resolution_evaluation::bidding::answer(self, &cursor, Some(amount.get()));
+            return super::resolution_evaluation::bidding::answer(
+                self,
+                &cursor,
+                Some(amount.get()),
+            );
         }
         let mut choices = prior_choices.clone();
         choices.variables.extend(variable_choices.variables);
@@ -927,7 +934,12 @@ impl MagicEngine {
             || super::airbend::can_cast(self, subject.object(), player)
             || (matches!(subject, super::in_flight::InFlightSubject::Cast(_))
                 && super::flashback::variable_election(self, subject).is_none()
-                && super::flashback::fixed_price(self, subject.object(), player, &StackChoices::default()))
+                && super::flashback::fixed_price(
+                    self,
+                    subject.object(),
+                    player,
+                    &StackChoices::default(),
+                ))
             || super::play_grant::free(self, player, subject.object()))
             && self
                 .selected_spell_face(subject.object())
@@ -1661,11 +1673,7 @@ fn required_mana(requirement: &crate::state::ManaRequirement) -> i64 {
 
 /// The greatest payable value from `minimum` to `maximum`. `minimum` is
 /// payable, and payment only gets harder as X grows.
-pub(super) fn greatest_payable(
-    minimum: i64,
-    maximum: i64,
-    payable: &dyn Fn(i64) -> bool,
-) -> i64 {
+pub(super) fn greatest_payable(minimum: i64, maximum: i64, payable: &dyn Fn(i64) -> bool) -> i64 {
     let mut low = minimum;
     let mut high = maximum;
     while low < high {

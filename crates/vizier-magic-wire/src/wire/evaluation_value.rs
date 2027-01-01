@@ -208,7 +208,11 @@ pub(super) fn decode(value: private::EvaluationValue) -> Result<EvaluationValue,
                 return Err(invalid());
             }
             EvaluationValue::PlayerColors(
-                value.values.into_iter().map(super::decode_color).collect::<Result<_, _>>()?,
+                value
+                    .values
+                    .into_iter()
+                    .map(super::decode_color)
+                    .collect::<Result<_, _>>()?,
             )
         }
         Kind::CreatureTypes(value) => {
@@ -266,7 +270,9 @@ fn public_player_colors_preserve_order_and_reject_bad_domains() {
         assert!(decode(encode(&bad)).is_err());
     }
     let mut forged = encode(&value);
-    let Some(private::evaluation_value::Kind::PlayerColors(colors)) = &mut forged.kind else { unreachable!() };
+    let Some(private::evaluation_value::Kind::PlayerColors(colors)) = &mut forged.kind else {
+        unreachable!()
+    };
     colors.values[0] = i32::MAX;
     assert!(decode(forged).is_err());
 }

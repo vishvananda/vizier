@@ -444,6 +444,8 @@ mod guess;
 mod held_as_cast;
 pub(crate) use held_as_cast::{MECHANIC as HELD_AS_CAST_MECHANIC, spell_body};
 #[cfg(test)]
+mod finished_vote_tests;
+#[cfg(test)]
 mod granted_trigger_tests;
 mod graveyard_neighbor;
 #[cfg(test)]
@@ -463,6 +465,8 @@ mod individual_payment;
 mod inspection;
 pub(crate) mod inspection_filter;
 mod join_forces;
+#[cfg(test)]
+mod joint_reveal_tests;
 mod kept_number;
 mod keyword;
 mod keyword_action;
@@ -503,8 +507,6 @@ mod library_top_tests;
 mod library_tops;
 #[cfg(test)]
 mod library_tops_tests;
-#[cfg(test)]
-mod joint_reveal_tests;
 mod library_transfer;
 mod life_payment;
 pub(crate) mod limits;
@@ -629,8 +631,6 @@ mod player_count;
 mod player_domains_tests;
 #[cfg(test)]
 mod player_event_tests;
-#[cfg(test)]
-mod finished_vote_tests;
 #[cfg(test)]
 mod player_events2_tests;
 #[cfg(test)]

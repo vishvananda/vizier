@@ -18,7 +18,10 @@ fn backup_copies_modified_attackers_and_exiles_only_the_receipt() {
     let (mut game, mut id) = setup(SOURCE, MASTER, 6, &[(BEAR, 0), (MEMNITE, 1)]);
     committed(&pass(&mut game, &mut id));
     let outcome = pass(&mut game, &mut id);
-    assert!(matches!(&outcome, MagicOutcome::Committed(_) | MagicOutcome::Suspended(_)));
+    assert!(matches!(
+        &outcome,
+        MagicOutcome::Committed(_) | MagicOutcome::Suspended(_)
+    ));
     view_roundtrip_and_root(&game, B, MASTER, "backup target");
     let mut granting = root(&game, A).expect("backup target authority");
     let bear = object_in(&granting, None, ZoneKind::Battlefield, BEAR);

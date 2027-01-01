@@ -17,9 +17,8 @@ fn partner_operand_requires_one_permanent_target() {
         scope.bindings.bind_target(0, 0, operand, permanent);
         scope
     };
-    let select = |scope: &mut Scope| {
-        object_refs::lower_object(&mut Lowering::default(), scope, &partner)
-    };
+    let select =
+        |scope: &mut Scope| object_refs::lower_object(&mut Lowering::default(), scope, &partner);
     assert!(select(&mut bound(false)).is_err());
     let mut multiple = bound(true);
     let second = multiple.emitter.target(ValueType::Target);
@@ -33,15 +32,21 @@ fn partner_operand_requires_one_permanent_target() {
             object: target,
             filter: ir::ObjectFilter::State(ir::ObjectState::Paired),
         },
-    ).unwrap();
+    )
+    .unwrap();
     scope.extent = crate::oracle_node::bindings::Extent::Branch;
     assert_eq!(select(&mut scope).unwrap().value_type, ValueType::Target);
     let program = scope.emitter.finish(ProgramKind::Resolution);
     assert!(program.operations.iter().any(|op| matches!(op,
         Operation::ConstInt { value, .. } if *value == ObjectRelationKind::Paired.runtime_tag()
     )));
-    assert!(program.operations.iter().any(|op| matches!(op,
-        Operation::Select { selector: SelectorKind::RelatedObjectsOfObject, maximum: 1, .. }
+    assert!(program.operations.iter().any(|op| matches!(
+        op,
+        Operation::Select {
+            selector: SelectorKind::RelatedObjectsOfObject,
+            maximum: 1,
+            ..
+        }
     )));
 }
 
@@ -60,9 +65,15 @@ fn recipient_union_has_one_watch_and_does_not_accept_a_departed_dealer_relation(
         grouping: ir::DamageGrouping::Recipient,
         subject: ir::DamageSubject::Recipient,
     };
-    for filters in [[partner.clone(), this.clone()], [this.clone(), partner.clone()]] {
+    for filters in [
+        [partner.clone(), this.clone()],
+        [this.clone(), partner.clone()],
+    ] {
         let event = ir::EventSpec::AnyOf(
-            filters.into_iter().map(|filter| ir::EventSpec::Damage(hit(filter))).collect(),
+            filters
+                .into_iter()
+                .map(|filter| ir::EventSpec::Damage(hit(filter)))
+                .collect(),
         );
         let watch = trigger::lower_event(&mut Lowering::default(), &event).unwrap();
         assert!(watch.alternatives.is_empty());

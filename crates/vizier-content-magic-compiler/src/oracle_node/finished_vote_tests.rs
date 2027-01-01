@@ -44,7 +44,8 @@ fn voted_as_requires_its_own_voter_and_a_completed_vote() {
                     "same": true
                 }}
             }
-        })).unwrap()
+        }))
+        .unwrap()
     };
     let accepts = |active: bool, voter| {
         let mut scope = Scope::default();

@@ -415,23 +415,30 @@ impl<H> SemanticObjectState<H> {
             && second.slot == 1
             && matches!((&first.value, &second.value),
                 (TypedValue::Color(a), TypedValue::Color(b)) if a != b)
-            && !self.designations.iter().any(|row| {
-                row.kind == CHOSEN_COLOR_DESIGNATION && row.source != linked
-            })
+            && !self
+                .designations
+                .iter()
+                .any(|row| row.kind == CHOSEN_COLOR_DESIGNATION && row.source != linked)
     }
 
     /// The pair belongs to the object's entry declaration. Check the
     /// printed or copied abilities even if a later effect removed them.
-    pub(super) fn validate_entry_colors(&self, pack: &crate::CardPack) -> Result<(), SimulationError> {
+    pub(super) fn validate_entry_colors(
+        &self,
+        pack: &crate::CardPack,
+    ) -> Result<(), SimulationError> {
         if !self.color_pair_is_valid() {
             return Err(SimulationError::InvalidObservation);
         }
-        let Some(choice) = self.designations.iter().find(|row| {
-            row.kind == crate::state::CHOSEN_COLOR_DESIGNATION
-        }) else {
+        let Some(choice) = self
+            .designations
+            .iter()
+            .find(|row| row.kind == crate::state::CHOSEN_COLOR_DESIGNATION)
+        else {
             return Ok(());
         };
-        let paired = choice.source == SemanticCostSource::Rule(crate::game::chosen_color_mana::PAIR_RULE);
+        let paired =
+            choice.source == SemanticCostSource::Rule(crate::game::chosen_color_mana::PAIR_RULE);
         if let Some(card) = self.representation.known()
             && let Some(face) = pack.catalog().face(card.face.face)
         {

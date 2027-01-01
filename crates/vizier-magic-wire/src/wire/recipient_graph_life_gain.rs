@@ -24,14 +24,24 @@ pub(super) fn encode(
         options: value.options.iter().map(|handle| handle.0).collect(),
         prior: value.prior.iter().map(|handle| handle.0).collect(),
         token_copies: value.token_copies.iter().map(|handle| handle.0).collect(),
-        token_kinds: value.token_kinds.iter().copied().map(encode_replacement_choice_kind).collect(),
+        token_kinds: value
+            .token_kinds
+            .iter()
+            .copied()
+            .map(encode_replacement_choice_kind)
+            .collect(),
         declines: value.declines.clone(),
         token_input: value.token_input.map(|handle| handle.0),
         populate_remaining: value.populate_remaining,
         token_remaining_work: value.token_remaining_work,
-        token_groups: value.token_groups.iter().map(|(group, target)| proto::TokenCreationGroup {
-            group: *group, target: target.map(|handle| handle.0),
-        }).collect(),
+        token_groups: value
+            .token_groups
+            .iter()
+            .map(|(group, target)| proto::TokenCreationGroup {
+                group: *group,
+                target: target.map(|handle| handle.0),
+            })
+            .collect(),
         paid: value.paid.iter().map(|handle| handle.0).collect(),
     })
 }
@@ -49,15 +59,20 @@ pub(super) fn decode(
         options: value.options.into_iter().map(AnalysisHandle).collect(),
         prior: value.prior.into_iter().map(AnalysisHandle).collect(),
         token_copies: value.token_copies.into_iter().map(AnalysisHandle).collect(),
-        token_kinds: value.token_kinds.into_iter()
-            .map(|tag| decode_replacement_choice_kind(tag, FIELD)).collect::<Wired<_>>()?,
+        token_kinds: value
+            .token_kinds
+            .into_iter()
+            .map(|tag| decode_replacement_choice_kind(tag, FIELD))
+            .collect::<Wired<_>>()?,
         declines: value.declines,
         token_input: value.token_input.map(AnalysisHandle),
         populate_remaining: value.populate_remaining,
         token_remaining_work: value.token_remaining_work,
-        token_groups: value.token_groups.into_iter().map(|group| {
-            (group.group, group.target.map(AnalysisHandle))
-        }).collect(),
+        token_groups: value
+            .token_groups
+            .into_iter()
+            .map(|group| (group.group, group.target.map(AnalysisHandle)))
+            .collect(),
         paid: value.paid.into_iter().map(AnalysisHandle).collect(),
     };
     validate(&result)?;

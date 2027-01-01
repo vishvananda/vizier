@@ -214,10 +214,13 @@ pub(super) fn restore(
             || !chosen.is_empty()
             || !choice.inspected.is_empty()
             || !choice.ordered_inspection.is_empty()
-            || crate::game::optional_resolution::exile::choice(engine, object)
-                .is_none_or(|(player, expected)| {
-                    player != choice.decision_player || expected != candidates || expected != [object]
-                }))
+            || crate::game::optional_resolution::exile::choice(engine, object).is_none_or(
+                |(player, expected)| {
+                    player != choice.decision_player
+                        || expected != candidates
+                        || expected != [object]
+                },
+            ))
     {
         return Err(Error::InvalidObservation);
     }

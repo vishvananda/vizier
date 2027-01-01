@@ -278,11 +278,12 @@ fn ask_when_able(
             operation:
                 ir::Operation::Sacrifice {
                     players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
-                    objects: objects @ ir::ObjectSet::Zone {
-                        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
-                        kind: ir::ObjectKind::Permanent,
-                        filter: ir::ObjectFilter::Subtype(_),
-                    },
+                    objects:
+                        objects @ ir::ObjectSet::Zone {
+                            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+                            kind: ir::ObjectKind::Permanent,
+                            filter: ir::ObjectFilter::Subtype(_),
+                        },
                     choose: Some(ir::Count::AsManyAsCan(ir::Expr::Constant(1))),
                 },
             ..

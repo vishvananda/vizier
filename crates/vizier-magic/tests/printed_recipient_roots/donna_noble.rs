@@ -27,10 +27,19 @@ fn choose_opponent(game: &mut MagicEngine, id: &mut u64) {
 fn life(game: &MagicEngine, expected: i64) {
     for viewer in [A, B] {
         knight::root_with_graph(game, viewer, |graph| {
-            let total = |id| graph.players.iter().find(|seat| seat.id == id).unwrap().life.get();
+            let total = |id| {
+                graph
+                    .players
+                    .iter()
+                    .find(|seat| seat.id == id)
+                    .unwrap()
+                    .life
+                    .get()
+            };
             assert_eq!(total(A), 20);
             assert_eq!(total(B), expected);
-        }).unwrap();
+        })
+        .unwrap();
     }
 }
 
@@ -46,19 +55,29 @@ fn damage_is_kept_after_the_recipient_leaves() {
         if spell != SHOCK {
             knight::object_in(&game, Some(A), ZoneKind::Graveyard, victim);
         }
-        assert!(matches!(knight::root(&game, B), Err(SimulationError::IncompleteKnowledge)));
+        assert!(matches!(
+            knight::root(&game, B),
+            Err(SimulationError::IncompleteKnowledge)
+        ));
         let mut chooser = knight::root(&game, A).unwrap();
         choose_opponent(&mut chooser, &mut id);
         for viewer in [A, B] {
             let mut copy = knight::root_with_graph(&chooser, viewer, |graph| {
                 assert!(graph.relations.is_empty());
                 let trigger = graph.stack[0].references.triggered.as_ref().unwrap();
-                assert_eq!(trigger.captures, [SemanticTriggerCapture::Integer(GameInt::new(amount))]);
-            }).unwrap();
-            assert!(knight::root_with_graph(&chooser, viewer, |graph| {
-                let trigger = graph.stack[0].references.triggered.as_mut().unwrap();
-                trigger.captures[0] = SemanticTriggerCapture::Integer(GameInt::ZERO);
-            }).is_err());
+                assert_eq!(
+                    trigger.captures,
+                    [SemanticTriggerCapture::Integer(GameInt::new(amount))]
+                );
+            })
+            .unwrap();
+            assert!(
+                knight::root_with_graph(&chooser, viewer, |graph| {
+                    let trigger = graph.stack[0].references.triggered.as_mut().unwrap();
+                    trigger.captures[0] = SemanticTriggerCapture::Integer(GameInt::ZERO);
+                })
+                .is_err()
+            );
             let mut serial = 100;
             resolve(&mut copy, &mut serial);
             life(&copy, 20 - amount);
@@ -73,27 +92,45 @@ fn ordered_damage_survives_the_first_target_wait() {
     cast(&mut game, &mut id, SWEEP, None);
     resolve(&mut game, &mut id);
     let mut chooser = knight::root(&game, A).unwrap();
-    assert!(matches!(knight::root(&game, B), Err(SimulationError::IncompleteKnowledge)));
+    assert!(matches!(
+        knight::root(&game, B),
+        Err(SimulationError::IncompleteKnowledge)
+    ));
     let order = chooser.pending_trigger_order_decision().unwrap();
     assert_eq!(order.candidates.len(), 2);
-    let command = order.choose(order.candidates.iter().rev().copied().collect()).unwrap();
+    let command = order
+        .choose(order.candidates.iter().rev().copied().collect())
+        .unwrap();
     committed(&answer(&mut chooser, &mut id, &command));
     let mut first = knight::root_with_graph(&chooser, A, |graph| {
         let wait = graph.pending_targets.as_ref().unwrap();
         assert_eq!(wait.ordered_triggers.len(), 1);
-    }).unwrap();
-    assert!(matches!(knight::root_with_graph(&chooser, A, |graph| {
-        let wait = graph.pending_targets.as_mut().unwrap();
-        let SemanticQueuedTrigger::Card { announcement, .. } = &mut wait.ordered_triggers[0] else {
-            panic!("expected a triggered ability");
-        };
-        announcement.captures.clear();
-    }), Err(SimulationError::InvalidObservation)));
+    })
+    .unwrap();
+    assert!(matches!(
+        knight::root_with_graph(&chooser, A, |graph| {
+            let wait = graph.pending_targets.as_mut().unwrap();
+            let SemanticQueuedTrigger::Card { announcement, .. } = &mut wait.ordered_triggers[0]
+            else {
+                panic!("expected a triggered ability");
+            };
+            announcement.captures.clear();
+        }),
+        Err(SimulationError::InvalidObservation)
+    ));
     choose_opponent(&mut first, &mut id);
     let mut second = knight::root_with_graph(&first, A, |graph| {
-        assert!(graph.pending_targets.as_ref().unwrap().ordered_triggers.is_empty());
+        assert!(
+            graph
+                .pending_targets
+                .as_ref()
+                .unwrap()
+                .ordered_triggers
+                .is_empty()
+        );
         assert_eq!(graph.stack.len(), 2);
-    }).unwrap();
+    })
+    .unwrap();
     choose_opponent(&mut second, &mut id);
     for viewer in [A, B] {
         let mut copy = knight::root(&second, viewer).unwrap();

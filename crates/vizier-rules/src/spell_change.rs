@@ -403,16 +403,24 @@ impl NextSpell {
     pub fn first_cast_trigger(&self, changes: &[SpellChange]) -> bool {
         !self.this_turn
             && self.origin.is_none()
-            && matches!(self.standing, Some(StandingSpells {
-                players: ProhibitedPlayers::Controller,
-                frequency: SpellFrequency::FirstEachTurn,
-                span: StandingSpan::Static,
-                ..
-            }))
-            && matches!(changes, [SpellChange::GrantAbility(
-                SpellAbility::Cascade | SpellAbility::Demonstrate
-                | SpellAbility::Storm | SpellAbility::Ripple
-            )])
+            && matches!(
+                self.standing,
+                Some(StandingSpells {
+                    players: ProhibitedPlayers::Controller,
+                    frequency: SpellFrequency::FirstEachTurn,
+                    span: StandingSpan::Static,
+                    ..
+                })
+            )
+            && matches!(
+                changes,
+                [SpellChange::GrantAbility(
+                    SpellAbility::Cascade
+                        | SpellAbility::Demonstrate
+                        | SpellAbility::Storm
+                        | SpellAbility::Ripple
+                )]
+            )
     }
 
     /// The single subtype word is checked when decoding the static rule.

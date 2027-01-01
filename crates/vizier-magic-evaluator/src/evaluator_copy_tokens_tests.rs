@@ -56,9 +56,11 @@ pub fn copy_batch_preserves_last_known_source_and_refuses_out_of_bound_counts() 
     assert!(evaluate(&sized[..7], &registers, &mut effects).is_err());
     assert!(effects.is_empty());
     evaluate(&sized, &registers, &mut effects).unwrap();
-    assert!(matches!(effects.as_slice(), [ProgramEffect::CopyObjectTokens {
+    assert!(
+        matches!(effects.as_slice(), [ProgramEffect::CopyObjectTokens {
         copied, size: Some((-1, 3)), count: 2, ..
-    }] if *copied == source));
+    }] if *copied == source)
+    );
     stated_defenders_share_the_bounded_copy_proposal();
 }
 
@@ -99,7 +101,10 @@ fn stated_defenders_share_the_bounded_copy_proposal() {
         } if *copied == source && *definition == token && *assigned == player));
     }
     effects.clear();
-    registers.insert(3, RuntimeValue::Int(i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)));
+    registers.insert(
+        3,
+        RuntimeValue::Int(i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)),
+    );
     assert!(evaluate(&inputs, &registers, &mut effects).is_err());
     assert!(effects.is_empty());
 }

@@ -4,9 +4,7 @@ use crate::keyword_payments::{A, B, BEAR, ISLAND, attack, committed, puzzle, unb
 use crate::knight::{object_in, resolve, root, root_with_graph};
 use vizier_magic_state::counter_kind::ENERGY_COUNTER;
 use vizier_magic_wire::state::{ObjectRole, ZoneKind};
-use vizier_magic_wire::{
-    AbilityActivation, MagicCommand, MagicEngine, MagicOutcome, Target,
-};
+use vizier_magic_wire::{AbilityActivation, MagicCommand, MagicEngine, MagicOutcome, Target};
 
 const SOURCE: &str = include_str!("razorfield_ripper.jsonl");
 const RIPPER: &str = "ef842299-8a31-4793-9142-2bcd7a8b2fab";
@@ -17,26 +15,41 @@ const ENERGY_ATTACH: u32 = 3;
 const ENERGY_DETACH: u32 = 4;
 
 fn energy(game: &MagicEngine) -> i64 {
-    game.state().active_instance().players.get(&A).unwrap().counters
+    game.state()
+        .active_instance()
+        .players
+        .get(&A)
+        .unwrap()
+        .counters
         .get(&ENERGY_COUNTER)
         .map_or(0, |count| count.get())
 }
 
 fn tapped_lands(game: &MagicEngine) -> usize {
     let definition = game.card_pack().id_for_oracle(ISLAND).unwrap();
-    game.state().active_flow_context().unwrap().objects().filter(|(_, row)| {
-        matches!(&row.role, ObjectRole::Permanent(state) if state.tapped)
-            && row.representation.card_like().is_some_and(|card| {
-                card.card_definition() == Some(definition)
-            })
-    }).count()
+    game.state()
+        .active_flow_context()
+        .unwrap()
+        .objects()
+        .filter(|(_, row)| {
+            matches!(&row.role, ObjectRole::Permanent(state) if state.tapped)
+                && row
+                    .representation
+                    .card_like()
+                    .is_some_and(|card| card.card_definition() == Some(definition))
+        })
+        .count()
 }
 
 fn creature(game: &MagicEngine) -> bool {
     let object = object_in(game, None, ZoneKind::Battlefield, RIPPER);
     let catalog = game.card_pack().catalog();
     let kind = catalog.registries.card_types.id_for("Creature").unwrap();
-    game.current_characteristics(object).unwrap().type_line.card_types.contains(&kind)
+    game.current_characteristics(object)
+        .unwrap()
+        .type_line
+        .card_types
+        .contains(&kind)
 }
 
 fn check_body(game: &MagicEngine, attacker: &str, size: i64) {
@@ -87,7 +100,10 @@ fn setup() -> MagicEngine {
 fn activate(game: &mut MagicEngine, id: &mut u64, ordinal: u32) {
     let source = object_in(game, None, ZoneKind::Battlefield, RIPPER);
     let command = MagicCommand::ActivateAbility {
-        activation: AbilityActivation { source, ability_ordinal: ordinal },
+        activation: AbilityActivation {
+            source,
+            ability_ordinal: ordinal,
+        },
     };
     let mut result = issued(game, id, A, &command);
     let attaching = matches!(ordinal, MANA_ATTACH | ENERGY_ATTACH);
@@ -109,10 +125,19 @@ fn combat(game: &mut MagicEngine, id: &mut u64, attacker: &str, size: i64) {
     attack(game, id, attacker);
     assert_eq!(energy(game), before);
     for viewer in [A, B] {
-        assert!(root_with_graph(game, viewer, |graph| {
-            let stacked = graph.stack.last_mut().unwrap();
-            stacked.references.triggered.as_mut().unwrap().captures.clear();
-        }).is_err());
+        assert!(
+            root_with_graph(game, viewer, |graph| {
+                let stacked = graph.stack.last_mut().unwrap();
+                stacked
+                    .references
+                    .triggered
+                    .as_mut()
+                    .unwrap()
+                    .captures
+                    .clear();
+            })
+            .is_err()
+        );
         let mut copy = root(game, viewer).expect("attack trigger");
         let mut next = 400;
         resolve(&mut copy, &mut next);
@@ -124,7 +149,16 @@ fn combat(game: &mut MagicEngine, id: &mut u64, attacker: &str, size: i64) {
     assert_eq!(energy(game), before + 1);
     check_body(game, attacker, size);
     unblocked(game, id);
-    assert_eq!(game.state().active_instance().players.get(&B).unwrap().life.get(), 20 - size);
+    assert_eq!(
+        game.state()
+            .active_instance()
+            .players
+            .get(&B)
+            .unwrap()
+            .life
+            .get(),
+        20 - size
+    );
 }
 
 #[test]

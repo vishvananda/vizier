@@ -142,7 +142,10 @@ pub(super) fn repeated(
         if maximum == 0 || scope.emitter.declares_capture(GATHERED_AMOUNT_CAPTURE) {
             return None;
         }
-        if symbols.iter().any(|symbol| matches!(symbol, ir::ManaSymbol::X)) {
+        if symbols
+            .iter()
+            .any(|symbol| matches!(symbol, ir::ManaSymbol::X))
+        {
             return None;
         }
         let unit = accepted_payment::fixed_mana(scope, symbols)?;

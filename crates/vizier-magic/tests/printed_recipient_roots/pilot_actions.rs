@@ -40,7 +40,10 @@ fn advance(game: &mut MagicEngine, id: &mut u64, player: PlayerId, phase: PhaseK
         if turn.normal_turn_player == player && turn.phase == phase {
             return;
         }
-        assert!(matches!(advance_quietly(game, id), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            advance_quietly(game, id),
+            MagicOutcome::Committed(_)
+        ));
     }
     panic!("did not reach {phase:?} of {player:?}");
 }
@@ -51,11 +54,17 @@ fn begin(game: &mut MagicEngine, id: &mut u64, other: &str) {
         ability_ordinal: u32::from(other == MOUNT),
     };
     let outcome = issued(game, id, A, &MagicCommand::ActivateAbility { activation });
-    assert!(matches!(outcome, MagicOutcome::SuspendedPayment(_)), "{outcome:?}");
+    assert!(
+        matches!(outcome, MagicOutcome::SuspendedPayment(_)),
+        "{outcome:?}"
+    );
 }
 
 fn pay(game: &mut MagicEngine, id: &mut u64, creatures: &[&str]) {
-    let picks = creatures.iter().map(|c| permanent(game, c)).collect::<Vec<_>>();
+    let picks = creatures
+        .iter()
+        .map(|c| permanent(game, c))
+        .collect::<Vec<_>>();
     let payment = game.pending_payment().unwrap();
     let command = game.pending_command_id().unwrap();
     let outcome = issued_payment_with_picks(game, &payment, command, &picks);
@@ -98,7 +107,10 @@ impl Pilot {
             MatchId([149; 16]),
             [149; 32],
             pack.clone(),
-            &PuzzleSetup { life: [20, 20], cards },
+            &PuzzleSetup {
+                life: [20, 20],
+                cards,
+            },
         )
         .unwrap();
         let mut id = 1;
@@ -144,7 +156,9 @@ impl Pilot {
             .id_for(self.keyword)
             .unwrap();
         for oracle in [self.oracle, COURSER, MOUNT, VEHICLE] {
-            let current = game.current_characteristics(permanent(game, oracle)).unwrap();
+            let current = game
+                .current_characteristics(permanent(game, oracle))
+                .unwrap();
             let changed = applies && oracle == other;
             assert_eq!(current.keywords.contains(&keyword), changed, "{oracle}");
             if oracle == MOUNT || oracle == VEHICLE && other == VEHICLE {
@@ -169,7 +183,10 @@ impl Pilot {
                 tap_mana(&mut game, &mut id, A, MOUNTAIN, 3);
                 cast_target(&mut game, &mut id, A, TREASON, pilot);
                 resolve(&mut game, &mut id);
-                assert_eq!(game.current_characteristics(pilot).unwrap().controller, Some(A));
+                assert_eq!(
+                    game.current_characteristics(pilot).unwrap().controller,
+                    Some(A)
+                );
                 advance(&mut game, &mut id, A, PhaseKind::PostcombatMain);
             }
             for viewer in [A, B] {
@@ -227,12 +244,20 @@ impl Pilot {
         for (player, phase, other, payers) in [
             (A, PhaseKind::PrecombatMain, MOUNT, vec![COURSER]),
             (A, PhaseKind::Combat, VEHICLE, vec![self.oracle, COURSER]),
-            (B, PhaseKind::PrecombatMain, VEHICLE, vec![self.oracle, COURSER]),
+            (
+                B,
+                PhaseKind::PrecombatMain,
+                VEHICLE,
+                vec![self.oracle, COURSER],
+            ),
         ] {
             let (mut game, mut id) = self.start(&pack, A);
             advance(&mut game, &mut id, player, phase);
             if player == B {
-                assert!(matches!(pass(&mut game, &mut id), MagicOutcome::Committed(_)));
+                assert!(matches!(
+                    pass(&mut game, &mut id),
+                    MagicOutcome::Committed(_)
+                ));
             }
             begin(&mut game, &mut id, other);
             pay(&mut game, &mut id, &payers);
@@ -250,7 +275,10 @@ impl Pilot {
         let (mut game, mut id) = self.start(&pack, A);
         begin(&mut game, &mut id, MOUNT);
         pay(&mut game, &mut id, &[self.oracle]);
-        assert!(matches!(pass(&mut game, &mut id), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            pass(&mut game, &mut id),
+            MagicOutcome::Committed(_)
+        ));
         let target = permanent(&game, MOUNT);
         tap_mana(&mut game, &mut id, B, MOUNTAIN, 4);
         cast_target(&mut game, &mut id, B, ANGER, target);
@@ -261,7 +289,10 @@ impl Pilot {
             let mut next = 100;
             resolve(&mut copy, &mut next);
             let mount = permanent(&copy, MOUNT);
-            assert_eq!(copy.current_characteristics(mount).unwrap().controller, Some(B));
+            assert_eq!(
+                copy.current_characteristics(mount).unwrap().controller,
+                Some(B)
+            );
             self.check_grant(&copy, MOUNT, true);
         }
 

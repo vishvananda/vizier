@@ -16,7 +16,10 @@ use vizier_core::PlayerId;
 
 fn marked(catalog: &DefinitionCatalog, program: ProgramId) -> bool {
     catalog.program(program).is_some_and(|program| {
-        program.captures.iter().any(|capture| capture.tag == SCHEDULED_PREDECESSOR_CAPTURE)
+        program
+            .captures
+            .iter()
+            .any(|capture| capture.tag == SCHEDULED_PREDECESSOR_CAPTURE)
     })
 }
 
@@ -45,7 +48,9 @@ pub(in crate::game) fn registration_layout<O, C>(
     delayed: &DelayedTriggerEffect,
     captured: &[TypedValue<O, C>],
 ) -> Option<bool> {
-    let creator = catalog.ability(delayed.ability).and_then(|child| producer(catalog, child));
+    let creator = catalog
+        .ability(delayed.ability)
+        .and_then(|child| producer(catalog, child));
     if creator.is_none() && !marked(catalog, program) {
         return None;
     }
@@ -64,11 +69,14 @@ pub(in crate::game) fn valid_registration(query: RulesQuery<'_>, effect: &Effect
         return true;
     };
     let catalog = query.pack.catalog();
-    let Some(creator) = catalog.ability(delayed.ability).and_then(|child| producer(catalog, child))
+    let Some(creator) = catalog
+        .ability(delayed.ability)
+        .and_then(|child| producer(catalog, child))
     else {
         return !marked(catalog, effect.program);
     };
-    let (RulesSource::Object(source), Some(controller)) = (&effect.source, effect.controller) else {
+    let (RulesSource::Object(source), Some(controller)) = (&effect.source, effect.controller)
+    else {
         return false;
     };
     effect.duration == Duration::Permanent
@@ -85,7 +93,10 @@ pub(in crate::game) fn valid_trigger(
         return true;
     };
     let creator = if link.role == AbilityLinkRole::LinkedReference
-        && definition.programs.resolution.is_some_and(|id| marked(catalog, id))
+        && definition
+            .programs
+            .resolution
+            .is_some_and(|id| marked(catalog, id))
     {
         definition
     } else if let Some(origin) = producer(catalog, definition) {
@@ -93,7 +104,13 @@ pub(in crate::game) fn valid_trigger(
     } else {
         return true;
     };
-    valid_subject(query, creator, &ability.source, ability.controller, &ability.captured)
+    valid_subject(
+        query,
+        creator,
+        &ability.source,
+        ability.controller,
+        &ability.captured,
+    )
 }
 
 fn valid_subject(
@@ -136,10 +153,9 @@ fn valid_subject(
         let TargetPredicate::PermanentTypes(types) = filter else {
             return false;
         };
-        types.iter().any(|kind| {
-            query.pack.permanent_type_id(*kind)
-                .is_some_and(|id| known.characteristics.type_line.card_types.contains(&id))
-        })
+        types
+            .iter()
+            .any(|kind| known.characteristics.type_line.card_types.contains(kind))
     });
     let controlled = crate::game::triggers::trigger_controller::observation_matches_in(
         query.active_game(),
@@ -148,6 +164,9 @@ fn valid_subject(
         known.characteristics.controller,
     );
     crate::game::zone_trigger_subject::matches_filter_scope(
-        trigger.subject, same, matching, controlled,
+        trigger.subject,
+        same,
+        matching,
+        controlled,
     )
 }

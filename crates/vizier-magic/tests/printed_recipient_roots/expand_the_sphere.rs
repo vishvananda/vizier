@@ -21,7 +21,9 @@ fn land_choice() -> MagicEngine {
     let outcome = cast(&mut game, &mut id, SPELL);
     assert!(matches!(&outcome, MagicOutcome::SuspendedObjectGroup(_)));
     assert!(matches!(
-        root_with_graph(&game, B, |graph| assert!(graph.pending_object_group.is_none())),
+        root_with_graph(&game, B, |graph| assert!(
+            graph.pending_object_group.is_none()
+        )),
         Err(SimulationError::IncompleteKnowledge)
     ));
     game

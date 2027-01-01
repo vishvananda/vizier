@@ -23,16 +23,23 @@ pub(super) fn pause(
         Err(error) => Some(faulted(error)),
         Ok(None) => None,
         Ok(Some(order)) => Some(life_replacement::suspend(
-            engine, meta, order.proposal, order.options,
+            engine,
+            meta,
+            order.proposal,
+            order.options,
         )),
     }
 }
 
 pub(in crate::game) fn active(cursor: &InFlightAction) -> bool {
     matches!(cursor.subject, InFlightSubject::ResolutionAbility(_))
-        && matches!(cursor.stage, InFlightStage::ReplacementChoice {
-            proposal: RuleReplacementProposal::TokenCreation { .. }, ..
-        })
+        && matches!(
+            cursor.stage,
+            InFlightStage::ReplacementChoice {
+                proposal: RuleReplacementProposal::TokenCreation { .. },
+                ..
+            }
+        )
 }
 
 fn targets(
@@ -43,16 +50,26 @@ fn targets(
     let mut expected = attacking_copy::groups(engine, request)?;
     let mut result = Vec::new();
     for &(group_id, target) in groups {
-        let index = expected.iter().position(|group| group.id == group_id)
+        let index = expected
+            .iter()
+            .position(|group| group.id == group_id)
             .ok_or(EngineFault::InvalidInFlightChoices)?;
         let target = target.map_or(Target::Player(PlayerId(group_id)), Target::Object);
         if !expected.remove(index).legal_targets.contains(&target) {
             return Err(EngineFault::InvalidInFlightChoices);
         }
-        result.push(TargetSelection { group_id, targets: vec![target], divisions: Vec::new() });
+        result.push(TargetSelection {
+            group_id,
+            targets: vec![target],
+            divisions: Vec::new(),
+        });
     }
     for group in expected {
-        result.push(TargetSelection { group_id: group.id, targets: Vec::new(), divisions: Vec::new() });
+        result.push(TargetSelection {
+            group_id: group.id,
+            targets: Vec::new(),
+            divisions: Vec::new(),
+        });
     }
     Ok(result)
 }
@@ -64,12 +81,23 @@ pub(super) fn validate(
 ) -> Result<(), EngineFault> {
     let invalid = EngineFault::InvalidInFlightChoices;
     let InFlightStage::ReplacementChoice {
-        proposal: RuleReplacementProposal::TokenCreation { player, input, groups, .. }, ..
-    } = &cursor.stage else { return Err(invalid) };
+        proposal:
+            RuleReplacementProposal::TokenCreation {
+                player,
+                input,
+                groups,
+                ..
+            },
+        ..
+    } = &cursor.stage
+    else {
+        return Err(invalid);
+    };
     if let Some(EvaluationRequest::Populate(request)) = evaluation.requests.front() {
         populate::validate_instruction(engine, *request)?;
         let token = input.ok_or(invalid)?;
-        if !groups.is_empty() || *player != request.controller
+        if !groups.is_empty()
+            || *player != request.controller
             || !populate::candidates(engine, *player)?.contains(&token)
         {
             return Err(invalid);
@@ -77,8 +105,11 @@ pub(super) fn validate(
     } else if let Some(EvaluationRequest::Discard(request)) = evaluation.requests.front() {
         let card = input.ok_or(invalid)?;
         let (cards, count) = discard::candidates(engine, *request, &[])?;
-        if !groups.is_empty() || *player != request.chooser || !super::recruit::pending(engine)
-            || count != 1 || !cards.contains(&card)
+        if !groups.is_empty()
+            || *player != request.chooser
+            || !super::recruit::pending(engine)
+            || count != 1
+            || !cards.contains(&card)
         {
             return Err(invalid);
         }
@@ -93,10 +124,7 @@ pub(super) fn validate(
     Ok(())
 }
 
-pub(in crate::game) fn resume(
-    engine: &mut MagicEngine,
-    meta: MagicCommandMeta,
-) -> MagicOutcome {
+pub(in crate::game) fn resume(engine: &mut MagicEngine, meta: MagicCommandMeta) -> MagicOutcome {
     let Some(mut cursor) = engine.in_flight.clone() else {
         return faulted(EngineFault::InvalidInFlightCursor);
     };
@@ -105,13 +133,20 @@ pub(in crate::game) fn resume(
         return faulted(EngineFault::InvalidInFlightCursor);
     };
     let InFlightStage::ReplacementChoice {
-        proposal: RuleReplacementProposal::TokenCreation { input, groups, .. }, ..
-    } = &cursor.stage else { return faulted(EngineFault::InvalidInFlightCursor) };
+        proposal: RuleReplacementProposal::TokenCreation { input, groups, .. },
+        ..
+    } = &cursor.stage
+    else {
+        return faulted(EngineFault::InvalidInFlightCursor);
+    };
     if let Err(error) = validate(engine, &cursor, &evaluation) {
         return faulted(error);
     }
     if let Some(token) = *input {
-        if matches!(evaluation.requests.front(), Some(EvaluationRequest::Populate(_))) {
+        if matches!(
+            evaluation.requests.front(),
+            Some(EvaluationRequest::Populate(_))
+        ) {
             return populate::resume(engine, meta, object, token, &cursor);
         }
         return discard::resume(engine, meta, object, token, &[], &mut cursor);
@@ -147,29 +182,48 @@ pub(in crate::game) fn rebuild(
         let remaining = remaining_work.ok_or(invalid)?;
         let context = context::Context::load(engine.rules_query(), object)?;
         let mut evaluation = context.new_evaluation(engine.rules_query())?;
-        let (program, _) = engine.pack.verified_program(evaluation.program).ok_or(invalid)?;
+        let (program, _) = engine
+            .pack
+            .verified_program(evaluation.program)
+            .ok_or(invalid)?;
         let mut allowance = 16_384_u64;
         // The graph already contains any earlier mutations. Interpret only
         // the reads and receipt-free proposals before the held creation.
         while evaluation.continuation.state.remaining_work != remaining {
-            let operation = evaluation.continuation.next_instruction(program).map_err(|_| invalid)?;
+            let operation = evaluation
+                .continuation
+                .next_instruction(program)
+                .map_err(|_| invalid)?;
             if !super::read_only_operation(operation)
                 && !super::committed_prefix_operation(operation)
-                && !matches!(operation, vizier_rules::Operation::ProposeEvent {
-                    kind: vizier_rules::ProposalKind::Draw, ..
-                })
+                && !matches!(
+                    operation,
+                    vizier_rules::Operation::ProposeEvent {
+                        kind: vizier_rules::ProposalKind::Draw,
+                        ..
+                    }
+                )
             {
                 return Err(invalid);
             }
-            let work = evaluation.continuation.next_operation_work(engine.pack.ruleset(), program)
+            let work = evaluation
+                .continuation
+                .next_operation_work(engine.pack.ruleset(), program)
                 .map_err(|_| invalid)?;
             let before = evaluation.continuation.state.remaining_work;
-            if work == 0 || before.checked_sub(work).is_none_or(|after| after < remaining) {
+            if work == 0
+                || before
+                    .checked_sub(work)
+                    .is_none_or(|after| after < remaining)
+            {
                 return Err(invalid);
             }
             allowance = allowance.checked_sub(work).ok_or(invalid)?;
             let chunk = context.resume(engine.rules_query(), object, &mut evaluation, work)?;
-            if chunk.complete || chunk.fizzled || evaluation.continuation.state.remaining_work >= before {
+            if chunk.complete
+                || chunk.fizzled
+                || evaluation.continuation.state.remaining_work >= before
+            {
                 return Err(invalid);
             }
         }

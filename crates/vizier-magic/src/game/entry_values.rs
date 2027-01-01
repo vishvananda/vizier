@@ -145,7 +145,10 @@ pub(super) fn current_kind(
     let InFlightStage::EntryValues(progress) = &in_flight.stage else {
         return None;
     };
-    answer_kind(&current_choice(engine, in_flight)?, progress.chosen.last().and_then(Option::as_ref))
+    answer_kind(
+        &current_choice(engine, in_flight)?,
+        progress.chosen.last().and_then(Option::as_ref),
+    )
 }
 
 /// All consumers of the second question see the same four mode IDs,

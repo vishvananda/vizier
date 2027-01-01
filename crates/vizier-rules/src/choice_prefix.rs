@@ -20,7 +20,8 @@ use crate::{
 #[path = "choice_prefix_loop.rs"]
 mod each;
 pub use each::{
-    gathered_capture, gathers_colors, gathers_creature_types, loop_body, visit_captures, writes_its_captures,
+    gathered_capture, gathers_colors, gathers_creature_types, loop_body, visit_captures,
+    writes_its_captures,
 };
 
 /// An operation that changes no state and offers no choice.
@@ -626,7 +627,13 @@ fn rebuild(
             arrival_captures(operation, &program.captures, &mut kept_captures);
         }
     }
-    let frozen = if matches!(choice, Operation::ApplyAction { kind: ActionKind::Proliferate, .. }) {
+    let frozen = if matches!(
+        choice,
+        Operation::ApplyAction {
+            kind: ActionKind::Proliferate,
+            ..
+        }
+    ) {
         proliferation_count(program, position)
     } else {
         None
@@ -1655,7 +1662,10 @@ pub fn staged_gap(program: &Program) -> Option<StagedGap> {
     // A loop with one effect for each player is still one effect.
     let sequence = choices > 0
         && (outside
-            || program.captures.iter().any(|capture| capture.tag == crate::PROLIFERATE_TOTAL_CAPTURE)
+            || program
+                .captures
+                .iter()
+                .any(|capture| capture.tag == crate::PROLIFERATE_TOTAL_CAPTURE)
             || effects(program) > 1
             || each::visit_effects(&program.operations) > 1
             || positions.iter().any(ChoicePosition::conditional));

@@ -71,7 +71,14 @@ pub(super) fn plan_with_entry_counters(
 ) -> Result<(), EngineFault> {
     let kind = super::counter_kind_from_runtime_tag(counter)
         .ok_or(EngineFault::InvalidResolutionEffect)?;
-    plan_with_counters(engine, source, sink, (definition, controller, count), copied, (kind, amount))
+    plan_with_counters(
+        engine,
+        source,
+        sink,
+        (definition, controller, count),
+        copied,
+        (kind, amount),
+    )
 }
 
 pub(super) fn plan_with_counters(
@@ -244,7 +251,13 @@ fn plan_batch(
         )?;
         if let Some(entry) = copy
             && let Some(MagicEventKind::ObjectCreated { object, .. }) = events.first()
-            && lacks_host(engine, &entry.copy.copiable, pending, events.first(), object.id)?
+            && lacks_host(
+                engine,
+                &entry.copy.copiable,
+                pending,
+                events.first(),
+                object.id,
+            )?
         {
             continue;
         }
@@ -604,13 +617,23 @@ pub(super) fn append_planned(
 ) {
     if matches!(
         effect,
-        ProgramEffect::CopyObjectTokens { attacking: TokenAttack::Stated(_), .. }
-    ) && let [.., MagicEventKind::ObjectCreated { .. }, MagicEventKind::CombatChanged {
-        before: first, after: Some(after), ..
-    }] = pending.as_slice()
-        && after.attackers.last().is_some_and(|a| {
-            a.origin == crate::state::AttackOrigin::PutAttackingStated
-        })
+        ProgramEffect::CopyObjectTokens {
+            attacking: TokenAttack::Stated(_),
+            ..
+        }
+    ) && let [
+        ..,
+        MagicEventKind::ObjectCreated { .. },
+        MagicEventKind::CombatChanged {
+            before: first,
+            after: Some(after),
+            ..
+        },
+    ] = pending.as_slice()
+        && after
+            .attackers
+            .last()
+            .is_some_and(|a| a.origin == crate::state::AttackOrigin::PutAttackingStated)
     {
         if let Some(MagicEventKind::CombatChanged { before, .. }) = created.last_mut() {
             if before.as_ref() == Some(after) {
@@ -752,10 +775,15 @@ fn plan_with_copiable_values(
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     let (target, values, size) = values;
     let entry = copy_entry(engine, controller, (target, values))?;
-    let given = size.map(|(x, toughness)| (None, Some(crate::state::CreationSize {
-        x,
-        toughness: Some(toughness),
-    })));
+    let given = size.map(|(x, toughness)| {
+        (
+            None,
+            Some(crate::state::CreationSize {
+                x,
+                toughness: Some(toughness),
+            }),
+        )
+    });
     plan_batch(
         engine,
         source,
@@ -825,7 +853,10 @@ fn replacement_entry(
     controller: PlayerId,
     host: ObjectId,
 ) -> Result<CopyEntry, EngineFault> {
-    let object = engine.rules_query().object(host).ok_or(EngineFault::Characteristics)?;
+    let object = engine
+        .rules_query()
+        .object(host)
+        .ok_or(EngineFault::Characteristics)?;
     let values = CopiedValues::of(engine, object)?;
     copy_entry(engine, controller, (&ObjectReference::Live(host), values))
 }

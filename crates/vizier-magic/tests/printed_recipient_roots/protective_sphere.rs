@@ -58,7 +58,12 @@ fn red_payment_binds_a_spell_and_retains_its_departed_incarnation() {
         let old = pending.candidates.iter().find(|id| **id != spell).unwrap();
         let command = pending.choose(*old).unwrap();
         let mut next = position.pending_command_id().unwrap().0;
-        committed(&crate::common::issued(&mut position, &mut next, B, &command));
+        committed(&crate::common::issued(
+            &mut position,
+            &mut next,
+            B,
+            &command,
+        ));
         resolve(&mut position, &mut next);
         both(&position, 15);
     }

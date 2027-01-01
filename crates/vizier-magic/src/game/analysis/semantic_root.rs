@@ -678,11 +678,15 @@ fn validate_spell_divisions(
             == crate::state::CastMethod::Alternative(
                 crate::game::graveyard_discard::GRAVEYARD_DISCARD_CAST,
             )
-            && (entry.spell.as_ref().is_none_or(|card| {
-                card.references.ordered != entry.references.ordered
-            }) || !crate::game::graveyard_cast_discard_recipient::public_selection(
-                engine, row, &spell.choices,
-            ))
+            && (entry
+                .spell
+                .as_ref()
+                .is_none_or(|card| card.references.ordered != entry.references.ordered)
+                || !crate::game::graveyard_cast_discard_recipient::public_selection(
+                    engine,
+                    row,
+                    &spell.choices,
+                ))
         {
             return Err(SimulationError::InvalidObservation);
         }
@@ -958,11 +962,13 @@ fn finish_recipient_root(
     // against the reconstructed controllers, timestamps and creature types
     // after effects have been installed. A choice inside resolution can
     // precede the next state-based check.
-    if matches!(engine.active_flow().priority, crate::state::PriorityState::Window { .. })
-        && graph
-            .relations
-            .iter()
-            .any(|relation| relation.kind == crate::state::RelationKind::Paired)
+    if matches!(
+        engine.active_flow().priority,
+        crate::state::PriorityState::Window { .. }
+    ) && graph
+        .relations
+        .iter()
+        .any(|relation| relation.kind == crate::state::RelationKind::Paired)
         && !crate::game::soulbond::invalid_relations(
             &engine.state,
             &engine.pack,

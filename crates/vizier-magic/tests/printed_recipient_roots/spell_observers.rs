@@ -16,10 +16,7 @@ fn committed(outcome: &MagicOutcome) {
     assert!(matches!(outcome, MagicOutcome::Committed(_)), "{outcome:?}");
 }
 
-pub(crate) fn fixture(
-    source: &str,
-    rows: &[(&str, PlayerId, ZoneKind)],
-) -> (MagicEngine, u64) {
+pub(crate) fn fixture(source: &str, rows: &[(&str, PlayerId, ZoneKind)]) -> (MagicEngine, u64) {
     let pack = common::wire_pack(source);
     let mut rows = rows.to_vec();
     for owner in [A, B] {

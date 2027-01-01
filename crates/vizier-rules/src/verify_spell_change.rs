@@ -29,7 +29,9 @@ pub(super) fn verify(
             || standing.is_some_and(|limit| limit.origin == Some(CastOrigin::OutsideHand))
                 && (!rule.first_cast_trigger(changes) || rule.predicate.is_some())
     }) {
-        return Err(arity("outside the caster's hand requires a first cast trigger"));
+        return Err(arity(
+            "outside the caster's hand requires a first cast trigger",
+        ));
     }
     let timed = standing.is_some_and(|standing| standing.span != StandingSpan::Static);
     match program {

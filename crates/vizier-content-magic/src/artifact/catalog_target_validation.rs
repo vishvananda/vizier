@@ -331,12 +331,7 @@ fn validate_candidate(
 /// input in a predicate about a different object.
 fn candidate_comparison(predicate: &vizier_rules::ObjectPredicate, index: usize) -> bool {
     use vizier_rules::ObjectPredicate;
-    fn check(
-        node: &ObjectPredicate,
-        index: usize,
-        outer: bool,
-        found: &mut bool,
-    ) -> bool {
+    fn check(node: &ObjectPredicate, index: usize, outer: bool, found: &mut bool) -> bool {
         if node.inputs().any(|(slot, _)| usize::from(slot) == index) {
             if !outer || !matches!(node, ObjectPredicate::CompareInput { .. }) {
                 return false;
@@ -701,7 +696,10 @@ mod controller_count_selection_tests {
         assert!(valid(Permanent, comparison.clone()));
         assert!(!valid(Graveyard, comparison.clone()));
         assert!(!valid(Exile, comparison.clone()));
-        assert!(!valid(Permanent, ObjectPredicate::AttachedTo(Box::new(comparison))));
+        assert!(!valid(
+            Permanent,
+            ObjectPredicate::AttachedTo(Box::new(comparison))
+        ));
     }
 
     #[test]

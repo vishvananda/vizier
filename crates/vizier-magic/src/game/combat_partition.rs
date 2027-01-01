@@ -1059,6 +1059,7 @@ pub(super) fn attack_observation_holds(
         }
         Some(
             vizier_content_magic::TriggerObservationCondition::HauntedCreatureDies
+            | vizier_content_magic::TriggerObservationCondition::SpellNameInCasterGraveyard
             | vizier_content_magic::TriggerObservationCondition::FromSourceControllersZone
             | vizier_content_magic::TriggerObservationCondition::ToSourceControllersZone
             | vizier_content_magic::TriggerObservationCondition::PermanentSet(_)

@@ -15,7 +15,10 @@ use vizier_engine::voting::Voting;
 use vizier_rules::{Program, Register};
 
 pub(super) fn observes(ability: &AbilityDefinition) -> bool {
-    ability.trigger.as_ref().is_some_and(|trigger| trigger.event == TriggerEventKind::FinishVoting)
+    ability
+        .trigger
+        .as_ref()
+        .is_some_and(|trigger| trigger.event == TriggerEventKind::FinishVoting)
 }
 
 const fn marker(role: Comparison) -> RuleTag {
@@ -40,14 +43,21 @@ impl Record {
                 VoteChoice::Hidden => return Err(EngineFault::InvalidInFlightChoices),
                 VoteChoice::Color(_) | VoteChoice::Object(_) | VoteChoice::Option(_) => {}
             }
-            let slot = ballots.alternatives().iter().position(|alt| alt == choice)
+            let slot = ballots
+                .alternatives()
+                .iter()
+                .position(|alt| alt == choice)
                 .ok_or(EngineFault::InvalidInFlightChoices)?;
             result.0.entry(voter).or_default().insert(slot);
         }
         Ok(result)
     }
 
-    fn members(&self, controller: PlayerId, role: Comparison) -> impl Iterator<Item = PlayerId> + '_ {
+    fn members(
+        &self,
+        controller: PlayerId,
+        role: Comparison,
+    ) -> impl Iterator<Item = PlayerId> + '_ {
         let own = self.0.get(&controller);
         self.0.iter().filter_map(move |(&player, choices)| {
             let qualifies = match role {
@@ -91,7 +101,8 @@ pub(super) fn collect(
         if permanent.phased_out {
             continue;
         }
-        let current = query.current_characteristics_shared(source)
+        let current = query
+            .current_characteristics_shared(source)
             .map_err(|_| EngineFault::Characteristics)?;
         for ability in super::combat_trigger_definitions::current_instances(
             query,
@@ -100,12 +111,17 @@ pub(super) fn collect(
             &current.abilities,
         )? {
             let controller = current.controller.ok_or(EngineFault::TriggerPlayer)?;
-            let program = ability.programs.resolution.and_then(|id| engine.pack.catalog().program(id))
+            let program = ability
+                .programs
+                .resolution
+                .and_then(|id| engine.pack.catalog().program(id))
                 .ok_or(EngineFault::AbilityProgram)?;
             if revealed.is_none() {
                 revealed = Some(Record::reveal(ballots)?);
             }
-            let record = revealed.as_ref().ok_or(EngineFault::InvalidInFlightChoices)?;
+            let record = revealed
+                .as_ref()
+                .ok_or(EngineFault::InvalidInFlightChoices)?;
             observed.push(ObservedTrigger {
                 address: query.address(),
                 source: ObjectReference::Live(source),
@@ -170,7 +186,11 @@ pub(super) fn coherent(
     controller: PlayerId,
     values: &[TypedValue],
 ) -> bool {
-    let Some(program) = ability.programs.resolution.and_then(|id| catalog.program(id)) else {
+    let Some(program) = ability
+        .programs
+        .resolution
+        .and_then(|id| catalog.program(id))
+    else {
         return false;
     };
     Comparison::ALL.into_iter().all(|role| {
@@ -191,13 +211,16 @@ pub(super) fn input(
     parameter: Register,
     values: &[TypedValue],
 ) -> Option<Vec<PlayerId>> {
-    read(program, values, Some(parameter))?.iter().map(|value| {
-        if let TypedValue::Player(player) = value {
-            Some(*player)
-        } else {
-            None
-        }
-    }).collect()
+    read(program, values, Some(parameter))?
+        .iter()
+        .map(|value| {
+            if let TypedValue::Player(player) = value {
+                Some(*player)
+            } else {
+                None
+            }
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -213,13 +236,20 @@ mod tests {
     fn shared_and_different_voters_are_independent_sets_for_one_vote() {
         use VoteChoice::{Abstain, Option as Named};
         let cast = [
-            (A, Named(0)), (A, Named(1)), (B, Named(1)), (B, Named(2)),
-            (B, Named(2)), (C, Named(0)), (C, Abstain), (D, Abstain),
+            (A, Named(0)),
+            (A, Named(1)),
+            (B, Named(1)),
+            (B, Named(2)),
+            (B, Named(2)),
+            (C, Named(0)),
+            (C, Abstain),
+            (D, Abstain),
         ];
         let mut ballots = Voting::new(
             cast.iter().map(|(player, _)| *player).collect(),
             vec![Named(0), Named(1), Named(2), Abstain],
-        ).unwrap();
+        )
+        .unwrap();
         assert!(Record::reveal(&ballots).is_err());
         for (voter, answer) in cast {
             ballots.cast(&voter, answer).unwrap();

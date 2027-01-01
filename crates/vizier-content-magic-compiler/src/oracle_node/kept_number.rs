@@ -105,11 +105,7 @@ pub(super) fn read(lowering: &Lowering, scope: &mut Scope, expr: &ir::Expr) -> O
 
 /// Bind the one outer count read by a delayed body to a new parameter.
 /// Keep the number at registration, never the objects now in a private zone.
-pub(super) fn hand_count(
-    creator: &mut Scope,
-    later: &mut Scope,
-    body: &ir::Program,
-) -> bool {
+pub(super) fn hand_count(creator: &mut Scope, later: &mut Scope, body: &ir::Program) -> bool {
     #[derive(Default)]
     struct Uses(Vec<u32>);
 
@@ -137,9 +133,10 @@ pub(super) fn hand_count(
     };
     let tag = vizier_rules::SCHEDULED_REFERENCE_CAPTURE;
     if !creator.emitter.capture_available(tag)
-        || !creator.bound_numbers.iter().any(|binding| {
-            binding.result == *result && binding.value == count && !binding.signed
-        })
+        || !creator
+            .bound_numbers
+            .iter()
+            .any(|binding| binding.result == *result && binding.value == count && !binding.signed)
     {
         return false;
     }

@@ -391,33 +391,43 @@ pub(super) fn public_visit<Q, A, C>(
             maximum: 1,
             ..
         },
-        OperationIr::Capture {
-            capture_tag,
-            value,
-        },
+        OperationIr::Capture { capture_tag, value },
     ] = operations.as_slice()
     else {
         return None;
     };
     let domain = matches!(
         (*kind, *capture_tag),
-        (DecisionKind::CreatureType, crate::GATHERED_CREATURE_TYPES_CAPTURE)
-            | (DecisionKind::Color, crate::GATHERED_COLORS_CAPTURE)
+        (
+            DecisionKind::CreatureType,
+            crate::GATHERED_CREATURE_TYPES_CAPTURE
+        ) | (DecisionKind::Color, crate::GATHERED_COLORS_CAPTURE)
     );
-    (domain && item.value_type == ValueType::Player && item == player && out == value)
-        .then_some((*collection, *options, *capture_tag))
+    (domain && item.value_type == ValueType::Player && item == player && out == value).then_some((
+        *collection,
+        *options,
+        *capture_tag,
+    ))
 }
 
 /// The same domain and chooser contract binds verification, public
 /// continuation export and independent recipient admission.
 #[must_use]
 pub fn gathers_creature_types<Q, A, C>(program: &crate::ProgramIr<Q, A, C>) -> bool {
-    gathers(program, crate::GATHERED_CREATURE_TYPES_CAPTURE, crate::SelectorKind::CreatureTypeOptions)
+    gathers(
+        program,
+        crate::GATHERED_CREATURE_TYPES_CAPTURE,
+        crate::SelectorKind::CreatureTypeOptions,
+    )
 }
 
 #[must_use]
 pub fn gathers_colors<Q, A, C>(program: &crate::ProgramIr<Q, A, C>) -> bool {
-    gathers(program, crate::GATHERED_COLORS_CAPTURE, crate::SelectorKind::ColorOptions)
+    gathers(
+        program,
+        crate::GATHERED_COLORS_CAPTURE,
+        crate::SelectorKind::ColorOptions,
+    )
 }
 
 fn gathers<Q, A, C>(

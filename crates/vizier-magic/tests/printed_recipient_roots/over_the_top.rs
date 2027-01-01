@@ -40,7 +40,10 @@ fn waiting() -> MagicEngine {
         MagicOutcome::Committed(_)
     ));
     let outcome = common::pass(&mut engine, &mut id);
-    assert!(matches!(outcome, MagicOutcome::SuspendedObjectGroup(_)), "{outcome:?}");
+    assert!(
+        matches!(outcome, MagicOutcome::SuspendedObjectGroup(_)),
+        "{outcome:?}"
+    );
     engine
 }
 
@@ -70,8 +73,8 @@ fn finish(engine: &mut MagicEngine) {
     for viewer in [A, B] {
         let root = knight::root(engine, viewer).unwrap();
         let graveyard = ZoneKind::Graveyard;
-        let expected = [BOLT, SHOCK, SPELL]
-            .map(|oracle| knight::object_in(&root, Some(A), graveyard, oracle));
+        let expected =
+            [BOLT, SHOCK, SPELL].map(|oracle| knight::object_in(&root, Some(A), graveyard, oracle));
         assert_eq!(common::region(&root, A, graveyard), expected);
         assert!(common::region(&root, viewer, ZoneKind::Library).is_empty());
     }

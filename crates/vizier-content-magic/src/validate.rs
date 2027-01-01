@@ -1346,7 +1346,8 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
                     || (ability.kind == AbilityKind::Static
                         && (decode_static_restriction(program).is_ok_and(|rule| {
                             if let crate::StaticRestriction::CastingAbility(
-                                grant @ (crate::GrantedCasting::FixedEscape { .. } | crate::GrantedCasting::FixedFlashback { .. }),
+                                grant @ (crate::GrantedCasting::FixedEscape { .. }
+                                | crate::GrantedCasting::FixedFlashback { .. }),
                             ) = rule
                             {
                                 return grant.fixed_cost_id(catalog).is_some();

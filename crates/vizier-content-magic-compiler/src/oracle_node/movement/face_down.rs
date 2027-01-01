@@ -223,10 +223,18 @@ pub(in super::super) fn foretell(
         result,
         index: 0,
         phase: ir::ObjectPhase::After,
-    })) = subject else {
+    })) = subject
+    else {
         return false;
     };
-    let [ir::Operand::Term { family, form, operands }] = effects else {
+    let [
+        ir::Operand::Term {
+            family,
+            form,
+            operands,
+        },
+    ] = effects
+    else {
         return false;
     };
     if family != "ExiledCardEffect" || form != "IsForetoldForCost" {
@@ -235,14 +243,25 @@ pub(in super::super) fn foretell(
     let [ir::Operand::Cost(cost)] = operands.as_slice() else {
         return false;
     };
-    let [ir::CostPart::ManaCostReduced { object: None, reduction }] = cost.parts.as_slice()
+    let [
+        ir::CostPart::ManaCostReduced {
+            object: None,
+            reduction,
+        },
+    ] = cost.parts.as_slice()
     else {
         return false;
     };
-    let ir::Operand::Term { family, form, operands } = reduction.as_ref() else {
+    let ir::Operand::Term {
+        family,
+        form,
+        operands,
+    } = reduction.as_ref()
+    else {
         return false;
     };
-    if family != "CostReductionSymbol" || form != "CostReduceGeneric"
+    if family != "CostReductionSymbol"
+        || form != "CostReduceGeneric"
         || !matches!(operands.as_slice(), [ir::Operand::Integer(2)])
     {
         return false;
@@ -250,12 +269,21 @@ pub(in super::super) fn foretell(
     let Some(moved) = scope.face_down_moves.get_mut(&result.0) else {
         return false;
     };
-    let [.., Operation::ProposeEventWithResult {
-        kind: vizier_rules::ProposalKind::ZoneMove, inputs, ..
-    }, Operation::LoadCapture { out, .. }] = scope.emitter.current_block() else {
+    let [
+        ..,
+        Operation::ProposeEventWithResult {
+            kind: vizier_rules::ProposalKind::ZoneMove,
+            inputs,
+            ..
+        },
+        Operation::LoadCapture { out, .. },
+    ] = scope.emitter.current_block()
+    else {
         return false;
     };
-    if *out != moved.arrivals || !moved.one || inputs.len() != 6
+    if *out != moved.arrivals
+        || !moved.one
+        || inputs.len() != 6
         || !scope.own_pile_choices.iter().any(|choice| {
             scope.selection_origins.get(choice) == Some(&super::super::return_after::Origin::Hand)
                 && scope.selections.get(choice) == Some(&(inputs[0], 1))
@@ -264,7 +292,10 @@ pub(in super::super) fn foretell(
         return false;
     }
     let amount = scope.emitter.register(vizier_rules::ValueType::Int);
-    scope.emitter.push_prelude(Operation::ConstInt { out: amount, value: 2 });
+    scope.emitter.push_prelude(Operation::ConstInt {
+        out: amount,
+        value: 2,
+    });
     moved.seen = true;
     scope.emitter.set_exile_viewer(moved.arrivals, amount)
 }

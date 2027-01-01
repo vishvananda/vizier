@@ -820,7 +820,7 @@ fn current_draw_choice_with_turn_boundary(
             RuleReplacementProposal::Turn { .. }
             | RuleReplacementProposal::LifeGain { .. }
             | RuleReplacementProposal::TokenCreation { .. }
-        | RuleReplacementProposal::CountedEvent { .. }
+            | RuleReplacementProposal::CountedEvent { .. }
             | RuleReplacementProposal::DeathZoneMove { .. }
             | RuleReplacementProposal::Destruction { .. } => false,
         };

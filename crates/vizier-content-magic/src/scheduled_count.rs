@@ -47,9 +47,15 @@ fn direct_return(prefix: &[Operation], movement: &Operation) -> bool {
 pub fn hand_count(operations: &[Operation]) -> Option<Register> {
     let [
         prefix @ ..,
-        Operation::LoadCapture { capture_tag: PERFORMED_HAND_ARRIVALS_CAPTURE, out: before },
+        Operation::LoadCapture {
+            capture_tag: PERFORMED_HAND_ARRIVALS_CAPTURE,
+            out: before,
+        },
         movement,
-        Operation::LoadCapture { capture_tag: PERFORMED_HAND_ARRIVALS_CAPTURE, out: after },
+        Operation::LoadCapture {
+            capture_tag: PERFORMED_HAND_ARRIVALS_CAPTURE,
+            out: after,
+        },
         Operation::CheckedSubtract { out, left, right },
     ] = operations
     else {
@@ -71,8 +77,14 @@ pub fn schedule(program: &Program) -> Option<ScheduleBoundaryKind> {
     }
     let [
         prefix @ ..,
-        Operation::Capture { capture_tag: SCHEDULED_REFERENCE_CAPTURE, value },
-        Operation::ConstScheduleBoundary { out, value: boundary },
+        Operation::Capture {
+            capture_tag: SCHEDULED_REFERENCE_CAPTURE,
+            value,
+        },
+        Operation::ConstScheduleBoundary {
+            out,
+            value: boundary,
+        },
         Operation::ApplyAction {
             kind: ActionKind::ScheduleProgram,
             inputs,
@@ -107,17 +119,22 @@ pub fn schedule(program: &Program) -> Option<ScheduleBoundaryKind> {
 /// controller must come from the triggered ability itself.
 #[must_use]
 pub fn payload(program: &Program) -> bool {
-    let [Operation::ProposeEvent {
-        kind: ProposalKind::CreateToken,
-        inputs,
-    }, Operation::Return] = program.operations.as_slice()
+    let [
+        Operation::ProposeEvent {
+            kind: ProposalKind::CreateToken,
+            inputs,
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
     else {
         return false;
     };
     program.kind == ProgramKind::TriggerResolution
         && program.captures.is_empty()
         && program.parameters.len() == 3
-        && inputs.iter().all(|input| program.parameters.contains(input))
+        && inputs
+            .iter()
+            .all(|input| program.parameters.contains(input))
         && matches!(inputs.as_slice(), [recipe, player, amount]
             if recipe.value_type == ValueType::Definition
                 && player.value_type == ValueType::Player
@@ -143,7 +160,10 @@ pub fn producer(
         || !trigger.additional_events.is_empty()
         || !child.targets.is_empty()
         || child.token_definitions.len() != 1
-        || child.token_definitions.iter().any(|definition| catalog.token(*definition).is_none())
+        || child
+            .token_definitions
+            .iter()
+            .any(|definition| catalog.token(*definition).is_none())
         || !payload(catalog.program(child.programs.resolution?)?)
     {
         return None;
@@ -161,7 +181,11 @@ pub fn producer(
         .mode_choice
         .iter()
         .flat_map(|choice| choice.modes.iter().map(|mode| mode.program));
-    source.programs.resolution.into_iter().chain(modes)
+    source
+        .programs
+        .resolution
+        .into_iter()
+        .chain(modes)
         .filter(|id| provenance.is_none_or(|actual| actual == *id))
         .filter_map(|id| schedule(catalog.program(id)?))
         .find(|boundary| trigger.step == Some(TriggerStep::from(boundary.step)))
@@ -194,8 +218,15 @@ mod tests {
                     kind: ProposalKind::ZoneMove,
                     inputs: vec![target, hand, player],
                 },
-                Operation::LoadCapture { capture_tag, out: after },
-                Operation::CheckedSubtract { out: difference, left, right },
+                Operation::LoadCapture {
+                    capture_tag,
+                    out: after,
+                },
+                Operation::CheckedSubtract {
+                    out: difference,
+                    left,
+                    right,
+                },
             ]
         };
         let hand_tag = PERFORMED_HAND_ARRIVALS_CAPTURE;
@@ -205,12 +236,14 @@ mod tests {
         );
         assert!(hand_count(&receipt(RegionKind::Hand, hand_tag, before, after)).is_none());
         assert!(hand_count(&receipt(RegionKind::Exile, hand_tag, after, before)).is_none());
-        assert!(hand_count(&receipt(
-            RegionKind::Hand,
-            vizier_rules::PERFORMED_DRAWS_CAPTURE,
-            after,
-            before,
-        ))
-        .is_none());
+        assert!(
+            hand_count(&receipt(
+                RegionKind::Hand,
+                vizier_rules::PERFORMED_DRAWS_CAPTURE,
+                after,
+                before,
+            ))
+            .is_none()
+        );
     }
 }

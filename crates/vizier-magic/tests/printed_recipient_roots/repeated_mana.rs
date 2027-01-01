@@ -23,10 +23,15 @@ pub(super) fn position(
     let cards = rows
         .iter()
         .copied()
-        .chain(std::iter::repeat_n((FOREST, A, ZoneKind::Battlefield), lands))
-        .chain([A, B].into_iter().flat_map(|player| {
-            std::iter::repeat_n((BEAR, player, ZoneKind::Library), 4)
-        }))
+        .chain(std::iter::repeat_n(
+            (FOREST, A, ZoneKind::Battlefield),
+            lands,
+        ))
+        .chain(
+            [A, B]
+                .into_iter()
+                .flat_map(|player| std::iter::repeat_n((BEAR, player, ZoneKind::Library), 4)),
+        )
         .map(|(oracle, owner, zone)| PuzzleCard {
             definition: pack.id_for_oracle(oracle).unwrap(),
             owner,
@@ -47,7 +52,15 @@ pub(super) fn position(
     )
     .unwrap();
     let mut id = 1;
-    while game.state().active_flow_context().unwrap().flow().turn.phase != PhaseKind::PrecombatMain {
+    while game
+        .state()
+        .active_flow_context()
+        .unwrap()
+        .flow()
+        .turn
+        .phase
+        != PhaseKind::PrecombatMain
+    {
         committed(&pass(&mut game, &mut id));
     }
     both(&game);
@@ -71,7 +84,10 @@ pub(super) fn both(game: &MagicEngine) {
 }
 
 pub(super) fn chooser(game: &MagicEngine) -> MagicEngine {
-    assert!(matches!(root(game, B), Err(SimulationError::IncompleteKnowledge)));
+    assert!(matches!(
+        root(game, B),
+        Err(SimulationError::IncompleteKnowledge)
+    ));
     root(game, A).expect("chooser root")
 }
 
@@ -102,7 +118,10 @@ pub(super) fn pay_twice(game: &mut MagicEngine, id: &mut u64) {
     committed(&pass(game, id));
     let outcome = pass(game, id);
     assert!(
-        matches!(outcome, MagicOutcome::Committed(_) | MagicOutcome::SuspendedPayment(_)),
+        matches!(
+            outcome,
+            MagicOutcome::Committed(_) | MagicOutcome::SuspendedPayment(_)
+        ),
         "{outcome:?}"
     );
     let mut local = chooser(game);
@@ -133,14 +152,21 @@ pub(super) fn pay_twice(game: &mut MagicEngine, id: &mut u64) {
         let command = pay(engine, 2);
         let outcome = resume(engine, &command);
         assert!(
-            matches!(outcome, MagicOutcome::SuspendedModes(_) | MagicOutcome::Committed(_)),
+            matches!(
+                outcome,
+                MagicOutcome::SuspendedModes(_) | MagicOutcome::Committed(_)
+            ),
             "{outcome:?}"
         );
         let pending = engine.pending_mode_decision().expect("paid trigger");
         assert_eq!((pending.minimum, pending.maximum), (0, 2));
         assert!(!pending.allow_repetition);
         assert!(pending.choose_modes(vec![ModeId(2), ModeId(2)]).is_none());
-        assert!(pending.choose_modes(vec![ModeId(1), ModeId(2), ModeId(3)]).is_none());
+        assert!(
+            pending
+                .choose_modes(vec![ModeId(1), ModeId(2), ModeId(3)])
+                .is_none()
+        );
     }
 }
 
@@ -175,17 +201,31 @@ pub(super) fn check_prompt(game: &MagicEngine) {
         resolve(&mut local, &mut 800);
         assert_eq!((life(&local, A), life(&local, B)), (20, 20));
 
-        assert!(root_with_graph(game, viewer, |graph| {
-            graph.pending_modes.as_mut().unwrap().maximum = 3;
-        })
-        .is_err());
-        for count in [0, 4] {
-            assert!(root_with_graph(game, viewer, |graph| {
-                let trigger = graph.stack.last_mut().unwrap().references.triggered.as_mut().unwrap();
-                assert_eq!(trigger.captures, [SemanticTriggerCapture::Integer(GameInt::new(2))]);
-                trigger.captures = vec![SemanticTriggerCapture::Integer(GameInt::new(count))];
+        assert!(
+            root_with_graph(game, viewer, |graph| {
+                graph.pending_modes.as_mut().unwrap().maximum = 3;
             })
-            .is_err());
+            .is_err()
+        );
+        for count in [0, 4] {
+            assert!(
+                root_with_graph(game, viewer, |graph| {
+                    let trigger = graph
+                        .stack
+                        .last_mut()
+                        .unwrap()
+                        .references
+                        .triggered
+                        .as_mut()
+                        .unwrap();
+                    assert_eq!(
+                        trigger.captures,
+                        [SemanticTriggerCapture::Integer(GameInt::new(2))]
+                    );
+                    trigger.captures = vec![SemanticTriggerCapture::Integer(GameInt::new(count))];
+                })
+                .is_err()
+            );
         }
     }
 }
@@ -201,12 +241,14 @@ pub(super) fn modes(game: &mut MagicEngine, ordinals: &[u32]) {
 
 pub(super) fn resolve_both(game: &MagicEngine, totals: (i64, i64)) {
     for viewer in [A, B] {
-        assert!(root_with_graph(game, viewer, |graph| {
-            let entry = &mut graph.stack.last_mut().unwrap().references;
-            entry.triggered.as_mut().unwrap().captures =
-                vec![SemanticTriggerCapture::Integer(GameInt::new(1))];
-        })
-        .is_err());
+        assert!(
+            root_with_graph(game, viewer, |graph| {
+                let entry = &mut graph.stack.last_mut().unwrap().references;
+                entry.triggered.as_mut().unwrap().captures =
+                    vec![SemanticTriggerCapture::Integer(GameInt::new(1))];
+            })
+            .is_err()
+        );
         let mut local = root(game, viewer).expect("announced trigger");
         resolve(&mut local, &mut 900);
         assert_eq!((life(&local, A), life(&local, B)), totals);

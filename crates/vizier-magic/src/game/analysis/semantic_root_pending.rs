@@ -617,7 +617,8 @@ fn restore_object_group(
         return Err(Error::InvalidObservation);
     }
     if choice.kind == crate::ObjectGroupChoiceKind::PlayerOrPlaneswalker {
-        if graph.decision_control.map(|c| c.authority) != engine.decision_authority(choice.decision_player)
+        if graph.decision_control.map(|c| c.authority)
+            != engine.decision_authority(choice.decision_player)
             || !graph.valid_damage_recipient(&engine.pack)
             || !selection_group::restore(engine, graph, bindings, choice, subject)?
         {
@@ -1357,8 +1358,12 @@ fn restore_variables(
     if let Some(progress) = &graph.bidding {
         graph.validate_bidding()?;
         cursor.evaluation = Some(
-            crate::game::resolution_evaluation::bidding::rebuild(engine, subject.object(), progress)
-                .map_err(|_| Error::InvalidObservation)?,
+            crate::game::resolution_evaluation::bidding::rebuild(
+                engine,
+                subject.object(),
+                progress,
+            )
+            .map_err(|_| Error::InvalidObservation)?,
         );
     }
     if let Some(progress) = &graph.bounded_draw_progress {

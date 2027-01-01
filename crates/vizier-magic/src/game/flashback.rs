@@ -4,10 +4,10 @@ use vizier_content_magic::{AdditionalCostDefinition, CostExprId, FaceDefId, Face
 
 use super::in_flight::InFlightSubject;
 use super::{MagicEngine, ObjectId, PlayerId};
-use crate::state::StackChoices;
-use vizier_content_magic::AbilityDefId;
 use crate::CardPack;
+use crate::state::StackChoices;
 use crate::state::{CastMethod, ObjectRole, RuleTag, ZoneKind};
+use vizier_content_magic::AbilityDefId;
 
 /// CR 702.34: this cast method carries the leave-stack exile replacement.
 pub(super) const FLASHBACK_CAST: RuleTag = RuleTag(70_234);
@@ -44,7 +44,10 @@ pub(super) fn alternatives(
         return Vec::new();
     }
     let pack = &engine.pack;
-    let Some(face) = engine.card_definition(object).and_then(|id| pack.default_face(id)) else {
+    let Some(face) = engine
+        .card_definition(object)
+        .and_then(|id| pack.default_face(id))
+    else {
         return Vec::new();
     };
     let Some(current) = super::casting_abilities::held(engine, object) else {
@@ -54,7 +57,8 @@ pub(super) fn alternatives(
         return Vec::new();
     };
     let mut prices = Vec::new();
-    let has_parts = face.flashback_cost == Some(primary) && !face.flashback_additional_costs.is_empty();
+    let has_parts =
+        face.flashback_cost == Some(primary) && !face.flashback_additional_costs.is_empty();
     for &id in &current.abilities {
         let Some(price) = super::casting_abilities::named_flashback(pack, face, id) else {
             continue;
@@ -82,7 +86,12 @@ pub(super) fn elected(
 }
 
 pub(super) fn label(engine: &MagicEngine, price: CostExprId) -> Option<String> {
-    let mana = engine.pack.catalog().cost(price)?.symbols.iter()
+    let mana = engine
+        .pack
+        .catalog()
+        .cost(price)?
+        .symbols
+        .iter()
         .map(vizier_content_magic::mana_symbol_text)
         .collect::<String>();
     Some(format!("Flashback — {mana}"))
@@ -140,7 +149,8 @@ pub(in crate::game) fn paid_parts<'a>(
     spell: &crate::state::SpellState,
     face: FaceDefId,
 ) -> &'a [AdditionalCostDefinition] {
-    if spell.cast_via != CastMethod::Alternative(FLASHBACK_CAST) || spell.choices.offered.is_some() {
+    if spell.cast_via != CastMethod::Alternative(FLASHBACK_CAST) || spell.choices.offered.is_some()
+    {
         return &[];
     }
     pack.catalog()

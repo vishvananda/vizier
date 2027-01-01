@@ -96,7 +96,10 @@ fn damage_precedes_private_discard_without_repeating_on_resume() {
     let mut id = 950;
     committed(&pass(&mut game, &mut id));
     let outcome = pass(&mut game, &mut id);
-    assert!(game.pending_object_choice_decision().is_some(), "{outcome:?}");
+    assert!(
+        game.pending_object_choice_decision().is_some(),
+        "{outcome:?}"
+    );
     assert_eq!(life(&game, B), 18);
     let mut copy = chooser(&game);
     for engine in [&mut copy, &mut game] {

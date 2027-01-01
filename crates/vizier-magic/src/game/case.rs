@@ -9,7 +9,12 @@ pub(super) fn plan(
     target: &TargetRef,
     mutations: &mut Vec<MagicEventKind>,
 ) -> Result<(), EngineFault> {
-    permanent_designation::plan(permanent_designation::Mark::Solved, query, target, mutations)
+    permanent_designation::plan(
+        permanent_designation::Mark::Solved,
+        query,
+        target,
+        mutations,
+    )
 }
 
 #[cfg(test)]

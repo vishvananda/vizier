@@ -1,5 +1,6 @@
-use super::*;
+use super::plan;
 use crate::game::test_support::{CARDS, FOREST, setup_battlefield};
+use crate::state::{Duration, MagicEventKind, ObjectRole, SOLVED_DESIGNATION, TargetRef, ZoneKind};
 use vizier_core::{MatchId, PlayerId};
 const CASE: &str = "00000000-0000-4000-8000-000000007193";
 fn source() -> String {

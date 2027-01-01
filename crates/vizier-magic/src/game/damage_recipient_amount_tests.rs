@@ -2,7 +2,8 @@
 use crate::game::MagicEngine;
 use crate::game::test_support::{node_fixture_pack, setup_battlefield_with_pack};
 use crate::state::{
-    DamageEvent, DamageExceptions, DamageRecipient, DamageSourceAssignment, GameInt, ObjectReference,
+    DamageEvent, DamageExceptions, DamageRecipient, DamageSourceAssignment, GameInt,
+    ObjectReference,
 };
 use vizier_core::{EventSeq, MatchId, ObjectId, PlayerId};
 
@@ -50,7 +51,9 @@ fn observed(engine: &MagicEngine, assignments: Vec<DamageSourceAssignment>) -> u
 
 #[test]
 fn each_source_compares_complete_recipient_totals_once() {
-    let pack = node_fixture_pack(include_str!("../../tests/printed_recipient_roots/matoc.jsonl"));
+    let pack = node_fixture_pack(include_str!(
+        "../../tests/printed_recipient_roots/matoc.jsonl"
+    ));
     let (engine, _, _, own, opposing) = setup_battlefield_with_pack(
         MatchId([184; 16]),
         pack,
@@ -106,7 +109,11 @@ fn pair_damage_uses_current_toughness_and_excludes_combat() {
         observed(
             &engine,
             vec![
-                dealt(own[0], false, vec![hit(opposing[0], 1), hit(opposing[1], 2)]),
+                dealt(
+                    own[0],
+                    false,
+                    vec![hit(opposing[0], 1), hit(opposing[1], 2)]
+                ),
                 dealt(own[1], false, vec![hit(opposing[0], 1)]),
                 dealt(own[0], false, vec![hit(opposing[0], 1)]),
                 dealt(own[1], true, vec![hit(opposing[1], 2)]),
@@ -121,7 +128,11 @@ fn pair_damage_uses_current_toughness_and_excludes_combat() {
             vec![
                 dealt(own[0], false, vec![hit(opposing[0], 1)]),
                 dealt(own[1], false, vec![hit(opposing[0], 1)]),
-                dealt(own[0], false, vec![hit(opposing[1], 2), hit(opposing[1], 1)]),
+                dealt(
+                    own[0],
+                    false,
+                    vec![hit(opposing[1], 2), hit(opposing[1], 1)]
+                ),
             ]
         ),
         0

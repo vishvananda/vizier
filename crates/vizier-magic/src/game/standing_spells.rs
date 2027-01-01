@@ -11,8 +11,8 @@ use vizier_content_magic::{
 };
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{
-    CastOrigin, ObjectPredicate, ProhibitedPlayers, SpellAbility, SpellChange,
-    SpellFrequency, StandingSpan, StandingSpells,
+    CastOrigin, ObjectPredicate, ProhibitedPlayers, SpellAbility, SpellChange, SpellFrequency,
+    StandingSpan, StandingSpells,
 };
 
 use super::cost_spell_filter::AsCast;
@@ -128,7 +128,11 @@ pub(super) fn describes(
         };
         return spell.satisfies_counted(query, live, predicate, number) == Some(true);
     }
-    if let Some(ObjectPredicate::ManaSpentFrom { activation: false, source }) = predicate {
+    if let Some(ObjectPredicate::ManaSpentFrom {
+        activation: false,
+        source,
+    }) = predicate
+    {
         return cast_event
             && rule.frequency == SpellFrequency::FirstEachTurn
             && rule.origin.is_none()

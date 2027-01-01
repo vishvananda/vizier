@@ -35,7 +35,10 @@ fn private_permanent_grant_pays_after_a_turn_in_both_roots() {
         let permanent = object_in(&resolved, None, ZoneKind::Battlefield, BEAR);
         assert_eq!(resolved.object_owner(permanent), Some(B));
         assert_eq!(
-            resolved.current_characteristics(permanent).unwrap().controller,
+            resolved
+                .current_characteristics(permanent)
+                .unwrap()
+                .controller,
             Some(A)
         );
     }

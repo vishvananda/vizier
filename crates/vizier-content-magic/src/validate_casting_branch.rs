@@ -104,7 +104,9 @@ pub(super) fn invalid_count(ability: &AbilityDefinition, choice: &ModeChoiceDefi
                         || count.minimum != 0
                         || count.otherwise != 0
                         || ability.kind != AbilityKind::Triggered
-                        || ability.link.is_none_or(|link| link.role != crate::REFLEXIVE_LINK_ROLE)
+                        || ability
+                            .link
+                            .is_none_or(|link| link.role != crate::REFLEXIVE_LINK_ROLE)
                         || ability.trigger.as_ref().is_none_or(|trigger| {
                             trigger.event != crate::TriggerEventKind::Reflexive
                                 || !trigger.captures.is_empty()

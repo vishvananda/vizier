@@ -27,7 +27,10 @@ fn only_other_opponents_and_copied_damage_triggers_survive_departure() {
         verify_copies(&combat, &[B, D], 5);
         let mut id = 2000;
         unblocked(&mut combat, &mut id);
-        assert_eq!((life(&combat, B), life(&combat, C), life(&combat, D)), (7, 20, 7));
+        assert_eq!(
+            (life(&combat, B), life(&combat, C), life(&combat, D)),
+            (7, 20, 7)
+        );
         assert!(tokens(&combat).is_empty());
     }
 }
@@ -58,11 +61,21 @@ fn original_and_copies_trigger_separately_and_only_tokens_are_sacrificed() {
         let mut play = root(&game, viewer).expect("original and two nonlegendary copies");
         verify_copies(&play, &[B, C], 5);
         let original = object_in(&play, None, ZoneKind::Battlefield, MASTER);
-        assert!(!play.current_characteristics(original).unwrap().type_line.supertypes.is_empty());
+        assert!(
+            !play
+                .current_characteristics(original)
+                .unwrap()
+                .type_line
+                .supertypes
+                .is_empty()
+        );
         let mut id = 1000;
         unblocked(&mut play, &mut id);
         assert_eq!((life(&play, B), life(&play, C), life(&play, D)), (7, 7, 7));
         assert!(tokens(&play).is_empty());
-        assert_eq!(object_in(&play, None, ZoneKind::Battlefield, MASTER), original);
+        assert_eq!(
+            object_in(&play, None, ZoneKind::Battlefield, MASTER),
+            original
+        );
     }
 }

@@ -59,7 +59,9 @@ pub(super) fn encode(value: &ZoneChangeRequest) -> private::PendingZoneChange {
         // Replacement bodies are local to the atomic departure. A frozen
         // pre-move request cannot carry an already elected replacement.
         .max(match value.exile_body {
-            Some(crate::state::ExileBody::DelayedReturn(_) | crate::state::ExileBody::Static(..)) => UNCARRIED,
+            Some(
+                crate::state::ExileBody::DelayedReturn(_) | crate::state::ExileBody::Static(..),
+            ) => UNCARRIED,
             None => 0,
         }),
         discard_cause: match value.reason {

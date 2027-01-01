@@ -38,15 +38,17 @@ pub(in crate::oracle_node) fn guarded(
     {
         return None;
     }
-    let [ir::Instruction::Effect {
-        operation:
-            ir::Operation::CreateTokens {
-                players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
-                tokens,
-                entry,
-            },
-        ..
-    }] = then.instructions.as_slice()
+    let [
+        ir::Instruction::Effect {
+            operation:
+                ir::Operation::CreateTokens {
+                    players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                    tokens,
+                    entry,
+                },
+            ..
+        },
+    ] = then.instructions.as_slice()
     else {
         return None;
     };
@@ -73,9 +75,7 @@ pub(in crate::oracle_node) fn guarded(
     {
         return None;
     }
-    Some(lowering.field("then", |lowering| {
-        emit(lowering, scope, token, definition)
-    }))
+    Some(lowering.field("then", |lowering| emit(lowering, scope, token, definition)))
 }
 
 fn emit(
@@ -151,7 +151,10 @@ mod tests {
         assert!(ability.spec.effects.is_empty());
         assert!(ability.program.operations.iter().any(|operation| matches!(
             operation,
-            Operation::Query { kind: QueryKind::ObjectChosenColor, .. }
+            Operation::Query {
+                kind: QueryKind::ObjectChosenColor,
+                ..
+            }
         )));
         let kind = ActionKind::CreateTokensByChosenSubtype;
         assert_eq!(ActionKind::from_tag(1305), Some(kind));
@@ -165,7 +168,10 @@ mod tests {
         let mut catalog = crate::build_catalog(vec![card], &rules).unwrap();
         vizier_content_magic::validate_catalog(&catalog, &rules).unwrap();
         let family = &mut catalog.abilities[1].token_definitions;
-        assert_eq!(family.len(), vizier_content_magic::CREATURE_SUBTYPES.lines().count());
+        assert_eq!(
+            family.len(),
+            vizier_content_magic::CREATURE_SUBTYPES.lines().count()
+        );
         family.swap(0, 1);
         assert!(vizier_content_magic::validate_catalog(&catalog, &rules).is_err());
         catalog.abilities[1].token_definitions.swap(0, 1);

@@ -46,8 +46,7 @@ pub(super) fn valid_paid_modes(
     };
     match count.test {
         ModeCountTest::PaidTimes(limit) => paid_times(captured, limit).is_some_and(|paid| {
-            modes.len() <= usize::from(paid)
-                && modes.windows(2).all(|pair| pair[0].0 < pair[1].0)
+            modes.len() <= usize::from(paid) && modes.windows(2).all(|pair| pair[0].0 < pair[1].0)
         }),
         ModeCountTest::Chooser(_) | ModeCountTest::SourceKicked | ModeCountTest::Value { .. } => {
             true
@@ -130,10 +129,14 @@ impl MagicEngine {
         offers: usize,
     ) -> (u32, u32) {
         let (minimum, maximum) = self.casting_mode_bounds(choice, subject, player);
-        if choice.maximum_condition.is_some_and(|count| {
-            matches!(count.test, ModeCountTest::PaidTimes(_))
-        }) {
-            return (minimum, maximum.min(u32::try_from(offers).unwrap_or(u32::MAX)));
+        if choice
+            .maximum_condition
+            .is_some_and(|count| matches!(count.test, ModeCountTest::PaidTimes(_)))
+        {
+            return (
+                minimum,
+                maximum.min(u32::try_from(offers).unwrap_or(u32::MAX)),
+            );
         }
         (minimum, maximum)
     }

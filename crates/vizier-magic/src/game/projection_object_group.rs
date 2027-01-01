@@ -228,8 +228,8 @@ impl MagicEngine {
                     "Order your cards for your graveyard, top card first"
                 } else {
                     resolution_evaluation::players_selection::edge_prompt(self).unwrap_or(
-                    "Order your cards for your library, from the end of the library inward",
-                )
+                        "Order your cards for your library, from the end of the library inward",
+                    )
                 }
             }
             ObjectGroupChoiceKind::LibrarySelection

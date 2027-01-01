@@ -724,6 +724,7 @@ fn keeps_permanent(spec: &crate::TriggerSpec) -> bool {
             | E::Mutates
             | E::PhasesIn => true,
             E::DayNightChanged
+            | E::FinishVoting
             | E::EvidenceCollected
             | E::Reflexive
             | E::LastCounterRemoved(_)

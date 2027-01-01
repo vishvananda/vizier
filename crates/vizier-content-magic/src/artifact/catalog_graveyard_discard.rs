@@ -33,7 +33,9 @@ pub(super) fn encode(
     faces: &crate::CatalogTable<FaceDefinition>,
 ) -> Result<(), ArtifactError> {
     super::encode_vec(encoder, faces, |encoder, face| {
-        encoder.u8(face.graveyard_discard_permission.map_or(0, |count| count as u8));
+        encoder.u8(face
+            .graveyard_discard_permission
+            .map_or(0, |count| count as u8));
         Ok(())
     })
 }

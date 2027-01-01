@@ -11,7 +11,11 @@ pub(super) fn lower(
     scope: &mut Scope,
     operation: &ir::Operation,
 ) -> Lowered<()> {
-    let ir::Operation::Bid { players: ir::PlayerSet::All, start } = operation else {
+    let ir::Operation::Bid {
+        players: ir::PlayerSet::All,
+        start,
+    } = operation
+    else {
         return Err(engine_gap(lowering, operation, "restricted bidders"));
     };
     if scope.resolution != Resolution::Spell
@@ -19,16 +23,35 @@ pub(super) fn lower(
         || !scope.emitter.target_validation_only()
         || !matches!(start, None | Some(ir::Expr::Constant(0)))
     {
-        return Err(engine_gap(lowering, operation, "bidding order or opening amount"));
+        return Err(engine_gap(
+            lowering,
+            operation,
+            "bidding order or opening amount",
+        ));
     }
     let controller = scope.controller();
     let fixed = scope.emitter.register(ValueType::Bool);
-    scope.emitter.push(Operation::ConstBool { out: fixed, value: start.is_some() });
-    apply(scope, ActionKind::ConductBidding, vec![controller, fixed], MAXIMUM_BOUNDED_ITEMS);
+    scope.emitter.push(Operation::ConstBool {
+        out: fixed,
+        value: start.is_some(),
+    });
+    apply(
+        scope,
+        ActionKind::ConductBidding,
+        vec![controller, fixed],
+        MAXIMUM_BOUNDED_ITEMS,
+    );
     let mut result = |tag, value_type| {
-        scope.emitter.capture(CaptureSpec { tag, kind: CaptureKind::ChosenValue, value_type });
+        scope.emitter.capture(CaptureSpec {
+            tag,
+            kind: CaptureKind::ChosenValue,
+            value_type,
+        });
         let out = scope.emitter.register(value_type);
-        scope.emitter.push(Operation::LoadCapture { out, capture_tag: tag });
+        scope.emitter.push(Operation::LoadCapture {
+            out,
+            capture_tag: tag,
+        });
         out
     };
     scope.winning_bid = Some((

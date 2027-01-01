@@ -2447,9 +2447,9 @@ pub(super) fn bind_declaration(
             }))
         }
         NodeDeclaration::Spectacle(cost) => Declaration::Spectacle(cost.clone()),
-        NodeDeclaration::Freerunning(cost, additional) => Declaration::Alternative(
-            FrameCost::Freerunning(cost.clone(), additional.clone()),
-        ),
+        NodeDeclaration::Freerunning(cost, additional) => {
+            Declaration::Alternative(FrameCost::Freerunning(cost.clone(), additional.clone()))
+        }
         NodeDeclaration::Harmonize(cost) => {
             Declaration::Alternative(FrameCost::Harmonize(cost.clone()))
         }
@@ -2714,9 +2714,10 @@ impl Assembly {
             }
             // Reconfigure has an attach and a detach for each alternative.
             // Reserve one command ordinal for every complete activation.
-            if compiled.first().is_some_and(|part| {
-                part.mechanic_id == "attachment.reconfigure_attach"
-            }) {
+            if compiled
+                .first()
+                .is_some_and(|part| part.mechanic_id == "attachment.reconfigure_attach")
+            {
                 for (offset, part) in (0_u32..).zip(&mut compiled) {
                     part.ordinal += offset;
                 }

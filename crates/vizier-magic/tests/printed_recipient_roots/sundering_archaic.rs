@@ -41,7 +41,10 @@ fn distinct_colors_limit_survives_source_departure_in_both_roots() {
             &[(None, INGOT), (None, MOUNTAIN)],
         );
         capture(&position, 2, 6);
-        assert!(matches!(pass(&mut position, &mut id), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            pass(&mut position, &mut id),
+            MagicOutcome::Committed(_)
+        ));
         let source = object_in(&position, None, Battlefield, ARCHAIC);
         cast_target(&mut position, &mut id, B, BOLT, source);
         resolve(&mut position, &mut id);
@@ -98,7 +101,10 @@ fn either_graveyard_uses_the_card_owners_library() {
         pay(&mut copy, &mut next, outcome);
         resolve(&mut copy, &mut next);
         let bottom = object_in(&copy, Some(B), Library, BOLT);
-        assert_eq!(crate::common::region(&copy, B, Library).first(), Some(&bottom));
+        assert_eq!(
+            crate::common::region(&copy, B, Library).first(),
+            Some(&bottom)
+        );
         object_in(&copy, Some(A), Graveyard, RELIC);
     }
 }

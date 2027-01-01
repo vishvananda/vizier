@@ -403,7 +403,9 @@ pub(crate) mod token_attacking {
         // With several opponents the entry owner always asks, then adds
         // each actual defender to this record and later records (508.4).
         if origin.is_none() && defenders.len() > 1 {
-            after.defending_players.truncate(combat.defending_players.len());
+            after
+                .defending_players
+                .truncate(combat.defending_players.len());
         }
         Ok(vec![MagicEventKind::CombatChanged {
             game: query.address().game,

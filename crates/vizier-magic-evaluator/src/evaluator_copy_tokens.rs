@@ -52,15 +52,19 @@ pub(super) fn evaluate(
     let controller = player_value(registers, player.index)?;
     let tapped = flag(0)?;
     let mut append = |attacking| {
-        effects.extend(sources.iter().map(|copied| ProgramEffect::CopyObjectTokens {
-            copied: copied.clone(),
-            size,
-            definition,
-            controller,
-            count,
-            tapped,
-            attacking,
-        }));
+        effects.extend(
+            sources
+                .iter()
+                .map(|copied| ProgramEffect::CopyObjectTokens {
+                    copied: copied.clone(),
+                    size,
+                    definition,
+                    controller,
+                    count,
+                    tapped,
+                    attacking,
+                }),
+        );
     };
     if let [_, players] = entry
         && players.value_type == ValueType::PlayerSet
@@ -80,7 +84,11 @@ pub(super) fn evaluate(
             append(TokenAttack::Stated(*player));
         }
     } else {
-        append(if flag(1)? { TokenAttack::Chosen } else { TokenAttack::Not });
+        append(if flag(1)? {
+            TokenAttack::Chosen
+        } else {
+            TokenAttack::Not
+        });
     }
     Ok(())
 }

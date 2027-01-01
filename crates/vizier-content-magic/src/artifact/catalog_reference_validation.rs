@@ -111,25 +111,23 @@ pub(in crate::artifact) fn validate_catalog(
             require_id(increase.cost, &catalog.costs)?;
         }
         for predicate in ability.trigger.iter().flat_map(|trigger| {
-            let observed =
-                if let Some(
-                    crate::TriggerObservationCondition::DamagedPermanent(predicate)
-                    | crate::TriggerObservationCondition::DamageEqualsToughness(predicate),
-                ) = &trigger.observation_condition
-                {
-                    Some(predicate.as_ref())
-                } else if let Some(crate::TriggerObservationCondition::ActsOn(predicate)) =
-                    &trigger.observation_condition
-                {
-                    predicate.as_deref()
-                } else if let Some(crate::TriggerObservationCondition::StackCause {
-                    spell, ..
-                }) = &trigger.observation_condition
-                {
-                    spell.as_deref()
-                } else {
-                    None
-                };
+            let observed = if let Some(
+                crate::TriggerObservationCondition::DamagedPermanent(predicate)
+                | crate::TriggerObservationCondition::DamageEqualsToughness(predicate),
+            ) = &trigger.observation_condition
+            {
+                Some(predicate.as_ref())
+            } else if let Some(crate::TriggerObservationCondition::ActsOn(predicate)) =
+                &trigger.observation_condition
+            {
+                predicate.as_deref()
+            } else if let Some(crate::TriggerObservationCondition::StackCause { spell, .. }) =
+                &trigger.observation_condition
+            {
+                spell.as_deref()
+            } else {
+                None
+            };
             trigger.object_filter.iter().chain(observed)
         }) {
             validate_target_predicate(
@@ -255,11 +253,18 @@ fn validate_subtype_family(
     ability: &crate::AbilityDefinition,
 ) -> Result<(), ArtifactError> {
     use vizier_rules::{ActionKind, Capability};
-    let Some(program) = ability.programs.resolution.and_then(|id| catalog.program(id)) else {
+    let Some(program) = ability
+        .programs
+        .resolution
+        .and_then(|id| catalog.program(id))
+    else {
         return Ok(());
     };
     let action = ActionKind::CreateTokensByChosenSubtype;
-    if !program.required_capabilities.contains(&Capability::CoreAction(action)) {
+    if !program
+        .required_capabilities
+        .contains(&Capability::CoreAction(action))
+    {
         return Ok(());
     }
     let mut definitions = ability.token_definitions.iter();
@@ -274,7 +279,11 @@ fn validate_subtype_family(
             .id_for(name)
             .ok_or(ArtifactError::InvalidReference)?;
         if token.type_line.subtypes.as_slice() != [subtype]
-            || catalog.registries.card_names.id_for(&format!("{name} Token")) != Some(token.name)
+            || catalog
+                .registries
+                .card_names
+                .id_for(&format!("{name} Token"))
+                != Some(token.name)
         {
             return Err(ArtifactError::InvalidReference);
         }

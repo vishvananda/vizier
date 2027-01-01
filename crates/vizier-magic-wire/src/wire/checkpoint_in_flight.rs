@@ -430,17 +430,23 @@ fn encode_replacement_proposal(
                 amount: *amount,
                 occurrence: *occurrence,
             }),
-            RuleReplacementProposal::TokenCreation { player, occurrence, input, groups } => {
-                Kind::TokenCreation(private::InFlightTokenCreationProposal {
-                    player: Some(encode_player(*player)),
-                    occurrence: *occurrence,
-                    input: input.map(encode_object_id),
-                    groups: groups.iter().map(|(group, target)| private::TokenCreationGroup {
+            RuleReplacementProposal::TokenCreation {
+                player,
+                occurrence,
+                input,
+                groups,
+            } => Kind::TokenCreation(private::InFlightTokenCreationProposal {
+                player: Some(encode_player(*player)),
+                occurrence: *occurrence,
+                input: input.map(encode_object_id),
+                groups: groups
+                    .iter()
+                    .map(|(group, target)| private::TokenCreationGroup {
                         group: *group,
                         target: target.map(encode_object_id),
-                    }).collect(),
-                })
-            }
+                    })
+                    .collect(),
+            }),
             RuleReplacementProposal::CountedEvent { player, occurrence } => {
                 Kind::CountedEvent(private::InFlightCountedReplacementProposal {
                     player: Some(encode_player(*player)),

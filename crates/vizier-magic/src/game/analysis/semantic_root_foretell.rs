@@ -25,7 +25,10 @@ pub(super) fn restore<H>(
             .and_then(crate::state::CardLikeRepresentation::card_definition)
         {
             let profile = crate::SemanticOpaqueFaceDown {
-                rule: row.representation.face_down_rule().ok_or(SimulationError::InvalidObservation)?,
+                rule: row
+                    .representation
+                    .face_down_rule()
+                    .ok_or(SimulationError::InvalidObservation)?,
                 cast_method: None,
                 mask_payment: None,
             };
@@ -66,8 +69,15 @@ pub(super) fn install_knowledge(setup: &mut super::SemanticSetup) -> Result<(), 
             let owner = engine
                 .owner(*object)
                 .ok_or(SimulationError::InvalidObservation)?;
-            owners.entry((owner, card.face.face_down.ok_or(SimulationError::InvalidObservation)?))
-                .or_default().push(*object);
+            owners
+                .entry((
+                    owner,
+                    card.face
+                        .face_down
+                        .ok_or(SimulationError::InvalidObservation)?,
+                ))
+                .or_default()
+                .push(*object);
         }
     }
     for ((owner, rule), objects) in owners {
