@@ -17,13 +17,10 @@ pub(super) fn staged_tap_state(
     body: &ir::Program,
     sole: bool,
 ) -> Option<Lowered<()>> {
-    // An activated ability may reach an optional tap-state instruction after
-    // earlier effects have committed. Scalar choices use the existing staged
-    // resolution cursor, which checks the complete program before admission.
-    if scope.extent == Extent::Whole
-        && scope.resolution == Resolution::Activated
-        && scope.final_step
-        && !sole
+    // An optional tap-state instruction can stand beside other instructions.
+    // Its two answers are scalar choices of the staged resolution cursor, which
+    // checks the complete program before admission.
+    if !sole
         && matches!(decider, ir::PlayerRef::AbilityController)
         && let [
             ir::Instruction::Effect {
