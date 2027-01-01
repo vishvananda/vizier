@@ -154,6 +154,10 @@ pub enum SelectorKind {
     ObjectsInSetTappedForAbilityThisTurn,
     TargetsFromObjects,
     BooleanOptions,
+    /// Public question about a chosen name in a player's hand.
+    HandNameGuessOptions,
+    /// Public threshold, private single-card selection.
+    ManaValueGuessOptions,
     ObjectsInSetNotControlledByPlayer,
     CreatureTypeOptions,
     ObjectsInSetSharingCreatureTypeWithAttachedObject,
@@ -327,6 +331,8 @@ impl SelectorKind {
             Self::ObjectsInSetTappedForAbilityThisTurn => 33,
             Self::TargetsFromObjects => 34,
             Self::BooleanOptions => 35,
+            Self::HandNameGuessOptions => 70,
+            Self::ManaValueGuessOptions => 71,
             Self::ObjectsInSetNotControlledByPlayer => 37,
             Self::ObjectsInSetSharingCreatureTypeWithAttachedObject => 41,
             Self::ObjectsInSetEnchantableByObject => 42,
@@ -425,6 +431,8 @@ impl SelectorKind {
             33 => Some(Self::ObjectsInSetTappedForAbilityThisTurn),
             34 => Some(Self::TargetsFromObjects),
             35 => Some(Self::BooleanOptions),
+            70 => Some(Self::HandNameGuessOptions),
+            71 => Some(Self::ManaValueGuessOptions),
             28 => Some(Self::ObjectsInSetWithColor),
             29 => Some(Self::ObjectsInRegionByCardTypeWithoutColor),
             30 => Some(Self::BasicLandTypeOptions),
@@ -491,4 +499,16 @@ impl SelectorKind {
             _ => None,
         }
     }
+}
+
+#[test]
+fn public_guess_selector_tags_reject_unknowns() {
+    for (selector, tag) in [
+        (SelectorKind::HandNameGuessOptions, 70),
+        (SelectorKind::ManaValueGuessOptions, 71),
+    ] {
+        assert_eq!(selector.tag(), tag);
+        assert_eq!(SelectorKind::from_tag(tag), Some(selector));
+    }
+    assert_eq!(SelectorKind::from_tag(255), None);
 }

@@ -66,6 +66,7 @@ pub(super) fn selector(value: SelectorKind) -> Selection {
         | SelectorKind::ObjectsInSetWithOriginalExpansion | SelectorKind::ObjectsInSetOtherThanObject
         | SelectorKind::ObjectsInSetCreatedByObject | SelectorKind::ObjectsInSetBlockedOnlyByObjectThisCombat
         | SelectorKind::ObjectsInSetWithColor | SelectorKind::ObjectsInSetTargetOrSharedColor
+        | SelectorKind::HandNameGuessOptions | SelectorKind::ManaValueGuessOptions
         | SelectorKind::CardNameOptions | SelectorKind::ColorOptions
         | SelectorKind::ObjectsInSetUntapped | SelectorKind::BasicLandTypeOptions
         | SelectorKind::ObjectsInSetTappedForAbilityThisTurn | SelectorKind::TargetsFromObjects

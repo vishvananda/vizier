@@ -275,6 +275,9 @@ pub(super) struct ClashOutcome {
 pub struct Scope {
     /// Player sets of a completed vote, bound only when the trigger reads them.
     pub(super) voter_sets: Option<[Option<Register>; 2]>,
+    /// One mandatory private choice and the pending guess about it.
+    pub(super) single_hand_choice: Option<(u32, Register)>,
+    pub(super) guess: Option<super::guess::Receipt>,
     /// Result of this controller's observed clash, if the frame admits it.
     pub(super) clash_outcome: Option<ClashOutcome>,
     /// The abilities of the emblem that this program creates.

@@ -75,6 +75,8 @@ impl Emitter {
                     && !matches!(
                         operation,
                         Operation::LoadCapture { .. }
+                            // Answering a Boolean question moves no object.
+                            | Operation::Choose { kind: vizier_rules::DecisionKind::Boolean, .. }
                             | Operation::ProposeEvent {
                                 // A reveal moves nothing (rule 701.20b).
                                 kind: ProposalKind::LifeChange | ProposalKind::Reveal,

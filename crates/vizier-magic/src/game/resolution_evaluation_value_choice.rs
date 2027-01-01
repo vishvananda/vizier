@@ -210,6 +210,9 @@ pub(super) fn validate_instruction(
     if matches!(request.domain, ScalarChoiceKind::CreatureType | ScalarChoiceKind::Color) {
         super::creature_types::validate_visit(engine, evaluation, request.player, request.domain)?;
     }
+    if request.domain == ScalarChoiceKind::Boolean {
+        super::guess::question(engine, evaluation)?;
+    }
     if let Some(source) = request.counter_source {
         validate_counter_source(engine, evaluation, request, source)?;
     }

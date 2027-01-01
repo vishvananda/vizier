@@ -642,6 +642,9 @@ pub(super) fn read(
     {
         return Some(holds);
     }
+    if matches!(condition, ir::Condition::Outcome(ir::PriorOutcome::GuessedWrong)) {
+        return super::guess::wrong(scope).map(Ok);
+    }
     // The outcome belongs to the particular clash that caused this trigger.
     if matches!(
         condition,
@@ -1192,7 +1195,7 @@ fn outcome_gap(outcome: &ir::PriorOutcome) -> NodeCapability {
         ir::PriorOutcome::NoVotes => "no receipt of a vote without ballots",
         ir::PriorOutcome::NoSpellCast => "no receipt of an offer that cast nothing",
         ir::PriorOutcome::WonClash => "no result of an observed clash",
-        ir::PriorOutcome::GuessedWrong => "no guessing procedure",
+        ir::PriorOutcome::GuessedWrong => "no matching guess in this branch",
         ir::PriorOutcome::RevealedPutInHand => "no receipt of the revealed card's move",
         ir::PriorOutcome::Unearthed => "no read of an unearth return",
         ir::PriorOutcome::ArtSticker => "sticker and attraction mechanics",

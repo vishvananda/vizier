@@ -193,6 +193,23 @@ pub(super) fn restore(
         )
         .map_err(|_| Error::InvalidObservation)?
     };
+    // A sampled selection fills one concealed slot. It cannot override the
+    // public wait, add an answer or replace a recipient-visible identity.
+    if crate::game::resolution_evaluation::guess::question(engine, &evaluation)
+        .map_err(|_| Error::InvalidObservation)?
+        .is_some_and(|question| question.conceals_selection())
+    {
+        let progress = graph.resolution_progress.as_ref().ok_or(Error::InvalidObservation)?;
+        let recorded = engine.resolution_progress.as_ref().ok_or(Error::InvalidObservation)?;
+        if progress.wait != recorded.wait
+            || progress.visit.is_some()
+            || !progress.answers.is_empty()
+            || !progress.values.is_empty()
+            || !matches!(progress.selections.as_slice(), [objects] if objects.as_slice() == [None])
+        {
+            return Err(Error::InvalidObservation);
+        }
+    }
     if committed != choice.committed_prefix
         || observer
             && !crate::game::resolution_evaluation::creature_types::public_visit(

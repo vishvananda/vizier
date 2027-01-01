@@ -920,3 +920,12 @@ mod ethereal_valkyrie;
 
 #[path = "printed_recipient_roots/flameskull.rs"]
 mod flameskull;
+
+#[path = "printed_recipient_roots/guess.rs"]
+mod guess;
+
+#[path = "printed_recipient_roots/liars_pendulum.rs"]
+mod liars_pendulum;
+
+#[path = "printed_recipient_roots/master_of_predicaments.rs"]
+mod master_of_predicaments;

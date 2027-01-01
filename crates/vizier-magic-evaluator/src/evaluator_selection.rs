@@ -49,7 +49,10 @@ fn fixed_options(
         (SelectorKind::CreatureTypeOptions, []) => ScalarChoiceKind::CreatureType,
         (SelectorKind::BasicLandTypeOptions, []) => ScalarChoiceKind::BasicLandType,
         (SelectorKind::LandTypeOptions, []) => ScalarChoiceKind::LandType,
-        (SelectorKind::BooleanOptions, []) => ScalarChoiceKind::Boolean,
+        // The two answers are possible independently of the hidden fact.
+        (SelectorKind::HandNameGuessOptions, [_, _])
+        | (SelectorKind::ManaValueGuessOptions, [_, _, _])
+        | (SelectorKind::BooleanOptions, []) => ScalarChoiceKind::Boolean,
         _ => return None,
     })
 }

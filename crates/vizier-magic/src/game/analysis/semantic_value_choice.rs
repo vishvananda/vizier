@@ -623,6 +623,16 @@ pub(super) fn export_progress(
     let Some(record) = resolution_progress(engine) else {
         return Ok((None, None));
     };
+    // The guess concerns an unannounced selection. Even if all card faces
+    // are known, identifying which one was picked would answer it.
+    let private_pick = engine.in_flight.as_ref()
+        .and_then(|cursor| cursor.evaluation.as_ref())
+        .filter(|_| !record.selections.is_empty())
+        .map(|evaluation| crate::game::resolution_evaluation::guess::question(engine, evaluation))
+        .transpose()
+        .map_err(|_| SimulationError::InvalidObservation)?
+        .flatten()
+        .is_some_and(|question| question.conceals_selection());
     let selections: Vec<Vec<Option<SemanticObjectReference>>> = record
         .selections
         .iter()
@@ -630,6 +640,7 @@ pub(super) fn export_progress(
             objects
                 .iter()
                 .map(|object| match closure.reference(object) {
+                    Ok(_) if private_pick => Ok(None),
                     Ok(reference) => Ok(Some(reference)),
                     Err(SimulationError::IncompleteKnowledge) => Ok(None),
                     Err(error) => Err(error),
