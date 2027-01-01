@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.NCC.oskar-rubbish-reclaimer-targeted";
+case = "Choose the target of the discarded instant and pay its normal cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:NCC"];
+covers = ["701.9a", "603.2", "400.7e", "608.2g", "601.2h", "601.2c"];
+
+state {
+  mana A = { colorless: 0 };
+  card oracle "14c2c818-0ce2-4809-a5ff-ee4a6253defa" as $oskar { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "fb1d521f-cb64-4b87-b3f4-a74e91a60349" as $snake { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $spell { owner = A; zone = A.hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $green { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $snake ability printed 2 choosing { discard = $spell; };
+  A choose for $oskar choice 0 = $spell;
+  A choose for $spell choice 0 = $snake;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

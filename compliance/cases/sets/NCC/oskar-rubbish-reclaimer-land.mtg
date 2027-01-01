@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.NCC.oskar-rubbish-reclaimer-land";
+case = "Discarding a land creates no cast trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:NCC"];
+covers = ["701.9a", "603.2"];
+
+state {
+  mana A = { colorless: 0 };
+  card oracle "14c2c818-0ce2-4809-a5ff-ee4a6253defa" as $oskar { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "fb1d521f-cb64-4b87-b3f4-a74e91a60349" as $snake { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $spell { owner = A; zone = A.hand; }
+}
+
+actions {
+  A activate $snake ability printed 2 choosing { discard = $spell; };
+}

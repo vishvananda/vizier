@@ -59,6 +59,31 @@ fn counted(value: &Value) -> (i64, vizier_rules::Program) {
 }
 
 #[test]
+fn distinct_mana_values_are_counted_once_in_the_casters_graveyard() {
+    use vizier_rules::{ObjectMeasure, ObjectNumber, ObjectReduction, RegionKind};
+
+    let cards = graveyard(&json!({"kind":"Any"}));
+    let (per, program) = counted(&json!({"kind":"CountDistinct", "args":{
+        "objects":cards["args"], "property":"ManaValues"
+    }}));
+    assert_eq!(per, 1);
+    let controller = program.parameters[1];
+    assert!(program.operations.iter().any(|op| matches!(op,
+        Operation::ResolveRegion { kind: RegionKind::Graveyard, owner: Some(owner), .. }
+            if *owner == controller
+    )));
+    assert!(program.operations.iter().any(|op| matches!(
+        op,
+        Operation::AggregateObjects {
+            measure: ObjectMeasure::Number(ObjectNumber::ManaValue),
+            reduction: ObjectReduction::CountDistinct,
+            ..
+        }
+    )));
+    vizier_rules::verify(&program, &vizier_rules::NativeRegistry::default()).unwrap();
+}
+
+#[test]
 fn every_count_is_one_read_only_program_of_the_spell_and_its_caster() {
     for value in [
         party(),

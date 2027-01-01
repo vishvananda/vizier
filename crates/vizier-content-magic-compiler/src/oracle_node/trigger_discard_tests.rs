@@ -129,6 +129,108 @@ fn a_discarded_card_query_binds_only_the_controllers_discard_in_the_graveyard() 
     }
 }
 
+#[test]
+fn filtered_discard_offers_the_captured_card_in_the_controllers_graveyard() {
+    use crate::oracle_node::{CompilePath, tests::probe_source};
+    use vizier_rules::{ActionKind, Operation, RegionKind, SelectorKind, ValueType};
+
+    let rules = crate::default_ruleset().unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let source = probe_source(
+        "Enchantment",
+        "Whenever you discard a nonland card, you may cast it from your graveyard.",
+    );
+    let (path, result) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(path, CompilePath::Node, "{result:?}");
+    let card = result.unwrap();
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    let ability = &catalog.abilities[0];
+    let trigger = ability.trigger.as_ref().unwrap();
+    assert_eq!(trigger.zone_change_reason, ZoneChangeReasonFilter::Discard);
+    assert_eq!(
+        trigger.controller_scope,
+        TriggerControllerScope::SourceController
+    );
+    assert_eq!(trigger.subject, TriggerSubject::Any);
+    assert!(trigger.object_filter.is_some());
+    assert_eq!(
+        trigger.captures,
+        [crate::TriggerCapture::ZoneChangeSuccessor]
+    );
+    let program = catalog
+        .program(ability.programs.resolution.unwrap())
+        .unwrap();
+    let parameter = |kind| {
+        *program
+            .parameters
+            .iter()
+            .find(|p| p.value_type == kind)
+            .unwrap()
+    };
+    let controller = parameter(ValueType::Player);
+    let captured = parameter(ValueType::Object);
+    let mut graveyard = None;
+    let mut single = None;
+    let mut selected = None;
+    let mut offered = None;
+    for op in &program.operations {
+        if let Operation::ResolveRegion {
+            kind: RegionKind::Graveyard,
+            owner: Some(owner),
+            out,
+        } = op
+        {
+            assert_eq!(*owner, controller);
+            graveyard = Some(*out);
+        }
+        if let Operation::AsObjectSet { input, out } = op {
+            assert_eq!(*input, captured);
+            single = Some(*out);
+        }
+        if let Operation::Select {
+            selector: SelectorKind::ObjectsInSetInRegion,
+            maximum: 1,
+            inputs,
+            out,
+        } = op
+        {
+            assert_eq!(inputs.as_slice(), [single.unwrap(), graveyard.unwrap()]);
+            selected = Some(*out);
+        }
+        if let Operation::ApplyAction {
+            kind: ActionKind::OfferPlays,
+            inputs,
+            ..
+        } = op
+        {
+            assert_eq!(inputs[0], controller);
+            assert!(offered.replace(inputs[1]).is_none());
+        }
+    }
+    assert_eq!(offered.unwrap(), selected.unwrap());
+}
+
+#[test]
+fn only_single_controller_discards_can_supply_the_offered_card() {
+    let mut observed = event(ir::PlayerSet::One(ir::PlayerRef::AbilityController));
+    if let ir::EventSpec::Discard { cards, .. } = &mut observed {
+        *cards = ir::ObjectFilter::Not(Box::new(ir::ObjectFilter::CardType(CardType::Land)));
+    }
+    let lower = |event: &ir::EventSpec| lower_event(&mut Lowering::default(), event).unwrap();
+    assert!(lower(&observed).controller_discard().is_some());
+    let mut grouped = observed.clone();
+    if let ir::EventSpec::Discard { grouping, .. } = &mut grouped {
+        *grouping = ir::DiscardGrouping::Player;
+    }
+    assert!(lower(&grouped).controller_discard().is_none());
+    if let ir::EventSpec::Discard { players, .. } = &mut observed {
+        *players = ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController);
+    }
+    assert!(lower(&observed).controller_discard().is_none());
+}
+
 fn sacrifice_event(objects: ir::ObjectFilter) -> ir::EventSpec {
     ir::EventSpec::Player {
         event: ir::PlayerEvent::Sacrifices,

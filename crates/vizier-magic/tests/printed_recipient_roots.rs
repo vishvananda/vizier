@@ -551,3 +551,6 @@ mod grim_captains_locker;
 
 #[path = "printed_recipient_roots/library_walk.rs"]
 mod library_walk;
+
+#[path = "printed_recipient_roots/oskar.rs"]
+mod oskar;

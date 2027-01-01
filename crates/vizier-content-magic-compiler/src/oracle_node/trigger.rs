@@ -601,7 +601,7 @@ impl NodeTrigger {
 
     /// A discard is identified by the hand it left even if its
     /// destination changes under a replacement effect (CR 701.9c).
-    pub(super) fn observes_discard(&self) -> bool {
+    fn observes_one_discard(&self) -> bool {
         let observed = &self.spec;
         self.alternatives.is_empty()
             && observed.event == TriggerEventKind::ZoneChange
@@ -615,15 +615,20 @@ impl NodeTrigger {
                     | TriggerControllerScope::SourceController
                     | TriggerControllerScope::OpponentOfSourceController
             )
-            && observed.object_filter.is_none()
             && observed.observation_condition.is_none()
             && observed.additional_events.is_empty()
             && self.captures.is_none()
     }
 
-    /// Only the controller's discard can supply the graveyard input.
+    /// The discarding-player capture has its own unfiltered contract.
+    pub(super) fn observes_discard(&self) -> bool {
+        self.observes_one_discard() && self.spec.object_filter.is_none()
+    }
+
+    /// Each matching discard supplies its own card after the event filter
+    /// has run. Only the controller's discard can supply the graveyard input.
     pub(super) fn controller_discard(&self) -> Option<super::objects::DiscardedCard> {
-        (self.observes_discard()
+        (self.observes_one_discard()
             && self.spec.controller_scope == TriggerControllerScope::SourceController)
             .then_some(super::objects::DiscardedCard)
     }

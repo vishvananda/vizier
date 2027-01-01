@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.NCC.oskar-rubbish-reclaimer-colored-required";
+case = "Surplus values cannot replace blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:NCC"];
+covers = ["202.3", "601.2f", "601.2h"];
+
+state {
+  mana A = { colorless: 0 };
+  card oracle "14c2c818-0ce2-4809-a5ff-ee4a6253defa" as $oskar { owner = A; zone = A.hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $black { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $extra { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $zero { owner = A; zone = A.graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $also_zero { owner = A; zone = A.graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = A.graveyard; }
+  card oracle "fb1d521f-cb64-4b87-b3f4-a74e91a60349" as $snake { owner = A; zone = A.graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = A.graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast $oskar;
+}

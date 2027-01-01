@@ -2159,6 +2159,16 @@ pub(super) fn in_region(
     kind: RegionKind,
 ) -> Register {
     let region = movement::resolve_region(scope, kind, None);
+    in_resolved_region(scope, set, maximum, region)
+}
+
+/// Intersect the bounded input with the region without enumerating its cards.
+pub(super) fn in_resolved_region(
+    scope: &mut Scope,
+    set: Register,
+    maximum: u16,
+    region: Register,
+) -> Register {
     let out = scope.emitter.register(ValueType::ObjectSet);
     scope.emitter.require(Capability::CandidateSelection);
     scope.emitter.push(Operation::Select {

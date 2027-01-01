@@ -634,6 +634,24 @@ fn offered_cards<'a>(
     {
         return Ok(copies.cards);
     }
+    // The observer already tested the card at discard. Only the captured
+    // object can be cast, and only if still in this graveyard (400.7e,
+    // 608.2g). A replacement or a later move leaves an empty offer.
+    if casts_only
+        && matches!(caster, ir::PlayerRef::AbilityController)
+        && scope.discarded_card.is_some()
+        && objects::DiscardedCard::in_graveyard(cards)
+    {
+        let card = super::event_successor::parameter(scope);
+        let controller = scope.controller();
+        let graveyard = super::movement::resolve_region(
+            scope,
+            vizier_rules::RegionKind::Graveyard,
+            Some(controller),
+        );
+        let single = set_of(lowering, scope, cards, &Objects::One(card))?;
+        return Ok(objects::in_resolved_region(scope, single, 1, graveyard));
+    }
     // "Casts it": the record of a reveal is the cards that it showed.
     if let ir::ObjectSet::Recorded(result) = cards {
         let shown = ir::ObjectSet::Observed(result.clone());
