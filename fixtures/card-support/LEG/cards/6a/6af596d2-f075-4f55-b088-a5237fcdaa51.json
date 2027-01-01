@@ -5,8 +5,22 @@
   "collector_numbers": [
     "68"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.discarding_player.multi",
+    "foundation.life.bolt_damages_player"
+  ],
+  "set_cases": [
+    "set.LEG.psychic-purge-ability",
+    "set.LEG.psychic-purge-both-hands",
+    "set.LEG.psychic-purge-different-card",
+    "set.LEG.psychic-purge-land",
+    "set.LEG.psychic-purge-lethal",
+    "set.LEG.psychic-purge-marked",
+    "set.LEG.psychic-purge-opponent",
+    "set.LEG.psychic-purge-own-spell",
+    "set.LEG.psychic-purge-player",
+    "set.LEG.psychic-purge-self"
+  ]
 }

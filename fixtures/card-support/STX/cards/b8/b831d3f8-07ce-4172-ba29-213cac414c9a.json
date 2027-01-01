@@ -5,8 +5,25 @@
   "collector_numbers": [
     "176"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.library_choices.random_fewer",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.STX.deadly-brew-decline",
+    "set.STX.deadly-brew-land",
+    "set.STX.deadly-brew-mandatory",
+    "set.STX.deadly-brew-no-candidate",
+    "set.STX.deadly-brew-no-permanents",
+    "set.STX.deadly-brew-nonpermanent",
+    "set.STX.deadly-brew-older-copy",
+    "set.STX.deadly-brew-opponent-only",
+    "set.STX.deadly-brew-other-player",
+    "set.STX.deadly-brew-planeswalker",
+    "set.STX.deadly-brew-return",
+    "set.STX.deadly-brew-same",
+    "set.STX.deadly-brew-wrong-player"
+  ]
 }

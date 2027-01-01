@@ -5,8 +5,24 @@
   "collector_numbers": [
     "197"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.enchant_creature_pump",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.ONS.custody-battle-borrowed-creature",
+    "set.ONS.custody-battle-borrowed-land",
+    "set.ONS.custody-battle-choose-land",
+    "set.ONS.custody-battle-decline",
+    "set.ONS.custody-battle-nonland",
+    "set.ONS.custody-battle-other-land",
+    "set.ONS.custody-battle-other-upkeep",
+    "set.ONS.custody-battle-pay",
+    "set.ONS.custody-battle-payment-authority",
+    "set.ONS.custody-battle-self",
+    "set.ONS.custody-battle-target-authority",
+    "set.ONS.custody-battle-unavailable"
+  ]
 }

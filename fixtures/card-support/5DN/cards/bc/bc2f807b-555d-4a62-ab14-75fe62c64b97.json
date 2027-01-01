@@ -5,8 +5,27 @@
   "collector_numbers": [
     "31"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.group_discard.answer",
+    "foundation.library_movement.spell_moves_two_tapped"
+  ],
+  "set_cases": [
+    "set.5DN.fold-into-aether-artifact",
+    "set.5DN.fold-into-aether-decline",
+    "set.5DN.fold-into-aether-empty",
+    "set.5DN.fold-into-aether-empty-accept",
+    "set.5DN.fold-into-aether-entry",
+    "set.5DN.fold-into-aether-land",
+    "set.5DN.fold-into-aether-noncreature",
+    "set.5DN.fold-into-aether-not-on-stack",
+    "set.5DN.fold-into-aether-other-hand",
+    "set.5DN.fold-into-aether-own",
+    "set.5DN.fold-into-aether-prevention",
+    "set.5DN.fold-into-aether-single",
+    "set.5DN.fold-into-aether-two",
+    "set.5DN.fold-into-aether-wrong-chooser",
+    "set.5DN.fold-into-aether-wrong-decider"
+  ]
 }

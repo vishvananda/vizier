@@ -6,8 +6,18 @@
     "21",
     "71"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled_entry_damage.entry_type_overlap",
+    "foundation.effects.activated_creates_defined_token"
+  ],
+  "set_cases": [
+    "set.DMC.historians-boon-final-chapter",
+    "set.DMC.historians-boon-holdout-nonfinal",
+    "set.DMC.historians-boon-holdout-opponent-entry",
+    "set.DMC.historians-boon-nonenchantment",
+    "set.DMC.historians-boon-self-entry",
+    "set.DMC.historians-boon-wrong-trigger-order"
+  ]
 }

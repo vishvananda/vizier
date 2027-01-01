@@ -5,8 +5,22 @@
   "collector_numbers": [
     "185"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.effects.activated_creates_defined_token"
+  ],
+  "set_cases": [
+    "set.SNC.exotic-pets-attack",
+    "set.SNC.exotic-pets-authority",
+    "set.SNC.exotic-pets-block",
+    "set.SNC.exotic-pets-deduplicate",
+    "set.SNC.exotic-pets-empty",
+    "set.SNC.exotic-pets-ineligible",
+    "set.SNC.exotic-pets-scope",
+    "set.SNC.exotic-pets-split",
+    "set.SNC.exotic-pets-stack",
+    "set.SNC.exotic-pets-unpaid"
+  ]
 }

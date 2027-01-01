@@ -5,8 +5,30 @@
   "collector_numbers": [
     "18"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_rules.flash_after_opponent_spell",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.NPH.phyrexian-unlife-combat",
+    "set.NPH.phyrexian-unlife-crossing",
+    "set.NPH.phyrexian-unlife-departed",
+    "set.NPH.phyrexian-unlife-different-recipient",
+    "set.NPH.phyrexian-unlife-duplicate",
+    "set.NPH.phyrexian-unlife-empty-library",
+    "set.NPH.phyrexian-unlife-exact",
+    "set.NPH.phyrexian-unlife-infect",
+    "set.NPH.phyrexian-unlife-infect-once",
+    "set.NPH.phyrexian-unlife-invalid-target",
+    "set.NPH.phyrexian-unlife-negative",
+    "set.NPH.phyrexian-unlife-nine",
+    "set.NPH.phyrexian-unlife-opponent",
+    "set.NPH.phyrexian-unlife-positive",
+    "set.NPH.phyrexian-unlife-remaining",
+    "set.NPH.phyrexian-unlife-simultaneous",
+    "set.NPH.phyrexian-unlife-ten",
+    "set.NPH.phyrexian-unlife-zero"
+  ]
 }

@@ -906,3 +906,7 @@ foundation.zone_groups.from_battlefield_this_turn	event:DiedOrPutFromBattlefield
 foundation.zone_groups.whole_library_exile	operation:Move to Exile	yes	$first.zone and $second.zone = exile
 foundation.fateseal.granted_choice	action:Fateseal	yes	A's top card would stay above both other cards without B's fateseal choice.
 foundation.fateseal.ordered_bottom	action:Fateseal	yes	Both inspected cards must finish below the untouched Plains in the chosen order.
+foundation.face_down.turn_and_return	face_down_as:2/2 Cyberman artifact creature	yes	The returned Baloth must specifically be a face-down 2/2 Cyberman artifact creature.
+foundation.forms52.o_naginata_power_restriction	changes:AttachOnlyTo	weak	The second equip masks whether the Bears could wear the Equipment first.
+foundation.forms52.o_naginata_power_restriction	operation:Attach	yes	The Dragon gains three power only if the Equipment attaches.
+foundation.layers53.death_in_heaven_returns_only_creatures	face_down_as:2/2 Cyberman artifact creature	yes	An ordinary face-down creature would lack the Cyberman subtype explicitly required for the second Bear.

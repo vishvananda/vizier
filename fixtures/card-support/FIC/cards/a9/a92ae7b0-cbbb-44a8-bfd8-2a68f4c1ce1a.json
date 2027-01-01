@@ -5,8 +5,24 @@
   "collector_numbers": [
     "463"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.ability_kinds.conditional_flash_on_opponent_turn",
+    "foundation.self_cost_condition.tapped_target"
+  ],
+  "set_cases": [
+    "set.FIC.flash-photography-borrowed",
+    "set.FIC.flash-photography-flashback",
+    "set.FIC.flash-photography-flashback-main",
+    "set.FIC.flash-photography-flashback-opponent",
+    "set.FIC.flash-photography-land",
+    "set.FIC.flash-photography-lent",
+    "set.FIC.flash-photography-lost-target",
+    "set.FIC.flash-photography-main",
+    "set.FIC.flash-photography-no-completion",
+    "set.FIC.flash-photography-opponent",
+    "set.FIC.flash-photography-short-payment",
+    "set.FIC.flash-photography-upkeep"
+  ]
 }

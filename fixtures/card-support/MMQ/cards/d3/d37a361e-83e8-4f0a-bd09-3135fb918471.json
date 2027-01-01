@@ -5,8 +5,24 @@
   "collector_numbers": [
     "169"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_mana_value.opponent",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.MMQ.unnatural-hunger-changed-controller",
+    "set.MMQ.unnatural-hunger-decline",
+    "set.MMQ.unnatural-hunger-departure",
+    "set.MMQ.unnatural-hunger-host",
+    "set.MMQ.unnatural-hunger-land",
+    "set.MMQ.unnatural-hunger-opponent",
+    "set.MMQ.unnatural-hunger-owner",
+    "set.MMQ.unnatural-hunger-pay",
+    "set.MMQ.unnatural-hunger-power",
+    "set.MMQ.unnatural-hunger-unavailable",
+    "set.MMQ.unnatural-hunger-wrong-player",
+    "set.MMQ.unnatural-hunger-wrong-upkeep"
+  ]
 }
