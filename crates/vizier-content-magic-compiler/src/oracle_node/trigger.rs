@@ -773,6 +773,25 @@ fn fight_beside_block<'a>(specs: impl Iterator<Item = &'a TriggerSpec>) -> bool 
     fights == 1 && blocks == 1
 }
 
+/// A group of attackers is no draw and no cast, so one occurrence reaches
+/// one of these events only.
+fn attack_group_beside_player_acts<'a>(specs: impl Iterator<Item = &'a TriggerSpec>) -> bool {
+    let mut groups = 0;
+    for spec in specs {
+        if spec.event == TriggerEventKind::AttackersDeclared
+            && spec.subject == TriggerSubject::SimultaneousMatching
+        {
+            groups += 1;
+        } else if !(spec.subject == TriggerSubject::Any
+            && (spec.event == TriggerEventKind::DrawCard
+                || spec.event == TriggerEventKind::SpellCast))
+        {
+            return false;
+        }
+    }
+    groups == 1
+}
+
 /// Lower the event a triggered ability waits for.
 pub(super) fn lower_event(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTrigger> {
     let trigger = event_part(lowering, event)?;
@@ -786,6 +805,7 @@ pub(super) fn lower_event(lowering: &mut Lowering, event: &ir::EventSpec) -> Low
             && (specs().all(|spec| spec.subject == TriggerSubject::SimultaneousMatching)
                 || leave_different_zones(specs())))
         && !fight_beside_block(specs())
+        && !attack_group_beside_player_acts(specs())
         && !matches!(trigger.alternatives.as_slice(), [other]
             if trigger.captures.as_deref() == Some(&[])
                 && declaration_and_departure(&trigger.spec, other))
@@ -1411,10 +1431,11 @@ fn alternatives(
             )
             && next.captures.as_ref().is_some_and(Vec::is_empty);
         // A program that names nothing of its event needs no stored value,
-        // and no attacked player of an attack group.
+        // and no player of an attack group.
         let unread = lowering.event_unread
             && next.captures.as_deref().is_some_and(|captures| {
-                matches!(captures, [] | [crate::TriggerCapture::DefendingPlayer])
+                use crate::TriggerCapture::{AttackingPlayer, DefendingPlayer};
+                matches!(captures, [] | [AttackingPlayer | DefendingPlayer])
             });
         unbound_members |= unread;
         let unbound = unbound_mill || unbound_declaration || unbound_combat || unread;
