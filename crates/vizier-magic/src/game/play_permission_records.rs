@@ -199,12 +199,14 @@ impl Offer<'_> {
                         // Total uses are carried by a resolution's effect.
                         PlayFrequency::Total(_) => false,
                     };
+                    // A condition of the ability ("as long as an opponent
+                    // lost life this turn") is not evaluated here. The view
+                    // does not contradict the offer, so it stands.
                     if available
                         && holder
                             .permanent
                             .as_ref()
                             .is_some_and(|status| !status.phased_out)
-                        && ability.programs.condition.is_none()
                         && owner_allows(owner, self.player, Some(self.card.owner))
                         && self.admits(
                             &row,
@@ -237,14 +239,16 @@ impl Offer<'_> {
         let grant = row.permission;
         let controls_source = controller == Some(self.player);
         let open = match grant.window {
-            PlayWindow::AnyTurn => controls_source,
             PlayWindow::OwnTurn => controls_source && self.own_turn(),
             PlayWindow::EachPlayersTurn => self.own_turn(),
-            PlayWindow::Attacked(_)
+            // Only the controller can use the permission. The record does not
+            // hold the witness of a window that states a condition.
+            PlayWindow::AnyTurn
+            | PlayWindow::Attacked(_)
             | PlayWindow::AttackedWithSource
             | PlayWindow::Controls
             | PlayWindow::CastSpell
-            | PlayWindow::LoreOnSource => false,
+            | PlayWindow::LoreOnSource => controls_source,
         };
         if !open || grant.zone != PlayZone::Exile || !grant.is_supported() {
             return false;
@@ -299,10 +303,7 @@ impl Offer<'_> {
                 .abilities
                 .iter()
                 .filter_map(|id| self.pack.catalog().ability(*id))
-                .filter(|ability| {
-                    functions_in(ability, AbilityZone::Exile)
-                        && ability.programs.condition.is_none()
-                })
+                .filter(|ability| functions_in(ability, AbilityZone::Exile))
                 .any(|ability| {
                     rows(self.pack, ability).any(|(_, row)| {
                         row.permission.cards == PlayPermissionCards::OwnCard
@@ -488,12 +489,23 @@ mod tests {
     const OTHER: PlayerId = PlayerId(2);
 
     fn fixture() -> (CardPack, SemanticReferenceGraph, MagicView) {
-        let source = concat!(
-            include_str!("../../tests/printed_recipient_roots/share-the-spoils.jsonl"),
-            "\n",
-            r#"{"oracle_id":"00000000-0000-4000-8000-00000000d301","name":"Generic Keeper","layout":"normal","mana_cost":"{2}","type_line":"Creature — Human","oracle_text":"{T}: Exile the top card of your library.\nYou may cast spells from among cards exiled with this creature.","keywords":[],"power":"1","toughness":"1"}"#,
-        );
-        let pack = CardPack::from_json_lines(source).unwrap();
+        fixture_with("You may cast spells from among cards exiled with this creature.")
+    }
+
+    fn fixture_with(permission: &str) -> (CardPack, SemanticReferenceGraph, MagicView) {
+        let keeper = serde_json::json!({
+            "oracle_id": "00000000-0000-4000-8000-00000000d301",
+            "name": "Generic Keeper",
+            "layout": "normal",
+            "mana_cost": "{2}",
+            "type_line": "Creature — Human",
+            "oracle_text": format!("{{T}}: Exile the top card of your library.\n{permission}"),
+            "keywords": [],
+            "power": "1",
+            "toughness": "1",
+        });
+        let spoils = include_str!("../../tests/printed_recipient_roots/share-the-spoils.jsonl");
+        let pack = CardPack::from_json_lines(&format!("{spoils}\n{keeper}")).unwrap();
         let cards = [
             ("Share the Spoils", OTHER, ZoneKind::Battlefield),
             ("Generic Keeper", PLAYER, ZoneKind::Battlefield),
@@ -676,6 +688,28 @@ mod tests {
             .unwrap()
             .phased_out = false;
         graph.battlefield[keeper].characteristics.controller = Some(OTHER);
+        assert!(!valid(&graph, &pack, Some(&view)));
+    }
+
+    #[test]
+    fn a_stated_condition_does_not_refute_the_controllers_offer() {
+        let (pack, mut graph, mut view) = fixture_with(
+            "During your turn, if an opponent lost life this turn, you may play lands and cast spells from among cards exiled with this creature.",
+        );
+        spend(&mut graph, &pack);
+        assert!(valid(&graph, &pack, Some(&view)));
+        let mut wrong_priority = graph.clone();
+        wrong_priority.priority = SemanticPriorityState::Unavailable;
+        assert!(!valid(&wrong_priority, &pack, Some(&view)));
+        let keeper = graph
+            .battlefield
+            .iter()
+            .position(|row| row.owner == PLAYER)
+            .unwrap();
+        let mut theirs = graph.clone();
+        theirs.battlefield[keeper].characteristics.controller = Some(OTHER);
+        assert!(!valid(&theirs, &pack, Some(&view)));
+        view.actions[0].kind = VisibleActionKind::CastSpell;
         assert!(!valid(&graph, &pack, Some(&view)));
     }
 
