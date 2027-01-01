@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BLB.otterball-antics";
+case = "Otterball Antics cast with flashback gives the Otter a +1/+1 counter and is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Otterball Antics"];
+covers = ["702.34a", "122.1a", "111.1"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "43a6de3e-152e-4af1-acec-53405742425c" as $o { owner = A; zone = graveyard; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $s { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; } }
+}
+
+actions {
+  A cast $o;
+}

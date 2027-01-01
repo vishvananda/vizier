@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.OARC.embrace-my-diabolical-vision";
+case = "Embrace My Diabolical Vision empties graveyards and deals new hands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OARC", "Embrace My Diabolical Vision"];
+covers = ["904.9", "701.24a", "121.2"];
+
+state {
+  turn { number = 3; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.scheme_deck bottom_to_top { card oracle "d218019c-b4e9-42d2-b060-a57ae4da7aa5" as $n { owner = A; } card oracle "4fe9b57c-7743-46b5-b811-9766925e8bdf" as $s { owner = A; } }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ag0 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ag1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bg0 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bg1 { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l4 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l5 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m3 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m4 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m5 { owner = B; } }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

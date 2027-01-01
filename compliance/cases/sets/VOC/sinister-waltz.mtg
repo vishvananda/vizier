@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.VOC.sinister-waltz";
+case = "Sinister Waltz returns two of three creature cards and puts the third on the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOC", "Sinister Waltz"];
+covers = ["701.9b", "601.2c", "400.7"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "36a7d1a6-4eb8-4ddc-942c-00fd2acbf2ee" as $sw { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $b { owner = A; zone = graveyard; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $d { owner = A; zone = graveyard; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $e { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; } }
+}
+
+actions {
+  A cast $sw choosing { target_group 1 = [$a, $b, $d]; };
+}
