@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.AFR.flameskull-expired";
+case = "The following turn no longer permits the exiled land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:AFR"];
+covers = ["611.2a", "514.2", "305.1"];
+
+state {
+  card oracle "f3d935cd-d582-464a-a13b-bb84a53da4a1" as $skull { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = A.hand; }
+  mana A = { red: 4 };
+  zone A.library top_to_bottom {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $next;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $later;
+  }
+  zone B.library top_to_bottom {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $other;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $another;
+  }
+}
+
+actions {
+  A cast $shock targeting $skull;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+  A play $land;
+}

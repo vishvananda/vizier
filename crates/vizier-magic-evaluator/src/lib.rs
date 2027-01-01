@@ -1698,6 +1698,11 @@ fn evaluate_proposal_with_result(
                 entry_counters: None,
                 face_down: Some(if viewer.value_type == vizier_rules::ValueType::Player {
                     ExileViewer::Player(player_value(registers, viewer.index)?)
+                } else if viewer.value_type == vizier_rules::ValueType::Int {
+                    if int_value(registers, viewer.index)? != 2 {
+                        return Err(EvaluationError::UnsupportedProposal(kind));
+                    }
+                    ExileViewer::ForetoldLessTwo(player_value(registers, controller.index)?)
                 } else if bool_value(registers, viewer.index)? {
                     ExileViewer::Looker(player_value(registers, controller.index)?)
                 } else {

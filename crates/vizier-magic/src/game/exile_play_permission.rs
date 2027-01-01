@@ -155,13 +155,26 @@ fn allows_by(
     {
         return true;
     }
+    // A foretold card has no characteristics in exile. Its public
+    // permission is cast-only, even if the hidden face is a land.
+    if card.representation.card_like()
+        .is_some_and(|row| super::foretell::foretold(row.face.face_down))
+    {
+        if !casting || !super::foretell::can_cast(engine, object, player) {
+            return false;
+        }
+        let spell = |back| super::play_permission::announced_face(engine, object, back)
+            .is_some_and(|face| !engine.pack.is_land_face(face));
+        return match used {
+            Use::Land => false,
+            Use::Cast(Faces::Announced { back }) => spell(back),
+            Use::Cast(Faces::Some | Faces::Ungranted) => spell(false) || spell(true),
+        };
+    }
     if super::warp::can_cast_exiled(engine, object, player) {
         return true;
     }
     if casting && super::airbend::can_cast(engine, object, player) {
-        return true;
-    }
-    if super::foretell::can_cast(engine, object, player) {
         return true;
     }
     if query.magic_state().has_objects_with_designations()

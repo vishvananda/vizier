@@ -391,7 +391,7 @@ impl<H> SemanticObjectState<H> {
 
     #[must_use]
     pub fn foretell_timing_is_valid(&self) -> bool {
-        (self.representation.face_down_rule() == Some(crate::game::foretell::FORETELL_FACE_DOWN))
+        crate::game::foretell::foretold(self.representation.face_down_rule())
             == self.foretold_at.is_some()
             && self.foretold_at.is_none_or(|time| time.0 != 0)
     }
@@ -1466,7 +1466,7 @@ impl Closure<'_> {
                 &mut namespaces.history,
             )?,
             references: self.references(object, namespaces)?,
-            foretold_at: if card.face.face_down == Some(crate::game::foretell::FORETELL_FACE_DOWN) {
+            foretold_at: if crate::game::foretell::foretold(card.face.face_down) {
                 if region.kind != crate::state::ZoneKind::Exile {
                     return Err(SimulationError::InvalidObservation);
                 }

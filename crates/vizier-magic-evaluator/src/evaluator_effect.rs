@@ -858,6 +858,8 @@ pub enum ExileViewer {
     Player(PlayerId),
     /// This player looked in the same resolution, and keeps what they know.
     Looker(PlayerId),
+    /// The owner's foretell cost is the mana cost less two generic mana.
+    ForetoldLessTwo(PlayerId),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

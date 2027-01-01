@@ -2405,9 +2405,22 @@ pub(in crate::oracle_node) fn consequence(
         return Ok(());
     }
     let operations = block(lowering, scope, |lowering, scope| {
-        lowering.field(name, |lowering| {
+        // A consequence can join the receipt of a paid exile to a second
+        // exile. The second receipt belongs only to this successful branch.
+        let local = scope.paid.values().any(|paid| paid.exiled);
+        let previous = scope.branch_blocks;
+        let held = local.then(|| scope.batch_moves.clone());
+        if local {
+            scope.branch_blocks = scope.emitter.depth();
+        }
+        let lowered = lowering.field(name, |lowering| {
             body::lower_program(lowering, scope, program)
-        })
+        });
+        scope.branch_blocks = previous;
+        if let Some(held) = held {
+            scope.batch_moves = held;
+        }
+        lowered
     })?;
     scope.branch_decision |= !operations.iter().all(choice_prefix::completes);
     for operation in operations {

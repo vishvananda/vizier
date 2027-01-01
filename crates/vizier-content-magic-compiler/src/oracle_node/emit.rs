@@ -1777,6 +1777,11 @@ impl Emitter {
                         .is_some_and(|capture| capture.tag == tag)
                     && let Some(slot) = inputs.get_mut(5)
                 {
+                    // A granted foretell cost already identifies its viewer.
+                    // Replacing it would silently discard the cast permission.
+                    if slot.value_type == ValueType::Int {
+                        return false;
+                    }
                     *slot = viewer;
                     return true;
                 }

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.KHC.ethereal-valkyrie-attack";
+case = "The attacker can foretell the card it just drew";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:KHC"];
+covers = ["508.1", "603.2", "608.2c", "702.143"];
+
+state {
+  card oracle "f0f7c3df-52f8-4835-a18f-69e56ffa3432" as $angel { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = A.hand; }
+  zone A.library top_to_bottom {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $drawn;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $next;
+  }
+}
+
+actions {
+  A attack [$angel] at B;
+  A choose for $angel choice 0 = [$drawn];
+}

@@ -399,19 +399,21 @@ pub(super) fn record_observation(
     }
 }
 
-/// CR 708.9. The owner reveals the card to every seat before it leaves the
-/// game, without turning the permanent or spell face up.
+/// CR 708.9 and 702.143. Reveal face-down permanents and spells and the
+/// owner's foretold cards before retirement, without turning them face up.
 pub(super) fn reveal_face_down(
     query: RulesQuery<'_>,
     owner_leaves: impl Fn(PlayerId) -> bool,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     use crate::state::{CardSubstrate, RuleTag};
-    let owners = [ZoneKind::Battlefield, ZoneKind::Stack]
+    let owners = [ZoneKind::Battlefield, ZoneKind::Stack, ZoneKind::Exile]
         .into_iter()
-        .flat_map(|zone| query.rules_objects_in(query.location(zone, None)))
-        .filter_map(|object| {
+        .flat_map(|zone| query.rules_objects_in(query.location(zone, None))
+            .map(move |object| (zone, object)))
+        .filter_map(|(zone, object)| {
             let card = query.object(object)?.representation.card_like()?;
             if card.face.face_down.is_none()
+                || (zone == ZoneKind::Exile && !super::foretell::foretold(card.face.face_down))
                 || !matches!(card.substrate, CardSubstrate::Components { .. })
             {
                 return None;

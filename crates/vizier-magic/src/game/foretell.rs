@@ -15,6 +15,14 @@ use crate::state::{
 
 /// A face-down exiled card foretold by its owner (CR 702.143).
 pub(super) const FORETELL_FACE_DOWN: RuleTag = RuleTag(70_143);
+/// An instruction defined the foretell cost as the card's mana cost less
+/// two generic mana. The cause and timing are public, the card is private.
+pub(super) const FORETOLD_LESS_TWO: RuleTag = RuleTag(70_562);
+
+pub(super) fn foretold(rule: Option<RuleTag>) -> bool {
+    matches!(rule, Some(FORETELL_FACE_DOWN | FORETOLD_LESS_TWO))
+}
+
 pub(super) const FORETELL_CAST: RuleTag = RuleTag(701_431);
 
 pub(super) fn ability(engine: &MagicEngine, object: ObjectId) -> Option<&AbilityDefinition> {
@@ -47,12 +55,12 @@ pub(super) fn can_cast(engine: &MagicEngine, object: ObjectId, player: PlayerId)
     };
     state.location == engine.location(ZoneKind::Exile, None)
         && engine.owner(object) == Some(player)
-        && state
-            .representation
-            .card_like()
-            .is_some_and(|card| card.face.face_down == Some(FORETELL_FACE_DOWN))
         && state.created_at < engine.active_flow().turn.started_at
-        && ability(engine, object).is_some()
+        && state.representation.card_like().is_some_and(|card| {
+            card.face.face_down == Some(FORETOLD_LESS_TWO) && card.card_definition().is_some()
+                || card.face.face_down == Some(FORETELL_FACE_DOWN)
+                    && ability(engine, object).is_some()
+        })
 }
 
 pub(super) fn cost_id(
@@ -60,7 +68,8 @@ pub(super) fn cost_id(
     object: ObjectId,
     player: PlayerId,
 ) -> Option<CostExprId> {
-    can_cast(engine, object, player)
+    let profile = engine.state.active_object(object)?.representation.card_like()?.face.face_down;
+    (profile == Some(FORETELL_FACE_DOWN) && can_cast(engine, object, player))
         .then(|| ability(engine, object))
         .flatten()?
         .activation
