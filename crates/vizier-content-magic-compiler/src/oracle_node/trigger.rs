@@ -808,7 +808,7 @@ fn chosen_mana(operand: &ir::Operand) -> bool {
 fn pair_event(
     lowering: &mut Lowering,
     event: &ir::EventSpec,
-    relation: &ir::PairEvent,
+    relation: ir::PairEvent,
     objects: &ir::ObjectFilter,
     others: &ir::ObjectFilter,
 ) -> Lowered<NodeTrigger> {
@@ -831,8 +831,8 @@ fn pair_event(
         }
         return Ok(NodeTrigger::single(exploited, false));
     }
-    if let Some(act) = object_act::act(*relation) {
-        return object_act::lower(lowering, event, (*relation, act), objects, others);
+    if let Some(act) = object_act::act(relation) {
+        return object_act::lower(lowering, event, (relation, act), objects, others);
     }
     let role = match relation {
         ir::PairEvent::Blocks => TriggerSubject::CombatBlocker,
@@ -855,7 +855,7 @@ fn pair_event(
             return Err(lowering.refuse(
                 TYPE,
                 event,
-                NodeCapability::Engine(object_gap::pair_event_gap(*relation)),
+                NodeCapability::Engine(object_gap::pair_event_gap(relation)),
             ));
         }
     };
@@ -1094,7 +1094,7 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
             event: relation,
             objects,
             others,
-        } => pair_event(lowering, event, relation, objects, others),
+        } => pair_event(lowering, event, *relation, objects, others),
         ir::EventSpec::Activated { .. } => super::event_activated::lower(lowering, event),
         ir::EventSpec::Batch {
             event: inner,

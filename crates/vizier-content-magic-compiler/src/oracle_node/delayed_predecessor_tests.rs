@@ -6,7 +6,7 @@ use crate::oracle_node::frame::{NodeAbility, lower_ability};
 use serde_json::{Value, json};
 use vizier_rules::{CaptureKind, IntegerDivisionRounding, ProposalKind, QueryKind};
 
-fn delayed_copy(counters: Value) -> Value {
+fn delayed_copy(counters: &Value) -> Value {
     let creation = json!({"kind":"CreateTokens","args":{
         "entry":{"controller":null,"counters":counters,"states":[],"tapped":false},
         "players":{"kind":"One","args":{"kind":"AbilityController"}},
@@ -24,7 +24,7 @@ fn delayed_copy(counters: Value) -> Value {
     json!({"kind":"Effect","args":{"result":1,"operation":delay}})
 }
 
-fn parent(event: Value, condition: Value, instructions: Value) -> ir::Ability {
+fn parent(event: &Value, condition: &Value, instructions: &Value) -> ir::Ability {
     serde_json::from_value(json!({"kind":"Triggered","args":{
         "event":event, "intervening_if":condition,
         "announcement":{"modes":null,"targets":[]},
@@ -49,14 +49,14 @@ fn sacrifice(receipt: u32) -> ir::Ability {
         "optional":true,"player":{"kind":"AbilityController"}
     }});
     parent(
-        event,
-        Value::Null,
-        json!([
+        &event,
+        &Value::Null,
+        &json!([
             {"kind":"Effect","args":{"result":0,"operation":payment}},
             {"kind":"If","args":{
                 "condition":{"kind":"PaymentChosen","args":receipt},
                 "otherwise":{"instructions":[]},
-                "then":{"instructions":[delayed_copy(json!([]))]}
+                "then":{"instructions":[delayed_copy(&json!([]))]}
             }}
         ]),
     )
@@ -124,9 +124,9 @@ fn entry_count_and_copy_share_the_predecessor() {
         "numerator":count,"denominator":{"kind":"Constant","args":2},"rounding":"Down"
     }});
     let trigger = parent(
-        event,
-        condition,
-        json!([delayed_copy(json!([[counter, half]]))]),
+        &event,
+        &condition,
+        &json!([delayed_copy(&json!([[counter, half]]))]),
     );
     let NodeAbility::Triggered(creator) =
         lower_ability(&mut Lowering::default(), &trigger).unwrap()

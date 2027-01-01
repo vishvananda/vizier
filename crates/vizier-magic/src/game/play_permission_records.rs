@@ -127,7 +127,7 @@ fn valid_shared_play<'a>(
         || rule.priority != 0
         || rule.predicate.is_some()
         || effect.controller != Some(*player)
-        || effect.flow != Some(*flow)
+        || effect.flow.as_ref() != Some(flow)
         || fields.code != play_grant::action_code(grant.actions)
         || fields.terms != grant.terms
         || fields.remaining != Some(1)

@@ -205,7 +205,11 @@ impl InFlightAction {
                     evaluation.requests.front(),
                     Some(EvaluationRequest::ManaPayment(_) | EvaluationRequest::CounterPayment(_))
                 ),
-                InFlightStage::DiscardPlacementChoice { .. } => evaluation.requests.is_empty(),
+                InFlightStage::DiscardPlacementChoice { .. }
+                | InFlightStage::ReplacementChoice {
+                    proposal: RuleReplacementProposal::TokenCreation { .. },
+                    ..
+                } => evaluation.requests.is_empty(),
                 InFlightStage::ValueChoice { .. } => matches!(
                     evaluation.requests.front(),
                     Some(
@@ -266,9 +270,6 @@ impl InFlightAction {
                 {
                     true
                 }
-                InFlightStage::ReplacementChoice {
-                    proposal: RuleReplacementProposal::TokenCreation { .. }, ..
-                } => evaluation.requests.is_empty(),
                 // The next question of one destruction.
                 InFlightStage::ReplacementChoice {
                     proposal:

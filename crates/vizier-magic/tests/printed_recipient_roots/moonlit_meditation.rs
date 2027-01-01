@@ -199,7 +199,7 @@ fn populate_retains_the_chosen_token_before_replacing_its_copy() {
                             .current_characteristics(id)
                             .unwrap()
                             .power
-                            .map(|p| p.get())
+                            .map(vizier_core::CheckedI64::get)
                     })
                     .collect::<Vec<_>>();
                 powers.sort();
@@ -252,7 +252,7 @@ fn copying_a_creature_makes_a_clue_creation_match_the_creature_rule() {
                         .current_characteristics(id)
                         .unwrap()
                         .power
-                        .map(|p| p.get())
+                        .map(vizier_core::CheckedI64::get)
                 })
                 .collect::<Vec<_>>();
             assert_eq!(powers, [selected.map(|_| 4)]);

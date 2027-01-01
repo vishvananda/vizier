@@ -394,19 +394,18 @@ fn export_pause(
 }
 
 /// The turn, the players and the rows of effects, relations and combat.
+type TableRows = (
+    crate::SemanticTurnState,
+    Vec<crate::SemanticPlayerState>,
+    Vec<crate::SemanticEffectState>,
+    Vec<crate::SemanticRelation>,
+    Option<crate::SemanticCombatState>,
+);
+
 fn export_table_rows(
     closure: &mut Closure<'_>,
     namespaces: &mut Namespaces,
-) -> Result<
-    (
-        crate::SemanticTurnState,
-        Vec<crate::SemanticPlayerState>,
-        Vec<crate::SemanticEffectState>,
-        Vec<crate::SemanticRelation>,
-        Option<crate::SemanticCombatState>,
-    ),
-    SimulationError,
-> {
+) -> Result<TableRows, SimulationError> {
     let turn = export_stage(turn::export(closure, &mut namespaces.history), "turn")?;
     let players = export_stage(
         players::export(closure, &mut namespaces.history, &mut namespaces.events),
@@ -425,21 +424,20 @@ fn export_table_rows(
 }
 
 /// The payment, modes, variables and targets of a pending announcement.
+type Announcements = (
+    Option<crate::SemanticPendingPayment>,
+    Option<crate::SemanticPendingModes>,
+    Option<crate::SemanticPendingVariables>,
+    Option<crate::SemanticPendingTargets>,
+);
+
 fn export_announcements(
     engine: &MagicEngine,
     context: &Context,
     closure: &mut Closure<'_>,
     namespaces: &mut Namespaces,
     stack: &[SemanticStackReferences],
-) -> Result<
-    (
-        Option<crate::SemanticPendingPayment>,
-        Option<crate::SemanticPendingModes>,
-        Option<crate::SemanticPendingVariables>,
-        Option<crate::SemanticPendingTargets>,
-    ),
-    SimulationError,
-> {
+) -> Result<Announcements, SimulationError> {
     // Pending selections can introduce retained references. Export them before
     // draining the closure, not after snapshots have been finalized.
     let pending_payment = pending_payment::export(engine, context, closure)?;

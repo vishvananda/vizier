@@ -440,7 +440,7 @@ impl CanonicalEncode for super::EvaluationRequest {
                 }
             }
             Self::CoordinatedLandSelection(request) => {
-                hash_coordinated_land_selection(hash, request)
+                hash_coordinated_land_selection(hash, request);
             }
         }
     }

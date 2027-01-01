@@ -116,9 +116,13 @@ fn matching(
     let Ok(current) = query.current_characteristics_shared(object) else {
         return offers;
     };
-    let Some(spell) =
-        cost_spell_filter::announced(query, object, face, &current, &Default::default())
-    else {
+    let Some(spell) = cost_spell_filter::announced(
+        query,
+        object,
+        face,
+        &current,
+        &std::collections::BTreeMap::default(),
+    ) else {
         return offers;
     };
     for rule in live.iter() {

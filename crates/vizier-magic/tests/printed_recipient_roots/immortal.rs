@@ -199,7 +199,7 @@ fn combat_options_are_bound_to_the_controller_and_follow_me_to_the_graveyard() {
         let answer = MagicCommand::ChooseValue {
             decision_id: choice.id,
             decision_revision: choice.expected_revision,
-            value: choice.candidates[index].clone(),
+            value: choice.candidates[index],
         };
         assert!(matches!(
             issued(&mut live, &mut local, A, &answer),

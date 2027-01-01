@@ -308,6 +308,9 @@ pub(super) fn after_control(
     created(lowering, scope, &plain(body), Some(Given::Set(set)))
 }
 
+/// The numbered result that a condition reads, and its test.
+type ReceiptTest<'a> = (u32, receipt::Test<'a>);
+
 /// The test of the receipt, and the intervening "if" that is left.
 fn receipt_test<'a>(
     lowering: &mut Lowering,
@@ -315,7 +318,7 @@ fn receipt_test<'a>(
     operation: &ir::Operation,
     condition: Option<&'a ir::Condition>,
     named: Option<u32>,
-) -> Lowered<(Option<(u32, receipt::Test<'a>)>, Option<&'a ir::Condition>)> {
+) -> Lowered<(Option<ReceiptTest<'a>>, Option<&'a ir::Condition>)> {
     let unfiltered = named.map(|result| (result, receipt::Test::Performed(None)));
     Ok(
         match condition.map(|condition| {

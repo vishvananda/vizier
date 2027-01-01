@@ -19,6 +19,10 @@ enum Release {
 /// The grammar's ExiledWith(Source) has no ordinal. Accumulate the unique
 /// writer and reader across the face and fail closed on ambiguous links.
 #[derive(Clone, Copy, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "independent facts of one face are not mutually exclusive states"
+)]
 pub(crate) struct Face {
     ordinal: usize,
     writer: Option<usize>,

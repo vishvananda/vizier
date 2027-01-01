@@ -509,9 +509,10 @@ fn end_step_top_exile_grant_normal_path() {
 
 #[test]
 fn graveyard_discard_permission_refuses_changed_terms() {
+    use vizier_content_magic::GraveyardDiscard;
+
     let mut json = serde_json::json!({"PlayPermission":{"action":"CastSpell","cards":{"kind":"One","args":{"kind":"Source"}},"origins":["Graveyard"],"filter":{"kind":"Any"},"terms":{"cost":{"Additional":{"kind":"Cost","args":{"parts":[{"Discard":{"count":{"kind":"Constant","args":1},"filter":{"kind":"Any"},"random":false}}]}}},"limit":null,"during":null,"spend_as":null,"into_exile":false,"condition":null,"effects":[],"flash":false,"may_look":false,"then":null,"face_down":null,"cast_filter":null},"cast_effects":null,"counter_payment":null}});
     let rule: ir::PlayerRule = serde_json::from_value(json.clone()).unwrap();
-    use vizier_content_magic::GraveyardDiscard;
     assert_eq!(
         graveyard_permission::source_discard_cast(&rule),
         Some(GraveyardDiscard::One)

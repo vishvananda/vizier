@@ -149,6 +149,17 @@ pub(super) fn validate(
     engine: &MagicEngine,
     values: &[DesignationState],
 ) -> Result<(), SimulationError> {
+    use crate::game::phasing::{NEXT_TURN_PHASE_IN as PHASE_IN, PHASING_RULE};
+    use crate::state::{
+        BLOCKED_SINCE_UPKEEP_DESIGNATION as BLOCK_HISTORY,
+        BLOCKED_THIS_TURN_DESIGNATION as BLOCKED_THIS_TURN,
+        CHOSEN_BASIC_LAND_TYPE_DESIGNATION as LAND, CHOSEN_COLOR_DESIGNATION as COLOR,
+        CHOSEN_INTEGER_DESIGNATION as INTEGER, CHOSEN_PLAYER_DESIGNATION as PLAYER,
+        CLASS_LEVEL_DESIGNATION as CLASS, EXERTED_DESIGNATION as EXERTED,
+        LAST_AVAILABLE_INFORMATION_DESIGNATION as INFORMATION, MONSTROUS_DESIGNATION as MONSTROUS,
+        PREPARED_DESIGNATION as PREPARED, PREPARED_SOURCE_DESIGNATION as PREPARED_SOURCE,
+    };
+
     if values.len() > 1024 {
         return Err(SimulationError::WorkBudget);
     }
@@ -172,17 +183,6 @@ pub(super) fn validate(
         {
             return Err(SimulationError::InvalidObservation);
         }
-        use crate::game::phasing::{NEXT_TURN_PHASE_IN as PHASE_IN, PHASING_RULE};
-        use crate::state::{
-            BLOCKED_SINCE_UPKEEP_DESIGNATION as BLOCK_HISTORY,
-            BLOCKED_THIS_TURN_DESIGNATION as BLOCKED_THIS_TURN,
-            CHOSEN_BASIC_LAND_TYPE_DESIGNATION as LAND, CHOSEN_COLOR_DESIGNATION as COLOR,
-            CHOSEN_INTEGER_DESIGNATION as INTEGER, CHOSEN_PLAYER_DESIGNATION as PLAYER,
-            CLASS_LEVEL_DESIGNATION as CLASS, EXERTED_DESIGNATION as EXERTED,
-            LAST_AVAILABLE_INFORMATION_DESIGNATION as INFORMATION,
-            MONSTROUS_DESIGNATION as MONSTROUS, PREPARED_DESIGNATION as PREPARED,
-            PREPARED_SOURCE_DESIGNATION as PREPARED_SOURCE,
-        };
         let preparation = value.slot == 0
             && value.duration == Duration::Permanent
             && value.source

@@ -43,7 +43,7 @@ fn fixture(other: bool, doubled: bool) -> (MagicEngine, u64) {
             zone,
             // Neither the tap nor the counter should be copied.
             tapped: oracle == CRAB,
-            plus_one_counters: if oracle == CRAB { 1 } else { 0 },
+            plus_one_counters: u32::from(oracle == CRAB),
             attached_to: None,
         })
         .collect();

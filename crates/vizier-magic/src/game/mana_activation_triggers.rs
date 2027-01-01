@@ -1135,7 +1135,7 @@ fn observes_color(matched: &MatchingAbility) -> bool {
 fn color_added(
     query: RulesQuery<'_>,
     observer: ObjectId,
-    producer: &ObjectReference,
+    origin: &ObjectReference,
     produced: &[ManaUnit],
 ) -> bool {
     if produced.is_empty() {
@@ -1143,7 +1143,7 @@ fn color_added(
     }
     let chosen = super::chosen_color_mana::current(query, &ObjectReference::Live(observer));
     produced.iter().any(|unit| {
-        &unit.source == producer
+        &unit.source == origin
             && unit.amount.get() > 0
             && unit.kind != ManaKind::Colorless
             && chosen == Some(mana_kind_tag(unit.kind))
@@ -1157,8 +1157,8 @@ fn matching_activations(
 ) -> Result<Vec<MatchingAbility>, EngineFault> {
     matching_sources(query, |ability, trigger, source, controller| {
         if trigger.activation_kind_filter == TriggerActivationKindFilter::ManaOfChosenColor {
-            let producer = ObjectReference::Live(observation.object);
-            if !color_added(query, source, &producer, produced) {
+            let origin = ObjectReference::Live(observation.object);
+            if !color_added(query, source, &origin, produced) {
                 return Ok(None);
             }
         } else if !produced.is_empty() && !observation.taps_source {
