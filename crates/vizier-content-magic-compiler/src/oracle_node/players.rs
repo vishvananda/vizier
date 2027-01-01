@@ -884,9 +884,8 @@ fn related_player(
     Ok(out)
 }
 
-/// The player a query of one object returns. A query of an announced
-/// target runs before the body's first effect, so it reads the object as it
-/// last existed even after an earlier instruction moves it (rule 608.2h).
+/// The player a query of one object returns. Keep the early read for a
+/// target that an earlier instruction moves (rule 608.2h).
 pub fn query_player(
     scope: &mut Scope,
     kind: QueryKind,
@@ -895,12 +894,15 @@ pub fn query_player(
 ) -> Register {
     let out = scope.emitter.register(ValueType::Player);
     scope.emitter.require(capability);
-    // "Its controller" is the player when the instruction is performed (rule
-    // 608.2h). After a continuous effect, a target that is still there is read
-    // at that place and not before the effect.
+    // A spell still on the stack supplies its controller at this instruction.
+    // In particular, a payment after token creation must rebuild the payer
+    // from the state after creation. An explicit AsOf has its own early read.
     let read_here = matches!(kind, QueryKind::Controller | QueryKind::TargetController)
-        && scope.emitter.created_effect()
-        && !scope.emitter.departed(object);
+        && !scope.emitter.departed(object)
+        && (scope.emitter.created_effect()
+            || (scope.bindings.spell_targets.contains(&object)
+                && !scope.countered_spell_targets.contains(&object)
+                && !scope.emitter.changes_nothing_yet()));
     if !read_here && scope.bindings.is_target(object) && object.value_type == ValueType::Target {
         scope.emitter.push_prelude(Operation::Query {
             out,

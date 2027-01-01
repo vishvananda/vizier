@@ -340,3 +340,90 @@ fn unprintable(component: &AdditionalCostSpec) -> bool {
             )
     )
 }
+
+#[cfg(test)]
+#[test]
+fn kicked_prefix_and_counted_counter_share_a_resumable_spell() {
+    use vizier_rules::{ActionKind, Operation, ProposalKind, choice_prefix};
+
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+        "oracle_id": "7ccd666a-0d56-4fe3-b16b-d035bf2ad420",
+        "name": "Protect the Negotiators", "layout": "normal",
+        "mana_cost": "{1}{U}", "type_line": "Instant", "keywords": ["Kicker"],
+        "oracle_text": concat!(
+            "Kicker {W} (You may pay an additional {W} as you cast this spell.)\n",
+            "If this spell was kicked, create a 1/1 white Soldier creature token.\n",
+            "Counter target spell unless its controller pays {1} for each creature you control."
+        )
+    }))
+    .unwrap();
+    let (path, outcome) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(path, crate::oracle_node::CompilePath::Node, "{outcome:?}");
+    let card = outcome.unwrap();
+    assert!(card.kicker_costs[0].is_some());
+    let [ability] = card.abilities.as_slice() else {
+        panic!("both paragraphs must resolve as one spell");
+    };
+    assert_eq!(ability.spec.targets.len(), 1);
+    let program = &ability.program;
+    assert!(choice_prefix::staged_sequence(program));
+    let [
+        Operation::Query {
+            kind: QueryKind::SpellWasKicked,
+            out,
+            ..
+        },
+        Operation::If {
+            condition,
+            then_operations,
+            else_operations,
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    else {
+        panic!("expected the recorded kicker election in {program:?}");
+    };
+    assert_eq!(condition, out);
+    for (branch, kicked) in [(then_operations, true), (else_operations, false)] {
+        let creation = branch.iter().position(|op| {
+            matches!(
+                op,
+                Operation::ProposeEvent {
+                    kind: ProposalKind::CreateToken,
+                    ..
+                }
+            )
+        });
+        assert_eq!(creation.is_some(), kicked);
+        let payment = branch
+            .iter()
+            .position(|op| matches!(op, Operation::PayCost { .. }))
+            .unwrap();
+        assert!(creation.is_none_or(|index| index < payment));
+        let Operation::PayCost { out, cost, payer } = &branch[payment] else {
+            unreachable!();
+        };
+        assert!(!cost.mandatory);
+        let from = creation.map_or(0, |index| index + 1);
+        let reads = &branch[from..payment];
+        assert!(reads.iter().any(|op| {
+            matches!(op, Operation::Query { out, kind: QueryKind::ObjectSetSize, .. }
+                if Some(*out) == cost.generic)
+        }));
+        assert!(reads.iter().any(|op| {
+            matches!(op, Operation::Query { out, kind: QueryKind::TargetController, .. }
+                if out == payer)
+        }));
+        assert!(branch[payment + 1..].iter().any(|op| {
+            matches!(op, Operation::If { condition, then_operations, else_operations }
+                if condition == out && then_operations.is_empty()
+                    && else_operations.iter().any(|op| matches!(op,
+                        Operation::ApplyAction { kind: ActionKind::CounterStackObject, .. })))
+        }));
+    }
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+}

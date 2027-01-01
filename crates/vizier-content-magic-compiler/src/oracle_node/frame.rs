@@ -748,7 +748,12 @@ fn ability_frame(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<Node
         } => match keyword.as_str() {
             "Madness" => super::gift::madness_branch(lowering, ability, cost, paid, unpaid),
             "Teamwork" => super::gift::teamwork(lowering, ability, cost, paid, unpaid),
-            "Kicker" => super::kicker::lower(lowering, ability, cost, paid, unpaid),
+            // A cost that stands alone in one arm may follow other effects
+            // in the other. Retry the complete choice if the joined program
+            // cannot resume a standalone payment (rules 118.12 and 608.2c).
+            "Kicker" => lowering.or_pay_in_program(|lowering| {
+                super::kicker::lower(lowering, ability, cost, paid, unpaid)
+            }),
             "Bargain" => super::bargain::lower(lowering, ability, cost, paid, unpaid),
             "Entwine" => super::entwine::lower(lowering, ability, keyword, cost, paid, unpaid),
             "Awaken" | "Cleave" | "Overload" => {

@@ -695,3 +695,6 @@ mod wail_of_the_forgotten;
 
 #[path = "printed_recipient_roots/discover_result.rs"]
 mod discover_result;
+
+#[path = "printed_recipient_roots/negotiators.rs"]
+mod negotiators;
