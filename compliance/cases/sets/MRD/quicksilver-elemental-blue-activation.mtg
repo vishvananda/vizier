@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MRD.quicksilver-elemental-blue-activation";
+case = "Blue mana pays the borrowed firebreathing cost on the Elemental";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MRD"];
+covers = ["201.5", "602.2", "609.4b", "611.2c", "613.1f"];
+
+state {
+  card oracle "c88e3aff-c539-4e8b-8ee1-a43b3d0962b4" as $elemental {
+    owner = A; zone = battlefield; role = permanent;
+    controller = A; controlled_since = before_current_turn;
+  }
+  card oracle "8422f1e0-00ca-4ffb-a6b2-e2c9f96d7f23" as $whelp {
+    owner = B; zone = battlefield; role = permanent;
+    controller = B; controlled_since = before_current_turn;
+  }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A activate $elemental ability printed 1 targeting $whelp;
+  A activate $elemental ability granted $elemental slot 1;
+}

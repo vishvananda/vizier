@@ -56,6 +56,7 @@ mod source_control;
 #[path = "characteristics/static_borrowed.rs"]
 mod static_borrowed;
 pub use static_borrowed::lent_once;
+pub use static_borrowed::snapshot_activated_abilities;
 #[path = "characteristics/static_borrowed_keywords.rs"]
 mod static_borrowed_keywords;
 mod static_borrowed_types;
@@ -1682,6 +1683,11 @@ pub fn apply_effect_operation(
             target_capture,
             ability_capture,
         }
+        | CharacteristicEffectOperation::GrantAbilityWithSpending {
+            target_capture,
+            ability_capture,
+            ..
+        }
         | CharacteristicEffectOperation::GrantAbilityInstance {
             target_capture,
             ability_capture,
@@ -1695,6 +1701,7 @@ pub fn apply_effect_operation(
             matches!(
                 operation,
                 CharacteristicEffectOperation::GrantAbilityInstance { .. }
+                    | CharacteristicEffectOperation::GrantAbilityWithSpending { .. }
             ),
         ),
         CharacteristicEffectOperation::SetBasicLandType {

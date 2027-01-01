@@ -143,6 +143,15 @@ impl CharacteristicEffectOperation {
                 visit(land_type_capture, K::LandType)?;
             }
             Self::RemoveKeyword { keyword_capture } => visit(keyword_capture, K::Keyword)?,
+            Self::GrantAbilityWithSpending {
+                target_capture,
+                ability_capture,
+                color_capture,
+            } => {
+                visit(target_capture, K::Object)?;
+                visit(ability_capture, K::Ability)?;
+                visit(color_capture, K::Color)?;
+            }
             Self::GrantAbility {
                 target_capture,
                 ability_capture,

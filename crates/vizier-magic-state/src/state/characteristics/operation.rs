@@ -73,6 +73,13 @@ pub enum CharacteristicEffectOperation {
         target_capture: usize,
         ability_capture: usize,
     },
+    /// An independent instance whose granting player can spend the
+    /// captured color as any color to activate that instance.
+    GrantAbilityWithSpending {
+        target_capture: usize,
+        ability_capture: usize,
+        color_capture: usize,
+    },
     GrantAbilityInstance {
         target_capture: usize,
         ability_capture: usize,

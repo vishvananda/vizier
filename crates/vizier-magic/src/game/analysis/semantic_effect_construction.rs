@@ -220,6 +220,9 @@ fn local_effect(
     {
         return Err(SimulationError::InvalidObservation);
     }
+    if !crate::game::effect_creation::borrowed::valid(catalog, &local) {
+        return Err(SimulationError::InvalidObservation);
+    }
     if !crate::game::player_rule_effect::valid_direction(engine.rules_query(), &local)
         || !crate::game::regeneration_reflexive::validate(engine.rules_query(), &local)
         || !crate::game::schedule::arrivals::valid_registration(engine.rules_query(), &local)

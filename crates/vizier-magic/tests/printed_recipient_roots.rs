@@ -1019,3 +1019,12 @@ mod mirror_style_master;
 
 #[path = "printed_recipient_roots/redoubled_stormsinger.rs"]
 mod redoubled_stormsinger;
+
+#[path = "printed_recipient_roots/grell_philosopher.rs"]
+mod grell_philosopher;
+
+#[path = "printed_recipient_roots/quicksilver_elemental.rs"]
+mod quicksilver_elemental;
+
+#[path = "printed_recipient_roots/snapshot_activations.rs"]
+mod snapshot_activations;

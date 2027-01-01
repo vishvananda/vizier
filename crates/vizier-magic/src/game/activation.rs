@@ -300,7 +300,9 @@ impl MagicEngine {
             {
                 continue;
             }
-            if intrinsic.contains(&granted.id) {
+            // A permanent can gain another instance of its own activated
+            // ability. Only the original occurrence owns the printed ordinal.
+            if intrinsic.contains(&granted.id) && (grantor != source || ordinal == granted.ordinal) {
                 continue;
             }
             if grantor == source {

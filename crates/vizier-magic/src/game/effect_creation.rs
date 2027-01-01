@@ -40,6 +40,8 @@ mod protection;
 #[path = "effect_creation_supertype.rs"]
 mod supertype;
 use ability::{GRANTED_ABILITY_CAPTURES, targeted_grant_ability_program};
+#[path = "effect_creation_borrowed.rs"]
+pub(in crate::game) mod borrowed;
 #[path = "effect_creation_schedule.rs"]
 mod scheduled;
 #[path = "effect_creation_source_control.rs"]
@@ -855,6 +857,18 @@ fn continuous_effect_mutation<'a>(
                 amount: i64::from(amount),
             },
         )?)),
+        StaticOperation::GrantActivatedAbilitiesFromPermanent {
+            donor_capture,
+            spend_color,
+            ..
+        } => borrowed::mutation(
+            engine,
+            effect_id,
+            context,
+            mutation,
+            donor_capture,
+            spend_color,
+        ),
         StaticOperation::SetCapturedController {
             controller_capture, ..
         } => captured_controller_mutation(engine, effect_id, context, mutation, controller_capture),

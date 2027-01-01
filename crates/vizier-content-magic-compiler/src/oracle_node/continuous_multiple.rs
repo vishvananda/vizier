@@ -107,7 +107,7 @@ pub(super) fn build_from(changes: &[Change], affected: CaptureSpec) -> Group {
                 inputs.push(register);
             }
         }
-        for (index, value) in change.values.iter().enumerate() {
+        for value in &change.values {
             tag += 1;
             let spec = CaptureSpec {
                 tag,
@@ -118,7 +118,7 @@ pub(super) fn build_from(changes: &[Change], affected: CaptureSpec) -> Group {
             contribution.push(spec);
             group.values.push((tag, *value));
             let register = Register::new(
-                u16::try_from(index).expect("a change reads few values"),
+                u16::try_from(inputs.len()).expect("a change reads few values"),
                 value.value_type,
             );
             operations.push(Operation::LoadCapture {

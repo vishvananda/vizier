@@ -30,10 +30,17 @@ pub fn independent_grant_instances(
             removal = None;
         }
         match rules.effect_operation(part.operation) {
-            Some(CharacteristicEffectOperation::GrantAbilityInstance {
-                target_capture,
-                ability_capture,
-            }) if part.captures.get(target_capture)
+            Some(
+                CharacteristicEffectOperation::GrantAbilityInstance {
+                    target_capture,
+                    ability_capture,
+                }
+                | CharacteristicEffectOperation::GrantAbilityWithSpending {
+                    target_capture,
+                    ability_capture,
+                    ..
+                },
+            ) if part.captures.get(target_capture)
                 == Some(&TypedValue::Object(ObjectReference::Live(object)))
                 && part.captures.get(ability_capture)
                     == Some(&TypedValue::AbilityDefinition(ability)) =>
@@ -71,6 +78,11 @@ pub(super) fn granting_players(
             CharacteristicEffectOperation::GrantAbility {
                 target_capture,
                 ability_capture,
+            }
+            | CharacteristicEffectOperation::GrantAbilityWithSpending {
+                target_capture,
+                ability_capture,
+                ..
             }
             | CharacteristicEffectOperation::GrantAbilityInstance {
                 target_capture,

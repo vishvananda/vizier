@@ -168,6 +168,25 @@ pub fn lent_once(
     Ok(lent)
 }
 
+/// Snapshot every instance, including mana abilities, from the donor’s
+/// current characteristics. Subsequent changes to it do not change a grant.
+///
+/// # Errors
+/// Fails if a current ability has no definition in this catalog.
+pub fn snapshot_activated_abilities(
+    catalog: &DefinitionCatalog,
+    donor: &CurrentCharacteristics,
+) -> Result<Vec<AbilityDefId>, CharacteristicError> {
+    let mut abilities = Vec::new();
+    lendable(
+        catalog,
+        &donor.abilities,
+        (false, LentAbilities::Activated),
+        &mut abilities,
+    )?;
+    Ok(abilities)
+}
+
 fn lendable(
     catalog: &DefinitionCatalog,
     abilities: &[AbilityDefId],

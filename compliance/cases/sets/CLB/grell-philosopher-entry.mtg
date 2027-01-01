@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.CLB.grell-philosopher-entry";
+case = "Two controlled Horrors each spend blue to activate the granted ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:CLB"];
+covers = ["603.3d", "611.2c", "609.4b", "613.1f"];
+
+state {
+  card oracle "d5dc00cb-1510-4ce9-8dd9-0722f65d34b4" as $grell {
+    owner = A; zone = A.hand;
+  }
+  card oracle "f2e1bb32-de4c-4abc-ac15-6e6deaa8fe5f" as $golem {
+    owner = B; zone = battlefield; role = permanent;
+    controller = B; controlled_since = before_current_turn;
+  }
+  card oracle "e409c9be-0c9a-43c3-adb4-8c47afc1d551" as $rager {
+    owner = A; zone = battlefield; role = permanent;
+    controller = A; controlled_since = before_current_turn;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear {
+    owner = A; zone = battlefield; role = permanent;
+    controller = A; controlled_since = before_current_turn;
+  }
+  mana A = { blue: 7 };
+}
+
+actions {
+  A cast $grell;
+  A choose for $grell choice 0 = $golem;
+  A pass priority;
+  B pass priority;
+  A activate $grell ability granted $grell slot 1;
+  A activate $rager ability granted $rager slot 1;
+}

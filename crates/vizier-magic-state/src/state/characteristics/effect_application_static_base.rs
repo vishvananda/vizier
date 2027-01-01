@@ -168,6 +168,10 @@ fn granted_at(
                     CharacteristicEffectOperation::GrantAbility {
                         target_capture,
                         ability_capture,
+                    } | CharacteristicEffectOperation::GrantAbilityWithSpending {
+                        target_capture,
+                        ability_capture,
+                        ..
                     } | CharacteristicEffectOperation::GrantAbilityInstance {
                         target_capture,
                         ability_capture,

@@ -152,6 +152,7 @@ pub(crate) struct PackRuntimeIndex {
     flags: u64,
     pub(crate) grants_prowl: bool,
     pub(crate) grants_freerunning: bool,
+    pub(crate) has_activation_spending_grants: bool,
     /// The abilities that state a static goad, in order of their ids.
     static_goads: Vec<AbilityDefId>,
     face_spell_info: CatalogTable<FaceSpellInfo>,
@@ -168,7 +169,8 @@ impl PackRuntimeIndex {
         let (static_flags, grants_prowl, grants_freerunning) =
             scan_static_restrictions(static_restrictions);
         flags |= static_flags;
-        flags |= scan_programs(catalog);
+        let mut has_activation_spending_grants = false;
+        flags |= scan_programs(catalog, &mut has_activation_spending_grants);
         let static_goads = collect_static_goads(catalog);
         if !static_goads.is_empty() || catalog.programs.iter().any(goads) {
             flags |= HAS_GOADERS | HAS_ATTACK_REQUIREMENTS;
@@ -254,6 +256,7 @@ impl PackRuntimeIndex {
             flags,
             grants_prowl,
             grants_freerunning,
+            has_activation_spending_grants,
             static_goads,
             face_spell_info,
             card_ability_flags,
@@ -1090,7 +1093,7 @@ fn scan_static_restrictions(
     (flags, grants_prowl, grants_freerunning)
 }
 
-fn scan_programs(catalog: &DefinitionCatalog) -> u64 {
+fn scan_programs(catalog: &DefinitionCatalog, activation_spending: &mut bool) -> u64 {
     let mut flags = 0_u64;
     for program in &catalog.programs {
         if flags & HAS_TOP_EXILE_GRANT == 0 && vizier_rules::is_top_exile_grant(program) {
@@ -1104,6 +1107,15 @@ fn scan_programs(catalog: &DefinitionCatalog) -> u64 {
         }
         if let Ok(operations) = decode_static_operations(program) {
             for operation in &operations {
+                if matches!(
+                    operation,
+                    StaticOperation::GrantActivatedAbilitiesFromPermanent {
+                        spend_color: Some(_),
+                        ..
+                    }
+                ) {
+                    *activation_spending = true;
+                }
                 if matches!(operation, StaticOperation::Toxic { .. }) {
                     flags |= HAS_TOXIC;
                 }

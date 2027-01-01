@@ -433,6 +433,7 @@ fn perform(
         | StaticOperation::ChooseLandTapColor { .. }
         | StaticOperation::ReplaceManaProduction { .. }
         | StaticOperation::AddManaOnTap { .. }
+        | StaticOperation::GrantActivatedAbilitiesFromPermanent { .. }
         | StaticOperation::SetCapturedController { .. }
         | StaticOperation::SetCapturedCreatureType { .. }
         | StaticOperation::AddCapturedSubtype { .. }

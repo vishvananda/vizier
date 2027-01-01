@@ -235,6 +235,31 @@ impl MagicState {
         Ok(candidates)
     }
 
+    /// Check the operation index before looking at parts on one object.
+    /// No candidate vector is cloned on a negative check.
+    ///
+    /// # Errors
+    /// Returns an error if the game or continuous index cannot be read.
+    #[inline]
+    pub fn has_characteristic_operation_on(
+        &self,
+        game: GameInstanceId,
+        object: ObjectId,
+        operation: super::EffectKindId,
+    ) -> Result<bool, CharacteristicError> {
+        self.with_characteristic_effect_index(game, |index| {
+            index.operation_kinds.contains(&operation)
+                && index.by_object.get(&object).is_some_and(|entries| {
+                    entries.iter().any(|(effect, part)| {
+                        self.effects().get(*effect).is_some_and(|value| {
+                            matches!(&value.kind, EffectKind::Continuous(continuous)
+                                if continuous.parts.get(*part).is_some_and(|p| p.operation == operation))
+                        })
+                    })
+                })
+        })
+    }
+
     /// Check distinct operation kinds, not every effect or affected object.
     /// The existing effect index owns invalidation for event and relation edits.
     #[inline]
@@ -247,6 +272,7 @@ impl MagicState {
             matches!(
                 operation,
                 super::CharacteristicEffectOperation::GrantAbility { .. }
+                    | super::CharacteristicEffectOperation::GrantAbilityWithSpending { .. }
                     | super::CharacteristicEffectOperation::GrantAbilityInstance { .. }
             )
         })

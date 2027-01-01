@@ -273,6 +273,25 @@ pub(crate) fn characteristic_rules(pack: &crate::CardPack) -> CharacteristicRule
     supertype::register(&mut rules);
     rules
         .register_effect_operation(
+            BORROWED_ACTIVATION_EFFECT,
+            CharacteristicEffectOperation::GrantAbilityInstance {
+                target_capture: 0,
+                ability_capture: 1,
+            },
+        )
+        .expect("unique borrowed activation operation");
+    rules
+        .register_effect_operation(
+            GRANT_WITH_SPENDING_EFFECT,
+            CharacteristicEffectOperation::GrantAbilityWithSpending {
+                target_capture: 0,
+                ability_capture: 1,
+                color_capture: 2,
+            },
+        )
+        .expect("unique activation spending grant operation");
+    rules
+        .register_effect_operation(
             GRANTED_ABILITY_INSTANCE_EFFECT,
             CharacteristicEffectOperation::GrantAbilityInstance {
                 target_capture: 0,

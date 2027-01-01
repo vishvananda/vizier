@@ -14,6 +14,10 @@ pub(super) const CHANGE_CAPTURED_CARD_TYPES_EFFECT: EffectKindId = EffectKindId(
 pub(super) const GRANTED_ABILITY_EFFECT: EffectKindId = EffectKindId(24);
 /// Each unconditional grant contributes an independent instance (CR 113.2c).
 pub(super) const GRANTED_ABILITY_INSTANCE_EFFECT: EffectKindId = EffectKindId(30);
+/// A separate grant with an activation payment permission (CR 609.4b).
+pub(super) const GRANT_WITH_SPENDING_EFFECT: EffectKindId = EffectKindId(59);
+/// An activated ability captured from another permanent at resolution.
+pub(super) const BORROWED_ACTIVATION_EFFECT: EffectKindId = EffectKindId(60);
 pub(super) const LAND_TYPE_LANDWALK_EFFECT: EffectKindId = EffectKindId(25);
 pub(super) const GRANT_SUPERTYPE_EFFECT: EffectKindId = EffectKindId(26);
 pub(super) const REMOVE_SUPERTYPE_EFFECT: EffectKindId = EffectKindId(27);
