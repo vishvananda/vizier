@@ -259,3 +259,51 @@ fn a_moved_set_takes_a_random_order() {
         "{text}: {audits:?}"
     );
 }
+
+#[test]
+fn opposing_creatures_are_marked_then_legal_targets_are_partitioned_by_owner() {
+    let text = "When this enchantment enters, put a rejection counter on each creature your opponents control.\nAt the beginning of your end step, for each opponent, choose up to one target creature they control with a rejection counter on it. That creature's owner puts it on their choice of the top or bottom of their library.";
+    let found = audit("Enchantment", text);
+    let [entry, end] = found.as_slice() else {
+        panic!("{found:?}");
+    };
+    let Some(super::NodeAbility::Triggered(entry)) = &entry.lowered else {
+        panic!("{found:?}");
+    };
+    assert!(entry.body.targets.is_empty());
+    assert!(entry.body.program.operations.iter().any(|op| matches!(
+        op, Operation::Simultaneous { operations, .. } if matches!(
+            operations.as_slice(), [Operation::ForEach { operations, .. }]
+                if operations.iter().any(|inner| matches!(inner,
+                    Operation::ProposeEvent { kind: vizier_rules::ProposalKind::CounterChange, .. }))
+        )
+    )));
+    let Some(super::NodeAbility::Triggered(end)) = &end.lowered else {
+        panic!("{found:?}");
+    };
+    let [group] = end.body.targets.as_slice() else {
+        panic!("{found:?}");
+    };
+    assert_eq!(
+        group.chooser,
+        crate::TargetChooser::AbilityControllerForEachOpponent
+    );
+    assert_eq!((group.minimum, group.maximum), (0, 1));
+    let program = &end.body.program;
+    let asks = actions(program, ActionKind::PlayersObjectSelection);
+    let moves = actions(program, ActionKind::ObjectSetZoneChange);
+    assert_eq!(asks.len(), 1);
+    assert_eq!(moves.len(), 1);
+    assert_eq!(
+        asks[0].1,
+        Some(ChoosingPlayers::OwnerLibraryEdges.operand())
+    );
+    assert_eq!(
+        moves[0].1,
+        Some(i64::from(
+            ObjectSetZoneChangeMode::AtBothEndsOfOwnersLibraries.tag()
+        ))
+    );
+    assert!(asks[0].0 < moves[0].0);
+    assert!(staged_sequence(program), "{program:?}");
+}

@@ -52,6 +52,17 @@ pub(super) fn plan(
                 library_requests(query, source, objects, edge, evidence)?,
             )
         }
+        ObjectSetZoneChange::BothEndsOfOwnersLibraries { top_count } => {
+            let (top, bottom) = objects
+                .split_at_checked(top_count)
+                .ok_or(EngineFault::InvalidResolutionEffect)?;
+            let ordered = |objects: &[ObjectReference], edge| {
+                library_requests(query, source, objects, edge, Some(edge))
+            };
+            let mut requests = ordered(top, LibraryEdge::Top)?;
+            requests.extend(ordered(bottom, LibraryEdge::Bottom)?);
+            super::push_before(sink, requests)
+        }
         ObjectSetZoneChange::RandomBottomOfOwnersLibraries => {
             let order = random_order(query, objects, sink)?;
             let bottom = LibraryEdge::Bottom;

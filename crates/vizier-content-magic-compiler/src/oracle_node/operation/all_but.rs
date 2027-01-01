@@ -163,6 +163,7 @@ fn permanents(
             ),
             ChoosingPlayers::Others
             | ChoosingPlayers::Owners
+            | ChoosingPlayers::OwnerLibraryEdges
             | ChoosingPlayers::Arranger
             | ChoosingPlayers::Named => {
                 return Err(lowering.refuse(

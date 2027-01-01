@@ -453,6 +453,7 @@ pub(super) fn bound_prior(
                     evaluation,
                     context.view.viewer,
                     *player,
+                    selection.choice.ordered,
                 )
             } else {
                 cursor.evaluation.is_some()

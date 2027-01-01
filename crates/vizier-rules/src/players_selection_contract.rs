@@ -35,6 +35,9 @@ pub enum ChoosingPlayers {
     /// The reference player alone, for a loop over one player that the event
     /// names.
     Named,
+    /// Each owner chooses which objects go on top of their library. The
+    /// remainder go on the bottom. Orders within each end are private.
+    OwnerLibraryEdges,
 }
 
 impl ChoosingPlayers {
@@ -47,14 +50,15 @@ impl ChoosingPlayers {
             Self::Owners => 3,
             Self::Arranger => 4,
             Self::Named => 5,
+            Self::OwnerLibraryEdges => 6,
         }
     }
 
-    /// Whether the players put cards in an order and leave none out.
+    /// Whether the players arrange all cards for one or both library ends.
     #[must_use]
     pub const fn arranges(self) -> bool {
         match self {
-            Self::Owners | Self::Arranger => true,
+            Self::Owners | Self::Arranger | Self::OwnerLibraryEdges => true,
             Self::All | Self::Opponents | Self::Others | Self::Named => false,
         }
     }
@@ -68,6 +72,7 @@ impl ChoosingPlayers {
             3 => Some(Self::Owners),
             4 => Some(Self::Arranger),
             5 => Some(Self::Named),
+            6 => Some(Self::OwnerLibraryEdges),
             _ => None,
         }
     }
@@ -79,9 +84,17 @@ pub(crate) fn agree(inputs: &[Register], constants: &BTreeMap<u16, i64>) -> bool
     let Some((required, tail)) = inputs.split_at_checked(6) else {
         return false;
     };
-    let tested = constants
-        .get(&required[1].index)
-        .is_some_and(|relation| *relation >= TESTED_CHOICE);
+    let relation = constants.get(&required[1].index).copied();
+    if relation == Some(TESTED_CHOICE + ChoosingPlayers::OwnerLibraryEdges.operand()) {
+        return false;
+    }
+    if relation == Some(ChoosingPlayers::OwnerLibraryEdges.operand()) {
+        return tail.is_empty()
+            && constants.get(&required[3].index) == Some(&0)
+            && constants.get(&required[4].index) == Some(&i64::from(crate::MAXIMUM_BOUNDED_ITEMS))
+            && constants.get(&required[5].index) == Some(&0);
+    }
+    let tested = relation.is_some_and(|value| value >= TESTED_CHOICE);
     let sets = |rest: &[Register]| {
         rest.iter()
             .all(|input| input.value_type == ValueType::ObjectSet)
@@ -128,5 +141,50 @@ pub(crate) const fn contract() -> ActionContract {
         ]),
         base_work: 1,
         per_item_work: 2,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ChoosingPlayers, Register, ValueType};
+    use crate::{ActionKind, ObjectSetZoneChangeMode, ProgramAction};
+    use std::collections::BTreeMap;
+
+    #[test]
+    fn owner_edge_operands_are_bounded_and_typed() {
+        let edge = ChoosingPlayers::OwnerLibraryEdges;
+        let split = ObjectSetZoneChangeMode::AtBothEndsOfOwnersLibraries;
+        assert_eq!(ChoosingPlayers::from_operand(6), Some(edge));
+        assert_eq!(ObjectSetZoneChangeMode::from_operand(28), Some(split));
+        for unknown in [-1, 7, 255] {
+            assert_eq!(ChoosingPlayers::from_operand(unknown), None);
+        }
+        for unknown in [8, 29, 255] {
+            assert_eq!(ObjectSetZoneChangeMode::from_operand(unknown), None);
+        }
+        let input = [
+            Register::new(0, ValueType::Player),
+            Register::new(1, ValueType::Int),
+            Register::new(2, ValueType::ObjectSet),
+            Register::new(3, ValueType::Int),
+            Register::new(4, ValueType::Int),
+            Register::new(5, ValueType::Int),
+        ];
+        let mut constants = BTreeMap::from([
+            (1, edge.operand()),
+            (3, 0),
+            (4, i64::from(crate::MAXIMUM_BOUNDED_ITEMS)),
+            (5, 0),
+        ]);
+        let ask = ActionKind::PlayersObjectSelection;
+        assert!(ask.operands_agree(&input, &constants));
+        constants.insert(5, 1);
+        assert!(!ask.operands_agree(&input, &constants));
+        let movement = ActionKind::ObjectSetZoneChange;
+        let both = [input[2], input[1], Register::new(6, ValueType::ObjectSet)];
+        assert!(!movement.operands_agree(&both, &constants));
+        constants.insert(1, i64::from(split.tag()));
+        assert!(movement.operands_agree(&both, &constants));
+        assert!(!movement.operands_agree(&both[..2], &constants));
     }
 }

@@ -1483,13 +1483,14 @@ impl AbilityTargetQueries<'_> {
         {
             return None;
         }
-        let group = self
+        let (occurrence, group) = self
             .choices
             .target_groups
             .iter()
-            .find(|group| group.restriction.0 == target_spec)?;
+            .enumerate()
+            .find(|(_, group)| group.restriction.0 == target_spec)?;
         let index = group.targets.iter().position(|chosen| chosen == target)?;
-        Some(!settled.was_illegal(target_spec, index))
+        Some(!settled.was_illegal(target_spec, occurrence, index))
     }
 
     /// Whether the target satisfies the condition of each target of `spec`.

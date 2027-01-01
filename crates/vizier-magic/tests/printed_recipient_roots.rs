@@ -665,3 +665,6 @@ mod lightning_phoenix;
 
 #[path = "printed_recipient_roots/kratos.rs"]
 mod kratos;
+
+#[path = "printed_recipient_roots/tolarian_contempt.rs"]
+mod tolarian_contempt;

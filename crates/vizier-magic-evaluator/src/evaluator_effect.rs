@@ -27,6 +27,10 @@ pub enum ObjectSetZoneChange {
     },
     /// One move to the bottom of each owner's library, in a random order.
     RandomBottomOfOwnersLibraries,
+    /// One ordered set for each end, stored consecutively.
+    BothEndsOfOwnersLibraries {
+        top_count: usize,
+    },
 }
 
 /// Filter vocabulary for a public hand-selection action. The legacy exclusion

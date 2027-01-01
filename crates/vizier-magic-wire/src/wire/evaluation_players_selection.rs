@@ -1,4 +1,6 @@
 //! Durable finished answers of players who each choose objects of theirs.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
 use std::collections::BTreeSet;
 
 use vizier_core::ObjectId;
@@ -71,7 +73,8 @@ pub(super) fn decode(
         return Err(super::super::invalid());
     }
     let offered = candidates.iter().copied().collect::<BTreeSet<_>>();
-    let mut players = BTreeSet::new();
+    let choosers = ChoosingPlayers::from_operand(i64::from(value.choosers))
+        .ok_or_else(super::super::invalid)?;
     let mut answers = Vec::with_capacity(value.answers.len());
     for answer in value.answers {
         let player = decode_player(required(
@@ -79,8 +82,7 @@ pub(super) fn decode(
             "evaluation.players_selection.answer",
         )?);
         let objects = decode_objects(answer.objects)?;
-        if !players.insert(player)
-            || objects.len() > usize::from(maximum)
+        if objects.len() > usize::from(maximum)
             || objects.iter().any(|object| !offered.contains(object))
         {
             return Err(super::super::invalid());
@@ -95,13 +97,12 @@ pub(super) fn decode(
         .into_iter()
         .map(|description| decode_objects(description.objects))
         .collect::<Result<Vec<_>, _>>()?;
-    Ok(PlayersObjectSelectionInstruction {
+    let request = PlayersObjectSelectionInstruction {
         player: decode_player(required(
             value.player,
             "evaluation.players_selection.player",
         )?),
-        choosers: ChoosingPlayers::from_operand(i64::from(value.choosers))
-            .ok_or_else(super::super::invalid)?,
+        choosers,
         candidates,
         minimum,
         maximum,
@@ -113,7 +114,11 @@ pub(super) fn decode(
             value.set_bound,
             value.set_groups,
         )?,
-    })
+    };
+    request
+        .valid_answer_sequence()
+        .then_some(request)
+        .ok_or_else(super::super::invalid)
 }
 
 fn decode_objects(
@@ -130,4 +135,49 @@ fn decode_objects(
         return Err(super::super::invalid());
     }
     Ok(objects)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ChoosingPlayers, ObjectId, PlayerObjectAnswer, PlayersObjectSelectionInstruction};
+    use vizier_core::PlayerId;
+
+    #[test]
+    fn owner_edge_prefix_roundtrips_and_refuses_malformed_orders() {
+        let player = PlayerId(2);
+        let cards = [1, 2, 3, 4].map(|index| ObjectId::from_parts(index, 1));
+        let answer = |objects| PlayerObjectAnswer { player, objects };
+        let request = PlayersObjectSelectionInstruction {
+            player: PlayerId(1),
+            choosers: ChoosingPlayers::OwnerLibraryEdges,
+            candidates: cards.to_vec(),
+            minimum: 0,
+            maximum: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+            hands: false,
+            answers: vec![
+                answer(vec![cards[0], cards[1]]),
+                answer(vec![cards[1], cards[0]]),
+                answer(vec![cards[3], cards[2]]),
+            ],
+            descriptions: Vec::new(),
+            test: None,
+        };
+        let stored = super::encode(&request);
+        assert_eq!(stored.choosers, 6);
+        assert_eq!(super::decode(stored.clone()).unwrap(), request);
+        for tag in [0, 3, 7, 255, u32::MAX] {
+            let mut invalid = stored.clone();
+            invalid.choosers = tag;
+            assert!(super::decode(invalid).is_err());
+        }
+        let mut invalid = stored.clone();
+        invalid.hands = true;
+        assert!(super::decode(invalid).is_err());
+        let mut invalid = stored.clone();
+        invalid.answers.swap(1, 2);
+        assert!(super::decode(invalid).is_err());
+        let mut invalid = stored;
+        invalid.answers[1].objects.pop();
+        assert!(super::decode(invalid).is_err());
+    }
 }

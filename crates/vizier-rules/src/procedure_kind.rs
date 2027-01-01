@@ -99,6 +99,9 @@ tagged_kinds! {
         /// Each selected card in a hand is discarded and each selected
         /// permanent is sacrificed, all as one event (rule 101.4).
         SacrificeAndDiscard = 27,
+        /// One move to both ends of the owners' libraries. The first set is
+        /// listed from the top down, the additional set from the bottom up.
+        AtBothEndsOfOwnersLibraries = 28,
     }
 }
 

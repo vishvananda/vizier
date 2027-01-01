@@ -19,14 +19,30 @@ pub(in crate::game) struct SettledTargets<'a> {
 }
 
 impl SettledTargets<'_> {
-    pub(in crate::game) fn was_illegal(&self, restriction: u32, index: usize) -> bool {
-        slot(self.offset, restriction, index).is_none_or(|slot| self.illegal.contains(&slot))
+    pub(in crate::game) fn was_illegal(
+        &self,
+        restriction: u32,
+        occurrence: usize,
+        index: usize,
+    ) -> bool {
+        slot(self.offset, restriction, occurrence, index)
+            .is_none_or(|slot| self.illegal.contains(&slot))
     }
 }
 
 /// One target of the invocation: its group and its place in the group.
-fn slot(offset: u32, restriction: u32, index: usize) -> Option<u32> {
-    let group = u16::try_from(offset.checked_add(restriction)?).ok()?;
+/// Expanded groups use player identities outside the catalog's u16 range.
+/// They are the only groups of their invocation. Keep the identity for
+/// legality checks, but pack the one-based position in the announced groups
+/// (including empty groups) when recording or reading the result.
+fn slot(offset: u32, restriction: u32, occurrence: usize, index: usize) -> Option<u32> {
+    let local = if vizier_content_magic::opponent_target_groups::group_player(restriction).is_some()
+    {
+        u32::try_from(occurrence).ok()?.checked_add(1)?
+    } else {
+        restriction
+    };
+    let group = u16::try_from(offset.checked_add(local)?).ok()?;
     Some((u32::from(group) << 16) | u32::from(u16::try_from(index).ok()?))
 }
 
@@ -92,7 +108,7 @@ pub(in crate::game) fn illegal_slots(query: RulesQuery<'_>, object: ObjectId) ->
         let Ok(offset) = u32::try_from(offset) else {
             return;
         };
-        for group in &local.target_groups {
+        for (occurrence, group) in local.target_groups.iter().enumerate() {
             let spec = group.restriction.0;
             illegal.extend(
                 group
@@ -100,7 +116,7 @@ pub(in crate::game) fn illegal_slots(query: RulesQuery<'_>, object: ObjectId) ->
                     .iter()
                     .enumerate()
                     .filter(|(_, target)| !queries.target_is_legal(spec, target))
-                    .filter_map(|(index, _)| slot(offset, spec, index)),
+                    .filter_map(|(index, _)| slot(offset, spec, occurrence, index)),
             );
         }
     };

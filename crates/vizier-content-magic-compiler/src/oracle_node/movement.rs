@@ -25,7 +25,9 @@ mod conditional;
 pub(super) mod face_down;
 pub(super) mod library;
 mod order;
+mod owner_positions;
 use arrival::{countered_set, graveyard_aura, moves_one_at_a_time};
+pub(super) use owner_positions::lower as lower_owner_positions;
 
 /// Bind a history-selected move; the following delayed instruction owns its receipt.
 pub(super) fn bind_damage_death_move(

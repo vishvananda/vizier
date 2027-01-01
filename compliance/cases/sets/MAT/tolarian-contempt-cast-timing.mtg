@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.MAT.tolarian-contempt-cast-timing";
+case = "The enchantment cannot be cast during the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MAT"];
+covers = ["303.1", "117.1a"];
+
+state {
+  turn { number = 3; active = A; phase = ending; step = end; }
+  card oracle "831623c9-8279-439e-a42b-ac47cacdb058" as $source { owner = A; zone = A.hand; }
+  mana A = { blue: 5 };
+}
+
+actions {
+  A cast $source;
+}

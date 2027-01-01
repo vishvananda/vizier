@@ -224,6 +224,14 @@ impl ProgramAction for ActionKind {
                     .is_some(),
                 _ => false,
             }
+        } else if self == Self::ObjectSetZoneChange {
+            let mode = crate::ObjectSetZoneChangeMode::AtBothEndsOfOwnersLibraries;
+            let split = inputs.get(1).and_then(|input| constants.get(&input.index))
+                == Some(&i64::from(mode.tag()));
+            split
+                == inputs
+                    .get(2)
+                    .is_some_and(|input| input.value_type == ValueType::ObjectSet)
         } else if self == Self::PlayersObjectSelection {
             crate::players_selection_contract::agree(inputs, constants)
         } else if self == Self::ScheduleProgram && inputs.len() == 3 {
@@ -238,6 +246,15 @@ impl ProgramAction for ActionKind {
     }
     fn alternate_inputs(self, kind: ProgramKind) -> &'static [ValueType] {
         match self {
+            // Two disjoint ordered sets entering libraries simultaneously.
+            Self::ObjectSetZoneChange
+                if matches!(
+                    kind,
+                    ProgramKind::Resolution | ProgramKind::TriggerResolution
+                ) =>
+            {
+                &[ValueType::ObjectSet, ValueType::Int, ValueType::ObjectSet]
+            }
             // A search of several zones: chooser, the cards of the zones that
             // need no question, count, whether one of them must be found,
             // order, owner, the library cards and whether to search them.

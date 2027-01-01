@@ -28,6 +28,33 @@ pub(super) fn evaluate_object_set_zone_change(
         });
     }
     let mode = int_value(registers, mode.index)?;
+    if let (Some(ObjectSetZoneChangeMode::AtBothEndsOfOwnersLibraries), [bottom]) =
+        (ObjectSetZoneChangeMode::from_operand(mode), operands)
+    {
+        let bottom = object_set_value(registers, bottom.index)?;
+        let actual = objects.len() + bottom.len();
+        if actual > usize::from(item_bound) {
+            return Err(EvaluationError::SelectionBoundExceeded {
+                actual,
+                maximum: item_bound,
+            });
+        }
+        let both = objects.iter().chain(bottom).cloned().collect::<Vec<_>>();
+        if both.iter().collect::<std::collections::BTreeSet<_>>().len() != actual {
+            return Err(EvaluationError::UnsupportedAction(
+                ActionKind::ObjectSetZoneChange,
+            ));
+        }
+        effects.push(ProgramEffect::CoreAction(
+            CoreActionEffect::ObjectSetZoneChange {
+                objects: both,
+                procedure: ObjectSetZoneChange::BothEndsOfOwnersLibraries {
+                    top_count: objects.len(),
+                },
+            },
+        ));
+        return Ok(());
+    }
     let procedure = match (ObjectSetZoneChangeMode::from_operand(mode), operands) {
         (Some(ObjectSetZoneChangeMode::Discard), []) => ObjectSetZoneChange::Discard,
         (Some(ObjectSetZoneChangeMode::SacrificeAndDiscard), []) => {
@@ -66,6 +93,7 @@ pub(super) fn evaluate_object_set_zone_change(
                 | ObjectSetZoneChangeMode::OnTopOfOwnersLibraries
                 | ObjectSetZoneChangeMode::AtBottomOfOwnersLibraries
                 | ObjectSetZoneChangeMode::AtRandomBottomOfOwnersLibraries
+                | ObjectSetZoneChangeMode::AtBothEndsOfOwnersLibraries
                 | ObjectSetZoneChangeMode::SacrificeAndDiscard,
             ),
             _,

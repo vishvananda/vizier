@@ -53,15 +53,22 @@ pub(super) fn restore(
         players_selection::initial(engine, object, choice.mode_position).map_err(|_| error)?;
     let mut answers = Vec::new();
     let mut used = BTreeSet::new();
-    // Each player is asked once, so the walk ends at the decision player.
+    // An owner can have earlier answers in this very request. Replay all
+    // visible rows before stopping at the decision player.
     let expected = loop {
         let (player, spec) = players_selection::next_choice(engine, object, &evaluation)
             .map_err(|_| error)?
             .ok_or(error)?;
-        if player == choice.decision_player {
+        if player == choice.decision_player && permitted.len() == 0 {
             break spec;
         }
-        let answer = if players_selection::concealed(engine, &evaluation, graph.viewer, player) {
+        let answer = if players_selection::concealed(
+            engine,
+            &evaluation,
+            graph.viewer,
+            player,
+            spec.ordered,
+        ) {
             let ordinal = u32::try_from(answers.len()).map_err(|_| SimulationError::WorkBudget)?;
             let objects = multiplayer_group::concealed_answer(
                 engine, hypothesis, ordinal, player, &spec, &mut used,

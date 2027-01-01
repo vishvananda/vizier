@@ -14,6 +14,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+#[path = "resolution_evaluation_owner_edges.rs"]
+mod owner_edges;
+
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{ChoosingPlayers, choice_prefix::waiting_positions};
 
@@ -117,17 +120,13 @@ pub(super) fn validate_instruction(
 ) -> Result<(), EngineFault> {
     let bound = usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS);
     let candidates = request.candidates.iter().collect::<BTreeSet<_>>();
-    let players = request
-        .answers
-        .iter()
-        .map(|answer| answer.player)
-        .collect::<BTreeSet<_>>();
     if !engine.active_game().players.contains_key(&request.player)
         || request.minimum > request.maximum
         || request.maximum > vizier_rules::MAXIMUM_BOUNDED_ITEMS
         || request.candidates.len() > bound
         || candidates.len() != request.candidates.len()
-        || players.len() != request.answers.len()
+        || request.answers.len() > bound
+        || !request.valid_answer_sequence()
         || request.descriptions.len() > vizier_rules::MAXIMUM_DESCRIPTIONS
         || (!request.descriptions.is_empty() && (request.hands || request.choosers.arranges()))
         || request.test.as_ref().is_some_and(|test| {
@@ -220,7 +219,9 @@ fn choosers(query: RulesQuery<'_>, request: &PlayersObjectSelectionInstruction) 
     query
         .players_in_apnap_order_iter()
         .filter(|player| match request.choosers {
-            ChoosingPlayers::All | ChoosingPlayers::Owners => true,
+            ChoosingPlayers::All | ChoosingPlayers::Owners | ChoosingPlayers::OwnerLibraryEdges => {
+                true
+            }
             ChoosingPlayers::Opponents => query.players_are_opponents(request.player, *player),
             ChoosingPlayers::Others => *player != request.player,
             ChoosingPlayers::Arranger | ChoosingPlayers::Named => *player == request.player,
@@ -308,6 +309,7 @@ fn walk(
     request: &PlayersObjectSelectionInstruction,
 ) -> Result<Walk, EngineFault> {
     match request.choosers {
+        ChoosingPlayers::OwnerLibraryEdges => return owner_edges::walk(query, source, request),
         ChoosingPlayers::Owners | ChoosingPlayers::Arranger => {
             return walk_orders(query, source, request);
         }
@@ -472,17 +474,52 @@ pub(in crate::game) fn tested_answers(engine: &MagicEngine) -> Option<Vec<Vec<Ob
     ))
 }
 
-/// Whether a viewer must not learn a finished answer: the player chose among
-/// the cards of a hand, and the viewer does not decide for that player (rule
-/// 101.4a). The offered cards cannot tell this, because there can be none.
+/// Hand selections and the relative orders of cards in a library are
+/// concealed from other decision makers (rules 101.4a and 401.4).
 pub(in crate::game) fn concealed(
     engine: &MagicEngine,
     evaluation: &ProgramEvaluation,
     viewer: PlayerId,
     player: PlayerId,
+    ordered: bool,
 ) -> bool {
-    front(evaluation).is_ok_and(|request| request.hands || request.choosers.arranges())
-        && engine.decision_authority(player) != Some(viewer)
+    // The chosen end of each card is public. Its relative order is private.
+    front(evaluation).is_ok_and(|request| {
+        request.hands
+            || request.choosers.arranges()
+                && (request.choosers != ChoosingPlayers::OwnerLibraryEdges || ordered)
+    }) && engine.decision_authority(player) != Some(viewer)
+}
+
+/// The owner first names the cards for the top, then orders either end.
+pub(in crate::game) fn edge_prompt(engine: &MagicEngine) -> Option<&'static str> {
+    let cursor = engine.in_flight.as_ref()?;
+    let request = front(cursor.evaluation.as_ref()?).ok()?;
+    if request.choosers != ChoosingPlayers::OwnerLibraryEdges {
+        return None;
+    }
+    let InFlightStage::ObjectGroupChoice {
+        ordered,
+        candidates,
+        ..
+    } = &cursor.stage
+    else {
+        return None;
+    };
+    if !*ordered {
+        return Some(
+            "Choose which objects to put on top of your library. Put the rest on the bottom.",
+        );
+    }
+    let top = request
+        .answers
+        .iter()
+        .find(|answer| answer.player == cursor.decision_player)?;
+    Some(if top.objects.contains(candidates.first()?) {
+        "Order your cards from the top of your library downward"
+    } else {
+        "Order your cards from the bottom of your library upward"
+    })
 }
 
 /// Whether the waiting players order their cards for their libraries.
@@ -666,12 +703,15 @@ fn surviving(
     waiting: &ProgramEvaluation,
     departed: PlayerId,
 ) -> Result<(ProgramEvaluation, Vec<ObjectGroupSelection>), EngineFault> {
-    let mut remembered = front(waiting)?
-        .answers
-        .iter()
-        .filter(|answer| answer.player != departed)
-        .map(|answer| (answer.player, answer.objects.clone()))
-        .collect::<BTreeMap<_, _>>();
+    let mut remembered = BTreeMap::new();
+    for answer in &front(waiting)?.answers {
+        if answer.player != departed {
+            remembered
+                .entry(answer.player)
+                .or_insert_with(std::collections::VecDeque::new)
+                .push_back(answer.objects.clone());
+        }
+    }
     let mut evaluation = initial(view, object, waiting.mode_ordinal)?;
     evaluation.caller.clone_from(&waiting.caller);
     // The permanents and cards of the player who left are no candidates (rule
@@ -688,7 +728,8 @@ fn surviving(
     while let Some((player, choice)) = next_choice(view, object, &evaluation)? {
         let request = front(&evaluation)?;
         let Some(objects) = remembered
-            .remove(&player)
+            .get_mut(&player)
+            .and_then(std::collections::VecDeque::pop_front)
             .filter(|objects| accepts(request, &choice, objects))
         else {
             break;

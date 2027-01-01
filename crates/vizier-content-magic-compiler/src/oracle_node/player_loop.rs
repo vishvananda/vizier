@@ -141,6 +141,12 @@ pub(super) fn lower(
     {
         return lowered;
     }
+    // Each owner chooses a library end for the targets they own.
+    if let Some(lowered) =
+        super::movement::lower_owner_positions(lowering, scope, domain, binding.0, body)
+    {
+        return lowered;
+    }
     // Each target is kept or left, and then the kept ones move at once.
     if let Some(lowered) = super::target_offers::lower(lowering, scope, domain, binding.0, body) {
         return lowered;

@@ -1,0 +1,8 @@
+legal;
+$source.zone = battlefield;
+$bear.zone = B.library;
+B.library.objects = [$land, $bear];
+$crab.counter["rejection"] = 1;
+turn.phase = ending;
+turn.step = end;
+stack.objects = [];

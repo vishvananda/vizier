@@ -215,7 +215,9 @@ impl MagicEngine {
             ObjectGroupChoiceKind::LibrarySelection
                 if resolution_evaluation::players_selection::orders(self) =>
             {
-                "Order your cards for your library, from the end of the library inward"
+                resolution_evaluation::players_selection::edge_prompt(self).unwrap_or(
+                    "Order your cards for your library, from the end of the library inward",
+                )
             }
             ObjectGroupChoiceKind::LibrarySelection
                 if resolution_evaluation::players_selection::pending(self) =>
