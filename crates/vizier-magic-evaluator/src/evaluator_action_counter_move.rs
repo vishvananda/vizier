@@ -110,6 +110,39 @@ pub(super) fn adjust_existing(
     Ok(())
 }
 
+pub(super) fn copied_kinds(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    maximum: u16,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let action = ActionKind::DistributeCopiedCounterKinds;
+    let [player, holders, recipients] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(action));
+    };
+    let live = |set: &Register| {
+        let objects = object_set_value(registers, set.index)?;
+        if objects.len() > usize::from(maximum) {
+            return Err(EvaluationError::UnsupportedAction(action));
+        }
+        Ok(objects
+            .iter()
+            .filter_map(|reference| match reference {
+                ObjectReference::Live(id) => Some(*id),
+                ObjectReference::LastKnown(_) => None,
+            })
+            .collect())
+    };
+    effects.push(ProgramEffect::CoreAction(
+        CoreActionEffect::DistributeCopiedCounterKinds {
+            chooser: player_value(registers, player.index)?,
+            holders: live(holders)?,
+            recipients: live(recipients)?,
+        },
+    ));
+    Ok(())
+}
+
 pub(super) fn distribute(
     inputs: &[Register],
     registers: &RegisterFile,

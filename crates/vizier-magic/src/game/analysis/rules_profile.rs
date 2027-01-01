@@ -878,6 +878,7 @@ const CORE_HASH_EXCLUDED_ACTIONS: &[vizier_rules::ActionKind] = &[
     vizier_rules::ActionKind::RemoveChosenCountersOfKind,
     vizier_rules::ActionKind::MoveChosenCountersOfKind,
     vizier_rules::ActionKind::DistributeMovedCounters,
+    vizier_rules::ActionKind::DistributeCopiedCounterKinds,
     vizier_rules::ActionKind::DistributeCountersAtResolution,
     vizier_rules::ActionKind::BoundedPlayerDraws,
     vizier_rules::ActionKind::RequireSourceAttackAtRandomOpponent,

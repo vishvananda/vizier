@@ -168,6 +168,14 @@ pub(super) fn restore_subject(
                                                 ))
                                             // Its controller divides counters
                                             // while the spell resolves.
+                                            || (graph.pending_targets.as_ref().is_some_and(|choice| {
+                                                choice.subject == subject
+                                                    && choice.purpose == crate::SemanticTargetChoicePurpose::CounterDistribution
+                                            }) && program.required_capabilities.contains(
+                                                &vizier_rules::Capability::CoreAction(
+                                                    vizier_rules::ActionKind::DistributeCopiedCounterKinds,
+                                                ),
+                                            ))
                                             || program.required_capabilities.contains(
                                                 &vizier_rules::Capability::CoreAction(
                                                     vizier_rules::ActionKind::DistributeCountersAtResolution,

@@ -400,6 +400,9 @@ pub(super) fn evaluate(
     if kind == ActionKind::AdjustExistingCounters {
         return counter_move::adjust_existing(inputs, registers, item_bound, effects);
     }
+    if kind == ActionKind::DistributeCopiedCounterKinds {
+        return counter_move::copied_kinds(inputs, registers, item_bound, effects);
+    }
     if kind == ActionKind::DistributeCountersAtResolution {
         return counter_move::distribute(inputs, registers, item_bound, effects);
     }

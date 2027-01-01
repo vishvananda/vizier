@@ -483,7 +483,10 @@ fn rebuild_at_mode(
                 })]
                 .into()
             } else {
-                super::request::evaluated_requests(&chunk.effects, context.controller())
+                super::counter_distribution::copied_requests(engine, object, &chunk.effects)?
+                    .or_else(|| {
+                        super::request::evaluated_requests(&chunk.effects, context.controller())
+                    })
                     .ok_or(EngineFault::InvalidInFlightCursor)?
             };
             if !matches!(family, Family::Draw)
@@ -525,7 +528,15 @@ fn rebuild_at_mode(
                     (family, chooser),
                     (Family::Discard | Family::Clash | Family::Vote, None)
                 ))
-                || (!matches!(family, Family::Draw) && requests.len() != 1)
+                || (!matches!(family, Family::Draw)
+                    && requests.len() != 1
+                    && !matches!(
+                        operation,
+                        Operation::ApplyAction {
+                            kind: ActionKind::DistributeCopiedCounterKinds,
+                            ..
+                        }
+                    ))
             {
                 return Err(EngineFault::InvalidInFlightChoices);
             }
@@ -769,7 +780,8 @@ fn terminal_operation(family: Family, operation: &Operation) -> bool {
         Family::CounterDistribution => matches!(
             operation,
             Operation::ApplyAction {
-                kind: ActionKind::DistributeCountersAtResolution,
+                kind: ActionKind::DistributeCountersAtResolution
+                    | ActionKind::DistributeCopiedCounterKinds,
                 ..
             }
         ),

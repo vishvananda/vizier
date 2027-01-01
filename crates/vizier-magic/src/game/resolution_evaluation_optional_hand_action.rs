@@ -121,6 +121,7 @@ pub(in crate::game) fn action(value: ActionKind) -> bool {
         | ActionKind::ForbidDamagePreventionThisTurn | ActionKind::ForbidOwnDamagePrevention
         | ActionKind::ApplySourcePowerDamageToTarget | ActionKind::ApplyObjectPowerDamageToSelf
         | ActionKind::ApplySourceAmountDamageToTarget | ActionKind::AdjustExistingCounters
+        | ActionKind::DistributeCopiedCounterKinds
         | ActionKind::DistributeCountersAtResolution | ActionKind::RemoveChosenCounters
         | ActionKind::RemoveChosenCountersOfKind
         | ActionKind::DistributeMovedCounters

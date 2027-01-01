@@ -224,6 +224,9 @@ fn register_profile_capabilities(builder: &mut RulesetBuilder, profile: RulesetP
         ));
         builder.provide_capability(Capability::CoreAction(ActionKind::AdjustExistingCounters));
         builder.provide_capability(Capability::CoreAction(
+            ActionKind::DistributeCopiedCounterKinds,
+        ));
+        builder.provide_capability(Capability::CoreAction(
             ActionKind::DistributeCountersAtResolution,
         ));
         builder.provide_capability(Capability::CoreAction(ActionKind::BoundedPlayerDraws));

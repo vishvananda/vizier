@@ -498,6 +498,14 @@ pub(super) fn semantic_pending_targets(
         }
     }
     if targets.purpose == Purpose::CounterDistribution {
+        // Group zero is an ordinary division. A positive group names a
+        // registered kind and requires one token from a shared domain.
+        if let Some(first) = targets.groups.first()
+            && first.id != 0
+        {
+            validate_copied_kinds(&targets.groups, first)?;
+            return Ok(targets);
+        }
         let [group] = targets.groups.as_slice() else {
             return Err(invalid("graph.pending_targets.counter_distribution"));
         };
@@ -529,4 +537,51 @@ pub(super) fn semantic_pending_targets(
         }
     }
     Ok(targets)
+}
+
+fn validate_copied_kinds(
+    groups: &[SemanticPendingTargetGroup],
+    first: &SemanticPendingTargetGroup,
+) -> Wired<()> {
+    let bad = || invalid("graph.pending_targets.copied_counter_kinds");
+    let registered = vizier_content_magic::CounterKind::ALL
+        .iter()
+        .map(|kind| vizier_magic::counter_kind_id(*kind).0)
+        .collect::<BTreeSet<_>>();
+    let mut previous = 0;
+    let mut candidates = BTreeSet::new();
+    if groups.len() > registered.len()
+        || first.legal_targets.is_empty()
+        || first.legal_targets.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
+    {
+        return Err(bad());
+    }
+    for target in &first.legal_targets {
+        let SemanticReferenceTarget::Object(vizier_magic::SemanticObjectReference::Present(handle)) =
+            target
+        else {
+            return Err(bad());
+        };
+        if !candidates.insert(*handle) {
+            return Err(bad());
+        }
+    }
+    for group in groups {
+        if group.id <= previous
+            || !registered.contains(&group.id)
+            || group.minimum != 1
+            || group.maximum != 1
+            || group.division_total.is_some()
+            || group.division_at_most
+            || group.ordered
+            || group.allow_repeated
+            || !group.candidate_partitions.is_empty()
+            || !group.relations.is_empty()
+            || group.legal_targets != first.legal_targets
+        {
+            return Err(bad());
+        }
+        previous = group.id;
+    }
+    Ok(())
 }

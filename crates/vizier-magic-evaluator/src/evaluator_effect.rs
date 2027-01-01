@@ -705,6 +705,11 @@ pub enum CoreActionEffect {
     },
     RegionCardSelection(crate::state::RegionCardMoveInstruction),
     PublicLibraryPiles(crate::state::PublicLibraryPileRequest),
+    DistributeCopiedCounterKinds {
+        chooser: PlayerId,
+        holders: Vec<vizier_core::ObjectId>,
+        recipients: Vec<vizier_core::ObjectId>,
+    },
     CounterDistribution(crate::state::CounterDistributionInstruction),
     BoundedPlayerDraws(crate::state::BoundedDrawBatch),
     OfferCraftedCreatureAttacking {

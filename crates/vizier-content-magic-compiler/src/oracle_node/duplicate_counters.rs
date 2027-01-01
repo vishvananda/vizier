@@ -56,7 +56,10 @@ pub(in crate::oracle_node) fn lower(
         (Some(_), ir::CounterCopies::OneMissing) => {
             Err("choosing a counter of a kind that the recipient lacks")
         }
-        (_, ir::CounterCopies::OneOfEachKindDistributed) => {
+        (None, ir::CounterCopies::OneOfEachKindDistributed) => {
+            return distribute_kinds(lowering, scope, operation, from, to);
+        }
+        (Some(_), ir::CounterCopies::OneOfEachKindDistributed) => {
             Err("distributing copied counters of each kind")
         }
     };
@@ -82,6 +85,54 @@ pub(in crate::oracle_node) fn lower(
         Some((kind, copies)) => one_kind(lowering, scope, donor, to, kind, copies),
         None => every_kind(lowering, scope, operation, donor, to),
     }
+}
+
+/// The first set is read after creation. Only the actual creation
+/// receipt supplies recipients, including any additional tokens created.
+fn distribute_kinds(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    from: &ir::CounterSource,
+    to: &ir::Recipients,
+) -> Lowered<()> {
+    let missing = "distributing copied counters between created permanents";
+    let ir::CounterSource::On(ir::Recipients::Objects(
+        donors @ ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            kind: ir::ObjectKind::Permanent,
+            ..
+        },
+    )) = from
+    else {
+        return Err(gap(lowering, operation, missing));
+    };
+    let ir::Recipients::Objects(created @ ir::ObjectSet::Created(receipt)) = to else {
+        return Err(gap(lowering, operation, missing));
+    };
+    if !scope.creations.contains_key(&receipt.0)
+        || scope.resolution != super::super::bindings::Resolution::Spell
+        || scope.paying_cost
+        || scope.loop_player.is_some()
+        || !scope.final_step
+    {
+        return Err(gap(lowering, operation, missing));
+    }
+    let objects::Objects::Set(recipients, _) = objects::lower_objects(lowering, scope, created)?
+    else {
+        return Err(gap(lowering, operation, missing));
+    };
+    let objects::Objects::Set(holders, _) = objects::lower_objects(lowering, scope, donors)? else {
+        return Err(gap(lowering, operation, missing));
+    };
+    let chooser = scope.controller();
+    apply(
+        scope,
+        ActionKind::DistributeCopiedCounterKinds,
+        vec![chooser, holders, recipients],
+        MAXIMUM_BOUNDED_ITEMS,
+    );
+    Ok(())
 }
 
 fn gap(lowering: &mut Lowering, operation: &ir::Operation, missing: &'static str) -> Refused {

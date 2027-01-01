@@ -31,6 +31,7 @@ pub(super) const fn uses_evaluator(kind: ActionKind) -> bool {
             | ActionKind::CreateCopiesForEachOpponent
             | ActionKind::CreationBatchWithDelayedEffect
             | ActionKind::OfferAttackingCopiesForOtherOpponents
+            | ActionKind::DistributeCopiedCounterKinds
             | ActionKind::DistributeCountersAtResolution
             | ActionKind::Discover
             | ActionKind::EnergyCast

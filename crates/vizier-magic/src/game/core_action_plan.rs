@@ -498,6 +498,7 @@ pub(super) fn plan(
         | CoreActionEffect::PublicLibraryPiles(_)
         | CoreActionEffect::AdjustExistingCounters(_)
         | CoreActionEffect::CounterChoice(_)
+        | CoreActionEffect::DistributeCopiedCounterKinds { .. }
         | CoreActionEffect::CounterDistribution(_)
         | CoreActionEffect::SimultaneousSacrifice(_)
         | CoreActionEffect::PlayersObjectSelection(_)

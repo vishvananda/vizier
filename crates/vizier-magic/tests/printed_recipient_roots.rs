@@ -503,3 +503,6 @@ mod deadly_brew;
 
 #[path = "printed_recipient_roots/fold_into_aether.rs"]
 mod fold_into_aether;
+
+#[path = "printed_recipient_roots/exotic_pets.rs"]
+mod exotic_pets;

@@ -1329,8 +1329,9 @@ fn removes_read_target(read: &Operation, later: &Operation) -> bool {
 }
 
 /// The actions that a rebuild can pause at after other effects.
-const STAGED_ACTIONS: [ActionKind; 30] = [
+const STAGED_ACTIONS: &[ActionKind] = &[
     // The controller divides the counters while the object resolves.
+    ActionKind::DistributeCopiedCounterKinds,
     ActionKind::DistributeCountersAtResolution,
     // The controller of the copies chooses their new targets (707.10c).
     ActionKind::CopyStackObject,
@@ -2144,6 +2145,7 @@ const fn changes_object_number(operation: &Operation) -> bool {
             kind: ActionKind::CreateContinuousEffect
                 | ActionKind::EntryContinuousEffect
                 | ActionKind::TransferCounters
+                | ActionKind::DistributeCopiedCounterKinds
                 | ActionKind::DistributeCounters
                 | ActionKind::TransferChosenCounters
                 | ActionKind::RemoveChosenCounters

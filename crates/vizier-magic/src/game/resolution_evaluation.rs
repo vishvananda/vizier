@@ -2118,7 +2118,9 @@ fn evaluate_step(
     )? {
         return Ok(step);
     }
-    if let Some(requests) = request::evaluated_requests(&chunk.effects, context.controller()) {
+    if let Some(requests) = counter_distribution::copied_requests(view, object, &chunk.effects)?
+        .or_else(|| request::evaluated_requests(&chunk.effects, context.controller()))
+    {
         evaluation.requests = requests;
         request::validate(view, evaluation)?;
         if !evaluation.requests.is_empty() {

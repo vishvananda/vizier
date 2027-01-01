@@ -81,6 +81,18 @@ pub(crate) const fn adjust_existing_contract() -> crate::ActionContract {
     }
 }
 
+pub(super) const fn copied_kinds_contract() -> ActionContract {
+    ActionContract {
+        inputs: &[
+            ValueType::Player,
+            ValueType::ObjectSet,
+            ValueType::ObjectSet,
+        ],
+        allowed_program_kinds: &[ProgramKind::Resolution],
+        ..distribution_contract()
+    }
+}
+
 pub(super) const fn distribution_contract() -> ActionContract {
     ActionContract {
         inputs: &[

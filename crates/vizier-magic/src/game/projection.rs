@@ -892,6 +892,7 @@ impl MagicEngine {
             super::resolution_evaluation::region_card_move::selected_aura(in_flight).is_some();
         let attachment_prompt = "Choose what the Aura enchants";
         let distribution = super::resolution_evaluation::counter_distribution::total(in_flight);
+        let allocating = super::resolution_evaluation::counter_distribution::pending(in_flight);
         let distribution_prompt = "Distribute counters";
         let division = distribution.or_else(|| {
             choices
@@ -940,7 +941,14 @@ impl MagicEngine {
                     .collect(),
                 prompt: if attachment {
                     attachment_prompt.to_owned()
-                } else if distribution.is_some() {
+                } else if let Some(kind) =
+                    super::resolution_evaluation::counter_distribution::kind(in_flight, group.id)
+                {
+                    format!(
+                        "Choose a token for one {} counter",
+                        super::value_choice::counter_name(kind)
+                    )
+                } else if allocating {
                     distribution_prompt.to_owned()
                 } else {
                     format!("Target {}", group.id)
@@ -964,12 +972,12 @@ impl MagicEngine {
             subject: in_flight.decision_player,
             authority,
             cancelable: !attachment
-                && distribution.is_none()
+                && !allocating
                 && in_flight.decision_player == in_flight.meta.player
                 && !super::controlled_play::is_instructed_cast(self, in_flight.subject),
             prompt: if attachment {
                 attachment_prompt.to_owned()
-            } else if distribution.is_some() {
+            } else if allocating {
                 distribution_prompt.to_owned()
             } else if choices.is_none() {
                 "Choose what to copy".to_owned()

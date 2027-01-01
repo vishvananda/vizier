@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SNC.exotic-pets-stack";
+case = "One Fish can receive both distinct kinds";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:SNC"];
+covers = ["111.2", "122.1", "608.2c"];
+
+state {
+  card oracle "497cb281-e057-42fc-937d-512855b74159" as $pets {
+    owner = A;
+    zone = A.hand;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear {
+    owner = A;
+    zone = battlefield;
+    role = permanent;
+    controller = A;
+    controlled_since = before_current_turn;
+    counters = { "+1/+1": 2, "+1/+0": 3 };
+  }
+  mana A = { white: 1, blue: 2 };
+}
+
+actions {
+  A cast $pets;
+  A choose for $pets choice 0 = object $created_token_2;
+  A choose for $pets choice 1 = object $created_token_2;
+}

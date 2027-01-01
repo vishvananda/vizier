@@ -1222,6 +1222,8 @@ tagged_kinds! {
         ApplyObjectPowerDamageToSelf = 272 => each_power_damage_contract(&[ValueType::ObjectSet]),
         ApplySourceAmountDamageToTarget = 1004 => each_power_damage_contract(&[ValueType::ObjectSet, ValueType::Target, ValueType::Int]),
         AdjustExistingCounters = 273 => super::counter_move_action_contract::adjust_existing_contract(),
+        /// Copy each distinct kind among the donors to one chosen recipient.
+        DistributeCopiedCounterKinds = 1204 => super::counter_move_action_contract::copied_kinds_contract(),
         DistributeCountersAtResolution = 274 => super::counter_move_action_contract::distribution_contract(),
         /// The chooser names how many counters of each kind leave each holder
         /// (rule 608.2d), within a least and a most total.
