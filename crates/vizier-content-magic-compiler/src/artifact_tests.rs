@@ -1435,7 +1435,7 @@ mod tests {
         let artifact = compile_oracle_fixture_artifact(CARDS, &evidence()).expect("artifact");
         assert_eq!(
             artifact_versions(&artifact),
-            (108, vec![(1, 161), (2, 219), (3, 86), (4, 172)])
+            (113, vec![(1, 161), (2, 224), (3, 86), (4, 172)])
         );
         let mut bad_artifact_version = artifact.clone();
         bad_artifact_version[8] ^= 1;
