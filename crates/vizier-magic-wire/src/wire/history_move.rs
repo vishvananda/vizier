@@ -47,6 +47,15 @@ pub(super) fn encode_history_move(value: &HistoryMove) -> wire::HistoryMove {
     }
 }
 
+/// A paired interaction uses the same wire characteristics as a move.
+pub(super) fn decode_pair_face(value: wire::HistoryMove) -> Result<Arc<HistoryMove>, &'static str> {
+    let face = decode_history_move(value)?;
+    if !face.valid_pair_face() {
+        return Err("history_move.cast_names");
+    }
+    Ok(face)
+}
+
 /// The move, or the name of the field that holds no admitted value.
 pub(super) fn decode_history_move(
     value: wire::HistoryMove,
@@ -134,6 +143,16 @@ mod tests {
         };
         let decoded = decode_history_move(cast.clone()).unwrap();
         assert_eq!(encode_history_move(&decoded), cast);
+        assert_eq!(
+            decode_pair_face(cast.clone()),
+            Err("history_move.cast_names")
+        );
+        let mut missing = cast.clone();
+        missing.controller = None;
+        assert!(decode_history_move(missing).is_err());
+        let mut unbound = (*decoded).clone();
+        unbound.cast_names[0] = None;
+        assert!(!unbound.consistent());
         cast.cast_names.push(4);
         assert!(decode_history_move(cast.clone()).is_err());
         cast.cast_names = vec![7, 7];
@@ -149,6 +168,7 @@ mod tests {
         assert!(decode_history_move(cast.clone()).is_err());
         cast.cast_names.clear();
         assert!(decode_history_move(cast.clone()).is_ok());
+        assert!(decode_pair_face(cast.clone()).is_ok());
         cast.to = 255;
         assert!(decode_history_move(cast).is_err());
     }

@@ -1,6 +1,7 @@
 //! One move of an object, or its declaration as an attacker, as the rules read
 //! it later in the turn. It keeps the public characteristics of its own moment
-//! and names no card.
+//! including any public names of a spell as it was cast.
+#![forbid(clippy::wildcard_enum_match_arm)]
 
 use smallvec::SmallVec;
 use vizier_content_magic::{CardNameId, KeywordAbilityId, SubtypeId};
@@ -44,8 +45,7 @@ pub struct HistoryMove {
     pub kindred: bool,
     /// The departure was a sacrifice (rule 701.21a).
     pub sacrificed: bool,
-    /// The cast spell was kicked (rule 702.33d). Only a cast records this and
-    /// the two facts that follow it.
+    /// The cast spell was kicked (rule 702.33d).
     pub kicked: bool,
     /// The spell was cast face down, or the permanent entered so (rules
     /// 708.3 and 708.4).
@@ -82,6 +82,23 @@ pub struct HistoryDamage {
 }
 
 impl HistoryMove {
+    /// A pair describes two participants at one instant, without a cast receipt.
+    #[must_use]
+    pub fn valid_pair_face(&self) -> bool {
+        self.cast_names == [None, None] && self.consistent()
+    }
+
+    /// Every retained public name belongs to the same pinned catalog.
+    #[must_use]
+    pub fn valid_cast_names(&self, catalog: &vizier_content_magic::DefinitionCatalog) -> bool {
+        self.consistent()
+            && self
+                .cast_names
+                .iter()
+                .flatten()
+                .all(|id| catalog.registries.card_names.get(*id).is_some())
+    }
+
     /// An attack declaration names no zone and is no departure. Only a
     /// departure from the battlefield is a sacrifice, and only a move to the
     /// stack keeps the facts of a cast.

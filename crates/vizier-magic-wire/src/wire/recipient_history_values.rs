@@ -8,7 +8,7 @@ use vizier_magic::recipient::history::{
 use vizier_magic::state::{GameInt, HistoryRecipient, RulesHistoryFamily};
 use vizier_protocol::vizier::recipient::v1 as wire;
 
-use super::super::history_move::decode_history_move;
+use super::super::history_move::decode_pair_face;
 use super::{Error, Result, required};
 
 pub(super) fn family_tag(index: usize) -> u32 {
@@ -111,7 +111,7 @@ type Pair = (
 
 pub(super) fn decode_pair(value: wire::HistoryPaired) -> Result<Pair> {
     let face = |change: Option<vizier_protocol::vizier::mtg::v2::HistoryMove>| {
-        decode_history_move(required(change, "paired.face")?).map_err(Error::InvalidField)
+        decode_pair_face(required(change, "paired.face")?).map_err(Error::InvalidField)
     };
     Ok((
         u8::try_from(value.act)
@@ -200,4 +200,47 @@ pub(super) fn decode_tap(
         value.permanent.map(decode_reference).transpose()?,
         decode_reference(required(value.source, "tap.source")?)?,
     ))
+}
+
+#[cfg(test)]
+mod pair_tests {
+    use super::{Error, HistoryReference, decode_pair, encode_reference, wire};
+    use vizier_protocol::vizier::mtg::v2::HistoryMove;
+    use vizier_rules::{HistoryZone, PairAct};
+
+    #[test]
+    fn reject_cast_names_on_either_participant_and_unknown_pair_tags() {
+        let face = HistoryMove {
+            owner: 1,
+            controller: Some(1),
+            ..HistoryMove::default()
+        };
+        let mut pair = wire::HistoryPaired {
+            act: u32::from(PairAct::Damages.tag()),
+            actor: Some(encode_reference(HistoryReference::Present(1))),
+            object: Some(encode_reference(HistoryReference::Present(2))),
+            actor_face: Some(face.clone()),
+            object_face: Some(face.clone()),
+        };
+        assert!(decode_pair(pair.clone()).is_ok());
+        let named = HistoryMove {
+            to: u32::from(HistoryZone::Stack.tag()),
+            cast_names: vec![3],
+            ..face.clone()
+        };
+        pair.actor_face = Some(named.clone());
+        assert_eq!(
+            decode_pair(pair.clone()),
+            Err(Error::InvalidField("history_move.cast_names"))
+        );
+        pair.actor_face = Some(face.clone());
+        pair.object_face = Some(named);
+        assert_eq!(
+            decode_pair(pair.clone()),
+            Err(Error::InvalidField("history_move.cast_names"))
+        );
+        pair.object_face = Some(face);
+        pair.act = u32::MAX;
+        assert_eq!(decode_pair(pair), Err(Error::InvalidField("paired.act")));
+    }
 }

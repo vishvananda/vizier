@@ -723,6 +723,13 @@ fn validate_decoded_graph(graph: &SemanticReferenceGraph, pack: &CardPack) -> Wi
     graph
         .validate_retained_source_candidates()
         .map_err(topology::validation_error)?;
+    if graph
+        .rules_history
+        .iter()
+        .any(|fact| !fact.kind.valid_cast_names(pack.catalog()))
+    {
+        return Err(invalid("graph.rules_history.cast_names"));
+    }
     foretell::validate(graph)?;
     graph
         .validate_named_conjure(pack)

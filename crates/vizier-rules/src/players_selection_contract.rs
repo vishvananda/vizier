@@ -1,5 +1,7 @@
 //! The players of a set each choose objects of theirs for one later
 //! instruction (rules 101.4 and 608.2e). The action changes no state.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
 use std::collections::BTreeMap;
 
 use crate::{

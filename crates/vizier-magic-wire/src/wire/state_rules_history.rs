@@ -7,7 +7,7 @@ use super::{
 use crate::state::{
     HistoryFact, HistoryFactKind, HistoryRecipient, HistorySpan, PlayerTally, RulesHistory,
 };
-use crate::wire::history_move::{decode_history_move, encode_history_move};
+use crate::wire::history_move::{decode_history_move, decode_pair_face, encode_history_move};
 use crate::wire::{decode_reference, decode_turn_id, encode_reference, encode_turn_id};
 
 pub(crate) fn encode_rules_history(value: &RulesHistory) -> wire::RulesHistory {
@@ -291,7 +291,7 @@ pub(crate) fn decode_fact(value: wire::HistoryFact) -> Result<HistoryFact, WireE
         },
         Kind::Paired(paired) => {
             let face = |change: Option<wire::HistoryMove>| {
-                decode_history_move(required(change, "history_fact.paired.face")?)
+                decode_pair_face(required(change, "history_fact.paired.face")?)
                     .map_err(|field| WireError::new(crate::WireErrorKind::InvalidBits, field))
             };
             HistoryFactKind::Paired {

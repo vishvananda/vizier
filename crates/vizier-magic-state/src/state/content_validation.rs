@@ -1,3 +1,5 @@
+#![forbid(clippy::wildcard_enum_match_arm)]
+
 use std::fmt;
 
 use vizier_content_magic::{
@@ -53,6 +55,11 @@ pub fn validate_pinned_content_with(
     }
     for (_, game) in state.instances.iter() {
         validate_designations(catalog, &game.designations)?;
+        for fact in &game.rules_history.facts {
+            if !fact.kind.valid_cast_names(catalog) {
+                return Err(StateContentError::UnknownCardName);
+            }
+        }
         if !game
             .dungeons
             .values()

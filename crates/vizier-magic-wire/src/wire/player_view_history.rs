@@ -1,5 +1,7 @@
 //! History and same-export bindings belong to the containing `PlayerView`.
 //! Only the transport supplies delivery; no decoder infers it from the payload.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 
@@ -211,12 +213,49 @@ pub(super) fn decode_metadata(
     message: &wire::PlayerView,
     delivery: u64,
 ) -> CodecResult<wire::HistoryViewDelivery> {
+    use vizier_protocol::FrameErrorKind;
     vizier_protocol::decode_player_view_history(message, Some(delivery))
         .map_err(|error| match error.kind {
-            vizier_protocol::FrameErrorKind::FrameTooLarge => Error::TooLarge,
-            vizier_protocol::FrameErrorKind::UnsupportedVersion => Error::UnsupportedVersion,
-            vizier_protocol::FrameErrorKind::MalformedProtobuf => Error::Malformed,
-            _ => Error::InvalidField("history.boundary"),
+            FrameErrorKind::FrameTooLarge => Error::TooLarge,
+            FrameErrorKind::UnsupportedVersion => Error::UnsupportedVersion,
+            FrameErrorKind::MalformedProtobuf => Error::Malformed,
+            FrameErrorKind::CollectionTooLarge
+            | FrameErrorKind::DuplicateKey
+            | FrameErrorKind::EmptyCollection
+            | FrameErrorKind::IncompatibleVersion
+            | FrameErrorKind::InvalidActor
+            | FrameErrorKind::InvalidAmount
+            | FrameErrorKind::InvalidCombat
+            | FrameErrorKind::InvalidCommandId
+            | FrameErrorKind::InvalidCount
+            | FrameErrorKind::InvalidCounter
+            | FrameErrorKind::InvalidCursor
+            | FrameErrorKind::InvalidDeckPreset
+            | FrameErrorKind::InvalidError
+            | FrameErrorKind::InvalidId
+            | FrameErrorKind::InvalidLength
+            | FrameErrorKind::InvalidLimits
+            | FrameErrorKind::InvalidLobby
+            | FrameErrorKind::InvalidPermanent
+            | FrameErrorKind::InvalidPhaseStep
+            | FrameErrorKind::InvalidPlayer
+            | FrameErrorKind::InvalidRange
+            | FrameErrorKind::InvalidReference
+            | FrameErrorKind::InvalidResume
+            | FrameErrorKind::InvalidResumeToken
+            | FrameErrorKind::InvalidSequence
+            | FrameErrorKind::InvalidShape
+            | FrameErrorKind::InvalidStopProfile
+            | FrameErrorKind::InvalidTerminal
+            | FrameErrorKind::InvalidText
+            | FrameErrorKind::InvalidValue
+            | FrameErrorKind::InvalidYield
+            | FrameErrorKind::InvalidYieldId
+            | FrameErrorKind::MissingField
+            | FrameErrorKind::StaleCursor
+            | FrameErrorKind::UnknownEnum
+            | FrameErrorKind::UnknownHandle
+            | FrameErrorKind::WrongMatch => Error::InvalidField("history.boundary"),
         })?
         .ok_or(Error::MissingField("history"))
 }
@@ -321,18 +360,20 @@ pub(super) fn decode_input(
         committed: metadata
             .committed
             .iter()
-            .map(|bytes| decode_delivery(bytes))
+            .map(|bytes| decode_delivery(bytes, pack))
             .collect::<CodecResult<_>>()?,
         pending: metadata
             .pending
             .as_ref()
-            .map(|bytes| decode_delivery(bytes))
+            .map(|bytes| decode_delivery(bytes, pack))
             .transpose()?,
     };
     let summary = match wire::HistoryViewSummary::try_from(metadata.summary) {
         Ok(wire::HistoryViewSummary::Explicit) => PlayerViewHistorySummary::Explicit,
         Ok(wire::HistoryViewSummary::Recover) => PlayerViewHistorySummary::Recover,
-        _ => return Err(Error::InvalidField("history.summary")),
+        Ok(wire::HistoryViewSummary::Unspecified) | Err(_) => {
+            return Err(Error::InvalidField("history.summary"));
+        }
     };
     Ok(DecodedPlayerViewHistory {
         view,
@@ -343,8 +384,47 @@ pub(super) fn decode_input(
     })
 }
 
-fn decode_delivery(bytes: &[u8]) -> CodecResult<PlayerViewHistoryBatch> {
+fn decode_delivery(bytes: &[u8], pack: &CardPack) -> CodecResult<PlayerViewHistoryBatch> {
+    use vizier_magic::recipient::history::HistoryRecord;
+    use vizier_magic::state::HistoryObservationKind as Kind;
+
     let (header, batch) = decode_batch(bytes).map_err(Error::HistoryCodec)?;
+    // Recoverable summaries can be absent from the graph. Check even records
+    // that a later turn in this delivery will retire before reconciliation.
+    for record in &batch.records {
+        let observed = match record {
+            HistoryRecord::FlowOpened(_) => continue,
+            HistoryRecord::Observed(observation) => &observation.kind,
+        };
+        let valid = match observed {
+            Kind::Moved { change, .. } => change.valid_cast_names(pack.catalog()),
+            Kind::Paired {
+                actor_face,
+                object_face,
+                ..
+            } => actor_face.valid_pair_face() && object_face.valid_pair_face(),
+            Kind::NonlandPermanentLeft
+            | Kind::SpellWarped
+            | Kind::CombatEnded
+            | Kind::Damage { .. }
+            | Kind::LifeGained { .. }
+            | Kind::Tallied { .. }
+            | Kind::PermanentLeft { .. }
+            | Kind::NonlandPermanentEntered { .. }
+            | Kind::CardDiscarded { .. }
+            | Kind::FriendlyTargeted { .. }
+            | Kind::Happened { .. }
+            | Kind::PermanentAcquired { .. }
+            | Kind::CreatureDied { .. }
+            | Kind::CardsDrawn { .. }
+            | Kind::AbilityCostTapped { .. }
+            | Kind::TurnBegan { .. }
+            | Kind::Departed { .. } => true,
+        };
+        if !valid {
+            return Err(Error::HistoryCodec(RecipientHistoryCodecError::Content));
+        }
+    }
     Ok(PlayerViewHistoryBatch { header, batch })
 }
 

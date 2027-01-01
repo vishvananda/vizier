@@ -286,6 +286,9 @@ pub(super) fn observation(
             object_face,
             ..
         } => {
+            if !actor_face.valid_pair_face() || !object_face.valid_pair_face() {
+                return Err(HistoryError::Fact);
+            }
             history_move(Some(*actor), actor_face, players)?;
             history_move(Some(*object), object_face, players)?;
         }
@@ -508,6 +511,9 @@ fn fact_kind(
             object_face,
             ..
         } => {
+            if !actor_face.valid_pair_face() || !object_face.valid_pair_face() {
+                return Err(HistoryError::Fact);
+            }
             history_move(Some(*actor), actor_face, players)?;
             history_move(Some(*object), object_face, players)?;
         }
@@ -539,4 +545,111 @@ fn fact_kind(
         HistoryFactKind::TurnEnded { player: value } => player(*value, players)?,
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod cast_name_tests {
+    use super::{
+        HistoryError, HistoryFactKind, HistoryMove, HistoryObservationKind, HistoryReference,
+        PlayerId, StreamHistoryObservation, fact_kind, observation,
+    };
+    use crate::recipient::history::{HistoryFlowHandle, HistoryTurnHandle};
+    use std::sync::Arc;
+    use vizier_content_magic::CardNameId;
+    use vizier_rules::{HistoryZone, PairAct};
+
+    fn participant() -> HistoryMove {
+        HistoryMove {
+            from: None,
+            to: None,
+            departed: false,
+            card_types: 0,
+            supertypes: 0,
+            subtypes: smallvec::SmallVec::new(),
+            colors: 0,
+            mana_value: 0,
+            power: 0,
+            toughness: 0,
+            token: false,
+            attacked: false,
+            kindred: false,
+            sacrificed: false,
+            kicked: false,
+            face_down: false,
+            keywords: smallvec::SmallVec::new(),
+            cast_names: [None, None],
+            controller: Some(PlayerId(1)),
+            owner: PlayerId(1),
+            damage: None,
+        }
+    }
+
+    #[test]
+    fn retained_names_require_the_pinned_catalog_even_after_departure() {
+        let pack = crate::CardPack::from_json_lines(
+            r#"{"oracle_id":"14c8f55d-d177-4c25-a931-ebeb9e6062a0","name":"Grizzly Bears","layout":"normal","mana_cost":"{1}{G}","type_line":"Creature — Bear","power":"2","toughness":"2","oracle_text":""}"#,
+        )
+        .unwrap();
+        let catalog = pack.catalog();
+        let names = catalog.registries.card_names.entries();
+        assert!(!names.is_empty());
+        let known = Some(CardNameId::from_index(0));
+        let absent = Some(CardNameId::from_index(u32::try_from(names.len()).unwrap()));
+        let moved = |cast_names| HistoryFactKind::<HistoryReference>::Moved {
+            object: None,
+            change: Arc::new(HistoryMove {
+                to: Some(HistoryZone::Stack),
+                cast_names,
+                ..participant()
+            }),
+        };
+        assert!(moved([known, None]).valid_cast_names(catalog));
+        assert!(!moved([absent, None]).valid_cast_names(catalog));
+        assert!(!moved([known, absent]).valid_cast_names(catalog));
+    }
+
+    #[test]
+    fn paired_faces_reject_names_in_typed_observations_and_compact_facts() {
+        let players = [PlayerId(1), PlayerId(2)];
+        let actor = HistoryReference::Present(1);
+        let object = HistoryReference::Present(2);
+        let participant = participant();
+        let cast = Arc::new(HistoryMove {
+            to: Some(HistoryZone::Stack),
+            cast_names: [Some(CardNameId::from_index(7)), None],
+            ..participant.clone()
+        });
+        let moved = HistoryFactKind::Moved {
+            object: Some(actor),
+            change: cast.clone(),
+        };
+        assert_eq!(fact_kind(&moved, &players), Ok(()));
+        let plain = Arc::new(participant);
+        for (actor_face, object_face, expected) in [
+            (plain.clone(), plain.clone(), Ok(())),
+            (cast.clone(), plain.clone(), Err(HistoryError::Fact)),
+            (plain, cast, Err(HistoryError::Fact)),
+        ] {
+            let observed = StreamHistoryObservation {
+                flow: HistoryFlowHandle(1),
+                turn: HistoryTurnHandle(1),
+                kind: HistoryObservationKind::Paired {
+                    act: PairAct::Damages,
+                    actor,
+                    object,
+                    actor_face: actor_face.clone(),
+                    object_face: object_face.clone(),
+                },
+            };
+            assert_eq!(observation(&observed, &players), expected);
+            let fact = HistoryFactKind::Paired {
+                act: PairAct::Damages,
+                actor,
+                object,
+                actor_face,
+                object_face,
+            };
+            assert_eq!(fact_kind(&fact, &players), expected);
+        }
+    }
 }

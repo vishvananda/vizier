@@ -709,10 +709,18 @@ fn offer_source_facts(
     let mut playable = hand.iter().copied().collect::<BTreeSet<_>>();
     // A card's mana ability can function in its owner's hand or graveyard,
     // which the zones below add for the viewer.
+    // An offer can name a permanent controlled by another player when
+    // a public rule names this viewer. Admission checks the pinned rule
+    // and the permanent's current type in card_mana_sources.
+    let delegated = mana_rule_programs(graph, view.viewer).next().is_some();
     let mut mana_sources = graph
         .battlefield
         .iter()
-        .filter(|row| row.characteristics.controller == Some(view.viewer))
+        .filter(|row| {
+            row.characteristics
+                .controller
+                .is_some_and(|player| player == view.viewer || delegated)
+        })
         .map(|row| row.handle.0)
         .chain(hand.iter().copied())
         .collect::<BTreeSet<_>>();
@@ -914,6 +922,17 @@ pub(super) fn validate_pinned_offers(
     graph: &SemanticReferenceGraph,
     pack: &crate::CardPack,
 ) -> Result<(), PlayerViewError> {
+    if view
+        .history
+        .iter()
+        .any(|fact| !fact.kind.valid_cast_names(pack.catalog()))
+        || graph
+            .rules_history
+            .iter()
+            .any(|fact| !fact.kind.valid_cast_names(pack.catalog()))
+    {
+        return Err(PlayerViewError::InconsistentFact("history.cast_names"));
+    }
     decision_bindings::validate_pinned_wait(view, graph, pack)?;
     let view = &*offer_view(view, graph);
     library_bindings::validate(view, graph, pack)?;
@@ -1087,6 +1106,20 @@ pub(super) fn validate_pinned_offers(
     Ok(())
 }
 
+fn mana_rule_programs(
+    graph: &SemanticReferenceGraph,
+    player: vizier_core::PlayerId,
+) -> impl Iterator<Item = vizier_content_magic::ProgramId> + '_ {
+    use crate::state::{EffectKind, RuleQueryKind, TypedValue};
+    graph.effects.iter().filter_map(move |effect| {
+        (matches!(&effect.kind, EffectKind::Query(rule)
+            if rule.kind == RuleQueryKind::Restriction
+            && rule.query == crate::game::player_rule_effect::PLAYER_STATIC_RULE)
+            && matches!(effect.captured.as_slice(), [TypedValue::Player(named)] if *named == player))
+            .then_some(effect.program)
+    })
+}
+
 /// A card outside the battlefield is a mana source only when its printed
 /// card has a mana ability that functions in its zone (rules 113.6 and 605.3a).
 fn card_mana_sources(
@@ -1094,12 +1127,39 @@ fn card_mana_sources(
     graph: &SemanticReferenceGraph,
     pack: &crate::CardPack,
 ) -> Result<(), PlayerViewError> {
+    use vizier_content_magic::{PermanentType, PlayerRuleContribution, StaticRestriction};
+    let mut rules = mana_rule_programs(graph, view.viewer).peekable();
+    let check_delegated = rules.peek().is_some();
+    let granted_land = rules.any(|program| {
+        matches!(
+            pack.catalog()
+                .program(program)
+                .and_then(vizier_content_magic::decode_player_rule_contribution),
+            Some((
+                _,
+                PlayerRuleContribution::Restriction(StaticRestriction::TapOthersForMana {
+                    permanent: PermanentType::Land,
+                    ..
+                })
+            ))
+        )
+    });
     for source in view
         .actions
         .iter()
         .filter(|offer| offer.kind == VisibleActionKind::ActivateManaAbility)
         .filter_map(|offer| offer.source)
     {
+        if check_delegated
+            && let Some(row) = graph.battlefield.iter().find(|row| row.handle.0 == source)
+            && row.characteristics.controller != Some(view.viewer)
+            && !(granted_land
+                && pack
+                    .land_type()
+                    .is_some_and(|land| row.characteristics.type_line.card_types.contains(&land)))
+        {
+            return Err(PlayerViewError::InconsistentFact("offer.mana_source"));
+        }
         let in_hand = graph
             .recipient_hand
             .iter()

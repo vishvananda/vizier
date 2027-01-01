@@ -1,5 +1,7 @@
 //! Bounded recipient history component codecs. Integrity and native fold
 //! validation are not authentication, disclosure or containing-view admission.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
 use prost::Message;
 use vizier_core::PlayerId;
 use vizier_magic::CardPack;
@@ -103,7 +105,7 @@ pub fn decode_recipient_history_checkpoint(
         flows: message
             .flows
             .into_iter()
-            .map(decode_flow)
+            .map(|flow| decode_flow(flow, pack))
             .collect::<Result<_>>()?,
     })
     .map_err(Error::History)?;
@@ -194,7 +196,10 @@ fn encode_flow(flow: &HistoryFlowCheckpoint) -> wire::HistoryFlowCheckpoint {
     }
 }
 
-fn decode_flow(flow: wire::HistoryFlowCheckpoint) -> Result<HistoryFlowCheckpoint> {
+fn decode_flow(
+    flow: wire::HistoryFlowCheckpoint,
+    pack: &CardPack,
+) -> Result<HistoryFlowCheckpoint> {
     if flow.coverage.len() != RULES_HISTORY_FAMILY_COUNT {
         return Err(Error::InvalidField("coverage"));
     }
@@ -212,7 +217,13 @@ fn decode_flow(flow: wire::HistoryFlowCheckpoint) -> Result<HistoryFlowCheckpoin
             facts: HistoryFacts::from(
                 flow.facts
                     .into_iter()
-                    .map(facts::decode)
+                    .map(|fact| {
+                        let fact = facts::decode(fact)?;
+                        if !fact.kind.valid_cast_names(pack.catalog()) {
+                            return Err(Error::Content);
+                        }
+                        Ok(fact)
+                    })
                     .collect::<Result<Vec<_>>>()?,
             ),
         },
@@ -246,7 +257,9 @@ fn decode_coverage(value: i32) -> Result<HistoryCoverage> {
         Ok(wire::HistoryCoverage::UnsupportedEvidence) => {
             HistoryCoverage::Unknown(HistoryUnknown::UnsupportedEvidence)
         }
-        _ => return Err(Error::InvalidField("coverage")),
+        Ok(wire::HistoryCoverage::Unspecified) | Err(_) => {
+            return Err(Error::InvalidField("coverage"));
+        }
     })
 }
 

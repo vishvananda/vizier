@@ -606,7 +606,9 @@ fn validate_rules_history(
                 object_face,
                 ..
             } => {
-                if !valid_move(state, game_id, Some(actor), actor_face)
+                if !actor_face.valid_pair_face()
+                    || !object_face.valid_pair_face()
+                    || !valid_move(state, game_id, Some(actor), actor_face)
                     || !valid_move(state, game_id, Some(object), object_face)
                 {
                     return Err(StateValidationError::InvalidRulesHistory);

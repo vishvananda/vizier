@@ -4,7 +4,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 use vizier_protocol::vizier::mtg::v2 as wire;
 
-use super::history_move::{decode_history_move, encode_history_move};
+use super::history_move::{decode_history_move, decode_pair_face, encode_history_move};
 use super::{WireError, decode_card_id, decode_player, encode_card_id, encode_player, required};
 use crate::state::{HistoryFact, HistoryFactKind, HistoryRecipient, HistorySpan, PlayerTally};
 use crate::{VisibleHistoryFact, VisibleHistoryObject};
@@ -244,7 +244,7 @@ pub(super) fn decode_visible_history_fact(
         },
         Kind::Paired(paired) => {
             let face = |change: Option<wire::HistoryMove>| {
-                decode_history_move(required(change, "history.paired.face")?)
+                decode_pair_face(required(change, "history.paired.face")?)
                     .map_err(|field| WireError::new(crate::WireErrorKind::InvalidBits, field))
             };
             HistoryFactKind::Paired {

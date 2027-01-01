@@ -4,7 +4,7 @@ use crate::common::{advance_quietly, issued, issued_payment, pass, region, submi
 use crate::knight::{object_in, resolve, root, root_with_graph, tap_mana};
 use vizier_core::{ClientCommandId, MatchId, ObjectId, PlayerId};
 use vizier_magic_wire::state::{
-    HistorySpan, ObjectReference, PhaseKind, PriorityState, StepKind, ZoneKind,
+    Happening, HistorySpan, ObjectReference, PhaseKind, PriorityState, StepKind, ZoneKind,
 };
 use vizier_magic_wire::{
     AbilityActivation, CommandRejection, MagicCommand, MagicEngine, MagicOutcome, PuzzleCard,
@@ -153,7 +153,9 @@ fn choose_attacker(game: &mut MagicEngine, id: &mut u64) {
 fn marked(game: &MagicEngine, expected: bool) {
     let state = game.state().active_instance();
     let changed = state.rules_history.facts.iter().filter_map(|fact| {
-        let object = fact.kind.face_up_change()?;
+        let (object, Happening::TurnedFaceUp) = fact.kind.permanent_event()? else {
+            return None;
+        };
         assert_eq!(fact.span, HistorySpan::Turn);
         Some(object.clone())
     });
@@ -241,7 +243,12 @@ fn kaust_targets_and_draws_from_both_recipient_roots() {
             let changed = graph
                 .rules_history
                 .iter_mut()
-                .find(|fact| fact.kind.face_up_change().is_some())
+                .find(|fact| {
+                    matches!(
+                        fact.kind.permanent_event(),
+                        Some((_, Happening::TurnedFaceUp))
+                    )
+                })
                 .unwrap();
             changed.span = HistorySpan::Game;
         });

@@ -5,6 +5,7 @@
 //! `OfferTerms`, the number of plays and the code of `OfferFace`. The
 //! optional operands are the greatest mana value of a spell and then a
 //! subtype that the spell must have.
+#![forbid(clippy::wildcard_enum_match_arm)]
 
 use crate::{PlayTerms, SpellGraveyard};
 
@@ -201,7 +202,8 @@ impl OfferTerms {
                     0 => crate::GrantMana::Normal,
                     1 => crate::GrantMana::AnyColor,
                     2 => crate::GrantMana::AnyType,
-                    _ => crate::GrantMana::ColorlessAsAnyColor,
+                    3 => crate::GrantMana::ColorlessAsAnyColor,
+                    _ => return None,
                 },
                 graveyard: if code & Self::EXILES != 0 {
                     SpellGraveyard::Exile

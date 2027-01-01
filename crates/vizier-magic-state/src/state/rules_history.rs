@@ -875,6 +875,35 @@ impl<R: Eq, T: Eq, F: Eq> HistoryFact<R, T, F> {
 }
 
 impl<R> HistoryFactKind<R> {
+    /// Validate retained names even if the cast object is no longer bound.
+    #[must_use]
+    pub fn valid_cast_names(&self, catalog: &vizier_content_magic::DefinitionCatalog) -> bool {
+        match self {
+            Self::Moved { change, .. } => change.valid_cast_names(catalog),
+            Self::Paired {
+                actor_face,
+                object_face,
+                ..
+            } => actor_face.valid_pair_face() && object_face.valid_pair_face(),
+            Self::FriendlyTargeted { .. }
+            | Self::Happened { .. }
+            | Self::PermanentAcquired { .. }
+            | Self::Discarded { .. }
+            | Self::NonlandPermanentLeft
+            | Self::SpellWarped
+            | Self::Damage { .. }
+            | Self::DamagedThisGame { .. }
+            | Self::Died { .. }
+            | Self::PermanentLeft { .. }
+            | Self::LifeGained { .. }
+            | Self::NonlandPermanentEntered { .. }
+            | Self::Drew { .. }
+            | Self::TappedForAbility { .. }
+            | Self::TurnEnded { .. }
+            | Self::Tallied { .. } => true,
+        }
+    }
+
     /// A retained permanent and the turn event that requires its record.
     #[must_use]
     pub fn permanent_event(&self) -> Option<(&R, Happening)> {
