@@ -39,11 +39,12 @@ fn waiting() -> MagicEngine {
         common::pass(&mut engine, &mut id),
         MagicOutcome::Committed(_)
     ));
-    let outcome = common::pass(&mut engine, &mut id);
-    assert!(
-        matches!(outcome, MagicOutcome::SuspendedObjectGroup(_)),
-        "{outcome:?}"
-    );
+    // The permanents enter before the owner orders the other cards.
+    assert!(matches!(
+        common::pass(&mut engine, &mut id),
+        MagicOutcome::Committed(_)
+    ));
+    assert!(engine.pending_object_group_decision().is_some());
     engine
 }
 
@@ -96,7 +97,12 @@ fn revealed_cards_order_is_public_and_only_the_owner_can_answer() {
             }
         })
         .unwrap();
-        finish(&mut root);
+        if viewer == A {
+            finish(&mut root);
+        } else {
+            let pending = root.pending_object_group_decision().unwrap();
+            assert_eq!((pending.player, pending.authority), (A, A));
+        }
         let bad = knight::root_with_graph(&engine, viewer, |graph| {
             graph.pending_object_group.as_mut().unwrap().ordered = false;
         });

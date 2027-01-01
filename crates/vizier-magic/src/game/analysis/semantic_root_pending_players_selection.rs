@@ -14,6 +14,25 @@ use crate::{
 };
 use vizier_core::ObjectId;
 
+/// The cards of a graveyard are public (rule 400.2), so another player can
+/// rebuild an unordered choice among them.
+pub(super) fn public_graveyard(
+    engine: &MagicEngine,
+    bindings: &BTreeMap<AnalysisHandle, ObjectId>,
+    choice: &SemanticPendingObjectGroup,
+) -> bool {
+    !choice.ordered
+        && !choice.candidates.is_empty()
+        && choice.candidates.iter().all(|handle| {
+            let query = engine.rules_query();
+            bindings
+                .get(handle)
+                .and_then(|object| query.object(*object))
+                .and_then(|row| query.active_game().regions.get(row.location.region))
+                .is_some_and(|region| region.kind == crate::state::ZoneKind::Graveyard)
+        })
+}
+
 pub(super) fn restore(
     engine: &mut MagicEngine,
     graph: &SemanticReferenceGraph,
@@ -52,7 +71,10 @@ pub(super) fn restore(
     let mut evaluation =
         players_selection::initial(engine, object, choice.mode_position).map_err(|_| error)?;
     let public_order = players_selection::graveyard_order(engine, &evaluation);
-    if engine.decision_authority(choice.decision_player) != Some(graph.viewer) && !public_order {
+    if engine.decision_authority(choice.decision_player) != Some(graph.viewer)
+        && !public_order
+        && !public_graveyard(engine, bindings, choice)
+    {
         return Err(error);
     }
     // A public order has no concealed candidates. Require a positioned
