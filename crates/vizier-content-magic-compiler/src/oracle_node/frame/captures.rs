@@ -1032,7 +1032,10 @@ pub(super) fn bind_sacrifice(
                     && !sacrifice.source_only
                     && !sacrifice.exclude_source
                     && sacrifice.minimum == 0
-                    && sacrifice.predicate == crate::TargetSpecPredicate::Permanent
+                    && (sacrifice.predicate == crate::TargetSpecPredicate::Permanent
+                        || matches!(&sacrifice.predicate,
+                            crate::TargetSpecPredicate::PermanentTypesOtherThanAttachedObject(types)
+                            if types.len() == 1))
                     && sacrifice.effect_on
                         == crate::ResolutionSacrificeOutcome::DeclinedOrUnavailable
                     && !conditional

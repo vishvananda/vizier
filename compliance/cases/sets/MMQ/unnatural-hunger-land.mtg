@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MMQ.unnatural-hunger-land";
+case = "A land cannot pay a creature sacrifice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MMQ"];
+covers = ["603.2b", "118.12a", "701.21a"];
+state {
+  mana A = { black: 5 };
+  card oracle "d37a361e-83e8-4f0a-bd09-3135fb918471" as $hunger { zone = A.hand; owner = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { zone = battlefield; role = permanent; owner = B; controller = B; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $other { zone = battlefield; role = permanent; owner = B; controller = B; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { zone = battlefield; role = permanent; owner = B; controller = B; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+}
+actions {
+  A cast $hunger targeting $host;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $hunger choice 0 = $forest;
+}

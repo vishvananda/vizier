@@ -1132,6 +1132,7 @@ pub(super) enum LifeLossRepeat {
 #[derive(Debug)]
 pub(super) enum AttachedPayment {
     Sacrifice(u32),
+    SacrificeOther(u32, crate::PermanentType),
     Mana(u32, crate::ManaCostExpr),
     ControllerMana(u32, crate::ManaCostExpr),
 }

@@ -692,6 +692,14 @@ fn targeted(
 }
 
 fn event_subject(scope: &mut Scope, read: Read) -> Option<Register> {
+    // A step payment can bind the host as an information reference.
+    // Never substitute the current attachment or a target for that value.
+    if scope.observed_permanent == Some(ObservedPermanent::StepHost)
+        && let Some(host) = scope.event_subject
+        && host.value_type == ValueType::Object
+    {
+        return Some(host);
+    }
     // The damaged host of an Aura or an Equipment keeps its reference too,
     // so a departed one gives its last known values (rule 608.2h).
     if scope.observed_permanent.is_some_and(|observed| {

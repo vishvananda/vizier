@@ -51,7 +51,13 @@ impl super::query::RulesQuery<'_> {
         self.player(controller)?;
         let battlefield = self.location(ZoneKind::Battlefield, None);
         // The controller of a departed host chooses among all they control.
+        // An exclusion already compares each candidate with the captured
+        // host. Requiring equality as well would empty the whole pool.
         let requires_attached_object = !sacrifice.source_only
+            && !matches!(
+                &sacrifice.predicate,
+                vizier_content_magic::TargetPredicate::PermanentTypesOtherThanAttachedObject(_)
+            )
             && sacrifice.controller != vizier_content_magic::TriggerPlayer::SubjectController
             && self.resolution_sacrifice_is_bound_to_attached_object(ability);
         let predicate = super::text_words::ability_predicate(

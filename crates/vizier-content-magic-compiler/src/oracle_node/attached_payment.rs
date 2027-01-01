@@ -62,24 +62,18 @@ pub(super) fn lower(
         && instructions.len() == 2
         && scope.emitter.body_is_empty()
     {
-        let sacrifice = matches!(player, ir::PlayerRef::EventSubject)
+        if matches!(player, ir::PlayerRef::EventSubject)
             && scope.event_player == bindings::EventPlayer::TurnPlayer
             && scope.observed_permanent == Some(event_subject::ObservedPermanent::StepHost)
-            && matches!(
-                cost.parts.as_slice(),
-                [ir::CostPart::Sacrifice {
-                    objects: ir::ObjectSet::One(ir::ObjectRef::EventSubject),
-                    choose: None,
-                }]
-            );
+            && let Some(payment) = step_sacrifice(result.0, cost)
+        {
+            scope.attached_payment = Some(payment);
+            return Some(Ok(()));
+        }
         let tap_controller = matches!(player, ir::PlayerRef::ControllerOf(object)
             if matches!(object.as_ref(), ir::ObjectRef::EventSubject))
             && scope.subject_role == event_subject::Role::AttachedTapped
             && scope.observed_permanent == Some(event_subject::ObservedPermanent::Host);
-        if sacrifice {
-            scope.attached_payment = Some(bindings::AttachedPayment::Sacrifice(result.0));
-            return Some(Ok(()));
-        }
         if tap_controller && let [ir::CostPart::Mana(symbols)] = cost.parts.as_slice() {
             let lowered = (|| {
                 let mana = payment::fixed_mana(lowering, operation, symbols)?;
@@ -104,6 +98,49 @@ pub(super) fn lower(
     None
 }
 
+/// A step can offer the observed host itself, or one permanent of a
+/// specified type other than that host. The controller constraint belongs
+/// to the sacrifice procedure (CR 701.21a).
+fn step_sacrifice(receipt: u32, cost: &ir::Cost) -> Option<bindings::AttachedPayment> {
+    let [ir::CostPart::Sacrifice { objects, choose }] = cost.parts.as_slice() else {
+        return None;
+    };
+    if matches!(objects, ir::ObjectSet::One(ir::ObjectRef::EventSubject)) && choose.is_none() {
+        return Some(bindings::AttachedPayment::Sacrifice(receipt));
+    }
+    let ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind: ir::ObjectKind::Permanent,
+        filter: ir::ObjectFilter::AllOf(parts),
+    } = objects
+    else {
+        return None;
+    };
+    let ([
+        ir::ObjectFilter::CardType(kind),
+        ir::ObjectFilter::Not(excluded),
+    ]
+    | [
+        ir::ObjectFilter::Not(excluded),
+        ir::ObjectFilter::CardType(kind),
+    ]) = parts.as_slice()
+    else {
+        return None;
+    };
+    if !matches!(choose, Some(ir::Count::Exactly(ir::Expr::Constant(1))))
+        || !matches!(
+            excluded.as_ref(),
+            ir::ObjectFilter::SameObject(ir::ObjectRef::EventSubject)
+        )
+    {
+        return None;
+    }
+    Some(bindings::AttachedPayment::SacrificeOther(
+        receipt,
+        super::super::vocabulary::permanent_type(kind)?,
+    ))
+}
+
 /// Whether the instruction after the payment does something when it is
 /// declined.
 fn declines_with_effect(next: Option<&ir::Instruction>) -> bool {
@@ -122,6 +159,7 @@ fn attached_payment_consumer(
 ) -> Lowered<()> {
     let result = match &payment {
         bindings::AttachedPayment::Sacrifice(result)
+        | bindings::AttachedPayment::SacrificeOther(result, _)
         | bindings::AttachedPayment::Mana(result, _)
         | bindings::AttachedPayment::ControllerMana(result, _) => *result,
     };
@@ -220,6 +258,13 @@ fn attached_payment_consumer(
             NodeCapability::Binding("attached payment receipt"),
         ));
     }
+    // The step player and the host are different event inputs. Bind the
+    // original incarnation before lowering its resolution-time properties.
+    if matches!(&payment, bindings::AttachedPayment::SacrificeOther(..)) {
+        scope.event_player =
+            bindings::EventPlayer::Read(scope.emitter.parameter(ValueType::Player));
+        scope.event_subject = Some(scope.emitter.parameter(ValueType::Object));
+    }
     let operations = branch(lowering, scope, "then", then)?;
     if scope.payment.is_some()
         || scope.controller_sacrifice.is_some()
@@ -236,12 +281,17 @@ fn attached_payment_consumer(
         scope.emitter.push(operation);
     }
     match payment {
-        bindings::AttachedPayment::Sacrifice(_) => {
-            scope.emitter.parameter(ValueType::Object);
+        bindings::AttachedPayment::Sacrifice(_) | bindings::AttachedPayment::SacrificeOther(..) => {
+            let predicate = if let bindings::AttachedPayment::SacrificeOther(_, kind) = payment {
+                crate::TargetSpecPredicate::PermanentTypesOtherThanAttachedObject(vec![kind])
+            } else {
+                scope.emitter.parameter(ValueType::Object);
+                crate::TargetSpecPredicate::Permanent
+            };
             scope.event_subject_read = true;
             scope.controller_sacrifice = Some(Box::new(crate::ResolutionSacrificeSpec {
                 unless_opponent_counters: None,
-                predicate: crate::TargetSpecPredicate::Permanent,
+                predicate,
                 controller: crate::TriggerPlayer::ActivePlayer,
                 chooser: crate::ResolutionSacrificeChooser::Controller,
                 exclude_source: false,
@@ -263,4 +313,36 @@ fn attached_payment_consumer(
         bindings::AttachedPayment::ControllerMana(..) => unreachable!(),
     }
     Ok(())
+}
+
+#[cfg(test)]
+#[test]
+fn step_payment_excludes_the_event_object_only_for_one_other_permanent() {
+    use serde_json::json;
+    let payment = |count: i64, excluded: &str| {
+        let cost: ir::Cost = serde_json::from_value(json!({
+            "parts":[{"Sacrifice":{
+                "choose":{"Exactly":{"kind":"Constant","args":count}},
+                "objects":{"kind":"Zone","args":{
+                    "scope":{"Shared":"Battlefield"},
+                    "kind":"Permanent",
+                    "filter":{"kind":"AllOf","args":[
+                        {"kind":"CardType","args":"Creature"},
+                        {"kind":"Not","args":{"kind":"SameObject","args":{"kind":excluded}}}
+                    ]}
+                }}
+            }}]
+        }))
+        .unwrap();
+        step_sacrifice(12, &cost)
+    };
+    assert!(matches!(
+        payment(1, "EventSubject"),
+        Some(bindings::AttachedPayment::SacrificeOther(
+            12,
+            crate::PermanentType::Creature
+        ))
+    ));
+    assert!(payment(2, "EventSubject").is_none());
+    assert!(payment(1, "Source").is_none());
 }

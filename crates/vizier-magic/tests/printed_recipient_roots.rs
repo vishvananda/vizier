@@ -491,3 +491,6 @@ mod phyrexian_unlife;
 
 #[path = "printed_recipient_roots/forgotten_ancient.rs"]
 mod forgotten_ancient;
+
+#[path = "printed_recipient_roots/unnatural_hunger.rs"]
+mod unnatural_hunger;

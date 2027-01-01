@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MMQ.unnatural-hunger-departure";
+case = "The departed creature supplies its last known power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MMQ"];
+covers = ["603.2b", "608.2h", "120.3a"];
+state {
+  mana A = { black: 5 };
+  card oracle "d37a361e-83e8-4f0a-bd09-3135fb918471" as $hunger { zone = A.hand; owner = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { zone = battlefield; role = permanent; owner = B; controller = B; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { zone = battlefield; role = permanent; owner = B; controller = B; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { zone = B.hand; owner = B; }
+}
+actions {
+  A cast $hunger targeting $host;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B cast $shock targeting $host;
+}
