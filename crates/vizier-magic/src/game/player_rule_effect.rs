@@ -20,7 +20,7 @@ use crate::state::{
     RuleQueryKind, RuleTag, RulesSource, TargetRef, TypedValue,
 };
 use vizier_content_magic::{
-    PlayerRuleContribution, ProgramId, StaticLandPlayPermission, StaticRestriction,
+    PlayerRuleContribution, ProgramId, SeatDirection, StaticLandPlayPermission, StaticRestriction,
     card_name_semantic_hash, decode_player_rule_contribution,
 };
 use vizier_core::{Hash256, PlayerId};
@@ -54,6 +54,20 @@ pub(super) fn effect(
         .catalog()
         .program(contribution)
         .and_then(decode_player_rule_contribution);
+    if let Some((_, PlayerRuleContribution::AttackDirection(tag))) = &stated {
+        let direction = captures
+            .iter()
+            .find(|capture| capture.tag == *tag)
+            .and_then(|capture| {
+                if let ProgramCaptureValue::Int(value) = capture.value {
+                    SeatDirection::from_option(value)
+                } else {
+                    None
+                }
+            })
+            .ok_or(EngineFault::Characteristics)?;
+        values.push(TypedValue::Bool(direction == SeatDirection::Right));
+    }
     if let Some((_, PlayerRuleContribution::NamedProhibition(name_capture, _))) = stated {
         let name = captures
             .iter()
@@ -87,6 +101,36 @@ pub(super) fn effect(
     })))
 }
 
+/// The extra public bit is only available to the contribution that
+/// consumes a direction. Its duration belongs to the original controller.
+pub(super) fn valid_direction(query: RulesQuery<'_>, effect: &EffectState) -> bool {
+    let EffectKind::Query(rule) = &effect.kind else {
+        return true;
+    };
+    if rule.query != PLAYER_STATIC_RULE {
+        return true;
+    }
+    let directional = matches!(
+        query
+            .pack
+            .catalog()
+            .program(effect.program)
+            .and_then(decode_player_rule_contribution),
+        Some((_, PlayerRuleContribution::AttackDirection(_)))
+    );
+    if let [TypedValue::Player(controller), TypedValue::Bool(_)] = effect.captured.as_slice() {
+        return directional
+            && rule.kind == RuleQueryKind::Restriction
+            && rule.predicate.is_none()
+            && rule.priority == 0
+            && effect.controller == Some(*controller)
+            && matches!(effect.source, RulesSource::Object(_))
+            && matches!(effect.duration, Duration::UntilNextTurn { game, flow, player, .. }
+                if game == effect.game && Some(flow) == effect.flow && player == *controller);
+    }
+    !directional
+}
+
 /// The active rules of this family, each with its player.
 fn active(
     query: RulesQuery<'_>,
@@ -113,9 +157,18 @@ fn active(
             let [TypedValue::Player(player), kept @ ..] = effect.captured.as_slice() else {
                 return None;
             };
+            let direction = if let [TypedValue::Bool(right)] = kept {
+                Some(if *right {
+                    SeatDirection::Right
+                } else {
+                    SeatDirection::Left
+                })
+            } else {
+                None
+            };
             let name = if let [TypedValue::CardName(name)] = kept {
                 Some(*name)
-            } else if kept.is_empty() {
+            } else if kept.is_empty() || direction.is_some() {
                 None
             } else {
                 return None;
@@ -131,6 +184,14 @@ fn active(
                         Some(id) => Some(card_name_semantic_hash(query.pack.catalog(), id)?),
                         None => None,
                     };
+                    if let PlayerRuleContribution::AttackDirection(_) = rule {
+                        return Some(PlayerRuleContribution::Restriction(
+                            StaticRestriction::AttackInChosenDirection(Some(direction?)),
+                        ));
+                    }
+                    if direction.is_some() {
+                        return None;
+                    }
                     stating(rule, name)
                 })
                 .ok_or(EngineFault::Characteristics);
@@ -165,6 +226,7 @@ pub(super) fn restrictions(
             PlayerRuleContribution::Restriction(restriction) => restriction,
             // `stating` turns it into a restriction with its name.
             PlayerRuleContribution::NamedProhibition(..)
+            | PlayerRuleContribution::AttackDirection(_)
             | PlayerRuleContribution::LandPlays(_)
             | PlayerRuleContribution::Play
             | PlayerRuleContribution::LibraryLook => continue,
@@ -206,6 +268,7 @@ pub(super) fn land_plays(
                 PlayerRuleContribution::LandPlays(permission) => Some(permission),
                 PlayerRuleContribution::Restriction(_)
                 | PlayerRuleContribution::NamedProhibition(..)
+                | PlayerRuleContribution::AttackDirection(_)
                 | PlayerRuleContribution::Play
                 | PlayerRuleContribution::LibraryLook => None,
             }

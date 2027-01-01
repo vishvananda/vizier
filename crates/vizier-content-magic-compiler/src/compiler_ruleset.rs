@@ -368,6 +368,7 @@ fn register_profile_capabilities(builder: &mut RulesetBuilder, profile: RulesetP
     if profile == RulesetProfile::Full {
         builder.provide_capability(Capability::CoreAction(ActionKind::RequireAttackAtPlayer));
         builder.provide_capability(Capability::CoreAction(ActionKind::InspectLibraryTop));
+        builder.provide_capability(Capability::CoreAction(ActionKind::RecordSourceDirection));
         builder.provide_capability(Capability::CoreAction(ActionKind::InspectObject));
         builder.provide_capability(Capability::CoreAction(ActionKind::PlotCard));
         builder.provide_capability(Capability::CoreAction(ActionKind::PlotLibraryTop));

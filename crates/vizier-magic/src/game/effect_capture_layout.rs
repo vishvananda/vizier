@@ -217,6 +217,7 @@ pub(crate) fn query_layouts(query: &RuleQueryEffect) -> Option<&'static [Capture
             &[
                 CaptureLayout::Fixed(&[Player]),
                 CaptureLayout::Fixed(&[Player, CardName]),
+                CaptureLayout::Fixed(&[Player, Bool]),
             ]
         }
         (Restriction, tag)

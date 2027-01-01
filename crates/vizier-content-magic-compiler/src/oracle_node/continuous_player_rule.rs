@@ -10,6 +10,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use oracle_ir_grammar::model::{ir, mtg_types::CardType};
+use vizier_content_magic::DIRECTION_CAPTURE;
 use vizier_rules::{
     CaptureKind, CaptureSpec, DurationKind, IterationAuthority, LiveRule, MAXIMUM_BOUNDED_ITEMS,
     Operation, Register, ValueType,
@@ -377,9 +378,30 @@ fn create(
     } else {
         creation::next(lowering, scope, operation, &[])?.tag
     };
+    let mut direction = None;
     let mut contributions = Vec::with_capacity(rules.len());
     for (rule, (program, of_name)) in rules.iter().zip(programs) {
-        let contribution = if of_name {
+        let contribution = if rule_change::directional_attack(affected, rule) {
+            if !matches!(
+                effect.duration,
+                ir::Duration::UntilNextTurn(ir::PlayerRef::AbilityController)
+            ) || rules.len() != 1
+                || !scope.emitter.capture_available(DIRECTION_CAPTURE.tag)
+            {
+                return Err(refuse(
+                    lowering,
+                    rule,
+                    "duration or scope of the chosen direction",
+                ));
+            }
+            let value = scope
+                .chosen_direction
+                .take()
+                .ok_or_else(|| refuse(lowering, rule, "direction chosen by this resolution"))?;
+            super::super::listed_choice::read(scope, value);
+            direction = Some(value);
+            vizier_content_magic::directional_player_rule_contribution(tag)
+        } else if of_name {
             vizier_content_magic::named_player_rule_contribution(&program, tag, NAME_CAPTURE)
         } else {
             vizier_content_magic::player_rule_contribution(&program, tag)
@@ -416,6 +438,13 @@ fn create(
         capture_tag: tag,
         value: player,
     });
+    if let Some(value) = direction {
+        scope.emitter.capture(DIRECTION_CAPTURE);
+        scope.emitter.push(Operation::Capture {
+            capture_tag: DIRECTION_CAPTURE.tag,
+            value,
+        });
+    }
     if let Some(value) = card_name {
         scope.emitter.capture(CaptureSpec {
             tag: NAME_CAPTURE,

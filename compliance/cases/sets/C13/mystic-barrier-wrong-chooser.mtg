@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.C13.mystic-barrier-wrong-chooser";
+case = "Only the trigger controller can decide";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:C13"];
+covers = ["603.2", "607.2d", "608.2d"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "0caf42f5-abff-48aa-9bbf-df6cba169ef3" as $barrier { owner = A; zone = A.hand; }
+  mana A = { white: 5 };
+}
+
+actions {
+  A cast $barrier;
+  B choose for $barrier choice 0 = 1;
+}

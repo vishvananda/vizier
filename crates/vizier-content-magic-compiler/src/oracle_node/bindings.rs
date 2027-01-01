@@ -607,6 +607,8 @@ pub struct Scope {
     pub(super) chosen_number: Option<Register>,
     /// The odd or even that this resolution chose: 0 for even, 1 for odd.
     pub(super) chosen_parity: Option<Register>,
+    /// Seat direction chosen by this resolution in printed order (left, right).
+    pub(super) chosen_direction: Option<Register>,
     /// A chosen value that no later instruction has read yet.
     pub(super) unread_choice: Option<Register>,
     /// The player that this resolution chose (CR 608.2d): "that player".

@@ -230,6 +230,9 @@ pub(super) fn plan(
                 sink.mutations,
             )?;
         }
+        CoreActionEffect::RecordSourceDirection(direction) => {
+            super::attack_direction::record(query, &source.source, *direction, sink.mutations);
+        }
         CoreActionEffect::DoubleTeam => {
             super::conjured_card::plan_double_team(engine, source, sink.mutations)?;
         }

@@ -208,6 +208,59 @@ fn choose(kind: ir::ValueKind) -> ir::Instruction {
 }
 
 #[test]
+fn direction_requires_one_public_choice_and_an_implicit_attack_origin() {
+    let mut choice = choose(ir::ValueKind::Direction);
+    let lower = |choice: ir::Instruction| {
+        let mut scope = Scope {
+            bindings: Bindings::with_source(),
+            resolution: Resolution::Triggered,
+            extent: Extent::Whole,
+            ..Scope::default()
+        };
+        super::body::lower_program(
+            &mut Lowering::default(),
+            &mut scope,
+            &ir::Program {
+                instructions: vec![choice],
+            },
+        )
+        .is_ok()
+    };
+    assert!(lower(choice.clone()));
+    let ir::Instruction::Effect {
+        operation: ir::Operation::ChooseValue { terms, .. },
+        ..
+    } = &mut choice
+    else {
+        unreachable!()
+    };
+    terms.secret = true;
+    assert!(!lower(choice));
+    let rule = |from, among| {
+        ir::PlayerRule::AttackOnly(ir::AttackDefenders::PlayersAndPlaneswalkers(
+            ir::PlayerSet::One(ir::PlayerRef::InChosenDirection {
+                from,
+                among: Some(Box::new(among)),
+            }),
+        ))
+    };
+    let everyone = ir::PlayerSet::All;
+    let opponents = ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController);
+    assert!(super::rule_change::directional_attack(
+        &everyone,
+        &rule(None, opponents.clone())
+    ));
+    assert!(!super::rule_change::directional_attack(
+        &everyone,
+        &rule(None, everyone.clone())
+    ));
+    assert!(!super::rule_change::directional_attack(
+        &everyone,
+        &rule(Some(Box::new(ir::PlayerRef::Active)), opponents),
+    ));
+}
+
+#[test]
 fn resolution_color_choice_requires_the_public_unrestricted_domain() {
     let operation =
         |value: serde_json::Value| -> ir::Operation { serde_json::from_value(value).unwrap() };

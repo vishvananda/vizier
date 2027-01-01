@@ -249,6 +249,7 @@ const _: () = {
         crate::DIE_LOW_CAPTURE,
         crate::DIE_ODD_CAPTURE,
         crate::DIE_DIFFERENT_CAPTURE,
+        crate::CHOSEN_DIRECTION_CAPTURE,
         crate::DIE_FACE_CAPTURES[0],
         crate::DIE_FACE_CAPTURES[1],
         crate::DIE_FACE_CAPTURES[2],

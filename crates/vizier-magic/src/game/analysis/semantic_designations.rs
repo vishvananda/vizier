@@ -125,8 +125,14 @@ pub(super) fn validate(
         crate::game::attachment_information::snapshots(values)
             .map_err(|_| SimulationError::InvalidObservation)?;
     }
+    let mut direction_seen = false;
     let mut linked = false;
     for value in values {
+        if value.kind == crate::game::attack_direction::CHOICE
+            && std::mem::replace(&mut direction_seen, true)
+        {
+            return Err(SimulationError::InvalidObservation);
+        }
         use crate::game::phasing::{NEXT_TURN_PHASE_IN as PHASE_IN, PHASING_RULE};
         use crate::state::{
             BLOCKED_SINCE_UPKEEP_DESIGNATION as BLOCK_HISTORY,
@@ -307,6 +313,7 @@ pub(super) fn validate(
                         && value.duration == Duration::Permanent
                         && value.source
                             == crate::state::RulesSource::Rule(crate::state::RuleTag(702_136)))
+                    || crate::game::attack_direction::read(value).is_some()
                     || (value.kind == crate::state::RENOWNED_DESIGNATION
                         && *prepared
                         && value.slot == 0

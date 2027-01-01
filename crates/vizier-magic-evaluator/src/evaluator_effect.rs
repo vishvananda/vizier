@@ -55,6 +55,7 @@ pub enum CoreActionEffect {
         which: u8,
     },
     DoubleTeam,
+    RecordSourceDirection(vizier_content_magic::SeatDirection),
     ConjureDuplicate {
         player: PlayerId,
         objects: Vec<ObjectReference>,

@@ -201,7 +201,18 @@ impl MagicEngine {
         let oracle = self.block_oracle();
         let mut capped = BTreeMap::new();
         for &defender in defenders {
-            let targets = crate::game::attack_defenders::choices(self, viewer, defender);
+            let mut targets = crate::game::attack_defenders::choices(self, viewer, defender);
+            // A battle can share the defending player of an allowed
+            // planeswalker yet be excluded from a directional declaration.
+            targets.retain(|target| {
+                !matches!(target, crate::state::DefenderRef::Battle(_))
+                    || crate::game::attack_direction::allows(
+                        self.rules_query(),
+                        viewer,
+                        defender,
+                        target,
+                    )
+            });
             let choices = targets
                 .iter()
                 .filter_map(|target| {

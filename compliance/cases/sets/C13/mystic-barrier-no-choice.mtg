@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.C13.mystic-barrier-no-choice";
+case = "Before a direction is chosen either opponent is legal";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:C13"];
+covers = ["603.2", "607.2d", "508.1b", "508.1c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "0caf42f5-abff-48aa-9bbf-df6cba169ef3" as $barrier { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$bear] at C;
+}

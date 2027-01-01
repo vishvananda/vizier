@@ -130,6 +130,8 @@ pub const DIE_RESULT_CAPTURE: u16 = 65_514;
 /// Of a roll of several dice, how many showed an odd result. That roll keeps
 /// the total of the results under [`DIE_RESULT_CAPTURE`].
 pub const DIE_ODD_CAPTURE: u16 = 65_531;
+/// The left or right direction a player chose during resolution.
+pub const CHOSEN_DIRECTION_CAPTURE: u16 = 65_457;
 /// Of a roll of several dice with at most six sides, how many showed each
 /// face, in the order of the faces 1 to 6.
 pub const DIE_FACE_CAPTURES: [u16; 6] = [65_430, 65_431, 65_432, 65_433, 65_434, 65_435];
@@ -1213,6 +1215,16 @@ tagged_kinds! {
         EmblemCreation = 270 => ActionContract {
             inputs: &[ValueType::Player, ValueType::Ability],
             required_capabilities: &[],
+            allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+            visibility: ActionVisibility::Public,
+            suspension: ActionSuspension::Never,
+            base_work: 1,
+            per_item_work: 1,
+        },
+        /// Retain the direction chosen by a resolving ability on its source (607.2d).
+        RecordSourceDirection = 1311 => ActionContract {
+            inputs: &[ValueType::Int],
+            required_capabilities: &[Capability::ChoiceRecordProposal],
             allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
             visibility: ActionVisibility::Public,
             suspension: ActionSuspension::Never,

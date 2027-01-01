@@ -3025,6 +3025,25 @@ fn ignores_hexproof_of_opponents(players: &ir::PlayerSet, rule: &ir::PlayerRule)
     )
 }
 
+/// The implicit origin is each attacking player. The domain must name
+/// opponents and include their planeswalkers (508.1b-c).
+pub(super) fn directional_attack(players: &ir::PlayerSet, rule: &ir::PlayerRule) -> bool {
+    let ir::PlayerRule::AttackOnly(ir::AttackDefenders::PlayersAndPlaneswalkers(
+        ir::PlayerSet::One(ir::PlayerRef::InChosenDirection {
+            from: None,
+            among: Some(among),
+        }),
+    )) = rule
+    else {
+        return false;
+    };
+    matches!(players, ir::PlayerSet::All)
+        && matches!(
+            among.as_ref(),
+            ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
+        )
+}
+
 /// A rule of a source on the battlefield that one restriction with constant
 /// operands states completely.
 fn fixed_restriction(players: &ir::PlayerSet, rule: &ir::PlayerRule) -> Option<Program> {
@@ -3070,6 +3089,8 @@ fn fixed_restriction(players: &ir::PlayerSet, rule: &ir::PlayerRule) -> Option<P
     ) && matches!(players, ir::PlayerSet::One(ir::PlayerRef::AttackingPlayer))
     {
         (vec![], RestrictionKind::AttackingPlayerChoosesBlocks)
+    } else if directional_attack(players, rule) {
+        (vec![], RestrictionKind::AttackInChosenDirection)
     } else if defender_assigns(players, rule) {
         (vec![], RestrictionKind::DefenderAssignsAttackersDamage)
     } else if matches!(rule, ir::PlayerRule::Skip(ir::TurnSection::Untap)) && everyone {
