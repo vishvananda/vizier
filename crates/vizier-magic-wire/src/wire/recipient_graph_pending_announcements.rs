@@ -77,6 +77,7 @@ pub(super) fn encode_pending_targets(
         Purpose::CostRecipient => (11, None, None),
     };
     Ok(proto::PendingTargets {
+        ordered_triggers: super::trigger_order::encode_queue(&value.ordered_triggers)?,
         entry_values: entry_values::encode_choices(&value.entry_values),
         entry_integers: value
             .entry_integers
@@ -352,6 +353,7 @@ pub(super) fn semantic_pending_targets(
         return Err(invalid("graph.pending_targets.entry_aura"));
     }
     let targets = SemanticPendingTargets {
+        ordered_triggers: super::trigger_order::semantic_queue(value.ordered_triggers)?,
         entry_values: entry_values::decode_choices(value.entry_values)?,
         entry_integers: value.entry_integers.into_iter().map(GameInt::new).collect(),
         entry_defenders: value

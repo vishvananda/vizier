@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AVR.joint-assault-departed-target";
+case = "With its only target gone the spell cannot pump the partner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:AVR"];
+covers = ["608.2b", "702.95"];
+
+state {
+  card oracle "55d1f44f-8554-49e7-b36f-92682926e6d0" as $wing { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bot { owner = A; zone = A.hand; }
+  card oracle "0f719e56-5203-4138-bbe9-6a37b8ac2512" as $assault { owner = A; zone = A.hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = A.hand; }
+  mana A = { green: 1, red: 1 };
+}
+
+actions {
+  A cast $bot;
+  A choose for $wing choice 0 = $bot;
+  A cast $assault targeting $wing hold;
+  A cast $shock targeting $wing;
+}

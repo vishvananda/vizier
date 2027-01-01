@@ -62,3 +62,7 @@ pub(crate) fn selector() -> StaticPermanentSelector {
         predicate: None,
     }
 }
+
+#[cfg(test)]
+#[path = "pairing_tests.rs"]
+mod tests;

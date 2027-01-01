@@ -96,12 +96,13 @@ fn drk_kind_tags_are_unique_and_round_trip() {
         (ObjectRelationKind::CombatOpponentThisTurn, 6),
         (ObjectRelationKind::DefendingPlayerPermanents, 7),
         (ObjectRelationKind::Attachments, 8),
+        (ObjectRelationKind::Paired, 9),
     ] {
         assert_eq!(kind.runtime_tag(), tag);
         assert_eq!(ObjectRelationKind::from_runtime_tag(tag), Some(kind));
     }
     assert_eq!(ObjectRelationKind::from_runtime_tag(0), None);
-    assert_eq!(ObjectRelationKind::from_runtime_tag(9), None);
+    assert_eq!(ObjectRelationKind::from_runtime_tag(10), None);
 
     let mut action_tags = ActionKind::ALL
         .iter()

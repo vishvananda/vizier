@@ -1319,6 +1319,14 @@ fn lower(
         {
             ObjectPredicate::CardProperty(property)
         }
+        // A pair is a live symmetric relation between two creatures.
+        ir::ObjectFilter::State(ir::ObjectState::Paired)
+            if inputs.reads.computed || inputs.present =>
+        {
+            ObjectPredicate::PairedWith(Box::new(ObjectPredicate::CardTypes(
+                crate::PermanentType::Creature.runtime_bit(),
+            )))
+        }
         ir::ObjectFilter::State(ir::ObjectState::BlockedThisTurn) => {
             history::blocked(PairRole::Actor)
         }

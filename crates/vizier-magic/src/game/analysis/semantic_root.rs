@@ -417,6 +417,7 @@ impl MagicEngine {
         {
             return Err(Error::IncompleteKnowledge);
         }
+        graph.validate_ordered_triggers(&pack)?;
         graph.validate_pending_continuation()?;
         graph.validate_topology()?;
         graph.validate_library_cast_sources()?;
@@ -953,6 +954,25 @@ fn finish_recipient_root(
     }
     validate_visible_library_positions(&engine, graph, hypothesis, completion, &bindings)?;
     library_cast_sources::validate(&engine, graph, completion, &bindings)?;
+    // A stable priority window has already checked the live pairs. Recheck
+    // against the reconstructed controllers, timestamps and creature types
+    // after effects have been installed. A choice inside resolution can
+    // precede the next state-based check.
+    if matches!(engine.active_flow().priority, crate::state::PriorityState::Window { .. })
+        && graph
+            .relations
+            .iter()
+            .any(|relation| relation.kind == crate::state::RelationKind::Paired)
+        && !crate::game::soulbond::invalid_relations(
+            &engine.state,
+            &engine.pack,
+            &engine.characteristic_rules,
+        )
+        .map_err(|_| SimulationError::InvalidObservation)?
+        .is_empty()
+    {
+        return Err(SimulationError::InvalidObservation);
+    }
     super::super::semantic_prepared::validate(&engine)?;
     Ok((engine, bindings))
 }
@@ -1520,7 +1540,26 @@ fn install_relations(
         .next_ids_with_limit(graph.relations.len(), crate::MAXIMUM_LIVE_ARENA_ENTRIES)
         .map_err(|_| SimulationError::WorkBudget)?;
     let mut events = Vec::with_capacity(ids.len());
+    let mut paired = std::collections::BTreeSet::new();
     for (relation, id) in graph.relations.iter().zip(ids) {
+        if relation.kind == crate::state::RelationKind::Paired {
+            let (
+                RelationEndpoint::Object(left @ SemanticObjectReference::Present(_)),
+                RelationEndpoint::Object(right @ SemanticObjectReference::Present(_)),
+            ) = (relation.from, relation.to)
+            else {
+                return Err(SimulationError::InvalidObservation);
+            };
+            // Each live object has at most one partner. The pair is created
+            // by the first endpoint and lasts until the pairing ends.
+            if relation.source != SemanticCostSource::Object(left)
+                || relation.duration != crate::state::Duration::Permanent
+                || !paired.insert(left)
+                || !paired.insert(right)
+            {
+                return Err(SimulationError::InvalidObservation);
+            }
+        }
         let mut endpoints = [relation.from, relation.to].into_iter().map(|endpoint| {
             Ok(match endpoint {
                 RelationEndpoint::Object(reference) => match binder.object(&reference)? {

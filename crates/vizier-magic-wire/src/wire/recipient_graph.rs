@@ -717,6 +717,9 @@ fn validate_decoded_graph(graph: &SemanticReferenceGraph, pack: &CardPack) -> Wi
         .validate_topology()
         .map_err(topology::validation_error)?;
     graph
+        .validate_ordered_triggers(pack)
+        .map_err(topology::validation_error)?;
+    graph
         .validate_effect_copy_entry()
         .map_err(topology::validation_error)?;
     graph

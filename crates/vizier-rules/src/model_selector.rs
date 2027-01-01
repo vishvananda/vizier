@@ -22,6 +22,8 @@ pub enum ObjectRelationKind {
     DefendingPlayerPermanents,
     /// The permanents attached to this object (rule 301.5).
     Attachments,
+    /// The other creature in this object's current pair (rule 702.95).
+    Paired,
 }
 
 impl ObjectRelationKind {
@@ -36,6 +38,7 @@ impl ObjectRelationKind {
             Self::CombatOpponentThisTurn => 6,
             Self::DefendingPlayerPermanents => 7,
             Self::Attachments => 8,
+            Self::Paired => 9,
         }
     }
 
@@ -50,6 +53,7 @@ impl ObjectRelationKind {
             6 => Some(Self::CombatOpponentThisTurn),
             7 => Some(Self::DefendingPlayerPermanents),
             8 => Some(Self::Attachments),
+            9 => Some(Self::Paired),
             _ => None,
         }
     }

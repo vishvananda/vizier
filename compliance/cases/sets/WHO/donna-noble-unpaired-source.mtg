@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WHO.donna-noble-unpaired-source";
+case = "Damage to the unpaired observer triggers for its actual amount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:WHO"];
+covers = ["603.2", "120.4"];
+
+state {
+  card oracle "0d6e76aa-2966-48b7-be4e-2d3e2cc94fc1" as $donna { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = A.hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $shock targeting $donna;
+  A choose for $donna choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

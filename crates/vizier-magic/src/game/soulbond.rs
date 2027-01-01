@@ -31,6 +31,21 @@ fn eligible(
             .is_some_and(|kind| current.type_line.card_types.contains(&kind)))
 }
 
+/// A soulbond prompt concerns only battlefield creatures. Its candidates
+/// are public, including for a recipient who cannot make this choice.
+pub(super) fn public_choice(engine: &MagicEngine, object: ObjectId) -> bool {
+    let Some(ability) = engine.rules_query().resolution_ability(object) else {
+        return false;
+    };
+    engine.pack.catalog().ability(ability.definition).is_some_and(|definition| {
+        definition.resolution_object_choice.is_some()
+            && definition.trigger.as_ref().is_some_and(|trigger| {
+                trigger.intervening_condition
+                    == Some(vizier_content_magic::TriggerConditionDefinition::SoulbondAvailable)
+            })
+    })
+}
+
 pub(super) fn partners(
     query: RulesQuery<'_>,
     source: &TargetRef,

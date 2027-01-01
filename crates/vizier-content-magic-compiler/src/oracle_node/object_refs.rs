@@ -203,6 +203,27 @@ pub fn lower_object(
                     lowering.refuse("ObjectRef", object, missing)
                 })
         }
+        // The sole permanent target is checked at resolution. Select its
+        // present partner at this instruction, without targeting that partner.
+        ir::ObjectRef::PairedWith(member)
+            if scope.bindings.single_permanent_target()
+                && matches!(member.as_ref(), ir::ObjectRef::Target { .. }) =>
+        {
+            let holder = known(lowering, scope, member)?;
+            let relation = scope
+                .emitter
+                .constant(vizier_rules::ObjectRelationKind::Paired.runtime_tag());
+            let selected = scope.emitter.register(ValueType::ObjectSet);
+            scope.emitter.require(Capability::CandidateSelection);
+            scope.emitter.push(Operation::Select {
+                out: selected,
+                selector: vizier_rules::SelectorKind::RelatedObjectsOfObject,
+                inputs: vec![holder, relation],
+                maximum: 1,
+            });
+            let partner = sole(scope, selected);
+            Ok(as_target(scope, partner))
+        }
         ir::ObjectRef::AttachedTo(attachment)
             if matches!(attachment.as_ref(), ir::ObjectRef::Target { .. }) =>
         {
@@ -763,7 +784,7 @@ pub(super) fn gap(object: &ir::ObjectRef) -> NodeCapability {
         ir::ObjectRef::MadeHere => Engine("object that a linked ability made"),
         ir::ObjectRef::ChosenBy { .. } => Engine("object that one player chose in a loop"),
         ir::ObjectRef::GrantingObject => Engine("object that granted the ability"),
-        ir::ObjectRef::PairedWith(..) => Engine("paired creature as an operand"),
+        ir::ObjectRef::PairedWith(..) => Engine("paired creature outside a single permanent target frame"),
         ir::ObjectRef::SoleTargetOf(..) => Engine("sole target of another spell"),
         ir::ObjectRef::Recorded { .. } => Engine("object recorded by an earlier instruction"),
         ir::ObjectRef::Earlier { .. } => Engine("record of an earlier object"),

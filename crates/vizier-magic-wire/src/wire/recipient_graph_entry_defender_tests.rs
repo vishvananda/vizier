@@ -11,6 +11,7 @@ pub(super) fn check_player_choice_purposes() {
     announcement.activated = None;
     announcement.triggered = None;
     message.pending_targets = Some(proto::PendingTargets {
+        ordered_triggers: Vec::new(),
         entry_aura: None,
         entry_mode_position: None,
         entry_values: Vec::new(),

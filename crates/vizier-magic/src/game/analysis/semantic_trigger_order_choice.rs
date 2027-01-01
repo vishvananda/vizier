@@ -66,6 +66,37 @@ pub(super) fn export(
         });
         return Ok(None);
     }
+    let command_player = cursor.meta.player;
+    let decision_player = cursor.decision_player;
+    Ok(export_queue(closure, history)?.map(|queued| SemanticPendingTriggerOrder {
+        command_player,
+        decision_player,
+        queued,
+    }))
+}
+
+/// A recipient choosing targets for one trigger must also retain the
+/// remaining ordered occurrences. Never silently drop a hidden suffix.
+pub(super) fn ordered(
+    closure: &mut Closure<'_>,
+    history: &mut super::super::semantic_history::History,
+) -> Result<Vec<SemanticQueuedTrigger>, SimulationError> {
+    let queue = &closure.engine.active_flow().pending_triggers;
+    if queue.len() > crate::MAX_ENUMERATED_OBJECT_CANDIDATES
+        || queue.iter().any(|trigger| trigger.placement != TriggerPlacement::Ordered)
+    {
+        return Err(SimulationError::IncompleteKnowledge);
+    }
+    export_queue(closure, history)?.ok_or(SimulationError::IncompleteKnowledge)
+}
+
+fn export_queue(
+    closure: &mut Closure<'_>,
+    history: &mut super::super::semantic_history::History,
+) -> Result<Option<Vec<SemanticQueuedTrigger>>, SimulationError> {
+    let engine = closure.engine;
+    let viewer = closure.context.view.viewer;
+    let queue = &engine.active_flow().pending_triggers;
     // A later hidden trigger must not leave snapshots introduced by an
     // earlier candidate in an otherwise opaque recipient graph.
     let retained = closure.pending.len();
@@ -118,9 +149,5 @@ pub(super) fn export(
             announcement.export_registered_timestamp(engine, history)?;
         }
     }
-    Ok(Some(SemanticPendingTriggerOrder {
-        command_player: cursor.meta.player,
-        decision_player: cursor.decision_player,
-        queued,
-    }))
+    Ok(Some(queued))
 }

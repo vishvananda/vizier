@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WHO.donna-noble-declined";
+case = "Declining to pair excludes damage dealt to the entrant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:WHO"];
+covers = ["702.95a", "603.2"];
+
+state {
+  card oracle "0d6e76aa-2966-48b7-be4e-2d3e2cc94fc1" as $donna { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bot { owner = A; zone = A.hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = A.hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $bot;
+  A choose for $donna choice 0 = [];
+  A cast $bolt targeting $bot;
+}

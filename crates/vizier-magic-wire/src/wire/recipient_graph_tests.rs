@@ -875,6 +875,7 @@ fn activated_ability_choices_require_schema_41_and_ordinal() {
 
     message.pending_variables = None;
     message.pending_targets = Some(proto::PendingTargets {
+        ordered_triggers: Vec::new(),
         entry_aura: None,
         entry_mode_position: None,
         entry_values: Vec::new(),
