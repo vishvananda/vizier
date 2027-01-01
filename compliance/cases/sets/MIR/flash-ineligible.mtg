@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MIR.flash-ineligible";
+case = "A land in the same hand cannot be selected";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MIR"];
+covers = ["608.2d"];
+
+state {
+  mana A = {};
+  card oracle "3e057471-e415-4105-9064-8236a0a5047d" as $spell { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = A.hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; zone = A.hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = A.hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $first { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $green { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $spell;
+  A payment activate $first;
+  A payment activate $second;
+  A payment commit;
+  A choose for $spell choice 0 = true;
+  A choose for $spell choice 0 = [$land];
+}

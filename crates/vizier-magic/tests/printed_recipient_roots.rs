@@ -524,3 +524,6 @@ mod stormscale_anarch;
 
 #[path = "printed_recipient_roots/face_down_creature.rs"]
 mod face_down_creature;
+
+#[path = "printed_recipient_roots/flash.rs"]
+mod flash;

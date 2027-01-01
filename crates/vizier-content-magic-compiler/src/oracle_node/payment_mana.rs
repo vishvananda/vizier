@@ -15,7 +15,7 @@ use vizier_rules::{
 use crate::oracle_node::bindings::Scope;
 use crate::oracle_node::context::{Lowered, Lowering, NodeCapability};
 use crate::oracle_node::flow::payment_forms;
-use crate::oracle_node::{object_refs, objects, values};
+use crate::oracle_node::{object_refs, objects, paid, values};
 
 /// The printed symbols of a mana cost, and the generic mana that a number
 /// adds to them.
@@ -152,10 +152,17 @@ pub(in crate::oracle_node) fn pay(
     let of = match part.of {
         Some((object, less)) => {
             // The source is read as an object, and as it last existed if it
-            // has left (rule 608.2h). Another object stays a live operand.
+            // has left (rule 608.2h). A paid move records its arrivals.
             let register = lowering.field("cost", |lowering| {
                 if objects::is_source(scope, object) {
                     object_refs::known(lowering, scope, object)
+                } else if let ir::ObjectRef::Query { objects, .. } = object
+                    && paid::entered(scope, objects)
+                    && let Some(arrivals) = paid::one(scope, object)
+                {
+                    // The move's receipt identifies the new permanent (CR 400.7).
+                    // Read its cost after entry, before asking the payer.
+                    Ok(object_refs::sole(scope, arrivals))
                 } else {
                     object_refs::lower_object(lowering, scope, object)
                 }
@@ -187,4 +194,90 @@ pub(in crate::oracle_node) fn pay(
         payer: player,
     });
     Ok(paid)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ir::CostObjectView::{Inputs, Performed};
+    use ir::ObjectPhase::{After, Before};
+
+    #[test]
+    fn reduced_cost_reads_only_the_performed_singleton_arrival() {
+        let mut scope = Scope::default();
+        let player = scope.emitter.parameter(ValueType::Player);
+        let before = scope.emitter.parameter(ValueType::ObjectSet);
+        let after = scope.emitter.parameter(ValueType::ObjectSet);
+        let side = |set| {
+            Ok(paid::Side {
+                set,
+                facts: paid::Facts::LastKnown,
+            })
+        };
+        scope.paid.insert(
+            (7, 1),
+            paid::Paid {
+                before: side(before),
+                after: side(after),
+                one: true,
+                exiled: false,
+                entered: true,
+            },
+        );
+        let query = |receipt, part, view, phase, index| ir::ObjectRef::Query {
+            objects: Box::new(ir::ObjectSet::CostObjects {
+                payment: ir::PaymentRef::Resolution(ir::ResultId(receipt)),
+                component: vec![part],
+                view,
+                phase,
+            }),
+            index,
+        };
+        let object = query(7, 1, Performed, After, 0);
+        let result = pay(
+            &mut Lowering::default(),
+            &mut scope,
+            player,
+            &of_object(&object, 3),
+            false,
+        )
+        .unwrap();
+        assert!(matches!(
+            scope.emitter.current_block(),
+            [
+                Operation::Query { kind: vizier_rules::QueryKind::SoleObject, inputs, out },
+                Operation::PayCost { out: answer, cost, payer },
+            ] if inputs.as_slice() == [after] && cost.of == Some(*out)
+                && cost.less == 3 && !cost.mandatory && *payer == player && *answer == result
+        ));
+        for invalid in [
+            query(6, 1, Performed, After, 0),
+            query(7, 2, Performed, After, 0),
+            query(7, 1, Inputs, After, 0),
+            query(7, 1, Performed, Before, 0),
+            query(7, 1, Performed, After, 1),
+        ] {
+            assert!(
+                pay(
+                    &mut Lowering::default(),
+                    &mut scope,
+                    player,
+                    &of_object(&invalid, 3),
+                    false,
+                )
+                .is_err()
+            );
+        }
+        scope.paid.get_mut(&(7, 1)).unwrap().one = false;
+        assert!(
+            pay(
+                &mut Lowering::default(),
+                &mut scope,
+                player,
+                &of_object(&object, 3),
+                false,
+            )
+            .is_err()
+        );
+    }
 }
