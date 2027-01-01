@@ -52,7 +52,8 @@ pub struct PuzzleCard {
     pub attached_to: Option<usize>,
 }
 
-/// Bounded two-player puzzle setup, without opening draws or ETB simulation.
+/// Bounded two-player puzzle setup without opening draws. Entry triggers
+/// can start on the stack if their placement needs no player decision.
 #[derive(Debug, Clone)]
 pub struct PuzzleSetup {
     pub life: [i64; 2],
@@ -65,6 +66,8 @@ impl MagicEngine {
     ///
     /// # Errors
     /// Rejects unsupported zones, invalid definitions, attachments or quantities.
+    /// Returns [`PuzzleSetupError::Commit`] if setup needs a decision before
+    /// priority, such as ordering triggers or choosing their targets.
     pub fn new_puzzle(
         match_id: MatchId,
         seed: [u8; 32],
@@ -249,7 +252,10 @@ fn commit_setup(
         origin: super::CommandOrigin::System,
     };
     match engine.commit(meta, RulesSource::Rule(SETUP_RULE), events) {
-        MagicOutcome::Committed(_) => Ok(()),
+        // A commit may open a choice. Setup has no retained player command
+        // to resume it. Check each boundary before issuing the setup grant
+        // or making the position the replay root.
+        MagicOutcome::Committed(_) if engine.pending_command_id().is_none() => Ok(()),
         _ => Err(PuzzleSetupError::Commit),
     }
 }
@@ -287,3 +293,7 @@ fn validate(setup: &PuzzleSetup) -> Result<(), PuzzleSetupError> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "puzzle_tests.rs"]
+mod tests;
