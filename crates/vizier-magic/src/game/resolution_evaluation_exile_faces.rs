@@ -119,10 +119,42 @@ fn can_cast(
     can_cast
 }
 
+fn name_was_cast(engine: &MagicEngine, face: FaceDefId) -> bool {
+    engine.pack.catalog().face(face).is_some_and(|face| {
+        crate::game::filtered_history::name_cast_this_turn(engine.rules_query(), face.name)
+    })
+}
+
+/// A resumed announcement must still have a legal name. While the player
+/// is choosing a face, `expected` validates the complete list of options.
+pub(in crate::game::resolution_evaluation) fn selected_name_was_cast(
+    engine: &MagicEngine,
+    cursor: &InFlightAction,
+) -> bool {
+    if let InFlightStage::Modes { modes, .. } = &cursor.stage
+        && context(engine, cursor.subject, cursor.decision_player, modes).is_some()
+    {
+        return true;
+    }
+    let card = cursor.subject.object();
+    let face = if matches!(cursor.subject, InFlightSubject::CastBack(_)) {
+        engine
+            .card_definition(card)
+            .and_then(|definition| engine.pack.cast_back_face(definition))
+    } else if engine.chose_adventure_face(card) {
+        engine
+            .card_definition(card)
+            .and_then(|id| crate::game::adventure_layout::spell_face(&engine.pack, id))
+    } else {
+        engine.selected_spell_face(card)
+    };
+    face.is_some_and(|face| name_was_cast(engine, face))
+}
+
 /// Whether the spell that this face would be satisfies the conditions of the
 /// offer (rule 601.3e). X is zero in a mana value here (rule 107.3b).
 fn accepts(
-    pack: &crate::CardPack,
+    engine: &MagicEngine,
     definition: CardDefId,
     face: CastFace,
     offer: Option<&OfferCast>,
@@ -130,6 +162,7 @@ fn accepts(
     let Some(offer) = offer else {
         return true;
     };
+    let pack = &engine.pack;
     let face = match face {
         CastFace::Front => pack.default_face(definition).map(|face| face.id),
         CastFace::ModalBack => pack.cast_back_face(definition),
@@ -144,6 +177,9 @@ fn accepts(
         .parts
         .has(vizier_rules::OfferedPart::SuspendCost);
     face.is_some_and(|face| {
+        if terms.name_cast_this_turn && !name_was_cast(engine, face) {
+            return false;
+        }
         if suspend
             && pack
                 .catalog()
@@ -239,7 +275,7 @@ fn options(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> Vec<(ModeI
             let permitted = match play {
                 // Only an offer to play can put a land onto the battlefield.
                 Play::Land(face) => lands && can_play_land(engine, player, card, face),
-                Play::Spell(face) if !accepts(&engine.pack, definition, face, offer) => false,
+                Play::Spell(face) if !accepts(engine, definition, face, offer) => false,
                 Play::Spell(face) => casting
                     .get_or_insert_with(|| {
                         let view = spell_view(engine, player, card)?;

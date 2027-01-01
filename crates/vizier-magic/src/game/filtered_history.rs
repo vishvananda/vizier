@@ -153,11 +153,15 @@ fn zone_changes(
             };
             let (from, controlled) = match to {
                 HistoryZone::Battlefield => (from, true),
-                // Only a spell is put on the stack, and doing so casts it.
+                // A stack arrival records a spell cast, never an ability.
                 HistoryZone::Stack => {
                     let ObjectRole::Spell(spell) = &successor.object.role else {
                         continue;
                     };
+                    // A spell copied directly on the stack was never cast (707.10).
+                    if spell.cast_via == crate::state::CastMethod::Copy {
+                        continue;
+                    }
                     let another_hand = from == Some(HistoryZone::Hand)
                         && super::cast_origin::outside_hand(
                             query,
@@ -381,6 +385,7 @@ fn unseen(query: RulesQuery<'_>, object: &ObjectReference) -> Result<HistoryMove
         kicked: false,
         face_down: false,
         keywords: SmallVec::new(),
+        cast_names: [None, None],
         damage: None,
         controller: None,
         owner: RuntimeQueries::object_owner(&query, object).ok_or(EngineFault::Characteristics)?,
@@ -396,6 +401,7 @@ fn cast_facts(
     change.kicked = super::kicker_record::times_kicked(spell) > 0;
     change.face_down = face_down(spell);
     if let Some((face, _)) = query.plain_static_free_face(spell.id) {
+        change.cast_names = [Some(face.name), None];
         let mut keywords: SmallVec<[_; 4]> = face.keywords.iter().copied().collect();
         keywords.sort_unstable();
         keywords.dedup();
@@ -407,6 +413,10 @@ fn cast_facts(
             slow.sort_unstable();
             slow.dedup();
             assert_eq!(keywords, slow, "fast static-free cast_facts disagreed");
+            assert_eq!(
+                Some(change.cast_names),
+                query.object_card_names(&ObjectReference::Live(spell.id))
+            );
         }
         change.keywords = keywords;
         return Ok(());
@@ -414,6 +424,9 @@ fn cast_facts(
     let current = query
         .current_characteristics_shared(spell.id)
         .map_err(|_| EngineFault::Characteristics)?;
+    change.cast_names = query
+        .object_card_names(&ObjectReference::Live(spell.id))
+        .ok_or(EngineFault::Characteristics)?;
     change.keywords = current.keywords.iter().copied().collect();
     change.keywords.sort_unstable();
     change.keywords.dedup();
@@ -539,6 +552,7 @@ fn try_fast_static_free_characteristics(
         kicked: false,
         face_down: false,
         keywords: SmallVec::new(),
+        cast_names: [None, None],
         damage: None,
         controller,
         owner,
@@ -641,6 +655,7 @@ fn characteristics_slow(
         kicked: false,
         face_down: false,
         keywords: SmallVec::new(),
+        cast_names: [None, None],
         damage: None,
         controller: current.controller,
         owner: RuntimeQueries::object_owner(&query, object).ok_or(missing)?,
@@ -868,6 +883,20 @@ fn damage_taken(
         } else {
             Some(total)
         }
+    })
+}
+
+/// Does the proposed spell share a name with a cast this turn? Only the
+/// public spell names survive here, even after a spell leaves the stack.
+pub(super) fn name_cast_this_turn(
+    query: RulesQuery<'_>,
+    name: vizier_content_magic::CardNameId,
+) -> bool {
+    super::turn_history::this_turn(query).any(|fact| {
+        matches!(fact, HistoryFactKind::Moved { change, .. }
+            if change.to == Some(HistoryZone::Stack)
+                && !change.departed
+                && change.cast_names.contains(&Some(name)))
     })
 }
 

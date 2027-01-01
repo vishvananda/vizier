@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LRW.twinning-glass-private-choice";
+case = "Twinning Glass reserves the hand choice for the ability controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:LRW"];
+covers = ["201.2a", "601.3e", "608.2g"];
+
+state {
+  card oracle "907baed5-499b-4f20-bbb9-8f5bead37c30" as $glass { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { zone = A.hand; owner = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { zone = A.hand; owner = A; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $other { zone = A.hand; owner = A; }
+  mana A = { green: 3 };
+}
+
+actions {
+  A cast $first;
+  A activate $glass ability printed 1;
+  B choose for $glass choice 0 = $second;
+}

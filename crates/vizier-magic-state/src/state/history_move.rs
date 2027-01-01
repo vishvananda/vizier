@@ -3,7 +3,7 @@
 //! and names no card.
 
 use smallvec::SmallVec;
-use vizier_content_magic::{KeywordAbilityId, SubtypeId};
+use vizier_content_magic::{CardNameId, KeywordAbilityId, SubtypeId};
 use vizier_core::PlayerId;
 use vizier_rules::HistoryZone;
 
@@ -53,6 +53,9 @@ pub struct HistoryMove {
     /// The keywords the spell had as it was cast, in ascending order, each
     /// once.
     pub keywords: SmallVec<[KeywordAbilityId; 4]>,
+    /// The public names of the spell at casting, in face order. A face-down
+    /// spell has none (rules 201.2a and 708.2a).
+    pub cast_names: [Option<CardNameId>; 2],
     /// The controller on the battlefield or the stack; a card elsewhere has
     /// none.
     pub controller: Option<PlayerId>,
@@ -89,6 +92,13 @@ impl HistoryMove {
             && (self.to == Some(HistoryZone::Stack) || !self.kicked && self.keywords.is_empty())
             && (matches!(self.to, Some(HistoryZone::Stack | HistoryZone::Battlefield))
                 || !self.face_down)
+            && (self.cast_names == [None, None]
+                || self.to == Some(HistoryZone::Stack)
+                    && !self.departed
+                    && !self.face_down
+                    && self.controller.is_some()
+                    && self.cast_names[0].is_some()
+                    && self.cast_names[0] != self.cast_names[1])
             && self.keywords.windows(2).all(|pair| pair[0] < pair[1])
             && self.damage.is_none_or(|damage| {
                 !(self.departed || self.attacked || self.sacrificed)

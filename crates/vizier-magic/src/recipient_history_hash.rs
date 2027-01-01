@@ -248,6 +248,14 @@ fn history_move(hash: &mut CanonicalHasher, value: &HistoryMove) {
         }
         hash.u64(u64::from(damage.source));
     }
+    if !value.departed && value.to == Some(vizier_rules::HistoryZone::Stack) {
+        let count =
+            u8::from(value.cast_names[0].is_some()) + u8::from(value.cast_names[1].is_some());
+        hash.tag(count);
+        for name in value.cast_names.iter().flatten() {
+            hash.u64(u64::from(name.index()));
+        }
+    }
     if !value.keywords.is_empty() {
         hash.u64(value.keywords.len() as u64);
         for keyword in &value.keywords {

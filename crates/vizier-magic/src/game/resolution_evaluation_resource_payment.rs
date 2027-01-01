@@ -517,7 +517,12 @@ pub(in crate::game) mod draw_cast {
             cursor.subject,
             InFlightSubject::Cast(_) | InFlightSubject::CastBack(_)
         ) {
-            if cast_context(engine, cursor.subject.object(), request.player).is_none() {
+            if cast_context(engine, cursor.subject.object(), request.player).is_none()
+                || request.offer.as_ref().is_some_and(|offer| {
+                    offer.face.name_cast_this_turn
+                        && !super::super::exile_play::faces::selected_name_was_cast(engine, cursor)
+                })
+            {
                 return Err(EngineFault::InvalidInFlightChoices);
             }
             return Ok(());

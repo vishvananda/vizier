@@ -231,6 +231,10 @@ pub enum FaceTypes {
 /// mana value and its subtype, which have their own operands. Zero accepts
 /// every face.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each restriction has its own bit in the operand"
+)]
 pub struct OfferFace {
     /// The spell has one of these card types, as the runtime bits of the
     /// region card types. Zero accepts every type.
@@ -249,6 +253,8 @@ pub struct OfferFace {
     pub types: FaceTypes,
     /// The spell is not legendary.
     pub nonlegendary: bool,
+    /// The spell shares a name with a spell cast by any player this turn.
+    pub name_cast_this_turn: bool,
     /// The mana value is at least this, below 16.
     pub minimum_value: u8,
 }
@@ -266,12 +272,13 @@ impl OfferFace {
             | (((self.minimum_value & 0xf) as u32) << 23)
             | (matches!(self.types, FaceTypes::SubtypeOrEvery) as u32) << 27
             | ((self.nonlegendary as u32) << 28)
+            | ((self.name_cast_this_turn as u32) << 29)
     }
 
     /// The face of a code. An unknown bit gives none.
     #[must_use]
     pub const fn from_code(code: u32) -> Option<Self> {
-        if code >= 1 << 29 {
+        if code >= 1 << 30 {
             return None;
         }
         let bytes = code.to_le_bytes();
@@ -288,6 +295,7 @@ impl OfferFace {
                 FaceTypes::SubtypeOrEvery
             },
             nonlegendary: code & (1 << 28) != 0,
+            name_cast_this_turn: code & (1 << 29) != 0,
         })
     }
 }

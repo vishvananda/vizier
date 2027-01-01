@@ -583,7 +583,12 @@ impl ReleaseFlags {
             EXCESS_DAMAGE_AMOUNTS,
             any_operation(operations, &asks_excess_amount),
         );
-        self.set(MOVES, any_operation(operations, &reads_moves));
+        self.set(
+            MOVES,
+            any_operation(operations, &|op| {
+                reads_moves(op) || reads_cast_names(operations, op)
+            }),
+        );
         self.watch_arrival_causes(operations);
         self.set_more(
             FACE_UP_CHANGES,
@@ -1192,6 +1197,26 @@ fn reads_mill(predicate: &ObjectPredicate) -> bool {
             ObjectStateFact::MilledThisTurn | ObjectStateFact::DiscardedThisTurn
         )
     ) || predicate.children().iter().any(reads_mill)
+}
+
+/// Only a spell offer can read a cast name. Its fifth operand is the
+/// constant face code. Conservatively retain history for a computed code.
+fn reads_cast_names(operations: &[Operation], operation: &Operation) -> bool {
+    let Operation::ApplyAction {
+        kind: ActionKind::OfferPlays,
+        inputs,
+        ..
+    } = operation
+    else {
+        return false;
+    };
+    !any_operation(operations, &|constant| {
+        matches!(constant, Operation::ConstInt { out, value }
+            if inputs.get(4) == Some(out)
+                && u32::try_from(*value).ok()
+                    .and_then(vizier_rules::OfferFace::from_code)
+                    .is_some_and(|face| !face.name_cast_this_turn))
+    })
 }
 
 /// Whether an operation counts moves, asks about the first spell of a turn, or

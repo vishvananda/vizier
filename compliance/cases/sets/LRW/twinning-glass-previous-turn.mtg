@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LRW.twinning-glass-previous-turn";
+case = "Twinning Glass forgets a spell cast during the preceding end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:LRW"];
+covers = ["500.1", "514.3", "601.3e", "608.2g"];
+
+state {
+  card oracle "907baed5-499b-4f20-bbb9-8f5bead37c30" as $glass { zone = battlefield; role = permanent; owner = B; controller = B; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { zone = A.hand; owner = A; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { zone = B.hand; owner = B; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { zone = battlefield; role = permanent; owner = B; controller = B; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top { zone = B.library; owner = B; }
+  mana A = { red: 1 };
+  turn { number = 1; active = A; phase = ending; step = end; }
+}
+
+actions {
+  A cast $first targeting B;
+  A pass priority;
+  B pass priority;
+  B activate $glass ability printed 1;
+  B choose for $glass choice 0 = $second;
+}

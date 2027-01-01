@@ -509,6 +509,13 @@ fn read(
     }
     let mut spell = SpellCondition::default();
     for condition in conditions {
+        // Rule 601.3e tests the proposed spell, not the card in its zone.
+        if let ir::ObjectFilter::SharesNameWithAny(objects) = condition
+            && super::turn_history::spells_cast_this_turn(objects)
+        {
+            spell.face.name_cast_this_turn = true;
+            continue;
+        }
         let lowered = lowering.field("cards", |lowering| {
             let reads = filter::Reads {
                 computed: true,

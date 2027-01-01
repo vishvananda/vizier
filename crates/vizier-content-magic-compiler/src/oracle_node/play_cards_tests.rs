@@ -257,3 +257,20 @@ fn linked_offer_keeps_normal_cost_face_test_and_stack_destination() {
         [one(terms, either, Bound::Unlimited)]
     );
 }
+
+#[test]
+fn a_name_in_cast_history_constrains_only_the_offered_spell() {
+    let face = vizier_rules::OfferFace {
+        name_cast_this_turn: true,
+        ..Default::default()
+    };
+    assert_eq!(vizier_rules::OfferFace::from_code(face.code()), Some(face));
+    assert_eq!(vizier_rules::OfferFace::from_code(1 << 30), None);
+    assert_eq!(
+        offers(
+            "Artifact",
+            "{1}, {T}: You may cast a spell from your hand without paying its mana cost if it has the same name as a spell that was cast this turn.",
+        ),
+        [one(FREE, i64::from(face.code()), Bound::Unlimited)]
+    );
+}

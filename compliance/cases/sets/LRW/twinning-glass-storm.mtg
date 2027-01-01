@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.LRW.twinning-glass-storm";
+case = "Twinning Glass counts casts once each even when storm makes copies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:LRW"];
+covers = ["601.2i", "608.2g", "702.40a", "707.10"];
+
+state {
+  card oracle "907baed5-499b-4f20-bbb9-8f5bead37c30" as $glass { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "3a091f7b-efc9-4aaa-9da8-157ef8099a36" as $first { zone = A.hand; owner = A; }
+  card oracle "3a091f7b-efc9-4aaa-9da8-157ef8099a36" as $second { zone = A.hand; owner = A; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $seed { zone = A.hand; owner = A; }
+  mana A = { green: 3 };
+}
+
+actions {
+  A cast $seed;
+  A cast $first;
+  A activate $glass ability printed 1;
+  A choose for $glass choice 0 = $second;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

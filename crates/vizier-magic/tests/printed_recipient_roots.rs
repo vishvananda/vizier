@@ -668,3 +668,6 @@ mod kratos;
 
 #[path = "printed_recipient_roots/tolarian_contempt.rs"]
 mod tolarian_contempt;
+
+#[path = "printed_recipient_roots/twinning_glass.rs"]
+mod twinning_glass;

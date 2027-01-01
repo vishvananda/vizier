@@ -3,7 +3,7 @@
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 use std::sync::Arc;
-use vizier_content_magic::{KeywordAbilityId, SubtypeId};
+use vizier_content_magic::{CardNameId, KeywordAbilityId, SubtypeId};
 use vizier_core::PlayerId;
 use vizier_magic::state::{HistoryDamage, HistoryMove};
 use vizier_protocol::vizier::mtg::v2 as wire;
@@ -28,6 +28,12 @@ pub(super) fn encode_history_move(value: &HistoryMove) -> wire::HistoryMove {
         kicked: value.kicked,
         face_down: value.face_down,
         keywords: value.keywords.iter().map(|id| id.index()).collect(),
+        cast_names: value
+            .cast_names
+            .iter()
+            .flatten()
+            .map(|id| id.index())
+            .collect(),
         controller: value.controller.map(|player| player.0),
         owner: value.owner.0,
         damage: value.damage.map(|damage| wire::RecordedDamage {
@@ -62,7 +68,15 @@ pub(super) fn decode_history_move(
     if !value.keywords.windows(2).all(|pair| pair[0] < pair[1]) {
         return Err("history_move.keywords");
     }
-    Ok(Arc::new(HistoryMove {
+    let mut cast_names = [None, None];
+    if value.cast_names.len() > cast_names.len() {
+        return Err("history_move.cast_names");
+    }
+    for (slot, name) in cast_names.iter_mut().zip(value.cast_names) {
+        *slot = Some(CardNameId::from_index(name));
+    }
+    let change = HistoryMove {
+        cast_names,
         from: zone(value.from, "history_move.from")?,
         to: zone(value.to, "history_move.to")?,
         departed: value.departed,
@@ -98,5 +112,44 @@ pub(super) fn decode_history_move(
             spell: damage.spell,
             source: damage.source,
         }),
-    }))
+    };
+    if !change.consistent() {
+        return Err("history_move");
+    }
+    Ok(Arc::new(change))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_public_cast_arrivals_carry_names() {
+        let mut cast = wire::HistoryMove {
+            to: u32::from(HistoryZone::Stack.tag()),
+            controller: Some(1),
+            owner: 1,
+            cast_names: vec![7, 3],
+            ..Default::default()
+        };
+        let decoded = decode_history_move(cast.clone()).unwrap();
+        assert_eq!(encode_history_move(&decoded), cast);
+        cast.cast_names.push(4);
+        assert!(decode_history_move(cast.clone()).is_err());
+        cast.cast_names = vec![7, 7];
+        assert!(decode_history_move(cast.clone()).is_err());
+        cast.cast_names.pop();
+        cast.face_down = true;
+        assert!(decode_history_move(cast.clone()).is_err());
+        cast.face_down = false;
+        cast.departed = true;
+        assert!(decode_history_move(cast.clone()).is_err());
+        cast.departed = false;
+        cast.to = u32::from(HistoryZone::Graveyard.tag());
+        assert!(decode_history_move(cast.clone()).is_err());
+        cast.cast_names.clear();
+        assert!(decode_history_move(cast.clone()).is_ok());
+        cast.to = 255;
+        assert!(decode_history_move(cast).is_err());
+    }
 }

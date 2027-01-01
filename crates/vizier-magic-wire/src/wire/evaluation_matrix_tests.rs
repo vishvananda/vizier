@@ -674,6 +674,7 @@ fn offer_face() -> vizier_rules::OfferFace {
         minimum_value: 1,
         types: vizier_rules::FaceTypes::SubtypeOrEvery,
         nonlegendary: true,
+        name_cast_this_turn: true,
     }
 }
 

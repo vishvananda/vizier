@@ -5,6 +5,18 @@ use oracle_ir_grammar::model::{
     mtg_types::CardType,
 };
 
+/// All spells cast in this turn, regardless of controller or present zone.
+pub(super) fn spells_cast_this_turn(objects: &ir::ObjectSet) -> bool {
+    matches!(objects, ir::ObjectSet::FromHistory {
+        event,
+        window: ir::HistoryWindow::ThisTurn,
+    } if matches!(event.as_ref(), EventSpec::Spell {
+        event: ir::SpellEvent::Cast,
+        players: PlayerSet::All,
+        spells: ObjectFilter::Any,
+    }))
+}
+
 pub(crate) fn turn_history(expr: &Expr) -> Option<&EventSpec> {
     let Expr::EventHistory {
         event,

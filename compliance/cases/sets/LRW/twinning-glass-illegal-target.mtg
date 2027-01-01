@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LRW.twinning-glass-illegal-target";
+case = "Twinning Glass requires a legal target even on the free spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:LRW"];
+covers = ["601.2c", "601.2e", "608.2g"];
+
+state {
+  card oracle "907baed5-499b-4f20-bbb9-8f5bead37c30" as $glass { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { zone = A.hand; owner = A; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { zone = A.hand; owner = A; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A cast $first targeting A;
+  A activate $glass ability printed 1;
+  A choose for $glass choice 0 = $second;
+  A choose for $second choice 0 = $glass;
+}

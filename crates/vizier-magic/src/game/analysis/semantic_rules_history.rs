@@ -132,6 +132,43 @@ fn move_subject<'a>(
     })
 }
 
+/// Cast names belong to moves only and must resolve in the recipient's
+/// catalog, even when the original stack object is no longer bound.
+fn valid_cast_names<R>(engine: &MagicEngine, kind: &HistoryFactKind<R>) -> bool {
+    match kind {
+        HistoryFactKind::Moved { change, .. } => {
+            let names = &engine.card_pack().catalog().registries.card_names;
+            change.consistent()
+                && change
+                    .cast_names
+                    .iter()
+                    .flatten()
+                    .all(|id| names.get(*id).is_some())
+        }
+        HistoryFactKind::Paired {
+            actor_face,
+            object_face,
+            ..
+        } => actor_face.cast_names == [None, None] && object_face.cast_names == [None, None],
+        HistoryFactKind::FriendlyTargeted { .. }
+        | HistoryFactKind::Happened { .. }
+        | HistoryFactKind::PermanentAcquired { .. }
+        | HistoryFactKind::Discarded { .. }
+        | HistoryFactKind::NonlandPermanentLeft
+        | HistoryFactKind::SpellWarped
+        | HistoryFactKind::Damage { .. }
+        | HistoryFactKind::DamagedThisGame { .. }
+        | HistoryFactKind::Died { .. }
+        | HistoryFactKind::PermanentLeft { .. }
+        | HistoryFactKind::LifeGained { .. }
+        | HistoryFactKind::NonlandPermanentEntered { .. }
+        | HistoryFactKind::Drew { .. }
+        | HistoryFactKind::TappedForAbility { .. }
+        | HistoryFactKind::TurnEnded { .. }
+        | HistoryFactKind::Tallied { .. } => true,
+    }
+}
+
 /// The history change that installs `facts` in the engine's active flow.
 ///
 /// # Errors
@@ -147,6 +184,9 @@ pub fn reconstruct(
     let mut after = before.clone();
     crate::game::starting_player::forget_setup(&mut after);
     for fact in facts {
+        if !valid_cast_names(engine, &fact.kind) {
+            return Err(SimulationError::InvalidObservation);
+        }
         let turn = binder.turn(fact.turn)?;
         let mut mapped = fact.try_map(
             |reference| binder.object(reference),

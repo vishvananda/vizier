@@ -86,6 +86,8 @@ message HistoryMove {
   repeated uint32 keywords = 19;
   // Damage that the object dealt. It changed no zone.
   RecordedDamage damage = 20;
+  // At most two public spell names in face order, only on a face-up cast.
+  repeated uint32 cast_names = 21;
 }
 message RecordedDamage {
   bool combat = 1;

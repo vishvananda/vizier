@@ -178,6 +178,14 @@ fn hash_move<H: StateHasher>(hash: &mut H, value: &HistoryMove) {
         }
         hash.u32(damage.source);
     }
+    if !value.departed && value.to == Some(vizier_rules::HistoryZone::Stack) {
+        let count =
+            u8::from(value.cast_names[0].is_some()) + u8::from(value.cast_names[1].is_some());
+        hash.tag(count);
+        for name in value.cast_names.iter().flatten() {
+            hash.u32(name.index());
+        }
+    }
     if !value.keywords.is_empty() {
         hash_len(hash, value.keywords.len());
         for keyword in &value.keywords {
