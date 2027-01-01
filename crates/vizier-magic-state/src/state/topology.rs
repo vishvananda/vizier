@@ -242,9 +242,9 @@ pub fn players_are_opponents(game: &GameInstanceState, left: PlayerId, right: Pl
 ///
 /// Unified history and day/night require the combined codec and hash profile.
 /// Older games retain their exact runtime; no implicit upcaster is supplied.
-pub const MTG_STATE_CODEC_VERSION: CodecVersion = CodecVersion(169);
+pub const MTG_STATE_CODEC_VERSION: CodecVersion = CodecVersion(170);
 pub const MTG_EVENT_CODEC_VERSION: CodecVersion = CodecVersion(125);
-pub const MTG_STATE_HASH_PROFILE: u32 = 134;
+pub const MTG_STATE_HASH_PROFILE: u32 = 135;
 pub const SEMANTIC_SETUP_RULE: super::RuleTag = super::RuleTag(104);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

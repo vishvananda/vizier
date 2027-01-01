@@ -19,6 +19,7 @@ pub(super) fn encode(request: &CounterChoiceInstruction) -> private::EvaluationC
             .map(encode_object_id)
             .collect(),
         destination: request.destination.map(encode_object_id),
+        donor: request.donor.map(encode_object_id),
         minimum: request.minimum,
         maximum: request.maximum,
         picks: request.picks.iter().copied().map(encode_pick).collect(),
@@ -76,7 +77,7 @@ pub(super) fn decode(
         }
         previous = Some((pair, pick.more));
     }
-    Ok(CounterChoiceInstruction {
+    let decoded = CounterChoiceInstruction {
         player: decode_player(required(
             request.player,
             "evaluation.counter_choice.player",
@@ -87,11 +88,16 @@ pub(super) fn decode(
             .map(decode_object_id)
             .collect::<Result<_, _>>()?,
         destination: request.destination.map(decode_object_id).transpose()?,
+        donor: request.donor.map(decode_object_id).transpose()?,
         minimum: request.minimum,
         maximum: request.maximum,
         picks,
         kind,
-    })
+    };
+    decoded
+        .valid_direction()
+        .then_some(decoded)
+        .ok_or_else(invalid)
 }
 
 fn decode_pick(pick: private::EvaluationCounterPick) -> Result<CounterNumberPick, WireError> {
@@ -114,6 +120,7 @@ mod tests {
             player: PlayerId(1),
             holders: vec![ObjectId::from_parts(53, 1), ObjectId::from_parts(54, 1)],
             destination: Some(ObjectId::from_parts(55, 1)),
+            donor: None,
             minimum: 0,
             maximum: 100,
             kind,
@@ -138,6 +145,25 @@ mod tests {
                 },
             ],
         }
+    }
+
+    #[test]
+    fn divided_move_binds_one_donor_and_distinct_destinations() {
+        let mut request = choice(Some(CounterKindId(14)));
+        request.maximum = u32::MAX;
+        request.donor = request.destination.take();
+        assert_eq!(decode(encode(&request)).unwrap(), request);
+        let mut conflicting = request.clone();
+        conflicting.destination = request.donor;
+        assert!(decode(encode(&conflicting)).is_err());
+        let mut duplicate = request.clone();
+        duplicate.holders[1] = duplicate.holders[0];
+        assert!(decode(encode(&duplicate)).is_err());
+        let mut unrestricted = request.clone();
+        unrestricted.kind = None;
+        assert!(decode(encode(&unrestricted)).is_err());
+        request.donor = Some(request.holders[0]);
+        assert!(decode(encode(&request)).is_err());
     }
 
     #[test]

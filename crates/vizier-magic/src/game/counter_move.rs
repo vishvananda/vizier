@@ -120,6 +120,28 @@ pub(super) fn plan(
     Ok(())
 }
 
+/// Each selected recipient gets one transfer in the same resolution batch.
+/// The hooks read earlier staged removals from this donor, so a later share
+/// cannot spend the same counters again (rule 122.5).
+pub(super) fn distribute(
+    engine: &MagicEngine,
+    donor: vizier_core::ObjectId,
+    changes: &[(vizier_core::ObjectId, CounterKindId, i64)],
+    mutations: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    for &(recipient, counter, number) in changes {
+        let mut hooks = Hooks {
+            engine,
+            source: TargetRef::Object(donor),
+            destination: ObjectReference::Live(recipient),
+            counter,
+            mutations: &mut *mutations,
+        };
+        move_counters(&mut hooks, number)?;
+    }
+    Ok(())
+}
+
 /// Move the named number of each kind from each permanent onto one
 /// destination. Each permanent loses its counters first, then the counters of
 /// one kind are put together, so a rule that changes a placement changes it

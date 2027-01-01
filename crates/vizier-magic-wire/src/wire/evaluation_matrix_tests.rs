@@ -564,6 +564,7 @@ fn counter_choice() -> EvaluationRequest {
         holders: vec![ObjectId::from_parts(53, 1)],
         destination: Some(ObjectId::from_parts(54, 1)),
         minimum: 0,
+        donor: None,
         maximum: 70,
         kind: Some(CounterKindId(14)),
         picks: vec![crate::state::CounterNumberPick {

@@ -19,10 +19,14 @@ pub struct CounterNumberPick {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CounterChoiceInstruction {
     pub player: PlayerId,
-    /// The permanents that held counters as the instruction began.
+    /// The permanents whose amounts are being chosen. With a common donor
+    /// these are the recipients, otherwise they supply the counters.
     pub holders: Vec<ObjectId>,
     /// The permanent that each chosen counter goes to. A removal has none.
     pub destination: Option<ObjectId>,
+    /// The only permanent supplying a divided move. Mutually exclusive
+    /// with a common destination.
+    pub donor: Option<ObjectId>,
     /// The only eligible counter kind, or None to allow any kind.
     pub kind: Option<CounterKindId>,
     /// The least and the most counters of all picks together.
@@ -34,6 +38,25 @@ pub struct CounterChoiceInstruction {
 }
 
 impl CounterChoiceInstruction {
+    /// A divided move chooses zero or more counters of a single kind
+    /// from a common supply. Each recipient has its own question.
+    #[must_use]
+    pub fn valid_direction(&self) -> bool {
+        self.donor.is_none_or(|source| {
+            self.destination.is_none()
+                && self.kind.is_some()
+                && self.minimum == 0
+                && self.maximum == u32::MAX
+                && !self.holders.contains(&source)
+                && self
+                    .holders
+                    .iter()
+                    .collect::<std::collections::BTreeSet<_>>()
+                    .len()
+                    == self.holders.len()
+        })
+    }
+
     /// Whether a counter kind may be included in this instruction.
     #[must_use]
     pub fn allows_kind(&self, kind: CounterKindId) -> bool {
@@ -58,6 +81,7 @@ mod tests {
             player: PlayerId(1),
             holders: vec![],
             destination: None,
+            donor: None,
             kind: Some(CounterKindId(1)),
             minimum: 0,
             maximum: 4,

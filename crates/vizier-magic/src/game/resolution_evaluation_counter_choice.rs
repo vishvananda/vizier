@@ -67,6 +67,42 @@ impl Question {
 fn pairs(engine: &MagicEngine, request: &CounterChoiceInstruction) -> Vec<Pair> {
     let query = engine.rules_query();
     let mut pairs = Vec::new();
+    // For a divided move every eligible recipient draws from the same
+    // supply. A receiving permanent need not already have counters.
+    if let Some(donor) = request.donor {
+        let Some(kind) = request.kind else {
+            return pairs;
+        };
+        let Some(source) = query
+            .object(donor)
+            .filter(|state| matches!(&state.role, ObjectRole::Permanent(p) if !p.phased_out))
+        else {
+            return pairs;
+        };
+        let count = source
+            .counters
+            .get(&kind)
+            .map_or(0, |n| u32::try_from(n.get().max(0)).unwrap_or(u32::MAX));
+        if count == 0 || !crate::game::forbidden_change::can_remove(query, donor, kind) {
+            return pairs;
+        }
+        for (index, &object) in request.holders.iter().enumerate() {
+            if object != donor
+                && query.object(object).is_some_and(
+                    |state| matches!(&state.role, ObjectRole::Permanent(p) if !p.phased_out),
+                )
+                && crate::game::forbidden_change::can_receive(query, object, kind)
+                && let Ok(holder) = u16::try_from(index)
+            {
+                pairs.push(Pair {
+                    holder,
+                    kind,
+                    count,
+                });
+            }
+        }
+        return pairs;
+    }
     for (place, &object) in request.holders.iter().enumerate() {
         let Ok(place) = u16::try_from(place) else {
             break;
@@ -113,6 +149,9 @@ pub(in crate::game) fn advance(
         later = later.saturating_add(pair.count);
     }
     for pair in &pairs {
+        if request.donor.is_some() && total >= pair.count {
+            return Ok(None);
+        }
         later = later.saturating_sub(pair.count);
         let mut taken: u32 = 0;
         let mut done = false;
@@ -126,7 +165,12 @@ pub(in crate::game) fn advance(
         }
         while !done {
             let open = pair.count.saturating_sub(taken);
-            let most = open.min(request.maximum.saturating_sub(total));
+            let limit = if request.donor.is_some() {
+                pair.count
+            } else {
+                request.maximum
+            };
+            let most = open.min(limit.saturating_sub(total));
             let least = request
                 .minimum
                 .saturating_sub(total)
@@ -180,6 +224,9 @@ fn plan(
             (number > 0).then_some((holder, pair.kind, number))
         })
         .collect::<Vec<_>>();
+    if let Some(donor) = request.donor {
+        return crate::game::counter_move::distribute(engine, donor, &changes, mutations);
+    }
     let Some(destination) = request.destination else {
         let targets = changes
             .iter()
@@ -255,6 +302,37 @@ pub(super) fn validate(
 ) -> Result<(), EngineFault> {
     validate_instruction(engine, request)?;
     let mut expected = request.clone();
+    // A checkpoint must bind the direction and every previous answer to the
+    // verified program, including when an alleged removal omits the donor.
+    let evaluation = cursor
+        .evaluation
+        .as_ref()
+        .ok_or(EngineFault::InvalidInFlightCursor)?;
+    let (program, _) = engine
+        .pack
+        .verified_program(evaluation.program)
+        .ok_or(EngineFault::AbilityProgram)?;
+    if request.donor.is_some()
+        || program.operations.iter().any(|operation| {
+            matches!(
+                operation,
+                vizier_rules::Operation::ApplyAction {
+                    kind: vizier_rules::ActionKind::DistributeMovedCounters,
+                    ..
+                }
+            )
+        })
+    {
+        let fresh = rebuild(
+            engine,
+            cursor.subject.object(),
+            request.player,
+            &request.picks,
+        )?;
+        if !super::same_pending(engine, &fresh, evaluation) {
+            return Err(EngineFault::InvalidInFlightChoices);
+        }
+    }
     let question = advance(engine, &mut expected)?;
     if expected != *request
         || cursor.decision_player != request.player
@@ -275,6 +353,7 @@ pub(super) fn validate_instruction(
 ) -> Result<(), EngineFault> {
     let bound = usize::from(MAXIMUM_BOUNDED_ITEMS);
     if request.holders.len() > bound
+        || !request.valid_direction()
         || request.picks.len() > bound
         || request.minimum > request.maximum
         || !request.has_valid_pick_kinds()

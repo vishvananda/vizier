@@ -12,6 +12,9 @@ pub(super) fn evaluate(
     registers: &RegisterFile,
     effects: &mut Vec<ProgramEffect>,
 ) -> Result<(), EvaluationError> {
+    if action == ActionKind::DistributeMovedCounters {
+        return divide_move(inputs, registers, effects);
+    }
     if matches!(
         action,
         ActionKind::RemoveChosenCounters
@@ -149,6 +152,56 @@ pub(super) fn distribute(
     Ok(())
 }
 
+/// A reference to the donor's former incarnation cannot supply counters.
+fn divide_move(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let invalid = EvaluationError::UnsupportedAction(ActionKind::DistributeMovedCounters);
+    let [player, recipients, source, tag] = inputs else {
+        return Err(invalid);
+    };
+    let player = player_value(registers, player.index)?;
+    let kind =
+        crate::payloads::source_counter_kind_id_from_runtime_tag(int_value(registers, tag.index)?)
+            .ok_or(EvaluationError::UnsupportedAction(
+                ActionKind::DistributeMovedCounters,
+            ))?;
+    let candidates = object_set_value(registers, recipients.index)?;
+    if candidates.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
+        return Err(invalid);
+    }
+    let ObjectReference::Live(source) = object_value(registers, source.index)? else {
+        return Ok(());
+    };
+    let mut holders = Vec::with_capacity(candidates.len());
+    for reference in candidates {
+        match reference {
+            ObjectReference::Live(object) if object != source => holders.push(*object),
+            ObjectReference::Live(_) => {}
+            ObjectReference::LastKnown(_) => return Err(invalid),
+        }
+    }
+    let choice = crate::state::CounterChoiceInstruction {
+        player,
+        holders,
+        donor: Some(*source),
+        destination: None,
+        kind: Some(kind),
+        minimum: 0,
+        maximum: u32::MAX,
+        picks: Vec::new(),
+    };
+    if !choice.valid_direction() {
+        return Err(invalid);
+    }
+    effects.push(ProgramEffect::CoreAction(CoreActionEffect::CounterChoice(
+        choice,
+    )));
+    Ok(())
+}
+
 /// The bounds of a chosen removal or move. The holders are pruned to those
 /// with counters as the choice starts.
 fn choose(
@@ -214,6 +267,7 @@ fn choose(
             destination,
             kind,
             minimum: bounded(least)?.min(most),
+            donor: None,
             maximum: most,
             picks: Vec::new(),
         },
@@ -270,6 +324,47 @@ mod tests {
             RuntimeValue::Int(CounterKind::PlusOnePlusOne.runtime_tag()),
         );
         (inputs, registers, donor, destination)
+    }
+
+    #[test]
+    fn divided_move_keeps_the_donor_separate_and_rejects_duplicates() {
+        let (inputs, mut registers, recipient, source) = fixture();
+        let args = [
+            inputs[0],
+            inputs[1],
+            Register::new(2, ValueType::Object),
+            inputs[5],
+        ];
+        registers.insert(2, RuntimeValue::Object(ObjectReference::Live(source)));
+        registers.insert(
+            1,
+            RuntimeValue::ObjectSet(vec![
+                ObjectReference::Live(source),
+                ObjectReference::Live(recipient),
+            ]),
+        );
+        let mut effects = Vec::new();
+        let action = ActionKind::DistributeMovedCounters;
+        evaluate(action, &args, &registers, &mut effects).unwrap();
+        let [ProgramEffect::CoreAction(CoreActionEffect::CounterChoice(request))] =
+            effects.as_slice()
+        else {
+            panic!("counter choice")
+        };
+        assert_eq!(request.donor, Some(source));
+        assert_eq!(request.destination, None);
+        assert_eq!(request.holders, [recipient]);
+        assert_eq!(request.player, PlayerId(0));
+        assert_eq!(request.minimum, 0);
+        assert_eq!(request.maximum, u32::MAX);
+        assert!(request.valid_direction());
+        registers.insert(
+            1,
+            RuntimeValue::ObjectSet(vec![ObjectReference::Live(recipient); 2]),
+        );
+        effects.clear();
+        assert!(evaluate(action, &args, &registers, &mut effects).is_err());
+        assert!(effects.is_empty());
     }
 
     #[test]

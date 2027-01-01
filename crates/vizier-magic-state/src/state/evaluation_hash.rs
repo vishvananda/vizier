@@ -197,6 +197,10 @@ impl CanonicalEncode for super::EvaluationRequest {
                     hash.bytes(b"resolution-counter-choice-kind-v1");
                     hash.u32(kind.0);
                 }
+                if let Some(donor) = &request.donor {
+                    hash.bytes(b"resolution-counter-choice-donor-v1");
+                    hash.value(donor);
+                }
             }
             Self::SimultaneousSacrifice(request) => {
                 hash.bytes(b"resolution-simultaneous-sacrifice-v1");
@@ -1091,6 +1095,7 @@ mod counter_choice_kind_tests {
             player: PlayerId(1),
             holders: vec![],
             destination: None,
+            donor: None,
             kind: None,
             minimum: 0,
             maximum: 4,
@@ -1116,5 +1121,11 @@ mod counter_choice_kind_tests {
         request.kind = Some(CounterKindId(2));
         assert_ne!(unrestricted, first);
         assert_ne!(first, digest(&request));
+        let removal = digest(&request);
+        request.donor = Some(vizier_core::ObjectId::from_parts(34, 1));
+        let divided = digest(&request);
+        assert_ne!(removal, divided);
+        request.donor = Some(vizier_core::ObjectId::from_parts(34, 2));
+        assert_ne!(divided, digest(&request));
     }
 }

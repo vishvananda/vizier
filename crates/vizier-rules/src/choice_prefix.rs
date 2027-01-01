@@ -1329,7 +1329,7 @@ fn removes_read_target(read: &Operation, later: &Operation) -> bool {
 }
 
 /// The actions that a rebuild can pause at after other effects.
-const STAGED_ACTIONS: [ActionKind; 29] = [
+const STAGED_ACTIONS: [ActionKind; 30] = [
     // The controller divides the counters while the object resolves.
     ActionKind::DistributeCountersAtResolution,
     // The controller of the copies chooses their new targets (707.10c).
@@ -1361,6 +1361,7 @@ const STAGED_ACTIONS: [ActionKind; 29] = [
     ActionKind::MoveChosenCounters,
     ActionKind::RemoveChosenCountersOfKind,
     ActionKind::MoveChosenCountersOfKind,
+    ActionKind::DistributeMovedCounters,
     ActionKind::VentureIntoDungeon,
     ActionKind::OfferPlays,
     // The found card is offered after the exile is committed (rule 701.57a).
@@ -2148,6 +2149,7 @@ const fn changes_object_number(operation: &Operation) -> bool {
                 | ActionKind::RemoveChosenCounters
                 | ActionKind::MoveChosenCounters
                 | ActionKind::RemoveChosenCountersOfKind
+                | ActionKind::DistributeMovedCounters
                 | ActionKind::MoveChosenCountersOfKind
                 | ActionKind::DuplicateDepartedCounters
                 | ActionKind::GiveAnotherOfEachCounter
@@ -2185,6 +2187,7 @@ fn answers(operation: &Operation, register: Register) -> bool {
                     | ActionKind::RemoveChosenCounters
                     | ActionKind::MoveChosenCounters
                     | ActionKind::RemoveChosenCountersOfKind
+                    | ActionKind::DistributeMovedCounters
                     | ActionKind::MoveChosenCountersOfKind,
                 ..
             }

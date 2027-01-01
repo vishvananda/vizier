@@ -515,3 +515,113 @@ fn named_multi_donor_move_refuses_neighboring_shapes() {
         );
     }
 }
+
+#[test]
+fn untargeted_counter_division_has_one_donor_and_a_named_kind() {
+    use vizier_rules::{ActionKind, CounterKind};
+    let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+        "oracle_id":"2ef75cf3-30dc-4852-a6d1-1d6391fad022",
+        "name":"Forgotten Ancient", "layout":"normal", "mana_cost":"{3}{G}",
+        "type_line":"Creature — Elemental", "power":"0", "toughness":"3",
+        "oracle_text":"Whenever a player casts a spell, you may put a +1/+1 counter on this creature.\nAt the beginning of your upkeep, you may move any number of +1/+1 counters from this creature onto other creatures.",
+        "keywords":[]
+    })).unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let (path, result) = crate::OracleGrammarCompiler::shared()
+        .unwrap()
+        .compile_with_path(&source, &rules);
+    assert_eq!(path, CompilePath::Node);
+    let card = result.unwrap();
+    assert_eq!(card.abilities.len(), 2);
+    let program = &card.abilities[1].program;
+    let inputs = program
+        .operations
+        .iter()
+        .find_map(|operation| {
+            if let Operation::ApplyAction {
+                kind: ActionKind::DistributeMovedCounters,
+                inputs,
+                item_bound: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+                continuation_slot: Some(_),
+            } = operation
+            {
+                Some(inputs)
+            } else {
+                None
+            }
+        })
+        .expect("division at resolution");
+    assert_eq!(inputs.len(), 4);
+    assert_eq!(inputs[0].value_type, ValueType::Player);
+    assert_eq!(inputs[1].value_type, ValueType::ObjectSet);
+    assert_eq!(inputs[2].value_type, ValueType::Object);
+    // The donor is the live source. Its internal target slot is
+    // validated at resolution and does not announce a recipient.
+    assert!(card.abilities[1].spec.targets.is_empty());
+    let donor = program
+        .operations
+        .iter()
+        .find_map(|op| {
+            if let Operation::Query {
+                out,
+                kind: vizier_rules::QueryKind::TargetObject,
+                inputs: source,
+            } = op
+                && *out == inputs[2]
+                && let [donor] = source.as_slice()
+            {
+                return Some(*donor);
+            }
+            None
+        })
+        .expect("read the donor object from the source");
+    assert_eq!(donor.value_type, ValueType::Target);
+    assert!(program.parameters.contains(&donor));
+    assert!(program.operations.iter().any(|op| matches!(op,
+        Operation::ValidateTarget {target, ..} if *target == donor)));
+    assert!(program.operations.iter().any(|op| matches!(op,
+        Operation::ConstInt {out, value} if *out == inputs[3]
+            && *value == CounterKind::PlusOnePlusOne.runtime_tag())));
+    assert!(
+        program
+            .required_capabilities
+            .contains(&Capability::PlayerDecision)
+    );
+    assert!(
+        program
+            .required_capabilities
+            .contains(&Capability::CounterChangeProposal)
+    );
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+}
+
+#[test]
+fn free_division_requires_a_named_kind_controller_and_any_number() {
+    let mut value = serde_json::to_value(named_multi_donor_operation()).unwrap();
+    value["args"]["from"] = serde_json::json!({"kind":"One","args":{"kind":"Source"}});
+    value["args"]["to"] = serde_json::json!({"kind":"Zone","args":{
+        "scope":{"Shared":"Battlefield"},"kind":"Permanent",
+        "filter":{"kind":"CardType","args":"Creature"}
+    }});
+    let lower = |value| {
+        let operation: ir::Operation = serde_json::from_value(value).unwrap();
+        super::operation::lower_operation(
+            &mut super::context::Lowering::default(),
+            &mut named_multi_donor_scope(),
+            &operation,
+        )
+        .is_ok()
+    };
+    assert!(lower(value.clone()));
+    for (field, other) in [
+        ("actor", serde_json::json!({"kind":"All"})),
+        ("amount", serde_json::json!("One")),
+        ("kind", serde_json::Value::Null),
+    ] {
+        let mut changed = value.clone();
+        changed["args"][field] = other;
+        assert!(!lower(changed));
+    }
+}

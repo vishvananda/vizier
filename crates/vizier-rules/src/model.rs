@@ -1231,6 +1231,9 @@ tagged_kinds! {
         MoveChosenCounters = 1091 => super::counter_move_action_contract::chosen_move_contract(),
         /// Move chosen counters of one named kind, with the same per-holder choice.
         MoveChosenCountersOfKind = 1175 => super::counter_move_action_contract::chosen_move_of_kind_contract(),
+        /// Choose how many counters of a named kind to move from one permanent
+        /// to each member of an eligible set, sharing the donor's supply.
+        DistributeMovedCounters = 1203 => super::counter_move_action_contract::distribute_moved_contract(),
         /// Choose a bounded total of one named kind to remove from holders.
         /// The committed removal contributes to `PERFORMED_COUNTERS_TAKEN_CAPTURE`.
         RemoveChosenCountersOfKind = 1176 => super::counter_move_action_contract::chosen_removal_of_kind_contract(),

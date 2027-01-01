@@ -1144,6 +1144,7 @@ message EvaluationCounterChoice {
   uint32 maximum = 5;
   repeated EvaluationCounterPick picks = 6;
   optional vizier.mtg.v2.CounterKindId kind = 7;
+  optional vizier.core.v1.ObjectId donor = 8;
 }
 
 message EvaluationCounterPayment {

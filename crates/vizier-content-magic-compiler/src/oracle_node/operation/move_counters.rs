@@ -87,6 +87,46 @@ pub(super) fn move_counters(
         }
         None => None,
     };
+    // The recipient set is chosen at resolution and is never targeted. One
+    // counter supply bounds all the recipient questions together (122.5).
+    if let (
+        Number::Chosen,
+        Some(counter),
+        ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            kind: ir::ObjectKind::Permanent,
+            ..
+        },
+    ) = (&number, counter, to)
+        && scope.extent == Extent::Whole
+        && scope.emitter.body_is_empty()
+    {
+        let objects::Objects::Set(recipients, _) =
+            lowering.field("to", |lowering| objects::lower_objects(lowering, scope, to))?
+        else {
+            return Err(gap(
+                lowering,
+                operation,
+                "one object as a divided counter set",
+            ));
+        };
+        let donor = lowering.field("from", |lowering| {
+            objects::lower_object(lowering, scope, from)
+        })?;
+        let donor = super::super::object_refs::object_of(scope, donor);
+        let controller = scope.controller();
+        let tag = scope.emitter.constant(counter.runtime_tag());
+        scope
+            .keywords
+            .extend(crate::GrantedKeyword::from_counter(counter));
+        apply(
+            scope,
+            ActionKind::DistributeMovedCounters,
+            vec![controller, recipients, donor, tag],
+            vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+        );
+        return Ok(());
+    }
     let recipients =
         lowering.field("to", |lowering| objects::lower_objects(lowering, scope, to))?;
     if matches!(recipients, objects::Objects::Set(_, 2..)) {

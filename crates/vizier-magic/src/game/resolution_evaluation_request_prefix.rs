@@ -761,6 +761,7 @@ fn terminal_operation(family: Family, operation: &Operation) -> bool {
                 kind: ActionKind::RemoveChosenCounters
                     | ActionKind::MoveChosenCounters
                     | ActionKind::RemoveChosenCountersOfKind
+                    | ActionKind::DistributeMovedCounters
                     | ActionKind::MoveChosenCountersOfKind,
                 ..
             }

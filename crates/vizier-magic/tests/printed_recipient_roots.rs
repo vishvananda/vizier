@@ -488,3 +488,6 @@ mod custody_battle;
 
 #[path = "printed_recipient_roots/phyrexian_unlife.rs"]
 mod phyrexian_unlife;
+
+#[path = "printed_recipient_roots/forgotten_ancient.rs"]
+mod forgotten_ancient;

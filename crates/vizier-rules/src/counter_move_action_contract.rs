@@ -120,6 +120,16 @@ pub(super) const fn chosen_move_contract() -> ActionContract {
     ])
 }
 
+/// The chooser, recipients, donor incarnation and counter kind.
+pub(super) const fn distribute_moved_contract() -> ActionContract {
+    chosen_counters_contract(&[
+        ValueType::Player,
+        ValueType::ObjectSet,
+        ValueType::Object,
+        ValueType::Int,
+    ])
+}
+
 pub(super) const fn chosen_move_of_kind_contract() -> ActionContract {
     chosen_counters_contract(&[
         ValueType::Player,
@@ -161,6 +171,30 @@ const fn chosen_counters_contract(inputs: &'static [ValueType]) -> ActionContrac
 mod tests {
     use super::*;
     use crate::ActionKind;
+
+    #[test]
+    fn divided_move_contract_uses_a_donor_and_an_untargeted_set() {
+        let action = ActionKind::DistributeMovedCounters;
+        assert_eq!(ActionKind::from_tag(1203), Some(action));
+        assert_eq!(action.tag(), 1203);
+        assert_eq!(
+            action.contract().inputs,
+            &[
+                ValueType::Player,
+                ValueType::ObjectSet,
+                ValueType::Object,
+                ValueType::Int,
+            ]
+        );
+        assert_eq!(
+            action.contract().suspension,
+            ActionSuspension::TypedContinuation
+        );
+        assert_eq!(
+            action.contract().required_capabilities,
+            chosen_move_contract().required_capabilities
+        );
+    }
 
     #[test]
     fn named_kind_move_has_stable_tag_and_choice_contract() {

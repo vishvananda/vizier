@@ -22,6 +22,7 @@ pub(super) const fn uses_evaluator(kind: ActionKind) -> bool {
             | ActionKind::MoveChosenCounters
             | ActionKind::RemoveChosenCountersOfKind
             | ActionKind::MoveChosenCountersOfKind
+            | ActionKind::DistributeMovedCounters
             | ActionKind::BoundedPlayerDraws
             | ActionKind::SimultaneousSacrifice
             | ActionKind::PlayersObjectSelection

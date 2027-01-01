@@ -1868,6 +1868,34 @@ fn lower_optional(
     body: &ir::Program,
     sole: bool,
 ) -> Lowered<()> {
+    // When the same player may move any number from a permanent, the
+    // all-zero allocation already declines. No choice or payment precedes
+    // this standalone division and no later instruction observes its result.
+    if sole
+        && scope.extent == Extent::Whole
+        && matches!(decider, ir::PlayerRef::AbilityController)
+        && matches!(
+            body.instructions.as_slice(),
+            [ir::Instruction::Effect {
+                operation: ir::Operation::MoveCounters {
+                    actor: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                    from: ir::ObjectSet::One(_),
+                    to: ir::ObjectSet::Zone {
+                        kind: ir::ObjectKind::Permanent,
+                        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+                        ..
+                    },
+                    kind: Some(_),
+                    amount: ir::MovedCounters::AnyNumber,
+                },
+                ..
+            }]
+        )
+    {
+        return lowering.field("body", |lowering| {
+            body::lower_program(lowering, scope, body)
+        });
+    }
     if super::aura_combat::applies(scope) {
         if !sole
             || !matches!(decider, ir::PlayerRef::AbilityController)
