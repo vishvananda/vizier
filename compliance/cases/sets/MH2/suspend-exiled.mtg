@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MH2.suspend-exiled";
+case = "The target is exiled with two time counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Suspend"];
+covers = ["122.1", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  card oracle "fef9425d-82d5-470b-9cbc-8c03a001099e" as $suspend { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $suspend targeting $creature;
+}

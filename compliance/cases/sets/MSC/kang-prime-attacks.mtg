@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MSC.kang-prime-attacks";
+case = "Attacking triggers the same exile with two time counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Kang Prime"];
+covers = ["508.3", "702.62a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c8e0b90c-edfb-4024-9ed5-398966f4ac72" as $kang { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hit;
+  }
+}
+
+actions {
+  A attack [$kang] at B hold;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.WHO.the-day-of-the-doctor";
+case = "Chapter I exiles down to a legendary card, which can be cast while the Saga remains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Day of the Doctor"];
+covers = ["611.2a", "714.2b", "714.3a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, white: 4 };
+  mana B = { white: 2 };
+  card oracle "c2ee17b2-6119-4ade-b806-1add64513c3a" as $saga { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom; card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $legend; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $skipped;
+  }
+}
+
+actions {
+  A cast $saga;
+  A pass priority;
+  B pass priority;
+  A cast $legend;
+}

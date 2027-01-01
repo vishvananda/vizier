@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MSC.heart-shaped-herb-prevent";
+case = "One of the two damage from an opposing Shock is prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Heart-Shaped Herb"];
+covers = ["615.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana B = { red: 1 };
+  player A { life = 20; }
+  card oracle "20418984-bc6d-42e5-ada6-30b5281925c0" as $herb { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting A;
+}

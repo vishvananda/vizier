@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.WHO.fugitive-of-the-judoon-artifact-human";
+case = "An artifact Human that is the only artifact cannot be the exiled Human beside a second Human";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Fugitive of the Judoon"];
+covers = ["118.3", "608.2d"];
+
+state {
+  turn { number = 3; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "cacda1c2-2fe8-40a3-89f3-38a835f10af3" as $saga { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+  card oracle "ec3471ad-b65c-4e35-a7d1-68da9555a9ec" as $canonist { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $human { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+  card oracle "8a6eda31-2791-4def-b9e7-3adde155a4f0" as $doctor { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $saga choice 0 = true;
+  A choose for $saga choice 0 = [$human];
+  A choose for $saga choice 0 = [$canonist];
+  A choose for $saga choice 0 = [$doctor];
+}
