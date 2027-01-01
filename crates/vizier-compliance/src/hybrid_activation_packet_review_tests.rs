@@ -103,10 +103,12 @@ pub(crate) fn locket_costs_reject_underpayment_wrong_color_and_reusing_a_tapped_
             );
             cases.push((fixture, 1, String::new()));
         }
-        let reused = source.replace(
-            "  A cast $spell_a targeting ",
-            "  A activate $source_a ability printed 1;\n  A cast $spell_a targeting ",
-        );
+        // Repeat the exact mana activation. The following spell may have no target.
+        let action = format!("A activate $source_a ability printed 1 producing {color};");
+        let (before, after) = source
+            .split_once(&action)
+            .expect("each Locket fixture activates source_a for its first color");
+        let reused = format!("{before}{action}\n  {action}{after}");
         cases.push((reused, 1, String::new()));
         // One activation makes exactly one mana, in either offered color.
         for color in colors {

@@ -144,7 +144,7 @@ fn life_gain_evidence_has_an_amount_and_rejects_retired_or_invalid_payloads() {
         },
     ));
     assert!(facts::decode(invalid).is_err());
-    assert_eq!(RECIPIENT_HISTORY_CODEC_VERSION, 5);
+    assert_eq!(RECIPIENT_HISTORY_CODEC_VERSION, 6);
 }
 
 fn batch(records: Vec<HistoryRecord>) -> HistoryBatch {

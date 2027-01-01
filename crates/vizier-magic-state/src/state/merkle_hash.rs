@@ -606,16 +606,24 @@ mod tests {
         assert_eq!(live.header.state_hash_profile, MTG_STATE_HASH_PROFILE);
         assert_eq!(live.header.state_codec_version, MTG_STATE_CODEC_VERSION);
         assert_eq!(live.header.event_codec_version, MTG_EVENT_CODEC_VERSION);
-        // State 169, event 125, profile 134.
+        // State 170, event 125, profile 135.
         let expected = Hash256([
-            154, 7, 208, 52, 23, 213, 89, 232, 176, 40, 159, 182, 48, 168, 206, 99, 165, 213, 157,
-            58, 26, 92, 3, 104, 116, 114, 74, 108, 5, 102, 205, 0,
+            4, 251, 174, 111, 243, 27, 115, 64, 224, 15, 5, 219, 217, 215, 253, 122, 204, 172, 85,
+            203, 196, 3, 235, 4, 18, 17, 163, 102, 209, 166, 254, 233,
         ]);
         assert_eq!(live.canonical_hash(), expected);
         assert_eq!(IncrementalStateHash::from_state(&live).root(), expected);
 
         // Keep prior answers frozen even though these profiles are rejected.
         for (codec, profile, frozen) in [
+            (
+                169,
+                134,
+                Hash256([
+                    154, 7, 208, 52, 23, 213, 89, 232, 176, 40, 159, 182, 48, 168, 206, 99, 165,
+                    213, 157, 58, 26, 92, 3, 104, 116, 114, 74, 108, 5, 102, 205, 0,
+                ]),
+            ),
             (
                 168,
                 133,
