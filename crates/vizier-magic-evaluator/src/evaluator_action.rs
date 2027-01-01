@@ -1822,6 +1822,7 @@ fn evaluate_effect_action(
                             | vizier_rules::CapturedRuleKind::PlayerLifeTotalLocked
                             | vizier_rules::CapturedRuleKind::PlayerProtectionFromEverything
                             | vizier_rules::CapturedRuleKind::CantAttack
+                            | vizier_rules::CapturedRuleKind::ExileControlledPermanentsUntilEndStep
                             | vizier_rules::CapturedRuleKind::ExileDyingCreatures
                             | vizier_rules::CapturedRuleKind::ExileDyingOpposingCreatures
                             | vizier_rules::CapturedRuleKind::ExileOwnedCardsInsteadOfGraveyard

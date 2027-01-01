@@ -75,6 +75,8 @@ mod player;
 mod prevention;
 mod redirection;
 mod zone;
+mod zone_created;
+pub(super) use zone_created::offered_destination;
 
 use redirection::{attached_redirection, creature_redirection, source_redirection};
 
@@ -2232,6 +2234,9 @@ pub fn create(
         return Ok(());
     }
     if arrival_departure::damaged_exile(lowering, scope, event, limit, duration, body)? {
+        return Ok(());
+    }
+    if zone_created::controlled_exile(lowering, scope, event, limit, duration, body)? {
         return Ok(());
     }
     if damaged_this_way::created(lowering, scope, event, limit, duration, body)? {

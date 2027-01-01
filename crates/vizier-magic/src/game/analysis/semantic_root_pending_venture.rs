@@ -533,7 +533,11 @@ pub(in crate::game::analysis) mod graph {
             }
             let verify_selection = request.offer.as_ref().is_some_and(|offer| {
                 offer.terms.copies > 0
-                    || offer.terms.terms.graveyard == vizier_rules::SpellGraveyard::OwnersLibraryBottom
+                    || matches!(
+                        offer.terms.terms.graveyard,
+                        vizier_rules::SpellGraveyard::OwnersLibraryBottom
+                            | vizier_rules::SpellGraveyard::ExileOwnedInstantOrSorcery
+                    )
             });
             let mut cursor = InFlightAction::for_resolution_object_choice(
                 &engine.state,

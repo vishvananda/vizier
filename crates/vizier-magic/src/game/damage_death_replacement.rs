@@ -4,6 +4,9 @@
 //! moves the permanent elsewhere than a graveyard, so the event is no death
 //! any more, and no rule of the game replaces the move that results.
 
+mod exile_return;
+pub(super) use exile_return::{registrations, valid as valid_exile_return};
+
 use vizier_core::ObjectId;
 use vizier_rules::ProposalKind;
 
@@ -333,6 +336,12 @@ fn apply(
     };
     // Rule 607.2b: the card that a replacement exiled is on the record of
     // the source of that replacement.
+    if let DeathReplacement::Exile { effect, .. } = option
+        && query.effect(effect).is_some_and(exile_return::is_rule)
+    {
+        request.exile_body = Some(crate::state::ExileBody::DelayedReturn(effect));
+        return Ok(());
+    }
     if let DeathReplacement::Exile {
         source: Some(source),
         ..
@@ -342,7 +351,7 @@ fn apply(
             super::exile_record::reading_card(state, query.pack.catalog(), source);
     }
     if let DeathReplacement::GraveyardExile(source, body) = option {
-        request.exile_body = body.map(|ability| (source, ability));
+        request.exile_body = body.map(|ability| crate::state::ExileBody::Static(source, ability));
         request.exiled_with =
             super::exile_record::reading_card(state, query.pack.catalog(), source);
     }
@@ -388,6 +397,7 @@ fn owner_exile(
 /// its source, and the object that records the card.
 #[derive(PartialEq, Eq)]
 struct ExileOutcome {
+    delayed: bool,
     counters: Option<crate::state::CounterBag>,
     body: Option<(ObjectId, vizier_content_magic::AbilityDefId)>,
     record: Option<ObjectId>,
@@ -411,6 +421,8 @@ fn static_exiles(
     let mut outcomes = candidates
         .iter()
         .map(|candidate| ExileOutcome {
+            delayed: matches!(candidate, DeathReplacement::Exile { effect, .. }
+                if query.effect(*effect).is_some_and(exile_return::is_rule)),
             counters: None,
             body: None,
             record: match candidate {
@@ -431,6 +443,7 @@ fn static_exiles(
         .map_err(|_| EngineFault::ZoneChange)?
     {
         let outcome = ExileOutcome {
+            delayed: false,
             counters: exile.counters.clone(),
             body: exile.body.map(|ability| (exile.source, ability)),
             record: super::exile_record::reading_card(state, query.pack.catalog(), exile.source),
@@ -494,6 +507,13 @@ fn replacements(
                 };
                 super::turn_history::damaged_this_turn(query, Some(source), &reference)
             }
+            EffectKind::Query(_) if exile_return::is_rule(effect) => {
+                let [TypedValue::Player(player)] = effect.captured.as_slice() else {
+                    return Err(EngineFault::InvalidResolutionEffect);
+                };
+                query.current_controller(target).map_err(|_| EngineFault::Characteristics)?
+                    == Some(*player)
+            }
             EffectKind::Query(value)
                 if value.kind == crate::state::RuleQueryKind::Restriction
                     && (value.query == super::rule_query_effect::EXILE_DYING_CREATURES
@@ -556,7 +576,10 @@ fn replacements(
     };
     if offer_alternatives {
         let marked = !candidates.is_empty();
-        if !marked {
+        if !marked || candidates.iter().all(|candidate| {
+            matches!(candidate, DeathReplacement::Exile { effect, .. }
+                if query.effect(*effect).is_some_and(exile_return::is_rule))
+        }) {
             candidates.extend(owner_exile(query, state, target)?);
         }
         static_exiles(query, state, target, exiles, &mut candidates)?;

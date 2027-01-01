@@ -406,6 +406,16 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
                     return Err(SimulationError::InvalidObservation);
                 }
                 engine.location(crate::state::ZoneKind::Hand, Some(actor))
+            } else if cast_method == Some(crate::game::cast_method::FILTERED_EXILE_CAST) {
+                if references.spell_is_copy
+                    || !known.is_some_and(|card| {
+                        matches!(card.substrate, crate::state::CardSubstrate::Components { .. })
+                            && card.copy.is_none()
+                    })
+                {
+                    return Err(SimulationError::InvalidObservation);
+                }
+                engine.location(crate::state::ZoneKind::Graveyard, Some(row.owner))
             } else if cast_method == Some(crate::game::cast_method::OFFER_BOTTOM_CAST) {
                 if references.spell_is_copy || known.is_none() {
                     return Err(SimulationError::InvalidObservation);

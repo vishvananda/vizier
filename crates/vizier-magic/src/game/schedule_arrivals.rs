@@ -170,6 +170,9 @@ pub(in crate::game) fn valid_registration(
     effect: &crate::state::EffectState,
 ) -> bool {
     use crate::state::{Duration, EffectKind, RulesSource};
+    if !crate::game::damage_death_replacement::valid_exile_return(query, effect) {
+        return false;
+    }
     match &effect.kind {
         EffectKind::DelayedTrigger(delayed) => {
             let catalog = query.pack.catalog();

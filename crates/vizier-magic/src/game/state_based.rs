@@ -726,7 +726,15 @@ fn finalize_state_based_mutations(
     } else {
         None
     };
-    mutations.extend(departures.map(MagicEventKind::ZoneChanged));
+    if let Some(batch) = departures {
+        let returns = if state.effects().is_empty() {
+            Vec::new()
+        } else {
+            super::damage_death_replacement::registrations(queries.query(state), &requests, &batch)?
+        };
+        mutations.push(MagicEventKind::ZoneChanged(batch));
+        mutations.extend(returns);
+    }
     mutations.extend(records.into_iter().flatten());
     mutations.extend(shuffles);
     deathtouch::forget(recorded, &seen, &mut mutations);

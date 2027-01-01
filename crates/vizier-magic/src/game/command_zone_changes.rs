@@ -291,7 +291,8 @@ pub(super) fn stage_zone_changes_with_attachment(
         completed_cast,
     )?;
     let has_request_followup = requests.iter().any(|request| {
-        request.graveyard_cast_grant.is_some()
+        matches!(request.exile_body, Some(crate::state::ExileBody::DelayedReturn(_)))
+            || request.graveyard_cast_grant.is_some()
             || request.resolved_epic
             || request.exiled_with.is_some()
     });
@@ -414,6 +415,19 @@ fn stage_zone_change_followups(
             grant.after_arrival(context.queries.query(transaction.state()), events)?
     {
         append_followup_events(transaction, context, events, vec![mutation])?;
+    }
+    let returns = {
+        let MagicEventKind::ZoneChanged(batch) = &events[batch_index].kind else {
+            unreachable!("validated zone change batch index");
+        };
+        super::super::damage_death_replacement::registrations(
+            context.queries.query(transaction.state()),
+            requests,
+            batch,
+        )?
+    };
+    if !returns.is_empty() {
+        append_followup_events(transaction, context, events, returns)?;
     }
     let records = {
         let MagicEventKind::ZoneChanged(batch) = &events[batch_index].kind else {

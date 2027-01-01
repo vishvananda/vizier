@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.KHC.cosmic-intervention-foretell";
+case = "Foretelling moves the card out of hand on its owner’s turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:KHC"];
+covers = ["702.143a"];
+
+state {
+  card oracle "cddccc2a-a76e-48b3-b4dd-dfeab89e1619" as $cosmic { owner = A; zone = A.hand; }
+  mana A = { white: 6 };
+}
+
+actions {
+  A activate $cosmic ability printed 2;
+}

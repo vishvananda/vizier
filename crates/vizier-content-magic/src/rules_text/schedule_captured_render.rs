@@ -330,6 +330,7 @@ fn append_rule_immediate(
         | CapturedRuleKind::MustBeBlockedIfAble
         | CapturedRuleKind::MustBeBlockedByAllAble
         | CapturedRuleKind::BlockIfAble
+        | CapturedRuleKind::ExileControlledPermanentsUntilEndStep
         | CapturedRuleKind::ExileDyingCreatures
         | CapturedRuleKind::ExileDyingOpposingCreatures
         | CapturedRuleKind::ExilePermanentsDamagedBySourceInsteadOfDying

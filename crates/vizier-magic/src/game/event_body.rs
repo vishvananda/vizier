@@ -457,7 +457,11 @@ pub(super) fn exiles(
     requests: &[ZoneChangeRequest],
 ) -> Result<(), EngineFault> {
     let mut rules = Vec::new();
-    for (source, ability) in requests.iter().filter_map(|request| request.exile_body) {
+    for body in requests.iter().filter_map(|request| request.exile_body) {
+        let (source, ability) = match body {
+            crate::state::ExileBody::Static(source, ability) => (source, ability),
+            crate::state::ExileBody::DelayedReturn(_) => continue,
+        };
         let controller = query
             .current_controller(source)
             .map_err(|_| EngineFault::Characteristics)?

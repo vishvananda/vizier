@@ -55,7 +55,13 @@ pub(super) fn encode(value: &ZoneChangeRequest) -> private::PendingZoneChange {
             // Draw receipts are committed only by the draw procedure.
             ZoneMoveReason::RetainedDraw => UNCARRIED,
         }
-        .max(value.used_rule.map_or(0, |_| UNCARRIED)),
+        .max(value.used_rule.map_or(0, |_| UNCARRIED))
+        // Replacement bodies are local to the atomic departure. A frozen
+        // pre-move request cannot carry an already elected replacement.
+        .max(match value.exile_body {
+            Some(crate::state::ExileBody::DelayedReturn(_) | crate::state::ExileBody::Static(..)) => UNCARRIED,
+            None => 0,
+        }),
         discard_cause: match value.reason {
             ZoneMoveReason::Discard(cause) => encode_cause(cause),
             ZoneMoveReason::Ordinary

@@ -42,6 +42,9 @@ pub enum CapturedRuleKind {
     /// A card that would be put into the captured player's graveyard from
     /// anywhere is exiled instead (rule 614.6).
     ExileOwnedCardsInsteadOfGraveyard,
+    /// Exile each permanent the captured player controls that would go to
+    /// a graveyard and register the linked return for that move's arrivals.
+    ExileControlledPermanentsUntilEndStep,
     /// The captured creature is goaded by the rule's controller for the
     /// duration that the effect states (rule 701.15a).
     LastingGoad,
@@ -83,6 +86,7 @@ impl CapturedRuleKind {
             Self::ExileDyingOpposingCreatures => 34,
             Self::ExilePermanentsDamagedBySourceInsteadOfDying => 35,
             Self::ExileOwnedCardsInsteadOfGraveyard => 36,
+            Self::ExileControlledPermanentsUntilEndStep => 241,
             Self::LastingGoad => 27,
             Self::PlaneswalkByDieIsChaos => 116,
             Self::BlankPlanarRollsAreChaos => 117,
@@ -118,10 +122,19 @@ impl CapturedRuleKind {
             34 => Some(Self::ExileDyingOpposingCreatures),
             35 => Some(Self::ExilePermanentsDamagedBySourceInsteadOfDying),
             36 => Some(Self::ExileOwnedCardsInsteadOfGraveyard),
+            241 => Some(Self::ExileControlledPermanentsUntilEndStep),
             116 => Some(Self::PlaneswalkByDieIsChaos),
             117 => Some(Self::BlankPlanarRollsAreChaos),
             137 => Some(Self::ControlOpposingBlockers),
             _ => None,
         }
     }
+}
+
+#[test]
+fn controlled_exile_tag_round_trip_and_unknown_refusal() {
+    let rule = CapturedRuleKind::ExileControlledPermanentsUntilEndStep;
+    assert_eq!(rule.tag(), 241);
+    assert_eq!(CapturedRuleKind::from_tag(241), Some(rule));
+    assert_eq!(CapturedRuleKind::from_tag(u8::MAX), None);
 }

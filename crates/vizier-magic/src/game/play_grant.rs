@@ -137,6 +137,10 @@ pub(super) fn create<'a>(
     mutations: &mut Vec<MagicEventKind>,
 ) -> Result<(), EngineFault> {
     let engine: RulesQuery<'a> = engine.into();
+    // A rule bound to one spell during resolution cannot grant later casts.
+    if requested.terms.graveyard == vizier_rules::SpellGraveyard::ExileOwnedInstantOrSorcery {
+        return Err(EngineFault::InvalidResolutionEffect);
+    }
     // A permission for as long as the source stays on the battlefield, or
     // for as long as the player controls it, never starts once that is not
     // so (rule 611.2b).
@@ -310,7 +314,9 @@ pub(super) fn grant_fields<O, C>(captures: &[TypedValue<O, C>]) -> Option<GrantF
     Some(GrantFields {
         card,
         code: code.get(),
-        terms: PlayTerms::from_code(u8::try_from(terms.get()).ok()?)?,
+        terms: PlayTerms::from_code(u8::try_from(terms.get()).ok()?).filter(|terms| {
+            terms.graveyard != vizier_rules::SpellGraveyard::ExileOwnedInstantOrSorcery
+        })?,
         remaining,
     })
 }

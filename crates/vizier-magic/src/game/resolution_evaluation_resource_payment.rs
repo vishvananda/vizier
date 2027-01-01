@@ -403,6 +403,12 @@ pub(in crate::game) mod draw_cast {
         let Some(row) = engine.state.active_object(card) else {
             return false;
         };
+        if request.offer.as_ref().is_some_and(|offer| {
+            offer.terms.terms.graveyard == vizier_rules::SpellGraveyard::ExileOwnedInstantOrSorcery
+        }) {
+            return row.location == engine.location(ZoneKind::Graveyard, Some(request.player))
+                && engine.owner(card) == Some(request.player);
+        }
         if request.offer.is_some() {
             row.location != engine.location(ZoneKind::Stack, None)
                 && row.location != engine.location(ZoneKind::Battlefield, None)
@@ -1340,7 +1346,11 @@ pub(in crate::game) mod draw_cast {
             // an exiled card must not shrink a linked offer in a root.
             let whole_record = request.count == 1
                 && request.offer.as_ref().is_some_and(|offer| {
-                    offer.terms.terms.graveyard == vizier_rules::SpellGraveyard::OwnersLibraryBottom
+                    matches!(
+                        offer.terms.terms.graveyard,
+                        vizier_rules::SpellGraveyard::OwnersLibraryBottom
+                            | vizier_rules::SpellGraveyard::ExileOwnedInstantOrSorcery
+                    )
                 });
             if plays == 0
                 || plays > request.count

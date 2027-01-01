@@ -42,7 +42,8 @@ fn every_term_code_that_decodes_encodes_to_itself() {
     // Both prices have 72 codes. Colorless mana as any color has one code in
     // three of the 72 after them.
     // One additional case is a free grant with a library-bottom replacement.
-    assert_eq!(accepted, 72 + 72 + 24 + 1);
+    // A paid offer can also limit exile to its instant and sorcery spells.
+    assert_eq!(accepted, 72 + 72 + 24 + 2);
     let bottom = PlayTerms::from_code(217).unwrap();
     assert!(bottom.free);
     assert_eq!(bottom.graveyard, super::SpellGraveyard::OwnersLibraryBottom);

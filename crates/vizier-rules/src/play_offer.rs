@@ -143,7 +143,8 @@ impl OfferTerms {
     const MANA: i64 = OfferedParts::END * Self::PARTS;
     /// Above each term.
     const BOTTOM: i64 = 4 * Self::MANA;
-    const END: i64 = 2 * Self::BOTTOM;
+    const FILTERED_EXILE: i64 = 2 * Self::BOTTOM;
+    const END: i64 = 2 * Self::FILTERED_EXILE;
 
     #[must_use]
     pub const fn code(self) -> i64 {
@@ -152,6 +153,7 @@ impl OfferTerms {
             | match self.terms.graveyard {
                 SpellGraveyard::Unchanged => 0,
                 SpellGraveyard::Exile => Self::EXILES,
+                SpellGraveyard::ExileOwnedInstantOrSorcery => Self::FILTERED_EXILE,
                 SpellGraveyard::OwnersLibraryBottom => Self::BOTTOM,
             }
             | (self.copies as i64 * Self::COPIES)
@@ -180,6 +182,7 @@ impl OfferTerms {
     pub const fn from_code(code: i64) -> Option<Self> {
         if code < 0
             || code >= Self::END
+            || (code & Self::FILTERED_EXILE != 0 && code != (Self::FILTERED_EXILE | Self::PAID))
             || (code & Self::BOTTOM != 0
                 && (code & (Self::EXILES | Self::LANDS | Self::LIFE) != 0
                     || code & Self::PAID == 0
@@ -205,7 +208,9 @@ impl OfferTerms {
                     3 => crate::GrantMana::ColorlessAsAnyColor,
                     _ => return None,
                 },
-                graveyard: if code & Self::EXILES != 0 {
+                graveyard: if code & Self::FILTERED_EXILE != 0 {
+                    SpellGraveyard::ExileOwnedInstantOrSorcery
+                } else if code & Self::EXILES != 0 {
                     SpellGraveyard::Exile
                 } else if code & Self::BOTTOM != 0 {
                     SpellGraveyard::OwnersLibraryBottom
@@ -305,6 +310,23 @@ impl OfferFace {
 #[cfg(test)]
 mod destination_tests {
     use super::*;
+
+    #[test]
+    fn filtered_exile_is_only_a_paid_single_card_offer() {
+        let mut offer = OfferTerms::default();
+        offer.terms.graveyard = SpellGraveyard::ExileOwnedInstantOrSorcery;
+        assert_eq!(offer.terms.code(), 220);
+        assert_eq!(PlayTerms::from_code(220), Some(offer.terms));
+        assert_eq!(PlayTerms::from_code(255), None);
+        let code = offer.code();
+        assert_eq!(code, (1 << 22) | 2);
+        assert_eq!(OfferTerms::from_code(code), Some(offer));
+        for bit in 0..=23 {
+            if bit != 22 {
+                assert_eq!(OfferTerms::from_code(code ^ (1 << bit)), None);
+            }
+        }
+    }
 
     #[test]
     fn stack_graveyard_destination_is_exact_and_refuses_conflicts() {
