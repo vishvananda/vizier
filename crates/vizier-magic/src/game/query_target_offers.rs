@@ -198,6 +198,11 @@ impl RulesQuery<'_> {
                 let exact = relations::stated(&group.predicate).find_map(|relation| {
                     if let TargetRelation::ExactCount(count) = relation {
                         self.target_group_count(count, source_controller, source, &bindings)
+                    } else if relation == &TargetRelation::AdditionalPerKick {
+                        // A card in hand has no kicker record. The election is
+                        // part of this cast, including an election of zero.
+                        let kicks = bindings.choices.map_or(0, |choices| choices.times_kicked);
+                        Some(minimum.saturating_add(kicks))
                     } else {
                         None
                     }
@@ -258,7 +263,12 @@ impl RulesQuery<'_> {
                         self.player_partitions(&legal_targets, shared)
                     });
                     let relations = relations::stated(stated)
-                        .filter(|relation| !matches!(relation, TargetRelation::ExactCount(_)))
+                        .filter(|relation| {
+                            !matches!(
+                                relation,
+                                TargetRelation::ExactCount(_) | TargetRelation::AdditionalPerKick
+                            )
+                        })
                         .map(|relation| {
                             let mut held =
                                 self.target_relation(relation, &legal_targets, |input| {
@@ -1189,6 +1199,7 @@ fn other_than_group(relation: &TargetRelation<TargetPredicateInput>) -> Option<u
     match relation {
         TargetRelation::OtherThanTargets { target_group } => Some(*target_group),
         TargetRelation::ExactCount(_)
+        | TargetRelation::AdditionalPerKick
         | TargetRelation::DifferentNames
         | TargetRelation::DifferentControllers
         | TargetRelation::DifferentOwners

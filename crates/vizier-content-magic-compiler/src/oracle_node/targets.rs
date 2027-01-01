@@ -660,6 +660,14 @@ fn announced(
         .map(|target| target.slot.0)
         .min()
         .unwrap_or(0);
+    // When another slot takes the additional targets, the first one
+    // can become illegal independently. Bind it as its own legal set.
+    let singleton_groups = singleton_groups
+        || (lowering.multikicker
+            && scope.resolution == super::bindings::Resolution::Spell
+            && announcement.targets.iter().any(|target| {
+                super::target_count_announced::per_kick(&target.count).is_some()
+            }));
     let mut position = 0;
     let targets = lowering.each("targets", &announcement.targets, |lowering, target| {
         if scope.attachment_return_group.is_some() {
@@ -928,7 +936,7 @@ fn target_count(
     count_x: bool,
     chooser: &mut TargetChooser,
     limit: &mut Option<crate::TargetSpecPredicateInput>,
-    exact: &mut Option<crate::TargetSpecPredicateInput>,
+    exact: &mut Option<vizier_content_magic::TargetRelation<TargetSpecPredicateInput>>,
 ) -> Lowered<(u16, u16, TargetCountBinding)> {
     if let Some(total) = &target.distribute {
         let (total, _) = super::target_division::stated_total(total);
@@ -971,13 +979,25 @@ fn target_count(
         let least = u16::from(matches!(each.as_ref(), ir::Count::Exactly(_)));
         return Ok((least, 1, TargetCountBinding::Fixed));
     }
+    if lowering.multikicker
+        && lowering.mana_x
+        && scope.resolution == super::bindings::Resolution::Spell
+        && let Some(base) = super::target_count_announced::per_kick(&target.count)
+    {
+        *exact = Some(vizier_content_magic::TargetRelation::AdditionalPerKick);
+        return Ok((
+            base,
+            vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+            TargetCountBinding::Fixed,
+        ));
+    }
     // "X target creatures" beside other targets, and "that many": the engine
     // reads both bounds of the group as the targets are chosen.
     if let Some(value) = computed_exact(&target.count, count_x)
         && let Some(input) = super::target_count_announced::read(value, scope)
             .or_else(|| lowering.trial(|lowering| count_input(lowering, scope, value)))
     {
-        *exact = Some(input);
+        *exact = Some(vizier_content_magic::TargetRelation::ExactCount(input));
         return Ok((
             0,
             vizier_rules::MAXIMUM_BOUNDED_ITEMS,
@@ -1648,10 +1668,7 @@ fn lower_target(
     }
     let predicate = relations::wrap(lowering, scope, target, predicate, maximum)?;
     let predicate = match exact {
-        Some(count) => TargetSpecPredicate::Related {
-            relation: vizier_content_magic::TargetRelation::ExactCount(count),
-            inner: Box::new(predicate),
-        },
+        Some(relation) => relations::related(predicate, relation),
         None => predicate,
     };
     let predicate = if let Some(count) = limit {

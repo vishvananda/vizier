@@ -41,7 +41,9 @@ pub(super) fn can_elect(
     choices: &StackChoices,
 ) -> bool {
     // The form of the spell was the election.
-    if super::casting_branch::kicks(engine, subject) {
+    if super::casting_branch::kicks(engine, subject)
+        || super::kicker_variable::counts_targets(engine, subject)
+    {
         return false;
     }
     if components(engine, subject).is_empty() {

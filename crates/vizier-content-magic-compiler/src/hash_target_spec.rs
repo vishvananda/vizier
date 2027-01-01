@@ -115,6 +115,7 @@ pub(crate) fn hash_target_spec_predicate(
                 | vizier_content_magic::TargetRelation::SharedCreatureType
                 | vizier_content_magic::TargetRelation::OneOfEachCardType
                 | vizier_content_magic::TargetRelation::OneOfEachColor
+                | vizier_content_magic::TargetRelation::AdditionalPerKick
                 | vizier_content_magic::TargetRelation::AtAnnouncement => {}
             }
             hash_target_spec_predicate(hash, inner);

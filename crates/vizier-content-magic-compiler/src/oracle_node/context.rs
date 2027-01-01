@@ -421,6 +421,8 @@ pub struct Lowering<'a> {
     /// The mana of each kicker that the card prints, for a condition that
     /// names one of them.
     pub(super) kicker_costs: Vec<Vec<ir::ManaSymbol>>,
+    /// A repeatable mana payment whose count may be announced beside X.
+    pub(super) multikicker: bool,
     /// The mana of the alternative cost that the card prints.
     pub(super) alternative_cost: Option<Vec<ir::ManaSymbol>>,
     /// A mandatory chosen object paid for this spell.

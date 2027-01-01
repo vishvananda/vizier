@@ -1723,6 +1723,7 @@ impl AbilityTargetQueries<'_> {
                 !matches!(
                     relation,
                     vizier_content_magic::TargetRelation::ExactCount(_)
+                        | vizier_content_magic::TargetRelation::AdditionalPerKick
                         | vizier_content_magic::TargetRelation::ControlledByTargetPlayer { .. }
                         | vizier_content_magic::TargetRelation::SharesTypeWithTargets { .. }
                         | vizier_content_magic::TargetRelation::AttachedToTargets { .. }

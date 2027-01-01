@@ -1017,6 +1017,7 @@ fn encode_target_relation(
         | Relation::SharedCreatureType
         | Relation::OneOfEachCardType
         | Relation::OneOfEachColor
+        | Relation::AdditionalPerKick
         | Relation::AtAnnouncement => {}
     }
     Ok(())

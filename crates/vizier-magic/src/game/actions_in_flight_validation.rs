@@ -222,6 +222,13 @@ impl MagicEngine {
                     return Ok(());
                 }
                 super::super::resolution_number_player::validate_answerer(self, in_flight)?;
+                if super::super::kicker_variable::counts_targets(self, in_flight.subject)
+                    && (choices.times_kicked != 0
+                        || !choices.variables.is_empty()
+                        || !choices.target_groups.is_empty())
+                {
+                    return Err(EngineFault::InvalidInFlightChoices);
+                }
                 let expected = self.expected_in_flight_variable(in_flight)?;
                 let announced = |x| {
                     crate::game::additional_cost::counted::with_beside_x(
@@ -1368,6 +1375,12 @@ impl MagicEngine {
         self.validate_in_flight_variables(subject, caster, choices)?;
         self.validate_in_flight_modes(subject, choices)?;
         let expected = self.legal_target_groups_for_subject_with_choices(subject, choices);
+        if matches!(subject, super::super::in_flight::InFlightSubject::Cast(_))
+            && let Some(ability) = self.ability_for_subject(subject)
+            && !super::super::kicker_variable::valid_targets(ability, choices)
+        {
+            return Err(EngineFault::InvalidInFlightChoices);
+        }
         if choices.target_groups.len() != expected.len() {
             return Err(EngineFault::InvalidInFlightChoices);
         }
@@ -1449,7 +1462,8 @@ impl MagicEngine {
         let subject = super::super::in_flight::InFlightSubject::ResolutionSpell(object);
         let ability = self.ability_for_subject(subject);
         if let Some(ability) = ability
-            && !super::super::madness::valid_branch(self, object, spell, ability)
+            && (!super::super::madness::valid_branch(self, object, spell, ability)
+                || !super::super::kicker_variable::valid_targets(ability, choices))
         {
             return Err(EngineFault::InvalidInFlightChoices);
         }
@@ -1536,6 +1550,12 @@ impl MagicEngine {
             && !super::super::offered_cost::valid_cast_cost(self, caster, subject, choices)
         {
             return Err(EngineFault::InvalidInFlightChoices);
+        }
+        if super::super::kicker_variable::counts_targets(self, subject)
+            && (choices.times_kicked > u32::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
+                || choices.second_kicker != crate::state::SecondKickerPayment::Unpaid)
+        {
+            return Err(EngineFault::InvalidInFlightVariables);
         }
         let variables_valid = self.cast_time_variable_matches(subject, caster, choices)?
             && match subject {

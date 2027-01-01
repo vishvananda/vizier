@@ -297,16 +297,18 @@ pub(in crate::game) fn reduction(
         .filter(|amount| *amount > 0)
 }
 
-/// The numbers that a subject announces: X, and the Y of a counted cost
-/// beside it.
+/// The numbers a subject announces together. Y can count a cost beside
+/// X or the multikicker elections that determine the target count.
 pub(in crate::game) fn with_beside_x(
     engine: &MagicEngine,
     player: PlayerId,
     subject: InFlightSubject,
     x: PendingVariable,
 ) -> Vec<PendingVariable> {
+    let second = beside_x(engine, player, subject)
+        .or_else(|| crate::game::kicker_variable::repetitions(engine, player, subject, &x));
     let mut variables = vec![x];
-    variables.extend(beside_x(engine, player, subject));
+    variables.extend(second);
     variables
 }
 

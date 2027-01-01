@@ -634,6 +634,9 @@ impl MagicEngine {
         }
         let mut choices = prior_choices.clone();
         choices.variables.extend(variable_choices.variables);
+        if !super::kicker_variable::record_repetitions(self, subject, &mut choices) {
+            return rejected(CommandRejection::IllegalVariableDecision);
+        }
         if super::kicker_variable::awaits(self, subject, prior_choices) {
             return super::kicker_variable::resume_payment(self, choices);
         }
@@ -1658,7 +1661,11 @@ fn required_mana(requirement: &crate::state::ManaRequirement) -> i64 {
 
 /// The greatest payable value from `minimum` to `maximum`. `minimum` is
 /// payable, and payment only gets harder as X grows.
-fn greatest_payable(minimum: i64, maximum: i64, payable: &dyn Fn(i64) -> bool) -> i64 {
+pub(super) fn greatest_payable(
+    minimum: i64,
+    maximum: i64,
+    payable: &dyn Fn(i64) -> bool,
+) -> i64 {
     let mut low = minimum;
     let mut high = maximum;
     while low < high {

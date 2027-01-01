@@ -99,6 +99,22 @@ pub(super) fn lower(
     })))
 }
 
+/// A repeatable mana-only kicker with no X of its own. The spell can
+/// announce its multiplicity beside the X of the mana cost (rule 601.2b).
+pub(super) fn multikicker(abilities: &[ir::Ability]) -> bool {
+    abilities.iter().any(|mut ability| {
+        while let ir::Ability::WithPresentation { ability: inner, .. } = ability {
+            ability = inner;
+        }
+        matches!(ability, ir::Ability::Mechanic {
+            mechanic: ir::Mechanic::Multikicker,
+            cost: Some(cost),
+            ..
+        } if matches!(cost.parts.as_slice(), [ir::CostPart::Mana(symbols)]
+            if !symbols.iter().any(|symbol| matches!(symbol, ir::ManaSymbol::X))))
+    })
+}
+
 /// The mana of each "Kicker [cost]" that the card prints, in printed order.
 pub(super) fn printed_costs(abilities: &[ir::Ability]) -> Vec<Vec<ir::ManaSymbol>> {
     abilities
