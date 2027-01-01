@@ -1332,6 +1332,9 @@ pub(in crate::game) mod draw_cast {
                     engine, &context, object, program, request, &drawn,
                 )?;
             }
+            crate::game::resolution_evaluation::copy_card::validate_offer(
+                engine, object, request, &drawn, plays,
+            )?;
             // A single play of original cards has no earlier use that
             // could have consumed part of its set. In particular, removing
             // an exiled card must not shrink a linked offer in a root.

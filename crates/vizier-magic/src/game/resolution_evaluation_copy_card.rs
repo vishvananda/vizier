@@ -1,4 +1,5 @@
 //! A copied card uses the ordinary casting continuation, with explicit copy provenance.
+#![forbid(clippy::wildcard_enum_match_arm)]
 use super::{EngineFault, MagicEngine, Step, stage_prepared};
 use crate::game::command::BoundaryPlan;
 use crate::state::{
@@ -172,6 +173,89 @@ pub(super) fn copied_card(engine: &MagicEngine, object: ObjectId) -> Option<Obje
         ObjectReference::Live(source) => Some(source),
         ObjectReference::LastKnown(_) => None,
     }
+}
+
+/// The remaining cards of a copy offer must themselves be copies. A
+/// recipient cannot replace one with its original (or drop an unplayed
+/// copy). For a single original, each earlier cast is still on the stack
+/// while the offer is open (rules 608.2g and 707.12).
+pub(super) fn validate_offer(
+    engine: &MagicEngine,
+    resolving: ObjectId,
+    request: &DrawCastInstruction,
+    drawn: &[ObjectId],
+    plays: u16,
+) -> Result<(), EngineFault> {
+    let Some(offer) = request.offer.as_ref().filter(|offer| offer.terms.copies > 0) else {
+        return Ok(());
+    };
+    let invalid = EngineFault::InvalidInFlightChoices;
+    if drawn.is_empty() {
+        return Err(invalid);
+    }
+    let mut remaining = std::collections::BTreeMap::new();
+    for &id in drawn {
+        let source = copied_card(engine, id).ok_or(EngineFault::InvalidInFlightChoices)?;
+        let original = engine
+            .state
+            .active_object(source)
+            .ok_or(EngineFault::InvalidInFlightChoices)?;
+        let copy = engine
+            .state
+            .active_object(id)
+            .ok_or(EngineFault::InvalidInFlightChoices)?;
+        let card = copy
+            .representation
+            .card_like()
+            .ok_or(EngineFault::InvalidInFlightChoices)?;
+        let values = crate::state::copiable_values_for_object(
+            original,
+            engine.pack.catalog(),
+            &engine.characteristic_rules,
+        )
+        .map_err(|_| EngineFault::InvalidInFlightChoices)?;
+        if original.location != copy.location
+            || !matches!(copy.role, ObjectRole::ZoneCard)
+            || engine.owner(id) != Some(request.player)
+            || card.card_definition() != engine.card_definition(source)
+            || card.copy.as_ref().is_none_or(|state| {
+                state.copiable != values || !state.beneath.is_empty()
+            })
+        {
+            return Err(invalid);
+        }
+        let count = remaining.entry(source).or_insert(0_usize);
+        *count += 1;
+        if *count > usize::from(offer.terms.copies) {
+            return Err(invalid);
+        }
+    }
+    if let [source] = request.drawn.as_slice()
+        && engine
+            .state
+            .active_object(*source)
+            .is_some_and(|row| row.location == engine.location(ZoneKind::Exile, None))
+    {
+        let spent = request
+            .count
+            .checked_sub(plays)
+            .ok_or(EngineFault::InvalidInFlightChoices)?;
+        // An older spell below this resolution cannot account for a play.
+        let earlier = engine
+            .rules_query()
+            .stack_objects()
+            .iter()
+            .rev()
+            .take_while(|&&spell| spell != resolving)
+            .filter(|&&spell| copied_card(engine, spell) == Some(*source))
+            .count();
+        if usize::from(spent) + drawn.len() != usize::from(offer.terms.copies)
+            || earlier != usize::from(spent)
+        {
+            return Err(invalid);
+        }
+    }
+    Ok(())
 }
 
 pub(super) fn step(

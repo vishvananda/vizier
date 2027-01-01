@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ONE.capricious-hellraiser-discount-keeps-red";
+case = "The discount never removes a red requirement";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ONE"];
+covers = ["601.2f", "601.2h", "118.7"];
+
+state {
+  card oracle "eb7b024c-da9b-4544-8648-0ac0395cf7fc" as $dragon { owner = A; zone = A.hand; }
+  mana A = { red: 2, green: 4 };
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land0 { owner = A; zone = A.graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land1 { owner = A; zone = A.graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land2 { owner = A; zone = A.graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land3 { owner = A; zone = A.graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land4 { owner = A; zone = A.graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land5 { owner = A; zone = A.graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land6 { owner = A; zone = A.graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land7 { owner = A; zone = A.graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land8 { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast $dragon;
+}

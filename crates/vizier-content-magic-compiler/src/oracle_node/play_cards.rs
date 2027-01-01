@@ -648,6 +648,10 @@ fn offer_terms(lowering: &mut Lowering, terms: &ir::PlayTerms) -> Lowered<OfferT
     }
 }
 
+#[cfg(test)]
+#[path = "play_cards_chosen_copy_tests.rs"]
+mod chosen_copy_tests;
+
 /// The cards that a copy instruction names.
 pub(super) fn copied_cards(
     lowering: &mut Lowering,
@@ -655,6 +659,58 @@ pub(super) fn copied_cards(
     caster: &ir::PlayerRef,
     cards: &ir::ObjectSet,
 ) -> Lowered<Register> {
+    // "Choose a ... card exiled this way and copy it": the condition
+    // describes the card in exile, before anyone proposes a spell (707.12).
+    // Read the named move only. A replacement can send a card elsewhere.
+    if let Some((
+        ir::ObjectSet::Transition {
+            result,
+            phase: ir::ObjectPhase::After,
+        },
+        vizier_rules::PlayZone::Exile,
+        tests,
+    )) = play_grant::narrowed(cards)
+        && !tests.is_empty()
+    {
+        let arrivals = move_results::exiled_arrivals(scope, result.0)
+            .or_else(|| super::recorded_moves::arrivals(scope, result.0, None))
+            .ok_or_else(|| {
+                lowering.refuse(
+                    "ObjectSet",
+                    cards,
+                    NodeCapability::Binding("exiled cards of the named move"),
+                )
+            })?;
+        let mut candidates = objects::in_region(
+            scope,
+            arrivals,
+            MAXIMUM_BOUNDED_ITEMS,
+            vizier_rules::RegionKind::Exile,
+        );
+        for test in tests {
+            let predicate = move_results::card_filter(lowering, scope, test, None)?;
+            candidates = objects::select_matching(
+                lowering,
+                scope,
+                candidates,
+                MAXIMUM_BOUNDED_ITEMS,
+                predicate,
+            )?;
+        }
+        let player = players::lower_player(lowering, scope, caster)?;
+        let selected = super::choose::select(scope, player, candidates, 1, true);
+        // Keep the public domain live at the offer. A reconstructed choice
+        // cannot substitute another exiled card for a member of this move.
+        let chosen = scope.emitter.register(ValueType::ObjectSet);
+        scope.emitter.push(Operation::SelectMatching {
+            out: chosen,
+            objects: selected,
+            predicate: ObjectPredicate::InSet { input: 0 },
+            inputs: vec![candidates],
+            maximum: 1,
+        });
+        return Ok(chosen);
+    }
     let mut conditions = Vec::new();
     let set = offered_cards(lowering, scope, caster, cards, false, &mut conditions)?;
     if conditions
