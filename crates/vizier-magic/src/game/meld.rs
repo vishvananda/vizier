@@ -399,6 +399,12 @@ pub(crate) mod token_attacking {
         if check_type && after.attackers.len() == combat.attackers.len() {
             return Ok(Vec::new());
         }
+        // A provisional defender must not acquire a blocker declaration.
+        // With several opponents the entry owner always asks, then adds
+        // each actual defender to this record and later records (508.4).
+        if origin.is_none() && defenders.len() > 1 {
+            after.defending_players.truncate(combat.defending_players.len());
+        }
         Ok(vec![MagicEventKind::CombatChanged {
             game: query.address().game,
             flow: query.active_flow_id(),

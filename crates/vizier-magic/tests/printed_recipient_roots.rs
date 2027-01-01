@@ -1010,3 +1010,12 @@ mod rain_of_riches;
 
 #[path = "printed_recipient_roots/the_twelfth_doctor.rs"]
 mod the_twelfth_doctor;
+
+#[path = "printed_recipient_roots/attacking_receipts.rs"]
+mod attacking_receipts;
+
+#[path = "printed_recipient_roots/mirror_style_master.rs"]
+mod mirror_style_master;
+
+#[path = "printed_recipient_roots/redoubled_stormsinger.rs"]
+mod redoubled_stormsinger;

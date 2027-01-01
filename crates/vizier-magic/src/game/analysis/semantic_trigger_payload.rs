@@ -626,6 +626,15 @@ fn check(
     {
         return Err(SimulationError::InvalidObservation);
     }
+    if !crate::game::schedule::arrivals::attack_copy_members(
+        engine.rules_query(),
+        definition,
+        &ability.source,
+        captured,
+        None,
+    ) {
+        return Err(SimulationError::InvalidObservation);
+    }
     if vizier_content_magic::created_departure::producer(engine.pack.catalog(), definition)
         .is_some()
         && !crate::game::schedule::arrivals::created_members(

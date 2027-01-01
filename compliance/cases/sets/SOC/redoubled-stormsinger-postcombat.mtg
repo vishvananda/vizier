@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SOC.redoubled-stormsinger-postcombat";
+case = "The attacking copy survives the end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:SOC"];
+covers = ["603.7c", "513.1"];
+
+state {
+  card oracle "792c4d38-41e6-49eb-bd4e-de0a5ac8330f" as $singer { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "8b022754-6d16-470e-b754-4df6e4f4709e" as $instigator { owner = A; zone = A.hand; }
+  card oracle "76b003e0-15af-4f22-bdf2-1ade5430964a" as $cutthroat { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A cast $instigator;
+  A attack [$singer] at B;
+}

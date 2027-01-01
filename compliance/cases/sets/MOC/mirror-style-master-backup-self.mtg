@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MOC.mirror-style-master-backup-self";
+case = "Backup on the Master leaves a different attacker without the grant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MOC"];
+covers = ["702.165a"];
+
+state {
+  card oracle "6a871d70-a46d-4357-8c7d-876f7a004eb7" as $master { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  mana A = { red: 6 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $another { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; counters = { "+1/+1": 1 }; }
+}
+
+actions {
+  A cast $master;
+  A choose for $master choice 0 = $master;
+  A attack [$another] at B;
+}
