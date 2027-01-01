@@ -177,6 +177,13 @@ pub(super) fn player_events(
         {
             return Err(SimulationError::InvalidObservation);
         }
+        if row
+            .designations
+            .iter()
+            .any(|record| record.kind == crate::state::LAST_CHOSEN_PLAYER)
+        {
+            return Err(SimulationError::InvalidObservation);
+        }
         let designations = super::root_designations(engine, &row.designations, binder, None)?;
         if current.designations != designations {
             events.push(MagicEventKind::PlayerDesignationsChanged {

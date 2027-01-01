@@ -893,3 +893,12 @@ mod mind_stone;
 
 #[path = "printed_recipient_roots/soul_stone.rs"]
 mod soul_stone;
+
+#[path = "printed_recipient_roots/attacking_chosen_player.rs"]
+mod attacking_chosen_player;
+
+#[path = "printed_recipient_roots/beckoning_will_o_wisp.rs"]
+mod beckoning_will_o_wisp;
+
+#[path = "printed_recipient_roots/triarch_stalker.rs"]
+mod triarch_stalker;

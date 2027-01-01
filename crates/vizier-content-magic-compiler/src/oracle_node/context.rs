@@ -375,8 +375,9 @@ pub struct Lowering<'a> {
     /// The activated ability being lowered uses the stack, so its choices are
     /// made as it resolves (rules 605.1a and 608.2d).
     pub(super) stack_activation: bool,
-    /// An ability of this face chooses a player as it resolves. No record of
-    /// that choice stays on the source, so only the choosing program reads it.
+    /// The face's unambiguous stored resolution choice, separate from entry values.
+    pub(super) last_player: super::chosen::LastPlayer,
+    /// A choice made in this resolution cannot read an entry designation.
     pub(super) chooses_player: bool,
     /// Each event of the triggered ability being lowered is an attack, so it
     /// resolves during a combat phase (rule 508.1m).

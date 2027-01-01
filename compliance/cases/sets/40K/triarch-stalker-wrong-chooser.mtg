@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.40K.triarch-stalker-wrong-chooser";
+case = "Triarch Stalker requires the trigger controller to choose";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:40K"];
+covers = ["603.2b", "608.2d"];
+
+state {
+  card oracle "1b3ae9c3-1940-4fb8-a47c-2d9e1790f4a3" as $source { owner = A; zone = battlefield; controller = A; role = permanent; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $source choice 0 = player B;
+}

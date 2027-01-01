@@ -360,6 +360,7 @@ mod tests {
             StaticObjectFilter::HasKeyword(crate::GrantedKeyword::Flying),
             StaticObjectFilter::HasKeyword(crate::GrantedKeyword::Defender),
             StaticObjectFilter::HasToxic,
+            StaticObjectFilter::AttackingLastChosenPlayer,
             StaticObjectFilter::Modified,
             StaticObjectFilter::State(vizier_rules::ObjectStateFact::Commander),
             StaticObjectFilter::State(vizier_rules::ObjectStateFact::FaceDown),

@@ -251,6 +251,19 @@ pub fn static_selector_matches(
             .objects()
             .get(object)
             .is_some_and(|o| crate::primitives::has_counter(o, kind)),
+        Some(StaticObjectFilter::AttackingLastChosenPlayer) => {
+            crate::state::note_read(crate::state::MemoReads::COMBAT);
+            matches!(
+                super::permanent_condition::chosen_value(
+                    state,
+                    source,
+                    crate::state::LAST_CHOSEN_PLAYER,
+                    0,
+                ),
+                Some(crate::state::TypedValue::Player(player))
+                    if super::combat_membership::attacking_player(state, object, *player)
+            )
+        }
         Some(StaticObjectFilter::HasToxic) => has_toxic(catalog, current),
         Some(StaticObjectFilter::HasKeyword(keyword)) => catalog
             .registries

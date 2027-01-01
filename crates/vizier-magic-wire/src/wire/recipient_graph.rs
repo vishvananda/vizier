@@ -932,6 +932,9 @@ fn object_row<H: Copy>(
     if !row.harness_is_valid() {
         return Err(invalid("graph.row.designations.harness"));
     }
+    if !row.last_player_record_is_valid() {
+        return Err(invalid("graph.row.last_player"));
+    }
     if !row.foretell_timing_is_valid() {
         return Err(invalid("graph.row.foretold_at"));
     }
@@ -1080,6 +1083,9 @@ fn semantic_row<H>(
     };
     if !row.harness_is_valid() {
         return Err(invalid("graph.row.designations.harness"));
+    }
+    if !row.last_player_record_is_valid() {
+        return Err(invalid("graph.row.last_player"));
     }
     if !row.foretell_timing_is_valid() {
         return Err(invalid("graph.row.foretold_at"));

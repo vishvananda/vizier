@@ -1619,6 +1619,20 @@ fn evaluate_proposal(
             });
             Ok(())
         }
+        (ProposalKind::RecordChosenValue, [source, player])
+            if source.value_type == ValueType::Object && player.value_type == ValueType::Player =>
+        {
+            let player = player_value(registers, player.index)?;
+            // The choice resolves even after the permanent has left. It
+            // cannot write through a snapshot to a new object (rule 400.7).
+            if let ObjectReference::Live(object) = object_value(registers, source.index)? {
+                effects.push(ProgramEffect::RecordChosenValue {
+                    target: TargetRef::Object(*object),
+                    value: crate::state::DecisionValue::Player(player),
+                });
+            }
+            Ok(())
+        }
         (ProposalKind::RecordChosenValue, [target, value]) => {
             let value = match require(registers, value.index, value.value_type)? {
                 RuntimeValue::Color(value) => crate::state::DecisionValue::Color(*value),
@@ -1892,6 +1906,31 @@ fn require(
 }
 
 include!("evaluator_register_values.rs");
+
+#[cfg(test)]
+mod player_choice_tests {
+    use super::*;
+
+    #[test]
+    fn a_departed_source_cannot_receive_a_player_record() {
+        let mut registers = RegisterFile::new(2);
+        registers.insert(
+            0,
+            RuntimeValue::Object(ObjectReference::LastKnown(state::LastKnownId::from_index(1))),
+        );
+        registers.insert(1, RuntimeValue::Player(PlayerId(2)));
+        let mut effects = Vec::new();
+        evaluate_proposal(
+            &crate::test_queries::NoQueries,
+            ProposalKind::RecordChosenValue,
+            &[Register::new(0, ValueType::Object), Register::new(1, ValueType::Player)],
+            &registers,
+            &mut effects,
+        )
+        .unwrap();
+        assert!(effects.is_empty());
+    }
+}
 
 #[cfg(test)]
 mod activation_mana_colors_spent_tests {

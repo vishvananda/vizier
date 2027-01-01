@@ -1121,6 +1121,14 @@ pub(crate) fn lower_printed<'a>(
         ));
     }
     lowering.entry_value = replacement::entry_value(&card.abilities);
+    if lowering.entry_value.is_none() {
+        let binding = chosen::LastPlayer::binding(ordinal, &card.abilities);
+        if binding == chosen::LastPlayer::Writer
+            || lowering.placement == chosen_color::Placement::DirectStatic
+        {
+            lowering.last_player = binding;
+        }
+    }
     lowering.saga = saga::scope(ability, &card.abilities);
     lowering.source_creature = card.characteristics.card_types.iter().any(|kind| {
         matches!(

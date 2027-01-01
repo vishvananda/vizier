@@ -162,6 +162,9 @@ pub(super) fn install_current(
         if row.designations.is_empty() {
             continue;
         }
+        if !row.last_player_record_is_valid() {
+            return Err(SimulationError::InvalidObservation);
+        }
         let object = *binder
             .objects
             .get(&row.handle)
@@ -253,6 +256,7 @@ pub(super) fn root_designations(
     binder: &mut RootBinder<'_>,
     standing: Option<(SemanticSnapshotHandle, ObjectId)>,
 ) -> Result<Vec<DesignationState>, SimulationError> {
+    let mut last_player = false;
     let scope = (engine.state.active_game_id(), engine.active_flow_id());
     let mut direction_seen = false;
     let mut linked = false;
@@ -323,9 +327,15 @@ pub(super) fn root_designations(
                     || (designation.kind == CLASS && u32::try_from(level.get()).is_ok()
                         && designation.slot == 0 && designation.duration == Duration::Permanent
                         && designation.source == SemanticCostSource::Rule(crate::state::RuleTag(716))),
-                TypedValue::Player(_) => {
+                TypedValue::Player(player) => {
                     designation.kind == PLAYER
                         || designation.kind == crate::game::remembered_player::MARKER
+                        || (designation.kind == crate::state::LAST_CHOSEN_PLAYER
+                            && !std::mem::replace(&mut last_player, true)
+                            && designation.slot == 0
+                            && designation.duration == Duration::Permanent
+                            && designation.source == SemanticCostSource::Rule(crate::state::LAST_CHOSEN_PLAYER_RULE)
+                            && engine.player(*player).is_some())
                         || ((designation.kind == crate::state::DECLARED_DEFENDER
                             || designation.kind == crate::state::ATTACKED_PLAYER)
                             && designation.slot == 0

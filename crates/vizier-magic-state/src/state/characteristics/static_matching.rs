@@ -204,6 +204,7 @@ fn filtered_keyword(
             .map(RequiredKeyword::Named),
         Some(
             StaticObjectFilter::AnyCounter
+            | StaticObjectFilter::AttackingLastChosenPlayer
             | StaticObjectFilter::Counter(_)
             | StaticObjectFilter::Modified
             | StaticObjectFilter::State(_),

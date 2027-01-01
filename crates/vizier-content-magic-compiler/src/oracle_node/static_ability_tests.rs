@@ -1,6 +1,83 @@
 use super::*;
 
 #[test]
+fn a_public_trigger_choice_supplies_the_live_attack_defender() {
+    use vizier_rules::{DecisionKind, ProposalKind, SelectorKind, ValueType};
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    for (id, name, cost, types, text, power, toughness) in [
+        (
+            "1b3ae9c3-1940-4fb8-a47c-2d9e1790f4a3",
+            "Triarch Stalker",
+            "{3}{B}{B}",
+            "Artifact Creature — Necron",
+            "Targeting Relay — At the beginning of combat on your turn, choose an opponent.\nCreatures attacking the last chosen player have menace.",
+            "4",
+            "5",
+        ),
+        (
+            "d39df714-bd0b-4de8-b9df-55713bab7f35",
+            "Beckoning Will-o'-Wisp",
+            "{2}{W}",
+            "Creature — Spirit",
+            "Flying\nLure the Unwary — At the beginning of combat on your turn, choose an opponent.\nCreatures attacking the last chosen player get +1/+0.",
+            "1",
+            "3",
+        ),
+    ] {
+        let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+            "oracle_id": id, "name": name, "layout": "normal", "mana_cost": cost,
+            "type_line": types, "oracle_text": text, "power": power, "toughness": toughness,
+            "keywords": []
+        })).unwrap();
+        let (path, result) = compiler.compile_with_path(&source, &rules);
+        assert_eq!(path, crate::oracle_node::CompilePath::Node, "{result:?}");
+        let card = result.unwrap();
+        let program = card.abilities.iter().map(|a| &a.program)
+            .find(|p| p.kind == ProgramKind::TriggerResolution).unwrap();
+        assert!(vizier_rules::choice_prefix::staged_sequence(program));
+        let [Operation::Select { out: options, selector: SelectorKind::OpponentChoiceOptions, .. },
+             Operation::Choose { out, kind: DecisionKind::Player, options: offered, maximum: 1, .. },
+             Operation::ProposeEvent { kind: ProposalKind::RecordChosenValue, inputs },
+             Operation::Return] = program.operations.as_slice() else {
+            panic!("expected an opponent choice and its record: {program:?}");
+        };
+        assert_eq!(options, offered);
+        assert_eq!(inputs[0].value_type, ValueType::Object);
+        assert!(program.parameters.contains(&inputs[0]));
+        assert_eq!(inputs[1], *out);
+        let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+        let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+        vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+        let grants = catalog.abilities.iter()
+            .flat_map(|a| &a.static_contributions)
+            .filter(|c| c.selector.object_filter == Some(StaticObjectFilter::AttackingLastChosenPlayer))
+            .collect::<Vec<_>>();
+        assert_eq!(grants.len(), 1);
+        assert_eq!(grants[0].selector.controller, StaticControllerScope::Any);
+        assert_eq!(grants[0].selector.permanent_types,
+            [catalog.registries.card_types.id_for("Creature").unwrap()]);
+    }
+}
+
+#[test]
+fn a_chosen_player_defender_requires_the_correct_binding_and_defender_kind() {
+    use super::super::chosen::LastPlayer;
+    let player = ir::PlayerSet::One(ir::PlayerRef::Chosen);
+    let attack = |defender| ir::ObjectFilter::AttackingDefender(Box::new(defender));
+    let direct = attack(ir::AttackDefenders::Players(player.clone()));
+    let indirect = attack(ir::AttackDefenders::PlayersAndPlaneswalkers(player));
+    let mut lowering = Lowering::default();
+    assert!(Atoms::default().add(&mut lowering, &direct, false).is_err());
+    lowering.last_player = LastPlayer::Reader;
+    assert!(Atoms::default().add(&mut lowering, &indirect, false).is_err());
+    assert!(Atoms::default().add(&mut lowering, &direct, true).is_err());
+    let mut atoms = Atoms::default();
+    atoms.add(&mut lowering, &direct, false).unwrap();
+    assert!(atoms.add(&mut lowering, &direct, false).is_err());
+}
+
+#[test]
 fn toxic_family_is_a_deferred_keyword_grant_with_a_separate_guard() {
     let source: crate::CardSource = serde_json::from_value(serde_json::json!({
         "oracle_id":"06d219ff-0083-4c2a-b5b3-2b84bb58f57e", "name":"Skrelv's Hive",

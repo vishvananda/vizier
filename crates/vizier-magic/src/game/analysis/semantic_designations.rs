@@ -26,6 +26,43 @@ pub type SemanticDesignation = DesignationState<
     SemanticDuration,
 >;
 
+impl<H> crate::SemanticObjectState<H> {
+    /// This public choice belongs to one battlefield incarnation, even
+    /// when that incarnation appears as a retained snapshot.
+    #[must_use]
+    pub fn last_player_record_is_valid(&self) -> bool {
+        let rule = SemanticCostSource::Rule(crate::state::LAST_CHOSEN_PLAYER_RULE);
+        let mut records = self.designations.iter().filter(|row| {
+            row.kind == crate::state::LAST_CHOSEN_PLAYER || row.source == rule
+        });
+        let Some(record) = records.next() else {
+            return true;
+        };
+        self.permanent.is_some()
+            && records.next().is_none()
+            && record.kind == crate::state::LAST_CHOSEN_PLAYER
+            && record.source == rule
+            && record.slot == 0
+            && record.duration == Duration::Permanent
+            && match &record.value {
+                TypedValue::Player(_) => true,
+                TypedValue::Bool(_)
+                | TypedValue::Integer(_)
+                | TypedValue::Object(_)
+                | TypedValue::AbilityDefinition(_)
+                | TypedValue::BasicLandType(_)
+                | TypedValue::CardDefinition(_)
+                | TypedValue::CardName(_)
+                | TypedValue::CreatureType(_)
+                | TypedValue::CardType(_)
+                | TypedValue::Color(_)
+                | TypedValue::KeywordAbility(_)
+                | TypedValue::Rule(_) => false,
+                TypedValue::Component(never) => match *never {},
+            }
+    }
+}
+
 /// A use belongs to the recorded graveyard incarnation, even when that
 /// incarnation is now one of the graph's public last-known witnesses.
 pub(super) fn granted_activation(value: &SemanticDesignation) -> bool {
@@ -127,6 +164,7 @@ pub(super) fn validate(
     }
     let mut direction_seen = false;
     let mut linked = false;
+    let mut last_player = false;
     for value in values {
         if value.kind == crate::game::attack_direction::CHOICE
             && std::mem::replace(&mut direction_seen, true)
@@ -228,9 +266,16 @@ pub(super) fn validate(
                         && value.source
                             == crate::state::RulesSource::Rule(crate::state::RuleTag(716)))
             }
-            TypedValue::Player(_) => {
+            TypedValue::Player(player) => {
                 value.kind == PLAYER
                     || value.kind == crate::game::remembered_player::MARKER
+                    || (value.kind == crate::state::LAST_CHOSEN_PLAYER
+                        && !std::mem::replace(&mut last_player, true)
+                        && value.slot == 0
+                        && value.duration == Duration::Permanent
+                        && value.source
+                            == crate::state::RulesSource::Rule(crate::state::LAST_CHOSEN_PLAYER_RULE)
+                        && engine.player(*player).is_some())
                     || value.kind == BLOCK_HISTORY
                     || ((value.kind == crate::state::DECLARED_DEFENDER
                         || value.kind == crate::state::ATTACKED_PLAYER)
