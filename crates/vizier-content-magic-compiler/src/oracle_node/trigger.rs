@@ -754,44 +754,6 @@ pub(super) fn created_controlled_unblocked(event: &ir::EventSpec) -> bool {
     } if super::vocabulary::controlled_creatures(objects))
 }
 
-/// A group of fights and a group of blocked creatures are two changes, so no
-/// group sees both (rule 603.2c).
-fn fight_beside_block<'a>(specs: impl Iterator<Item = &'a TriggerSpec>) -> bool {
-    let (mut fights, mut blocks) = (0, 0);
-    for spec in specs {
-        if spec.subject != TriggerSubject::SimultaneousMatching {
-            return false;
-        }
-        if spec.event == TriggerEventKind::ObjectAct(vizier_content_magic::ObjectAct::Fights) {
-            fights += 1;
-        } else if spec.event == TriggerEventKind::BecomesBlocked {
-            blocks += 1;
-        } else {
-            return false;
-        }
-    }
-    fights == 1 && blocks == 1
-}
-
-/// A group of attackers is no draw and no cast, so one occurrence reaches
-/// one of these events only.
-fn attack_group_beside_player_acts<'a>(specs: impl Iterator<Item = &'a TriggerSpec>) -> bool {
-    let mut groups = 0;
-    for spec in specs {
-        if spec.event == TriggerEventKind::AttackersDeclared
-            && spec.subject == TriggerSubject::SimultaneousMatching
-        {
-            groups += 1;
-        } else if !(spec.subject == TriggerSubject::Any
-            && (spec.event == TriggerEventKind::DrawCard
-                || spec.event == TriggerEventKind::SpellCast))
-        {
-            return false;
-        }
-    }
-    groups == 1
-}
-
 /// Lower the event a triggered ability waits for.
 pub(super) fn lower_event(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTrigger> {
     let trigger = event_part(lowering, event)?;
@@ -804,8 +766,8 @@ pub(super) fn lower_event(lowering: &mut Lowering, event: &ir::EventSpec) -> Low
         && !(specs().all(|spec| spec.event == TriggerEventKind::ZoneChange)
             && (specs().all(|spec| spec.subject == TriggerSubject::SimultaneousMatching)
                 || leave_different_zones(specs())))
-        && !fight_beside_block(specs())
-        && !attack_group_beside_player_acts(specs())
+        && !super::event_subject::fight_beside_block(specs())
+        && !super::event_subject::attack_group_beside_player_acts(specs())
         && !matches!(trigger.alternatives.as_slice(), [other]
             if trigger.captures.as_deref() == Some(&[])
                 && declaration_and_departure(&trigger.spec, other))

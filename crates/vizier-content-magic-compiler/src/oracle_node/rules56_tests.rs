@@ -40,12 +40,10 @@ fn a_payment_sacrifices_the_creature_that_dealt_the_damage() {
         "Artifact Creature \u{2014} Equipment Ogre",
         "Whenever this creature or equipped creature deals combat damage to a player, you may sacrifice it. If you do, discard your hand, then draw three cards.",
     );
-    // A body that does not sacrifice the dealer keeps the observer of the
-    // damaged player, which holds no creature.
-    refuses(
+    // A body that names the dealer keeps it in the same way.
+    lowers(
         "Artifact \u{2014} Equipment",
         "Whenever equipped creature deals combat damage to a player, put a +1/+1 counter on it.",
-        NodeCapability::Engine("the object of this event at its observer"),
     );
 }
 

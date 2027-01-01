@@ -13,6 +13,7 @@ use super::bindings::{Bindings, EventBinding, EventPlayer, Resolution, Scope};
 use super::casting;
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::group::NodeGroup;
+use super::held_dealer;
 use super::keyword::{self, NodeKeyword};
 use super::mechanic;
 use super::mechanic_trigger;
@@ -1107,13 +1108,7 @@ fn lower_trigger_frame(
     let observed_condition = joined.is_some();
     let mut trigger = match joined {
         Some(trigger) => Ok(trigger),
-        None => super::held_dealer::lower_event(
-            lowering,
-            event,
-            body,
-            announcement,
-            intervening_if,
-        ),
+        None => held_dealer::lower_event(lowering, event, body, announcement, intervening_if),
     };
     // The frame binds an event's inputs alike with or without its condition.
     let held = super::event_condition::detach(trigger.as_mut().ok());

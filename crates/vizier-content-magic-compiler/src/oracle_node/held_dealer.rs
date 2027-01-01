@@ -107,6 +107,11 @@ impl Visitor for EventObject {
         self.found |= matches!(object, ir::ObjectRef::EventSubject);
         !self.found
     }
+
+    /// The plain observer reads "its controller" from the attachment.
+    fn player_ref(&mut self, player: &ir::PlayerRef) -> bool {
+        !self.found && !matches!(player, ir::PlayerRef::ControllerOf(_))
+    }
 }
 
 fn names_event_object(body: &ir::Program) -> bool {

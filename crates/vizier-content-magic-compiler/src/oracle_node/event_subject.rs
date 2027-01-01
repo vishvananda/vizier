@@ -7,6 +7,7 @@ use vizier_rules::{Capability, Operation, QueryKind, ValueType};
 use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::trigger::NodeTrigger;
+use crate::{TriggerEventKind, TriggerSpec, TriggerSubject};
 
 /// A single event can identify an object by a role rather than by a
 /// zone-change capture. Give each role only the reads it can supply.
@@ -422,7 +423,7 @@ impl ObservedPermanent {
     }
 
     fn observed(trigger: &NodeTrigger, announcement: &ir::Announcement) -> Option<Self> {
-        use crate::{AbilityZone, TriggerEventKind, TriggerSubject};
+        use crate::AbilityZone;
         let spec = &trigger.spec;
         // An act of one object on another keeps the other object, or the
         // first one when the source is the second. An act of one object
@@ -765,7 +766,7 @@ fn keeps_permanent(spec: &crate::TriggerSpec) -> bool {
 /// of the host or of a permanent of a filter, so that the event names one
 /// permanent as it last existed there (rule 603.10a).
 fn shared_departure(trigger: &NodeTrigger) -> bool {
-    use crate::{AbilityZone, TriggerEventKind, TriggerSubject};
+    use crate::AbilityZone;
     !trigger.alternatives.is_empty()
         && trigger.captures.is_none()
         && std::iter::once(&trigger.spec)
@@ -818,7 +819,7 @@ fn shared_subject(trigger: &NodeTrigger) -> bool {
 /// other observer keeps its object directly. They are separate occurrences and
 /// need separate subscriptions.
 pub(super) fn entry_and_face_up(trigger: &NodeTrigger) -> bool {
-    use crate::{AbilityZone, TriggerEventKind, TriggerSubject};
+    use crate::AbilityZone;
     if trigger.alternatives.len() != 1 {
         return false;
     }
@@ -856,6 +857,46 @@ pub(super) fn entry_and_face_up_capture(
     } else {
         &[]
     }
+}
+
+/// A group of fights and a group of blocked creatures are two changes, so no
+/// group sees both (rule 603.2c).
+pub(super) fn fight_beside_block<'a>(specs: impl Iterator<Item = &'a TriggerSpec>) -> bool {
+    let (mut fights, mut blocks) = (0, 0);
+    for spec in specs {
+        if spec.subject != TriggerSubject::SimultaneousMatching {
+            return false;
+        }
+        if spec.event == TriggerEventKind::ObjectAct(vizier_content_magic::ObjectAct::Fights) {
+            fights += 1;
+        } else if spec.event == TriggerEventKind::BecomesBlocked {
+            blocks += 1;
+        } else {
+            return false;
+        }
+    }
+    fights == 1 && blocks == 1
+}
+
+/// A group of attackers is no draw and no cast, so one occurrence reaches
+/// one of these events only.
+pub(super) fn attack_group_beside_player_acts<'a>(
+    specs: impl Iterator<Item = &'a TriggerSpec>,
+) -> bool {
+    let mut groups = 0;
+    for spec in specs {
+        if spec.event == TriggerEventKind::AttackersDeclared
+            && spec.subject == TriggerSubject::SimultaneousMatching
+        {
+            groups += 1;
+        } else if !(spec.subject == TriggerSubject::Any
+            && (spec.event == TriggerEventKind::DrawCard
+                || spec.event == TriggerEventKind::SpellCast))
+        {
+            return false;
+        }
+    }
+    groups == 1
 }
 
 /// Observe the source as a described permanent, for a body that reads the
