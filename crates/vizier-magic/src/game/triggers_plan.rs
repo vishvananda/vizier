@@ -255,7 +255,7 @@ impl MagicEngine {
                 continue;
             }
             if let Some(created) = plan_token_creation(self, ability, &effect, &mutations)? {
-                mutations.extend(created);
+                super::super::token_creation::append_planned(&mut mutations, &effect, created);
                 continue;
             }
             if plan_sacrificed_effect(self, ability, &effect, &mut recipients, &mut requests)? {

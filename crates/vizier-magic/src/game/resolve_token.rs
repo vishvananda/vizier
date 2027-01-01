@@ -27,7 +27,7 @@ pub(super) fn plan(
                 effect,
                 &plan.mutations,
             )?;
-            plan.mutations.extend(events);
+            super::super::token_creation::append_planned(&mut plan.mutations, effect, events);
 
             Ok(true)
         }

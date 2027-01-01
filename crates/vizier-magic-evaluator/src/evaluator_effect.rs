@@ -1312,7 +1312,7 @@ pub enum ProgramEffect {
         controller: PlayerId,
         count: u16,
         tapped: bool,
-        attacking: bool,
+        attacking: TokenAttack,
     },
     CopyObjectWithBaseStats {
         token_characteristics: bool,

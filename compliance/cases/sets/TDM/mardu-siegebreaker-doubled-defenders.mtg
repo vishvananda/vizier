@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TDM.mardu-siegebreaker-doubled-defenders";
+case = "Each opponent takes damage from both doubled copies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:TDM"];
+covers = ["508.4", "607.2a", "614.1a", "702.10b"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "1f82e4b9-e67f-4f34-ac4c-57b0b300ee42" as $breaker { zone = A.hand; owner = A; }
+  mana A = { red: 1, white: 1, black: 2 };
+  card oracle "84dc94b2-95fb-4d53-aaa2-191cb645639f" as $lives { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $breaker;
+  A choose for $breaker choice 0 = [$bear];
+  A attack [$breaker] at B;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

@@ -78,7 +78,7 @@ impl EvaluationGroupExt for Group {
                 controller,
                 count,
                 tapped,
-                attacking: false,
+                attacking: TokenAttack::Not,
             } => EvaluatedProposal::CopyTokens(EvaluatedTokenCopy {
                 copied,
                 definition,
@@ -232,7 +232,7 @@ fn scalar_effect(proposal: &EvaluatedProposal) -> Result<ProgramEffect, Evaluati
             controller: copy.controller,
             count: copy.count,
             tapped: copy.tapped,
-            attacking: false,
+            attacking: TokenAttack::Not,
         }),
         EvaluatedProposal::LoseGame(player) => Ok(ProgramEffect::CoreAction(
             super::CoreActionEffect::LoseGame { player: *player },

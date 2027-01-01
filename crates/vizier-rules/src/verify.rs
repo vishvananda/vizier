@@ -2450,6 +2450,26 @@ fn proposal_signature<A: ProgramAction>(
         // An object source takes a count, then optionally the tapped and
         // attacking entry flags. A set of sources takes the same, and each
         // member is copied.
+        // A set of stated defenders takes the place of the attacking flag.
+        // The proposal returns one set containing every actual creation.
+        ProposalKind::CreateTokenCopy
+            if inputs.len() == 6 && inputs[5].value_type == ValueType::PlayerSet =>
+        {
+            let mut types = [
+                ValueType::Object,
+                ValueType::Definition,
+                ValueType::Player,
+                ValueType::Int,
+                ValueType::Bool,
+                ValueType::PlayerSet,
+            ];
+            if inputs[0].value_type == ValueType::ObjectSet {
+                types[0] = ValueType::ObjectSet;
+            }
+            require_inputs(inputs, &types, registers)?;
+            capabilities.insert(Capability::CreateTokenProposal);
+            return Ok(());
+        }
         // A computed exception requires both signed values after both flags.
         ProposalKind::CreateTokenCopy if matches!(inputs.len(), 4..=6 | 8) => {
             let forms =

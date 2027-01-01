@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.TMC.shredder-shadow-master-two-bystanders";
+case = "Both other opponents receive copies with independent damage triggers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:TMC"];
+covers = ["508.4", "707.9", "603.3b", "511.2"];
+
+state {
+  player A { life = 20; }
+  player B { life = 24; }
+  player C { life = 13; }
+  player D { life = 22; }
+  card oracle "ee82947d-1cf0-4c53-84d4-81f81c6201ee" as $master { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$master] at D;
+  A choose for $master choice 0 = ordered [3, 1, 2];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  D pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  D pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  D pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  D pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  D pass priority;
+}

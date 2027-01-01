@@ -181,7 +181,7 @@ pub(crate) fn root_with_graph(
             .unwrap()
     };
     let flow = engine.state().active_flow_context().unwrap();
-    for player in [A, B] {
+    for player in engine.players() {
         let definitions = |kind| {
             flow.objects_in(flow.location(kind, Some(player)).unwrap())
                 .unwrap()

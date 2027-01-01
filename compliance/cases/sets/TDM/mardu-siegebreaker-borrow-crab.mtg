@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TDM.mardu-siegebreaker-borrow-crab";
+case = "A crab copy attacks the player the source did not attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:TDM"];
+covers = ["508.4", "707.2", "607.2a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 21; }
+  player C { life = 19; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $loan { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "1f82e4b9-e67f-4f34-ac4c-57b0b300ee42" as $breaker { zone = A.hand; owner = A; }
+  mana A = { red: 1, white: 1, black: 2 };
+}
+
+actions {
+  A cast $breaker;
+  A choose for $breaker choice 0 = [$loan];
+  A attack [$breaker] at C;
+}

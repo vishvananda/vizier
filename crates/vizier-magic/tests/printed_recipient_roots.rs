@@ -866,3 +866,12 @@ mod over_the_top;
 
 #[path = "printed_recipient_roots/public_reveal.rs"]
 mod public_reveal;
+
+#[path = "printed_recipient_roots/attacking_copies.rs"]
+mod attacking_copies;
+
+#[path = "printed_recipient_roots/mardu_siegebreaker.rs"]
+mod mardu_siegebreaker;
+
+#[path = "printed_recipient_roots/shredder_shadow_master.rs"]
+mod shredder_shadow_master;
