@@ -29,6 +29,7 @@ fn query_consumers_cannot_access_the_match_or_replace_the_flow_context() {
                     mod context {{
                         type MagicState = ();
                         type ObjectId = ();
+                        type PlayerId = ();
                         type FlowContext<'a> = &'a ();
                         type CardPack = ();
                         type CharacteristicRules = ();
