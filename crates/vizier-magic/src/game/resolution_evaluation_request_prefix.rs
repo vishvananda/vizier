@@ -42,6 +42,7 @@ enum Family {
     AdjustExistingCounters,
     CounterChoice,
     CounterDistribution,
+    Bidding,
     BoundedPlayerDraws,
     Vote,
     ManaPayment,
@@ -151,6 +152,15 @@ pub(in crate::game) fn rebuild_clash(
     object: ObjectId,
 ) -> Result<ProgramEvaluation, EngineFault> {
     rebuild(engine, object, None, Family::Clash)
+}
+
+pub(super) fn rebuild_bidding(
+    engine: &MagicEngine,
+    object: ObjectId,
+) -> Result<ProgramEvaluation, EngineFault> {
+    let mut evaluation = rebuild(engine, object, None, Family::Bidding)?;
+    super::performed_totals::observe(engine, &mut evaluation, None, &[])?;
+    Ok(evaluation)
 }
 
 pub(super) fn rebuild_bounded_draws(
@@ -710,6 +720,7 @@ fn request_chooser(
         Some(EvaluationRequest::CloakSubset(player)) if matches!(family, Family::CloakSubset) => {
             *player
         }
+        Some(EvaluationRequest::Bidding(_)) if matches!(family, Family::Bidding) => return Ok(None),
         Some(EvaluationRequest::BoundedPlayerDraws(_))
             if matches!(family, Family::BoundedPlayerDraws) =>
         {
@@ -817,6 +828,7 @@ fn request_chooser(
             | EvaluationRequest::ConniveDiscard(_)
             | EvaluationRequest::ConniveCounter(_)
             | EvaluationRequest::ObjectSelection(_)
+            | EvaluationRequest::Bidding(_)
             | EvaluationRequest::BoundedPlayerDraws(_)
             | EvaluationRequest::PublicLibraryPiles(_)
             | EvaluationRequest::CounterDistribution(_)
@@ -934,6 +946,13 @@ fn terminal_operation(family: Family, operation: &Operation) -> bool {
             Operation::ApplyAction {
                 kind: ActionKind::DistributeCountersAtResolution
                     | ActionKind::DistributeCopiedCounterKinds,
+                ..
+            }
+        ),
+        Family::Bidding => matches!(
+            operation,
+            Operation::ApplyAction {
+                kind: ActionKind::ConductBidding,
                 ..
             }
         ),

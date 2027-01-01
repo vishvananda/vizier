@@ -259,11 +259,13 @@ pub(super) fn pending_variables(
     let entry = crate::game::resolution_evaluation::entry_integer_pending(engine);
     let bounded_draw =
         crate::game::resolution_evaluation::bounded_draws::progress(cursor).is_some();
-    if engine.decision_authority(cursor.decision_player) != Some(context.view.viewer)
+    let bidding = crate::game::resolution_evaluation::bidding::request(cursor).is_some();
+    if (!bidding && engine.decision_authority(cursor.decision_player) != Some(context.view.viewer))
         || engine.boundary_work.is_some()
         || (cursor.meta.origin != CommandOrigin::Player && !entry)
         || (cursor.evaluation.is_some()
             && !entry
+            && !bidding
             && !bounded_draw
             && !crate::game::resolution_evaluation::public_discover_cast(engine, cursor)
             && crate::game::resolution_evaluation::draw_cast::instruction(engine).is_none())
@@ -290,7 +292,7 @@ pub(super) fn pending_variables(
         };
         subject
     };
-    if bounded_draw || crate::game::entry_exile::is_pending(engine) {
+    if bidding || bounded_draw || crate::game::entry_exile::is_pending(engine) {
         engine
             .validate_in_flight()
             .map_err(|_| SimulationError::InvalidObservation)?;

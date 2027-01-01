@@ -651,8 +651,8 @@ fn game_value(
         ir::GameValue::PlayersWhoLost => {
             Some(super::player_facts::players_who_lost(lowering, scope, expr))
         }
+        ir::GameValue::WinningBid => scope.winning_bid.map(|(_, value)| Ok(value)),
         ir::GameValue::Stake
-        | ir::GameValue::WinningBid
         | ir::GameValue::LifeLostThisWay
         | ir::GameValue::ManaPaidThisWay
         | ir::GameValue::ResolutionsThisTurn

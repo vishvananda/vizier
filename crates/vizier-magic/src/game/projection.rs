@@ -1003,6 +1003,16 @@ impl MagicEngine {
             return None;
         }
         let prompt = match in_flight.subject {
+            InFlightSubject::ResolutionAbility(_)
+                if super::resolution_evaluation::bidding::request(in_flight).is_some() =>
+            {
+                if self.variable_choice_can_cancel(in_flight.subject) {
+                    let high = variables[0].minimum.get() - 1;
+                    format!("High bid: {high}. Bid more life or decline to pass.")
+                } else {
+                    "Choose an opening life bid, including zero.".to_owned()
+                }
+            }
             InFlightSubject::ResolutionAbility(object) => {
                 if self
                     .resolution_effect_variable(object)

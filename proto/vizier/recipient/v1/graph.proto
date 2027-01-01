@@ -130,6 +130,7 @@ message ReferenceGraph {
   optional vizier.mtg.v2.DayNight day_night = 58;
   optional PendingClash pending_clash = 59;
   optional PendingPublicLibraryPiles pending_public_library_piles = 75;
+  optional vizier.mtg.v2.BiddingProgress bidding = 223;
   optional vizier.mtg.v2.BoundedDrawProgress bounded_draw_progress = 76;
   optional PendingVoting pending_voting = 67;
   optional VotingPayoff voting_payoff = 68;

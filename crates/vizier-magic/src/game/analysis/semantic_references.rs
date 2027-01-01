@@ -1013,6 +1013,8 @@ pub struct SemanticReferenceGraph {
     pub pending_object_group: Option<SemanticPendingObjectGroup>,
     pub pending_clash: Option<SemanticPendingClash>,
     pub pending_public_library_piles: Option<SemanticPendingPublicLibraryPiles>,
+    /// A public ascending auction paired with the current numeric decision.
+    pub bidding: Option<Box<crate::state::BiddingInstruction>>,
     /// Public quantity decisions and progress belonging to the resolving instruction.
     pub bounded_draw_progress: Option<crate::state::BoundedDrawProgress>,
     /// Where a resolution with several choices waits.

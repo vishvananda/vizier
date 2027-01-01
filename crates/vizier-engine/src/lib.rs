@@ -82,6 +82,7 @@ pub mod trigger;
 pub mod turn;
 pub mod uniqueness;
 pub mod usage;
+pub mod bidding;
 pub mod voting;
 pub mod work;
 

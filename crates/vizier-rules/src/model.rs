@@ -1122,6 +1122,7 @@ tagged_kinds! {
         InstantiateCopy = 229 => crate::copy_object_contract::contract(),
         ReversibleAuraForm = 230 => crate::licid_action_contract::contract(),
         Tribute = 231 => tribute_action_contract::contract(),
+        ConductBidding = 1345 => crate::bidding_action::contract(),
         ConductVote = 232 => crate::voting_action_contract::contract(),
         Haunt = 233 => effect_action_contract::haunt(),
         Recruit = 234 => recruit_contract::contract(),

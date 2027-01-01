@@ -125,6 +125,7 @@ fn instruction(cursor: &InFlightAction) -> Option<DiscardInstruction> {
         | EvaluationRequest::RandomHandLife(_)
         | EvaluationRequest::CoordinatedLandSelection(_)
         | EvaluationRequest::ObjectSelection(_)
+        | EvaluationRequest::Bidding(_)
         | EvaluationRequest::BoundedPlayerDraws(_)
         | EvaluationRequest::PublicLibraryPiles(_)
         | EvaluationRequest::CounterDistribution(_)

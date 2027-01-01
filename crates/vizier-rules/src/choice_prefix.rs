@@ -1374,6 +1374,7 @@ const STAGED_ACTIONS: &[ActionKind] = &[
     ActionKind::DistributeCountersAtResolution,
     // The controller of the copies chooses their new targets (707.10c).
     ActionKind::CopyStackObject,
+    ActionKind::ConductBidding,
     // The voters answer inside it (rule 701.38).
     ActionKind::ConductVote,
     // Draw, discard and counter are one owned request sequence (701.50a).

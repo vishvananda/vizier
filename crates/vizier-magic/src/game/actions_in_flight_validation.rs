@@ -207,6 +207,9 @@ impl MagicEngine {
             }
             super::super::in_flight::InFlightStage::ManaAbilityChoice { .. } => {}
             super::super::in_flight::InFlightStage::Variables { variables, choices } => {
+                if super::super::resolution_evaluation::bidding::request(in_flight).is_some() {
+                    return super::super::resolution_evaluation::validate(self, in_flight);
+                }
                 if super::super::resolution_evaluation::bounded_draws::progress(in_flight).is_some()
                 {
                     return super::super::resolution_evaluation::validate(self, in_flight);

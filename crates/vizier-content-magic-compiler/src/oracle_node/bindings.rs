@@ -628,6 +628,8 @@ pub struct Scope {
     pub(super) prepared_set: Option<Prepared>,
     /// How many choices this resolution placed among its instructions.
     pub(super) placed_choices: u8,
+    /// The winner and amount produced by a prior auction in this resolution.
+    pub(super) winning_bid: Option<(Register, Register)>,
     pub(super) vote: Option<Box<super::voting::Vote>>,
     /// Pending source copy and its creation receipt for a linked move.
     pub(super) copy_creation: Option<(u32, crate::GrantedKeyword)>,

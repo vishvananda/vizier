@@ -27,6 +27,7 @@ use super::stack_target::copy_on_stack;
 use super::{mana, movement, objects, players, values, vocabulary};
 pub(super) use delayed_combat::delayed_combat_fact;
 
+mod bidding;
 mod all_but;
 mod choices;
 mod damage;
@@ -491,6 +492,7 @@ pub(super) fn dispatch_operation(
         }
         ir::Operation::Meld { .. } => super::meld::finish(lowering, scope, operation),
         ir::Operation::Exchange { .. } => exchange::exchange(lowering, scope, operation),
+        ir::Operation::Bid { .. } => bidding::lower(lowering, scope, operation),
         ir::Operation::Clash { .. } => super::clash::lower(lowering, scope, operation),
         ir::Operation::Guess { .. } => super::guess::lower(lowering, scope, operation),
         ir::Operation::ChooseValue { .. } => choices::choose_value(lowering, scope, operation),
@@ -772,7 +774,6 @@ pub(super) fn dispatch_operation(
         | ir::Operation::CopyEach { .. }
         | ir::Operation::SetX { .. }
         | ir::Operation::ChooseAndPay { .. }
-        | ir::Operation::Bid { .. }
         | ir::Operation::RedistributeLife(..)
         | ir::Operation::FightEach { .. }
         | ir::Operation::EachPlayer { .. }

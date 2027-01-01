@@ -274,6 +274,7 @@ pub fn encode_reference_graph(value: &SemanticReferenceGraph) -> Result<Vec<u8>,
             .as_ref()
             .map(voting::encode)
             .transpose()?,
+        bidding: value.bidding.as_deref().map(super::bidding::encode),
         bounded_draw_progress: value
             .bounded_draw_progress
             .as_ref()
@@ -599,6 +600,7 @@ pub fn decode_reference_graph(
             .map(|choice| semantic_pending_object_choice(choice, pack))
             .transpose()?,
         pending_clash: message.pending_clash.map(clash::decode).transpose()?,
+        bidding: message.bidding.map(super::bidding::decode).transpose()?,
         bounded_draw_progress: message
             .bounded_draw_progress
             .map(super::bounded_draws::decode)

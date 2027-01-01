@@ -106,6 +106,7 @@ fn rebuild(
                 | EvaluationRequest::Vote(_)
                 | EvaluationRequest::ConniveCounter(_)
                 | EvaluationRequest::ObjectSelection(_)
+                | EvaluationRequest::Bidding(_)
                 | EvaluationRequest::BoundedPlayerDraws(_)
                 | EvaluationRequest::PublicLibraryPiles(_)
                 | EvaluationRequest::CounterDistribution(_)

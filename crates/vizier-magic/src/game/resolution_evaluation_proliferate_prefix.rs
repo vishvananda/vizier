@@ -250,6 +250,7 @@ fn rebuild_repetition_at_mode(
                 | EvaluationRequest::ConniveDiscard(_)
                 | EvaluationRequest::ConniveCounter(_)
                 | EvaluationRequest::ObjectSelection(_)
+                | EvaluationRequest::Bidding(_)
                 | EvaluationRequest::BoundedPlayerDraws(_)
                 | EvaluationRequest::PublicLibraryPiles(_)
                 | EvaluationRequest::CounterDistribution(_)

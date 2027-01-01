@@ -86,6 +86,7 @@ impl SemanticReferenceGraph {
         self.validate_retained_source_candidates()?;
         self.validate_effect_copy_entry()?;
         self.validate_entry_selection()?;
+        self.validate_bidding()?;
         if let Some(payoff) = &self.voting_payoff {
             let matching = match payoff.stage {
                 crate::VotingPayoffStage::Selection => self.pending_object_group.is_some(),
@@ -136,6 +137,54 @@ impl SemanticReferenceGraph {
                 .any(|subject| subject != control.subject)
         {
             return Err(SimulationError::InvalidObservation);
+        }
+        Ok(())
+    }
+
+    /// Public bids retain a continuation for both sides. Only its decision
+    /// authority receives an actionable variable in the client view.
+    pub(crate) fn validate_bidding(&self) -> Result<(), SimulationError> {
+        use crate::state::BidPosition;
+        use crate::{SemanticObjectReference, SemanticPendingSubject, SemanticParticipation, SemanticResolvingReference};
+        use SimulationError::InvalidObservation as Invalid;
+        let Some(bid) = &self.bidding else {
+            return Ok(());
+        };
+        let pending = self.pending_variables.as_ref().ok_or(Invalid)?;
+        let SemanticPendingSubject::ResolutionAbility(handle) = pending.subject else {
+            return Err(Invalid);
+        };
+        let resolver = SemanticResolvingReference::Object(SemanticObjectReference::Present(handle));
+        let controller = self.stack.iter().find(|row| row.object == handle)
+            .and_then(|row| row.spell.as_ref())
+            .and_then(|row| row.characteristics.controller);
+        if self.resolving != Some(resolver)
+            || controller != Some(bid.controller)
+            || self.bounded_draw_progress.is_some()
+            || self.resolution_progress.is_some()
+            || !self.resolving_illegal_slots.is_empty()
+            || pending.effect_entry
+            || pending.mana_ability.is_some()
+            || !pending.entry_values.is_empty()
+            || !pending.entry_integers.is_empty()
+            || !pending.prior.is_empty()
+        {
+            return Err(Invalid);
+        }
+        let position = bid.position(&self.topology.player_ring, |player| {
+            self.players.iter().any(|row| row.id == player && match row.participation {
+                SemanticParticipation::Playing => true,
+                SemanticParticipation::Lost { .. } | SemanticParticipation::Left { .. }
+                | SemanticParticipation::Conceded { .. } => false,
+            })
+        });
+        let Some(BidPosition::Ask { player, minimum }) = position else {
+            return Err(Invalid);
+        };
+        if pending.decision_player != player
+            || pending.variables.as_slice() != [crate::game::resolution_evaluation::bidding::variable(minimum)]
+        {
+            return Err(Invalid);
         }
         Ok(())
     }

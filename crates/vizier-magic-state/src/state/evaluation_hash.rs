@@ -145,6 +145,23 @@ impl CanonicalEncode for super::EvaluationRequest {
                 });
                 hash.value(request);
             }
+            Self::Bidding(request) => {
+                hash.bytes(b"ascending-bidding-v1");
+                hash.value(&request.controller);
+                hash.bool(request.fixed_zero);
+                hash_len(hash, request.turns.len());
+                for turn in &request.turns {
+                    hash.value(&turn.player);
+                    match turn.action {
+                        super::BidAction::Offer(value) => {
+                            hash.tag(1);
+                            hash.i64(value);
+                        }
+                        super::BidAction::Pass => hash.tag(2),
+                        super::BidAction::Leave => hash.tag(3),
+                    }
+                }
+            }
             Self::BoundedPlayerDraws(request) => hash_bounded_draws(hash, request),
             Self::PublicLibraryPiles(request) => {
                 hash.bytes(b"public-library-piles-v1");

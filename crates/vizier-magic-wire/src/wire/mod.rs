@@ -57,6 +57,7 @@ mod domain_codec;
 mod forecast_tests;
 use checkpoint::venture::dungeon;
 pub use decision_value::{decode_value_selection, encode_value_selection};
+mod bidding;
 mod bounded_draws;
 mod effect;
 mod evaluation;

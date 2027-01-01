@@ -39,6 +39,7 @@ fn instruction(cursor: &InFlightAction) -> Option<&AttackingCopyInstruction> {
         | EvaluationRequest::ConniveDiscard(_)
         | EvaluationRequest::ConniveCounter(_)
         | EvaluationRequest::ObjectSelection(_)
+        | EvaluationRequest::Bidding(_)
         | EvaluationRequest::BoundedPlayerDraws(_)
         | EvaluationRequest::PublicLibraryPiles(_)
         | EvaluationRequest::CounterDistribution(_)

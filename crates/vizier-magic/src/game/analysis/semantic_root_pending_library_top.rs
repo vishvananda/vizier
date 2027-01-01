@@ -169,6 +169,7 @@ fn selection_region(
             | crate::state::EvaluationRequest::ConniveDiscard(_)
             | crate::state::EvaluationRequest::ConniveCounter(_)
             | crate::state::EvaluationRequest::ObjectSelection(_)
+            | crate::state::EvaluationRequest::Bidding(_)
             | crate::state::EvaluationRequest::BoundedPlayerDraws(_)
             | crate::state::EvaluationRequest::PublicLibraryPiles(_)
             | crate::state::EvaluationRequest::CounterDistribution(_)

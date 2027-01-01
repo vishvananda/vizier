@@ -241,6 +241,18 @@ pub(super) fn evaluate(
         ));
         return Ok(());
     }
+    if kind == ActionKind::ConductBidding {
+        let [player, fixed] = inputs else {
+            return Err(EvaluationError::UnsupportedAction(kind));
+        };
+        let request = crate::state::BiddingInstruction {
+            controller: player_value(registers, player.index)?,
+            fixed_zero: bool_value(registers, fixed.index)?,
+            turns: Vec::new(),
+        };
+        effects.push(ProgramEffect::CoreAction(CoreActionEffect::Bidding(Box::new(request))));
+        return Ok(());
+    }
     if kind == ActionKind::BoundedPlayerDraws {
         return bounded_player_draws(inputs, registers, effects);
     }

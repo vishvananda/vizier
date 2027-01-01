@@ -181,7 +181,7 @@ pub const SCHEDULED_TURN_PLAYER_CAPTURE: u16 = 65_478;
 
 /// The first tag of the captures that have a meaning of their own. A capture
 /// that a program only counts up to take stays below it.
-pub const FIRST_RESERVED_CAPTURE: u16 = 65_420;
+pub const FIRST_RESERVED_CAPTURE: u16 = 65_410;
 
 /// Every named capture of this crate is in the reserved range, and no two of
 /// them have the same number.
@@ -241,6 +241,8 @@ const _: () = {
         crate::VOTE_OPTIONS_CAPTURE,
         crate::VOTE_FIRST_VOTERS_CAPTURE,
         crate::VOTE_SECOND_VOTERS_CAPTURE,
+        crate::WINNING_BID_CAPTURE,
+        crate::WINNING_BIDDER_CAPTURE,
         crate::VOTE_FIRST_COUNT_CAPTURE,
         crate::VOTE_SECOND_COUNT_CAPTURE,
         crate::DAMAGE_SOURCE_CAPTURE,

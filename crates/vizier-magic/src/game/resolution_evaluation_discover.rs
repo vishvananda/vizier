@@ -20,6 +20,7 @@ pub(super) fn pending(evaluation: &ProgramEvaluation) -> Option<DiscoverInstruct
     match evaluation.requests.front()? {
         EvaluationRequest::Discover(request) => Some(*request),
         EvaluationRequest::Vote(_)
+        | EvaluationRequest::Bidding(_)
         | EvaluationRequest::Clash(_)
         | EvaluationRequest::CloakSubset(_)
         | EvaluationRequest::Populate(_)

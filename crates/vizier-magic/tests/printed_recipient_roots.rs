@@ -947,3 +947,12 @@ mod repeated_mana;
 
 #[path = "printed_recipient_roots/tranquil_frillback.rs"]
 mod tranquil_frillback;
+
+#[path = "printed_recipient_roots/bidding.rs"]
+mod bidding;
+
+#[path = "printed_recipient_roots/illicit_auction.rs"]
+mod illicit_auction;
+
+#[path = "printed_recipient_roots/pains_reward.rs"]
+mod pains_reward;

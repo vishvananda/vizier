@@ -38,6 +38,7 @@ fn request(
             | EvaluationRequest::ResourcePayment(..)
             | EvaluationRequest::ValueChoice(..)
             | EvaluationRequest::ObjectSelection(_)
+            | EvaluationRequest::Bidding(_)
             | EvaluationRequest::BoundedPlayerDraws(_)
             | EvaluationRequest::PublicLibraryPiles(_)
             | EvaluationRequest::CounterDistribution(_)

@@ -92,7 +92,7 @@ impl InFlightAction {
         let bounded_draw_choice = matches!(self.stage, InFlightStage::Variables { .. })
             && matches!(
                 prior_request,
-                Some(EvaluationRequest::BoundedPlayerDraws(_))
+                Some(EvaluationRequest::BoundedPlayerDraws(_) | EvaluationRequest::Bidding(_))
             );
         let aura_entry = matches!(self.stage, InFlightStage::Targets { .. })
             && crate::game::resolution_evaluation::region_card_move::selected_aura(self).is_some();
@@ -177,7 +177,7 @@ impl InFlightAction {
                 ),
                 InFlightStage::Variables { .. } => matches!(
                     evaluation.requests.front(),
-                    Some(EvaluationRequest::EntryInteger(_) | EvaluationRequest::BoundedPlayerDraws(_))
+                    Some(EvaluationRequest::EntryInteger(_) | EvaluationRequest::BoundedPlayerDraws(_) | EvaluationRequest::Bidding(_))
                 ),
                 InFlightStage::EntryValues(_) => matches!(
                     evaluation.requests.front(),

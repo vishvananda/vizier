@@ -60,6 +60,9 @@ pub(super) fn encode(request: &EvaluationRequest) -> private::EvaluationRequest 
                 })
             }
             EvaluationRequest::ObjectSelection(request) => object_selection::encode(request),
+            EvaluationRequest::Bidding(request) => {
+                private::evaluation_request::Kind::Bidding(crate::wire::bidding::encode(request))
+            }
             EvaluationRequest::BoundedPlayerDraws(request) => {
                 private::evaluation_request::Kind::BoundedPlayerDraws(
                     private::EvaluationBoundedPlayerDraws {
@@ -391,6 +394,9 @@ pub(super) fn decode(request: private::EvaluationRequest) -> Result<EvaluationRe
         }
         private::evaluation_request::Kind::ObjectSelection(request) => {
             object_selection::decode(request)?
+        }
+        private::evaluation_request::Kind::Bidding(request) => {
+            EvaluationRequest::Bidding(crate::wire::bidding::decode(request)?)
         }
         private::evaluation_request::Kind::BoundedPlayerDraws(request) => {
             decode_bounded_player_draws(request)?

@@ -741,6 +741,7 @@ pub enum CoreActionEffect {
         recipients: Vec<vizier_core::ObjectId>,
     },
     CounterDistribution(crate::state::CounterDistributionInstruction),
+    Bidding(Box<crate::state::BiddingInstruction>),
     BoundedPlayerDraws(crate::state::BoundedDrawBatch),
     OfferCraftedCreatureAttacking {
         player: PlayerId,

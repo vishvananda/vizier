@@ -318,6 +318,7 @@ fn export_pause(
         (&mut pending_object_choice, &mut pending_object_group),
     )?;
     let mut graph = SemanticReferenceGraph {
+        bidding: crate::game::resolution_evaluation::bidding::pending(engine).cloned().map(Box::new),
         bounded_draw_progress,
         attraction_lights: super::super::semantic_attraction::export(engine, context)?,
         commanders,
