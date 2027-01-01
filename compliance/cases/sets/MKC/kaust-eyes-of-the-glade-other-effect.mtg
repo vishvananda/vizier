@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MKC.kaust-eyes-of-the-glade-other-effect";
+case = "Another ability turns the creature face up before the attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MKC"];
+covers = ["708.8", "603.2", "510.2", "121.1"];
+
+state {
+  card oracle "af78c13f-67f8-42bf-b012-482a48af4f31" as $kaust {
+    owner = A; zone = battlefield; role = permanent;
+    controller = A; controlled_since = before_current_turn;
+  }
+  card oracle "b588df7a-64d8-449e-b573-13badc8cdf56" as $loxodon {
+    owner = A; zone = battlefield; role = permanent;
+    controller = A; controlled_since = before_current_turn;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top {
+    owner = A; zone = A.library;
+  }
+  card oracle "90b98aa7-c8d0-4853-887c-164f8160c3f3" as $ixidor {
+    owner = A; zone = battlefield; role = permanent;
+    controller = A; controlled_since = before_current_turn;
+  }
+  card oracle "6d9746bc-0b72-4ac4-b48a-742b63b1c41b" as $backslide {
+    owner = A; zone = A.hand;
+  }
+  mana A = { blue: 5 };
+}
+
+actions {
+  A cast $backslide targeting $loxodon;
+  A activate $ixidor ability printed 2 targeting $loxodon;
+  A attack [$loxodon] at B;
+}

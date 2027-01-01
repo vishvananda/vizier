@@ -1,4 +1,4 @@
-//! The objects that the damage and the graveyard arrivals of this turn name,
+//! The objects that damage, arrivals and face changes of this turn name,
 //! as the rules history of their game records them. Removing marked damage does
 //! not remove a record (rule 120.3), and a permanent that left and returned is
 //! a new object with none (rule 400.7). The history names a departed permanent
@@ -40,8 +40,8 @@ struct Index {
     damaged_players: BTreeSet<(ObjectReference, PlayerId)>,
     buried: BTreeSet<ObjectReference>,
     buried_from_battlefield: BTreeSet<ObjectReference>,
-    /// Each card with the code of how it came where it is.
-    arrivals: BTreeSet<(ObjectReference, u32)>,
+    /// Arrivals and changes to face up, keyed by the exact incarnation.
+    happenings: BTreeSet<(ObjectReference, u32)>,
     buried_from_library: BTreeSet<ObjectReference>,
 }
 
@@ -54,7 +54,7 @@ impl Index {
         let mut ever_dealers = BTreeSet::new();
         let mut buried = BTreeSet::new();
         let mut buried_from_battlefield = BTreeSet::new();
-        let mut arrivals = BTreeSet::new();
+        let mut happenings = BTreeSet::new();
         let mut buried_from_library = BTreeSet::new();
         for fact in facts.iter() {
             if let HistoryFactKind::DamagedThisGame { source, .. } = &fact.kind
@@ -86,8 +86,8 @@ impl Index {
             }
             if let HistoryFactKind::Happened { object, happening } = &fact.kind {
                 match happening {
-                    Happening::Milled | Happening::Discarded => {
-                        arrivals.insert((object.clone(), happening.code()));
+                    Happening::Milled | Happening::Discarded | Happening::TurnedFaceUp => {
+                        happenings.insert((object.clone(), happening.code()));
                     }
                     Happening::Targeted
                     | Happening::Tapped
@@ -128,7 +128,7 @@ impl Index {
             ever_dealers,
             buried,
             buried_from_battlefield,
-            arrivals,
+            happenings,
             buried_from_library,
         }
     }
@@ -227,9 +227,8 @@ pub(super) fn put_into_graveyard(
     read(facts, flow, turn, |index| index.buried.contains(object))
 }
 
-/// Whether the card `object` came where it is in this turn in the way that
-/// `how` names: by a mill or a discard.
-pub(super) fn arrived(
+/// Whether the indexed event happened to this object during this turn.
+pub(super) fn happened(
     facts: &HistoryFacts,
     flow: FlowId,
     turn: TurnId,
@@ -237,7 +236,7 @@ pub(super) fn arrived(
     how: Happening,
 ) -> bool {
     read(facts, flow, turn, |index| {
-        index.arrivals.contains(&(object.clone(), how.code()))
+        index.happenings.contains(&(object.clone(), how.code()))
     })
 }
 

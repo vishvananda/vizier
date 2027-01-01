@@ -37,6 +37,8 @@ pub enum ObjectStateFact {
     /// The permanent was declared as an attacker in this turn (rule 508.1). A
     /// creature put onto the battlefield attacking did not attack (508.4).
     AttackedThisTurn,
+    /// This permanent turned face up during this turn (rule 708.8).
+    TurnedFaceUpThisTurn,
     /// Damage was dealt to the permanent in this turn, whether or not it is
     /// still marked.
     WasDealtDamageThisTurn,
@@ -144,6 +146,7 @@ impl ObjectStateFact {
             Self::Monstrous => 13,
             Self::EnteredThisTurn => 14,
             Self::AttackedThisTurn => 15,
+            Self::TurnedFaceUpThisTurn => 166,
             Self::WasDealtDamageThisTurn => 16,
             Self::DealtDamageThisTurn => 17,
             Self::PutIntoGraveyardThisTurn => 18,
@@ -203,6 +206,7 @@ impl ObjectStateFact {
             13 => Some(Self::Monstrous),
             14 => Some(Self::EnteredThisTurn),
             15 => Some(Self::AttackedThisTurn),
+            166 => Some(Self::TurnedFaceUpThisTurn),
             16 => Some(Self::WasDealtDamageThisTurn),
             17 => Some(Self::DealtDamageThisTurn),
             18 => Some(Self::PutIntoGraveyardThisTurn),
@@ -262,6 +266,7 @@ impl ObjectStateFact {
             | Self::RingBearer
             | Self::EnteredThisTurn
             | Self::AttackedThisTurn
+            | Self::TurnedFaceUpThisTurn
             | Self::WasDealtDamageThisTurn
             | Self::DealtDamageThisTurn
             | Self::HasDealtDamage
@@ -325,6 +330,7 @@ impl ObjectStateFact {
             | Self::Monstrous
             | Self::Saddled
             | Self::AttackedThisTurn
+            | Self::TurnedFaceUpThisTurn
             | Self::WasDealtDamageThisTurn
             | Self::DealtDamageThisTurn
             | Self::HasDealtDamage
@@ -407,6 +413,7 @@ impl ObjectStateFact {
             | Self::Monstrous
             | Self::EnteredThisTurn
             | Self::AttackedThisTurn
+            | Self::TurnedFaceUpThisTurn
             | Self::WasDealtDamageThisTurn
             | Self::DealtDamageThisTurn
             | Self::HasDealtDamage
@@ -466,6 +473,7 @@ impl ObjectStateFact {
             | Self::Monstrous
             | Self::EnteredThisTurn
             | Self::AttackedThisTurn
+            | Self::TurnedFaceUpThisTurn
             | Self::WasDealtDamageThisTurn
             | Self::DealtDamageThisTurn
             | Self::HasDealtDamage
@@ -491,6 +499,17 @@ impl ObjectStateFact {
 #[cfg(test)]
 mod tests {
     use super::ObjectStateFact;
+
+    #[test]
+    fn turned_face_up_is_a_turn_fact_of_a_permanent() {
+        let fact = ObjectStateFact::TurnedFaceUpThisTurn;
+        assert_eq!(ObjectStateFact::from_tag(166), Some(fact));
+        assert_eq!(fact.tag(), 166);
+        assert!(fact.settled());
+        assert!(fact.last_known());
+        assert!(!fact.on_spell());
+        assert!(!fact.lasting());
+    }
 
     #[test]
     fn land_mana_capability_is_a_live_read() {

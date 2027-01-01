@@ -72,6 +72,7 @@ pub(super) fn holds(
         // entry, and the damage records follow the object to it.
         ObjectStateFact::EnteredThisTurn
         | ObjectStateFact::AttackedThisTurn
+        | ObjectStateFact::TurnedFaceUpThisTurn
         | ObjectStateFact::WasDealtDamageThisTurn
         | ObjectStateFact::DealtDamageThisTurn
         | ObjectStateFact::HasDealtDamage => {

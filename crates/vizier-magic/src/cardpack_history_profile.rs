@@ -34,6 +34,10 @@ impl CardPack {
         self.flags.watches_arrival_causes()
     }
 
+    pub(crate) fn watches_face_up_changes(&self) -> bool {
+        self.flags.watches_face_up_changes()
+    }
+
     pub(crate) fn watches_tap_ordinals(&self) -> bool {
         self.flags.watches_tap_ordinals()
     }

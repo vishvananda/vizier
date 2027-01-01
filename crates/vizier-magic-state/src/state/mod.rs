@@ -129,7 +129,9 @@ pub use graph_validation::object::{role_matches_zone, validate_copiable_shape};
 pub use graph_validation::relation::relation_endpoints_match;
 pub use graph_validation::validate_designations as validate_designation_graph;
 pub use graph_validation::{region_allows_containers, validate_region_configuration};
-pub use graph_validation::{valid_control_acquisition, valid_death_receipt, validate_counter_bag};
+pub use graph_validation::{
+    valid_control_acquisition, valid_death_receipt, valid_permanent_history, validate_counter_bag,
+};
 pub mod celebration;
 pub mod citys_blessing;
 pub mod enduring_story;

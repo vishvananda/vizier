@@ -298,6 +298,7 @@ fn state_adjective(
         | ObjectStateFact::Suspended
         | ObjectStateFact::EnteredThisTurn
         | ObjectStateFact::AttackedThisTurn
+        | ObjectStateFact::TurnedFaceUpThisTurn
         | ObjectStateFact::WasDealtDamageThisTurn
         | ObjectStateFact::DealtDamageThisTurn
         | ObjectStateFact::HasDealtDamage

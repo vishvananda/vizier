@@ -262,12 +262,39 @@ pub(super) fn counters_put(
         } => by == Some(player) && asked(known),
         Happening::Targeted
         | Happening::Tapped
+        | Happening::TurnedFaceUp
         | Happening::Milled
         | Happening::Discarded
         | Happening::AttackedPlayer(_)
         | Happening::ExcessDamaged(_)
         | Happening::TargetedBy(_) => false,
     })
+}
+
+/// Only an actual change of status on a permanent counts (rule 708.8).
+/// Use the same test when locating the primitive for a history marker.
+pub(super) fn turns_face_up(
+    before: &crate::state::FaceState,
+    after: &crate::state::FaceState,
+) -> bool {
+    before.face_down.is_some() && after.face_down.is_none()
+}
+
+pub(super) fn turned_face_up(state: &MagicState, object: ObjectId, facts: &mut GameObservations) {
+    let Some(permanent) = state.objects().get(object) else {
+        return;
+    };
+    if !matches!(&permanent.role, ObjectRole::Permanent(role) if !role.phased_out) {
+        return;
+    }
+    let Some(context) = state.active_or_enclosing_flow(permanent.game) else {
+        return;
+    };
+    // The history reducer deduplicates these observations, including replay.
+    facts.push(
+        permanent.game,
+        observation(context, object, Happening::TurnedFaceUp),
+    );
 }
 
 /// Record one happening of a permanent that has no such fact yet.
@@ -289,18 +316,23 @@ fn record(
     if !permanent || happened(query, object, |known| known == happening) {
         return Ok(());
     }
-    facts.push(
-        game,
-        HistoryObservation {
-            flow: context.address().flow,
-            turn: context.flow().turn.turn,
-            kind: HistoryObservationKind::Happened {
-                object: ObjectReference::Live(object),
-                happening,
-            },
-        },
-    );
+    facts.push(game, observation(context, object, happening));
     Ok(())
+}
+
+fn observation(
+    context: crate::state::FlowContext<'_>,
+    object: ObjectId,
+    happening: Happening,
+) -> HistoryObservation {
+    HistoryObservation {
+        flow: context.address().flow,
+        turn: context.flow().turn.turn,
+        kind: HistoryObservationKind::Happened {
+            object: ObjectReference::Live(object),
+            happening,
+        },
+    }
 }
 
 /// Whether the turn history holds such a happening of this object. An

@@ -338,6 +338,8 @@ const TAP_ORDINALS: u16 = 1 << 11;
 /// A program asks how a card came into a graveyard this turn: by a discard, a
 /// cycling.
 const ARRIVAL_CAUSES: u16 = 1 << 12;
+/// A predicate reads whether a permanent turned face up during this turn.
+const FACE_UP_CHANGES: u16 = 1 << 14;
 const MORE: u16 = PREVENTION_PROHIBITIONS
     | EPIC_SPELLS
     | CONVOKE_RECORDS
@@ -350,6 +352,7 @@ const MORE: u16 = PREVENTION_PROHIBITIONS
     | EXCESS_DAMAGE_AMOUNTS
     | TAP_ORDINALS
     | ARRIVAL_CAUSES
+    | FACE_UP_CHANGES
     | EVENT_TALLIES;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -579,6 +582,7 @@ impl ReleaseFlags {
         );
         self.set(MOVES, any_operation(operations, &reads_moves));
         self.watch_arrival_causes(operations);
+        self.set_more(FACE_UP_CHANGES, any_operation(operations, &asks_face_up));
         if any_operation(operations, &|operation| {
             matches!(
                 operation,
@@ -711,6 +715,7 @@ impl ReleaseFlags {
         self.set(COUNTED_MANA_CONDITIONS, counts_for_mana(ability));
         self.set(ENTRY_ABILITY_GRANTS, grants_replacement(catalog, ability));
         self.watch_counter_puts(ability_asks_counter_puts(ability));
+        self.set_more(FACE_UP_CHANGES, ability_asks_face_up(ability));
         // An unavailable program cannot prove that there is no source, so the
         // ordinary live checks stay enabled for it.
         self.set(
@@ -756,6 +761,11 @@ impl ReleaseFlags {
     #[must_use]
     pub const fn watches_tap_ordinals(self) -> bool {
         self.more & TAP_ORDINALS != 0
+    }
+
+    #[must_use]
+    pub const fn watches_face_up_changes(self) -> bool {
+        self.more & FACE_UP_CHANGES != 0
     }
 
     fn watch_arrival_causes(&mut self, operations: &[Operation]) {
@@ -1194,6 +1204,40 @@ fn operation_tests(operation: &Operation, test: fn(&ObjectPredicate) -> bool) ->
             if test(predicate))
         || matches!(operation, Operation::EmitProtection { quality, .. }
             if test(quality))
+}
+
+fn reads_face_up(predicate: &ObjectPredicate) -> bool {
+    matches!(
+        predicate,
+        ObjectPredicate::State(ObjectStateFact::TurnedFaceUpThisTurn)
+    ) || predicate.children().iter().any(reads_face_up)
+}
+
+fn asks_face_up(operation: &Operation) -> bool {
+    if let Operation::EmitDamageRule { rule } = operation {
+        return rule.events.iter().any(|event| {
+            std::iter::once(&event.source)
+                .chain(&event.objects)
+                .any(|party| {
+                    matches!(party, DamageParty::Described { predicate, .. }
+                        if reads_face_up(predicate))
+                })
+        });
+    }
+    operation_tests(operation, reads_face_up)
+}
+
+fn ability_asks_face_up(ability: &AbilityDefinition) -> bool {
+    a_target_or_trigger_tests(ability, reads_face_up)
+        || ability.trigger.as_ref().is_some_and(|trigger| {
+            matches!(&trigger.observation_condition,
+                Some(crate::TriggerObservationCondition::DamagedPermanent(target))
+                    if target_tests(target, reads_face_up))
+        })
+        || ability.static_contributions.iter().any(|contribution| {
+            let selector = contribution.selector.predicate.as_deref();
+            selector.is_some_and(|definition| reads_face_up(&definition.predicate))
+        })
 }
 
 /// Whether the predicate asks which counters were put on an object this turn.

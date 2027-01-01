@@ -53,6 +53,9 @@ pub(super) fn records_history(event: &MagicEventKind) -> bool {
         | MagicEventKind::CardsDrawn { .. }
         | MagicEventKind::ObjectCreated { .. }
         | MagicEventKind::ZoneChanged(_) => true,
+        MagicEventKind::FaceStateChanged { before, after, .. } => {
+            super::happenings::turns_face_up(before, after)
+        }
         MagicEventKind::TurnChanged { before, after, .. } => before.turn != after.turn,
         MagicEventKind::CombatChanged { before, after, .. } => {
             after.is_none()
@@ -134,7 +137,6 @@ pub(super) fn records_history(event: &MagicEventKind) -> bool {
         | MagicEventKind::TeamParticipationChanged { .. }
         | MagicEventKind::ObjectInformationCaptured(_)
         | MagicEventKind::CopyStateChanged { .. }
-        | MagicEventKind::FaceStateChanged { .. }
         | MagicEventKind::CardSpecialized(_)
         | MagicEventKind::StackChoicesChanged { .. }
         | MagicEventKind::SpellControllerChanged { .. }

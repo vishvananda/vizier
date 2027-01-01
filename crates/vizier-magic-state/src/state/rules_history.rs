@@ -403,6 +403,8 @@ pub enum Happening {
     Targeted,
     /// It became tapped.
     Tapped,
+    /// This permanent changed from face down to face up (rule 708.8).
+    TurnedFaceUp,
     /// Counters of this kind were put on it.
     CountersPut(super::CounterKindId),
     /// It was declared to attack this player (rule 508.3e).
@@ -450,6 +452,7 @@ impl Happening {
             Self::Tapped => 2,
             Self::Milled => 3,
             Self::Discarded => 12,
+            Self::TurnedFaceUp => 13,
             Self::CountersPut(kind) => FIRST_COUNTER_CODE + kind.0,
             Self::AttackedPlayer(player) => FIRST_PLAYER_CODE + player.0,
             Self::CountersPutBy { player, kind } => FIRST_ACTOR_CODE + (player.0 << 16) + kind.0,
@@ -466,6 +469,7 @@ impl Happening {
             2 => Some(Self::Tapped),
             3 => Some(Self::Milled),
             12 => Some(Self::Discarded),
+            13 => Some(Self::TurnedFaceUp),
             FIRST_PLAYER_CODE.. => Some(Self::AttackedPlayer(vizier_core::PlayerId(
                 code - FIRST_PLAYER_CODE,
             ))),
@@ -843,7 +847,12 @@ impl<R: Eq, T: Eq, F: Eq> HistoryFact<R, T, F> {
         self.span == HistorySpan::Game
             || matches!(
                 self.kind,
-                HistoryFactKind::PermanentAcquired { .. } | HistoryFactKind::Paired { .. }
+                HistoryFactKind::PermanentAcquired { .. }
+                    | HistoryFactKind::Paired { .. }
+                    | HistoryFactKind::Happened {
+                        happening: Happening::TurnedFaceUp,
+                        ..
+                    }
             )
     }
 
@@ -858,6 +867,42 @@ impl<R: Eq, T: Eq, F: Eq> HistoryFact<R, T, F> {
 }
 
 impl<R> HistoryFactKind<R> {
+    /// The permanent whose face change must be validated at admission.
+    #[must_use]
+    pub fn face_up_change(&self) -> Option<&R> {
+        match self {
+            Self::Happened { object, happening } => match happening {
+                Happening::TurnedFaceUp => Some(object),
+                Happening::Targeted
+                | Happening::Tapped
+                | Happening::Milled
+                | Happening::Discarded
+                | Happening::CountersPut(_)
+                | Happening::AttackedPlayer(_)
+                | Happening::CountersPutBy { .. }
+                | Happening::ExcessDamaged(_)
+                | Happening::TargetedBy(_) => None,
+            },
+            Self::FriendlyTargeted { .. }
+            | Self::PermanentAcquired { .. }
+            | Self::Discarded { .. }
+            | Self::NonlandPermanentLeft
+            | Self::SpellWarped
+            | Self::Damage { .. }
+            | Self::DamagedThisGame { .. }
+            | Self::Died { .. }
+            | Self::PermanentLeft { .. }
+            | Self::LifeGained { .. }
+            | Self::NonlandPermanentEntered { .. }
+            | Self::Drew { .. }
+            | Self::TappedForAbility { .. }
+            | Self::TurnEnded { .. }
+            | Self::Tallied { .. }
+            | Self::Moved { .. }
+            | Self::Paired { .. } => None,
+        }
+    }
+
     /// The amount, if this is the tally `tally` of `player`.
     pub fn tally_amount(&self, player: PlayerId, tally: PlayerTally) -> Option<GameInt> {
         if let Self::Tallied {
@@ -1013,7 +1058,12 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                     object,
                     // A trigger of the damage reads the excess of a creature
                     // that the damage destroyed (rule 608.2h).
-                    happening: Happening::AttackedPlayer(_) | Happening::ExcessDamaged(_),
+                    // A damage source is read on the same incarnation even
+                    // when only its last known information remains.
+                    happening:
+                        Happening::AttackedPlayer(_)
+                        | Happening::ExcessDamaged(_)
+                        | Happening::TurnedFaceUp,
                 } => follow(object),
                 // A permission of a Saga can ask who put a lore counter on it
                 // after the Saga was sacrificed (rules 608.2h and 714.4).
@@ -1146,6 +1196,53 @@ impl RulesHistory {
         self.follow_departure(
             &ObjectReference::Live(transition.old_object),
             &ObjectReference::LastKnown(transition.last_known.id),
+        );
+    }
+}
+
+#[cfg(test)]
+mod face_up_tests {
+    use super::*;
+    use crate::state::{HistoryObservation, HistoryObservationKind};
+
+    #[test]
+    fn turned_face_up_follows_only_the_old_incarnation_for_one_turn() {
+        assert_eq!(Happening::TurnedFaceUp.code(), 13);
+        assert_eq!(Happening::from_code(13), Some(Happening::TurnedFaceUp));
+        assert_eq!(Happening::from_code(15), None);
+        let mut history = RulesHistory::<u32, u32, u32>::default();
+        let changed = HistoryObservation {
+            flow: 7,
+            turn: 1,
+            kind: HistoryObservationKind::Happened {
+                object: 11,
+                happening: Happening::TurnedFaceUp,
+            },
+        };
+        history.observe(&changed).unwrap();
+        assert_eq!(
+            history.plan_append(std::slice::from_ref(&changed)).unwrap(),
+            Some(vec![])
+        );
+        history.observe(&changed).unwrap();
+        assert_eq!(history.facts.len(), 1);
+        history.follow_departure(&11, &12);
+        assert_eq!(history.facts[0].kind.face_up_change(), Some(&12));
+        history
+            .observe(&HistoryObservation {
+                flow: 7,
+                turn: 2,
+                kind: HistoryObservationKind::TurnBegan {
+                    ending: 1,
+                    player: PlayerId(1),
+                },
+            })
+            .unwrap();
+        assert!(
+            history
+                .facts
+                .iter()
+                .all(|fact| fact.kind.face_up_change().is_none())
         );
     }
 }

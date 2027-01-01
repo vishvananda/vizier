@@ -153,6 +153,18 @@ pub fn reconstruct(
             |_| Ok(turn),
             |()| Ok(flow),
         )?;
+        if let Some(object) = mapped.kind.face_up_change()
+            && (mapped.turn != engine.active_flow().turn.turn
+                || mapped.span != HistorySpan::Turn
+                || !engine.card_pack().watches_face_up_changes()
+                || !crate::state::valid_permanent_history(
+                    &engine.state,
+                    engine.state.active_instance(),
+                    object,
+                ))
+        {
+            return Err(SimulationError::InvalidObservation);
+        }
         if let HistoryFactKind::PermanentAcquired {
             permanent,
             controller,

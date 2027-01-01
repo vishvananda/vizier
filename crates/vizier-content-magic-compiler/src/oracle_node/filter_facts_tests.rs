@@ -511,3 +511,44 @@ fn venerated_teacher_lowers_the_v248_battlefield_filter() {
         expected.predicate.as_ref().unwrap()
     ));
 }
+
+#[test]
+fn turned_face_up_requires_the_candidate_and_one_occurrence_this_turn() {
+    let mut condition = serde_json::json!({
+        "kind": "Condition", "args": {
+            "kind": "Compare", "args": {
+                "left": {"kind": "EventHistory", "args": {
+                    "event": {"Object": {
+                        "event": "TurnsFaceUp",
+                        "objects": {"kind": "SameObject", "args": {"kind": "Candidate"}}
+                    }},
+                    "measure": "Occurrences", "window": "ThisTurn"
+                }},
+                "test": {"kind": "Compare", "args": {
+                    "comparison": "GreaterOrEqual", "value": {"kind": "Constant", "args": 1}
+                }}
+            }
+        }
+    });
+    let read = |value: &serde_json::Value| {
+        let filter: ir::ObjectFilter = serde_json::from_value(value.clone()).unwrap();
+        lowered(announced(), &filter).and_then(|result| result.predicate)
+    };
+    assert_eq!(
+        read(&condition),
+        Some(ObjectPredicate::State(
+            ObjectStateFact::TurnedFaceUpThisTurn
+        ))
+    );
+    let compare = &mut condition["args"]["args"];
+    compare["test"]["args"]["value"]["args"] = 2.into();
+    assert!(read(&condition).is_none());
+    let compare = &mut condition["args"]["args"];
+    compare["test"]["args"]["value"]["args"] = 1.into();
+    compare["left"]["args"]["window"] = "ThisGame".into();
+    assert!(read(&condition).is_none());
+    let history = &mut condition["args"]["args"]["left"]["args"];
+    history["window"] = "ThisTurn".into();
+    history["event"]["Object"]["objects"]["args"]["kind"] = "Source".into();
+    assert!(read(&condition).is_none());
+}

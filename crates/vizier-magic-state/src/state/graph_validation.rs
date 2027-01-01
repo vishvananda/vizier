@@ -524,8 +524,15 @@ fn validate_rules_history(
                 recipient(damaged);
                 references.push(source.clone());
             }
-            HistoryFactKind::FriendlyTargeted { object }
-            | HistoryFactKind::Happened { object, .. } => references.push(object.clone()),
+            HistoryFactKind::FriendlyTargeted { object } => references.push(object.clone()),
+            HistoryFactKind::Happened { object, happening } => {
+                if *happening == crate::state::Happening::TurnedFaceUp
+                    && !valid_permanent_history(state, game, object)
+                {
+                    return Err(StateValidationError::InvalidRulesHistory);
+                }
+                references.push(object.clone());
+            }
             HistoryFactKind::PermanentAcquired {
                 permanent,
                 controller,
@@ -596,7 +603,14 @@ fn validate_rules_history(
             return Err(StateValidationError::InvalidRulesHistory);
         }
         if (fact.span == HistorySpan::Game
-            || matches!(fact.kind, HistoryFactKind::PermanentAcquired { .. }))
+            || matches!(
+                fact.kind,
+                HistoryFactKind::PermanentAcquired { .. }
+                    | HistoryFactKind::Happened {
+                        happening: crate::state::Happening::TurnedFaceUp,
+                        ..
+                    }
+            ))
             && history.facts.iter().take(index).any(|kept| {
                 kept.span == fact.span
                     && kept.flow == fact.flow
@@ -636,19 +650,27 @@ pub fn valid_control_acquisition(
     permanent: &ObjectReference,
     player: PlayerId,
 ) -> bool {
+    game.players.contains_key(&player) && valid_permanent_history(state, game, permanent)
+}
+
+/// A permanent of this game, still present or retained as it last existed.
+pub fn valid_permanent_history(
+    state: &MagicState,
+    game: &GameInstanceState,
+    permanent: &ObjectReference,
+) -> bool {
     let permanent = match permanent {
         ObjectReference::Live(id) => state.objects().get(*id),
         ObjectReference::LastKnown(id) => state.last_known.get(*id).map(|row| &row.object),
     };
-    game.players.contains_key(&player)
-        && permanent.is_some_and(|object| {
-            object.game == game.id
-                && matches!(object.role, crate::state::ObjectRole::Permanent(_))
-                && game
-                    .regions
-                    .get(object.location.region)
-                    .is_some_and(|region| region.kind == ZoneKind::Battlefield)
-        })
+    permanent.is_some_and(|object| {
+        object.game == game.id
+            && matches!(object.role, crate::state::ObjectRole::Permanent(_))
+            && game
+                .regions
+                .get(object.location.region)
+                .is_some_and(|region| region.kind == ZoneKind::Battlefield)
+    })
 }
 
 pub fn valid_death_receipt(

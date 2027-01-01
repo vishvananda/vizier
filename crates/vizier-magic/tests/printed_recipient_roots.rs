@@ -596,3 +596,6 @@ mod welcome_to_the_fold;
 
 #[path = "printed_recipient_roots/suppress.rs"]
 mod suppress;
+
+#[path = "printed_recipient_roots/kaust.rs"]
+mod kaust;

@@ -8,7 +8,7 @@ use super::{
 };
 use crate::recipient::ObservationCursor;
 use crate::state::{
-    HistoryFactKind, HistoryMove, HistoryObservationError, HistoryObservationKind,
+    Happening, HistoryFactKind, HistoryMove, HistoryObservationError, HistoryObservationKind,
     HistoryRecipient, HistorySpan, RulesHistoryFamily,
 };
 use std::collections::BTreeSet;
@@ -444,9 +444,21 @@ fn fact_kind(
                 present(*object)?;
             }
         }
-        HistoryFactKind::FriendlyTargeted { object } | HistoryFactKind::Happened { object, .. } => {
-            present(*object)?;
-        }
+        HistoryFactKind::FriendlyTargeted { object } => present(*object)?,
+        HistoryFactKind::Happened { object, happening } => match happening {
+            // The observation names a live permanent. Only a later departure
+            // can make the retained fact name its snapshot.
+            Happening::TurnedFaceUp => reference(*object)?,
+            Happening::Targeted
+            | Happening::Tapped
+            | Happening::Milled
+            | Happening::Discarded
+            | Happening::CountersPut(_)
+            | Happening::AttackedPlayer(_)
+            | Happening::CountersPutBy { .. }
+            | Happening::ExcessDamaged(_)
+            | Happening::TargetedBy(_) => present(*object)?,
+        },
         HistoryFactKind::PermanentAcquired {
             permanent,
             controller,

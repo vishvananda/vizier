@@ -2253,7 +2253,7 @@ fn candidate_record(condition: &ir::Condition) -> Result<Record<'_>, &'static st
             // The grammar also gives this event for "that blocked this
             // turn", which names the other side.
             O::BecomesBlocked => Err("blocked this turn read as becomes blocked"),
-            O::TurnsFaceUp => Err("turned face up record of this turn"),
+            O::TurnsFaceUp => Ok(ObjectStateFact::TurnedFaceUpThisTurn),
             O::LeavesBattlefield
             | O::AttacksAlone
             | O::AttacksAndIsNotBlocked

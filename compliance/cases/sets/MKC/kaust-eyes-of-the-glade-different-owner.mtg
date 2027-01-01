@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.MKC.kaust-eyes-of-the-glade-different-owner";
+case = "Controller at damage determines who draws even when the defending player owns the attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MKC"];
+covers = ["108.3", "109.5", "603.3a", "708.8", "510.2"];
+
+state {
+  card oracle "af78c13f-67f8-42bf-b012-482a48af4f31" as $kaust {
+    owner = A; zone = battlefield; role = permanent;
+    controller = A; controlled_since = before_current_turn;
+  }
+  card oracle "b588df7a-64d8-449e-b573-13badc8cdf56" as $loxodon {
+    owner = B; zone = battlefield; role = permanent;
+    controller = A; controlled_since = before_current_turn;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top {
+    owner = A; zone = A.library;
+  }
+  card oracle "6d9746bc-0b72-4ac4-b48a-742b63b1c41b" as $backslide {
+    owner = A; zone = A.hand;
+  }
+  mana A = { blue: 2 };
+  card oracle "af78c13f-67f8-42bf-b012-482a48af4f31" as $opponent {
+    owner = B; zone = battlefield; role = permanent;
+    controller = B; controlled_since = before_current_turn;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $opptop {
+    owner = B; zone = B.library;
+  }
+}
+
+actions {
+  A cast $backslide targeting $loxodon;
+  A attack [$loxodon] at B hold;
+  B block [];
+  A activate $kaust ability printed 2 targeting $loxodon;
+}

@@ -55,6 +55,7 @@ impl Atoms {
             ObjectStateFact::LandCouldProduceColorless
             | ObjectStateFact::EnteredThisTurn
             | ObjectStateFact::AttackedThisTurn
+            | ObjectStateFact::TurnedFaceUpThisTurn
             | ObjectStateFact::WasDealtDamageThisTurn
             | ObjectStateFact::DealtDamageThisTurn
             | ObjectStateFact::HasDealtDamage

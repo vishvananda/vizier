@@ -110,7 +110,8 @@ pub(super) fn record(
                 HistoryObservationKind::Tallied { .. }
                     | HistoryObservationKind::Moved { .. }
                     | HistoryObservationKind::Happened {
-                        happening: crate::state::Happening::CountersPut(_)
+                        happening: crate::state::Happening::TurnedFaceUp
+                            | crate::state::Happening::CountersPut(_)
                             | crate::state::Happening::CountersPutBy { .. },
                         ..
                     }
@@ -314,6 +315,13 @@ fn observe_into(
                     ),
                 );
             }
+        }
+        MagicEventKind::FaceStateChanged {
+            object,
+            before,
+            after,
+        } if pack.watches_face_up_changes() && super::happenings::turns_face_up(before, after) => {
+            super::happenings::turned_face_up(state, *object, facts);
         }
         MagicEventKind::CardsDrawn {
             game,

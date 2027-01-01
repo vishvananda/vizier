@@ -72,6 +72,7 @@ pub fn recorded_object_state(
         | ObjectStateFact::Suspended
         | ObjectStateFact::EnteredThisTurn
         | ObjectStateFact::AttackedThisTurn
+        | ObjectStateFact::TurnedFaceUpThisTurn
         | ObjectStateFact::WasDealtDamageThisTurn
         | ObjectStateFact::DealtDamageThisTurn
         | ObjectStateFact::HasDealtDamage
@@ -191,6 +192,7 @@ pub fn settled_object_state(
             }))
         }
         ObjectStateFact::AttackedThisTurn
+        | ObjectStateFact::TurnedFaceUpThisTurn
         | ObjectStateFact::WasDealtDamageThisTurn
         | ObjectStateFact::DealtDamageThisTurn
         | ObjectStateFact::HasDealtDamage
@@ -310,6 +312,7 @@ pub fn turn_object_state(
 ) -> Option<bool> {
     match fact {
         ObjectStateFact::AttackedThisTurn
+        | ObjectStateFact::TurnedFaceUpThisTurn
         | ObjectStateFact::WasDealtDamageThisTurn
         | ObjectStateFact::DealtDamageThisTurn
         | ObjectStateFact::HasDealtDamage
@@ -378,6 +381,9 @@ pub fn turn_object_state(
             ObjectRole::Permanent(permanent)
                 if permanent.last_declared_attacker_turn == Some(turn)
         ),
+        ObjectStateFact::TurnedFaceUpThisTurn => {
+            turn_record::happened(facts, flow, turn, reference, Happening::TurnedFaceUp)
+        }
         ObjectStateFact::WasDealtDamageThisTurn => {
             turn_record::was_dealt_damage(facts, flow, turn, reference)
         }
@@ -394,10 +400,10 @@ pub fn turn_object_state(
             turn_record::put_into_graveyard_from_battlefield(facts, flow, turn, reference)
         }
         ObjectStateFact::MilledThisTurn => {
-            turn_record::arrived(facts, flow, turn, reference, Happening::Milled)
+            turn_record::happened(facts, flow, turn, reference, Happening::Milled)
         }
         ObjectStateFact::DiscardedThisTurn => {
-            turn_record::arrived(facts, flow, turn, reference, Happening::Discarded)
+            turn_record::happened(facts, flow, turn, reference, Happening::Discarded)
         }
         ObjectStateFact::PutIntoGraveyardFromLibraryThisTurn => {
             turn_record::put_into_graveyard_from_library(facts, flow, turn, reference)
