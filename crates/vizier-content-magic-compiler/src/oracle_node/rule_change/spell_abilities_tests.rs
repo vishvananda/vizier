@@ -4,6 +4,58 @@ use super::*;
 use serde_json::{Value, json};
 use vizier_rules::{IntegerComparison, ObjectNumber, ObjectPredicate};
 
+#[test]
+fn combat_keyword_grants_require_a_fixed_cost_and_caster() {
+    for (mechanic, subtype, symbols, expected) in [
+        (
+            "Prowl",
+            "Dinosaur",
+            json!([{"Generic":2}, {"Color":"Red"}]),
+            SpellAbility::Prowl([2, 0, 0, 0, 1, 0, 0]),
+        ),
+        (
+            "Freerunning",
+            "Assassin",
+            json!([{"Color":"Black"}, {"Color":"Black"}]),
+            SpellAbility::Freerunning([0, 0, 0, 2, 0, 0, 0]),
+        ),
+    ] {
+        let mut spells = json!({"Objects":{"kind":"Zone","args":{
+            "scope":{"Shared":"Stack"}, "kind":"Spell",
+            "filter":{"kind":"AllOf","args":[
+                {"kind":"Subtype","args":subtype},
+                {"kind":"Cast","args":{
+                    "by":{"kind":"One","args":{"kind":"AbilityController"}},"from":null
+                }}
+            ]}
+        }}});
+        let changes = |symbols: Value| -> Vec<ir::Change> {
+            serde_json::from_value(json!([{"kind":"GrantAbility","args":{
+                "kind":"Mechanic","args":{
+                    "mechanic":mechanic,"cost":{"parts":[{"Mana":symbols}]},
+                    "amount":null,"filter":null
+                }
+            }}])).unwrap()
+        };
+        let valid = changes(symbols);
+        let program = lower_subjects(spells.clone(), &valid).unwrap().unwrap();
+        let [.., Operation::ChangeSpell { next: Some(next), changes: granted, .. }, Operation::Return] =
+            program.operations.as_slice()
+        else {
+            panic!("standing spell grant");
+        };
+        assert_eq!(granted.as_slice(), &[SpellChange::GrantAbility(expected)]);
+        assert_eq!(next.standing.unwrap().players, ProhibitedPlayers::Controller);
+        assert!(next.predicate.is_some());
+        assert!(lower_subjects(spells.clone(), &grant(mechanic)).is_none());
+        for bad in [json!([]), json!(["X"]), json!([{"Generic":256}])] {
+            assert!(lower_subjects(spells.clone(), &changes(bad)).is_none());
+        }
+        spells["Objects"]["args"]["filter"] = json!({"kind":"Subtype","args":subtype});
+        assert!(lower_subjects(spells, &valid).is_none());
+    }
+}
+
 fn subjects() -> Value {
     json!({"Objects": {"kind": "Zone", "args": {
         "scope": {"Shared": "Stack"}, "kind": "Spell",

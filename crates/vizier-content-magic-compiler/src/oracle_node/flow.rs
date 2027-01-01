@@ -1917,7 +1917,15 @@ fn lower_optional(
     if !defender
         && let Some(offered) = super::reflexive::offered_payment(body)
             .filter(|rewritten| {
-                whole || scope.extent != Extent::Step && super::offered_x::is_offered(rewritten)
+                // Inside a conditional, a fixed mana payment is itself
+                // optional. Ask once, in the branch, and let its receipt
+                // control creation of the reflexive trigger (rule 603.12).
+                whole
+                    || scope.extent != Extent::Step
+                        && (super::offered_x::is_offered(rewritten)
+                            || matches!(rewritten.first(), Some(ir::Instruction::Effect {
+                                operation: ir::Operation::PayCost { cost, .. }, ..
+                            }) if matches!(cost.parts.as_slice(), [ir::CostPart::Mana(_)])))
             })
             .or_else(|| {
                 whole

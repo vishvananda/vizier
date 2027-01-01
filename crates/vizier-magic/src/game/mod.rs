@@ -629,6 +629,7 @@ mod paradigm;
 mod paradox_tests;
 mod player_rule_effect;
 mod prowl;
+mod combat_cost_grant;
 mod prowl_history;
 #[cfg(test)]
 mod recruit_tests;

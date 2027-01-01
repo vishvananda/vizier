@@ -135,6 +135,10 @@ pub enum SpellAbility {
     /// Rule 702.153a, with the least power of the sacrificed creature. The
     /// linked trigger makes the copy.
     Casualty(u16),
+    /// Rule 702.76. Fixed symbol counts in generic, W, U, B, R, G, C order.
+    Prowl([u8; 7]),
+    /// Rule 702.173. Same fixed mana vocabulary as prowl.
+    Freerunning([u8; 7]),
 }
 
 /// The permanents that an affinity counts.
@@ -164,6 +168,8 @@ impl SpellAbility {
             Self::Ripple => 11,
             Self::Rebound => 12,
             Self::Casualty(_) => 32,
+            Self::Prowl(_) => 33,
+            Self::Freerunning(_) => 34,
         }
     }
 
@@ -184,6 +190,8 @@ impl SpellAbility {
             | Self::Undaunted
             | Self::Affinity(_)
             | Self::Delve
+            | Self::Prowl(_)
+            | Self::Freerunning(_)
             | Self::Emerge => false,
         }
     }
@@ -287,6 +295,8 @@ impl SpellChange {
                 // The casting elections read the rule.
                 | SpellAbility::Replicate
                 | SpellAbility::Casualty(_)
+                | SpellAbility::Prowl(_)
+                | SpellAbility::Freerunning(_)
                 | SpellAbility::Emerge => true,
             },
             Self::CantBeCounteredBySpells { .. }
@@ -329,6 +339,8 @@ impl SpellChange {
                 | SpellAbility::Storm
                 | SpellAbility::Delve
                 | SpellAbility::Replicate
+                | SpellAbility::Prowl(_)
+                | SpellAbility::Freerunning(_)
                 | SpellAbility::Emerge
                 | SpellAbility::Demonstrate
                 | SpellAbility::Ripple

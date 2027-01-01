@@ -1538,6 +1538,16 @@ impl MagicEngine {
                     super::super::casting_form::valid_variables(self, subject, choices)
                         .unwrap_or(false)
                 }
+                Subject::Cast(_) | Subject::CastBack(_)
+                    if choices.offered.is_some_and(|ability| {
+                        super::super::combat_cost_grant::stated(&self.pack, ability).is_some()
+                    }) =>
+                {
+                    super::super::combat_cost_grant::payment(
+                        self, caster, subject, choices, None,
+                    )
+                    .is_some()
+                }
                 Subject::Cast(object) if choices.web_slinging => {
                     super::super::web_slinging::cost(self, object).is_some_and(|cost| {
                         super::super::alternative_cost_variables::valid(self, cost, choices)

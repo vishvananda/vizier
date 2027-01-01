@@ -728,6 +728,9 @@ fn hash_spell_ability(hash: &mut CanonicalHasher, ability: &crate::SpellAbility)
         | crate::SpellAbility::Ripple
         | crate::SpellAbility::Rebound => {}
         crate::SpellAbility::Casualty(power) => hash.u32(u32::from(*power)),
+        crate::SpellAbility::Prowl(mana) | crate::SpellAbility::Freerunning(mana) => {
+            hash.bytes(mana);
+        }
     }
 }
 

@@ -162,7 +162,12 @@ impl MagicEngine {
             (
                 Fact::Freerunning,
                 freerunning,
-                face.is_some_and(|face| face.freerunning_cost.is_some()),
+                face.is_some_and(|face| face.freerunning_cost.is_some())
+                    || super::combat_cost_grant::has_freerunning(
+                        self,
+                        object,
+                        face.map(|face| face.id),
+                    ),
             ),
         ] {
             let granted = keyword.is_some_and(|keyword| traits.current_has_keyword(keyword));

@@ -150,6 +150,8 @@ pub(crate) struct FaceSpellInfo {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct PackRuntimeIndex {
     flags: u64,
+    pub(crate) grants_prowl: bool,
+    pub(crate) grants_freerunning: bool,
     /// The abilities that state a static goad, in order of their ids.
     static_goads: Vec<AbilityDefId>,
     face_spell_info: CatalogTable<FaceSpellInfo>,
@@ -163,7 +165,9 @@ impl PackRuntimeIndex {
     ) -> Self {
         let mut flags = scan_catalog_registries(catalog);
         flags |= scan_abilities(catalog);
-        flags |= scan_static_restrictions(static_restrictions);
+        let (static_flags, grants_prowl, grants_freerunning) =
+            scan_static_restrictions(static_restrictions);
+        flags |= static_flags;
         flags |= scan_programs(catalog);
         let static_goads = collect_static_goads(catalog);
         if !static_goads.is_empty() || catalog.programs.iter().any(goads) {
@@ -248,6 +252,8 @@ impl PackRuntimeIndex {
         });
         Self {
             flags,
+            grants_prowl,
+            grants_freerunning,
             static_goads,
             face_spell_info,
             card_ability_flags,
@@ -980,7 +986,13 @@ fn scan_ability_trigger(
     flags
 }
 
-fn scan_static_restrictions(static_restrictions: &CatalogTable<Option<StaticRestriction>>) -> u64 {
+fn scan_static_restrictions(
+    static_restrictions: &CatalogTable<Option<StaticRestriction>>,
+) -> (u64, bool, bool) {
+    use vizier_rules::{SpellAbility, SpellChange};
+
+    let mut grants_prowl = false;
+    let mut grants_freerunning = false;
     let mut flags = 0_u64;
     for entry in static_restrictions {
         let Some(restriction) = entry else {
@@ -991,7 +1003,16 @@ fn scan_static_restrictions(static_restrictions: &CatalogTable<Option<StaticRest
                 outcome: vizier_content_magic::StaticDamageOutcome::AsInfect,
                 ..
             } => flags |= HAS_INFECT_RECIPIENTS,
-            StaticRestriction::SpellRule { .. } => flags |= HAS_STANDING_SPELL_RULES,
+            StaticRestriction::SpellRule { changes, .. } => {
+                flags |= HAS_STANDING_SPELL_RULES;
+                for change in changes {
+                    grants_prowl |= matches!(change, SpellChange::GrantAbility(SpellAbility::Prowl(_)));
+                    grants_freerunning |= matches!(
+                        change,
+                        SpellChange::GrantAbility(SpellAbility::Freerunning(_))
+                    );
+                }
+            }
             StaticRestriction::OpponentDiscardToBattlefield { .. } => {
                 flags |= HAS_DISCARD_TO_BATTLEFIELD;
             }
@@ -1066,7 +1087,7 @@ fn scan_static_restrictions(static_restrictions: &CatalogTable<Option<StaticRest
             _ => {}
         }
     }
-    flags
+    (flags, grants_prowl, grants_freerunning)
 }
 
 fn scan_programs(catalog: &DefinitionCatalog) -> u64 {

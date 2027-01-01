@@ -1,6 +1,6 @@
 //! Whether an object has a keyword in any form (rule 702).
 //!
-//! Flashback, disturb, freerunning, kicker and mutate are costs that a card
+//! Flashback, disturb, kicker and mutate are costs that a card
 //! prints, and no effect of the engine gives one. Doctor's companion is a deck
 //! rule of a card. The other keywords are abilities, so the abilities of the
 //! object answer. The guard
@@ -9,7 +9,7 @@
 //! outside the battlefield one of these keywords. The catalog refuses a guard
 //! that asks for toxic, which a static ability can give a permanent.
 //!
-//! A rule can give a spell convoke or cascade outside its characteristics, so
+//! A rule can give a spell convoke, freerunning or cascade outside its characteristics, so
 //! these two also read the rules that describe the spell.
 //!
 //! Work: one read of the object and one pass over its abilities; for convoke
@@ -127,7 +127,17 @@ impl RulesQuery<'_> {
             }
             KeywordFamilyFact::Disturb => self.prints(object, |face| face.disturb_cost.is_some()),
             KeywordFamilyFact::Freerunning => {
-                self.prints(object, |face| face.freerunning_cost.is_some())
+                let printed = self.prints(object, |face| face.freerunning_cost.is_some())?;
+                if printed || !self.pack.runtime_index.grants_freerunning {
+                    return Some(printed);
+                }
+                let ObjectReference::Live(spell) = reference else {
+                    return Some(false);
+                };
+                crate::game::spell_change::ruled(*self, spell, |change| {
+                    matches!(change, SpellChange::GrantAbility(SpellAbility::Freerunning(_)))
+                })
+                .ok()
             }
             KeywordFamilyFact::Kicker => self.prints(object, |face| {
                 face.kicker_cost.is_some() || !face.kicker_additional_costs.is_empty()
