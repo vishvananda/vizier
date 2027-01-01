@@ -333,41 +333,6 @@ fn collect_observation(
     super::trigger_rule::apply_uncaused(query, output, first)
 }
 
-<<<<<<< 7cb6e1abc354789afcb969aead0692fa59838ab6
-=======
-#[cfg(test)]
-pub(super) fn additional_mana_units(
-    query: RulesQuery<'_>,
-    activation: ManaAbilityActivation,
-    produced_kind: ManaKind,
-    produced_by: EventSeq,
-    accepted_optional: Option<&[TriggeredManaSelection]>,
-) -> Result<Vec<ManaUnit>, EngineFault> {
-    let player = query
-        .mana_source_player(activation.source)
-        .ok_or(EngineFault::ManaAbilityPlayer)?;
-    let produced = ManaUnit {
-        kind: produced_kind,
-        amount: 1_i64.into(),
-        source: ObjectReference::Live(activation.source),
-        produced_by,
-        restrictions: Vec::new(),
-        riders: Vec::new(),
-        snow: false,
-        cast_only: None,
-        expires: ManaExpiry::Step,
-    };
-    additional_mana_units_for(
-        query,
-        player,
-        activation,
-        &[produced],
-        produced_by,
-        accepted_optional,
-    )
-}
-
->>>>>>> 4992ea43f8c6902d504a038c1b10a960b8aae6cc
 pub(super) fn additional_mana_units_for(
     query: RulesQuery<'_>,
     player: PlayerId,
