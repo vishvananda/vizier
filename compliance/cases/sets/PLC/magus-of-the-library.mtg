@@ -38,7 +38,7 @@ actions {
   A attack [] at B;
   A activate $mana_magus ability printed 1;
   A cast $payment_spell targeting $witness;
-  A cast "Reach Through Mists" as $draw_spell targeting A;
+  A cast "Reach Through Mists" as $draw_spell;
   A pass priority;
   B pass priority;
   A activate $draw_magus ability printed 2;

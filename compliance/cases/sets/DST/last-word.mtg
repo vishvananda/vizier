@@ -17,7 +17,7 @@ state {
 }
 
 actions {
-  A cast $victim targeting A hold;
+  A cast $victim hold;
   A cast $last_word targeting $victim hold;
   A pass priority;
   B cast $counter targeting $last_word hold;

@@ -24,7 +24,7 @@ state {
 actions {
   A activate $shell ability printed 1 targeting $target;
   A pass priority; B pass priority;
-  A cast $draw targeting A hold;
+  A cast $draw hold;
   A pass priority; B pass priority;
   A choose for $shell choice 0 = true;
 }

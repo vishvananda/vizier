@@ -31,7 +31,7 @@ state {
 
 actions {
   A activate $source_a ability printed 1 producing blue;
-  A cast $spell_a targeting A;
+  A cast $spell_a;
   A activate $source_b ability printed 1 producing black;
   A cast $spell_b targeting $target;
   A activate $hybrid_1 ability printed 1 producing blue;

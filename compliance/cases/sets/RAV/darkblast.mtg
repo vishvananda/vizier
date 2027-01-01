@@ -25,7 +25,7 @@ state {
 actions {
   A cast $blast targeting $victim hold;
   A pass priority; B pass priority;
-  A cast $draw targeting A hold;
+  A cast $draw hold;
   A pass priority; B pass priority;
   A choose for $blast choice 0 = true;
   A cast $blast targeting $fragile hold;

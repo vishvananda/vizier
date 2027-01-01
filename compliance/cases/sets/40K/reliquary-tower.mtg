@@ -28,7 +28,7 @@ state {
 actions {
   A activate $tower ability printed 2;
   A cast $payment_spell targeting $witness;
-  A cast "Reach Through Mists" as $extra_draw targeting A;
+  A cast "Reach Through Mists" as $extra_draw;
   A pass priority;
   B pass priority;
   B pass priority;

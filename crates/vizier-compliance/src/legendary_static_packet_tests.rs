@@ -236,7 +236,7 @@ fn targeted_draw_trigger_checks_targets_and_survives_source_departure() {
         .1
         .trim()
         .trim_end_matches('}')
-        .replace("A cast $spell targeting A hold;", "A cast $spell hold;");
+        .to_owned();
     sequence.push_str("A cast $second_spell hold;\nA pass priority;\nB pass priority;\nA choose for $lyla choice 0 = $target;\nA pass priority;\nB pass priority;");
     let text = run(&actions(&twice, &sequence), CaseCategory::Legal);
     assert!(text.contains("$target.counter[\"+1/+1\"] = 2;"));

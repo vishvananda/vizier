@@ -36,7 +36,7 @@ actions {
   B pass priority;
   A choose for $entrant choice 0 = ordered [$first];
   A activate $blue_source ability printed 3 producing blue;
-  A cast $blue_spell targeting A hold;
+  A cast $blue_spell hold;
   A payment spend blue;
   A payment commit;
   A activate $red_source ability printed 3 producing red;

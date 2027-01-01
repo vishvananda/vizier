@@ -20,7 +20,7 @@ state {
 actions {
   A activate $vault ability printed 1;
   A cast $black_spell targeting $witness;
-  A cast "Reach Through Mists" as $extra_draw targeting A;
+  A cast "Reach Through Mists" as $extra_draw;
   A pass priority;
   B pass priority;
 }

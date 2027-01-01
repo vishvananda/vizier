@@ -34,7 +34,7 @@ actions {
   A activate $source_white ability printed 1 producing white choosing { sacrifice = $source_white; };
   A cast $payment_white targeting $witness;
   A activate $source_blue ability printed 1 producing blue choosing { sacrifice = $source_blue; };
-  A cast $payment_blue targeting A;
+  A cast $payment_blue;
   A activate $source_black ability printed 1 producing black choosing { sacrifice = $source_black; };
   A cast $payment_black targeting $witness;
   A activate $source_red ability printed 1 producing red choosing { sacrifice = $source_red; };

@@ -20,11 +20,11 @@ state {
 actions {
   A attack [] at B;
   A activate $tap_source ability printed 1;
-  A cast $tap_payment targeting A;
+  A cast $tap_payment;
   A pass priority;
   B pass priority;
   A activate $tap_source ability printed 2;
-  A cast $sac_payment targeting A;
+  A cast $sac_payment;
   A pass priority;
   B pass priority;
 }

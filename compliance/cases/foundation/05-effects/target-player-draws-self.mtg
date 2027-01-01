@@ -10,6 +10,10 @@ covers = ["115.1a", "121.1", "601.2c", "608.2c"];
 state {
   card "Island" as $island { owner = A; controller = A; zone = battlefield; }
   card "Urza's Bauble" as $card { owner = A; controller = A; zone = library; }
+  card "Urza's Bauble" as $second { owner = A; controller = A; zone = library; }
+  card "Urza's Bauble" as $third { owner = A; controller = A; zone = library; }
 }
 
-actions { A cast "Reach Through Mists" as $draw_spell targeting A; }
+actions {
+  A cast "Ancestral Recall" as $draw_spell targeting A;
+}

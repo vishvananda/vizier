@@ -21,7 +21,7 @@ state {
 actions {
   A play $entered;
   A activate $blue_source ability printed 3 producing blue;
-  A cast "Reach Through Mists" as $blue_spell targeting A;
+  A cast "Reach Through Mists" as $blue_spell;
   A cast "Spark Spray" as $damage_blue targeting B;
   A activate $red_source ability printed 3 producing red;
   A cast "Spark Spray" as $red_spell targeting B;

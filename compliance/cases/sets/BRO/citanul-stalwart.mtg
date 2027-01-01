@@ -23,7 +23,7 @@ state {
 
 actions {
   A activate $artifact_tapper ability printed 1 producing blue choosing { sacrifice = $artifact_support; };
-  A cast "Reach Through Mists" as $blue_payment targeting A;
+  A cast "Reach Through Mists" as $blue_payment;
   A activate $creature_tapper ability printed 1 producing green choosing { sacrifice = $creature_support; };
   A cast "Giant Growth" as $green_payment targeting $creature_support;
 }

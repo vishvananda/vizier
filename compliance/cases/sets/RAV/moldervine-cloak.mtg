@@ -31,10 +31,10 @@ state {
 actions {
   A cast $cloak targeting $host;
   A pass priority; B pass priority;
-  A cast $decline targeting A hold;
+  A cast $decline hold;
   A pass priority; B pass priority;
   A choose for $dredge choice 0 = false;
-  A cast $draw targeting A hold;
+  A cast $draw hold;
   A pass priority; B pass priority;
   A choose for $dredge choice 0 = true;
 }

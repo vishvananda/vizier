@@ -48,14 +48,14 @@ actions {
   A pass priority; B pass priority;
   A pass priority; B pass priority;
   A activate $schosen0 ability printed 3 producing blue;
-  A cast $pchosen0 targeting A;
+  A cast $pchosen0;
   A play $sfixed1;
   A choose for $sfixed1 choice 0 = 3;
   A choose for $permission choice 0 = ordered [1, 2];
   A pass priority; B pass priority;
   A pass priority; B pass priority;
   A activate $sfixed1 ability printed 3 producing blue;
-  A cast $pfixed1 targeting A;
+  A cast $pfixed1;
   A play $schosen1;
   A choose for $schosen1 choice 0 = 3;
   A choose for $permission choice 0 = ordered [1, 2];

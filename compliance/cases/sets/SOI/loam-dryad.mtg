@@ -26,6 +26,6 @@ state {
 actions {
   A cast $helper;
   A activate $source ability printed 1 producing blue choosing { sacrifice = $helper; };
-  A cast $proof targeting A hold;
+  A cast $proof hold;
   A pass priority; B pass priority;
 }

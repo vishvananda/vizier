@@ -22,7 +22,7 @@ state {
 actions {
   A activate $mana_source ability printed 1;
   A cast $proof as $draw_spell targeting $witness;
-  A cast "Reach Through Mists" as $extra_draw targeting A;
+  A cast "Reach Through Mists" as $extra_draw;
   A pass priority;
   B activate $token_source ability printed 2 creating $kobold;
 }

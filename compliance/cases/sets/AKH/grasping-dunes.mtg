@@ -23,7 +23,7 @@ actions {
   A activate $counter_source ability printed 2 targeting $target choosing { sacrifice = $counter_source; };
   A activate $mana_source ability printed 1;
   A cast $payment_spell targeting $witness;
-  A cast "Reach Through Mists" as $extra_draw targeting A;
+  A cast "Reach Through Mists" as $extra_draw;
   A pass priority;
   B pass priority;
   A pass priority;

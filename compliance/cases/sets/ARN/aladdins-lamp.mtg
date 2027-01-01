@@ -22,6 +22,6 @@ state {
 
 actions {
   A activate $lamp ability printed 1 choosing { variable x = 2; };
-  A cast $draw targeting A;
+  A cast $draw;
   A choose for $draw choice 0 = [$chosen];
 }
