@@ -33,9 +33,10 @@ pub(super) fn offered_in_order(
     })
 }
 
-/// A source named by the fixture is implicit only when the actual ability
-/// has a source-sacrifice cost. An unoffered source of another ability is an
-/// invalid explicit payment, not a request to choose a different object.
+/// A source named by the fixture is implicit only when the cost of the
+/// ability moves its source: a sacrifice, an exile, a discard or cycling. An
+/// unoffered source of another ability is an invalid explicit payment, not a
+/// request to choose a different object.
 pub(super) fn implicit_source_sacrifice(
     engine: &MagicEngine,
     payment: &PendingManaPaymentDecision,
@@ -49,10 +50,7 @@ pub(super) fn implicit_source_sacrifice(
         && engine
             .effective_activated_ability_definition(activation.source, activation.ability_ordinal)
             .and_then(|ability| ability.activation.as_ref())
-            .is_some_and(|activation| {
-                activation.source_disposition
-                    == vizier_content_magic::ActivationSourceDisposition::Sacrifice
-            })
+            .is_some_and(|activation| activation.source_disposition.leaves_battlefield())
 }
 
 impl Driver {
@@ -219,6 +217,31 @@ mod resolution_tests {
                 assert!(text.contains(&format!("$fodder.zone = {zone};")), "{text}");
                 assert!(text.contains("$theirs.zone = battlefield;"), "{text}");
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod cycled_source_tests {
+    #[test]
+    fn named_discard_of_a_cycled_source_remains_implicit() {
+        let source =
+            include_str!("../../../compliance/cases/sets/DFT/valor-s-flagship-pilot-copy.mtg");
+        assert!(source.contains("discard = $card;"));
+        let oracle = include_str!("testdata/cycled-source.jsonl")
+            .lines()
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect::<Vec<_>>();
+        let mut run =
+            crate::adapter::fixture_session_for_sources_with_oracle(&[source.as_bytes()], &oracle)
+                .unwrap();
+        for path in [
+            crate::ExecutionPath::Native,
+            crate::ExecutionPath::PlayerView,
+        ] {
+            let result = run(source.as_bytes(), "cycled-source", path);
+            let output = String::from_utf8(result.output).unwrap();
+            assert_eq!(result.code, 0, "{path:?}: {output}");
         }
     }
 }
