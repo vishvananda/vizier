@@ -605,3 +605,6 @@ mod contamination;
 
 #[path = "printed_recipient_roots/harvest_mage.rs"]
 mod harvest_mage;
+
+#[path = "printed_recipient_roots/created_departure.rs"]
+mod created_departure;

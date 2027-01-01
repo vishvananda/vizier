@@ -87,6 +87,7 @@ pub use casting_form_ability::casting_form_ability;
 pub mod captured_set_sacrifice;
 pub mod continuous_group;
 pub mod crafted_attacker_program;
+pub mod created_departure;
 pub mod delayed_arrivals;
 pub mod discarded_card_exile;
 pub mod radiance_program;

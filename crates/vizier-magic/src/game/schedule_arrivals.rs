@@ -31,6 +31,82 @@ pub(super) fn retained(
     })
 }
 
+/// The creation gave this watcher only the tokens from its own proposal.
+/// Retain their incarnation, independent of their current controller.
+pub(super) fn created(
+    query: RulesQuery<'_>,
+    objects: &[ObjectReference],
+    source: &ObjectReference,
+) -> Result<Vec<TypedValue>, EngineFault> {
+    let battlefield = query.location(ZoneKind::Battlefield, None);
+    filter_arrivals(objects, |id| {
+        let row = query.object(id)?;
+        (row.is_token() && source != &ObjectReference::Live(id))
+            .then_some(row.location == battlefield)
+    })
+}
+
+/// Check the local bindings as well as the wire shape. A token may have
+/// left the battlefield and become last known while the trigger waited.
+pub(in crate::game) fn created_members(
+    query: RulesQuery<'_>,
+    source: &ObjectReference,
+    values: &[TypedValue],
+) -> bool {
+    let battlefield = query.location(ZoneKind::Battlefield, None);
+    let Some(source) = query.reference_object(source) else {
+        return false;
+    };
+    let mut seen = std::collections::HashSet::with_capacity(values.len());
+    source.location == battlefield
+        && values.iter().all(|value| {
+            let TypedValue::Object(reference) = value else {
+                return false;
+            };
+            query.reference_object(reference).is_some_and(|member| {
+                member.location == battlefield
+                    && member.is_token()
+                    && member.id != source.id
+                    && seen.insert(member.id)
+            })
+        })
+}
+
+/// A delayed trigger awaiting source departure carries a live source last.
+/// Other registrations have their own contracts.
+pub(in crate::game) fn valid_registration(
+    query: RulesQuery<'_>,
+    effect: &crate::state::EffectState,
+) -> bool {
+    use crate::state::{Duration, EffectKind, RulesSource};
+    match &effect.kind {
+        EffectKind::DelayedTrigger(_) => {}
+        EffectKind::Continuous(_)
+        | EffectKind::Replacement(_)
+        | EffectKind::Prevention(_)
+        | EffectKind::Query(_)
+        | EffectKind::Scheduled(_) => return true,
+    }
+    if !query
+        .pack
+        .catalog()
+        .program(effect.program)
+        .is_some_and(vizier_content_magic::created_departure::registers)
+    {
+        return true;
+    }
+    let RulesSource::Object(source @ ObjectReference::Live(_)) = &effect.source else {
+        return false;
+    };
+    let Some((TypedValue::Object(watched), members)) = effect.captured.split_last() else {
+        return false;
+    };
+    effect.controller.is_some()
+        && effect.duration == Duration::Permanent
+        && source == watched
+        && created_members(query, source, members)
+}
+
 fn filter_arrivals(
     objects: &[ObjectReference],
     mut kept: impl FnMut(vizier_core::ObjectId) -> Option<bool>,

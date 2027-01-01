@@ -553,6 +553,29 @@ pub(crate) fn delayed_registration_disclosable<O: Ord, C>(
             && trigger.cancellation_cost.is_none()
             && matches!(captured, [TypedValue::Object(_)]);
     }
+    let creation = catalog
+        .ability(trigger.ability)
+        .and_then(|child| vizier_content_magic::created_departure::producer(catalog, child));
+    if creation.is_some()
+        || catalog
+            .program(program)
+            .is_some_and(vizier_content_magic::created_departure::registers)
+    {
+        // The watched source occupies a separate slot after the receipt,
+        // including for an empty receipt or a full-sized creation.
+        let Some((TypedValue::Object(source), objects)) = captured.split_last() else {
+            return false;
+        };
+        return creation == Some(program)
+            && trigger.event_kind == super::schedule::CATALOG_EVENT_SCHEDULE
+            && trigger.source_policy == crate::state::SourceSnapshotPolicy::LastKnownAtTrigger
+            && trigger.predicate.is_none()
+            && trigger.cancellation_cost.is_none()
+            && super::schedule::arrivals::valid(objects)
+            && !objects
+                .iter()
+                .any(|value| matches!(value, TypedValue::Object(member) if member == source));
+    }
     if let Some(boundary) = catalog
         .program(program)
         .and_then(vizier_content_magic::delayed_arrivals::schedule)
@@ -747,7 +770,7 @@ pub(crate) fn delayed_registration_disclosable<O: Ord, C>(
     delayed_trigger_captures_disclosable(catalog, program, trigger.event_kind, captured)
 }
 
-/// The linked Aura's last capture is its exact watched source. It must not
+/// A watcher of its own source retains that source last. It must not
 /// be possible to retie the departure to a different object in a graph root.
 pub(in crate::game) fn registration_source_matches<O: PartialEq, C>(
     catalog: &vizier_content_magic::DefinitionCatalog,
@@ -762,10 +785,11 @@ pub(in crate::game) fn registration_source_matches<O: PartialEq, C>(
     {
         return matches!(captured, [TypedValue::Object(card)] if source == Some(card));
     }
-    catalog
-        .program(program)
-        .and_then(vizier_content_magic::aura_reanimation::enters_tapped)
-        .is_none()
+    let watches_source = catalog.program(program).is_some_and(|producer| {
+        vizier_content_magic::created_departure::registers(producer)
+            || vizier_content_magic::aura_reanimation::enters_tapped(producer).is_some()
+    });
+    !watches_source
         || matches!(captured.last(), Some(TypedValue::Object(watched)) if source == Some(watched))
 }
 

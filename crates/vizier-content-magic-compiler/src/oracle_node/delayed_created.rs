@@ -1,6 +1,6 @@
-//! "Exile them at the beginning of the next end step": a delayed trigger over
-//! exactly the tokens that this resolution created (603.7, 603.7c). The body
-//! is one of the captured-set payloads, so a token that left does nothing.
+//! A delayed trigger follows the tokens its resolution created until
+//! a step begins or its source leaves the battlefield (603.7, 603.7c).
+//! A captured token that has left the battlefield is no longer present.
 
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
@@ -208,6 +208,25 @@ fn schedule(
     (objects, held): (&ir::ObjectSet, Held),
     payload: Program,
 ) -> Lowered<()> {
+    if let ir::Operation::CreateDelayedTrigger {
+        event,
+        start: ir::DelayedStart::Immediately,
+        expires: None,
+        intervening_if: None,
+        ..
+    } = operation
+        && matches!(
+            event.as_ref(),
+            ir::EventSpec::Object {
+                event: ir::ObjectEvent::LeavesBattlefield,
+                objects: ir::ObjectFilter::SameObject(ir::ObjectRef::Source),
+            }
+        )
+        && let Held::Created(receipt) = held
+        && payload == vizier_content_magic::captured_set_exile_program()
+    {
+        return source_departure(lowering, scope, operation, receipt, payload);
+    }
     let Some(boundary) = super::general::boundary(operation) else {
         return Err(lowering.refuse(
             "Operation",
@@ -264,15 +283,7 @@ fn schedule(
             created
         }
     };
-    scope.emitter.capture(CaptureSpec {
-        tag: CREATED_OBJECTS_CAPTURE,
-        kind: CaptureKind::ChosenValue,
-        value_type: ValueType::ObjectSet,
-    });
-    scope.emitter.push(Operation::Capture {
-        capture_tag: CREATED_OBJECTS_CAPTURE,
-        value: created,
-    });
+    capture_created(scope, created);
     let linked = scope.ability();
     let timing = scope.emitter.register(ValueType::ScheduleBoundary);
     scope.emitter.push(Operation::ConstScheduleBoundary {
@@ -295,6 +306,93 @@ fn schedule(
     Ok(())
 }
 
+fn capture_created(scope: &mut Scope, created: Register) {
+    scope.emitter.capture(CaptureSpec {
+        tag: CREATED_OBJECTS_CAPTURE,
+        kind: CaptureKind::ChosenValue,
+        value_type: ValueType::ObjectSet,
+    });
+    scope.emitter.push(Operation::Capture {
+        capture_tag: CREATED_OBJECTS_CAPTURE,
+        value: created,
+    });
+}
+
+/// The source operand is read after the creation commits. `AsTarget` omits
+/// the registration when the source has become last known (rule 603.7a).
+fn source_departure(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    receipt: u32,
+    payload: Program,
+) -> Lowered<()> {
+    let invalid = |lowering: &mut Lowering| {
+        lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("source departure without an isolated creation receipt"),
+        )
+    };
+    if scope.resolution != Resolution::Triggered
+        || !scope.final_step
+        || scope.scheduled.is_some()
+        || scope.loop_player.is_some()
+        || !scope.emitter.at_root()
+        || !scope.emitter.has_no_captures()
+        || scope.bindings.announces()
+    {
+        return Err(invalid(lowering));
+    }
+    let created = scope
+        .creations
+        .get(&receipt)
+        .and_then(|inputs| scope.emitter.local_creation_receipt(inputs))
+        .ok_or_else(|| invalid(lowering))?;
+    let source = scope.source_object().ok_or_else(|| invalid(lowering))?;
+    // A different event subject may also be present on the triggering ability.
+    scope.emitter.capture_source(source);
+    capture_created(scope, created);
+    let observed = super::super::objects::as_target(scope, source);
+    let ability = scope.ability();
+    let duration = scope.emitter.register(ValueType::Duration);
+    scope.emitter.push(Operation::ConstDuration {
+        out: duration,
+        value: vizier_rules::DurationKind::Permanent,
+    });
+    let action = ActionKind::CreateDelayedTriggeredAbility;
+    scope.emitter.require(Capability::CoreAction(action));
+    scope.emitter.push(Operation::ApplyAction {
+        kind: action,
+        inputs: vec![ability, observed, duration],
+        continuation_slot: None,
+        item_bound: 1,
+    });
+    let producer = scope
+        .emitter
+        .clone()
+        .finish(vizier_rules::ProgramKind::TriggerResolution);
+    if !vizier_content_magic::created_departure::registers(&producer) {
+        return Err(invalid(lowering));
+    }
+    let mut spec = super::super::trigger::spec(
+        crate::TriggerEventKind::ZoneChange,
+        crate::TriggerSubject::Any,
+    );
+    spec.from_zone = Some(crate::AbilityZone::Battlefield);
+    let child =
+        super::super::group::triggered(spec, vec![crate::AbilityZone::Battlefield], payload);
+    scope.scheduled = Some(Box::new(super::super::group::part(
+        child,
+        super::super::group::PartRole::Scheduled,
+    )));
+    Ok(())
+}
+
 #[cfg(test)]
 #[path = "delayed_created_conditional_tests.rs"]
 mod conditional_tests;
+
+#[cfg(test)]
+#[path = "delayed_created_departure_tests.rs"]
+mod departure_tests;

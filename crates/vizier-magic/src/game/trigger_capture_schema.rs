@@ -192,7 +192,9 @@ pub(super) fn valid(
                 .as_ref()
                 .is_some_and(|trigger| trigger.captures.is_empty());
     }
-    if vizier_content_magic::delayed_arrivals::producer(catalog, ability).is_some() {
+    if vizier_content_magic::created_departure::producer(catalog, ability).is_some()
+        || vizier_content_magic::delayed_arrivals::producer(catalog, ability).is_some()
+    {
         return super::schedule::arrivals::valid(values);
     }
     if selected_exile_return_payload(ability, catalog) {

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SPM.mysterio-master-of-illusion-illegal";
+case = "The delayed trigger on the stack is not a creature target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:SPM"];
+covers = ["601.2c", "603.3"];
+
+state {
+  card oracle "40f664d8-4c73-44aa-8fb1-d38771a42520" as $mysterio { owner = A; zone = A.hand; }
+  card oracle "d1cfbbcc-4aee-4400-b5a8-18713829ae72" as $gift { owner = A; zone = A.hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { owner = A; zone = A.hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $rescue { owner = A; zone = A.hand; }
+  mana A = { blue: 9 };
+}
+
+actions {
+  A cast $mysterio;
+  A cast $gift choosing {
+    target_group 1 = [B];
+    target_group 2 = [$mysterio];
+  };
+  A cast $bounce targeting $mysterio hold;
+  A pass priority;
+  B pass priority;
+  A cast $rescue targeting $created_ability_1;
+}

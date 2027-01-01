@@ -544,6 +544,16 @@ fn check(
     {
         return Err(SimulationError::InvalidObservation);
     }
+    if vizier_content_magic::created_departure::producer(engine.pack.catalog(), definition)
+        .is_some()
+        && !crate::game::schedule::arrivals::created_members(
+            engine.rules_query(),
+            &ability.source,
+            captured,
+        )
+    {
+        return Err(SimulationError::InvalidObservation);
+    }
     if vizier_content_magic::captured_set_sacrifice::is_ability(engine.pack.catalog(), definition) {
         let query = engine.rules_query();
         let source = query

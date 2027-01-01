@@ -220,7 +220,9 @@ fn local_effect(
     {
         return Err(SimulationError::InvalidObservation);
     }
-    if !crate::game::regeneration_reflexive::validate(engine.rules_query(), &local) {
+    if !crate::game::regeneration_reflexive::validate(engine.rules_query(), &local)
+        || !crate::game::schedule::arrivals::valid_registration(engine.rules_query(), &local)
+    {
         return Err(SimulationError::InvalidObservation);
     }
     Ok(local)

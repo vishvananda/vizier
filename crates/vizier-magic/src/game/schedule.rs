@@ -661,7 +661,26 @@ pub(super) fn triggered_definition_event<'a>(
         }
         _ => return Err(EngineFault::AbilityDefinition),
     };
-    let mut typed_values = typed_captures(captures)?;
+    let mut typed_values = if let [
+        ProgramCapture {
+            tag: vizier_rules::CREATED_OBJECTS_CAPTURE,
+            value: ProgramCaptureValue::ObjectSet(objects),
+        },
+    ] = captures
+    {
+        if duration != vizier_rules::DurationKind::Permanent
+            || context.source != ObjectReference::Live(super::object_target(subject)?)
+            || vizier_content_magic::created_departure::producer(
+                engine.pack.catalog(),
+                linked_definition,
+            ) != Some(context.provenance_program)
+        {
+            return Err(EngineFault::InvalidResolutionEffect);
+        }
+        arrivals::created(engine, objects, &context.source)?
+    } else {
+        typed_captures(captures)?
+    };
     // Zone-change and controller-change registrations carry one object as
     // their last capture: the object they watch, or for a registration that
     // watches its own source, the object its payload acts on. A spell-cast or
@@ -875,8 +894,10 @@ pub(super) const fn schedule_event_kind(boundary: ScheduleBoundaryKind) -> RuleT
             | ScheduleStep::ThisTurnMainPhase,
             Some(DurationPlayer::PermittedPlayer),
         )
-        | (ScheduleStep::CapturedPlayerNextTurnEnd, Some(DurationPlayer::EffectController))
-        | (ScheduleStep::ThatTurnEnd, Some(DurationPlayer::EffectController))
+        | (
+            ScheduleStep::CapturedPlayerNextTurnEnd | ScheduleStep::ThatTurnEnd,
+            Some(DurationPlayer::EffectController),
+        )
         | (ScheduleStep::NextTurnEnd, None) => RuleTag(0),
     }
 }

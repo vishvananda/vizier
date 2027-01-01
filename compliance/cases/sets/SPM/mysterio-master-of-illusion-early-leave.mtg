@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SPM.mysterio-master-of-illusion-early-leave";
+case = "The original entry trigger still counts a remaining Villain after its source leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:SPM"];
+covers = ["113.7a", "603.7a", "608.2h"];
+
+state {
+  card oracle "40f664d8-4c73-44aa-8fb1-d38771a42520" as $mysterio { owner = A; zone = A.hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { owner = A; zone = A.hand; }
+  card oracle "c357230a-afde-4c2a-b390-9f6928599236" as $scorpion {
+    zone = battlefield; role = permanent; owner = A; controller = A;
+    controlled_since = before_current_turn;
+  }
+  mana A = { blue: 5 };
+}
+
+actions {
+  A cast $mysterio hold;
+  A pass priority;
+  B pass priority;
+  A cast $bounce targeting $mysterio;
+}
