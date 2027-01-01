@@ -1209,7 +1209,7 @@ fn both_moved<'a>(
 ) -> Option<Cost<'a>> {
     let act = Act::Move(destination);
     let one = |selection: &ir::CostObjectSelection| {
-        exactly(selection.choose.as_ref()?) == Some(1) && public_domain(&selection.objects)
+        selection.choose.as_ref().and_then(exactly) == Some(1) && public_domain(&selection.objects)
     };
     if one(first) && one(second) {
         return Some(Cost::Pair {

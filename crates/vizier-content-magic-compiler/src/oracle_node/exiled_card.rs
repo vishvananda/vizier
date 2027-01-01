@@ -70,7 +70,7 @@ pub(super) fn gained_if_lacking(instruction: &ir::Instruction) -> Option<ir::Ins
     };
     "AddAbilityIfItDoesntHaveIt".clone_into(form);
     Some(ir::Instruction::Effect {
-        result: *result,
+        result: result.clone(),
         operation: ir::Operation::EffectOn {
             subject: ir::EffectSubject::Objects(subject.clone()),
             effects,
@@ -87,7 +87,7 @@ fn names_the_same(object: &ir::ObjectRef, subject: &ir::ObjectSet) -> bool {
     } = object
     {
         matches!(subject, ir::ObjectSet::One(ir::ObjectRef::Query { objects, index: 0 })
-            if objects == tested)
+            if serde_json::to_value(objects).ok() == serde_json::to_value(tested).ok())
     } else if let ir::ObjectRef::Result {
         result: tested,
         phase: ir::ObjectPhase::After,
@@ -95,7 +95,7 @@ fn names_the_same(object: &ir::ObjectRef, subject: &ir::ObjectSet) -> bool {
     } = object
     {
         matches!(subject, ir::ObjectSet::Transition { result, phase: ir::ObjectPhase::After }
-            if result == tested)
+            if result.0 == tested.0)
     } else {
         false
     }

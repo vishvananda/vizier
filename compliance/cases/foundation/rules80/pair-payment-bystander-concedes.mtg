@@ -1,0 +1,40 @@
+compliance = 5;
+id = "foundation.rules80.pair-payment-bystander-concedes";
+case = "A third player concedes between the two choices of a paid exile, and the payment still supplies the consequence";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:rules80-pair-payment"];
+covers = ["104.3a", "608.2c", "608.2d", "800.4a"];
+
+state {
+  player C { life = 20; }
+  turn { number = 3; active = A; phase = beginning; step = draw; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "cacda1c2-2fe8-40a3-89f3-38a835f10af3" as $saga { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+  card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $human { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $artifact { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+  card oracle "23af0a0a-1d12-47c7-b191-2bd3f84eea93" as $doctor { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $saga choice 0 = true;
+  A choose for $saga choice 0 = [$human];
+  checkpoint;
+  C concede;
+  checkpoint;
+  A choose for $saga choice 0 = [$artifact];
+  A choose for $saga choice 0 = [$doctor];
+}

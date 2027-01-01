@@ -220,3 +220,42 @@ fn a_missing_departure_receipt_cannot_supply_a_recorded_payment_object() {
     let scope = super::Scope::default();
     assert!(super::paid::recorded_one(&mut lowering, &scope, &object, 7).is_err());
 }
+
+#[test]
+fn a_paid_exile_takes_one_of_each_set_or_the_whole_public_set() {
+    for (type_line, text) in [
+        (
+            "Enchantment — Saga",
+            "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — Create a 1/1 white Human creature token with ward {2} and a 4/4 white Alien Rhino creature token.\nII — Investigate.\nIII — You may exile a Human you control and an artifact you control. If you do, search your library for a Doctor card, put it onto the battlefield, then shuffle.",
+        ),
+        (
+            "Enchantment — Saga",
+            "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after IV.)\nI, II, III — Exile cards from the top of your library until you exile a legendary card. You may play that card for as long as this Saga remains on the battlefield. Put the rest of those exiled cards on the bottom of your library in a random order.\nIV — Choose up to three Doctors. You may exile all other creatures. If you do, this Saga deals 13 damage to you.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+}
+
+#[test]
+fn one_paid_sacrifice_names_its_new_card() {
+    for (type_line, text) in [
+        (
+            "Artifact",
+            "If a source an opponent controls would deal damage to you, prevent 1 of that damage.\n{2}, {T}, Sacrifice this artifact: You may sacrifice a creature. If you do, return that card to the battlefield under its owner's control with three +1/+1 counters on it and you become the monarch.",
+        ),
+        (
+            "Sorcery",
+            "You may sacrifice a Klingon or Warrior. If you do, return all other Klingon and Warrior creature cards from your graveyard to the battlefield.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+}
+
+#[test]
+fn the_test_for_suspend_joins_the_gain() {
+    let exile = "Exile target creature and put two time counters on it.";
+    let accepted = format!("{exile} If it doesn't have suspend, it gains suspend.");
+    assert_eq!(refusals("Instant", &accepted), Vec::<String>::new());
+}

@@ -4,8 +4,8 @@
 use vizier_rules::{IntegerFunction, ObjectPredicate};
 
 use super::{
-    Act, ActionKind, Capability, Lowered, Lowering, MAXIMUM_BOUNDED_ITEMS, Operation, Register,
-    Scope, SelectorKind, ValueType, act_on, at_least, branch_on, compare_at_least, select, size_of,
+    Act, Capability, Lowered, Lowering, MAXIMUM_BOUNDED_ITEMS, Operation, Register, Scope,
+    SelectorKind, ValueType, act_on, at_least, branch_on, compare_at_least, select, size_of,
 };
 
 /// Whether each set has a member and the two have two members together.

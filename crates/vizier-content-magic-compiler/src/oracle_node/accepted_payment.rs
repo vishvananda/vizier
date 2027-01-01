@@ -23,9 +23,8 @@ use crate::oracle_node::{
 };
 use vizier_rules::{
     CaptureKind, CaptureSpec, CounterKind, DISCARDED_CARDS_CAPTURE, GATHERED_DISCARDS_CAPTURE,
-    GATHERED_OBJECTS_CAPTURE, IntegerFunction, ObjectPredicate, ObjectSetZoneChangeMode,
-    PlayerFact, ProposalKind, RegionKind, SACRIFICED_OBJECTS_CAPTURE, SELECTED_OBJECTS_CAPTURE,
-    SpellExitZone, choice_prefix,
+    GATHERED_OBJECTS_CAPTURE, ObjectSetZoneChangeMode, PlayerFact, ProposalKind, RegionKind,
+    SACRIFICED_OBJECTS_CAPTURE, SELECTED_OBJECTS_CAPTURE, SpellExitZone, choice_prefix,
 };
 
 #[path = "evidence_payment.rs"]
