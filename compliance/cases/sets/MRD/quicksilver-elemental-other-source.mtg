@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MRD.quicksilver-elemental-other-source";
+case = "The donor cannot use the Elemental’s spending permission";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MRD"];
+covers = ["609.4b", "602.2b"];
+
+state {
+  card oracle "c88e3aff-c539-4e8b-8ee1-a43b3d0962b4" as $elemental {
+    owner = A; zone = battlefield; role = permanent;
+    controller = A; controlled_since = before_current_turn;
+  }
+  card oracle "8422f1e0-00ca-4ffb-a6b2-e2c9f96d7f23" as $whelp {
+    owner = A; zone = battlefield; role = permanent;
+    controller = A; controlled_since = before_current_turn;
+  }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A activate $elemental ability printed 1 targeting $whelp;
+  A activate $whelp ability printed 2;
+}

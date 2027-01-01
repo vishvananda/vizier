@@ -96,6 +96,47 @@ pub(super) struct Described<'a> {
     pub once_each_turn: bool,
 }
 
+/// Resolve the donor through its validated target slot. A color belongs
+/// only to this grant, never to all activations of the recipient (609.4b).
+pub(super) fn snapshot(
+    change: &ir::Change,
+    scope: &super::bindings::Scope,
+) -> Option<(vizier_rules::Register, u8)> {
+    let ir::Change::GainAbilitiesOf {
+        objects: ir::ObjectSet::One(ir::ObjectRef::Target { slot, index }),
+        kinds,
+        once_each_turn: false,
+        spend_as,
+    } = change
+    else {
+        return None;
+    };
+    let [kind] = listed(kinds) else {
+        return None;
+    };
+    let donor = scope.bindings.target(slot.0, *index)?;
+    if !donor.permanent || !super::craft_vocabulary::activated_ability(kind) {
+        return None;
+    }
+    let mask = match spend_as {
+        None => 0,
+        Some(ir::SpendAs::ColorAsAnyColor(color)) => {
+            let color = super::vocabulary::fixed_color(color)?;
+            if color == crate::ManaColor::Colorless {
+                return None;
+            }
+            color.runtime_bit()
+        }
+        Some(
+            ir::SpendAs::AnyColor
+            | ir::SpendAs::AnyType
+            | ir::SpendAs::ColorlessAsAnyColor
+            | ir::SpendAs::SnowAsAnyColor,
+        ) => return None,
+    };
+    Some((donor.register, mask))
+}
+
 /// The set of a gain of every activated ability of cards in graveyards or in
 /// exile or of permanents on the battlefield, and its limits. The number
 /// owner reads the set.
@@ -342,8 +383,8 @@ fn missing(change: &ir::Change) -> NodeCapability {
         return NodeCapability::Engine("abilities of one card given to another object");
     }
     if kinds.iter().all(names_activated_abilities) {
-        // The collections of the engine read cards in a graveyard or in
-        // exile. None reads the abilities of a permanent.
+        // Live collections and a snapshot of one targeted permanent are
+        // lowered above. Other donor sets need their own selection rules.
         let permanents = matches!(
             objects,
             ir::ObjectSet::Zone {

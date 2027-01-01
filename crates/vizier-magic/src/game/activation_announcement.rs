@@ -63,6 +63,10 @@ pub(in crate::game) fn color_words(
     let mut sets = ability.programs.continuous.iter().filter_map(|id| {
         if let Ok(
             vizier_content_magic::StaticOperation::SetColorSet(mask)
+            | vizier_content_magic::StaticOperation::GrantActivatedAbilitiesFromPermanent {
+                spend_color: Some(mask),
+                ..
+            }
             | vizier_content_magic::StaticOperation::AddColorSet(mask),
         ) = vizier_content_magic::decode_static_operation(catalog.program(*id)?)
         {

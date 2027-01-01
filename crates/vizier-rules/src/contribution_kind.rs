@@ -125,10 +125,13 @@ pub enum ContributionKind {
     AddChosenSubtype,
     /// The recipient gains landwalk of the captured basic land type (702.14).
     GrantChosenLandwalk,
+    /// Grant every activated ability of a captured permanent at resolution.
+    /// The color mask is empty or names one color spendable as any color.
+    GrantActivatedAbilitiesFromPermanent,
 }
 
 impl ContributionKind {
-    pub const ALL: [Self; 68] = [
+    pub const ALL: [Self; 69] = [
         Self::ModifyPowerToughness,
         Self::GrantKeyword,
         Self::RemoveKeyword,
@@ -197,6 +200,7 @@ impl ContributionKind {
         Self::GrantOnceActivatedAbilitiesFromSet,
         Self::AddChosenSubtype,
         Self::GrantChosenLandwalk,
+        Self::GrantActivatedAbilitiesFromPermanent,
     ];
 
     #[must_use]
@@ -270,6 +274,7 @@ impl ContributionKind {
             Self::GrantOnceActivatedAbilitiesFromSet => 61,
             Self::AddChosenSubtype => 182,
             Self::GrantChosenLandwalk => 63,
+            Self::GrantActivatedAbilitiesFromPermanent => 65,
         }
     }
 
@@ -344,6 +349,7 @@ impl ContributionKind {
             61 => Some(Self::GrantOnceActivatedAbilitiesFromSet),
             182 => Some(Self::AddChosenSubtype),
             63 => Some(Self::GrantChosenLandwalk),
+            65 => Some(Self::GrantActivatedAbilitiesFromPermanent),
             _ => None,
         }
     }
@@ -437,6 +443,7 @@ impl ContributionKind {
             | Self::ProtectionFromMulticolored
             | Self::ProtectionFromSharedColors => &[ValueType::Bool],
             Self::SetControllerToCapturedPlayer => &[ValueType::Target],
+            Self::GrantActivatedAbilitiesFromPermanent => &[ValueType::Int, ValueType::Target],
         }
     }
 }

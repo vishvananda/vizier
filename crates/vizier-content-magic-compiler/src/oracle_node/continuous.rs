@@ -910,6 +910,25 @@ fn ordinary_object_effect(
     {
         return create_unblockable_source(lowering, scope, operation, effect);
     }
+    if effect
+        .changes
+        .iter()
+        .any(|change| matches!(change, ir::Change::GainAbilitiesOf { .. }))
+        && (!matches!(effect.evaluation, ir::EffectEvaluation::Snapshot)
+            || !matches!(effect.duration, ir::Duration::EndOfTurn)
+            || effect.changes.len() != 1
+            || !(triggered_grant::permanents(lowering, scope, effect.affected)
+                || matches!(
+                    effect.affected,
+                    ir::EffectSubjects::Objects(ir::ObjectSet::One(ir::ObjectRef::Source))
+                )))
+    {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("ability grant outside a single end-of-turn snapshot"),
+        ));
+    }
     let source = check_effect_source(lowering, effect);
     // The ability parameter precedes the values, as in every effect the
     // engine creates for an ability.
@@ -944,11 +963,19 @@ fn ordinary_object_effect(
         }));
     }
     // The source is an object parameter even when the announcement already
-    // occupies the target slot. The controller contribution can retain that
-    // exact source incarnation in its deployed SourceAtCreation capture.
+    // occupies the target slot. A control change or an ability grant retains
+    // that exact incarnation in the SourceAtCreation capture.
     let capture_source = matches!(subject, Some(ir::ObjectRef::Source))
         && scope.bindings.announces()
-        && changes.as_deref().is_ok_and(sets_captured_controller);
+        && changes.as_deref().is_ok_and(|changes| {
+            sets_captured_controller(changes)
+                || changes.iter().any(|change| {
+                    change.kind
+                        == Emission::Contribution(
+                            ContributionKind::GrantActivatedAbilitiesFromPermanent,
+                        )
+                })
+        });
     let affected = lowering.field("affected", |lowering| {
         graveyard_subjects(lowering, scope, effect)
             .unwrap_or_else(|| lower_subjects(lowering, scope, effect.affected, capture_source))
@@ -2192,7 +2219,14 @@ fn lower_change(
             }
         }
         ir::Change::GainAbilitiesOf { .. } => {
-            Err(crate::oracle_node::acquired::refusal(lowering, change))
+            let Some((donor, color)) = super::acquired::snapshot(change, scope) else {
+                return Err(super::acquired::refusal(lowering, change));
+            };
+            Ok(Change {
+                kind: Emission::Contribution(ContributionKind::GrantActivatedAbilitiesFromPermanent),
+                values: vec![objects::as_target(scope, donor)],
+                constants: Some(vec![i64::from(color)]),
+            })
         }
         ir::Change::GrantKeyword(ir::Keyword::Landwalk(filter))
             if matches!(

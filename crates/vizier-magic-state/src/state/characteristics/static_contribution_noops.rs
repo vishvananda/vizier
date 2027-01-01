@@ -179,6 +179,7 @@ pub(super) fn is_captured_or_entry(operation: &StaticOperation) -> bool {
             | StaticOperation::SetCapturedColor { .. }
             | StaticOperation::SetSourceChosenColor { .. }
             | StaticOperation::SetCapturedColors { .. }
+            | StaticOperation::GrantActivatedAbilitiesFromPermanent { .. }
             | StaticOperation::SetCapturedController { .. }
             | StaticOperation::SetCapturedCreatureType { .. }
             | StaticOperation::AddCapturedSubtype { .. }

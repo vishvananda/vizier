@@ -194,6 +194,7 @@ fn control_or_grant(operation: CharacteristicEffectOperation) -> bool {
         operation,
         CharacteristicEffectOperation::SetController { .. }
             | CharacteristicEffectOperation::GrantAbility { .. }
+            | CharacteristicEffectOperation::GrantAbilityWithSpending { .. }
             | CharacteristicEffectOperation::GrantAbilityInstance { .. }
     )
 }

@@ -26,6 +26,7 @@ impl StaticOperation {
             | Self::SetCapturedColor { target_capture, .. }
             | Self::SetSourceChosenColor { target_capture, .. }
             | Self::SetCapturedColors { target_capture, .. }
+            | Self::GrantActivatedAbilitiesFromPermanent { target_capture, .. }
             | Self::SetCapturedController { target_capture, .. }
             | Self::SetCapturedCreatureType { target_capture, .. }
             | Self::AddCapturedSubtype { target_capture, .. }

@@ -843,6 +843,13 @@ pub enum StaticOperation {
         amount: u32,
         marker_capture: u16,
     },
+    /// The donor and the affected permanent are distinct inputs. The
+    /// optional color applies only to the resulting activation instances.
+    GrantActivatedAbilitiesFromPermanent {
+        target_capture: u16,
+        donor_capture: u16,
+        spend_color: Option<u8>,
+    },
     SetCapturedController {
         target_capture: u16,
         controller_capture: u16,

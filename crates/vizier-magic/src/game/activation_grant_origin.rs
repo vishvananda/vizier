@@ -237,3 +237,73 @@ pub(in crate::game) fn graveyard(
     .position(|(ordinal, _)| ordinal == activation.ability_ordinal)?;
     material.get(position).copied().map(ObjectReference::Live)
 }
+
+/// Rule 609.4b. This permission belongs to the player who resolved the
+/// grant and to one occurrence of an ability. An identical printed ability
+/// or another grant with the same definition cannot use it.
+pub(in crate::game) fn activation_color(
+    engine: &MagicEngine,
+    player: vizier_core::PlayerId,
+    activation: AbilityActivation,
+) -> Option<crate::state::Color> {
+    use crate::game::command::GRANT_WITH_SPENDING_EFFECT;
+    use crate::state::{EffectKind, TypedValue};
+
+    let query = engine.rules_query();
+    let object = activation.source;
+    if !query.has_effects()
+        || !engine
+            .state
+            .has_characteristic_operation_on(
+                engine.state.active_game_id(),
+                object,
+                GRANT_WITH_SPENDING_EFFECT,
+            )
+            .ok()?
+    {
+        return None;
+    }
+    let definition = engine
+        .effective_activated_ability_definition(object, activation.ability_ordinal)?
+        .id;
+    let grants = query.granted_ability_instances(object, definition).ok()?;
+    if grants.is_empty() {
+        return None;
+    }
+    // The characteristic owner inserts each independent instance after
+    // equal definitions. Match from the end to exclude printed instances.
+    let catalog = engine.pack.catalog();
+    let intrinsic = super::super::effective_ability_identity::intrinsic_ability_ids(
+        catalog,
+        &engine.state.active_object(object)?.representation,
+    )?;
+    let current = query.current_characteristics_shared(object).ok()?;
+    let ids = expanded(engine, object, &current.abilities)?;
+    let mut occurrences = super::super::effective_ability_identity::with_effective_ordinals(
+        catalog, &ids, &intrinsic,
+    )?
+    .filter(|(_, candidate)| candidate.id == definition);
+    occurrences.find(|(ordinal, _)| *ordinal == activation.ability_ordinal)?;
+    let effect_id = grants.iter().rev().nth(occurrences.count())?;
+    let grant = query.effect(*effect_id)?;
+    if grant.controller != Some(player) || !query.duration_active(&grant.duration) {
+        return None;
+    }
+    let EffectKind::Continuous(continuous) = &grant.kind else {
+        return None;
+    };
+    continuous.parts.iter().find_map(|part| {
+        if part.operation != GRANT_WITH_SPENDING_EFFECT {
+            return None;
+        }
+        let [
+            TypedValue::Object(ObjectReference::Live(recipient)),
+            TypedValue::AbilityDefinition(ability),
+            TypedValue::Color(color),
+        ] = part.captures(&grant.captured)?
+        else {
+            return None;
+        };
+        (*recipient == object && *ability == definition).then_some(*color)
+    })
+}
