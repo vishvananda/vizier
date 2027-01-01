@@ -821,3 +821,12 @@ mod seat_direction;
 
 #[path = "printed_recipient_roots/teyo_geometric_tactician.rs"]
 mod teyo_geometric_tactician;
+
+#[path = "printed_recipient_roots/first_token.rs"]
+mod first_token;
+
+#[path = "printed_recipient_roots/mirrormind_crown.rs"]
+mod mirrormind_crown;
+
+#[path = "printed_recipient_roots/moonlit_meditation.rs"]
+mod moonlit_meditation;

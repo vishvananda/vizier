@@ -31,6 +31,11 @@ pub(super) fn plan(
         .iter()
         .filter(|event| matches!(event, MagicEventKind::RelationCreated(_)))
         .count();
+    // A replacement may have supplied ordinary permanents instead of
+    // attachment tokens. Those permanents need no attachment to enter.
+    if tokens.is_empty() {
+        return Ok(events);
+    }
     let created = events.len();
     for id in tokens {
         if !super::token_role::can_attach_created(engine, definition, id, *target, controller)? {

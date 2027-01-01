@@ -405,6 +405,33 @@ pub fn lower_conditional(
     {
         return result;
     }
+    // A condition on the attachment is tested when the replacement
+    // would apply. It does not restrict which creations count as first.
+    if otherwise.is_empty()
+        && let ir::Condition::ObjectMatches {
+            object: ir::ObjectRef::Source,
+            filter: ir::ObjectFilter::AttachedTo(host),
+        } = condition
+        && let ir::ObjectFilter::InSet(set) = host.as_ref()
+        && matches!(
+            set.as_ref(),
+            ir::ObjectSet::Zone {
+                scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+                kind: ir::ObjectKind::Permanent,
+                filter: ir::ObjectFilter::CardType(CardType::Creature),
+            }
+        )
+        && let [ir::Ability::Replacement {
+            active: ir::ReplacementActive::Battlefield,
+            event: ir::ReplacementEvent::FirstEachTurn(first),
+            body,
+        }] = then
+        && matches!(first.as_ref(), ir::ReplacementEvent::Tokens { .. })
+    {
+        return lowering.field("then", |lowering| {
+            super::replacement::first_tokens(lowering, first, body, true)
+        });
+    }
     if let Some(node) = combat_characteristic(lowering, condition, then, otherwise) {
         return Ok(node);
     }

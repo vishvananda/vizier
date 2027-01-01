@@ -285,6 +285,7 @@ pub(crate) const fn encode_replacement_choice_kind(value: ReplacementChoiceKind)
         ReplacementChoiceKind::CountIncreased => wire::ReplacementChoiceKind::CountIncreased as i32,
         ReplacementChoiceKind::CountHalved => wire::ReplacementChoiceKind::CountHalved as i32,
         ReplacementChoiceKind::CountOfTokens => wire::ReplacementChoiceKind::CountOfTokens as i32,
+        ReplacementChoiceKind::CopyAttachedTokens => wire::ReplacementChoiceKind::CopyAttachedTokens as i32,
     }
 }
 
@@ -313,6 +314,7 @@ pub(crate) fn decode_replacement_choice_kind(
         }
         Ok(wire::ReplacementChoiceKind::CountHalved) => Ok(ReplacementChoiceKind::CountHalved),
         Ok(wire::ReplacementChoiceKind::CountOfTokens) => Ok(ReplacementChoiceKind::CountOfTokens),
+        Ok(wire::ReplacementChoiceKind::CopyAttachedTokens) => Ok(ReplacementChoiceKind::CopyAttachedTokens),
         Ok(wire::ReplacementChoiceKind::DeathToLibrary) => {
             Ok(ReplacementChoiceKind::DeathToLibrary)
         }

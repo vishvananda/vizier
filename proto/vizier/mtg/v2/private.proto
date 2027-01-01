@@ -823,6 +823,7 @@ message InFlightReplacementProposal {
     InFlightDeathZoneMoveReplacementProposal death_zone_move = 4;
     InFlightDestructionProtectionProposal destruction = 6;
     InFlightCountedReplacementProposal counted_event = 7;
+    InFlightTokenCreationProposal token_creation = 8;
   }
 }
 
@@ -830,6 +831,18 @@ message InFlightReplacementProposal {
 message InFlightCountedReplacementProposal {
   vizier.core.v1.PlayerId player = 1;
   uint32 occurrence = 2;
+}
+
+message InFlightTokenCreationProposal {
+  vizier.core.v1.PlayerId player = 1;
+  uint32 occurrence = 2;
+  vizier.core.v1.ObjectId input = 3;
+  repeated TokenCreationGroup groups = 4;
+}
+
+message TokenCreationGroup {
+  uint32 group = 1;
+  vizier.core.v1.ObjectId target = 2;
 }
 
 message InFlightDestructionProtectionProposal {

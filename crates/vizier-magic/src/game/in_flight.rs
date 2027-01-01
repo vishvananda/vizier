@@ -201,6 +201,15 @@ pub enum RuleReplacementProposal {
         amount: i64,
         occurrence: u32,
     },
+    /// The creator orders token changes and may decline optional copies.
+    TokenCreation {
+        player: vizier_core::PlayerId,
+        occurrence: u32,
+        /// The chosen token or card of an evaluated request.
+        input: Option<ObjectId>,
+        /// Selected attacking-copy groups. None denotes that group's player.
+        groups: Vec<(u32, Option<ObjectId>)>,
+    },
     /// The order of the rules that change a number of counters.
     CountedEvent {
         player: vizier_core::PlayerId,
@@ -253,6 +262,9 @@ impl RuleReplacementSelection {
                     )
                     && option.source.is_some()
             }
+            (RuleReplacementProposal::TokenCreation { .. }, Some(option), None) => {
+                option.id > 0 && option.kind.is_count() && option.source.is_some()
+            }
             (RuleReplacementProposal::CountedEvent { .. }, Some(option), None) => {
                 option.id != 0
                     && matches!(
@@ -265,7 +277,8 @@ impl RuleReplacementSelection {
                     && option.source.is_some()
             }
             (
-                RuleReplacementProposal::Draw { .. } | RuleReplacementProposal::Turn { .. },
+                RuleReplacementProposal::Draw { .. } | RuleReplacementProposal::Turn { .. }
+                | RuleReplacementProposal::TokenCreation { .. },
                 None,
                 None,
             ) => true,

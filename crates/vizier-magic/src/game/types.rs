@@ -500,6 +500,8 @@ pub enum ReplacementChoiceKind {
     CountHalved,
     /// Create other tokens.
     CountOfTokens,
+    /// May create as many copies of the attached permanent instead.
+    CopyAttachedTokens,
 }
 
 impl ReplacementChoiceKind {
@@ -519,6 +521,7 @@ impl ReplacementChoiceKind {
             | Self::CountMultiplied
             | Self::CountIncreased
             | Self::CountHalved
+            | Self::CopyAttachedTokens
             | Self::CountOfTokens => false,
         }
     }
@@ -537,7 +540,7 @@ impl ReplacementChoiceKind {
     pub const fn is_count(self) -> bool {
         matches!(
             self,
-            Self::CountMultiplied | Self::CountIncreased | Self::CountHalved | Self::CountOfTokens
+            Self::CountMultiplied | Self::CountIncreased | Self::CountHalved | Self::CountOfTokens | Self::CopyAttachedTokens
         )
     }
 
@@ -1556,8 +1559,12 @@ pub struct VisibleReplacementDecision {
 
 impl VisibleReplacementDecision {
     pub(in crate::game) fn mandatory_order(&self) -> bool {
+        if self.options.iter().any(|option| option.kind == ReplacementChoiceKind::CopyAttachedTokens) {
+            return self.options.iter().any(|option| option.kind != ReplacementChoiceKind::CopyAttachedTokens);
+        }
         self.options.first().is_some_and(|option| {
             option.kind == ReplacementChoiceKind::LifeGainWithDraw
+                || option.kind.is_count()
                 || option.kind.is_death_zone_move()
                 || option.kind.is_destruction_protection()
         })

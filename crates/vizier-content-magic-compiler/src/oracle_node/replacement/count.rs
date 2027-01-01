@@ -23,6 +23,88 @@ use crate::oracle_node::{
     vocabulary,
 };
 
+/// A first occurrence is counted for the creator, including creations
+/// before an attachment became active (rules 111.2, 614.7 and 614.7a).
+pub(in crate::oracle_node) fn first_tokens(
+    lowering: &mut Lowering,
+    first: &ir::ReplacementEvent,
+    body: &ir::Program,
+    creature: bool,
+) -> Lowered<NodeAbility> {
+    if !lowering.battlefield_only()
+        || !matches!(
+            first,
+            ir::ReplacementEvent::Tokens {
+                creators: Some(ir::PlayerSet::One(ir::PlayerRef::AbilityController)),
+                controllers: None,
+                each: false,
+                effect_only: false,
+                tokens: ir::ObjectFilter::Any,
+            }
+        )
+    {
+        return Err(lowering.refuse("ReplacementEvent", first, super::gaps::event(first)));
+    }
+    if !optional_host_copy(body) {
+        return Err(lowering.refuse(
+            "Program",
+            body,
+            NodeCapability::Engine("first token creation with a different replacement"),
+        ));
+    }
+    Ok(program(Stated {
+        rule: CountRule {
+            event: CountEvent::FirstTokens,
+            change: CountChange::MayCopyAttached { creature },
+            effect_only: false,
+            by: CountPlayers::You,
+            players: None,
+            permanents: false,
+            counter: None,
+        },
+        scope: Scope::default(),
+        inputs: Vec::new(),
+        predicate: None,
+        tokens: vec![crate::compiler_token_copy::creature_copy_token()],
+        number: None,
+    }))
+}
+
+/// One branch leaves the event unchanged. The other replaces the whole
+/// number with ordinary copies, with no changes to their copiable values.
+fn optional_host_copy(body: &ir::Program) -> bool {
+    let [ir::Instruction::Effect {
+        operation: ir::Operation::ChooseAction {
+            actor: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+            options,
+            villainous: false,
+        },
+        ..
+    }] = body.instructions.as_slice() else {
+        return false;
+    };
+    let [ir::Operand::Program(replace), ir::Operand::Program(keep)] = options.as_slice() else {
+        return false;
+    };
+    let ([replace], [keep]) = (replace.instructions.as_slice(), keep.instructions.as_slice()) else {
+        return false;
+    };
+    let Some(ir::EventChange::ReplaceTokens { copies: 0, tokens }) = modification(replace) else {
+        return false;
+    };
+    let [token] = tokens.as_slice() else {
+        return false;
+    };
+    matches!(token.amount, ir::Expr::EventAmount)
+        && matches!(token.words, ir::TokenWords::CreatingEffect)
+        && matches!(&token.recipe, ir::TokenRecipe::Copy {
+            object: ir::ObjectRef::AttachedTo(source),
+            exceptions,
+        } if matches!(source.as_ref(), ir::ObjectRef::Source) && exceptions.is_empty())
+        && matches!(modification(keep),
+            Some(ir::EventChange::ReplaceTokens { copies: 1, tokens }) if tokens.is_empty())
+}
+
 pub(super) fn lower(
     lowering: &mut Lowering,
     event: &ir::ReplacementEvent,

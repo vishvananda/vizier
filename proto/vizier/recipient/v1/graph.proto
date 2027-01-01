@@ -522,6 +522,20 @@ message PendingLifeGainReplacement {
   // The permanents or cards of a payment that was chosen before the
   // question. Nothing of it is committed.
   repeated uint64 paid = 207;
+  // Current optional token copies in option order, then applied copy sources.
+  repeated uint64 token_copies = 208;
+  // Positions of declines in the sequence of answers, counting from zero.
+  repeated uint32 declines = 209;
+  optional uint64 token_input = 210;
+  int64 populate_remaining = 211;
+  repeated TokenCreationGroup token_groups = 212;
+  // Budget at the start of a suspended interpreter chunk.
+  optional uint64 token_remaining_work = 213;
+}
+
+message TokenCreationGroup {
+  uint32 group = 1;
+  optional uint64 target = 2;
 }
 
 message PendingDrawReplacement {

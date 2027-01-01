@@ -1005,6 +1005,11 @@ fn validate_replacement_request(
                     return invalid(FrameErrorKind::InvalidShape, "replacement.death");
                 }
             }
+            mtg::ReplacementChoiceKind::CopyAttachedTokens => {
+                if option.source.is_none() {
+                    return invalid(FrameErrorKind::InvalidShape, "replacement.token_copy");
+                }
+            }
             mtg::ReplacementChoiceKind::LifeGainWithDraw
             | mtg::ReplacementChoiceKind::LifeGainAsLoss
             | mtg::ReplacementChoiceKind::LifeGainPrevented

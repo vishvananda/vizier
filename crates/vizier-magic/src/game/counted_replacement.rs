@@ -198,7 +198,7 @@ const fn rank(change: CountChange) -> u8 {
         | CountChange::Becomes(_)
         | CountChange::KindsOfSource => 1,
         CountChange::Also => 2,
-        CountChange::Instead => 3,
+        CountChange::Instead | CountChange::MayCopyAttached { .. } => 3,
         CountChange::Times(_) => 4,
         CountChange::Half => 5,
     }
@@ -214,6 +214,7 @@ fn changed(amount: i64, change: CountChange) -> Result<i64, EngineFault> {
         CountChange::Half => Some(amount / 2),
         CountChange::Also
         | CountChange::AlsoFixed(_)
+        | CountChange::MayCopyAttached { .. }
         | CountChange::Instead
         | CountChange::Each
         | CountChange::Becomes(_)
@@ -355,6 +356,7 @@ fn stated_change(
         | CountChange::Half
         | CountChange::Also
         | CountChange::AlsoFixed(_)
+        | CountChange::MayCopyAttached { .. }
         | CountChange::Instead
         | CountChange::Each
         | CountChange::Becomes(_)
@@ -398,6 +400,7 @@ fn entry_forms(
             | CountChange::Half
             | CountChange::Also
             | CountChange::AlsoFixed(_)
+            | CountChange::MayCopyAttached { .. }
             | CountChange::Instead
             | CountChange::Each
             | CountChange::Computed { .. }
@@ -478,6 +481,7 @@ fn entry_counts(query: RulesQuery<'_>, rule: &Applicable) -> Vec<(CounterKindId,
         | CountChange::Half
         | CountChange::Also
         | CountChange::AlsoFixed(_)
+        | CountChange::MayCopyAttached { .. }
         | CountChange::Instead
         | CountChange::Each
         | CountChange::Computed { .. }
@@ -736,6 +740,9 @@ impl CountRules {
             } else {
                 Vec::new()
             };
+            if body.rule.event == CountEvent::FirstTokens && tokens.len() != 1 {
+                return Err(EngineFault::AbilityDefinition);
+            }
             let counter = body
                 .rule
                 .counter
@@ -1050,6 +1057,9 @@ pub(in crate::game) struct Batch {
     pub count: i64,
     /// Whether these keep the copiable values of the creation that was asked.
     pub copy: bool,
+    /// An ordinary copy supplied by a replacement, independent of any
+    /// exceptions on the token that was originally requested.
+    pub host: Option<ObjectId>,
     /// Whether these stand for tokens that the instruction asked for, itself
     /// or in place of them. What the instruction does with its tokens
     /// applies to them.
@@ -1071,7 +1081,7 @@ impl CountRules {
     ) -> Result<Vec<Batch>, EngineFault> {
         let mut batches = vec![asked];
         for rule in &self.rules {
-            if rule.event != CountEvent::Tokens
+            if !matches!(rule.event, CountEvent::Tokens | CountEvent::FirstTokens)
                 || !stands(query, rule.by, rule.controller, Some(controller))
             {
                 continue;
@@ -1093,7 +1103,12 @@ impl CountRules {
             if total == 0 {
                 continue;
             }
-            apply_token_rule(rule, &mut batches, &matching, total)?;
+            let host = if rule.event == CountEvent::FirstTokens {
+                Some(query.attached_object(rule.source).ok_or(EngineFault::Characteristics)?)
+            } else {
+                None
+            };
+            apply_token_rule(rule, &mut batches, &matching, total, host)?;
         }
         Ok(batches)
     }
@@ -1104,6 +1119,7 @@ fn apply_token_rule(
     batches: &mut Vec<Batch>,
     matching: &[bool],
     total: i64,
+    host: Option<ObjectId>,
 ) -> Result<(), EngineFault> {
     let added = |count: i64, asked: bool| {
         rule.tokens
@@ -1112,6 +1128,7 @@ fn apply_token_rule(
                 definition: *definition,
                 count,
                 copy: false,
+                host,
                 asked,
             })
             .collect::<Vec<_>>()
@@ -1130,6 +1147,20 @@ fn apply_token_rule(
         }
         CountChange::Also => batches.extend(added(total, false)),
         CountChange::AlsoFixed(count) => batches.extend(added(i64::from(count), false)),
+        CountChange::MayCopyAttached { .. } => {
+            let [definition] = rule.tokens.as_slice() else {
+                return Err(EngineFault::AbilityDefinition);
+            };
+            // Preserve which tokens the instruction acts upon, including
+            // when another rule added distinct tokens to the event.
+            for (batch, matching) in batches.iter_mut().zip(matching) {
+                if *matching {
+                    batch.definition = *definition;
+                    batch.copy = false;
+                    batch.host = host;
+                }
+            }
+        }
         CountChange::Instead | CountChange::Each => {
             let asked = batches
                 .iter()
@@ -1691,6 +1722,7 @@ const fn choice_of(change: CountChange) -> ReplacementChoiceKind {
         | CountChange::Becomes(_)
         | CountChange::KindsOfSource => ReplacementChoiceKind::CountIncreased,
         CountChange::Half => ReplacementChoiceKind::CountHalved,
+        CountChange::MayCopyAttached { .. } => ReplacementChoiceKind::CopyAttachedTokens,
         CountChange::Also | CountChange::Instead | CountChange::Each => {
             ReplacementChoiceKind::CountOfTokens
         }
@@ -1826,8 +1858,21 @@ pub(in crate::game) fn plan_command(
     if rules.is_empty() {
         return Ok((first, None));
     }
-    let mut answers = order_answers(cursor);
+    let mut answers = order_answers(cursor).peekable();
     let mut occurrence = 0_u32;
+    if query.pack.runtime_index.has_first_token_rules()
+        && let Some(order) = token_order::pending(
+            &rules,
+            query,
+            plan,
+            &mut answers,
+            &mut occurrence,
+            None,
+            &[],
+        )?
+    {
+        return Ok((first, Some(order)));
+    }
     for miller in millers(engine, plan)? {
         let applying = Applying {
             chooser: miller,
@@ -2005,7 +2050,7 @@ fn order_answers(
         .filter(|answer| {
             matches!(
                 answer.proposal,
-                RuleReplacementProposal::CountedEvent { .. }
+                RuleReplacementProposal::CountedEvent { .. } | RuleReplacementProposal::TokenCreation { .. }
             )
         })
 }
@@ -2052,7 +2097,8 @@ pub(in crate::game) fn validate(
         .rule_replacement_selections
         .iter()
         .filter_map(|answer| {
-            if let RuleReplacementProposal::CountedEvent { occurrence, .. } = answer.proposal {
+            if let RuleReplacementProposal::CountedEvent { occurrence, .. }
+            | RuleReplacementProposal::TokenCreation { occurrence, .. } = answer.proposal {
                 Some(occurrence)
             } else {
                 None
@@ -2070,6 +2116,10 @@ pub(in crate::game) fn validate(
     }
     Ok(())
 }
+
+#[path = "counted_token_order.rs"]
+mod token_order;
+pub(in crate::game) use token_order::{evaluated as evaluated_creation, validate as validate_creation};
 
 #[cfg(test)]
 #[path = "counted_replacement_graveyard_tests.rs"]

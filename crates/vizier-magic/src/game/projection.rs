@@ -1323,7 +1323,9 @@ impl MagicEngine {
             subject: in_flight.decision_player,
             authority,
             cancelable: false,
-            prompt: if super::life_replacement::pending(self).is_some()
+            prompt: if options.iter().all(|option| option.kind == super::ReplacementChoiceKind::CopyAttachedTokens) {
+                "Create copies of an attached permanent instead, or decline"
+            } else if super::life_replacement::pending(self).is_some()
                 || options
                     .iter()
                     .all(|option| option.kind.is_death_zone_move())
