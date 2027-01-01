@@ -448,18 +448,37 @@ fn export_announcements(
         && let crate::SemanticPendingSubject::ResolutionAbility(handle) = targets.subject
         && targets.purpose == crate::SemanticTargetChoicePurpose::Targets
         && !engine.active_flow().pending_triggers.is_empty()
-        && stack.iter().any(|entry| {
-            entry.object == handle
-                && entry.references.triggered.as_ref().is_some_and(|first| {
-                    engine
-                        .pack
-                        .catalog()
-                        .ability(first.definition)
-                        .is_some_and(super::pending_contract::keeps_ordered_suffix)
-                })
-        })
+        && let Some(entry) = stack.iter().find(|entry| entry.object == handle)
+        && let Some(first) = &entry.references.triggered
+        && engine
+            .pack
+            .catalog()
+            .ability(first.definition)
+            .is_some_and(|ability| {
+                super::pending_contract::admits_ordered_suffix(
+                    ability,
+                    first.controller,
+                    targets.decision_player,
+                    engine.decision_authority(targets.decision_player),
+                    context.view.viewer,
+                )
+            })
     {
-        targets.ordered_triggers = trigger_order_choice::ordered(closure, &mut namespaces.history)?;
+        let rows = trigger_order_choice::ordered(
+            closure,
+            &mut namespaces.history,
+            targets.decision_player,
+        )?;
+        // Occurrences of another ability or source are not part of the graph.
+        if rows.iter().all(|row| {
+            super::pending_contract::same_occurrence(
+                row,
+                entry.references.source.as_ref(),
+                first.definition,
+            )
+        }) {
+            targets.ordered_triggers = rows;
+        }
     }
     Ok((
         pending_payment,

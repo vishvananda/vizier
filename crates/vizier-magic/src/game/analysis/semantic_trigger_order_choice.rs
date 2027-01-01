@@ -3,7 +3,13 @@
 
 use super::{Closure, SemanticPendingTriggerOrder, SemanticQueuedTrigger, SimulationError};
 use crate::game::in_flight::InFlightStage;
-use crate::state::TriggerPlacement;
+use crate::state::{PendingTrigger, TriggerPlacement};
+use std::collections::VecDeque;
+use vizier_core::PlayerId;
+
+#[cfg(test)]
+#[path = "semantic_trigger_order_choice_tests.rs"]
+mod tests;
 
 pub(super) fn export(
     closure: &mut Closure<'_>,
@@ -68,8 +74,13 @@ pub(super) fn export(
     }
     let command_player = cursor.meta.player;
     let decision_player = cursor.decision_player;
+    let rows = engine
+        .active_flow()
+        .pending_triggers
+        .iter()
+        .collect::<Vec<_>>();
     Ok(
-        export_queue(closure, history)?.map(|queued| SemanticPendingTriggerOrder {
+        export_queue(closure, history, &rows)?.map(|queued| SemanticPendingTriggerOrder {
             command_player,
             decision_player,
             queued,
@@ -77,30 +88,38 @@ pub(super) fn export(
     )
 }
 
+/// The triggers that this player has ordered and that wait behind the one
+/// that chooses. Triggers that still wait for an order are not part of it.
+fn ordered_rows(queue: &VecDeque<PendingTrigger>, player: PlayerId) -> Vec<&PendingTrigger> {
+    queue
+        .iter()
+        .filter(|trigger| {
+            trigger.placement == TriggerPlacement::Ordered && trigger.controller == player
+        })
+        .collect()
+}
+
 /// A recipient choosing targets for one trigger must also retain the
-/// remaining ordered occurrences. Never silently drop a hidden suffix.
+/// remaining ordered occurrences. Never silently drop a hidden row of them.
 pub(super) fn ordered(
     closure: &mut Closure<'_>,
     history: &mut super::super::semantic_history::History,
+    player: PlayerId,
 ) -> Result<Vec<SemanticQueuedTrigger>, SimulationError> {
-    let queue = &closure.engine.active_flow().pending_triggers;
-    if queue.len() > crate::MAX_ENUMERATED_OBJECT_CANDIDATES
-        || queue
-            .iter()
-            .any(|trigger| trigger.placement != TriggerPlacement::Ordered)
-    {
+    let rows = ordered_rows(&closure.engine.active_flow().pending_triggers, player);
+    if rows.len() > crate::MAX_ENUMERATED_OBJECT_CANDIDATES {
         return Err(SimulationError::IncompleteKnowledge);
     }
-    export_queue(closure, history)?.ok_or(SimulationError::IncompleteKnowledge)
+    export_queue(closure, history, &rows)?.ok_or(SimulationError::IncompleteKnowledge)
 }
 
 fn export_queue(
     closure: &mut Closure<'_>,
     history: &mut super::super::semantic_history::History,
+    queue: &[&PendingTrigger],
 ) -> Result<Option<Vec<SemanticQueuedTrigger>>, SimulationError> {
     let engine = closure.engine;
     let viewer = closure.context.view.viewer;
-    let queue = &engine.active_flow().pending_triggers;
     // A later hidden trigger must not leave snapshots introduced by an
     // earlier candidate in an otherwise opaque recipient graph.
     let retained = closure.pending.len();

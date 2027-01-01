@@ -30,16 +30,39 @@ pub(super) fn export_control(
     }))
 }
 
-/// A damage watcher that targets fires once for each damaged permanent, and
-/// its ordered occurrences are public to the player who orders them. Only
-/// this ability keeps its ordered suffix in the graph.
-pub(super) fn keeps_ordered_suffix(ability: &vizier_content_magic::AbilityDefinition) -> bool {
+/// The one rule for the ordered triggers behind a targeting one. A damage
+/// watcher that targets fires once for each damaged permanent, and only the
+/// player who ordered those occurrences sees them, while that player chooses.
+pub(super) fn admits_ordered_suffix(
+    ability: &vizier_content_magic::AbilityDefinition,
+    controller: vizier_core::PlayerId,
+    chooser: vizier_core::PlayerId,
+    authority: Option<vizier_core::PlayerId>,
+    viewer: vizier_core::PlayerId,
+) -> bool {
     use vizier_content_magic::{DamageWatchGrouping, TriggerSubject};
-    !ability.targets.is_empty()
+    controller == chooser
+        && authority == Some(viewer)
+        && !ability.targets.is_empty()
         && ability.trigger.as_ref().is_some_and(|trigger| {
             matches!(trigger.subject, TriggerSubject::MatchingDamage(watch)
                 if watch.grouping == DamageWatchGrouping::EachRecipient && watch.permanents)
         })
+}
+
+/// A later occurrence of the same ability of the same source.
+pub(super) fn same_occurrence(
+    row: &crate::SemanticQueuedTrigger,
+    source: Option<&crate::SemanticObjectReference>,
+    definition: vizier_content_magic::AbilityDefId,
+) -> bool {
+    match row {
+        crate::SemanticQueuedTrigger::Card {
+            source: queued,
+            announcement,
+        } => source == Some(queued) && announcement.definition == definition,
+        crate::SemanticQueuedTrigger::Inherent(_) => false,
+    }
 }
 
 impl SemanticReferenceGraph {
@@ -69,15 +92,20 @@ impl SemanticReferenceGraph {
         let first = entry.references.triggered.as_ref().ok_or(invalid)?;
         let catalog = pack.catalog();
         let ability = catalog.ability(first.definition).ok_or(invalid)?;
-        if !keeps_ordered_suffix(ability)
-            || targets.purpose != crate::SemanticTargetChoicePurpose::Targets
+        let authority = self
+            .decision_control
+            .filter(|control| control.subject == targets.decision_player)
+            .map(|control| control.authority);
+        if !admits_ordered_suffix(
+            ability,
+            first.controller,
+            targets.decision_player,
+            authority,
+            self.viewer,
+        ) || targets.purpose != crate::SemanticTargetChoicePurpose::Targets
             || targets.ordered_triggers.len() > crate::MAX_ENUMERATED_OBJECT_CANDIDATES
             || !self.pending
             || self.pending_trigger_order.is_some()
-            || self.decision_control.is_none_or(|control| {
-                control.authority != self.viewer || control.subject != targets.decision_player
-            })
-            || first.controller != targets.decision_player
             || first.is_copy
             || first.cardpack_hash != pack.canonical_hash()
             || !entry.references.target_groups.is_empty()
@@ -85,20 +113,16 @@ impl SemanticReferenceGraph {
             return Err(invalid);
         }
         for row in &targets.ordered_triggers {
-            let (source, announcement) = match row {
-                SemanticQueuedTrigger::Card {
-                    source,
-                    announcement,
-                } => (source, announcement),
+            let announcement = match row {
+                SemanticQueuedTrigger::Card { announcement, .. } => announcement,
                 SemanticQueuedTrigger::Inherent(_) => return Err(invalid),
             };
             let [SemanticTriggerCapture::Integer(amount)] = announcement.captures.as_slice() else {
                 return Err(invalid);
             };
-            if entry.references.source.as_ref() != Some(source)
+            if !same_occurrence(row, entry.references.source.as_ref(), first.definition)
                 || announcement.is_copy
                 || !announcement.color_words.is_empty()
-                || announcement.definition != first.definition
                 || announcement.controller != first.controller
                 || announcement.owner != first.controller
                 || announcement.cardpack_hash != first.cardpack_hash
