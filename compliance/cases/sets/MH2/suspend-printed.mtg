@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MH2.suspend-printed";
+case = "A creature with printed suspend gains no second suspend and loses one counter at the upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Suspend"];
+covers = ["702.62a", "702.62b"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  card oracle "fef9425d-82d5-470b-9cbc-8c03a001099e" as $suspend { owner = A; zone = hand; }
+  card oracle "a1472a2d-e6f7-4d65-8bb2-4ecfae2d2764" as $creature { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $suspend targeting $creature;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

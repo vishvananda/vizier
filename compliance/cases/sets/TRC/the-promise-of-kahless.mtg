@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TRC.the-promise-of-kahless";
+case = "Sacrificing a Klingon returns every other Klingon and Warrior creature card of the own graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "The Promise of Kahless"];
+covers = ["400.7j", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 5 };
+  card oracle "a5866d5e-ee03-4bca-9964-0d391eae9011" as $promise { owner = A; zone = hand; }
+  card oracle "8f1a39bf-7597-4655-b7af-4b1332edf529" as $agg { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d55977f8-1655-4d97-adbf-ef6cb979ea55" as $crew { owner = A; zone = graveyard; }
+  card oracle "014d00fc-434a-4b06-84b2-afd930677d61" as $claw { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "8f1a39bf-7597-4655-b7af-4b1332edf529" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $promise;
+  A choose for $promise choice 0 = true;
+  A choose for $promise choice 0 = [$agg];
+}

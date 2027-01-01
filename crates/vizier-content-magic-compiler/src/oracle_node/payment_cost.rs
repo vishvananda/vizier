@@ -17,7 +17,7 @@ use oracle_ir_grammar::model::ir;
 use oracle_ir_grammar::model::mtg_types::CardType;
 use vizier_rules::{MAXIMUM_BOUNDED_ITEMS, MAXIMUM_POSSIBLE_BRANCHES, RegionKind};
 
-use crate::oracle_node::bindings::{EventBinding, Resolution, Scope};
+use crate::oracle_node::bindings::{EventBinding, EventPlayer, Resolution, Scope};
 use crate::oracle_node::card_choice;
 use crate::oracle_node::context::Lowering;
 
@@ -51,6 +51,13 @@ pub(super) enum Cost<'a> {
     Objects {
         objects: ir::ObjectSet,
         count: Option<u16>,
+        act: Act<'a>,
+    },
+    /// Do `act` to one object of each set, as one event. The two are
+    /// different objects, also when one object is in both sets.
+    Pair {
+        first: &'a ir::ObjectSet,
+        second: &'a ir::ObjectSet,
         act: Act<'a>,
     },
     /// Behold (CR 701.4a): choose a permanent that the payer controls, or
@@ -287,6 +294,7 @@ impl Cost<'_> {
         matches!(
             self,
             Self::Objects { count: Some(_), .. }
+                | Self::Pair { .. }
                 | Self::AnyNumber { .. }
                 | Self::HandCards { .. }
                 | Self::Discard { .. }
@@ -352,7 +360,7 @@ fn claims(part: &Cost<'_>) -> u16 {
             Act::Sacrifice | Act::Tap | Act::Untap | Act::Blight(_) => claim::PERMANENTS,
             Act::Move(_) | Act::ShuffleIn => MOVED,
         },
-        Cost::HandCards { .. } => MOVED,
+        Cost::HandCards { .. } | Cost::Pair { .. } => MOVED,
         Cost::Discard { .. }
         | Cost::CountedDiscard { .. }
         | Cost::RandomDiscard { .. }
@@ -1176,6 +1184,9 @@ fn movement<'a>(
     selections: &'a [ir::CostObjectSelection],
     destination: &'a ir::MovementDestination,
 ) -> Option<Cost<'a>> {
+    if let [first, second] = selections {
+        return both_moved(first, second, destination);
+    }
     let [ir::CostObjectSelection { objects, choose }] = selections else {
         return None;
     };
@@ -1186,6 +1197,39 @@ fn movement<'a>(
         (objects, choose.as_ref()),
         destination,
     )
+}
+
+/// Two selections of one move: one permanent of each of two sets ("exile a
+/// Human you control and an artifact you control"), or two objects that
+/// earlier instructions chose.
+fn both_moved<'a>(
+    first: &'a ir::CostObjectSelection,
+    second: &'a ir::CostObjectSelection,
+    destination: &'a ir::MovementDestination,
+) -> Option<Cost<'a>> {
+    let act = Act::Move(destination);
+    let one = |selection: &ir::CostObjectSelection| {
+        exactly(selection.choose.as_ref()?) == Some(1) && public_domain(&selection.objects)
+    };
+    if one(first) && one(second) {
+        return Some(Cost::Pair {
+            first: &first.objects,
+            second: &second.objects,
+            act,
+        });
+    }
+    let named = |selection: &ir::CostObjectSelection| {
+        selection.choose.is_none()
+            && matches!(
+                selection.objects,
+                ir::ObjectSet::One(ir::ObjectRef::Result { .. })
+            )
+    };
+    (named(first) && named(second)).then(|| Cost::Objects {
+        objects: ir::ObjectSet::Union(vec![first.objects.clone(), second.objects.clone()]),
+        count: None,
+        act,
+    })
 }
 
 fn movement_of<'a>(
@@ -1200,6 +1244,14 @@ fn movement_of<'a>(
     if choose.is_none()
         && (matches!(objects, ir::ObjectSet::One(object) if lone_target(scope, object))
             || matches!(objects, ir::ObjectSet::LibraryTops(..))
+            || matches!(
+                objects,
+                ir::ObjectSet::Zone {
+                    kind: ir::ObjectKind::Permanent,
+                    scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+                    ..
+                }
+            )
             || whole_zone(terms, objects))
     {
         return Some(act_on_nothing(
@@ -1269,6 +1321,15 @@ fn named_movement<'a>(
     let objects = if matches!(objects, ir::ObjectSet::One(ir::ObjectRef::Source)) {
         present_source(lowering, scope, Vec::new())
             .or_else(|| source_in_graveyard(lowering, scope))?
+    } else if matches!(objects, ir::ObjectSet::One(ir::ObjectRef::EventSubject))
+        && matches!(scope.event_player, EventPlayer::SpellCaster(_))
+    {
+        // "That player exiles it": the spell of the event, while it is
+        // still on the stack (rule 608.2d).
+        ir::ObjectSet::InZone {
+            objects: Box::new(objects.clone()),
+            zone: ir::EventZone::Stack,
+        }
     } else if let ir::ObjectSet::Targets(slot) = objects
         && scope.bindings.group(slot.0).is_some()
     {

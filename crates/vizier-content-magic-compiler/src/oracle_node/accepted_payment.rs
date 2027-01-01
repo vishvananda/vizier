@@ -23,8 +23,9 @@ use crate::oracle_node::{
 };
 use vizier_rules::{
     CaptureKind, CaptureSpec, CounterKind, DISCARDED_CARDS_CAPTURE, GATHERED_DISCARDS_CAPTURE,
-    GATHERED_OBJECTS_CAPTURE, ObjectSetZoneChangeMode, PlayerFact, ProposalKind, RegionKind,
-    SACRIFICED_OBJECTS_CAPTURE, SELECTED_OBJECTS_CAPTURE, SpellExitZone, choice_prefix,
+    GATHERED_OBJECTS_CAPTURE, IntegerFunction, ObjectPredicate, ObjectSetZoneChangeMode,
+    PlayerFact, ProposalKind, RegionKind, SACRIFICED_OBJECTS_CAPTURE, SELECTED_OBJECTS_CAPTURE,
+    SpellExitZone, choice_prefix,
 };
 
 #[path = "evidence_payment.rs"]
@@ -33,6 +34,9 @@ pub(super) use evidence_payment::evidence;
 
 #[path = "paid_top.rs"]
 mod paid_top;
+#[path = "pair_payment.rs"]
+mod pair_payment;
+use pair_payment::{pair_offered, take_pair};
 
 #[path = "payment_cost.rs"]
 mod payment_cost;
@@ -61,6 +65,12 @@ enum Step<'c, 'a> {
         candidates: Register,
         needed: Register,
         count: Option<u16>,
+        act: Act<'a>,
+    },
+    /// One object of each set, and the two are different.
+    Pair {
+        first: Register,
+        second: Register,
         act: Act<'a>,
     },
     Discard {
@@ -233,6 +243,7 @@ fn gathered_kinds(costs: &[Cost<'_>]) -> Option<(bool, bool)> {
             Cost::Objects { .. }
             | Cost::Act { .. }
             | Cost::Arrived { .. }
+            | Cost::Pair { .. }
             | Cost::AnyNumber { .. }
             | Cost::HandCards { .. }
             | Cost::RandomDiscard { .. }
@@ -897,6 +908,7 @@ fn offer(
         Cost::Act { .. }
         | Cost::Arrived { .. }
         | Cost::Objects { .. }
+        | Cost::Pair { .. }
         | Cost::AnyNumber { .. }
         | Cost::HandCards { .. }
         | Cost::Discard { .. }
@@ -1187,6 +1199,19 @@ fn prepare<'c, 'a>(
                     candidates,
                     needed,
                     count: *count,
+                    act: *act,
+                },
+            }
+        }
+        Cost::Pair { first, second, act } => {
+            let first = candidates(lowering, scope, first)?;
+            let second = candidates(lowering, scope, second)?;
+            Prepared {
+                offered: Some(pair_offered(scope, first, second)),
+                hidden: None,
+                step: Step::Pair {
+                    first,
+                    second,
                     act: *act,
                 },
             }
@@ -1842,6 +1867,9 @@ fn carry_out(
             )?;
             record(scope, receipt, part, taken);
         }
+        Step::Pair { first, second, act } => {
+            take_pair(lowering, scope, player, receipt, (*first, *second), *act)?;
+        }
         Step::AnyNumber { candidates, act } => {
             let chosen = select_up_to(scope, player, *candidates);
             let maximum = Some(MAXIMUM_BOUNDED_ITEMS);
@@ -1961,6 +1989,28 @@ fn carry_out(
         }
     }
     Ok(())
+}
+
+/// The object that the one member of `set` became.
+fn successor(scope: &mut Scope, set: Register) -> Register {
+    let before = scope.emitter.register(ValueType::Object);
+    let after = scope.emitter.register(ValueType::Object);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::Query {
+        out: before,
+        kind: QueryKind::SoleObject,
+        inputs: vec![set],
+    });
+    scope.emitter.push(Operation::Query {
+        out: after,
+        kind: QueryKind::ImmediateSuccessor,
+        inputs: vec![before],
+    });
+    let out = scope.emitter.register(ValueType::ObjectSet);
+    scope
+        .emitter
+        .push(Operation::AsObjectSet { out, input: after });
+    out
 }
 
 fn record(scope: &mut Scope, receipt: u32, part: Option<u32>, taken: Option<paid::Paid>) {
@@ -2108,15 +2158,28 @@ fn act_on(
     let operation = match act {
         Act::Sacrifice => {
             apply(scope, ActionKind::BatchSacrifice, [chosen]);
-            return Ok(read.then(|| paid::Paid {
-                before: Ok(paid::Side {
-                    set: receipt::load(scope, SACRIFICED_OBJECTS_CAPTURE, ValueType::ObjectSet),
-                    facts: paid::Facts::LastKnown,
-                }),
-                after: Err("new cards of a paid sacrifice"),
-                one,
-                exiled: false,
-                entered: false,
+            return Ok(read.then(|| {
+                let set = receipt::load(scope, SACRIFICED_OBJECTS_CAPTURE, ValueType::ObjectSet);
+                // "That card" of one sacrificed permanent (rule 400.7j). The
+                // new objects of several are not paired with their old ones.
+                let after = if count == Some(1) {
+                    Ok(paid::Side {
+                        set: successor(scope, set),
+                        facts: paid::Facts::Cards,
+                    })
+                } else {
+                    Err("new cards of a paid sacrifice")
+                };
+                paid::Paid {
+                    before: Ok(paid::Side {
+                        set,
+                        facts: paid::Facts::LastKnown,
+                    }),
+                    after,
+                    one,
+                    exiled: false,
+                    entered: false,
+                }
             }));
         }
         Act::Blight(counters) => {

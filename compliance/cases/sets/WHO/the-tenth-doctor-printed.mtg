@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WHO.the-tenth-doctor-printed";
+case = "A card with printed suspend gets three time counters and gains no second suspend";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Tenth Doctor"];
+covers = ["702.62a", "702.62b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "23af0a0a-1d12-47c7-b191-2bd3f84eea93" as $doctor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "2b8afa9f-4236-4c02-a8d5-3c145caecfd6" as $hit;
+  }
+}
+
+actions {
+  A attack [$doctor] at B hold;
+  A pass priority;
+  B pass priority;
+}

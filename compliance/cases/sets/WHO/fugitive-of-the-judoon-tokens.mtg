@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WHO.fugitive-of-the-judoon-tokens";
+case = "Chapter I makes a Human with ward and a Rhino, and a Shock of the opponent that does not pay the ward is countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Fugitive of the Judoon"];
+covers = ["702.21a", "714.2b", "714.3a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 5 };
+  mana B = { red: 1 };
+  card oracle "cacda1c2-2fe8-40a3-89f3-38a835f10af3" as $saga { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $saga;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $shock targeting $created_token_1;
+}

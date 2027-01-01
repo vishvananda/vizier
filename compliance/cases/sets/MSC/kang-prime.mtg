@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MSC.kang-prime";
+case = "Entering exiles down to a nonland card, which gets two time counters and gains suspend";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Kang Prime"];
+covers = ["702.62a", "702.62b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 20, blue: 3, black: 3 };
+  mana B = {};
+  card oracle "c8e0b90c-edfb-4024-9ed5-398966f4ac72" as $kang { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hit; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+  }
+}
+
+actions {
+  A cast $kang;
+  A pass priority;
+  B pass priority;
+}

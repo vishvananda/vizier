@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WHO.the-tenth-doctor-time-travel";
+case = "Timey-Wimey time travels three times and removes a counter from a suspended card each time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Tenth Doctor"];
+covers = ["701.56a", "602.5d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 7 };
+  mana B = {};
+  card oracle "23af0a0a-1d12-47c7-b191-2bd3f84eea93" as $doctor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $suspended { owner = A; zone = exile; counters = {"time": 4}; }
+}
+
+actions {
+  A activate $doctor ability printed 1;
+  A choose for $doctor choice 0 = true;
+  A choose for $doctor choice 0 = false;
+  A choose for $doctor choice 0 = true;
+  A choose for $doctor choice 0 = false;
+  A choose for $doctor choice 0 = true;
+  A choose for $doctor choice 0 = false;
+}

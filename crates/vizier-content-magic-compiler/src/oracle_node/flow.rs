@@ -175,6 +175,11 @@ pub fn lower_at(
         let (taken, result) = lower_at(lowering, scope, &paying, index);
         return (taken.saturating_sub(added).max(1), result);
     }
+    if let Some(gain) = super::exiled_card::gained_if_lacking(&instructions[index]) {
+        let mut gaining = instructions.to_vec();
+        gaining[index] = gain;
+        return lower_at(lowering, scope, &gaining, index);
+    }
     // "When you do" after a payment is the test that payment needs.
     if let Some(paired) = super::reflexive::payment_test(instructions, index) {
         return lower_at(lowering, scope, &paired, index);

@@ -22,6 +22,85 @@ enum Given {
     Plotted,
 }
 
+/// "If it doesn't have suspend, it gains suspend": the test and the gain are
+/// one instruction of the engine, which gives the ability only to a card
+/// that lacks it (rule 702.62). `None` is any other instruction.
+pub(super) fn gained_if_lacking(instruction: &ir::Instruction) -> Option<ir::Instruction> {
+    let ir::Instruction::If {
+        condition: ir::Condition::ObjectMatches { object, filter },
+        then,
+        otherwise,
+    } = instruction
+    else {
+        return None;
+    };
+    let lacks = matches!(filter, ir::ObjectFilter::Not(inner) if matches!(
+        inner.as_ref(),
+        ir::ObjectFilter::HasKeywordFamily(ir::KeywordFamily::Suspend)
+    ));
+    let [
+        ir::Instruction::Effect {
+            result,
+            operation:
+                ir::Operation::EffectOn {
+                    subject: ir::EffectSubject::Objects(subject),
+                    effects,
+                    until: None,
+                },
+        },
+    ] = then.instructions.as_slice()
+    else {
+        return None;
+    };
+    if !lacks
+        || !otherwise.instructions.is_empty()
+        || !names_the_same(object, subject)
+        || !matches!(
+            given(effects),
+            Some(Given::Suspend {
+                only_if_lacking: false
+            })
+        )
+    {
+        return None;
+    }
+    let mut effects = effects.clone();
+    let [ir::Operand::Term { form, .. }] = effects.as_mut_slice() else {
+        return None;
+    };
+    "AddAbilityIfItDoesntHaveIt".clone_into(form);
+    Some(ir::Instruction::Effect {
+        result: *result,
+        operation: ir::Operation::EffectOn {
+            subject: ir::EffectSubject::Objects(subject.clone()),
+            effects,
+            until: None,
+        },
+    })
+}
+
+/// Whether the tested card is the one card that gains the ability.
+fn names_the_same(object: &ir::ObjectRef, subject: &ir::ObjectSet) -> bool {
+    if let ir::ObjectRef::Query {
+        objects: tested,
+        index: 0,
+    } = object
+    {
+        matches!(subject, ir::ObjectSet::One(ir::ObjectRef::Query { objects, index: 0 })
+            if objects == tested)
+    } else if let ir::ObjectRef::Result {
+        result: tested,
+        phase: ir::ObjectPhase::After,
+        index: 0,
+    } = object
+    {
+        matches!(subject, ir::ObjectSet::Transition { result, phase: ir::ObjectPhase::After }
+            if result == tested)
+    } else {
+        false
+    }
+}
+
 pub(super) fn suspend(ability: &ir::Ability) -> bool {
     if let ir::Ability::WithPresentation { ability, .. } = ability {
         return suspend(ability);
