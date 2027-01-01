@@ -64,6 +64,21 @@ pub(super) fn install_exile_knowledge(
     graph: &SemanticReferenceGraph,
     bindings: &BTreeMap<AnalysisHandle, ObjectId>,
 ) -> Result<(), SimulationError> {
+    // The hypothesis may give an opaque row a different physical card. Its
+    // looker still knows that hypothesized card when acting in this root.
+    let grants = crate::game::play_permission::records_view::hidden_cards(
+        graph,
+        setup.engine().card_pack(),
+    )?;
+    let mut others = BTreeMap::<_, BTreeSet<_>>::new();
+    for (handle, player) in grants {
+        if player != graph.viewer {
+            others.entry(player).or_default().insert(handle);
+        }
+    }
+    for (player, cards) in others {
+        install_looked_cards(setup, player, &cards, bindings)?;
+    }
     let hideaway = crate::game::library_top_reorder::hideaway::HIDEAWAY;
     let facedown = crate::game::face_down_cast::FACE_DOWN_EXILED_CARD;
     let known = graph

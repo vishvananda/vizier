@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.ONC.ixhel-foreign-land";
+case = "Ixhel plays a land in the next main phase under the new controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ONC"];
+covers = ["305.1", "400.7", "406.3"];
+
+state {
+  card oracle "9fb7982f-fe35-4dea-a515-a0039ddbbaec" as $source { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  turn { number = 6; active = A; phase = postcombat_main; step = none; upcoming = [A]; }
+  player B { counters = { poison: 3 }; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+  }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A play $land;
+}

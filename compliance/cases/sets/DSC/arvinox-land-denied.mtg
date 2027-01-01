@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.DSC.arvinox-land-denied";
+case = "A land among the exiled cards remains unplayable in a main phase";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:DSC"];
+covers = ["305.1", "406.3", "601.3"];
+
+state {
+  card oracle "9abecd23-a2d9-43c7-8d01-f8afdc53026e" as $source { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  turn { number = 6; active = A; phase = postcombat_main; step = none; upcoming = [A]; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+  }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A play $land;
+}

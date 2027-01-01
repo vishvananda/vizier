@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.ONC.ixhel-mixed-poison";
+case = "Ixhel checks each opposing poison count separately and takes only top cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ONC"];
+covers = ["122.1", "401.1", "406.3", "513.1a", "608.2f"];
+
+state {
+  card oracle "9fb7982f-fe35-4dea-a515-a0039ddbbaec" as $source { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  turn { number = 6; active = A; phase = postcombat_main; step = none; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw;
+  }
+  player A { counters = { poison: 4 }; }
+  player B { counters = { poison: 3 }; }
+  player C { counters = { poison: 2 }; }
+  player D { counters = { poison: 5 }; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spark;
+  }
+  zone C.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $safe;
+  }
+  zone D.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $low;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+  }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  D pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  D pass priority;
+}

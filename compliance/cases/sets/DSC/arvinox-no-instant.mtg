@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DSC.arvinox-no-instant";
+case = "Arvinox can see an instant but cannot cast it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:DSC"];
+covers = ["406.3", "601.3"];
+
+state {
+  card oracle "9abecd23-a2d9-43c7-8d01-f8afdc53026e" as $source { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  turn { number = 6; active = A; phase = postcombat_main; step = none; }
+  zone B.library bottom_to_top {
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spark;
+  }
+  mana A = { black: 0 };
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $spark targeting B;
+}

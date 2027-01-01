@@ -189,7 +189,10 @@ pub(crate) fn valid(
     {
         return false;
     }
-    if !pack.reads_exile_record() {
+    let Ok(private) = hidden_cards(graph, pack) else {
+        return false;
+    };
+    if private.is_empty() && !pack.reads_exile_record() {
         return true;
     }
     let mut entries = graph
@@ -202,7 +205,7 @@ pub(crate) fn valid(
                 .map(move |entry| (host, entry))
         })
         .peekable();
-    if entries.peek().is_none() {
+    if private.is_empty() && entries.peek().is_none() {
         return true;
     }
     let exiled = graph
@@ -247,13 +250,27 @@ pub(crate) fn valid(
         }
         linked.entry(handle.0).or_insert_with(Vec::new).push(host);
     }
-    let Some(view) = view else { return true };
+    view.is_none_or(|view| offers_valid(graph, pack, view, &exiled, &linked, &private))
+}
+
+fn offers_valid(
+    graph: &SemanticReferenceGraph,
+    pack: &CardPack,
+    view: &MagicView,
+    exiled: &BTreeMap<AnalysisHandle, &Card>,
+    linked: &BTreeMap<u64, Vec<&Card>>,
+    private: &BTreeMap<AnalysisHandle, PlayerId>,
+) -> bool {
     for action in &view.actions {
         let Some(id) = action.source else { continue };
-        let Some(holders) = linked.get(&id) else {
+        let holders = linked.get(&id);
+        let grant = private.get(&AnalysisHandle(id));
+        if holders.is_none() && grant.is_none() {
             continue;
+        }
+        let Some(&card) = exiled.get(&AnalysisHandle(id)) else {
+            return false;
         };
-        let card = exiled[&crate::AnalysisHandle(id)];
         let back = match action.kind {
             VisibleActionKind::CastSpell | VisibleActionKind::PlayLand => false,
             VisibleActionKind::PlayBackFace => true,
@@ -293,12 +310,95 @@ pub(crate) fn valid(
             face,
             land,
         };
-        if !offer.valid(holders) {
+        if let Some(holders) = holders
+            && !offer.valid(holders)
+        {
+            return false;
+        }
+        if let Some(player) = grant
+            && (*player != view.viewer
+                || !offer.in_window()
+                || !graph.effects.iter().any(|effect| offer.granted(effect)))
+        {
             return false;
         }
     }
     true
 }
+
+/// The grant and the look permission share one move receipt. Validate the
+/// receipt's public terms even for an opaque card, with no hypothesis yet.
+/// This also binds the looker to the effect controller after the source
+/// changes hands or leaves play.
+pub(in crate::game) fn hidden_cards(
+    graph: &SemanticReferenceGraph,
+    pack: &CardPack,
+) -> Result<BTreeMap<AnalysisHandle, PlayerId>, crate::SimulationError> {
+    use crate::SimulationError::InvalidObservation;
+    let mut known_by = BTreeMap::new();
+    for effect in &graph.effects {
+        let rule = match &effect.kind {
+            EffectKind::Query(rule) => rule,
+            EffectKind::Continuous(_)
+            | EffectKind::Replacement(_)
+            | EffectKind::Prevention(_)
+            | EffectKind::Scheduled(_)
+            | EffectKind::DelayedTrigger(_) => continue,
+        };
+        if rule.query != play_grant::PLAY_GRANTED_CARD {
+            continue;
+        }
+        let fields = play_grant::grant_fields(&effect.captured).ok_or(InvalidObservation)?;
+        let Some(expected) = play_grant::hidden::printed(pack, effect.program) else {
+            if fields.code < -4 {
+                return Err(InvalidObservation);
+            }
+            continue;
+        };
+        let handle = match *fields.card {
+            SemanticObjectReference::Present(handle) => handle,
+            SemanticObjectReference::Snapshot(_) => return Err(InvalidObservation),
+        };
+        let player = effect.controller.ok_or(InvalidObservation)?;
+        if rule.kind != RuleQueryKind::Permission
+            || rule.priority != 0
+            || rule.predicate.is_some()
+            || effect.flow.is_none()
+            || effect.duration != Duration::Permanent
+            || fields.remaining.is_some()
+            || expected != (fields.code, fields.terms)
+            || !graph.players.iter().any(|row| row.id == player)
+            || !source_matches(graph, pack, effect)
+            || known_by.insert(handle, player).is_some()
+        {
+            return Err(InvalidObservation);
+        }
+    }
+    if !known_by.is_empty() {
+        let mut verified = 0;
+        for card in graph.zones.iter().flat_map(|zone| &zone.cards) {
+            let Some(player) = known_by.get(&card.handle) else {
+                continue;
+            };
+            if card.representation.face_down_rule()
+                != Some(crate::game::face_down_cast::FACE_DOWN_EXILED_CARD)
+                || card.representation.card_definition().is_some() != (*player == graph.viewer)
+                || !graph.locations.regions.iter().any(|region| {
+                    region.handle == card.location.region
+                        && region.configuration.kind == ZoneKind::Exile
+                })
+            {
+                return Err(InvalidObservation);
+            }
+            verified += 1;
+        }
+        if verified != known_by.len() {
+            return Err(InvalidObservation);
+        }
+    }
+    Ok(known_by)
+}
+
 
 /// Every candidate must justify this particular action. Never combine the
 /// controller of one source with a different source's terms or receipt.
@@ -313,21 +413,24 @@ struct Offer<'a> {
 }
 
 impl Offer<'_> {
-    fn valid(&self, holders: &[&Card]) -> bool {
+    fn in_window(&self) -> bool {
         let priority = match &self.graph.priority {
             SemanticPriorityState::Window { holder, .. } => *holder == self.player,
             SemanticPriorityState::Unavailable | SemanticPriorityState::TriggerPlacement { .. } => {
                 false
             }
         };
-        if !priority
-            || self.land
-                && (!self.own_turn()
-                    || !self.graph.stack.is_empty()
-                    || self.graph.turn.step.is_some()
-                    || !(self.graph.turn.phase == crate::state::PhaseKind::PrecombatMain
+        priority
+            && (!self.land
+                || self.own_turn()
+                    && self.graph.stack.is_empty()
+                    && self.graph.turn.step.is_none()
+                    && (self.graph.turn.phase == crate::state::PhaseKind::PrecombatMain
                         || self.graph.turn.phase == crate::state::PhaseKind::PostcombatMain))
-        {
+    }
+
+    fn valid(&self, holders: &[&Card]) -> bool {
+        if !self.in_window() {
             return false;
         }
         let mut reader = false;
@@ -504,6 +607,11 @@ impl Offer<'_> {
             || !source_matches(self.graph, self.pack, effect)
         {
             return false;
+        }
+        if play_grant::hidden::spell_types(fields.code).is_some() {
+            return fields.remaining.is_none()
+                && play_grant::hidden::printed(self.pack, effect.program)
+                    == Some((fields.code, fields.terms));
         }
         let Some(program) = self.pack.catalog().program(effect.program) else {
             return false;

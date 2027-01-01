@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ONC.ixhel-below-threshold";
+case = "One hit from Ixhel leaves an unpoisoned opponent short of three counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ONC"];
+covers = ["122.1", "702.164", "513.1a"];
+
+state {
+  card oracle "9fb7982f-fe35-4dea-a515-a0039ddbbaec" as $source { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spark;
+  }
+}
+
+actions {
+  A attack [$source] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}
