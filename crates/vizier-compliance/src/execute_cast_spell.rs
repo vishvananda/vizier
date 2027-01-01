@@ -35,10 +35,14 @@ impl Driver {
         // The chosen modes determine whether a target decision exists.
         // Keep the position before an explicit target announcement. A free
         // cast can commit immediately, before the driver sees any payment.
-        let targeted = cast
-            .choices
-            .as_ref()
-            .is_some_and(|choices| !choices.target_groups.is_empty());
+        // A declaration of no target needs none: an announcement with no
+        // possible target asks nothing (601.2c).
+        let targeted = cast.choices.as_ref().is_some_and(|choices| {
+            choices
+                .target_groups
+                .iter()
+                .any(|group| !group.targets.is_empty())
+        });
         let before_targets = targeted.then(|| engine.clone());
         let command_id = self.take_command_id();
         let mut outcome = self.submit(
