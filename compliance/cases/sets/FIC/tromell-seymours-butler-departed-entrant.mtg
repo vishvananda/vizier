@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FIC.tromell-seymours-butler-departed-entrant";
+case = "A creature that already left does not give a second choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:FIC"];
+covers = ["602.2", "608.2h", "614.1c", "701.34a"];
+
+state {
+  mana A = { red: 1, green: 1 };
+  card oracle "f088817a-570d-4480-bc59-f2ad6675a71b" as $butler { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $newcomer { owner = A; zone = A.hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $flyer { owner = A; zone = A.hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $burn { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $newcomer;
+  A cast $flyer;
+  A cast $burn targeting $newcomer;
+  A activate $butler ability printed 2;
+  A choose for $butler choice 0 = [$flyer];
+}

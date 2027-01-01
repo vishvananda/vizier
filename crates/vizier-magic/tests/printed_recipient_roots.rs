@@ -1070,3 +1070,12 @@ mod multikicker_targets;
 
 #[path = "printed_recipient_roots/strength_of_the_tajuru.rs"]
 mod strength_of_the_tajuru;
+
+#[path = "printed_recipient_roots/computed_proliferation.rs"]
+mod computed_proliferation;
+
+#[path = "printed_recipient_roots/expand_the_sphere.rs"]
+mod expand_the_sphere;
+
+#[path = "printed_recipient_roots/tromell.rs"]
+mod tromell;

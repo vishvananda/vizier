@@ -1565,6 +1565,10 @@ fn learn(
 #[path = "keyword_action_tests.rs"]
 mod tests;
 
+#[cfg(test)]
+#[path = "computed_repetition_tests.rs"]
+mod computed_repetition_tests;
+
 /// The player who performs an action: one player.
 pub(super) fn single_actor(
     lowering: &mut Lowering,
@@ -1574,6 +1578,40 @@ pub(super) fn single_actor(
     lowering.field("actor", |lowering| {
         players::lower_single_player(lowering, scope, actor)
     })
+}
+
+/// A finite public set bounds this number. Its members can change during
+/// the decisions, so retain the value rather than the set (rule 608.2h).
+fn public_count(scope: &Scope, expr: &ir::Expr) -> bool {
+    let ir::Expr::CountObjects(objects) = expr else {
+        return false;
+    };
+    if let ir::ObjectSet::Matching { objects, .. } = objects.as_ref()
+        && let ir::ObjectSet::Transition {
+            result,
+            phase: ir::ObjectPhase::After,
+        } = objects.as_ref()
+    {
+        return super::performed::entered(scope, result.0, false)
+            && !scope.outer_moves.contains(&result.0);
+    }
+    matches!(
+        objects.as_ref(),
+        ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            kind: ir::ObjectKind::Permanent,
+            ..
+        }
+    )
+}
+
+fn bounded_repetitions(scope: &Scope, expr: &ir::Expr) -> bool {
+    if let ir::Expr::Subtract(left, right) = expr {
+        return matches!(left.as_ref(), ir::Expr::Constant(n)
+            if (0..=i64::from(MAXIMUM_BOUNDED_ITEMS)).contains(n))
+            && public_count(scope, right);
+    }
+    public_count(scope, expr)
 }
 
 /// Each repetition is a separate decision by the performing player.
@@ -1601,9 +1639,20 @@ fn counted_decision(
         Some(expr @ ir::Expr::Constant(_)) => {
             return Err(lowering.refuse("Expr", expr, NodeCapability::Slot("action count")));
         }
+        Some(expr) if kind == ActionKind::Proliferate && bounded_repetitions(scope, expr) => {
+            let value = super::values::nonnegative(lowering, scope, expr)?;
+            scope.emitter.capture(vizier_rules::CaptureSpec {
+                tag: vizier_rules::PROLIFERATE_TOTAL_CAPTURE,
+                kind: vizier_rules::CaptureKind::ChosenValue,
+                value_type: ValueType::Int,
+            });
+            scope.emitter.push(Operation::Capture {
+                capture_tag: vizier_rules::PROLIFERATE_TOTAL_CAPTURE,
+                value,
+            });
+            value
+        }
         Some(expr) => {
-            // A pending repetition rebuilds its count after earlier ones
-            // changed the game.
             return Err(lowering.refuse(
                 "Expr",
                 expr,

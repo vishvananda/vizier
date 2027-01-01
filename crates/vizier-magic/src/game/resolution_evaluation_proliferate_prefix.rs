@@ -2,7 +2,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 use crate::game::evaluator::EvaluationContinuationExt as _;
 use crate::game::{EngineFault, MagicEngine};
-use crate::state::{EvaluationRequest, ProgramEvaluation};
+use crate::state::{EvaluationRequest, EvaluationValue, ProgramEvaluation, ProliferateInstruction};
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{ActionKind, Operation, ProposalKind};
 
@@ -11,12 +11,14 @@ pub(in crate::game) fn rebuild(
     object: ObjectId,
     chooser: PlayerId,
     remaining: i64,
+    completed: i64,
 ) -> Result<ProgramEvaluation, EngineFault> {
     rebuild_at_mode(
         engine,
         object,
         chooser,
         remaining,
+        completed,
         super::modal_prefix::retained_position(engine, object),
     )
 }
@@ -26,6 +28,7 @@ pub(in crate::game) fn rebuild_at_mode(
     object: ObjectId,
     chooser: PlayerId,
     remaining: i64,
+    completed: i64,
     mode_position: Option<u32>,
 ) -> Result<ProgramEvaluation, EngineFault> {
     rebuild_repetition_at_mode(
@@ -33,6 +36,7 @@ pub(in crate::game) fn rebuild_at_mode(
         object,
         chooser,
         remaining,
+        completed,
         ActionKind::Proliferate,
         mode_position,
     )
@@ -94,6 +98,7 @@ fn rebuild_repetition(
         object,
         chooser,
         remaining,
+        0,
         kind,
         super::modal_prefix::retained_position(engine, object),
     )
@@ -104,10 +109,14 @@ fn rebuild_repetition_at_mode(
     object: ObjectId,
     chooser: PlayerId,
     remaining: i64,
+    completed: i64,
     kind: ActionKind,
     mode_position: Option<u32>,
 ) -> Result<ProgramEvaluation, EngineFault> {
-    if remaining <= 0 || !engine.rules_query().is_resolving_object(object) {
+    if remaining <= 0
+        || completed < 0
+        || !engine.rules_query().is_resolving_object(object)
+    {
         return Err(EngineFault::InvalidInFlightCursor);
     }
     let context = super::context::Context::load(engine.rules_query(), object)?;
@@ -143,6 +152,25 @@ fn rebuild_repetition_at_mode(
         })
     {
         return super::relocation_prefix::rebuild_populate(engine, object, chooser, remaining);
+    }
+    if kind == ActionKind::Proliferate
+        && program
+            .captures
+            .iter()
+            .any(|capture| capture.tag == vizier_rules::PROLIFERATE_TOTAL_CAPTURE)
+    {
+        if !staged {
+            return Err(EngineFault::InvalidInFlightChoices);
+        }
+        let request = ProliferateInstruction {
+            controller: chooser,
+            remaining,
+            completed,
+        };
+        if restore_computed(engine, program, &mut evaluation, request)? {
+            super::request::validate(engine, &evaluation)?;
+            return Ok(evaluation);
+        }
     }
     let mut available = 16_384u64;
     for _ in 0..1024 {
@@ -207,9 +235,10 @@ fn rebuild_repetition_at_mode(
                 EvaluationRequest::Proliferate(request)
                     if kind == ActionKind::Proliferate
                         && request.controller == chooser
-                        && remaining <= request.remaining =>
+                        && remaining.checked_add(completed) == Some(request.remaining) =>
                 {
                     request.remaining = remaining;
+                    request.completed = completed;
                 }
                 EvaluationRequest::Populate(request)
                     if kind == ActionKind::Populate
@@ -278,4 +307,61 @@ fn rebuild_repetition_at_mode(
         }
     }
     Err(EngineFault::InvalidInFlightCursor)
+}
+
+/// Resume a captured instruction without running its count expression or
+/// replacement rules against the board after an earlier choice (608.2h).
+/// The staged record supplies both integers independently of the progress
+/// in the decision. Only multiplication can replace this count (614.1a).
+fn restore_computed(
+    engine: &MagicEngine,
+    program: &vizier_rules::Program,
+    evaluation: &mut ProgramEvaluation,
+    request: ProliferateInstruction,
+) -> Result<bool, EngineFault> {
+    let continuation = &mut evaluation.continuation;
+    let mut after = continuation.cursor.clone();
+    after.advance().map_err(|_| EngineFault::InvalidInFlightCursor)?;
+    let position = super::staged_prefix::waiting_position(&after)
+        .ok_or(EngineFault::InvalidInFlightCursor)?;
+    let Some(count) = vizier_rules::choice_prefix::proliferation_count(program, &position) else {
+        return Ok(false);
+    };
+    let Operation::ApplyAction { inputs, .. } = continuation
+        .next_instruction(program)
+        .map_err(|_| EngineFault::InvalidInFlightCursor)?
+    else {
+        return Err(EngineFault::InvalidInFlightCursor);
+    };
+    let [actor, _] = inputs.as_slice() else {
+        return Err(EngineFault::InvalidInFlightChoices);
+    };
+    let tag = vizier_rules::PROLIFERATE_TOTAL_CAPTURE;
+    let read = |index: u16| continuation.registers.values.get(usize::from(index))?.as_ref();
+    let Some(EvaluationValue::Int(base)) = read(count.index) else {
+        return Err(EngineFault::InvalidInFlightChoices);
+    };
+    let Some(EvaluationValue::Int(total)) = continuation.state.captures.get(&tag) else {
+        return Err(EngineFault::InvalidInFlightChoices);
+    };
+    if read(actor.index) != Some(&EvaluationValue::Player(request.controller))
+        || inputs.iter().any(|input| continuation.state.invalid_registers.contains(&input.index))
+        || continuation.state.invalid_captures.contains(&tag)
+        || !(1..=i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)).contains(base)
+        || request.total() != Some(*total)
+        || total % base != 0
+    {
+        return Err(EngineFault::InvalidInFlightChoices);
+    }
+    let work = continuation
+        .next_operation_work(engine.pack.ruleset(), program)
+        .map_err(|_| EngineFault::ProgramEvaluation)?;
+    continuation.state.remaining_work = continuation
+        .state
+        .remaining_work
+        .checked_sub(work)
+        .ok_or(EngineFault::ProgramEvaluation)?;
+    continuation.cursor = after;
+    evaluation.requests.push_back(EvaluationRequest::Proliferate(request));
+    Ok(true)
 }

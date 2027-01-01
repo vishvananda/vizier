@@ -322,6 +322,7 @@ impl CanonicalEncode for super::EvaluationRequest {
                 hash.tag(10);
                 hash.u32(request.controller.0);
                 hash.i64(request.remaining);
+                hash.i64(request.completed);
             }
             Self::CalledCoinSeries(request) => {
                 hash.bytes(b"resolution-called-coins-v2");

@@ -8,6 +8,8 @@ pub const SELECTED_OBJECTS_CAPTURE: u16 = 65_523;
 pub const FIRST_RESULT_CAPTURE: u16 = 65_500;
 /// The number of times that a resolution went back to repeat its process.
 pub const REPEAT_COUNT_CAPTURE: u16 = 65_509;
+/// The computed multiplicity of a proliferate instruction, including replacements.
+pub const PROLIFERATE_TOTAL_CAPTURE: u16 = 65_350;
 
 /// How many cards a private search must find and whether its answer carries order.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -181,7 +183,7 @@ pub const SCHEDULED_TURN_PLAYER_CAPTURE: u16 = 65_478;
 
 /// The first tag of the captures that have a meaning of their own. A capture
 /// that a program only counts up to take stays below it.
-pub const FIRST_RESERVED_CAPTURE: u16 = 65_410;
+pub const FIRST_RESERVED_CAPTURE: u16 = 65_350;
 
 /// Every named capture of this crate is in the reserved range, and no two of
 /// them have the same number.
@@ -190,6 +192,7 @@ const _: () = {
         SELECTED_OBJECTS_CAPTURE,
         FIRST_RESULT_CAPTURE,
         REPEAT_COUNT_CAPTURE,
+        PROLIFERATE_TOTAL_CAPTURE,
         PERFORMED_SACRIFICES_CAPTURE,
         SACRIFICED_OBJECTS_CAPTURE,
         DISCARDED_COUNT_CAPTURE,

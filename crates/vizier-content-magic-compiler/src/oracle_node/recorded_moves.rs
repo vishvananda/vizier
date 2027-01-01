@@ -234,6 +234,22 @@ pub(super) fn counted(
     } else {
         (objects, None)
     };
+    // A type test on the result of an entry instruction reads just the
+    // permanents that entered. A redirected move is not an entry, even
+    // when its destination is public (rules 614.6 and 608.2h).
+    if let ir::ObjectSet::Transition {
+        result,
+        phase: ir::ObjectPhase::After,
+    } = source
+        && let Some(predicate) = predicate
+        && !scope.outer_moves.contains(&result.0)
+        && let Some(entries) = performed::entries(scope, result.0)
+    {
+        return Some(matching(lowering, scope, entries, predicate, true).map(|set| match set {
+            Objects::Set(set, _) => set,
+            Objects::One(object) => object,
+        }));
+    }
     let (result, from, zone, both) = if let ir::ObjectSet::TransitionWhere {
         result,
         phase: ir::ObjectPhase::Before,

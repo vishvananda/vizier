@@ -1336,6 +1336,7 @@ message EvaluationPopulate {
 message EvaluationProliferate {
   vizier.core.v1.PlayerId controller = 1;
   int64 remaining = 2;
+  sint64 completed = 3;
 }
 
 message EvaluationLibraryTopChoice {

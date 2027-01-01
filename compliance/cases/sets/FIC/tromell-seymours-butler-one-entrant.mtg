@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FIC.tromell-seymours-butler-one-entrant";
+case = "One new creature gains an entry counter and one more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:FIC"];
+covers = ["602.2", "608.2h", "614.1c", "701.34a"];
+
+state {
+  mana A = { green: 1 };
+  card oracle "f088817a-570d-4480-bc59-f2ad6675a71b" as $butler { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $newcomer { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $newcomer;
+  A activate $butler ability printed 2;
+  A choose for $butler choice 0 = [$newcomer, $old];
+}

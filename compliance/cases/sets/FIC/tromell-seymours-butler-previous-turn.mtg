@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.FIC.tromell-seymours-butler-previous-turn";
+case = "Creatures already present before this turn give zero repetitions";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:FIC"];
+covers = ["602.2", "608.2h", "614.1c", "701.34a"];
+
+state {
+  mana A = { green: 1 };
+  card oracle "f088817a-570d-4480-bc59-f2ad6675a71b" as $butler { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $butler ability printed 2;
+}

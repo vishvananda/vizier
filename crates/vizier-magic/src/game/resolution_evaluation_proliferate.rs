@@ -19,7 +19,7 @@ pub(super) fn validate_instruction(
     engine: &MagicEngine,
     request: ProliferateInstruction,
 ) -> Result<(), EngineFault> {
-    if request.remaining <= 0
+    if request.total().is_none()
         || !engine
             .active_game()
             .players
@@ -60,6 +60,24 @@ pub(super) fn validate(
     request: ProliferateInstruction,
 ) -> Result<(), EngineFault> {
     validate_instruction(engine, request)?;
+    let evaluation = cursor.evaluation.as_ref().ok_or(EngineFault::InvalidInFlightCursor)?;
+    let (program, _) = engine
+        .pack
+        .verified_program(evaluation.program)
+        .ok_or(EngineFault::AbilityProgram)?;
+    let tag = vizier_rules::PROLIFERATE_TOTAL_CAPTURE;
+    if program.captures.iter().any(|capture| capture.tag == tag) {
+        let continuation = &evaluation.continuation;
+        let position = super::staged_prefix::waiting_position(&continuation.cursor)
+            .ok_or(EngineFault::InvalidInFlightCursor)?;
+        if vizier_rules::choice_prefix::proliferation_count(program, &position).is_some()
+            && (continuation.state.invalid_captures.contains(&tag)
+                || !matches!(continuation.state.captures.get(&tag),
+                    Some(crate::state::EvaluationValue::Int(value)) if Some(*value) == request.total()))
+        {
+            return Err(EngineFault::InvalidInFlightChoices);
+        }
+    }
     let (objects, players) = candidates(engine);
     if cursor.decision_player != request.controller
         || !matches!(&cursor.stage, InFlightStage::ProliferateChoice {
@@ -83,7 +101,18 @@ pub(super) fn step(
     let (objects, players) = candidates(view);
     let (state, initial, events) =
         stage_prepared(view, object, cause, super::resolution_prefix(view, object))?;
-    let _ = evaluation;
+    // The evaluator applied count replacements before issuing this request.
+    // Keep that exact total for the whole sequence, even if an earlier
+    // answer changes the characteristics of a source of a replacement.
+    if request.completed == 0
+        && let Some(value) = evaluation
+            .continuation
+            .state
+            .captures
+            .get_mut(&vizier_rules::PROLIFERATE_TOTAL_CAPTURE)
+    {
+        *value = crate::state::EvaluationValue::Int(request.remaining);
+    }
     Ok(Step {
         state,
         initial,
@@ -173,6 +202,16 @@ fn apply_answer(
         .ok_or(EngineFault::ProgramEvaluation)?;
     if request.remaining == 0 {
         evaluation.requests.pop_front();
+        evaluation
+            .continuation
+            .state
+            .captures
+            .remove(&vizier_rules::PROLIFERATE_TOTAL_CAPTURE);
+    } else {
+        request.completed = request
+            .completed
+            .checked_add(1)
+            .ok_or(EngineFault::ProgramEvaluation)?;
     }
     Ok(plan)
 }

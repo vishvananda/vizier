@@ -17,6 +17,7 @@ pub struct SemanticPendingProliferate {
     pub objects: Vec<AnalysisHandle>,
     pub players: Vec<PlayerId>,
     pub remaining: i64,
+    pub completed: i64,
 }
 
 pub(super) fn export(
@@ -59,6 +60,7 @@ pub(super) fn export(
         cursor.subject.object(),
         cursor.decision_player,
         request.remaining,
+        request.completed,
     ) else {
         return Ok(None);
     };
@@ -84,5 +86,6 @@ pub(super) fn export(
         objects,
         players: players.clone(),
         remaining: request.remaining,
+        completed: request.completed,
     }))
 }

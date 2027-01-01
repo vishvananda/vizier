@@ -134,6 +134,7 @@ pub(super) fn evaluated_requests(
                 crate::state::ProliferateInstruction {
                     controller: *controller,
                     remaining: *times,
+                    completed: 0,
                 },
             )]
             .into(),

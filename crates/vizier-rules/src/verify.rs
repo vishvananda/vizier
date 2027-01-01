@@ -186,6 +186,19 @@ fn walk<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
                 "gathered colors need a resolution choice of color",
             ));
         }
+        if capture.tag == crate::PROLIFERATE_TOTAL_CAPTURE
+            && (capture.value_type != ValueType::Int
+                || capture.kind != CaptureKind::ChosenValue
+                || !matches!(
+                    program.kind,
+                    ProgramKind::Resolution | ProgramKind::TriggerResolution
+                ))
+        {
+            return Err(VerificationError::new(
+                VerificationErrorKind::CaptureTimeMismatch,
+                "a repetition count must be a resolution integer",
+            ));
+        }
         if capture.tag == crate::GATHERED_CREATURE_TYPES_CAPTURE
             && (capture.value_type != ValueType::Subtype
                 || capture.kind != CaptureKind::ChosenValue

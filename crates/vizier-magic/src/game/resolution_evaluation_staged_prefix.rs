@@ -987,9 +987,12 @@ fn canonical(
         .retain(|index| staged.targets.contains(index));
     if !staged.captures {
         state.captures.retain(|tag, _| {
-            matches!(*tag,
-                vizier_rules::GATHERED_CREATURE_TYPES_CAPTURE | vizier_rules::GATHERED_COLORS_CAPTURE)
-                && staged.kept_captures.contains(tag)
+            matches!(
+                *tag,
+                vizier_rules::GATHERED_CREATURE_TYPES_CAPTURE
+                    | vizier_rules::GATHERED_COLORS_CAPTURE
+                    | vizier_rules::PROLIFERATE_TOTAL_CAPTURE
+            ) && staged.kept_captures.contains(tag)
         });
         state.invalid_captures.clear();
     }
