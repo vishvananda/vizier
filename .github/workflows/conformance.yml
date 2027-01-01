@@ -30,4 +30,4 @@ jobs:
       - name: Run scheduled conformance lanes
         env:
           VIZIER_HOSTED_CI: '1'
-        run: scripts/run-conformance.sh scheduled --player-view --oracle-pack fixtures/cardpacks/supported-playtest.vzc
+        run: scripts/run-conformance.sh scheduled --player-view --oracle-pack fixtures/cardpacks/supported-playtest
