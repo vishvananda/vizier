@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MKC.trouble-in-pairs-second-draw";
+case = "An opponent who draws three cards draws a second card once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Trouble in Pairs"];
+covers = ["121.2", "603.2"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "f349f58b-8cc8-45e4-9565-2b46fdf976c9" as $trouble { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $bottom { owner = A; zone = library; }
+  card "Forest" as $top { owner = A; zone = library; }
+  card oracle "550c74d4-1fcb-406a-b02a-639a760a4380" as $recall { owner = B; zone = B.hand; }
+  mana B = { blue: 1 };
+  card "Mountain" as $b1 { owner = B; zone = library; }
+  card "Mountain" as $b2 { owner = B; zone = library; }
+  card "Mountain" as $b3 { owner = B; zone = library; }
+}
+
+actions {
+  B cast $recall targeting B;
+}

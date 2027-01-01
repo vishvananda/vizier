@@ -469,6 +469,9 @@ pub struct Lowering<'a> {
     pub(super) spell_measure: Option<crate::TriggerCapture>,
     /// The triggered ability names the other player of its event.
     pub(super) names_other_player: bool,
+    /// Neither the body nor the condition of this trigger names a value of its
+    /// event, so events that store different values can share it.
+    pub(super) event_unread: bool,
     /// The ability being lowered is the body of a trigger that another
     /// ability creates (rule 603.7), so it is not the ability that the card
     /// prints. It keeps the words of its creator, not those that its source
