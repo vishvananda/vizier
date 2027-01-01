@@ -1734,7 +1734,7 @@
       "variant": "DiscoverWithResult",
       "operation": "Preserve the result of discover for the next instruction, including the mana value of the card that was discovered (rule 701.57).",
       "consumers": [
-        "Hit the Mother Lode creates tapped Treasure tokens for the difference between ten and the mana value of the discovered card. The compiler also records discover results for Hurl into History, Zoyowa’s Justice, Daring Discovery and Walk with the Ancestors.",
+        "Hit the Mother Lode creates tapped Treasure tokens for the difference between ten and the mana value of the discovered card.",
         "Discover leaves no result for the next instruction. The card may already have moved to the stack or hand, and a hand lookup cannot determine which card was discovered."
       ]
     }
