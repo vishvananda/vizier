@@ -202,6 +202,17 @@ fn sacrificed_mana_source_uses_its_transactions_scoped_departure() {
 #[test]
 fn triggered_mana_uses_only_the_selected_games_multiplier() {
     let (mut engine, parent, watchers, sources) = board(FLARE, FOREST);
+    let produced = |source| crate::state::ManaUnit {
+        kind: ManaKind::Green,
+        amount: 1_i64.into(),
+        source: ObjectReference::Live(source),
+        produced_by: engine.state.next_event,
+        restrictions: Vec::new(),
+        riders: Vec::new(),
+        snow: false,
+        cast_only: None,
+        expires: crate::state::ManaExpiry::Step,
+    };
     for (query, watcher, own, foreign) in [
         (
             RulesQuery::for_engine_flow(&engine, parent).unwrap(),
@@ -215,7 +226,7 @@ fn triggered_mana_uses_only_the_selected_games_multiplier() {
             query,
             PlayerId(1),
             activation(own),
-            ManaKind::Green,
+            &[produced(own)],
             engine.state.next_event,
             None,
         )
@@ -230,7 +241,7 @@ fn triggered_mana_uses_only_the_selected_games_multiplier() {
                 query,
                 PlayerId(1),
                 activation(foreign),
-                ManaKind::Green,
+                &[produced(foreign)],
                 engine.state.next_event,
                 None,
             ),
