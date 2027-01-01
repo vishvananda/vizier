@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.IKO.auspicious-starrix";
+case = "The first mutation puts one permanent card onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Auspicious Starrix"];
+covers = ["702.140a", "702.140c", "608.2c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 5 };
+  mana B = {};
+  card oracle "8432df19-dbf4-457b-8c0b-1f4b3a0a37d2" as $s { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; } card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $l3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m1 { owner = B; } }
+}
+
+actions {
+  A cast $s choosing { mode_group 1 = [mode 2]; target_group 1 = [$h]; };
+  A choose for $s choice 0 = 1;
+  A pass priority;
+  B pass priority;
+}

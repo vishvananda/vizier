@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TRC.pavel-chekov-first-posting";
+case = "Pavel Chekov replaces a draw with a search for a land card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Pavel Chekov, First Posting"];
+covers = ["614.1a", "121.6"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "473aba5a-5c87-4294-a556-f8aca0e5fe39" as $p { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $d { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $n { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; } card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $o { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m1 { owner = B; } }
+}
+
+actions {
+  A cast $d;
+  A choose for $p choice 0 = true;
+  A choose for $p choice 0 = 1;
+}
