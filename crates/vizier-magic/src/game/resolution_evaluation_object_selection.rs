@@ -398,8 +398,9 @@ pub(in crate::game) fn looked_at_window(
             ObjectReference::LastKnown(_) => None,
         }));
     }
-    // Only a choice among the looked-at cards is a choice after a look.
-    if !candidates.iter().all(|card| window.contains(card)) {
+    // Only a choice among the looked-at cards is a choice after a look. A
+    // search that found no card has no candidate and no such window.
+    if window.is_empty() || !candidates.iter().all(|card| window.contains(card)) {
         return None;
     }
     window.retain(|card| {
