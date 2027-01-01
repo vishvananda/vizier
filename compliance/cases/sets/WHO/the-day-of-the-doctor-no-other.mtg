@@ -12,7 +12,7 @@ state {
   player A { life = 20; }
   player B { life = 20; }
   card oracle "c2ee17b2-6119-4ade-b806-1add64513c3a" as $saga { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 3}; }
-  card oracle "8a6eda31-2791-4def-b9e7-3adde155a4f0" as $doctor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "23af0a0a-1d12-47c7-b191-2bd3f84eea93" as $doctor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
 }
 
