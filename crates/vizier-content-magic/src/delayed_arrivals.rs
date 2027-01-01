@@ -18,6 +18,9 @@ use vizier_rules::{
 /// The schedule of a program that captures a set for one later ability.
 #[must_use]
 pub fn schedule(program: &Program) -> Option<ScheduleBoundaryKind> {
+    if schedules_exile_return(program) {
+        return Some(ScheduleBoundaryKind::any(vizier_rules::ScheduleStep::End));
+    }
     let boundary = schedule_with_capture(program, SCHEDULED_SET_CAPTURE)?;
     if boundary.step == vizier_rules::ScheduleStep::CapturedPlayerNextTurnEnd
         && !has_turn_player(program, boundary)
@@ -25,6 +28,29 @@ pub fn schedule(program: &Program) -> Option<ScheduleBoundaryKind> {
         return None;
     }
     Some(boundary)
+}
+
+/// This replacement registers its payload only when a graveyard move
+/// is actually replaced, once for each event destination.
+#[must_use]
+pub fn schedules_exile_return(program: &Program) -> bool {
+    program.kind == ProgramKind::Resolution
+        && matches!(program.operations.as_slice(), [
+            Operation::AsTarget { out: target, input: player },
+            Operation::ConstDuration { out: duration, value: vizier_rules::DurationKind::UntilEndOfTurn },
+            Operation::ConstCapturedRule {
+                out: rule,
+                value: vizier_rules::CapturedRuleKind::ExileControlledPermanentsUntilEndStep,
+            },
+            Operation::ApplyAction {
+                kind: ActionKind::CreateRuleEffect,
+                inputs,
+                continuation_slot: None,
+                item_bound: 1,
+            },
+            Operation::Return,
+        ] if player.value_type == ValueType::Player && program.parameters.contains(player)
+            && inputs.as_slice() == [*rule, *target, *duration])
 }
 
 /// A waiting registration admits a player in addition to its objects only

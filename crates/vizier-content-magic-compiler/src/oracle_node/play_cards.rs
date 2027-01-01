@@ -34,6 +34,44 @@ pub(super) fn lower_optional(
     decider: &ir::PlayerRef,
     body: &ir::Program,
 ) -> Option<Lowered<()>> {
+    if let [
+        ir::Instruction::Effect {
+            result,
+            operation: operation @ ir::Operation::PlayCards {
+                actor: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                action: ir::CardPlayAction::CastSpell,
+                cards: ir::ObjectSet::Zone {
+                    scope: ir::ZoneScope::Players {
+                        zone: ir::EventZone::Graveyard,
+                        players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                    },
+                    kind: ir::ObjectKind::Card,
+                    ..
+                },
+                count: ir::Count::UpTo(ir::Expr::Constant(1)),
+                ..
+            },
+        },
+        ir::Instruction::Effect { operation: change, .. },
+    ] = body.instructions.as_slice()
+        && matches!(decider, ir::PlayerRef::AbilityController)
+        && let Some(destination) = super::replacement::offered_destination(change, result.0)
+    {
+        // Bind the transition after the play to the committed spell.
+        return Some(lowering.field("body", |lowering| {
+            let mut offer = read(lowering, scope, operation, true)?;
+            if offer.terms != OfferTerms::default() {
+                return Err(lowering.refuse(
+                    "Operation",
+                    change,
+                    NodeCapability::Engine("conditional destination on a modified cast"),
+                ));
+            }
+            offer.terms.terms.graveyard = destination;
+            emit(scope, &offer, offer.cards);
+            Ok(())
+        }));
+    }
     let (operation, caster) = sole_offer(body)?;
     players::same_player(decider, caster)
         .then(|| lowering.field("body", |lowering| lower(lowering, scope, operation, true)))

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.KHC.cosmic-intervention-owner";
+case = "The creature controlled by the caster returns under its owner’s control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:KHC"];
+covers = ["400.7", "603.7", "614.6", "704.5g"];
+
+state {
+  turn { number = 3; active = A; phase = postcombat_main; }
+  card oracle "cddccc2a-a76e-48b3-b4dd-dfeab89e1619" as $cosmic { owner = A; zone = A.hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $borrowed { owner = B; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  mana A = { white: 4, red: 1 };
+}
+
+actions {
+  A cast $cosmic;
+  A cast $shock targeting $borrowed;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

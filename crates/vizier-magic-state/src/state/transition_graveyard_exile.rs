@@ -86,7 +86,7 @@ pub(super) fn replace_requests<'a>(
             if let Some(rule) = exiling_rule(&moving, rules)? {
                 by = Some(rule.source());
                 arrival = rule.counters();
-                body = rule.body().map(|ability| (rule.source(), ability));
+                body = rule.body().map(|ability| super::ExileBody::Static(rule.source(), ability));
                 exiled = true;
             }
         }

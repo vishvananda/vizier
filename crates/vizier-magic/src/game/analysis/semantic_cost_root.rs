@@ -603,7 +603,8 @@ fn source_independent_captured_rule(
         ) => {
             effect.captured.is_empty()
         }
-        (RuleQueryKind::Permission, rule_query_effect::CAST_SPELLS_AS_THOUGH_FLASH) => {
+        (RuleQueryKind::Permission, rule_query_effect::CAST_SPELLS_AS_THOUGH_FLASH)
+        | (RuleQueryKind::Restriction, rule_query_effect::EXILE_CONTROLLED_UNTIL_END_STEP) => {
             matches!(effect.captured.as_slice(), [TypedValue::Player(player)]
                 if effect.controller == Some(*player))
         }

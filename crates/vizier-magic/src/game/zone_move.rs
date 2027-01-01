@@ -637,7 +637,7 @@ pub(super) fn spell_after_stack<'a>(
                 super::cast_method::OFFER_EXILE_CAST,
             ]
             .map(crate::state::CastMethod::Alternative)
-            .contains(&spell.cast_via)
+            .contains(&spell.cast_via) || filtered_exile(engine, object, spell)
     ) {
         Ok(ZoneChangeRequest::move_to(
             object,
@@ -651,6 +651,20 @@ pub(super) fn spell_after_stack<'a>(
     }
 }
 
+// The restriction is checked on the spell as it leaves the stack, so a
+// countered artifact and a permanent's later death remain ordinary moves.
+fn filtered_exile(
+    query: RulesQuery<'_>,
+    object: ObjectId,
+    spell: &crate::state::SpellState,
+) -> bool {
+    spell.cast_via == crate::state::CastMethod::Alternative(super::cast_method::FILTERED_EXILE_CAST)
+        && spell.cast_from == query.location(ZoneKind::Graveyard, query.owner(object))
+        && [query.pack.instant_type(), query.pack.sorcery_type()]
+            .into_iter()
+            .any(|kind| super::query::object_card_has_type(query, object, kind))
+}
+
 /// Whether another effect replaces the graveyard move of this spell,
 /// such as the permission that let a player cast it.
 /// That replacement applies only to a graveyard move. A self-replacement effect
@@ -662,7 +676,7 @@ pub(super) fn replaces_graveyard(query: RulesQuery<'_>, object: ObjectId) -> boo
             crate::state::CastMethod::Alternative(
                 super::cast_method::OFFER_EXILE_CAST | super::cast_method::OFFER_BOTTOM_CAST
             )
-        )
+        ) || filtered_exile(query, object, spell)
     })
 }
 

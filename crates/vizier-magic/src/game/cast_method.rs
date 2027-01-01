@@ -6,6 +6,8 @@ use crate::state::{CastMethod, RuleTag};
 /// A spell that an offer cast with the term that it is exiled instead of
 /// being put into a graveyard.
 pub(super) const OFFER_EXILE_CAST: RuleTag = RuleTag(70_461);
+/// A paid offer in the caster's graveyard with a type-dependent destination.
+pub(crate) const FILTERED_EXILE_CAST: RuleTag = RuleTag(70_593);
 /// This cast replaces a stack-to-graveyard move with the owner's library bottom.
 pub(crate) const OFFER_BOTTOM_CAST: RuleTag = RuleTag(70_462);
 
@@ -25,6 +27,9 @@ fn resolving_offer(engine: &MagicEngine, object: ObjectId, player: PlayerId) -> 
             .map(|offer| offer.terms.terms.graveyard)
         {
             None | Some(SpellGraveyard::Unchanged) => CastMethod::Normal,
+            Some(SpellGraveyard::ExileOwnedInstantOrSorcery) => {
+                CastMethod::Alternative(FILTERED_EXILE_CAST)
+            }
             Some(SpellGraveyard::Exile) => CastMethod::Alternative(OFFER_EXILE_CAST),
             Some(SpellGraveyard::OwnersLibraryBottom) => CastMethod::Alternative(OFFER_BOTTOM_CAST),
         },
@@ -206,6 +211,7 @@ pub(super) const fn face_marker(method: CastMethod) -> Option<RuleTag> {
     match method {
         CastMethod::Alternative(rule)
             if rule.0 == OFFER_BOTTOM_CAST.0
+                || rule.0 == FILTERED_EXILE_CAST.0
                 || rule.0 == super::madness::MADNESS_CAST.0
                 || rule.0 == super::jump_start::JUMP_START_CAST.0
                 || rule.0 == super::graveyard_discard::GRAVEYARD_DISCARD_CAST.0

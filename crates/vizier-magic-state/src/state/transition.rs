@@ -89,6 +89,14 @@ pub struct GraveyardCastGrant {
     pub ability: vizier_content_magic::AbilityDefId,
 }
 
+/// The replacement that won this particular move. Static bodies queue
+/// before the departure. A delayed return binds only committed arrivals.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ExileBody {
+    Static(ObjectId, vizier_content_magic::AbilityDefId),
+    DelayedReturn(super::EffectId),
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ZoneChangeRequest {
     pub entering_designations: super::DesignationSet,
@@ -123,10 +131,8 @@ pub struct ZoneChangeRequest {
     /// cost or a replacement of that object exiles (rule 607.2a). A resolving
     /// instruction needs no mark: its commit names the source.
     pub exiled_with: Option<ObjectId>,
-    /// The source and ability of the static exile that rewrote this move,
-    /// when that ability has an event body. The step that commits the move
-    /// queues the body.
-    pub exile_body: Option<(ObjectId, vizier_content_magic::AbilityDefId)>,
+    /// The event body of the exile that rewrote this move.
+    pub exile_body: Option<ExileBody>,
     /// This move restores a card to the zone that a recorded state shows it
     /// in, so no replacement of a move to a graveyard applies to it.
     pub restoration: bool,

@@ -24,6 +24,7 @@ pub(super) use crate::state::{
     EXILE_DAMAGED_PERMANENTS_INSTEAD_OF_DYING, EXILE_DYING_CREATURES,
     EXILE_DYING_OPPOSING_CREATURES, EXILE_OWNED_CARDS_INSTEAD_OF_GRAVEYARD,
 };
+pub(super) const EXILE_CONTROLLED_UNTIL_END_STEP: RuleTag = RuleTag(70_594);
 pub(super) const CANT_ATTACK: RuleTag = RuleTag(58);
 pub(super) const ASSIGNS_NO_COMBAT_DAMAGE: RuleTag = RuleTag(510_001);
 /// Player-scoped spell timing permission through the recorded EOT duration.
@@ -204,6 +205,14 @@ pub(super) fn create<'a>(
                     EXILE_DYING_OPPOSING_CREATURES
                 },
             )
+        }
+        CapturedRuleKind::ExileControlledPermanentsUntilEndStep => {
+            if !matches!(&request.subject, Subject::Player(player) if *player == request.controller)
+                || !matches!(request.duration, vizier_rules::DurationKind::UntilEndOfTurn)
+            {
+                return Err(EngineFault::InvalidResolutionEffect);
+            }
+            (RuleQueryKind::Restriction, EXILE_CONTROLLED_UNTIL_END_STEP)
         }
         CapturedRuleKind::ExileOwnedCardsInsteadOfGraveyard => {
             if !matches!(&request.subject, Subject::Player(_)) {

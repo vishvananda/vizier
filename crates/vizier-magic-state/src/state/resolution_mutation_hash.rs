@@ -159,10 +159,17 @@ impl CanonicalEncode for ZoneChangeRequest {
             hash.bytes(b"vizier.zone-mutation.exiled-with.v1");
             hash.value(&host);
         }
-        if let Some((source, ability)) = self.exile_body {
-            hash.bytes(b"vizier.zone-mutation.exile-body.v1");
-            hash.value(&source);
-            hash.u32(ability.index());
+        match self.exile_body {
+            Some(crate::state::ExileBody::Static(source, ability)) => {
+                hash.bytes(b"vizier.zone-mutation.exile-body.v1");
+                hash.value(&source);
+                hash.u32(ability.index());
+            }
+            Some(crate::state::ExileBody::DelayedReturn(effect)) => {
+                hash.bytes(b"vizier.zone-mutation.exile-return.v1");
+                hash.value(&effect);
+            }
+            None => {}
         }
     }
 }

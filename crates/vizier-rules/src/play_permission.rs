@@ -90,6 +90,9 @@ pub enum SpellGraveyard {
     Unchanged,
     Exile,
     OwnersLibraryBottom,
+    /// A resolving offer from the caster's graveyard. Only its instant and
+    /// sorcery spells are exiled if they would go to that graveyard.
+    ExileOwnedInstantOrSorcery,
 }
 
 /// What a permission changes about a play. Each term is stated at most once.
@@ -133,6 +136,7 @@ impl PlayTerms {
 
     // A grant of a free cast from exile with no other terms.
     const FREE_BOTTOM: u8 = 217;
+    const FILTERED_EXILE: u8 = 220;
 
     /// A small code: the mana term, with three more for a free cast, six more
     /// for a spell that is exiled, twelve for each entry term and 72 for a
@@ -140,6 +144,17 @@ impl PlayTerms {
     /// it together with a price in life.
     #[must_use]
     pub const fn code(self) -> u8 {
+        if matches!(self.graveyard, SpellGraveyard::ExileOwnedInstantOrSorcery) {
+            return if !self.free
+                && !self.life
+                && matches!(self.mana, GrantMana::Normal)
+                && matches!(self.entry, EntryTerm::None)
+            {
+                Self::FILTERED_EXILE
+            } else {
+                u8::MAX
+            };
+        }
         if matches!(self.graveyard, SpellGraveyard::OwnersLibraryBottom) {
             return if self.free
                 && !self.life
@@ -183,6 +198,12 @@ impl PlayTerms {
     /// Refuses every unknown code.
     #[must_use]
     pub const fn from_code(code: u8) -> Option<Self> {
+        if code == Self::FILTERED_EXILE {
+            return Some(Self {
+                graveyard: SpellGraveyard::ExileOwnedInstantOrSorcery,
+                ..Self::NORMAL
+            });
+        }
         if code == Self::FREE_BOTTOM {
             return Some(Self {
                 free: true,
@@ -456,6 +477,9 @@ impl PlayPermission {
     /// entry term. A term changes casts, not land plays.
     #[must_use]
     pub const fn is_supported(self) -> bool {
+        if matches!(self.terms.graveyard, SpellGraveyard::ExileOwnedInstantOrSorcery) {
+            return false;
+        }
         if matches!(self.terms.graveyard, SpellGraveyard::OwnersLibraryBottom)
             && !self.bottom_grant()
         {
@@ -642,6 +666,9 @@ impl PlayPermission {
     /// granted permission with cost terms have the tags 1 to 14; every other
     /// combination is from 16.
     const fn cards_tag(self) -> u8 {
+        if matches!(self.terms.graveyard, SpellGraveyard::ExileOwnedInstantOrSorcery) {
+            return 0;
+        }
         if matches!(self.terms.graveyard, SpellGraveyard::OwnersLibraryBottom) {
             return if self.bottom_grant() {
                 Self::BOTTOM_GRANT

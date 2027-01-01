@@ -1238,8 +1238,12 @@ impl MagicEngine {
         };
         // A paid offer can also have a price election. The locked choices
         // retain that payment, while this marker belongs to the spell.
-        if cast_via == crate::state::CastMethod::Alternative(super::cast_method::OFFER_BOTTOM_CAST)
-        {
+        if matches!(
+            cast_via,
+            crate::state::CastMethod::Alternative(
+                super::cast_method::OFFER_BOTTOM_CAST | super::cast_method::FILTERED_EXILE_CAST
+            )
+        ) {
             cast_via
         } else {
             self.selected_alternative_cast_method(subject, choices, cast_via)

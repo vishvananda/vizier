@@ -1037,3 +1037,9 @@ mod chandra_pyromaster;
 
 #[path = "printed_recipient_roots/exile_copy_offer.rs"]
 mod exile_copy_offer;
+
+#[path = "printed_recipient_roots/controlled_exile_return.rs"]
+mod controlled_exile_return;
+
+#[path = "printed_recipient_roots/offered_spell_destination.rs"]
+mod offered_spell_destination;
