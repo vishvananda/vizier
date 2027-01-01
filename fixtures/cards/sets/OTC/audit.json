@@ -3,13 +3,13 @@
   "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 111,
+    "cardpack_artifact": 112,
     "evidence_manifest": 1
   },
   "card_count": 306,
   "status_counts": {
-    "parsed": 289,
-    "unsupported": 17
+    "parsed": 290,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -1822,19 +1822,9 @@
     {
       "name": "Silent-Blade Oni",
       "oracle_id": "4f515250-0f1f-4fb7-aa75-b703b81ccd4a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::pickfromhand at abilities[{number}].body.instructions[{number}].operation [engine:cast of a card from another player's hand during a resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Silhana Ledgewalker",
@@ -2744,34 +2734,6 @@
     {
       "rank": 13,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::pickfromhand at abilities[{number}].body.instructions[{number}].operation [engine:cast of a card from another player's hand during a resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Silent-Blade Oni",
-          "oracle_id": "4f515250-0f1f-4fb7-aa75-b703b81ccd4a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Silent-Blade Oni",
-          "oracle_id": "4f515250-0f1f-4fb7-aa75-b703b81ccd4a"
-        }
-      ]
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
         "ability:activated"
@@ -2798,7 +2760,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer that moves cards and reads them as the permanent enters]",
       "semantic_fragments": [
@@ -2829,7 +2791,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -2855,7 +2817,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countplayers.matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -2881,7 +2843,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation.cards.anyof[{number}] [engine:identity of the source in a predicate of this reader]",
       "semantic_fragments": [
@@ -2904,7 +2866,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -2927,7 +2889,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -2950,7 +2912,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -2976,7 +2938,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::copyeach at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no copy of each of several objects that are chosen at resolution]",
       "semantic_fragments": [
@@ -2999,7 +2961,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::eachplayer at abilities[{number}].body.instructions[{number}].operation [engine:no action that each player of a set takes as itself]",
       "semantic_fragments": [
@@ -3047,14 +3009,13 @@
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an effect on a spell that is cast later]",
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
-        "operation::pickfromhand at abilities[{number}].body.instructions[{number}].operation [engine:cast of a card from another player's hand during a resolution]",
         "zonescope::shared at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 15,
-      "complete_unlock_count": 14,
-      "score": 15517,
+      "blocked_count": 14,
+      "complete_unlock_count": 13,
+      "score": 14416,
       "blocked_cards": [
         {
           "name": "Chaos Warp",
@@ -3122,11 +3083,6 @@
           "remaining_blocker_count": 4
         },
         {
-          "name": "Silent-Blade Oni",
-          "oracle_id": "4f515250-0f1f-4fb7-aa75-b703b81ccd4a",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Thieving Skydiver",
           "oracle_id": "f509ac02-f22e-4d1a-9fe1-afa96dd7806d",
           "remaining_blocker_count": 0
@@ -3180,10 +3136,6 @@
         {
           "name": "Rain of Riches",
           "oracle_id": "ef1e2d3d-e977-4729-9430-eba6242e5dfe"
-        },
-        {
-          "name": "Silent-Blade Oni",
-          "oracle_id": "4f515250-0f1f-4fb7-aa75-b703b81ccd4a"
         },
         {
           "name": "Thieving Skydiver",

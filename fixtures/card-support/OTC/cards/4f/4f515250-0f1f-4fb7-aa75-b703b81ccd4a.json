@@ -5,8 +5,21 @@
   "collector_numbers": [
     "241"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.ninjutsu_multicolor_cost",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.PC2.silent-blade-oni-blocked",
+    "set.PC2.silent-blade-oni-borrow-bolt",
+    "set.PC2.silent-blade-oni-decline-cast",
+    "set.PC2.silent-blade-oni-decline-taxed-spell",
+    "set.PC2.silent-blade-oni-ninjutsu",
+    "set.PC2.silent-blade-oni-no-cast",
+    "set.PC2.silent-blade-oni-pay-tax",
+    "set.PC2.silent-blade-oni-refuse-taxed-spell",
+    "set.PC2.silent-blade-oni-refuse-untargetable"
+  ]
 }

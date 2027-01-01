@@ -5,8 +5,22 @@
   "collector_numbers": [
     "123"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.inspected_library_hand_decline",
+    "foundation.library_choices.reveal_short_library"
+  ],
+  "set_cases": [
+    "set.MH2.chrome-courier-artifact-buried",
+    "set.MH2.chrome-courier-artifact-taken",
+    "set.MH2.chrome-courier-empty-library",
+    "set.MH2.chrome-courier-last-artifact",
+    "set.MH2.chrome-courier-last-land",
+    "set.MH2.chrome-courier-mandatory",
+    "set.MH2.chrome-courier-no-artifacts",
+    "set.MH2.chrome-courier-outside-window",
+    "set.MH2.chrome-courier-two-artifacts",
+    "set.MH2.chrome-courier-wrong-player"
+  ]
 }

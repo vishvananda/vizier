@@ -3,13 +3,13 @@
   "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 111,
+    "cardpack_artifact": 112,
     "evidence_manifest": 1
   },
   "card_count": 264,
   "status_counts": {
-    "parsed": 249,
-    "unsupported": 15
+    "parsed": 251,
+    "unsupported": 13
   },
   "cards": [
     {
@@ -317,19 +317,9 @@
     {
       "name": "Contamination",
       "oracle_id": "4013b4c2-c9ed-4d14-90f0-97214ec1fded",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventchange::addmana at abilities[{number}] [engine:no mana replacement of this change]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Control of the Court",
@@ -1556,19 +1546,9 @@
     {
       "name": "Serra the Benevolent",
       "oracle_id": "8b0e2382-dd91-42e6-aba3-5e8a15418a49",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::conditional at abilities[{number}].abilities[{number}] [engine:emblem ability kind]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Serum Powder",
@@ -2174,62 +2154,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::conditional at abilities[{number}].abilities[{number}] [engine:emblem ability kind]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Serra the Benevolent",
-          "oracle_id": "8b0e2382-dd91-42e6-aba3-5e8a15418a49"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Serra the Benevolent",
-          "oracle_id": "8b0e2382-dd91-42e6-aba3-5e8a15418a49"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventchange::addmana at abilities[{number}] [engine:no mana replacement of this change]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Contamination",
-          "oracle_id": "4013b4c2-c9ed-4d14-90f0-97214ec1fded"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Contamination",
-          "oracle_id": "4013b4c2-c9ed-4d14-90f0-97214ec1fded"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::if at abilities[{number}].ability.body.instructions[{number}] [engine:pregame action other than beginning the game on the battlefield]",
       "semantic_fragments": [
         "ability:activated"
@@ -2256,7 +2180,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].changes[{number}].castspell.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -2284,7 +2208,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::difference at abilities[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
       "semantic_fragments": [
@@ -2312,7 +2236,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseatrandom at abilities[{number}].body.instructions[{number}].operation [engine:player chosen at random for a later instruction]",
       "semantic_fragments": [
@@ -2345,7 +2269,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::blockerlimit at abilities[{number}].body.instructions[{number}].operation [engine:no limit on the number of blockers]",
       "semantic_fragments": [
@@ -2373,7 +2297,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::specialaction at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -2401,7 +2325,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of a card in a hand, which a view hides]",
       "semantic_fragments": [
@@ -2429,7 +2353,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::cantgainability at abilities[{number}].body.instructions[{number}].operation.changes [engine:prohibition on gaining a keyword]",
       "semantic_fragments": [
@@ -2457,7 +2381,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.count [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -2480,7 +2404,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
       "semantic_fragments": [
@@ -2503,7 +2427,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::manacostis at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.filter.allof[{number}].anyof[{number}] [engine:exact printed mana cost]",
       "semantic_fragments": [
@@ -2526,7 +2450,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on the cards of a sequence]",
       "semantic_fragments": [
@@ -2549,7 +2473,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2572,7 +2496,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:player choice during a resolution]",
       "semantic_fragments": [
@@ -2598,7 +2522,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
       "semantic_fragments": [
@@ -2621,7 +2545,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -2644,7 +2568,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
       "semantic_fragments": [
@@ -2667,7 +2591,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::performer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.players.one [engine:record of the player who performed a choice]",
       "semantic_fragments": [
@@ -2690,7 +2614,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::activationgrant at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:additional activation count of a turn]",
       "semantic_fragments": [
@@ -2713,7 +2637,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::grantkeyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no player hexproof from a quality]",
       "semantic_fragments": [
@@ -2736,7 +2660,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -2764,7 +2688,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "protection::each at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].grantkeyword.hexprooffrom [engine:hexproof from this quality]",
       "semantic_fragments": [
@@ -2787,7 +2711,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::chosen at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.recipients [engine:recipient chosen on resolution]",
       "semantic_fragments": [
@@ -2817,8 +2741,6 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::conditional at abilities[{number}].abilities[{number}] [engine:emblem ability kind]",
-        "eventchange::addmana at abilities[{number}] [engine:no mana replacement of this change]",
         "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.count [engine:an x that this program does not hold]",
         "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
         "instruction::if at abilities[{number}].ability.body.instructions[{number}] [engine:pregame action other than beginning the game on the battlefield]",
@@ -2842,9 +2764,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 14,
-      "complete_unlock_count": 12,
-      "score": 13422,
+      "blocked_count": 12,
+      "complete_unlock_count": 10,
+      "score": 11220,
       "blocked_cards": [
         {
           "name": "Arcane Lighthouse",
@@ -2855,11 +2777,6 @@
           "name": "Comet, Stellar Pup",
           "oracle_id": "e7c67480-1816-4071-9eab-a1d1b535a344",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Contamination",
-          "oracle_id": "4013b4c2-c9ed-4d14-90f0-97214ec1fded",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Doomsday",
@@ -2884,11 +2801,6 @@
         {
           "name": "Mirri, Weatherlight Duelist",
           "oracle_id": "60bc9cd2-2e03-4889-b1ef-fdab9a9a6d08",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Serra the Benevolent",
-          "oracle_id": "8b0e2382-dd91-42e6-aba3-5e8a15418a49",
           "remaining_blocker_count": 0
         },
         {
@@ -2923,10 +2835,6 @@
           "oracle_id": "30ac68e6-160a-41f9-9f0f-0e0eef383150"
         },
         {
-          "name": "Contamination",
-          "oracle_id": "4013b4c2-c9ed-4d14-90f0-97214ec1fded"
-        },
-        {
           "name": "Doomsday",
           "oracle_id": "721eb5a2-d7cf-4db0-8013-ef3f596c52a5"
         },
@@ -2941,10 +2849,6 @@
         {
           "name": "Mirri, Weatherlight Duelist",
           "oracle_id": "60bc9cd2-2e03-4889-b1ef-fdab9a9a6d08"
-        },
-        {
-          "name": "Serra the Benevolent",
-          "oracle_id": "8b0e2382-dd91-42e6-aba3-5e8a15418a49"
         },
         {
           "name": "Serum Powder",

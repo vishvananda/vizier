@@ -3,13 +3,13 @@
   "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 111,
+    "cardpack_artifact": 112,
     "evidence_manifest": 1
   },
   "card_count": 136,
   "status_counts": {
-    "parsed": 133,
-    "unsupported": 3
+    "parsed": 134,
+    "unsupported": 2
   },
   "cards": [
     {
@@ -854,19 +854,9 @@
     {
       "name": "Silent-Blade Oni",
       "oracle_id": "4f515250-0f1f-4fb7-aa75-b703b81ccd4a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::pickfromhand at abilities[{number}].body.instructions[{number}].operation [engine:cast of a card from another player's hand during a resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Silhana Ledgewalker",
@@ -1062,34 +1052,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::pickfromhand at abilities[{number}].body.instructions[{number}].operation [engine:cast of a card from another player's hand during a resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Silent-Blade Oni",
-          "oracle_id": "4f515250-0f1f-4fb7-aa75-b703b81ccd4a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Silent-Blade Oni",
-          "oracle_id": "4f515250-0f1f-4fb7-aa75-b703b81ccd4a"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::couldenchant at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.filter.allof[{number}] [engine:what an aura could enchant]",
       "semantic_fragments": [
         "ability:activated"
@@ -1111,7 +1073,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::couldenchant at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.filter.allof[{number}] [engine:what an aura could enchant]",
       "semantic_fragments": [
@@ -1134,7 +1096,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1157,7 +1119,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1180,7 +1142,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -1203,7 +1165,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -1226,7 +1188,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -1249,7 +1211,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -1272,7 +1234,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
       "semantic_fragments": [
@@ -1306,7 +1268,6 @@
         "objectfilter::couldenchant at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.filter.allof[{number}] [engine:what an aura could enchant]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "operation::pickfromhand at abilities[{number}].body.instructions[{number}].operation [engine:cast of a card from another player's hand during a resolution]",
         "operation::reorderlibrary at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
         "operation::reveal at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
@@ -1315,9 +1276,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "score": 3310,
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2209,
       "blocked_cards": [
         {
           "name": "Auratouched Mage",
@@ -1327,11 +1288,6 @@
         {
           "name": "Brutalizer Exarch",
           "oracle_id": "bdec14d1-1b38-4223-869e-a0ffc76b2b0c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Silent-Blade Oni",
-          "oracle_id": "4f515250-0f1f-4fb7-aa75-b703b81ccd4a",
           "remaining_blocker_count": 0
         }
       ],
@@ -1343,10 +1299,6 @@
         {
           "name": "Brutalizer Exarch",
           "oracle_id": "bdec14d1-1b38-4223-869e-a0ffc76b2b0c"
-        },
-        {
-          "name": "Silent-Blade Oni",
-          "oracle_id": "4f515250-0f1f-4fb7-aa75-b703b81ccd4a"
         }
       ]
     }

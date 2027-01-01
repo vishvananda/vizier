@@ -3,13 +3,13 @@
   "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 111,
+    "cardpack_artifact": 112,
     "evidence_manifest": 1
   },
   "card_count": 163,
   "status_counts": {
-    "parsed": 156,
-    "unsupported": 7
+    "parsed": 157,
+    "unsupported": 6
   },
   "cards": [
     {
@@ -567,24 +567,9 @@
     {
       "name": "Hashaton, Scarab's Fist",
       "oracle_id": "db266661-f783-4907-9e52-6963eec05431",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::discarded at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.tokens[{number}] [engine:receipt of a discarded card]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:discard",
-            "proposal:discard"
-          ],
-          "likely_primitives": [
-            "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-            "ProposalKind::Discard"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Hinterland Harbor",
@@ -1297,39 +1282,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::discarded at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.tokens[{number}] [engine:receipt of a discarded card]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:discard",
-        "proposal:discard"
-      ],
-      "likely_primitives": [
-        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-        "ProposalKind::Discard"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Hashaton, Scarab's Fist",
-          "oracle_id": "db266661-f783-4907-9e52-6963eec05431"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Hashaton, Scarab's Fist",
-          "oracle_id": "db266661-f783-4907-9e52-6963eec05431"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::duplicatecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:copying the counters of other than one object]",
       "semantic_fragments": [
         "ability:activated"
@@ -1356,7 +1308,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -1384,7 +1336,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:a payment inside another payment decision]",
       "semantic_fragments": [
@@ -1412,7 +1364,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation [engine:staged reflexive trigger]",
       "semantic_fragments": [
@@ -1510,37 +1462,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:discard"
-      ],
-      "ability_clauses": [
-        "objectref::discarded at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.tokens[{number}] [engine:receipt of a discarded card]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-        "ProposalKind::Discard"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Hashaton, Scarab's Fist",
-          "oracle_id": "db266661-f783-4907-9e52-6963eec05431",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Hashaton, Scarab's Fist",
-          "oracle_id": "db266661-f783-4907-9e52-6963eec05431"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "proposal:tap-state"

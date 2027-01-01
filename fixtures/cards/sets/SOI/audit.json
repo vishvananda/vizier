@@ -3,13 +3,13 @@
   "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 111,
+    "cardpack_artifact": 112,
     "evidence_manifest": 1
   },
   "card_count": 287,
   "status_counts": {
-    "parsed": 276,
-    "unsupported": 11
+    "parsed": 278,
+    "unsupported": 9
   },
   "cards": [
     {
@@ -123,19 +123,9 @@
     {
       "name": "Avacyn's Judgment",
       "oracle_id": "f3ae58ed-8ef7-4e0a-945f-1f622157236b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::costbranch at abilities[{number}].ability [engine:announced x of a madness cost in a casting branch]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Avacynian Missionaries // Lunarch Inquisitors",
@@ -2127,19 +2117,9 @@
     {
       "name": "Welcome to the Fold",
       "oracle_id": "b8647f54-f50b-4bc6-bd44-fda25ef189fa",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::costbranch at abilities[{number}].ability [engine:announced x of a madness cost in a casting branch]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Westvale Abbey // Ormendahl, Profane Prince",
@@ -2181,42 +2161,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::costbranch at abilities[{number}].ability [engine:announced x of a madness cost in a casting branch]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 2195,
-      "blocked_cards": [
-        {
-          "name": "Avacyn's Judgment",
-          "oracle_id": "f3ae58ed-8ef7-4e0a-945f-1f622157236b"
-        },
-        {
-          "name": "Welcome to the Fold",
-          "oracle_id": "b8647f54-f50b-4bc6-bd44-fda25ef189fa"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Avacyn's Judgment",
-          "oracle_id": "f3ae58ed-8ef7-4e0a-945f-1f622157236b"
-        },
-        {
-          "name": "Welcome to the Fold",
-          "oracle_id": "b8647f54-f50b-4bc6-bd44-fda25ef189fa"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firsteachturn at abilities[{number}].event [engine:investigation count of a turn]",
       "semantic_fragments": [
         "ability:activated"
@@ -2243,7 +2187,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:entry face by a resolving move]",
       "semantic_fragments": [
@@ -2271,7 +2215,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.left.countobjects.filter [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2299,7 +2243,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body [engine:cards of a sequence other than a fixed number from the top]",
       "semantic_fragments": [
@@ -2327,7 +2271,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::firstwilling at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
       "semantic_fragments": [
@@ -2355,7 +2299,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]",
       "semantic_fragments": [
@@ -2383,7 +2327,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].ability.changes[{number}].grantability [engine:a mana cost that payment reads from an object]",
       "semantic_fragments": [
@@ -2406,7 +2350,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound by an x that the ability does not announce]",
       "semantic_fragments": [
@@ -2432,7 +2376,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sharesnamewith at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}] [engine:comparison with an object of an announcement or a rule]",
       "semantic_fragments": [
@@ -2458,7 +2402,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].ability.body.instructions[{number}].body.cards.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2484,7 +2428,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].ability.affected.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -2507,7 +2451,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::limitx at abilities[{number}].body.instructions[{number}].operation [engine:no limit on an announced x that the body states]",
       "semantic_fragments": [
@@ -2530,7 +2474,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:this mana cost paid as an ability resolves]",
       "semantic_fragments": [
@@ -2560,7 +2504,6 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::costbranch at abilities[{number}].ability [engine:announced x of a madness cost in a casting branch]",
         "cost at abilities[{number}].ability.changes[{number}].grantability [engine:a mana cost that payment reads from an object]",
         "eventspec::firsteachturn at abilities[{number}].event [engine:investigation count of a turn]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:entry face by a resolving move]",
@@ -2574,18 +2517,13 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 10,
-      "complete_unlock_count": 9,
-      "score": 10011,
+      "blocked_count": 8,
+      "complete_unlock_count": 7,
+      "score": 7810,
       "blocked_cards": [
         {
           "name": "Accursed Witch // Infectious Curse",
           "oracle_id": "80b07882-e144-4815-8b6f-04b3ab343d97",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Avacyn's Judgment",
-          "oracle_id": "f3ae58ed-8ef7-4e0a-945f-1f622157236b",
           "remaining_blocker_count": 0
         },
         {
@@ -2622,21 +2560,12 @@
           "name": "Skin Invasion // Skin Shedder",
           "oracle_id": "b5a146e6-053f-43ce-8b01-24505a398976",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Welcome to the Fold",
-          "oracle_id": "b8647f54-f50b-4bc6-bd44-fda25ef189fa",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
         {
           "name": "Accursed Witch // Infectious Curse",
           "oracle_id": "80b07882-e144-4815-8b6f-04b3ab343d97"
-        },
-        {
-          "name": "Avacyn's Judgment",
-          "oracle_id": "f3ae58ed-8ef7-4e0a-945f-1f622157236b"
         },
         {
           "name": "Creeping Dread",
@@ -2661,10 +2590,6 @@
         {
           "name": "Skin Invasion // Skin Shedder",
           "oracle_id": "b5a146e6-053f-43ce-8b01-24505a398976"
-        },
-        {
-          "name": "Welcome to the Fold",
-          "oracle_id": "b8647f54-f50b-4bc6-bd44-fda25ef189fa"
         }
       ]
     },

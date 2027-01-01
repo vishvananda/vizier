@@ -5,8 +5,22 @@
   "collector_numbers": [
     "178"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.USG.contamination-already-tapped",
+    "set.USG.contamination-automatic-payment",
+    "set.USG.contamination-decline-upkeep",
+    "set.USG.contamination-forbidden-green",
+    "set.USG.contamination-land-and-artifact",
+    "set.USG.contamination-manual-payment",
+    "set.USG.contamination-mixed-output",
+    "set.USG.contamination-no-creature",
+    "set.USG.contamination-opposing-tomb",
+    "set.USG.contamination-sacrifice-creature"
+  ]
 }

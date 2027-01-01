@@ -3,13 +3,13 @@
   "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 111,
+    "cardpack_artifact": 112,
     "evidence_manifest": 1
   },
   "card_count": 150,
   "status_counts": {
-    "parsed": 147,
-    "unsupported": 3
+    "parsed": 148,
+    "unsupported": 2
   },
   "cards": [
     {
@@ -270,19 +270,9 @@
     {
       "name": "Galvanoth",
       "oracle_id": "0b4fa1ba-9597-4db1-a77c-975ed839f57f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions[{number}].operation [engine:a reveal of an inspected card after a payment]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Glissa's Courier",
@@ -1149,34 +1139,6 @@
           "oracle_id": "12c78cc4-7fbe-4639-bef7-bf959a0d6d68"
         }
       ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:a reveal of an inspected card after a payment]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Galvanoth",
-          "oracle_id": "0b4fa1ba-9597-4db1-a77c-975ed839f57f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Galvanoth",
-          "oracle_id": "0b4fa1ba-9597-4db1-a77c-975ed839f57f"
-        }
-      ]
     }
   ],
   "semantic_clusters": [
@@ -1187,23 +1149,17 @@
       ],
       "ability_clauses": [
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
-        "playerref::bound at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
-        "program at abilities[{number}].body.instructions[{number}].operation [engine:a reveal of an inspected card after a payment]"
+        "playerref::bound at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "score": 3303,
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2202,
       "blocked_cards": [
         {
           "name": "Distant Memories",
           "oracle_id": "12c78cc4-7fbe-4639-bef7-bf959a0d6d68",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Galvanoth",
-          "oracle_id": "0b4fa1ba-9597-4db1-a77c-975ed839f57f",
           "remaining_blocker_count": 0
         },
         {
@@ -1216,10 +1172,6 @@
         {
           "name": "Distant Memories",
           "oracle_id": "12c78cc4-7fbe-4639-bef7-bf959a0d6d68"
-        },
-        {
-          "name": "Galvanoth",
-          "oracle_id": "0b4fa1ba-9597-4db1-a77c-975ed839f57f"
         },
         {
           "name": "Knowledge Pool",

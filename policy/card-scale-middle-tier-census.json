@@ -413,6 +413,15 @@
     },
     {
       "ability_ast": [
+        "StaticEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Serra the Benevolent Emblem",
+      "oracle_id": ""
+    },
+    {
+      "ability_ast": [
         "TriggeredEffects"
       ],
       "action_kind": [],
@@ -482,6 +491,15 @@
       "action_kind": [],
       "effect_spec": [],
       "name": "Venser, the Sojourner Emblem",
+      "oracle_id": ""
+    },
+    {
+      "ability_ast": [
+        "StaticEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Gideon of the Trials Emblem",
       "oracle_id": ""
     },
     {
@@ -759,7 +777,7 @@
       "oracle_id": "4f60c0f4-b3c3-503c-9777-437d4fc5a000"
     }
   ],
-  "card_count": 30780,
+  "card_count": 30813,
   "cards": [
     {
       "ability_ast": [
@@ -2175,6 +2193,17 @@
       "effect_spec": [],
       "name": "Data, New Life",
       "oracle_id": "010630c6-5d7b-43e0-90a9-3e3cef9a4e6b"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "DiscardChosen"
+      ],
+      "effect_spec": [],
+      "name": "Duplicity",
+      "oracle_id": "01072a45-ab1c-4d19-b493-76cf4aae351e"
     },
     {
       "ability_ast": [
@@ -5685,6 +5714,15 @@
       "effect_spec": [],
       "name": "Karlach, Fury of Avernus",
       "oracle_id": "037355be-71e7-4866-80a6-80352c304970"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Moonring Mirror",
+      "oracle_id": "037c49e4-39ca-4d72-8f5c-9adc5687601b"
     },
     {
       "ability_ast": [
@@ -15895,6 +15933,18 @@
       "effect_spec": [],
       "name": "Monoist Sentry",
       "oracle_id": "0b4cb111-ecf7-4ff7-a9e3-c944054f3370"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "InspectLibraryTop",
+        "OfferPlays"
+      ],
+      "effect_spec": [],
+      "name": "Galvanoth",
+      "oracle_id": "0b4fa1ba-9597-4db1-a77c-975ed839f57f"
     },
     {
       "ability_ast": [
@@ -28898,6 +28948,18 @@
       "effect_spec": [],
       "name": "Malicious Advice",
       "oracle_id": "14c1adf8-950b-4f64-9c84-956a623448f4"
+    },
+    {
+      "ability_ast": [
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "OfferPlays"
+      ],
+      "effect_spec": [],
+      "name": "Oskar, Rubbish Reclaimer",
+      "oracle_id": "14c2c818-0ce2-4809-a5ff-ee4a6253defa"
     },
     {
       "ability_ast": [
@@ -55431,6 +55493,20 @@
     },
     {
       "ability_ast": [
+        "ActivatedEffects",
+        "StaticEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect",
+        "InspectLibraryTop",
+        "ReorderRegionTop"
+      ],
+      "effect_spec": [],
+      "name": "The Grim Captain's Locker",
+      "oracle_id": "29931e18-9dac-46fe-b9a4-72d838d79882"
+    },
+    {
+      "ability_ast": [
         "TriggeredEffects"
       ],
       "action_kind": [
@@ -77117,6 +77193,19 @@
       "oracle_id": "39bf60b2-eeee-48f3-b7b0-6cc2e038afb1"
     },
     {
+      "ability_ast": [
+        "SpellEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "CreateDelayedTriggeredAbility",
+        "ReorderLibraryObjects"
+      ],
+      "effect_spec": [],
+      "name": "Yuna's Whistle",
+      "oracle_id": "39bf633c-41a6-496d-8aef-1ab7befb503d"
+    },
+    {
       "ability_ast": [],
       "action_kind": [],
       "effect_spec": [],
@@ -85984,6 +86073,18 @@
     },
     {
       "ability_ast": [
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "SacrificeObject"
+      ],
+      "effect_spec": [],
+      "name": "Contamination",
+      "oracle_id": "4013b4c2-c9ed-4d14-90f0-97214ec1fded"
+    },
+    {
+      "ability_ast": [
         "SpellEffects"
       ],
       "action_kind": [],
@@ -87042,6 +87143,17 @@
       "effect_spec": [],
       "name": "Exuberant Wolfbear",
       "oracle_id": "40f5f8b9-5c2c-41d4-8b83-55a2e51ced64"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "CreateDelayedTriggeredAbility"
+      ],
+      "effect_spec": [],
+      "name": "Mysterio, Master of Illusion",
+      "oracle_id": "40f664d8-4c73-44aa-8fb1-d38771a42520"
     },
     {
       "ability_ast": [
@@ -105752,6 +105864,15 @@
     },
     {
       "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Sol'Kanar the Tainted",
+      "oracle_id": "4efcdefc-e49d-4bce-8581-69037bb48c0a"
+    },
+    {
+      "ability_ast": [
         "ActivatedEffects",
         "StaticEffects"
       ],
@@ -106129,6 +106250,22 @@
       "effect_spec": [],
       "name": "Merfolk Secretkeeper // Venture Deeper",
       "oracle_id": "4f5096d4-bbb5-4a48-9dd0-9dabdd2ac125"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "InspectHand",
+        "OfferPlays",
+        "PutTappedAttacking"
+      ],
+      "effect_spec": [
+        "MoveSource"
+      ],
+      "name": "Silent-Blade Oni",
+      "oracle_id": "4f515250-0f1f-4fb7-aa75-b703b81ccd4a"
     },
     {
       "ability_ast": [
@@ -142799,6 +142936,17 @@
     },
     {
       "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "ManageLinkedExileSet"
+      ],
+      "effect_spec": [],
+      "name": "Lagrella, the Magpie",
+      "oracle_id": "6a98b586-5187-48a1-bde3-f6141f3e9cb1"
+    },
+    {
+      "ability_ast": [
         "ActivatedEffects"
       ],
       "action_kind": [
@@ -148962,6 +149110,17 @@
       "effect_spec": [],
       "name": "Assemble the Legion",
       "oracle_id": "6f81bef3-6ca0-4cf4-aa99-7b2813eeef04"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect"
+      ],
+      "effect_spec": [],
+      "name": "Harvest Mage",
+      "oracle_id": "6f82b01d-8975-42a1-87e2-99782272bbea"
     },
     {
       "ability_ast": [
@@ -162665,6 +162824,17 @@
       ],
       "name": "Hivis of the Scale",
       "oracle_id": "797adc7e-03a9-4221-bdaf-4c46dcb95701"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "ObjectSelection"
+      ],
+      "effect_spec": [],
+      "name": "Hollow Specter",
+      "oracle_id": "797aed94-c409-4441-88c1-baba7e212696"
     },
     {
       "ability_ast": [
@@ -179477,6 +179647,19 @@
     },
     {
       "ability_ast": [
+        "ActivatedEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect",
+        "ManageLinkedExileSet"
+      ],
+      "effect_spec": [],
+      "name": "Mysterious Limousine",
+      "oracle_id": "864a9276-2fec-49b3-bc53-008608de5ab6"
+    },
+    {
+      "ability_ast": [
         "SpellEffects",
         "StaticEffects"
       ],
@@ -186161,6 +186344,18 @@
       "effect_spec": [],
       "name": "Claim the Precious",
       "oracle_id": "8b0a0991-2327-45ea-b47f-c31db367fa1d"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect",
+        "EmblemCreation"
+      ],
+      "effect_spec": [],
+      "name": "Serra the Benevolent",
+      "oracle_id": "8b0e2382-dd91-42e6-aba3-5e8a15418a49"
     },
     {
       "ability_ast": [
@@ -196143,6 +196338,16 @@
     },
     {
       "ability_ast": [
+        "StaticEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Quagnoth",
+      "oracle_id": "9250eb9e-690f-4563-8132-d737f6d22883"
+    },
+    {
+      "ability_ast": [
         "ActivatedEffects"
       ],
       "action_kind": [],
@@ -198840,6 +199045,17 @@
       "effect_spec": [],
       "name": "Daredevil, Fearless Fighter",
       "oracle_id": "9436a736-9139-4d8a-9eb0-9dbf706da51c"
+    },
+    {
+      "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect"
+      ],
+      "effect_spec": [],
+      "name": "Storyweave",
+      "oracle_id": "94389047-4976-4be2-aaca-25dcdc538abe"
     },
     {
       "ability_ast": [],
@@ -214617,6 +214833,17 @@
     },
     {
       "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "BindLibrarySelection"
+      ],
+      "effect_spec": [],
+      "name": "Chrome Courier",
+      "oracle_id": "a07ceaca-9964-4c24-937e-090b6643b327"
+    },
+    {
+      "ability_ast": [
         "ActivatedEffects"
       ],
       "action_kind": [
@@ -226838,6 +227065,19 @@
     },
     {
       "ability_ast": [
+        "ActivatedEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect",
+        "CreateDamageEffect",
+        "EmblemCreation"
+      ],
+      "effect_spec": [],
+      "name": "Gideon of the Trials",
+      "oracle_id": "a9bbaad7-c016-4908-a6a7-2c26112a6bf6"
+    },
+    {
+      "ability_ast": [
         "SpellEffects",
         "StaticEffects"
       ],
@@ -234537,6 +234777,18 @@
     {
       "ability_ast": [
         "ActivatedEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "TurnSourceFaceUp"
+      ],
+      "effect_spec": [],
+      "name": "Kaust, Eyes of the Glade",
+      "oracle_id": "af78c13f-67f8-42bf-b012-482a48af4f31"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects",
         "StaticEffects"
       ],
       "action_kind": [
@@ -235297,6 +235549,15 @@
       "effect_spec": [],
       "name": "Mogg Conscripts",
       "oracle_id": "b015686d-07e1-46c7-8e51-2bec646860d6"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Neerdiv, Devious Diver",
+      "oracle_id": "b015ec84-95b9-4010-afef-d9d0cacb98dd"
     },
     {
       "ability_ast": [
@@ -240104,6 +240365,18 @@
     },
     {
       "ability_ast": [
+        "SpellEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "ScheduleProgram"
+      ],
+      "effect_spec": [],
+      "name": "Suppress",
+      "oracle_id": "b39651ad-1c05-45f8-b036-536c4d7324c0"
+    },
+    {
+      "ability_ast": [
         "ActivatedEffects",
         "TriggeredEffects"
       ],
@@ -243223,6 +243496,17 @@
         "TriggeredEffects"
       ],
       "action_kind": [
+        "AddResource"
+      ],
+      "effect_spec": [],
+      "name": "Zuko, Conflicted",
+      "oracle_id": "b5fd82b9-77de-4358-9ce7-915cc809a889"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
         "OfferPlays",
         "RegionCardSelection"
       ],
@@ -246147,6 +246431,21 @@
       "effect_spec": [],
       "name": "Rankle, Master of Pranks",
       "oracle_id": "b8619990-9dc2-4fcc-bc7e-457b77cd2a8e"
+    },
+    {
+      "ability_ast": [
+        "SpellEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect",
+        "MadnessChoice"
+      ],
+      "effect_spec": [
+        "ResolveMadness"
+      ],
+      "name": "Welcome to the Fold",
+      "oracle_id": "b8647f54-f50b-4bc6-bd44-fda25ef189fa"
     },
     {
       "ability_ast": [
@@ -249693,6 +249992,24 @@
       "effect_spec": [],
       "name": "Rushwood Dryad",
       "oracle_id": "bb1963f9-261c-4d3f-a401-90aaced77e7f"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect",
+        "Unearth"
+      ],
+      "effect_spec": [
+        "GrantKeyword",
+        "MoveSource",
+        "MoveTarget",
+        "ScheduleEffect"
+      ],
+      "name": "Ghost Ark",
+      "oracle_id": "bb1b4786-3804-486b-9fd9-85848d24d362"
     },
     {
       "ability_ast": [
@@ -253616,6 +253933,21 @@
       "effect_spec": [],
       "name": "Megatog",
       "oracle_id": "bde427fa-8a00-4eff-9371-81324bc75364"
+    },
+    {
+      "ability_ast": [
+        "ActivatedEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "BindLibrarySelection",
+        "CompleteManifestDread",
+        "CreateContinuousEffect",
+        "InspectLibraryTop"
+      ],
+      "effect_spec": [],
+      "name": "Unidentified Hovership",
+      "oracle_id": "bde67dfb-706b-4942-a365-984ea6e97a2b"
     },
     {
       "ability_ast": [
@@ -292163,6 +292495,19 @@
     },
     {
       "ability_ast": [
+        "SpellEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "CreateDelayedTriggeredAbility",
+        "ReorderLibraryObjects"
+      ],
+      "effect_spec": [],
+      "name": "Calibrated Blast",
+      "oracle_id": "d9f5fc77-40df-4872-b633-6bf5a22a8831"
+    },
+    {
+      "ability_ast": [
         "TriggeredEffects"
       ],
       "action_kind": [],
@@ -293774,6 +294119,15 @@
       "effect_spec": [],
       "name": "Necrogen Mists",
       "oracle_id": "db25d48e-e5eb-4364-9d7a-f9757ee4ccbe"
+    },
+    {
+      "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Hashaton, Scarab's Fist",
+      "oracle_id": "db266661-f783-4907-9e52-6963eec05431"
     },
     {
       "ability_ast": [
@@ -324303,6 +324657,15 @@
     },
     {
       "ability_ast": [
+        "ActivatedEffects"
+      ],
+      "action_kind": [],
+      "effect_spec": [],
+      "name": "Petra Sphinx",
+      "oracle_id": "f1ae89ff-b23b-44b2-a30c-6f2ae3216189"
+    },
+    {
+      "ability_ast": [
         "TriggeredEffects"
       ],
       "action_kind": [
@@ -326893,6 +327256,20 @@
       "effect_spec": [],
       "name": "Liliana, the Necromancer",
       "oracle_id": "f3ad60a6-05d0-48a1-a804-7900d306d613"
+    },
+    {
+      "ability_ast": [
+        "SpellEffects",
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "MadnessChoice"
+      ],
+      "effect_spec": [
+        "ResolveMadness"
+      ],
+      "name": "Avacyn's Judgment",
+      "oracle_id": "f3ae58ed-8ef7-4e0a-945f-1f622157236b"
     },
     {
       "ability_ast": [
@@ -336442,6 +336819,18 @@
     },
     {
       "ability_ast": [
+        "TriggeredEffects"
+      ],
+      "action_kind": [
+        "InspectHand",
+        "OfferPlays"
+      ],
+      "effect_spec": [],
+      "name": "Mindleech Mass",
+      "oracle_id": "facc2d6f-3f28-4b87-b643-44fdf939a2b5"
+    },
+    {
+      "ability_ast": [
         "SpellEffects"
       ],
       "action_kind": [
@@ -339889,6 +340278,18 @@
     },
     {
       "ability_ast": [
+        "ActivatedEffects"
+      ],
+      "action_kind": [
+        "PlaceTargetAtLibraryBottom",
+        "ShuffleLibrary"
+      ],
+      "effect_spec": [],
+      "name": "Mirror-Mad Phantasm",
+      "oracle_id": "fd26127d-6807-41e3-9dcf-20ef257d71d3"
+    },
+    {
+      "ability_ast": [
         "StaticEffects",
         "TriggeredEffects"
       ],
@@ -342591,6 +342992,17 @@
     },
     {
       "ability_ast": [
+        "SpellEffects"
+      ],
+      "action_kind": [
+        "CreateContinuousEffect"
+      ],
+      "effect_spec": [],
+      "name": "Bite Down on Crime",
+      "oracle_id": "ff387264-31da-4f6b-88c6-2843f56acbda"
+    },
+    {
+      "ability_ast": [
         "TriggeredEffects"
       ],
       "action_kind": [
@@ -343628,6 +344040,6 @@
       "oracle_id": "ffff90c3-63c4-4dee-a21d-6b2b113f4f80"
     }
   ],
-  "input_fingerprint": "b3879c424ea73057337fd0ab538a920e848a197a89296d836111f1c901e18fe3",
+  "input_fingerprint": "e6b8d05ce76580779a2e9af664da6b92e8e3934fa4f00ea7407a502f44001086",
   "schema_version": 2
 }
