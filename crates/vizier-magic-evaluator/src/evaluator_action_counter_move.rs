@@ -463,24 +463,26 @@ mod tests {
     #[test]
     fn named_kind_accepts_other_known_kinds_but_refuses_a_player_destination() {
         let (inputs, mut registers, _, _) = fixture();
-        registers.insert(5, RuntimeValue::Int(CounterKind::Oil.runtime_tag()));
-        let mut effects = Vec::new();
-        evaluate(
-            ActionKind::MoveChosenCountersOfKind,
-            &inputs,
-            &registers,
-            &mut effects,
-        )
-        .unwrap();
-        let [ProgramEffect::CoreAction(CoreActionEffect::CounterChoice(choice))] =
-            effects.as_slice()
-        else {
-            panic!("expected counter choice");
-        };
-        assert_eq!(
-            choice.kind,
-            Some(vizier_magic_state::counter_kind::kind_id(CounterKind::Oil))
-        );
+        for &kind in CounterKind::ALL {
+            registers.insert(5, RuntimeValue::Int(kind.runtime_tag()));
+            let mut effects = Vec::new();
+            evaluate(
+                ActionKind::MoveChosenCountersOfKind,
+                &inputs,
+                &registers,
+                &mut effects,
+            )
+            .unwrap();
+            let [ProgramEffect::CoreAction(CoreActionEffect::CounterChoice(choice))] =
+                effects.as_slice()
+            else {
+                panic!("expected counter choice");
+            };
+            assert_eq!(
+                choice.kind,
+                Some(vizier_magic_state::counter_kind::kind_id(kind))
+            );
+        }
 
         registers.insert(2, RuntimeValue::Target(TargetRef::Player(PlayerId(1))));
         let mut effects = Vec::new();
@@ -499,7 +501,7 @@ mod tests {
     #[test]
     fn named_kind_rejects_unknown_and_unrestricted_tags_before_emitting() {
         let (inputs, mut registers, _, _) = fixture();
-        for tag in [vizier_rules::EVERY_COUNTER_KIND, 0, 253, i64::MAX] {
+        for tag in [vizier_rules::EVERY_COUNTER_KIND, 0, 254, 255, 256, i64::MAX] {
             registers.insert(5, RuntimeValue::Int(tag));
             let mut effects = Vec::new();
             assert!(
