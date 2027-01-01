@@ -293,8 +293,7 @@ pub(super) fn lower(
         && token_body
         && scope.resolution == Resolution::Triggered
         && (scope.observed_permanent == Some(ObservedPermanent::Departure)
-            || scope.schedule_parent == Parent::SourceMayLeave
-                && scope.bindings.source_departed())
+            || scope.schedule_parent == Parent::SourceMayLeave && scope.bindings.source_departed())
         && body.instructions.iter().any(|instruction| {
             matches!(instruction, ir::Instruction::Effect {
                 operation: ir::Operation::CreateTokens { tokens, .. }, ..

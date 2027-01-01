@@ -10,10 +10,7 @@ pub(crate) const MOUNTAIN: &str = "a3fb7228-e76b-4e96-a40e-20b5fed75685";
 pub(crate) const BEARS: &str = "14c8f55d-d177-4c25-a931-ebeb9e6062a0";
 pub(crate) const SHOCK: &str = "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d";
 
-pub(crate) fn game(
-    source: &str,
-    rows: Vec<(&str, PlayerId, ZoneKind)>,
-) -> MagicEngine {
+pub(crate) fn game(source: &str, rows: Vec<(&str, PlayerId, ZoneKind)>) -> MagicEngine {
     let pack = common::wire_pack(source);
     let cards = rows
         .into_iter()
@@ -81,7 +78,8 @@ pub(crate) fn check_permanent(
     let id = knight::object_in(engine, None, ZoneKind::Battlefield, oracle);
     let context = engine.state().active_flow_context().unwrap();
     assert!(context.objects().any(|(object, state)| {
-        object == id && matches!(&state.role, ObjectRole::Permanent(permanent)
+        object == id
+            && matches!(&state.role, ObjectRole::Permanent(permanent)
             if permanent.base_controller == controller && permanent.tapped == tapped)
     }));
 }

@@ -431,7 +431,8 @@ pub(super) fn first_treasure_cast(
         let HistoryFactKind::Moved { object, change } = kind else {
             continue;
         };
-        if change.to != Some(HistoryZone::Stack) || change.departed
+        if change.to != Some(HistoryZone::Stack)
+            || change.departed
             || change.controller != Some(caster)
         {
             continue;
@@ -444,7 +445,10 @@ pub(super) fn first_treasure_cast(
         }
     }
     query.pack.treasure_payment.is_some_and(|subtype| {
-        query.object(spell).and_then(|row| spent_from_subtype(query, row, subtype)) == Some(true)
+        query
+            .object(spell)
+            .and_then(|row| spent_from_subtype(query, row, subtype))
+            == Some(true)
     })
 }
 
@@ -456,8 +460,8 @@ fn cast_facts(
 ) -> Result<(), EngineFault> {
     change.kicked = super::kicker_record::times_kicked(spell) > 0;
     if let Some(treasure) = query.pack.treasure_payment {
-        change.treasure_mana = spent_from_subtype(query, spell, treasure)
-            .ok_or(EngineFault::Characteristics)?;
+        change.treasure_mana =
+            spent_from_subtype(query, spell, treasure).ok_or(EngineFault::Characteristics)?;
     }
     change.face_down = face_down(spell);
     if let Some((face, _)) = query.plain_static_free_face(spell.id) {

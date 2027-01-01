@@ -53,23 +53,35 @@ impl Comparison {
 }
 
 /// Deny these roles to unrelated abilities and reject missing or aliased inputs.
-pub(crate) fn valid(ability: &crate::AbilityDefinition, catalog: &crate::DefinitionCatalog) -> bool {
+pub(crate) fn valid(
+    ability: &crate::AbilityDefinition,
+    catalog: &crate::DefinitionCatalog,
+) -> bool {
     let observes = ability
         .trigger
         .as_ref()
         .is_some_and(|trigger| trigger.event == crate::TriggerEventKind::FinishVoting);
-    let Some(program) = ability.programs.resolution.and_then(|id| catalog.program(id)) else {
+    let Some(program) = ability
+        .programs
+        .resolution
+        .and_then(|id| catalog.program(id))
+    else {
         return !observes;
     };
     let uses = |role: Comparison| {
-        program.captures.iter().any(|spec| spec.tag == role.capture().tag)
+        program
+            .captures
+            .iter()
+            .any(|spec| spec.tag == role.capture().tag)
     };
     if !observes {
         return !Comparison::ALL.into_iter().any(uses);
     }
     let [shared, different] = Comparison::ALL.map(|role| role.parameter(program));
     (shared.is_none() || shared != different)
-        && Comparison::ALL.into_iter().all(|role| uses(role) == role.parameter(program).is_some())
+        && Comparison::ALL
+            .into_iter()
+            .all(|role| uses(role) == role.parameter(program).is_some())
         && program.parameters.iter().all(|parameter| {
             parameter.value_type != ValueType::PlayerSet
                 || [shared, different].contains(&Some(*parameter))

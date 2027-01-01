@@ -11,8 +11,8 @@ mod destruction_protection;
 mod voting;
 use std::collections::BTreeSet;
 
-use crate::game::{TargetGroupRelation, draw_return_choice};
 use crate::game::resolution_evaluation::creature_types;
+use crate::game::{TargetGroupRelation, draw_return_choice};
 use crate::{
     MagicView, ObjectGroupChoiceKind, PlayerViewError, ReplacementChoiceKind,
     SemanticDamageOrderSubject, SemanticDecisionControl, SemanticObjectReference,
@@ -51,9 +51,11 @@ pub(super) fn validate_pinned_wait(
     {
         return Err(Wrong("decision.value_choice.public_wait"));
     }
-    if graph.pending_object_group.as_ref().is_some_and(|group| {
-        group.kind == ObjectGroupChoiceKind::PlayerOrPlaneswalker
-    }) && !graph.valid_damage_recipient(pack)
+    if graph
+        .pending_object_group
+        .as_ref()
+        .is_some_and(|group| group.kind == ObjectGroupChoiceKind::PlayerOrPlaneswalker)
+        && !graph.valid_damage_recipient(pack)
     {
         return Err(Wrong("decision.object_group.damage_recipient"));
     }
@@ -91,22 +93,32 @@ fn validate_bidding(
     let Some(progress) = &graph.bidding else {
         return Ok(());
     };
-    graph.validate_bidding().map_err(|_| Wrong("decision.bidding.history"))?;
-    let pending = graph.pending_variables.as_ref().ok_or(Wrong("decision.bidding.variable"))?;
+    graph
+        .validate_bidding()
+        .map_err(|_| Wrong("decision.bidding.history"))?;
+    let pending = graph
+        .pending_variables
+        .as_ref()
+        .ok_or(Wrong("decision.bidding.variable"))?;
     let SemanticPendingSubject::ResolutionAbility(handle) = pending.subject else {
         return Err(Wrong("decision.bidding.subject"));
     };
-    let program = graph.stack.iter().find(|row| row.object == handle)
+    let program = graph
+        .stack
+        .iter()
+        .find(|row| row.object == handle)
         .and_then(|row| row.spell.as_ref())
         .and_then(|spell| spell.representation.card_definition())
         .and_then(|card| pack.spell_ability_definition(card))
         .and_then(|ability| ability.programs.resolution)
         .and_then(|id| pack.catalog().program(id))
         .ok_or(Wrong("decision.bidding.program"))?;
-    if !program.operations.windows(2).any(|pair| matches!(pair, [
+    if !program.operations.windows(2).any(|pair| {
+        matches!(pair, [
         Operation::ConstBool { out, value },
         Operation::ApplyAction { kind: ActionKind::ConductBidding, inputs, .. }
-    ] if *value == progress.fixed_zero && inputs.get(1) == Some(out))) {
+    ] if *value == progress.fixed_zero && inputs.get(1) == Some(out))
+    }) {
         return Err(Wrong("decision.bidding.opening"));
     }
     if let Some(visible) = &view.variable
@@ -133,7 +145,9 @@ fn validate_entry_color_options(
     if pending.land_play || pending.effect_entry || pending.land_copy.is_some() {
         return Ok(());
     }
-    let Some(card) = graph.stack.iter()
+    let Some(card) = graph
+        .stack
+        .iter()
         .find(|entry| entry.object == pending.spell)
         .and_then(|entry| entry.spell.as_ref()?.representation.known())
     else {
@@ -143,16 +157,20 @@ fn validate_entry_color_options(
         return Err(Wrong("decision.entry.face"));
     };
     let declarations = pack.entry_value_choices(&face.abilities);
-    let [first @ EntryValueChoice::ColorPair { second: false },
-        second @ EntryValueChoice::ColorPair { second: true }] = declarations.as_slice()
+    let [
+        first @ EntryValueChoice::ColorPair { second: false },
+        second @ EntryValueChoice::ColorPair { second: true },
+    ] = declarations.as_slice()
     else {
         return Ok(());
     };
     let wrong = Wrong("decision.entry.colors");
     let Some(prompt) = &view.mode else {
-        return if pending.chosen.is_empty() && graph.decision_control.is_some_and(
-            |control| control.authority != graph.viewer
-        ) {
+        return if pending.chosen.is_empty()
+            && graph
+                .decision_control
+                .is_some_and(|control| control.authority != graph.viewer)
+        {
             Ok(())
         } else {
             Err(wrong)
@@ -1152,7 +1170,11 @@ fn validate_resolution_options(
                         return Err(Wrong("decision.replacement.life_gain"));
                     }
                     if !pending.valid_token_order()
-                        || !decision.options.iter().zip(&pending.options).enumerate()
+                        || !decision
+                            .options
+                            .iter()
+                            .zip(&pending.options)
+                            .enumerate()
                             .all(|(index, (option, &source))| {
                                 pending.matches_copy_role(index, source, option.kind)
                             })

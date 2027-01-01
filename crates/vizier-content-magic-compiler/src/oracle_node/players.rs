@@ -527,7 +527,10 @@ pub fn lower_player(
             super::chosen::one_opponent(lowering, scope, player)
         }
         ir::PlayerRef::Prior(ir::PriorPlayer::WinningBidder)
-            if let Some((winner, _)) = scope.winning_bid => Ok(winner),
+            if let Some((winner, _)) = scope.winning_bid =>
+        {
+            Ok(winner)
+        }
         ir::PlayerRef::ClashOpponent if let Some(opponent) = scope.clash_opponent => Ok(opponent),
         ir::PlayerRef::Named { index, .. }
             if let Some(&named) = scope.named_players.get(usize::from(*index)) =>

@@ -539,7 +539,10 @@ fn build_transition(
                 // A restored row already states its complete counter bag.
                 if !old.counters.is_empty()
                     && !request.restoration
-                    && !matches!(destination_kind, super::ZoneKind::Hand | super::ZoneKind::Library)
+                    && !matches!(
+                        destination_kind,
+                        super::ZoneKind::Hand | super::ZoneKind::Library
+                    )
                     && keeps_counters(catalog, &last_known.characteristics)
                 {
                     for (&kind, &count) in &old.counters {
@@ -619,7 +622,9 @@ fn build_transition(
                 location: *location,
                 representation,
                 role: role.as_ref().clone(),
-                keyword_counter_stamps: super::keyword_counter_stamps::initial(&arriving, timestamp),
+                keyword_counter_stamps: super::keyword_counter_stamps::initial(
+                    &arriving, timestamp,
+                ),
                 counters: arriving,
                 designations: super::perpetual::carried(
                     &old.designations,
@@ -668,9 +673,7 @@ fn keeps_counters(catalog: &DefinitionCatalog, current: &super::CurrentCharacter
         .abilities
         .iter()
         .filter_map(|id| catalog.ability(*id))
-        .filter(|ability| {
-            ability.active_zones.zones == [vizier_content_magic::AbilityZone::Any]
-        })
+        .filter(|ability| ability.active_zones.zones == [vizier_content_magic::AbilityZone::Any])
         .flat_map(|ability| ability.programs.continuous.iter())
         .filter_map(|id| catalog.program(*id))
         .any(|program| {

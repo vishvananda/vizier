@@ -55,7 +55,13 @@ pub(crate) mod tests {
         let loaded = crate::load_cardpack(&bytes).unwrap();
         let catalog = &loaded.catalog;
         let face = &catalog.faces[0];
-        assert!(catalog.cost(face.freerunning_cost.unwrap()).unwrap().symbols.is_empty());
+        assert!(
+            catalog
+                .cost(face.freerunning_cost.unwrap())
+                .unwrap()
+                .symbols
+                .is_empty()
+        );
         assert!(matches!(
             face.freerunning_additional_costs.as_slice(),
             [AdditionalCostDefinition::ReturnPermanentsToHand {
@@ -63,7 +69,13 @@ pub(crate) mod tests {
                 count: NumberExpr::Constant(1),
             }]
         ));
-        assert!(face.abilities.iter().all(|id| catalog.ability(*id).unwrap().additional_costs.is_empty()));
+        assert!(
+            face.abilities.iter().all(|id| catalog
+                .ability(*id)
+                .unwrap()
+                .additional_costs
+                .is_empty())
+        );
         let rendered = crate::RulesTextRenderer::new(catalog, crate::ReminderPolicy::None)
             .render_card(catalog.cards[0].id)
             .plain_text(catalog)

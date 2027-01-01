@@ -3,7 +3,9 @@ use crate::common::{advance_quietly, issued, issued_payment, pass, region, submi
 use crate::knight::{object_in, root, root_with_graph};
 use vizier_core::{MatchId, ObjectId, PlayerId};
 use vizier_magic_wire::state::{ModeId, PhaseKind, StepKind, TypedValue, ZoneKind};
-use vizier_magic_wire::{MagicCommand, MagicEngine, MagicOutcome, PuzzleCard, PuzzleSetup, Target, TargetSelection};
+use vizier_magic_wire::{
+    MagicCommand, MagicEngine, MagicOutcome, PuzzleCard, PuzzleSetup, Target, TargetSelection,
+};
 
 const A: PlayerId = PlayerId(1);
 const B: PlayerId = PlayerId(2);
@@ -45,10 +47,19 @@ fn fixture(creatures: &[&str]) -> (MagicEngine, u64) {
     )
     .unwrap();
     let mut id = 1;
-    while game.state().active_flow_context().unwrap().flow().turn.phase
+    while game
+        .state()
+        .active_flow_context()
+        .unwrap()
+        .flow()
+        .turn
+        .phase
         != PhaseKind::PrecombatMain
     {
-        assert!(matches!(&pass(&mut game, &mut id), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            &pass(&mut game, &mut id),
+            MagicOutcome::Committed(_)
+        ));
     }
     (game, id)
 }
@@ -68,7 +79,9 @@ fn cast(game: &mut MagicEngine, id: &mut u64, kicked: bool, names: &[&str]) {
     let MagicOutcome::SuspendedModes(forms) = &outcome else {
         panic!("expected a casting form {outcome:?}");
     };
-    let command = forms.choose_one(ModeId(if kicked { 2 } else { 1 })).unwrap();
+    let command = forms
+        .choose_one(ModeId(if kicked { 2 } else { 1 }))
+        .unwrap();
     let outcome = issued(game, id, A, &command);
     let MagicOutcome::Suspended(decision) = &outcome else {
         panic!("expected a target group {outcome:?}");
@@ -87,16 +100,29 @@ fn cast(game: &mut MagicEngine, id: &mut u64, kicked: bool, names: &[&str]) {
         decision_revision: decision.expected_revision,
         groups: vec![TargetSelection {
             group_id: group.id,
-            targets: cards.iter().map(|name| Target::Object(permanent(game, name))).collect(),
+            targets: cards
+                .iter()
+                .map(|name| Target::Object(permanent(game, name)))
+                .collect(),
             divisions: Vec::new(),
         }],
     };
-    let invalid = if kicked { vec![BEAR, BEAR] } else { vec![BEAR, MEMNITE] };
+    let invalid = if kicked {
+        vec![BEAR, BEAR]
+    } else {
+        vec![BEAR, MEMNITE]
+    };
     for command in [answer(&invalid), answer(&[CRAB])] {
         let mut control = game.clone();
         let rejected = submit(&mut control, id, A, command);
-        assert!(matches!(&rejected, MagicOutcome::Rejected(_)), "{rejected:?}");
-        assert_eq!(game.state().canonical_hash(), control.state().canonical_hash());
+        assert!(
+            matches!(&rejected, MagicOutcome::Rejected(_)),
+            "{rejected:?}"
+        );
+        assert_eq!(
+            game.state().canonical_hash(),
+            control.state().canonical_hash()
+        );
     }
     let command = answer(names);
     let outcome = issued(game, id, A, &command);
@@ -130,9 +156,16 @@ fn check_tokens(game: &MagicEngine, expected: usize) {
         assert_eq!(bird.power.unwrap().get(), 4);
         assert_eq!(bird.toughness.unwrap().get(), 4);
         assert!(bird.colors.contains(vizier_content_magic::ManaColor::White));
-        assert!(bird.keywords.contains(&registry.keywords.id_for("Flying").unwrap()));
+        assert!(
+            bird.keywords
+                .contains(&registry.keywords.id_for("Flying").unwrap())
+        );
         for subtype in ["Bird", "Soldier"] {
-            assert!(bird.type_line.subtypes.contains(&registry.subtypes.id_for(subtype).unwrap()));
+            assert!(
+                bird.type_line
+                    .subtypes
+                    .contains(&registry.subtypes.id_for(subtype).unwrap())
+            );
         }
     }
     assert_eq!(count, expected);
@@ -154,7 +187,11 @@ fn next_upkeep(game: &mut MagicEngine, id: &mut u64) {
 
 #[test]
 fn arrival_count_roundtrips_both_forms_before_and_at_upkeep() {
-    for (kicked, targets) in [(false, &[BEAR][..]), (true, &[][..]), (true, &[MEMNITE, BEAR][..])] {
+    for (kicked, targets) in [
+        (false, &[BEAR][..]),
+        (true, &[][..]),
+        (true, &[MEMNITE, BEAR][..]),
+    ] {
         let (mut game, mut id) = fixture(&[BEAR, MEMNITE, THOPTER]);
         for viewer in [A, B] {
             root(&game, viewer).unwrap();
@@ -182,7 +219,13 @@ fn arrival_count_roundtrips_both_forms_before_and_at_upkeep() {
             next_upkeep(&mut restored, &mut next);
             check_tokens(&restored, 0);
             let forged = root_with_graph(&restored, viewer, |graph| {
-                graph.stack[0].references.triggered.as_mut().unwrap().captures.clear();
+                graph.stack[0]
+                    .references
+                    .triggered
+                    .as_mut()
+                    .unwrap()
+                    .captures
+                    .clear();
             });
             assert!(forged.is_err());
             let mut trigger = root(&restored, viewer).unwrap();

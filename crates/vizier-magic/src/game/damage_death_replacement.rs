@@ -511,7 +511,9 @@ fn replacements(
                 let [TypedValue::Player(player)] = effect.captured.as_slice() else {
                     return Err(EngineFault::InvalidResolutionEffect);
                 };
-                query.current_controller(target).map_err(|_| EngineFault::Characteristics)?
+                query
+                    .current_controller(target)
+                    .map_err(|_| EngineFault::Characteristics)?
                     == Some(*player)
             }
             EffectKind::Query(value)
@@ -576,10 +578,12 @@ fn replacements(
     };
     if offer_alternatives {
         let marked = !candidates.is_empty();
-        if !marked || candidates.iter().all(|candidate| {
-            matches!(candidate, DeathReplacement::Exile { effect, .. }
+        if !marked
+            || candidates.iter().all(|candidate| {
+                matches!(candidate, DeathReplacement::Exile { effect, .. }
                 if query.effect(*effect).is_some_and(exile_return::is_rule))
-        }) {
+            })
+        {
             candidates.extend(owner_exile(query, state, target)?);
         }
         static_exiles(query, state, target, exiles, &mut candidates)?;

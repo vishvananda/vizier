@@ -10,17 +10,16 @@ pub(super) const B: PlayerId = PlayerId(2);
 pub(super) const BEAR: &str = "14c8f55d-d177-4c25-a931-ebeb9e6062a0";
 pub(super) const ISLAND: &str = "b2c6aa39-2d2a-459c-a555-fb48ba993373";
 
-pub(super) fn puzzle(
-    source: &str,
-    rows: &[(&str, PlayerId, ZoneKind)],
-) -> (MagicEngine, u64) {
+pub(super) fn puzzle(source: &str, rows: &[(&str, PlayerId, ZoneKind)]) -> (MagicEngine, u64) {
     let pack = wire_pack(source);
     let cards = rows
         .iter()
         .copied()
-        .chain([A, B].into_iter().flat_map(|owner| {
-            std::iter::repeat_n((ISLAND, owner, ZoneKind::Library), 5)
-        }))
+        .chain(
+            [A, B]
+                .into_iter()
+                .flat_map(|owner| std::iter::repeat_n((ISLAND, owner, ZoneKind::Library), 5)),
+        )
         .map(|(oracle, owner, zone)| PuzzleCard {
             definition: pack.id_for_oracle(oracle).unwrap(),
             owner,
@@ -34,7 +33,10 @@ pub(super) fn puzzle(
         MatchId([96; 16]),
         [96; 32],
         pack,
-        &PuzzleSetup { life: [20, 20], cards },
+        &PuzzleSetup {
+            life: [20, 20],
+            cards,
+        },
     )
     .unwrap();
     let mut id = 1;
@@ -58,7 +60,12 @@ fn advance(game: &mut MagicEngine, id: &mut u64, phase: PhaseKind, step: Option<
 }
 
 pub(super) fn attack(game: &mut MagicEngine, id: &mut u64, attacker: &str) {
-    advance(game, id, PhaseKind::Combat, Some(StepKind::DeclareAttackers));
+    advance(
+        game,
+        id,
+        PhaseKind::Combat,
+        Some(StepKind::DeclareAttackers),
+    );
     let object = object_in(game, None, ZoneKind::Battlefield, attacker);
     committed(&submit(
         game,

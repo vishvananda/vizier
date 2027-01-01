@@ -16,9 +16,14 @@ fn domain(options: &[ir::Operand]) -> Option<(&ir::PlayerRef, &ir::ObjectSet)> {
     let [ir::Operand::Recipients(ir::Recipients::Union(parts))] = options else {
         return None;
     };
-    let ([ir::Recipients::Players(ir::PlayerSet::One(player)), ir::Recipients::Objects(objects)]
-    | [ir::Recipients::Objects(objects), ir::Recipients::Players(ir::PlayerSet::One(player))]) =
-        parts.as_slice()
+    let ([
+        ir::Recipients::Players(ir::PlayerSet::One(player)),
+        ir::Recipients::Objects(objects),
+    ]
+    | [
+        ir::Recipients::Objects(objects),
+        ir::Recipients::Players(ir::PlayerSet::One(player)),
+    ]) = parts.as_slice()
     else {
         return None;
     };
@@ -31,9 +36,14 @@ fn domain(options: &[ir::Operand]) -> Option<(&ir::PlayerRef, &ir::ObjectSet)> {
         return None;
     };
     use ir::ObjectFilter::{CardType as Type, ControlledBy};
-    let ([Type(CardType::Planeswalker), ControlledBy(ir::PlayerSet::One(controller))]
-    | [ControlledBy(ir::PlayerSet::One(controller)), Type(CardType::Planeswalker)]) =
-        filters.as_slice()
+    let ([
+        Type(CardType::Planeswalker),
+        ControlledBy(ir::PlayerSet::One(controller)),
+    ]
+    | [
+        ControlledBy(ir::PlayerSet::One(controller)),
+        Type(CardType::Planeswalker),
+    ]) = filters.as_slice()
     else {
         return None;
     };
@@ -104,7 +114,9 @@ pub(super) fn bind(
         || !scope.emitter.at_root()
         || scope.unread_choice.is_some()
         || !scope.emitter.capture_available(RECIPIENT_PLAYER.tag)
-        || !scope.emitter.capture_available(vizier_rules::SELECTED_OBJECTS_CAPTURE)
+        || !scope
+            .emitter
+            .capture_available(vizier_rules::SELECTED_OBJECTS_CAPTURE)
         || !bound_player(scope, player)
     {
         return Err(refuse(lowering));
@@ -242,21 +254,50 @@ fn controller_recipient_compiles_to_distinct_ordered_steps_without_targets() {
         let (path, result) = compiler.compile_with_path(&source, &rules);
         assert_eq!(path, super::CompilePath::Node);
         let card = result.unwrap();
-        let program = &card.abilities.iter()
+        let program = &card
+            .abilities
+            .iter()
             .find(|a| a.program.captures.contains(&RECIPIENT_PLAYER))
             .expect("one recipient")
             .program;
         let operations = &program.operations;
-        let select = operations.iter().position(|op| matches!(
-            op, Operation::ApplyAction { kind: ActionKind::ObjectSelection, .. }
-        )).unwrap();
-        assert_eq!(operations[..select].iter().any(|op| matches!(
-            op, Operation::Choose { kind: DecisionKind::PlayerAtRandom, .. }
-        )), random);
-        assert_eq!(operations[select..].iter().any(|op| matches!(
-            op, Operation::Query { kind: QueryKind::ObjectManaValue, .. }
-        )), random);
-        assert!(!operations.iter().any(|op| matches!(op, Operation::ValidateTarget { .. })));
+        let select = operations
+            .iter()
+            .position(|op| {
+                matches!(
+                    op,
+                    Operation::ApplyAction {
+                        kind: ActionKind::ObjectSelection,
+                        ..
+                    }
+                )
+            })
+            .unwrap();
+        assert_eq!(
+            operations[..select].iter().any(|op| matches!(
+                op,
+                Operation::Choose {
+                    kind: DecisionKind::PlayerAtRandom,
+                    ..
+                }
+            )),
+            random
+        );
+        assert_eq!(
+            operations[select..].iter().any(|op| matches!(
+                op,
+                Operation::Query {
+                    kind: QueryKind::ObjectManaValue,
+                    ..
+                }
+            )),
+            random
+        );
+        assert!(
+            !operations
+                .iter()
+                .any(|op| matches!(op, Operation::ValidateTarget { .. }))
+        );
         assert!(vizier_rules::choice_prefix::staged_sequence(program));
         let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
         let catalog = crate::build_catalog(vec![card], &linked).unwrap();

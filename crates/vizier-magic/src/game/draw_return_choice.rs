@@ -12,7 +12,9 @@ use crate::{
     SemanticTriggerCapture, SimulationError,
 };
 use vizier_content_magic::{AbilityDefId, StaticRestriction};
-use vizier_rules::{ActionKind, Capability, DrawRuleStep, Operation, ProposalKind, ProtectedPlayers, RegionKind};
+use vizier_rules::{
+    ActionKind, Capability, DrawRuleStep, Operation, ProposalKind, ProtectedPlayers, RegionKind,
+};
 
 /// Require the public region and the mandatory draw body, independently
 /// of which other abilities the source has.
@@ -20,7 +22,11 @@ fn owns(pack: &CardPack, id: AbilityDefId) -> bool {
     let Some(ability) = pack.catalog().ability(id) else {
         return false;
     };
-    let Some(body) = ability.programs.event_body.and_then(|id| pack.catalog().program(id)) else {
+    let Some(body) = ability
+        .programs
+        .event_body
+        .and_then(|id| pack.catalog().program(id))
+    else {
         return false;
     };
     let capabilities = &body.required_capabilities;
@@ -49,7 +55,8 @@ pub(super) fn public(engine: &MagicEngine, cursor: &InFlightAction) -> bool {
         maximum: 1,
         ordered: false,
         candidates,
-    } = &cursor.stage else {
+    } = &cursor.stage
+    else {
         return false;
     };
     let Some(ability) = engine.stack_ability(object) else {
@@ -65,12 +72,18 @@ pub(super) fn public(engine: &MagicEngine, cursor: &InFlightAction) -> bool {
     }
     let graveyard = engine.location(ZoneKind::Graveyard, Some(cursor.decision_player));
     candidates.iter().all(|object| {
-        engine.state.objects().get(*object).is_some_and(|row| row.location == graveyard)
+        engine
+            .state
+            .objects()
+            .get(*object)
+            .is_some_and(|row| row.location == graveyard)
     })
 }
 
 pub(super) fn permitted(graph: &SemanticReferenceGraph) -> bool {
-    graph.decision_control.is_some_and(|control| control.authority != graph.viewer)
+    graph
+        .decision_control
+        .is_some_and(|control| control.authority != graph.viewer)
         && public_rows(graph)
 }
 
@@ -83,10 +96,13 @@ fn public_rows(graph: &SemanticReferenceGraph) -> bool {
     };
     if choice.kind != ObjectGroupChoiceKind::LibrarySelection
         || choice.source != Some(object)
-        || graph.resolving != Some(SemanticResolvingReference::Object(
-            SemanticObjectReference::Present(object),
-        ))
-        || graph.decision_control.is_none_or(|control| control.subject != choice.decision_player)
+        || graph.resolving
+            != Some(SemanticResolvingReference::Object(
+                SemanticObjectReference::Present(object),
+            ))
+        || graph
+            .decision_control
+            .is_none_or(|control| control.subject != choice.decision_player)
         || choice.minimum != 1
         || choice.maximum != 1
         || choice.ordered
@@ -109,10 +125,18 @@ fn public_rows(graph: &SemanticReferenceGraph) -> bool {
     }) else {
         return false;
     };
-    let Some(zone) = graph.zones.iter().find(|zone| zone.location.region == region.handle) else {
+    let Some(zone) = graph
+        .zones
+        .iter()
+        .find(|zone| zone.location.region == region.handle)
+    else {
         return false;
     };
-    let mut offered = choice.candidates.iter().copied().collect::<std::collections::BTreeSet<_>>();
+    let mut offered = choice
+        .candidates
+        .iter()
+        .copied()
+        .collect::<std::collections::BTreeSet<_>>();
     if offered.len() != choice.candidates.len() {
         return false;
     }
@@ -133,15 +157,26 @@ fn interrupted_amount(graph: &SemanticReferenceGraph, pack: &CardPack) -> Option
     if !continuation.cursor.frames.is_empty() {
         return None;
     }
-    let index = usize::try_from(continuation.cursor.root_next).ok()?.checked_sub(1)?;
+    let index = usize::try_from(continuation.cursor.root_next)
+        .ok()?
+        .checked_sub(1)?;
     let program = pack.catalog().program(evaluation.program)?;
-    let Operation::ProposeEvent {kind: ProposalKind::Draw, inputs} = program.operations.get(index)? else {
+    let Operation::ProposeEvent {
+        kind: ProposalKind::Draw,
+        inputs,
+    } = program.operations.get(index)?
+    else {
         return None;
     };
     let [_, count] = inputs.as_slice() else {
         return None;
     };
-    let EvaluationValue::Int(amount) = continuation.registers.values.get(usize::from(count.index))?.as_ref()? else {
+    let EvaluationValue::Int(amount) = continuation
+        .registers
+        .values
+        .get(usize::from(count.index))?
+        .as_ref()?
+    else {
         return None;
     };
     Some(*amount)
@@ -166,8 +201,11 @@ fn pinned(graph: &SemanticReferenceGraph, pack: &CardPack) -> Option<bool> {
     let history = &announcement.captures;
     let valid = if let [SemanticTriggerCapture::Integer(later)] = history.as_slice() {
         later.get() > 0 && interrupted_amount(graph, pack).is_none_or(|amount| later.get() < amount)
-    } else if let [SemanticTriggerCapture::Integer(later), SemanticTriggerCapture::Object(first), rest @ ..] =
-        history.as_slice()
+    } else if let [
+        SemanticTriggerCapture::Integer(later),
+        SemanticTriggerCapture::Object(first),
+        rest @ ..,
+    ] = history.as_slice()
     {
         later.get() == 0 && *first == source && rest.iter().enumerate().all(|(index, previous)| {
             matches!(previous, SemanticTriggerCapture::Object(SemanticObjectReference::Present(handle))
@@ -177,16 +215,21 @@ fn pinned(graph: &SemanticReferenceGraph, pack: &CardPack) -> Option<bool> {
     } else {
         false
     };
-    Some(valid
-        && !announcement.is_copy
-        && announcement.color_words.is_empty()
-        && announcement.controller == choice.decision_player
-        && graph.battlefield.iter().any(|card| {
-            card.handle == permanent
-                && card.characteristics.controller == Some(choice.decision_player)
-                && card.characteristics.abilities.contains(&announcement.definition)
-        })
-        && public_rows(graph))
+    Some(
+        valid
+            && !announcement.is_copy
+            && announcement.color_words.is_empty()
+            && announcement.controller == choice.decision_player
+            && graph.battlefield.iter().any(|card| {
+                card.handle == permanent
+                    && card.characteristics.controller == Some(choice.decision_player)
+                    && card
+                        .characteristics
+                        .abilities
+                        .contains(&announcement.definition)
+            })
+            && public_rows(graph),
+    )
 }
 
 pub(super) fn validate_pinned(
@@ -216,12 +259,18 @@ pub(super) fn restore(
     let ObjectReference::Live(source) = &ability.source else {
         return Err(invalid);
     };
-    let definition = engine.pack.catalog().ability(ability.definition).ok_or(invalid)?;
+    let definition = engine
+        .pack
+        .catalog()
+        .ability(ability.definition)
+        .ok_or(invalid)?;
     if !valid
         || !super::draw_replacement_rules::live(engine.rules_query(), ability.controller)
             .map_err(|_| invalid)?
             .iter()
-            .any(|rule| rule.source == *source && definition.programs.continuous.contains(&rule.program))
+            .any(|rule| {
+                rule.source == *source && definition.programs.continuous.contains(&rule.program)
+            })
     {
         return Err(invalid);
     }

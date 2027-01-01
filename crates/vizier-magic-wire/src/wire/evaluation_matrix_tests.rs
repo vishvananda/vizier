@@ -47,6 +47,7 @@ variant_names!(value_name, VALUES, EvaluationValue, {
     EvaluationValue::Subtype(_) => subtype,
     EvaluationValue::CreatureType(_) => creature_type,
     EvaluationValue::CreatureTypes(_) => creature_types,
+    EvaluationValue::PlayerColors(_) => player_colors,
     EvaluationValue::DamageResult(_) => damage_result,
     EvaluationValue::ResolvedDamage(_) => resolved_damage,
 });
@@ -102,6 +103,7 @@ variant_names!(request_name, REQUESTS, EvaluationRequest, {
     EvaluationRequest::SimultaneousSacrifice(_) => simultaneous_sacrifice,
     EvaluationRequest::PlayersObjectSelection(_) => players_object_selection,
     EvaluationRequest::ObjectSelection(_) => object_selection,
+    EvaluationRequest::Bidding(_) => bidding,
     EvaluationRequest::Vote(_) => vote,
     EvaluationRequest::Discover(_) => discover,
     EvaluationRequest::EntryDevour(_) => entry_devour,
@@ -463,6 +465,23 @@ fn vote() -> EvaluationRequest {
     }))
 }
 
+fn bidding_request() -> EvaluationRequest {
+    use crate::state::{BidAction, BidTurn};
+    let turn = |player, action| BidTurn {
+        player: PlayerId(player),
+        action,
+    };
+    EvaluationRequest::Bidding(Box::new(crate::state::BiddingInstruction {
+        controller: PlayerId(1),
+        fixed_zero: true,
+        turns: vec![
+            turn(2, BidAction::Offer(3)),
+            turn(3, BidAction::Leave),
+            turn(1, BidAction::Pass),
+        ],
+    }))
+}
+
 fn bounded_draw_request() -> EvaluationRequest {
     EvaluationRequest::BoundedPlayerDraws(crate::state::BoundedDrawBatch {
         controller: PlayerId(1),
@@ -687,6 +706,7 @@ fn requests() -> VecDeque<EvaluationRequest> {
         object_selection(),
         public_library_piles(),
         bounded_draw_request(),
+        bidding_request(),
         vote(),
         counter_distribution_request(),
         simultaneous_sacrifice_request(),
@@ -1060,6 +1080,7 @@ fn every_bound_evaluation_variant_round_trips() {
             | EvaluationRequest::BoundedPlayerDraws(_)
             | EvaluationRequest::SimultaneousSacrifice(_)
             | EvaluationRequest::PlayersObjectSelection(_)
+            | EvaluationRequest::Bidding(_)
             | EvaluationRequest::Vote(_)
             | EvaluationRequest::BasicLandSearch(_)
             | EvaluationRequest::RegionCardMove(_)

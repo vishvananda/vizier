@@ -5,8 +5,8 @@
 
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    Capability, DecisionKind, GATHERED_CREATURE_TYPES_CAPTURE, IterationAuthority,
-    GATHERED_COLORS_CAPTURE, MAXIMUM_BOUNDED_ITEMS, Operation, Register, SelectorKind, ValueType,
+    Capability, DecisionKind, GATHERED_COLORS_CAPTURE, GATHERED_CREATURE_TYPES_CAPTURE,
+    IterationAuthority, MAXIMUM_BOUNDED_ITEMS, Operation, Register, SelectorKind, ValueType,
 };
 
 use super::{bindings::Scope, chosen, context::Lowering, players, receipt};
@@ -45,11 +45,7 @@ pub(super) fn bind(
     true
 }
 
-pub(super) fn bind_colors(
-    lowering: &Lowering,
-    scope: &mut Scope,
-    terms: &ir::ChoiceTerms,
-) -> bool {
+pub(super) fn bind_colors(lowering: &Lowering, scope: &mut Scope, terms: &ir::ChoiceTerms) -> bool {
     if scope.chosen_color.is_some() || !can_gather(lowering, scope, terms) {
         return false;
     }

@@ -26,10 +26,15 @@ pub(in crate::game) fn pending(engine: &MagicEngine) -> Option<&BiddingInstructi
     request(engine.in_flight.as_ref()?)
 }
 
-fn position(engine: &MagicEngine, bid: &BiddingInstruction) -> Result<BidPosition<PlayerId>, EngineFault> {
+fn position(
+    engine: &MagicEngine,
+    bid: &BiddingInstruction,
+) -> Result<BidPosition<PlayerId>, EngineFault> {
     let query = engine.rules_query();
-    bid.position(&query.active_game().player_ring, |player| query.player_is_playing(player))
-        .ok_or(INVALID)
+    bid.position(&query.active_game().player_ring, |player| {
+        query.player_is_playing(player)
+    })
+    .ok_or(INVALID)
 }
 
 pub(in crate::game) fn variable(minimum: i64) -> PendingVariable {
@@ -83,7 +88,8 @@ pub(in crate::game) fn rebuild(
     let Some(EvaluationRequest::Bidding(bid)) = evaluation.requests.front_mut() else {
         return Err(INVALID);
     };
-    if bid.controller != progress.controller || bid.fixed_zero != progress.fixed_zero
+    if bid.controller != progress.controller
+        || bid.fixed_zero != progress.fixed_zero
         || !matches!(position(engine, progress)?, BidPosition::Ask { .. })
     {
         return Err(INVALID);
@@ -138,5 +144,11 @@ pub(in crate::game) fn answer(
     if position(engine, bid).is_err() {
         return rejected(CommandRejection::IllegalVariableDecision);
     }
-    super::run(engine, cursor.meta, cursor.subject.object(), evaluation, None)
+    super::run(
+        engine,
+        cursor.meta,
+        cursor.subject.object(),
+        evaluation,
+        None,
+    )
 }

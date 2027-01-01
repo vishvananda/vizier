@@ -25,13 +25,17 @@ pub(super) fn mutation(
     let recipient = request.target.ok_or(EngineFault::Characteristics)?;
     let origin = RulesSource::Object(context.source_object.clone());
     let cause = crate::state::CauseRef::Rule(crate::state::RuleTag(608));
-    let abilities = engine.with_staged_changes(&origin, cause, request.prior_mutations, |query| {
-        let current = query
-            .current_characteristics_shared(donor)
-            .map_err(|_| EngineFault::Characteristics)?;
-        crate::state::characteristics::snapshot_activated_abilities(query.pack.catalog(), &current)
+    let abilities =
+        engine.with_staged_changes(&origin, cause, request.prior_mutations, |query| {
+            let current = query
+                .current_characteristics_shared(donor)
+                .map_err(|_| EngineFault::Characteristics)?;
+            crate::state::characteristics::snapshot_activated_abilities(
+                query.pack.catalog(),
+                &current,
+            )
             .map_err(|_| EngineFault::Characteristics)
-    })?;
+        })?;
     let color = spend_color
         .map(|printed| {
             let mask = context
@@ -44,14 +48,8 @@ pub(super) fn mutation(
         .transpose()?;
     let mut combined: Option<Box<EffectState>> = None;
     for definition in abilities {
-        let Some(MagicEventKind::EffectCreated(mut grant)) = engine.grant_ability_effect(
-            effect_id,
-            context,
-            recipient,
-            definition,
-            false,
-            true,
-        )?
+        let Some(MagicEventKind::EffectCreated(mut grant)) =
+            engine.grant_ability_effect(effect_id, context, recipient, definition, false, true)?
         else {
             return Err(EngineFault::Characteristics);
         };
@@ -141,8 +139,13 @@ pub(in crate::game) fn valid(
             return false;
         }
         end = part.capture_range.end;
-        let Some([TypedValue::Object(target), TypedValue::AbilityDefinition(id), permission @ ..]) =
-            part.captures(&effect.captured)
+        let Some(
+            [
+                TypedValue::Object(target),
+                TypedValue::AbilityDefinition(id),
+                permission @ ..,
+            ],
+        ) = part.captures(&effect.captured)
         else {
             return false;
         };

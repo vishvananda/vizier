@@ -147,7 +147,11 @@ pub(crate) fn private_roots(game: &MagicEngine, oracle: &str) -> [MagicEngine; 2
         .expect("independent root");
         for seat in [A, B] {
             let view = copy.project(seat);
-            let exile = view.zones.iter().find(|zone| zone.kind == ZoneKind::Exile).unwrap();
+            let exile = view
+                .zones
+                .iter()
+                .find(|zone| zone.kind == ZoneKind::Exile)
+                .unwrap();
             assert_eq!(exile.count, 1);
             assert_eq!(exile.cards.len(), usize::from(seat == A));
             if seat == A {
@@ -161,9 +165,16 @@ pub(crate) fn private_roots(game: &MagicEngine, oracle: &str) -> [MagicEngine; 2
 fn grant(effects: &mut [SemanticEffectState]) -> &mut SemanticEffectState {
     effects
         .iter_mut()
-        .find(|effect| matches!(effect.captured.as_slice(), [
-            TypedValue::Object(_), TypedValue::Integer(_), TypedValue::Integer(_)
-        ]))
+        .find(|effect| {
+            matches!(
+                effect.captured.as_slice(),
+                [
+                    TypedValue::Object(_),
+                    TypedValue::Integer(_),
+                    TypedValue::Integer(_)
+                ]
+            )
+        })
         .expect("lasting grant")
 }
 
@@ -187,7 +198,10 @@ pub(crate) fn check_forgeries(game: &MagicEngine) {
 pub(crate) fn rejected(game: &MagicEngine, command: &MagicCommand) {
     let mut copy = game.clone();
     let mut projection = ViewerProjection::for_player_view(A, 7);
-    assert!(game.player_view_action_for_command(&mut projection, A, command).is_err());
+    assert!(
+        game.player_view_action_for_command(&mut projection, A, command)
+            .is_err()
+    );
     let mut id = 800;
     let result = submit(&mut copy, &mut id, A, command.clone());
     assert!(matches!(&result, MagicOutcome::Rejected(_)));
@@ -195,7 +209,10 @@ pub(crate) fn rejected(game: &MagicEngine, command: &MagicCommand) {
 }
 
 fn private_wait(game: &MagicEngine) -> MagicEngine {
-    assert!(matches!(root(game, B), Err(SimulationError::IncompleteKnowledge)));
+    assert!(matches!(
+        root(game, B),
+        Err(SimulationError::IncompleteKnowledge)
+    ));
     root(game, A).expect("acting recipient restores the private continuation")
 }
 

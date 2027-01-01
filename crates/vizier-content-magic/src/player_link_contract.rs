@@ -7,18 +7,32 @@ use crate::{
 use vizier_rules::{ActionKind, Capability, Operation, Program, ProgramKind, QueryKind, ValueType};
 
 fn writes(op: &Operation) -> bool {
-    matches!(op, Operation::ApplyAction { kind: ActionKind::RememberPlayer, .. })
+    matches!(
+        op,
+        Operation::ApplyAction {
+            kind: ActionKind::RememberPlayer,
+            ..
+        }
+    )
 }
 
 fn reads(op: &Operation) -> bool {
-    matches!(op, Operation::Query { kind: QueryKind::RememberedPlayer, .. })
+    matches!(
+        op,
+        Operation::Query {
+            kind: QueryKind::RememberedPlayer,
+            ..
+        }
+    )
 }
 
 fn roles(program: &Program) -> (bool, bool) {
-    let writer = program.required_capabilities.contains(
-        &Capability::CoreAction(ActionKind::RememberPlayer),
-    );
-    let reader = program.required_capabilities.contains(&Capability::StateQuery)
+    let writer = program
+        .required_capabilities
+        .contains(&Capability::CoreAction(ActionKind::RememberPlayer));
+    let reader = program
+        .required_capabilities
+        .contains(&Capability::StateQuery)
         && crate::any_operation(&program.operations, &reads);
     (writer, reader)
 }
@@ -27,7 +41,8 @@ fn validated_player(ability: &AbilityDefinition, program: &Program) -> bool {
     let [target] = ability.targets.as_slice() else {
         return false;
     };
-    if target.minimum != 1 || target.maximum != 1
+    if target.minimum != 1
+        || target.maximum != 1
         || target.chooser != TargetChooser::AbilityController
     {
         return false;
@@ -35,16 +50,25 @@ fn validated_player(ability: &AbilityDefinition, program: &Program) -> bool {
     let mut validated = None;
     let mut noted = false;
     for op in &program.operations {
-        if let Operation::ValidateTarget { target, target_spec: 1 } = op
+        if let Operation::ValidateTarget {
+            target,
+            target_spec: 1,
+        } = op
             && target.value_type == ValueType::Player
             && program.parameters.contains(target)
         {
             validated = Some(*target);
         }
         if let Operation::ApplyAction {
-            kind: ActionKind::RememberPlayer, inputs, item_bound, ..
-        } = op {
-            if noted || *item_bound != 1 || inputs.len() != 1
+            kind: ActionKind::RememberPlayer,
+            inputs,
+            item_bound,
+            ..
+        } = op
+        {
+            if noted
+                || *item_bound != 1
+                || inputs.len() != 1
                 || inputs.first().copied() != validated
             {
                 return false;
@@ -58,7 +82,11 @@ fn validated_player(ability: &AbilityDefinition, program: &Program) -> bool {
 }
 
 pub(crate) fn valid(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
-    let Some(program) = ability.programs.resolution.and_then(|id| catalog.program(id)) else {
+    let Some(program) = ability
+        .programs
+        .resolution
+        .and_then(|id| catalog.program(id))
+    else {
         return true;
     };
     let (writer, reader) = roles(program);
@@ -83,8 +111,7 @@ pub(crate) fn valid(catalog: &DefinitionCatalog, ability: &AbilityDefinition) ->
         return false;
     }
     if writer {
-        if trigger.to_zone != Some(AbilityZone::Battlefield)
-            || !validated_player(ability, program)
+        if trigger.to_zone != Some(AbilityZone::Battlefield) || !validated_player(ability, program)
         {
             return false;
         }

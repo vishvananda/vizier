@@ -121,9 +121,7 @@ fn schedule(
             answered.len()
         };
         for ballot in 0..ballots {
-            if matches!(domain, VoteDomain::SecretObjects { up_to_one: true })
-                || ballot > must
-            {
+            if matches!(domain, VoteDomain::SecretObjects { up_to_one: true }) || ballot > must {
                 optional.push(
                     u32::try_from(voters.len()).map_err(|_| EngineFault::InvalidInFlightChoices)?,
                 );

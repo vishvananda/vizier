@@ -11,17 +11,23 @@ const ELVES: &str = "68954295-54e3-4303-a6bc-fc4547a4e3a3";
 const HIT: &str = "7663ac7c-1de3-4250-b96a-fae9dbd66a27";
 
 fn waiting() -> MagicEngine {
-    let (mut game, mut id) = setup(include_str!("rain_of_riches.jsonl"), &[
-        ("Rain of Riches", A, ZoneKind::Hand, 1),
-        ("Mountain", A, ZoneKind::Battlefield, 5),
-        ("Trusty Machete", A, ZoneKind::Hand, 1),
-        ("Bonesplitter", A, ZoneKind::Hand, 1),
-        ("Llanowar Elves", A, ZoneKind::Hand, 1),
-        ("Memnite", A, ZoneKind::Library, 4),
-        ("Mountain", B, ZoneKind::Library, 3),
-    ]);
+    let (mut game, mut id) = setup(
+        include_str!("rain_of_riches.jsonl"),
+        &[
+            ("Rain of Riches", A, ZoneKind::Hand, 1),
+            ("Mountain", A, ZoneKind::Battlefield, 5),
+            ("Trusty Machete", A, ZoneKind::Hand, 1),
+            ("Bonesplitter", A, ZoneKind::Hand, 1),
+            ("Llanowar Elves", A, ZoneKind::Hand, 1),
+            ("Memnite", A, ZoneKind::Library, 4),
+            ("Mountain", B, ZoneKind::Library, 3),
+        ],
+    );
     for viewer in [A, B] {
-        assert_eq!(shared(&root(&game, viewer).unwrap(), ZoneKind::Battlefield).len(), 5);
+        assert_eq!(
+            shared(&root(&game, viewer).unwrap(), ZoneKind::Battlefield).len(),
+            5
+        );
     }
     cast(&mut game, &mut id, ZoneKind::Hand, RAIN);
     resolve(&mut game, &mut id);
@@ -80,14 +86,21 @@ fn declined_cascade_consumes_the_occurrence_until_next_turn() {
 fn cascade_roots_reject_payment_on_a_noncast_move() {
     let game = waiting();
     for viewer in [A, B] {
-        assert!(root_with_graph(&game, viewer, |graph| {
-            let forged = graph.rules_history.iter_mut().find_map(|fact| {
-                let HistoryFactKind::Moved { change, .. } = &mut fact.kind else {
-                    return None;
-                };
-                change.sacrificed.then_some(change)
-            }).expect("sacrificed Treasure");
-            std::sync::Arc::make_mut(forged).treasure_mana = true;
-        }).is_err());
+        assert!(
+            root_with_graph(&game, viewer, |graph| {
+                let forged = graph
+                    .rules_history
+                    .iter_mut()
+                    .find_map(|fact| {
+                        let HistoryFactKind::Moved { change, .. } = &mut fact.kind else {
+                            return None;
+                        };
+                        change.sacrificed.then_some(change)
+                    })
+                    .expect("sacrificed Treasure");
+                std::sync::Arc::make_mut(forged).treasure_mana = true;
+            })
+            .is_err()
+        );
     }
 }

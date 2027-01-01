@@ -21,7 +21,10 @@ pub(super) fn fixture(
 ) -> (MagicEngine, u64) {
     let pack = wire_pack(source);
     let mut rows = vec![(spell, A, ZoneKind::Hand), (BOLT, A, ZoneKind::Exile)];
-    rows.extend(std::iter::repeat_n((MOUNTAIN, A, ZoneKind::Battlefield), lands));
+    rows.extend(std::iter::repeat_n(
+        (MOUNTAIN, A, ZoneKind::Battlefield),
+        lands,
+    ));
     rows.extend(graveyard.iter().map(|&card| (card, A, ZoneKind::Graveyard)));
     rows.extend(std::iter::repeat_n((BOLT, A, ZoneKind::Library), 16));
     rows.extend(std::iter::repeat_n((MOUNTAIN, B, ZoneKind::Library), 6));
@@ -87,7 +90,9 @@ pub(super) fn life(game: &MagicEngine, player: PlayerId) -> i64 {
 
 pub(super) fn count(game: &MagicEngine, zone: ZoneKind) -> usize {
     let flow = game.state().active_flow_context().unwrap();
-    flow.objects_in(flow.location(zone, None).unwrap()).unwrap().len()
+    flow.objects_in(flow.location(zone, None).unwrap())
+        .unwrap()
+        .len()
 }
 
 pub(super) fn roots(game: &MagicEngine) {
@@ -127,7 +132,13 @@ pub(super) fn answer(game: &mut MagicEngine, id: &mut u64, command: &MagicComman
 pub(super) fn choose_original(game: &mut MagicEngine, id: &mut u64, candidates: usize) {
     committed(&pass(game, id));
     let outcome = pass(game, id);
-    assert!(matches!(&outcome, MagicOutcome::SuspendedObjectGroup(_) | MagicOutcome::Committed(_)), "{outcome:?}");
+    assert!(
+        matches!(
+            &outcome,
+            MagicOutcome::SuspendedObjectGroup(_) | MagicOutcome::Committed(_)
+        ),
+        "{outcome:?}"
+    );
     let decision = game.pending_object_group_decision().unwrap();
     assert_eq!(decision.candidates.len(), candidates);
     assert_eq!((decision.minimum, decision.maximum), (1, 1));
@@ -140,14 +151,27 @@ pub(super) fn choose_original(game: &mut MagicEngine, id: &mut u64, candidates: 
     let decision = game.pending_object_group_decision().unwrap();
     let command = decision.choose(vec![decision.candidates[0]]).unwrap();
     let outcome = answer(game, id, &command);
-    assert!(matches!(&outcome, MagicOutcome::SuspendedObjectChoice(_) | MagicOutcome::Committed(_)), "{outcome:?}");
+    assert!(
+        matches!(
+            &outcome,
+            MagicOutcome::SuspendedObjectChoice(_) | MagicOutcome::Committed(_)
+        ),
+        "{outcome:?}"
+    );
     assert!(game.pending_object_choice_decision().is_some());
 }
 
-pub(super) fn offer(game: &mut MagicEngine, id: &mut u64, copies: usize, cast: bool) -> MagicOutcome {
+pub(super) fn offer(
+    game: &mut MagicEngine,
+    id: &mut u64,
+    copies: usize,
+    cast: bool,
+) -> MagicOutcome {
     let forged = root_with_graph(game, A, |graph| {
         let progress = graph.resolution_progress.as_ref().unwrap();
-        let Some(SemanticObjectReference::Present(original)) = progress.selections.last().unwrap()[0] else {
+        let Some(SemanticObjectReference::Present(original)) =
+            progress.selections.last().unwrap()[0]
+        else {
             panic!("public choice of an exiled card")
         };
         graph.draw_cast_source.as_mut().unwrap().drawn[0] = original;
@@ -159,7 +183,12 @@ pub(super) fn offer(game: &mut MagicEngine, id: &mut u64, copies: usize, cast: b
     });
     assert!(matches!(forged, Err(SimulationError::InvalidObservation)));
     let forged = root_with_graph(game, A, |graph| {
-        graph.resolution_progress.as_mut().unwrap().selections.clear();
+        graph
+            .resolution_progress
+            .as_mut()
+            .unwrap()
+            .selections
+            .clear();
     });
     assert!(matches!(forged, Err(SimulationError::InvalidObservation)));
     *game = at_choice(game);
@@ -175,7 +204,13 @@ pub(super) fn offer(game: &mut MagicEngine, id: &mut u64, copies: usize, cast: b
 
 pub(super) fn bolt(game: &mut MagicEngine, id: &mut u64, remaining: usize, player: PlayerId) {
     let outcome = offer(game, id, remaining, true);
-    assert!(matches!(&outcome, MagicOutcome::Suspended(_) | MagicOutcome::Committed(_)), "{outcome:?}");
+    assert!(
+        matches!(
+            &outcome,
+            MagicOutcome::Suspended(_) | MagicOutcome::Committed(_)
+        ),
+        "{outcome:?}"
+    );
     *game = at_choice(game);
     let target = game.pending_target_decision().unwrap();
     let command = target.choose_single(Target::Player(player)).unwrap();
@@ -183,7 +218,19 @@ pub(super) fn bolt(game: &mut MagicEngine, id: &mut u64, remaining: usize, playe
     if remaining == 1 {
         committed(&outcome);
     } else {
-        assert!(matches!(&outcome, MagicOutcome::SuspendedObjectChoice(_) | MagicOutcome::Committed(_)), "{outcome:?}");
-        assert_eq!(game.pending_object_choice_decision().unwrap().candidates.len(), remaining - 1);
+        assert!(
+            matches!(
+                &outcome,
+                MagicOutcome::SuspendedObjectChoice(_) | MagicOutcome::Committed(_)
+            ),
+            "{outcome:?}"
+        );
+        assert_eq!(
+            game.pending_object_choice_decision()
+                .unwrap()
+                .candidates
+                .len(),
+            remaining - 1
+        );
     }
 }

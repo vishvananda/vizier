@@ -22,7 +22,10 @@ fn fixture(other: bool, doubled: bool) -> (MagicEngine, u64) {
     let pack = wire_pack(include_str!("esix.jsonl"));
     let mut rows = vec![(ESIX, A, ZoneKind::Battlefield)];
     if other {
-        rows.extend([(CRAB, B, ZoneKind::Battlefield), (BEARS, A, ZoneKind::Battlefield)]);
+        rows.extend([
+            (CRAB, B, ZoneKind::Battlefield),
+            (BEARS, A, ZoneKind::Battlefield),
+        ]);
     }
     if doubled {
         rows.push((LIVES, A, ZoneKind::Battlefield));
@@ -32,18 +35,28 @@ fn fixture(other: bool, doubled: bool) -> (MagicEngine, u64) {
     for owner in [A, B] {
         rows.extend([(BEARS, owner, ZoneKind::Library); 4]);
     }
-    let cards = rows.into_iter().map(|(oracle, owner, zone)| PuzzleCard {
-        definition: pack.id_for_oracle(oracle).unwrap(),
-        owner,
-        zone,
-        // Neither the tap nor the counter should be copied.
-        tapped: oracle == CRAB,
-        plus_one_counters: if oracle == CRAB { 1 } else { 0 },
-        attached_to: None,
-    }).collect();
+    let cards = rows
+        .into_iter()
+        .map(|(oracle, owner, zone)| PuzzleCard {
+            definition: pack.id_for_oracle(oracle).unwrap(),
+            owner,
+            zone,
+            // Neither the tap nor the counter should be copied.
+            tapped: oracle == CRAB,
+            plus_one_counters: if oracle == CRAB { 1 } else { 0 },
+            attached_to: None,
+        })
+        .collect();
     let mut game = MagicEngine::new_puzzle(
-        MatchId([91; 16]), [91; 32], pack, &PuzzleSetup { life: [20, 20], cards },
-    ).unwrap();
+        MatchId([91; 16]),
+        [91; 32],
+        pack,
+        &PuzzleSetup {
+            life: [20, 20],
+            cards,
+        },
+    )
+    .unwrap();
     let mut id = 1;
     for _ in 0..16 {
         let context = game.state().active_flow_context().unwrap();
@@ -83,7 +96,12 @@ fn decision(game: &MagicEngine, oracle: Option<&str>) -> MagicCommand {
     assert_eq!((pending.player, pending.authority), (A, A));
     let option = oracle.map_or(0, |name| {
         let object = object_in(game, None, ZoneKind::Battlefield, name);
-        pending.options.iter().find(|option| option.source == Some(object)).unwrap().id
+        pending
+            .options
+            .iter()
+            .find(|option| option.source == Some(object))
+            .unwrap()
+            .id
     });
     MagicCommand::ChooseReplacement {
         decision_id: pending.id,
@@ -103,11 +121,14 @@ fn suspended(game: &MagicEngine, result: &MagicOutcome) {
         panic!("expected another replacement decision, got {result:?}");
     };
     assert_eq!(game.pending_replacement_decision().as_ref(), Some(choice));
-    assert!(matches!(root_with_graph(game, B, |graph| {
-        assert!(graph.pending);
-        assert!(graph.pending_life_gain_replacement.is_none());
-        assert_eq!(graph.decision_control.unwrap().authority, A);
-    }), Err(SimulationError::IncompleteKnowledge)));
+    assert!(matches!(
+        root_with_graph(game, B, |graph| {
+            assert!(graph.pending);
+            assert!(graph.pending_life_gain_replacement.is_none());
+            assert_eq!(graph.decision_control.unwrap().authority, A);
+        }),
+        Err(SimulationError::IncompleteKnowledge)
+    ));
 }
 
 fn tokens(game: &MagicEngine) -> Vec<(i64, i64)> {
@@ -125,7 +146,10 @@ fn tokens(game: &MagicEngine) -> Vec<(i64, i64)> {
         };
         assert!(!permanent.tapped);
         assert!(state.counters.is_empty());
-        stats.push((current.power.unwrap().get(), current.toughness.unwrap().get()));
+        stats.push((
+            current.power.unwrap().get(),
+            current.toughness.unwrap().get(),
+        ));
     }
     stats.sort_unstable();
     stats
@@ -157,7 +181,10 @@ fn creature_choice_is_required_bound_and_reconstructed() {
     suspended(&game, &result);
     let prompt = game.pending_replacement_decision().unwrap();
     assert_eq!(prompt.options.len(), 1);
-    assert_eq!(prompt.options[0].kind, ReplacementChoiceKind::MayCopyCreatureTokens);
+    assert_eq!(
+        prompt.options[0].kind,
+        ReplacementChoiceKind::MayCopyCreatureTokens
+    );
     let mut copy = root(&game, A).expect("optional replacement");
     let mut next = copy.pending_command_id().unwrap().0;
     let result = answer(&mut copy, &mut next, Some(ESIX));
@@ -183,8 +210,14 @@ fn creature_choice_is_required_bound_and_reconstructed() {
     for command in [stale, decline] {
         let mut rejected = game.clone();
         let mut command_id = rejected.pending_command_id().unwrap().0;
-        assert!(matches!(submit(&mut rejected, &mut command_id, A, command), MagicOutcome::Rejected(_)));
-        assert_eq!(rejected.pending_replacement_decision().as_ref(), Some(&prompt));
+        assert!(matches!(
+            submit(&mut rejected, &mut command_id, A, command),
+            MagicOutcome::Rejected(_)
+        ));
+        assert_eq!(
+            rejected.pending_replacement_decision().as_ref(),
+            Some(&prompt)
+        );
     }
     for mutation in 0..3 {
         let forged = root_with_graph(&game, A, |graph| {

@@ -21,14 +21,16 @@ fn staged_proliferation_keeps_the_operand_and_effective_total() {
             resolution: Resolution::Activated,
             ..Scope::default()
         };
-        assert!(counted_decision(
-            &mut Lowering::default(),
-            &mut scope,
-            &actor,
-            ActionKind::Proliferate,
-            Some(&number),
-        )
-        .is_ok());
+        assert!(
+            counted_decision(
+                &mut Lowering::default(),
+                &mut scope,
+                &actor,
+                ActionKind::Proliferate,
+                Some(&number),
+            )
+            .is_ok()
+        );
         let program = scope.emitter.finish(ProgramKind::Resolution);
         assert!(choice_prefix::staged_sequence(&program));
         let positions = choice_prefix::waiting_positions(&program).unwrap();
@@ -53,13 +55,15 @@ fn unrelated_decisions_and_excessive_shortfalls_stay_refused() {
         (ActionKind::Populate, count()),
         (ActionKind::Proliferate, excessive),
     ] {
-        assert!(counted_decision(
-            &mut Lowering::default(),
-            &mut Scope::default(),
-            &actor,
-            action,
-            Some(&number),
-        )
-        .is_err());
+        assert!(
+            counted_decision(
+                &mut Lowering::default(),
+                &mut Scope::default(),
+                &actor,
+                action,
+                Some(&number),
+            )
+            .is_err()
+        );
     }
 }

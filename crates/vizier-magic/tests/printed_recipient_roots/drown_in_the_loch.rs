@@ -47,11 +47,18 @@ fn with_response() -> (MagicEngine, u64) {
 #[test]
 fn counter_mode_only_offers_the_spell() {
     let (mut game, mut id) = with_response();
-    exercise(&mut game, &mut id, DROWN, Some(0), (Stack, SHOCK), |after| {
-        object_in(after, Some(A), Graveyard, DROWN);
-        object_in(after, Some(B), Graveyard, SHOCK);
-        object_in(after, None, Battlefield, BEAR);
-    });
+    exercise(
+        &mut game,
+        &mut id,
+        DROWN,
+        Some(0),
+        (Stack, SHOCK),
+        |after| {
+            object_in(after, Some(A), Graveyard, DROWN);
+            object_in(after, Some(B), Graveyard, SHOCK);
+            object_in(after, None, Battlefield, BEAR);
+        },
+    );
 }
 
 #[test]

@@ -41,7 +41,10 @@ fn payload(query: RulesQuery<'_>, effect: &EffectState) -> Option<AbilityDefId> 
 /// set. A later departure retains the exile occurrence in last known information.
 pub(in crate::game) fn valid(query: RulesQuery<'_>, effect: &EffectState) -> bool {
     let is_producer = || {
-        query.pack.catalog().program(effect.program)
+        query
+            .pack
+            .catalog()
+            .program(effect.program)
             .is_some_and(delayed_arrivals::schedules_exile_return)
     };
     match &effect.kind {
@@ -81,10 +84,13 @@ pub(in crate::game) fn registrations(
     requests: &[ZoneChangeRequest],
     batch: &ZoneChangeBatch,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
-    let mut replacements = requests.iter().filter_map(|request| match request.exile_body {
-        Some(ExileBody::DelayedReturn(id)) => Some((request.object, id)),
-        Some(ExileBody::Static(..)) | None => None,
-    }).collect::<std::collections::BTreeMap<_, _>>();
+    let mut replacements = requests
+        .iter()
+        .filter_map(|request| match request.exile_body {
+            Some(ExileBody::DelayedReturn(id)) => Some((request.object, id)),
+            Some(ExileBody::Static(..)) | None => None,
+        })
+        .collect::<std::collections::BTreeMap<_, _>>();
     if replacements.is_empty() {
         return Ok(Vec::new());
     }
@@ -95,12 +101,17 @@ pub(in crate::game) fn registrations(
         let Some(id) = replacements.remove(&transition.old_object) else {
             continue;
         };
-        let rule = query.effect(id).filter(|effect| is_rule(effect))
+        let rule = query
+            .effect(id)
+            .filter(|effect| is_rule(effect))
             .ok_or(EngineFault::InvalidResolutionEffect)?;
         let RulesSource::Object(source) = &rule.source else {
             return Err(EngineFault::InvalidResolutionEffect);
         };
-        let arrivals = transition.successors.iter().filter(|arrival| arrival.to.location == exile);
+        let arrivals = transition
+            .successors
+            .iter()
+            .filter(|arrival| arrival.to.location == exile);
         let mut captured = Vec::new();
         let mut arrived = false;
         for arrival in arrivals {
@@ -120,7 +131,9 @@ pub(in crate::game) fn registrations(
             ids.next().ok_or(EngineFault::EffectIdentity)?,
             schedule::DelayedTriggerSpec {
                 source: source.clone(),
-                controller: rule.controller.ok_or(EngineFault::InvalidResolutionEffect)?,
+                controller: rule
+                    .controller
+                    .ok_or(EngineFault::InvalidResolutionEffect)?,
                 program: rule.program,
                 ability: payload(query, rule).ok_or(EngineFault::AbilityDefinition)?,
                 event_kind: schedule::NEXT_END_STEP_SCHEDULE,

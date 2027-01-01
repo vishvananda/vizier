@@ -186,7 +186,11 @@ pub(super) fn validate_offer(
     drawn: &[ObjectId],
     plays: u16,
 ) -> Result<(), EngineFault> {
-    let Some(offer) = request.offer.as_ref().filter(|offer| offer.terms.copies > 0) else {
+    let Some(offer) = request
+        .offer
+        .as_ref()
+        .filter(|offer| offer.terms.copies > 0)
+    else {
         return Ok(());
     };
     let invalid = EngineFault::InvalidInFlightChoices;
@@ -218,9 +222,10 @@ pub(super) fn validate_offer(
             || !matches!(copy.role, ObjectRole::ZoneCard)
             || engine.owner(id) != Some(request.player)
             || card.card_definition() != engine.card_definition(source)
-            || card.copy.as_ref().is_none_or(|state| {
-                state.copiable != values || !state.beneath.is_empty()
-            })
+            || card
+                .copy
+                .as_ref()
+                .is_none_or(|state| state.copiable != values || !state.beneath.is_empty())
         {
             return Err(invalid);
         }

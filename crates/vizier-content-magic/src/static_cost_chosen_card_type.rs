@@ -8,7 +8,10 @@ use vizier_rules::{
 
 #[cfg(test)]
 pub(crate) fn program(generic: u32) -> Program {
-    reduction(RestrictionKind::SpellCostReductionForChosenCardType, generic)
+    reduction(
+        RestrictionKind::SpellCostReductionForChosenCardType,
+        generic,
+    )
 }
 
 fn reduction(kind: RestrictionKind, generic: u32) -> Program {
@@ -37,10 +40,7 @@ fn reduction(kind: RestrictionKind, generic: u32) -> Program {
 pub(crate) fn decode(program: &Program) -> Result<StaticCostModifier<'_>, StaticCostModifierError> {
     let [
         Operation::ConstInt { out, value },
-        Operation::EmitRestriction {
-            kind,
-            inputs,
-        },
+        Operation::EmitRestriction { kind, inputs },
         Operation::Return,
     ] = program.operations.as_slice()
     else {

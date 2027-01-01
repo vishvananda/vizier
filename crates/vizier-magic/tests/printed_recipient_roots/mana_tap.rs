@@ -12,17 +12,16 @@ pub(super) const FOREST: &str = "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6";
 pub(super) const ISLAND: &str = "b2c6aa39-2d2a-459c-a555-fb48ba993373";
 pub(super) const RING: &str = "6ad8011d-3471-4369-9d68-b264cc027487";
 
-pub(super) fn fixture(
-    source: &str,
-    rows: &[(&str, PlayerId, ZoneKind)],
-) -> (MagicEngine, u64) {
+pub(super) fn fixture(source: &str, rows: &[(&str, PlayerId, ZoneKind)]) -> (MagicEngine, u64) {
     let pack = wire_pack(source);
     let cards = rows
         .iter()
         .copied()
-        .chain([A, B].into_iter().flat_map(|player| {
-            std::iter::repeat_n((ISLAND, player, ZoneKind::Library), 4)
-        }))
+        .chain(
+            [A, B]
+                .into_iter()
+                .flat_map(|player| std::iter::repeat_n((ISLAND, player, ZoneKind::Library), 4)),
+        )
         .map(|(oracle, owner, zone)| PuzzleCard {
             definition: pack.id_for_oracle(oracle).unwrap(),
             owner,

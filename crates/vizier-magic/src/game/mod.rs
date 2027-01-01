@@ -140,7 +140,6 @@ mod available_mana_scale_tests;
 mod cardpack_parts_tests;
 mod cascade;
 mod case;
-mod permanent_designation;
 mod champion;
 mod class_level;
 #[cfg(test)]
@@ -292,6 +291,7 @@ mod offered_sacrifice_scale_tests;
 mod pair_history;
 #[cfg(test)]
 mod performed_totals_tests;
+mod permanent_designation;
 mod perpetual;
 #[cfg(test)]
 mod perpetual_tests;
@@ -302,8 +302,8 @@ mod planeswalker_damage_tests;
 mod player_departure;
 pub(crate) mod player_facts;
 pub(in crate::game) mod player_relations;
-mod remembered_player;
 mod random_block_assignment;
+mod remembered_player;
 mod repeated_graveyard_choice;
 mod resolution_evaluation_revealed_creature;
 mod resource_equalization;
@@ -478,7 +478,6 @@ mod evaluator;
 mod event_body;
 mod event_group_triggers;
 mod event_members;
-mod finished_vote;
 mod evoke;
 #[cfg(test)]
 mod evoke_tests;
@@ -493,6 +492,7 @@ mod exploit;
 mod face_down_cast;
 mod fight;
 pub(crate) mod filtered_history;
+mod finished_vote;
 mod flash_cleanup;
 #[cfg(test)]
 mod flash_cleanup_tests;
@@ -625,13 +625,13 @@ mod spent_mana_sources;
 #[cfg(test)]
 mod tizerus_charger_tests;
 pub use open_decision::OpenDecision;
+mod combat_cost_grant;
 mod epic;
 mod paradigm;
 #[cfg(test)]
 mod paradox_tests;
 mod player_rule_effect;
 mod prowl;
-mod combat_cost_grant;
 mod prowl_history;
 #[cfg(test)]
 mod recruit_tests;

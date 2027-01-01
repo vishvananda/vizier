@@ -474,12 +474,19 @@ impl BiddingInstruction {
         let mut order = Vec::with_capacity(ring.len());
         for &player in ring {
             if playing(player)
-                || self.turns.iter().any(|turn| turn.player == player && turn.action == BidAction::Leave)
+                || self
+                    .turns
+                    .iter()
+                    .any(|turn| turn.player == player && turn.action == BidAction::Leave)
             {
                 order.push(player);
             }
         }
-        if self.turns.iter().any(|turn| turn.action == BidAction::Leave && playing(turn.player)) {
+        if self
+            .turns
+            .iter()
+            .any(|turn| turn.action == BidAction::Leave && playing(turn.player))
+        {
             return None;
         }
         vizier_engine::bidding::position(

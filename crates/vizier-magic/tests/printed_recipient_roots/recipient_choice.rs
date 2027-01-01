@@ -27,7 +27,10 @@ pub(crate) fn advance(
         {
             return;
         }
-        assert!(matches!(common::advance_quietly(game, id), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            common::advance_quietly(game, id),
+            MagicOutcome::Committed(_)
+        ));
     }
     panic!("never reached expected step")
 }
@@ -46,7 +49,12 @@ pub(crate) fn cast(
             panic!("expected a spell target")
         };
         *id = game.pending_command_id().unwrap().0;
-        result = common::issued(game, id, player, &choice.choose_single(Target::Player(target)).unwrap());
+        result = common::issued(
+            game,
+            id,
+            player,
+            &choice.choose_single(Target::Player(target)).unwrap(),
+        );
     }
     if let MagicOutcome::SuspendedPayment(payment) = result {
         *id = game.pending_command_id().unwrap().0;
@@ -72,17 +80,27 @@ pub(crate) fn with_walker(
     for owner in [A, B] {
         rows.extend(std::iter::repeat_n((BEAR, owner, ZoneKind::Library), 4));
     }
-    let cards = rows.into_iter().map(|(oracle, owner, zone)| PuzzleCard {
-        definition: pack.id_for_oracle(oracle).unwrap(),
-        owner,
-        zone,
-        tapped: false,
-        plus_one_counters: 0,
-        attached_to: None,
-    }).collect();
+    let cards = rows
+        .into_iter()
+        .map(|(oracle, owner, zone)| PuzzleCard {
+            definition: pack.id_for_oracle(oracle).unwrap(),
+            owner,
+            zone,
+            tapped: false,
+            plus_one_counters: 0,
+            attached_to: None,
+        })
+        .collect();
     let mut game = MagicEngine::new_puzzle(
-        MatchId([68; 16]), [68; 32], pack, &PuzzleSetup { life: [20, 20], cards },
-    ).unwrap();
+        MatchId([68; 16]),
+        [68; 32],
+        pack,
+        &PuzzleSetup {
+            life: [20, 20],
+            cards,
+        },
+    )
+    .unwrap();
     let mut id = 1;
     advance(&mut game, &mut id, A, None);
     knight::tap_mana(&mut game, &mut id, A, ISLAND, 3);
@@ -97,13 +115,19 @@ fn assert_result(game: &MagicEngine, life: i64, loyalty: i64) {
     assert_eq!(players[&A].life.get(), life);
     assert_eq!(players[&B].life.get(), 20);
     let walker = knight::object_in(game, None, ZoneKind::Battlefield, JACE);
-    assert_eq!(game.state().active_object(walker).unwrap().counters[&LOYALTY_COUNTER].get(), loyalty);
+    assert_eq!(
+        game.state().active_object(walker).unwrap().counters[&LOYALTY_COUNTER].get(),
+        loyalty
+    );
 }
 
 fn reach_choice(game: &mut MagicEngine, id: &mut u64) {
     assert!(matches!(common::pass(game, id), MagicOutcome::Committed(_)));
     let result = common::pass(game, id);
-    assert!(matches!(result, MagicOutcome::SuspendedObjectGroup(_)), "{result:?}");
+    assert!(
+        matches!(result, MagicOutcome::SuspendedObjectGroup(_)),
+        "{result:?}"
+    );
 }
 
 fn answer(game: &mut MagicEngine, walker_damage: bool, shock: bool) {
@@ -116,7 +140,9 @@ fn answer(game: &mut MagicEngine, walker_damage: bool, shock: bool) {
     assert!(choice.choose(vec![bear]).is_none());
     assert!(choice.choose(vec![walker, walker]).is_none());
     let mut id = game.pending_command_id().unwrap().0;
-    let command = choice.choose(if walker_damage { vec![walker] } else { vec![] }).unwrap();
+    let command = choice
+        .choose(if walker_damage { vec![walker] } else { vec![] })
+        .unwrap();
     let invalid = MagicCommand::ChooseObjectGroup {
         decision_id: choice.id,
         decision_revision: choice.expected_revision,
@@ -128,7 +154,10 @@ fn answer(game: &mut MagicEngine, walker_damage: bool, shock: bool) {
         common::submit(&mut probe, &mut attempt, B, invalid),
         MagicOutcome::Rejected(_)
     ));
-    assert_eq!(probe.state().canonical_hash(), game.state().canonical_hash());
+    assert_eq!(
+        probe.state().canonical_hash(),
+        game.state().canonical_hash()
+    );
     let outcome = common::issued(game, &mut id, B, &command);
     assert!(matches!(outcome, MagicOutcome::Committed(_)), "{outcome:?}");
     let (life, loyalty) = if walker_damage { (20, 2) } else { (19, 3) };
@@ -150,24 +179,43 @@ pub(crate) fn continue_both(game: &mut MagicEngine, id: &mut u64, shock: bool) {
     for viewer in [A, B] {
         let mut root = knight::root_with_graph(game, viewer, |graph| {
             assert_eq!(graph.damage_recipient_player(), Some(A));
-        }).expect("public recipient and exact alternatives");
+        })
+        .expect("public recipient and exact alternatives");
         assert_result(&root, 20, 3);
         answer(&mut root, viewer == A, shock);
-        assert!(knight::root_with_graph(game, viewer, |graph| {
-            graph.pending_object_group.as_mut().unwrap().candidates.clear();
-        }).is_err());
-        assert!(knight::root_with_graph(game, viewer, |graph| {
-            graph.pending_object_group.as_mut().unwrap().decision_player = A;
-            graph.decision_control.as_mut().unwrap().subject = A;
-        }).is_err());
+        assert!(
+            knight::root_with_graph(game, viewer, |graph| {
+                graph
+                    .pending_object_group
+                    .as_mut()
+                    .unwrap()
+                    .candidates
+                    .clear();
+            })
+            .is_err()
+        );
+        assert!(
+            knight::root_with_graph(game, viewer, |graph| {
+                graph.pending_object_group.as_mut().unwrap().decision_player = A;
+                graph.decision_control.as_mut().unwrap().subject = A;
+            })
+            .is_err()
+        );
         if shock {
-            assert!(knight::root_with_graph(game, viewer, |graph| {
-                graph.resolution_progress.as_mut().unwrap().answers.clear();
-            }).is_err());
+            assert!(
+                knight::root_with_graph(game, viewer, |graph| {
+                    graph.resolution_progress.as_mut().unwrap().answers.clear();
+                })
+                .is_err()
+            );
         }
     }
     answer(game, true, shock);
     for viewer in [A, B] {
-        assert_result(&knight::root(game, viewer).unwrap(), if shock { 18 } else { 20 }, 2);
+        assert_result(
+            &knight::root(game, viewer).unwrap(),
+            if shock { 18 } else { 20 },
+            2,
+        );
     }
 }

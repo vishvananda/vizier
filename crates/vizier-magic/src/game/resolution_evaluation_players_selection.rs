@@ -526,17 +526,23 @@ pub(in crate::game) fn edge_prompt(engine: &MagicEngine) -> Option<&'static str>
 /// A shared order decision uses the same handles for either ordered zone.
 /// Read its subsequent move from the current block, never from card identity.
 pub(in crate::game) fn orders_graveyard(engine: &MagicEngine) -> bool {
-    let Some(evaluation) = engine.in_flight.as_ref().and_then(|cursor| cursor.evaluation.as_ref())
+    let Some(evaluation) = engine
+        .in_flight
+        .as_ref()
+        .and_then(|cursor| cursor.evaluation.as_ref())
     else {
         return false;
     };
     graveyard_order(engine, evaluation)
 }
 
-pub(in crate::game) fn graveyard_order(engine: &MagicEngine, evaluation: &ProgramEvaluation) -> bool {
+pub(in crate::game) fn graveyard_order(
+    engine: &MagicEngine,
+    evaluation: &ProgramEvaluation,
+) -> bool {
     use vizier_rules::{ActionKind, ObjectSetZoneChangeMode, Operation};
-    if !front(evaluation).is_ok_and(|request| request.choosers == ChoosingPlayers::Owners
-        && !request.hands)
+    if !front(evaluation)
+        .is_ok_and(|request| request.choosers == ChoosingPlayers::Owners && !request.hands)
     {
         return false;
     }

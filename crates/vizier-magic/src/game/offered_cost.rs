@@ -365,12 +365,14 @@ fn offers(engine: &MagicEngine, player: PlayerId, subject: InFlightSubject) -> V
         return result;
     }
     if engine.pack.runtime_index.grants_prowl || engine.pack.runtime_index.grants_freerunning {
-        result.extend(super::combat_cost_grant::offers(engine, player, subject).into_iter().filter(
-            |offer| {
-                let choices = choices_of(engine, subject, offer.ability);
-                engine.additional_costs_have_completion(player, subject, &choices)
-            },
-        ));
+        result.extend(
+            super::combat_cost_grant::offers(engine, player, subject)
+                .into_iter()
+                .filter(|offer| {
+                    let choices = choices_of(engine, subject, offer.ability);
+                    engine.additional_costs_have_completion(player, subject, &choices)
+                }),
+        );
     }
     result.extend(offered_by(engine, player).into_iter().filter(|offer| {
         let choices = StackChoices {
@@ -383,10 +385,15 @@ fn offers(engine: &MagicEngine, player: PlayerId, subject: InFlightSubject) -> V
     result
 }
 
-fn graveyard_offers(engine: &MagicEngine, player: PlayerId, subject: InFlightSubject) -> Vec<Offer> {
+fn graveyard_offers(
+    engine: &MagicEngine,
+    player: PlayerId,
+    subject: InFlightSubject,
+) -> Vec<Offer> {
     let escape = super::escape::alternatives(engine, subject, player);
     let flashback = super::flashback::alternatives(engine, subject, player);
-    escape.into_iter()
+    escape
+        .into_iter()
         .map(|(ability, _)| ability)
         .chain(flashback.into_iter().map(|(ability, _)| ability))
         .filter_map(|ability| {
@@ -567,7 +574,8 @@ pub(super) fn label(engine: &MagicEngine, cursor: &InFlightAction, mode: ModeId)
             return label;
         }
         if let InFlightSubject::Cast(object) = cursor.subject
-            && !super::flashback::alternatives(engine, cursor.subject, cursor.meta.player).is_empty()
+            && !super::flashback::alternatives(engine, cursor.subject, cursor.meta.player)
+                .is_empty()
             && let Some(price) = super::flashback::cost_id(engine, object, cursor.meta.player)
             && let Some(label) = super::flashback::label(engine, price)
         {
@@ -602,12 +610,14 @@ pub(super) fn label(engine: &MagicEngine, cursor: &InFlightAction, mode: ModeId)
         })
     {
         let choices = choices_of(engine, cursor.subject, offer.ability);
-        if let Some(price) = super::escape::elected(engine, cursor.subject, cursor.meta.player, &choices)
+        if let Some(price) =
+            super::escape::elected(engine, cursor.subject, cursor.meta.player, &choices)
             && let Some(label) = super::escape::label(engine, &price)
         {
             return label;
         }
-        if let Some(price) = super::flashback::elected(engine, cursor.subject, cursor.meta.player, &choices)
+        if let Some(price) =
+            super::flashback::elected(engine, cursor.subject, cursor.meta.player, &choices)
             && let Some(label) = super::flashback::label(engine, price)
         {
             return label;
@@ -628,9 +638,9 @@ pub(super) fn label(engine: &MagicEngine, cursor: &InFlightAction, mode: ModeId)
                     .copied()
             })
     };
-    if let Some(price) = offer.and_then(|offer| {
-        super::combat_cost_grant::stated(&engine.pack, offer.ability)
-    }) {
+    if let Some(price) =
+        offer.and_then(|offer| super::combat_cost_grant::stated(&engine.pack, offer.ability))
+    {
         return price.label().to_owned();
     }
     offer
@@ -814,7 +824,9 @@ fn take(
         // A grant at the card's own mana cost can include X (107.3a).
         choices.variables.clear();
     }
-    if flashback.is_some() || super::escape::elected(engine, subject, meta.player, &choices).is_some() {
+    if flashback.is_some()
+        || super::escape::elected(engine, subject, meta.player, &choices).is_some()
+    {
         // resume_cast_choices restores the unchanged election on refusal.
         return engine.resume_cast_choices(meta, object, choices);
     }
@@ -1019,7 +1031,9 @@ pub(super) fn payment_options(
             .locked_cost_payment_options(price.cost, &choices.variables);
     }
     if let Some(cost) = super::flashback::elected(engine, subject, player, choices) {
-        return engine.pack.locked_cost_payment_options(cost, &choices.variables);
+        return engine
+            .pack
+            .locked_cost_payment_options(cost, &choices.variables);
     }
     let Some(stated) = offer_of(engine, engine.pack.catalog().ability(ability)?) else {
         // Recheck the actual waiting record, never a live source or a card

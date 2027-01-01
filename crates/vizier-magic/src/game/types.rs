@@ -571,8 +571,13 @@ impl ReplacementChoiceKind {
     pub const fn is_count(self) -> bool {
         matches!(
             self,
-            Self::CountMultiplied | Self::CountIncreased | Self::CountHalved | Self::CountOfTokens
-                | Self::CopyAttachedTokens | Self::MayCopyCreatureTokens | Self::TokenCopyCreature
+            Self::CountMultiplied
+                | Self::CountIncreased
+                | Self::CountHalved
+                | Self::CountOfTokens
+                | Self::CopyAttachedTokens
+                | Self::MayCopyCreatureTokens
+                | Self::TokenCopyCreature
         )
     }
 
@@ -1593,8 +1598,15 @@ pub struct VisibleReplacementDecision {
 
 impl VisibleReplacementDecision {
     pub(in crate::game) fn mandatory_order(&self) -> bool {
-        if self.options.iter().any(|option| option.kind.optional_token_copy()) {
-            return self.options.iter().any(|option| !option.kind.optional_token_copy());
+        if self
+            .options
+            .iter()
+            .any(|option| option.kind.optional_token_copy())
+        {
+            return self
+                .options
+                .iter()
+                .any(|option| !option.kind.optional_token_copy());
         }
         self.options.first().is_some_and(|option| {
             option.kind == ReplacementChoiceKind::LifeGainWithDraw

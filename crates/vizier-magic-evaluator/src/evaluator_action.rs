@@ -68,6 +68,8 @@ pub mod backup;
 pub mod blight;
 #[path = "evaluator_action_card_flow.rs"]
 mod card_flow;
+#[path = "evaluator_action_chosen_subtype.rs"]
+mod chosen_subtype;
 #[path = "evaluator_action_combat_payment.rs"]
 mod combat_payment;
 #[path = "evaluator_action_continuous_capture.rs"]
@@ -76,8 +78,6 @@ pub(super) mod continuous_capture;
 mod counter_move;
 #[path = "evaluator_action_counter_payment.rs"]
 mod counter_payment;
-#[path = "evaluator_action_chosen_subtype.rs"]
-mod chosen_subtype;
 #[path = "evaluator_action_entry_counter_tokens.rs"]
 mod entry_counter_tokens;
 #[path = "evaluator_action_recruit.rs"]
@@ -250,7 +250,9 @@ pub(super) fn evaluate(
             fixed_zero: bool_value(registers, fixed.index)?,
             turns: Vec::new(),
         };
-        effects.push(ProgramEffect::CoreAction(CoreActionEffect::Bidding(Box::new(request))));
+        effects.push(ProgramEffect::CoreAction(CoreActionEffect::Bidding(
+            Box::new(request),
+        )));
         return Ok(());
     }
     if kind == ActionKind::BoundedPlayerDraws {
@@ -684,9 +686,11 @@ fn evaluate_basic_action(
             Ok(())
         }
         (ActionKind::RememberPlayer, [player]) => {
-            effects.push(ProgramEffect::CoreAction(CoreActionEffect::RememberPlayer {
-                player: player_value(registers, player.index)?,
-            }));
+            effects.push(ProgramEffect::CoreAction(
+                CoreActionEffect::RememberPlayer {
+                    player: player_value(registers, player.index)?,
+                },
+            ));
             Ok(())
         }
         (ActionKind::RegenerateObject, [target]) => {

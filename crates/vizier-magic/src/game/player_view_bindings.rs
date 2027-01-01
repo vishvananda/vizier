@@ -924,11 +924,17 @@ fn valid_foretell(
     row: &crate::SemanticObjectState<crate::AnalysisHandle>,
 ) -> bool {
     let history = &graph.history;
-    let Some(rank) = history.timestamps.iter().position(|time| Some(*time) == row.foretold_at)
+    let Some(rank) = history
+        .timestamps
+        .iter()
+        .position(|time| Some(*time) == row.foretold_at)
     else {
         return false;
     };
-    let Some(start) = history.timestamps.iter().position(|time| *time == history.turn_started_at)
+    let Some(start) = history
+        .timestamps
+        .iter()
+        .position(|time| *time == history.turn_started_at)
     else {
         return false;
     };
@@ -936,7 +942,11 @@ fn valid_foretell(
     if row.owner == graph.viewer && definition.is_none() {
         return false;
     }
-    for action in view.actions.iter().filter(|offer| offer.source == Some(row.handle.0)) {
+    for action in view
+        .actions
+        .iter()
+        .filter(|offer| offer.source == Some(row.handle.0))
+    {
         let back = match action.kind {
             VisibleActionKind::CastSpell => false,
             VisibleActionKind::PlayBackFace => true,
@@ -962,9 +972,13 @@ fn valid_foretell(
         };
         let priority = match &graph.priority {
             SemanticPriorityState::Window { holder, .. } => *holder == view.viewer,
-            SemanticPriorityState::Unavailable | SemanticPriorityState::TriggerPlacement { .. } => false,
+            SemanticPriorityState::Unavailable | SemanticPriorityState::TriggerPlacement { .. } => {
+                false
+            }
         };
-        if row.owner != view.viewer || rank >= start || face.is_none_or(|id| pack.is_land_face(id))
+        if row.owner != view.viewer
+            || rank >= start
+            || face.is_none_or(|id| pack.is_land_face(id))
             || !priority
         {
             return false;

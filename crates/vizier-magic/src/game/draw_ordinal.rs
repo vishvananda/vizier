@@ -14,6 +14,7 @@ pub(super) fn matches(
         }
         Some(
             TriggerObservationCondition::HauntedCreatureDies
+            | TriggerObservationCondition::SpellNameInCasterGraveyard
             | TriggerObservationCondition::FriendlyTargetOrdinal(_)
             | TriggerObservationCondition::FromSourceControllersZone
             | TriggerObservationCondition::ToSourceControllersZone

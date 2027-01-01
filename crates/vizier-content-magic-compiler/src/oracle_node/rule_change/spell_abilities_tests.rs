@@ -35,17 +35,28 @@ fn combat_keyword_grants_require_a_fixed_cost_and_caster() {
                     "mechanic":mechanic,"cost":{"parts":[{"Mana":symbols}]},
                     "amount":null,"filter":null
                 }
-            }}])).unwrap()
+            }}]))
+            .unwrap()
         };
         let valid = changes(symbols);
         let program = lower_subjects(spells.clone(), &valid).unwrap().unwrap();
-        let [.., Operation::ChangeSpell { next: Some(next), changes: granted, .. }, Operation::Return] =
-            program.operations.as_slice()
+        let [
+            ..,
+            Operation::ChangeSpell {
+                next: Some(next),
+                changes: granted,
+                ..
+            },
+            Operation::Return,
+        ] = program.operations.as_slice()
         else {
             panic!("standing spell grant");
         };
         assert_eq!(granted.as_slice(), &[SpellChange::GrantAbility(expected)]);
-        assert_eq!(next.standing.unwrap().players, ProhibitedPlayers::Controller);
+        assert_eq!(
+            next.standing.unwrap().players,
+            ProhibitedPlayers::Controller
+        );
         assert!(next.predicate.is_some());
         assert!(lower_subjects(spells.clone(), &grant(mechanic)).is_none());
         for bad in [json!([]), json!(["X"]), json!([{"Generic":256}])] {
@@ -241,8 +252,11 @@ fn first_cast_origin_is_relative_to_the_candidate_caster() {
         }}}
     }}});
     let mut subject = first_cast(excluded);
-    let program = lower_subjects(subject.clone(), &grant("Demonstrate")).unwrap().unwrap();
-    assert!(matches!(vizier_content_magic::decode_static_restriction(&program),
+    let program = lower_subjects(subject.clone(), &grant("Demonstrate"))
+        .unwrap()
+        .unwrap();
+    assert!(
+        matches!(vizier_content_magic::decode_static_restriction(&program),
         Ok(vizier_content_magic::StaticRestriction::SpellRule {
             rule: StandingSpells {
                 players: ProhibitedPlayers::Controller,
@@ -253,8 +267,12 @@ fn first_cast_origin_is_relative_to_the_candidate_caster() {
             predicate: None,
             changes,
             ..
-        }) if changes == [SpellChange::GrantAbility(SpellAbility::Demonstrate)]));
-    assert_eq!(CastOrigin::from_tag(CastOrigin::OutsideHand.tag()), Some(CastOrigin::OutsideHand));
+        }) if changes == [SpellChange::GrantAbility(SpellAbility::Demonstrate)])
+    );
+    assert_eq!(
+        CastOrigin::from_tag(CastOrigin::OutsideHand.tag()),
+        Some(CastOrigin::OutsideHand)
+    );
     assert_eq!(CastOrigin::from_tag(255), None);
     subject["Objects"]["args"]["filter"]["args"]["ordinal"]["args"] = json!(2);
     assert!(lower_subjects(subject, &grant("Demonstrate")).is_none_or(|result| result.is_err()));
@@ -264,13 +282,17 @@ fn first_cast_origin_is_relative_to_the_candidate_caster() {
 fn first_paid_cast_constrains_the_word_and_the_granted_ability() {
     let subject = first_cast(json!({"kind": "ManaSpentFrom", "args":
         {"kind": "Subtype", "args": "Treasure"}}));
-    let mut program = lower_subjects(subject.clone(), &grant("Cascade")).unwrap().unwrap();
-    assert!(matches!(vizier_content_magic::decode_static_restriction(&program),
+    let mut program = lower_subjects(subject.clone(), &grant("Cascade"))
+        .unwrap()
+        .unwrap();
+    assert!(
+        matches!(vizier_content_magic::decode_static_restriction(&program),
         Ok(vizier_content_magic::StaticRestriction::SpellRule {
             rule: StandingSpells { frequency: SpellFrequency::FirstEachTurn, .. },
             predicate: Some(ObjectPredicate::ManaSpentFrom { activation: false, source }),
             words, ..
-        }) if *source == ObjectPredicate::Subtype(0) && words == ["Treasure"]));
+        }) if *source == ObjectPredicate::Subtype(0) && words == ["Treasure"])
+    );
     let Operation::ConstSubtype { value, .. } = &mut program.operations[0] else {
         panic!("expected source subtype");
     };

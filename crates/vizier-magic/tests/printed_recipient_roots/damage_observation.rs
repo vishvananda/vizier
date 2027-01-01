@@ -43,7 +43,10 @@ pub(super) fn position(source: &str, entries: &[(&str, PlayerId, ZoneKind)]) -> 
         if turn.phase == PhaseKind::PrecombatMain && turn.step.is_none() {
             return game;
         }
-        assert!(matches!(pass(&mut game, &mut id), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            pass(&mut game, &mut id),
+            MagicOutcome::Committed(_)
+        ));
     }
 }
 

@@ -68,11 +68,13 @@ pub(super) fn export(
     }
     let command_player = cursor.meta.player;
     let decision_player = cursor.decision_player;
-    Ok(export_queue(closure, history)?.map(|queued| SemanticPendingTriggerOrder {
-        command_player,
-        decision_player,
-        queued,
-    }))
+    Ok(
+        export_queue(closure, history)?.map(|queued| SemanticPendingTriggerOrder {
+            command_player,
+            decision_player,
+            queued,
+        }),
+    )
 }
 
 /// A recipient choosing targets for one trigger must also retain the
@@ -83,7 +85,9 @@ pub(super) fn ordered(
 ) -> Result<Vec<SemanticQueuedTrigger>, SimulationError> {
     let queue = &closure.engine.active_flow().pending_triggers;
     if queue.len() > crate::MAX_ENUMERATED_OBJECT_CANDIDATES
-        || queue.iter().any(|trigger| trigger.placement != TriggerPlacement::Ordered)
+        || queue
+            .iter()
+            .any(|trigger| trigger.placement != TriggerPlacement::Ordered)
     {
         return Err(SimulationError::IncompleteKnowledge);
     }

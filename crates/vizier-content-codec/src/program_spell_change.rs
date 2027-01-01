@@ -196,7 +196,7 @@ fn decode_spell_ability<E: From<CodecError>>(
                 u16::try_from(power).map_err(|_| unknown::<E>("casualty_power", 0))?,
             )
         }
-        tag 0bf318b44f43e196fd5fc3a08125b202248d0648 -- (33 | 34) => {
+        tag @ (33 | 34) => {
             let mut mana = [0_u8; 7];
             for count in &mut mana {
                 *count = decoder.u8()?;
@@ -307,7 +307,10 @@ mod tests {
         let mut encoder = Encoder::<CodecError>::default();
         encode_spell_changes(&mut encoder, &changes).unwrap();
         let bytes = encoder.finish();
-        assert_eq!(&bytes[4..], &[5, 33, 2, 0, 0, 0, 1, 0, 0, 5, 34, 0, 0, 0, 2, 0, 0, 0]);
+        assert_eq!(
+            &bytes[4..],
+            &[5, 33, 2, 0, 0, 0, 1, 0, 0, 5, 34, 0, 0, 0, 2, 0, 0, 0]
+        );
         let mut decoder = Decoder::<CodecError>::new(&bytes).unwrap();
         assert_eq!(decoder.u32().unwrap(), 2);
         for change in changes {

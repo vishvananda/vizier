@@ -161,7 +161,9 @@ impl MagicEngine {
         if let Some(choices) = choices
             && let Some(id) = choices.offered
             && let crate::game::in_flight::InFlightSubject::Cast(object) = in_flight.subject
-            && let Some(face) = self.card_definition(object).and_then(|card| self.pack.default_face(card))
+            && let Some(face) = self
+                .card_definition(object)
+                .and_then(|card| self.pack.default_face(card))
         {
             let player = in_flight.meta.player;
             let subject = in_flight.subject;
@@ -1571,10 +1573,8 @@ impl MagicEngine {
                         super::super::combat_cost_grant::stated(&self.pack, ability).is_some()
                     }) =>
                 {
-                    super::super::combat_cost_grant::payment(
-                        self, caster, subject, choices, None,
-                    )
-                    .is_some()
+                    super::super::combat_cost_grant::payment(self, caster, subject, choices, None)
+                        .is_some()
                 }
                 Subject::Cast(object) if choices.web_slinging => {
                     super::super::web_slinging::cost(self, object).is_some_and(|cost| {
@@ -1635,7 +1635,10 @@ impl MagicEngine {
                         } else if variable_mana_cost
                             && (self.owner(object).is_some_and(|owner| {
                                 super::super::airbend::can_cast(self, object, owner)
-                                    || (!back && super::super::flashback::fixed_price(self, object, owner, choices))
+                                    || (!back
+                                        && super::super::flashback::fixed_price(
+                                            self, object, owner, choices,
+                                        ))
                             }) || super::super::play_grant::free_subject(self, subject))
                         {
                             choices.variables.len() == 1
@@ -1783,7 +1786,11 @@ impl MagicEngine {
         if let super::super::in_flight::InFlightSubject::ResolutionAbility(object) = subject
             && mode_choice.is_some_and(|choice| choice.maximum_condition.is_some())
             && let Some(ability) = self.rules_query().resolution_ability(object)
-            && !super::super::commander_modes::valid_paid_modes(mode_choice, &ability.captured, modes)
+            && !super::super::commander_modes::valid_paid_modes(
+                mode_choice,
+                &ability.captured,
+                modes,
+            )
         {
             return Err(EngineFault::InvalidInFlightModes);
         }

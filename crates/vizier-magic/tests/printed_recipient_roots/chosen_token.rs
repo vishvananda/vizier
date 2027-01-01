@@ -46,7 +46,10 @@ impl Artifact {
             MatchId([82; 16]),
             [82; 32],
             pack,
-            &PuzzleSetup { life: [20, 20], cards },
+            &PuzzleSetup {
+                life: [20, 20],
+                cards,
+            },
         )
         .unwrap();
         let mut id = 1;
@@ -69,7 +72,11 @@ impl Artifact {
             assert!(choice.choose_x(CheckedI64::new(50)).is_none());
             private_wait(game, B);
             let mut copy = root(game, A).expect("private X root");
-            let chosen = copy.pending_variable_decision().unwrap().choose_x(CheckedI64::new(x)).unwrap();
+            let chosen = copy
+                .pending_variable_decision()
+                .unwrap()
+                .choose_x(CheckedI64::new(x))
+                .unwrap();
             let mut next = copy.pending_command_id().unwrap().0;
             let result = issued(&mut copy, &mut next, A, &chosen);
             pay(&mut copy, &mut next, result, A);
@@ -94,23 +101,41 @@ impl Artifact {
         let context = game.state().active_flow_context().unwrap();
         let id = self.object(game);
         let (_, object) = context.objects().find(|(object, _)| *object == id).unwrap();
-        let subtype = game.card_pack().catalog().registries.subtypes.id_for(kind).unwrap();
+        let subtype = game
+            .card_pack()
+            .catalog()
+            .registries
+            .subtypes
+            .id_for(kind)
+            .unwrap();
         assert!(object.designations.iter().any(|record| {
-            record.kind == CHOSEN_COLOR_DESIGNATION && record.slot == 0
+            record.kind == CHOSEN_COLOR_DESIGNATION
+                && record.slot == 0
                 && record.value == TypedValue::Color(Color::ALL[(color - 1) as usize])
         }));
         assert!(object.designations.iter().any(|record| {
-            record.kind == CHOSEN_CREATURE_TYPE_DESIGNATION && record.slot == 0
+            record.kind == CHOSEN_CREATURE_TYPE_DESIGNATION
+                && record.slot == 0
                 && record.value == TypedValue::CreatureType(subtype)
         }));
-        let count = object.counters.get(&counter_kind_id(CounterKind::Charge))
-            .map_or(0, CheckedI64::get);
+        let count = object
+            .counters
+            .get(&counter_kind_id(CounterKind::Charge))
+            .map_or(0, |count| count.get());
         assert_eq!(count, self.x.unwrap_or(0));
     }
 
     pub fn activate(self, game: &mut MagicEngine, id: &mut u64, player: PlayerId) {
-        let activation = AbilityActivation { source: self.object(game), ability_ordinal: self.ordinal };
-        let result = issued(game, id, player, &MagicCommand::ActivateAbility { activation });
+        let activation = AbilityActivation {
+            source: self.object(game),
+            ability_ordinal: self.ordinal,
+        };
+        let result = issued(
+            game,
+            id,
+            player,
+            &MagicCommand::ActivateAbility { activation },
+        );
         pay(game, id, result, player);
     }
 }
@@ -145,12 +170,16 @@ pub(super) fn main_phase(game: &mut MagicEngine, id: &mut u64, player: PlayerId)
     for _ in 0..96 {
         let context = game.state().active_flow_context().unwrap();
         let turn = &context.flow().turn;
-        if turn.normal_turn_player == player && turn.phase == PhaseKind::PrecombatMain
+        if turn.normal_turn_player == player
+            && turn.phase == PhaseKind::PrecombatMain
             && turn.step.is_none()
         {
             return;
         }
-        assert!(matches!(advance_quietly(game, id), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            advance_quietly(game, id),
+            MagicOutcome::Committed(_)
+        ));
     }
     panic!("main phase");
 }
@@ -162,17 +191,31 @@ fn mode(game: &MagicEngine, value: ModeId) -> MagicCommand {
     assert!(pending.choose_modes(vec![value, value]).is_none());
     assert!(pending.choose_modes(vec![ModeId(u32::MAX)]).is_none());
     let answer = pending.choose_modes(vec![value]).unwrap();
-    assert!(game.player_view_action_for_command(
-        &mut ViewerProjection::for_player_view(B, 7), B, &answer
-    ).is_err());
+    assert!(
+        game.player_view_action_for_command(
+            &mut ViewerProjection::for_player_view(B, 7),
+            B,
+            &answer
+        )
+        .is_err()
+    );
     answer
 }
 
 fn finish_type(game: &mut MagicEngine, kind: &str) -> u64 {
-    let subtype = game.card_pack().catalog().registries.subtypes.id_for(kind).unwrap();
+    let subtype = game
+        .card_pack()
+        .catalog()
+        .registries
+        .subtypes
+        .id_for(kind)
+        .unwrap();
     let answer = mode(game, ModeId(subtype.index() + 1));
     let mut id = game.pending_command_id().unwrap().0;
-    assert!(matches!(issued(game, &mut id, A, &answer), MagicOutcome::Committed(_)));
+    assert!(matches!(
+        issued(game, &mut id, A, &answer),
+        MagicOutcome::Committed(_)
+    ));
     id
 }
 
@@ -183,16 +226,24 @@ fn enter(game: &mut MagicEngine, id: &mut u64, color: u32, kind: &str) {
         let mut copy = root(game, viewer).expect("first public entry choice");
         let answer = mode(&copy, ModeId(color));
         let mut next = copy.pending_command_id().unwrap().0;
-        assert!(matches!(issued(&mut copy, &mut next, A, &answer),
-            MagicOutcome::SuspendedModes(_)));
+        assert!(matches!(
+            issued(&mut copy, &mut next, A, &answer),
+            MagicOutcome::SuspendedModes(_)
+        ));
         finish_type(&mut copy, kind);
     }
     let answer = mode(game, ModeId(color));
     let old = game.pending_mode_decision().unwrap();
     assert_eq!(old.modes.len(), 5);
-    assert!(matches!(issued(game, id, A, &answer), MagicOutcome::SuspendedModes(_)));
+    assert!(matches!(
+        issued(game, id, A, &answer),
+        MagicOutcome::SuspendedModes(_)
+    ));
     let now = game.pending_mode_decision().unwrap();
-    assert_ne!((now.id, now.expected_revision), (old.id, old.expected_revision));
+    assert_ne!(
+        (now.id, now.expected_revision),
+        (old.id, old.expected_revision)
+    );
     private_wait(game, B);
     let mut copy = root(game, A).expect("retained color");
     finish_type(&mut copy, kind);
@@ -205,24 +256,58 @@ pub(super) fn tokens(game: &MagicEngine) -> Vec<(PlayerId, String, u8, i64, i64)
     let mut tokens = Vec::new();
     for (id, object) in context.objects().filter(|(_, object)| object.is_token()) {
         let values = game.current_characteristics(id).unwrap();
-        let [kind] = values.type_line.subtypes.as_slice() else { panic!("one creature type") };
-        let subtype = catalog.registries.subtypes.get(*kind).unwrap().external_id.clone();
-        let name = &catalog.registries.card_names.get(values.name).unwrap().external_id;
+        let [kind] = values.type_line.subtypes.as_slice() else {
+            panic!("one creature type")
+        };
+        let subtype = catalog
+            .registries
+            .subtypes
+            .get(*kind)
+            .unwrap()
+            .external_id
+            .clone();
+        let name = &catalog
+            .registries
+            .card_names
+            .get(values.name)
+            .unwrap()
+            .external_id;
         assert_eq!(name, &format!("{subtype} Token"));
-        assert_eq!(values.type_line.card_types.as_slice(),
-            [catalog.registries.card_types.id_for("Creature").unwrap()]);
+        assert_eq!(
+            values.type_line.card_types.as_slice(),
+            [catalog.registries.card_types.id_for("Creature").unwrap()]
+        );
         let player = values.controller.unwrap();
         assert_eq!(game.object_owner(object.id), Some(player));
-        tokens.push((player, subtype, values.colors.bits(),
-            values.power.unwrap().get(), values.toughness.unwrap().get()));
+        tokens.push((
+            player,
+            subtype,
+            values.colors.bits(),
+            values.power.unwrap().get(),
+            values.toughness.unwrap().get(),
+        ));
     }
     tokens.sort();
     tokens
 }
 
-pub(super) fn resolve_tokens(game: &mut MagicEngine, id: &mut u64, expected: &[(PlayerId, &str, ManaColor, i64)]) {
-    let mut wanted = expected.iter().map(|(player, name, color, size)|
-        (*player, (*name).to_owned(), color.runtime_bit(), *size, *size)).collect::<Vec<_>>();
+pub(super) fn resolve_tokens(
+    game: &mut MagicEngine,
+    id: &mut u64,
+    expected: &[(PlayerId, &str, ManaColor, i64)],
+) {
+    let mut wanted = expected
+        .iter()
+        .map(|(player, name, color, size)| {
+            (
+                *player,
+                (*name).to_owned(),
+                color.runtime_bit(),
+                *size,
+                *size,
+            )
+        })
+        .collect::<Vec<_>>();
     wanted.sort();
     for viewer in [A, B] {
         let mut copy = root(game, viewer).expect("stack root");
@@ -240,9 +325,15 @@ pub(super) fn resolve_tokens(game: &mut MagicEngine, id: &mut u64, expected: &[(
 
 pub(super) fn charge(game: &mut MagicEngine, id: &mut u64, target: ObjectId, core: &str) {
     let source = object_in(game, None, ZoneKind::Battlefield, core);
-    let activation = AbilityActivation { source, ability_ordinal: 0 };
-    let MagicOutcome::Suspended(choice) = issued(game, id, A, &MagicCommand::ActivateAbility { activation })
-    else { panic!("charge counter target") };
+    let activation = AbilityActivation {
+        source,
+        ability_ordinal: 0,
+    };
+    let MagicOutcome::Suspended(choice) =
+        issued(game, id, A, &MagicCommand::ActivateAbility { activation })
+    else {
+        panic!("charge counter target")
+    };
     let answer = choice.choose_single(Target::Object(target)).unwrap();
     let result = issued(game, id, A, &answer);
     pay(game, id, result, A);

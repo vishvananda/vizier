@@ -37,13 +37,15 @@ pub(crate) fn position(
         .iter()
         .map(|p| (p.player, vec![pack.id_for_oracle(BEAR).unwrap(); 4]))
         .collect();
-    let game = MagicEngine::new_with_topology(
-        MatchId([83; 16]), [83; 32], pack, &topology, decks, 0,
-    )
-    .unwrap();
+    let game =
+        MagicEngine::new_with_topology(MatchId([83; 16]), [83; 32], pack, &topology, decks, 0)
+            .unwrap();
     let mut draft = game.begin_position_edit().unwrap();
     let mut edits = Vec::new();
-    for (destination, cards) in [(EditorZone::Battlefield, battlefield), (EditorZone::Hand(A), hand)] {
+    for (destination, cards) in [
+        (EditorZone::Battlefield, battlefield),
+        (EditorZone::Hand(A), hand),
+    ] {
         edits.extend(cards.iter().map(|oracle| PositionEdit::Add {
             definition: game.card_pack().id_for_oracle(oracle).unwrap(),
             owner: A,
@@ -82,7 +84,10 @@ pub(crate) fn attack(game: &mut MagicEngine, id: &mut u64, oracle: &str, defende
     };
     let before = game.state().canonical_hash();
     let bad = declaration(vec![object, object]);
-    assert!(matches!(submit(game, id, A, bad), MagicOutcome::Rejected(_)));
+    assert!(matches!(
+        submit(game, id, A, bad),
+        MagicOutcome::Rejected(_)
+    ));
     assert_eq!(game.state().canonical_hash(), before);
     *id += 1;
     committed(&issued(game, id, A, &declaration(vec![object])));
@@ -106,14 +111,23 @@ pub(crate) fn verify_copies(
     let mut copies = Vec::new();
     for token in tokens(game) {
         let state = game.state().active_object(token).unwrap();
-        assert!(matches!(&state.role, ObjectRole::Permanent(p) if p.tapped && p.base_controller == A));
+        assert!(
+            matches!(&state.role, ObjectRole::Permanent(p) if p.tapped && p.base_controller == A)
+        );
         let current = game.current_characteristics(token).unwrap();
         assert_eq!(current.power.unwrap().get(), power);
         assert!(current.type_line.supertypes.is_empty());
-        let assignment = combat.attackers.iter().find(|a| a.attacker == token).unwrap();
+        let assignment = combat
+            .attackers
+            .iter()
+            .find(|a| a.attacker == token)
+            .unwrap();
         assert_eq!(assignment.origin, AttackOrigin::PutAttackingStated);
         let player = assignment.defending_player;
-        assert_eq!(assignment.current_defender, Some(DefenderRef::Player(player)));
+        assert_eq!(
+            assignment.current_defender,
+            Some(DefenderRef::Player(player))
+        );
         copies.push((player, token));
     }
     copies.sort_unstable();
@@ -139,12 +153,16 @@ pub(crate) fn unblocked(game: &mut MagicEngine, id: &mut u64) {
             committed(&pass(game, id));
         } else {
             assert_eq!(flow.turn.step, Some(StepKind::DeclareBlockers));
-            let blocker = game.players().into_iter().find(|player| {
-                game.project_for_evaluation(*player)
-                    .actions
-                    .iter()
-                    .any(|offer| offer.kind == VisibleActionKind::DeclareBlockers)
-            }).expect("next defender");
+            let blocker = game
+                .players()
+                .into_iter()
+                .find(|player| {
+                    game.project_for_evaluation(*player)
+                        .actions
+                        .iter()
+                        .any(|offer| offer.kind == VisibleActionKind::DeclareBlockers)
+                })
+                .expect("next defender");
             let command = MagicCommand::DeclareBlockers { blocks: vec![] };
             committed(&issued(game, id, blocker, &command));
         }
@@ -153,5 +171,11 @@ pub(crate) fn unblocked(game: &mut MagicEngine, id: &mut u64) {
 }
 
 pub(crate) fn life(game: &MagicEngine, player: PlayerId) -> i64 {
-    game.state().active_instance().players.get(&player).unwrap().life.get()
+    game.state()
+        .active_instance()
+        .players
+        .get(&player)
+        .unwrap()
+        .life
+        .get()
 }

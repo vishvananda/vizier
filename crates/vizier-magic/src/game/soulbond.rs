@@ -37,13 +37,17 @@ pub(super) fn public_choice(engine: &MagicEngine, object: ObjectId) -> bool {
     let Some(ability) = engine.rules_query().resolution_ability(object) else {
         return false;
     };
-    engine.pack.catalog().ability(ability.definition).is_some_and(|definition| {
-        definition.resolution_object_choice.is_some()
-            && definition.trigger.as_ref().is_some_and(|trigger| {
-                trigger.intervening_condition
-                    == Some(vizier_content_magic::TriggerConditionDefinition::SoulbondAvailable)
-            })
-    })
+    engine
+        .pack
+        .catalog()
+        .ability(ability.definition)
+        .is_some_and(|definition| {
+            definition.resolution_object_choice.is_some()
+                && definition.trigger.as_ref().is_some_and(|trigger| {
+                    trigger.intervening_condition
+                        == Some(vizier_content_magic::TriggerConditionDefinition::SoulbondAvailable)
+                })
+        })
 }
 
 pub(super) fn partners(

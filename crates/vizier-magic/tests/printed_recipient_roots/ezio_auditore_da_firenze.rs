@@ -1,6 +1,8 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use crate::combat_cost_grant::{A, B, MOUNTAIN, SWAMP, audit, hit, puzzle, replay_cast, unavailable};
+use crate::combat_cost_grant::{
+    A, B, MOUNTAIN, SWAMP, audit, hit, puzzle, replay_cast, unavailable,
+};
 use crate::{common, knight};
 use vizier_magic_wire::state::{MatchStatus, WinLossDraw};
 
@@ -27,7 +29,17 @@ fn conditional_five_color_payment_queues_a_separate_loss_for_the_damaged_player(
     let mut above = puzzle(SOURCE, &colors, ASSASSIN, 14);
     hit(&mut above, &mut 1, EZIO);
     assert!(above.pending_payment().is_none());
-    assert_eq!(above.state().active_instance().players.get(&B).unwrap().life.get(), 11);
+    assert_eq!(
+        above
+            .state()
+            .active_instance()
+            .players
+            .get(&B)
+            .unwrap()
+            .life
+            .get(),
+        11
+    );
     audit(&above, "above ten life");
 
     let mut game = puzzle(SOURCE, &colors, ASSASSIN, 13);
@@ -41,12 +53,17 @@ fn conditional_five_color_payment_queues_a_separate_loss_for_the_damaged_player(
     for viewer in [A, B] {
         let mut root = knight::root_with_graph(&game, viewer, |graph| {
             assert_eq!(graph.stack.len(), 1);
-        }).unwrap();
+        })
+        .unwrap();
         knight::resolve(&mut root, &mut 80);
         let MatchStatus::Ended { outcomes, .. } = root.state().status() else {
             panic!("reflexive trigger did not resolve");
         };
-        assert!(outcomes.iter().any(|row| row.player == B && row.result == WinLossDraw::Loss));
+        assert!(
+            outcomes
+                .iter()
+                .any(|row| row.player == B && row.result == WinLossDraw::Loss)
+        );
     }
     knight::resolve(&mut game, &mut (id.0 + 1));
     assert!(matches!(game.state().status(), MatchStatus::Ended { .. }));

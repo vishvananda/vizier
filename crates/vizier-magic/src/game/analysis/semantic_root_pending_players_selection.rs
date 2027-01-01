@@ -58,8 +58,15 @@ pub(super) fn restore(
     // A public order has no concealed candidates. Require a positioned
     // library row for each one, even when a hypothesis supplies the deck.
     if public_order {
-        let visible = graph.visible_library.iter().map(|card| card.handle).collect::<BTreeSet<_>>();
-        if choice.candidates.iter().chain(choice.prior.iter().flat_map(|p| &p.candidates))
+        let visible = graph
+            .visible_library
+            .iter()
+            .map(|card| card.handle)
+            .collect::<BTreeSet<_>>();
+        if choice
+            .candidates
+            .iter()
+            .chain(choice.prior.iter().flat_map(|p| &p.candidates))
             .any(|handle| !visible.contains(handle))
         {
             return Err(error);

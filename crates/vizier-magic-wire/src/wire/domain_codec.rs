@@ -285,9 +285,15 @@ pub(crate) const fn encode_replacement_choice_kind(value: ReplacementChoiceKind)
         ReplacementChoiceKind::CountIncreased => wire::ReplacementChoiceKind::CountIncreased as i32,
         ReplacementChoiceKind::CountHalved => wire::ReplacementChoiceKind::CountHalved as i32,
         ReplacementChoiceKind::CountOfTokens => wire::ReplacementChoiceKind::CountOfTokens as i32,
-        ReplacementChoiceKind::CopyAttachedTokens => wire::ReplacementChoiceKind::CopyAttachedTokens as i32,
-        ReplacementChoiceKind::MayCopyCreatureTokens => wire::ReplacementChoiceKind::MayCopyCreatureTokens as i32,
-        ReplacementChoiceKind::TokenCopyCreature => wire::ReplacementChoiceKind::TokenCopyCreature as i32,
+        ReplacementChoiceKind::CopyAttachedTokens => {
+            wire::ReplacementChoiceKind::CopyAttachedTokens as i32
+        }
+        ReplacementChoiceKind::MayCopyCreatureTokens => {
+            wire::ReplacementChoiceKind::MayCopyCreatureTokens as i32
+        }
+        ReplacementChoiceKind::TokenCopyCreature => {
+            wire::ReplacementChoiceKind::TokenCopyCreature as i32
+        }
     }
 }
 
@@ -316,9 +322,15 @@ pub(crate) fn decode_replacement_choice_kind(
         }
         Ok(wire::ReplacementChoiceKind::CountHalved) => Ok(ReplacementChoiceKind::CountHalved),
         Ok(wire::ReplacementChoiceKind::CountOfTokens) => Ok(ReplacementChoiceKind::CountOfTokens),
-        Ok(wire::ReplacementChoiceKind::CopyAttachedTokens) => Ok(ReplacementChoiceKind::CopyAttachedTokens),
-        Ok(wire::ReplacementChoiceKind::MayCopyCreatureTokens) => Ok(ReplacementChoiceKind::MayCopyCreatureTokens),
-        Ok(wire::ReplacementChoiceKind::TokenCopyCreature) => Ok(ReplacementChoiceKind::TokenCopyCreature),
+        Ok(wire::ReplacementChoiceKind::CopyAttachedTokens) => {
+            Ok(ReplacementChoiceKind::CopyAttachedTokens)
+        }
+        Ok(wire::ReplacementChoiceKind::MayCopyCreatureTokens) => {
+            Ok(ReplacementChoiceKind::MayCopyCreatureTokens)
+        }
+        Ok(wire::ReplacementChoiceKind::TokenCopyCreature) => {
+            Ok(ReplacementChoiceKind::TokenCopyCreature)
+        }
         Ok(wire::ReplacementChoiceKind::DeathToLibrary) => {
             Ok(ReplacementChoiceKind::DeathToLibrary)
         }
@@ -1411,7 +1423,9 @@ pub(crate) fn game_id(value: u32) -> GameInstanceId {
 
 #[cfg(test)]
 mod token_choice_tests {
-    use super::{ReplacementChoiceKind, decode_replacement_choice_kind, encode_replacement_choice_kind};
+    use super::{
+        ReplacementChoiceKind, decode_replacement_choice_kind, encode_replacement_choice_kind,
+    };
 
     #[test]
     fn optional_and_required_token_choice_tags_are_distinct() {

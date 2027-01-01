@@ -245,10 +245,12 @@ pub(super) fn counted(
         && !scope.outer_moves.contains(&result.0)
         && let Some(entries) = performed::entries(scope, result.0)
     {
-        return Some(matching(lowering, scope, entries, predicate, true).map(|set| match set {
-            Objects::Set(set, _) => set,
-            Objects::One(object) => object,
-        }));
+        return Some(
+            matching(lowering, scope, entries, predicate, true).map(|set| match set {
+                Objects::Set(set, _) => set,
+                Objects::One(object) => object,
+            }),
+        );
     }
     let (result, from, zone, both) = if let ir::ObjectSet::TransitionWhere {
         result,

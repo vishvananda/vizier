@@ -85,9 +85,9 @@ pub(super) fn lower(
     // A shared scheduled payload belongs beside the spell. It needs its
     // own link and internal ordinal, without the spell's kicker identity.
     let mut body = body;
-    let counted = body.scheduled.take_if(|_| {
-        vizier_content_magic::scheduled_count::schedule(&body.program).is_some()
-    });
+    let counted = body
+        .scheduled
+        .take_if(|_| vizier_content_magic::scheduled_count::schedule(&body.program).is_some());
     let mut parts = vec![NodePart::new(
         NodeAbility::Spell(body),
         "spell.kicker",

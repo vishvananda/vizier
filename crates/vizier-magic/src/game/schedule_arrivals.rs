@@ -80,7 +80,10 @@ fn attack_copy_schedule(
     use vizier_rules::{Operation, ProgramKind, ProposalKind, ValueType};
 
     if program.kind != ProgramKind::TriggerResolution
-        || !program.captures.iter().any(|spec| spec.tag == vizier_rules::CREATED_OBJECTS_CAPTURE)
+        || !program
+            .captures
+            .iter()
+            .any(|spec| spec.tag == vizier_rules::CREATED_OBJECTS_CAPTURE)
     {
         return None;
     }
@@ -97,8 +100,10 @@ fn attack_copy_schedule(
         }
         None
     })?;
-    if !program.operations.contains(&Operation::ConstBool { out: attacking, value: true })
-        || !crate::game::trigger_capture_schema::created_tokens::schedules_created_tokens(program)
+    if !program.operations.contains(&Operation::ConstBool {
+        out: attacking,
+        value: true,
+    }) || !crate::game::trigger_capture_schema::created_tokens::schedules_created_tokens(program)
     {
         return None;
     }
@@ -133,7 +138,10 @@ pub(in crate::game) fn attack_copy_members(
         .and_then(attack_copy_schedule)
     else {
         return !registration.is_some_and(|effect| {
-            catalog.program(effect.program).and_then(attack_copy_schedule).is_some()
+            catalog
+                .program(effect.program)
+                .and_then(attack_copy_schedule)
+                .is_some()
         });
     };
     if let Some(effect) = registration {
@@ -151,9 +159,11 @@ pub(in crate::game) fn attack_copy_members(
             return false;
         }
     }
-    child.trigger.as_ref().is_some_and(|trigger| {
-        trigger.step == Some(TriggerStep::from(boundary.step))
-    }) && crate::game::trigger_capture_schema::created_tokens::valid(child, catalog, members)
+    child
+        .trigger
+        .as_ref()
+        .is_some_and(|trigger| trigger.step == Some(TriggerStep::from(boundary.step)))
+        && crate::game::trigger_capture_schema::created_tokens::valid(child, catalog, members)
         && created_members(query, source, members)
         && members.iter().all(|value| {
             let TypedValue::Object(reference) = value else {
@@ -182,7 +192,11 @@ pub(in crate::game) fn valid_registration(
                 if !attack_copy_members(query, child, source, &effect.captured, Some(effect)) {
                     return false;
                 }
-            } else if catalog.program(effect.program).and_then(attack_copy_schedule).is_some() {
+            } else if catalog
+                .program(effect.program)
+                .and_then(attack_copy_schedule)
+                .is_some()
+            {
                 return false;
             }
         }

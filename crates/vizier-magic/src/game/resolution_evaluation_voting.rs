@@ -265,7 +265,8 @@ pub(super) fn step(
         let present = &of_players(view, &retained, ballots)?;
         // The final answer precedes even a payoff that removes an observer.
         if view.pack.has_vote_observers() && history::is_vote(&retained.domain) {
-            plan.before.extend(crate::game::finished_vote::collect(view, present)?);
+            plan.before
+                .extend(crate::game::finished_vote::collect(view, present)?);
         }
         // The highest and the lowest number are asked of players; a vote is an
         // action that is counted also when its voter has left (rule 800.4i).

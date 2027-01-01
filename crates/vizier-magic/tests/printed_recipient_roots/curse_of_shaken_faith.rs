@@ -90,10 +90,7 @@ fn first_spell_is_exempt_but_its_storm_copy_is_observed() {
 fn only_the_enchanted_seat_counts_its_own_spells() {
     use crate::spell_observers::{RUBY, THIRD, multiplayer, next_main, resolve_three};
 
-    let mut game = multiplayer(
-        SOURCE,
-        [&[RUBY, RUBY, CURSE], &[MEMNITE; 3], &[MEMNITE; 3]],
-    );
+    let mut game = multiplayer(SOURCE, [&[RUBY, RUBY, CURSE], &[MEMNITE; 3], &[MEMNITE; 3]]);
     let mut id = 1;
     for _ in 0..2 {
         cast(&mut game, &mut id, A, RUBY, None);
@@ -110,9 +107,15 @@ fn only_the_enchanted_seat_counts_its_own_spells() {
         }
     }
     assert_eq!(life(&game), [20, 20]);
-    assert_eq!(game.state().active_instance().players[&THIRD].life.get(), 18);
+    assert_eq!(
+        game.state().active_instance().players[&THIRD].life.get(),
+        18
+    );
     resolve_three(&mut game, &mut id);
-    assert_eq!(game.state().active_instance().players[&THIRD].life.get(), 18);
+    assert_eq!(
+        game.state().active_instance().players[&THIRD].life.get(),
+        18
+    );
 }
 
 #[test]

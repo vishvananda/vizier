@@ -36,7 +36,10 @@ fn start() -> (MagicEngine, u64) {
 
 fn activate(game: &mut MagicEngine, id: &mut u64) -> MagicOutcome {
     let source = object_in(game, None, ZoneKind::Battlefield, BUTLER);
-    let activation = AbilityActivation { source, ability_ordinal: 1 };
+    let activation = AbilityActivation {
+        source,
+        ability_ordinal: 1,
+    };
     resolve(game, id, &MagicCommand::ActivateAbility { activation })
 }
 

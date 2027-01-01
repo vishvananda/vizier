@@ -13,11 +13,15 @@ const MOUNTAIN: &str = "a3fb7228-e76b-4e96-a40e-20b5fed75685";
 const BOLT: &str = "4457ed35-7c10-48c8-9776-456485fdf070";
 
 fn kill(counters: u32) -> MagicEngine {
-    let (mut game, mut id) = setup(CARDS, MOUNTAIN, vec![
-        (JELLY, B, ZoneKind::Battlefield, counters),
-        (BOLT, A, ZoneKind::Hand, 0),
-        (MOUNTAIN, A, ZoneKind::Battlefield, 0),
-    ]);
+    let (mut game, mut id) = setup(
+        CARDS,
+        MOUNTAIN,
+        vec![
+            (JELLY, B, ZoneKind::Battlefield, counters),
+            (BOLT, A, ZoneKind::Hand, 0),
+            (MOUNTAIN, A, ZoneKind::Battlefield, 0),
+        ],
+    );
     for viewer in [A, B] {
         root(&game, viewer).expect("initial root");
     }
@@ -71,7 +75,10 @@ fn a_single_counter_never_creates_a_death_trigger() {
         assert_eq!(copy.audit_delayed_trigger_effects().count(), 0);
         assert!(tokens(&copy).is_empty());
         assert!(copy.state().objects().iter().all(|(_, object)| {
-            !matches!(object.role, vizier_magic_wire::state::ObjectRole::StackAbility(_))
+            !matches!(
+                object.role,
+                vizier_magic_wire::state::ObjectRole::StackAbility(_)
+            )
         }));
     }
 }

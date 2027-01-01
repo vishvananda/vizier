@@ -3,9 +3,7 @@ use crate::common::{advance_quietly, issued, issued_payment, pass, wire_pack};
 use crate::knight::object_in;
 use vizier_core::{ClientCommandId, MatchId, ObjectId, PlayerId};
 use vizier_magic_wire::state::{PhaseKind, ZoneKind};
-use vizier_magic_wire::{
-    MagicCommand, MagicEngine, MagicOutcome, PuzzleCard, PuzzleSetup,
-};
+use vizier_magic_wire::{MagicCommand, MagicEngine, MagicOutcome, PuzzleCard, PuzzleSetup};
 
 pub(super) const A: PlayerId = PlayerId(1);
 pub(super) const B: PlayerId = PlayerId(2);
@@ -15,23 +13,30 @@ pub(super) fn setup(
     rows: &[(&str, PlayerId, ZoneKind, usize)],
 ) -> (MagicEngine, u64) {
     let pack = wire_pack(source);
-    let cards = rows.iter().flat_map(|&(name, owner, zone, count)| {
-        let definition = pack.id_for_name(name).unwrap();
-        (0..count).map(move |_| PuzzleCard {
-            definition,
-            owner,
-            zone,
-            tapped: false,
-            plus_one_counters: 0,
-            attached_to: None,
+    let cards = rows
+        .iter()
+        .flat_map(|&(name, owner, zone, count)| {
+            let definition = pack.id_for_name(name).unwrap();
+            (0..count).map(move |_| PuzzleCard {
+                definition,
+                owner,
+                zone,
+                tapped: false,
+                plus_one_counters: 0,
+                attached_to: None,
+            })
         })
-    }).collect();
+        .collect();
     let mut game = MagicEngine::new_puzzle(
         MatchId([93; 16]),
         [93; 32],
         pack,
-        &PuzzleSetup { life: [20, 20], cards },
-    ).unwrap();
+        &PuzzleSetup {
+            life: [20, 20],
+            cards,
+        },
+    )
+    .unwrap();
     let mut id = 1;
     main_phase(&mut game, &mut id, A);
     (game, id)
@@ -41,7 +46,8 @@ pub(super) fn main_phase(game: &mut MagicEngine, id: &mut u64, active: PlayerId)
     for _ in 0..80 {
         let context = game.state().active_flow_context().unwrap();
         let turn = &context.flow().turn;
-        if turn.normal_turn_player == active && turn.phase == PhaseKind::PrecombatMain
+        if turn.normal_turn_player == active
+            && turn.phase == PhaseKind::PrecombatMain
             && turn.step.is_none()
         {
             return;
@@ -53,7 +59,10 @@ pub(super) fn main_phase(game: &mut MagicEngine, id: &mut u64, active: PlayerId)
 
 pub(super) fn shared(game: &MagicEngine, zone: ZoneKind) -> Vec<ObjectId> {
     let context = game.state().active_flow_context().unwrap();
-    context.objects_in(context.location(zone, None).unwrap()).unwrap().to_vec()
+    context
+        .objects_in(context.location(zone, None).unwrap())
+        .unwrap()
+        .to_vec()
 }
 
 pub(super) fn cast(game: &mut MagicEngine, id: &mut u64, zone: ZoneKind, oracle: &str) {
@@ -81,7 +90,10 @@ pub(super) fn resolve(game: &mut MagicEngine, id: &mut u64) {
 pub(super) fn prompt(game: &mut MagicEngine, id: &mut u64) {
     committed(&pass(game, id));
     let outcome = pass(game, id);
-    assert!(matches!(&outcome, MagicOutcome::SuspendedObjectChoice(_)), "{outcome:?}");
+    assert!(
+        matches!(&outcome, MagicOutcome::SuspendedObjectChoice(_)),
+        "{outcome:?}"
+    );
 }
 
 pub(super) fn answer(game: &mut MagicEngine, accept: bool) -> u64 {

@@ -54,7 +54,12 @@ fn suspended_card_is_the_only_available_target() {
     let mut id = 1;
     tap_mana(&mut game, &mut id, A, MOUNTAIN, 1);
     let pack = game.card_pack();
-    let mechanic = pack.catalog().registries.mechanics.id_for("casting.suspend").unwrap();
+    let mechanic = pack
+        .catalog()
+        .registries
+        .mechanics
+        .id_for("casting.suspend")
+        .unwrap();
     let ability = pack
         .abilities(pack.id_for_oracle(BOLT).unwrap())
         .into_iter()
@@ -71,9 +76,16 @@ fn suspended_card_is_the_only_available_target() {
         &MagicCommand::ActivateAbility { activation },
     );
     assert!(matches!(&taken, MagicOutcome::Committed(_)), "{taken:?}");
-    exercise(&mut game, &mut id, DIFFUSION, None, (Exile, BOLT), |after| {
-        object_in(after, Some(A), Graveyard, DIFFUSION);
-        object_in(after, Some(A), Hand, BOLT);
-        object_in(after, None, Exile, BEAR);
-    });
+    exercise(
+        &mut game,
+        &mut id,
+        DIFFUSION,
+        None,
+        (Exile, BOLT),
+        |after| {
+            object_in(after, Some(A), Graveyard, DIFFUSION);
+            object_in(after, Some(A), Hand, BOLT);
+            object_in(after, None, Exile, BEAR);
+        },
+    );
 }

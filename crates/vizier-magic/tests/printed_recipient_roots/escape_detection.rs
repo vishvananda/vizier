@@ -62,10 +62,17 @@ fn cast(game: &mut MagicEngine) {
         MagicOutcome::SuspendedPayment(_)
     ));
     pending(game, "return");
-    assert!(root_with_graph(game, A, |graph| {
-        graph.pending_payment.as_mut().unwrap().offered_sacrifices.clear();
-    })
-    .is_err());
+    assert!(
+        root_with_graph(game, A, |graph| {
+            graph
+                .pending_payment
+                .as_mut()
+                .unwrap()
+                .offered_sacrifices
+                .clear();
+        })
+        .is_err()
+    );
     let mut payer = root(game, A).expect("restore pending return");
     pay_and_resolve(&mut payer);
     pay_and_resolve(game);
@@ -86,12 +93,22 @@ fn freerunning_returns_only_a_controlled_blue_creature_before_resolution() {
     attack(&mut game, &mut id, ASSASSIN);
     unblocked(&mut game, &mut id);
     for viewer in [A, B] {
-        assert!(root_with_graph(&game, viewer, |graph| {
-            let actor = graph.players.iter_mut().find(|player| player.id == A).unwrap();
-            let right = actor.designations.iter_mut().find(|entry| entry.kind.0 == 27).unwrap();
-            right.slot = 1;
-        })
-        .is_err());
+        assert!(
+            root_with_graph(&game, viewer, |graph| {
+                let actor = graph
+                    .players
+                    .iter_mut()
+                    .find(|player| player.id == A)
+                    .unwrap();
+                let right = actor
+                    .designations
+                    .iter_mut()
+                    .find(|entry| entry.kind.0 == 27)
+                    .unwrap();
+                right.slot = 1;
+            })
+            .is_err()
+        );
         let mut copy = root(&game, viewer).expect("damage entitlement");
         cast(&mut copy);
     }

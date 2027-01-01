@@ -27,9 +27,9 @@ fn writer(catalog: &DefinitionCatalog, ability: AbilityDefId) -> Option<AbilityO
     (trigger.subject == TriggerSubject::Source
         && trigger.event == TriggerEventKind::ZoneChange
         && trigger.to_zone == Some(AbilityZone::Battlefield)
-        && program.required_capabilities.contains(&Capability::CoreAction(
-            ActionKind::RememberPlayer,
-        )))
+        && program
+            .required_capabilities
+            .contains(&Capability::CoreAction(ActionKind::RememberPlayer)))
     .then_some(definition.owner)
 }
 
@@ -123,23 +123,32 @@ pub(super) fn record(
         .max()
         .unwrap_or(0)
         .max(query.next_transaction().0);
-    let index = after.iter().position(|row| row.kind == MARKER && row.slot > slot)
+    let index = after
+        .iter()
+        .position(|row| row.kind == MARKER && row.slot > slot)
         .unwrap_or(after.len());
     for (offset, value) in [
         TypedValue::AbilityDefinition(ability.definition),
         TypedValue::Player(player),
-    ].into_iter().enumerate() {
+    ]
+    .into_iter()
+    .enumerate()
+    {
         next = next.checked_add(1).ok_or(EngineFault::EffectIdentity)?;
-        after.insert(index + offset, DesignationState {
-            id: DesignationOccurrenceId(next),
-            kind: MARKER,
-            slot: slot.checked_add(u16::try_from(offset).map_err(|_| EngineFault::EffectIdentity)?)
-                .ok_or(EngineFault::EffectIdentity)?,
-            value,
-            source: RulesSource::Rule(RULE),
-            created_at: query.next_timestamp(),
-            duration: Duration::Permanent,
-        });
+        after.insert(
+            index + offset,
+            DesignationState {
+                id: DesignationOccurrenceId(next),
+                kind: MARKER,
+                slot: slot
+                    .checked_add(u16::try_from(offset).map_err(|_| EngineFault::EffectIdentity)?)
+                    .ok_or(EngineFault::EffectIdentity)?,
+                value,
+                source: RulesSource::Rule(RULE),
+                created_at: query.next_timestamp(),
+                duration: Duration::Permanent,
+            },
+        );
     }
     Ok(Some(MagicEventKind::ObjectDesignationsChanged {
         object: id,
@@ -170,7 +179,8 @@ pub(super) fn read(
         return RuntimeLookup::Absent;
     };
     RuntimeLookup::from_complete(values.iter().find_map(|row| {
-        if row.kind == MARKER && row.slot == slot + 1
+        if row.kind == MARKER
+            && row.slot == slot + 1
             && let TypedValue::Player(player) = row.value
         {
             return Some(player);

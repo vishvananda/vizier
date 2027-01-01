@@ -199,8 +199,14 @@ pub(super) fn restore(
         .map_err(|_| Error::InvalidObservation)?
         .is_some_and(|question| question.conceals_selection())
     {
-        let progress = graph.resolution_progress.as_ref().ok_or(Error::InvalidObservation)?;
-        let recorded = engine.resolution_progress.as_ref().ok_or(Error::InvalidObservation)?;
+        let progress = graph
+            .resolution_progress
+            .as_ref()
+            .ok_or(Error::InvalidObservation)?;
+        let recorded = engine
+            .resolution_progress
+            .as_ref()
+            .ok_or(Error::InvalidObservation)?;
         if progress.wait != recorded.wait
             || progress.visit.is_some()
             || !progress.answers.is_empty()

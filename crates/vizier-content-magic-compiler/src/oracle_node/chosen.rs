@@ -193,7 +193,10 @@ pub(super) fn bind(
         && scope.whole_step
         && scope.emitter.body_is_empty()
         && !scope.bindings.announces()
-        && matches!(scope.resolution, Resolution::Triggered | Resolution::Activated)
+        && matches!(
+            scope.resolution,
+            Resolution::Triggered | Resolution::Activated
+        )
     {
         use vizier_rules::{ActionKind, DecisionKind, SelectorKind, ValueType};
         let count = scope.emitter.constant(2);
@@ -450,17 +453,22 @@ impl LastPlayer {
                 announcement,
                 body,
                 ..
-            } = item else {
+            } = item
+            else {
                 return false;
             };
-            let [ir::Instruction::Effect {
-                operation: ir::Operation::ChooseValue {
-                    choosers,
-                    kind: ir::ValueKind::Player,
-                    terms,
+            let [
+                ir::Instruction::Effect {
+                    operation:
+                        ir::Operation::ChooseValue {
+                            choosers,
+                            kind: ir::ValueKind::Player,
+                            terms,
+                        },
+                    ..
                 },
-                ..
-            }] = body.instructions.as_slice() else {
+            ] = body.instructions.as_slice()
+            else {
                 return false;
             };
             announcement.targets.is_empty()
@@ -517,7 +525,9 @@ fn ask_player_set(
         {
             use vizier_rules::{Capability, Operation, ProposalKind};
             ask_player(lowering, scope, operation, true, false)?;
-            let chosen = scope.resolution_player.expect("the public choice bound a player");
+            let chosen = scope
+                .resolution_player
+                .expect("the public choice bound a player");
             scope.emitter.require(Capability::ChoiceRecordProposal);
             scope.emitter.push(Operation::ProposeEvent {
                 kind: ProposalKind::RecordChosenValue,

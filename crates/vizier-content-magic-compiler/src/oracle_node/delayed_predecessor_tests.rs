@@ -30,7 +30,8 @@ fn parent(event: Value, condition: Value, instructions: Value) -> ir::Ability {
         "announcement":{"modes":null,"targets":[]},
         "limits":{"per_turn":null,"total":null},"resolution_exception":null,
         "body":{"instructions":instructions}
-    }})).unwrap()
+    }}))
+    .unwrap()
 }
 
 fn sacrifice(receipt: u32) -> ir::Ability {
@@ -47,14 +48,18 @@ fn sacrifice(receipt: u32) -> ir::Ability {
         "cost":{"parts":[{"Mana":[{"Generic":2}]}]},
         "optional":true,"player":{"kind":"AbilityController"}
     }});
-    parent(event, Value::Null, json!([
-        {"kind":"Effect","args":{"result":0,"operation":payment}},
-        {"kind":"If","args":{
-            "condition":{"kind":"PaymentChosen","args":receipt},
-            "otherwise":{"instructions":[]},
-            "then":{"instructions":[delayed_copy(json!([]))]}
-        }}
-    ]))
+    parent(
+        event,
+        Value::Null,
+        json!([
+            {"kind":"Effect","args":{"result":0,"operation":payment}},
+            {"kind":"If","args":{
+                "condition":{"kind":"PaymentChosen","args":receipt},
+                "otherwise":{"instructions":[]},
+                "then":{"instructions":[delayed_copy(json!([]))]}
+            }}
+        ]),
+    )
 }
 
 #[test]
@@ -65,9 +70,17 @@ fn paid_sacrifice_schedules_only_the_event_subject() {
     else {
         panic!("sacrifice trigger")
     };
-    assert_eq!(creator.trigger.spec.subject, crate::TriggerSubject::SourceOrMatching);
-    assert!(creator.body.payment.as_ref().is_some_and(|payment|
-        payment.effect_on == crate::ResolutionPaymentOutcome::Paid));
+    assert_eq!(
+        creator.trigger.spec.subject,
+        crate::TriggerSubject::SourceOrMatching
+    );
+    assert!(
+        creator
+            .body
+            .payment
+            .as_ref()
+            .is_some_and(|payment| payment.effect_on == crate::ResolutionPaymentOutcome::Paid)
+    );
     assert_eq!(
         creator.trigger.captures.as_deref(),
         Some([crate::TriggerCapture::ZoneChangePredecessor].as_slice())
@@ -75,15 +88,19 @@ fn paid_sacrifice_schedules_only_the_event_subject() {
     let [capture] = creator.body.program.captures.as_slice() else {
         panic!("one departing object")
     };
-    assert_eq!(capture.tag, vizier_content_magic::SCHEDULED_PREDECESSOR_CAPTURE);
+    assert_eq!(
+        capture.tag,
+        vizier_content_magic::SCHEDULED_PREDECESSOR_CAPTURE
+    );
     assert_eq!(capture.kind, CaptureKind::LastKnownReference);
     let NodeAbility::Triggered(child) = &creator.body.scheduled.as_ref().unwrap().ability else {
         panic!("scheduled trigger")
     };
     assert_eq!(child.trigger.spec.step, Some(crate::TriggerStep::End));
-    assert!(child.body.program.operations.iter().any(|op|
-        matches!(op, Operation::ProposeEvent {kind:ProposalKind::CreateTokenCopy, inputs}
-            if inputs[0].value_type == ValueType::Object)));
+    assert!(child.body.program.operations.iter().any(
+        |op| matches!(op, Operation::ProposeEvent {kind:ProposalKind::CreateTokenCopy, inputs}
+            if inputs[0].value_type == ValueType::Object)
+    ));
 }
 
 #[test]
@@ -106,7 +123,11 @@ fn entry_count_and_copy_share_the_predecessor() {
     let half = json!({"kind":"Divide","args":{
         "numerator":count,"denominator":{"kind":"Constant","args":2},"rounding":"Down"
     }});
-    let trigger = parent(event, condition, json!([delayed_copy(json!([[counter,half]]))]));
+    let trigger = parent(
+        event,
+        condition,
+        json!([delayed_copy(json!([[counter, half]]))]),
+    );
     let NodeAbility::Triggered(creator) =
         lower_ability(&mut Lowering::default(), &trigger).unwrap()
     else {
@@ -122,27 +143,42 @@ fn entry_count_and_copy_share_the_predecessor() {
     };
     assert_eq!(child.trigger.spec.step, Some(crate::TriggerStep::End));
     let ops = &child.body.program.operations;
-    let (reference, amount) = ops.iter().find_map(|op| {
-        if let Operation::Query {kind:QueryKind::ObjectReferenceCounterCount, inputs,out} = op {
-            Some((inputs[0], *out))
-        } else {
-            None
-        }
-    }).unwrap();
-    let half_count = ops.iter().find_map(|op| {
-        if let Operation::CheckedDivide {
-            rounding: IntegerDivisionRounding::Floor, dividend, divisor, out
-        } = op {
-            assert_eq!(*dividend, amount);
-            assert!(ops.iter().any(|op|
-                matches!(op, Operation::ConstInt {out, value:2} if out == divisor)));
-            Some(*out)
-        } else {
-            None
-        }
-    }).unwrap();
-    assert!(ops.iter().any(|op|
-        matches!(op, Operation::ApplyAction {
+    let (reference, amount) = ops
+        .iter()
+        .find_map(|op| {
+            if let Operation::Query {
+                kind: QueryKind::ObjectReferenceCounterCount,
+                inputs,
+                out,
+            } = op
+            {
+                Some((inputs[0], *out))
+            } else {
+                None
+            }
+        })
+        .unwrap();
+    let half_count =
+        ops.iter()
+            .find_map(|op| {
+                if let Operation::CheckedDivide {
+                    rounding: IntegerDivisionRounding::Floor,
+                    dividend,
+                    divisor,
+                    out,
+                } = op
+                {
+                    assert_eq!(*dividend, amount);
+                    assert!(ops.iter().any(
+                        |op| matches!(op, Operation::ConstInt {out, value:2} if out == divisor)
+                    ));
+                    Some(*out)
+                } else {
+                    None
+                }
+            })
+            .unwrap();
+    assert!(ops.iter().any(|op| matches!(op, Operation::ApplyAction {
             kind:ActionKind::CreateTokensWithEntryCounters,inputs,..
         } if inputs[4] == half_count && inputs[5] == reference)));
 }

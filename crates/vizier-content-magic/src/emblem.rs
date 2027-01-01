@@ -232,6 +232,7 @@ pub fn emblem_cost_modifier_supported(program: &vizier_rules::Program) -> bool {
         M::FilteredSpellAdjustment { count: Some(_), .. }
         | M::MorphCostIncrease { .. }
         | M::SpellChosenCardTypeReduction { .. }
+        | M::SpellChosenColorReduction { .. }
         | M::SpellGraveyardNameReduction { .. }
         | M::ActivationAdjustment { .. }
         | M::SelfSpellReductionIfControlsSubtype { .. }

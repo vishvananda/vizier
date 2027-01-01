@@ -68,10 +68,19 @@ mod tests {
         let kicks = || Expr::TimesKicked(ObjectRef::Source);
         let add = |a, b| Expr::Add(Box::new(a), Box::new(b));
         assert_eq!(per_kick(&Count::Exactly(kicks())), Some(0));
-        assert_eq!(per_kick(&Count::Exactly(add(Expr::Constant(1), kicks()))), Some(1));
-        assert_eq!(per_kick(&Count::Exactly(add(kicks(), Expr::Constant(2)))), Some(2));
+        assert_eq!(
+            per_kick(&Count::Exactly(add(Expr::Constant(1), kicks()))),
+            Some(1)
+        );
+        assert_eq!(
+            per_kick(&Count::Exactly(add(kicks(), Expr::Constant(2)))),
+            Some(2)
+        );
         assert_eq!(per_kick(&Count::Exactly(Expr::AnnouncedX)), None);
-        assert_eq!(per_kick(&Count::Exactly(add(kicks(), Expr::AnnouncedX))), None);
+        assert_eq!(
+            per_kick(&Count::Exactly(add(kicks(), Expr::AnnouncedX))),
+            None
+        );
         assert_eq!(per_kick(&Count::UpTo(kicks())), None);
     }
 }

@@ -298,7 +298,9 @@ fn stages() -> Vec<InFlightStage> {
                 input: None,
                 groups: vec![(1, None)],
             },
-            options: vec![replacement_option(ReplacementChoiceKind::CopyAttachedTokens)],
+            options: vec![replacement_option(
+                ReplacementChoiceKind::CopyAttachedTokens,
+            )],
         },
         InFlightStage::ReplacementChoice {
             proposal: RuleReplacementProposal::CountedEvent {

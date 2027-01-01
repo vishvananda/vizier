@@ -28,7 +28,9 @@ fn printed_exile_selects_one_and_casts_separate_copies() {
     for _ in 0..4 {
         let command = activate(&game, 0);
         let outcome = issued(&mut game, &mut id, A, &command);
-        let pending = game.pending_target_decision().unwrap_or_else(|| panic!("{outcome:?}"));
+        let pending = game
+            .pending_target_decision()
+            .unwrap_or_else(|| panic!("{outcome:?}"));
         assert_eq!(pending.groups.len(), 2);
         let command = MagicCommand::ChooseTargets {
             decision_id: pending.id,

@@ -218,16 +218,22 @@ fn granted_flashback_requires_its_owner_zone_type_and_exit() {
     let read_json = |value: serde_json::Value| {
         read(&serde_json::from_value(value).expect("typed casting permission"))
     };
-    assert_eq!(read_json(permission.clone()), Some(GrantedCasting::FixedFlashback {
-        generic: 0,
-        colors: None,
-    }));
+    assert_eq!(
+        read_json(permission.clone()),
+        Some(GrantedCasting::FixedFlashback {
+            generic: 0,
+            colors: None,
+        })
+    );
     for (field, wrong) in [
         ("player", json!({"kind":"AbilityController"})),
-        ("from", json!({"Players":{
-            "players":{"kind":"One","args":{"kind":"OwnerOf","args":{"kind":"Source"}}},
-            "zone":"Hand"
-        }})),
+        (
+            "from",
+            json!({"Players":{
+                "players":{"kind":"One","args":{"kind":"OwnerOf","args":{"kind":"Source"}}},
+                "zone":"Hand"
+            }}),
+        ),
         ("require", json!({"kind":"CardType","args":"Instant"})),
         ("cost", json!({"parts":[]})),
         ("leave_stack", json!(null)),

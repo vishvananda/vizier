@@ -109,7 +109,10 @@ pub(super) fn exercise(
         *id = game.pending_command_id().unwrap().0;
         outcome = issued(game, id, A, &command);
     }
-    assert!(matches!(&outcome, MagicOutcome::Suspended(_)), "{outcome:?}");
+    assert!(
+        matches!(&outcome, MagicOutcome::Suspended(_)),
+        "{outcome:?}"
+    );
 
     let mut actor = root(game, A).unwrap();
     observer_wait(game, B);

@@ -13,10 +13,7 @@ const JUDGMENT: &str = "acf4d685-a718-42f7-9a7a-dee069ae8db2";
 const PLAINS: &str = "bc71ebf6-2056-41f7-be35-b2e5c34afa99";
 const FOREST: &str = "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6";
 
-pub(super) fn open(
-    printed: &str,
-    observers: &[(&str, PlayerId)],
-) -> (MagicEngine, u64) {
+pub(super) fn open(printed: &str, observers: &[(&str, PlayerId)]) -> (MagicEngine, u64) {
     let pack = wire_pack(printed);
     let mut cards = Vec::new();
     let mut add = |oracle: &str, owner, zone| {
@@ -47,15 +44,22 @@ pub(super) fn open(
         MatchId([88; 16]),
         [88; 32],
         pack,
-        &PuzzleSetup { life: [20, 20], cards },
-    ).unwrap();
+        &PuzzleSetup {
+            life: [20, 20],
+            cards,
+        },
+    )
+    .unwrap();
     let mut id = 1;
     loop {
         let turn = &game.state().active_flow_context().unwrap().flow().turn;
         if turn.phase == PhaseKind::PrecombatMain && turn.step.is_none() {
             break;
         }
-        assert!(matches!(pass(&mut game, &mut id), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            pass(&mut game, &mut id),
+            MagicOutcome::Committed(_)
+        ));
     }
     for viewer in [A, B] {
         root(&game, viewer).unwrap();
@@ -74,8 +78,14 @@ pub(super) fn open(
     for viewer in [A, B] {
         root(&game, viewer).unwrap();
     }
-    assert!(matches!(pass(&mut game, &mut id), MagicOutcome::Committed(_)));
-    assert!(matches!(pass(&mut game, &mut id), MagicOutcome::SuspendedObjectGroup(_)));
+    assert!(matches!(
+        pass(&mut game, &mut id),
+        MagicOutcome::Committed(_)
+    ));
+    assert!(matches!(
+        pass(&mut game, &mut id),
+        MagicOutcome::SuspendedObjectGroup(_)
+    ));
     (game, id)
 }
 
@@ -102,19 +112,39 @@ pub(super) fn vote(
         if last {
             assert!(matches!(outcome, MagicOutcome::Committed(_)), "{outcome:?}");
         } else {
-            assert!(matches!(outcome, MagicOutcome::SuspendedObjectGroup(_)), "{outcome:?}");
+            assert!(
+                matches!(outcome, MagicOutcome::SuspendedObjectGroup(_)),
+                "{outcome:?}"
+            );
         }
     }
 }
 
 pub(super) fn reject_bad_evidence(game: &MagicEngine) {
     for viewer in [A, B] {
-        assert!(root_with_graph(game, viewer, |graph| {
-            graph.stack[0].references.triggered.as_mut().unwrap().captures.clear();
-        }).is_err());
-        assert!(root_with_graph(game, viewer, |graph| {
-            let values = &mut graph.stack[0].references.triggered.as_mut().unwrap().captures;
-            values.push(values.last().unwrap().clone());
-        }).is_err());
+        assert!(
+            root_with_graph(game, viewer, |graph| {
+                graph.stack[0]
+                    .references
+                    .triggered
+                    .as_mut()
+                    .unwrap()
+                    .captures
+                    .clear();
+            })
+            .is_err()
+        );
+        assert!(
+            root_with_graph(game, viewer, |graph| {
+                let values = &mut graph.stack[0]
+                    .references
+                    .triggered
+                    .as_mut()
+                    .unwrap()
+                    .captures;
+                values.push(values.last().unwrap().clone());
+            })
+            .is_err()
+        );
     }
 }

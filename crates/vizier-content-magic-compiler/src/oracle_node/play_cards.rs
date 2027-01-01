@@ -37,22 +37,27 @@ pub(super) fn lower_optional(
     if let [
         ir::Instruction::Effect {
             result,
-            operation: operation @ ir::Operation::PlayCards {
-                actor: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
-                action: ir::CardPlayAction::CastSpell,
-                cards: ir::ObjectSet::Zone {
-                    scope: ir::ZoneScope::Players {
-                        zone: ir::EventZone::Graveyard,
-                        players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
-                    },
-                    kind: ir::ObjectKind::Card,
+            operation:
+                operation @ ir::Operation::PlayCards {
+                    actor: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                    action: ir::CardPlayAction::CastSpell,
+                    cards:
+                        ir::ObjectSet::Zone {
+                            scope:
+                                ir::ZoneScope::Players {
+                                    zone: ir::EventZone::Graveyard,
+                                    players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                                },
+                            kind: ir::ObjectKind::Card,
+                            ..
+                        },
+                    count: ir::Count::UpTo(ir::Expr::Constant(1)),
                     ..
                 },
-                count: ir::Count::UpTo(ir::Expr::Constant(1)),
-                ..
-            },
         },
-        ir::Instruction::Effect { operation: change, .. },
+        ir::Instruction::Effect {
+            operation: change, ..
+        },
     ] = body.instructions.as_slice()
         && matches!(decider, ir::PlayerRef::AbilityController)
         && let Some(destination) = super::replacement::offered_destination(change, result.0)

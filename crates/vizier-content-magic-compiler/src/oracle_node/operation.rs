@@ -27,8 +27,8 @@ use super::stack_target::copy_on_stack;
 use super::{mana, movement, objects, players, values, vocabulary};
 pub(super) use delayed_combat::delayed_combat_fact;
 
-mod bidding;
 mod all_but;
+mod bidding;
 mod choices;
 mod damage;
 mod damage_from_each;

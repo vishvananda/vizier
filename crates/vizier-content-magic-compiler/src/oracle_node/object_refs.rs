@@ -784,7 +784,9 @@ pub(super) fn gap(object: &ir::ObjectRef) -> NodeCapability {
         ir::ObjectRef::MadeHere => Engine("object that a linked ability made"),
         ir::ObjectRef::ChosenBy { .. } => Engine("object that one player chose in a loop"),
         ir::ObjectRef::GrantingObject => Engine("object that granted the ability"),
-        ir::ObjectRef::PairedWith(..) => Engine("paired creature outside a single permanent target frame"),
+        ir::ObjectRef::PairedWith(..) => {
+            Engine("paired creature outside a single permanent target frame")
+        }
         ir::ObjectRef::SoleTargetOf(..) => Engine("sole target of another spell"),
         ir::ObjectRef::Recorded { .. } => Engine("object recorded by an earlier instruction"),
         ir::ObjectRef::Earlier { .. } => Engine("record of an earlier object"),

@@ -234,7 +234,10 @@ fn a_resolving_ability_restricts_only_from_its_own_program() {
         );
     }
     let mut mana_trigger = frame(Resolution::Triggered, true);
-    mana_trigger.event_player = EventPlayer::ManaActivator { own: true };
+    mana_trigger.event_player = EventPlayer::ManaActivator {
+        own: true,
+        chosen_color: false,
+    };
     assert_eq!(add(mana_trigger, Lowering::default(), spells()), None);
 }
 

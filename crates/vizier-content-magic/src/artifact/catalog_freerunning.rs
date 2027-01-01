@@ -16,7 +16,10 @@ pub(super) fn encode_header(
     if !faces.iter().any(|face| face.freerunning_cost.is_some()) {
         return None;
     }
-    if faces.iter().any(|face| !face.freerunning_additional_costs.is_empty()) {
+    if faces
+        .iter()
+        .any(|face| !face.freerunning_additional_costs.is_empty())
+    {
         encoder.u32(PARTS_MARKER);
         Some(Format::WithParts)
     } else {

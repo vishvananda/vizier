@@ -49,7 +49,12 @@ pub(super) fn hash_replacement_proposal(
             hash.i64(*amount);
             hash.u32(*occurrence);
         }
-        RuleReplacementProposal::TokenCreation { player, occurrence, input, groups } => {
+        RuleReplacementProposal::TokenCreation {
+            player,
+            occurrence,
+            input,
+            groups,
+        } => {
             hash.tag(7);
             hash.u32(player.0);
             hash.u32(*occurrence);

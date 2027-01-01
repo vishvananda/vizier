@@ -269,14 +269,19 @@ fn possible_payment(engine: &MagicEngine, object: Option<&ObjectReference>) -> b
         ObjectRole::Spell(spell) => {
             spell.cast_via != CastMethod::Copy
                 && spell.payment.payments.iter().any(|paid| {
-                    paid.amount > GameInt::ZERO && match &paid.source {
-                        RulesSource::Object(_) => true,
-                        RulesSource::Rule(_) | RulesSource::Ability(_) | RulesSource::Format(_) => false,
-                    }
+                    paid.amount > GameInt::ZERO
+                        && match &paid.source {
+                            RulesSource::Object(_) => true,
+                            RulesSource::Rule(_)
+                            | RulesSource::Ability(_)
+                            | RulesSource::Format(_) => false,
+                        }
                 })
         }
         ObjectRole::Permanent(_) => true,
-        ObjectRole::ZoneCard | ObjectRole::StackAbility(_)
-        | ObjectRole::InherentAbility(_) | ObjectRole::Emblem { .. } => false,
+        ObjectRole::ZoneCard
+        | ObjectRole::StackAbility(_)
+        | ObjectRole::InherentAbility(_)
+        | ObjectRole::Emblem { .. } => false,
     }
 }

@@ -18,12 +18,16 @@ fn enter_main(game: &mut MagicEngine, id: &mut u64, player: PlayerId) {
     for _ in 0..100 {
         let context = game.state().active_flow_context().unwrap();
         let turn = &context.flow().turn;
-        if turn.normal_turn_player == player && turn.phase == PhaseKind::PrecombatMain
+        if turn.normal_turn_player == player
+            && turn.phase == PhaseKind::PrecombatMain
             && turn.step.is_none()
         {
             return;
         }
-        assert!(matches!(advance_quietly(game, id), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            advance_quietly(game, id),
+            MagicOutcome::Committed(_)
+        ));
     }
     panic!("main phase not reached");
 }
@@ -38,18 +42,28 @@ fn death_trigger() -> MagicEngine {
         (FOREST, A, ZoneKind::Library, 5),
         (MOUNTAIN, B, ZoneKind::Library, 5),
     ] {
-        cards.extend(std::iter::repeat_with(|| PuzzleCard {
-            definition: pack.id_for_oracle(oracle).unwrap(),
-            owner,
-            zone,
-            tapped: false,
-            plus_one_counters: 0,
-            attached_to: None,
-        }).take(count));
+        cards.extend(
+            std::iter::repeat_with(|| PuzzleCard {
+                definition: pack.id_for_oracle(oracle).unwrap(),
+                owner,
+                zone,
+                tapped: false,
+                plus_one_counters: 0,
+                attached_to: None,
+            })
+            .take(count),
+        );
     }
     let mut game = MagicEngine::new_puzzle(
-        MatchId([222; 16]), [222; 32], pack, &PuzzleSetup { life: [20, 20], cards },
-    ).unwrap();
+        MatchId([222; 16]),
+        [222; 32],
+        pack,
+        &PuzzleSetup {
+            life: [20, 20],
+            cards,
+        },
+    )
+    .unwrap();
     let mut id = 1;
     enter_main(&mut game, &mut id, A);
     tap_mana(&mut game, &mut id, A, MOUNTAIN, 1);
@@ -72,15 +86,21 @@ fn grant_root(game: &MagicEngine, viewer: PlayerId) -> MagicEngine {
         assert_ne!(first.captured[0], second.captured[0]);
         for row in [first, second] {
             assert_eq!(row.controller, Some(A));
-            assert!(matches!(row.duration, Duration::UntilNextStep {
-                player: A, step: StepKind::Cleanup, ..
-            }));
+            assert!(matches!(
+                row.duration,
+                Duration::UntilNextStep {
+                    player: A,
+                    step: StepKind::Cleanup,
+                    ..
+                }
+            ));
             assert!(matches!(row.captured.as_slice(), [
                 TypedValue::Object(_), TypedValue::Integer(code),
                 TypedValue::Integer(_), TypedValue::Integer(left)
             ] if code.get() == -3 && left.get() == 1));
         }
-    }).unwrap()
+    })
+    .unwrap()
 }
 
 fn spend(game: &mut MagicEngine, land: bool) {
@@ -91,16 +111,24 @@ fn spend(game: &mut MagicEngine, land: bool) {
     let cast = MagicCommand::CastSpell { object: body };
     tap_mana(game, &mut id, A, MOUNTAIN, 3);
     if land {
-        assert!(matches!(issued(game, &mut id, A, &play), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            issued(game, &mut id, A, &play),
+            MagicOutcome::Committed(_)
+        ));
         object_in(game, None, ZoneKind::Battlefield, FOREST);
-        assert!(matches!(submit(game, &mut id, A, cast), MagicOutcome::Rejected(_)));
+        assert!(matches!(
+            submit(game, &mut id, A, cast),
+            MagicOutcome::Rejected(_)
+        ));
         object_in(game, None, ZoneKind::Exile, SKULL);
     } else {
         match issued(game, &mut id, A, &cast) {
             MagicOutcome::Committed(_) => {}
             MagicOutcome::SuspendedPayment(payment) => {
-                assert!(matches!(issued_payment(game, &payment, ClientCommandId(id)),
-                    MagicOutcome::Committed(_)));
+                assert!(matches!(
+                    issued_payment(game, &payment, ClientCommandId(id)),
+                    MagicOutcome::Committed(_)
+                ));
                 id += 1;
             }
             other => panic!("unexpected grant cast {other:?}"),
@@ -108,7 +136,10 @@ fn spend(game: &mut MagicEngine, land: bool) {
         object_in(game, None, ZoneKind::Stack, SKULL);
         resolve(game, &mut id);
         object_in(game, None, ZoneKind::Battlefield, SKULL);
-        assert!(matches!(submit(game, &mut id, A, play), MagicOutcome::Rejected(_)));
+        assert!(matches!(
+            submit(game, &mut id, A, play),
+            MagicOutcome::Rejected(_)
+        ));
         object_in(game, None, ZoneKind::Exile, FOREST);
     }
     for viewer in [A, B] {
@@ -129,8 +160,10 @@ fn both_recipients_resume_the_death_trigger_and_can_spend_exactly_once() {
         }
         enter_main(&mut local, &mut id, B);
         let object = object_in(&local, None, ZoneKind::Exile, FOREST);
-        assert!(matches!(submit(&mut local, &mut id, B, MagicCommand::PlayLand { object }),
-            MagicOutcome::Rejected(_)));
+        assert!(matches!(
+            submit(&mut local, &mut id, B, MagicCommand::PlayLand { object }),
+            MagicOutcome::Rejected(_)
+        ));
         enter_main(&mut local, &mut id, A);
         spend(&mut grant_root(&local, viewer), true);
     }
@@ -142,14 +175,23 @@ fn expanded_count_and_displaced_controller_are_refused() {
     resolve(&mut game, &mut 1000);
     for viewer in [A, B] {
         grant_root(&game, viewer);
-        assert!(matches!(root_with_graph(&game, viewer, |graph| {
-            graph.effects[0].captured[3] = TypedValue::Integer(GameInt::new(2));
-        }), Err(SimulationError::InvalidObservation)));
-        assert!(matches!(root_with_graph(&game, viewer, |graph| {
-            graph.effects[1].created_at = graph.history.turn_started_at;
-        }), Err(SimulationError::InvalidObservation)));
-        assert!(matches!(root_with_graph(&game, viewer, |graph| {
-            graph.effects[1].controller = Some(B);
-        }), Err(SimulationError::InvalidObservation)));
+        assert!(matches!(
+            root_with_graph(&game, viewer, |graph| {
+                graph.effects[0].captured[3] = TypedValue::Integer(GameInt::new(2));
+            }),
+            Err(SimulationError::InvalidObservation)
+        ));
+        assert!(matches!(
+            root_with_graph(&game, viewer, |graph| {
+                graph.effects[1].created_at = graph.history.turn_started_at;
+            }),
+            Err(SimulationError::InvalidObservation)
+        ));
+        assert!(matches!(
+            root_with_graph(&game, viewer, |graph| {
+                graph.effects[1].controller = Some(B);
+            }),
+            Err(SimulationError::InvalidObservation)
+        ));
     }
 }

@@ -1,5 +1,5 @@
 //! Resolution choices bind the same number for the draw and both pumps.
-use crate::common::{submit, issued, issued_payment, pass, region, wire_pack};
+use crate::common::{issued, issued_payment, pass, region, submit, wire_pack};
 use crate::knight::{object_in, root, root_with_graph};
 use vizier_core::{MatchId, ObjectId, PlayerId};
 use vizier_magic_wire::state::{PhaseKind, ZoneKind};
@@ -45,10 +45,19 @@ fn fixture(creatures: &[&str]) -> (MagicEngine, u64) {
     )
     .unwrap();
     let mut id = 1;
-    while game.state().active_flow_context().unwrap().flow().turn.phase
+    while game
+        .state()
+        .active_flow_context()
+        .unwrap()
+        .flow()
+        .turn
+        .phase
         != PhaseKind::PrecombatMain
     {
-        assert!(matches!(&pass(&mut game, &mut id), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            &pass(&mut game, &mut id),
+            MagicOutcome::Committed(_)
+        ));
     }
     (game, id)
 }
@@ -63,8 +72,16 @@ const FOREST: &str = "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6";
 const CRAB: &str = "075fd933-689c-4199-85bd-e7994d936145";
 
 fn stats(game: &MagicEngine, oracle: &str, power: i64, toughness: i64, granted: bool) {
-    let stats = game.current_characteristics(permanent(game, oracle)).unwrap();
-    let trample = game.card_pack().catalog().registries.keywords.id_for("Trample").unwrap();
+    let stats = game
+        .current_characteristics(permanent(game, oracle))
+        .unwrap();
+    let trample = game
+        .card_pack()
+        .catalog()
+        .registries
+        .keywords
+        .id_for("Trample")
+        .unwrap();
     assert_eq!(stats.power.unwrap().get(), power);
     assert_eq!(stats.toughness.unwrap().get(), toughness);
     assert_eq!(stats.keywords.contains(&trample), granted);
@@ -77,21 +94,37 @@ fn resolve_to_choice(game: &mut MagicEngine, id: &mut u64) {
         panic!("expected spell payment {outcome:?}");
     };
     let command = game.pending_command_id().unwrap();
-    assert!(matches!(&issued_payment(game, payment, command), MagicOutcome::Committed(_)));
+    assert!(matches!(
+        &issued_payment(game, payment, command),
+        MagicOutcome::Committed(_)
+    ));
     *id = command.0 + 1;
-    assert!(matches!(&issued(game, id, A, &MagicCommand::PassPriority), MagicOutcome::Committed(_)));
+    assert!(matches!(
+        &issued(game, id, A, &MagicCommand::PassPriority),
+        MagicOutcome::Committed(_)
+    ));
     let outcome = issued(game, id, B, &MagicCommand::PassPriority);
-    assert!(matches!(&outcome, MagicOutcome::SuspendedObjectGroup(_)), "{outcome:?}");
+    assert!(
+        matches!(&outcome, MagicOutcome::SuspendedObjectGroup(_)),
+        "{outcome:?}"
+    );
 }
 
 fn choose_pair(game: &mut MagicEngine) {
     let pending = game.pending_object_group_decision().unwrap();
-    assert_eq!((pending.player, pending.minimum, pending.maximum), (A, 2, 2));
+    assert_eq!(
+        (pending.player, pending.minimum, pending.maximum),
+        (A, 2, 2)
+    );
     assert_eq!(pending.candidates.len(), 3);
     let bear = permanent(game, BEAR);
     let thopter = permanent(game, THOPTER);
     let mut id = game.pending_command_id().unwrap().0;
-    for objects in [vec![bear], vec![bear, bear], vec![bear, permanent(game, CRAB)]] {
+    for objects in [
+        vec![bear],
+        vec![bear, bear],
+        vec![bear, permanent(game, CRAB)],
+    ] {
         let mut control = game.clone();
         let rejected = submit(
             &mut control,
@@ -103,13 +136,22 @@ fn choose_pair(game: &mut MagicEngine) {
                 objects,
             },
         );
-        assert!(matches!(&rejected, MagicOutcome::Rejected(_)), "{rejected:?}");
-        assert_eq!(game.state().canonical_hash(), control.state().canonical_hash());
+        assert!(
+            matches!(&rejected, MagicOutcome::Rejected(_)),
+            "{rejected:?}"
+        );
+        assert_eq!(
+            game.state().canonical_hash(),
+            control.state().canonical_hash()
+        );
     }
     let command = pending.choose(vec![thopter, bear]).unwrap();
     let before = region(game, A, ZoneKind::Hand).len();
     let outcome = issued(game, &mut id, A, &command);
-    assert!(matches!(&outcome, MagicOutcome::Committed(_)), "{outcome:?}");
+    assert!(
+        matches!(&outcome, MagicOutcome::Committed(_)),
+        "{outcome:?}"
+    );
     assert_eq!(region(game, A, ZoneKind::Hand).len(), before + 2);
     stats(game, BEAR, 4, 4, true);
     stats(game, THOPTER, 2, 4, true);
@@ -123,12 +165,18 @@ fn chosen_difference_roundtrips_wait_and_locked_pumps() {
         let mut game = root(&initial, viewer).unwrap();
         let mut next = id;
         resolve_to_choice(&mut game, &mut next);
-        assert!(root_with_graph(&game, A, |graph| {
-            graph.pending_object_group.as_mut().unwrap().minimum = 0;
-        }).is_err());
-        assert!(root_with_graph(&game, B, |graph| {
-            assert!(graph.pending_object_group.is_none());
-        }).is_err());
+        assert!(
+            root_with_graph(&game, A, |graph| {
+                graph.pending_object_group.as_mut().unwrap().minimum = 0;
+            })
+            .is_err()
+        );
+        assert!(
+            root_with_graph(&game, B, |graph| {
+                assert!(graph.pending_object_group.is_none());
+            })
+            .is_err()
+        );
         let mut waiting = root(&game, A).unwrap();
         choose_pair(&mut waiting);
         choose_pair(&mut game);
@@ -151,7 +199,10 @@ fn singleton_has_zero_difference_but_still_tramples() {
     let command = pending.choose(vec![permanent(&game, BEAR)]).unwrap();
     id = game.pending_command_id().unwrap().0;
     let outcome = issued(&mut game, &mut id, A, &command);
-    assert!(matches!(&outcome, MagicOutcome::Committed(_)), "{outcome:?}");
+    assert!(
+        matches!(&outcome, MagicOutcome::Committed(_)),
+        "{outcome:?}"
+    );
     assert_eq!(region(&game, A, ZoneKind::Hand), before);
     for viewer in [A, B] {
         stats(&root(&game, viewer).unwrap(), BEAR, 2, 2, true);

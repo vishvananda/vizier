@@ -9,7 +9,10 @@ const MOUNTAIN: &str = "a3fb7228-e76b-4e96-a40e-20b5fed75685";
 
 fn controller(game: &MagicEngine) -> PlayerId {
     let creature = object_in(game, None, ZoneKind::Battlefield, BEAR);
-    game.current_characteristics(creature).unwrap().controller.unwrap()
+    game.current_characteristics(creature)
+        .unwrap()
+        .controller
+        .unwrap()
 }
 
 #[test]

@@ -96,12 +96,14 @@ fn matching(
     if !index.grants_prowl && !index.grants_freerunning {
         return offers;
     }
-    if election && !engine.player(player).is_some_and(|state| {
-        state.designations.iter().any(|d| {
-            (index.grants_prowl && d.kind == prowl_history::ENTITLEMENT)
-                || (index.grants_freerunning && d.kind == freerunning::ENTITLEMENT)
+    if election
+        && !engine.player(player).is_some_and(|state| {
+            state.designations.iter().any(|d| {
+                (index.grants_prowl && d.kind == prowl_history::ENTITLEMENT)
+                    || (index.grants_freerunning && d.kind == freerunning::ENTITLEMENT)
+            })
         })
-    }) {
+    {
         return offers;
     }
     let query = engine.rules_query();
@@ -114,7 +116,8 @@ fn matching(
     let Ok(current) = query.current_characteristics_shared(object) else {
         return offers;
     };
-    let Some(spell) = cost_spell_filter::announced(query, object, face, &current, &Default::default())
+    let Some(spell) =
+        cost_spell_filter::announced(query, object, face, &current, &Default::default())
     else {
         return offers;
     };
@@ -130,12 +133,19 @@ fn matching(
         {
             continue;
         }
-        let eligible = !election || match price {
-            Price::Freerunning(_) => freerunning::entitled(engine, player),
-            Price::Prowl(_) => prowl_history::eligible_types(engine, player, spell.type_line()),
-        };
+        let eligible = !election
+            || match price {
+                Price::Freerunning(_) => freerunning::entitled(engine, player),
+                Price::Prowl(_) => prowl_history::eligible_types(engine, player, spell.type_line()),
+            };
         if eligible && let Ok(ability) = standing_spells::granting_ability(query, rule) {
-            offers.push((Offer { source: rule.source, ability }, price));
+            offers.push((
+                Offer {
+                    source: rule.source,
+                    ability,
+                },
+                price,
+            ));
         }
     }
     offers
@@ -149,7 +159,9 @@ pub(super) fn has_freerunning(
     if !engine.pack.runtime_index.grants_freerunning {
         return false;
     }
-    let caster = engine.in_flight.as_ref()
+    let caster = engine
+        .in_flight
+        .as_ref()
         .filter(|cursor| cursor.subject.object() == object)
         .map(|cursor| cursor.meta.player)
         .or_else(|| engine.priority_holder());

@@ -17,9 +17,11 @@ pub(crate) fn setup(source: &str, cards: &[(&str, PlayerId, ZoneKind)]) -> (Magi
     let cards = cards
         .iter()
         .copied()
-        .chain([A, B].into_iter().flat_map(|player| {
-            std::iter::repeat_n((BEAR, player, ZoneKind::Library), 4)
-        }))
+        .chain(
+            [A, B]
+                .into_iter()
+                .flat_map(|player| std::iter::repeat_n((BEAR, player, ZoneKind::Library), 4)),
+        )
         .map(|(oracle, owner, zone)| PuzzleCard {
             definition: pack.id_for_oracle(oracle).unwrap(),
             owner,

@@ -140,6 +140,14 @@ pub(super) fn scalar_fixture() -> (Program, EvaluationContinuation) {
                 vizier_content_magic::SubtypeId::from_index(3),
             ]),
         ),
+        (
+            ValueType::Color,
+            EvaluationValue::PlayerColors(vec![
+                crate::state::Color::Green,
+                crate::state::Color::Red,
+                crate::state::Color::Green,
+            ]),
+        ),
         (ValueType::DamageResult, EvaluationValue::DamageResult(17)),
         (
             ValueType::DamageResult,
@@ -220,6 +228,7 @@ pub(super) fn scalar_fixture() -> (Program, EvaluationContinuation) {
             | EvaluationValue::Subtype(_)
             | EvaluationValue::CreatureType(_)
             | EvaluationValue::CreatureTypes(_)
+            | EvaluationValue::PlayerColors(_)
             | EvaluationValue::DamageResult(_)
             | EvaluationValue::ResolvedDamage(_) => parameters.push(register),
         }

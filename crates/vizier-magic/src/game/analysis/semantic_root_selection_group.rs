@@ -45,16 +45,28 @@ pub(super) fn restore(
     if expected.kind == crate::ObjectGroupChoiceKind::PlayerOrPlaneswalker {
         use vizier_content_magic::public_object_selection::RECIPIENT_PLAYER;
         let player = graph.damage_recipient_player().ok_or(error)?;
-        let program = engine.pack.catalog().program(evaluation.program).ok_or(error)?;
-        let register = program.operations.iter().find_map(|operation| {
-            if let vizier_rules::Operation::Capture { capture_tag, value } = operation
-                && *capture_tag == RECIPIENT_PLAYER.tag
-            {
-                return Some(value.index);
-            }
-            None
-        }).ok_or(error)?;
-        if evaluation.continuation.registers.values.get(usize::from(register))
+        let program = engine
+            .pack
+            .catalog()
+            .program(evaluation.program)
+            .ok_or(error)?;
+        let register = program
+            .operations
+            .iter()
+            .find_map(|operation| {
+                if let vizier_rules::Operation::Capture { capture_tag, value } = operation
+                    && *capture_tag == RECIPIENT_PLAYER.tag
+                {
+                    return Some(value.index);
+                }
+                None
+            })
+            .ok_or(error)?;
+        if evaluation
+            .continuation
+            .registers
+            .values
+            .get(usize::from(register))
             != Some(&Some(crate::state::EvaluationValue::Player(player)))
         {
             return Err(error);

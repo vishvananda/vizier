@@ -531,9 +531,12 @@ fn tapped_land_filter(
             lowering.exile.read_comparison();
         }
     });
-    targets::matching(vizier_content_magic::TargetObjectDomain::Permanent, description)
-        .map(|(_, predicate)| predicate)
-        .ok_or_else(|| refuse(lowering))
+    targets::matching(
+        vizier_content_magic::TargetObjectDomain::Permanent,
+        description,
+    )
+    .map(|(_, predicate)| predicate)
+    .ok_or_else(|| refuse(lowering))
 }
 
 /// A tap and an activation without the tap symbol form one subscription.
@@ -646,14 +649,15 @@ mod tests {
 
     #[test]
     fn land_tap_binds_the_activated_permanent_by_role() {
-        let card = printed(
-            "Whenever a land is tapped for mana, return it to its owner's hand.",
-        );
+        let card = printed("Whenever a land is tapped for mana, return it to its owner's hand.");
         let ability = &card.abilities[0];
         let trigger = ability.spec.trigger.as_ref().unwrap();
         assert_eq!(trigger.event, TriggerEventKind::AbilityActivated);
         assert_eq!(trigger.from_zone, Some(crate::AbilityZone::Battlefield));
-        assert_eq!(trigger.activation_kind_filter, TriggerActivationKindFilter::Mana);
+        assert_eq!(
+            trigger.activation_kind_filter,
+            TriggerActivationKindFilter::Mana
+        );
         assert_eq!(
             trigger.activation_cost_filter,
             crate::TriggerActivationCostFilter::TapsSource
@@ -691,13 +695,21 @@ mod tests {
             panic!("expected the conjunction on the activated permanent");
         };
         assert_eq!(inputs, &[crate::TargetSpecPredicateInput::Source]);
-        assert!(parts.iter().any(|part| matches!(part, ObjectPredicate::CardTypes(_))));
+        assert!(
+            parts
+                .iter()
+                .any(|part| matches!(part, ObjectPredicate::CardTypes(_)))
+        );
         assert!(parts.contains(&ObjectPredicate::SharesWithExiled {
             quality: SharedQuality::Of(ObjectQuality::Name),
             input: 0,
         }));
         assert!(
-            ability.program.parameters.iter().map(|p| p.value_type)
+            ability
+                .program
+                .parameters
+                .iter()
+                .map(|p| p.value_type)
                 .eq([ValueType::Player, ValueType::Int])
         );
         assert_eq!(trigger.controller_scope, TriggerControllerScope::Any);

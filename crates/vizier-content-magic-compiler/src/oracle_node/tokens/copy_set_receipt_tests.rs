@@ -46,7 +46,8 @@ fn attacking_copy_sets_schedule_their_own_receipts() {
                 kind: ProposalKind::CreateTokenCopy,
                 out,
                 inputs,
-            } = op {
+            } = op
+            {
                 return Some((*out, inputs.as_slice()));
             }
             None
@@ -58,7 +59,11 @@ fn attacking_copy_sets_schedule_their_own_receipts() {
         assert_eq!(objects.value_type, ValueType::ObjectSet);
         assert_ne!(receipt, *objects);
         for &out in [tapped, attacking] {
-            assert!(program.operations.contains(&Operation::ConstBool { out, value: true }));
+            assert!(
+                program
+                    .operations
+                    .contains(&Operation::ConstBool { out, value: true })
+            );
         }
         assert!(program.operations.contains(&Operation::Capture {
             capture_tag: CREATED_OBJECTS_CAPTURE,
@@ -70,14 +75,24 @@ fn attacking_copy_sets_schedule_their_own_receipts() {
         );
         assert!(!child.intrinsic);
         if timing == ScheduleStep::EndOfCombat {
-            let [backup] = before else { panic!("missing Backup") };
+            let [backup] = before else {
+                panic!("missing Backup")
+            };
             assert_eq!(
                 backup.continuous_programs,
-                [crate::compiler_ability_grant::independent_contribution(producer.ordinal)]
+                [crate::compiler_ability_grant::independent_contribution(
+                    producer.ordinal
+                )]
             );
-            assert_eq!(child.program, vizier_content_magic::captured_set_exile_program());
+            assert_eq!(
+                child.program,
+                vizier_content_magic::captured_set_exile_program()
+            );
         } else {
-            assert_eq!(child.program, vizier_content_magic::mobilize_program::sacrifice_program());
+            assert_eq!(
+                child.program,
+                vizier_content_magic::mobilize_program::sacrifice_program()
+            );
         }
         let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
         let catalog = crate::build_catalog(vec![card], &linked).unwrap();

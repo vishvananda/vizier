@@ -113,10 +113,7 @@ fn rebuild_repetition_at_mode(
     kind: ActionKind,
     mode_position: Option<u32>,
 ) -> Result<ProgramEvaluation, EngineFault> {
-    if remaining <= 0
-        || completed < 0
-        || !engine.rules_query().is_resolving_object(object)
-    {
+    if remaining <= 0 || completed < 0 || !engine.rules_query().is_resolving_object(object) {
         return Err(EngineFault::InvalidInFlightCursor);
     }
     let context = super::context::Context::load(engine.rules_query(), object)?;
@@ -321,9 +318,11 @@ fn restore_computed(
 ) -> Result<bool, EngineFault> {
     let continuation = &mut evaluation.continuation;
     let mut after = continuation.cursor.clone();
-    after.advance().map_err(|_| EngineFault::InvalidInFlightCursor)?;
-    let position = super::staged_prefix::waiting_position(&after)
-        .ok_or(EngineFault::InvalidInFlightCursor)?;
+    after
+        .advance()
+        .map_err(|_| EngineFault::InvalidInFlightCursor)?;
+    let position =
+        super::staged_prefix::waiting_position(&after).ok_or(EngineFault::InvalidInFlightCursor)?;
     let Some(count) = vizier_rules::choice_prefix::proliferation_count(program, &position) else {
         return Ok(false);
     };
@@ -337,7 +336,13 @@ fn restore_computed(
         return Err(EngineFault::InvalidInFlightChoices);
     };
     let tag = vizier_rules::PROLIFERATE_TOTAL_CAPTURE;
-    let read = |index: u16| continuation.registers.values.get(usize::from(index))?.as_ref();
+    let read = |index: u16| {
+        continuation
+            .registers
+            .values
+            .get(usize::from(index))?
+            .as_ref()
+    };
     let Some(EvaluationValue::Int(base)) = read(count.index) else {
         return Err(EngineFault::InvalidInFlightChoices);
     };
@@ -345,7 +350,9 @@ fn restore_computed(
         return Err(EngineFault::InvalidInFlightChoices);
     };
     if read(actor.index) != Some(&EvaluationValue::Player(request.controller))
-        || inputs.iter().any(|input| continuation.state.invalid_registers.contains(&input.index))
+        || inputs
+            .iter()
+            .any(|input| continuation.state.invalid_registers.contains(&input.index))
         || continuation.state.invalid_captures.contains(&tag)
         || !(1..=i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)).contains(base)
         || request.total() != Some(*total)
@@ -362,6 +369,8 @@ fn restore_computed(
         .checked_sub(work)
         .ok_or(EngineFault::ProgramEvaluation)?;
     continuation.cursor = after;
-    evaluation.requests.push_back(EvaluationRequest::Proliferate(request));
+    evaluation
+        .requests
+        .push_back(EvaluationRequest::Proliferate(request));
     Ok(true)
 }

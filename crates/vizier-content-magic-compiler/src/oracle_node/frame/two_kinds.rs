@@ -469,7 +469,9 @@ fn zone_alternatives(
             return None;
         };
         let mut members = terms.clone();
-        let position = members.iter().position(|term| matches!(term, F::InZone(_)))?;
+        let position = members
+            .iter()
+            .position(|term| matches!(term, F::InZone(_)))?;
         let F::InZone(ir::ZoneScope::Shared(zone)) = members.remove(position) else {
             return None;
         };
@@ -767,13 +769,19 @@ fn guarded_zone_branches_keep_their_own_predicates() {
     assert!(inputs.is_empty());
     assert_eq!(
         kinds[0],
-        (Domain::Exile, ObjectPredicate::State(vizier_rules::ObjectStateFact::Suspended))
+        (
+            Domain::Exile,
+            ObjectPredicate::State(vizier_rules::ObjectStateFact::Suspended)
+        )
     );
     assert_eq!(
         kinds[1],
-        (Domain::Permanent, ObjectPredicate::Not(Box::new(
-            ObjectPredicate::CardTypes(crate::PermanentType::Land.runtime_bit())
-        )))
+        (
+            Domain::Permanent,
+            ObjectPredicate::Not(Box::new(ObjectPredicate::CardTypes(
+                crate::PermanentType::Land.runtime_bit()
+            )))
+        )
     );
     let mut duplicate = value.clone();
     duplicate["targets"][0]["filter"]["args"][0]["args"][1]["args"]["Shared"] =

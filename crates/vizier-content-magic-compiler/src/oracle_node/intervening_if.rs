@@ -221,10 +221,11 @@ fn damage_amount(condition: &ir::Condition, trigger: &mut NodeTrigger) -> bool {
     }
     let ir::Condition::Compare {
         left: ir::Expr::EventAmount,
-        test: ir::NumberTest::Compare {
-            comparison: ir::Comparison::Equal,
-            value,
-        },
+        test:
+            ir::NumberTest::Compare {
+                comparison: ir::Comparison::Equal,
+                value,
+            },
     } = condition
     else {
         return false;

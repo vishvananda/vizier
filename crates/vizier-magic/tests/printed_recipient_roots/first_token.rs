@@ -46,7 +46,15 @@ pub(crate) fn with_spell(
             attached_to: None,
         });
     };
-    add(rule, A, if rule == CROWN { ZoneKind::Battlefield } else { ZoneKind::Hand });
+    add(
+        rule,
+        A,
+        if rule == CROWN {
+            ZoneKind::Battlefield
+        } else {
+            ZoneKind::Hand
+        },
+    );
     add(BEAR, A, ZoneKind::Battlefield);
     add(CRAB, A, ZoneKind::Battlefield);
     add(AXE, A, ZoneKind::Battlefield);
@@ -67,11 +75,29 @@ pub(crate) fn with_spell(
         }
     }
     let mut game = MagicEngine::new_puzzle(
-        MatchId([91; 16]), [91; 32], pack, &PuzzleSetup { life: [20, 20], cards },
-    ).unwrap();
+        MatchId([91; 16]),
+        [91; 32],
+        pack,
+        &PuzzleSetup {
+            life: [20, 20],
+            cards,
+        },
+    )
+    .unwrap();
     let mut id = 1;
-    while game.state().active_flow_context().unwrap().flow().turn.phase != PhaseKind::PrecombatMain {
-        assert!(matches!(pass(&mut game, &mut id), MagicOutcome::Committed(_)));
+    while game
+        .state()
+        .active_flow_context()
+        .unwrap()
+        .flow()
+        .turn
+        .phase
+        != PhaseKind::PrecombatMain
+    {
+        assert!(matches!(
+            pass(&mut game, &mut id),
+            MagicOutcome::Committed(_)
+        ));
     }
     game
 }
@@ -96,7 +122,9 @@ pub(crate) fn attach(game: &mut MagicEngine, id: &mut u64, rule: &str, host: &st
             },
         }
     } else {
-        MagicCommand::CastSpell { object: object_in(game, Some(A), ZoneKind::Hand, rule) }
+        MagicCommand::CastSpell {
+            object: object_in(game, Some(A), ZoneKind::Hand, rule),
+        }
     };
     let MagicOutcome::Suspended(targets) = issued(game, id, A, &command) else {
         panic!("expected a host decision");
@@ -137,7 +165,9 @@ pub(crate) fn tokens(game: &MagicEngine, controller: PlayerId, host: Option<&str
     });
     let mut found = 0;
     for (id, object) in game.state().active_flow_context().unwrap().objects() {
-        let ObjectRole::Permanent(permanent) = &object.role else { continue };
+        let ObjectRole::Permanent(permanent) = &object.role else {
+            continue;
+        };
         if !object.is_token() || permanent.base_controller != controller {
             continue;
         }
@@ -167,7 +197,12 @@ pub(crate) fn answer(game: &mut MagicEngine, selected: Option<&str>) -> MagicOut
     assert_eq!((decision.authority, decision.player), (A, A));
     let option = selected.map_or(0, |card| {
         let source = object_in(game, None, ZoneKind::Battlefield, card);
-        decision.options.iter().find(|option| option.source == Some(source)).unwrap().id
+        decision
+            .options
+            .iter()
+            .find(|option| option.source == Some(source))
+            .unwrap()
+            .id
     });
     let mut id = game.pending_command_id().unwrap().0;
     issued(game, &mut id, A, &decision.choose(option).unwrap())
@@ -182,17 +217,28 @@ pub(crate) fn branches(source: &str, rule: &str, host: &str) {
     attach(&mut game, &mut id, rule, host);
     for viewer in [A, B] {
         let mut before = root(&game, viewer).unwrap();
-        assert!(matches!(create(&mut before, &mut 200, A), MagicOutcome::SuspendedReplacement(_)));
+        assert!(matches!(
+            create(&mut before, &mut 200, A),
+            MagicOutcome::SuspendedReplacement(_)
+        ));
     }
     let MagicOutcome::SuspendedReplacement(choice) = create(&mut game, &mut id, A) else {
         panic!("first creation must wait");
     };
     assert_eq!(choice.options.len(), 1);
-    assert_eq!(choice.options[0].kind, ReplacementChoiceKind::CopyAttachedTokens);
+    assert_eq!(
+        choice.options[0].kind,
+        ReplacementChoiceKind::CopyAttachedTokens
+    );
     assert!(choice.choose(2).is_none());
-    assert!(game.player_view_action_for_command(
-        &mut ViewerProjection::for_player_view(B, 7), B, &choice.choose(1).unwrap()
-    ).is_err());
+    assert!(
+        game.player_view_action_for_command(
+            &mut ViewerProjection::for_player_view(B, 7),
+            B,
+            &choice.choose(1).unwrap()
+        )
+        .is_err()
+    );
     match root_with_graph(&game, B, |graph| {
         assert!(graph.pending_life_gain_replacement.is_none());
     }) {
@@ -217,13 +263,19 @@ pub(crate) fn branches(source: &str, rule: &str, host: &str) {
         let mut rebuilt = root(&game, A).unwrap();
         let mut native = game.clone();
         for engine in [&mut rebuilt, &mut native] {
-            assert!(matches!(answer(engine, selected), MagicOutcome::Committed(_)));
+            assert!(matches!(
+                answer(engine, selected),
+                MagicOutcome::Committed(_)
+            ));
             let copied = selected.map(|_| host);
             tokens(engine, A, copied, 2);
             for viewer in [A, B] {
                 let mut after = root(engine, viewer).unwrap();
                 tokens(&after, A, copied, 2);
-                assert!(matches!(create(&mut after, &mut 300, A), MagicOutcome::Committed(_)));
+                assert!(matches!(
+                    create(&mut after, &mut 300, A),
+                    MagicOutcome::Committed(_)
+                ));
                 assert!(after.pending_replacement_decision().is_none());
             }
         }

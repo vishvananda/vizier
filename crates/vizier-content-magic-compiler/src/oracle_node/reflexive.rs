@@ -609,9 +609,7 @@ fn readable(
         .with_rolls(rolled)
         .with_excess(excess)
         .with_amount(scope.damage_amount);
-    lifting.repeated_mana = scope
-        .repeated_mana
-        .filter(|(id, _)| Some(*id) == performed);
+    lifting.repeated_mana = scope.repeated_mana.filter(|(id, _)| Some(*id) == performed);
     if let Some((_, receipt::Test::Revealed(set))) = test {
         lifting.revealed = scope
             .bound_numbers

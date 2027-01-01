@@ -25,21 +25,29 @@ pub(super) fn setup(
         attached_to: None,
     };
     let mut cards = vec![card(hand, A, ZoneKind::Hand, 0)];
-    cards.extend(permanents.iter().map(|&(oracle, counters)| {
-        card(oracle, A, ZoneKind::Battlefield, counters)
-    }));
+    cards.extend(
+        permanents
+            .iter()
+            .map(|&(oracle, counters)| card(oracle, A, ZoneKind::Battlefield, counters)),
+    );
     cards.extend(std::iter::repeat_n(
         card(MOUNTAIN, A, ZoneKind::Battlefield, 0),
         lands,
     ));
     for owner in [A, B] {
-        cards.extend(std::iter::repeat_n(card(MOUNTAIN, owner, ZoneKind::Library, 0), 4));
+        cards.extend(std::iter::repeat_n(
+            card(MOUNTAIN, owner, ZoneKind::Library, 0),
+            4,
+        ));
     }
     let mut game = MagicEngine::new_puzzle(
         MatchId([91; 16]),
         [91; 32],
         pack,
-        &PuzzleSetup { life: [20; 2], cards },
+        &PuzzleSetup {
+            life: [20; 2],
+            cards,
+        },
     )
     .unwrap();
     let mut id = 1;
@@ -77,7 +85,10 @@ pub(super) fn advance(
 ) {
     for _ in 0..24 {
         let flow = game.state().active_flow_context().unwrap().flow();
-        let declaration = matches!(step, Some(StepKind::DeclareAttackers | StepKind::DeclareBlockers));
+        let declaration = matches!(
+            step,
+            Some(StepKind::DeclareAttackers | StepKind::DeclareBlockers)
+        );
         if flow.turn.phase == phase
             && flow.turn.step == step
             && (!declaration || !matches!(flow.priority, PriorityState::Window { .. }))
@@ -90,14 +101,20 @@ pub(super) fn advance(
 }
 
 pub(super) fn power(game: &MagicEngine, object: ObjectId) -> i64 {
-    game.current_characteristics(object).unwrap().power.unwrap().get()
+    game.current_characteristics(object)
+        .unwrap()
+        .power
+        .unwrap()
+        .get()
 }
 
 pub(super) fn tokens(game: &MagicEngine) -> (usize, Vec<ObjectId>) {
     let mut originals = 0;
     let mut copies = Vec::new();
     for (object, row) in game.state().active_objects() {
-        if row.is_token() && let ObjectRole::Permanent(permanent) = &row.role {
+        if row.is_token()
+            && let ObjectRole::Permanent(permanent) = &row.role
+        {
             if row.representation.card_like().unwrap().copy.is_some() {
                 assert!(permanent.tapped);
                 copies.push(object);
@@ -111,7 +128,12 @@ pub(super) fn tokens(game: &MagicEngine) -> (usize, Vec<ObjectId>) {
 }
 
 pub(super) fn attack(game: &mut MagicEngine, id: &mut u64, printed: &[&str]) {
-    advance(game, id, PhaseKind::Combat, Some(StepKind::DeclareAttackers));
+    advance(
+        game,
+        id,
+        PhaseKind::Combat,
+        Some(StepKind::DeclareAttackers),
+    );
     let attackers = printed
         .iter()
         .map(|oracle| object_in(game, None, ZoneKind::Battlefield, oracle))
@@ -138,9 +160,16 @@ pub(super) fn check_receipt(game: &MagicEngine, originals: usize, powers: &[i64]
     let flow = game.state().active_flow_context().unwrap().flow();
     let combat = flow.combat.as_ref().unwrap();
     for object in copies {
-        let entry = combat.attackers.iter().find(|entry| entry.attacker == object).unwrap();
+        let entry = combat
+            .attackers
+            .iter()
+            .find(|entry| entry.attacker == object)
+            .unwrap();
         assert_eq!(entry.defending_player, B);
-        assert_eq!(entry.origin, vizier_magic_wire::state::AttackOrigin::PutAttacking);
+        assert_eq!(
+            entry.origin,
+            vizier_magic_wire::state::AttackOrigin::PutAttacking
+        );
     }
     let mut delayed = game.audit_delayed_trigger_effects();
     assert_eq!(delayed.next().unwrap().captured.len(), powers.len());
@@ -149,7 +178,11 @@ pub(super) fn check_receipt(game: &MagicEngine, originals: usize, powers: &[i64]
 
 pub(super) fn reject_duplicates(game: &MagicEngine, viewer: PlayerId) {
     let altered = root_with_graph(game, viewer, |graph| {
-        let receipt = graph.effects.iter_mut().find(|effect| effect.captured.len() == 2).unwrap();
+        let receipt = graph
+            .effects
+            .iter_mut()
+            .find(|effect| effect.captured.len() == 2)
+            .unwrap();
         receipt.captured[1] = receipt.captured[0].clone();
     });
     assert!(altered.is_err());
@@ -160,10 +193,18 @@ pub(super) fn reject_duplicates(game: &MagicEngine, viewer: PlayerId) {
         let original = graph
             .battlefield
             .iter()
-            .filter(|row| row.representation.known().is_some_and(|card| card.copy.is_none()))
+            .filter(|row| {
+                row.representation
+                    .known()
+                    .is_some_and(|card| card.copy.is_none())
+            })
             .max_by_key(|row| row.representation.is_token())
             .unwrap();
-        let receipt = graph.effects.iter_mut().find(|effect| effect.captured.len() == 2).unwrap();
+        let receipt = graph
+            .effects
+            .iter_mut()
+            .find(|effect| effect.captured.len() == 2)
+            .unwrap();
         receipt.captured[0] = TypedValue::Object(SemanticObjectReference::Present(original.handle));
     });
     assert!(foreign.is_err());
@@ -174,7 +215,16 @@ pub(super) fn unblocked(game: &mut MagicEngine, id: &mut u64, life: i64) {
     let command = MagicCommand::DeclareBlockers { blocks: Vec::new() };
     committed(&issued(game, id, B, &command));
     advance(game, id, PhaseKind::Combat, Some(StepKind::EndOfCombat));
-    assert_eq!(game.state().active_instance().players.get(&B).unwrap().life.get(), life);
+    assert_eq!(
+        game.state()
+            .active_instance()
+            .players
+            .get(&B)
+            .unwrap()
+            .life
+            .get(),
+        life
+    );
 }
 
 pub(super) fn resolve_delay(game: &MagicEngine, originals: usize) {
@@ -182,7 +232,12 @@ pub(super) fn resolve_delay(game: &MagicEngine, originals: usize) {
     assert!(game.audit_delayed_trigger_effects().next().is_none());
     for viewer in [A, B] {
         let altered = root_with_graph(game, viewer, |graph| {
-            let captures = &mut graph.stack[0].references.triggered.as_mut().unwrap().captures;
+            let captures = &mut graph.stack[0]
+                .references
+                .triggered
+                .as_mut()
+                .unwrap()
+                .captures;
             assert_eq!(captures.len(), 2);
             captures[1] = captures[0].clone();
         });

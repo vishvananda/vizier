@@ -185,12 +185,7 @@ fn choose_bolt(game: &mut MagicEngine, player: PlayerId, id: &mut u64) {
 
 /// Replay both recipients from priority. At the choice the observer keeps
 /// no authority. Replace the offered spell with a real, ineligible handle.
-pub(super) fn protect_bolt(
-    game: &mut MagicEngine,
-    id: &mut u64,
-    player: PlayerId,
-    expected: i64,
-) {
+pub(super) fn protect_bolt(game: &mut MagicEngine, id: &mut u64, player: PlayerId, expected: i64) {
     for viewer in [A, B] {
         let mut copy = root(game, viewer).unwrap();
         let mut next = 100;

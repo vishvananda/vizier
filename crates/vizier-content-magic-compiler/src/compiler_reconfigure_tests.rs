@@ -91,7 +91,8 @@ fn reconfigure_alternatives_keep_their_own_cost_and_command() {
         "name": "Stored Energy", "layout":"normal", "mana_cost":"{3}",
         "type_line": "Artifact Creature — Equipment Beast",
         "oracle_text":text, "power":"2", "toughness":"3", "keywords":["Reconfigure"]
-    }).to_string();
+    })
+    .to_string();
     let rules = default_ruleset().unwrap();
     let compiled = compile_json_line(&source, &rules).unwrap();
     let evidence = crate::draft_evidence(&[compiled]).unwrap();
@@ -102,7 +103,10 @@ fn reconfigure_alternatives_keep_their_own_cost_and_command() {
     assert_eq!(catalog.abilities.len(), 4);
     for (ordinal, ability) in (0_u32..).zip(catalog.abilities.iter()) {
         assert_eq!(ability.ordinal, ordinal);
-        assert_eq!(ability.targets.len(), usize::from(ordinal.is_multiple_of(2)));
+        assert_eq!(
+            ability.targets.len(),
+            usize::from(ordinal.is_multiple_of(2))
+        );
         assert!(ability.traits.contains(&crate::AbilityTrait::Reconfigure));
         let activation = ability.activation.as_ref().unwrap();
         assert_eq!(activation.timing, ActivationTiming::Sorcery);
@@ -114,10 +118,12 @@ fn reconfigure_alternatives_keep_their_own_cost_and_command() {
             assert!(activation.mana_cost.is_none());
             assert!(matches!(
                 ability.additional_costs.as_slice(),
-                [vizier_content_magic::AdditionalCostDefinition::PayPlayerCounters {
-                    counter: crate::CounterKind::Energy,
-                    count: 3,
-                }]
+                [
+                    vizier_content_magic::AdditionalCostDefinition::PayPlayerCounters {
+                        counter: crate::CounterKind::Energy,
+                        count: 3,
+                    }
+                ]
             ));
         }
     }

@@ -599,10 +599,16 @@ mod cast_name_tests {
         let observed = StreamHistoryObservation {
             flow: HistoryFlowHandle(1),
             turn: HistoryTurnHandle(1),
-            kind: HistoryObservationKind::Moved { object: None, change: change.clone() },
+            kind: HistoryObservationKind::Moved {
+                object: None,
+                change: change.clone(),
+            },
         };
         assert_eq!(observation(&observed, &players), Err(HistoryError::Bound));
-        let fact = HistoryFactKind::Moved { object: None, change };
+        let fact = HistoryFactKind::Moved {
+            object: None,
+            change,
+        };
         assert_eq!(fact_kind(&fact, &players), Err(HistoryError::Bound));
     }
 

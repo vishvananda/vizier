@@ -570,7 +570,9 @@ pub(crate) fn delayed_registration_disclosable<O: Ord, C>(
         && vizier_content_magic::scheduled_count::producer(catalog, child, None).is_some()
     {
         return vizier_content_magic::scheduled_count::producer(catalog, child, Some(program))
-            .is_some_and(|boundary| super::schedule::turn_gate::has_kind(boundary, trigger.event_kind))
+            .is_some_and(|boundary| {
+                super::schedule::turn_gate::has_kind(boundary, trigger.event_kind)
+            })
             && trigger.source_policy == crate::state::SourceSnapshotPolicy::LastKnownAtTrigger
             && trigger.cancellation_cost.is_none()
             && trigger.predicate.is_none()

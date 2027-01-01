@@ -234,7 +234,8 @@ impl MagicEngine {
         {
             offered?
         } else if in_exile
-            && card.representation.card_like()?.face.face_down == Some(super::foretell::FORETOLD_LESS_TWO)
+            && card.representation.card_like()?.face.face_down
+                == Some(super::foretell::FORETOLD_LESS_TWO)
         {
             if !super::foretell::can_cast(self, object, card_owner) {
                 return None;
@@ -246,7 +247,9 @@ impl MagicEngine {
             if self.pack.is_land_face(face) {
                 return None;
             }
-            let mut options = self.pack.locked_face_cost_payment_options(face, &choices.variables)?;
+            let mut options = self
+                .pack
+                .locked_face_cost_payment_options(face, &choices.variables)?;
             for option in &mut options {
                 super::cost_increase::reduce_generic_cost(&mut option.requirements, 2, 0)?;
             }

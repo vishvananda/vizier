@@ -9,11 +9,16 @@ fn strength_announces_two_kicks_and_puts_one_counter_on_each_creature() {
         "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
         |game| {
             let creature = |oracle| Target::Object(permanent(game, oracle));
-            vec![vec![creature(BEAR)], vec![creature(CRAB), creature(THOPTER)]]
+            vec![
+                vec![creature(BEAR)],
+                vec![creature(CRAB), creature(THOPTER)],
+            ]
         },
         |game| {
             for (oracle, power) in [(BEAR, 3), (CRAB, 2), (THOPTER, 1)] {
-                let stats = game.current_characteristics(permanent(game, oracle)).unwrap();
+                let stats = game
+                    .current_characteristics(permanent(game, oracle))
+                    .unwrap();
                 assert_eq!(stats.power.unwrap().get(), power);
             }
         },

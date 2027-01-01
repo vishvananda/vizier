@@ -13,7 +13,9 @@ pub(in crate::game) fn supports(definition: &AbilityDefinition, program: &Progra
         return false;
     };
     if definition.kind != AbilityKind::Triggered
-        || !definition.traits.contains(&AbilityTrait::OptionalResolution)
+        || !definition
+            .traits
+            .contains(&AbilityTrait::OptionalResolution)
         || group.chooser != TargetChooser::AbilityController
         || group.minimum != 1
         || group.maximum != 1

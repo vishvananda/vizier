@@ -27,20 +27,27 @@ fn fixture() -> MagicEngine {
     for player in [A, B] {
         rows.extend(std::iter::repeat_n((BEAR, player, ZoneKind::Library), 4));
     }
-    let cards = rows.into_iter().map(|(oracle, owner, zone)| PuzzleCard {
-        definition: pack.id_for_oracle(oracle).unwrap(),
-        owner,
-        zone,
-        tapped: false,
-        plus_one_counters: 0,
-        attached_to: None,
-    }).collect();
+    let cards = rows
+        .into_iter()
+        .map(|(oracle, owner, zone)| PuzzleCard {
+            definition: pack.id_for_oracle(oracle).unwrap(),
+            owner,
+            zone,
+            tapped: false,
+            plus_one_counters: 0,
+            attached_to: None,
+        })
+        .collect();
     MagicEngine::new_puzzle(
         MatchId([118; 16]),
         [118; 32],
         pack,
-        &PuzzleSetup { life: [20, 20], cards },
-    ).unwrap()
+        &PuzzleSetup {
+            life: [20, 20],
+            cards,
+        },
+    )
+    .unwrap()
 }
 
 fn cast(game: &mut MagicEngine, id: &mut u64, oracle: &str) {
@@ -52,7 +59,10 @@ fn cast(game: &mut MagicEngine, id: &mut u64, oracle: &str) {
         assert!(matches!(&paid, MagicOutcome::Committed(_)), "{paid:?}");
         *id = command.0 + 1;
     } else {
-        assert!(matches!(&outcome, MagicOutcome::Committed(_)), "{outcome:?}");
+        assert!(
+            matches!(&outcome, MagicOutcome::Committed(_)),
+            "{outcome:?}"
+        );
     }
     resolve(game, id);
     object_in(game, Some(A), ZoneKind::Graveyard, oracle);
@@ -60,7 +70,9 @@ fn cast(game: &mut MagicEngine, id: &mut u64, oracle: &str) {
 
 fn exiled_count(game: &MagicEngine) -> usize {
     let flow = game.state().active_flow_context().unwrap();
-    flow.objects_in(flow.location(ZoneKind::Exile, None).unwrap()).unwrap().len()
+    flow.objects_in(flow.location(ZoneKind::Exile, None).unwrap())
+        .unwrap()
+        .len()
 }
 
 fn resolve_returns(mut game: MagicEngine, reverse: bool) {
@@ -108,10 +120,17 @@ fn simultaneous_departures_create_independent_owner_returns_in_both_roots() {
     }
     let mut id = 1;
     cast(&mut game, &mut id, INTERVENTION);
-    assert!(root_with_graph(&game, B, |graph| {
-        let rule = graph.effects.iter_mut().find(|effect| matches!(&effect.kind, EffectKind::Query(_))).unwrap();
-        rule.controller = Some(B);
-    }).is_err());
+    assert!(
+        root_with_graph(&game, B, |graph| {
+            let rule = graph
+                .effects
+                .iter_mut()
+                .find(|effect| matches!(&effect.kind, EffectKind::Query(_)))
+                .unwrap();
+            rule.controller = Some(B);
+        })
+        .is_err()
+    );
     for viewer in [A, B] {
         let mut branch = root(&game, viewer).expect("replacement root");
         let mut next = 1000;
@@ -120,12 +139,18 @@ fn simultaneous_departures_create_independent_owner_returns_in_both_roots() {
         object_in(&branch, None, ZoneKind::Exile, BEAR);
         object_in(&branch, None, ZoneKind::Exile, MEMNITE);
         object_in(&branch, Some(B), ZoneKind::Graveyard, THOPTER);
-        assert!(root_with_graph(&branch, viewer, |graph| {
-            let trigger = graph.effects.iter_mut()
-                .find(|effect| matches!(&effect.kind, EffectKind::DelayedTrigger(_))).unwrap();
-            assert_eq!(trigger.captured.len(), 1);
-            trigger.captured.push(trigger.captured[0].clone());
-        }).is_err());
+        assert!(
+            root_with_graph(&branch, viewer, |graph| {
+                let trigger = graph
+                    .effects
+                    .iter_mut()
+                    .find(|effect| matches!(&effect.kind, EffectKind::DelayedTrigger(_)))
+                    .unwrap();
+                assert_eq!(trigger.captured.len(), 1);
+                trigger.captured.push(trigger.captured[0].clone());
+            })
+            .is_err()
+        );
         let restored = root(&branch, viewer).expect("registered return root");
         assert_eq!(restored.audit_delayed_trigger_effects().count(), 2);
         resolve_returns(restored, viewer == B);

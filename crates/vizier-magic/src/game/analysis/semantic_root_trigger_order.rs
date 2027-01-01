@@ -55,13 +55,9 @@ pub(super) fn install(
                         |reference| SemanticEffectBinder::object(binder, reference),
                     )?
             }
-            crate::SemanticQueuedTrigger::Inherent(announcement) => super::inherent::pending(
-                engine,
-                announcement,
-                binder,
-                trigger,
-                placement,
-            )?,
+            crate::SemanticQueuedTrigger::Inherent(announcement) => {
+                super::inherent::pending(engine, announcement, binder, trigger, placement)?
+            }
         });
     }
     setup

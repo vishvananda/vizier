@@ -19,7 +19,13 @@ fn lower(text: &str) -> Program {
 
 fn reveal(program: &Program) -> usize {
     let mut reveals = program.operations.iter().enumerate().filter(|(_, op)| {
-        matches!(op, Operation::ProposeEvent { kind: ProposalKind::Reveal, .. })
+        matches!(
+            op,
+            Operation::ProposeEvent {
+                kind: ProposalKind::Reveal,
+                ..
+            }
+        )
     });
     let (at, _) = reveals.next().expect("one shared reveal");
     assert!(reveals.next().is_none());
@@ -27,10 +33,11 @@ fn reveal(program: &Program) -> usize {
         op,
         Operation::Simultaneous { .. } | Operation::ApplyAction { .. }
     )));
-    assert!(program.operations[at + 1..].iter().any(|op| matches!(
-        op,
-        Operation::Simultaneous { .. }
-    )));
+    assert!(
+        program.operations[at + 1..]
+            .iter()
+            .any(|op| matches!(op, Operation::Simultaneous { .. }))
+    );
     at
 }
 
@@ -67,12 +74,24 @@ fn computed_windows_gather_before_entry_and_order_only_the_remainder() {
             selector: SelectorKind::TopObjectsInRegion, inputs, ..
         } if inputs.len() == 2))
     )));
-    let order = program.operations.iter().position(|op| matches!(
-        op, Operation::ApplyAction { kind: ActionKind::PlayersObjectSelection, .. }
-    )).unwrap();
-    assert!(program.operations[position..order].iter().any(|op| matches!(
-        op, Operation::Simultaneous { .. }
-    )));
+    let order = program
+        .operations
+        .iter()
+        .position(|op| {
+            matches!(
+                op,
+                Operation::ApplyAction {
+                    kind: ActionKind::PlayersObjectSelection,
+                    ..
+                }
+            )
+        })
+        .unwrap();
+    assert!(
+        program.operations[position..order]
+            .iter()
+            .any(|op| matches!(op, Operation::Simultaneous { .. }))
+    );
     assert!(program.operations[order..].iter().any(|op| matches!(
         op, Operation::ConstInt { value, .. } if ObjectSetZoneChangeMode::from_operand(*value)
             == Some(ObjectSetZoneChangeMode::IntoOwnersGraveyards)
@@ -103,7 +122,8 @@ fn a_foreign_segment_is_not_the_loop_players_observation() {
     };
     let mut scope = Scope::default();
     let mut lowering = Lowering::default();
-    assert!(card_sets::reveal_each(&mut lowering, &mut scope, &ir::PlayerSet::All, 0, &body)
-        .is_none());
+    assert!(
+        card_sets::reveal_each(&mut lowering, &mut scope, &ir::PlayerSet::All, 0, &body).is_none()
+    );
     assert!(scope.emitter.program_is_empty());
 }

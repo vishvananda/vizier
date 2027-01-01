@@ -29,7 +29,9 @@ pub(crate) enum EntryValueChoice {
     Value(EntryValueKind),
     DifferentBasicLandType,
     /// The two parts of a single public choice of distinct colors.
-    ColorPair { second: bool },
+    ColorPair {
+        second: bool,
+    },
     /// An offer whose refusal makes the permanent enter tapped.
     Payment(EntryPayment),
     /// The object that a land enters as a copy of, or none (CR 614.12a).

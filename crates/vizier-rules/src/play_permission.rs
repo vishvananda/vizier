@@ -477,7 +477,10 @@ impl PlayPermission {
     /// entry term. A term changes casts, not land plays.
     #[must_use]
     pub const fn is_supported(self) -> bool {
-        if matches!(self.terms.graveyard, SpellGraveyard::ExileOwnedInstantOrSorcery) {
+        if matches!(
+            self.terms.graveyard,
+            SpellGraveyard::ExileOwnedInstantOrSorcery
+        ) {
             return false;
         }
         if matches!(self.terms.graveyard, SpellGraveyard::OwnersLibraryBottom)
@@ -666,7 +669,10 @@ impl PlayPermission {
     /// granted permission with cost terms have the tags 1 to 14; every other
     /// combination is from 16.
     const fn cards_tag(self) -> u8 {
-        if matches!(self.terms.graveyard, SpellGraveyard::ExileOwnedInstantOrSorcery) {
+        if matches!(
+            self.terms.graveyard,
+            SpellGraveyard::ExileOwnedInstantOrSorcery
+        ) {
             return 0;
         }
         if matches!(self.terms.graveyard, SpellGraveyard::OwnersLibraryBottom) {

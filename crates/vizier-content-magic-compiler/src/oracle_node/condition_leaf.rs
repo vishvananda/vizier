@@ -642,7 +642,10 @@ pub(super) fn read(
     {
         return Some(holds);
     }
-    if matches!(condition, ir::Condition::Outcome(ir::PriorOutcome::GuessedWrong)) {
+    if matches!(
+        condition,
+        ir::Condition::Outcome(ir::PriorOutcome::GuessedWrong)
+    ) {
         return super::guess::wrong(scope).map(Ok);
     }
     // The outcome belongs to the particular clash that caused this trigger.
@@ -1086,9 +1089,7 @@ pub(super) fn gap(condition: &ir::Condition) -> NodeCapability {
         | ir::Condition::Voted(_)
         | ir::Condition::AllVotedFor(_) => Engine("no vote in this program"),
         ir::Condition::VotedAs { .. } => Binding("comparison of a voter in this completed vote"),
-        ir::Condition::VotedFor { .. } => {
-            Engine("no receipt of each player's vote")
-        }
+        ir::Condition::VotedFor { .. } => Engine("no receipt of each player's vote"),
         ir::Condition::ItsNeitherDayNorNight => Engine("no read of an undecided day"),
         ir::Condition::ItsNight => Slot("day or night"),
         ir::Condition::SameTeam { .. } => Engine("no teams"),

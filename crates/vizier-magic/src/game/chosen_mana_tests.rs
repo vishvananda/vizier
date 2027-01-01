@@ -3,8 +3,8 @@ use super::{additional_mana_units_for, credit_land_controller, resolution_reward
 use crate::game::test_support::object_in;
 use crate::state::{
     CHOSEN_COLOR_DESIGNATION, Color, DesignationOccurrenceId, DesignationState, Duration,
-    ManaExpiry, ManaKind, ManaUnit, ObjectReference, RuleTag, RulesSource, Timestamp,
-    TypedValue, ZoneKind,
+    ManaExpiry, ManaKind, ManaUnit, ObjectReference, RuleTag, RulesSource, Timestamp, TypedValue,
+    ZoneKind,
 };
 use crate::{CardPack, MagicEngine, ManaAbilityActivation, PuzzleCard, PuzzleSetup};
 use vizier_core::{MatchId, ObjectId, PlayerId};
@@ -27,9 +27,11 @@ fn board() -> MagicEngine {
     let cards = [SUN, GAUNTLET, FOREST, DOUBLE, ROCK]
         .into_iter()
         .map(|card| (card, A, ZoneKind::Battlefield))
-        .chain([A, B].into_iter().flat_map(|owner| {
-            std::iter::repeat_n((FOREST, owner, ZoneKind::Library), 5)
-        }))
+        .chain(
+            [A, B]
+                .into_iter()
+                .flat_map(|owner| std::iter::repeat_n((FOREST, owner, ZoneKind::Library), 5)),
+        )
         .map(|(card, owner, zone)| PuzzleCard {
             definition: pack.id_for_oracle(card).unwrap(),
             owner,
@@ -51,15 +53,20 @@ fn board() -> MagicEngine {
     .unwrap();
     for (index, card) in [(1, SUN), (2, GAUNTLET)] {
         let object = permanent(&game, card);
-        game.state.objects_mut().get_mut(object).unwrap().designations.push(DesignationState {
-            id: DesignationOccurrenceId(index),
-            kind: CHOSEN_COLOR_DESIGNATION,
-            slot: 0,
-            value: TypedValue::Color(Color::Green),
-            source: RulesSource::Rule(RuleTag(48)),
-            created_at: Timestamp(0),
-            duration: Duration::Permanent,
-        });
+        game.state
+            .objects_mut()
+            .get_mut(object)
+            .unwrap()
+            .designations
+            .push(DesignationState {
+                id: DesignationOccurrenceId(index),
+                kind: CHOSEN_COLOR_DESIGNATION,
+                slot: 0,
+                value: TypedValue::Color(Color::Green),
+                source: RulesSource::Rule(RuleTag(48)),
+                created_at: Timestamp(0),
+                duration: Duration::Permanent,
+            });
     }
     game
 }
@@ -142,8 +149,8 @@ fn borrowed_basic_land_pays_its_controller_and_accepts_no_forged_election() {
     let query = game.rules_query();
     let tap = activation(&game, FOREST);
     let produced = [unit(&game, FOREST, ManaKind::Green, 1)];
-    let gains = additional_mana_units_for(query, B, tap, &produced, game.state.next_event, None)
-        .unwrap();
+    let gains =
+        additional_mana_units_for(query, B, tap, &produced, game.state.next_event, None).unwrap();
     assert!(gains.is_empty());
     let mut mutations = Vec::new();
     credit_land_controller(query, tap, B, A, &produced, &mut mutations).unwrap();
@@ -152,7 +159,10 @@ fn borrowed_basic_land_pays_its_controller_and_accepts_no_forged_election() {
         panic!("one mandatory reward");
     };
     assert_eq!(*player, A);
-    assert_eq!(after.as_slice(), [unit(&game, GAUNTLET, ManaKind::Green, 1)]);
+    assert_eq!(
+        after.as_slice(),
+        [unit(&game, GAUNTLET, ManaKind::Green, 1)]
+    );
     let artifact = game.pack.id_for_oracle(GAUNTLET).unwrap();
     let reward = game
         .pack
@@ -166,5 +176,9 @@ fn borrowed_basic_land_pays_its_controller_and_accepts_no_forged_election() {
         amount: std::num::NonZeroU32::new(1).unwrap(),
         produced_kind: Some(ManaKind::Red),
     };
-    assert!(!game.mana_trigger_elections_valid(A, tap, &[forged]).unwrap());
+    assert!(
+        !game
+            .mana_trigger_elections_valid(A, tap, &[forged])
+            .unwrap()
+    );
 }

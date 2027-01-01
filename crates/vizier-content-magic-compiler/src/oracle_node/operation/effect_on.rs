@@ -53,13 +53,12 @@ pub(super) fn effect_on(
     {
         return lowered;
     }
-    if let Some(lowered) = crate::oracle_node::play_grant::one_of_exiled(
-        lowering, scope, subject, effects, until,
-    ) {
+    if let Some(lowered) =
+        crate::oracle_node::play_grant::one_of_exiled(lowering, scope, subject, effects, until)
+    {
         return lowered;
     }
-    if until.is_none()
-        && crate::oracle_node::movement::face_down::foretell(scope, subject, effects)
+    if until.is_none() && crate::oracle_node::movement::face_down::foretell(scope, subject, effects)
     {
         return Ok(());
     }

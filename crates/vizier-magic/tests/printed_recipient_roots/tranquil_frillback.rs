@@ -40,7 +40,10 @@ fn green_payments_gate_graveyard_and_life_modes() {
     let mut copy = chooser(&game);
     for engine in [&mut copy, &mut game] {
         let target = engine.pending_target_decision().unwrap();
-        committed(&resume(engine, &target.choose_single(Target::Player(B)).unwrap()));
+        committed(&resume(
+            engine,
+            &target.choose_single(Target::Player(B)).unwrap(),
+        ));
     }
     resolve_both(&game, (24, 20));
     resolve(&mut game, &mut 1_000);

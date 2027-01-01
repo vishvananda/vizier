@@ -195,9 +195,7 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
         QueryKind::ActivePlayer
         | QueryKind::RememberedPlayer
         | QueryKind::GiftRecipient
-        | QueryKind::ModeChooser => {
-            (&[], ValueType::Player, Some(Capability::StateQuery))
-        }
+        | QueryKind::ModeChooser => (&[], ValueType::Player, Some(Capability::StateQuery)),
         QueryKind::OpponentsAtLeast | QueryKind::TurnWindow => {
             state_query(&[ValueType::Player, ValueType::Int], ValueType::Bool)
         }

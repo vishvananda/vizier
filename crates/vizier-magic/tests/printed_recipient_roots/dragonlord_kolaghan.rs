@@ -96,12 +96,21 @@ fn a_third_players_graveyard_and_life_are_their_own() {
     knight::tap_mana(&mut game, &mut id, THIRD, RUBY, 1);
     // Put a Memnite in B's graveyard. The same name in another player's
     // graveyard alone must not punish the third player.
-    cast(&mut game, &mut id, THIRD, SHOCK, Some(Target::Object(victim)));
+    cast(
+        &mut game,
+        &mut id,
+        THIRD,
+        SHOCK,
+        Some(Target::Object(victim)),
+    );
     resolve_three(&mut game, &mut id);
     cast(&mut game, &mut id, THIRD, MEMNITE, None);
     resolve_three(&mut game, &mut id);
     assert_eq!(life(&game), [20, 20]);
-    assert_eq!(game.state().active_instance().players[&THIRD].life.get(), 20);
+    assert_eq!(
+        game.state().active_instance().players[&THIRD].life.get(),
+        20
+    );
     let own = knight::object_in(&game, None, Battlefield, MEMNITE);
     cast(&mut game, &mut id, THIRD, RUBY, None);
     resolve_three(&mut game, &mut id);
@@ -111,6 +120,9 @@ fn a_third_players_graveyard_and_life_are_their_own() {
     cast(&mut game, &mut id, THIRD, MEMNITE, None);
     resolve_three(&mut game, &mut id);
     assert_eq!(life(&game), [20, 20]);
-    assert_eq!(game.state().active_instance().players[&THIRD].life.get(), 10);
+    assert_eq!(
+        game.state().active_instance().players[&THIRD].life.get(),
+        10
+    );
     resolve_three(&mut game, &mut id);
 }

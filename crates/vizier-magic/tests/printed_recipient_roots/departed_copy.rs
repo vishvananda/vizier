@@ -34,22 +34,36 @@ pub(crate) fn setup<'a>(
         MatchId([103; 16]),
         [103; 32],
         pack,
-        &PuzzleSetup { life: [20, 20], cards },
+        &PuzzleSetup {
+            life: [20, 20],
+            cards,
+        },
     )
     .unwrap();
     let mut id = 1;
-    while game.state().active_flow_context().unwrap().flow().turn.phase
+    while game
+        .state()
+        .active_flow_context()
+        .unwrap()
+        .flow()
+        .turn
+        .phase
         != PhaseKind::PrecombatMain
     {
-        assert!(matches!(&pass(&mut game, &mut id), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            &pass(&mut game, &mut id),
+            MagicOutcome::Committed(_)
+        ));
     }
     (game, id)
 }
 
 pub(crate) fn tokens(game: &MagicEngine) -> Vec<ObjectId> {
-    game.state().objects().iter().filter_map(|(id, object)| {
-        object.is_token().then_some(id)
-    }).collect()
+    game.state()
+        .objects()
+        .iter()
+        .filter_map(|(id, object)| object.is_token().then_some(id))
+        .collect()
 }
 
 pub(crate) fn advance_to_end(game: &mut MagicEngine, id: &mut u64, player: PlayerId) {
@@ -67,13 +81,18 @@ pub(crate) fn advance_to_end(game: &mut MagicEngine, id: &mut u64, player: Playe
 }
 
 pub(crate) fn reject_forged_trigger(game: &MagicEngine, viewer: PlayerId) {
-    assert!(root_with_graph(game, viewer, |graph| {
-        let announcement = graph.stack.iter_mut()
-            .find_map(|row| row.references.triggered.as_mut())
-            .expect("trigger on stack");
-        assert_eq!(announcement.captures.len(), 1);
-        announcement.captures.clear();
-    }).is_err());
+    assert!(
+        root_with_graph(game, viewer, |graph| {
+            let announcement = graph
+                .stack
+                .iter_mut()
+                .find_map(|row| row.references.triggered.as_mut())
+                .expect("trigger on stack");
+            assert_eq!(announcement.captures.len(), 1);
+            announcement.captures.clear();
+        })
+        .is_err()
+    );
 }
 
 /// Start from the waiting effect. Reconstruct the end step before and
@@ -86,25 +105,39 @@ pub(crate) fn check_wait(
     assert!(tokens(game).is_empty());
     assert_eq!(game.audit_delayed_trigger_effects().count(), 1);
     for viewer in [A, B] {
-        assert!(root_with_graph(game, viewer, |graph| {
-            let live = graph.battlefield.first().unwrap().handle;
-            let effect = graph.effects.iter_mut()
-                .find(|effect| matches!(effect.kind, EffectKind::DelayedTrigger(_)))
-                .unwrap();
-            assert!(matches!(effect.captured.as_slice(),
-                [TypedValue::Object(SemanticObjectReference::Snapshot(_))]));
-            effect.captured[0] = TypedValue::Object(SemanticObjectReference::Present(live));
-        }).is_err());
-        assert!(root_with_graph(game, viewer, |graph| {
-            let delayed = graph.effects.iter_mut().find_map(|effect| {
-                if let EffectKind::DelayedTrigger(trigger) = &mut effect.kind {
-                    Some(trigger)
-                } else {
-                    None
-                }
-            }).unwrap();
-            delayed.event_kind = vizier_magic_wire::state::RuleTag(0);
-        }).is_err());
+        assert!(
+            root_with_graph(game, viewer, |graph| {
+                let live = graph.battlefield.first().unwrap().handle;
+                let effect = graph
+                    .effects
+                    .iter_mut()
+                    .find(|effect| matches!(effect.kind, EffectKind::DelayedTrigger(_)))
+                    .unwrap();
+                assert!(matches!(
+                    effect.captured.as_slice(),
+                    [TypedValue::Object(SemanticObjectReference::Snapshot(_))]
+                ));
+                effect.captured[0] = TypedValue::Object(SemanticObjectReference::Present(live));
+            })
+            .is_err()
+        );
+        assert!(
+            root_with_graph(game, viewer, |graph| {
+                let delayed = graph
+                    .effects
+                    .iter_mut()
+                    .find_map(|effect| {
+                        if let EffectKind::DelayedTrigger(trigger) = &mut effect.kind {
+                            Some(trigger)
+                        } else {
+                            None
+                        }
+                    })
+                    .unwrap();
+                delayed.event_kind = vizier_magic_wire::state::RuleTag(0);
+            })
+            .is_err()
+        );
         let mut waiting = root(game, viewer).expect("waiting root");
         let mut id = 700;
         advance_to_end(&mut waiting, &mut id, player);
@@ -125,5 +158,13 @@ pub(crate) fn check_name(game: &MagicEngine, token: ObjectId, expected: &str, pl
     let current = game.current_characteristics(token).unwrap();
     assert_eq!(current.controller, Some(player));
     let catalog = game.card_pack().catalog();
-    assert_eq!(catalog.registries.card_names.get(current.name).unwrap().external_id, expected);
+    assert_eq!(
+        catalog
+            .registries
+            .card_names
+            .get(current.name)
+            .unwrap()
+            .external_id,
+        expected
+    );
 }

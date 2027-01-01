@@ -29,17 +29,38 @@ fn a_public_trigger_choice_supplies_the_live_attack_defender() {
             "oracle_id": id, "name": name, "layout": "normal", "mana_cost": cost,
             "type_line": types, "oracle_text": text, "power": power, "toughness": toughness,
             "keywords": []
-        })).unwrap();
+        }))
+        .unwrap();
         let (path, result) = compiler.compile_with_path(&source, &rules);
         assert_eq!(path, crate::oracle_node::CompilePath::Node, "{result:?}");
         let card = result.unwrap();
-        let program = card.abilities.iter().map(|a| &a.program)
-            .find(|p| p.kind == ProgramKind::TriggerResolution).unwrap();
+        let program = card
+            .abilities
+            .iter()
+            .map(|a| &a.program)
+            .find(|p| p.kind == ProgramKind::TriggerResolution)
+            .unwrap();
         assert!(vizier_rules::choice_prefix::staged_sequence(program));
-        let [Operation::Select { out: options, selector: SelectorKind::OpponentChoiceOptions, .. },
-             Operation::Choose { out, kind: DecisionKind::Player, options: offered, maximum: 1, .. },
-             Operation::ProposeEvent { kind: ProposalKind::RecordChosenValue, inputs },
-             Operation::Return] = program.operations.as_slice() else {
+        let [
+            Operation::Select {
+                out: options,
+                selector: SelectorKind::OpponentChoiceOptions,
+                ..
+            },
+            Operation::Choose {
+                out,
+                kind: DecisionKind::Player,
+                options: offered,
+                maximum: 1,
+                ..
+            },
+            Operation::ProposeEvent {
+                kind: ProposalKind::RecordChosenValue,
+                inputs,
+            },
+            Operation::Return,
+        ] = program.operations.as_slice()
+        else {
             panic!("expected an opponent choice and its record: {program:?}");
         };
         assert_eq!(options, offered);
@@ -49,14 +70,20 @@ fn a_public_trigger_choice_supplies_the_live_attack_defender() {
         let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
         let catalog = crate::build_catalog(vec![card], &linked).unwrap();
         vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
-        let grants = catalog.abilities.iter()
+        let grants = catalog
+            .abilities
+            .iter()
             .flat_map(|a| &a.static_contributions)
-            .filter(|c| c.selector.object_filter == Some(StaticObjectFilter::AttackingLastChosenPlayer))
+            .filter(|c| {
+                c.selector.object_filter == Some(StaticObjectFilter::AttackingLastChosenPlayer)
+            })
             .collect::<Vec<_>>();
         assert_eq!(grants.len(), 1);
         assert_eq!(grants[0].selector.controller, StaticControllerScope::Any);
-        assert_eq!(grants[0].selector.permanent_types,
-            [catalog.registries.card_types.id_for("Creature").unwrap()]);
+        assert_eq!(
+            grants[0].selector.permanent_types,
+            [catalog.registries.card_types.id_for("Creature").unwrap()]
+        );
     }
 }
 
@@ -70,7 +97,11 @@ fn a_chosen_player_defender_requires_the_correct_binding_and_defender_kind() {
     let mut lowering = Lowering::default();
     assert!(Atoms::default().add(&mut lowering, &direct, false).is_err());
     lowering.last_player = LastPlayer::Reader;
-    assert!(Atoms::default().add(&mut lowering, &indirect, false).is_err());
+    assert!(
+        Atoms::default()
+            .add(&mut lowering, &indirect, false)
+            .is_err()
+    );
     assert!(Atoms::default().add(&mut lowering, &direct, true).is_err());
     let mut atoms = Atoms::default();
     atoms.add(&mut lowering, &direct, false).unwrap();

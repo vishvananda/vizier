@@ -32,9 +32,10 @@ impl<H> crate::SemanticObjectState<H> {
     #[must_use]
     pub fn last_player_record_is_valid(&self) -> bool {
         let rule = SemanticCostSource::Rule(crate::state::LAST_CHOSEN_PLAYER_RULE);
-        let mut records = self.designations.iter().filter(|row| {
-            row.kind == crate::state::LAST_CHOSEN_PLAYER || row.source == rule
-        });
+        let mut records = self
+            .designations
+            .iter()
+            .filter(|row| row.kind == crate::state::LAST_CHOSEN_PLAYER || row.source == rule);
         let Some(record) = records.next() else {
             return true;
         };
@@ -274,7 +275,9 @@ pub(super) fn validate(
                         && value.slot == 0
                         && value.duration == Duration::Permanent
                         && value.source
-                            == crate::state::RulesSource::Rule(crate::state::LAST_CHOSEN_PLAYER_RULE)
+                            == crate::state::RulesSource::Rule(
+                                crate::state::LAST_CHOSEN_PLAYER_RULE,
+                            )
                         && engine.player(*player).is_some())
                     || value.kind == BLOCK_HISTORY
                     || ((value.kind == crate::state::DECLARED_DEFENDER
@@ -351,9 +354,10 @@ pub(super) fn validate(
                         && *prepared
                         && value.slot == 0
                         && value.duration == Duration::Permanent
-                        && value.source == crate::state::RulesSource::Rule(
-                            crate::game::permanent_designation::HARNESS_RULE,
-                        ))
+                        && value.source
+                            == crate::state::RulesSource::Rule(
+                                crate::game::permanent_designation::HARNESS_RULE,
+                            ))
                     || (value.kind == crate::state::SOLVED_DESIGNATION
                         && *prepared
                         && value.slot == 0

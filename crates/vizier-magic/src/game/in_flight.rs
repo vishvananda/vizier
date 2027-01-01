@@ -277,7 +277,8 @@ impl RuleReplacementSelection {
                     && option.source.is_some()
             }
             (
-                RuleReplacementProposal::Draw { .. } | RuleReplacementProposal::Turn { .. }
+                RuleReplacementProposal::Draw { .. }
+                | RuleReplacementProposal::Turn { .. }
                 | RuleReplacementProposal::TokenCreation { .. },
                 None,
                 None,

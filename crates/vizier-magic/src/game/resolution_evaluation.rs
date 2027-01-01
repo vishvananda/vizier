@@ -2160,21 +2160,31 @@ fn evaluate_step(
     )?;
     counter_receipt::attribute(view, evaluation, &chunk.effects, &mut plan)?;
     plan.before.extend(resolving_copies);
-    if let Some(order) = crate::game::counted_replacement::evaluated_creation(
-        view, &plan, None, &[],
-    )? {
+    if let Some(order) =
+        crate::game::counted_replacement::evaluated_creation(view, &plan, None, &[])?
+    {
         let super::in_flight::RuleReplacementProposal::TokenCreation { player, .. } =
-            order.proposal else { return Err(EngineFault::InvalidInFlightChoices) };
+            order.proposal
+        else {
+            return Err(EngineFault::InvalidInFlightChoices);
+        };
         *evaluation = before;
-        let (state, initial, events) = stage_prepared(
-            view, object, cause, resolution_prefix(view, object),
-        )?;
+        let (state, initial, events) =
+            stage_prepared(view, object, cause, resolution_prefix(view, object))?;
         return Ok(Step {
-            state, initial, events,
-            decision: Some((player, InFlightStage::ReplacementChoice {
-                proposal: order.proposal, options: order.options,
-            })),
-            pending: None, complete: false, work_required: None,
+            state,
+            initial,
+            events,
+            decision: Some((
+                player,
+                InFlightStage::ReplacementChoice {
+                    proposal: order.proposal,
+                    options: order.options,
+                },
+            )),
+            pending: None,
+            complete: false,
+            work_required: None,
         });
     }
     let copy_answers = evaluation.entry_copy_answers.clone();

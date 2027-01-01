@@ -60,7 +60,10 @@ fn start(source: &str, creature: &str, cost: usize) -> MagicEngine {
         MatchId([149; 16]),
         [149; 32],
         pack,
-        &PuzzleSetup { life: [20, 20], cards },
+        &PuzzleSetup {
+            life: [20, 20],
+            cards,
+        },
     )
     .unwrap();
     let mut id = 1;
@@ -69,7 +72,10 @@ fn start(source: &str, creature: &str, cost: usize) -> MagicEngine {
         if flow.flow().turn.phase == PhaseKind::PrecombatMain && flow.flow().turn.step.is_none() {
             break;
         }
-        assert!(matches!(pass(&mut game, &mut id), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            pass(&mut game, &mut id),
+            MagicOutcome::Committed(_)
+        ));
     }
     for seat in [A, B] {
         assert_eq!(lives(&root(&game, seat).unwrap()), [20, 20]);
@@ -100,8 +106,7 @@ fn kill(game: &mut MagicEngine, id: &mut u64, creature: &str) {
     tap_mana(game, id, A, MOUNTAIN, 1);
     let target = object_in(game, None, ZoneKind::Battlefield, creature);
     let object = object_in(game, Some(A), ZoneKind::Hand, BOLT);
-    let MagicOutcome::Suspended(pending) =
-        issued(game, id, A, &MagicCommand::CastSpell { object })
+    let MagicOutcome::Suspended(pending) = issued(game, id, A, &MagicCommand::CastSpell { object })
     else {
         panic!("Bolt must ask for a target");
     };
@@ -147,7 +152,9 @@ pub(crate) fn prove(source: &str, creature: &str, cost: usize, amount: i64) {
     assert_eq!(lives(&game), [20, 20 - amount]);
     for viewer in [A, B] {
         let broken = root_with_graph(&game, viewer, |graph| {
-            let records = graph.battlefield.iter_mut()
+            let records = graph
+                .battlefield
+                .iter_mut()
                 .map(|object| &mut object.designations)
                 .find(|rows| rows.iter().any(|row| row.kind.0 == 70_532))
                 .unwrap();

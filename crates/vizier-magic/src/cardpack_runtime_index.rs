@@ -1009,7 +1009,8 @@ fn scan_static_restrictions(
             StaticRestriction::SpellRule { changes, .. } => {
                 flags |= HAS_STANDING_SPELL_RULES;
                 for change in changes {
-                    grants_prowl |= matches!(change, SpellChange::GrantAbility(SpellAbility::Prowl(_)));
+                    grants_prowl |=
+                        matches!(change, SpellChange::GrantAbility(SpellAbility::Prowl(_)));
                     grants_freerunning |= matches!(
                         change,
                         SpellChange::GrantAbility(SpellAbility::Freerunning(_))

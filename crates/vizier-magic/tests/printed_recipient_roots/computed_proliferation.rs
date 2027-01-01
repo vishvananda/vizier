@@ -38,7 +38,13 @@ pub(super) fn fixture(source: &str, rows: &[(&str, ZoneKind, u32)]) -> (MagicEng
     )
     .unwrap();
     let mut id = 1;
-    while game.state().active_flow_context().unwrap().flow().turn.phase
+    while game
+        .state()
+        .active_flow_context()
+        .unwrap()
+        .flow()
+        .turn
+        .phase
         != PhaseKind::PrecombatMain
     {
         committed(&pass(&mut game, &mut id));
@@ -52,10 +58,18 @@ pub(super) fn committed(outcome: &MagicOutcome) {
 
 pub(super) fn power(game: &MagicEngine, oracle: &str) -> i64 {
     let object = object_in(game, None, ZoneKind::Battlefield, oracle);
-    game.current_characteristics(object).unwrap().power.unwrap().get()
+    game.current_characteristics(object)
+        .unwrap()
+        .power
+        .unwrap()
+        .get()
 }
 
-pub(super) fn resolve(game: &mut MagicEngine, id: &mut u64, command: &MagicCommand) -> MagicOutcome {
+pub(super) fn resolve(
+    game: &mut MagicEngine,
+    id: &mut u64,
+    command: &MagicCommand,
+) -> MagicOutcome {
     let outcome = issued(game, id, A, command);
     if let MagicOutcome::SuspendedPayment(payment) = &outcome {
         committed(&issued_payment(game, payment, ClientCommandId(*id)));
@@ -76,7 +90,10 @@ pub(super) fn waiting(game: &MagicEngine, completed: i64, remaining: i64) -> Mag
     let copy = root_with_graph(game, A, |graph| {
         let pending = graph.pending_proliferate.as_ref().unwrap();
         assert_eq!(pending.decision_player, A);
-        assert_eq!((pending.completed, pending.remaining), (completed, remaining));
+        assert_eq!(
+            (pending.completed, pending.remaining),
+            (completed, remaining)
+        );
         assert!(graph.pending_object_group.is_none());
         assert!(graph.resolution_progress.is_some());
     })
@@ -121,7 +138,10 @@ pub(super) fn answer(game: &mut MagicEngine, cards: &[&str], more: bool) {
     if more {
         assert!(matches!(&outcome, MagicOutcome::SuspendedProliferate(_)));
         let next = game.pending_proliferate_decision().unwrap();
-        assert_ne!((pending.id, pending.expected_revision), (next.id, next.expected_revision));
+        assert_ne!(
+            (pending.id, pending.expected_revision),
+            (next.id, next.expected_revision)
+        );
     } else {
         committed(&outcome);
         assert!(game.open_decision().is_none());

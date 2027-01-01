@@ -31,20 +31,27 @@ fn offer() -> MagicEngine {
     for player in [A, B] {
         rows.extend(std::iter::repeat_n((BEAR, player, ZoneKind::Library), 4));
     }
-    let cards = rows.into_iter().map(|(oracle, owner, zone)| PuzzleCard {
-        definition: pack.id_for_oracle(oracle).unwrap(),
-        owner,
-        zone,
-        tapped: false,
-        plus_one_counters: 0,
-        attached_to: None,
-    }).collect();
+    let cards = rows
+        .into_iter()
+        .map(|(oracle, owner, zone)| PuzzleCard {
+            definition: pack.id_for_oracle(oracle).unwrap(),
+            owner,
+            zone,
+            tapped: false,
+            plus_one_counters: 0,
+            attached_to: None,
+        })
+        .collect();
     let mut game = MagicEngine::new_puzzle(
         MatchId([117; 16]),
         [117; 32],
         pack,
-        &PuzzleSetup { life: [20, 20], cards },
-    ).unwrap();
+        &PuzzleSetup {
+            life: [20, 20],
+            cards,
+        },
+    )
+    .unwrap();
     for viewer in [A, B] {
         root(&game, viewer).expect("initial root");
     }
@@ -55,7 +62,10 @@ fn offer() -> MagicEngine {
             assert_eq!(flow.flow().turn.step, Some(StepKind::DeclareAttackers));
             break;
         }
-        assert!(matches!(&pass(&mut game, &mut id), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            &pass(&mut game, &mut id),
+            MagicOutcome::Committed(_)
+        ));
     }
     let attacker = object_in(&game, None, ZoneKind::Battlefield, THIEF);
     let command = MagicCommand::DeclareAttackers {
@@ -64,10 +74,22 @@ fn offer() -> MagicEngine {
         defender: B,
         bands: vec![],
     };
-    assert!(matches!(&issued(&mut game, &mut id, A, &command), MagicOutcome::Committed(_)));
-    assert!(matches!(&pass(&mut game, &mut id), MagicOutcome::Committed(_)));
+    assert!(matches!(
+        &issued(&mut game, &mut id, A, &command),
+        MagicOutcome::Committed(_)
+    ));
+    assert!(matches!(
+        &pass(&mut game, &mut id),
+        MagicOutcome::Committed(_)
+    ));
     let result = pass(&mut game, &mut id);
-    assert!(matches!(&result, MagicOutcome::SuspendedObjectChoice(_) | MagicOutcome::Committed(_)), "{result:?}");
+    assert!(
+        matches!(
+            &result,
+            MagicOutcome::SuspendedObjectChoice(_) | MagicOutcome::Committed(_)
+        ),
+        "{result:?}"
+    );
     assert_eq!(game.pending_object_choice_decision().unwrap().player, A);
     game
 }
@@ -79,7 +101,10 @@ fn private_wait(game: &MagicEngine) {
         assert!(graph.pending_object_choice.is_none());
         assert!(graph.pending_payment.is_none());
     });
-    assert!(matches!(other, Err(vizier_magic_wire::SimulationError::IncompleteKnowledge)));
+    assert!(matches!(
+        other,
+        Err(vizier_magic_wire::SimulationError::IncompleteKnowledge)
+    ));
 }
 
 fn cast(game: &mut MagicEngine, oracle: &str) {
@@ -96,11 +121,17 @@ fn cast(game: &mut MagicEngine, oracle: &str) {
         let mut rebuilt = root(game, A).expect("payment root");
         let payment = rebuilt.pending_payment().unwrap();
         let transaction = rebuilt.pending_command_id().unwrap();
-        assert!(matches!(&issued_payment(&mut rebuilt, &payment, transaction), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            &issued_payment(&mut rebuilt, &payment, transaction),
+            MagicOutcome::Committed(_)
+        ));
         object_in(&rebuilt, None, ZoneKind::Stack, oracle);
         let payment = game.pending_payment().unwrap();
         let transaction = game.pending_command_id().unwrap();
-        assert!(matches!(&issued_payment(game, &payment, transaction), MagicOutcome::Committed(_)));
+        assert!(matches!(
+            &issued_payment(game, &payment, transaction),
+            MagicOutcome::Committed(_)
+        ));
     } else {
         assert!(matches!(&result, MagicOutcome::Committed(_)), "{result:?}");
     }
@@ -111,9 +142,12 @@ fn cast(game: &mut MagicEngine, oracle: &str) {
 fn discounted_offer_exiles_only_the_instant_and_rejects_forged_membership() {
     let game = offer();
     private_wait(&game);
-    assert!(root_with_graph(&game, A, |graph| {
-        graph.draw_cast_source.as_mut().unwrap().drawn.pop();
-    }).is_err());
+    assert!(
+        root_with_graph(&game, A, |graph| {
+            graph.draw_cast_source.as_mut().unwrap().drawn.pop();
+        })
+        .is_err()
+    );
     let mut decision = root(&game, A).expect("offer root");
     cast(&mut decision, REVITALIZE);
     for viewer in [A, B] {
@@ -129,7 +163,10 @@ fn discounted_offer_exiles_only_the_instant_and_rejects_forged_membership() {
     let mut declined = root(&game, A).unwrap();
     let cancel = declined.pending_object_choice_decision().unwrap().cancel();
     let mut id = declined.pending_command_id().unwrap().0;
-    assert!(matches!(&issued(&mut declined, &mut id, A, &cancel), MagicOutcome::Committed(_)));
+    assert!(matches!(
+        &issued(&mut declined, &mut id, A, &cancel),
+        MagicOutcome::Committed(_)
+    ));
     object_in(&declined, Some(A), ZoneKind::Graveyard, REVITALIZE);
     assert_eq!(region(&declined, A, ZoneKind::Graveyard).len(), 3);
 }
@@ -147,7 +184,10 @@ fn countering_an_offered_artifact_and_an_instant_uses_different_destinations() {
             let mut response = root(&branch, viewer).unwrap();
             let mut id = 2000;
             let target = object_in(&response, None, ZoneKind::Stack, spell);
-            assert!(matches!(&pass(&mut response, &mut id), MagicOutcome::Committed(_)));
+            assert!(matches!(
+                &pass(&mut response, &mut id),
+                MagicOutcome::Committed(_)
+            ));
             cast_target(&mut response, &mut id, B, COUNTER, target);
             resolve(&mut response, &mut id);
             object_in(&response, owner, destination, spell);

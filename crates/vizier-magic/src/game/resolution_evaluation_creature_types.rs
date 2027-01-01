@@ -5,8 +5,8 @@
 
 use vizier_core::PlayerId;
 use vizier_rules::{
-    GATHERED_COLORS_CAPTURE as COLORS, GATHERED_CREATURE_TYPES_CAPTURE as TYPES,
-    ScalarChoiceKind, choice_prefix::StagedChoice,
+    GATHERED_COLORS_CAPTURE as COLORS, GATHERED_CREATURE_TYPES_CAPTURE as TYPES, ScalarChoiceKind,
+    choice_prefix::StagedChoice,
 };
 
 use crate::game::{EngineFault, MagicEngine};
@@ -15,7 +15,10 @@ use crate::state::{Color, DecisionValue, EvaluationValue, ProgramEvaluation};
 /// The capture travels in the answers, ahead of any later scalar decisions,
 /// so it has no entry in the list of recorded objects and numbers.
 fn take(staged: &mut StagedChoice) -> Option<u16> {
-    let index = staged.kept_captures.iter().position(|tag| matches!(*tag, TYPES | COLORS))?;
+    let index = staged
+        .kept_captures
+        .iter()
+        .position(|tag| matches!(*tag, TYPES | COLORS))?;
     Some(staged.kept_captures.remove(index))
 }
 
@@ -37,14 +40,23 @@ fn answers(
         return Some(Vec::new());
     };
     if tag == COLORS {
-        let EvaluationValue::PlayerColors(colors) = value else { return None };
+        let EvaluationValue::PlayerColors(colors) = value else {
+            return None;
+        };
         return Some(colors.iter().copied().map(DecisionValue::Color).collect());
     }
-    let EvaluationValue::CreatureTypes(ids) = value else { return None };
+    let EvaluationValue::CreatureTypes(ids) = value else {
+        return None;
+    };
     if !ids.iter().all(|id| engine.pack.creature_types.contains(id)) {
         return None;
     }
-    Some(ids.iter().copied().map(DecisionValue::CreatureType).collect())
+    Some(
+        ids.iter()
+            .copied()
+            .map(DecisionValue::CreatureType)
+            .collect(),
+    )
 }
 
 pub(super) fn record(
@@ -83,14 +95,18 @@ pub(super) fn restore<'a>(
     let value = if tag == COLORS {
         let mut colors = Vec::with_capacity(completed.len());
         for answer in completed {
-            let DecisionValue::Color(color) = answer else { return Err(invalid) };
+            let DecisionValue::Color(color) = answer else {
+                return Err(invalid);
+            };
             colors.push(*color);
         }
         EvaluationValue::PlayerColors(colors)
     } else {
         let mut ids = Vec::with_capacity(completed.len());
         for answer in completed {
-            let DecisionValue::CreatureType(id) = answer else { return Err(invalid) };
+            let DecisionValue::CreatureType(id) = answer else {
+                return Err(invalid);
+            };
             if !engine.pack.creature_types.contains(id) {
                 return Err(invalid);
             }
@@ -111,8 +127,14 @@ pub(super) fn validate_visit(
     domain: ScalarChoiceKind,
 ) -> Result<(), EngineFault> {
     let invalid = EngineFault::InvalidInFlightChoices;
-    let (program, _) = engine.pack.verified_program(evaluation.program).ok_or(invalid)?;
-    let Some(capture) = program.captures.iter().find(|capture| matches!(capture.tag, TYPES | COLORS))
+    let (program, _) = engine
+        .pack
+        .verified_program(evaluation.program)
+        .ok_or(invalid)?;
+    let Some(capture) = program
+        .captures
+        .iter()
+        .find(|capture| matches!(capture.tag, TYPES | COLORS))
     else {
         return Ok(());
     };
@@ -142,7 +164,9 @@ pub(super) fn validate_visit(
 
 /// Only a full public domain before any effect can be exported to an observer.
 fn public_domain(program: &vizier_rules::Program) -> Option<ScalarChoiceKind> {
-    if !program.operations.iter()
+    if !program
+        .operations
+        .iter()
         .take_while(|op| !matches!(op, vizier_rules::Operation::ForEach { .. }))
         .all(vizier_rules::choice_prefix::read_only)
     {
@@ -169,12 +193,21 @@ pub(in crate::game) fn public_visit(engine: &MagicEngine, evaluation: &ProgramEv
 
 fn apnap(graph: &crate::SemanticReferenceGraph) -> Option<Vec<PlayerId>> {
     let ring = &graph.topology.player_ring;
-    let first = ring.iter().position(|player| *player == graph.turn.player.id())?;
-    Some(ring[first..].iter().chain(&ring[..first]).copied().filter(|player| {
-        graph.players.iter().any(|row| {
-            row.id == *player && row.participation == crate::SemanticParticipation::Playing
-        })
-    }).collect())
+    let first = ring
+        .iter()
+        .position(|player| *player == graph.turn.player.id())?;
+    Some(
+        ring[first..]
+            .iter()
+            .chain(&ring[..first])
+            .copied()
+            .filter(|player| {
+                graph.players.iter().any(|row| {
+                    row.id == *player && row.participation == crate::SemanticParticipation::Playing
+                })
+            })
+            .collect(),
+    )
 }
 
 /// No secret answer or candidate is encoded here. This is a wait for a
@@ -189,18 +222,23 @@ pub(in crate::game) fn public_wait(graph: &crate::SemanticReferenceGraph) -> boo
         return false;
     };
     let handle = match pending.subject {
-        SemanticValueChoiceSubject::Spell(handle) | SemanticValueChoiceSubject::Ability(handle) => handle,
+        SemanticValueChoiceSubject::Spell(handle) | SemanticValueChoiceSubject::Ability(handle) => {
+            handle
+        }
     };
     let Some(visit) = progress.visit.and_then(|visit| usize::try_from(visit).ok()) else {
         return false;
     };
-    let Some(players) = apnap(graph) else { return false };
+    let Some(players) = apnap(graph) else {
+        return false;
+    };
     let chooser = players.get(visit);
     control.subject == pending.decision_player
         && chooser == Some(&pending.decision_player)
-        && graph.resolving == Some(SemanticResolvingReference::Object(
-            SemanticObjectReference::Present(handle),
-        ))
+        && graph.resolving
+            == Some(SemanticResolvingReference::Object(
+                SemanticObjectReference::Present(handle),
+            ))
         && pending.committed_prefix
         && pending.prior.is_empty()
         && pending.historical_queries.is_empty()
@@ -214,22 +252,38 @@ pub(in crate::game) fn public_wait(graph: &crate::SemanticReferenceGraph) -> boo
         && progress.selections.is_empty()
         && progress.values.is_empty()
         && !pending.candidates.is_empty()
-        && (pending.candidates.iter().all(|value| matches!(value, DecisionValue::CreatureType(_)))
-            || Color::ALL.into_iter().map(DecisionValue::Color).eq(pending.candidates.iter().copied()))
-        && progress.answers.iter().all(|value| pending.candidates.contains(value))
+        && (pending
+            .candidates
+            .iter()
+            .all(|value| matches!(value, DecisionValue::CreatureType(_)))
+            || Color::ALL
+                .into_iter()
+                .map(DecisionValue::Color)
+                .eq(pending.candidates.iter().copied()))
+        && progress
+            .answers
+            .iter()
+            .all(|value| pending.candidates.contains(value))
 }
 
-pub(in crate::game) fn pinned(graph: &crate::SemanticReferenceGraph, pack: &crate::CardPack) -> bool {
+pub(in crate::game) fn pinned(
+    graph: &crate::SemanticReferenceGraph,
+    pack: &crate::CardPack,
+) -> bool {
     let Some(pending) = &graph.pending_value_choice else {
         return false;
     };
     let definition = match pending.subject {
-        crate::SemanticValueChoiceSubject::Spell(handle) => graph.stack.iter()
+        crate::SemanticValueChoiceSubject::Spell(handle) => graph
+            .stack
+            .iter()
             .find(|entry| entry.object == handle)
             .and_then(|entry| entry.spell.as_ref())
             .and_then(|row| row.representation.card_definition())
             .and_then(|card| pack.spell_ability_definition(card)),
-        crate::SemanticValueChoiceSubject::Ability(handle) => graph.stack.iter()
+        crate::SemanticValueChoiceSubject::Ability(handle) => graph
+            .stack
+            .iter()
             .find(|entry| entry.object == handle && entry.spell.is_none())
             .and_then(|entry| entry.references.triggered.as_ref())
             .and_then(|trigger| pack.catalog().ability(trigger.definition)),
@@ -240,10 +294,16 @@ pub(in crate::game) fn pinned(graph: &crate::SemanticReferenceGraph, pack: &crat
         .and_then(public_domain);
     public_wait(graph)
         && ((domain == Some(ScalarChoiceKind::CreatureType)
-            && pack.creature_types.iter().copied().map(DecisionValue::CreatureType)
+            && pack
+                .creature_types
+                .iter()
+                .copied()
+                .map(DecisionValue::CreatureType)
                 .eq(pending.candidates.iter().copied()))
             || (domain == Some(ScalarChoiceKind::Color)
-                && Color::ALL.into_iter().map(DecisionValue::Color)
+                && Color::ALL
+                    .into_iter()
+                    .map(DecisionValue::Color)
                     .eq(pending.candidates.iter().copied())))
 }
 

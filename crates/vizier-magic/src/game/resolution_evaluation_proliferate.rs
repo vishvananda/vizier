@@ -60,7 +60,10 @@ pub(super) fn validate(
     request: ProliferateInstruction,
 ) -> Result<(), EngineFault> {
     validate_instruction(engine, request)?;
-    let evaluation = cursor.evaluation.as_ref().ok_or(EngineFault::InvalidInFlightCursor)?;
+    let evaluation = cursor
+        .evaluation
+        .as_ref()
+        .ok_or(EngineFault::InvalidInFlightCursor)?;
     let (program, _) = engine
         .pack
         .verified_program(evaluation.program)

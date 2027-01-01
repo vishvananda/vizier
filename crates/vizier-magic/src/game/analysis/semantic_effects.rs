@@ -118,7 +118,8 @@ fn map(
 
     match &effect.kind {
         EffectKind::Continuous(continuous) => {
-            if !crate::game::effect_creation::borrowed::valid(closure.engine.pack.catalog(), effect) {
+            if !crate::game::effect_creation::borrowed::valid(closure.engine.pack.catalog(), effect)
+            {
                 return Err(SimulationError::InvalidObservation);
             }
             validate_captures(closure.engine, continuous, &effect.captured)?;

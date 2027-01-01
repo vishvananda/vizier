@@ -26,7 +26,10 @@ fn grudge_keeper_survives_source_exile_in_both_recipient_roots() {
             let mut copy = root(&game, viewer).unwrap();
             let mut next = id + 100;
             for _ in 0..2 {
-                assert!(matches!(pass(&mut copy, &mut next), MagicOutcome::Committed(_)));
+                assert!(matches!(
+                    pass(&mut copy, &mut next),
+                    MagicOutcome::Committed(_)
+                ));
             }
             for seat in [A, B] {
                 let after = root(&copy, seat).unwrap();

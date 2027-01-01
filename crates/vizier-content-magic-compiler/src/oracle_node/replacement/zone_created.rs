@@ -52,9 +52,11 @@ pub(in crate::oracle_node) fn offered_destination(
     (parts.len() == 3
         && parts.iter().any(owned)
         && parts.iter().any(spell)
-        && parts.iter().any(|part| super::vocabulary::type_mask(part) == Some(types))
+        && parts
+            .iter()
+            .any(|part| super::vocabulary::type_mask(part) == Some(types))
         && exiles(instruction))
-        .then_some(SpellGraveyard::ExileOwnedInstantOrSorcery)
+    .then_some(SpellGraveyard::ExileOwnedInstantOrSorcery)
 }
 
 /// A rule about control reads each permanent when it would leave, not the
@@ -82,11 +84,17 @@ pub(super) fn controlled_exile(
         || !matches!(limit, ir::ReplacementLimit::UntilExpired)
         || !matches!(duration, ir::Duration::EndOfTurn)
         || parts.len() != 2
-        || !parts.iter().any(|part| matches!(
-            part,
-            ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController))
-        ))
-        || !parts.iter().any(|part| matches!(part, ir::ObjectFilter::OwnedBy(ir::PlayerSet::All)))
+        || !parts.iter().any(|part| {
+            matches!(
+                part,
+                ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(
+                    ir::PlayerRef::AbilityController
+                ))
+            )
+        })
+        || !parts
+            .iter()
+            .any(|part| matches!(part, ir::ObjectFilter::OwnedBy(ir::PlayerSet::All)))
     {
         return Ok(false);
     }
@@ -123,7 +131,10 @@ pub(super) fn controlled_exile(
     if !vizier_content_magic::delayed_arrivals::payload(&program) {
         return Ok(false);
     }
-    scope.scheduled = Some(Box::new(group::scheduled_part(crate::TriggerStep::End, program)));
+    scope.scheduled = Some(Box::new(group::scheduled_part(
+        crate::TriggerStep::End,
+        program,
+    )));
     let controller = scope.controller();
     let subject = objects::as_target(scope, controller);
     continuous::apply_rule(
@@ -138,30 +149,41 @@ pub(super) fn controlled_exile(
 fn owner_return(body: &ir::Program) -> Option<&ir::MovementDestination> {
     let [
         ir::Instruction::Effect {
-            operation: ir::Operation::Move {
-                objects: ir::ObjectSet::One(ir::ObjectRef::Query { objects, index: 0 }),
-                destination,
-                qualifiers,
-            },
+            operation:
+                ir::Operation::Move {
+                    objects: ir::ObjectSet::One(ir::ObjectRef::Query { objects, index: 0 }),
+                    destination,
+                    qualifiers,
+                },
             ..
         },
     ] = body.instructions.as_slice()
     else {
         return None;
     };
-    let ir::ObjectSet::InZone { objects, zone: ir::EventZone::Exile } = objects.as_ref() else {
+    let ir::ObjectSet::InZone {
+        objects,
+        zone: ir::EventZone::Exile,
+    } = objects.as_ref()
+    else {
         return None;
     };
-    let ir::MovementDestination::Battlefield { controller: ir::EntryController::Owner, arrival } = destination else {
+    let ir::MovementDestination::Battlefield {
+        controller: ir::EntryController::Owner,
+        arrival,
+    } = destination
+    else {
         return None;
     };
-    (matches!(objects.as_ref(), ir::ObjectSet::One(ir::ObjectRef::EventDestination))
-        && qualifiers.is_empty()
+    (matches!(
+        objects.as_ref(),
+        ir::ObjectSet::One(ir::ObjectRef::EventDestination)
+    ) && qualifiers.is_empty()
         && arrival.controller.is_none()
         && !arrival.tapped
         && arrival.states.is_empty()
         && arrival.counters.is_empty())
-        .then_some(destination)
+    .then_some(destination)
 }
 
 fn exiles(instruction: &ir::Instruction) -> bool {

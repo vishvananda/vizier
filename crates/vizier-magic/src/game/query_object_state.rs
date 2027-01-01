@@ -209,9 +209,12 @@ pub(super) fn holds(
         )),
         // Only a foretold card in exile has this face-down status
         // (rule 702.143c).
-        ObjectStateFact::Foretold => Some(object.representation.card_like().is_some_and(|card| {
-            crate::game::foretell::foretold(card.face.face_down)
-        })),
+        ObjectStateFact::Foretold => Some(
+            object
+                .representation
+                .card_like()
+                .is_some_and(|card| crate::game::foretell::foretold(card.face.face_down)),
+        ),
         // An object that was no spell was not cast, so it did not escape
         // (rule 702.138b).
         ObjectStateFact::Escaped => Some(crate::game::cast_costs::paid(object, PaidCost::Escape)),

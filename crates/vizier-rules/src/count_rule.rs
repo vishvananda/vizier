@@ -298,7 +298,9 @@ impl CountRule {
             },
             (9, packed) => CountChange::Becomes(EntryForm::unpacked(packed)?),
             (10, 0) => CountChange::KindsOfSource,
-            (11, 0 | 1) => CountChange::MayCopyAttached { creature: amount == 1 },
+            (11, 0 | 1) => CountChange::MayCopyAttached {
+                creature: amount == 1,
+            },
             (12, 0) => CountChange::MayCopyOtherCreature,
             _ => return None,
         };
@@ -341,8 +343,10 @@ impl CountRule {
                     && self.counter.is_some()
             }
             CountEvent::FirstTokens => {
-                matches!(self.change, CountChange::MayCopyAttached { .. } | CountChange::MayCopyOtherCreature)
-                    && self.by == CountPlayers::You
+                matches!(
+                    self.change,
+                    CountChange::MayCopyAttached { .. } | CountChange::MayCopyOtherCreature
+                ) && self.by == CountPlayers::You
                     && self.players.is_none()
                     && !self.permanents
                     && !self.effect_only
@@ -354,7 +358,8 @@ impl CountRule {
                     CountChange::Half
                         | CountChange::Computed { .. }
                         | CountChange::Becomes(_)
-                        | CountChange::MayCopyAttached { .. } | CountChange::MayCopyOtherCreature
+                        | CountChange::MayCopyAttached { .. }
+                        | CountChange::MayCopyOtherCreature
                         | CountChange::KindsOfSource
                 ) && self.players.is_none()
                     && !self.permanents
@@ -383,7 +388,8 @@ impl CountRule {
                     | CountChange::Also
                     | CountChange::AlsoFixed(_)
                     | CountChange::Instead
-                    | CountChange::MayCopyAttached { .. } | CountChange::MayCopyOtherCreature
+                    | CountChange::MayCopyAttached { .. }
+                    | CountChange::MayCopyOtherCreature
                     | CountChange::Each => false,
                 };
                 counters && self.permanents && self.players.is_none() && !self.effect_only
@@ -419,7 +425,8 @@ impl CountRule {
             CountChange::Also
             | CountChange::AlsoFixed(_)
             | CountChange::Instead
-            | CountChange::MayCopyAttached { .. } | CountChange::MayCopyOtherCreature
+            | CountChange::MayCopyAttached { .. }
+            | CountChange::MayCopyOtherCreature
             | CountChange::Each => true,
             CountChange::Times(_)
             | CountChange::Plus(_)

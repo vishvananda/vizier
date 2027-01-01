@@ -251,9 +251,12 @@ fn export_pause(
         && let crate::SemanticPendingSubject::ResolutionAbility(handle) = targets.subject
         && targets.purpose == crate::SemanticTargetChoicePurpose::Targets
         && !engine.active_flow().pending_triggers.is_empty()
-        && stack.iter().any(|entry| entry.object == handle && entry.references.triggered.is_some())
+        && stack
+            .iter()
+            .any(|entry| entry.object == handle && entry.references.triggered.is_some())
     {
-        targets.ordered_triggers = trigger_order_choice::ordered(&mut closure, &mut namespaces.history)?;
+        targets.ordered_triggers =
+            trigger_order_choice::ordered(&mut closure, &mut namespaces.history)?;
     }
     let mut pending_object_choice = export_stage(
         object_choice::export(engine, context, &mut closure),
@@ -326,7 +329,9 @@ fn export_pause(
         (&mut pending_object_choice, &mut pending_object_group),
     )?;
     let mut graph = SemanticReferenceGraph {
-        bidding: crate::game::resolution_evaluation::bidding::pending(engine).cloned().map(Box::new),
+        bidding: crate::game::resolution_evaluation::bidding::pending(engine)
+            .cloned()
+            .map(Box::new),
         bounded_draw_progress,
         attraction_lights: super::super::semantic_attraction::export(engine, context)?,
         commanders,

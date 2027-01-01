@@ -665,6 +665,7 @@ fn each_instance_collected(triggered: &super::frame::NodeTriggered) -> bool {
         // battlefield or a printed face. An exert is one choice for each
         // creature, not one for each instance.
         Event::Reflexive
+        | Event::FinishVoting
         | Event::MiracleRevealed
         | Event::RoomDoorUnlocked
         | Event::ControllerChanged

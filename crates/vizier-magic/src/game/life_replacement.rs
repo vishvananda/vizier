@@ -511,8 +511,17 @@ pub(super) fn validate(
     offered: &[PendingReplacementOption],
 ) -> Result<(), EngineFault> {
     let invalid = EngineFault::InvalidInFlightChoices;
-    if let RuleReplacementProposal::TokenCreation { player, occurrence, .. } = proposal {
-        return super::counted_replacement::validate_creation(engine, cursor, *player, *occurrence, offered);
+    if let RuleReplacementProposal::TokenCreation {
+        player, occurrence, ..
+    } = proposal
+    {
+        return super::counted_replacement::validate_creation(
+            engine,
+            cursor,
+            *player,
+            *occurrence,
+            offered,
+        );
     }
     if let RuleReplacementProposal::CountedEvent { player, occurrence } = proposal {
         return super::counted_replacement::validate(engine, cursor, *player, *occurrence, offered);
@@ -554,7 +563,8 @@ pub(super) fn validate(
     for answer in &cursor.rule_replacement_selections {
         if matches!(
             answer.proposal,
-            RuleReplacementProposal::CountedEvent { .. } | RuleReplacementProposal::TokenCreation { .. }
+            RuleReplacementProposal::CountedEvent { .. }
+                | RuleReplacementProposal::TokenCreation { .. }
         ) {
             continue;
         }
@@ -642,10 +652,17 @@ pub(super) fn resume(
     let InFlightStage::ReplacementChoice { options, .. } = &cursor.stage else {
         return faulted(EngineFault::DecisionRouting);
     };
-    let selected = options.iter().copied().find(|candidate| candidate.id == option);
-    if selected.is_none() && !(option == 0 && !options.is_empty() && options.iter().all(|candidate| {
-        candidate.kind.optional_token_copy()
-    })) {
+    let selected = options
+        .iter()
+        .copied()
+        .find(|candidate| candidate.id == option);
+    if selected.is_none()
+        && !(option == 0
+            && !options.is_empty()
+            && options
+                .iter()
+                .all(|candidate| candidate.kind.optional_token_copy()))
+    {
         return rejected(CommandRejection::IllegalObjectDecision);
     }
     if !cursor.matches_resume_meta(meta)
@@ -670,10 +687,15 @@ pub(super) fn resume(
         .is_none_or(|player| !matches!(player.participation, PlayerParticipation::Playing));
     let object = pending_stack_object(engine);
     let paid = paid(engine);
-    let accepted = if engine.in_flight.as_ref()
+    let accepted = if engine
+        .in_flight
+        .as_ref()
         .is_some_and(super::resolution_evaluation::token_order::active)
     {
-        Some(super::resolution_evaluation::token_order::resume(engine, original_meta))
+        Some(super::resolution_evaluation::token_order::resume(
+            engine,
+            original_meta,
+        ))
     } else {
         object.and_then(|object| answered_again(engine, original_meta, object, paid))
     };

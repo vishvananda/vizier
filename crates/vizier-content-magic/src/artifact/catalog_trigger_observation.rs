@@ -260,10 +260,12 @@ pub(super) fn decode(
         199 => Ok(TriggerObservationCondition::CardPlayed),
         211 => Ok(TriggerObservationCondition::CardPlayedFromExile),
         212 => Ok(TriggerObservationCondition::CardPlayedOutsideHand),
-        233 => Ok(TriggerObservationCondition::RecipientDamageEquals(decoder.u32()?)),
-        234 => Ok(TriggerObservationCondition::DamageEqualsToughness(Box::new(
-            super::decode_target_predicate(decoder)?,
-        ))),
+        233 => Ok(TriggerObservationCondition::RecipientDamageEquals(
+            decoder.u32()?,
+        )),
+        234 => Ok(TriggerObservationCondition::DamageEqualsToughness(
+            Box::new(super::decode_target_predicate(decoder)?),
+        )),
         200 => Ok(TriggerObservationCondition::DamagedPermanent(Box::new(
             super::decode_target_predicate(decoder)?,
         ))),
