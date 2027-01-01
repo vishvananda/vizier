@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.6ED.forbidden-crypt-opponent";
+case = "The opposing player draws and the opposing spell reaches its graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:6ED"];
+covers = ["121.2", "614.1a", "614.11"];
+
+state {
+  card oracle "8b34b211-985b-4934-bb3b-8e6672685ac2" as $crypt {
+    owner = B;
+    zone = battlefield;
+    role = permanent;
+    controller = B;
+    controlled_since = before_current_turn;
+  }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp {
+    owner = B;
+    zone = B.graveyard;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first {
+    owner = A;
+    zone = A.library;
+  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $second {
+    owner = A;
+    zone = A.library;
+  }
+  card oracle "c6207f6a-a624-4754-88f5-dbe700c841ff" as $sign {
+    owner = A;
+    zone = A.hand;
+  }
+  mana A = { black: 2 };
+}
+
+actions {
+  A cast $sign targeting A;
+}

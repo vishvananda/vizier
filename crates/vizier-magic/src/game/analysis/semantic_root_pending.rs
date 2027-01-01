@@ -649,6 +649,13 @@ fn restore_object_group(
     if receipt_required {
         return Err(Error::InvalidObservation);
     }
+    if crate::game::draw_return_choice::restore(engine, graph, subject)? {
+        return if selection_group::restore(engine, graph, bindings, choice, subject)? {
+            Ok(())
+        } else {
+            Err(Error::InvalidObservation)
+        };
+    }
     if engine.decision_authority(choice.decision_player) != Some(graph.viewer) {
         if crate::game::resolution_evaluation::creature_types::piles::pinned(graph, &engine.pack)
             && players_selection::restore(engine, graph, bindings, choice, subject, hypothesis)?

@@ -413,6 +413,12 @@ pub(super) fn allowed(
     if !constraints.enters {
         return candidates;
     }
+    can_enter(scope, candidates)
+}
+
+/// A choice that must pay by putting a card onto the battlefield cannot
+/// offer an entry prohibited by another rule (CR 118.3, 608.2d).
+pub(super) fn can_enter(scope: &mut Scope, candidates: Register) -> Register {
     let battlefield = movement::resolve_region(scope, RegionKind::Battlefield, None);
     let controller = scope.controller();
     let out = scope.emitter.register(ValueType::ObjectSet);

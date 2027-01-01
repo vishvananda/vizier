@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.40K.out-of-the-tombs-upkeep";
+case = "Two eon counters mill both cards before the draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:40K"];
+covers = ["503.1", "504.1", "608.2c", "701.17a", "614.11"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; }
+  card oracle "473a7998-669d-4181-83fe-f178a2e781f0" as $tombs {
+    owner = A;
+    zone = battlefield;
+    role = permanent;
+    controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear {
+    owner = A;
+    zone = A.library;
+  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab {
+    owner = A;
+    zone = A.library;
+  }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp {
+    owner = A;
+    zone = A.graveyard;
+  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $other {
+    owner = B;
+    zone = B.graveyard;
+  }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $tombs choice 0 = [$crab];
+}

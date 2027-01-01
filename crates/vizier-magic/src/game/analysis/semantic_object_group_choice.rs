@@ -95,7 +95,8 @@ pub(super) fn export(
             })
             && !public_devour
             && *kind != crate::ObjectGroupChoiceKind::PlayerOrPlaneswalker
-            && engine.decision_authority(cursor.decision_player) != Some(context.view.viewer))
+            && engine.decision_authority(cursor.decision_player) != Some(context.view.viewer)
+            && !crate::game::draw_return_choice::public(engine, cursor))
         || engine.boundary_work.is_some()
         || cursor.meta.origin != CommandOrigin::Player
         || cursor.boundary_damage.is_some()

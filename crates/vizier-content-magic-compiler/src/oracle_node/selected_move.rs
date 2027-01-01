@@ -87,7 +87,7 @@ fn arrivals(objects: &ObjectSet, producer: u32) -> bool {
     matches!(objects,ObjectSet::Transition{result,phase:ObjectPhase::After} if result.0==producer)
 }
 
-fn enters_under_controller(destination: &ir::MovementDestination) -> bool {
+pub(super) fn enters_under_controller(destination: &ir::MovementDestination) -> bool {
     matches!(destination, ir::MovementDestination::Battlefield {
         controller: ir::EntryController::Player(ir::PlayerRef::AbilityController),
         arrival: ir::BattlefieldArrival { controller: None, tapped: false, counters, states },
