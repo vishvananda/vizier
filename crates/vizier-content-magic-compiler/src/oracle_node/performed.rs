@@ -603,6 +603,20 @@ fn life_lost(scope: &mut Scope, instruction: &Instruction) -> Option<Register> {
 /// The number of objects that one move or discard instruction moved, when the
 /// later one names the objects of that transition.
 pub(super) fn count(scope: &mut Scope, objects: &ir::ObjectSet) -> Option<Register> {
+    // Only the actual hand arrivals of this instruction count. In particular,
+    // a legal target whose move was redirected contributes nothing.
+    if let ir::ObjectSet::InZone {
+        objects,
+        zone: ir::EventZone::Hand,
+    } = objects
+        && let ir::ObjectSet::Transition {
+            result,
+            phase: ir::ObjectPhase::After,
+        } = objects.as_ref()
+        && to_hand(scope, result.0)
+    {
+        return amount(scope, result.0);
+    }
     let ir::ObjectSet::Transition { result, .. } = objects else {
         return None;
     };

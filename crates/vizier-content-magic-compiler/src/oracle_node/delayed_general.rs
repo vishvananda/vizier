@@ -327,7 +327,10 @@ pub(super) fn lower(
     };
     later.emitter.begin_body();
     later.extent = body_extent(body, later.extent);
-    let reference = if held {
+    let counts_arrivals = token_body
+        && scope.resolution == Resolution::Spell
+        && super::super::kept_number::hand_count(scope, &mut later, body);
+    let reference = if held || counts_arrivals {
         None
     } else {
         Some(Reference::bind(lowering, scope, &mut later, body)?)
@@ -428,13 +431,28 @@ pub(super) fn lower(
             value,
         });
     }
-    let established = super::next_upkeep_draw(operation)
+    if counts_arrivals
+        && (unbound_facts
+            || tokens.len() != 1
+            || !continuous.is_empty()
+            || !vizier_content_magic::scheduled_count::payload(&program))
+    {
+        return Err(lowering.refuse(
+            "Program",
+            body,
+            NodeCapability::Engine("delayed arrival count with unbound inputs"),
+        ));
+    }
+    let established = counts_arrivals
+        || super::next_upkeep_draw(operation)
         || end_step && token_body && !tokens.is_empty()
         || end_step && program == vizier_content_magic::opponent_control_program::program();
+    if counts_arrivals || !established {
+        register_keywords(scope, granted);
+    }
     let captures_source = if established {
         false
     } else {
-        register_keywords(scope, granted);
         lowering.field("body", |lowering| {
             super::super::frame::ordered(lowering, body, &program)
         })?;

@@ -1,0 +1,10 @@
+legal;
+turn.step = upkeep;
+turn.active_player = B;
+stack.objects = [];
+$spell.zone = A.graveyard;
+$created_token_1.controller = A;
+$created_token_1.power = 4;
+$created_token_1.toughness = 4;
+$bear.zone = A.hand;
+battlefield.objects = [$created_token_1, $memnite];

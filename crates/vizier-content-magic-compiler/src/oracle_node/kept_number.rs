@@ -102,3 +102,61 @@ pub(super) fn read(lowering: &Lowering, scope: &mut Scope, expr: &ir::Expr) -> O
             .get_or_insert_with(|| scope.emitter.parameter(ValueType::Int)),
     )
 }
+
+/// Bind the one outer count read by a delayed body to a new parameter.
+/// Keep the number at registration, never the objects now in a private zone.
+pub(super) fn hand_count(
+    creator: &mut Scope,
+    later: &mut Scope,
+    body: &ir::Program,
+) -> bool {
+    #[derive(Default)]
+    struct Uses(Vec<u32>);
+
+    impl Visitor for Uses {
+        fn expr(&mut self, expr: &ir::Expr) -> bool {
+            if let ir::Expr::BoundValue(result) = expr {
+                self.0.push(result.0);
+            }
+            true
+        }
+    }
+
+    if creator.bound_numbers.is_empty() || !creator.emitter.at_root() {
+        return false;
+    }
+    let Some(count) =
+        vizier_content_magic::scheduled_count::hand_count(creator.emitter.current_block())
+    else {
+        return false;
+    };
+    let mut uses = Uses::default();
+    body.walk(&mut uses);
+    let [result] = uses.0.as_slice() else {
+        return false;
+    };
+    let tag = vizier_rules::SCHEDULED_REFERENCE_CAPTURE;
+    if !creator.emitter.capture_available(tag)
+        || !creator.bound_numbers.iter().any(|binding| {
+            binding.result == *result && binding.value == count && !binding.signed
+        })
+    {
+        return false;
+    }
+    creator.emitter.capture(CaptureSpec {
+        tag,
+        kind: CaptureKind::ChosenValue,
+        value_type: ValueType::Int,
+    });
+    creator.emitter.push(Operation::Capture {
+        capture_tag: tag,
+        value: count,
+    });
+    later.bound_numbers.push(super::bindings::BoundNumber {
+        result: *result,
+        value: later.emitter.parameter(ValueType::Int),
+        signed: false,
+        revealed: None,
+    });
+    true
+}

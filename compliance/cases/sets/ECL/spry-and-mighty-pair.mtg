@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ECL.spry-and-mighty-pair";
+case = "Only the chosen creatures get the two-power difference";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ECL"];
+covers = ["608.2d", "608.2h", "609.3", "611.2c"];
+
+state {
+  card oracle "04cc9177-1ffc-4ac8-a64d-7995b4f33d23" as $spell { owner = A; zone = A.hand; }
+  mana A = { green: 5 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $wing { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  zone A.library top_to_bottom {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third { owner = A; }
+  }
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = [$wing, $bear];
+}
