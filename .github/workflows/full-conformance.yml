@@ -1,0 +1,107 @@
+name: Full conformance
+
+# Every case of the corpus on the native and the PlayerView boundary, in
+# parallel parts. A push to a full/ branch starts it for a landing that is
+# not on main yet.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'full/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: full-conformance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  adapter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.98.0
+      - name: Build the release adapter
+        run: >-
+          cargo build --locked --release -p vizier-compliance
+          --features oracle-grammar --bin vizier-compliance-adapter
+      - name: Check the published pack
+        run: >-
+          target/release/vizier-compliance-adapter
+          --oracle-pack fixtures/cardpacks/supported-playtest check-published-pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adapter
+          path: target/release/vizier-compliance-adapter
+          retention-days: 3
+
+  cases:
+    needs: adapter
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: actions/download-artifact@v4
+        with:
+          name: adapter
+          path: target/release
+      - name: Restore pinned research snapshots
+        run: python3 scripts/sync_research.py restore comprehensive_rules
+      - name: Run the cases of this part
+        run: |
+          chmod +x target/release/vizier-compliance-adapter
+          mkdir -p target/verify
+          python3 scripts/prepare-compliance-corpus.py \
+            --output-root target/full-corpus --run test all \
+            --adapter target/release/vizier-compliance-adapter \
+            --adapter-arg=--oracle-pack \
+            --adapter-arg=fixtures/cardpacks/supported-playtest \
+            --transport batch --jobs 4 --shard ${{ matrix.part }}/16 \
+            --json-report target/verify/native-${{ matrix.part }}.json \
+            --also-player-view-report target/verify/player-${{ matrix.part }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports-${{ matrix.part }}
+          path: target/verify/*.json
+          if-no-files-found: error
+
+  result:
+    needs: cases
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: compliance/cases
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: reports-*
+          merge-multiple: true
+          path: reports
+      - name: Count every case once and list the failures
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          cases = len(list(pathlib.Path('compliance/cases').rglob('*.mtg')))
+          bad = False
+          for side in ('native', 'player'):
+              rows = [row for path in sorted(pathlib.Path('reports').glob(side + '-*.json'))
+                      for row in json.loads(path.read_text())['cases']]
+              names = {row['id'] for row in rows}
+              failed = [row for row in rows if not row.get('passed')]
+              print(f'{side}: {len(rows)} results, {len(names)} of {cases} cases, {len(failed)} failed')
+              for row in failed:
+                  print('  ', row['id'], json.dumps(row.get('failures'))[:400])
+              bad |= bool(failed) or not len(rows) == len(names) == cases
+          sys.exit(bad)
+          PY
