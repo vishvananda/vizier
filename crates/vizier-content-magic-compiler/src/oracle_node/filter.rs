@@ -3037,6 +3037,20 @@ mod name_tests {
         ));
     }
 }
+/// In a spell event, the preceding player of the spell description is
+/// the caster. No other player or filtered set denotes their whole graveyard.
+pub(super) fn shares_name_in_caster_graveyard(filter: &ir::ObjectFilter) -> bool {
+    matches!(filter, ir::ObjectFilter::SharesNameWithAny(objects)
+        if matches!(objects.as_ref(), ir::ObjectSet::Zone {
+            kind: ir::ObjectKind::Card,
+            scope: ir::ZoneScope::Players {
+                players: ir::PlayerSet::One(ir::PlayerRef::Prior(ir::PriorPlayer::That)),
+                zone: ir::EventZone::Graveyard,
+            },
+            filter: ir::ObjectFilter::Any,
+        }))
+}
+
 /// Cast subscriptions read properties of the announced event spell, including
 /// its mana value, whether it was kicked and whether its mana cost contains
 /// X.

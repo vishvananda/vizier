@@ -1302,6 +1302,9 @@ pub enum TriggerObservationCondition {
     },
     SpellManaValueAtMost(u32),
     SpellManaValueAtLeast(u32),
+    /// A name of the spell is also a name of a card in its caster's
+    /// graveyard when casting finishes (rules 201.2a and 601.2i).
+    SpellNameInCasterGraveyard,
     SpellCardProperty(vizier_rules::CardProperty),
     PermanentSet(crate::PermanentSetCondition),
     /// The observed spell is this cast of its caster in the current turn:

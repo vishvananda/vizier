@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MID.curse-of-shaken-faith-first-spell-copy";
+case = "One storm copy damages the enchanted player even on their first cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MID"];
+covers = ["601.2i", "603.2", "707.10", "702.40a", "120.3a"];
+
+state {
+  card oracle "297494f0-1f79-4f77-b68b-6ed858e21f4e" as $curse { owner = A; zone = A.hand; }
+  mana A = { red: 2 };
+  card oracle "3a091f7b-efc9-4aaa-9da8-157ef8099a36" as $weather { owner = B; zone = B.hand; }
+  mana B = { green: 2 };
+}
+
+actions {
+  A cast $curse targeting B;
+  A pass priority;
+  B cast $weather;
+}

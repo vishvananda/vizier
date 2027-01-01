@@ -129,6 +129,7 @@ pub(super) fn hash(
             hash.tag(198);
             hash.u32(*minimum);
         }
+        crate::TriggerObservationCondition::SpellNameInCasterGraveyard => hash.tag(235),
         crate::TriggerObservationCondition::SpellCardProperty(property) => {
             crate::semantic_tag::hash_extended_tag(
                 hash,

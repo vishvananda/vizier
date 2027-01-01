@@ -1237,6 +1237,34 @@ fn cast_or_target_observer(
                 && trigger.additional_events.is_empty(),
         ));
     }
+    if *condition == crate::TriggerObservationCondition::SpellNameInCasterGraveyard {
+        let spell = if let Some(crate::TargetPredicate::SpellTypes(types)) = &trigger.object_filter
+        {
+            validate_canonical_ids(types, catalog.registries.card_types.entries().len(), true)?;
+            true
+        } else {
+            trigger.object_filter == Some(crate::TargetPredicate::Spell)
+        };
+        return Ok(Some(
+            spell
+                && ability.kind == crate::AbilityKind::Triggered
+                && ability.active_zones.zones == [crate::AbilityZone::Battlefield]
+                && trigger.event == crate::TriggerEventKind::SpellCast
+                && trigger.subject == crate::TriggerSubject::Any
+                && trigger.additional_events.is_empty()
+                && trigger.step.is_none()
+                && trigger.from_zone.is_none()
+                && trigger.to_zone.is_none()
+                && trigger.zone_change_reason == crate::ZoneChangeReasonFilter::Any
+                && trigger.source_tap_condition == crate::SourceTapCondition::Any
+                && trigger.activation_kind_filter == crate::TriggerActivationKindFilter::Any
+                && trigger.activation_cost_filter == crate::TriggerActivationCostFilter::Any
+                && !trigger.exclude_source
+                && trigger.captures.is_empty()
+                && trigger.condition_program.is_none()
+                && trigger.intervening_condition.is_none(),
+        ));
+    }
     if let crate::TriggerObservationCondition::FriendlyTargetOrdinal(ordinal) = condition {
         return Ok(Some(
             ability.kind == crate::AbilityKind::Triggered
@@ -1337,6 +1365,7 @@ fn cast_or_target_observer(
         return Ok(Some(
             ability.kind == crate::AbilityKind::Triggered
                 && trigger.event == crate::TriggerEventKind::SpellCast
+                && trigger.additional_events.is_empty()
                 && only_event_condition(catalog, trigger)
                 && trigger.intervening_condition.is_none(),
         ));

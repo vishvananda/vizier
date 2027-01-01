@@ -123,6 +123,9 @@ pub(super) fn lower(
         crate::TriggerObservationCondition::SpellManaValueAtLeast(minimum) => {
             Ok(vizier_content_magic::TriggerObservationCondition::SpellManaValueAtLeast(*minimum))
         }
+        crate::TriggerObservationCondition::SpellNameInCasterGraveyard => {
+            Ok(vizier_content_magic::TriggerObservationCondition::SpellNameInCasterGraveyard)
+        }
         crate::TriggerObservationCondition::SpellCardProperty(property) => {
             Ok(vizier_content_magic::TriggerObservationCondition::SpellCardProperty(*property))
         }

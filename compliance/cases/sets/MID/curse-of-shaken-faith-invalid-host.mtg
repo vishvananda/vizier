@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.MID.curse-of-shaken-faith-invalid-host";
+case = "Enchant player cannot target a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MID"];
+covers = ["303.4a", "601.2c"];
+
+state {
+  card oracle "297494f0-1f79-4f77-b68b-6ed858e21f4e" as $curse { owner = A; zone = A.hand; }
+  mana A = { red: 2 };
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $body { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $curse targeting $body;
+}

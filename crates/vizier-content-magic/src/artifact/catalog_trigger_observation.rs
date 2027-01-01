@@ -72,6 +72,10 @@ pub(super) fn encode(
             encoder.u32(*minimum);
             Ok(())
         }
+        TriggerObservationCondition::SpellNameInCasterGraveyard => {
+            encoder.u8(235);
+            Ok(())
+        }
         TriggerObservationCondition::SpellCardProperty(property) => {
             encoder.u8(196);
             encoder.i64(property.runtime_tag());
@@ -288,6 +292,7 @@ pub(super) fn decode(
         198 => Ok(TriggerObservationCondition::SpellManaValueAtLeast(
             decoder.u32()?,
         )),
+        235 => Ok(TriggerObservationCondition::SpellNameInCasterGraveyard),
         196 => vizier_rules::CardProperty::from_runtime_tag(decoder.i64()?)
             .map(TriggerObservationCondition::SpellCardProperty)
             .ok_or(ArtifactError::InvalidReference),
@@ -368,6 +373,10 @@ pub(crate) mod tests {
             ),
             (TriggerObservationCondition::OnlyOnceEachTurn, vec![1, 22]),
             (TriggerObservationCondition::SpellCastFromHand, vec![1, 23]),
+            (
+                TriggerObservationCondition::SpellNameInCasterGraveyard,
+                vec![1, 235],
+            ),
             (TriggerObservationCondition::CardPlayed, vec![1, 199]),
             (
                 TriggerObservationCondition::ToSourceControllersZone,
