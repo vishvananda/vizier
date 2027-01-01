@@ -734,3 +734,6 @@ mod lives;
 
 #[path = "printed_recipient_roots/oblivious_bookworm.rs"]
 mod oblivious_bookworm;
+
+#[path = "printed_recipient_roots/foraging_wickermaw.rs"]
+mod foraging_wickermaw;

@@ -209,6 +209,23 @@ pub(super) fn bind_player_first(program: &mut Program) {
     }
 }
 
+/// A mana ability can capture its production for a continuous effect
+/// on the same permanent. Resolve with no stack object (rule 605.3b).
+fn captures_mana_color(activation: &NodeActivation, body: &NodeBody, tested: &mut Program) -> bool {
+    let [contribution] = body.continuous.as_slice() else {
+        return false;
+    };
+    if !activation.leaves_source_in_place()
+        || !body.targets.is_empty()
+        || body.modes.is_some()
+        || body.mana_kinds.is_empty()
+    {
+        return false;
+    }
+    bind_player_first(tested);
+    vizier_content_magic::mana_color_capture(tested, contribution).is_some()
+}
+
 /// An activated ability that announces no target and adds mana is a mana
 /// ability (rule 605.1a). Both program kinds resolve immediately. A
 /// production that also deals damage to the controller runs through
@@ -283,6 +300,9 @@ pub(super) fn mana_program_kind(
         && activation.source_disposition == crate::ActivationSourceDisposition::None
         && activation.source_counter_cost.is_none();
     let mut tested = body.program.clone();
+    if captures_mana_color(activation, body, &mut tested) {
+        return Ok(Some(ProgramKind::Resolution));
+    }
     if taps_only {
         tested
             .operations

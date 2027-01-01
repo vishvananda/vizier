@@ -3,6 +3,84 @@ use super::*;
 use oracle_ir_grammar::model::ir::ManaColor;
 
 #[test]
+fn mana_color_requires_the_production_result_and_set_mode() {
+    let kind = Register::new(1, ValueType::Int);
+    let mut scope = Scope {
+        resolution: Resolution::Activated,
+        produced_color: Some((7, kind)),
+        mana_productions: 1,
+        final_step: true,
+        ..Scope::default()
+    };
+    let lower = |scope: &mut Scope, id, mode| {
+        lower_change(
+            &mut Lowering::default(),
+            scope,
+            &ir::Change::ColorOfMana {
+                mana: ir::ResultId(id),
+                mode,
+            },
+            Some(&ir::ObjectRef::Source),
+        )
+    };
+    assert!(lower(&mut scope, 0, ir::ChangeMode::Set).is_err());
+    assert!(lower(&mut scope, 7, ir::ChangeMode::Add).is_err());
+    let change = lower(&mut scope, 7, ir::ChangeMode::Set).unwrap();
+    assert_eq!(change.values, [kind]);
+    assert_eq!(
+        change.kind,
+        Emission::Contribution(ContributionKind::SetColor)
+    );
+    scope.produced_color = None;
+    assert!(lower(&mut scope, 7, ir::ChangeMode::Set).is_err());
+}
+
+#[test]
+fn mana_color_links_the_resource_register_to_the_color_layer() {
+    use crate::oracle_node::{CompilePath, tests::probe_source};
+    let text = concat!(
+        "{1}: Add one mana of any color. This creature becomes that color until end of turn. ",
+        "Activate only once each turn."
+    );
+    let mut source = probe_source("Artifact Creature — Scarecrow", text);
+    source.power = Some("1".to_owned());
+    source.toughness = Some("3".to_owned());
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let (path, result) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(path, CompilePath::Node, "{result:?}");
+    let card = result.unwrap();
+    let ability = &card.abilities[0];
+    let activation = ability.spec.activation.as_ref().unwrap();
+    assert!(activation.mana_ability);
+    assert_eq!(activation.tracking, crate::ActivationTracking::OnceEachTurn);
+    assert_eq!(activation.mana_kind_choices, crate::ManaColor::ALL);
+    let [contribution] = ability.continuous_programs.as_slice() else {
+        panic!("one continuous contribution")
+    };
+    let mut program = ability.program.clone();
+    let tag = vizier_content_magic::mana_color_capture(&program, contribution).unwrap();
+    let mut wrong = None;
+    for operation in &mut program.operations {
+        if let Operation::ConstInt { out, .. } = operation {
+            wrong = Some(*out);
+        }
+        if let Operation::Capture { capture_tag, value } = operation
+            && *capture_tag == tag
+        {
+            *value = wrong.unwrap();
+        }
+    }
+    assert!(vizier_content_magic::mana_color_capture(&program, contribution).is_none());
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
+        .render_card(catalog.cards[0].id);
+    assert_eq!(rendered.plain_text(&catalog).unwrap(), text);
+}
+
+#[test]
 fn fixed_single_color_replacement_emits_the_typed_constant_contribution() {
     for (color, expected) in [
         (ManaColor::White, vizier_content_magic::ManaColor::White),

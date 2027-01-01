@@ -538,6 +538,9 @@ pub struct Scope {
     /// between, in printed order. The choice is the program's last
     /// parameter, which the engine binds from the activation command.
     pub mana_choice: Option<Vec<crate::ManaColor>>,
+    /// The result and kind register of a single-color production. A later
+    /// color change reads that result, never the last unrelated choice.
+    pub(super) produced_color: Option<(u32, Register)>,
     /// Narrows `mana_choice` to the colors of the permanents it accepts.
     pub mana_colors_among: Option<crate::TargetSpecPredicate>,
     /// One production can restrict the use of all the mana it adds.

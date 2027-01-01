@@ -16,6 +16,8 @@ use crate::state::{
 use vizier_content_magic::ActivationSourceDisposition;
 use vizier_core::PlayerId;
 
+#[path = "payment_mana_color.rs"]
+mod color;
 #[path = "land_mana_qualification.rs"]
 pub(in crate::game) mod qualification;
 
@@ -748,6 +750,8 @@ impl MagicEngine {
                     | ProgramEffect::CreateDelayedTriggeredAbility { .. }
                     | ProgramEffect::LifeChange { .. }
             )
+                || matches!(effect, ProgramEffect::CreateContinuousEffect { .. }
+                    if resource_count == 1 && effects.len() == 2)
                 || matches!(effect, ProgramEffect::RestrictObjectUntap { target: TargetRef::Object(object), .. } if *object == activation.source)
                 || matches!(effect, ProgramEffect::CounterChange {
                         target: TargetRef::Object(object),
@@ -922,6 +926,10 @@ impl MagicEngine {
                 crate::game::mana_next_untap::append(
                     self, activation, &target, duration, mutations,
                 )?;
+                continue;
+            }
+            if matches!(effect, ProgramEffect::CreateContinuousEffect { .. }) {
+                color::append(self, activation, definition, controller, effect, mutations)?;
                 continue;
             }
             let id = self

@@ -37,11 +37,16 @@ impl MagicEngine {
         include_sacrifices: bool,
         prospective: bool,
     ) -> Vec<ManaAbilityActivation> {
+        let mut pending_mana = None;
         let (mut reserved, untap_source) = match subject {
             InFlightSubject::ActivatedAbility(activation) => {
-                let symbol = self
+                let cost = self
                     .ability_for_subject(subject)
-                    .and_then(|ability| ability.activation.as_deref())
+                    .and_then(|ability| ability.activation.as_deref());
+                if cost.is_some_and(|cost| cost.is_mana_ability) {
+                    pending_mana = Some(activation);
+                }
+                let symbol = cost
                     .and_then(vizier_content_magic::ActivationDefinition::source_symbol_tap_state);
                 match symbol {
                     Some(true) => (vec![activation.source], None),
@@ -108,6 +113,15 @@ impl MagicEngine {
                     )
             })
             .collect::<Vec<_>>();
+        // An ability cannot activate again to pay for its own activation
+        // (605.3c), even by naming another color. Other abilities on the
+        // same permanent remain eligible when the cost permits them.
+        if let Some(pending) = pending_mana {
+            available.retain(|candidate| {
+                candidate.source != pending.source
+                    || candidate.ability_ordinal != pending.ability_ordinal
+            });
+        }
         if self.in_flight.is_some() && assist::awaiting(self) {
             return available;
         }

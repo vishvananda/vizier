@@ -1965,6 +1965,35 @@ fn grant_chosen_landwalk(
     })
 }
 
+fn produced_mana_color(
+    lowering: &mut Lowering,
+    scope: &Scope,
+    change: &ir::Change,
+    subject: Option<&ir::ObjectRef>,
+    mode: &ir::ChangeMode,
+    production: u32,
+) -> Lowered<Change> {
+    let Some((_, kind)) = scope.produced_color.filter(|(result, _)| {
+        *result == production
+            && Some(*result) != scope.result
+            && matches!(mode, ir::ChangeMode::Set)
+            && matches!(subject, Some(ir::ObjectRef::Source))
+            && scope.mana_productions == 1
+            && scope.final_step
+    }) else {
+        return Err(lowering.refuse(
+            "Change",
+            change,
+            NodeCapability::Binding("color of a single mana production"),
+        ));
+    };
+    Ok(Change {
+        kind: Emission::Contribution(ContributionKind::SetColor),
+        values: vec![kind],
+        constants: None,
+    })
+}
+
 /// A characteristic change and the values it reads, lowered where the
 /// spell resolves.
 fn lower_change(
@@ -2077,6 +2106,9 @@ fn lower_change(
             change,
             NodeCapability::Slot("one base characteristic"),
         )),
+        ir::Change::ColorOfMana { mode, mana } => {
+            produced_mana_color(lowering, scope, change, subject, mode, mana.0)
+        }
         ir::Change::Colors { mode, colors } => {
             color_set::lower(lowering, scope, change, mode, colors)
         }
@@ -2326,7 +2358,6 @@ fn lower_change(
         | ir::Change::ColorlessDamageSource
         | ir::Change::TextOf { .. }
         | ir::Change::Incorporate(..)
-        | ir::Change::ColorOfMana { .. }
         | ir::Change::ChosenName
         | ir::Change::ReplaceCardTypes(..) => Err(lowering.refuse(
             "Change",

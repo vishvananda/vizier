@@ -21,7 +21,30 @@ pub(super) fn valid_activation_metadata(
                     .programs
                     .resolution
                     .and_then(|program| catalog.program(program))
-                    .is_some_and(|program| super::valid_mana_ability_parameters(ability, program))
+                    .is_some_and(|program| {
+                        if program.required_capabilities.contains(
+                            &vizier_rules::Capability::CoreAction(
+                                vizier_rules::ActionKind::CreateContinuousEffect,
+                            ),
+                        ) {
+                            let [contribution] = ability.programs.continuous.as_slice() else {
+                                return false;
+                            };
+                            return ability.targets.is_empty()
+                                && ability.mode_choice.is_none()
+                                && ability.additional_costs.is_empty()
+                                && ability.active_zones.zones.as_slice()
+                                    == [crate::AbilityZone::Battlefield]
+                                && activation.source_disposition
+                                    == crate::ActivationSourceDisposition::None
+                                && activation.mana_kind_choices.len() >= 2
+                                && !activation.mana_kind_choices.contains(&crate::ManaKind::Colorless)
+                                && catalog.program(*contribution).is_some_and(|contribution| {
+                                    crate::mana_color_capture(program, contribution).is_some()
+                                });
+                        }
+                        super::valid_mana_ability_parameters(ability, program)
+                    })
             } else {
                 activation.mana_kind_choices.is_empty()
             }

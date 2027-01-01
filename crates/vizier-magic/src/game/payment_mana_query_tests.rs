@@ -57,6 +57,25 @@ fn invalidate_face(engine: &mut MagicEngine, object: ObjectId) {
 }
 
 #[test]
+fn produced_color_uses_replaced_units_and_ignores_unrelated_mana() {
+    use super::color::produced_color;
+    use crate::state::ManaKind;
+    let (engine, activation, other) = fixture("Query Forest");
+    let source = ObjectReference::Live(activation.source);
+    let mut own = engine.checked_mana_unit(activation).unwrap().unwrap();
+    let mut bonus = own.clone();
+    bonus.source = ObjectReference::Live(other);
+    own.kind = ManaKind::Red;
+    assert_eq!(
+        produced_color(&[bonus.clone(), own.clone()], &source).unwrap(),
+        Some(ManaKind::Red)
+    );
+    own.kind = ManaKind::Colorless;
+    assert_eq!(produced_color(&[own, bonus], &source).unwrap(), None);
+    assert_eq!(produced_color(&[], &source).unwrap(), None);
+}
+
+#[test]
 fn checked_mana_keeps_complete_native_results_and_state_unchanged() {
     let (engine, activation, _) = fixture("Query Forest");
     let before = engine.serialization_record();

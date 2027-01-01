@@ -1616,6 +1616,14 @@ fn choose(
         output.len() == outputs[0].len() && output.iter().all(|unit| *unit == output[0])
     });
     if uniform {
+        // Only a uniform colored output has one color. For mixed outputs
+        // the key merely identifies the chosen alternative (rule 106.1a).
+        if scope.resolution == super::bindings::Resolution::Activated
+            && !kinds.contains(&ManaColor::Colorless)
+            && let Some(result) = scope.result.filter(|&id| id != u32::MAX)
+        {
+            scope.produced_color = Some((result, chosen));
+        }
         let amount = scope
             .emitter
             .constant(i64::try_from(outputs[0].len()).expect("a bounded amount"));

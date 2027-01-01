@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ECL.foraging-wickermaw-direct";
+case = "One blue pays for white mana and a white permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ECL"];
+covers = ["605.1a", "605.3b", "613.1e"];
+
+state {
+  card oracle "11ceb2db-021e-422d-976e-7bfe3b67a8aa" as $maw { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A activate $maw ability printed 2 producing white;
+  A payment spend blue;
+  A payment commit;
+}
