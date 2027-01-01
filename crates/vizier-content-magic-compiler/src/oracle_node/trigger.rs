@@ -1410,8 +1410,12 @@ fn alternatives(
                     | TriggerEventKind::ObjectAct(vizier_content_magic::ObjectAct::Fights)
             )
             && next.captures.as_ref().is_some_and(Vec::is_empty);
-        // A program that names nothing of its event needs no stored value.
-        let unread = lowering.event_unread && next.captures.as_ref().is_some_and(Vec::is_empty);
+        // A program that names nothing of its event needs no stored value,
+        // and no attacked player of an attack group.
+        let unread = lowering.event_unread
+            && next.captures.as_deref().is_some_and(|captures| {
+                matches!(captures, [] | [crate::TriggerCapture::DefendingPlayer])
+            });
         unbound_members |= unread;
         let unbound = unbound_mill || unbound_declaration || unbound_combat || unread;
         if next.captures.is_some() && !unbound {
