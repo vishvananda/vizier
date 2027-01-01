@@ -500,3 +500,7 @@ pub(in crate::game) fn replaces_departed_plane(
     plane(query.pack, query.object(top)?)?;
     Some(turn_face_up(query, top))
 }
+
+#[cfg(test)]
+#[path = "variant_card_proof_tests.rs"]
+mod proof_tests;
