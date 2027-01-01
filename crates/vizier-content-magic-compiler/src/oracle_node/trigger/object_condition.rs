@@ -173,6 +173,7 @@ fn tests_condition(event: TriggerEventKind) -> bool {
         | TriggerEventKind::ExertedAsAttacker
         | TriggerEventKind::SpellCopied
         | TriggerEventKind::SagaChapter(_)
+        | TriggerEventKind::FinalChapterTriggered
         | TriggerEventKind::DungeonRoomEntered(_)
         | TriggerEventKind::PhasesOut => false,
     }

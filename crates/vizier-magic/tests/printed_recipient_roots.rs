@@ -515,3 +515,6 @@ mod autumns_veil;
 
 #[path = "printed_recipient_roots/kondas_banner.rs"]
 mod kondas_banner;
+
+#[path = "printed_recipient_roots/historians_boon.rs"]
+mod historians_boon;

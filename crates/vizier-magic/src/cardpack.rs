@@ -400,6 +400,10 @@ impl CardPack {
         self.runtime_index.has_attachment_information()
     }
 
+    pub(crate) fn has_final_chapter_observers(&self) -> bool {
+        self.runtime_index.has_final_chapter_observers()
+    }
+
     pub(crate) fn has_draw_card_triggers(&self) -> bool {
         self.runtime_index.has_draw_card_triggers()
     }

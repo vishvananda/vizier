@@ -56,7 +56,13 @@ pub(super) fn valid(
     let caller_role = match ability.link.map(|link| link.role) {
         Some(AbilityLinkRole::Pair) => AbilityLinkRole::LinkedReference,
         Some(vizier_content_magic::DELAYED_FOLLOWUP_LINK_ROLE) if !combat => AbilityLinkRole::Pair,
-        _ => return false,
+        None
+        | Some(
+            AbilityLinkRole::Exiler
+            | AbilityLinkRole::LinkedReference
+            | AbilityLinkRole::Imprint
+            | AbilityLinkRole::Custom(_),
+        ) => return false,
     };
     let Some(caller) = catalog
         .linked_ability_with_role(ability.id, caller_role)

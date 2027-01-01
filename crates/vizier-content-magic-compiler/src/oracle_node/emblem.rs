@@ -437,6 +437,7 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
         | TriggerEventKind::CreatureBlocks
         | TriggerEventKind::SpellCopied
         | TriggerEventKind::SagaChapter(_)
+        | TriggerEventKind::FinalChapterTriggered
         | TriggerEventKind::DungeonRoomEntered(_)
         | TriggerEventKind::PlayerAction(_)
         | TriggerEventKind::ObjectAct(_) => false,
@@ -566,6 +567,7 @@ fn uncollected(event: TriggerEventKind) -> Option<&'static str> {
         | TriggerEventKind::BecomesPlotted
         | TriggerEventKind::ClassLevel(_)
         | TriggerEventKind::SagaChapter(_)
+        | TriggerEventKind::FinalChapterTriggered
         | TriggerEventKind::DungeonRoomEntered(_) => Some("emblem trigger event"),
     }
 }

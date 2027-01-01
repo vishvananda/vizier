@@ -62,6 +62,43 @@ fn valid_craft_departure(ability: &AbilityDefinition, trigger: &crate::TriggerDe
         && trigger.observation_condition.is_none()
 }
 
+fn final_chapter_subject(ability: &AbilityDefinition, trigger: &crate::TriggerDefinition) -> bool {
+    trigger.event == crate::TriggerEventKind::FinalChapterTriggered
+        && trigger.activation_kind_filter == crate::TriggerActivationKindFilter::Any
+        && trigger.zone_change_reason == crate::ZoneChangeReasonFilter::Any
+        && trigger.activation_cost_filter == crate::TriggerActivationCostFilter::Any
+        && trigger.additional_events.is_empty()
+        && ability.active_zones.zones == [AbilityZone::Battlefield]
+        && matches!(
+            trigger.subject,
+            crate::TriggerSubject::Any | crate::TriggerSubject::Source
+        )
+        && trigger.controller_scope == crate::TriggerControllerScope::Any
+        && trigger.from_zone.is_none()
+        && trigger.to_zone.is_none()
+        && !trigger.exclude_source
+        && trigger.observation_condition.is_none()
+        && trigger.captures.is_empty()
+        && matches!(
+            trigger.object_filter,
+            None | Some(
+                crate::TargetPredicate::PermanentTypes(_)
+                    | crate::TargetPredicate::ObjectMatching {
+                        domain: crate::TargetObjectDomain::Permanent,
+                        ..
+                    }
+            )
+        )
+}
+
+fn enchanted_combat_damage(trigger: &crate::TriggerDefinition) -> bool {
+    trigger.event == crate::TriggerEventKind::Damage
+        && trigger.additional_events.is_empty()
+        && trigger.controller_scope == crate::TriggerControllerScope::Any
+        && trigger.object_filter == Some(crate::TargetPredicate::Player)
+        && trigger.captures.is_empty()
+}
+
 pub(super) fn valid_trigger_subject(
     ability: &AbilityDefinition,
     trigger: &crate::TriggerDefinition,
@@ -70,6 +107,9 @@ pub(super) fn valid_trigger_subject(
         && !valid_craft_departure(ability, trigger)
     {
         return false;
+    }
+    if trigger.observes(crate::TriggerEventKind::FinalChapterTriggered) {
+        return final_chapter_subject(ability, trigger);
     }
     if SOURCE_EVENTS
         .into_iter()
@@ -90,11 +130,7 @@ pub(super) fn valid_trigger_subject(
         return targeted_player(trigger);
     }
     if trigger.subject == crate::TriggerSubject::EnchantedCreatureCombatDamage {
-        return trigger.event == crate::TriggerEventKind::Damage
-            && trigger.additional_events.is_empty()
-            && trigger.controller_scope == crate::TriggerControllerScope::Any
-            && trigger.object_filter == Some(crate::TargetPredicate::Player)
-            && trigger.captures.is_empty();
+        return enchanted_combat_damage(trigger);
     }
     if trigger.subject == crate::TriggerSubject::AttachedDamageRecipientObject {
         return trigger.event == crate::TriggerEventKind::Damage

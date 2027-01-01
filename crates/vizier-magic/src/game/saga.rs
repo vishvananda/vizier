@@ -12,6 +12,9 @@ use vizier_content_magic::{AbilityDefId, AbilityDefinition, AbilityZone, Trigger
 use vizier_core::{ObjectId, PlayerId};
 
 #[cfg(test)]
+#[path = "saga_final_chapter_tests.rs"]
+mod final_chapter_tests;
+#[cfg(test)]
 #[path = "saga_tests.rs"]
 pub(crate) mod tests;
 
@@ -217,17 +220,202 @@ fn observe(
         {
             continue;
         }
-        for chapter in chapters(ability) {
-            if before < i64::from(chapter) && i64::from(chapter) <= after {
-                output.push(ObservedTrigger {
-                    address: query.address(),
-                    ability: ability.clone(),
-                    source: ObjectReference::Live(source),
-                    controller,
-                    caused_by,
-                    captured: Vec::new(),
-                });
+        for chapter in crossed_chapters(chapters(ability), before, after) {
+            let mut chapter_ability = ability.clone();
+            if query.pack.has_final_chapter_observers()
+                && let Some(trigger) = &mut chapter_ability.trigger
+            {
+                // Each chapter symbol is a separate ability, even when
+                // multiple symbols share text (rule 714.2c).
+                record_chapter(trigger, chapter);
             }
+            output.push(ObservedTrigger {
+                address: query.address(),
+                ability: chapter_ability,
+                source: ObjectReference::Live(source),
+                controller,
+                caused_by,
+                captured: Vec::new(),
+            });
+        }
+    }
+    Ok(())
+}
+
+/// Each chapter symbol crossed by one lore increase triggers separately.
+fn crossed_chapters(
+    chapters: impl Iterator<Item = u32>,
+    before: i64,
+    after: i64,
+) -> impl Iterator<Item = u32> {
+    chapters.filter(move |chapter| before < i64::from(*chapter) && i64::from(*chapter) <= after)
+}
+
+/// A transient observation names the chapter symbol that triggered, even
+/// when the catalog groups several symbols with a shared effect.
+fn record_chapter(trigger: &mut vizier_content_magic::TriggerDefinition, chapter: u32) {
+    trigger.event = TriggerEventKind::SagaChapter(chapter);
+    trigger.additional_events.clear();
+}
+
+fn is_final_chapter(trigger: &vizier_content_magic::TriggerDefinition, last: u32) -> bool {
+    trigger.event == TriggerEventKind::SagaChapter(last)
+}
+
+/// Filter the actual chapter observations at the event, retaining their
+/// order among the other observations. The shared intervening-if check is
+/// also used by the later boundary before triggers are placed.
+pub(super) fn retain_chapter_observations(
+    state: &crate::state::MagicState,
+    queries: super::query_environment::RulesEnvironment<'_>,
+    output: &mut Vec<ObservedTrigger>,
+    from: usize,
+) -> Result<(), EngineFault> {
+    super::trigger_condition::retain_matching(state, queries, output, from, |entry| {
+        chapters(&entry.ability).next().is_some()
+    })
+}
+
+/// Observe final chapter abilities that survived the boundary's trigger-rule,
+/// event-condition and intervening-condition filtering. Each surviving
+/// chapter instance can cause one trigger of each matching observer.
+pub(super) fn collect_final_chapter_observers(
+    state: &crate::state::MagicState,
+    queries: super::query_environment::RulesEnvironment<'_>,
+    output: &mut Vec<ObservedTrigger>,
+    from: usize,
+) -> Result<(), EngineFault> {
+    let mut final_chapters = Vec::new();
+    for observed in &output[from..] {
+        let Some(trigger) = &observed.ability.trigger else {
+            continue;
+        };
+        if !matches!(trigger.event, TriggerEventKind::SagaChapter(_)) {
+            continue;
+        }
+        let ObjectReference::Live(saga) = &observed.source else {
+            continue;
+        };
+        let saga = *saga;
+        let query = queries
+            .for_flow(state, observed.address)
+            .map_err(|_| EngineFault::ZoneTriggerRegion)?;
+        let current = query
+            .current_characteristics_shared(saga)
+            .map_err(|_| EngineFault::Characteristics)?;
+        if frame(query.pack, &current.abilities)
+            .is_some_and(|(last, _)| is_final_chapter(trigger, last))
+        {
+            final_chapters.push((observed.address, saga, observed.caused_by));
+        }
+    }
+    for (address, saga, caused_by) in final_chapters {
+        let query = queries
+            .for_flow(state, address)
+            .map_err(|_| EngineFault::ZoneTriggerRegion)?;
+        observe_final_chapter(query, saga, caused_by, output)?;
+    }
+    Ok(())
+}
+
+fn observe_final_chapter(
+    query: RulesQuery<'_>,
+    saga: ObjectId,
+    caused_by: vizier_core::EventSeq,
+    output: &mut Vec<ObservedTrigger>,
+) -> Result<(), EngineFault> {
+    use vizier_content_magic::TriggerSubject;
+
+    let battlefield = query.location(ZoneKind::Battlefield, None);
+    for source in query.battlefield_ability_sources(battlefield) {
+        let Some(object) = query.object(*source) else {
+            continue;
+        };
+        if !matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.phased_out) {
+            continue;
+        }
+        let current = query
+            .current_characteristics_shared(*source)
+            .map_err(|_| EngineFault::Characteristics)?;
+        let controller = current.controller.ok_or(EngineFault::TriggerPlayer)?;
+        for ability in super::combat_trigger_definitions::current_instances(
+            query,
+            *source,
+            TriggerEventKind::FinalChapterTriggered,
+            &current.abilities,
+        )? {
+            if !ability
+                .active_zones
+                .zones
+                .contains(&AbilityZone::Battlefield)
+            {
+                continue;
+            }
+            let Some(trigger) = &ability.trigger else {
+                continue;
+            };
+            let subject_holds = match trigger.subject {
+                TriggerSubject::Any => true,
+                TriggerSubject::Source => *source == saga,
+                TriggerSubject::SimultaneousMatching
+                | TriggerSubject::AttachedObject
+                | TriggerSubject::MatchingDamage(_)
+                | TriggerSubject::ControlledCreatureCombatDamage
+                | TriggerSubject::ControlledCreatureTokensCombatDamage
+                | TriggerSubject::ControlledEnchantedCreatureCombatDamage
+                | TriggerSubject::ControlledCreatureSubtypeCombatDamage(_)
+                | TriggerSubject::EnteredTappedPermanent
+                | TriggerSubject::TargetedPlayer
+                | TriggerSubject::SourceOrMatching
+                | TriggerSubject::SourceCombatDamage
+                | TriggerSubject::TokenCreatedBySource
+                | TriggerSubject::DamageRecipientAttachedObject
+                | TriggerSubject::AttachedObjectMatching
+                | TriggerSubject::AttachedObjectCombatDamage
+                | TriggerSubject::AttachedCreatureCombatDamage
+                | TriggerSubject::AttachedCreatureDamage
+                | TriggerSubject::AttachedCombatDamageRecipient
+                | TriggerSubject::DamagedAttachedObject
+                | TriggerSubject::AttachedDamageRecipientObject
+                | TriggerSubject::DamagedBySourceThisTurn
+                | TriggerSubject::DamagedByAttachedSourceThisTurn
+                | TriggerSubject::EnchantedCreatureCombatDamage
+                | TriggerSubject::DamageRecipientSource
+                | TriggerSubject::DamageRecipientController
+                | TriggerSubject::LoneAttacker
+                | TriggerSubject::SourceWithTwoOtherAttackers
+                | TriggerSubject::SourceWithGreaterPowerAttacker
+                | TriggerSubject::SourceAttackingMostLifePlayer
+                | TriggerSubject::SourceAttackingAlone
+                | TriggerSubject::AttackerAgainstController
+                | TriggerSubject::AttacksAttachedPlayer
+                | TriggerSubject::AttacksAttachedOrSourcePlayer
+                | TriggerSubject::PlayerAttacksSourceController
+                | TriggerSubject::CombatAttacker
+                | TriggerSubject::CombatBlocker
+                | TriggerSubject::AttachedAttacker => false,
+            };
+            if !subject_holds {
+                continue;
+            }
+            if let Some(filter) = &trigger.object_filter
+                && !super::player_action_triggers::object_matches(
+                    query,
+                    (ability.id, *source, controller),
+                    filter,
+                    &ObjectReference::Live(saga),
+                )?
+            {
+                continue;
+            }
+            output.push(ObservedTrigger {
+                address: query.address(),
+                ability: ability.clone(),
+                source: ObjectReference::Live(*source),
+                controller,
+                caused_by,
+                captured: Vec::new(),
+            });
         }
     }
     Ok(())

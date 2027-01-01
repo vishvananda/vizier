@@ -671,6 +671,7 @@ fn each_instance_collected(triggered: &super::frame::NodeTriggered) -> bool {
         | Event::BecomesPlotted
         | Event::ExertedAsAttacker
         | Event::SagaChapter(_)
+        | Event::FinalChapterTriggered
         | Event::DungeonRoomEntered(_) => false,
     };
     let spec = &triggered.trigger.spec;

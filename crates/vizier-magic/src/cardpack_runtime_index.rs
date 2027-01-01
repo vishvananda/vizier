@@ -93,6 +93,7 @@ const HAS_IMPROVISE: u64 = 1 << 56;
 const HAS_PHASING: u64 = 1 << 57;
 const HAS_EPIC: u64 = 1 << 58;
 const HAS_INFECT_RECIPIENTS: u64 = 1 << 60;
+const HAS_FINAL_CHAPTER_OBSERVERS: u64 = 1 << 59;
 
 const CARD_MAY_HAVE_MANA_ABILITY: u16 = 1 << 0;
 const CARD_MAY_HAVE_NON_MANA_ACTIVATED: u16 = 1 << 1;
@@ -268,6 +269,11 @@ impl PackRuntimeIndex {
     #[must_use]
     pub(crate) const fn has_attachment_information(&self) -> bool {
         self.flags & HAS_ATTACHMENT_INFORMATION != 0
+    }
+
+    #[must_use]
+    pub(crate) const fn has_final_chapter_observers(&self) -> bool {
+        self.flags & HAS_FINAL_CHAPTER_OBSERVERS != 0
     }
 
     #[must_use]
@@ -876,6 +882,9 @@ fn scan_ability_trigger(
     trigger: &vizier_content_magic::TriggerDefinition,
 ) -> u64 {
     let mut flags = 0_u64;
+    if trigger.observes(TriggerEventKind::FinalChapterTriggered) {
+        flags |= HAS_FINAL_CHAPTER_OBSERVERS;
+    }
     if trigger.observes(TriggerEventKind::DrawCard) {
         flags |= HAS_DRAW_CARD_TRIGGERS;
     }

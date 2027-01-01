@@ -1749,6 +1749,51 @@ fn stage_event_history_and_followups(
     )?;
     if context.observed_triggers.len() > observed {
         super::trigger_condition::event::retain_boundary(transaction.state(), context, observed)?;
+        if context.pack.has_final_chapter_observers() {
+            super::saga::retain_chapter_observations(
+                transaction.state(),
+                context.queries,
+                context.observed_triggers,
+                observed,
+            )?;
+            let observers_start = context.observed_triggers.len();
+            super::saga::collect_final_chapter_observers(
+                transaction.state(),
+                context.queries,
+                context.observed_triggers,
+                observed,
+            )?;
+            if context.observed_triggers.len() > observers_start {
+                let query = context
+                    .queries
+                    .for_flow(
+                        transaction.state(),
+                        transaction.state().active_flow_address(),
+                    )
+                    .map_err(|_| EngineFault::ZoneTriggerRegion)?;
+                // A chapter ability triggering is not the lore-counter event
+                // that originally made it trigger. It supplies no zone, cast,
+                // attack, draw, or life-gain cause to another trigger.
+                super::trigger_rule::apply_caused(
+                    query,
+                    context.observed_triggers,
+                    observers_start,
+                    &[],
+                )?;
+                super::trigger_condition::event::retain_boundary(
+                    transaction.state(),
+                    context,
+                    observers_start,
+                )?;
+                super::trigger_condition::retain_matching(
+                    transaction.state(),
+                    context.queries,
+                    context.observed_triggers,
+                    observers_start,
+                    |_| true,
+                )?;
+            }
+        }
     }
     for gain in gains.into_iter().rev() {
         remaining.push_front(gain);

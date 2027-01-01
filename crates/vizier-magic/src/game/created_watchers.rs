@@ -252,6 +252,7 @@ pub(in crate::game) const fn collected(event: TriggerEventKind, once: bool) -> b
         | TriggerEventKind::CreatureBlocks
         | TriggerEventKind::SpellCopied
         | TriggerEventKind::SagaChapter(_)
+        | TriggerEventKind::FinalChapterTriggered
         | TriggerEventKind::DungeonRoomEntered(_)
         | TriggerEventKind::PlayerAction(_)
         | TriggerEventKind::PhasesIn

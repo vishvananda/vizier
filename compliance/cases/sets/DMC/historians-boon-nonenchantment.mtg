@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.DMC.historians-boon-nonenchantment";
+case = "A creature entering does not create a Soldier";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:DMC"];
+covers = ["603.2", "714.2b"];
+
+state {
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $warden { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "ce1e6ae2-78c1-4bc6-bb73-bb025dd67a90" as $boon { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = A.hand; owner = A; }
+  mana A = { green: 2 };
+}
+actions {
+  A cast $bear;
+}

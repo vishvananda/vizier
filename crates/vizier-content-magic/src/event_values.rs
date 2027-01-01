@@ -275,6 +275,7 @@ pub fn stores_player_on_request(
         | TriggerEventKind::ExertedAsAttacker
         | TriggerEventKind::CreatureBlocks
         | TriggerEventKind::SagaChapter(_)
+        | TriggerEventKind::FinalChapterTriggered
         | TriggerEventKind::DungeonRoomEntered(_) => false,
         // The player who controls the spell or ability that chose the target.
         TriggerEventKind::BecomesTarget => {
@@ -492,6 +493,7 @@ fn listed_event_values(
         | TriggerEventKind::CreatureBlocks
         | TriggerEventKind::SpellCopied
         | TriggerEventKind::SagaChapter(_)
+        | TriggerEventKind::FinalChapterTriggered
         | TriggerEventKind::DungeonRoomEntered(_) => NONE,
         // The spell or ability that chose the target, for an ability that
         // reads it.

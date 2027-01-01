@@ -123,6 +123,7 @@ fn observer_supplies(
         | TriggerEventKind::ExertedAsAttacker
         | TriggerEventKind::CreatureBlocks
         | TriggerEventKind::SagaChapter(_)
+        | TriggerEventKind::FinalChapterTriggered
         | TriggerEventKind::DungeonRoomEntered(_) => false,
     }
 }

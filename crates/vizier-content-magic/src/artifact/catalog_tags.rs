@@ -213,6 +213,7 @@ pub(super) const fn trigger_event_tag(value: TriggerEventKind) -> u8 {
         TriggerEventKind::BecomesPlotted => 18,
         TriggerEventKind::ClassLevel(_) => 19,
         TriggerEventKind::SagaChapter(_) => 25,
+        TriggerEventKind::FinalChapterTriggered => 72,
         TriggerEventKind::EvidenceCollected => 27,
         TriggerEventKind::MiracleRevealed => 29,
         TriggerEventKind::DayNightChanged => 32,
@@ -267,6 +268,7 @@ pub(super) fn decode_trigger_event(tag: u8) -> Result<TriggerEventKind, Artifact
         18 => TriggerEventKind::BecomesPlotted,
         19 => TriggerEventKind::ClassLevel(0),
         25 => TriggerEventKind::SagaChapter(0),
+        72 => TriggerEventKind::FinalChapterTriggered,
         33 => TriggerEventKind::Reflexive,
         27 => TriggerEventKind::EvidenceCollected,
         29 => TriggerEventKind::MiracleRevealed,
@@ -647,4 +649,13 @@ pub(in crate::artifact::catalog) mod dungeons {
             assert_eq!(encode(&catalog, true), Err(ArtifactError::InvalidReference));
         }
     }
+}
+
+#[test]
+fn final_chapter_observer_tag_is_round_tripped_and_unknown_tags_refused() {
+    let event = TriggerEventKind::FinalChapterTriggered;
+    assert_eq!(trigger_event_tag(event), 72);
+    assert_eq!(event.tag(), 72);
+    assert_eq!(decode_trigger_event(72).unwrap(), event);
+    assert!(decode_trigger_event(255).is_err());
 }

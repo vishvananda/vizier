@@ -135,7 +135,8 @@ fn observer_tests_condition(event: TriggerEventKind) -> bool {
         | TriggerEventKind::PlayerAction(_)
         // The step collector tests it as the step begins.
         | TriggerEventKind::StepOrPhase
-        | TriggerEventKind::ObjectAct(_) => true,
+        | TriggerEventKind::ObjectAct(_)
+        | TriggerEventKind::FinalChapterTriggered => true,
         TriggerEventKind::DayNightChanged
         | TriggerEventKind::EvidenceCollected
         | TriggerEventKind::Reflexive

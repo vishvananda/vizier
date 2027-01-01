@@ -680,6 +680,7 @@ fn matches_event(
         | TriggerEventKind::CounterPlaced(_)
         | TriggerEventKind::ClassLevel(_)
         | TriggerEventKind::SagaChapter(_)
+        | TriggerEventKind::FinalChapterTriggered
         | TriggerEventKind::DungeonRoomEntered(_)
         | TriggerEventKind::EvidenceCollected
         | TriggerEventKind::DayNightChanged

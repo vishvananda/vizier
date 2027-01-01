@@ -20,7 +20,24 @@ pub(super) fn object_event(
     object_event: ir::ObjectEvent,
     objects: &ir::ObjectFilter,
 ) -> Lowered<NodeTrigger> {
-    if let Some(act) = single_act(object_event) {
+    if object_event == ir::ObjectEvent::FinalChapterTriggers {
+        if !lowering.battlefield_only() {
+            return Err(lowering.refuse(
+                TYPE,
+                event,
+                NodeCapability::Engine("chapter trigger observer outside the battlefield"),
+            ));
+        }
+        let (subject, predicate) = if is_source(objects) {
+            (TriggerSubject::Source, None)
+        } else {
+            let predicate = lowering.field("objects", |lowering| described(lowering, objects))?;
+            (TriggerSubject::Any, Some(predicate))
+        };
+        let mut trigger = spec(TriggerEventKind::FinalChapterTriggered, subject);
+        trigger.object_filter = predicate;
+        Ok(NodeTrigger::single(trigger, true))
+    } else if let Some(act) = single_act(object_event) {
         lower_single(lowering, event, (object_event, act), objects)
     } else if is_source(objects) {
         source_event(lowering, object_event)

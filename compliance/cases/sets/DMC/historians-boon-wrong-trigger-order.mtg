@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DMC.historians-boon-wrong-trigger-order";
+case = "An opponent cannot order the controller's triggered abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:DMC"];
+covers = ["603.2", "714.2b"];
+
+state {
+  card oracle "c56ea5ce-c8de-46c2-a8dd-bdd41467a28c" as $evening { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $warden { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "ce1e6ae2-78c1-4bc6-bb73-bb025dd67a90" as $boon { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $saga { zone = A.hand; owner = A; }
+  mana A = { white: 3 };
+}
+actions {
+  A cast $saga;
+  B choose for $boon choice 0 = ordered [1, 2];
+}

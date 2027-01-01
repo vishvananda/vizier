@@ -77,6 +77,8 @@ pub enum TriggerEventKind {
     LifeGain,
     /// A lore counter increase crosses this chapter number (CR 714.2b).
     SagaChapter(u32),
+    /// The final chapter ability of a permanent triggers (rule 714.2b).
+    FinalChapterTriggered,
     /// A dungeon owner moved their marker into this local room (CR 309.4c).
     DungeonRoomEntered(crate::dungeon::DungeonRoomId),
     /// A player performed an action. The event supplies the player, and the
@@ -563,6 +565,7 @@ impl TriggerEventKind {
         matches!(
             self,
             Self::LifeGain
+                | Self::FinalChapterTriggered
                 | Self::LifeChange
                 | Self::Damage
                 | Self::AbilityActivated
@@ -663,6 +666,7 @@ impl TriggerEventKind {
             Self::SpellCopied => 23,
             Self::LifeGain => 24,
             Self::SagaChapter(_) => 25,
+            Self::FinalChapterTriggered => 72,
             Self::DungeonRoomEntered(_) => 26,
             Self::PlayerAction(_) => 37,
             Self::ObjectAct(_) => 62,

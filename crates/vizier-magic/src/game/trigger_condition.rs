@@ -17,36 +17,60 @@ pub(super) fn retain_intervening_triggers(
     queries: RulesEnvironment<'_>,
     triggers: &mut Vec<super::triggers::ObservedTrigger>,
 ) -> Result<(), super::EngineFault> {
-    let mut retained = Vec::with_capacity(triggers.len());
-    for observed in triggers.drain(..) {
-        let query = queries
-            .for_flow(state, observed.address)
-            .map_err(|_| super::EngineFault::InvalidInFlightCursor)?;
-        if matches!(
-            query.active_game().status,
-            crate::state::GameInstanceStatus::Running
-        ) && boundary_holds_with_captures(
-            query,
-            &observed.source,
-            observed.controller,
-            &observed.ability,
-            &observed.captured,
-        )? && super::soulbond::captured_condition(
-            query,
-            &observed.source,
-            observed.controller,
-            observed
-                .ability
-                .trigger
-                .as_ref()
-                .ok_or(super::EngineFault::ZoneTriggerMissingMetadata)?,
-            &observed.captured,
-        )? {
-            retained.push(observed);
+    retain_matching(state, queries, triggers, 0, |_| true)
+}
+
+/// Check just the selected observations, preserving their order relative
+/// to each other and to the unaffected observations in this batch.
+pub(super) fn retain_matching(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+    triggers: &mut Vec<super::triggers::ObservedTrigger>,
+    from: usize,
+    applies: impl Fn(&super::triggers::ObservedTrigger) -> bool,
+) -> Result<(), super::EngineFault> {
+    let mut kept = from;
+    for idx in from..triggers.len() {
+        let observed = &triggers[idx];
+        if !applies(observed) || trigger_holds(state, queries, observed)? {
+            if kept != idx {
+                triggers.swap(kept, idx);
+            }
+            kept += 1;
         }
     }
-    *triggers = retained;
+    triggers.truncate(kept);
     Ok(())
+}
+
+fn trigger_holds(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+    observed: &super::triggers::ObservedTrigger,
+) -> Result<bool, super::EngineFault> {
+    let query = queries
+        .for_flow(state, observed.address)
+        .map_err(|_| super::EngineFault::InvalidInFlightCursor)?;
+    Ok(matches!(
+        query.active_game().status,
+        crate::state::GameInstanceStatus::Running
+    ) && boundary_holds_with_captures(
+        query,
+        &observed.source,
+        observed.controller,
+        &observed.ability,
+        &observed.captured,
+    )? && super::soulbond::captured_condition(
+        query,
+        &observed.source,
+        observed.controller,
+        observed
+            .ability
+            .trigger
+            .as_ref()
+            .ok_or(super::EngineFault::ZoneTriggerMissingMetadata)?,
+        &observed.captured,
+    )?)
 }
 
 impl super::MagicEngine {

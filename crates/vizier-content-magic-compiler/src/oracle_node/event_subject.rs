@@ -750,6 +750,7 @@ fn keeps_permanent(spec: &crate::TriggerSpec) -> bool {
             | E::SpellCopied
             | E::LifeGain
             | E::SagaChapter(_)
+            | E::FinalChapterTriggered
             | E::DungeonRoomEntered(_)
             | E::PlayerAction(_)
             | E::PhasesOut

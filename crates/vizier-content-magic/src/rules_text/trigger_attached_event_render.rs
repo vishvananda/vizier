@@ -100,6 +100,7 @@ pub(super) fn render_attached_destroy(
         | TriggerEventKind::LifeGain
         | TriggerEventKind::EnlistedAsAttacker
         | TriggerEventKind::SagaChapter(_)
+        | TriggerEventKind::FinalChapterTriggered
         | TriggerEventKind::DungeonRoomEntered(_)
         | TriggerEventKind::PlayerAction(_)
         | TriggerEventKind::EvidenceCollected

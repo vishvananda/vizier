@@ -139,6 +139,7 @@ pub(super) fn valid(
         | TriggerEventKind::LifeGain
         | TriggerEventKind::EnlistedAsAttacker
         | TriggerEventKind::SagaChapter(_)
+        | TriggerEventKind::FinalChapterTriggered
         | TriggerEventKind::DungeonRoomEntered(_)
         | TriggerEventKind::PlayerAction(_)
         | TriggerEventKind::ObjectAct(_) => false,
