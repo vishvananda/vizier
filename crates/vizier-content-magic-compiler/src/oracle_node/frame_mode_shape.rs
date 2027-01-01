@@ -412,6 +412,19 @@ pub(super) fn count_condition(
     selection: &ir::ModeSelection,
 ) -> Lowered<Option<Box<crate::ModeCountSpec>>> {
     if let Some(value) = value_count(frame, selection) {
+        if let ir::Expr::Performed(result) = value
+            && let Some((id, maximum)) = lowering
+                .lifting
+                .as_ref()
+                .and_then(|lifting| lifting.repeated_mana)
+            && result.0 == id
+        {
+            return Ok(Some(Box::new(crate::ModeCountSpec {
+                test: crate::ModeCountTestSpec::PaidTimes(maximum),
+                minimum: 0,
+                otherwise: 0,
+            })));
+        }
         let value = lowering.field("maximum", |lowering| {
             crate::oracle_node::target_bound::counted(lowering, value)
         })?;

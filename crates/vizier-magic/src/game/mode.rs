@@ -168,7 +168,7 @@ impl MagicEngine {
         let Some((minimum, maximum)) = self
             .ability_for_subject(subject)
             .and_then(|ability| ability.mode_choice.as_ref())
-            .map(|choice| self.casting_mode_bounds(choice, subject, decision_player))
+            .map(|choice| self.offered_mode_bounds(choice, subject, decision_player, modes.len()))
         else {
             return faulted(EngineFault::AbilityDefinition);
         };

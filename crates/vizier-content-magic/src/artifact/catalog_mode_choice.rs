@@ -130,6 +130,10 @@ pub(super) fn encode(
                 encode_id(encoder, program);
             }
             crate::ModeCountTest::SourceKicked => encoder.u16(1),
+            crate::ModeCountTest::PaidTimes(limit) => {
+                encoder.u16(3);
+                encoder.u16(limit);
+            }
             crate::ModeCountTest::Value { program, register } => {
                 encoder.u16(2);
                 encode_id(encoder, program);
@@ -266,6 +270,7 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<ModeChoiceDefinition, 
             let test = match decoder.u16()? {
                 0 => crate::ModeCountTest::Chooser(decode_id(decoder)?),
                 1 => crate::ModeCountTest::SourceKicked,
+                3 => crate::ModeCountTest::PaidTimes(decoder.u16()?),
                 2 => crate::ModeCountTest::Value {
                     program: decode_id(decoder)?,
                     register: decoder.u16()?,

@@ -938,3 +938,12 @@ mod immortal;
 
 #[path = "printed_recipient_roots/skullbriar.rs"]
 mod skullbriar;
+
+#[path = "printed_recipient_roots/hawkeye_master_marksman.rs"]
+mod hawkeye_master_marksman;
+
+#[path = "printed_recipient_roots/repeated_mana.rs"]
+mod repeated_mana;
+
+#[path = "printed_recipient_roots/tranquil_frillback.rs"]
+mod tranquil_frillback;

@@ -30,7 +30,13 @@ pub(super) fn evaluate(
         .map(|register| int_value(registers, register.index))
         .transpose()?;
     let paying = player_value(registers, payer.index)?;
-    let mut required = requirements(&cost.symbols, generic);
+    // Repeated payments offer the cost of one unit. Their upper bound
+    // stays in the frozen registers until the payment is settled.
+    if cost.repeated && generic.is_some_and(|maximum| maximum <= 0) {
+        registers.insert(out.index, RuntimeValue::Bool(false));
+        return Ok(());
+    }
+    let mut required = requirements(&cost.symbols, generic.filter(|_| !cost.repeated));
     if cost.any && cost.symbols.is_empty() {
         // The request of a payment of any amount names only its greatest
         // amount, also when that amount is zero.

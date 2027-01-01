@@ -64,6 +64,10 @@ pub(super) fn hash_choice(hash: &mut CanonicalHasher, choice: Option<&crate::Mod
                         super::hash_programs(hash, std::slice::from_ref(program));
                     }
                     crate::ModeCountTestSpec::SourceKicked => hash.u32(1),
+                    crate::ModeCountTestSpec::PaidTimes(limit) => {
+                        hash.u32(3);
+                        hash.u32(u32::from(*limit));
+                    }
                     crate::ModeCountTestSpec::Value { program, register } => {
                         hash.u32(2);
                         hash.u32(u32::from(*register));

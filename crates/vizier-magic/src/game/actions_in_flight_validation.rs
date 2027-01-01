@@ -67,6 +67,10 @@ fn valid_unannounced_modal_resolution(
             super::super::decision_modes::valid_choice(
                 definition.mode_choice.as_deref(),
                 &choices.modes,
+            ) && super::super::commander_modes::valid_paid_modes(
+                definition.mode_choice.as_deref(),
+                &ability.captured,
+                &choices.modes,
             )
         }
         crate::game::in_flight::InFlightStage::ValueChoice { .. }
@@ -436,13 +440,14 @@ impl MagicEngine {
             if choice.branch == Some(vizier_content_magic::CastingBranch::Madness) {
                 return Err(EngineFault::InvalidInFlightModes);
             }
-            let (minimum, maximum) =
-                self.casting_mode_bounds(choice, in_flight.subject, in_flight.decision_player);
-            (
-                minimum,
-                maximum,
-                self.offered_modes(in_flight.subject, ability),
-            )
+            let modes = self.offered_modes(in_flight.subject, ability);
+            let (minimum, maximum) = self.offered_mode_bounds(
+                choice,
+                in_flight.subject,
+                in_flight.decision_player,
+                modes.len(),
+            );
+            (minimum, maximum, modes)
         };
         Ok(expected)
     }
@@ -1752,6 +1757,13 @@ impl MagicEngine {
         } else {
             &choices.modes
         };
+        if let super::super::in_flight::InFlightSubject::ResolutionAbility(object) = subject
+            && mode_choice.is_some_and(|choice| choice.maximum_condition.is_some())
+            && let Some(ability) = self.rules_query().resolution_ability(object)
+            && !super::super::commander_modes::valid_paid_modes(mode_choice, &ability.captured, modes)
+        {
+            return Err(EngineFault::InvalidInFlightModes);
+        }
         let valid = super::super::decision_modes::valid_choice(mode_choice, modes)
             && super::super::casting_branch::elects_its_modes(self, subject, choices);
         valid.then_some(()).ok_or(EngineFault::InvalidInFlightModes)

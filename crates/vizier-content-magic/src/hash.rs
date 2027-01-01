@@ -925,6 +925,10 @@ fn hash_mode_choice(hash: &mut CanonicalHasher, choice: Option<&crate::ModeChoic
                 hash.u32(program.index());
             }
             crate::ModeCountTest::SourceKicked => hash.u32(1),
+            crate::ModeCountTest::PaidTimes(limit) => {
+                hash.u32(3);
+                hash.u32(u32::from(limit));
+            }
             crate::ModeCountTest::Value { program, register } => {
                 hash.u32(2);
                 hash.u32(program.index());
