@@ -91,7 +91,7 @@ pub(in crate::game) fn resume(
         return rejected(CommandRejection::ManaSourceUnavailable);
     }
     if can_interrupt(engine, cursor) {
-        let questions = match engine.mana_trigger_questions(activation) {
+        let questions = match engine.mana_trigger_questions(meta.player, activation) {
             Ok(questions) => questions,
             Err(error) => return faulted(error),
         };

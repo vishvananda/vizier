@@ -477,6 +477,7 @@ impl MagicEngine {
             .is_some_and(|cost| cost.is_mana_ability)
             && self
                 .effective_mana_picks(
+                    meta.player,
                     activation.source,
                     activation.ability_ordinal,
                     &ability,
@@ -523,7 +524,7 @@ impl MagicEngine {
             && !self.subject_requires_cost_choice(subject)
         {
             self.finish_activation_with_sources(meta, activation, &choices, &[], None, false)
-        } else if self.mana_color_is_missing(activation, &choices) {
+        } else if self.mana_color_is_missing(meta.player, activation, &choices) {
             rejected(CommandRejection::IllegalManaAbilityDecision)
         } else {
             self.suspend_subject_for_payment(meta, subject, &choices)
@@ -796,6 +797,7 @@ impl MagicEngine {
             &mut source_plan.mutations,
         );
         let (activation_cost, ability_source) = match self.prepare_activation_source_costs(
+            meta.player,
             activation,
             &ability,
             requirements,
@@ -1217,9 +1219,13 @@ impl MagicEngine {
         } = paid;
         let produced_mana = if selected.mana_kind.is_some() {
             // The payment announced the number of counters that it removes.
-            self.checked_mana_units(self.with_announced_counters(selected, &evaluation_choices))
+            self.checked_mana_units_with_triggered_mana_choices(
+                meta.player,
+                self.with_announced_counters(selected, &evaluation_choices),
+                None,
+            )
         } else {
-            self.checked_mana_units_with_choices(selected, &evaluation_choices)
+            self.checked_mana_units_with_choices_for(meta.player, selected, &evaluation_choices)
         };
         let mut produced_mana = match produced_mana {
             Ok(units) => units,
@@ -1248,9 +1254,15 @@ impl MagicEngine {
         }
         let evaluation_choices = selected.mana_kind.is_none().then_some(&evaluation_choices);
         if let Err(error) = self
-            .append_mana_followups(selected, evaluation_choices, &mut source_plan.mutations)
+            .append_mana_followups(
+                meta.player,
+                selected,
+                evaluation_choices,
+                &mut source_plan.mutations,
+            )
             .and_then(|()| {
                 self.apply_mana_ability_counter_changes(
+                    meta.player,
                     selected,
                     evaluation_choices,
                     &mut source_plan.mutations,
@@ -1328,9 +1340,11 @@ impl MagicEngine {
             sacrifice: None,
             counters_removed: None,
         };
-        let mana_kind_choices = match self
-            .effective_mana_ability_kind_choices(activation.source, activation.ability_ordinal)
-        {
+        let mana_kind_choices = match self.effective_mana_ability_kind_choices_for(
+            meta.player,
+            activation.source,
+            activation.ability_ordinal,
+        ) {
             Ok(choices) => choices,
             Err(error) => {
                 self.in_flight = suspended;
@@ -1339,6 +1353,7 @@ impl MagicEngine {
         };
         if selected_mana_kind.is_some_and(|kind| {
             !self.mana_pick_offered(
+                meta.player,
                 activation.source,
                 activation.ability_ordinal,
                 &mana_kind_choices,
@@ -1489,6 +1504,7 @@ impl MagicEngine {
 
     fn lock_activation_source_costs(
         &self,
+        player: vizier_core::PlayerId,
         activation: AbilityActivation,
         ability: &vizier_content_magic::AbilityDefinition,
         requirements: Vec<crate::state::ManaRequirement>,
@@ -1500,12 +1516,7 @@ impl MagicEngine {
             .ok_or(ActivationSourceCostError::Fault(
                 EngineFault::AbilityDefinition,
             ))?;
-        self.plan_activation_source_symbol(
-            activation.source,
-            cost,
-            self.controller(activation.source),
-            source_plan,
-        )?;
+        self.plan_activation_source_symbol(activation.source, cost, Some(player), source_plan)?;
         if let Some(counter) = cost.source_counter_cost {
             super::source_counter::pay_cost(
                 self,
@@ -1527,6 +1538,7 @@ impl MagicEngine {
 
     fn prepare_activation_source_costs(
         &self,
+        player: vizier_core::PlayerId,
         activation: AbilityActivation,
         ability: &vizier_content_magic::AbilityDefinition,
         requirements: Vec<ManaRequirement>,
@@ -1540,8 +1552,13 @@ impl MagicEngine {
                 EngineFault::AbilityDefinition,
             ))?
             .source_disposition;
-        let cost =
-            self.lock_activation_source_costs(activation, ability, requirements, source_plan)?;
+        let cost = self.lock_activation_source_costs(
+            player,
+            activation,
+            ability,
+            requirements,
+            source_plan,
+        )?;
         if let Some(reference) = source_cost_reference(
             activation.source,
             self.state.last_known.len(),
@@ -1747,7 +1764,13 @@ impl MagicEngine {
                 })
                 .map(|_| player),
         };
-        if activation_player != Some(player) {
+        let other = activation_player != Some(player);
+        if other
+            && self
+                .rules_query()
+                .other_mana_permission(player, activation.source, ability)
+                .is_none()
+        {
             return false;
         }
         // Split second and a rule that stops activated abilities do not stop
@@ -1830,7 +1853,15 @@ impl MagicEngine {
         }
         source_symbol_is_ready(symbol, permanent.tapped, || {
             !self.is_current_creature(activation.source)
-                || self.symbol_costs_ready(activation.source, player, None)
+                || self.symbol_costs_ready(
+                    activation.source,
+                    if other {
+                        activation_player.unwrap_or(player)
+                    } else {
+                        player
+                    },
+                    None,
+                )
         })
     }
 
@@ -1994,12 +2025,15 @@ impl MagicEngine {
     /// payment of its cost names none, so it could never end.
     pub(super) fn mana_color_is_missing(
         &self,
+        player: vizier_core::PlayerId,
         activation: AbilityActivation,
         choices: &StackChoices,
     ) -> bool {
-        match self
-            .effective_mana_ability_kind_choices(activation.source, activation.ability_ordinal)
-        {
+        match self.effective_mana_ability_kind_choices_for(
+            player,
+            activation.source,
+            activation.ability_ordinal,
+        ) {
             Ok(kinds) => !removes_no_counter(choices) && !kinds.is_empty(),
             Err(_) => true,
         }

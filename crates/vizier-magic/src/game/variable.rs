@@ -1571,7 +1571,7 @@ impl MagicEngine {
             .ok_or(EngineFault::VariableRangeOverflow)?;
         let mut source_maxima = BTreeMap::<ObjectId, i64>::new();
         for activation in self.available_mana_abilities_for_subject(player, subject) {
-            let Some(amount) = self.mana_units(activation).and_then(|units| {
+            let Some(amount) = self.mana_units_for(player, activation).and_then(|units| {
                 units
                     .iter()
                     .try_fold(0_i64, |total, unit| total.checked_add(unit.amount.get()))

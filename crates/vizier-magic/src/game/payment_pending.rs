@@ -291,7 +291,7 @@ impl MagicEngine {
         let mut sources = self.payable_mana_abilities_for_subject(player, subject, &[]);
         sources.retain(|source| {
             !self
-                .mana_production(*source)
+                .mana_production_for(player, *source)
                 .is_ok_and(|production| production.units().is_empty())
         });
         if sources.is_empty() {
@@ -317,13 +317,13 @@ impl MagicEngine {
                     .mana_activation_requirements(activation)
                     .is_some_and(|reqs| reqs.is_empty())
                 || !self
-                    .optional_triggered_mana_selections(activation)
+                    .optional_triggered_mana_selections_for(player, activation)
                     .is_ok_and(|opts| opts.is_empty())
             {
                 return None;
             }
             let Ok(super::payment::ManaProductionQuery::Single(unit)) =
-                self.mana_production(activation)
+                self.mana_production_for(player, activation)
             else {
                 return None;
             };
@@ -505,7 +505,7 @@ impl MagicEngine {
         let mut sources = self.payable_mana_abilities_for_subject(player, subject, &[]);
         sources.retain(|source| {
             !self
-                .mana_production(*source)
+                .mana_production_for(player, *source)
                 .is_ok_and(|production| production.units().is_empty())
         });
         if sources.is_empty() {
@@ -541,13 +541,13 @@ impl MagicEngine {
                     .mana_activation_requirements(source_activation)
                     .is_some_and(|reqs| reqs.is_empty())
                 || !self
-                    .optional_triggered_mana_selections(source_activation)
+                    .optional_triggered_mana_selections_for(player, source_activation)
                     .is_ok_and(|opts| opts.is_empty())
             {
                 return None;
             }
             let Ok(super::payment::ManaProductionQuery::Single(unit)) =
-                self.mana_production(source_activation)
+                self.mana_production_for(player, source_activation)
             else {
                 return None;
             };
@@ -743,7 +743,8 @@ impl MagicEngine {
                 .is_some_and(|requirements| requirements.is_empty())
         {
             sources.extend(
-                self.effective_mana_ability_kind_choices(
+                self.effective_mana_ability_kind_choices_for(
+                    in_flight.decision_player,
                     activation.source,
                     activation.ability_ordinal,
                 )
@@ -775,7 +776,7 @@ impl MagicEngine {
                 return true;
             }
             !self
-                .mana_production(*source)
+                .mana_production_for(in_flight.decision_player, *source)
                 .is_ok_and(|production| production.units().is_empty())
         });
         if let super::in_flight::InFlightSubject::Cast(object) = in_flight.subject
@@ -991,7 +992,7 @@ impl MagicEngine {
                     None => owed.extend(cost),
                 }
             }
-            mana.extend(self.mana_units(*activation)?);
+            mana.extend(self.mana_units_for(player, *activation)?);
         }
         super::life_paid_mana::extend_payment_sources(
             self,

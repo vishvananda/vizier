@@ -151,7 +151,7 @@ pub(super) fn prepare_with_history(
             continue;
         }
         let effects = engine
-            .mana_effects(observation.activation, None)?
+            .mana_effects_for(observation.player, observation.activation, None)?
             .ok_or(EngineFault::ManaAbilityEffect)?;
         for effect in effects {
             let super::evaluator::ProgramEffect::Damage { target, amount } = effect else {

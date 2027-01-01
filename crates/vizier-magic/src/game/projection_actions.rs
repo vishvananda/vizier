@@ -121,9 +121,12 @@ impl MagicEngine {
             .into_iter()
             .any(|activation| {
                 self.can_offer_mana_source(holder, activation.source)
-                    && self.mana_production(activation).is_ok_and(|production| {
-                        production != crate::game::payment::ManaProductionQuery::UnavailableChoice
-                    })
+                    && self
+                        .mana_production_for(holder, activation)
+                        .is_ok_and(|production| {
+                            production
+                                != crate::game::payment::ManaProductionQuery::UnavailableChoice
+                        })
             })
     }
 
@@ -346,7 +349,7 @@ impl MagicEngine {
                 if self.can_offer_mana_source(viewer, activation.source) {
                     let production = {
                         let _span = crate::state::profile::span("mana_unit");
-                        self.mana_production(activation).ok()
+                        self.mana_production_for(viewer, activation).ok()
                     };
                     // Producing no mana is still a legal activation. Its costs can
                     // matter independently of the amount, such as tapping a source.
@@ -386,7 +389,7 @@ impl MagicEngine {
                         .map(|ability| ability.id);
                     offer.mana_kind = activation.mana_kind;
                     offer.triggered_mana_options =
-                        self.project_optional_triggered_mana(activation, projection);
+                        self.project_optional_triggered_mana(viewer, activation, projection);
                 }
             }
             drop(span_mana);
@@ -542,10 +545,11 @@ impl MagicEngine {
 
     pub(super) fn project_optional_triggered_mana(
         &self,
+        player: PlayerId,
         activation: crate::ManaAbilityActivation,
         projection: &mut ViewerProjection,
     ) -> Vec<crate::VisibleTriggeredManaSelection> {
-        self.optional_triggered_mana_selections(activation)
+        self.optional_triggered_mana_selections_for(player, activation)
             .unwrap_or_default()
             .into_iter()
             .map(|option| crate::VisibleTriggeredManaSelection {
@@ -807,7 +811,7 @@ impl MagicEngine {
                     .is_some_and(|cost| cost.is_mana_ability)
                 {
                     let Ok(picks) =
-                        self.effective_mana_picks(source, ability_ordinal, ability, false)
+                        self.effective_mana_picks(viewer, source, ability_ordinal, ability, false)
                     else {
                         continue;
                     };
@@ -1652,7 +1656,16 @@ impl MagicEngine {
         // permanent; source state alone must not hide that legal activation.
         let held = match &state.role {
             ObjectRole::Permanent(value) => {
-                !value.phased_out && self.controller(object) == Some(viewer)
+                !value.phased_out
+                    && (self.controller(object) == Some(viewer)
+                        || (!self.state.effects().is_empty()
+                            && self.effective_mana_ability_definitions(object).iter().any(
+                                |ability| {
+                                    self.rules_query()
+                                        .other_mana_permission(viewer, object, ability)
+                                        .is_some()
+                                },
+                            )))
             }
             // A card's mana ability can function outside the battlefield; the
             // available abilities name its zone.

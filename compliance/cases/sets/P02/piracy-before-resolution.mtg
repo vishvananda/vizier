@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.P02.piracy-before-resolution";
+case = "Piracy gives no permission while it is still on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:P02"];
+covers = ["106.12", "611.2a"];
+
+state {
+  mana A = { blue: 2 };
+  card oracle "131acf69-fa5c-4ce7-9e39-2677af4f8907" as $piracy { owner = A; zone = A.hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $piracy hold;
+  A activate $mountain ability printed 1;
+}

@@ -515,7 +515,9 @@ fn activation_mana_labels(
                 modes: vec![*mode],
                 ..Default::default()
             };
-            let effects = engine.mana_effects(activation, Some(&choices)).ok()??;
+            let effects = engine
+                .mana_effects_for(cursor.decision_player, activation, Some(&choices))
+                .ok()??;
             if effects.is_empty() {
                 return None;
             }

@@ -111,7 +111,7 @@ impl MagicEngine {
                 .in_flight
                 .as_ref()
                 .is_some_and(|cursor| cursor.mana_ability.is_none())
-            && self.mana_color_is_missing(activation, choices)
+            && self.mana_color_is_missing(meta.player, activation, choices)
         {
             return rejected(CommandRejection::IllegalManaAbilityDecision);
         }

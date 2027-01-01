@@ -126,7 +126,7 @@ pub(super) fn can_pay(
         .filter_map(|offer| offer.sacrifice)
         .collect::<BTreeSet<_>>();
     let limit = asked.total.min(victims.len()).min(MAXIMUM_SACRIFICES);
-    let shapes = shapes(engine, &offers, &asked);
+    let shapes = shapes(engine, player, &offers, &asked);
     if !asked.within_reach(engine, player, subject, &shapes, limit) {
         return false;
     }
@@ -216,7 +216,9 @@ impl Asked {
         let amount = |units: &[ManaUnit]| -> i64 { units.iter().map(|u| u.amount.get()).sum() };
         let mut others = BTreeMap::<ObjectId, i64>::new();
         for offer in engine.payment_mana_candidates(player, subject, false) {
-            let given = engine.mana_units(offer).map_or(0, |units| amount(&units));
+            let given = engine
+                .mana_units_for(player, offer)
+                .map_or(0, |units| amount(&units));
             let most = others.entry(offer.source).or_default();
             *most = given.max(*most);
         }
@@ -247,7 +249,12 @@ impl Asked {
 
 /// The shapes of the offered abilities. An ability that the cost cannot use
 /// has none.
-fn shapes(engine: &MagicEngine, offers: &[ManaAbilityActivation], asked: &Asked) -> Vec<Shape> {
+fn shapes(
+    engine: &MagicEngine,
+    player: PlayerId,
+    offers: &[ManaAbilityActivation],
+    asked: &Asked,
+) -> Vec<Shape> {
     let mut shapes = Vec::<Shape>::new();
     let mut seen = Vec::<ManaAbilityActivation>::new();
     for offer in offers {
@@ -259,7 +266,7 @@ fn shapes(engine: &MagicEngine, offers: &[ManaAbilityActivation], asked: &Asked)
             continue;
         }
         seen.push(ability);
-        let Some(units) = engine.mana_units(*offer) else {
+        let Some(units) = engine.mana_units_for(player, *offer) else {
             continue;
         };
         let mut gives = units

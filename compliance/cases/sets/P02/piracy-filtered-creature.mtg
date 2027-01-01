@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.P02.piracy-filtered-creature";
+case = "Ancient Ziggurat mana produced through Piracy pays for a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:P02"];
+covers = ["106.6", "106.12", "601.2g", "601.2h"];
+
+state {
+  mana A = { blue: 2 };
+  card oracle "131acf69-fa5c-4ce7-9e39-2677af4f8907" as $piracy { owner = A; zone = A.hand; }
+  card oracle "0baabe39-72ae-47bd-a095-cbf7eb8a6361" as $ziggurat { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = A.hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $piracy;
+  A activate $ziggurat ability printed 1 producing green;
+  A cast $bears;
+}

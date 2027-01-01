@@ -1133,31 +1133,40 @@ fn restore_suspended_mana_ability(
             subject,
             InFlightSubject::ResolutionSpell(_) | InFlightSubject::ResolutionAbility(_)
         );
-    if !(standalone || during_resolution)
-        || engine.rules_query().mana_source_player(source) != Some(player)
-    {
-        return Err(Error::InvalidObservation);
-    }
     let ability = engine
         .effective_mana_ability_definition(source, selected.ability_ordinal)
         .ok_or(Error::InvalidObservation)?;
+    if !(standalone || during_resolution)
+        || (engine.rules_query().mana_source_player(source) != Some(player)
+            && engine
+                .rules_query()
+                .other_mana_permission(player, source, ability)
+                .is_none())
+    {
+        return Err(Error::InvalidObservation);
+    }
     let needs_activation = crate::game::activation::mana_ability_needs_activation(ability);
     let kinds = engine
-        .effective_mana_ability_kind_choices(source, selected.ability_ordinal)
+        .effective_mana_ability_kind_choices_for(player, source, selected.ability_ordinal)
         .map_err(Error::RulesFault)?;
     if kinds.is_empty() != selected.mana_kind.is_none()
         || selected.mana_kind.is_some_and(|kind| {
-            !engine.mana_pick_offered(source, selected.ability_ordinal, &kinds, kind)
+            !engine.mana_pick_offered(player, source, selected.ability_ordinal, &kinds, kind)
         })
         || (needs_activation && value.triggered_mana.is_some())
         || (!needs_activation
             && if standalone {
                 !engine.mana_activation_listed(
+                    player,
                     &engine.available_priority_mana_abilities(player),
                     activation,
                 )
             } else {
-                !engine.mana_activation_listed(&engine.available_mana_abilities(player), activation)
+                !engine.mana_activation_listed(
+                    player,
+                    &engine.available_mana_abilities(player),
+                    activation,
+                )
             })
     {
         return Err(Error::InvalidObservation);
@@ -1186,7 +1195,7 @@ fn restore_suspended_mana_ability(
                 })
                 .collect::<Result<Vec<_>, _>>()?;
             if !engine
-                .mana_trigger_elections_valid(activation, &selected)
+                .mana_trigger_elections_valid(player, activation, &selected)
                 .map_err(|_| Error::InvalidObservation)?
             {
                 return Err(Error::InvalidObservation);

@@ -141,6 +141,7 @@ fn read_for_a_fixed_player(restriction: &StaticRestriction) -> bool {
             | StaticRestriction::ControllerIgnoresOpponentsHexproof
             | StaticRestriction::ControllerIgnoresOpponentsCreatureHexproof
             | StaticRestriction::ControllerHasShroud
+            | StaticRestriction::TapOthersForMana { .. }
             | StaticRestriction::ControllerHasProtection(_)
             | StaticRestriction::GraveyardCardsCantBeTargeted
             | StaticRestriction::KeepsUnspentMana { .. }

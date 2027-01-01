@@ -188,7 +188,9 @@ impl SourceRanks {
         let mut colors = BTreeSet::new();
         for offer in offers.iter().filter(|offer| offer.source == source) {
             count = count.saturating_add(1);
-            let units = engine.mana_units(*offer).unwrap_or_default();
+            let units = engine
+                .mana_units_for(self.player, *offer)
+                .unwrap_or_default();
             colors.extend(
                 units
                     .iter()

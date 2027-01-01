@@ -51,12 +51,16 @@ impl MagicEngine {
 
     pub(in crate::game) fn mana_counter_payment_base(
         &self,
+        player: vizier_core::PlayerId,
         activation: ManaAbilityActivation,
     ) -> u32 {
-        self.mana_production(ManaAbilityActivation {
-            counters_removed: Some(0),
-            ..activation
-        })
+        self.mana_production_for(
+            player,
+            ManaAbilityActivation {
+                counters_removed: Some(0),
+                ..activation
+            },
+        )
         .map_or(0, |production| {
             production.units().iter().fold(0_u32, |sum, unit| {
                 sum.saturating_add(u32::try_from(unit.amount.get()).unwrap_or(u32::MAX))

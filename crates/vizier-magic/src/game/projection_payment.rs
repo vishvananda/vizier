@@ -1,6 +1,8 @@
 //! Payment and mana-ability prompts as the viewer sees them. A search
 //! projection skips the `AutoPay` plan; everything else is the same view.
 
+#![forbid(clippy::wildcard_enum_match_arm)]
+
 use vizier_core::{PlayerId, StateRevision};
 
 use super::{
@@ -165,6 +167,7 @@ impl MagicEngine {
             },
             remaining: remaining.iter().map(project_requirement).collect(),
             sources: self.project_payment_sources(
+                in_flight.decision_player,
                 in_flight.decision_revision,
                 &pending.sources,
                 &pending.special_sources,
@@ -289,6 +292,7 @@ impl MagicEngine {
             authority: pending.authority,
             prompt: "Choose a land mana ability".to_owned(),
             sources: self.project_payment_sources(
+                pending.player,
                 pending.expected_revision,
                 &pending.sources,
                 &[],
@@ -299,6 +303,7 @@ impl MagicEngine {
 
     fn project_payment_sources(
         &self,
+        player: PlayerId,
         revision: StateRevision,
         sources: &[crate::ManaAbilityActivation],
         special_sources: &[crate::state::EffectId],
@@ -311,7 +316,7 @@ impl MagicEngine {
             .enumerate()
             .filter_map(|(index, activation)| {
                 let counter_payment_limit = self.mana_counter_payment_limit(activation);
-                let production = self.mana_production(activation).ok()?;
+                let production = self.mana_production_for(player, activation).ok()?;
                 let units = production.units();
                 if units.is_empty() {
                     return None;
@@ -361,9 +366,9 @@ impl MagicEngine {
                     counter_payment_limit,
                     sacrifice: activation.sacrifice.map(|object| projection.handle(object)),
                     counter_payment_base: counter_payment_limit
-                        .map_or(0, |_| self.mana_counter_payment_base(activation)),
+                        .map_or(0, |_| self.mana_counter_payment_base(player, activation)),
                     triggered_mana_options: self
-                        .project_payment_triggered_mana(activation, units, projection),
+                        .project_payment_triggered_mana(player, activation, units, projection),
                     ability,
                     output,
                     restriction,
@@ -412,18 +417,19 @@ impl MagicEngine {
 
     fn project_payment_triggered_mana(
         &self,
+        player: PlayerId,
         activation: crate::ManaAbilityActivation,
         units: &[crate::state::ManaUnit],
         projection: &mut ViewerProjection,
     ) -> Vec<crate::VisibleTriggeredManaSelection> {
-        let mut options = self.project_optional_triggered_mana(activation, projection);
+        let mut options = self.project_optional_triggered_mana(player, activation, projection);
         if !units.is_empty()
             && crate::game::mana_activation_triggers::has_activation_trigger_sources(
                 self.rules_query(),
             )
         {
             options.extend(
-                self.mana_trigger_questions(activation)
+                self.mana_trigger_questions(player, activation)
                     .unwrap_or_default()
                     .into_iter()
                     .filter(|question| question.choose_produced_kind)

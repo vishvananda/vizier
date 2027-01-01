@@ -41,6 +41,46 @@ pub(super) fn for_units(
     Some((restrictions, riders))
 }
 
+/// Intersect each alternative of an existing spending condition with a
+/// permission's payment mask. An empty intersection is still restricted
+/// mana, represented by a negated Any.
+pub(super) fn restrict_payments(unit: &mut crate::state::ManaUnit, payments: u8) -> Option<()> {
+    // Terms in each group must all hold. A disjoint term rules out
+    // that entire group, including its otherwise compatible members.
+    let mut blocked = 0_u16;
+    for id in &unit.restrictions {
+        if let Restriction::Term(term) = id.definition()?
+            && term.payments & payments == 0
+        {
+            blocked |= 1_u16 << term.group;
+        }
+    }
+    let mut retained = false;
+    let mut restrictions = Vec::with_capacity(unit.restrictions.len() + 1);
+    for &id in &unit.restrictions {
+        if let Restriction::Term(mut term) = id.definition()? {
+            if blocked & (1_u16 << term.group) == 0 {
+                term.payments &= payments;
+                retained = true;
+                restrictions.push(ManaRestrictionId::from_definition(Restriction::Term(term))?);
+            }
+        } else {
+            restrictions.push(id);
+        }
+    }
+    if !retained {
+        let term = ManaSpendTerm {
+            atom: ManaSpendAtom::Quality(ManaSpendQuality::Any),
+            group: 0,
+            payments,
+            negated: blocked != 0,
+        };
+        restrictions.push(ManaRestrictionId::from_definition(Restriction::Term(term))?);
+    }
+    unit.restrictions = restrictions;
+    Some(())
+}
+
 /// Producer-kind restrictions for a simple permanent mana source whose printed
 /// basic-land and creature flags are unchanged on an observer-free board.
 pub(super) fn simple_producer_restrictions(

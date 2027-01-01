@@ -115,18 +115,22 @@ impl<'a, 'b> Rules<'a, 'b> {
         if let Some(accepted) = accepted {
             if !self
                 .engine
-                .mana_trigger_elections_valid(activation, accepted)
+                .mana_trigger_elections_valid(self.player, activation, accepted)
                 .map_err(|_| CommandRejection::ManaSourceUnavailable)?
             {
                 return Err(CommandRejection::ManaSourceUnavailable);
             }
             return self
                 .engine
-                .checked_mana_units_with_triggered_mana_choices(activation, Some(accepted))
+                .checked_mana_units_with_triggered_mana_choices(
+                    self.player,
+                    activation,
+                    Some(accepted),
+                )
                 .map_err(|_| CommandRejection::ManaSourceUnavailable);
         }
         self.engine
-            .mana_units(activation)
+            .mana_units_for(self.player, activation)
             .ok_or(CommandRejection::NotManaLand)
     }
 
@@ -211,7 +215,7 @@ impl<'a, 'b> Rules<'a, 'b> {
             &mut plan.mutations,
         );
         self.engine
-            .append_mana_followups(*activation, None, &mut plan.mutations)
+            .append_mana_followups(self.player, *activation, None, &mut plan.mutations)
             .map_err(|_| CommandRejection::ManaSourceUnavailable)?;
         if let Some(cost) = ability.source_counter_cost {
             super::super::source_counter::pay_cost(
@@ -238,11 +242,11 @@ impl<'a, 'b> Rules<'a, 'b> {
             .plan_activation_source_symbol(activation.source, ability, Some(self.player), plan)
             .map_err(|_| CommandRejection::CannotPay)?;
         self.engine
-            .apply_mana_ability_counter_changes(*activation, None, &mut plan.mutations)
+            .apply_mana_ability_counter_changes(self.player, *activation, None, &mut plan.mutations)
             .map_err(|_| CommandRejection::ManaSourceUnavailable)?;
         let disposition = self
             .engine
-            .mana_source_disposition(*activation, ability.source_disposition)
+            .mana_source_disposition(self.player, *activation, ability.source_disposition)
             .map_err(|_| CommandRejection::ManaSourceUnavailable)?;
         if disposition.leaves_battlefield() {
             let request = self

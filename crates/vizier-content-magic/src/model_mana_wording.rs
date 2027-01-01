@@ -642,5 +642,12 @@ pub fn mana_spend_name(
     terms: &[ManaSpendTerm<ManaSpendQuality>],
     registries: &SemanticRegistries,
 ) -> Option<String> {
+    // A spending condition can eliminate every alternative of a unit.
+    if let [term] = terms
+        && term.negated
+        && term.atom == ManaSpendAtom::Quality(ManaSpendQuality::Any)
+    {
+        return Some("cannot_be_spent".to_owned());
+    }
     mana_spend_label(terms, registries).map(|label| label.to_ascii_lowercase().replace(' ', "_"))
 }

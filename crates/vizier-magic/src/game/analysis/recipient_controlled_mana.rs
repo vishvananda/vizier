@@ -70,7 +70,7 @@ pub fn quote_controlled_mana_refusal(
         let mut denied = false;
         for offer in before.iter().filter(|offer| offer.source == *object) {
             let units = engine
-                .mana_units(*offer)
+                .mana_units_for(cursor.decision_player, *offer)
                 .ok_or(SimulationError::QueryUnavailable)?;
             if units
                 .iter()

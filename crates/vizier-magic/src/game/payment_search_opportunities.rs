@@ -147,7 +147,7 @@ fn source_classes(request: &PlanRequest<'_>) -> Option<Vec<(ObjectId, usize)>> {
                         activation: *activation,
                         spend_kind,
                         requirements,
-                        produced: request.engine.mana_units(*activation)?,
+                        produced: request.engine.mana_units_for(request.player, *activation)?,
                         times: 1,
                     })
                 })
@@ -365,7 +365,7 @@ fn push_opportunity(
                 activation,
                 spend_kind,
                 requirements,
-                produced: engine.mana_units(activation)?,
+                produced: engine.mana_units_for(request.player, activation)?,
                 times: 1,
             })
         })
@@ -409,7 +409,7 @@ fn remaining_pool(
             )?
             .remaining;
         }
-        pool.extend(request.engine.mana_units(*activation)?);
+        pool.extend(request.engine.mana_units_for(request.player, *activation)?);
     }
     Some(
         mana::spend_mana(

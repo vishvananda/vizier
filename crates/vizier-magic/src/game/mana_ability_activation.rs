@@ -82,6 +82,7 @@ impl MagicEngine {
             .is_some_and(super::activation::mana_ability_needs_activation);
         if !needs_activation
             && !self.mana_activation_listed(
+                meta.player,
                 &self.available_priority_mana_abilities(meta.player),
                 selected,
             )
@@ -94,7 +95,15 @@ impl MagicEngine {
         let held = match &object_state.role {
             ObjectRole::Permanent(_) => {
                 object_state.location == self.location(ZoneKind::Battlefield, None)
-                    && self.controller(object) == Some(meta.player)
+                    && (self.controller(object) == Some(meta.player)
+                        || (!self.state.effects().is_empty()
+                            && self
+                                .effective_mana_ability_definition(object, selected.ability_ordinal)
+                                .is_some_and(|ability| {
+                                    self.rules_query()
+                                        .other_mana_permission(meta.player, object, ability)
+                                        .is_some()
+                                })))
             }
             // A card's ability can function outside the battlefield (rule
             // 113.6). Its zones are checked with its costs below.
@@ -123,14 +132,17 @@ impl MagicEngine {
             if !asks_x && !self.additional_costs_have_completion(meta.player, subject, &choices) {
                 return rejected(CommandRejection::CannotPay);
             }
-            let Ok(mana_kind_choices) =
-                self.effective_mana_ability_kind_choices(object, selected.ability_ordinal)
-            else {
+            let Ok(mana_kind_choices) = self.effective_mana_ability_kind_choices_for(
+                meta.player,
+                object,
+                selected.ability_ordinal,
+            ) else {
                 return rejected(CommandRejection::ManaSourceUnavailable);
             };
             if mana_kind_choices.is_empty() != selected.mana_kind.is_none()
                 || selected.mana_kind.is_some_and(|kind| {
                     !self.mana_pick_offered(
+                        meta.player,
                         object,
                         selected.ability_ordinal,
                         &mana_kind_choices,
@@ -167,7 +179,7 @@ impl MagicEngine {
             return self.carry_mana_ability(outcome, mana_ability);
         }
         if let Some(accepted) = accepted_triggered_mana {
-            match self.mana_trigger_elections_valid(selected, accepted) {
+            match self.mana_trigger_elections_valid(meta.player, selected, accepted) {
                 Ok(true) => {}
                 Ok(false) => return rejected(CommandRejection::ManaSourceUnavailable),
                 Err(error) => return faulted(error),
@@ -193,7 +205,7 @@ impl MagicEngine {
             .is_some();
         if free {
             if accepted_triggered_mana.is_none() {
-                match self.mana_trigger_questions(selected) {
+                match self.mana_trigger_questions(meta.player, selected) {
                     Ok(questions) if !questions.is_empty() => {
                         return self.suspend_for_mana_trigger(meta, mana_ability, &questions[0]);
                     }
@@ -268,10 +280,12 @@ impl MagicEngine {
             }
             self.available_priority_mana_abilities(cursor.decision_player)
         };
-        if !self.mana_activation_listed(&available, ability.activation) {
+        if !self.mana_activation_listed(cursor.decision_player, &available, ability.activation) {
             return Err(EngineFault::InvalidInFlightModes);
         }
-        let mut questions = self.mana_trigger_questions(ability.activation)?.into_iter();
+        let mut questions = self
+            .mana_trigger_questions(cursor.decision_player, ability.activation)?
+            .into_iter();
         let mut scanned = accepted.iter().peekable();
         for _ in 0..index {
             let question = questions.next().ok_or(EngineFault::InvalidInFlightModes)?;
@@ -307,10 +321,11 @@ impl MagicEngine {
             .expect("mana trigger ability")
             .clone();
         let index = ability.next_mana_trigger.expect("mana trigger index");
-        let questions = match self.mana_trigger_questions(ability.activation) {
-            Ok(questions) => questions,
-            Err(error) => return faulted(error),
-        };
+        let questions =
+            match self.mana_trigger_questions(original.decision_player, ability.activation) {
+                Ok(questions) => questions,
+                Err(error) => return faulted(error),
+            };
         let Some((choice, _)) = mode
             .0
             .checked_sub(1)
@@ -481,7 +496,9 @@ impl MagicEngine {
             .activation
             .as_ref()
             .ok_or(Refusal::Faulted(EngineFault::ManaAbilityShape))?;
-        if self.mana_production(selected).map_err(Refusal::Faulted)?
+        if self
+            .mana_production_for(meta.player, selected)
+            .map_err(Refusal::Faulted)?
             == super::payment::ManaProductionQuery::UnavailableChoice
         {
             return Err(Refusal::Rejected(CommandRejection::ManaSourceUnavailable));
@@ -540,11 +557,12 @@ impl MagicEngine {
         };
         let mut produced_mana = self
             .checked_mana_units_with_triggered_mana_choices(
+                meta.player,
                 selected,
                 mana_ability.triggered_mana.as_deref(),
             )
             .map_err(Refusal::Faulted)?;
-        self.append_mana_followups(selected, None, &mut source_plan.mutations)
+        self.append_mana_followups(meta.player, selected, None, &mut source_plan.mutations)
             .map_err(Refusal::Faulted)?;
         self.append_activation_tracking(
             meta.player,
@@ -568,12 +586,17 @@ impl MagicEngine {
                 }
                 ActivationSourceCostError::Fault(fault) => Refusal::Faulted(fault),
             })?;
-        self.apply_mana_ability_counter_changes(selected, None, &mut source_plan.mutations)
-            .map_err(Refusal::Faulted)?;
+        self.apply_mana_ability_counter_changes(
+            meta.player,
+            selected,
+            None,
+            &mut source_plan.mutations,
+        )
+        .map_err(Refusal::Faulted)?;
         let mut mutations = source_plan.mutations;
         let mut zone_change_batches = source_plan.zone_change_batches;
         let disposition = self
-            .mana_source_disposition(selected, activation.source_disposition)
+            .mana_source_disposition(meta.player, selected, activation.source_disposition)
             .map_err(Refusal::Faulted)?;
         let leaves = disposition.leaves_battlefield();
         if leaves {

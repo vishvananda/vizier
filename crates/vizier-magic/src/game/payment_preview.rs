@@ -128,7 +128,7 @@ impl MagicEngine {
         };
         let player = cursor.decision_player;
         for activation in &cursor.activated_mana_abilities {
-            self.checked_mana_units(*activation)
+            self.checked_mana_units_with_triggered_mana_choices(player, *activation, None)
                 .map_err(SimulationError::RulesFault)?;
         }
         let floating = self

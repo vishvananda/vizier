@@ -371,10 +371,12 @@ fn payment_options(
                 )?;
             if let Some(limit) = request.engine.mana_counter_payment_limit(activation) {
                 let demand = *demand.get_or_insert_with(|| maximum_counter_mana_demand(request));
-                let base = request.engine.mana_counter_payment_base(activation);
+                let base = request
+                    .engine
+                    .mana_counter_payment_base(request.player, activation);
                 activation.counters_removed = Some(limit.min(demand.saturating_sub(base)));
             }
-            let mut produced = request.engine.mana_units(activation)?;
+            let mut produced = request.engine.mana_units_for(request.player, activation)?;
             if dependent_delve
                 && let Some(card) = super::payment::delve::from_mana_sacrifice(
                     request.engine,

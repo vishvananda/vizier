@@ -749,7 +749,11 @@ impl MagicEngine {
         for activation in &in_flight.activated_mana_abilities {
             if !super::super::payment::delve::is_delve(*activation)
                 && let Some(accepted) = in_flight.source_mana_rewards.get(&activation.source)
-                && !payment_state.mana_trigger_elections_valid(*activation, accepted)?
+                && !payment_state.mana_trigger_elections_valid(
+                    in_flight.decision_player,
+                    *activation,
+                    accepted,
+                )?
             {
                 return Err(EngineFault::InvalidInFlightSources);
             }

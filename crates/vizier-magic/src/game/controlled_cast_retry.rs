@@ -159,7 +159,7 @@ fn mana_upper_bound(
         let ability =
             engine.effective_mana_ability_definition(source.source, source.ability_ordinal)?;
         vizier_content_magic::decode_activated_tap_mana(engine.pack.catalog(), ability)?;
-        let units = engine.checked_mana_units(source).ok()?;
+        let units = engine.mana_units_for(player, source)?;
         if !matches!(units.as_slice(), [unit] if unit.amount.get() == 1) {
             return None;
         }

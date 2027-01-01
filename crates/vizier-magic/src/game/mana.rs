@@ -708,6 +708,16 @@ pub(super) fn restriction_label(
             Restriction::Rider(_) | Restriction::ProducedBy(_) => {}
         }
     }
+    if terms.iter().all(|term| {
+        term.negated
+            && term.atom
+                == vizier_content_magic::ManaSpendAtom::Quality(
+                    vizier_content_magic::ManaSpendQuality::Any,
+                )
+    }) && !terms.is_empty()
+    {
+        return "This mana can't be spent".to_owned();
+    }
     if !terms.is_empty() {
         labels.push(vizier_content_magic::mana_spend_label(
             &terms,
@@ -755,6 +765,40 @@ mod tests {
             cast_only: None,
             expires: ManaExpiry::Step,
         }
+    }
+
+    #[test]
+    fn tap_permission_intersects_existing_mana_restrictions() {
+        use vizier_content_magic::{
+            CardTypeId, ManaPayments, ManaSpendRestrictionDefinition as Restriction,
+        };
+        let creature = CardTypeId::from_index(1);
+        let restrict = |original: &[Restriction]| {
+            let mut mana = unit(ManaKind::Green, 1);
+            mana.restrictions = original
+                .iter()
+                .map(|item| ManaRestrictionId::from_definition(*item).unwrap())
+                .collect();
+            crate::game::mana_unit_restrictions::restrict_payments(&mut mana, ManaPayments::CAST)
+                .unwrap();
+            mana
+        };
+        let spell = ManaSpendKind::Spell(vec![creature].into());
+        let other = ManaSpendKind::Spell(Vec::new().into());
+        let activation = ManaSpendKind::ActivatedAbility(vec![creature].into());
+        let allows = |mana: &ManaUnit, kind: &ManaSpendKind| {
+            super::restrictions_allow(mana, kind, &ManaSpendPermissions::default(), false)
+        };
+        let ordinary = restrict(&[]);
+        assert!(allows(&ordinary, &spell) && allows(&ordinary, &other));
+        assert!(!allows(&ordinary, &activation));
+        let either = restrict(&Restriction::cast_card_type_or_non_spell_costs(creature));
+        assert!(allows(&either, &spell));
+        assert!(!allows(&either, &other) && !allows(&either, &activation));
+        let neither = restrict(&[Restriction::activate_any()]);
+        assert!(!allows(&neither, &spell) && !allows(&neither, &activation));
+        let mixed_group = restrict(&[Restriction::cast_any(), Restriction::activate_any()]);
+        assert!(!allows(&mixed_group, &spell) && !allows(&mixed_group, &activation));
     }
 
     #[test]

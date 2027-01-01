@@ -1717,6 +1717,7 @@ fn render_evasion_restriction(
         | StaticRestriction::ControllerIgnoresOpponentsHexproof
         | StaticRestriction::ControllerIgnoresOpponentsCreatureHexproof
         | StaticRestriction::ControllerHasShroud
+        | StaticRestriction::TapOthersForMana { .. }
         | StaticRestriction::ControllerHasProtection(_)
         | StaticRestriction::GraveyardCardsCantBeTargeted
         | StaticRestriction::KeepsUnspentMana { .. }

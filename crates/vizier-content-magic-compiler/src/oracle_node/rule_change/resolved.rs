@@ -15,6 +15,28 @@ pub(in crate::oracle_node) fn resolved(
     rule: &ir::PlayerRule,
     this_turn: bool,
 ) -> Lowered<Program> {
+    if let ir::PlayerRule::TapOthersForMana {
+        permanents: ir::ObjectFilter::CardType(super::CardType::Land),
+        modifier,
+    } = rule
+        && this_turn
+        && matches!(
+            players,
+            ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+        )
+        && matches!(modifier.as_ref(), ir::Operand::Term { family, form, operands }
+            if family == "ManaUseModifier" && form == "CanOnlySpendOnSpells"
+                && matches!(operands.as_slice(), [ir::Operand::Filter(ir::ObjectFilter::Any)]))
+    {
+        let mut emitter = super::Emitter::default();
+        let kind = emitter.constant(i64::from(super::PermanentType::Land.runtime_bit()));
+        let payments = emitter.constant(i64::from(vizier_content_magic::ManaPayments::CAST));
+        emitter.push(vizier_rules::Operation::EmitRestriction {
+            kind: vizier_rules::RestrictionKind::TapOthersForMana,
+            inputs: vec![kind, payments],
+        });
+        return Ok(emitter.finish(vizier_rules::ProgramKind::ContinuousContribution));
+    }
     // The count of one player's casts has its own reader.
     if let ir::PlayerRule::LimitPerTurn { .. } = rule
         && let Some(program) = crate::oracle_node::player_rule::spell_limit(
@@ -80,4 +102,54 @@ pub(in crate::oracle_node) fn resolved(
     });
     lowering.zones = zones;
     program
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Lowering, ir, resolved};
+    use oracle_ir_grammar::model::mtg_types::CardType;
+    use vizier_content_magic::{
+        ManaPayments, PermanentType, StaticRestriction, decode_static_restriction,
+    };
+
+    #[test]
+    fn tap_others_requires_a_timed_rule_and_a_supported_spending_condition() {
+        let rule = |kind, filter| ir::PlayerRule::TapOthersForMana {
+            permanents: ir::ObjectFilter::CardType(kind),
+            modifier: Box::new(ir::Operand::Term {
+                family: "ManaUseModifier".into(),
+                form: "CanOnlySpendOnSpells".into(),
+                operands: vec![ir::Operand::Filter(filter)],
+            }),
+        };
+        let you = ir::PlayerSet::One(ir::PlayerRef::AbilityController);
+        let lands = rule(CardType::Land, ir::ObjectFilter::Any);
+        let lower = |players, rule, turn| resolved(&mut Lowering::default(), players, rule, turn);
+        let program = lower(&you, &lands, true).unwrap();
+        assert_eq!(
+            decode_static_restriction(&program).unwrap(),
+            StaticRestriction::TapOthersForMana {
+                permanent: PermanentType::Land,
+                payments: ManaPayments::CAST,
+            }
+        );
+        assert!(lower(&you, &lands, false).is_err());
+        assert!(lower(&ir::PlayerSet::All, &lands, true).is_err());
+        let artifacts = rule(CardType::Artifact, ir::ObjectFilter::Any);
+        assert!(lower(&you, &artifacts, true).is_err());
+        let creatures = rule(
+            CardType::Land,
+            ir::ObjectFilter::CardType(CardType::Creature),
+        );
+        assert!(lower(&you, &creatures, true).is_err());
+        for index in [0, 1] {
+            let mut malformed = program.clone();
+            let vizier_rules::Operation::ConstInt { value, .. } = &mut malformed.operations[index]
+            else {
+                panic!("expected a constant operand");
+            };
+            *value = 255;
+            assert!(decode_static_restriction(&malformed).is_err());
+        }
+    }
 }

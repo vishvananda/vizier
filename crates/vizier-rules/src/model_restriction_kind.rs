@@ -286,6 +286,9 @@ tagged_kinds! {
         /// operands are whether every player is named and that type (rule
         /// 106.4).
         UnspentManaBecomes = 223,
+        /// Tap another player's permanent for mana (rules 106.12 and 602.2).
+        /// The operands name the permanent type and the allowed payments.
+        TapOthersForMana = 228,
         /// The cost adjustment before this restriction is no adjustment: it
         /// names the spells that an alternative cost of the source's
         /// controller is for (rules 118.9 and 118.9a). The operands are the
@@ -468,6 +471,7 @@ impl RestrictionKind {
             | Self::SpellPaidOnlyWith
             | Self::SkipExtraTurns => &[ValueType::Int],
             Self::ReplaceLifeGain | Self::KeepsUnspentMana | Self::UnspentManaBecomes | Self::Companion
+            | Self::TapOthersForMana
             | Self::PlayLibraryTopTypes
             | Self::TapPowerBonus
             | Self::SpellLimitPerTurn

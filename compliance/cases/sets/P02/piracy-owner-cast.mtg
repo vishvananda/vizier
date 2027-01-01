@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.P02.piracy-owner-cast";
+case = "An opposing controller makes the caster’s own land eligible for Piracy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:P02"];
+covers = ["106.6", "106.12", "601.2g", "601.2h"];
+
+state {
+  mana A = { blue: 2 };
+  card oracle "131acf69-fa5c-4ce7-9e39-2677af4f8907" as $piracy { owner = A; zone = A.hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $piracy;
+  A activate $mountain ability printed 1;
+  A cast $shock targeting B;
+}

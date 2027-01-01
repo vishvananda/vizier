@@ -101,7 +101,7 @@ fn for_alternatives(
         }
         pool.units.extend(
             engine
-                .mana_units(*source)?
+                .mana_units_for(player, *source)?
                 .into_iter()
                 .map(|unit| (unit, None)),
         );

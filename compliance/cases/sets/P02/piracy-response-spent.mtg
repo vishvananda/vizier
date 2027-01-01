@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.P02.piracy-response-spent";
+case = "A land tapped in response cannot pay the tap cost again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:P02"];
+covers = ["106.12", "602.2", "605.3a"];
+
+state {
+  mana A = { blue: 2 };
+  card oracle "131acf69-fa5c-4ce7-9e39-2677af4f8907" as $piracy { owner = A; zone = A.hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $piracy hold;
+  A pass priority;
+  B activate $mountain ability printed 1;
+  B pass priority;
+  A pass priority;
+  A activate $mountain ability printed 1;
+}

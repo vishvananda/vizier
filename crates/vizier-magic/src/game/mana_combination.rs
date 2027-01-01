@@ -2,7 +2,7 @@
 //! colors. Each combination is one activation of the ability (rule 605.3b).
 
 use vizier_content_magic::{AbilityDefinition, mana_combination};
-use vizier_core::ObjectId;
+use vizier_core::{ObjectId, PlayerId};
 
 use super::evaluator::{CoreActionEffect, ProgramEffect};
 use super::{MagicEngine, ManaAbilityActivation};
@@ -17,6 +17,7 @@ impl MagicEngine {
     /// whose mana can be divided, each mixed combination of its amount.
     pub(super) fn mana_picks(
         &self,
+        player: PlayerId,
         object: ObjectId,
         ordinal: u32,
         ability: &AbilityDefinition,
@@ -32,7 +33,7 @@ impl MagicEngine {
         }
         if ability.activation_time_source_counter_payment().is_some() {
             picks.extend(self.counted_divisions(object, ordinal, kinds));
-        } else if let Some(amount) = self.combination_amount(object, ordinal, kinds[0]) {
+        } else if let Some(amount) = self.combination_amount(player, object, ordinal, kinds[0]) {
             picks.extend(mixed(kinds, amount).into_iter().map(ManaPick::Combination));
         }
         picks
@@ -43,6 +44,7 @@ impl MagicEngine {
     /// the activation, and that one is checked by itself (rule 106.4).
     pub(super) fn mana_pick_offered(
         &self,
+        player: PlayerId,
         object: ObjectId,
         ordinal: u32,
         offered: &[ManaPick],
@@ -50,7 +52,7 @@ impl MagicEngine {
     ) -> bool {
         offered.contains(&pick)
             || self
-                .unlisted_division(object, ordinal, pick)
+                .unlisted_division(player, object, ordinal, pick)
                 .is_some_and(|kind| offered.contains(&ManaPick::Kind(kind)))
     }
 
@@ -58,12 +60,13 @@ impl MagicEngine {
     /// of the mana of one that is not listed.
     pub(super) fn mana_activation_listed(
         &self,
+        player: PlayerId,
         listed: &[ManaAbilityActivation],
         selected: ManaAbilityActivation,
     ) -> bool {
         listed.contains(&selected)
             || selected.mana_kind.is_some_and(|pick| {
-                self.unlisted_division(selected.source, selected.ability_ordinal, pick)
+                self.unlisted_division(player, selected.source, selected.ability_ordinal, pick)
                     .is_some_and(|kind| {
                         listed.contains(&ManaAbilityActivation {
                             mana_kind: Some(ManaPick::Kind(kind)),
@@ -77,6 +80,7 @@ impl MagicEngine {
     /// of its colors. The work does not grow with the number of divisions.
     pub(super) fn unlisted_division(
         &self,
+        player: PlayerId,
         object: ObjectId,
         ordinal: u32,
         pick: ManaPick,
@@ -94,7 +98,7 @@ impl MagicEngine {
         {
             return None;
         }
-        let kinds = self.intrinsic_mana_kinds(object, ability).ok()?;
+        let kinds = self.intrinsic_mana_kinds(player, object, ability).ok()?;
         let first = combination.parts().next()?.0;
         if !self.divides_mana(ability)
             || combination.parts().any(|(kind, _)| !kinds.contains(&kind))
@@ -111,7 +115,7 @@ impl MagicEngine {
             })?;
             combination.total() <= held
         } else {
-            self.combination_amount(object, ordinal, first) == Some(combination.total())
+            self.combination_amount(player, object, ordinal, first) == Some(combination.total())
         };
         fits.then_some(first)
     }
@@ -151,9 +155,16 @@ impl MagicEngine {
     }
 
     /// The mana that the program adds, before anything replaces it.
-    fn combination_amount(&self, object: ObjectId, ordinal: u32, kind: ManaKind) -> Option<u32> {
+    fn combination_amount(
+        &self,
+        player: PlayerId,
+        object: ObjectId,
+        ordinal: u32,
+        kind: ManaKind,
+    ) -> Option<u32> {
         let effects = self
-            .mana_effects(
+            .mana_effects_for(
+                player,
                 ManaAbilityActivation {
                     source: object,
                     ability_ordinal: ordinal,

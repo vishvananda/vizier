@@ -93,7 +93,9 @@ pub(in crate::game) fn retain(
             // An amount-bearing activation has not announced its value yet.
             // An unknown production query must also remain available for the
             // checked payment boundary to report.
-            let resources = (!counted).then(|| engine.mana_units(activation)).flatten();
+            let resources = (!counted)
+                .then(|| engine.mana_units_for(player, activation))
+                .flatten();
             Some(LandAbility {
                 activation,
                 resources,

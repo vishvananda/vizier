@@ -51,7 +51,7 @@ pub(super) fn gap(rule: &ir::PlayerRule) -> &'static str {
         R::UntapOnlyOneOfTypes(..) => "no untap choice of one type",
         R::LifeForMana { .. } => "life paid for a mana symbol",
         R::LifeForManaAction { .. } => "life for mana action of a permanent",
-        R::TapOthersForMana { .. } => "no mana ability of another player's permanent",
+        R::TapOthersForMana { .. } => "unsupported mana source, player set or spending modifier",
         R::DiceChange { .. } => "no paid change of a die",
         R::SurveilBonus(..) => "no larger surveil",
         R::DevotionBonus(..) => "devotion increase outside a fixed controller bonus",

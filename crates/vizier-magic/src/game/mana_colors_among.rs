@@ -17,15 +17,25 @@ pub(super) fn narrow(
     predicate: &TargetPredicate,
     offered: Vec<ManaKind>,
 ) -> Vec<ManaKind> {
+    let Some(controller) = query.mana_source_player(source) else {
+        return Vec::new();
+    };
+    narrow_for(query, controller, source, predicate, offered)
+}
+
+pub(super) fn narrow_for(
+    query: RulesQuery<'_>,
+    controller: vizier_core::PlayerId,
+    source: ObjectId,
+    predicate: &TargetPredicate,
+    offered: Vec<ManaKind>,
+) -> Vec<ManaKind> {
     let TargetPredicate::ObjectMatching {
         domain,
         predicate,
         inputs,
     } = predicate
     else {
-        return Vec::new();
-    };
-    let Some(controller) = query.mana_source_player(source) else {
         return Vec::new();
     };
     let reference = ObjectReference::Live(source);

@@ -404,6 +404,7 @@ fn restriction_place(
         | R::EffectDiscardMayTopdeck
         | R::OpponentDiscardToBattlefield { .. } => Err("guarded hand rule"),
         // The targeting check asks the guard of the ability that states it.
+        R::TapOthersForMana { .. } => Err("guarded mana activation permission"),
         R::ControllerHasShroud => Err("guarded player shroud"),
         R::ControllerHasProtection(_) => Err("guarded player protection"),
         R::GraveyardCardsCantBeTargeted => Err("guarded graveyard targeting ban"),

@@ -498,6 +498,12 @@ pub enum StaticRestriction {
     /// The controller can't be the target of spells or abilities (rule
     /// 702.18a).
     ControllerHasShroud,
+    /// A permission for the affected player. Only mana from activations
+    /// authorized by this permission bears the spending condition.
+    TapOthersForMana {
+        permanent: crate::PermanentType,
+        payments: u8,
+    },
     /// "You have protection from ..." (rule 702.16).
     ControllerHasProtection(Box<crate::PlayerProtectionQuality>),
     /// No card in a graveyard can be the target of a spell or an ability
@@ -1181,6 +1187,26 @@ fn decode_scalar_static_restriction(
     operations: &[Operation],
 ) -> Result<Option<StaticRestriction>, StaticRestrictionError> {
     match operations {
+        [
+            Operation::ConstInt { out: kind, value },
+            Operation::ConstInt {
+                out: spend,
+                value: payments,
+            },
+            Operation::EmitRestriction {
+                kind: RestrictionKind::TapOthersForMana,
+                inputs,
+            },
+            Operation::Return,
+        ] if inputs.as_slice() == [*kind, *spend]
+            && *value == i64::from(crate::PermanentType::Land.runtime_bit())
+            && *payments == i64::from(crate::ManaPayments::CAST) =>
+        {
+            Ok(Some(StaticRestriction::TapOthersForMana {
+                permanent: crate::PermanentType::Land,
+                payments: crate::ManaPayments::CAST,
+            }))
+        }
         [
             Operation::ConstInt { out, value },
             Operation::EmitRestriction {

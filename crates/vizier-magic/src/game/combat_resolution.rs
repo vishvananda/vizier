@@ -1339,6 +1339,7 @@ impl MagicEngine {
                 | StaticRestriction::ControllerIgnoresOpponentsHexproof
                 | StaticRestriction::ControllerIgnoresOpponentsCreatureHexproof
                 | StaticRestriction::ControllerHasShroud
+                | StaticRestriction::TapOthersForMana { .. }
                 | StaticRestriction::ControllerHasProtection(_)
                 | StaticRestriction::GraveyardCardsCantBeTargeted
                 | StaticRestriction::KeepsUnspentMana { .. }

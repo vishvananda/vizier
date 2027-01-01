@@ -29,6 +29,15 @@ pub(super) fn render(
         StaticRestriction::ControllerIgnoresOpponentsHexproof => {
             "You can target opponents as though they didn't have hexproof."
         }
+        StaticRestriction::TapOthersForMana {
+            permanent,
+            payments: crate::ManaPayments::CAST,
+        } => {
+            return Ok(vec![RulesTextToken::Text(format!(
+                "You may tap {}s you don't control for mana. Spend this mana only to cast spells.",
+                permanent.oracle_name().to_ascii_lowercase()
+            ))]);
+        }
         StaticRestriction::ControllerHasShroud => "You have shroud.",
         StaticRestriction::ControllerHasProtection(quality) => protection(quality),
         StaticRestriction::GraveyardCardsCantBeTargeted => {

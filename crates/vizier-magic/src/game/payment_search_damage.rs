@@ -61,7 +61,10 @@ impl Costs {
         {
             effects_loss(
                 player,
-                &engine.mana_effects(activation, None).ok().flatten()?,
+                &engine
+                    .mana_effects_for(player, activation, None)
+                    .ok()
+                    .flatten()?,
             )?
         } else {
             0
@@ -106,6 +109,7 @@ impl Costs {
         if self.observes_activations {
             crate::game::mana_activation_triggers::prospective_triggers(
                 engine.rules_query(),
+                player,
                 activation,
                 &mut triggers,
             )

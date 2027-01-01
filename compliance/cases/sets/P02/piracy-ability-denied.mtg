@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.P02.piracy-ability-denied";
+case = "Floating mana from Piracy cannot pay to animate a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:P02"];
+covers = ["106.6", "602.2"];
+
+state {
+  mana A = { blue: 2 };
+  card oracle "131acf69-fa5c-4ce7-9e39-2677af4f8907" as $piracy { owner = A; zone = A.hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "5963e0ef-e0bc-4611-ad4f-813a4c0eacfb" as $factory { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $piracy;
+  A activate $mountain ability printed 1;
+  A activate $factory ability printed 2;
+}

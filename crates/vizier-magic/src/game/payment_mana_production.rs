@@ -14,6 +14,7 @@ use crate::state::{
     ManaExpiry, ManaPick, ManaUnit, ObjectReference, StackChoices, TargetRef, ZoneKind,
 };
 use vizier_content_magic::ActivationSourceDisposition;
+use vizier_core::PlayerId;
 
 #[path = "land_mana_qualification.rs"]
 pub(in crate::game) mod qualification;
@@ -80,15 +81,25 @@ impl MagicEngine {
         &self,
         activation: ManaAbilityActivation,
     ) -> Result<Vec<TriggeredManaSelection>, EngineFault> {
+        let player = self.default_mana_player(activation)?;
+        self.optional_triggered_mana_selections_for(player, activation)
+    }
+
+    pub(in crate::game) fn optional_triggered_mana_selections_for(
+        &self,
+        player: PlayerId,
+        activation: ManaAbilityActivation,
+    ) -> Result<Vec<TriggeredManaSelection>, EngineFault> {
         if !mana_activation_triggers::has_activation_trigger_sources(self.rules_query()) {
             return Ok(Vec::new());
         }
-        let production = self.mana_production(activation)?;
+        let production = self.mana_production_for(player, activation)?;
         let Some(first) = production.units().first() else {
             return Ok(Vec::new());
         };
         mana_activation_triggers::optional_selections(
             self.rules_query(),
+            player,
             activation,
             first.kind,
             self.state.next_event,
@@ -189,6 +200,64 @@ impl MagicEngine {
         })
     }
 
+    fn default_mana_player(
+        &self,
+        activation: ManaAbilityActivation,
+    ) -> Result<PlayerId, EngineFault> {
+        self.rules_query()
+            .mana_source_player(activation.source)
+            .ok_or(EngineFault::ManaAbilityPlayer)
+    }
+
+    /// A source's normal production is memoized by activation. An activation
+    /// under another player's permission has a different program parameter
+    /// and spending condition, and cannot reuse or replace that memo.
+    pub(in crate::game) fn mana_production_for(
+        &self,
+        player: PlayerId,
+        activation: ManaAbilityActivation,
+    ) -> Result<ManaProductionQuery, EngineFault> {
+        if self.state.effects().is_empty()
+            || super::delve::is_delve(activation)
+            || super::convoke::is_tapping(activation)
+            || self.default_mana_player(activation)? == player
+        {
+            return self.mana_production(activation);
+        }
+        let production = self.mana_unit_uncached_slow(player, activation)?;
+        if production == ManaProductionQuery::UnavailableChoice {
+            return Ok(production);
+        }
+        let mut units = production.into_units();
+        self.restrict_other_mana(player, activation, &mut units)?;
+        Ok(classify_mana_production(units))
+    }
+
+    fn restrict_other_mana(
+        &self,
+        player: PlayerId,
+        activation: ManaAbilityActivation,
+        units: &mut [ManaUnit],
+    ) -> Result<(), EngineFault> {
+        let ability = self
+            .effective_mana_ability_definition(activation.source, activation.ability_ordinal)
+            .ok_or(EngineFault::AbilityDefinition)?;
+        let payments = self
+            .rules_query()
+            .other_mana_permission(player, activation.source, ability)
+            .ok_or(EngineFault::ManaAbilityPlayer)?;
+        // Separate effects can add their own mana to this activation.
+        // Only the land's output inherits the spending restriction.
+        for unit in units
+            .iter_mut()
+            .filter(|unit| unit.source == ObjectReference::Live(activation.source))
+        {
+            super::super::mana_unit_restrictions::restrict_payments(unit, payments)
+                .ok_or(EngineFault::ManaAbilityShape)?;
+        }
+        Ok(())
+    }
+
     pub(in crate::game) fn mana_production(
         &self,
         activation: ManaAbilityActivation,
@@ -246,22 +315,24 @@ impl MagicEngine {
                 expires: ManaExpiry::Step,
             }));
         }
-        self.mana_unit_uncached_slow(activation)
+        self.mana_unit_uncached_slow(self.default_mana_player(activation)?, activation)
     }
 
     #[cold]
     #[inline(never)]
     fn mana_unit_uncached_slow(
         &self,
+        controller: PlayerId,
         activation: ManaAbilityActivation,
     ) -> Result<ManaProductionQuery, EngineFault> {
         if let Some(unit) = self.try_simple_constant_mana_production(activation)? {
             return Ok(unit);
         }
-        let Some(effects) = self.mana_effects(activation, None)? else {
+        let Some(effects) = self.mana_effects_for(controller, activation, None)? else {
             return Ok(ManaProductionQuery::NoProduction);
         };
-        let Some(units) = self.mana_units_from_effects(activation, &effects)? else {
+        let Some(units) = self.mana_units_from_effects_for(controller, activation, &effects)?
+        else {
             return Ok(ManaProductionQuery::UnavailableChoice);
         };
         // The ability and its program still run. Only retained effects and
@@ -471,17 +542,28 @@ fn simple_constant_mana(program: &vizier_rules::Program) -> Option<(crate::state
 }
 
 impl MagicEngine {
+    #[cfg(test)]
     pub(in crate::game) fn mana_effects(
         &self,
         activation: ManaAbilityActivation,
         choices: Option<&StackChoices>,
     ) -> Result<Option<Vec<ProgramEffect>>, EngineFault> {
-        self.mana_effects_detailed(activation, choices)
+        self.mana_effects_for(self.default_mana_player(activation)?, activation, choices)
+    }
+
+    pub(in crate::game) fn mana_effects_for(
+        &self,
+        controller: PlayerId,
+        activation: ManaAbilityActivation,
+        choices: Option<&StackChoices>,
+    ) -> Result<Option<Vec<ProgramEffect>>, EngineFault> {
+        self.mana_effects_detailed(controller, activation, choices)
             .map_err(ManaProgramError::fault)
     }
 
     fn mana_effects_detailed(
         &self,
+        controller: PlayerId,
         activation: ManaAbilityActivation,
         choices: Option<&StackChoices>,
     ) -> Result<Option<Vec<ProgramEffect>>, ManaProgramError> {
@@ -520,10 +602,6 @@ impl MagicEngine {
             .pack
             .verified_program(program_id)
             .ok_or(EngineFault::ManaAbilityProgram)?;
-        let controller = self
-            .rules_query()
-            .mana_source_player(activation.source)
-            .ok_or(EngineFault::ManaAbilityPlayer)?;
         if !crate::state::verifying_memos()
             && choices.is_none()
             && activation.mana_kind.is_none()
@@ -578,7 +656,7 @@ impl MagicEngine {
                     intrinsic_activation.mana_kind = Some(kind.into());
                 } else if replaces_mana {
                     intrinsic_activation.mana_kind = self
-                        .intrinsic_mana_kinds(activation.source, ability)?
+                        .intrinsic_mana_kinds(controller, activation.source, ability)?
                         .first()
                         .copied()
                         .map(Into::into);
@@ -622,8 +700,18 @@ impl MagicEngine {
         })
     }
 
+    #[cfg(test)]
     fn mana_units_from_effects(
         &self,
+        activation: ManaAbilityActivation,
+        effects: &[ProgramEffect],
+    ) -> Result<Option<Vec<ManaUnit>>, EngineFault> {
+        self.mana_units_from_effects_for(self.default_mana_player(activation)?, activation, effects)
+    }
+
+    fn mana_units_from_effects_for(
+        &self,
+        controller: PlayerId,
         activation: ManaAbilityActivation,
         effects: &[ProgramEffect],
     ) -> Result<Option<Vec<ManaUnit>>, EngineFault> {
@@ -632,10 +720,6 @@ impl MagicEngine {
             return super::super::linked_exile_mana::noted_mana(self.rules_query(), &source)
                 .map(Some);
         }
-        let controller = self
-            .rules_query()
-            .mana_source_player(activation.source)
-            .ok_or(EngineFault::ManaAbilityPlayer)?;
         let resource_count = effects
             .iter()
             .take_while(|effect| {
@@ -736,6 +820,7 @@ impl MagicEngine {
     /// its cost, or the sacrifice that its program makes after it adds mana.
     pub(in crate::game) fn mana_source_disposition(
         &self,
+        player: PlayerId,
         activation: ManaAbilityActivation,
         cost: ActivationSourceDisposition,
     ) -> Result<ActivationSourceDisposition, crate::game::EngineFault> {
@@ -755,14 +840,20 @@ impl MagicEngine {
                         .contains(&vizier_rules::Capability::CoreAction(*action))
                 })
             });
-        if !may_sacrifice {
+        if !may_sacrifice
+            || self
+                .controller(activation.source)
+                .is_some_and(|controller| controller != player)
+        {
             return Ok(cost);
         }
-        let sacrificed = self.mana_effects(activation, None)?.is_some_and(|effects| {
-            effects
-                .iter()
-                .any(|effect| sacrifices(effect, activation.source))
-        });
+        let sacrificed = self
+            .mana_effects_for(player, activation, None)?
+            .is_some_and(|effects| {
+                effects
+                    .iter()
+                    .any(|effect| sacrifices(effect, activation.source))
+            });
         Ok(if sacrificed {
             ActivationSourceDisposition::Sacrifice
         } else {
@@ -772,12 +863,13 @@ impl MagicEngine {
 
     pub(in crate::game) fn append_mana_followups(
         &self,
+        controller: PlayerId,
         activation: ManaAbilityActivation,
         choices: Option<&StackChoices>,
         mutations: &mut Vec<crate::state::MagicEventKind>,
     ) -> Result<(), crate::game::EngineFault> {
         let effects = self
-            .mana_effects(activation, choices)?
+            .mana_effects_for(controller, activation, choices)?
             .ok_or(EngineFault::ManaAbilityEffect)?;
         if super::super::linked_exile_mana::restores_payment(
             &effects,
@@ -785,14 +877,10 @@ impl MagicEngine {
         ) {
             return Ok(());
         }
-        self.mana_units_from_effects(activation, &effects)?
+        self.mana_units_from_effects_for(controller, activation, &effects)?
             .ok_or(crate::game::EngineFault::ManaAbilityEffect)?;
         let definition = self
             .effective_mana_ability_definition(activation.source, activation.ability_ordinal)
-            .ok_or(crate::game::EngineFault::AbilityDefinition)?;
-        let controller = self
-            .rules_query()
-            .mana_source_player(activation.source)
             .ok_or(crate::game::EngineFault::AbilityDefinition)?;
         // A legal activation can produce no mana. Skip the evaluated resource
         // effects even when the selected ability produced no mana units.
@@ -894,12 +982,13 @@ impl MagicEngine {
 
     pub(in crate::game) fn apply_mana_ability_counter_changes(
         &self,
+        controller: PlayerId,
         activation: ManaAbilityActivation,
         choices: Option<&StackChoices>,
         mutations: &mut Vec<crate::state::MagicEventKind>,
     ) -> Result<(), crate::game::EngineFault> {
         let effects = self
-            .mana_effects(activation, choices)?
+            .mana_effects_for(controller, activation, choices)?
             .ok_or(EngineFault::ManaAbilityEffect)?;
         for effect in effects {
             let ProgramEffect::CounterChange {
@@ -912,10 +1001,7 @@ impl MagicEngine {
             };
             let valid = match &target {
                 TargetRef::Object(object) => *object == activation.source,
-                TargetRef::Player(player) => {
-                    amount > 0
-                        && self.rules_query().mana_source_player(activation.source) == Some(*player)
-                }
+                TargetRef::Player(player) => amount > 0 && *player == controller,
                 TargetRef::Team(_) => false,
             };
             if !valid {
@@ -932,16 +1018,30 @@ impl MagicEngine {
         Ok(())
     }
 
+    #[cfg(test)]
     pub(in crate::game) fn checked_mana_units_with_choices(
         &self,
         activation: ManaAbilityActivation,
         choices: &StackChoices,
     ) -> Result<Vec<ManaUnit>, EngineFault> {
+        self.checked_mana_units_with_choices_for(
+            self.default_mana_player(activation)?,
+            activation,
+            choices,
+        )
+    }
+
+    pub(in crate::game) fn checked_mana_units_with_choices_for(
+        &self,
+        player: PlayerId,
+        activation: ManaAbilityActivation,
+        choices: &StackChoices,
+    ) -> Result<Vec<ManaUnit>, EngineFault> {
         let effects = self
-            .mana_effects(activation, Some(choices))?
+            .mana_effects_for(player, activation, Some(choices))?
             .ok_or(EngineFault::ManaAbilityEffect)?;
         let base_units = self
-            .mana_units_from_effects(activation, &effects)?
+            .mana_units_from_effects_for(player, activation, &effects)?
             .ok_or(EngineFault::ManaAbilityEffect)?;
         let mut units = if self.state.effects().is_empty() {
             base_units
@@ -953,11 +1053,15 @@ impl MagicEngine {
             )?
         };
         self.replace_land_mana_units(activation, &mut units)?;
+        if !self.state.effects().is_empty() && self.default_mana_player(activation)? != player {
+            self.restrict_other_mana(player, activation, &mut units)?;
+        }
         if (self.pack.has_mana_activation_triggers() || !self.state.effects().is_empty())
             && let Some(produced_kind) = units.first().map(|unit| unit.kind)
         {
-            units.extend(mana_activation_triggers::additional_mana_units(
+            units.extend(mana_activation_triggers::additional_mana_units_for(
                 self.rules_query(),
+                player,
                 activation,
                 produced_kind,
                 self.state.next_event,
@@ -965,6 +1069,15 @@ impl MagicEngine {
             )?);
         }
         Ok(units)
+    }
+
+    pub(in crate::game) fn mana_units_for(
+        &self,
+        player: PlayerId,
+        activation: ManaAbilityActivation,
+    ) -> Option<Vec<ManaUnit>> {
+        self.checked_mana_units_with_triggered_mana_choices(player, activation, None)
+            .ok()
     }
 
     pub(in crate::game) fn mana_units(
@@ -984,7 +1097,11 @@ impl MagicEngine {
         &self,
         activation: ManaAbilityActivation,
     ) -> Result<Vec<ManaUnit>, EngineFault> {
-        self.checked_mana_units_with_triggered_mana_choices(activation, None)
+        self.checked_mana_units_with_triggered_mana_choices(
+            self.default_mana_player(activation)?,
+            activation,
+            None,
+        )
     }
 
     /// Cost preparation must not read an infallible display projection first:
@@ -1004,7 +1121,7 @@ impl MagicEngine {
             return Err((fault, None));
         }
         for activation in offers.activations {
-            self.mana_production(activation)
+            self.mana_production_for(player, activation)
                 .map_err(|fault| (fault, Some(activation)))?;
         }
         Ok(())
@@ -1017,7 +1134,9 @@ impl MagicEngine {
         player: vizier_core::PlayerId,
     ) -> Result<(), SimulationError> {
         self.payment_mana_query_failure(player)
-            .map_err(|(fault, activation)| self.recipient_mana_query_error(fault, activation))
+            .map_err(|(fault, activation)| {
+                self.recipient_mana_query_error(player, fault, activation)
+            })
     }
 
     /// A standalone preview needs only the chosen source's production query.
@@ -1026,20 +1145,27 @@ impl MagicEngine {
         &self,
         activation: ManaAbilityActivation,
     ) -> Result<(), SimulationError> {
-        self.mana_production(activation)
+        let player = self
+            .in_flight
+            .as_ref()
+            .map(|cursor| cursor.decision_player)
+            .or_else(|| self.priority_holder())
+            .ok_or(SimulationError::InvalidAction)?;
+        self.mana_production_for(player, activation)
             .map(|_| ())
-            .map_err(|fault| self.recipient_mana_query_error(fault, Some(activation)))
+            .map_err(|fault| self.recipient_mana_query_error(player, fault, Some(activation)))
     }
 
     fn recipient_mana_query_error(
         &self,
+        player: PlayerId,
         fault: EngineFault,
         activation: Option<ManaAbilityActivation>,
     ) -> SimulationError {
         if fault == EngineFault::ProgramEvaluation
             && self.cost_query_regions.is_some()
             && activation.is_some_and(|activation| {
-                self.mana_effects_detailed(activation, None)
+                self.mana_effects_detailed(player, activation, None)
                     .is_err_and(|error| error.unavailable_query())
             })
         {
@@ -1051,12 +1177,14 @@ impl MagicEngine {
 
     pub(in crate::game) fn mana_trigger_questions(
         &self,
+        player: PlayerId,
         activation: ManaAbilityActivation,
     ) -> Result<Vec<mana_activation_triggers::ManaTriggerQuestion>, EngineFault> {
         // Production has already applied the replacements once (rule 614.5).
-        let produced = self.mana_production(activation)?.into_units();
+        let produced = self.mana_production_for(player, activation)?.into_units();
         mana_activation_triggers::choices(
             self.rules_query(),
+            player,
             activation,
             &produced,
             self.state.next_event,
@@ -1065,15 +1193,16 @@ impl MagicEngine {
 
     pub(in crate::game) fn mana_trigger_elections_valid(
         &self,
+        player: PlayerId,
         activation: ManaAbilityActivation,
         elections: &[TriggeredManaSelection],
     ) -> Result<bool, EngineFault> {
-        let questions = self.mana_trigger_questions(activation)?;
+        let questions = self.mana_trigger_questions(player, activation)?;
         let options = questions
             .iter()
             .flat_map(|question| &question.options)
             .filter_map(|(selection, _)| *selection);
-        let optional = self.optional_triggered_mana_selections(activation)?;
+        let optional = self.optional_triggered_mana_selections_for(player, activation)?;
         let mut identities = std::collections::BTreeSet::new();
         for selection in elections {
             if !identities.insert((selection.source, selection.ability))
@@ -1088,6 +1217,7 @@ impl MagicEngine {
 
     pub(in crate::game) fn checked_mana_units_with_triggered_mana_choices(
         &self,
+        player: PlayerId,
         activation: ManaAbilityActivation,
         accepted_triggered_mana: Option<&[TriggeredManaSelection]>,
     ) -> Result<Vec<ManaUnit>, EngineFault> {
@@ -1097,10 +1227,11 @@ impl MagicEngine {
         if super::convoke::is_tapping(activation) {
             return Ok(vec![super::convoke::unit(activation)]);
         }
-        let mut units = self.mana_production(activation)?.into_units();
+        let mut units = self.mana_production_for(player, activation)?.into_units();
         if let Some(produced_kind) = units.first().map(|unit| unit.kind) {
-            units.extend(mana_activation_triggers::additional_mana_units(
+            units.extend(mana_activation_triggers::additional_mana_units_for(
                 self.rules_query(),
+                player,
                 activation,
                 produced_kind,
                 self.state.next_event,

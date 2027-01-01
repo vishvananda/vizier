@@ -40,8 +40,11 @@ impl MagicEngine {
     ) -> Result<(), Refusal> {
         let _fences = (self.execution_mode == crate::ExecutionMode::Search)
             .then(super::in_flight::UnhashedFences::enter);
+        let Some(cursor) = self.in_flight.as_ref() else {
+            return Err(Refusal::Rejected(CommandRejection::IllegalPaymentDecision));
+        };
         if !self
-            .mana_trigger_elections_valid(activation, &accepted)
+            .mana_trigger_elections_valid(cursor.decision_player, activation, &accepted)
             .map_err(Refusal::Faulted)?
         {
             return Err(Refusal::Rejected(CommandRejection::ManaSourceUnavailable));

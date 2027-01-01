@@ -686,3 +686,6 @@ mod stunning_reversal;
 
 #[path = "printed_recipient_roots/jadelight_spelunker.rs"]
 mod jadelight_spelunker;
+
+#[path = "printed_recipient_roots/piracy.rs"]
+mod piracy;

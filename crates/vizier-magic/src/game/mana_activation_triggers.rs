@@ -329,8 +329,30 @@ fn collect_observation(
     super::trigger_rule::apply_uncaused(query, output, first)
 }
 
+#[cfg(test)]
 pub(super) fn additional_mana_units(
     query: RulesQuery<'_>,
+    activation: ManaAbilityActivation,
+    produced_kind: ManaKind,
+    produced_by: EventSeq,
+    accepted_optional: Option<&[TriggeredManaSelection]>,
+) -> Result<Vec<ManaUnit>, EngineFault> {
+    let player = query
+        .mana_source_player(activation.source)
+        .ok_or(EngineFault::ManaAbilityPlayer)?;
+    additional_mana_units_for(
+        query,
+        player,
+        activation,
+        produced_kind,
+        produced_by,
+        accepted_optional,
+    )
+}
+
+pub(super) fn additional_mana_units_for(
+    query: RulesQuery<'_>,
+    player: PlayerId,
     activation: ManaAbilityActivation,
     produced_kind: ManaKind,
     produced_by: EventSeq,
@@ -339,9 +361,6 @@ pub(super) fn additional_mana_units(
     if query.object(activation.source).is_none() {
         return Err(EngineFault::Characteristics);
     }
-    let player = query
-        .mana_source_player(activation.source)
-        .ok_or(EngineFault::ManaAbilityPlayer)?;
     if !crate::state::verifying_memos()
         && query.battlefield_trigger_mask().is_some_and(|mask| {
             mask & (crate::state::battlefield_trigger_bits::SPELL_OR_ABILITY
@@ -401,6 +420,7 @@ pub(super) fn additional_mana_units(
 
 pub(super) fn optional_selections(
     query: RulesQuery<'_>,
+    player: PlayerId,
     activation: ManaAbilityActivation,
     produced_kind: ManaKind,
     produced_by: EventSeq,
@@ -408,9 +428,6 @@ pub(super) fn optional_selections(
     if query.object(activation.source).is_none() {
         return Err(EngineFault::Characteristics);
     }
-    let player = query
-        .mana_source_player(activation.source)
-        .ok_or(EngineFault::ManaAbilityPlayer)?;
     if !crate::state::verifying_memos()
         && query.battlefield_trigger_mask().is_some_and(|mask| {
             mask & (crate::state::battlefield_trigger_bits::SPELL_OR_ABILITY
@@ -495,6 +512,7 @@ impl ManaTriggerQuestion {
 
 pub(super) fn choices(
     query: RulesQuery<'_>,
+    player: PlayerId,
     activation: ManaAbilityActivation,
     produced: &[ManaUnit],
     produced_by: EventSeq,
@@ -502,9 +520,6 @@ pub(super) fn choices(
     let Some(first) = produced.first() else {
         return Ok(Vec::new());
     };
-    let player = query
-        .mana_source_player(activation.source)
-        .ok_or(EngineFault::ManaAbilityPlayer)?;
     let mut kinds = Vec::new();
     for unit in produced {
         if !kinds.contains(&unit.kind) {
@@ -778,6 +793,7 @@ fn mana_kind_from_modification_tag(tag: i64) -> Option<ManaKind> {
 /// event. Automatic-payment estimates use this read-only rules query.
 pub(super) fn prospective_triggers(
     query: RulesQuery<'_>,
+    player: PlayerId,
     activation: ManaAbilityActivation,
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
@@ -788,9 +804,7 @@ pub(super) fn prospective_triggers(
         &ActivationObservation {
             object: activation.source,
             stack_object: None,
-            controller: query
-                .mana_source_player(activation.source)
-                .ok_or(EngineFault::ManaAbilityPlayer)?,
+            controller: player,
             taps_source,
             is_mana_ability,
             // A mana ability is no loyalty ability (rule 605.1a).
