@@ -725,3 +725,6 @@ mod slow_motion;
 
 #[path = "printed_recipient_roots/leviathan.rs"]
 mod leviathan;
+
+#[path = "printed_recipient_roots/koya.rs"]
+mod koya;

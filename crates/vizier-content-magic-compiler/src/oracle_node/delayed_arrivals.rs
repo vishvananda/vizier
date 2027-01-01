@@ -233,16 +233,19 @@ fn schedule(
         || !later.keywords.is_empty()
         || !later.keyword_actions.is_empty();
     let tokens = std::mem::take(&mut later.tokens);
+    let controller = later.bindings.bound_controller();
+    let awaits = later.emitter.awaits_cursor();
     let program = later.emitter.finish(ProgramKind::TriggerResolution);
-    let asks = program
+    let pays = program
         .required_capabilities
-        .contains(&Capability::PlayerDecision)
-        || program
-            .required_capabilities
-            .contains(&Capability::CostPayment);
+        .contains(&Capability::CostPayment);
     let refusal = if unbound {
         Some("delayed trigger body with a whole-ability decision")
-    } else if asks {
+    } else if program
+        .required_capabilities
+        .contains(&Capability::PlayerDecision)
+        || pays && !(matches!(held, Held::Arrivals(_)) && controller_payment(&program, controller))
+    {
         Some("delayed trigger body with a decision or payment")
     } else if !vizier_content_magic::delayed_arrivals::payload(&program) {
         Some("delayed trigger of arrivals with this body")
@@ -253,7 +256,12 @@ fn schedule(
         return Err(lowering.refuse("Program", body, NodeCapability::Engine(refusal)));
     }
     lowering.field("body", |lowering| {
-        super::super::frame::ordered(lowering, body, &program)
+        super::super::frame::ordered(lowering, body, &program)?;
+        if pays {
+            let gap = NodeCapability::Engine("delayed trigger body with a decision or payment");
+            super::super::frame::delayed_waits(lowering, body, &program, awaits, gap)?;
+        }
+        Ok(())
     })?;
     if !scope.emitter.capture_available(SCHEDULED_SET_CAPTURE) {
         return Err(invalid(lowering, "second delayed capture"));
@@ -306,6 +314,31 @@ fn schedule(
     scope.scheduled = Some(Box::new(scheduled));
     super::general::register(scope, boundary);
     Ok(())
+}
+
+/// A single optional mana payment by the controller of the delayed ability
+/// (rules 118.12 and 603.7e). The staged evaluator owns both the payment and
+/// its answer. The captured set can be empty and never decides who pays.
+fn controller_payment(program: &vizier_rules::Program, controller: Option<Register>) -> bool {
+    let Some(waits) = vizier_rules::choice_prefix::waiting_positions(program) else {
+        return false;
+    };
+    let [wait] = waits.as_slice() else {
+        return false;
+    };
+    wait.branches.is_empty()
+        && matches!(
+            &program.operations[wait.at],
+            Operation::PayCost { payer, cost, .. }
+                if Some(*payer) == controller
+                    && !cost.mandatory
+                    && !cost.symbols.is_empty()
+                    && cost.generic.is_none()
+                    && cost.of.is_none()
+                    && cost.less == 0
+                    && !cost.any
+                    && !cost.repeated
+        )
 }
 
 /// The set that one earlier move reports, and the zone that it reached.
@@ -383,4 +416,66 @@ fn next_turn_player_requires_matching_target_and_step() {
     value["args"]["event"]["Turn"]["players"]["args"] = target;
     value["args"]["event"]["Turn"]["point"] = "UpkeepBegins".into();
     assert!(!recognizes(&value));
+}
+
+#[test]
+fn delayed_arrivals_bind_one_controller_payment_to_the_child() {
+    use crate::oracle_node::CompilePath;
+    use vizier_rules::{ManaCostColor, ManaCostSymbol};
+
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let mut source = crate::oracle_node::tests::probe_source(
+        "Creature — Bird",
+        "When this creature enters, exile up to one other target creature. At the beginning of the next end step, you may pay {3}{B}. If you don't, return that card to the battlefield under its owner's control.",
+    );
+    source.power = Some("2".into());
+    source.toughness = Some("1".into());
+    let (path, result) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(path, CompilePath::Node, "{result:?}");
+    let card = result.unwrap();
+    let [parent, child] = card.abilities.as_slice() else {
+        panic!("expected the creating trigger and its payload")
+    };
+    assert_eq!(
+        vizier_content_magic::delayed_arrivals::schedule(&parent.program),
+        Some(ScheduleBoundaryKind::any(ScheduleStep::End))
+    );
+    assert!(
+        !parent
+            .program
+            .required_capabilities
+            .contains(&Capability::CostPayment)
+    );
+    let program = &child.program;
+    assert!(vizier_content_magic::delayed_arrivals::payload(program));
+    assert!(vizier_rules::choice_prefix::staged_sequence(program));
+    let controller = program
+        .parameters
+        .iter()
+        .copied()
+        .find(|parameter| parameter.value_type == ValueType::Player);
+    assert!(controller_payment(program, controller));
+    assert!(!controller_payment(program, None));
+    let mut changed = program.clone();
+    let payment = changed
+        .operations
+        .iter_mut()
+        .find(|op| matches!(op, Operation::PayCost { .. }))
+        .unwrap();
+    let Operation::PayCost { cost, .. } = payment else {
+        unreachable!()
+    };
+    assert_eq!(
+        cost.symbols,
+        [
+            ManaCostSymbol::Generic(3),
+            ManaCostSymbol::Colored(ManaCostColor::Black),
+        ]
+    );
+    cost.mandatory = true;
+    assert!(!controller_payment(&changed, controller));
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
 }

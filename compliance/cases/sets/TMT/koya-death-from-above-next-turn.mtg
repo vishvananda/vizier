@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.TMT.koya-death-from-above-next-turn";
+case = "Koya waits through the next turn and its controller decides at the opposing end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:TMT"];
+covers = ["603.7b", "603.7e", "513.2"];
+
+state {
+  mana A = {};
+  turn { number = 6; active = A; phase = ending; step = end; }
+  card oracle "e7cd87d4-028c-49d9-9416-69f57e7dfec5" as $koya { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $blink { zone = A.hand; owner = A; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $light { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { zone = battlefield; owner = B; role = permanent; controller = B; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c { zone = battlefield; owner = A; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $draw { zone = B.library; owner = B; }
+}
+
+actions {
+  A cast $blink targeting $koya hold;
+  A payment activate $light;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+  A choose for $koya choice 0 = [$bear];
+  A pass priority;
+  B pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A payment cancel;
+}
