@@ -5,8 +5,22 @@
   "collector_numbers": [
     "161"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.acts34.other_than_wall_choice",
+    "foundation.each_player.curfew_player_without_creature"
+  ],
+  "set_cases": [
+    "set.MH2.patriarchs-bidding-absent",
+    "set.MH2.patriarchs-bidding-empty",
+    "set.MH2.patriarchs-bidding-ineligible",
+    "set.MH2.patriarchs-bidding-one-graveyard",
+    "set.MH2.patriarchs-bidding-out-of-order",
+    "set.MH2.patriarchs-bidding-overlap",
+    "set.MH2.patriarchs-bidding-repeat",
+    "set.MH2.patriarchs-bidding-second-authority",
+    "set.MH2.patriarchs-bidding-simultaneous",
+    "set.MH2.patriarchs-bidding-union"
+  ]
 }

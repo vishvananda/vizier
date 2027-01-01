@@ -3,7 +3,7 @@
   "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 112,
+    "cardpack_artifact": 113,
     "evidence_manifest": 1
   },
   "card_count": 291,
@@ -1693,6 +1693,22 @@
         },
         {
           "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:each player's permission outside their own turn or exile record]",
+          "semantic_fragments": [
+            "ability:activated",
+            "action:exile",
+            "proposal:zone-move",
+            "scope:each-player"
+          ],
+          "likely_primitives": [
+            "ProposalKind::ZoneMove",
+            "RegionKind::Exile",
+            "SelectorKind::PlayersInTurnOrder"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
           "ability_clause": "playerset::all at abilities[{number}].changes[{number}] [engine:look or play permission for the library of other players]",
           "semantic_fragments": [
             "ability:activated",
@@ -2975,6 +2991,36 @@
     {
       "rank": 26,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:each player's permission outside their own turn or exile record]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:exile",
+        "proposal:zone-move",
+        "scope:each-player"
+      ],
+      "likely_primitives": [
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile",
+        "SelectorKind::PlayersInTurnOrder"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Shared Fate",
+          "oracle_id": "e23bf5fe-e494-473e-8502-606106ee1820"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 27,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::all at abilities[{number}].changes[{number}] [engine:look or play permission for the library of other players]",
       "semantic_fragments": [
         "ability:activated",
@@ -2997,7 +3043,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
       "semantic_fragments": [
@@ -3025,7 +3071,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
       "semantic_fragments": [
@@ -3305,13 +3351,40 @@
         {
           "name": "Shared Fate",
           "oracle_id": "e23bf5fe-e494-473e-8502-606106ee1820",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 2
         }
       ],
       "unlocked_cards": []
     },
     {
       "rank": 6,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:exile"
+      ],
+      "ability_clauses": [
+        "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:each player's permission outside their own turn or exile record]"
+      ],
+      "likely_primitives": [
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile",
+        "SelectorKind::PlayersInTurnOrder"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Shared Fate",
+          "oracle_id": "e23bf5fe-e494-473e-8502-606106ee1820",
+          "remaining_blocker_count": 2
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 7,
       "semantic_fragments": [
         "ability:activated",
         "action:tap"
@@ -3337,7 +3410,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 8,
       "semantic_fragments": [
         "ability:activated",
         "scope:object-set"
@@ -3354,7 +3427,7 @@
         {
           "name": "Shared Fate",
           "oracle_id": "e23bf5fe-e494-473e-8502-606106ee1820",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 2
         }
       ],
       "unlocked_cards": []

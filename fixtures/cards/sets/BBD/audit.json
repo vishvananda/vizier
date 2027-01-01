@@ -3,13 +3,13 @@
   "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 112,
+    "cardpack_artifact": 113,
     "evidence_manifest": 1
   },
   "card_count": 254,
   "status_counts": {
-    "parsed": 246,
-    "unsupported": 8
+    "parsed": 248,
+    "unsupported": 6
   },
   "cards": [
     {
@@ -1601,19 +1601,9 @@
     {
       "name": "Stunning Reversal",
       "oracle_id": "3db00947-d568-45d7-82cd-b54b4fcb1312",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of losing the game]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Swamp",
@@ -1869,19 +1859,9 @@
     {
       "name": "Zndrsplt's Judgment",
       "oracle_id": "7aacfc42-be6c-46a8-b474-f43a1b6b2ef8",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Zndrsplt, Eye of Wisdom",
@@ -1962,34 +1942,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Zndrsplt's Judgment",
-          "oracle_id": "7aacfc42-be6c-46a8-b474-f43a1b6b2ef8"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Zndrsplt's Judgment",
-          "oracle_id": "7aacfc42-be6c-46a8-b474-f43a1b6b2ef8"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.spells [engine:no waiting change reads this description of a spell]",
       "semantic_fragments": [
         "ability:activated"
@@ -2016,7 +1968,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].intervening_if.left.countobjects [engine:damage participants that no receipt holds]",
       "semantic_fragments": [
@@ -2049,35 +2001,7 @@
       ]
     },
     {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of losing the game]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Stunning Reversal",
-          "oracle_id": "3db00947-d568-45d7-82cd-b54b4fcb1312"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Stunning Reversal",
-          "oracle_id": "3db00947-d568-45d7-82cd-b54b4fcb1312"
-        }
-      ]
-    },
-    {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::movedby at abilities[{number}].body.instructions[{number}].operation.players.matching.left.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
@@ -2100,7 +2024,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}] [engine:an offer to a selected set of players]",
       "semantic_fragments": [
@@ -2131,17 +2055,15 @@
       ],
       "ability_clauses": [
         "expr::eventhistory at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount [engine:history total inside a player loop]",
-        "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.spells [engine:no waiting change reads this description of a spell]",
         "objectset::movedby at abilities[{number}].body.instructions[{number}].operation.players.matching.left.countobjects [engine:share of one player in this action]",
-        "playerset::matching at abilities[{number}].body.instructions[{number}] [engine:an offer to a selected set of players]",
-        "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of losing the game]"
+        "playerset::matching at abilities[{number}].body.instructions[{number}] [engine:an offer to a selected set of players]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 5,
-      "score": 5506,
+      "blocked_count": 3,
+      "complete_unlock_count": 3,
+      "score": 3304,
       "blocked_cards": [
         {
           "name": "Azra Bladeseeker",
@@ -2157,16 +2079,6 @@
           "name": "Grothama, All-Devouring",
           "oracle_id": "34fd52c1-3d81-4005-b826-eeefbd7fd874",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Stunning Reversal",
-          "oracle_id": "3db00947-d568-45d7-82cd-b54b4fcb1312",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Zndrsplt's Judgment",
-          "oracle_id": "7aacfc42-be6c-46a8-b474-f43a1b6b2ef8",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -2181,14 +2093,6 @@
         {
           "name": "Grothama, All-Devouring",
           "oracle_id": "34fd52c1-3d81-4005-b826-eeefbd7fd874"
-        },
-        {
-          "name": "Stunning Reversal",
-          "oracle_id": "3db00947-d568-45d7-82cd-b54b4fcb1312"
-        },
-        {
-          "name": "Zndrsplt's Judgment",
-          "oracle_id": "7aacfc42-be6c-46a8-b474-f43a1b6b2ef8"
         }
       ]
     },

@@ -3,13 +3,13 @@
   "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 112,
+    "cardpack_artifact": 113,
     "evidence_manifest": 1
   },
   "card_count": 286,
   "status_counts": {
-    "parsed": 278,
-    "unsupported": 8
+    "parsed": 279,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -1910,19 +1910,9 @@
     {
       "name": "Twinning Glass",
       "oracle_id": "907baed5-499b-4f20-bbb9-8f5bead37c30",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::fromhistory at abilities[{number}].body.instructions[{number}].body.cards.set [engine:objects of past events]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Veteran of the Depths",
@@ -2215,34 +2205,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::fromhistory at abilities[{number}].body.instructions[{number}].body.cards.set [engine:objects of past events]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Twinning Glass",
-          "oracle_id": "907baed5-499b-4f20-bbb9-8f5bead37c30"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Twinning Glass",
-          "oracle_id": "907baed5-499b-4f20-bbb9-8f5bead37c30"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:new targets within a sequence]",
       "semantic_fragments": [
         "ability:activated",
@@ -2272,7 +2234,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "property::exiledcount at abilities[{number}].intervening_if.filter.property [engine:a predicate that reads this number of an object]",
       "semantic_fragments": [
@@ -2305,7 +2267,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -2331,7 +2293,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of countering]",
       "semantic_fragments": [
@@ -2354,7 +2316,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::countered at abilities[{number}].event [engine:no replacement of countering]",
       "semantic_fragments": [
@@ -2377,7 +2339,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -2413,15 +2375,14 @@
         "batchper::subject at abilities[{number}].event [engine:this grouping of one declaration of attackers]",
         "condition::outcome at abilities[{number}].ability.body.instructions[{number}].condition [engine:no result of an observed clash]",
         "eventspec::pair at abilities[{number}].event [engine:champion]",
-        "objectset::fromhistory at abilities[{number}].body.instructions[{number}].body.cards.set [engine:objects of past events]",
         "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of countering]",
         "replacementevent::countered at abilities[{number}].event [engine:no replacement of countering]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 5,
-      "score": 5506,
+      "blocked_count": 4,
+      "complete_unlock_count": 4,
+      "score": 4405,
       "blocked_cards": [
         {
           "name": "Entangling Trap",
@@ -2442,11 +2403,6 @@
           "name": "Mistbind Clique",
           "oracle_id": "d1946f91-0653-4647-b3de-95d78b9597c4",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Twinning Glass",
-          "oracle_id": "907baed5-499b-4f20-bbb9-8f5bead37c30",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -2465,10 +2421,6 @@
         {
           "name": "Mistbind Clique",
           "oracle_id": "d1946f91-0653-4647-b3de-95d78b9597c4"
-        },
-        {
-          "name": "Twinning Glass",
-          "oracle_id": "907baed5-499b-4f20-bbb9-8f5bead37c30"
         }
       ]
     },

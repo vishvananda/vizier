@@ -3,13 +3,13 @@
   "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 112,
+    "cardpack_artifact": 113,
     "evidence_manifest": 1
   },
   "card_count": 322,
   "status_counts": {
-    "parsed": 306,
-    "unsupported": 16
+    "parsed": 307,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -980,18 +980,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
         }
       ]
     },
@@ -2452,28 +2440,9 @@
     {
       "name": "Well of Ideas",
       "oracle_id": "1ed24fc6-b1d5-47f8-a1d1-3243372e0c9f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerset::othersthan at abilities[{number}].event.turn.players [engine:step trigger on the turns of this set of players]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Wellwisher",
@@ -2648,6 +2617,34 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::chosenby at abilities[{number}].body.instructions[{number}].objects.filter [engine:choice that another player made]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Grave Sifter",
+          "oracle_id": "07a26388-773e-4614-a3de-f133c6694d59"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Grave Sifter",
+          "oracle_id": "07a26388-773e-4614-a3de-f133c6694d59"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no created replacement of damage with this change]",
       "semantic_fragments": [
         "ability:activated",
@@ -2681,7 +2678,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -2709,7 +2706,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::together at abilities[{number}].body.instructions[{number}].operation [engine:no simultaneous batch of these effects]",
       "semantic_fragments": [
@@ -2737,7 +2734,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::cantgainability at abilities[{number}].body.instructions[{number}].operation.changes [engine:prohibition on gaining a keyword]",
       "semantic_fragments": [
@@ -2765,7 +2762,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
       "semantic_fragments": [
@@ -2791,7 +2788,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "damagerecipients::objectsandplayers at abilities[{number}].recipients [engine:no damage rule for players other than you, your opponents or all]",
       "semantic_fragments": [
@@ -2819,7 +2816,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::manaadded at abilities[{number}].event [engine:mana addition event observer]",
       "semantic_fragments": [
@@ -2842,7 +2839,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
       "semantic_fragments": [
@@ -2865,7 +2862,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
       "semantic_fragments": [
@@ -2888,7 +2885,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
       "semantic_fragments": [
@@ -2911,7 +2908,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]",
       "semantic_fragments": [
@@ -2939,7 +2936,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::amount at abilities[{number}].body.instructions[{number}].operation.mana [engine:recorded color mana beside another effect]",
       "semantic_fragments": [
@@ -2957,29 +2954,6 @@
         {
           "name": "Caged Sun",
           "oracle_id": "09b895ff-e729-48d1-bfc1-ea5fd7adda6a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::chosenby at abilities[{number}].body.instructions[{number}].objects.filter [engine:choice that another player made]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Grave Sifter",
-          "oracle_id": "07a26388-773e-4614-a3de-f133c6694d59"
         }
       ],
       "unlocked_cards": []
@@ -3059,32 +3033,6 @@
     {
       "rank": 19,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Grave Sifter",
-          "oracle_id": "07a26388-773e-4614-a3de-f133c6694d59"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no single entry question for these values]",
       "semantic_fragments": [
         "ability:activated",
@@ -3109,30 +3057,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Well of Ideas",
-          "oracle_id": "1ed24fc6-b1d5-47f8-a1d1-3243372e0c9f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::target at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:one player of a group of targets]",
       "semantic_fragments": [
@@ -3158,7 +3083,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::intersection at abilities[{number}].recipients.controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -3181,7 +3106,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].sources.controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -3204,30 +3129,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerset::othersthan at abilities[{number}].event.turn.players [engine:step trigger on the turns of this set of players]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Well of Ideas",
-          "oracle_id": "1ed24fc6-b1d5-47f8-a1d1-3243372e0c9f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 26,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
@@ -3254,7 +3156,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -3277,7 +3179,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
       "semantic_fragments": [
@@ -3305,7 +3207,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a test of a target player that reads the announcing frame]",
       "semantic_fragments": [
@@ -3350,18 +3252,16 @@
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "operation::together at abilities[{number}].body.instructions[{number}].operation [engine:no simultaneous batch of these effects]",
-        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
         "playerset::intersection at abilities[{number}].recipients.controlledby [engine:object predicate for this set of controllers]",
         "playerset::matching at abilities[{number}].sources.controlledby [engine:object predicate for this set of controllers]",
-        "playerset::othersthan at abilities[{number}].event.turn.players [engine:step trigger on the turns of this set of players]",
         "rulechange::cantgainability at abilities[{number}].body.instructions[{number}].operation.changes [engine:prohibition on gaining a keyword]",
         "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 12,
+      "blocked_count": 11,
       "complete_unlock_count": 9,
-      "score": 10218,
+      "score": 10116,
       "blocked_cards": [
         {
           "name": "Arcane Lighthouse",
@@ -3401,7 +3301,7 @@
         {
           "name": "Grave Sifter",
           "oracle_id": "07a26388-773e-4614-a3de-f133c6694d59",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Infinite Reflection",
@@ -3416,11 +3316,6 @@
         {
           "name": "Strata Scythe",
           "oracle_id": "a500b724-bf28-47a3-b434-6efdebbcc04c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Well of Ideas",
-          "oracle_id": "1ed24fc6-b1d5-47f8-a1d1-3243372e0c9f",
           "remaining_blocker_count": 0
         }
       ],
@@ -3450,16 +3345,16 @@
           "oracle_id": "9fc28e1f-f4ea-4bf8-9442-a36dba3b3b29"
         },
         {
+          "name": "Grave Sifter",
+          "oracle_id": "07a26388-773e-4614-a3de-f133c6694d59"
+        },
+        {
           "name": "Myriad Landscape",
           "oracle_id": "2549bc57-9ffb-4053-9f10-f2a5f792b845"
         },
         {
           "name": "Strata Scythe",
           "oracle_id": "a500b724-bf28-47a3-b434-6efdebbcc04c"
-        },
-        {
-          "name": "Well of Ideas",
-          "oracle_id": "1ed24fc6-b1d5-47f8-a1d1-3243372e0c9f"
         }
       ]
     },
@@ -3578,26 +3473,20 @@
         "choice:choose"
       ],
       "ability_clauses": [
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
         "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no single entry question for these values]"
       ],
       "likely_primitives": [
         "Operation::Choose"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
+      "blocked_count": 1,
       "complete_unlock_count": 0,
-      "score": 202,
+      "score": 101,
       "blocked_cards": [
         {
           "name": "Bitter Feud",
           "oracle_id": "e4add901-3f2b-4f92-bb26-7f599e288802",
           "remaining_blocker_count": 3
-        },
-        {
-          "name": "Grave Sifter",
-          "oracle_id": "07a26388-773e-4614-a3de-f133c6694d59",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": []

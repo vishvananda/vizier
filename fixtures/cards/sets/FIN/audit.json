@@ -3,13 +3,13 @@
   "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 112,
+    "cardpack_artifact": 113,
     "evidence_manifest": 1
   },
   "card_count": 312,
   "status_counts": {
-    "parsed": 293,
-    "unsupported": 19
+    "parsed": 294,
+    "unsupported": 18
   },
   "cards": [
     {
@@ -1857,19 +1857,9 @@
     {
       "name": "Swallowed by Leviathan",
       "oracle_id": "1a8185ed-636b-49ad-bf24-2ab02c7fb91e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].ability.body [engine:counter payment within a sequence]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Swamp",
@@ -2784,34 +2774,6 @@
     {
       "rank": 12,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].ability.body [engine:counter payment within a sequence]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Swallowed by Leviathan",
-          "oracle_id": "1a8185ed-636b-49ad-bf24-2ab02c7fb91e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Swallowed by Leviathan",
-          "oracle_id": "1a8185ed-636b-49ad-bf24-2ab02c7fb91e"
-        }
-      ]
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}] [engine:a different operation for each kind of one target]",
       "semantic_fragments": [
         "ability:activated",
@@ -2841,7 +2803,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::asevent at abilities[{number}] [engine:replacement of an event other than entry]",
       "semantic_fragments": [
@@ -2864,7 +2826,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at [engine:meld outside the fixed exile-and-meld program]",
       "semantic_fragments": [
@@ -2892,7 +2854,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].ability.limits [engine:this combination of activation changes]",
       "semantic_fragments": [
@@ -2915,7 +2877,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].ability.body.instructions[{number}].operation [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -2938,7 +2900,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:meld beside an instruction that is none of its steps]",
       "semantic_fragments": [
@@ -2961,7 +2923,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.spells [engine:count of casts that tests each spell with a predicate]",
       "semantic_fragments": [
@@ -2984,7 +2946,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].event.object.objects [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -3007,7 +2969,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.subject [engine:no operand for this spell as the object of a direct change]",
       "semantic_fragments": [
@@ -3030,7 +2992,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
       "semantic_fragments": [
@@ -3053,7 +3015,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3076,7 +3038,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].attachments [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3099,7 +3061,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of the cards that a look left]",
       "semantic_fragments": [
@@ -3122,7 +3084,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].ability.event.players [engine:this player relation at the observer of an act]",
       "semantic_fragments": [
@@ -3172,14 +3134,13 @@
         "operation::putcounterseach at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:choosing how many counters each object gets]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
         "playerrule::unique at abilities[{number}].ability.changes[{number}] [engine:unique player rule]",
-        "playerset::matching at abilities[{number}].ability.event.players [engine:this player relation at the observer of an act]",
-        "program at abilities[{number}].ability.body [engine:counter payment within a sequence]"
+        "playerset::matching at abilities[{number}].ability.event.players [engine:this player relation at the observer of an act]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 16,
-      "complete_unlock_count": 15,
-      "score": 16622,
+      "blocked_count": 15,
+      "complete_unlock_count": 14,
+      "score": 15521,
       "blocked_cards": [
         {
           "name": "Edgar, King of Figaro",
@@ -3209,11 +3170,6 @@
         {
           "name": "Summoner's Grimoire",
           "oracle_id": "d4453b3e-733e-4038-81da-135a6a03079c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Swallowed by Leviathan",
-          "oracle_id": "1a8185ed-636b-49ad-bf24-2ab02c7fb91e",
           "remaining_blocker_count": 0
         },
         {
@@ -3286,10 +3242,6 @@
         {
           "name": "Summoner's Grimoire",
           "oracle_id": "d4453b3e-733e-4038-81da-135a6a03079c"
-        },
-        {
-          "name": "Swallowed by Leviathan",
-          "oracle_id": "1a8185ed-636b-49ad-bf24-2ab02c7fb91e"
         },
         {
           "name": "Terra, Magical Adept // Esper Terra",

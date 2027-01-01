@@ -5,8 +5,22 @@
   "collector_numbers": [
     "39"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.acts34.other_than_wall_choice",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.CMM.harsh-mercy-absent",
+    "set.CMM.harsh-mercy-borrowed",
+    "set.CMM.harsh-mercy-empty",
+    "set.CMM.harsh-mercy-ineligible",
+    "set.CMM.harsh-mercy-out-of-order",
+    "set.CMM.harsh-mercy-protected",
+    "set.CMM.harsh-mercy-repeat",
+    "set.CMM.harsh-mercy-second-authority",
+    "set.CMM.harsh-mercy-simultaneous",
+    "set.CMM.harsh-mercy-union"
+  ]
 }

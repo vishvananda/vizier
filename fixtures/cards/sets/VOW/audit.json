@@ -3,7 +3,7 @@
   "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 112,
+    "cardpack_artifact": 113,
     "evidence_manifest": 1
   },
   "card_count": 272,
@@ -366,7 +366,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::shareswithany at abilities[{number}].changes[{number}].filter [engine:comparison with a set of an announcement or a rule]",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:no play permission has these operands]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2286,34 +2286,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::shareswithany at abilities[{number}].changes[{number}].filter [engine:comparison with a set of an announcement or a rule]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Cemetery Illuminator",
-          "oracle_id": "14fe4531-96cd-415b-aa4a-b41fd271d902"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Cemetery Illuminator",
-          "oracle_id": "14fe4531-96cd-415b-aa4a-b41fd271d902"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].affected.objects.zone.filter.enchantedby [engine:the source as an object in this frame]",
       "semantic_fragments": [
         "ability:activated"
@@ -2340,7 +2312,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].then[{number}].body.body.instructions[{number}].operation [engine:reflexive performed result]",
       "semantic_fragments": [
@@ -2364,6 +2336,34 @@
         {
           "name": "Magma Pummeler",
           "oracle_id": "1a7c5807-afdc-4855-afd5-39839d96fc77"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:no play permission has these operands]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Cemetery Illuminator",
+          "oracle_id": "14fe4531-96cd-415b-aa4a-b41fd271d902"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Cemetery Illuminator",
+          "oracle_id": "14fe4531-96cd-415b-aa4a-b41fd271d902"
         }
       ]
     },
@@ -2774,7 +2774,6 @@
         "eventspec::player at abilities[{number}].event [engine:object of this player act at its observer]",
         "expr::sharedvalues at abilities[{number}].amount [engine:values that objects share]",
         "objectfilter::allof at abilities[{number}].event.objects [engine:entry restriction by this fact of the entering permanent]",
-        "objectfilter::shareswithany at abilities[{number}].changes[{number}].filter [engine:comparison with a set of an announcement or a rule]",
         "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
         "objectref::eventother at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
         "objectref::source at abilities[{number}].affected.objects.zone.filter.enchantedby [engine:the source as an object in this frame]",
@@ -2784,7 +2783,8 @@
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:value of the first ability]",
         "operation::reflexivetrigger at abilities[{number}].then[{number}].body.body.instructions[{number}].operation [engine:reflexive performed result]",
-        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]"
+        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
+        "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:no play permission has these operands]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",

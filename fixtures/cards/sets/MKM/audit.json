@@ -3,13 +3,13 @@
   "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 112,
+    "cardpack_artifact": 113,
     "evidence_manifest": 1
   },
   "card_count": 279,
   "status_counts": {
-    "parsed": 260,
-    "unsupported": 19
+    "parsed": 263,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -1181,19 +1181,9 @@
     {
       "name": "Izoni, Center of the Web",
       "oracle_id": "8074afbf-190b-4a24-b939-cc559bdffe38",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:this keyword action paid as an ability resolves]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Jaded Analyst",
@@ -1313,19 +1303,9 @@
     {
       "name": "Kylox's Voltstrider",
       "oracle_id": "e7b746c8-1b32-42ed-8328-4e16274209d8",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playterms at abilities[{number}].body.instructions[{number}].body [engine:destination of a card that a permission plays]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kylox, Visionary Inventor",
@@ -1337,19 +1317,9 @@
     {
       "name": "Lamplight Phoenix",
       "oracle_id": "c6f7efad-381c-45ba-9976-159b7e78f7ed",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no collect evidence instruction beside another part of a payment]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Lazav, Wearer of Faces",
@@ -2448,34 +2418,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no collect evidence instruction beside another part of a payment]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Lamplight Phoenix",
-          "oracle_id": "c6f7efad-381c-45ba-9976-159b7e78f7ed"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Lamplight Phoenix",
-          "oracle_id": "c6f7efad-381c-45ba-9976-159b7e78f7ed"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keywordeach at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.action [engine:turning a set of objects face up]",
       "semantic_fragments": [
         "ability:activated"
@@ -2502,7 +2444,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
       "semantic_fragments": [
@@ -2530,63 +2472,7 @@
       ]
     },
     {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:this keyword action paid as an ability resolves]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Izoni, Center of the Web",
-          "oracle_id": "8074afbf-190b-4a24-b939-cc559bdffe38"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Izoni, Center of the Web",
-          "oracle_id": "8074afbf-190b-4a24-b939-cc559bdffe38"
-        }
-      ]
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].body [engine:destination of a card that a permission plays]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Kylox's Voltstrider",
-          "oracle_id": "e7b746c8-1b32-42ed-8328-4e16274209d8"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Kylox's Voltstrider",
-          "oracle_id": "e7b746c8-1b32-42ed-8328-4e16274209d8"
-        }
-      ]
-    },
-    {
-      "rank": 12,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability [engine:result of an instruction beside an action that waits]",
       "semantic_fragments": [
@@ -2614,7 +2500,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -2644,7 +2530,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::scoped at abilities[{number}].ability.abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
       "semantic_fragments": [
@@ -2667,7 +2553,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::revealchoice at abilities[{number}].cost.parts[{number}] [engine:a reveal cost part beyond forecast]",
       "semantic_fragments": [
@@ -2690,7 +2576,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::perplayer at abilities[{number}].announcement.targets[{number}].count [engine:one target group for each player of a set]",
       "semantic_fragments": [
@@ -2718,7 +2604,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [engine:at most x targets]",
       "semantic_fragments": [
@@ -2744,7 +2630,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:evidence threshold chosen on resolution]",
       "semantic_fragments": [
@@ -2767,7 +2653,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordaction::turnfaceup at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.cost.instructions[{number}].operation [engine:turn face up of a permanent that is not a target of the ability]",
       "semantic_fragments": [
@@ -2793,7 +2679,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].condition.filter [engine:choice that no single entry choice of the face makes]",
       "semantic_fragments": [
@@ -2816,7 +2702,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.object [engine:record of an earlier object]",
       "semantic_fragments": [
@@ -2839,7 +2725,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::eventgroup at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:objects of a grouped event]",
       "semantic_fragments": [
@@ -2862,7 +2748,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards that one branch moved]",
       "semantic_fragments": [
@@ -2885,7 +2771,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:secret choice of a value]",
       "semantic_fragments": [
@@ -2911,7 +2797,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::manifest at abilities[{number}].body.instructions[{number}].operation [engine:cloak of another library, or of a computed number of cards]",
       "semantic_fragments": [
@@ -2934,7 +2820,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::move at abilities[{number}].body.instructions[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
@@ -2957,7 +2843,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [binding:event player]",
       "semantic_fragments": [
@@ -2980,7 +2866,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::players at abilities[{number}].ability.abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -3022,22 +2908,19 @@
         "objectset::eventgroup at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:objects of a grouped event]",
         "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards that one branch moved]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards of a sequence other than a fixed number from the top]",
-        "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no collect evidence instruction beside another part of a payment]",
         "operation::keywordeach at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.action [engine:turning a set of objects face up]",
         "operation::manifest at abilities[{number}].body.instructions[{number}].operation [engine:cloak of another library, or of a computed number of cards]",
         "operation::move at abilities[{number}].body.instructions[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:payment possibility of this instruction]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
-        "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:this keyword action paid as an ability resolves]",
-        "playterms at abilities[{number}].body.instructions[{number}].body [engine:destination of a card that a permission plays]",
         "program at abilities[{number}].ability [engine:result of an instruction beside an action that waits]",
         "program at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [binding:event player]",
         "zonescope::players at abilities[{number}].ability.abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.scope [engine:objects of another zone for this instruction]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 17,
-      "complete_unlock_count": 14,
-      "score": 15722,
+      "blocked_count": 14,
+      "complete_unlock_count": 11,
+      "score": 12419,
       "blocked_cards": [
         {
           "name": "A Killer Among Us",
@@ -3090,24 +2973,9 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Izoni, Center of the Web",
-          "oracle_id": "8074afbf-190b-4a24-b939-cc559bdffe38",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Kaya, Spirits' Justice",
           "oracle_id": "0a094c5f-cefb-4ba1-90c8-dd78ae8efe95",
           "remaining_blocker_count": 2
-        },
-        {
-          "name": "Kylox's Voltstrider",
-          "oracle_id": "e7b746c8-1b32-42ed-8328-4e16274209d8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Lamplight Phoenix",
-          "oracle_id": "c6f7efad-381c-45ba-9976-159b7e78f7ed",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Lazav, Wearer of Faces",
@@ -3157,18 +3025,6 @@
         {
           "name": "Incinerator of the Guilty",
           "oracle_id": "9b7d037f-3269-4e3b-9744-a977acb69c67"
-        },
-        {
-          "name": "Izoni, Center of the Web",
-          "oracle_id": "8074afbf-190b-4a24-b939-cc559bdffe38"
-        },
-        {
-          "name": "Kylox's Voltstrider",
-          "oracle_id": "e7b746c8-1b32-42ed-8328-4e16274209d8"
-        },
-        {
-          "name": "Lamplight Phoenix",
-          "oracle_id": "c6f7efad-381c-45ba-9976-159b7e78f7ed"
         },
         {
           "name": "Lazav, Wearer of Faces",

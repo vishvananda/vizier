@@ -3,7 +3,7 @@
   "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 112,
+    "cardpack_artifact": 113,
     "evidence_manifest": 1
   },
   "card_count": 296,
@@ -1665,16 +1665,21 @@
       "name": "Quintorius, Loremaster",
       "oracle_id": "c3d38129-b955-4fb5-8486-095f918935b9",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playterms at abilities[{number}].body.instructions[{number}].body [engine:destination of a card that a permission plays]",
+          "ability_clause": "playterms at abilities[{number}].body.instructions[{number}].body [engine:library-bottom replacement outside a paid exile-record offer]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "action:exile",
+            "proposal:zone-move"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "ProposalKind::ZoneMove",
+            "RegionKind::Exile"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -2745,12 +2750,17 @@
     {
       "rank": 13,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].body [engine:destination of a card that a permission plays]",
+      "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].body [engine:library-bottom replacement outside a paid exile-record offer]",
       "semantic_fragments": [
-        "ability:activated"
+        "ability:activated",
+        "action:exile",
+        "proposal:zone-move"
       ],
-      "likely_primitives": [],
-      "provisional_route": "B",
+      "likely_primitives": [
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
+      ],
+      "provisional_route": "A",
       "blocked_count": 1,
       "complete_unlock_count": 1,
       "prerequisite_reuse": 1,
@@ -3239,15 +3249,14 @@
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search outside the game]",
         "playerrule::playpermission at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
-        "playterms at abilities[{number}].body.instructions[{number}].body [engine:destination of a card that a permission plays]",
         "program at abilities[{number}].body [engine:value that an earlier choice writes]",
         "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:copy prohibition]"
       ],
       "likely_primitives": [],
       "provisional_route": "E",
-      "blocked_count": 19,
-      "complete_unlock_count": 17,
-      "score": 18925,
+      "blocked_count": 18,
+      "complete_unlock_count": 16,
+      "score": 17824,
       "blocked_cards": [
         {
           "name": "Archpriest of Shadows",
@@ -3312,11 +3321,6 @@
         {
           "name": "Progenitor Exarch",
           "oracle_id": "4052f710-6ba7-406f-8fb7-653a684a80e0",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Quintorius, Loremaster",
-          "oracle_id": "c3d38129-b955-4fb5-8486-095f918935b9",
           "remaining_blocker_count": 0
         },
         {
@@ -3395,10 +3399,6 @@
           "oracle_id": "4052f710-6ba7-406f-8fb7-653a684a80e0"
         },
         {
-          "name": "Quintorius, Loremaster",
-          "oracle_id": "c3d38129-b955-4fb5-8486-095f918935b9"
-        },
-        {
           "name": "See Double",
           "oracle_id": "144d0817-348c-4171-aa7e-3468b23cf97d"
         },
@@ -3466,6 +3466,37 @@
     },
     {
       "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:exile"
+      ],
+      "ability_clauses": [
+        "playterms at abilities[{number}].body.instructions[{number}].body [engine:library-bottom replacement outside a paid exile-record offer]"
+      ],
+      "likely_primitives": [
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Quintorius, Loremaster",
+          "oracle_id": "c3d38129-b955-4fb5-8486-095f918935b9",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Quintorius, Loremaster",
+          "oracle_id": "c3d38129-b955-4fb5-8486-095f918935b9"
+        }
+      ]
+    },
+    {
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"

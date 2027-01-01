@@ -3,13 +3,13 @@
   "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 112,
+    "cardpack_artifact": 113,
     "evidence_manifest": 1
   },
   "card_count": 306,
   "status_counts": {
-    "parsed": 290,
-    "unsupported": 16
+    "parsed": 292,
+    "unsupported": 14
   },
   "cards": [
     {
@@ -693,19 +693,9 @@
     {
       "name": "Extract Brain",
       "oracle_id": "bb0eb9c2-c26d-452d-9e02-fc0bec2655c4",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Fain, the Broker",
@@ -1166,19 +1156,9 @@
     {
       "name": "Marshland Bloodcaster",
       "oracle_id": "5ecf35b1-0bfd-4c60-a791-5a3b918dd630",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an effect on a spell that is cast later]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mass Mutiny",
@@ -2594,34 +2574,6 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Extract Brain",
-          "oracle_id": "bb0eb9c2-c26d-452d-9e02-fc0bec2655c4"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Extract Brain",
-          "oracle_id": "bb0eb9c2-c26d-452d-9e02-fc0bec2655c4"
-        }
-      ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].ability [engine:no granted spell ability reads this filter]",
       "semantic_fragments": [
         "ability:activated"
@@ -2648,35 +2600,7 @@
       ]
     },
     {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an effect on a spell that is cast later]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Marshland Bloodcaster",
-          "oracle_id": "5ecf35b1-0bfd-4c60-a791-5a3b918dd630"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Marshland Bloodcaster",
-          "oracle_id": "5ecf35b1-0bfd-4c60-a791-5a3b918dd630"
-        }
-      ]
-    },
-    {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
       "semantic_fragments": [
@@ -2704,7 +2628,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -2732,7 +2656,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -2760,7 +2684,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer that moves cards and reads them as the permanent enters]",
       "semantic_fragments": [
@@ -2791,7 +2715,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -2817,7 +2741,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countplayers.matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -2843,7 +2767,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation.cards.anyof[{number}] [engine:identity of the source in a predicate of this reader]",
       "semantic_fragments": [
@@ -2866,7 +2790,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -2889,7 +2813,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -2912,7 +2836,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -2938,7 +2862,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::copyeach at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no copy of each of several objects that are chosen at resolution]",
       "semantic_fragments": [
@@ -2961,7 +2885,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::eachplayer at abilities[{number}].body.instructions[{number}].operation [engine:no action that each player of a set takes as itself]",
       "semantic_fragments": [
@@ -3003,19 +2927,17 @@
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
         "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the objects that an earlier instruction affected]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
         "objectset::zone at abilities[{number}].ability [engine:no granted spell ability reads this filter]",
         "operation::copyeach at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no copy of each of several objects that are chosen at resolution]",
-        "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an effect on a spell that is cast later]",
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "zonescope::shared at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.cost.zone.scope [engine:objects of another zone for this instruction]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 14,
-      "complete_unlock_count": 13,
-      "score": 14416,
+      "blocked_count": 12,
+      "complete_unlock_count": 11,
+      "score": 12214,
       "blocked_cards": [
         {
           "name": "Chaos Warp",
@@ -3025,11 +2947,6 @@
         {
           "name": "Discreet Retreat",
           "oracle_id": "0158634a-08a3-4eb8-8216-bf85161fd168",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Extract Brain",
-          "oracle_id": "bb0eb9c2-c26d-452d-9e02-fc0bec2655c4",
           "remaining_blocker_count": 0
         },
         {
@@ -3050,11 +2967,6 @@
         {
           "name": "Mari, the Killing Quill",
           "oracle_id": "5f1fdc23-9af0-41a1-aeba-7288f9642734",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Marshland Bloodcaster",
-          "oracle_id": "5ecf35b1-0bfd-4c60-a791-5a3b918dd630",
           "remaining_blocker_count": 0
         },
         {
@@ -3098,10 +3010,6 @@
           "oracle_id": "0158634a-08a3-4eb8-8216-bf85161fd168"
         },
         {
-          "name": "Extract Brain",
-          "oracle_id": "bb0eb9c2-c26d-452d-9e02-fc0bec2655c4"
-        },
-        {
           "name": "Finale of Promise",
           "oracle_id": "d6fafb50-9531-4fbf-bb1e-ebb4dd39281c"
         },
@@ -3116,10 +3024,6 @@
         {
           "name": "Mari, the Killing Quill",
           "oracle_id": "5f1fdc23-9af0-41a1-aeba-7288f9642734"
-        },
-        {
-          "name": "Marshland Bloodcaster",
-          "oracle_id": "5ecf35b1-0bfd-4c60-a791-5a3b918dd630"
         },
         {
           "name": "Mizzix's Mastery",
