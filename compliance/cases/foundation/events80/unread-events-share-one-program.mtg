@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.events80.unread-events-share-one-program";
+case = "An attack by two shares the draw with the other events of the ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:events80-unread-group"];
+covers = ["508.1", "603.2"];
+
+state {
+  player C { life = 20; }
+  turn { number = 3; active = C; phase = precombat_main; step = none; upcoming = [A, B, C]; }
+  priority { holder = C; started_with = C; passed = []; }
+  card oracle "f349f58b-8cc8-45e4-9565-2b46fdf976c9" as $trouble { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bottom; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  C attack [$first, $second] at A;
+  checkpoint;
+}
