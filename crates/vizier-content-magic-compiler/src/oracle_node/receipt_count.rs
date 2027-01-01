@@ -286,6 +286,14 @@ pub(in crate::oracle_node) fn count(
     if let Some(count) = super::super::ability_source::count(lowering, scope, set) {
         return Some(count);
     }
+    if let Some((cards, filter)) = revealed_to_hand(scope, set) {
+        return Some(filtered(
+            lowering,
+            scope,
+            Some(Members::LastKnown(cards)),
+            filter,
+        ));
+    }
     let named = receipt_set(scope, set)?;
     if let Some(zone) = named.zone {
         return count_reached(lowering, scope, &named, zone);
@@ -305,6 +313,48 @@ pub(in crate::oracle_node) fn count(
             super::super::performed::departed(scope, named.result, None).map(Members::LastKnown)
         });
     Some(filtered(lowering, scope, members, filter))
+}
+
+/// A choice from a revealed set can split that set across several moves.
+/// The choice register proves which cards were public, but only the move's
+/// receipt says which of them actually reached a hand (rules 400.7, 614.6).
+/// Keep this a count operand: it grants no access to a hidden successor.
+fn revealed_to_hand<'a>(
+    scope: &mut Scope,
+    set: &'a ir::ObjectSet,
+) -> Option<(Register, &'a ir::ObjectFilter)> {
+    let ir::ObjectSet::Matching { objects, filter } = set else {
+        return None;
+    };
+    // A singleton union still names exactly one producer. Never discard
+    // the other members of a larger union.
+    let source = if let ir::ObjectSet::Union(parts) = objects.as_ref() {
+        let [one] = parts.as_slice() else {
+            return None;
+        };
+        one
+    } else {
+        objects.as_ref()
+    };
+    let ir::ObjectSet::Transition {
+        result,
+        phase: ir::ObjectPhase::Before,
+    } = source
+    else {
+        return None;
+    };
+    let id = result.0;
+    if !scope.hand_results.contains(&id) || scope.outer_moves.contains(&id) {
+        return None;
+    }
+    let selected = scope.hidden_moves.get(&id)?;
+    if !scope.selections.iter().any(|(&choice, (cards, bound))| {
+        *bound == 1 && cards == selected && super::super::card_sets::shown(scope, choice)
+    }) {
+        return None;
+    }
+    let cards = super::super::performed::sent(scope, id, RegionKind::Hand)?;
+    Some((cards, filter))
 }
 
 /// "Cards exiled this way", "if it is put into a graveyard this way": the

@@ -569,3 +569,6 @@ mod storyweave;
 
 #[path = "printed_recipient_roots/named_top.rs"]
 mod named_top;
+
+#[path = "printed_recipient_roots/chrome_courier.rs"]
+mod chrome_courier;

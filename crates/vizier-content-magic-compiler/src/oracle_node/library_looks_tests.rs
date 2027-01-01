@@ -199,3 +199,76 @@ fn a_computed_window_of_another_library_is_ordered_by_the_caster() {
     );
     assert!(vizier_content_magic::inspected_library_hand::decode(program).is_none());
 }
+
+#[test]
+fn revealed_hand_move_binds_only_an_observed_departure() {
+    use vizier_rules::{ActionKind, MOVE_ORIGINS, PERFORMED_DEPARTURES_TO_CAPTURE, RegionKind};
+
+    let hand = MOVE_ORIGINS
+        .iter()
+        .position(|zone| *zone == RegionKind::Hand)
+        .unwrap();
+    let tag = PERFORMED_DEPARTURES_TO_CAPTURE + u16::try_from(hand).unwrap();
+    let split = "When this creature enters, reveal the top two cards of your library. Put one of them into your hand and the other into your graveyard.";
+    let checked =
+        format!("{split} If you put an artifact card into your hand this way, you gain 3 life.");
+    let compiled = compile("Creature", "{1}{W}{U}", &checked).expect("count a revealed move");
+    let program = &compiled.abilities[0].program;
+    assert!(vizier_rules::choice_prefix::staged_sequence(program));
+    let choice = program
+        .operations
+        .iter()
+        .position(|op| {
+            matches!(
+                op,
+                Operation::ApplyAction {
+                    kind: ActionKind::BindLibrarySelection,
+                    ..
+                }
+            )
+        })
+        .unwrap();
+    let reads: Vec<_> = program
+        .operations
+        .iter()
+        .enumerate()
+        .filter_map(|(index, op)| {
+            matches!(op, Operation::LoadCapture { capture_tag, .. } if *capture_tag == tag)
+                .then_some(index)
+        })
+        .collect();
+    assert_eq!(reads.len(), 2);
+    assert!(choice < reads[0] && reads[0] + 1 < reads[1]);
+    // The grammar binds the shortened text differently without the
+    // condition. Keep the same four typed instructions and remove only
+    // the life-gain observer from the v248 reading.
+    let unobserved: oracle_ir_grammar::model::ir::Ability = serde_json::from_str(r#"{"args":{"announcement":{"modes":null,"targets":[]},"body":{"instructions":[
+        {"args":{"operation":{"args":{"objects":{"args":{"count":{"args":2,"kind":"Constant"},"from":"Top","objects":{"args":{"filter":{"kind":"Any"},"kind":"Card","scope":{"Players":{"players":{"args":{"kind":"AbilityController"},"kind":"One"},"zone":"Library"}}},"kind":"Zone"}},"kind":"Take"}},"kind":"Reveal"},"result":0},"kind":"Effect"},
+        {"args":{"operation":{"args":{"constraints":[{"CanMoveTo":{"destination":{"OwnersHand":{"counters":[],"states":[]}}}}],"count":{"AsManyAsCan":{"args":1,"kind":"Constant"}},"objects":{"args":{"objects":{"args":0,"kind":"Observed"},"zone":"Library"},"kind":"InZone"},"player":{"kind":"AbilityController"}},"kind":"ChooseObjects"},"result":1},"kind":"Effect"},
+        {"args":{"operation":{"args":{"destination":{"OwnersHand":{"counters":[],"states":[]}},"objects":{"args":1,"kind":"Selected"},"qualifiers":[]},"kind":"Move"},"result":2},"kind":"Effect"},
+        {"args":{"operation":{"args":{"destination":{"OwnersGraveyard":{"counters":[],"states":[]}},"objects":{"args":{"objects":{"args":{"excluding":{"args":[{"args":{"phase":"Before","result":2},"kind":"Transition"}],"kind":"Union"},"objects":{"args":0,"kind":"Observed"}},"kind":"Difference"},"zone":"Library"},"kind":"InZone"},"qualifiers":[]},"kind":"Move"},"result":4294967295},"kind":"Effect"}]},"event":{"ZoneChange":{"from":null,"objects":{"args":{"kind":"Source"},"kind":"SameObject"},"to":"Battlefield"}},"intervening_if":null,"limits":{"per_turn":null,"total":null},"resolution_exception":null},"kind":"Triggered"}"#).unwrap();
+    let super::frame::NodeAbility::Triggered(plain) =
+        super::frame::lower_ability(&mut super::context::Lowering::default(), &unobserved)
+            .expect("unobserved move")
+    else {
+        panic!("expected a triggered ability");
+    };
+    let base = crate::default_ruleset().unwrap();
+    let rules = crate::ruleset_for_cards(&base, std::slice::from_ref(&compiled)).unwrap();
+    rules.verify(&plain.body.program).unwrap();
+    assert!(plain.body.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ApplyAction {
+            kind: ActionKind::BindLibrarySelection,
+            ..
+        }
+    )));
+    assert!(
+        plain
+            .body
+            .program
+            .captures
+            .iter()
+            .all(|capture| capture.tag != tag)
+    );
+}
