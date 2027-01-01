@@ -1,6 +1,6 @@
 compliance = 5;
 id = "set.MKC.trouble-in-pairs-one-attacker";
-case = "One attacking creature draws no card";
+case = "A second spell draws one card and one attacker and a first draw add none";
 rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
@@ -11,12 +11,19 @@ state {
   turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
   priority { holder = B; started_with = B; passed = []; }
   card oracle "f349f58b-8cc8-45e4-9565-2b46fdf976c9" as $trouble { owner = A; controller = A; zone = battlefield; }
-  card "Mountain" as $bottom { owner = A; zone = library; }
-  card "Forest" as $top { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $deep { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bottom { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top { owner = A; zone = library; }
   card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock1 { owner = B; zone = B.hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = B; zone = B.hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; zone = library; }
+  mana B = { red: 1, blue: 1 };
 }
 
 actions {
+  B cast $shock1 targeting A;
+  B cast $mists;
   B attack [$bear1] at A;
 }
