@@ -643,6 +643,9 @@ mod player_rule_lines;
 mod player_rules_tests;
 #[cfg(test)]
 mod player_sets_tests;
+mod player_types;
+#[cfg(test)]
+mod player_types_tests;
 mod players;
 #[cfg(test)]
 mod players2_tests;

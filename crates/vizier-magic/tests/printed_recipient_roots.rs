@@ -737,3 +737,12 @@ mod oblivious_bookworm;
 
 #[path = "printed_recipient_roots/foraging_wickermaw.rs"]
 mod foraging_wickermaw;
+
+#[path = "printed_recipient_roots/harsh_mercy.rs"]
+mod harsh_mercy;
+
+#[path = "printed_recipient_roots/patriarchs_bidding.rs"]
+mod patriarchs_bidding;
+
+#[path = "printed_recipient_roots/type_choices.rs"]
+mod type_choices;

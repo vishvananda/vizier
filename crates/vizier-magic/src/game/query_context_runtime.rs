@@ -1013,6 +1013,23 @@ impl RuntimeQueries for RulesQuery<'_> {
         }))
     }
 
+    fn object_has_any_subtype_id(
+        &self,
+        object: &ObjectReference,
+        subtypes: &[vizier_content_magic::SubtypeId],
+    ) -> Option<bool> {
+        // Read the layered type line once, even if many players chose.
+        let current;
+        let line = match object {
+            ObjectReference::Live(id) => {
+                current = self.current_characteristics_shared(*id).ok()?;
+                &current.type_line
+            }
+            ObjectReference::LastKnown(id) => &self.last_known(*id)?.characteristics.type_line,
+        };
+        Some(subtypes.iter().any(|id| line.subtypes.contains(id)))
+    }
+
     fn object_has_subtype_id(
         &self,
         object: &ObjectReference,
@@ -1728,7 +1745,7 @@ impl RuntimeQueries for RulesQuery<'_> {
     }
 
     fn players_in_turn_order(&self) -> Vec<PlayerId> {
-        from_active(self.participating_players(), self.active_player())
+        self.players_in_apnap_order_iter().collect()
     }
 
     fn players_of_the_game(&self) -> Option<Vec<PlayerId>> {

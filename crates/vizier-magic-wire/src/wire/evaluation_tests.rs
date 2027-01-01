@@ -132,6 +132,14 @@ pub(super) fn scalar_fixture() -> (Program, EvaluationContinuation) {
             ValueType::Subtype,
             EvaluationValue::CreatureType(vizier_content_magic::SubtypeId::from_index(3)),
         ),
+        (
+            ValueType::Subtype,
+            EvaluationValue::CreatureTypes(vec![
+                vizier_content_magic::SubtypeId::from_index(3),
+                vizier_content_magic::SubtypeId::from_index(5),
+                vizier_content_magic::SubtypeId::from_index(3),
+            ]),
+        ),
         (ValueType::DamageResult, EvaluationValue::DamageResult(17)),
         (
             ValueType::DamageResult,
@@ -211,6 +219,7 @@ pub(super) fn scalar_fixture() -> (Program, EvaluationContinuation) {
             | EvaluationValue::PlayerSet(_)
             | EvaluationValue::Subtype(_)
             | EvaluationValue::CreatureType(_)
+            | EvaluationValue::CreatureTypes(_)
             | EvaluationValue::DamageResult(_)
             | EvaluationValue::ResolvedDamage(_) => parameters.push(register),
         }

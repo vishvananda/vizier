@@ -538,6 +538,25 @@ fn gather(
         return Ok(());
     }
     let added = require(registers, value.index, value.value_type)?.clone();
+    if capture_tag == vizier_rules::GATHERED_CREATURE_TYPES_CAPTURE {
+        let held = state
+            .captures
+            .entry(capture_tag)
+            .or_insert_with(|| RuntimeValue::CreatureTypes(Vec::new()));
+        let (RuntimeValue::CreatureTypes(answers), RuntimeValue::CreatureType(id)) = (held, added)
+        else {
+            return Err(EvaluationError::UnsupportedOperation(
+                "creature type answer",
+            ));
+        };
+        if answers.len() >= usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
+            return Err(EvaluationError::UnsupportedOperation(
+                "too many type answers",
+            ));
+        }
+        answers.push(id);
+        return Ok(());
+    }
     let held = state.captures.entry(capture_tag).or_insert_with(|| {
         if matches!(value.value_type, ValueType::Player | ValueType::PlayerSet) {
             RuntimeValue::PlayerSet(Vec::new())
@@ -1874,4 +1893,31 @@ mod activation_mana_colors_spent_tests {
             Err(EvaluationError::MissingStateQuery(kind))
         );
     }
+}
+
+#[test]
+fn gathered_subtypes_retain_one_public_answer_per_visit() {
+    use vizier_content_magic::SubtypeId;
+    use vizier_rules::GATHERED_CREATURE_TYPES_CAPTURE as TYPES;
+
+    let mut state = EvaluationState {
+        validated_targets: BTreeSet::new(),
+        invalid_registers: BTreeSet::new(),
+        captures: std::collections::BTreeMap::new(),
+        invalid_captures: BTreeSet::new(),
+        remaining_work: 100,
+    };
+    let mut registers = RegisterFile::new(1);
+    let operand = Register::new(0, ValueType::Subtype);
+    let types = [8, 5, 8, 4].map(SubtypeId::from_index);
+    for id in types {
+        registers.insert(0, RuntimeValue::CreatureType(id));
+        gather(TYPES, operand, &registers, &mut state).unwrap();
+    }
+    registers.insert(0, RuntimeValue::Subtype("Bear".to_owned()));
+    assert!(gather(TYPES, operand, &registers, &mut state).is_err());
+    assert_eq!(
+        state.captures.get(&TYPES),
+        Some(&RuntimeValue::CreatureTypes(types.to_vec()))
+    );
 }

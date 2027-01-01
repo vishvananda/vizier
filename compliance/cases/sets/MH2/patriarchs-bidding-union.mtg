@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MH2.patriarchs-bidding-union";
+case = "Patriarch's Bidding applies both choices to both players";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MH2"];
+covers = ["101.4", "205.3m", "608.2d", "608.2e", "400.3", "603.6a", "702.73a"];
+
+state {
+  card oracle "25fc3bc2-d852-4f52-9adb-c7e35c06f3af" as $spell { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = B.graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; zone = A.graveyard; }
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $both { owner = A; zone = A.graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $other { owner = B; zone = B.graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; zone = A.graveyard; }
+  card oracle "d6911456-42cb-4b23-a560-dc98784530f5" as $kindred { owner = A; zone = A.graveyard; }
+  mana A = { black: 5 };
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = "Bear";
+  B choose for $spell choice 0 = "Crab";
+}

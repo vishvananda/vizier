@@ -19,7 +19,9 @@ use crate::{
 
 #[path = "choice_prefix_loop.rs"]
 mod each;
-pub use each::{gathered_capture, loop_body, visit_captures, writes_its_captures};
+pub use each::{
+    gathered_capture, gathers_creature_types, loop_body, visit_captures, writes_its_captures,
+};
 
 /// An operation that changes no state and offers no choice.
 #[must_use]
@@ -2332,6 +2334,12 @@ fn changes_state(operation: &Operation) -> bool {
 /// operation. A reveal and a private look move no card and change no
 /// characteristic; they only give knowledge (rules 701.20b and 401.5).
 pub(crate) fn changes_reads(operation: &Operation) -> bool {
+    // Asking each player and gathering the public answers changes no query.
+    // In particular, both the turn order and the finite type domain can be
+    // selected again when resuming in the middle of these visits.
+    if each::type_visit(operation).is_some() {
+        return false;
+    }
     if let Operation::If {
         then_operations,
         else_operations,

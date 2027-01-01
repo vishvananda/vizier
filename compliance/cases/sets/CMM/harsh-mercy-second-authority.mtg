@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CMM.harsh-mercy-second-authority";
+case = "Harsh Mercy rejects a second answer by the active player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:CMM"];
+covers = ["101.4", "205.3m", "608.2d", "608.2e", "701.8a", "701.8c"];
+
+state {
+  card oracle "dcd65c9b-4aaa-42af-869f-de179ae57c9f" as $spell { owner = A; zone = A.hand; }
+  mana A = { white: 3 };
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = "Bear";
+  A choose for $spell choice 0 = "Crab";
+}

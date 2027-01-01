@@ -306,6 +306,7 @@ fn record_literal(
             | RuntimeValue::ObjectSet(_)
             | RuntimeValue::PlayerSet(_)
             | RuntimeValue::Subtype(_)
+            | RuntimeValue::CreatureTypes(_)
             | RuntimeValue::CreatureType(_)
             | RuntimeValue::DamageResult(_)
             | RuntimeValue::ResolvedDamage(_),

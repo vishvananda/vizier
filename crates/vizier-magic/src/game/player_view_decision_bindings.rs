@@ -12,6 +12,7 @@ mod voting;
 use std::collections::BTreeSet;
 
 use crate::game::TargetGroupRelation;
+use crate::game::resolution_evaluation::creature_types;
 use crate::{
     MagicView, ObjectGroupChoiceKind, PlayerViewError, ReplacementChoiceKind,
     SemanticDamageOrderSubject, SemanticDecisionControl, SemanticObjectReference,
@@ -43,6 +44,12 @@ pub(super) fn validate_pinned_wait(
         && !crate::game::loss_replacement::public_order(graph, Some(pack))
     {
         return Err(Wrong("decision.trigger_order.public_loss"));
+    }
+    if graph.pending_value_choice.is_some()
+        && view.value_choice.is_none()
+        && !creature_types::pinned(graph, pack)
+    {
+        return Err(Wrong("decision.value_choice.public_wait"));
     }
     public_devour_wait::validate_pinned(graph, pack)?;
     public_object_wait::validate_pinned(graph, pack)?;
@@ -370,6 +377,7 @@ fn permitted_public_wait(graph: &SemanticReferenceGraph) -> bool {
             || draw_cast_wait(graph)
             || exile_face_wait(graph)
             || public_object_wait::permitted(graph)
+            || creature_types::public_wait(graph)
             || graph
                 .pending_entry_values
                 .as_ref()
@@ -502,7 +510,13 @@ fn validate_announcement_options(
     } else if graph.pending_variables.is_some() {
         return Err(Wrong("decision.variable.missing"));
     }
-    if let Some(pending) = &graph.pending_value_choice {
+    if let Some(pending) = &graph.pending_value_choice
+        && !(view.value_choice.is_none()
+            && graph
+                .decision_control
+                .is_some_and(|control| control.authority != graph.viewer)
+            && creature_types::public_wait(graph))
+    {
         let decision = view
             .value_choice
             .as_ref()

@@ -75,6 +75,7 @@ pub const fn gathered_capture(tag: u16) -> bool {
     matches!(
         tag,
         GATHERED_PLAYERS_CAPTURE
+            | crate::GATHERED_CREATURE_TYPES_CAPTURE
             | GATHERED_OBJECTS_CAPTURE
             | GATHERED_DISCARDS_CAPTURE
             | GATHERED_AMOUNT_CAPTURE
@@ -329,6 +330,7 @@ pub(super) fn gathered_records(
 ) -> impl Iterator<Item = u16> {
     [
         GATHERED_PLAYERS_CAPTURE,
+        crate::GATHERED_CREATURE_TYPES_CAPTURE,
         GATHERED_OBJECTS_CAPTURE,
         GATHERED_DISCARDS_CAPTURE,
         GATHERED_AMOUNT_CAPTURE,
@@ -355,4 +357,65 @@ pub(super) fn gathered_records(
                 && remaining.iter().any(|operation| within(operation, &writes)))
             && (retained || remaining.iter().any(|operation| within(operation, &uses)))
     })
+}
+
+/// A visit gathers exactly one public answer for its own player. The
+/// collection and option registers must be bound by the enclosing program.
+pub(super) fn type_visit<Q, A, C>(
+    operation: &crate::OperationIr<Q, A, C>,
+) -> Option<(Register, Register)> {
+    use crate::{DecisionKind, OperationIr};
+    let OperationIr::ForEach {
+        collection,
+        item,
+        operations,
+        ..
+    } = operation
+    else {
+        return None;
+    };
+    let [
+        OperationIr::Choose {
+            out,
+            player,
+            options,
+            kind: DecisionKind::CreatureType,
+            maximum: 1,
+            ..
+        },
+        OperationIr::Capture {
+            capture_tag: crate::GATHERED_CREATURE_TYPES_CAPTURE,
+            value,
+        },
+    ] = operations.as_slice()
+    else {
+        return None;
+    };
+    (item.value_type == ValueType::Player && item == player && out == value)
+        .then_some((*collection, *options))
+}
+
+/// The same domain and chooser contract binds verification, public
+/// continuation export and independent recipient admission.
+#[must_use]
+pub fn gathers_creature_types<Q, A, C>(program: &crate::ProgramIr<Q, A, C>) -> bool {
+    use crate::{OperationIr, SelectorKind};
+    let Some(index) = program
+        .operations
+        .iter()
+        .position(|operation| matches!(operation, OperationIr::ForEach { .. }))
+    else {
+        return false;
+    };
+    let Some((collection, options)) = type_visit(&program.operations[index]) else {
+        return false;
+    };
+    let selected = |register, domain| {
+        program.operations[..index].iter().any(|op| {
+            matches!(op, OperationIr::Select { out, selector, inputs, .. }
+                if *out == register && *selector == domain && inputs.is_empty())
+        })
+    };
+    selected(collection, SelectorKind::PlayersInTurnOrder)
+        && selected(options, SelectorKind::CreatureTypeOptions)
 }

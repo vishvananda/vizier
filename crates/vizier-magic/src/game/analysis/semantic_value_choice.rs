@@ -239,6 +239,7 @@ impl SemanticRecordedValue<ObjectReference> {
             | EvaluationValue::CapturedRule(_)
             | EvaluationValue::CombatMembership(_)
             | EvaluationValue::Subtype(_)
+            | EvaluationValue::CreatureTypes(_)
             | EvaluationValue::CreatureType(_)
             // A pause never stands inside the damage that fills a result.
             | EvaluationValue::DamageResult(_) => None,
@@ -356,7 +357,11 @@ pub(super) fn export(
     let InFlightSubject::ResolutionAbility(object) = cursor.subject else {
         return Ok(None);
     };
-    if engine.decision_authority(cursor.decision_player) != Some(context.view.viewer)
+    let observer = engine.decision_authority(cursor.decision_player) != Some(context.view.viewer);
+    if observer
+        && !cursor.evaluation.as_ref().is_some_and(|evaluation| {
+            crate::game::resolution_evaluation::creature_types::public_visit(engine, evaluation)
+        })
         || crate::game::resolution_evaluation::public_library_piles::current(engine).is_some()
         || cursor.meta.origin != CommandOrigin::Player
         || engine.boundary_work.is_some()
@@ -390,6 +395,9 @@ pub(super) fn export(
         )
         | None => return Ok(None),
     };
+    if observer && !matches!(subject, SemanticValueChoiceSubject::Spell(_)) {
+        return Ok(None);
+    }
     if matches!(subject, SemanticValueChoiceSubject::Spell(_))
         && resolution_each_player_ante::is_resolving(engine, object)
         && let Some(progress) =

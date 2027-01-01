@@ -106,6 +106,41 @@ fn number_pair(
     ))
 }
 
+fn restricted_names(
+    registers: &RegisterFile,
+    restriction: Register,
+    maximum: u16,
+) -> Result<RuntimeValue, EvaluationError> {
+    u8::try_from(super::int_value(registers, restriction.index)?)
+        .ok()
+        .and_then(|index| vizier_content_magic::NameRestriction::ALL.get(usize::from(index)))
+        .filter(|restriction| **restriction != vizier_content_magic::NameRestriction::Any)
+        .map(|restriction| {
+            RuntimeValue::DecisionOptions(vizier_rules::ScalarChoiceKind::CardNameWithin(
+                *restriction,
+            ))
+        })
+        .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))
+}
+
+fn colors_except(
+    registers: &RegisterFile,
+    excluded: Register,
+) -> Result<RuntimeValue, EvaluationError> {
+    let RuntimeValue::Color(chosen) = super::require(registers, excluded.index, ValueType::Color)?
+    else {
+        return Err(EvaluationError::UnsupportedOperation("Select"));
+    };
+    let mask = crate::state::Color::ALL
+        .iter()
+        .enumerate()
+        .filter(|(_, color)| *color != chosen)
+        .fold(0_u8, |mask, (place, _)| mask | 1 << place);
+    Ok(RuntimeValue::DecisionOptions(
+        vizier_rules::ScalarChoiceKind::ColorSubset(mask),
+    ))
+}
+
 pub fn evaluate(
     queries: &dyn RuntimeQueries,
     selector: SelectorKind,
@@ -249,34 +284,9 @@ pub fn evaluate(
             evaluate_removable_kinds(queries, *donor, (*count, *place), maximum, registers)
         }
         (SelectorKind::CardNameOptions, [restriction]) => {
-            u8::try_from(super::int_value(registers, restriction.index)?)
-                .ok()
-                .and_then(|index| {
-                    vizier_content_magic::NameRestriction::ALL.get(usize::from(index))
-                })
-                .filter(|restriction| **restriction != vizier_content_magic::NameRestriction::Any)
-                .map(|restriction| {
-                    RuntimeValue::DecisionOptions(vizier_rules::ScalarChoiceKind::CardNameWithin(
-                        *restriction,
-                    ))
-                })
-                .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))
+            restricted_names(registers, *restriction, maximum)
         }
-        (SelectorKind::ColorOptions, [excluded]) => {
-            let RuntimeValue::Color(chosen) =
-                super::require(registers, excluded.index, ValueType::Color)?
-            else {
-                return Err(EvaluationError::UnsupportedOperation("Select"));
-            };
-            let mask = crate::state::Color::ALL
-                .iter()
-                .enumerate()
-                .filter(|(_, color)| *color != chosen)
-                .fold(0_u8, |mask, (place, _)| mask | 1 << place);
-            Ok(RuntimeValue::DecisionOptions(
-                vizier_rules::ScalarChoiceKind::ColorSubset(mask),
-            ))
-        }
+        (SelectorKind::ColorOptions, [excluded]) => colors_except(registers, *excluded),
         (SelectorKind::ColorSubsetOptions, [mask]) => {
             u8::try_from(super::int_value(registers, mask.index)?)
                 .ok()
@@ -1110,6 +1120,7 @@ fn evaluate_objects_in_set_by_subtype(
             let subtype = super::require(registers, subtype.index, ValueType::Subtype)?;
             present = match subtype {
                 RuntimeValue::CreatureType(id) => queries.object_has_subtype_id(object, *id),
+                RuntimeValue::CreatureTypes(ids) => queries.object_has_any_subtype_id(object, ids),
                 RuntimeValue::Subtype(name) => queries.object_has_subtype(object, name),
                 _ => return Err(EvaluationError::MissingSelectorQuery(selector)),
             }

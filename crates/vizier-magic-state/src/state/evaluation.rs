@@ -39,7 +39,7 @@ impl EvaluationValue {
             Self::TargetSet(_) => ValueType::TargetSet,
             Self::ObjectSet(_) => ValueType::ObjectSet,
             Self::PlayerSet(_) => ValueType::PlayerSet,
-            Self::Subtype(_) | Self::CreatureType(_) => ValueType::Subtype,
+            Self::Subtype(_) | Self::CreatureType(_) | Self::CreatureTypes(_) => ValueType::Subtype,
             Self::DamageResult(_) | Self::ResolvedDamage(_) => ValueType::DamageResult,
         }
     }
@@ -106,6 +106,8 @@ pub enum EvaluationValue {
     PlayerSet(Vec<PlayerId>),
     Subtype(String),
     CreatureType(vizier_content_magic::SubtypeId),
+    /// Public answers in turn order, before taking their union for a predicate.
+    CreatureTypes(Vec<vizier_content_magic::SubtypeId>),
     DamageResult(u16),
     ResolvedDamage(DamageOutcome),
 }
@@ -268,6 +270,7 @@ impl EvaluationContinuation {
                 | EvaluationValue::PlayerSet(_)
                 | EvaluationValue::Subtype(_)
                 | EvaluationValue::CreatureType(_)
+                | EvaluationValue::CreatureTypes(_)
                 | EvaluationValue::DamageResult(_)
                 | EvaluationValue::ResolvedDamage(_) => {}
             }
@@ -418,6 +421,7 @@ impl ProgramEvaluation {
                 | EvaluationValue::PlayerSet(_)
                 | EvaluationValue::Subtype(_)
                 | EvaluationValue::CreatureType(_)
+                | EvaluationValue::CreatureTypes(_)
                 | EvaluationValue::DamageResult(_) => {}
             }
         }

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CMM.harsh-mercy-protected";
+case = "Harsh Mercy cannot regenerate victims but leaves indestructible creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:CMM"];
+covers = ["101.4", "205.3m", "608.2d", "608.2e", "701.8a", "701.8c", "702.12b"];
+
+state {
+  card oracle "dcd65c9b-4aaa-42af-869f-de179ae57c9f" as $spell { owner = A; zone = A.hand; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $bones {
+    owner = A; controller = A; zone = battlefield;
+    role = permanent; controlled_since = before_current_turn;
+  }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $myr {
+    owner = B; controller = B; zone = battlefield;
+    role = permanent; controlled_since = before_current_turn;
+  }
+  mana A = { white: 3, black: 1 };
+}
+
+actions {
+  A activate $bones ability printed 1;
+  A cast $spell;
+  A choose for $spell choice 0 = "Bear";
+  B choose for $spell choice 0 = "Crab";
+}

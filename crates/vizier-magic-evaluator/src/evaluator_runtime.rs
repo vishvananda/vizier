@@ -699,6 +699,20 @@ pub trait RuntimeQueries {
     ) -> Option<bool> {
         None
     }
+    /// Test a union without changing the answer history or rescanning an
+    /// object once for each visit after the first matching type.
+    fn object_has_any_subtype_id(
+        &self,
+        object: &ObjectReference,
+        subtypes: &[vizier_content_magic::SubtypeId],
+    ) -> Option<bool> {
+        for &id in subtypes {
+            if self.object_has_subtype_id(object, id)? {
+                return Some(true);
+            }
+        }
+        Some(false)
+    }
     fn object_has_subtype(&self, _object: &ObjectReference, _subtype: &str) -> Option<bool> {
         None
     }

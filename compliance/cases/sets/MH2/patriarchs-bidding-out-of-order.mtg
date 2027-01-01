@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.MH2.patriarchs-bidding-out-of-order";
+case = "Patriarch's Bidding rejects the nonactive player answering first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MH2"];
+covers = ["101.4", "205.3m", "608.2d", "608.2e", "400.3", "603.6a"];
+
+state {
+  card oracle "25fc3bc2-d852-4f52-9adb-c7e35c06f3af" as $spell { owner = A; zone = A.hand; }
+  mana A = { black: 5 };
+}
+
+actions {
+  A cast $spell;
+  B choose for $spell choice 0 = "Bear";
+}

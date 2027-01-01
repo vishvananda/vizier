@@ -37,6 +37,9 @@ pub const REFLEXIVE_PLAYER_CAPTURE: u16 = 65_474;
 /// The players that the visits of a loop named, in the order of the visits.
 /// A capture of one player adds that player.
 pub const GATHERED_PLAYERS_CAPTURE: u16 = 65_470;
+/// Public creature type answers in visit order (rules 101.4 and 608.2d).
+/// Each visit appends a subtype. A subtype predicate reads their union.
+pub const GATHERED_CREATURE_TYPES_CAPTURE: u16 = 65_439;
 /// The objects that the visits of a loop named, in the order of the visits.
 /// A capture of a set adds its objects.
 pub const GATHERED_OBJECTS_CAPTURE: u16 = 65_471;
@@ -193,6 +196,7 @@ const _: () = {
         REFLEXIVE_OBJECT_CAPTURE,
         REFLEXIVE_PLAYER_CAPTURE,
         GATHERED_PLAYERS_CAPTURE,
+        GATHERED_CREATURE_TYPES_CAPTURE,
         GATHERED_OBJECTS_CAPTURE,
         GATHERED_DISCARDS_CAPTURE,
         GATHERED_AMOUNT_CAPTURE,

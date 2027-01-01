@@ -521,6 +521,9 @@ fn predicate_input(
     if let RuntimeValue::Subtype(name) = value {
         return Ok(PredicateInput::SubtypeName(name));
     }
+    if let RuntimeValue::CreatureTypes(ids) = value {
+        return Ok(PredicateInput::Subtypes(ids));
+    }
     if let RuntimeValue::CreatureType(id) = value {
         return Ok(PredicateInput::Subtype(*id));
     }

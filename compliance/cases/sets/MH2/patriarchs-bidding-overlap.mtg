@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH2.patriarchs-bidding-overlap";
+case = "Patriarch's Bidding returns a double match exactly once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MH2"];
+covers = ["101.4", "205.3m", "608.2d", "608.2e", "400.3", "603.6a"];
+
+state {
+  card oracle "25fc3bc2-d852-4f52-9adb-c7e35c06f3af" as $spell { owner = A; zone = A.hand; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $druid { owner = B; zone = B.graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; zone = A.graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land { owner = B; zone = B.graveyard; }
+  mana A = { black: 5 };
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = "Elf";
+  B choose for $spell choice 0 = "Druid";
+}

@@ -93,6 +93,7 @@ pub(super) fn scalar_prefix(
                     | EvaluationValue::ObjectSet(_)
                     | EvaluationValue::PlayerSet(_)
                     | EvaluationValue::Subtype(_)
+                    | EvaluationValue::CreatureTypes(_)
                     | EvaluationValue::DamageResult(_)
                     | EvaluationValue::ResolvedDamage(_),
                 )
@@ -164,6 +165,7 @@ pub(super) fn scalar_prefix(
                     | EvaluationValue::ObjectSet(_)
                     | EvaluationValue::PlayerSet(_)
                     | EvaluationValue::Subtype(_)
+                    | EvaluationValue::CreatureTypes(_)
                     | EvaluationValue::DamageResult(_)
                     | EvaluationValue::ResolvedDamage(_),
                 )

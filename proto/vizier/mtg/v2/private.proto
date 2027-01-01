@@ -1566,8 +1566,11 @@ message EvaluationValue {
     vizier.mtg.v2.SubtypeId creature_type = 24;
     vizier.mtg.v2.CounterKindId counter_kind = 26;
     EvaluationCounterKinds counter_kind_options = 27;
+    EvaluationCreatureTypes creature_types = 28;
   }
 }
+// One public answer per completed visit, including duplicate types.
+message EvaluationCreatureTypes { repeated vizier.mtg.v2.SubtypeId values = 1; }
 message EvaluationCounterKinds {
   optional vizier.core.v1.ObjectId source = 1;
   // The player whose counters the choice names, instead of a permanent.

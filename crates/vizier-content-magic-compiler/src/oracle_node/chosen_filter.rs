@@ -44,6 +44,10 @@ pub(super) fn read(
     use ir::ValueKind as K;
     // A choice of this resolution is the one that its later text names.
     if kind == K::CreatureType {
+        if let Some(register) = scope.chosen_subtypes {
+            super::listed_choice::read(scope, register);
+            return Ok(Read::Subtype(register));
+        }
         if let Some(register) = scope.chosen_subtype {
             super::listed_choice::read(scope, register);
             return Ok(Read::Subtype(register));

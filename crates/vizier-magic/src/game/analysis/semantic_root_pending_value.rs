@@ -25,9 +25,11 @@ pub(super) fn restore(
         SemanticValueChoiceSubject::Spell(handle) => (handle, true),
         SemanticValueChoiceSubject::Ability(handle) => (handle, false),
     };
+    let observer = engine.decision_authority(choice.decision_player) != Some(graph.viewer);
     if !players.contains(&choice.command_player)
         || !players.contains(&choice.decision_player)
-        || engine.decision_authority(choice.decision_player) != Some(graph.viewer)
+        || observer
+            && !crate::game::resolution_evaluation::creature_types::pinned(graph, &engine.pack)
         || choice.candidates.is_empty()
         || choice.candidates.len() > usize::from(u16::MAX)
         || choice.prior.len() > 32
@@ -191,7 +193,13 @@ pub(super) fn restore(
         )
         .map_err(|_| Error::InvalidObservation)?
     };
-    if committed != choice.committed_prefix {
+    if committed != choice.committed_prefix
+        || observer
+            && !crate::game::resolution_evaluation::creature_types::public_visit(
+                engine,
+                &evaluation,
+            )
+    {
         return Err(Error::InvalidObservation);
     }
     install(engine, object, meta, choice, Some(evaluation))

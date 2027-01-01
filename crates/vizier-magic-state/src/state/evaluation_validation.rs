@@ -327,6 +327,13 @@ impl EvaluationContinuation {
             target_reference(&self.registers, *index).map_err(|_| invalid_cursor())?;
         }
         for (tag, value) in &self.state.captures {
+            if (*tag == vizier_rules::GATHERED_CREATURE_TYPES_CAPTURE)
+                != matches!(value, EvaluationValue::CreatureTypes(_))
+                || matches!(value, EvaluationValue::CreatureTypes(types)
+                    if types.is_empty() || types.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS))
+            {
+                return Err(invalid_cursor());
+            }
             if !program
                 .captures
                 .iter()

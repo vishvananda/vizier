@@ -175,6 +175,20 @@ fn walk<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
     let mut capture_tags = BTreeSet::new();
     for capture in &program.captures {
         reject_rule_metadata_input(capture.value_type)?;
+        if capture.tag == crate::GATHERED_CREATURE_TYPES_CAPTURE
+            && (capture.value_type != ValueType::Subtype
+                || capture.kind != CaptureKind::ChosenValue
+                || !crate::choice_prefix::gathers_creature_types(program)
+                || !matches!(
+                    program.kind,
+                    ProgramKind::Resolution | ProgramKind::TriggerResolution
+                ))
+        {
+            return Err(VerificationError::new(
+                VerificationErrorKind::CaptureTimeMismatch,
+                "gathered creature types need a resolution choice of subtype",
+            ));
+        }
         if capture.tag == super::DAMAGE_SOURCE_CAPTURE
             && (capture.value_type != ValueType::Object
                 || capture.kind != super::CaptureKind::SourceAtCreation
@@ -820,6 +834,12 @@ fn verify_capture<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
         .ok_or_else(|| {
             VerificationError::new(VerificationErrorKind::UnknownCapture, "capture is absent")
         })?;
+    if capture_tag == crate::GATHERED_CREATURE_TYPES_CAPTURE && !state.in_iteration {
+        return Err(VerificationError::new(
+            VerificationErrorKind::InvalidSemanticValue,
+            "a type answer is gathered only in a player visit",
+        ));
+    }
     if capture_tag == crate::GATHERED_AMOUNT_CAPTURE {
         return Err(VerificationError::new(
             VerificationErrorKind::InvalidSemanticValue,

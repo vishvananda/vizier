@@ -107,6 +107,14 @@ pub(super) fn encode(value: &EvaluationValue) -> private::EvaluationValue {
                     value: value.index(),
                 })
             }
+            EvaluationValue::CreatureTypes(values) => {
+                Kind::CreatureTypes(private::EvaluationCreatureTypes {
+                    values: values
+                        .iter()
+                        .map(|id| vizier_protocol::vizier::mtg::v2::SubtypeId { value: id.index() })
+                        .collect(),
+                })
+            }
             EvaluationValue::Subtype(value) => Kind::Subtype(value.clone()),
             EvaluationValue::DamageResult(value) => Kind::DamageResult(u32::from(*value)),
             EvaluationValue::ResolvedDamage(value) => {
@@ -189,6 +197,19 @@ pub(super) fn decode(value: private::EvaluationValue) -> Result<EvaluationValue,
         Kind::CreatureType(value) => {
             EvaluationValue::CreatureType(vizier_content_magic::SubtypeId::from_index(value.value))
         }
+        Kind::CreatureTypes(value) => {
+            bounded_items(value.values.len())?;
+            if value.values.is_empty() {
+                return Err(invalid());
+            }
+            EvaluationValue::CreatureTypes(
+                value
+                    .values
+                    .into_iter()
+                    .map(|id| vizier_content_magic::SubtypeId::from_index(id.value))
+                    .collect(),
+            )
+        }
         Kind::Subtype(value) => {
             super::bounded(value.len(), "evaluation.subtype")?;
             if value.is_empty() {
@@ -206,4 +227,17 @@ pub(super) fn decode(value: private::EvaluationValue) -> Result<EvaluationValue,
 fn tag(value: u32) -> Result<u8, WireError> {
     u8::try_from(value)
         .map_err(|_| WireError::new(WireErrorKind::UnknownTag, "evaluation.value.tag"))
+}
+
+#[test]
+fn ordered_type_answers_preserve_repeats_and_reject_bad_lengths() {
+    use vizier_content_magic::SubtypeId;
+    let first = SubtypeId::from_index(17);
+    let second = SubtypeId::from_index(3);
+    let value = EvaluationValue::CreatureTypes(vec![first, second, first]);
+    assert_eq!(decode(encode(&value)).unwrap(), value);
+    for count in [0, usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) + 1] {
+        let bad = EvaluationValue::CreatureTypes(vec![first; count]);
+        assert!(decode(encode(&bad)).is_err());
+    }
 }

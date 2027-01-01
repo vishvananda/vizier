@@ -261,6 +261,11 @@ impl SemanticNames {
                 vizier_rules::Operation::ConstEntryValueDomain {
                     value: vizier_rules::EntryValueKind::CreatureType,
                     ..
+                } | vizier_rules::Operation::Select {
+                    // A shared domain can precede a loop over players. All
+                    // legal types are available, even in an empty game.
+                    selector: vizier_rules::SelectorKind::CreatureTypeOptions,
+                    ..
                 } | vizier_rules::Operation::Choose {
                     kind: vizier_rules::DecisionKind::CreatureType,
                     ..

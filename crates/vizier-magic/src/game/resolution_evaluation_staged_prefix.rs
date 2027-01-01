@@ -136,7 +136,7 @@ fn record(
     evaluation: &ProgramEvaluation,
     wait: usize,
     position: &ChoicePosition,
-    staged: StagedChoice,
+    mut staged: StagedChoice,
 ) -> Option<ResolutionRecord> {
     let register = |index: u16| {
         evaluation
@@ -146,11 +146,18 @@ fn record(
             .get(usize::from(index))?
             .as_ref()
     };
-    let answers = staged
-        .answers
-        .into_iter()
-        .map(|answer| DecisionValue::from_evaluation(register(answer.register.index)?, answer.kind))
-        .collect::<Option<_>>()?;
+    let visit = if position.in_loop() {
+        Some(waiting_visit(&evaluation.continuation.cursor)?)
+    } else {
+        None
+    };
+    let mut answers = super::creature_types::record(engine, evaluation, &mut staged, visit)?;
+    for answer in staged.answers {
+        answers.push(DecisionValue::from_evaluation(
+            register(answer.register.index)?,
+            answer.kind,
+        )?);
+    }
     let selections = staged
         .selections
         .into_iter()
@@ -189,11 +196,6 @@ fn record(
             objects.retain(|object| !left_unseen(engine, object));
         }
     }
-    let visit = if position.in_loop() {
-        Some(waiting_visit(&evaluation.continuation.cursor)?)
-    } else {
-        None
-    };
     Some(ResolutionRecord {
         wait: u32::try_from(wait).ok()?,
         visit,
@@ -585,9 +587,16 @@ pub(super) fn restore_recorded(
         .verified_program(evaluation.program)
         .ok_or(EngineFault::AbilityProgram)?;
     let position = recorded_position(program, &record, &|_| true)?;
-    let Some(staged) = staged_choice(program, &position) else {
+    let Some(mut staged) = staged_choice(program, &position) else {
         return Ok(());
     };
+    super::creature_types::restore(
+        engine,
+        evaluation,
+        &mut staged,
+        record.visit,
+        &record.answers,
+    )?;
     if record.values.len() != staged.kept.len() + staged.kept_captures.len() {
         return Err(EngineFault::InvalidInFlightChoices);
     }
@@ -618,7 +627,7 @@ fn seek(
     context: &super::context::Context<'_>,
     object: ObjectId,
     evaluation: &mut ProgramEvaluation,
-    (position, staged): (&ChoicePosition, StagedChoice),
+    (position, mut staged): (&ChoicePosition, StagedChoice),
     record: Option<ResolutionRecord>,
 ) -> Result<(), EngineFault> {
     let (program, _) = engine
@@ -637,6 +646,7 @@ fn seek(
     if visit.is_some() != position.in_loop() {
         return Err(EngineFault::InvalidInFlightChoices);
     }
+    let answers = super::creature_types::restore(engine, evaluation, &mut staged, visit, &answers)?;
     if answers.len() != staged.answers.len()
         || selections.len() != staged.selections.len()
         || values.len() != staged.kept.len() + staged.kept_captures.len()
@@ -952,7 +962,10 @@ fn canonical(
         .validated_targets
         .retain(|index| staged.targets.contains(index));
     if !staged.captures {
-        state.captures.clear();
+        state.captures.retain(|tag, _| {
+            *tag == vizier_rules::GATHERED_CREATURE_TYPES_CAPTURE
+                && staged.kept_captures.contains(tag)
+        });
         state.invalid_captures.clear();
     }
     // The answer replaces these, and the rebuild skips what wrote them.

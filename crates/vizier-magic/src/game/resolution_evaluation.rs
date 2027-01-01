@@ -292,6 +292,8 @@ pub(in crate::game) use resource_payment::venture;
 #[cfg(test)]
 pub(super) use source_choice::source_choices_include_referred_departed_incarnations_without_unrelated_history;
 pub(in crate::game) use venture::resume as resume_venture;
+#[path = "resolution_evaluation_creature_types.rs"]
+pub(in crate::game) mod creature_types;
 #[path = "resolution_evaluation_staged_prefix.rs"]
 mod staged_prefix;
 pub(in crate::game) use staged_prefix::{

@@ -207,6 +207,9 @@ pub(super) fn validate_instruction(
     {
         return Err(EngineFault::InvalidInFlightCursor);
     }
+    if request.domain == ScalarChoiceKind::CreatureType {
+        super::creature_types::validate_visit(engine, evaluation, request.player)?;
+    }
     if let Some(source) = request.counter_source {
         validate_counter_source(engine, evaluation, request, source)?;
     }

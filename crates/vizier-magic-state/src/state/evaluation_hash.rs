@@ -634,6 +634,13 @@ impl CanonicalEncode for EvaluationValue {
                     hash.u32(value.0);
                 }
             }
+            Self::CreatureTypes(values) => {
+                hash.tag(34);
+                hash_len(hash, values.len());
+                for value in values {
+                    hash.u32(value.index());
+                }
+            }
             Self::CreatureType(value) => {
                 hash.tag(25);
                 hash.u32(value.index());

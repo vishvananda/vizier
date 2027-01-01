@@ -111,6 +111,9 @@ pub(super) fn lower(
     {
         return lowered;
     }
+    if super::player_types::bind(lowering, scope, domain, binding.0, body) {
+        return Ok(());
+    }
     // Each player chooses, and then one action takes all chosen objects.
     if let Some(lowered) =
         super::each_player_choice::lower(lowering, scope, domain, binding.0, body)

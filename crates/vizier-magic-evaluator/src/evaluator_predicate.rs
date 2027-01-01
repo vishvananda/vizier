@@ -40,6 +40,7 @@ pub enum PredicateInput<'a> {
     Player(PlayerId),
     Subtype(SubtypeId),
     SubtypeName(&'a str),
+    Subtypes(&'a [SubtypeId]),
     Int(i64),
     Color(ManaColor),
     CardName(vizier_content_magic::CardNameId),
@@ -296,6 +297,7 @@ fn input(
             match super::require(registers, register.index, ValueType::Subtype)? {
                 RuntimeValue::Subtype(name) => Ok(PredicateInput::SubtypeName(name)),
                 RuntimeValue::CreatureType(id) => Ok(PredicateInput::Subtype(*id)),
+                RuntimeValue::CreatureTypes(ids) => Ok(PredicateInput::Subtypes(ids)),
                 _ => Err(EvaluationError::MissingPredicateQuery),
             }
         }
@@ -481,6 +483,7 @@ impl Context<'_> {
             }
             ObjectPredicate::Subtype(input) => match self.input(*input)? {
                 PredicateInput::Subtype(id) => queries.object_has_subtype_id(object, id),
+                PredicateInput::Subtypes(ids) => queries.object_has_any_subtype_id(object, ids),
                 PredicateInput::SubtypeName(name) => queries.object_has_subtype(object, name),
                 PredicateInput::Player(_)
                 | PredicateInput::Object(_)
@@ -1024,6 +1027,7 @@ impl Context<'_> {
             | PredicateInput::Objects(_)
             | PredicateInput::Subtype(_)
             | PredicateInput::SubtypeName(_)
+            | PredicateInput::Subtypes(_)
             | PredicateInput::Int(_)
             | PredicateInput::Color(_)
             | PredicateInput::CardName(_) => Err(EvaluationError::MissingPredicateQuery),
@@ -1038,6 +1042,7 @@ impl Context<'_> {
             | PredicateInput::Objects(_)
             | PredicateInput::Subtype(_)
             | PredicateInput::SubtypeName(_)
+            | PredicateInput::Subtypes(_)
             | PredicateInput::Int(_)
             | PredicateInput::Color(_)
             | PredicateInput::CardName(_) => Err(EvaluationError::MissingPredicateQuery),

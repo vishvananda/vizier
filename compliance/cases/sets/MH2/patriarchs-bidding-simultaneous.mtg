@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH2.patriarchs-bidding-simultaneous";
+case = "Patriarch's Bidding lets a returning observer see an opposing entrant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MH2"];
+covers = ["101.4", "205.3m", "608.2d", "608.2e", "400.3", "603.6a"];
+
+state {
+  card oracle "25fc3bc2-d852-4f52-9adb-c7e35c06f3af" as $spell { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = A.graveyard; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $warden { owner = B; zone = B.graveyard; }
+  mana A = { black: 5 };
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = "Cleric";
+  B choose for $spell choice 0 = "Bear";
+  A pass priority;
+  B pass priority;
+}

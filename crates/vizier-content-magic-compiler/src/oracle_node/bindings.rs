@@ -585,6 +585,8 @@ pub struct Scope {
     pub(super) choice: Option<super::chosen::Choice>,
     /// The creature type that this resolution chose, for later reads.
     pub(super) chosen_subtype: Option<Register>,
+    /// Public answers of the player loop. Only a filter reads their union.
+    pub(super) chosen_subtypes: Option<Register>,
     /// The color that this resolution chose, once a filter has asked for it.
     pub(super) chosen_color: Option<Register>,
     /// The card name that this resolution chose.
