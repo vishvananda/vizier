@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.JMP.lightning-phoenix-separate-opponents";
+case = "Two opponents taking two damage each do not share a total";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:JMP"];
+covers = ["102.2", "120.3a", "603.4"];
+
+state {
+  turn { number = 1; active = A; phase = postcombat_main; step = none; }
+  player C { life = 20; }
+  card oracle "e4e0e23b-f172-4e1c-99d0-bb6f66afbc1c" as $phoenix { owner = A; zone = A.graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = A.hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = A; zone = A.hand; }
+  mana A = { red: 0 };
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $burn { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $red { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $other { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A payment activate $burn;
+  A payment commit;
+  A cast $second targeting C;
+  A payment activate $other;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

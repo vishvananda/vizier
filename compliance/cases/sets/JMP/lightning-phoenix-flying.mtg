@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.JMP.lightning-phoenix-flying";
+case = "A creature without flying or reach cannot block the Phoenix";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:JMP"];
+covers = ["509.1b", "702.9b"];
+
+state {
+  card oracle "e4e0e23b-f172-4e1c-99d0-bb6f66afbc1c" as $phoenix { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  mana A = { red: 3 };
+}
+
+actions {
+  A cast $phoenix;
+  A attack [$phoenix] at B hold;
+  B block [$bear -> $phoenix];
+}

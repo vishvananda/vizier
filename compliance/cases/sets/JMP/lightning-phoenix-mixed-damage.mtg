@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.JMP.lightning-phoenix-mixed-damage";
+case = "One combat damage and two from a spell meet the threshold together";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:JMP"];
+covers = ["510.2", "120.2", "603.4", "118.12"];
+
+state {
+  card oracle "e4e0e23b-f172-4e1c-99d0-bb6f66afbc1c" as $phoenix { owner = A; zone = A.graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $attacker { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = A.hand; }
+  mana A = { red: 0 };
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $burn { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $red { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker] at B;
+  A cast $shock targeting B;
+  A payment activate $burn;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+}

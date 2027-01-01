@@ -659,3 +659,6 @@ mod ian_malcolm;
 
 #[path = "printed_recipient_roots/share_the_spoils.rs"]
 mod share_the_spoils;
+
+#[path = "printed_recipient_roots/lightning_phoenix.rs"]
+mod lightning_phoenix;

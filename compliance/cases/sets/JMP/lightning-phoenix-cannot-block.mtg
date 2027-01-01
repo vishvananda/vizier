@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.JMP.lightning-phoenix-cannot-block";
+case = "Lightning Phoenix cannot block even if it could otherwise defend";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:JMP"];
+covers = ["509.1b", "101.2"];
+
+state {
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $attacker { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "e4e0e23b-f172-4e1c-99d0-bb6f66afbc1c" as $phoenix { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$phoenix -> $attacker];
+}
