@@ -128,8 +128,8 @@ pub(super) fn non_pt_observer_candidate(
 }
 
 /// Permanents that may carry non-pure-P/T static abilities, keywords,
-/// continuous programs, replacements, or restrictions (plain triggered
-/// abilities without static/continuous/replacement programs are excluded).
+/// continuous programs, replacements, or restrictions, plus emblems with
+/// continuous rules. Plain triggers alone need no static-rule lookup.
 pub(super) fn static_rule_candidate(
     state: &MagicState,
     catalog: &DefinitionCatalog,
@@ -139,6 +139,18 @@ pub(super) fn static_rule_candidate(
     let Some(object) = state.objects().get(id) else {
         return true;
     };
+    // A command-zone rule can be the only live restriction after the
+    // creating permanent has left. Index its template even when the guard
+    // is false, since a later change to the battlefield can enable it.
+    if let crate::state::Representation::Emblem { definition, .. } = &object.representation {
+        return crate::state::emblem::ability_face(catalog, *definition).is_none_or(|face| {
+            face.abilities.iter().any(|id| {
+                catalog.ability(*id).is_none_or(|ability| {
+                    ability.kind == AbilityKind::Static && !ability.programs.continuous.is_empty()
+                })
+            })
+        });
+    }
     let ObjectRole::Permanent(_) = &object.role else {
         return false;
     };

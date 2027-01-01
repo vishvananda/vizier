@@ -276,9 +276,38 @@ fn valid_permission(catalog: &DefinitionCatalog, ability: &AbilityDefinition) ->
         })
 }
 
+/// A guard on a rule read from the command zone. It can inspect the game
+/// for the emblem's controller, but cannot take a source object, a target or
+/// a capture. Only admit restrictions whose consumers ask the live rules.
+#[must_use]
+pub fn guarded_emblem_rule_supported(
+    guard: &vizier_rules::Program,
+    rule: &vizier_rules::Program,
+) -> bool {
+    guard.parameters.len() == 1
+        && crate::guards_static_ability(guard)
+        && matches!(
+            crate::decode_static_restriction(rule),
+            Ok(StaticRestriction::DamageInterception { .. }
+                | StaticRestriction::Prohibition { .. })
+        )
+        && crate::is_fixed_player_restriction(rule)
+}
+
 /// A rule about players that the reader of live restrictions takes from the
 /// command zone, with the emblem's owner as "you".
 fn valid_player_rule(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
+    if let Some(id) = ability.programs.condition {
+        return restriction_programs_only(ability)
+            && ability.programs.event_body.is_none()
+            && catalog.program(id).is_some_and(|guard| {
+                ability.programs.continuous.iter().all(|id| {
+                    catalog
+                        .program(*id)
+                        .is_some_and(|rule| guarded_emblem_rule_supported(guard, rule))
+                })
+            });
+    }
     restricts_only(ability)
         && ability.programs.continuous.iter().all(|program| {
             catalog.program(*program).is_some_and(|program| {
@@ -293,10 +322,13 @@ fn valid_player_rule(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -
 
 /// A static ability of continuous programs alone, with no condition.
 fn restricts_only(ability: &AbilityDefinition) -> bool {
+    ability.programs.condition.is_none() && restriction_programs_only(ability)
+}
+
+fn restriction_programs_only(ability: &AbilityDefinition) -> bool {
     ability.trigger.is_none()
         && ability.activation.is_none()
         && ability.programs.replacement.is_none()
-        && ability.programs.condition.is_none()
         && ability.static_contributions.is_empty()
         && !ability.programs.continuous.is_empty()
 }

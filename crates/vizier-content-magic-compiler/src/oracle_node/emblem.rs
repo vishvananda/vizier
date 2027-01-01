@@ -194,12 +194,19 @@ fn embedded(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<NodeAbili
 fn command_rules(group: &mut NodeGroup) -> Option<&'static str> {
     let mut unsupported = None;
     for part in &mut group.parts {
-        if part.condition.is_some() || part.preparation.is_some() || !part.effects.is_empty() {
+        if part.preparation.is_some() || !part.effects.is_empty() {
             return Some("emblem ability kind");
         }
         let NodeAbility::Static(node) = &mut part.ability else {
             return Some("emblem ability kind");
         };
+        if let Some(guard) = &part.condition
+            && (node.contribution.is_some()
+                || node.grant.is_some()
+                || !vizier_content_magic::guarded_emblem_rule_supported(guard, &node.program))
+        {
+            return Some("emblem guard requires a controller-only player rule");
+        }
         unsupported = unsupported.or_else(|| unsupported_static(node));
         node.zones = Some(vec![AbilityZone::Command]);
     }

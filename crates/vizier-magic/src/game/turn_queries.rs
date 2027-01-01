@@ -228,16 +228,19 @@ impl RulesQuery<'_> {
                 );
             }
         }
-        self.emblem_static_restrictions(&mut restrictions);
+        self.emblem_static_restrictions(&mut restrictions)?;
         super::player_rule_effect::restrictions(*self, &mut restrictions)?;
         Ok(restrictions)
     }
 
     /// The player rules of the emblems in the command zone (rule 113.6).
     /// "You" is the player who has the emblem. One visit of each object there.
-    fn emblem_static_restrictions(&self, restrictions: &mut Vec<LiveStaticRestriction>) {
+    fn emblem_static_restrictions(
+        &self,
+        restrictions: &mut Vec<LiveStaticRestriction>,
+    ) -> Result<(), EngineFault> {
         let Some(command) = self.optional_location(ZoneKind::Command, None) else {
-            return;
+            return Ok(());
         };
         for source in self.objects_in(command) {
             let Some(object) = self.object(*source) else {
@@ -258,18 +261,35 @@ impl RulesQuery<'_> {
                 .iter()
                 .filter_map(|ability| self.pack.catalog().ability(*ability))
             {
-                restrictions.extend(self.pack.ability_static_restrictions(ability).map(
-                    |(program, restriction)| LiveStaticRestriction {
-                        source: *source,
-                        fixed_player: Some(controller),
-                        effect: None,
-                        program,
-                        timestamp: object.created_at,
-                        restriction: restriction.clone(),
-                    },
-                ));
+                let mut rules = self.pack.ability_static_restrictions(ability).peekable();
+                // An emblem has a controller but no characteristics to
+                // derive (rule 114.3). Its verified guard reads only that
+                // player's binding and the current game, never the creator.
+                if rules.peek().is_none() {
+                    continue;
+                }
+                if let Some(guard) = ability.programs.condition {
+                    crate::state::note_board_read();
+                    if !super::condition_program::holds(
+                        self.for_guard(&[]),
+                        guard,
+                        &ObjectReference::Live(*source),
+                        controller,
+                    )? {
+                        continue;
+                    }
+                }
+                restrictions.extend(rules.map(|(program, restriction)| LiveStaticRestriction {
+                    source: *source,
+                    fixed_player: Some(controller),
+                    effect: None,
+                    program,
+                    timestamp: object.created_at,
+                    restriction: restriction.clone(),
+                }));
             }
         }
+        Ok(())
     }
 }
 

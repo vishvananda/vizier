@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH1.serra-the-benevolent-angel";
+case = "Serra spends three loyalty to create a white Angel";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MH1"];
+covers = ["606.4", "111.2", "111.3"];
+
+state {
+  card oracle "8b0e2382-dd91-42e6-aba3-5e8a15418a49" as $serra {
+    zone = battlefield;
+    role = permanent;
+    owner = A;
+    controller = A;
+    controlled_since = before_current_turn;
+    counters = { loyalty: 4 };
+  }
+}
+
+actions {
+  A activate $serra ability printed 2;
+}

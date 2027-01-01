@@ -518,6 +518,8 @@ mod graveyard_land_play_wire_tests;
 mod graveyard_power_cast;
 mod graveyard_spell_permission;
 mod graveyard_watchers;
+#[cfg(test)]
+mod guarded_emblem_tests;
 mod hand_discard_filter;
 #[cfg(test)]
 mod hand_discard_filter_tests;

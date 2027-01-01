@@ -1,0 +1,11 @@
+legal;
+$created_emblem_1.zone = command;
+$created_emblem_1.role = emblem;
+$created_emblem_1.controller = A;
+$serra.counter["loyalty"] = 1;
+$bear.zone = A.graveyard;
+A.life = -1;
+result.ended = true;
+result.reason = life_total;
+result.A = loss;
+result.B = win;

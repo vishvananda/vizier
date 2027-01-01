@@ -575,3 +575,6 @@ mod chrome_courier;
 
 #[path = "printed_recipient_roots/linked_owner.rs"]
 mod linked_owner;
+
+#[path = "printed_recipient_roots/guarded_emblems.rs"]
+mod guarded_emblems;

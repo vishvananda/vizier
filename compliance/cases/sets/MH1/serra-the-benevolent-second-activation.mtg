@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.MH1.serra-the-benevolent-second-activation";
+case = "Serra cannot create an Angel after using her first ability this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:MH1"];
+covers = ["606.3"];
+
+state {
+  card oracle "8b0e2382-dd91-42e6-aba3-5e8a15418a49" as $serra {
+    zone = battlefield;
+    role = permanent;
+    owner = A;
+    controller = A;
+    controlled_since = before_current_turn;
+    counters = { loyalty: 4 };
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear {
+    zone = battlefield;
+    role = permanent;
+    owner = A;
+    controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $ours {
+    zone = battlefield;
+    role = permanent;
+    owner = A;
+    controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $theirs {
+    zone = battlefield;
+    role = permanent;
+    owner = B;
+    controller = B;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $serra ability printed 1;
+  A activate $serra ability printed 2;
+}
