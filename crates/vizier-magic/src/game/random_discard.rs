@@ -11,6 +11,9 @@ use crate::state::{
 
 pub(super) use crate::state::RandomDiscardInstruction;
 
+#[path = "random_discard_payment.rs"]
+pub(super) mod payment;
+
 pub(crate) trait RandomDiscardWitnessExt: Sized {
     fn select(
         instruction: &RandomDiscardInstruction,

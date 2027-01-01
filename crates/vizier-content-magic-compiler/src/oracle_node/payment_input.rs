@@ -32,6 +32,9 @@ pub(super) enum PaidObject {
     /// the cost. Only a comparison reads it, as it was paid.
     HandCard(u32),
     Discard(u32),
+    /// A singleton random discard supplies a set of public results. A hidden
+    /// destination can leave the card's characteristics undefined (701.9c).
+    RandomDiscard(u32),
     /// One object that a cost chooses and that only a characteristic read
     /// consumes: tapped, discarded by card type, or exiled from a graveyard.
     /// Other body forms treat the ability as they would with no paid object.
@@ -133,6 +136,24 @@ impl PaidObject {
                 .iter()
                 .position(|part| matches!(part, ir::CostPart::Discard { .. }))?;
             return Some(Self::Discard(u32::try_from(index).ok()?));
+        }
+        if matches!(
+            activation.additional_costs.as_slice(),
+            [AdditionalCostSpec::Extension(
+                crate::AdditionalCostExtension::DiscardRandomCards(1)
+            )]
+        ) {
+            return sole_object_part(cost, |part| {
+                matches!(
+                    part,
+                    ir::CostPart::Discard {
+                        count: ir::Expr::Constant(1),
+                        filter: ir::ObjectFilter::Any,
+                        random: true,
+                    }
+                )
+            })
+            .map(Self::RandomDiscard);
         }
         // A card exiled to pay a cost is read in its new zone. The
         // performed move and the original sacrifice input are distinct.
@@ -632,6 +653,7 @@ pub(super) fn object(scope: &mut Scope, object: &ir::ObjectRef) -> Option<Regist
         | PaidObject::SacrificeSet { .. }
         | PaidObject::Set { .. }
         | PaidObject::HandCard(_)
+        | PaidObject::RandomDiscard(_)
         | PaidObject::CastingWitness => return None,
         // Nothing moves, so each view and phase names the same card.
         PaidObject::CastingRevealed => true,
@@ -688,7 +710,8 @@ pub(super) fn object(scope: &mut Scope, object: &ir::ObjectRef) -> Option<Regist
             PaidObject::AttachedTap(_)
             | PaidObject::SacrificeSet { .. }
             | PaidObject::Set { .. }
-            | PaidObject::HandCard(_),
+            | PaidObject::HandCard(_)
+            | PaidObject::RandomDiscard(_),
             _,
         )
         | (
@@ -832,6 +855,46 @@ pub(super) fn sacrificed(scope: &mut Scope) -> Option<Register> {
     })
 }
 
+/// Only the performed move supplies the discarded card. Its new incarnation
+/// can be read for information, never used as a chosen hand object.
+pub(super) fn random_discard(
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+    filter: &ir::ObjectFilter,
+) -> Option<Register> {
+    let PaidObject::RandomDiscard(index) = scope.payment_input? else {
+        return None;
+    };
+    let ir::ObjectSet::CostObjects {
+        payment: ir::PaymentRef::Activation,
+        component,
+        view: ir::CostObjectView::Performed,
+        phase: ir::ObjectPhase::After,
+    } = objects
+    else {
+        return None;
+    };
+    if component.as_slice() != [index]
+        || !matches!(
+            filter,
+            ir::ObjectFilter::Property {
+                property: ir::Property::ColorCount,
+                test: ir::NumberTest::Compare {
+                    value: ir::Expr::Constant(_),
+                    ..
+                }
+            }
+        )
+    {
+        return None;
+    }
+    Some(
+        *scope
+            .paid_object
+            .get_or_insert_with(|| scope.emitter.parameter(ValueType::ObjectSet)),
+    )
+}
+
 /// Count a single performed payment by its actual characteristics. A
 /// sacrifice tests the departed permanent. A discard tests the card.
 /// Never substitute the targets or the source for this cost component.
@@ -972,6 +1035,46 @@ mod tests {
             assert!(scope.paid_object.is_none());
         }
         assert!(matching(&mut scope, &actual, &filter).is_some());
+    }
+
+    #[test]
+    fn random_discard_reads_only_its_performed_activation_result() {
+        let mut scope = Scope {
+            payment_input: Some(PaidObject::RandomDiscard(1)),
+            ..Scope::default()
+        };
+        let filter = ir::ObjectFilter::Property {
+            property: ir::Property::ColorCount,
+            test: ir::NumberTest::Compare {
+                comparison: ir::Comparison::Greater,
+                value: ir::Expr::Constant(1),
+            },
+        };
+        let query = |payment, component, view, phase| ir::ObjectSet::CostObjects {
+            payment,
+            component,
+            view,
+            phase,
+        };
+        for invalid in [
+            query(Payment::Activation, vec![0], View::Performed, Phase::After),
+            query(
+                Payment::Activation,
+                vec![1, 0],
+                View::Performed,
+                Phase::After,
+            ),
+            query(Payment::Activation, vec![1], View::Inputs, Phase::After),
+            query(Payment::Activation, vec![1], View::Performed, Phase::Before),
+            query(Payment::Branch, vec![1], View::Performed, Phase::After),
+        ] {
+            assert!(random_discard(&mut scope, &invalid, &filter).is_none());
+            assert!(scope.paid_object.is_none());
+        }
+        let paid = query(Payment::Activation, vec![1], View::Performed, Phase::After);
+        let read = random_discard(&mut scope, &paid, &filter).unwrap();
+        assert_eq!(read.value_type, ValueType::ObjectSet);
+        assert_eq!(random_discard(&mut scope, &paid, &filter), Some(read));
     }
 
     #[test]

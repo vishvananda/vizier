@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.DIS.stormscale-anarch-mixed-pair";
+case = "Stormscale Anarch uses each random payment once across two activations";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:DIS"];
+covers = ["602.2b", "701.9b", "608.2h", "120.3a"];
+state {
+  card oracle "819a7235-b61a-49d7-a0ad-3d8bbf83091e" as $anarch { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { zone = A.hand; owner = A; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { zone = A.hand; owner = A; }
+  mana A = { red: 6 };
+}
+actions {
+  A activate $anarch ability printed 1 targeting B;
+  A activate $anarch ability printed 1 targeting B;
+}

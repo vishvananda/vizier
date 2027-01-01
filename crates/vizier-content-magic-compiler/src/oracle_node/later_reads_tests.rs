@@ -131,16 +131,24 @@ fn a_casting_cost_of_one_chosen_object_supplies_a_filtered_read() {
 }
 
 #[test]
-fn a_random_discard_cost_keeps_no_card_to_read() {
-    let refused = operations(
+fn a_random_discard_cost_reads_the_performed_cards_color_count() {
+    let steps = operations(
         "Creature",
         "{2}{R}, Discard a card at random: This creature deals 2 damage to any target. If the discarded card was multicolored, this creature deals 4 damage instead.",
     )
-    .unwrap_err();
-    assert!(
-        refused.contains("card of a random discard cost"),
-        "{refused}"
-    );
+    .unwrap();
+    assert!(steps.iter().any(|step| matches!(
+        step,
+        Operation::SelectMatching {
+            predicate: vizier_rules::ObjectPredicate::Compare {
+                number: vizier_rules::ObjectNumber::ColorCount,
+                value: 1,
+                ..
+            },
+            maximum: 1,
+            ..
+        }
+    )));
 }
 
 #[test]

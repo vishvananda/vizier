@@ -1,7 +1,7 @@
 //! Public committed object-cost selections. Permission comes from the pinned
 //! cost form, not from the mere existence of a visible selected object.
 #![forbid(clippy::wildcard_enum_match_arm)]
-use crate::state::MagicCost as _;
+use crate::state::MagicCost;
 
 #[path = "semantic_bargain_selection.rs"]
 mod bargain;
@@ -109,6 +109,15 @@ pub(super) fn public_activation_selection(
     let Some(definition) = engine.card_pack().catalog().ability(ability.definition) else {
         return false;
     };
+    if let Some(public) = random_discard_selection(
+        engine,
+        definition,
+        ability.owner,
+        &ability.choices,
+        ability.activation_cost.as_ref(),
+    ) {
+        return public;
+    }
     if let Some(original) = engine
         .active_flow()
         .stack
@@ -143,6 +152,29 @@ pub(super) fn public_activation_selection(
             &ability.choices,
             ability.activation_cost.as_ref(),
         )
+}
+
+/// An unrevealed destination supplies no card. A public result supplies
+/// exactly the card of the payer, in a public destination of the discard.
+pub(super) fn random_discard_selection(
+    engine: &MagicEngine,
+    definition: &AbilityDefinition,
+    owner: PlayerId,
+    choices: &StackChoices,
+    cost: Option<&LockedCost>,
+) -> Option<bool> {
+    use crate::game::random_discard::payment;
+    if !payment::reads_result(engine.card_pack().catalog(), definition) {
+        return None;
+    }
+    Some(
+        cost.is_some_and(MagicCost::has_single_additional_object_cost)
+            && match choices.ordered_objects.as_slice() {
+                [] => true,
+                [card] => payment::public_card(engine.rules_query(), owner, card),
+                [_, _, ..] => false,
+            },
+    )
 }
 
 fn public_exile_play_selection(engine: &MagicEngine, ability: &StackAbilityState) -> bool {

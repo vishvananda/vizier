@@ -1640,6 +1640,15 @@ fn past_set(
     if let Some(sent) = super::recorded_moves::sent(lowering, scope, objects) {
         return sent;
     }
+    if lowering.stack_activation
+        && let Some(predicate) = predicate
+        && let Some(set) = super::payment_input::random_discard(scope, source, predicate)
+    {
+        let filter = lowering.field("filter", |lowering| {
+            filter::lower_filter(lowering, scope, predicate)
+        })?;
+        return select_matching(lowering, scope, set, 1, filter);
+    }
     if lowering.random_discard_cost
         && matches!(
             source,

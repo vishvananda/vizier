@@ -807,6 +807,15 @@ fn activated_parameters(
         .chain(ability.choices.variables.values());
     let mut definitions = definition.token_definitions.iter().copied();
     let paid = unread_cost_objects(definition, &ability.choices);
+    // A random discard has no chosen object. Its public result binds only
+    // the set parameter, never a source or another object parameter.
+    let random_result =
+        crate::game::random_discard::payment::reads_result(engine.pack.catalog(), definition);
+    let object_start = if random_result {
+        ability.choices.ordered_objects.len()
+    } else {
+        paid
+    };
     // The granting permanent is the last object that the activation captured.
     // Only the parameter that the program states reads it.
     let granting = vizier_content_magic::granting_object::parameter(program);
@@ -827,7 +836,7 @@ fn activated_parameters(
             .choices
             .ordered_objects
             .iter()
-            .skip(paid)
+            .skip(object_start)
             .chain(resolution_choices.ordered_objects.iter()),
     );
     let uses_attached = definition
@@ -933,6 +942,22 @@ fn activated_parameters(
                         .unwrap_or_else(|| ability.source.clone())
                 };
                 Some(RuntimeValue::Object(engine.information_reference(&object)?))
+            }
+            ValueType::ObjectSet if random_result => {
+                let cards = &ability.choices.ordered_objects;
+                if cards.len() > 1
+                    || !resolution_choices.ordered_objects.is_empty()
+                    || !cards.iter().all(|card| {
+                        crate::game::random_discard::payment::public_card(
+                            engine,
+                            ability.owner,
+                            card,
+                        )
+                    })
+                {
+                    return None;
+                }
+                Some(RuntimeValue::ObjectSet(cards.clone()))
             }
             ValueType::ObjectSet => {
                 let mut announced = std::borrow::Cow::Borrowed(&ability.choices);

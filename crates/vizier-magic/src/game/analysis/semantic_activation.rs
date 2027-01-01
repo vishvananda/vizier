@@ -89,12 +89,22 @@ pub(super) fn export(
         return Err(SimulationError::IncompleteKnowledge);
     }
     let definition = definition(engine, ability.definition)?;
-    let permitted = ability.controller == viewer
-        || super::semantic_announcement_visibility::public_activation_selection(
+    let permitted = if ability.controller == viewer {
+        super::semantic_announcement_visibility::random_discard_selection(
+            engine,
+            definition,
+            ability.owner,
+            &ability.choices,
+            ability.activation_cost.as_ref(),
+        )
+        .unwrap_or(true)
+    } else {
+        super::semantic_announcement_visibility::public_activation_selection(
             engine,
             Some(viewer),
             ability,
-        );
+        )
+    };
     check_choices(definition, &ability.choices, permitted)?;
     if ability.captured.len() > crate::MAX_ENUMERATED_OBJECT_POSITIONS {
         return Err(SimulationError::WorkBudget);
@@ -164,16 +174,25 @@ pub(super) fn export(
         }
     }
     let ninjutsu = if crate::game::ninjutsu::is_ability(definition) {
-        let tail = &ability.captured[tail_index..];
-        let (defender, player) = match tail {
-            [TypedValue::Player(defender), TypedValue::Player(player)] => {
-                (SemanticReferenceTarget::Player(*defender), *player)
-            }
-            [TypedValue::Object(defender), TypedValue::Player(player)] => (
-                SemanticReferenceTarget::Object(reference(defender)?),
-                *player,
-            ),
-            _ => return Err(SimulationError::IncompleteKnowledge),
+        let [defender, TypedValue::Player(player)] = &ability.captured[tail_index..] else {
+            return Err(SimulationError::IncompleteKnowledge);
+        };
+        let player = *player;
+        let defender = match defender {
+            TypedValue::Player(defender) => SemanticReferenceTarget::Player(*defender),
+            TypedValue::Object(defender) => SemanticReferenceTarget::Object(reference(defender)?),
+            TypedValue::Bool(_)
+            | TypedValue::Integer(_)
+            | TypedValue::Component(_)
+            | TypedValue::AbilityDefinition(_)
+            | TypedValue::BasicLandType(_)
+            | TypedValue::CardDefinition(_)
+            | TypedValue::CardName(_)
+            | TypedValue::CreatureType(_)
+            | TypedValue::CardType(_)
+            | TypedValue::Color(_)
+            | TypedValue::KeywordAbility(_)
+            | TypedValue::Rule(_) => return Err(SimulationError::IncompleteKnowledge),
         };
         if engine.rules_query().player(player).is_none() {
             return Err(SimulationError::InvalidObservation);
@@ -224,6 +243,16 @@ impl SemanticActivatedAnnouncement {
         // Rebuilding accepts what the export was permitted to hand over: the
         // graph was already filtered for its recipient.
         check_choices(definition, &local.choices, true)?;
+        if super::semantic_announcement_visibility::random_discard_selection(
+            engine,
+            definition,
+            self.owner,
+            &local.choices,
+            Some(&local.cost),
+        ) == Some(false)
+        {
+            return Err(SimulationError::InvalidObservation);
+        }
         super::semantic_costs::validate(Some(&local.cost), &local.payment)?;
         resume(engine, &mut local.source)?;
         let program = resolution_program(definition, &local.choices)
@@ -287,7 +316,9 @@ impl SemanticActivatedAnnouncement {
                 captured.extend([value, TypedValue::Player(local_player)]);
             }
             (None, None) if !crate::game::ninjutsu::is_ability(definition) => {}
-            _ => return Err(SimulationError::InvalidObservation),
+            (Some(_) | None, Some(_) | None) => {
+                return Err(SimulationError::InvalidObservation);
+            }
         }
         let query = engine.rules_query();
         if self.source_tap_epoch.is_some() != local.source_tap_epoch.is_some()
@@ -371,10 +402,21 @@ fn resume(engine: &MagicEngine, reference: &mut ObjectReference) -> Result<(), S
 
 /// The color of a captured word. The other captures name no word.
 pub(super) fn color_word(value: &TypedValue) -> Option<crate::state::Color> {
-    if let TypedValue::Color(color) = value {
-        Some(*color)
-    } else {
-        None
+    match value {
+        TypedValue::Color(color) => Some(*color),
+        TypedValue::Bool(_)
+        | TypedValue::Integer(_)
+        | TypedValue::Player(_)
+        | TypedValue::Object(_)
+        | TypedValue::Component(_)
+        | TypedValue::AbilityDefinition(_)
+        | TypedValue::BasicLandType(_)
+        | TypedValue::CardDefinition(_)
+        | TypedValue::CardName(_)
+        | TypedValue::CreatureType(_)
+        | TypedValue::CardType(_)
+        | TypedValue::KeywordAbility(_)
+        | TypedValue::Rule(_) => None,
     }
 }
 

@@ -408,7 +408,17 @@ pub(super) fn stage_initial_mutations_with_buffer(
                 reveal::stage(transaction, &mut context, cause, parent, &reveal)?
             }
             InitialMutation::RandomDiscard(instruction) => {
-                stage_random_discard(transaction, &mut context, cause, parent, &instruction)?
+                let staged =
+                    stage_random_discard(transaction, &mut context, cause, parent, &instruction)?;
+                if instruction.cause == crate::state::DiscardCause::Cost && instruction.count == 1 {
+                    crate::game::random_discard::payment::record(
+                        context.queries.query(transaction.state()),
+                        &instruction,
+                        &staged,
+                        &mut initial,
+                    );
+                }
+                staged
             }
             InitialMutation::ZoneChanges(requests) => {
                 let disclosed = std::mem::take(&mut disclosed);

@@ -518,3 +518,6 @@ mod kondas_banner;
 
 #[path = "printed_recipient_roots/historians_boon.rs"]
 mod historians_boon;
+
+#[path = "printed_recipient_roots/stormscale_anarch.rs"]
+mod stormscale_anarch;

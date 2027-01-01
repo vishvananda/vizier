@@ -53,6 +53,33 @@ pub(super) fn check_cost_bindings(
             NodeCapability::Slot("multiple internal abilities"),
         ));
     }
+    if let Some(payment_input::PaidObject::RandomDiscard(component)) = scope.payment_input
+        && let Some(paid) = scope.paid_object
+    {
+        let valid_frame = matches!(frame, Frame::Activated {
+            payment_input: Some(payment_input::PaidObject::RandomDiscard(index)),
+            ..
+        } if index == component);
+        let inputs = scope
+            .emitter
+            .clone()
+            .finish(vizier_rules::ProgramKind::Resolution);
+        let mut sets = inputs
+            .parameters
+            .iter()
+            .filter(|input| input.value_type == vizier_rules::ValueType::ObjectSet);
+        if !valid_frame
+            || scope.object_choice.is_some()
+            || sets.next() != Some(&paid)
+            || sets.next().is_some()
+        {
+            return Err(lowering.refuse(
+                "Program",
+                program,
+                NodeCapability::Binding("ambiguous random discard payment result"),
+            ));
+        }
+    }
     if let Some(payment_input::PaidObject::ReturnedActivation(component)) = scope.payment_input
         && let Some(paid) = scope.paid_object
     {

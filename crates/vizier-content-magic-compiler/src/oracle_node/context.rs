@@ -429,8 +429,8 @@ pub struct Lowering<'a> {
     /// The condition of a cost rule whose amount or place among the casts is
     /// counted. The rule's own count program takes it (rule 601.2f).
     pub(super) spell_cost_guard: Option<Box<ir::Condition>>,
-    /// The activation cost discards at random. The stack object keeps no
-    /// card of such a discard (rule 701.9b).
+    /// Refuse random payment reads outside the performed public set.
+    /// No chosen hand input exists for this cost (rule 701.9b).
     pub(super) random_discard_cost: bool,
     /// The activation cost unattaches the permanent that grants the ability.
     pub(super) unattaches_grantor: bool,
