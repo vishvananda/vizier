@@ -17,7 +17,7 @@ use super::arrival::constant_bool;
 use super::resolve_region;
 
 /// Whether this destination is exile with the card face down and nothing else.
-pub(super) fn destination(destination: &ir::MovementDestination) -> bool {
+pub(in super::super) fn destination(destination: &ir::MovementDestination) -> bool {
     let ir::MovementDestination::Exile {
         visibility,
         arrival,

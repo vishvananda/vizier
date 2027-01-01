@@ -530,3 +530,12 @@ mod flash;
 
 #[path = "printed_recipient_roots/target_flash.rs"]
 mod target_flash;
+
+#[path = "printed_recipient_roots/duplicity.rs"]
+mod duplicity;
+
+#[path = "printed_recipient_roots/exile_payment.rs"]
+mod exile_payment;
+
+#[path = "printed_recipient_roots/moonring_mirror.rs"]
+mod moonring_mirror;

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CHK.moonring-mirror-other-draw";
+case = "Drawing on the other side leaves the next card alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:CHK"];
+covers = ["504.1", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = beginning; step = upkeep; }
+  card oracle "037c49e4-39ca-4d72-8f5c-9adc5687601b" as $source { zone = battlefield; role = permanent; owner = A; controller = A; controlled_since = before_current_turn; }
+  zone B.library top_to_bottom {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $taken;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $left;
+  }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+}

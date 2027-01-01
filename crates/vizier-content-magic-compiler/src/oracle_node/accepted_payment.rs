@@ -1785,7 +1785,7 @@ fn carry_out(
             scope.other_payer = previous_actor;
             lowered?;
             if part.is_some() {
-                let taken = moved_target(scope, start, program);
+                let taken = moved_without_choice(scope, start, program);
                 record(scope, receipt, part, taken);
             }
         }
@@ -2202,16 +2202,21 @@ fn act_on(
     Ok(read.then(|| moved(scope, chosen, start, destination, one)))
 }
 
-/// What a payment that moves one named object took: a lone target is not
-/// chosen, so its part is an action of the cost.
-fn moved_target(scope: &mut Scope, start: usize, program: &ir::Program) -> Option<paid::Paid> {
+/// A move without a selection can take one announced target or the whole
+/// hand. Record the committed successors even when the set is empty. The
+/// decision to pay is independent of its size (rules 118.12 and 400.7).
+fn moved_without_choice(
+    scope: &mut Scope,
+    start: usize,
+    program: &ir::Program,
+) -> Option<paid::Paid> {
     let [
         ir::Instruction::Effect {
             operation:
                 ir::Operation::Move {
-                    objects: ir::ObjectSet::One(ir::ObjectRef::Target { .. }),
+                    objects,
                     destination,
-                    ..
+                    qualifiers,
                 },
             ..
         },
@@ -2219,7 +2224,28 @@ fn moved_target(scope: &mut Scope, start: usize, program: &ir::Program) -> Optio
     else {
         return None;
     };
-    arrivals(scope, start, destination, true)
+    if matches!(objects, ir::ObjectSet::One(ir::ObjectRef::Target { .. })) {
+        return arrivals(scope, start, destination, true);
+    }
+    if !qualifiers.is_empty()
+        || !matches!(
+            objects::controller_hand_filter(objects),
+            Some(ir::ObjectFilter::Any)
+        )
+        || !movement::face_down::destination(destination)
+    {
+        return None;
+    }
+    let mut taken = arrivals(scope, start, destination, false)?;
+    // Neither the earlier hand nor the face-down cards grant a look. The
+    // successor set supports membership and size without revealing a face.
+    taken.before = Err("prior characteristics of a hidden payment");
+    taken.after = taken.after.map(|side| paid::Side {
+        facts: paid::Facts::Number,
+        ..side
+    });
+    taken.exiled = false;
+    Some(taken)
 }
 
 /// The departed objects and the arrivals of the one move that a payment made

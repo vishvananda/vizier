@@ -10,6 +10,62 @@ fn refusals(type_line: &str, text: &str) -> Vec<String> {
 }
 
 #[test]
+fn performed_face_down_zone_moves_feed_exclusion_by_membership() {
+    for (type_line, text) in [
+        (
+            "Artifact",
+            "Whenever you draw a card, exile the top card of your library face down.\nAt the beginning of your upkeep, you may exile all cards from your hand face down. If you do, put all other cards you own exiled with this artifact into your hand.",
+        ),
+        (
+            "Enchantment",
+            "When this enchantment enters, exile the top five cards of your library face down.\nAt the beginning of your upkeep, you may exile all cards from your hand face down. If you do, put all other cards you own exiled with this enchantment into your hand.\nAt the beginning of your end step, discard a card.\nWhen you lose control of this enchantment, put all cards exiled with this enchantment into their owner's graveyard.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+}
+
+#[test]
+fn hidden_payment_membership_requires_the_same_performed_successors() {
+    use super::paid;
+    use oracle_ir_grammar::model::ir;
+    use oracle_ir_grammar::model::ir::CostObjectView::{Inputs, Performed};
+    use oracle_ir_grammar::model::ir::ObjectPhase::{After, Before};
+
+    let mut scope = super::Scope::default();
+    let set = scope.emitter.register(vizier_rules::ValueType::ObjectSet);
+    scope.paid.insert(
+        (7, 0),
+        paid::Paid {
+            before: Err("hidden hand"),
+            after: Ok(paid::Side {
+                set,
+                facts: paid::Facts::Number,
+            }),
+            one: false,
+            exiled: false,
+            entered: false,
+        },
+    );
+    let mut lowering = super::Lowering::default();
+    let mut members = |result, part, view, phase| {
+        let cards = ir::ObjectSet::CostObjects {
+            payment: ir::PaymentRef::Resolution(ir::ResultId(result)),
+            component: vec![part],
+            view,
+            phase,
+        };
+        assert!(paid::exiled(&scope, &cards).is_none());
+        paid::acted(&mut lowering, &scope, &cards).and_then(Result::ok)
+    };
+    assert_eq!(members(7, 0, Performed, After), Some(set));
+    assert_eq!(members(8, 0, Performed, After), None);
+    assert_eq!(members(7, 1, Performed, After), None);
+    assert_eq!(members(7, 0, Inputs, After), None);
+    assert_eq!(members(7, 0, Performed, Before), None);
+}
+
+#[test]
 fn an_accepted_payment_gates_its_consequence() {
     for (type_line, text) in [
         (
