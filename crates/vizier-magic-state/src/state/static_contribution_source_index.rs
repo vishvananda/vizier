@@ -47,7 +47,7 @@ pub enum StaticContributionSourceScope {
 )]
 pub(super) struct BattlefieldFlags {
     pub(super) mutation: u64,
-    pub(super) has_variant_deck: bool,
+    pub(super) command_zone_states_rules: bool,
     pub(super) stable: bool,
     pub(super) observer_free: bool,
     pub(super) static_free: bool,

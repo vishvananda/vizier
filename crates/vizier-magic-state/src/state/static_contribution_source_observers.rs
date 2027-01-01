@@ -452,19 +452,13 @@ impl MagicState {
         // A face-up scheme observes and is subject to state-based actions from
         // the command zone, so a game with a scheme deck is never stable. The
         // work is linear in the zones.
-        if runtime
-            .state
-            .regions
-            .values()
-            .iter()
-            .any(crate::state::variant_deck::is_variant_deck)
-        {
-            return false;
-        }
         if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
             && flags.mutation == runtime.objects.static_mutation()
         {
-            return flags.stable;
+            return !flags.command_zone_states_rules && flags.stable;
+        }
+        if crate::state::variant_deck::command_zone_states_rules(self, game, catalog) {
+            return false;
         }
         self.with_static_source_index(
             game,
@@ -495,15 +489,9 @@ impl MagicState {
         if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
             && flags.mutation == runtime.objects.static_mutation()
         {
-            return !flags.has_variant_deck && flags.observer_free;
+            return !flags.command_zone_states_rules && flags.observer_free;
         }
-        if runtime
-            .state
-            .regions
-            .values()
-            .iter()
-            .any(crate::state::variant_deck::is_variant_deck)
-        {
+        if crate::state::variant_deck::command_zone_states_rules(self, game, catalog) {
             return false;
         }
         self.with_static_source_index(
@@ -539,15 +527,9 @@ impl MagicState {
         if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
             && flags.mutation == runtime.objects.static_mutation()
         {
-            return !flags.has_variant_deck && flags.static_free;
+            return !flags.command_zone_states_rules && flags.static_free;
         }
-        if runtime
-            .state
-            .regions
-            .values()
-            .iter()
-            .any(crate::state::variant_deck::is_variant_deck)
-        {
+        if crate::state::variant_deck::command_zone_states_rules(self, game, catalog) {
             return false;
         }
         self.with_static_source_index(
@@ -582,15 +564,9 @@ impl MagicState {
         if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
             && flags.mutation == runtime.objects.static_mutation()
         {
-            return !flags.has_variant_deck && flags.vanilla_combat;
+            return !flags.command_zone_states_rules && flags.vanilla_combat;
         }
-        if runtime
-            .state
-            .regions
-            .values()
-            .iter()
-            .any(crate::state::variant_deck::is_variant_deck)
-        {
+        if crate::state::variant_deck::command_zone_states_rules(self, game, catalog) {
             return false;
         }
         self.with_static_source_index(
@@ -624,15 +600,9 @@ impl MagicState {
         if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
             && flags.mutation == runtime.objects.static_mutation()
         {
-            return !flags.has_variant_deck && flags.no_activated_permanents;
+            return !flags.command_zone_states_rules && flags.no_activated_permanents;
         }
-        if runtime
-            .state
-            .regions
-            .values()
-            .iter()
-            .any(crate::state::variant_deck::is_variant_deck)
-        {
+        if crate::state::variant_deck::command_zone_states_rules(self, game, catalog) {
             return false;
         }
         self.with_static_source_index(game, catalog, rules, |index| {
@@ -661,15 +631,10 @@ impl MagicState {
         if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
             && flags.mutation == runtime.objects.static_mutation()
         {
-            return (!flags.has_variant_deck && flags.static_free).then_some(flags.trigger_mask);
+            return (!flags.command_zone_states_rules && flags.static_free)
+                .then_some(flags.trigger_mask);
         }
-        if runtime
-            .state
-            .regions
-            .values()
-            .iter()
-            .any(crate::state::variant_deck::is_variant_deck)
-        {
+        if crate::state::variant_deck::command_zone_states_rules(self, game, catalog) {
             return None;
         }
         self.with_static_source_index(game, catalog, rules, |index| {
@@ -700,19 +665,13 @@ impl MagicState {
         if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
             && flags.mutation == runtime.objects.static_mutation()
         {
-            if flags.has_variant_deck {
+            if flags.command_zone_states_rules {
                 return None;
             }
             if flags.layer7_anthems_empty {
                 return Some(read(&[]));
             }
-        } else if runtime
-            .state
-            .regions
-            .values()
-            .iter()
-            .any(crate::state::variant_deck::is_variant_deck)
-        {
+        } else if crate::state::variant_deck::command_zone_states_rules(self, game, catalog) {
             return None;
         }
         self.with_static_source_index(game, catalog, rules, |index| {
@@ -745,19 +704,13 @@ impl MagicState {
         if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
             && flags.mutation == runtime.objects.static_mutation()
         {
-            if flags.has_variant_deck {
+            if flags.command_zone_states_rules {
                 return None;
             }
             if flags.layer7_anthems_empty {
                 return Some(super::Layer7AnthemSlice::Empty);
             }
-        } else if runtime
-            .state
-            .regions
-            .values()
-            .iter()
-            .any(crate::state::variant_deck::is_variant_deck)
-        {
+        } else if crate::state::variant_deck::command_zone_states_rules(self, game, catalog) {
             return None;
         }
         self.with_static_source_index(game, catalog, rules, |index| index.layer7_anthems.clone())
@@ -817,17 +770,11 @@ impl MagicState {
         if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
             && flags.mutation == runtime.objects.static_mutation()
         {
-            return !flags.has_variant_deck
+            return !flags.command_zone_states_rules
                 && flags.static_free
                 && flags.simple_zone_change_triggers_only;
         }
-        if runtime
-            .state
-            .regions
-            .values()
-            .iter()
-            .any(crate::state::variant_deck::is_variant_deck)
-        {
+        if crate::state::variant_deck::command_zone_states_rules(self, game, catalog) {
             return false;
         }
         self.with_static_source_index(game, catalog, rules, |index| {
@@ -850,14 +797,7 @@ impl MagicState {
             return None;
         }
         let pt_effects = super::anthems::summarize_pure_layer7_pt_effects(self, game, rules)?;
-        let runtime = self.instances.runtime(game)?;
-        if runtime
-            .state
-            .regions
-            .values()
-            .iter()
-            .any(crate::state::variant_deck::is_variant_deck)
-        {
+        if crate::state::variant_deck::command_zone_states_rules(self, game, catalog) {
             return None;
         }
         let mut candidates = self
@@ -905,15 +845,9 @@ impl MagicState {
         if let Some(flags) = runtime.indexes.static_sources.flags_cache.get()
             && flags.mutation == runtime.objects.static_mutation()
         {
-            return !flags.has_variant_deck && flags.sba_safe;
+            return !flags.command_zone_states_rules && flags.sba_safe;
         }
-        if runtime
-            .state
-            .regions
-            .values()
-            .iter()
-            .any(crate::state::variant_deck::is_variant_deck)
-        {
+        if crate::state::variant_deck::command_zone_states_rules(self, game, catalog) {
             return false;
         }
         self.with_static_source_index(
@@ -935,6 +869,19 @@ impl MagicState {
         rules: &CharacteristicRules,
     ) -> Option<Vec<ObjectId>> {
         if !self.effects().is_empty() || !self.relations().is_empty() {
+            return None;
+        }
+        // The list names permanents alone.
+        let runtime = self.instances.runtime(game)?;
+        let states_rules = match runtime.indexes.static_sources.flags_cache.get() {
+            Some(flags) if flags.mutation == runtime.objects.static_mutation() => {
+                flags.command_zone_states_rules
+            }
+            Some(_) | None => {
+                crate::state::variant_deck::command_zone_states_rules(self, game, catalog)
+            }
+        };
+        if states_rules {
             return None;
         }
         self.with_static_source_index(game, catalog, rules, |index| {
