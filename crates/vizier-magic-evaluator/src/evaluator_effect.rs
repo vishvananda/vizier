@@ -14,6 +14,8 @@ pub enum ObjectSetZoneChange {
     /// The cards in hands are discarded and the permanents sacrificed as one
     /// event.
     SacrificeAndDiscard,
+    /// The ordered sets of cards bound for their owners' graveyards.
+    IntoOwnersGraveyards,
     ExileAndDraw,
     BattlefieldArrivalsWithControlLoss {
         ability: AbilityDefId,

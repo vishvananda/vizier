@@ -388,6 +388,57 @@ impl Each<'_> {
             .then(|| ir::ObjectSet::LibraryTops(self.domain.clone()))
     }
 
+    /// A library holds its owner's cards (rule 400.3). Across all players,
+    /// intersecting each library with the same observation is the observation
+    /// restricted to that zone. Keep every other test on the cards. The
+    /// ordinary card-set reader tests which identities are still there.
+    fn observed_in_libraries(&self, objects: &ir::ObjectSet) -> Option<ir::ObjectSet> {
+        let ir::ObjectSet::Zone {
+            scope:
+                ir::ZoneScope::Players {
+                    zone: ir::EventZone::Library,
+                    players,
+                },
+            kind: ir::ObjectKind::Card,
+            filter: ir::ObjectFilter::AllOf(parts),
+        } = objects
+        else {
+            return None;
+        };
+        if !matches!(self.domain, ir::PlayerSet::All) || !self.is_member_set(players) {
+            return None;
+        }
+        let mut observed = None;
+        let mut tests = Vec::new();
+        for test in parts {
+            if let ir::ObjectFilter::InSet(set) = test
+                && matches!(set.as_ref(), ir::ObjectSet::Observed(_))
+                && observed.is_none()
+            {
+                observed = Some(set.clone());
+            } else if !matches!(test, ir::ObjectFilter::OwnedBy(owner) if self.is_member_set(owner))
+            {
+                tests.push(test.clone());
+            }
+        }
+        let cards = ir::ObjectSet::InZone {
+            objects: observed?,
+            zone: ir::EventZone::Library,
+        };
+        if tests.is_empty() {
+            return Some(cards);
+        }
+        let filter = if tests.len() == 1 {
+            tests.pop()?
+        } else {
+            ir::ObjectFilter::AllOf(tests)
+        };
+        Some(ir::ObjectSet::Matching {
+            objects: Box::new(cards),
+            filter,
+        })
+    }
+
     /// Replace each player's part of a set by the parts of all players.
     fn joint_set(&self, objects: &mut ir::ObjectSet, moved: &BTreeSet<u32>) -> Option<Held> {
         if let ir::ObjectSet::Union(parts) = objects {
@@ -419,6 +470,10 @@ impl Each<'_> {
                 result,
                 phase: ir::ObjectPhase::After,
             };
+            return Some(Held::Owned);
+        }
+        if let Some(observed) = self.observed_in_libraries(objects) {
+            *objects = observed;
             return Some(Held::Owned);
         }
         if let Some(exiled) = self.exiled_this_way(objects, moved) {

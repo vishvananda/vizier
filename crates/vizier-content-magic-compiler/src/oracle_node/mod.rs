@@ -502,6 +502,8 @@ mod library_top_tests;
 mod library_tops;
 #[cfg(test)]
 mod library_tops_tests;
+#[cfg(test)]
+mod joint_reveal_tests;
 mod library_transfer;
 mod life_payment;
 pub(crate) mod limits;

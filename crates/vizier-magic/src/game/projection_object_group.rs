@@ -224,9 +224,13 @@ impl MagicEngine {
             ObjectGroupChoiceKind::LibrarySelection
                 if resolution_evaluation::players_selection::orders(self) =>
             {
-                resolution_evaluation::players_selection::edge_prompt(self).unwrap_or(
+                if resolution_evaluation::players_selection::orders_graveyard(self) {
+                    "Order your cards for your graveyard, top card first"
+                } else {
+                    resolution_evaluation::players_selection::edge_prompt(self).unwrap_or(
                     "Order your cards for your library, from the end of the library inward",
                 )
+                }
             }
             ObjectGroupChoiceKind::LibrarySelection
                 if resolution_evaluation::players_selection::pending(self) =>

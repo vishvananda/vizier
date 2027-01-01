@@ -71,6 +71,9 @@ pub(super) fn evaluate_object_set_zone_change(
                 edge: crate::state::LibraryEdge::Bottom,
             }
         }
+        (Some(ObjectSetZoneChangeMode::IntoOwnersGraveyards), []) => {
+            ObjectSetZoneChange::IntoOwnersGraveyards
+        }
         (Some(ObjectSetZoneChangeMode::AtRandomBottomOfOwnersLibraries), []) => {
             ObjectSetZoneChange::RandomBottomOfOwnersLibraries
         }
@@ -94,6 +97,7 @@ pub(super) fn evaluate_object_set_zone_change(
                 | ObjectSetZoneChangeMode::AtBottomOfOwnersLibraries
                 | ObjectSetZoneChangeMode::AtRandomBottomOfOwnersLibraries
                 | ObjectSetZoneChangeMode::AtBothEndsOfOwnersLibraries
+                | ObjectSetZoneChangeMode::IntoOwnersGraveyards
                 | ObjectSetZoneChangeMode::SacrificeAndDiscard,
             ),
             _,

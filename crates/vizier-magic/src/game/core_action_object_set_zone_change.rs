@@ -45,6 +45,29 @@ pub(super) fn plan(
         ObjectSetZoneChange::ExileAndReturnAtNextEndStep { .. } => {
             Err(EngineFault::InvalidResolutionEffect)
         }
+        ObjectSetZoneChange::IntoOwnersGraveyards => {
+            let mut requests = Vec::with_capacity(objects.len());
+            // Top placement prepends each card, so visit the chosen order
+            // backwards. Route the batch through normal replacements.
+            for reference in objects.iter().rev() {
+                let ObjectReference::Live(object) = reference else {
+                    continue;
+                };
+                if query.object(*object).is_none() {
+                    continue;
+                }
+                let owner = query.owner(*object).ok_or(EngineFault::SpellOwner)?;
+                if let Some(request) = crate::game::zone_move::plan(
+                    query,
+                    &TargetRef::Object(*object),
+                    query.location(ZoneKind::Graveyard, Some(owner)),
+                    source.controller,
+                )? {
+                    requests.push(request);
+                }
+            }
+            super::push_before(sink, requests)
+        }
         ObjectSetZoneChange::IntoOwnersLibraries { edge } => {
             let evidence = Some(edge);
             super::push_before(

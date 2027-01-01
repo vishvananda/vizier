@@ -1,0 +1,18 @@
+legal;
+$land.zone = battlefield;
+$land.controller = A;
+$land.tapped = true;
+$other.zone = battlefield;
+$other.tapped = true;
+$opp.zone = battlefield;
+$opp.controller = B;
+$opp.tapped = true;
+$creature.zone = exile;
+$instant.zone = exile;
+$artifact.zone = exile;
+$oppbody.zone = exile;
+$oppbody.owner = B;
+A.library.objects = [$seventh, $sixth];
+B.library.objects = [];
+$spell.zone = A.graveyard;
+stack.objects = [];

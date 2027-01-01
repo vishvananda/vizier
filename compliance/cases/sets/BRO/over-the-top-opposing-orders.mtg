@@ -1,0 +1,57 @@
+compliance = 5;
+id = "set.BRO.over-the-top-opposing-orders";
+case = "Over the Top asks both owners for an order before the cards move together";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:BRO"];
+covers = ["404.3", "101.4", "608.2e"];
+
+state {
+  card oracle "b82d8bdf-e292-490a-aee7-d830cc2c29df" as $spell { zone = A.hand; owner = A; }
+  mana A = { red: 7 };
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $one {
+    zone = battlefield;
+    role = permanent;
+    owner = A;
+    controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $two {
+    zone = battlefield;
+    role = permanent;
+    owner = A;
+    controller = A;
+    controlled_since = before_current_turn;
+  }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $three {
+    zone = battlefield;
+    role = permanent;
+    owner = B;
+    controller = B;
+    controlled_since = before_current_turn;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $four {
+    zone = battlefield;
+    role = permanent;
+    owner = B;
+    controller = B;
+    controlled_since = before_current_turn;
+  }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $hidden;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $atwo;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $aone;
+  }
+  zone B.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $private;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $btwo;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bone;
+  }
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = ordered [$aone, $atwo];
+  B choose for $spell choice 0 = ordered [$btwo, $bone];
+}

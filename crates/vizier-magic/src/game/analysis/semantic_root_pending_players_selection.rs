@@ -51,6 +51,20 @@ pub(super) fn restore(
         .zip(&choice.prior);
     let mut evaluation =
         players_selection::initial(engine, object, choice.mode_position).map_err(|_| error)?;
+    let public_order = players_selection::graveyard_order(engine, &evaluation);
+    if engine.decision_authority(choice.decision_player) != Some(graph.viewer) && !public_order {
+        return Err(error);
+    }
+    // A public order has no concealed candidates. Require a positioned
+    // library row for each one, even when a hypothesis supplies the deck.
+    if public_order {
+        let visible = graph.visible_library.iter().map(|card| card.handle).collect::<BTreeSet<_>>();
+        if choice.candidates.iter().chain(choice.prior.iter().flat_map(|p| &p.candidates))
+            .any(|handle| !visible.contains(handle))
+        {
+            return Err(error);
+        }
+    }
     let mut answers = Vec::new();
     let mut used = BTreeSet::new();
     // An owner can have earlier answers in this very request. Replay all

@@ -22,9 +22,9 @@ pub(super) fn plan(
                 })
                 .collect::<Vec<_>>();
             let query = engine.rules_query();
-            let mut grants = super::knowledge::objects_mutations(query, source, viewers, &live)?;
-            super::knowledge::record_public_zone_reveal(query, viewers, &live, &mut grants);
-            mutations.extend(grants);
+            mutations.extend(super::knowledge::revealed_mutations(
+                query, source, viewers, &live,
+            )?);
         }
         ProgramEffect::RecordChosenValue {
             target: TargetRef::Object(target),

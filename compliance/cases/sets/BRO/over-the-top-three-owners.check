@@ -1,0 +1,11 @@
+legal;
+A.library.objects = [$waiting];
+B.library.objects = [$held];
+C.library.objects = [];
+$gate.zone = battlefield;
+$gate.controller = B;
+$gate.tapped = true;
+$onehit.zone = battlefield;
+$onehit.controller = C;
+$twohit.zone = battlefield;
+$twohit.controller = C;

@@ -319,6 +319,34 @@ fn grant_events_from(
     Ok(mutations)
 }
 
+/// A public reveal can show several libraries at once. Keep one grant
+/// batch, with a separate observation for each revealing player (rules
+/// 608.2e and 701.20). A single zone keeps its usual attribution.
+pub(super) fn revealed_mutations(
+    query: RulesQuery<'_>,
+    source: &RulesSource,
+    viewers: &[PlayerId],
+    cards: &[vizier_core::ObjectId],
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let mut events = objects_mutations(query, source, viewers, cards)?;
+    if let Some(first) = cards.first().and_then(|card| query.owner(*card))
+        && cards.iter().any(|card| query.owner(*card) != Some(first))
+        && query.participating_players().iter().all(|p| viewers.contains(p))
+        && let Some(owners) = cards
+            .iter()
+            .map(|card| {
+                let owner = query.owner(*card)?;
+                let library = query.optional_location(ZoneKind::Library, Some(owner))?;
+                (query.object(*card)?.location == library).then_some((*card, owner))
+            })
+            .collect::<Option<std::collections::BTreeMap<_, _>>>()
+    {
+        return attributed_grants(events, &owners);
+    }
+    record_public_zone_reveal(query, viewers, cards, &mut events);
+    Ok(events)
+}
+
 /// Attribute a public reveal of cards from one player's hidden zone.
 pub(super) fn record_public_zone_reveal(
     query: RulesQuery<'_>,
@@ -402,6 +430,15 @@ pub(super) fn reveal_face_down(
         &query.active_game().player_ring,
         &objects,
     )?;
+    attributed_grants(grants, &owners)
+}
+
+/// Keep the original grants and IDs. Only a viewer's own cards count
+/// toward that player's reveal, even though every viewer sees every card.
+fn attributed_grants(
+    grants: Vec<MagicEventKind>,
+    owners: &std::collections::BTreeMap<vizier_core::ObjectId, PlayerId>,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
     let mut mutations = Vec::with_capacity(grants.len());
     for event in grants {
         let MagicEventKind::ObjectKnowledgeGranted {
@@ -415,7 +452,7 @@ pub(super) fn reveal_face_down(
         };
         let (own, others): (Vec<_>, Vec<_>) = grants
             .into_iter()
-            .partition(|grant| owners[&grant.object] == viewer);
+            .partition(|grant| owners.get(&grant.object) == Some(&viewer));
         for (grants, observation) in [(own, Some(CardObservation::Revealed)), (others, None)] {
             if !grants.is_empty() {
                 mutations.push(MagicEventKind::ObjectKnowledgeGranted {

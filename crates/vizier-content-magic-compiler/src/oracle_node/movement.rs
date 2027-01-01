@@ -964,6 +964,8 @@ pub(super) fn lower_set_or_object(
         || super::objects::arrivals(objects, &ir::EventZone::Exile)
             .is_some_and(|result| super::receipt::moved_at_most_one(scope, result));
     let exile_result = super::objects::exile_arrivals(objects);
+    let revealed = matches!(destination, ir::MovementDestination::OwnersGraveyard(_))
+        && super::card_sets::public_libraries(scope, objects);
     let objects = lowering.field("objects", |lowering| {
         if let Some(rest) = super::scan::rest(scope, objects) {
             return Ok(super::objects::Objects::Set(
@@ -1044,7 +1046,7 @@ pub(super) fn lower_set_or_object(
     if let super::objects::Objects::Set(set, bound) = &objects
         && *bound > 1
         && let Some(lowered) = lowering.field("destination", |lowering| {
-            order::lower(lowering, scope, *set, destination)
+            order::lower(lowering, scope, *set, destination, revealed)
         })
     {
         return lowered;

@@ -469,6 +469,27 @@ fn narrow(lowering: &mut Lowering, scope: &mut Scope, set: &ir::ObjectSet) -> Lo
         }
         return Ok(cards);
     }
+    // An explicit zone intersection asks what actually stayed, including
+    // a card prohibited from entering (rule 101.2). The attempted move is
+    // not a receipt. Test only the observed identities, never a new window.
+    if let ir::ObjectSet::InZone {
+        objects,
+        zone: ir::EventZone::Library,
+    } = set
+        && let ir::ObjectSet::Observed(result) = objects.as_ref()
+        && public_libraries(scope, objects)
+        && !scope.card_sets.moved.is_empty()
+        && !scope.card_sets.spent.contains(&result.0)
+        && !scope.card_sets.departed.contains(&result.0)
+    {
+        let seen = held(lowering, scope, objects, result.0)?;
+        return super::each_player_choice::gather_by_player(
+            lowering,
+            scope,
+            &ir::PlayerSet::All,
+            |_, scope, owner| Ok(in_zone(scope, RegionKind::Library, owner, seen)),
+        );
+    }
     if let ir::ObjectSet::InZone { objects, zone } = set
         && root(scope, objects).is_some_and(|set| is_zone(set.zone, zone))
     {
@@ -1133,6 +1154,62 @@ fn shared_segment(objects: &ir::ObjectSet) -> Option<u16> {
     u16::try_from(*count)
         .ok()
         .filter(|count| (1..=MAXIMUM_BOUNDED_ITEMS).contains(count))
+}
+
+/// Each library contributes a segment to the same public observation. Read
+/// every amount with its loop player bound before proposing any effect (rules
+/// 608.2e and 608.2h). Only the gathered register escapes the loop.
+pub(super) fn reveal_each(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    domain: &ir::PlayerSet,
+    binding: u32,
+    body: &ir::Program,
+) -> Option<Lowered<()>> {
+    let [ir::Instruction::Effect {
+        operation: ir::Operation::Reveal { objects },
+        result,
+    }] = body.instructions.as_slice()
+    else {
+        return None;
+    };
+    let (owner, count) = top_segment(objects)?;
+    if !matches!(owner, ir::PlayerRef::Bound(id) if id.0 == binding)
+        || !matches!(domain, ir::PlayerSet::All)
+        || scope.paying_cost
+        || scope.loop_player.is_some()
+        || !super::library_top::tops_unmoved(scope)
+    {
+        return None;
+    }
+    let cards = if let ir::Expr::Constant(amount) = count {
+        let count = u16::try_from(*amount)
+            .ok()
+            .filter(|count| (1..=MAXIMUM_BOUNDED_ITEMS).contains(count))?;
+        let players = players::turn_order(scope);
+        Ok(top_of_each(scope, players, count))
+    } else {
+        super::each_player_choice::gather_by_player(lowering, scope, domain, |l, scope, item| {
+            scope.loop_player = Some((binding, item));
+            let segment = select_segment(l, scope, owner, count);
+            scope.loop_player = None;
+            segment.map(|(_, cards)| cards)
+        })
+    };
+    Some(cards.map(|cards| {
+        show(scope, cards);
+        let outer = scope.result.replace(result.0);
+        record(scope, None, RegionKind::Library, cards, false, false);
+        scope.result = outer;
+    }))
+}
+
+/// A public observation across libraries has no single zone owner. Each
+/// member is still an actual card in the observation's original library.
+pub(super) fn public_libraries(scope: &Scope, objects: &ir::ObjectSet) -> bool {
+    root(scope, objects).is_some_and(|set| {
+        !set.private && set.owner.is_none() && set.zone == RegionKind::Library
+    })
 }
 
 /// Show cards to all players. The cards stay where they are (rule 701.20b).

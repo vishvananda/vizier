@@ -43,6 +43,12 @@ pub(super) fn export(
     else {
         return Ok(None);
     };
+    // Only the authority gets an action. Both recipients can rebuild an
+    // order among already revealed, positioned cards. bound_candidates
+    // checks each visible handle and definition before export.
+    let public_order = *ordered
+        && *kind == crate::ObjectGroupChoiceKind::LibrarySelection
+        && crate::game::resolution_evaluation::players_selection::orders_graveyard(engine);
     let public_reveal = cursor.evaluation.as_ref().is_some_and(|evaluation| {
         crate::game::resolution_evaluation::public_library_reveal(engine, evaluation)
     });
@@ -80,6 +86,7 @@ pub(super) fn export(
         ))
         || (!resource
             && !commander
+            && !public_order
             && !public_reveal
             && !cursor.evaluation.as_ref().is_some_and(|evaluation| {
                 crate::game::resolution_evaluation::creature_types::piles::public_request(

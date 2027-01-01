@@ -30,7 +30,22 @@ pub(super) fn lower(
     scope: &mut Scope,
     set: Register,
     destination: &ir::MovementDestination,
+    revealed: bool,
 ) -> Option<Lowered<()>> {
+    // Each owner arranges publicly revealed cards when several enter
+    // their graveyard at once (rule 404.3).
+    if revealed && let ir::MovementDestination::OwnersGraveyard(arrival) = destination {
+        return Some(plain_card_arrival(lowering, arrival).and_then(|()| {
+            arrange(
+                lowering,
+                scope,
+                set,
+                destination,
+                ChoosingPlayers::Owners,
+                ObjectSetZoneChangeMode::IntoOwnersGraveyards,
+            )
+        }));
+    }
     if let ir::MovementDestination::Library {
         position,
         order,
@@ -85,48 +100,62 @@ pub(super) fn lower(
                 ChoosingPlayers::Owners
             }
         };
-        // A wait inside a repeated body has no rebuild.
-        if scope.loop_player.is_some()
-            || scope.repeated_choice.is_some()
-            || scope.coin_process.is_some()
-            || scope.life_loss_repeat.is_some()
-        {
-            return refuse(lowering, "chosen library order inside a loop");
-        }
-        // A recipient root does not rebuild a choice among library cards that
-        // a player looked at or searched for. A mill shows its cards to all.
-        if chooses_among_library_cards(scope) {
-            return refuse(lowering, "chosen library order after a library read");
-        }
-        // The record of an earlier choice by several players can hold cards
-        // that the next owner does not know, so no root of that owner
-        // rebuilds the order. A question of another option of a choice does
-        // not precede this one.
-        if holds_joint_choice(scope) {
-            return refuse(
-                lowering,
-                "chosen library order after a choice by several players",
-            );
-        }
-        let controller = scope.controller();
-        let (ordered, _) = select_by_players(
-            scope,
-            controller,
-            choosers,
-            set,
-            false,
-            (0, MAXIMUM_BOUNDED_ITEMS),
-        );
-        let mode = scope.emitter.constant(i64::from(mode.tag()));
-        scope.emitter.mark_departure(set);
-        apply(
-            scope,
-            ActionKind::ObjectSetZoneChange,
-            vec![ordered, mode],
-            MAXIMUM_BOUNDED_ITEMS,
-        );
-        Ok(())
+        arrange(lowering, scope, set, destination, choosers, mode)
     })())
+}
+
+fn arrange(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    set: Register,
+    destination: &ir::MovementDestination,
+    choosers: ChoosingPlayers,
+    mode: ObjectSetZoneChangeMode,
+) -> Lowered<()> {
+    let refuse = |lowering: &mut Lowering, gap| {
+        Err(lowering.refuse(TYPE, destination, NodeCapability::Engine(gap)))
+    };
+    // A wait inside a repeated body has no rebuild.
+    if scope.loop_player.is_some()
+        || scope.repeated_choice.is_some()
+        || scope.coin_process.is_some()
+        || scope.life_loss_repeat.is_some()
+    {
+        return refuse(lowering, "chosen library order inside a loop");
+    }
+    // A recipient root does not rebuild a choice among library cards that
+    // a player looked at or searched for. A mill shows its cards to all.
+    if chooses_among_library_cards(scope) {
+        return refuse(lowering, "chosen library order after a library read");
+    }
+    // The record of an earlier choice by several players can hold cards
+    // that the next owner does not know, so no root of that owner
+    // rebuilds the order. A question of another option of a choice does
+    // not precede this one.
+    if holds_joint_choice(scope) {
+        return refuse(
+            lowering,
+            "chosen library order after a choice by several players",
+        );
+    }
+    let controller = scope.controller();
+    let (ordered, _) = select_by_players(
+        scope,
+        controller,
+        choosers,
+        set,
+        false,
+        (0, MAXIMUM_BOUNDED_ITEMS),
+    );
+    let mode = scope.emitter.constant(i64::from(mode.tag()));
+    scope.emitter.mark_departure(set);
+    apply(
+        scope,
+        ActionKind::ObjectSetZoneChange,
+        vec![ordered, mode],
+        MAXIMUM_BOUNDED_ITEMS,
+    );
+    Ok(())
 }
 
 /// No player arranges cards that go to the bottom in a random order (rule

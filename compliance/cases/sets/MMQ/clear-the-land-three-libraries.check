@@ -1,0 +1,16 @@
+legal;
+$home.zone = battlefield;
+$home.tapped = true;
+$home.controller = A;
+$away.zone = battlefield;
+$away.tapped = true;
+$away.controller = B;
+$gate.zone = battlefield;
+$gate.tapped = true;
+$gate.controller = B;
+$foreign.zone = battlefield;
+$foreign.controller = C;
+$foreign.tapped = true;
+$creature.zone = exile;
+$creature.owner = C;
+C.library.objects = [];
