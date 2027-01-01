@@ -251,16 +251,42 @@ fn fixed_and_bounded_counter_clauses_compile_without_card_identity_dispatch() {
     let capped = &compiled.abilities[2];
     let activation = capped.spec.activation.as_ref().expect("capped activation");
     assert!(activation.taps_source);
-    assert_eq!(activation.timing, ActivationTiming::during_step(crate::TriggerStep::Upkeep, true));
-    let choice = capped.resolution_number_choice.as_ref().expect("bounded choice");
-    assert_eq!(choice.minimum, crate::ResolutionNumberExpression::Constant(0));
-    assert_eq!(choice.maximum, crate::ResolutionNumberExpression::ActivationVariable { variable: 0 });
-    assert!(capped.program.operations.iter().any(|op| matches!(op,
-        Operation::ConstInt { value: 7, .. }
-    )));
-    assert!(compiled.abilities[1].program.operations.iter().any(|operation| matches!(
-        operation, Operation::ProposeEvent { kind: ProposalKind::CounterChange, .. }
-    )));
+    assert_eq!(
+        activation.timing,
+        ActivationTiming::during_step(crate::TriggerStep::Upkeep, true)
+    );
+    let choice = capped
+        .resolution_number_choice
+        .as_ref()
+        .expect("bounded choice");
+    assert_eq!(
+        choice.minimum,
+        crate::ResolutionNumberExpression::Constant(0)
+    );
+    assert_eq!(
+        choice.maximum,
+        crate::ResolutionNumberExpression::ActivationVariable { variable: 0 }
+    );
+    assert!(
+        capped
+            .program
+            .operations
+            .iter()
+            .any(|op| matches!(op, Operation::ConstInt { value: 7, .. }))
+    );
+    assert!(
+        compiled.abilities[1]
+            .program
+            .operations
+            .iter()
+            .any(|operation| matches!(
+                operation,
+                Operation::ProposeEvent {
+                    kind: ProposalKind::CounterChange,
+                    ..
+                }
+            ))
+    );
     let entry = &compiled.abilities[0].program;
     assert!(entry.operations.iter().any(|op| matches!(op,
         Operation::ApplyAction { kind: ActionKind::PutEntryCounters, inputs, .. }
@@ -409,22 +435,48 @@ fn captured_damage_counter_clauses_compile_without_card_identity_dispatch() {
     assert_eq!(compiled.abilities.len(), 3);
     let damage = &compiled.abilities[1];
     assert!(damage.display.is_some());
-    assert_eq!(damage.spec.trigger.as_ref().unwrap().event, crate::TriggerEventKind::Damage);
-    assert_eq!(damage.spec.trigger.as_ref().unwrap().subject, crate::TriggerSubject::DamageRecipientController);
-    assert!(damage.program.operations.iter().any(|operation| matches!(operation,
-        Operation::ProposeEvent { kind: ProposalKind::CounterChange, inputs }
-            if damage.program.parameters.contains(&inputs[2])
-                && damage.program.operations.iter().any(|op| matches!(op,
-                    Operation::ConstInt { out, value } if *out == inputs[1]
-                        && *value == CounterKind::Vitality.runtime_tag()))
-    )));
-    let payment = compiled.abilities[2].spec.trigger.as_ref().unwrap().resolution_payment.as_ref().expect("optional counter payment");
-    assert!(matches!(&payment.cost, crate::ResolutionPaymentCostSpec::SourceCounters {
-        counter: CounterKind::Vitality, amount: crate::ResolutionNumberExpression::Constant(1)
-    }));
+    assert_eq!(
+        damage.spec.trigger.as_ref().unwrap().event,
+        crate::TriggerEventKind::Damage
+    );
+    assert_eq!(
+        damage.spec.trigger.as_ref().unwrap().subject,
+        crate::TriggerSubject::DamageRecipientController
+    );
+    assert!(
+        damage
+            .program
+            .operations
+            .iter()
+            .any(|operation| matches!(operation,
+                Operation::ProposeEvent { kind: ProposalKind::CounterChange, inputs }
+                    if damage.program.parameters.contains(&inputs[2])
+                        && damage.program.operations.iter().any(|op| matches!(op,
+                            Operation::ConstInt { out, value } if *out == inputs[1]
+                                && *value == CounterKind::Vitality.runtime_tag()))
+            ))
+    );
+    let payment = compiled.abilities[2]
+        .spec
+        .trigger
+        .as_ref()
+        .unwrap()
+        .resolution_payment
+        .as_ref()
+        .expect("optional counter payment");
+    assert!(matches!(
+        &payment.cost,
+        crate::ResolutionPaymentCostSpec::SourceCounters {
+            counter: CounterKind::Vitality,
+            amount: crate::ResolutionNumberExpression::Constant(1)
+        }
+    ));
     assert_eq!(payment.payer, crate::TriggerPlayer::AbilityController);
     assert_eq!(payment.effect_on, crate::ResolutionPaymentOutcome::Paid);
-    assert_eq!(compiled.abilities[2].spec.trigger.as_ref().unwrap().step, Some(crate::TriggerStep::Upkeep));
+    assert_eq!(
+        compiled.abilities[2].spec.trigger.as_ref().unwrap().step,
+        Some(crate::TriggerStep::Upkeep)
+    );
     assert!(
         compiled.abilities[1]
             .program
@@ -464,12 +516,35 @@ fn death_history_counter_clauses_compile_without_card_identity_dispatch() {
         crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("counter ruleset"))
             .expect("death-history counter clauses");
     assert_eq!(compiled.abilities.len(), 2);
-    assert_eq!(compiled.abilities[0].spec.trigger.as_ref().unwrap().step, Some(crate::TriggerStep::End));
-    assert_eq!(compiled.abilities[1].spec.activation.as_ref().unwrap().source_counter_cost,
-        Some(SourceCounterCostSpec { counter: CounterKind::Corpse, count: 1 }));
-    assert!(compiled.abilities[1].program.operations.iter().any(|operation| matches!(
-        operation, Operation::ApplyAction { kind: ActionKind::RegenerateObject, .. }
-    )));
+    assert_eq!(
+        compiled.abilities[0].spec.trigger.as_ref().unwrap().step,
+        Some(crate::TriggerStep::End)
+    );
+    assert_eq!(
+        compiled.abilities[1]
+            .spec
+            .activation
+            .as_ref()
+            .unwrap()
+            .source_counter_cost,
+        Some(SourceCounterCostSpec {
+            counter: CounterKind::Corpse,
+            count: 1
+        })
+    );
+    assert!(
+        compiled.abilities[1]
+            .program
+            .operations
+            .iter()
+            .any(|operation| matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::RegenerateObject,
+                    ..
+                }
+            ))
+    );
     assert!(
         compiled.abilities[0]
             .program
@@ -510,13 +585,27 @@ fn staged_counter_payment_compiles_preparation_cost_and_both_outcomes() {
         .as_ref()
         .unwrap();
     assert!(actual.preparation_effects.is_empty() && actual.alternate_effects.is_empty());
-    assert!(matches!(&actual.cost, crate::ResolutionPaymentCostSpec::PerSourceCounter {
+    assert!(
+        matches!(&actual.cost, crate::ResolutionPaymentCostSpec::PerSourceCounter {
         counter: CounterKind::Wind, cost
-    } if cost.symbols == [crate::ManaSymbol::Kind(crate::ManaKind::Green)]));
+    } if cost.symbols == [crate::ManaSymbol::Kind(crate::ManaKind::Green)])
+    );
     assert_eq!(actual.effect_on, crate::ResolutionPaymentOutcome::Paid);
-    assert!(staged.payment_preparation_program.as_ref().unwrap().operations.iter().any(|op| matches!(
-        op, Operation::ProposeEvent { kind: ProposalKind::CounterChange, .. }
-    )));
+    assert!(
+        staged
+            .payment_preparation_program
+            .as_ref()
+            .unwrap()
+            .operations
+            .iter()
+            .any(|op| matches!(
+                op,
+                Operation::ProposeEvent {
+                    kind: ProposalKind::CounterChange,
+                    ..
+                }
+            ))
+    );
     assert!(
         staged
             .payment_alternate_program
