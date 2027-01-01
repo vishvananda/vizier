@@ -157,15 +157,17 @@ impl MagicEngine {
         if let Some(choices) = choices
             && let Some(id) = choices.offered
             && let crate::game::in_flight::InFlightSubject::Cast(object) = in_flight.subject
-            && self
-                .card_definition(object)
-                .and_then(|card| self.pack.default_face(card))
-                .and_then(|face| crate::game::casting_abilities::named_escape(&self.pack, face, id))
-                .is_some()
-            && crate::game::escape::elected(self, in_flight.subject, in_flight.meta.player, choices)
-                .is_none()
+            && let Some(face) = self.card_definition(object).and_then(|card| self.pack.default_face(card))
         {
-            return Err(EngineFault::InvalidInFlightChoices);
+            let player = in_flight.meta.player;
+            let subject = in_flight.subject;
+            if (crate::game::casting_abilities::named_escape(&self.pack, face, id).is_some()
+                && crate::game::escape::elected(self, subject, player, choices).is_none())
+                || (crate::game::casting_abilities::named_flashback(&self.pack, face, id).is_some()
+                    && crate::game::flashback::elected(self, subject, player, choices).is_none())
+            {
+                return Err(EngineFault::InvalidInFlightChoices);
+            }
         }
         if self.validate_target_authority_in_flight(in_flight)? {
             return Ok(());
@@ -1595,6 +1597,7 @@ impl MagicEngine {
                         } else if variable_mana_cost
                             && (self.owner(object).is_some_and(|owner| {
                                 super::super::airbend::can_cast(self, object, owner)
+                                    || (!back && super::super::flashback::fixed_price(self, object, owner, choices))
                             }) || super::super::play_grant::free_subject(self, subject))
                         {
                             choices.variables.len() == 1

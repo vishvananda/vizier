@@ -363,7 +363,7 @@ fn public_alternative_selection(
         (alternative.clone(), alternative.additional_costs.as_slice())
     } else {
         let parts =
-            crate::game::flashback::paid_parts(&engine.pack, spell.cast_via, card.face.face);
+            crate::game::flashback::paid_parts(&engine.pack, spell, card.face.face);
         let Some(printed) = printed.filter(|_| !parts.is_empty()) else {
             return false;
         };

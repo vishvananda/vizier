@@ -95,8 +95,9 @@ impl MagicEngine {
         {
             return false;
         }
-        // An offered cost has no X, so X is zero (rule 107.3b).
+        // An offered price fixes X at zero unless it contains X itself.
         if super::offered_cost::elected(self, subject.object()).is_some()
+            && super::flashback::variable_election(self, subject).is_none()
             || super::play_permission::price(
                 self,
                 subject.object(),
@@ -229,7 +230,9 @@ impl MagicEngine {
             Err(error) => return faulted(error),
         };
         let adventure_selected = self.chose_adventure_face(subject.object());
-        if bestow_selected
+        let offered = super::flashback::variable_election(self, subject);
+        if offered.is_some()
+            || bestow_selected
             || adventure_selected
             || sneak_selected
             || blitz_selected
@@ -240,6 +243,7 @@ impl MagicEngine {
             || web_slinging_selected
         {
             let mut choices = StackChoices {
+                offered,
                 blitzed: if blitz_selected {
                     crate::state::BlitzCost::Paid
                 } else {
@@ -803,6 +807,9 @@ impl MagicEngine {
             use std::hash::{Hash, Hasher};
             let mut hasher = std::hash::DefaultHasher::new();
             subject.hash(&mut hasher);
+            if let Some(id) = super::flashback::variable_election(self, subject) {
+                id.hash(&mut hasher);
+            }
             subject
                 .object_opt()
                 .is_some_and(|object| super::blitz::selected(self, object))
@@ -900,6 +907,9 @@ impl MagicEngine {
                 | super::in_flight::InFlightSubject::CastBack(_)
         ) && (super::delayed_free_cast::is_free_cast(self, subject.object())
             || super::airbend::can_cast(self, subject.object(), player)
+            || (matches!(subject, super::in_flight::InFlightSubject::Cast(_))
+                && super::flashback::variable_election(self, subject).is_none()
+                && super::flashback::fixed_price(self, subject.object(), player, &StackChoices::default()))
             || super::play_grant::free(self, player, subject.object()))
             && self
                 .selected_spell_face(subject.object())
@@ -1064,6 +1074,7 @@ impl MagicEngine {
         let beside = super::additional_cost::counted::beside_x(self, player, subject);
         let payable = |value: i64| {
             let mut choices = choices_for_x(value);
+            choices.offered = super::flashback::variable_election(self, subject);
             if let Some(beside) = &beside {
                 choices.variables.insert(beside.id, beside.maximum);
             }
@@ -1271,7 +1282,8 @@ impl MagicEngine {
         values.dedup();
         let mut payable = Vec::new();
         for value in values {
-            let choices = choices_for_x(value);
+            let mut choices = choices_for_x(value);
+            choices.offered = super::flashback::variable_election(self, subject);
             let groups = self.legal_target_groups_for_subject_with_choices(subject, &choices);
             let [group] = groups.as_slice() else {
                 return Ok(None);

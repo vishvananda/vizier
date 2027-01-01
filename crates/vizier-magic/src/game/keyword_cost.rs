@@ -27,6 +27,10 @@ fn paid(
 ) -> Option<CostExprId> {
     match cast {
         KeywordCast::Flashback => {
+            if let Some(id) = choices.offered {
+                let face = engine.pack.default_face(engine.card_definition(object)?)?;
+                return super::casting_abilities::named_flashback(&engine.pack, face, id);
+            }
             // Before the spell is announced, the card in the graveyard says
             // which cost a cast of it pays.
             let flashback = engine.rules_query().stack_spell(object).map_or_else(

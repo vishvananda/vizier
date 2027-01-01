@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.OTJ.archmages-newt-blocked";
+case = "Damage to a blocking creature grants no flashback";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:OTJ"];
+covers = ["510.2", "603.2"];
+
+state {
+  card oracle "75ffebc4-8db9-4de6-a330-e3f41cdccecc" as $newt { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = A.graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; zone = battlefield; role = permanent; controller = B; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $red { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A attack [$newt] at B hold;
+  B block [$crab -> $newt];
+}

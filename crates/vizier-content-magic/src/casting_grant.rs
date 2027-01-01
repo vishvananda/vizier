@@ -11,6 +11,11 @@ use vizier_rules::{Operation, Program, ProgramKind, Register, RestrictionKind, V
 pub enum GrantedCasting {
     /// Rule 702.34.
     Flashback,
+    /// Rule 702.34 with an explicit generic amount and optional pair of mana symbols.
+    FixedFlashback {
+        generic: u32,
+        colors: Option<[ManaKind; 2]>,
+    },
     /// Rule 702.81.
     Retrace,
     /// Rule 702.133.
@@ -34,7 +39,7 @@ impl GrantedCasting {
     #[must_use]
     pub const fn keyword_name(self) -> &'static str {
         match self {
-            Self::Flashback => "Flashback",
+            Self::Flashback | Self::FixedFlashback { .. } => "Flashback",
             Self::Retrace => "Retrace",
             Self::JumpStart => "Jump-start",
             Self::Mayhem => "Mayhem",
@@ -47,6 +52,11 @@ impl GrantedCasting {
     #[must_use]
     pub fn fixed_cost(self) -> Option<ManaCostExpr> {
         match self {
+            Self::FixedFlashback { generic, colors } => {
+                let mut symbols = vec![ManaSymbol::Generic(generic)];
+                symbols.extend(colors.into_iter().flatten().map(ManaSymbol::Kind));
+                Some(ManaCostExpr { symbols })
+            }
             Self::FixedEscape { generic, kind, .. } => Some(ManaCostExpr {
                 symbols: vec![ManaSymbol::Generic(generic), ManaSymbol::Kind(kind)],
             }),
@@ -74,6 +84,18 @@ impl GrantedCasting {
     pub const fn operands(self) -> [i64; 2] {
         match self {
             Self::Flashback => [1, 0],
+            Self::FixedFlashback { generic, colors } => {
+                // A length above the generic amount distinguishes a stated
+                // {0} from an absent operand. Each symbol occupies one byte.
+                let suffix = match colors {
+                    None => 1,
+                    Some([first, second]) => {
+                        3 | (crate::mana_kind_program_tag(first) << 8)
+                            | (crate::mana_kind_program_tag(second) << 16)
+                    }
+                };
+                [8, (suffix << 32) | generic as i64]
+            }
             Self::Retrace => [2, 0],
             Self::JumpStart => [3, 0],
             Self::Mayhem => [4, 0],
@@ -97,6 +119,17 @@ impl GrantedCasting {
     pub fn from_operands([form, count]: [i64; 2]) -> Option<Self> {
         Some(match (form, count) {
             (1, 0) => Self::Flashback,
+            (8, value) => Self::FixedFlashback {
+                generic: u32::try_from(value & i64::from(u32::MAX)).ok()?,
+                colors: match value >> 32 {
+                    1 => None,
+                    suffix if suffix & 255 == 3 => Some([
+                        crate::mana_kind_from_program_tag((suffix >> 8) & 255)?,
+                        crate::mana_kind_from_program_tag(suffix >> 16)?,
+                    ]),
+                    _ => return None,
+                },
+            },
             (2, 0) => Self::Retrace,
             (3, 0) => Self::JumpStart,
             (4, 0) => Self::Mayhem,
@@ -169,6 +202,36 @@ pub(crate) fn restriction(operations: &[Operation]) -> Option<GrantedCasting> {
     (inputs.as_slice() == [*form_register, *count_register])
         .then(|| GrantedCasting::from_operands([*form, *count]))
         .flatten()
+}
+
+#[test]
+fn fixed_flashback_round_trips_and_refuses_noncanonical_prices() {
+    let zero = GrantedCasting::FixedFlashback {
+        generic: 0,
+        colors: None,
+    };
+    let colored = GrantedCasting::FixedFlashback {
+        generic: 2,
+        colors: Some([ManaKind::Red, ManaKind::Green]),
+    };
+    for grant in [zero, colored, GrantedCasting::Flashback] {
+        assert_eq!(GrantedCasting::from_operands(grant.operands()), Some(grant));
+        assert_eq!(restriction(&grant.program().operations), Some(grant));
+    }
+    assert_eq!(zero.fixed_cost().unwrap().symbols, vec![ManaSymbol::Generic(0)]);
+    assert_eq!(colored.fixed_cost().unwrap().symbols, vec![
+        ManaSymbol::Generic(2),
+        ManaSymbol::Kind(ManaKind::Red),
+        ManaSymbol::Kind(ManaKind::Green),
+    ]);
+    assert_eq!(GrantedCasting::Flashback.fixed_cost(), None);
+    for invalid in [
+        [8, 0], [8, -1], [8, 2 << 32], [8, (3 | (6 << 8)) << 32],
+        [8, (3 | (6 << 16)) << 32], [8, (1 | (1 << 8)) << 32],
+        [i64::MAX, 1 << 32],
+    ] {
+        assert_eq!(GrantedCasting::from_operands(invalid), None);
+    }
 }
 
 #[test]

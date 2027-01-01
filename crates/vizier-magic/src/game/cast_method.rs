@@ -211,6 +211,7 @@ pub(super) const fn face_marker(method: CastMethod) -> Option<RuleTag> {
                 || rule.0 == super::graveyard_discard::GRAVEYARD_DISCARD_CAST.0
                 || rule.0 == super::retrace::RETRACE_CAST.0
                 || rule.0 == super::escape::ESCAPE_CAST.0
+                || rule.0 == super::flashback::FLASHBACK_CAST.0
                 || rule.0 == super::bestow::BESTOW_CAST.0
                 || rule.0 == super::impending::IMPENDING_CAST.0
                 || rule.0 == super::suspend::SUSPEND_CAST.0 =>

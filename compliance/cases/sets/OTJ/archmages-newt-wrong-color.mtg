@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.OTJ.archmages-newt-wrong-color";
+case = "Blue mana cannot pay for the unsaddled red spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:OTJ"];
+covers = ["702.34a", "601.2h"];
+
+state {
+  card oracle "75ffebc4-8db9-4de6-a330-e3f41cdccecc" as $newt { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = A.graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $blue { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A attack [$newt] at B;
+  A choose for $newt choice 0 = $bolt;
+  A pass priority;
+  B pass priority;
+  A cast $bolt targeting B;
+}

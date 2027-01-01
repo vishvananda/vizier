@@ -1286,7 +1286,7 @@ impl MagicEngine {
             if self.cast_payment_choices(subject).is_some() {
                 return false;
             }
-            let options = super::super::offered_cost::escape_options(self, subject, viewer);
+            let options = super::super::offered_cost::graveyard_options(self, subject, viewer);
             if options.is_empty() || !self.can_pay_one_of(viewer, subject, options) {
                 return false;
             }

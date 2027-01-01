@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.OTJ.archmages-newt-sorcery-timing";
+case = "Granted flashback preserves sorcery timing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:OTJ"];
+covers = ["307.1", "702.34a"];
+
+state {
+  card oracle "75ffebc4-8db9-4de6-a330-e3f41cdccecc" as $newt { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "e6e4a8bd-5c40-4654-8de1-0da9afed90fd" as $regrowth { owner = A; zone = A.graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = A.graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $red { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $green { owner = A; zone = battlefield; role = permanent; controller = A; controlled_since = before_current_turn; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A attack [$newt] at B;
+  A choose for $newt choice 0 = $regrowth;
+  A pass priority;
+  B pass priority;
+  A cast $regrowth targeting $bolt;
+}

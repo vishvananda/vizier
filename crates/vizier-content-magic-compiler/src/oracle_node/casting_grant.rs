@@ -66,8 +66,33 @@ fn escape(cost: &ir::Cost) -> Option<GrantedCasting> {
     })
 }
 
-/// The flashback that a grant states: the printed permission of rule
-/// 702.34a with the card's own mana cost.
+/// A flashback grant uses the recipient's mana cost or states a fixed
+/// alternative cost. Keep {0} distinct from a missing mana cost (118.6).
+fn flashback_price(cost: &ir::Cost) -> Option<GrantedCasting> {
+    if own_mana_cost(cost) {
+        return Some(GrantedCasting::Flashback);
+    }
+    let [ir::CostPart::Mana(symbols)] = cost.parts.as_slice() else {
+        return None;
+    };
+    let [ir::ManaSymbol::Generic(generic), rest @ ..] = symbols.as_slice() else {
+        return None;
+    };
+    let colors = match rest {
+        [] => None,
+        [ir::ManaSymbol::Color(first), ir::ManaSymbol::Color(second)] => Some([
+            super::vocabulary::fixed_mana_kind(first)?,
+            super::vocabulary::fixed_mana_kind(second)?,
+        ]),
+        _ => return None,
+    };
+    Some(GrantedCasting::FixedFlashback {
+        generic: *generic,
+        colors,
+    })
+}
+
+/// The granted permission must retain every term of rule 702.34a.
 fn flashback(rule: &ir::CastingRule) -> Option<GrantedCasting> {
     use ir::ObjectFilter::CardType as Type;
     let ir::CastingRule::Permission {
@@ -91,9 +116,9 @@ fn flashback(rule: &ir::CastingRule) -> Option<GrantedCasting> {
             types.as_slice(),
             [Type(CardType::Instant), Type(CardType::Sorcery)]
                 | [Type(CardType::Sorcery), Type(CardType::Instant)]
-        )
-        && own_mana_cost(cost))
-    .then_some(GrantedCasting::Flashback)
+        ))
+    .then(|| flashback_price(cost))
+    .flatten()
 }
 
 /// The casting ability that the granted `ability` is, when it is one that the
@@ -170,4 +195,45 @@ pub(super) fn is_casting(ability: &NodeAbility) -> bool {
             }
         )
     ))
+}
+
+#[test]
+fn granted_flashback_requires_its_owner_zone_type_and_exit() {
+    use serde_json::json;
+    let permission = json!({
+        "kind":"Casting", "args":{"Permission":{
+            "origin":"Flashback",
+            "player":{"kind":"OwnerOf","args":{"kind":"Source"}},
+            "from":{"Players":{
+                "players":{"kind":"One","args":{"kind":"OwnerOf","args":{"kind":"Source"}}},
+                "zone":"Graveyard"
+            }},
+            "require":{"kind":"AnyOf","args":[
+                {"kind":"CardType","args":"Instant"},{"kind":"CardType","args":"Sorcery"}
+            ]},
+            "cost":{"parts":[{"Mana":[{"Generic":0}]}]},
+            "leave_stack":"Exile"
+        }}
+    });
+    let read_json = |value: serde_json::Value| {
+        read(&serde_json::from_value(value).expect("typed casting permission"))
+    };
+    assert_eq!(read_json(permission.clone()), Some(GrantedCasting::FixedFlashback {
+        generic: 0,
+        colors: None,
+    }));
+    for (field, wrong) in [
+        ("player", json!({"kind":"AbilityController"})),
+        ("from", json!({"Players":{
+            "players":{"kind":"One","args":{"kind":"OwnerOf","args":{"kind":"Source"}}},
+            "zone":"Hand"
+        }})),
+        ("require", json!({"kind":"CardType","args":"Instant"})),
+        ("cost", json!({"parts":[]})),
+        ("leave_stack", json!(null)),
+    ] {
+        let mut changed = permission.clone();
+        changed["args"]["Permission"][field] = wrong;
+        assert_eq!(read_json(changed), None);
+    }
 }

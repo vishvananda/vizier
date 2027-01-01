@@ -1,0 +1,17 @@
+compliance = 5;
+id = "set.WHO.the-fugitive-doctor-investigate";
+case = "The Doctor enters after its spell resolves and its entry trigger resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:WHO"];
+covers = ["603.2", "701.36a"];
+
+state {
+  card oracle "b3a03768-7676-4b33-a813-cc69dea77c4d" as $doctor { owner = A; zone = A.hand; }
+  mana A = { red: 4, green: 1 };
+}
+
+actions {
+  A cast $doctor;
+}
