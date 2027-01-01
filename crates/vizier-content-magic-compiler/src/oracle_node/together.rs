@@ -84,12 +84,9 @@ fn reads_before_taps(
 pub(super) fn join_placements(scope: &mut Scope, held: usize) {
     let block = flatten(scope.emitter.take_since(held));
     let mut kind = None;
-    let several = block
-        .iter()
-        .filter(|operation| matches!(operation, Operation::ProposeEvent { .. }))
-        .count()
-        > 1;
-    if several && batches(&block, &mut kind) {
+    // A placement over a legal set emits its proposal inside a loop.
+    // Flattening the individual batches must preserve their simultaneity.
+    if batches(&block, &mut kind) && kind.is_some() {
         scope.emitter.put_back(vec![Operation::Simultaneous {
             maximum: MAXIMUM_BOUNDED_ITEMS,
             operations: block,

@@ -1061,3 +1061,12 @@ mod target_predicate_helpers;
 
 #[path = "printed_recipient_roots/vensers_diffusion.rs"]
 mod vensers_diffusion;
+
+#[path = "printed_recipient_roots/comet_storm.rs"]
+mod comet_storm;
+
+#[path = "printed_recipient_roots/multikicker_targets.rs"]
+mod multikicker_targets;
+
+#[path = "printed_recipient_roots/strength_of_the_tajuru.rs"]
+mod strength_of_the_tajuru;

@@ -739,6 +739,15 @@ pub(super) fn lower_recipients(
     scope: &mut Scope,
     recipients: &ir::Recipients,
 ) -> Lowered<Objects> {
+    if let ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::Target { slot, index: 0 })) =
+        recipients
+        && let Some(group) = scope.bindings.group(slot.0)
+        && group.maximum == 1
+        && group.permanent
+    {
+        // A singleton group has no member if its target became illegal.
+        return Ok(Objects::Set(group.objects, 1));
+    }
     if let ir::Recipients::Objects(ir::ObjectSet::One(object)) = recipients
         && let Some(set) = super::result_objects::one(scope, object)
     {

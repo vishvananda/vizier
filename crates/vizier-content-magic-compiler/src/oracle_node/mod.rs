@@ -1109,6 +1109,7 @@ pub(crate) fn lower_printed<'a>(
     lowering.repeated_casualty = mechanic_trigger::repeats_casualty(&card.abilities);
     lowering.emerge = mechanic_cast::emerge_declaration(&card.abilities);
     lowering.kicker_costs = kicker::printed_costs(&card.abilities);
+    lowering.multikicker = kicker::multikicker(&card.abilities);
     lowering.alternative_cost = kicker::printed_alternative(&card.abilities);
     lowering.casting_input = payment_input::PaidObject::casting(ordinal, &card.abilities);
     if matches!(ability, ir::Ability::Spell { .. })

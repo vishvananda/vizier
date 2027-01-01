@@ -1329,6 +1329,7 @@ pub(super) fn hash_target_predicate(hash: &mut CanonicalHasher, value: &TargetPr
                 | crate::TargetRelation::SharedCreatureType
                 | crate::TargetRelation::OneOfEachCardType
                 | crate::TargetRelation::OneOfEachColor
+                | crate::TargetRelation::AdditionalPerKick
                 | crate::TargetRelation::AtAnnouncement => {}
             }
             hash_target_predicate(hash, inner);

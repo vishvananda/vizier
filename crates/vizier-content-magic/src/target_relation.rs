@@ -44,6 +44,9 @@ pub enum TargetRelation<I> {
     /// The group holds exactly the number that the input reads as the
     /// targets are chosen (rules 601.2b and 601.2c): "X target creatures".
     ExactCount(I),
+    /// Add one target to the printed minimum for each multikicker election
+    /// (rules 601.2b–c and 702.33). Only announcement checks this count.
+    AdditionalPerKick,
     /// "That player controls": each is controlled by the player that the
     /// named earlier group chose, or by the controller of the permanent that
     /// it chose.
@@ -97,6 +100,7 @@ impl<I> TargetRelation<I> {
             Self::TotalAtMost { .. } => 9,
             Self::OtherThanTargets { .. } => 10,
             Self::ExactCount(_) => 11,
+            Self::AdditionalPerKick => 56,
             Self::ControlledByTargetPlayer { .. } => 12,
             Self::SharesTypeWithTargets {
                 listed: 0,
@@ -130,6 +134,7 @@ impl<I> TargetRelation<I> {
             8 => Self::OneOfEachCardType,
             16 => Self::OneOfEachColor,
             17 => Self::AtAnnouncement,
+            56 => Self::AdditionalPerKick,
             _ => return None,
         })
     }
@@ -147,6 +152,7 @@ impl<I> TargetRelation<I> {
                 limit: TargetLimit::Constant(_),
                 ..
             }
+            | Self::AdditionalPerKick
             | Self::DifferentNames
             | Self::DifferentControllers
             | Self::DifferentOwners
@@ -195,6 +201,7 @@ impl<I> TargetRelation<I> {
                 target_group: *target_group,
             },
             Self::ExactCount(input) => TargetRelation::ExactCount(map(input)?),
+            Self::AdditionalPerKick => TargetRelation::AdditionalPerKick,
             Self::ControlledByTargetPlayer { target_group } => {
                 TargetRelation::ControlledByTargetPlayer {
                     target_group: *target_group,

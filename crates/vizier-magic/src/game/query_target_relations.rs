@@ -102,7 +102,7 @@ impl RulesQuery<'_> {
             }
             // The offer reads this as its bounds. The player test of
             // `AtAnnouncement` is that of each target.
-            Relation::ExactCount(_) | Relation::AtAnnouncement => {
+            Relation::ExactCount(_) | Relation::AdditionalPerKick | Relation::AtAnnouncement => {
                 TargetGroupRule::TotalAtMost(i64::MAX)
             }
             Relation::OtherThanTargets { target_group } => {
@@ -396,6 +396,7 @@ impl RulesQuery<'_> {
             | Relation::AttachedToTargets { .. }
             | Relation::AtMostTargets { .. }
             | Relation::ExactCount(_)
+            | Relation::AdditionalPerKick
             | Relation::AtAnnouncement => Vec::new(),
         }
     }
