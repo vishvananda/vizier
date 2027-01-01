@@ -2551,6 +2551,19 @@ fn turn(
         spec.controller_scope = TriggerControllerScope::ChosenPlayer;
         return Ok(NodeTrigger::single(spec, true));
     }
+    // Other players include teammates. Keep this separate from the opponent
+    // scope and let the step frame bind EventSubject to the boundary player.
+    if matches!(
+        players,
+        ir::PlayerSet::OthersThan(ir::PlayerRef::AbilityController)
+    ) {
+        let mut observer = spec(
+            TriggerEventKind::StepOrPhase,
+            TriggerSubject::OtherPlayerStep,
+        );
+        observer.step = Some(step?);
+        return Ok(NodeTrigger::single(observer, true));
+    }
     // "Your upkeep" is the controller's turn, "each upkeep" every turn and
     // "each opponent's upkeep" a turn of one of the controller's opponents.
     let scope = lowering.field("players", |lowering| {

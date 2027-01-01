@@ -200,6 +200,13 @@ fn collect_source_triggers(
                 if !step_matches || !source_tap_holds {
                     continue;
                 }
+                // Test at observation only (603.2). The ordinary boundary capture
+                // then keeps this player independently of the source's controller.
+                if trigger.subject == vizier_content_magic::TriggerSubject::OtherPlayerStep
+                    && active.is_none_or(|player| player == source_controller)
+                {
+                    continue;
+                }
                 let uses_attached = ability
                     .traits
                     .contains(&vizier_content_magic::AbilityTrait::UsesAttachedObject);
@@ -387,6 +394,7 @@ fn step_trigger_subject_supported(subject: vizier_content_magic::TriggerSubject)
     matches!(
         subject,
         vizier_content_magic::TriggerSubject::Any
+            | vizier_content_magic::TriggerSubject::OtherPlayerStep
             | vizier_content_magic::TriggerSubject::Source
             | vizier_content_magic::TriggerSubject::AttachedObject
     )

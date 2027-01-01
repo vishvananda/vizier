@@ -122,12 +122,44 @@ fn battlefield_pair(ability: &AbilityDefinition, trigger: &crate::TriggerDefinit
             || trigger.captures == [crate::TriggerCapture::BlockPairMembers])
 }
 
+fn other_player_step(ability: &AbilityDefinition, trigger: &crate::TriggerDefinition) -> bool {
+    trigger.event == crate::TriggerEventKind::StepOrPhase
+        && trigger.step.is_some()
+        && trigger.additional_events.is_empty()
+        && trigger.controller_scope == crate::TriggerControllerScope::Any
+        && trigger.from_zone.is_none()
+        && trigger.to_zone.is_none()
+        && trigger.object_filter.is_none()
+        && !trigger.exclude_source
+        && !ability.traits.contains(&AbilityTrait::UsesAttachedObject)
+        && trigger.captures.is_empty()
+}
+
+fn attack_declaration(ability: &AbilityDefinition, trigger: &crate::TriggerDefinition) -> bool {
+    let capture_shape = (trigger.subject == crate::TriggerSubject::AttacksAttachedPlayer
+        && trigger.captures == [crate::TriggerCapture::DefendingPlayer])
+        || (trigger.subject == crate::TriggerSubject::AttacksAttachedOrSourcePlayer
+            && trigger.captures.is_empty())
+        || (trigger.subject == crate::TriggerSubject::PlayerAttacksSourceController
+            && trigger.captures == [crate::TriggerCapture::AttackingPlayer]);
+    trigger.event == crate::TriggerEventKind::AttackersDeclared
+        && trigger.additional_events.is_empty()
+        && trigger.controller_scope == crate::TriggerControllerScope::Any
+        && trigger.object_filter.is_none()
+        && trigger.observation_condition.is_none()
+        && ability.traits.contains(&AbilityTrait::UsesAttachedObject)
+        && capture_shape
+}
+
 pub(super) fn valid_trigger_subject(
     ability: &AbilityDefinition,
     trigger: &crate::TriggerDefinition,
 ) -> bool {
     if trigger.subject.observes_block_pairs() {
         return battlefield_pair(ability, trigger);
+    }
+    if trigger.subject == crate::TriggerSubject::OtherPlayerStep {
+        return other_player_step(ability, trigger);
     }
     if trigger.zone_change_reason == crate::ZoneChangeReasonFilter::WhileControllerActivatesCraft
         && !valid_craft_departure(ability, trigger)
@@ -176,19 +208,7 @@ pub(super) fn valid_trigger_subject(
             | crate::TriggerSubject::AttacksAttachedOrSourcePlayer
             | crate::TriggerSubject::PlayerAttacksSourceController
     ) {
-        let capture_shape = (trigger.subject == crate::TriggerSubject::AttacksAttachedPlayer
-            && trigger.captures == [crate::TriggerCapture::DefendingPlayer])
-            || (trigger.subject == crate::TriggerSubject::AttacksAttachedOrSourcePlayer
-                && trigger.captures.is_empty())
-            || (trigger.subject == crate::TriggerSubject::PlayerAttacksSourceController
-                && trigger.captures == [crate::TriggerCapture::AttackingPlayer]);
-        return trigger.event == crate::TriggerEventKind::AttackersDeclared
-            && trigger.additional_events.is_empty()
-            && trigger.controller_scope == crate::TriggerControllerScope::Any
-            && trigger.object_filter.is_none()
-            && trigger.observation_condition.is_none()
-            && ability.traits.contains(&AbilityTrait::UsesAttachedObject)
-            && capture_shape;
+        return attack_declaration(ability, trigger);
     }
     if matches!(
         trigger.subject,

@@ -233,6 +233,7 @@ fn matches(
         | TriggerSubject::ControlledEnchantedCreatureCombatDamage
         | TriggerSubject::ControlledCreatureSubtypeCombatDamage(_)
         | TriggerSubject::EnteredTappedPermanent
+        | TriggerSubject::OtherPlayerStep
         | TriggerSubject::TargetedPlayer
         | TriggerSubject::SourceOrMatching
         | TriggerSubject::SourceCombatDamage

@@ -755,3 +755,6 @@ mod no_quarter;
 
 #[path = "printed_recipient_roots/righteous_indignation.rs"]
 mod righteous_indignation;
+
+#[path = "printed_recipient_roots/well_of_ideas.rs"]
+mod well_of_ideas;

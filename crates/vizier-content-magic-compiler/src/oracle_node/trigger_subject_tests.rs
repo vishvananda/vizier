@@ -335,6 +335,53 @@ fn chosen_upkeep_damage_binds_one_event_player_for_hand_and_recipient() {
 }
 
 #[test]
+fn other_player_step_binds_event_subject_and_keeps_opponents_distinct() {
+    use super::super::CompilePath;
+    use vizier_rules::{Operation, ProposalKind, ValueType};
+
+    let rules = crate::default_ruleset().unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let source = super::super::tests::probe_source(
+        "Enchantment",
+        "At the beginning of each other player's draw step, that player draws an additional card.",
+    );
+    let (path, result) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(path, CompilePath::Node, "{result:?}");
+    let card = result.unwrap();
+    let ability = &card.abilities[0];
+    let trigger = ability.spec.trigger.as_ref().unwrap();
+    assert_eq!(trigger.event, TriggerEventKind::StepOrPhase);
+    assert_eq!(trigger.subject, TriggerSubject::OtherPlayerStep);
+    assert_eq!(trigger.controller_scope, TriggerControllerScope::Any);
+    assert_eq!(trigger.step, Some(TriggerStep::Draw));
+    let program = &ability.program;
+    let [player] = program.parameters.as_slice() else {
+        panic!("{program:?}")
+    };
+    assert_eq!(player.value_type, ValueType::Player);
+    assert!(vizier_content_magic::trigger_controller_parameter(program).is_none());
+    assert!(program.operations.iter().any(|op| matches!(op,
+        Operation::ProposeEvent { kind: ProposalKind::Draw, inputs } if inputs.first() == Some(player))));
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+
+    let mut lowering = Lowering::default();
+    let step = ir::TurnPoint::DrawStepBegins;
+    let opponents = ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController);
+    let other = turn(&mut lowering, &step, &opponents).unwrap();
+    assert_eq!(other.spec.subject, TriggerSubject::Any);
+    assert_eq!(
+        other.spec.controller_scope,
+        TriggerControllerScope::OpponentOfSourceController
+    );
+    let unknown = ir::PlayerSet::OthersThan(ir::PlayerRef::Chosen);
+    assert!(turn(&mut lowering, &step, &unknown).is_err());
+    let others = ir::PlayerSet::OthersThan(ir::PlayerRef::AbilityController);
+    assert!(turn(&mut lowering, &ir::TurnPoint::ExtraTurnBegins, &others).is_err());
+}
+
+#[test]
 fn attached_controller_draw_step_keeps_the_turn_player_and_source_controller() {
     use super::super::CompilePath;
     use vizier_rules::{Operation, ProposalKind};

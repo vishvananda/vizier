@@ -365,6 +365,7 @@ fn observe_final_chapter(
                 | TriggerSubject::ControlledEnchantedCreatureCombatDamage
                 | TriggerSubject::ControlledCreatureSubtypeCombatDamage(_)
                 | TriggerSubject::EnteredTappedPermanent
+                | TriggerSubject::OtherPlayerStep
                 | TriggerSubject::TargetedPlayer
                 | TriggerSubject::SourceOrMatching
                 | TriggerSubject::SourceCombatDamage

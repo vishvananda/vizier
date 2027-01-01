@@ -501,6 +501,16 @@ fn check(
     {
         return Err(SimulationError::InvalidObservation);
     }
+    // The original trigger belongs to its controller at observation. A
+    // subsequent change of control of the source cannot change that fact.
+    if !ability.is_copy
+        && definition.trigger.as_ref().is_some_and(|trigger| {
+            trigger.subject == vizier_content_magic::TriggerSubject::OtherPlayerStep
+        })
+        && !matches!(captured, [TypedValue::Player(player), ..] if *player != ability.owner && engine.active_player() == Some(*player))
+    {
+        return Err(SimulationError::InvalidObservation);
+    }
     // The cause has left the stack. A player slot alone is insufficient:
     // the witnessed discard must have been caused by an opponent.
     if definition

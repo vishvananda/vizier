@@ -60,6 +60,7 @@ pub(super) const fn from_tag(tag: u8) -> Option<TriggerSubject> {
         66 => TriggerSubject::EachBlockingCreature {
             lesser_power_only: true,
         },
+        67 => TriggerSubject::OtherPlayerStep,
         _ => return None,
     })
 }
@@ -67,6 +68,17 @@ pub(super) const fn from_tag(tag: u8) -> Option<TriggerSubject> {
 #[cfg(test)]
 pub(super) mod tests {
     use super::*;
+
+    #[test]
+    fn other_player_step_keeps_a_distinct_fixed_tag() {
+        assert_eq!(tag(TriggerSubject::OtherPlayerStep), 67);
+        assert_eq!(from_tag(67), Some(TriggerSubject::OtherPlayerStep));
+        assert_ne!(
+            tag(TriggerSubject::OtherPlayerStep),
+            tag(TriggerSubject::Any)
+        );
+        assert_eq!(from_tag(255), None);
+    }
 
     fn fixed(tag: u8) -> TriggerSubject {
         TriggerSubject::MatchingDamage(DamageWatch::from_fixed_tag(tag).expect("fixed damage tag"))

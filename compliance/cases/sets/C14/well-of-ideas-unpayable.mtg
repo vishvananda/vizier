@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C14.well-of-ideas-unpayable";
+case = "Well of Ideas cannot be cast with six white mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:C14"];
+covers = ["601.2h"];
+
+state {
+  card oracle "1ed24fc6-b1d5-47f8-a1d1-3243372e0c9f" as $well { owner = A; zone = A.hand; }
+  mana A = { white: 6 };
+  zone A.library top_to_bottom {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $first;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $third;
+  }
+  zone B.library top_to_bottom {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $other;
+  }
+}
+
+actions {
+  A cast $well;
+}

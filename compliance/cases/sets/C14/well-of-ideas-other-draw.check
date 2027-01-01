@@ -1,0 +1,11 @@
+legal;
+turn.step = draw;
+priority.holder = B;
+B.cards_drawn = 2;
+$normal.zone = B.hand;
+$extra.zone = B.hand;
+$next.zone = B.library;
+$last.zone = B.library;
+A.cards_drawn = 0;
+$stillA.zone = A.library;
+stack.objects = [];

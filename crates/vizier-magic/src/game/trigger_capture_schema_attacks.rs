@@ -140,8 +140,7 @@ pub(super) fn matches(
         TriggerSubject::EachBlockingCreature { .. } => {
             event == TriggerEventKind::CombatBlock && pair_capture(&trigger.captures, values, false)
         }
-        // No attack or block targets a player.
-        TriggerSubject::TargetedPlayer => false,
+        TriggerSubject::OtherPlayerStep | TriggerSubject::TargetedPlayer => false,
         // The trigger of a whole declaration keeps no member of it.
         TriggerSubject::SimultaneousMatching => {
             matches!(

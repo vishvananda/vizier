@@ -384,6 +384,7 @@ fn listed_event_values(
             | TriggerSubject::EachBlockedAttacker { .. }
             | TriggerSubject::EachBlockingCreature { .. }
             | TriggerSubject::AttachedAttacker
+            | TriggerSubject::OtherPlayerStep
             | TriggerSubject::TargetedPlayer => NONE,
         },
         TriggerEventKind::LandPlayed => PLAYER,
@@ -600,6 +601,7 @@ fn damage_values(
         | TriggerSubject::EachBlockedAttacker { .. }
         | TriggerSubject::EachBlockingCreature { .. }
         | TriggerSubject::AttachedAttacker
+        | TriggerSubject::OtherPlayerStep
         | TriggerSubject::TargetedPlayer => NONE,
     }
 }

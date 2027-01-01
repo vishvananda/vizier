@@ -972,6 +972,8 @@ pub enum TriggerSubject {
     /// the controller scope admits (rule 603.2). It stores that spell or
     /// ability.
     TargetedPlayer,
+    /// A step or phase of a player other than the source controller, including a teammate.
+    OtherPlayerStep,
 }
 
 impl TriggerSubject {
@@ -1038,6 +1040,7 @@ impl TriggerSubject {
             Self::CombatAttacker => 7,
             Self::CombatBlocker => 8,
             Self::TargetedPlayer => 42,
+            Self::OtherPlayerStep => 67,
             Self::MatchingDamage(watch) => match watch.fixed_tag() {
                 Some(tag) => tag,
                 None => crate::DamageWatch::CODED_TAG,
