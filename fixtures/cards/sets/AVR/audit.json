@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 234,
   "status_counts": {
-    "parsed": 226,
-    "unsupported": 8
+    "parsed": 227,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -923,28 +923,9 @@
     {
       "name": "Joint Assault",
       "oracle_id": "0f719e56-5203-4138-bbe9-6a37b8ac2512",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::state at abilities[{number}].body.instructions[{number}].condition.filter [engine:object relation]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::pairedwith at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:paired creature as an operand]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kessig Malcontents",
@@ -1976,29 +1957,6 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::state at abilities[{number}].body.instructions[{number}].condition.filter [engine:object relation]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Joint Assault",
-          "oracle_id": "0f719e56-5203-4138-bbe9-6a37b8ac2512"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.zone.filter.allof[{number}].not [engine:second object of the event as an operand of this test]",
       "semantic_fragments": [
         "ability:activated"
@@ -2020,30 +1978,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::pairedwith at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:paired creature as an operand]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Joint Assault",
-          "oracle_id": "0f719e56-5203-4138-bbe9-6a37b8ac2512"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:ordered choice of two words]",
       "semantic_fragments": [
@@ -2069,7 +2004,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
@@ -2106,17 +2041,15 @@
         "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
         "keywordfamily::soulbond at abilities[{number}].condition.filter.member.allof[{number}] [engine:ability that no compiled card marks with this keyword]",
         "objectfilter::nthchosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:order of a choice]",
-        "objectfilter::state at abilities[{number}].body.instructions[{number}].condition.filter [engine:object relation]",
         "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.zone.filter.allof[{number}].not [engine:second object of the event as an operand of this test]",
-        "objectref::pairedwith at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:paired creature as an operand]",
         "objectset::take at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.otherwise.instructions[{number}].operation.objects [engine:library move sequence across steps]",
         "operation::attachchosen at abilities[{number}].body.instructions[{number}] [engine:a choice among permanents of several controllers]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 6,
-      "complete_unlock_count": 4,
-      "score": 4608,
+      "blocked_count": 5,
+      "complete_unlock_count": 3,
+      "score": 3506,
       "blocked_cards": [
         {
           "name": "Bruna, Light of Alabaster",
@@ -2139,11 +2072,6 @@
           "remaining_blocker_count": 1
         },
         {
-          "name": "Joint Assault",
-          "oracle_id": "0f719e56-5203-4138-bbe9-6a37b8ac2512",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Rite of Ruin",
           "oracle_id": "d0dd0586-d89e-40e9-863d-9c390bee117a",
           "remaining_blocker_count": 1
@@ -2161,10 +2089,6 @@
         {
           "name": "Flowering Lumberknot",
           "oracle_id": "97e0190d-a9a5-432d-9694-7576477bf65e"
-        },
-        {
-          "name": "Joint Assault",
-          "oracle_id": "0f719e56-5203-4138-bbe9-6a37b8ac2512"
         }
       ]
     },

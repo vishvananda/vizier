@@ -6,8 +6,19 @@
     "270",
     "1790"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.group_discard.answer"
+  ],
+  "set_cases": [
+    "set.CLB.drown-in-the-loch-borrowed-creature",
+    "set.CLB.drown-in-the-loch-counter-empty",
+    "set.CLB.drown-in-the-loch-counter-equality",
+    "set.CLB.drown-in-the-loch-destroy-spell",
+    "set.CLB.drown-in-the-loch-graveyard-emptied",
+    "set.CLB.drown-in-the-loch-owner-count",
+    "set.CLB.drown-in-the-loch-zero-spell"
+  ]
 }

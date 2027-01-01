@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 180,
   "status_counts": {
-    "parsed": 159,
-    "unsupported": 21
+    "parsed": 160,
+    "unsupported": 20
   },
   "cards": [
     {
@@ -1472,34 +1472,9 @@
     {
       "name": "Venser's Diffusion",
       "oracle_id": "048f4bb9-c5da-42d4-9af0-bd8754afce1a",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "zonescope::shared at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}].allof[{number}].inzone [engine:zone condition in a predicate of this reader]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Venser, Shaper Savant",
@@ -2151,32 +2126,6 @@
     {
       "rank": 22,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Venser's Diffusion",
-          "oracle_id": "048f4bb9-c5da-42d4-9af0-bd8754afce1a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:several counter removals at once]",
       "semantic_fragments": [
         "ability:activated"
@@ -2198,7 +2147,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:a payment, choice or schedule beside the player of the event]",
       "semantic_fragments": [
@@ -2221,7 +2170,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:requirement of exactly one blocker]",
       "semantic_fragments": [
@@ -2244,7 +2193,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.action.hosts.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -2267,7 +2216,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -2285,32 +2234,6 @@
         {
           "name": "Dust of Moments",
           "oracle_id": "41ccd197-aaec-45cb-9e8f-919c0fb54bb0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 28,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "zonescope::shared at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}].allof[{number}].inzone [engine:zone condition in a predicate of this reader]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Venser's Diffusion",
-          "oracle_id": "048f4bb9-c5da-42d4-9af0-bd8754afce1a"
         }
       ],
       "unlocked_cards": []
@@ -2499,47 +2422,6 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-        "operation::gameeffect at abilities[{number}].body.instructions[{number}].operation [engine:no timed targeting prohibition for a described set]",
-        "zonescope::shared at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}].allof[{number}].inzone [engine:zone condition in a predicate of this reader]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2203,
-      "blocked_cards": [
-        {
-          "name": "Veilstone Amulet",
-          "oracle_id": "55e21534-ec3e-46e1-8faf-59f0c3d48128",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Venser's Diffusion",
-          "oracle_id": "048f4bb9-c5da-42d4-9af0-bd8754afce1a",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Veilstone Amulet",
-          "oracle_id": "55e21534-ec3e-46e1-8faf-59f0c3d48128"
-        },
-        {
-          "name": "Venser's Diffusion",
-          "oracle_id": "048f4bb9-c5da-42d4-9af0-bd8754afce1a"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "action:damage",
         "replacement:prevention"
       ],
@@ -2566,6 +2448,36 @@
         {
           "name": "Lymph Sliver",
           "oracle_id": "c3469de8-4bdb-42d4-9fc0-75fe31c3f6e5"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "operation::gameeffect at abilities[{number}].body.instructions[{number}].operation [engine:no timed targeting prohibition for a described set]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Veilstone Amulet",
+          "oracle_id": "55e21534-ec3e-46e1-8faf-59f0c3d48128",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Veilstone Amulet",
+          "oracle_id": "55e21534-ec3e-46e1-8faf-59f0c3d48128"
         }
       ]
     },

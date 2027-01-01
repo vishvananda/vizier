@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 193,
   "status_counts": {
-    "parsed": 182,
-    "unsupported": 11
+    "parsed": 183,
+    "unsupported": 10
   },
   "cards": [
     {
@@ -1241,16 +1241,19 @@
       "name": "Symbiote Spider-Man",
       "oracle_id": "bc681ecf-2a52-4782-9a47-90f5a9f435d8",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "change::gainabilitiesof at abilities[{number}].ability.ability.body.instructions[{number}].operation.changes[{number}] [engine:abilities of one card given to another object]",
+          "ability_clause": "operation::createcontinuouseffect at abilities[{number}].ability.ability.body.instructions[{number}].operation [engine:ability grant outside a single end-of-turn snapshot]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "action:create-token"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -1295,28 +1298,9 @@
     {
       "name": "The Soul Stone",
       "oracle_id": "92cfba68-12f6-4f97-9187-0f6a39656a0f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::state at abilities[{number}].condition.allof.filter [engine:unread designation]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no harnessed designation]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "The Spot's Portal",
@@ -1506,34 +1490,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "change::gainabilitiesof at abilities[{number}].ability.ability.body.instructions[{number}].operation.changes[{number}] [engine:abilities of one card given to another object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Symbiote Spider-Man",
-          "oracle_id": "bc681ecf-2a52-4782-9a47-90f5a9f435d8"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Symbiote Spider-Man",
-          "oracle_id": "bc681ecf-2a52-4782-9a47-90f5a9f435d8"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::compare at abilities[{number}].event [engine:state condition at a look-back, cast or tap event]",
       "semantic_fragments": [
         "ability:activated",
@@ -1565,7 +1521,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].ability.body.instructions[{number}] [engine:no reflexive trigger of an entry copy]",
       "semantic_fragments": [
@@ -1593,7 +1549,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.event.sources.allof[{number}] [engine:card name chosen for a filter]",
       "semantic_fragments": [
@@ -1621,7 +1577,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -1649,7 +1605,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]",
       "semantic_fragments": [
@@ -1673,6 +1629,37 @@
         {
           "name": "Peter Parker // Amazing Spider-Man",
           "oracle_id": "f1b7488c-c675-42e9-818a-24a50347ec2c"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createcontinuouseffect at abilities[{number}].ability.ability.body.instructions[{number}].operation [engine:ability grant outside a single end-of-turn snapshot]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Symbiote Spider-Man",
+          "oracle_id": "bc681ecf-2a52-4782-9a47-90f5a9f435d8"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Symbiote Spider-Man",
+          "oracle_id": "bc681ecf-2a52-4782-9a47-90f5a9f435d8"
         }
       ]
     },
@@ -1810,52 +1797,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::state at abilities[{number}].condition.allof.filter [engine:unread designation]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "The Soul Stone",
-          "oracle_id": "92cfba68-12f6-4f97-9187-0f6a39656a0f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no harnessed designation]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "The Soul Stone",
-          "oracle_id": "92cfba68-12f6-4f97-9187-0f6a39656a0f"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -1865,23 +1806,20 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "change::gainabilitiesof at abilities[{number}].ability.ability.body.instructions[{number}].operation.changes[{number}] [engine:abilities of one card given to another object]",
         "condition::objectmatches at abilities[{number}].ability.condition [engine:a static guard cannot read this while layers apply]",
         "expr::earlier at abilities[{number}].ability.then[{number}].body.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
         "instruction::effect at abilities[{number}].ability.body.instructions[{number}] [engine:no reflexive trigger of an entry copy]",
         "objectfilter::chosen at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.event.sources.allof[{number}] [engine:card name chosen for a filter]",
-        "objectfilter::state at abilities[{number}].condition.allof.filter [engine:unread designation]",
         "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
         "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]",
-        "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no harnessed designation]",
         "operation::withreflexive at abilities[{number}].body.instructions[{number}].operation [engine:regeneration trigger with these operands]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:this duration of a permission]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
-      "complete_unlock_count": 9,
-      "score": 9911,
+      "blocked_count": 7,
+      "complete_unlock_count": 7,
+      "score": 7708,
       "blocked_cards": [
         {
           "name": "Peter Parker // Amazing Spider-Man",
@@ -1914,18 +1852,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Symbiote Spider-Man",
-          "oracle_id": "bc681ecf-2a52-4782-9a47-90f5a9f435d8",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "The Clone Saga",
           "oracle_id": "0f0282c6-aceb-4879-8ec8-482d0501204a",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "The Soul Stone",
-          "oracle_id": "92cfba68-12f6-4f97-9187-0f6a39656a0f",
           "remaining_blocker_count": 0
         }
       ],
@@ -1955,21 +1883,43 @@
           "oracle_id": "636cc915-9d1b-4ffe-9e74-795b78663911"
         },
         {
-          "name": "Symbiote Spider-Man",
-          "oracle_id": "bc681ecf-2a52-4782-9a47-90f5a9f435d8"
-        },
-        {
           "name": "The Clone Saga",
           "oracle_id": "0f0282c6-aceb-4879-8ec8-482d0501204a"
-        },
-        {
-          "name": "The Soul Stone",
-          "oracle_id": "92cfba68-12f6-4f97-9187-0f6a39656a0f"
         }
       ]
     },
     {
       "rank": 2,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "operation::createcontinuouseffect at abilities[{number}].ability.ability.body.instructions[{number}].operation [engine:ability grant outside a single end-of-turn snapshot]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Symbiote Spider-Man",
+          "oracle_id": "bc681ecf-2a52-4782-9a47-90f5a9f435d8",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Symbiote Spider-Man",
+          "oracle_id": "bc681ecf-2a52-4782-9a47-90f5a9f435d8"
+        }
+      ]
+    },
+    {
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -2000,7 +1950,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:tap"

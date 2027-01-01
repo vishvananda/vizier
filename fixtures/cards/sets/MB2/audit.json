@@ -1,9 +1,9 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 264,
@@ -247,7 +247,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:player choice during a resolution]",
+          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:recipient choice domain or continuation]",
           "semantic_fragments": [
             "ability:activated",
             "choice:choose"
@@ -2498,7 +2498,7 @@
     {
       "rank": 14,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:player choice during a resolution]",
+      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:recipient choice domain or continuation]",
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"
@@ -2937,7 +2937,7 @@
         "choice:choose"
       ],
       "ability_clauses": [
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:player choice during a resolution]"
+        "operation::choosevalue at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:recipient choice domain or continuation]"
       ],
       "likely_primitives": [
         "Operation::Choose"

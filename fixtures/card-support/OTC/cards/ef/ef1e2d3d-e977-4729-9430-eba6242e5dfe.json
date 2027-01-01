@@ -5,8 +5,17 @@
   "collector_numbers": [
     "177"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.cake_enters_and_is_sacrificed",
+    "foundation.tapped-creature-tokens.source-sacrifice-creates-tapped"
+  ],
+  "set_cases": [
+    "set.BLC.rain-of-riches-only-first",
+    "set.BLC.rain-of-riches-opponent-choice",
+    "set.BLC.rain-of-riches-ordinary-payment",
+    "set.BLC.rain-of-riches-treasure-cascade",
+    "set.BLC.rain-of-riches-two-sources"
+  ]
 }

@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 30,
   "status_counts": {
-    "parsed": 28,
-    "unsupported": 2
+    "parsed": 29,
+    "unsupported": 1
   },
   "cards": [
     {
@@ -36,19 +36,9 @@
     {
       "name": "Esoteric Duplicator",
       "oracle_id": "0752fe67-9b8a-42c0-90e3-087d426b2f3b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.tokens[{number}] [engine:no record of the event's object in this frame]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Fomori Vault",
@@ -277,66 +267,11 @@
           "oracle_id": "a68e57f3-f138-4c26-b8d5-55d1adec44a8"
         }
       ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.tokens[{number}] [engine:no record of the event's object in this frame]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Esoteric Duplicator",
-          "oracle_id": "0752fe67-9b8a-42c0-90e3-087d426b2f3b"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Esoteric Duplicator",
-          "oracle_id": "0752fe67-9b8a-42c0-90e3-087d426b2f3b"
-        }
-      ]
     }
   ],
   "semantic_clusters": [
     {
       "rank": 1,
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "ability_clauses": [
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.tokens[{number}] [engine:no record of the event's object in this frame]"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Esoteric Duplicator",
-          "oracle_id": "0752fe67-9b8a-42c0-90e3-087d426b2f3b",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Esoteric Duplicator",
-          "oracle_id": "0752fe67-9b8a-42c0-90e3-087d426b2f3b"
-        }
-      ]
-    },
-    {
-      "rank": 2,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"

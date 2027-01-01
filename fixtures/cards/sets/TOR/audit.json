@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 137,
-    "unsupported": 6
+    "parsed": 139,
+    "unsupported": 4
   },
   "cards": [
     {
@@ -515,28 +515,9 @@
     {
       "name": "Laquatus's Champion",
       "oracle_id": "693ddb18-00d2-4784-90a0-701a64195034",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::note at abilities[{number}].body.instructions[{number}].operation [engine:note of more than one paid mana kind]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::prior at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Last Laugh",
@@ -945,28 +926,9 @@
     {
       "name": "Soul Scourge",
       "oracle_id": "d66e89a3-d582-4867-899c-f560b8a5b973",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::note at abilities[{number}].body.instructions[{number}].operation [engine:note of more than one paid mana kind]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::prior at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Spirit Flare",
@@ -1224,60 +1186,6 @@
           "oracle_id": "ba4f9450-d468-4686-9f48-00fa08c6ac52"
         }
       ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::note at abilities[{number}].body.instructions[{number}].operation [engine:note of more than one paid mana kind]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Laquatus's Champion",
-          "oracle_id": "693ddb18-00d2-4784-90a0-701a64195034"
-        },
-        {
-          "name": "Soul Scourge",
-          "oracle_id": "d66e89a3-d582-4867-899c-f560b8a5b973"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::prior at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Laquatus's Champion",
-          "oracle_id": "693ddb18-00d2-4784-90a0-701a64195034"
-        },
-        {
-          "name": "Soul Scourge",
-          "oracle_id": "d66e89a3-d582-4867-899c-f560b8a5b973"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -1288,15 +1196,13 @@
       ],
       "ability_clauses": [
         "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:share of a division outside its announcement]",
-        "operand::term at abilities[{number}].body.instructions[{number}].operation.changes[{number}].losesability [engine:removal of one quality or of a chosen ability]",
-        "operation::note at abilities[{number}].body.instructions[{number}].operation [engine:note of more than one paid mana kind]",
-        "playerref::prior at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]"
+        "operand::term at abilities[{number}].body.instructions[{number}].operation.changes[{number}].losesability [engine:removal of one quality or of a chosen ability]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 4,
-      "complete_unlock_count": 4,
-      "score": 4404,
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2202,
       "blocked_cards": [
         {
           "name": "Cephalid Snitch",
@@ -1304,18 +1210,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Laquatus's Champion",
-          "oracle_id": "693ddb18-00d2-4784-90a0-701a64195034",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Shambling Swarm",
           "oracle_id": "7807122e-917f-4a79-876e-d1c10f7a38ed",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Soul Scourge",
-          "oracle_id": "d66e89a3-d582-4867-899c-f560b8a5b973",
           "remaining_blocker_count": 0
         }
       ],
@@ -1325,16 +1221,8 @@
           "oracle_id": "15093579-8258-41d2-9738-aaa7e3824c40"
         },
         {
-          "name": "Laquatus's Champion",
-          "oracle_id": "693ddb18-00d2-4784-90a0-701a64195034"
-        },
-        {
           "name": "Shambling Swarm",
           "oracle_id": "7807122e-917f-4a79-876e-d1c10f7a38ed"
-        },
-        {
-          "name": "Soul Scourge",
-          "oracle_id": "d66e89a3-d582-4867-899c-f560b8a5b973"
         }
       ]
     },

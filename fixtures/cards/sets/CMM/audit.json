@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 737,
   "status_counts": {
-    "parsed": 694,
-    "unsupported": 43
+    "parsed": 696,
+    "unsupported": 41
   },
   "cards": [
     {
@@ -1522,33 +1522,9 @@
     {
       "name": "Extraplanar Lens",
       "oracle_id": "e48f9fc7-72cf-4c3a-b3b3-d237edc01310",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].event.objects [engine:mana tap observer that tests its land with a predicate]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:tap",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ezuri's Predation",
@@ -5135,31 +5111,9 @@
     {
       "name": "Teyo, Geometric Tactician",
       "oracle_id": "0dfdf1a1-a3a9-490f-bd9d-dcba088c6785",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:direction choice during a resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::attackonly at abilities[{number}].body.instructions[{number}].operation [engine:no restriction of the defenders]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Teysa Karlov",
@@ -7084,34 +7038,6 @@
     {
       "rank": 43,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].event.objects [engine:mana tap observer that tests its land with a predicate]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:tap",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Extraplanar Lens",
-          "oracle_id": "e48f9fc7-72cf-4c3a-b3b3-d237edc01310"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 44,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosenfilter at abilities[{number}].body.instructions[{number}].operation.filter [engine:filter that an earlier choice made]",
       "semantic_fragments": [
         "ability:activated"
@@ -7133,7 +7059,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.object.objects [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -7156,7 +7082,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::manaspent at abilities[{number}].ability.body.instructions[{number}].condition.filter [engine:record of the mana spent on an object]",
       "semantic_fragments": [
@@ -7179,30 +7105,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Extraplanar Lens",
-          "oracle_id": "e48f9fc7-72cf-4c3a-b3b3-d237edc01310"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 48,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -7225,7 +7128,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -7248,7 +7151,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].operation.objects [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -7271,7 +7174,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.event.events[{number}].sources [engine:a stored test that compares with a chosen target]",
       "semantic_fragments": [
@@ -7297,7 +7200,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not.inset [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -7320,7 +7223,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.left.countobjects [engine:cards that a scan matched without an arrival record]",
       "semantic_fragments": [
@@ -7343,7 +7246,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -7366,7 +7269,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 55,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -7389,7 +7292,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 56,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -7415,7 +7318,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 57,
+      "rank": 55,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -7438,7 +7341,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 58,
+      "rank": 56,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].players.matching.left.countobjects [engine:record of the objects that this instruction changed]",
       "semantic_fragments": [
@@ -7461,7 +7364,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 59,
+      "rank": 57,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transitionwhere at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}].countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -7484,7 +7387,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 60,
+      "rank": 58,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:choice of this kind of value]",
       "semantic_fragments": [
@@ -7510,33 +7413,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 61,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:direction choice during a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Teyo, Geometric Tactician",
-          "oracle_id": "0dfdf1a1-a3a9-490f-bd9d-dcba088c6785"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 62,
+      "rank": 59,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no single entry question for these values]",
       "semantic_fragments": [
@@ -7562,7 +7439,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 63,
+      "rank": 60,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation.options[{number}] [engine:choice of a described set during a resolution]",
       "semantic_fragments": [
@@ -7588,7 +7465,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 64,
+      "rank": 61,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keywordeach at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.action [engine:turning a set of objects face up]",
       "semantic_fragments": [
@@ -7611,7 +7488,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 65,
+      "rank": 62,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -7634,7 +7511,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 66,
+      "rank": 63,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -7657,7 +7534,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 67,
+      "rank": 64,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::otherchosen at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -7680,7 +7557,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 68,
+      "rank": 65,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::activationgrant at abilities[{number}].body.instructions[{number}].operation [engine:additional activation count of a turn]",
       "semantic_fragments": [
@@ -7703,30 +7580,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 69,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::attackonly at abilities[{number}].body.instructions[{number}].operation [engine:no restriction of the defenders]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Teyo, Geometric Tactician",
-          "oracle_id": "0dfdf1a1-a3a9-490f-bd9d-dcba088c6785"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 70,
+      "rank": 66,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -7749,7 +7603,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 71,
+      "rank": 67,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::measured at abilities[{number}].event [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -7772,7 +7626,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 72,
+      "rank": 68,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -7795,7 +7649,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 73,
+      "rank": 69,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::spelloractivation at abilities[{number}].body.instructions[{number}].operation.event [engine:one observer of casts and activations]",
       "semantic_fragments": [
@@ -7818,7 +7672,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 74,
+      "rank": 70,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -7875,7 +7729,6 @@
         "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
         "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.players.one.ownerof [engine:the object of this event in this frame]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
         "objectref::source at abilities[{number}].body.instructions[{number}].operation.objects [engine:the source as an object in this frame]",
@@ -7893,7 +7746,6 @@
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "playerref::otherchosen at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
         "playerrule::activationgrant at abilities[{number}].body.instructions[{number}].operation [engine:additional activation count of a turn]",
-        "playerrule::attackonly at abilities[{number}].body.instructions[{number}].operation [engine:no restriction of the defenders]",
         "playerrule::blockerlimit at abilities[{number}].body.instructions[{number}].operation [engine:no limit on the number of blockers]",
         "playerrule::mustattack at abilities[{number}].body.instructions[{number}].operation [engine:no attack requirement of a player rule]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:use limit of a permission other than once each turn]",
@@ -7907,9 +7759,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 36,
+      "blocked_count": 34,
       "complete_unlock_count": 27,
-      "score": 30656,
+      "score": 30454,
       "blocked_cards": [
         {
           "name": "Abundant Harvest",
@@ -7960,11 +7812,6 @@
           "name": "Desecrate Reality",
           "oracle_id": "c9cd57f6-1f69-4ea1-9672-ca944759c7e8",
           "remaining_blocker_count": 2
-        },
-        {
-          "name": "Extraplanar Lens",
-          "oracle_id": "e48f9fc7-72cf-4c3a-b3b3-d237edc01310",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Ezuri's Predation",
@@ -8065,11 +7912,6 @@
           "name": "Sower of Discord",
           "oracle_id": "c6aadaf0-eb47-4228-95e2-48e3ff7b6e2f",
           "remaining_blocker_count": 2
-        },
-        {
-          "name": "Teyo, Geometric Tactician",
-          "oracle_id": "0dfdf1a1-a3a9-490f-bd9d-dcba088c6785",
-          "remaining_blocker_count": 1
         },
         {
           "name": "The Chain Veil",
@@ -8263,7 +8105,6 @@
       "ability_clauses": [
         "manaproduction::chooseone at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.mana [engine:mana choice kinds]",
         "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:choice of this kind of value]",
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:direction choice during a resolution]",
         "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no single entry question for these values]",
         "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice outside the resolution of a stack object]",
         "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation.options[{number}] [engine:choice of a described set during a resolution]"
@@ -8272,9 +8113,9 @@
         "Operation::Choose"
       ],
       "provisional_route": "A",
-      "blocked_count": 6,
+      "blocked_count": 5,
       "complete_unlock_count": 2,
-      "score": 2606,
+      "score": 2505,
       "blocked_cards": [
         {
           "name": "Abundant Harvest",
@@ -8300,11 +8141,6 @@
           "name": "Spectral Searchlight",
           "oracle_id": "511b1174-8ef7-4d17-93de-01b9b81bda6a",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Teyo, Geometric Tactician",
-          "oracle_id": "0dfdf1a1-a3a9-490f-bd9d-dcba088c6785",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": [
@@ -8488,32 +8324,6 @@
           "name": "Ugin, the Ineffable",
           "oracle_id": "18bdc181-9592-4147-81fb-7f83ce137f70",
           "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:tap"
-      ],
-      "ability_clauses": [
-        "objectfilter::allof at abilities[{number}].event.objects [engine:mana tap observer that tests its land with a predicate]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Extraplanar Lens",
-          "oracle_id": "e48f9fc7-72cf-4c3a-b3b3-d237edc01310",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": []

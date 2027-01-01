@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 286,
   "status_counts": {
-    "parsed": 266,
-    "unsupported": 20
+    "parsed": 267,
+    "unsupported": 19
   },
   "cards": [
     {
@@ -1061,19 +1061,9 @@
     {
       "name": "Iroh, Grand Lotus",
       "oracle_id": "ee8e6ef3-eb96-48bd-8619-8a9112b3d4f0",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::casting at abilities[{number}].then[{number}].changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Iroh, Tea Master",
@@ -2300,34 +2290,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::casting at abilities[{number}].then[{number}].changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Iroh, Grand Lotus",
-          "oracle_id": "ee8e6ef3-eb96-48bd-8619-8a9112b3d4f0"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Iroh, Grand Lotus",
-          "oracle_id": "ee8e6ef3-eb96-48bd-8619-8a9112b3d4f0"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "change::gainabilitiesof at abilities[{number}].changes[{number}] [engine:keywords that another object decides]",
       "semantic_fragments": [
         "ability:activated"
@@ -2354,7 +2316,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.body.instructions[{number}].operation [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -2382,7 +2344,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::searched at abilities[{number}].body.instructions[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
       "semantic_fragments": [
@@ -2410,7 +2372,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].keyword.keyword.ward [engine:waterbend assistance in a resolution payment]",
       "semantic_fragments": [
@@ -2438,7 +2400,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::choice at abilities[{number}] [engine:two alternatives of one kind in one cost]",
       "semantic_fragments": [
@@ -2466,7 +2428,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::boundvalue at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.announcement.targets[{number}] [engine:a total limit that the targets cannot read]",
       "semantic_fragments": [
@@ -2497,7 +2459,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
       "semantic_fragments": [
@@ -2525,7 +2487,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation [engine:group of permanent targets for a keyword action]",
       "semantic_fragments": [
@@ -2556,7 +2518,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:attack limited to chosen creatures]",
       "semantic_fragments": [
@@ -2584,7 +2546,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:created trigger body ability]",
       "semantic_fragments": [
@@ -2615,7 +2577,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::playersdo at abilities[{number}].ability.body.instructions[{number}].operation [engine:no possibility test of this once-each-turn action]",
       "semantic_fragments": [
@@ -2643,7 +2605,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:reflexive performed result]",
       "semantic_fragments": [
@@ -2671,7 +2633,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission on the turns of another player]",
       "semantic_fragments": [
@@ -2699,7 +2661,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::excessdamage at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.mana.amount [engine:damage result of this damage instruction]",
       "semantic_fragments": [
@@ -2727,7 +2689,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerdid at abilities[{number}].body.instructions[{number}].condition [engine:no record of this act of a player]",
       "semantic_fragments": [
@@ -2750,7 +2712,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::causestrigger at abilities[{number}].event [engine:observer of the abilities that an event makes trigger]",
       "semantic_fragments": [
@@ -2773,7 +2735,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:bending mechanic]",
       "semantic_fragments": [
@@ -2796,7 +2758,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::dealtexcessby at abilities[{number}].body.instructions[{number}].condition.filter [engine:excess damage of an earlier instruction]",
       "semantic_fragments": [
@@ -2824,7 +2786,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].changes[{number}].power.minimum[{number}].objects.one [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -2847,7 +2809,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].changes[{number}].toughness.minimum[{number}].objects.one [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -2870,7 +2832,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2893,7 +2855,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -2921,7 +2883,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:a payment during resolution beside these targets]",
       "semantic_fragments": [
@@ -2947,7 +2909,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "subtype::lesson at abilities[{number}].ability.body.instructions[{number}].condition.filter.subtype [engine:a subtype of another card type in this place]",
       "semantic_fragments": [
@@ -2970,7 +2932,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -3000,7 +2962,6 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::casting at abilities[{number}].then[{number}].changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
         "change::gainabilitiesof at abilities[{number}].changes[{number}] [engine:keywords that another object decides]",
         "condition::objectmatches at abilities[{number}].ability.body.instructions[{number}].operation [engine:intervening condition of this observed event]",
         "condition::playerdid at abilities[{number}].body.instructions[{number}].condition [engine:no record of this act of a player]",
@@ -3022,9 +2983,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 16,
-      "complete_unlock_count": 14,
-      "score": 15619,
+      "blocked_count": 15,
+      "complete_unlock_count": 13,
+      "score": 14518,
       "blocked_cards": [
         {
           "name": "Avatar Aang // Aang, Master of Elements",
@@ -3069,11 +3030,6 @@
         {
           "name": "Hama, the Bloodbender",
           "oracle_id": "ef80e174-78e8-412d-a6fe-89c7af746669",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Iroh, Grand Lotus",
-          "oracle_id": "ee8e6ef3-eb96-48bd-8619-8a9112b3d4f0",
           "remaining_blocker_count": 0
         },
         {
@@ -3139,10 +3095,6 @@
         {
           "name": "Hama, the Bloodbender",
           "oracle_id": "ef80e174-78e8-412d-a6fe-89c7af746669"
-        },
-        {
-          "name": "Iroh, Grand Lotus",
-          "oracle_id": "ee8e6ef3-eb96-48bd-8619-8a9112b3d4f0"
         },
         {
           "name": "Koh, the Face Stealer",

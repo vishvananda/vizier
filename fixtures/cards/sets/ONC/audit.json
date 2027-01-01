@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 144,
   "status_counts": {
-    "parsed": 137,
-    "unsupported": 7
+    "parsed": 138,
+    "unsupported": 6
   },
   "cards": [
     {
@@ -505,28 +505,9 @@
     {
       "name": "Ixhel, Scion of Atraxa",
       "oracle_id": "9fb7982f-fe35-4dea-a515-a0039ddbbaec",
-      "status": "unsupported",
-      "provisional_route": "D",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of this operation over several players]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "D"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Jor Kadeen, the Prevailer",
@@ -1285,29 +1266,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of this operation over several players]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ixhel, Scion of Atraxa",
-          "oracle_id": "9fb7982f-fe35-4dea-a515-a0039ddbbaec"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].body.cards.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
         "ability:activated"
@@ -1329,7 +1287,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -1352,7 +1310,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1375,7 +1333,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -1401,30 +1359,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "D",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ixhel, Scion of Atraxa",
-          "oracle_id": "9fb7982f-fe35-4dea-a515-a0039ddbbaec"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::intersection at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}].ownedby [engine:object predicate for this set of owners]",
       "semantic_fragments": [
@@ -1450,7 +1385,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -1482,30 +1417,23 @@
       "ability_clauses": [
         "costpart::move at abilities[{number}].cost.parts[{number}] [engine:a cost part that moves a spell]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.filter.test.value.add[{number}] [engine:no record of the activation cost object after its payment]",
-        "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of this operation over several players]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectref::result at abilities[{number}].body.instructions[{number}].body.cards.one [engine:object of an instruction that records no receipt]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
         "playerrule::specialaction at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
         "rulechange::combatcost at abilities[{number}].changes[{number}].rule [engine:combat cost in other than generic mana]",
         "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]"
       ],
       "likely_primitives": [],
-      "provisional_route": "D",
-      "blocked_count": 6,
-      "complete_unlock_count": 6,
-      "score": 6611,
+      "provisional_route": "B",
+      "blocked_count": 5,
+      "complete_unlock_count": 5,
+      "score": 5509,
       "blocked_cards": [
         {
           "name": "Chiss-Goria, Forge Tyrant",
           "oracle_id": "3f4d1ae1-d5c6-4afb-94c8-8e0ae4891501",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Ixhel, Scion of Atraxa",
-          "oracle_id": "9fb7982f-fe35-4dea-a515-a0039ddbbaec",
           "remaining_blocker_count": 0
         },
         {
@@ -1533,10 +1461,6 @@
         {
           "name": "Chiss-Goria, Forge Tyrant",
           "oracle_id": "3f4d1ae1-d5c6-4afb-94c8-8e0ae4891501"
-        },
-        {
-          "name": "Ixhel, Scion of Atraxa",
-          "oracle_id": "9fb7982f-fe35-4dea-a515-a0039ddbbaec"
         },
         {
           "name": "Myriad Landscape",

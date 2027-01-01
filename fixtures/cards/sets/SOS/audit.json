@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 271,
   "status_counts": {
-    "parsed": 260,
-    "unsupported": 11
+    "parsed": 263,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -573,28 +573,9 @@
     {
       "name": "Follow the Lumarets",
       "oracle_id": "5bb38d08-582e-43aa-9507-7c20759978ec",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::observed at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Foolish Fate",
@@ -1758,34 +1739,9 @@
     {
       "name": "Sundering Archaic",
       "oracle_id": "b095526e-94a4-416b-83de-d6271804ccf3",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::manaspent at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Sundown Pass",
@@ -2059,28 +2015,9 @@
     {
       "name": "Zimone's Experiment",
       "oracle_id": "5faa9e54-1cc4-48c0-bbfa-a495087c36d6",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::observed at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     }
   ],
   "ranked_gaps": [
@@ -2301,124 +2238,6 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Sundering Archaic",
-          "oracle_id": "b095526e-94a4-416b-83de-d6271804ccf3"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Follow the Lumarets",
-          "oracle_id": "5bb38d08-582e-43aa-9507-7c20759978ec"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Zimone's Experiment",
-          "oracle_id": "5faa9e54-1cc4-48c0-bbfa-a495087c36d6"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::observed at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Follow the Lumarets",
-          "oracle_id": "5bb38d08-582e-43aa-9507-7c20759978ec"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::observed at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Zimone's Experiment",
-          "oracle_id": "5faa9e54-1cc4-48c0-bbfa-a495087c36d6"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changespell at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
       "semantic_fragments": [
         "ability:activated"
@@ -2440,7 +2259,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
       "semantic_fragments": [
@@ -2466,7 +2285,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:copy prohibition]",
       "semantic_fragments": [
@@ -2487,32 +2306,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::manaspent at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 2,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 90,
-      "blocked_cards": [
-        {
-          "name": "Sundering Archaic",
-          "oracle_id": "b095526e-94a4-416b-83de-d6271804ccf3"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2528,10 +2321,6 @@
         "expr::manaspent at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.mana.amount [binding:spell payment of another object]",
         "objectfilter::chosen at abilities[{number}].affected.objects.zone.filter [engine:card name chosen for a filter]",
         "objectfilter::chosen at abilities[{number}].changes[{number}].activate [engine:card name chosen for a filter]",
-        "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
-        "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
-        "objectset::observed at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
-        "objectset::observed at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "operation::changespell at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
         "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:reflexive trigger in a mana ability]",
         "operation::repeat at abilities[{number}].body.instructions[{number}].operation [engine:a repeat of an instruction by a computed number]",
@@ -2539,18 +2328,13 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 10,
-      "complete_unlock_count": 9,
-      "score": 10014,
+      "blocked_count": 8,
+      "complete_unlock_count": 7,
+      "score": 7810,
       "blocked_cards": [
         {
           "name": "Choreographed Sparks",
           "oracle_id": "61495793-b0c7-40a5-ad3e-9df8e2b8096b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Follow the Lumarets",
-          "oracle_id": "5bb38d08-582e-43aa-9507-7c20759978ec",
           "remaining_blocker_count": 0
         },
         {
@@ -2587,21 +2371,12 @@
           "name": "Wildgrowth Archaic",
           "oracle_id": "4469ff35-54ec-4ff5-bc19-3808ae0f711b",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Zimone's Experiment",
-          "oracle_id": "5faa9e54-1cc4-48c0-bbfa-a495087c36d6",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
         {
           "name": "Choreographed Sparks",
           "oracle_id": "61495793-b0c7-40a5-ad3e-9df8e2b8096b"
-        },
-        {
-          "name": "Follow the Lumarets",
-          "oracle_id": "5bb38d08-582e-43aa-9507-7c20759978ec"
         },
         {
           "name": "Lorehold, the Historian",
@@ -2626,46 +2401,11 @@
         {
           "name": "Wildgrowth Archaic",
           "oracle_id": "4469ff35-54ec-4ff5-bc19-3808ae0f711b"
-        },
-        {
-          "name": "Zimone's Experiment",
-          "oracle_id": "5faa9e54-1cc4-48c0-bbfa-a495087c36d6"
         }
       ]
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "expr::manaspent at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
-        "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1102,
-      "blocked_cards": [
-        {
-          "name": "Sundering Archaic",
-          "oracle_id": "b095526e-94a4-416b-83de-d6271804ccf3",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sundering Archaic",
-          "oracle_id": "b095526e-94a4-416b-83de-d6271804ccf3"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"

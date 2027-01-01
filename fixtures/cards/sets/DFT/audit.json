@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 276,
   "status_counts": {
-    "parsed": 267,
-    "unsupported": 9
+    "parsed": 269,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -291,28 +291,9 @@
     {
       "name": "Canyon Vaulter",
       "oracle_id": "829e121f-d2fa-40ef-afc7-9b2072a949d7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::filtered at abilities[{number}].event [engine:program condition at this event observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Captain Howler, Sea Scourge",
@@ -1421,28 +1402,9 @@
     {
       "name": "Reckless Velocitaur",
       "oracle_id": "367420cb-e77b-4d0c-9a83-0deee28f6d36",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::filtered at abilities[{number}].event [engine:program condition at this event observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Redshift, Rocketeer Chief",
@@ -2232,60 +2194,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::filtered at abilities[{number}].event [engine:program condition at this event observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Canyon Vaulter",
-          "oracle_id": "829e121f-d2fa-40ef-afc7-9b2072a949d7"
-        },
-        {
-          "name": "Reckless Velocitaur",
-          "oracle_id": "367420cb-e77b-4d0c-9a83-0deee28f6d36"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Canyon Vaulter",
-          "oracle_id": "829e121f-d2fa-40ef-afc7-9b2072a949d7"
-        },
-        {
-          "name": "Reckless Velocitaur",
-          "oracle_id": "367420cb-e77b-4d0c-9a83-0deee28f6d36"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::searched at abilities[{number}].body.instructions[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
       "semantic_fragments": [
         "ability:activated"
@@ -2307,7 +2215,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter [engine:fact that a card outside the battlefield does not hold]",
       "semantic_fragments": [
@@ -2330,7 +2238,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.event.abilities [engine:keyword of an observed activated ability]",
       "semantic_fragments": [
@@ -2353,7 +2261,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2376,7 +2284,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2399,7 +2307,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2422,7 +2330,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::controllerof at abilities[{number}].body.instructions[{number}].operation [engine:private view by a player who is not the controller]",
       "semantic_fragments": [
@@ -2445,7 +2353,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2468,7 +2376,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].event.spells.ownedby [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -2491,7 +2399,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
       "semantic_fragments": [
@@ -2523,11 +2431,9 @@
       "ability_clauses": [
         "condition::searched at abilities[{number}].body.instructions[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
         "eventspec::activated at abilities[{number}].ability.event [engine:activation observer outside the battlefield]",
-        "eventspec::filtered at abilities[{number}].event [engine:program condition at this event observer]",
         "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.destination [engine:order of several cards at one library depth]",
         "objectfilter::allof at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter [engine:fact that a card outside the battlefield does not hold]",
         "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.event.abilities [engine:keyword of an observed activated ability]",
-        "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
         "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
@@ -2540,18 +2446,13 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 9,
-      "complete_unlock_count": 9,
-      "score": 9916,
+      "blocked_count": 7,
+      "complete_unlock_count": 7,
+      "score": 7714,
       "blocked_cards": [
         {
           "name": "Afterburner Expert",
           "oracle_id": "b4d19e3a-c2f8-4503-bcfa-1b46bde972e5",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Canyon Vaulter",
-          "oracle_id": "829e121f-d2fa-40ef-afc7-9b2072a949d7",
           "remaining_blocker_count": 0
         },
         {
@@ -2575,11 +2476,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Reckless Velocitaur",
-          "oracle_id": "367420cb-e77b-4d0c-9a83-0deee28f6d36",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Riptide Gearhulk",
           "oracle_id": "f3838ff1-5403-4f3f-8531-36029c13fcfc",
           "remaining_blocker_count": 0
@@ -2596,10 +2492,6 @@
           "oracle_id": "b4d19e3a-c2f8-4503-bcfa-1b46bde972e5"
         },
         {
-          "name": "Canyon Vaulter",
-          "oracle_id": "829e121f-d2fa-40ef-afc7-9b2072a949d7"
-        },
-        {
           "name": "Elvish Refueler",
           "oracle_id": "4b62f9fe-e3f4-4a21-aa6b-4dbd411d0c44"
         },
@@ -2614,10 +2506,6 @@
         {
           "name": "Pit Automaton",
           "oracle_id": "49bfecc3-6258-454e-a8fd-fc49098a0898"
-        },
-        {
-          "name": "Reckless Velocitaur",
-          "oracle_id": "367420cb-e77b-4d0c-9a83-0deee28f6d36"
         },
         {
           "name": "Riptide Gearhulk",

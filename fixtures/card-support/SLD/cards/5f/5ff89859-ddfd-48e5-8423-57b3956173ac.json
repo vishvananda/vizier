@@ -6,8 +6,20 @@
     "1269",
     "1972"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.static_types.haste",
+    "foundation.trigger_types.overlap"
+  ],
+  "set_cases": [
+    "set.DTK.dragonlord-kolaghan-controller-haste",
+    "set.DTK.dragonlord-kolaghan-different-graveyard",
+    "set.DTK.dragonlord-kolaghan-duplicate-matches",
+    "set.DTK.dragonlord-kolaghan-match-removed",
+    "set.DTK.dragonlord-kolaghan-opponent-graveyard",
+    "set.DTK.dragonlord-kolaghan-opponent-no-haste",
+    "set.DTK.dragonlord-kolaghan-planeswalker-name",
+    "set.DTK.dragonlord-kolaghan-same-name-instant"
+  ]
 }

@@ -5,8 +5,23 @@
   "collector_numbers": [
     "169"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.CMM.extraplanar-lens-colorless",
+    "set.CMM.extraplanar-lens-declined-imprint",
+    "set.CMM.extraplanar-lens-declined-payment",
+    "set.CMM.extraplanar-lens-declined-payment-prefix",
+    "set.CMM.extraplanar-lens-different-name",
+    "set.CMM.extraplanar-lens-different-name-prefix",
+    "set.CMM.extraplanar-lens-empty-record",
+    "set.CMM.extraplanar-lens-mana-payment",
+    "set.CMM.extraplanar-lens-opposing-forest",
+    "set.CMM.extraplanar-lens-opposing-target",
+    "set.CMM.extraplanar-lens-separate-records"
+  ]
 }

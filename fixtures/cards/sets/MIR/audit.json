@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 335,
   "status_counts": {
-    "parsed": 309,
-    "unsupported": 26
+    "parsed": 311,
+    "unsupported": 24
   },
   "cards": [
     {
@@ -949,24 +949,9 @@
     {
       "name": "Forbidden Crypt",
       "oracle_id": "8b34b211-985b-4934-bb3b-8e6672685ac2",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:draw",
-            "proposal:draw"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::Draw",
-            "ProposalKind::Draw"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Forest",
@@ -1182,46 +1167,9 @@
     {
       "name": "Illicit Auction",
       "oracle_id": "dea8c725-455e-4668-877a-df388fe22255",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::game at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:bidding game]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::bid at abilities[{number}].ability.body.instructions[{number}].operation [engine:no round of bids]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::prior at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].setcontroller [engine:memory of a player that an earlier part named]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::prior at abilities[{number}].ability.body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Illumination",
@@ -3289,39 +3237,6 @@
     {
       "rank": 14,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:draw",
-        "proposal:draw"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::Draw",
-        "ProposalKind::Draw"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 1080,
-      "blocked_cards": [
-        {
-          "name": "Forbidden Crypt",
-          "oracle_id": "8b34b211-985b-4934-bb3b-8e6672685ac2"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Forbidden Crypt",
-          "oracle_id": "8b34b211-985b-4934-bb3b-8e6672685ac2"
-        }
-      ]
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::damage at abilities[{number}].ability.changes[{number}].grantability.body.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
       "semantic_fragments": [
         "ability:activated",
@@ -3355,7 +3270,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:candidate history of another event]",
       "semantic_fragments": [
@@ -3385,7 +3300,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3415,7 +3330,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::pump at abilities[{number}].body.instructions[{number}].operation [engine:resolved block rules other than both forced block rules]",
       "semantic_fragments": [
@@ -3438,7 +3353,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "counterkind::powertoughness at abilities[{number}].body.instructions[{number}].operation.placements[{number}].kind [engine:counter kind]",
       "semantic_fragments": [
@@ -3461,30 +3376,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::game at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:bidding game]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Illicit Auction",
-          "oracle_id": "dea8c725-455e-4668-877a-df388fe22255"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::performed at abilities[{number}].body.instructions[{number}].operation.count.subtract[{number}] [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
@@ -3507,7 +3399,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].body.instructions[{number}].operation.destination [engine:face down exile by a resolving move]",
       "semantic_fragments": [
@@ -3535,7 +3427,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}] [engine:card name chosen for a filter]",
       "semantic_fragments": [
@@ -3558,7 +3450,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].ability.affected.objects.zone.filter [engine:choice that no single entry choice of the face makes]",
       "semantic_fragments": [
@@ -3581,7 +3473,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3607,7 +3499,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].power.countobjects.zone.filter.allof[{number}] [engine:one object of a group of targets]",
       "semantic_fragments": [
@@ -3633,7 +3525,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].toughness.countobjects.zone.filter.allof[{number}] [engine:one object of a group of targets]",
       "semantic_fragments": [
@@ -3659,7 +3551,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.event.object.objects [engine:a stored test that compares with a chosen target]",
       "semantic_fragments": [
@@ -3685,7 +3577,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3711,7 +3603,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -3734,7 +3626,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3757,7 +3649,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}].countobjects [engine:record of the objects that this instruction changed]",
       "semantic_fragments": [
@@ -3780,30 +3672,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::bid at abilities[{number}].ability.body.instructions[{number}].operation [engine:no round of bids]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Illicit Auction",
-          "oracle_id": "dea8c725-455e-4668-877a-df388fe22255"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 34,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -3829,7 +3698,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -3855,7 +3724,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::joinresults at abilities[{number}].body.instructions[{number}].operation [engine:one receipt for the results of alternative branches]",
       "semantic_fragments": [
@@ -3878,7 +3747,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::payrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
       "semantic_fragments": [
@@ -3901,53 +3770,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::prior at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].setcontroller [engine:memory of a player that an earlier part named]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Illicit Auction",
-          "oracle_id": "dea8c725-455e-4668-877a-df388fe22255"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 39,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::prior at abilities[{number}].ability.body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Illicit Auction",
-          "oracle_id": "dea8c725-455e-4668-877a-df388fe22255"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 40,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of this target]",
       "semantic_fragments": [
@@ -3973,7 +3796,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of a draw with this body or these players]",
       "semantic_fragments": [
@@ -4001,7 +3824,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::producemana at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of this mana event]",
       "semantic_fragments": [
@@ -4024,7 +3847,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::blockcapacity at abilities[{number}].body.instructions[{number}].operation [engine:resolved block rules other than both forced block rules]",
       "semantic_fragments": [
@@ -4047,7 +3870,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:prohibition on playing the affected object]",
       "semantic_fragments": [
@@ -4070,7 +3893,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -4102,7 +3925,6 @@
       "ability_clauses": [
         "change::pump at abilities[{number}].body.instructions[{number}].operation [engine:resolved block rules other than both forced block rules]",
         "counterkind::powertoughness at abilities[{number}].body.instructions[{number}].operation.placements[{number}].kind [engine:counter kind]",
-        "expr::game at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:bidding game]",
         "expr::performed at abilities[{number}].body.instructions[{number}].operation.count.subtract[{number}] [engine:no record of the performed amount of this instruction]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "movementdestination::library at abilities[{number}].body.instructions[{number}].options[{number}].option.instructions[{number}].operation.destination [engine:chosen library order after a choice by several players]",
@@ -4114,11 +3936,8 @@
         "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.objects [engine:cards that one branch moved]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}].countobjects [engine:record of the objects that this instruction changed]",
-        "operation::bid at abilities[{number}].ability.body.instructions[{number}].operation [engine:no round of bids]",
         "operation::joinresults at abilities[{number}].body.instructions[{number}].operation [engine:one receipt for the results of alternative branches]",
         "operation::payrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
-        "playerref::prior at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].setcontroller [engine:memory of a player that an earlier part named]",
-        "playerref::prior at abilities[{number}].ability.body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
         "playerrule::spendcoloras at abilities[{number}].changes[{number}] [engine:no payment reads this mana spending permission]",
         "replacementevent::eachpoint at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].body.instructions[{number}].operation.event [engine:no replacement of each point of an amount]",
         "replacementevent::producemana at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of this mana event]",
@@ -4127,9 +3946,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 14,
-      "complete_unlock_count": 11,
-      "score": 12424,
+      "blocked_count": 13,
+      "complete_unlock_count": 10,
+      "score": 11320,
       "blocked_cards": [
         {
           "name": "Celestial Dawn",
@@ -4150,11 +3969,6 @@
           "name": "Hall of Gemstone",
           "oracle_id": "3da9fecc-064a-44e6-b88e-4b10194e367e",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Illicit Auction",
-          "oracle_id": "dea8c725-455e-4668-877a-df388fe22255",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Jabari's Influence",
@@ -4214,10 +4028,6 @@
         {
           "name": "Dream Cache",
           "oracle_id": "81338d64-8fc3-41ac-afc8-e2a79df1159b"
-        },
-        {
-          "name": "Illicit Auction",
-          "oracle_id": "dea8c725-455e-4668-877a-df388fe22255"
         },
         {
           "name": "Null Chamber",
@@ -4314,43 +4124,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "action:draw"
-      ],
-      "ability_clauses": [
-        "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
-        "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of a draw with this body or these players]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::Draw",
-        "ProposalKind::Draw"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "score": 1202,
-      "blocked_cards": [
-        {
-          "name": "Forbidden Crypt",
-          "oracle_id": "8b34b211-985b-4934-bb3b-8e6672685ac2",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Mangara's Tome",
-          "oracle_id": "f515c691-07be-47ea-8bc0-46221eab8b46",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Forbidden Crypt",
-          "oracle_id": "8b34b211-985b-4934-bb3b-8e6672685ac2"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "action:create-token"
       ],
       "ability_clauses": [
@@ -4378,7 +4151,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token",
@@ -4411,7 +4184,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:damage",
@@ -4444,7 +4217,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "action:sacrifice"
@@ -4475,7 +4248,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "semantic_fragments": [
         "ability:activated",
         "action:untap"
@@ -4506,7 +4279,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "semantic_fragments": [
         "ability:activated",
         "condition:unless"
@@ -4534,7 +4307,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "semantic_fragments": [
         "ability:activated",
         "cost:additional"
@@ -4564,7 +4337,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"
@@ -4589,6 +4362,32 @@
         {
           "name": "Shimmer",
           "oracle_id": "f557fb2c-581b-4a8d-8766-1e46e92224fa",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 11,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:draw"
+      ],
+      "ability_clauses": [
+        "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of a draw with this body or these players]"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::Draw",
+        "ProposalKind::Draw"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Mangara's Tome",
+          "oracle_id": "f515c691-07be-47ea-8bc0-46221eab8b46",
           "remaining_blocker_count": 1
         }
       ],

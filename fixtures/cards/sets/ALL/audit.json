@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 144,
   "status_counts": {
-    "parsed": 118,
-    "unsupported": 26
+    "parsed": 119,
+    "unsupported": 25
   },
   "cards": [
     {
@@ -1209,33 +1209,9 @@
     {
       "name": "Storm Cauldron",
       "oracle_id": "5a51b168-02d1-4eb4-8ccc-614ab6f6cffa",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::cardtype at abilities[{number}].event.objects [engine:mana tap observer that tests its land with a predicate]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:tap",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the object of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Storm Crow",
@@ -2262,34 +2238,6 @@
     {
       "rank": 28,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::cardtype at abilities[{number}].event.objects [engine:mana tap observer that tests its land with a predicate]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:tap",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Storm Cauldron",
-          "oracle_id": "5a51b168-02d1-4eb4-8ccc-614ab6f6cffa"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 29,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::history at abilities[{number}].intervening_if.filter [engine:regeneration record]",
       "semantic_fragments": [
         "ability:activated"
@@ -2311,7 +2259,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].ability.body.instructions[{number}].operation.event.object.objects [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2334,7 +2282,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.source [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -2357,30 +2305,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the object of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Storm Cauldron",
-          "oracle_id": "5a51b168-02d1-4eb4-8ccc-614ab6f6cffa"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:the event's object as an operand of this test]",
       "semantic_fragments": [
@@ -2403,7 +2328,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::recipientobject at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the damaged object at its observer]",
       "semantic_fragments": [
@@ -2431,7 +2356,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a set difference]",
       "semantic_fragments": [
@@ -2454,7 +2379,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on the cards of a sequence]",
       "semantic_fragments": [
@@ -2477,7 +2402,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::observed at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -2503,7 +2428,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -2529,7 +2454,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -2555,7 +2480,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
       "semantic_fragments": [
@@ -2578,7 +2503,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2601,7 +2526,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2624,7 +2549,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::target at abilities[{number}].body.instructions[{number}].operation [engine:private view by a player who is not the controller]",
       "semantic_fragments": [
@@ -2650,7 +2575,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::target at abilities[{number}].body.instructions[{number}].operation.recipients.players.one [engine:one player of a group of targets]",
       "semantic_fragments": [
@@ -2676,7 +2601,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -2722,7 +2647,6 @@
         "objectfilter::inset at abilities[{number}].ability.body.instructions[{number}].operation.event.object.objects [engine:comparison with a set of an announcement or a rule]",
         "objectref::atend at abilities[{number}].body.instructions[{number}].operation.recipients.players.one.controllerof [engine:end of an ordered set]",
         "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.source [engine:the object of this event at its observer]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the object of this event at its observer]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:the event's object as an operand of this test]",
         "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a set difference]",
         "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on the cards of a sequence]",
@@ -2738,9 +2662,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 18,
+      "blocked_count": 17,
       "complete_unlock_count": 14,
-      "score": 15826,
+      "score": 15725,
       "blocked_cards": [
         {
           "name": "Ashnod's Cylix",
@@ -2801,11 +2725,6 @@
           "name": "Splintering Wind",
           "oracle_id": "184f68a1-0c13-42f4-aee6-3ca744f6a30b",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Storm Cauldron",
-          "oracle_id": "5a51b168-02d1-4eb4-8ccc-614ab6f6cffa",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Storm Elemental",
@@ -3133,32 +3052,6 @@
       "rank": 9,
       "semantic_fragments": [
         "ability:activated",
-        "action:tap"
-      ],
-      "ability_clauses": [
-        "objectfilter::cardtype at abilities[{number}].event.objects [engine:mana tap observer that tests its land with a predicate]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Storm Cauldron",
-          "oracle_id": "5a51b168-02d1-4eb4-8ccc-614ab6f6cffa",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
-      "semantic_fragments": [
-        "ability:activated",
         "action:untap"
       ],
       "ability_clauses": [
@@ -3182,7 +3075,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"
@@ -3207,7 +3100,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "semantic_fragments": [
         "ability:activated",
         "continuous:type-change"

@@ -5,8 +5,23 @@
   "collector_numbers": [
     "210"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.scenario_faults2.counted_tokens_doubled"
+  ],
+  "set_cases": [
+    "set.C21.esix-fractal-bloom-authority-illegal",
+    "set.C21.esix-fractal-bloom-copy",
+    "set.C21.esix-fractal-bloom-copy-before-double",
+    "set.C21.esix-fractal-bloom-declined",
+    "set.C21.esix-fractal-bloom-doubled",
+    "set.C21.esix-fractal-bloom-land-illegal",
+    "set.C21.esix-fractal-bloom-late-decline-illegal",
+    "set.C21.esix-fractal-bloom-late-entry",
+    "set.C21.esix-fractal-bloom-no-other",
+    "set.C21.esix-fractal-bloom-opposing-turn",
+    "set.C21.esix-fractal-bloom-source-illegal"
+  ]
 }

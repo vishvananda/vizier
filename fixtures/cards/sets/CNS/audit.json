@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 210,
   "status_counts": {
-    "parsed": 187,
-    "unsupported": 23
+    "parsed": 188,
+    "unsupported": 22
   },
   "cards": [
     {
@@ -703,31 +703,9 @@
     {
       "name": "Grudge Keeper",
       "oracle_id": "ffbf8459-fda2-4c1d-9841-c001c37d2141",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::votedas at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching [engine:no receipt of each player's vote]",
-          "semantic_fragments": [
-            "ability:activated",
-            "scope:each-player"
-          ],
-          "likely_primitives": [
-            "SelectorKind::PlayersInTurnOrder"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Guardian Zendikon",
@@ -2209,55 +2187,6 @@
     {
       "rank": 11,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::votedas at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching [engine:no receipt of each player's vote]",
-      "semantic_fragments": [
-        "ability:activated",
-        "scope:each-player"
-      ],
-      "likely_primitives": [
-        "SelectorKind::PlayersInTurnOrder"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Grudge Keeper",
-          "oracle_id": "ffbf8459-fda2-4c1d-9841-c001c37d2141"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Grudge Keeper",
-          "oracle_id": "ffbf8459-fda2-4c1d-9841-c001c37d2141"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::draftnotedcolor at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana production of this kind]",
       "semantic_fragments": [
         "ability:activated"
@@ -2279,7 +2208,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
       "semantic_fragments": [
@@ -2302,7 +2231,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::draftnoted at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter [engine:noted draft information]",
       "semantic_fragments": [
@@ -2325,7 +2254,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.cards [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2348,7 +2277,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -2374,7 +2303,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body.instructions[{number}].then [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -2397,7 +2326,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::requirecombat at abilities[{number}].changes[{number}].rule [engine:attack requirement toward these defenders]",
       "semantic_fragments": [
@@ -2420,7 +2349,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "voteoption::word at abilities[{number}].ability.body.instructions[{number}].condition [engine:no vote in this program]",
       "semantic_fragments": [
@@ -2456,7 +2385,6 @@
         "an ability of a command zone card that no observer of the zone reads [engine:command zone]",
         "condition::playerstate at abilities[{number}].condition [engine:no card pool]",
         "condition::searched at abilities[{number}].body.instructions[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
-        "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
         "expr::draftnoted at abilities[{number}].body.instructions[{number}].operation.amount [engine:number noted during a draft]",
         "manaproduction::draftnotedcolor at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana production of this kind]",
         "objectfilter::chosen at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
@@ -2469,9 +2397,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 22,
+      "blocked_count": 21,
       "complete_unlock_count": 19,
-      "score": 21216,
+      "score": 21115,
       "blocked_cards": [
         {
           "name": "Advantageous Proclamation",
@@ -2522,11 +2450,6 @@
           "name": "Deal Broker",
           "oracle_id": "1269f7dc-a5d6-48e9-8887-b581ce38c204",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Grudge Keeper",
-          "oracle_id": "ffbf8459-fda2-4c1d-9841-c001c37d2141",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Lore Seeker",
@@ -2701,31 +2624,6 @@
     },
     {
       "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
-        "scope:each-player"
-      ],
-      "ability_clauses": [
-        "condition::votedas at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching [engine:no receipt of each player's vote]"
-      ],
-      "likely_primitives": [
-        "SelectorKind::PlayersInTurnOrder"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Grudge Keeper",
-          "oracle_id": "ffbf8459-fda2-4c1d-9841-c001c37d2141",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"

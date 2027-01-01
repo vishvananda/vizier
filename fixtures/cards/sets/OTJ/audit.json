@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 276,
   "status_counts": {
-    "parsed": 258,
-    "unsupported": 18
+    "parsed": 260,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -78,28 +78,9 @@
     {
       "name": "Archmage's Newt",
       "oracle_id": "75ffebc4-8db9-4de6-a330-e3f41cdccecc",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::casting at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.affected.objects [engine:this action on a zone-filtered set]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Arid Archway",
@@ -2000,33 +1981,9 @@
     {
       "name": "Taii Wakeen, Perfect Shot",
       "oracle_id": "17327d50-be12-423d-9d37-d6bae519f50c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::eventamount at abilities[{number}].intervening_if.left [engine:no record of the event amount at this observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::objectproperty at abilities[{number}].intervening_if.test.value [engine:no operand for this object of the damage event]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Take Up the Shield",
@@ -2490,29 +2447,6 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::casting at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Archmage's Newt",
-          "oracle_id": "75ffebc4-8db9-4de6-a330-e3f41cdccecc"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].ability.limits [engine:limit on crewing]",
       "semantic_fragments": [
         "ability:activated"
@@ -2534,7 +2468,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::manacostof at abilities[{number}].changes[{number}].grantability.cost.parts[{number}] [engine:a mana cost that payment reads from an object]",
       "semantic_fragments": [
@@ -2557,30 +2491,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::eventamount at abilities[{number}].intervening_if.left [engine:no record of the event amount at this observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Taii Wakeen, Perfect Shot",
-          "oracle_id": "17327d50-be12-423d-9d37-d6bae519f50c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount [engine:damage history by source]",
       "semantic_fragments": [
@@ -2608,7 +2519,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::modeschosen at abilities[{number}].maximum [engine:number of chosen modes]",
       "semantic_fragments": [
@@ -2631,7 +2542,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:no record of the event subject value in this frame]",
       "semantic_fragments": [
@@ -2654,35 +2565,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::objectproperty at abilities[{number}].intervening_if.test.value [engine:no operand for this object of the damage event]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Taii Wakeen, Perfect Shot",
-          "oracle_id": "17327d50-be12-423d-9d37-d6bae519f50c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].event.others.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -2705,7 +2588,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::anyof at abilities[{number}].event.abilities [engine:test of an observed activated ability]",
       "semantic_fragments": [
@@ -2728,7 +2611,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].event.spells [engine:card faces]",
       "semantic_fragments": [
@@ -2751,7 +2634,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
       "semantic_fragments": [
@@ -2774,7 +2657,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2797,7 +2680,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2820,30 +2703,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.affected.objects [engine:this action on a zone-filtered set]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Archmage's Newt",
-          "oracle_id": "75ffebc4-8db9-4de6-a330-e3f41cdccecc"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 24,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.intersection[{number}].matching.not.left.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
@@ -2866,7 +2726,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.modes[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2889,7 +2749,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].affected.objects [engine:this action on the cards of a sequence]",
       "semantic_fragments": [
@@ -2912,7 +2772,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].ability.modes[{number}].ability.body.instructions[{number}].operation [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -2935,7 +2795,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordaccess at abilities[{number}].changes[{number}] [engine:keyword action from another zone]",
       "semantic_fragments": [
@@ -2958,7 +2818,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::targets at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.intersection[{number}] [engine:one action by each player of a group of targets]",
       "semantic_fragments": [
@@ -2994,12 +2854,10 @@
       ],
       "ability_clauses": [
         "ability::activated at abilities[{number}].ability [engine:single-card library choice]",
-        "ability::casting at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
         "activationlimits at abilities[{number}].ability.limits [engine:limit on crewing]",
         "condition::playerstate at abilities[{number}].body.instructions[{number}].operation.players.matching [engine:no receipt of who shuffled]",
         "costpart::manacostof at abilities[{number}].changes[{number}].grantability.cost.parts[{number}] [engine:a mana cost that payment reads from an object]",
         "duration::whilematches at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration condition on an attachment or another state]",
-        "expr::eventamount at abilities[{number}].intervening_if.left [engine:no record of the event amount at this observer]",
         "expr::modeschosen at abilities[{number}].maximum [engine:number of chosen modes]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:no record of the event subject value in this frame]",
         "numbertest::compare at abilities[{number}].event.others.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
@@ -3009,7 +2867,6 @@
         "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectref::result at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.object [engine:no record of the object that an earlier step acted on]",
-        "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.affected.objects [engine:this action on a zone-filtered set]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.intersection[{number}].matching.not.left.countobjects [engine:share of one player in this action]",
         "objectset::selected at abilities[{number}].ability.modes[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::take at abilities[{number}].affected.objects [engine:this action on the cards of a sequence]",
@@ -3021,15 +2878,10 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 17,
-      "complete_unlock_count": 14,
-      "score": 15725,
+      "blocked_count": 15,
+      "complete_unlock_count": 13,
+      "score": 14522,
       "blocked_cards": [
-        {
-          "name": "Archmage's Newt",
-          "oracle_id": "75ffebc4-8db9-4de6-a330-e3f41cdccecc",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Assimilation Aegis",
           "oracle_id": "6d39d218-254a-4886-907a-89df605d7ce4",
@@ -3104,18 +2956,9 @@
           "name": "Step Between Worlds",
           "oracle_id": "48b43d53-9a8a-47a2-8610-a54d276d7be7",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Taii Wakeen, Perfect Shot",
-          "oracle_id": "17327d50-be12-423d-9d37-d6bae519f50c",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Archmage's Newt",
-          "oracle_id": "75ffebc4-8db9-4de6-a330-e3f41cdccecc"
-        },
         {
           "name": "Assimilation Aegis",
           "oracle_id": "6d39d218-254a-4886-907a-89df605d7ce4"
@@ -3178,17 +3021,16 @@
       ],
       "ability_clauses": [
         "eventspec::damage at abilities[{number}].ability.modes[{number}].ability.body.instructions[{number}].operation.event [engine:this damaged player relation]",
-        "expr::eventhistory at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount [engine:damage history by source]",
-        "expr::objectproperty at abilities[{number}].intervening_if.test.value [engine:no operand for this object of the damage event]"
+        "expr::eventhistory at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount [engine:damage history by source]"
       ],
       "likely_primitives": [
         "EffectPrimitive::DealDamage",
         "ProposalKind::Damage"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
+      "blocked_count": 2,
       "complete_unlock_count": 1,
-      "score": 1303,
+      "score": 1202,
       "blocked_cards": [
         {
           "name": "Great Train Heist",
@@ -3198,11 +3040,6 @@
         {
           "name": "Luxurious Locomotive",
           "oracle_id": "c68c2a98-9a6d-4199-af3a-78eb92beda48",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Taii Wakeen, Perfect Shot",
-          "oracle_id": "17327d50-be12-423d-9d37-d6bae519f50c",
           "remaining_blocker_count": 1
         }
       ],

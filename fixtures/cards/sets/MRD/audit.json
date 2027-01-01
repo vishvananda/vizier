@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 291,
   "status_counts": {
-    "parsed": 276,
-    "unsupported": 15
+    "parsed": 280,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -481,33 +481,9 @@
     {
       "name": "Extraplanar Lens",
       "oracle_id": "e48f9fc7-72cf-4c3a-b3b3-d237edc01310",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].event.objects [engine:mana tap observer that tests its land with a predicate]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:tap",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Fabricate",
@@ -958,28 +934,9 @@
     {
       "name": "Liar's Pendulum",
       "oracle_id": "4f88ddfa-5478-426a-a978-dfc64c687db1",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::outcome at abilities[{number}].body.instructions[{number}].body.instructions[{number}].condition [engine:no guessing procedure]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::guess at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choice that another player guesses]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Lifespark Spellbomb",
@@ -1190,42 +1147,9 @@
     {
       "name": "Mourner's Shield",
       "oracle_id": "34cadd9d-b8e6-422c-b0ec-a2420cd983ad",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::chooseobjects at abilities[{number}].body.instructions[{number}].operation [engine:no damage source choice with these operands]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "choice:choose",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "Operation::Choose",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage",
-            "replacement:prevention"
-          ],
-          "likely_primitives": [
-            "ActionKind::CreatePreventionShield",
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Myr Adapter",
@@ -1496,19 +1420,9 @@
     {
       "name": "Quicksilver Elemental",
       "oracle_id": "c88e3aff-c539-4e8b-8ee1-a43b3d0962b4",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "change::gainabilitiesof at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}] [engine:activated abilities read from permanents]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Quicksilver Fountain",
@@ -2368,34 +2282,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "change::gainabilitiesof at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}] [engine:activated abilities read from permanents]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Quicksilver Elemental",
-          "oracle_id": "c88e3aff-c539-4e8b-8ee1-a43b3d0962b4"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Quicksilver Elemental",
-          "oracle_id": "c88e3aff-c539-4e8b-8ee1-a43b3d0962b4"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::asof at abilities[{number}].body.instructions[{number}].condition.left [engine:number at an earlier moment]",
       "semantic_fragments": [
         "ability:activated"
@@ -2422,7 +2308,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.left [engine:characteristic that a move does not record]",
       "semantic_fragments": [
@@ -2450,7 +2336,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::skip at abilities[{number}].body.instructions[{number}].options[{number}].option.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
       "semantic_fragments": [
@@ -2478,7 +2364,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of coin flips]",
       "semantic_fragments": [
@@ -2506,7 +2392,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::increase at abilities[{number}] [engine:counted amount of a spell cost change]",
       "semantic_fragments": [
@@ -2534,7 +2420,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::hadextreme at abilities[{number}].body.instructions[{number}].players.matching [engine:no record of an extreme choice]",
       "semantic_fragments": [
@@ -2557,7 +2443,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -2580,30 +2466,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::outcome at abilities[{number}].body.instructions[{number}].body.instructions[{number}].condition [engine:no guessing procedure]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Liar's Pendulum",
-          "oracle_id": "4f88ddfa-5478-426a-a978-dfc64c687db1"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcoinoutcomes at abilities[{number}].body.instructions[{number}].condition.left [engine:no flip receipt in this program]",
       "semantic_fragments": [
@@ -2626,7 +2489,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcoinoutcomes at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].condition.left [engine:no flip receipt in this program]",
       "semantic_fragments": [
@@ -2649,7 +2512,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
       "semantic_fragments": [
@@ -2672,35 +2535,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].event.objects [engine:mana tap observer that tests its land with a predicate]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:tap",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Extraplanar Lens",
-          "oracle_id": "e48f9fc7-72cf-4c3a-b3b3-d237edc01310"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 14,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::iscard at abilities[{number}].event.spells [engine:card or copy of a spell]",
       "semantic_fragments": [
@@ -2723,7 +2558,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shares at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:comparison with an object of an announcement or a rule]",
       "semantic_fragments": [
@@ -2749,7 +2584,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].event.zonechange.objects.allof[{number}] [engine:attached permanent as an operand of a stored test]",
       "semantic_fragments": [
@@ -2772,30 +2607,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Extraplanar Lens",
-          "oracle_id": "e48f9fc7-72cf-4c3a-b3b3-d237edc01310"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -2818,7 +2630,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.host [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -2841,7 +2653,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::theother at abilities[{number}].body.instructions.objects.one [engine:the other of two objects]",
       "semantic_fragments": [
@@ -2864,37 +2676,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}].operation [engine:no damage source choice with these operands]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "choice:choose",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "Operation::Choose",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Mourner's Shield",
-          "oracle_id": "34cadd9d-b8e6-422c-b0ec-a2420cd983ad"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 22,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::flipcoinseries at abilities[{number}].body.instructions[{number}].operation [engine:no series of these coins]",
       "semantic_fragments": [
@@ -2917,30 +2699,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::guess at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choice that another player guesses]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Liar's Pendulum",
-          "oracle_id": "4f88ddfa-5478-426a-a978-dfc64c687db1"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 24,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]",
       "semantic_fragments": [
@@ -2966,7 +2725,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no players who may repeat a process]",
       "semantic_fragments": [
@@ -2989,7 +2748,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:each player's permission outside their own turn or exile record]",
       "semantic_fragments": [
@@ -3019,7 +2778,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::all at abilities[{number}].changes[{number}] [engine:look or play permission for the library of other players]",
       "semantic_fragments": [
@@ -3043,7 +2802,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
       "semantic_fragments": [
@@ -3069,36 +2828,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 29,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage",
-        "replacement:prevention"
-      ],
-      "likely_primitives": [
-        "ActionKind::CreatePreventionShield",
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Mourner's Shield",
-          "oracle_id": "34cadd9d-b8e6-422c-b0ec-a2420cd983ad"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -3108,10 +2837,8 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "change::gainabilitiesof at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}] [engine:activated abilities read from permanents]",
         "condition::hadextreme at abilities[{number}].body.instructions[{number}].players.matching [engine:no record of an extreme choice]",
         "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
-        "condition::outcome at abilities[{number}].body.instructions[{number}].body.instructions[{number}].condition [engine:no guessing procedure]",
         "expr::asof at abilities[{number}].body.instructions[{number}].condition.left [engine:number at an earlier moment]",
         "expr::countcoinoutcomes at abilities[{number}].body.instructions[{number}].condition.left [engine:no flip receipt in this program]",
         "expr::countcoinoutcomes at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].condition.left [engine:no flip receipt in this program]",
@@ -3119,12 +2846,10 @@
         "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
         "objectfilter::iscard at abilities[{number}].event.spells [engine:card or copy of a spell]",
         "objectref::attachedto at abilities[{number}].event.zonechange.objects.allof[{number}] [engine:attached permanent as an operand of a stored test]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
         "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.host [engine:object of an instruction that records no receipt]",
         "objectref::theother at abilities[{number}].body.instructions.objects.one [engine:the other of two objects]",
         "operation::flipcoinseries at abilities[{number}].body.instructions[{number}].operation [engine:no series of these coins]",
-        "operation::guess at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choice that another player guesses]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no players who may repeat a process]",
         "playerrule::skip at abilities[{number}].body.instructions[{number}].options[{number}].option.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
         "replacementevent::player at abilities[{number}] [engine:no replacement of coin flips]",
@@ -3132,15 +2857,10 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 12,
-      "complete_unlock_count": 11,
-      "score": 12221,
+      "blocked_count": 9,
+      "complete_unlock_count": 9,
+      "score": 9917,
       "blocked_cards": [
-        {
-          "name": "Extraplanar Lens",
-          "oracle_id": "e48f9fc7-72cf-4c3a-b3b3-d237edc01310",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Fatespinner",
           "oracle_id": "676935c8-22e0-427f-9566-16778cea0873",
@@ -3167,18 +2887,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Liar's Pendulum",
-          "oracle_id": "4f88ddfa-5478-426a-a978-dfc64c687db1",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Mindstorm Crown",
           "oracle_id": "0ad26c65-bc2c-4aa7-8c5d-e4c8f0629cb7",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Quicksilver Elemental",
-          "oracle_id": "c88e3aff-c539-4e8b-8ee1-a43b3d0962b4",
           "remaining_blocker_count": 0
         },
         {
@@ -3219,16 +2929,8 @@
           "oracle_id": "a97c8482-775c-4f11-9872-25b4f9bfcb1a"
         },
         {
-          "name": "Liar's Pendulum",
-          "oracle_id": "4f88ddfa-5478-426a-a978-dfc64c687db1"
-        },
-        {
           "name": "Mindstorm Crown",
           "oracle_id": "0ad26c65-bc2c-4aa7-8c5d-e4c8f0629cb7"
-        },
-        {
-          "name": "Quicksilver Elemental",
-          "oracle_id": "c88e3aff-c539-4e8b-8ee1-a43b3d0962b4"
         },
         {
           "name": "Scythe of the Wretched",
@@ -3279,61 +2981,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "operation::chooseobjects at abilities[{number}].body.instructions[{number}].operation [engine:no damage source choice with these operands]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "Operation::Choose",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Mourner's Shield",
-          "oracle_id": "34cadd9d-b8e6-422c-b0ec-a2420cd983ad",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "replacement:prevention"
-      ],
-      "ability_clauses": [
-        "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]"
-      ],
-      "likely_primitives": [
-        "ActionKind::CreatePreventionShield",
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Mourner's Shield",
-          "oracle_id": "34cadd9d-b8e6-422c-b0ec-a2420cd983ad",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
         "action:draw"
       ],
       "ability_clauses": [
@@ -3357,7 +3004,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -3384,33 +3031,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:tap"
-      ],
-      "ability_clauses": [
-        "objectfilter::allof at abilities[{number}].event.objects [engine:mana tap observer that tests its land with a predicate]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Extraplanar Lens",
-          "oracle_id": "e48f9fc7-72cf-4c3a-b3b3-d237edc01310",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "scope:object-set"

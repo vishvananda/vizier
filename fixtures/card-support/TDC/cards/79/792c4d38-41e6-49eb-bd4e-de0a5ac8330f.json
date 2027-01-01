@@ -6,8 +6,22 @@
     "37",
     "77"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.channel_first_strike_expires",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.SOC.redoubled-stormsinger-first-strike",
+    "set.SOC.redoubled-stormsinger-illegal-defender",
+    "set.SOC.redoubled-stormsinger-multiplayer",
+    "set.SOC.redoubled-stormsinger-nontoken",
+    "set.SOC.redoubled-stormsinger-opposing-tokens",
+    "set.SOC.redoubled-stormsinger-postcombat",
+    "set.SOC.redoubled-stormsinger-previous-turn",
+    "set.SOC.redoubled-stormsinger-recent",
+    "set.SOC.redoubled-stormsinger-sacrifice",
+    "set.SOC.redoubled-stormsinger-single-defender"
+  ]
 }

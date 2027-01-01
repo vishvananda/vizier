@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 335,
   "status_counts": {
-    "parsed": 319,
-    "unsupported": 16
+    "parsed": 320,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -1089,7 +1089,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::bid at abilities[{number}].body.instructions[{number}].operation [engine:no round of bids]",
+          "ability_clause": "operation::bid at abilities[{number}].body.instructions[{number}].operation [engine:restricted bidders]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1440,42 +1440,9 @@
     {
       "name": "Protective Sphere",
       "oracle_id": "2037c4bf-bf0d-46ab-8b4b-61d9a50c431e",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::chooseobjects at abilities[{number}].ability.body.instructions[{number}].operation [engine:no damage source choice with these operands]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "choice:choose",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "Operation::Choose",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementevent::damage at abilities[{number}].ability.body.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage",
-            "replacement:prevention"
-          ],
-          "likely_primitives": [
-            "ActionKind::CreatePreventionShield",
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Psychic Battle",
@@ -3204,7 +3171,7 @@
     {
       "rank": 21,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::bid at abilities[{number}].body.instructions[{number}].operation [engine:no round of bids]",
+      "normalized_template": "operation::bid at abilities[{number}].body.instructions[{number}].operation [engine:restricted bidders]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3250,36 +3217,6 @@
     {
       "rank": 23,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::chooseobjects at abilities[{number}].ability.body.instructions[{number}].operation [engine:no damage source choice with these operands]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "choice:choose",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "Operation::Choose",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Protective Sphere",
-          "oracle_id": "2037c4bf-bf0d-46ab-8b4b-61d9a50c431e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
         "ability:activated",
@@ -3304,7 +3241,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
       "semantic_fragments": [
@@ -3327,7 +3264,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::piles at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no pile choice for each player]",
       "semantic_fragments": [
@@ -3353,7 +3290,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::oneof at abilities[{number}].body.instructions[{number}].then.instructions[{number}].decider [engine:choice of one player from a set on resolution]",
       "semantic_fragments": [
@@ -3376,7 +3313,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].body.instructions[{number}].condition.left.countplayers [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -3399,7 +3336,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -3422,37 +3359,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementevent::damage at abilities[{number}].ability.body.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage",
-        "replacement:prevention"
-      ],
-      "likely_primitives": [
-        "ActionKind::CreatePreventionShield",
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Protective Sphere",
-          "oracle_id": "2037c4bf-bf0d-46ab-8b4b-61d9a50c431e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].ability.body.instructions[{number}].operation.event [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -3496,7 +3403,7 @@
         "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
         "objectset::inzone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.otherwise.instructions[{number}].operation.objects [engine:this action on a zone-filtered set]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:earlier objects that nothing keeps]",
-        "operation::bid at abilities[{number}].body.instructions[{number}].operation [engine:no round of bids]",
+        "operation::bid at abilities[{number}].body.instructions[{number}].operation [engine:restricted bidders]",
         "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:attack limited to chosen creatures]",
         "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:block limited to chosen creatures]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
@@ -3666,24 +3573,17 @@
       ],
       "ability_clauses": [
         "objectref::damage at abilities[{number}].recipients.allof[{number}].not [engine:object of a damage event as an operand of this test]",
-        "objectref::recipientobject at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects.one [engine:the damaged object at its observer]",
-        "operation::chooseobjects at abilities[{number}].ability.body.instructions[{number}].operation [engine:no damage source choice with these operands]"
+        "objectref::recipientobject at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects.one [engine:the damaged object at its observer]"
       ],
       "likely_primitives": [
         "EffectPrimitive::DealDamage",
-        "Operation::Choose",
         "ProposalKind::Damage"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
+      "blocked_count": 2,
       "complete_unlock_count": 0,
-      "score": 303,
+      "score": 202,
       "blocked_cards": [
-        {
-          "name": "Protective Sphere",
-          "oracle_id": "2037c4bf-bf0d-46ab-8b4b-61d9a50c431e",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Scorching Lava",
           "oracle_id": "e42fb51e-254a-43ac-ad02-9f0fad0f4c8a",
@@ -3699,34 +3599,6 @@
     },
     {
       "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "replacement:prevention"
-      ],
-      "ability_clauses": [
-        "replacementevent::damage at abilities[{number}].ability.body.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]"
-      ],
-      "likely_primitives": [
-        "ActionKind::CreatePreventionShield",
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Protective Sphere",
-          "oracle_id": "2037c4bf-bf0d-46ab-8b4b-61d9a50c431e",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "scope:each-player"
@@ -3751,7 +3623,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"

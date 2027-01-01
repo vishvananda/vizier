@@ -5,8 +5,22 @@
   "collector_numbers": [
     "540"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_mana_value.opponent",
+    "foundation.effects.second_draw_late_source"
+  ],
+  "set_cases": [
+    "set.C16.vial-smasher-the-fierce-announced-x",
+    "set.C16.vial-smasher-the-fierce-choose-player",
+    "set.C16.vial-smasher-the-fierce-controlled-walker",
+    "set.C16.vial-smasher-the-fierce-countered-x",
+    "set.C16.vial-smasher-the-fierce-other-caster",
+    "set.C16.vial-smasher-the-fierce-shield",
+    "set.C16.vial-smasher-the-fierce-three-seats",
+    "set.C16.vial-smasher-the-fierce-wrong-chooser",
+    "set.C16.vial-smasher-the-fierce-wrong-controller",
+    "set.C16.vial-smasher-the-fierce-zero-then-second"
+  ]
 }

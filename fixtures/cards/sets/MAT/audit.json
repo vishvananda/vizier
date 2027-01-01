@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 50,
   "status_counts": {
-    "parsed": 44,
-    "unsupported": 6
+    "parsed": 45,
+    "unsupported": 5
   },
   "cards": [
     {
@@ -441,28 +441,9 @@
     {
       "name": "Tranquil Frillback",
       "oracle_id": "e87a4461-f3d1-443f-ad4c-dba91a993809",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::performed at abilities[{number}].body.instructions[{number}].operation.maximum [engine:no record of the performed amount of this instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::payrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Tyvar the Bellicose",
@@ -608,29 +589,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::performed at abilities[{number}].body.instructions[{number}].operation.maximum [engine:no record of the performed amount of this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tranquil Frillback",
-          "oracle_id": "e87a4461-f3d1-443f-ad4c-dba91a993809"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.objects.filter [engine:this test of a card outside the battlefield]",
       "semantic_fragments": [
         "ability:activated"
@@ -652,7 +610,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].affected.objects.zone.filter [engine:chosen value of this kind]",
       "semantic_fragments": [
@@ -675,7 +633,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::hasactivatedability at abilities[{number}].changes[{number}].grantability.limits.condition.filter [engine:composed test of the abilities of an object]",
       "semantic_fragments": [
@@ -698,7 +656,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -721,7 +679,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -744,7 +702,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -770,30 +728,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::payrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tranquil Frillback",
-          "oracle_id": "e87a4461-f3d1-443f-ad4c-dba91a993809"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -816,7 +751,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::revealuntil at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:zone order after an earlier instruction of the program]",
       "semantic_fragments": [
@@ -839,7 +774,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::measured at abilities[{number}].then[{number}] [engine:no static damage change of this event]",
       "semantic_fragments": [
@@ -878,21 +813,19 @@
         "eventspec::resolves at abilities[{number}].changes[{number}].grantability.event [engine:resolution event observer]",
         "expr::eventamount at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.placements[{number}].amount [engine:no record of the event amount at this observer]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects.filter.allof[{number}].test.value [engine:no record of the event subject value in this frame]",
-        "expr::performed at abilities[{number}].body.instructions[{number}].operation.maximum [engine:no record of the performed amount of this instruction]",
         "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.objects.filter [engine:this test of a card outside the battlefield]",
         "objectfilter::chosen at abilities[{number}].affected.objects.zone.filter [engine:chosen value of this kind]",
         "objectfilter::hasactivatedability at abilities[{number}].changes[{number}].grantability.limits.condition.filter [engine:composed test of the abilities of an object]",
         "objectset::matching at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "operation::payrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
         "operation::reorderlibrary at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:reorder of cards that no register holds]",
         "operation::revealuntil at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:zone order after an earlier instruction of the program]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 6,
-      "complete_unlock_count": 5,
-      "score": 5613,
+      "blocked_count": 5,
+      "complete_unlock_count": 4,
+      "score": 4511,
       "blocked_cards": [
         {
           "name": "Arni Metalbrow",
@@ -915,11 +848,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Tranquil Frillback",
-          "oracle_id": "e87a4461-f3d1-443f-ad4c-dba91a993809",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Tyvar the Bellicose",
           "oracle_id": "a21d321b-2172-4577-a05b-399a019e3448",
           "remaining_blocker_count": 0
@@ -937,10 +865,6 @@
         {
           "name": "Tazri, Stalwart Survivor",
           "oracle_id": "13a3e61d-c9ff-447d-9016-09a183b7af1d"
-        },
-        {
-          "name": "Tranquil Frillback",
-          "oracle_id": "e87a4461-f3d1-443f-ad4c-dba91a993809"
         },
         {
           "name": "Tyvar the Bellicose",
