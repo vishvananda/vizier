@@ -6,6 +6,8 @@
 //! a card that leaves its zone and returns has no permission. The action and
 //! the filter are applied to the card's faces as the effect is created: both
 //! read printed characteristics, which do not change while the card waits.
+//! For face-down cards the public type predicate is retained instead. Even
+//! an empty face mask would disclose private information (rule 406.3).
 //!
 //! The captures are the card, one code and the terms, and for a grant with a
 //! count of uses the uses that are left. The effects of one grant share their
@@ -36,6 +38,9 @@ use crate::state::{
 
 pub(crate) use crate::state::PLAY_GRANTED_CARD;
 
+#[path = "play_grant_hidden.rs"]
+pub(in crate::game) mod hidden;
+
 pub(in crate::game) use vizier_magic_evaluator::payloads::PlayGrantRequested as Requested;
 
 pub(super) const fn action_code(actions: PlayActions) -> i64 {
@@ -62,6 +67,9 @@ pub(super) fn code_permits(
     face: FaceDefId,
 ) -> bool {
     let land = pack.is_land_face(face);
+    if let Some(types) = hidden::spell_types(code) {
+        return !land && super::cost_spell_filter::face_has_card_type(pack, face, types);
+    }
     if code == action_code(PlayActions::Lands) {
         return land;
     }
@@ -142,11 +150,13 @@ pub(super) fn create<'a>(
     {
         return Ok(());
     }
+    let public_filter = hidden::public_filter(engine.pack, program, requested);
     for reference in &requested.cards {
         let Some((object, definition)) = card_in_zone(engine, reference, requested) else {
             continue;
         };
-        let Some(code) = code(engine, object, definition, requested) else {
+        let Some(code) = public_filter.or_else(|| code(engine, object, definition, requested))
+        else {
             continue;
         };
         if let Some(cost) = requested.cost
@@ -294,6 +304,9 @@ pub(super) fn grant_fields<O, C>(captures: &[TypedValue<O, C>]) -> Option<GrantF
         }
         Some(left)
     };
+    if code.get() < -4 && hidden::spell_types(code.get()).is_none() {
+        return None;
+    }
     Some(GrantFields {
         card,
         code: code.get(),
@@ -320,6 +333,7 @@ fn grants(
                 || effect.controller != Some(player)
                 || fields.card != &ObjectReference::Live(object)
                 || !engine.duration_active(&effect.duration)
+                || !hidden::eligible(engine, object, fields.code)
             {
                 return None;
             }
@@ -370,8 +384,9 @@ pub(super) fn spend(
         matches!(&effect.kind, EffectKind::Query(rule)
             if rule.query == PLAY_GRANTED_CARD && rule.kind == RuleQueryKind::Permission)
             && effect.controller == Some(player)
-            && matches!(effect.captured.first(),
-                Some(TypedValue::Object(ObjectReference::Live(card))) if *card == object)
+            && matches!(effect.captured.as_slice(),
+                [TypedValue::Object(ObjectReference::Live(card)), TypedValue::Integer(code), ..]
+                    if *card == object && hidden::eligible(engine, object, code.get()))
             && engine.duration_active(&effect.duration)
             && super::play_gate::open(engine, effect, player)
     };

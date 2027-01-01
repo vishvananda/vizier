@@ -117,6 +117,11 @@ pub(super) fn restore_subject(
                 || graph.draw_cast_source.as_ref().is_some_and(|source| {
                     !source.copied && source.selected == Some(handle)
                 })
+                // A grant can name the back spell face of a card in exile.
+                // Bind only the exact card that the restored grant permits.
+                || exiled(handle) && bindings.get(&handle).is_some_and(|object| {
+                    crate::game::play_grant::may_cast(engine, graph.viewer, *object, true)
+                })
                 // Production validation separately checks the disturb permission.
                 || graph.zones.iter().any(|zone| {
                     graph.locations.regions.iter().any(|region| {

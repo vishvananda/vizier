@@ -983,3 +983,12 @@ mod keyword_payments;
 
 #[path = "printed_recipient_roots/razorfield_ripper.rs"]
 mod razorfield_ripper;
+
+#[path = "printed_recipient_roots/arvinox.rs"]
+mod arvinox;
+
+#[path = "printed_recipient_roots/hidden_grants.rs"]
+mod hidden_grants;
+
+#[path = "printed_recipient_roots/ixhel.rs"]
+mod ixhel;

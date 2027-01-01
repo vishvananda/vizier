@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ONC.ixhel-owner-denied";
+case = "The owner of an exiled instant cannot use the permission granted to Ixhel’s controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ONC"];
+covers = ["406.3", "601.3"];
+
+state {
+  card oracle "9fb7982f-fe35-4dea-a515-a0039ddbbaec" as $source { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  turn { number = 6; active = A; phase = postcombat_main; step = none; }
+  player B { counters = { poison: 3 }; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spark;
+  }
+  mana B = { red: 0 };
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $spark targeting A;
+}

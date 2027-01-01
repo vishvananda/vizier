@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.ONC.ixhel-source-gone";
+case = "A grant from Ixhel survives lethal damage to its source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["class:instance", "set:ONC"];
+covers = ["400.7", "406.3", "611.2a", "609.4b"];
+
+state {
+  card oracle "9fb7982f-fe35-4dea-a515-a0039ddbbaec" as $source { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  turn { number = 6; active = A; phase = postcombat_main; step = none; }
+  player B { counters = { poison: 4 }; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spark;
+  }
+  mana A = { black: 0 };
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; controller = A; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  mana B = { red: 0 };
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $ridge { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $peak { owner = B; controller = B; zone = battlefield; role = permanent; controlled_since = before_current_turn; }
+  zone B.hand unordered {
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $first;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $last;
+  }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $first targeting $source;
+  A pass priority;
+  B cast $last targeting $source;
+  A cast $spark targeting B;
+}
