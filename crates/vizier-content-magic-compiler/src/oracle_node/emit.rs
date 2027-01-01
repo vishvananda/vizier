@@ -1108,6 +1108,14 @@ impl Emitter {
         self.blocks.is_empty() && self.operations.len() == self.prelude_end
     }
 
+    /// Whether an action of this kind is already in the body.
+    pub(super) fn applies(&self, wanted: vizier_rules::ActionKind) -> bool {
+        self.operations
+            .iter()
+            .chain(self.blocks.iter().flatten())
+            .any(|operation| matches!(operation, Operation::ApplyAction { kind, .. } if *kind == wanted))
+    }
+
     /// Whether the body holds nothing yet, in the open block and around it.
     pub(super) fn nothing_precedes(&self) -> bool {
         self.operations.len() == self.prelude_end && self.blocks.iter().all(Vec::is_empty)
