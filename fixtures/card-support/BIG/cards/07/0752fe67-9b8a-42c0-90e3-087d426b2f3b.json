@@ -7,8 +7,18 @@
     "35",
     "70"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.cake_enters_and_is_sacrificed",
+    "foundation.tapped-creature-tokens.source-sacrifice-creates-tapped"
+  ],
+  "set_cases": [
+    "set.BIG.esoteric-duplicator-another-artifact",
+    "set.BIG.esoteric-duplicator-before-end",
+    "set.BIG.esoteric-duplicator-declined",
+    "set.BIG.esoteric-duplicator-opponents-artifact",
+    "set.BIG.esoteric-duplicator-paid-self",
+    "set.BIG.esoteric-duplicator-unauthorized"
+  ]
 }

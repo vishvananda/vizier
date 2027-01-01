@@ -5,8 +5,20 @@
   "collector_numbers": [
     "16"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.KHC.ethereal-valkyrie-attack",
+    "set.KHC.ethereal-valkyrie-departed-source",
+    "set.KHC.ethereal-valkyrie-enter",
+    "set.KHC.ethereal-valkyrie-land",
+    "set.KHC.ethereal-valkyrie-later-turn",
+    "set.KHC.ethereal-valkyrie-missing-blue",
+    "set.KHC.ethereal-valkyrie-same-turn",
+    "set.KHC.ethereal-valkyrie-wrong-chooser"
+  ]
 }

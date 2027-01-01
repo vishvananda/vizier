@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 327,
   "status_counts": {
-    "parsed": 318,
-    "unsupported": 9
+    "parsed": 320,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -449,34 +449,9 @@
     {
       "name": "Comet Storm",
       "oracle_id": "9c2b262b-53c0-41a1-8f1a-0c336453d4bf",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "count::exactly at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Command Beacon",
@@ -1843,31 +1818,9 @@
     {
       "name": "Seal of the Guildpact",
       "oracle_id": "9a2d60bc-3024-4a1b-ad74-81645fd227c4",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::chosencolorsof at abilities[{number}].amount [engine:number of chosen colors]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Secluded Steppe",
@@ -2575,32 +2528,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "count::exactly at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Comet Storm",
-          "oracle_id": "9c2b262b-53c0-41a1-8f1a-0c336453d4bf"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
       "semantic_fragments": [
         "ability:activated"
@@ -2622,30 +2549,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::chosencolorsof at abilities[{number}].amount [engine:number of chosen colors]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Seal of the Guildpact",
-          "oracle_id": "9a2d60bc-3024-4a1b-ad74-81645fd227c4"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::madeby at abilities[{number}].event.zonechange.objects [engine:record of the permanents that an ability made]",
       "semantic_fragments": [
@@ -2668,7 +2572,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].announcement.targets[{number}].filter.controlledby.controllerof [engine:stack object of a targeting event]",
       "semantic_fragments": [
@@ -2694,7 +2598,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::madehere at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:object that a linked ability made]",
       "semantic_fragments": [
@@ -2717,7 +2621,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -2740,7 +2644,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2766,7 +2670,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -2794,7 +2698,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -2817,7 +2721,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.count.countobjects [engine:record of the objects that this instruction changed]",
       "semantic_fragments": [
@@ -2840,59 +2744,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Seal of the Guildpact",
-          "oracle_id": "9a2d60bc-3024-4a1b-ad74-81645fd227c4"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Comet Storm",
-          "oracle_id": "9c2b262b-53c0-41a1-8f1a-0c336453d4bf"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "tokenrecipe::copy at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:token that enters blocking]",
       "semantic_fragments": [
@@ -2927,7 +2779,6 @@
       "ability_clauses": [
         "ability::costbranch at abilities[{number}].ability [engine:decision in the overload form of a spell]",
         "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
-        "expr::chosencolorsof at abilities[{number}].amount [engine:number of chosen colors]",
         "objectfilter::madeby at abilities[{number}].event.zonechange.objects [engine:record of the permanents that an ability made]",
         "objectref::madehere at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:object that a linked ability made]",
         "objectref::query at abilities[{number}].body.instructions[{number}].operation.one [engine:capture of the card that this trigger's event made]",
@@ -2938,9 +2789,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 7,
+      "blocked_count": 6,
       "complete_unlock_count": 5,
-      "score": 5710,
+      "score": 5609,
       "blocked_cards": [
         {
           "name": "Diabolic Servitude",
@@ -2961,11 +2812,6 @@
           "name": "Mizzix's Mastery",
           "oracle_id": "40362fe0-a1a9-4d76-8c35-eac474b91af5",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Seal of the Guildpact",
-          "oracle_id": "9a2d60bc-3024-4a1b-ad74-81645fd227c4",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Synthetic Destiny",
@@ -3008,36 +2854,24 @@
         "selection:target"
       ],
       "ability_clauses": [
-        "count::exactly at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
         "objectref::eventstackobject at abilities[{number}].announcement.targets[{number}].filter.controlledby.controllerof [engine:stack object of a targeting event]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-        "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]"
+        "objectref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]"
       ],
       "likely_primitives": [
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "score": 1204,
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 102,
       "blocked_cards": [
-        {
-          "name": "Comet Storm",
-          "oracle_id": "9c2b262b-53c0-41a1-8f1a-0c336453d4bf",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Karmic Justice",
           "oracle_id": "9ea58595-fcb9-455c-9558-b6a3fb2b83c5",
           "remaining_blocker_count": 1
         }
       ],
-      "unlocked_cards": [
-        {
-          "name": "Comet Storm",
-          "oracle_id": "9c2b262b-53c0-41a1-8f1a-0c336453d4bf"
-        }
-      ]
+      "unlocked_cards": []
     },
     {
       "rank": 3,
@@ -3067,31 +2901,6 @@
     },
     {
       "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Seal of the Guildpact",
-          "oracle_id": "9a2d60bc-3024-4a1b-ad74-81645fd227c4",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "proposal:zone-move"

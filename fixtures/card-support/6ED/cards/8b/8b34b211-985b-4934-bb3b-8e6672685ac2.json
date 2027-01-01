@@ -5,8 +5,21 @@
   "collector_numbers": [
     "132"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_bodies.the_next_draw_runs_the_body",
+    "foundation.player_loops2.pact_declined"
+  ],
+  "set_cases": [
+    "set.6ED.forbidden-crypt-death",
+    "set.6ED.forbidden-crypt-decline",
+    "set.6ED.forbidden-crypt-draw",
+    "set.6ED.forbidden-crypt-empty",
+    "set.6ED.forbidden-crypt-exhausted",
+    "set.6ED.forbidden-crypt-foreign",
+    "set.6ED.forbidden-crypt-loss-goes-on",
+    "set.6ED.forbidden-crypt-opponent",
+    "set.6ED.forbidden-crypt-two-returns"
+  ]
 }

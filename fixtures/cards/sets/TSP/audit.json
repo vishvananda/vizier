@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 286,
   "status_counts": {
-    "parsed": 272,
-    "unsupported": 14
+    "parsed": 273,
+    "unsupported": 13
   },
   "cards": [
     {
@@ -665,32 +665,9 @@
     {
       "name": "Gauntlet of Power",
       "oracle_id": "1182591d-8660-4a2e-8d77-2fc544b02b66",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::tappedformanaof at abilities[{number}].event [engine:mana kind in the mana event]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Gaze of Justice",
@@ -948,19 +925,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::chooseone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}] [engine:no offer of only the possible options of a resolution choice]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "zonescope::shared at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}].allof[{number}].inzone [engine:zone condition in a predicate of this reader]",
+          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].options[{number}].cost.zone.filter.allof[{number}] [engine:one object of a group of targets]",
           "semantic_fragments": [
             "ability:activated",
             "selection:target"
@@ -2559,59 +2524,6 @@
     {
       "rank": 12,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::tappedformanaof at abilities[{number}].event [engine:mana kind in the mana event]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Gauntlet of Power",
-          "oracle_id": "1182591d-8660-4a2e-8d77-2fc544b02b66"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::chooseone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}] [engine:no offer of only the possible options of a resolution choice]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Jhoira's Timebug",
-          "oracle_id": "afe11d79-1edd-4175-9cdd-11e475240e7a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::if at abilities[{number}].body.instructions[{number}] [engine:pregame action other than beginning the game on the battlefield]",
       "semantic_fragments": [
         "ability:activated"
@@ -2633,7 +2545,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::history at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:history of another turn or since one]",
       "semantic_fragments": [
@@ -2659,30 +2571,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Gauntlet of Power",
-          "oracle_id": "1182591d-8660-4a2e-8d77-2fc544b02b66"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2708,7 +2597,33 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 15,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].options[{number}].cost.zone.filter.allof[{number}] [engine:one object of a group of targets]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Jhoira's Timebug",
+          "oracle_id": "afe11d79-1edd-4175-9cdd-11e475240e7a"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -2734,7 +2649,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].body.instructions[{number}].operation [engine:phases added for another player]",
       "semantic_fragments": [
@@ -2757,7 +2672,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:mana choice outside a mana ability]",
       "semantic_fragments": [
@@ -2780,7 +2695,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "tokendefinition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe [engine:characteristic of a token chosen before its creation]",
       "semantic_fragments": [
@@ -2801,32 +2716,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 22,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "zonescope::shared at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}].allof[{number}].inzone [engine:zone condition in a predicate of this reader]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Jhoira's Timebug",
-          "oracle_id": "afe11d79-1edd-4175-9cdd-11e475240e7a"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2843,7 +2732,6 @@
         "instruction::effect at abilities[{number}].body.instructions[{number}].instructions[{number}].instructions[{number}].instructions[{number}] [engine:repeated permanent choice but the hand round]",
         "instruction::if at abilities[{number}].body.instructions[{number}] [engine:pregame action other than beginning the game on the battlefield]",
         "instruction::optional at abilities[{number}].changes[{number}].grantability [engine:no zone change replacement but a new destination]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
         "objectset::take at abilities[{number}].body.instructions[{number}].options[{number}].option.instructions[{number}].operation.objects [engine:library move sequence across steps]",
         "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
         "playerset::one at abilities[{number}].body.instructions[{number}].operation [engine:phases added for another player]",
@@ -2853,15 +2741,10 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 11,
+      "blocked_count": 10,
       "complete_unlock_count": 8,
-      "score": 9114,
+      "score": 9013,
       "blocked_cards": [
-        {
-          "name": "Gauntlet of Power",
-          "oracle_id": "1182591d-8660-4a2e-8d77-2fc544b02b66",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Gemstone Caverns",
           "oracle_id": "c0adbddc-b070-4c5f-afe0-0474c72a9251",
@@ -2875,7 +2758,7 @@
         {
           "name": "Jhoira's Timebug",
           "oracle_id": "afe11d79-1edd-4175-9cdd-11e475240e7a",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 1
         },
         {
           "name": "Lim-Dûl the Necromancer",
@@ -2952,54 +2835,12 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "instruction::chooseone at abilities[{number}].body.instructions[{number}] [engine:resolution choice inside a mode or a replacement]",
-        "instruction::chooseone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}] [engine:no offer of only the possible options of a resolution choice]",
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 1,
-      "score": 1303,
-      "blocked_cards": [
-        {
-          "name": "Clockspinning",
-          "oracle_id": "3e1b32a9-27a4-4550-a644-ebe254e1f512",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Jhoira's Timebug",
-          "oracle_id": "afe11d79-1edd-4175-9cdd-11e475240e7a",
-          "remaining_blocker_count": 2
-        },
-        {
-          "name": "Sarpadian Empires, Vol. VII",
-          "oracle_id": "f71d55f5-f220-4cb0-9468-b8d339ab8535",
-          "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Clockspinning",
-          "oracle_id": "3e1b32a9-27a4-4550-a644-ebe254e1f512"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "selection:target"
       ],
       "ability_clauses": [
         "objectfilter::history at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:history of another turn or since one]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-        "zonescope::shared at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}].allof[{number}].inzone [engine:zone condition in a predicate of this reader]"
+        "objectref::target at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].options[{number}].cost.zone.filter.allof[{number}] [engine:one object of a group of targets]"
       ],
       "likely_primitives": [
         "TargetSpec"
@@ -3012,7 +2853,7 @@
         {
           "name": "Jhoira's Timebug",
           "oracle_id": "afe11d79-1edd-4175-9cdd-11e475240e7a",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 1
         },
         {
           "name": "Premature Burial",
@@ -3024,6 +2865,42 @@
         {
           "name": "Premature Burial",
           "oracle_id": "78d47e49-42bf-404d-b47b-3fbea765ca9a"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "ability_clauses": [
+        "instruction::chooseone at abilities[{number}].body.instructions[{number}] [engine:resolution choice inside a mode or a replacement]",
+        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 1,
+      "score": 1202,
+      "blocked_cards": [
+        {
+          "name": "Clockspinning",
+          "oracle_id": "3e1b32a9-27a4-4550-a644-ebe254e1f512",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Sarpadian Empires, Vol. VII",
+          "oracle_id": "f71d55f5-f220-4cb0-9468-b8d339ab8535",
+          "remaining_blocker_count": 2
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Clockspinning",
+          "oracle_id": "3e1b32a9-27a4-4550-a644-ebe254e1f512"
         }
       ]
     },
@@ -3057,32 +2934,6 @@
           "oracle_id": "c673b7b0-c1e7-4bcd-8fe0-66d83f22ecb9"
         }
       ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "ability_clauses": [
-        "eventspec::tappedformanaof at abilities[{number}].event [engine:mana kind in the mana event]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Gauntlet of Power",
-          "oracle_id": "1182591d-8660-4a2e-8d77-2fc544b02b66",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
     }
   ]
 }

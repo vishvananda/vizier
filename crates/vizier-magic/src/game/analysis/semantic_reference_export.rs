@@ -216,48 +216,10 @@ fn export_pause(
         &recipient_hand,
         &visible_other_hands,
     )?;
-    let turn = export_stage(turn::export(&mut closure, &mut namespaces.history), "turn")?;
-    let players = export_stage(
-        players::export(
-            &mut closure,
-            &mut namespaces.history,
-            &mut namespaces.events,
-        ),
-        "players",
-    )?;
-    let effects = export_stage(
-        effects::export(
-            &mut closure,
-            &mut namespaces.history,
-            &mut namespaces.events,
-        ),
-        "effects",
-    )?;
-    let relations = export_stage(
-        stored_relations::export(&mut closure, &mut namespaces.history),
-        "relations",
-    )?;
-    let combat = export_stage(
-        combat::export(&mut closure, &mut namespaces.events),
-        "combat",
-    )?;
-    // Pending selections can introduce retained references. Export them before
-    // draining the closure, not after snapshots have been finalized.
-    let pending_payment = pending_payment::export(engine, context, &mut closure)?;
-    let pending_modes = mode_choice::export(engine, context, &mut closure)?;
-    let pending_variables = pending_variables(engine, context, &mut closure)?;
-    let mut pending_targets = pending_targets(engine, context, &mut closure)?;
-    if let Some(targets) = &mut pending_targets
-        && let crate::SemanticPendingSubject::ResolutionAbility(handle) = targets.subject
-        && targets.purpose == crate::SemanticTargetChoicePurpose::Targets
-        && !engine.active_flow().pending_triggers.is_empty()
-        && stack
-            .iter()
-            .any(|entry| entry.object == handle && entry.references.triggered.is_some())
-    {
-        targets.ordered_triggers =
-            trigger_order_choice::ordered(&mut closure, &mut namespaces.history)?;
-    }
+    let (turn, players, effects, relations, combat) =
+        export_table_rows(&mut closure, &mut namespaces)?;
+    let (pending_payment, pending_modes, pending_variables, pending_targets) =
+        export_announcements(engine, context, &mut closure, &mut namespaces, &stack)?;
     let mut pending_object_choice = export_stage(
         object_choice::export(engine, context, &mut closure),
         "object choice",
@@ -429,6 +391,77 @@ fn export_pause(
         #[cfg(any(debug_assertions, feature = "performance-harness"))]
         snapshots: closure.past,
     })
+}
+
+/// The turn, the players and the rows of effects, relations and combat.
+fn export_table_rows(
+    closure: &mut Closure<'_>,
+    namespaces: &mut Namespaces,
+) -> Result<
+    (
+        crate::SemanticTurnState,
+        Vec<crate::SemanticPlayerState>,
+        Vec<crate::SemanticEffectState>,
+        Vec<crate::SemanticRelation>,
+        Option<crate::SemanticCombatState>,
+    ),
+    SimulationError,
+> {
+    let turn = export_stage(turn::export(closure, &mut namespaces.history), "turn")?;
+    let players = export_stage(
+        players::export(closure, &mut namespaces.history, &mut namespaces.events),
+        "players",
+    )?;
+    let effects = export_stage(
+        effects::export(closure, &mut namespaces.history, &mut namespaces.events),
+        "effects",
+    )?;
+    let relations = export_stage(
+        stored_relations::export(closure, &mut namespaces.history),
+        "relations",
+    )?;
+    let combat = export_stage(combat::export(closure, &mut namespaces.events), "combat")?;
+    Ok((turn, players, effects, relations, combat))
+}
+
+/// The payment, modes, variables and targets of a pending announcement.
+fn export_announcements(
+    engine: &MagicEngine,
+    context: &Context,
+    closure: &mut Closure<'_>,
+    namespaces: &mut Namespaces,
+    stack: &[SemanticStackReferences],
+) -> Result<
+    (
+        Option<crate::SemanticPendingPayment>,
+        Option<crate::SemanticPendingModes>,
+        Option<crate::SemanticPendingVariables>,
+        Option<crate::SemanticPendingTargets>,
+    ),
+    SimulationError,
+> {
+    // Pending selections can introduce retained references. Export them before
+    // draining the closure, not after snapshots have been finalized.
+    let pending_payment = pending_payment::export(engine, context, closure)?;
+    let pending_modes = mode_choice::export(engine, context, closure)?;
+    let pending_variables = pending_variables(engine, context, closure)?;
+    let mut pending_targets = pending_targets(engine, context, closure)?;
+    if let Some(targets) = &mut pending_targets
+        && let crate::SemanticPendingSubject::ResolutionAbility(handle) = targets.subject
+        && targets.purpose == crate::SemanticTargetChoicePurpose::Targets
+        && !engine.active_flow().pending_triggers.is_empty()
+        && stack
+            .iter()
+            .any(|entry| entry.object == handle && entry.references.triggered.is_some())
+    {
+        targets.ordered_triggers = trigger_order_choice::ordered(closure, &mut namespaces.history)?;
+    }
+    Ok((
+        pending_payment,
+        pending_modes,
+        pending_variables,
+        pending_targets,
+    ))
 }
 
 fn bound_library_handles(

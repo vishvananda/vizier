@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 341,
   "status_counts": {
-    "parsed": 326,
-    "unsupported": 15
+    "parsed": 327,
+    "unsupported": 14
   },
   "cards": [
     {
@@ -1357,31 +1357,9 @@
     {
       "name": "Mystic Barrier",
       "oracle_id": "0caf42f5-abff-48aa-9bbf-df6cba169ef3",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:direction choice during a resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::attackonly at abilities[{number}].changes[{number}] [engine:no restriction of the defenders]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Naya Charm",
@@ -2971,36 +2949,6 @@
     {
       "rank": 10,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:direction choice during a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Mystic Barrier",
-          "oracle_id": "0caf42f5-abff-48aa-9bbf-df6cba169ef3"
-        },
-        {
-          "name": "Order of Succession",
-          "oracle_id": "1b95970c-e7eb-41c4-a8d2-9889b64b3c63"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::conditional at abilities[{number}] [engine:condition that the host selector cannot hold]",
       "semantic_fragments": [
         "ability:activated"
@@ -3022,7 +2970,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::extracombat at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration that ends at another point of a turn]",
       "semantic_fragments": [
@@ -3045,7 +2993,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
       "semantic_fragments": [
@@ -3068,7 +3016,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
       "semantic_fragments": [
@@ -3091,7 +3039,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:player loop in a chosen order or direction]",
       "semantic_fragments": [
@@ -3114,7 +3062,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedtocurrentorlastknown at abilities[{number}].body.instructions[{number}] [engine:a tap or untap choice beside another target]",
       "semantic_fragments": [
@@ -3145,7 +3093,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::chosenby at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object that one player chose in a loop]",
       "semantic_fragments": [
@@ -3168,7 +3116,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on the cards of a sequence]",
       "semantic_fragments": [
@@ -3191,7 +3139,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3214,7 +3162,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.objects.zone [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3237,7 +3185,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3255,6 +3203,32 @@
         {
           "name": "Widespread Panic",
           "oracle_id": "853a3c2b-3d37-453a-8a77-4d90bd3a1cb7"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 21,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:direction choice during a resolution]",
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Order of Succession",
+          "oracle_id": "1b95970c-e7eb-41c4-a8d2-9889b64b3c63"
         }
       ],
       "unlocked_cards": []
@@ -3354,29 +3328,6 @@
     {
       "rank": 26,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::attackonly at abilities[{number}].changes[{number}] [engine:no restriction of the defenders]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Mystic Barrier",
-          "oracle_id": "0caf42f5-abff-48aa-9bbf-df6cba169ef3"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 27,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::union at abilities[{number}].ability.body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
         "ability:activated"
@@ -3425,15 +3376,14 @@
         "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
         "oracle face assembly refused: variablebesidecostbranch",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.player [engine:the player of this event at its observer]",
-        "playerrule::attackonly at abilities[{number}].changes[{number}] [engine:no restriction of the defenders]",
         "playerset::union at abilities[{number}].ability.body.instructions[{number}].operation.players [engine:several players for this instruction]",
         "program at abilities[{number}].ability.stages[{number}].abilities[{number}].body [engine:spell copy within a sequence]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 13,
+      "blocked_count": 12,
       "complete_unlock_count": 10,
-      "score": 11323,
+      "score": 11222,
       "blocked_cards": [
         {
           "name": "Echo Mage",
@@ -3454,11 +3404,6 @@
           "name": "Molten Disaster",
           "oracle_id": "21390513-1ed0-48f2-a7fa-020da8f803c0",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Mystic Barrier",
-          "oracle_id": "0caf42f5-abff-48aa-9bbf-df6cba169ef3",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Order of Succession",
@@ -3626,15 +3571,10 @@
         "Operation::Choose"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
+      "blocked_count": 1,
       "complete_unlock_count": 0,
-      "score": 201,
+      "score": 101,
       "blocked_cards": [
-        {
-          "name": "Mystic Barrier",
-          "oracle_id": "0caf42f5-abff-48aa-9bbf-df6cba169ef3",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Order of Succession",
           "oracle_id": "1b95970c-e7eb-41c4-a8d2-9889b64b3c63",

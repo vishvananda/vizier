@@ -13,6 +13,70 @@ use crate::state::{
 use vizier_core::ObjectId;
 use vizier_rules::ScalarChoiceKind;
 
+/// A player who tapped a creature left while Plains are still to be chosen.
+fn concede_coordinated_plains(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    departure: &[MagicEventKind],
+    cursor: crate::game::in_flight::InFlightAction,
+    mut plan: crate::game::command::BoundaryPlan,
+    request: &crate::state::CoordinatedLandSelectionInstruction,
+) -> MagicOutcome {
+    let object = cursor.subject.object();
+    let updated = (|| {
+        let (_, players) = super::coordinated_prefix::rebuild(
+            engine,
+            object,
+            cursor.decision_player,
+            &cursor.object_group_selections,
+        )?;
+        let answers = players
+            .into_iter()
+            .zip(&cursor.object_group_selections)
+            .filter(|(player, _)| *player != meta.player)
+            .map(|(player, selection)| (player, selection.objects.clone()))
+            .collect();
+        plan.before.push(
+            super::coordinated_land_selection::receipts::remove_departed(
+                engine,
+                object,
+                meta.player,
+                &request.tapped,
+            )?,
+        );
+        plan.before.extend_from_slice(departure);
+        let cause = CauseRef::Command(meta.command_id);
+        let (state, _, _) =
+            engine.query_staged_state_with_cursor(engine.state.clone(), None, |view| {
+                super::stage(view, object, cause, plan.clone())
+            })?;
+        engine.query_staged_state(state, |view| {
+            super::coordinated_prefix::rebuild_surviving_taps(view, object, answers)
+        })
+    })();
+    let (evaluation, groups) = match updated {
+        Ok(result) => result,
+        Err(error) => return faulted(error),
+    };
+    let resumed = engine.in_flight.as_mut().expect("coordinated choice");
+    resumed.object_group_selections = groups;
+    resumed.refresh_hash();
+    let outcome = run(
+        engine,
+        meta,
+        object,
+        evaluation,
+        Some(Prefix::RefreshRequest(plan)),
+    );
+    if matches!(
+        outcome,
+        MagicOutcome::Faulted(_) | MagicOutcome::Rejected(_)
+    ) {
+        engine.in_flight = Some(cursor);
+    }
+    outcome
+}
+
 pub(in crate::game) fn concede(
     engine: &mut MagicEngine,
     meta: MagicCommandMeta,
@@ -204,58 +268,9 @@ pub(in crate::game) fn concede(
         && request.tapped.iter().any(|tap| tap.player == meta.player)
     {
         let cursor = cursor.clone();
-        let updated = (|| {
-            let (_, players) = super::coordinated_prefix::rebuild(
-                engine,
-                object,
-                cursor.decision_player,
-                &cursor.object_group_selections,
-            )?;
-            let answers = players
-                .into_iter()
-                .zip(&cursor.object_group_selections)
-                .filter(|(player, _)| *player != meta.player)
-                .map(|(player, selection)| (player, selection.objects.clone()))
-                .collect();
-            plan.before.push(
-                super::coordinated_land_selection::receipts::remove_departed(
-                    engine,
-                    object,
-                    meta.player,
-                    &request.tapped,
-                )?,
-            );
-            plan.before.extend_from_slice(departure);
-            let cause = CauseRef::Command(meta.command_id);
-            let (state, _, _) =
-                engine.query_staged_state_with_cursor(engine.state.clone(), None, |view| {
-                    super::stage(view, object, cause, plan.clone())
-                })?;
-            engine.query_staged_state(state, |view| {
-                super::coordinated_prefix::rebuild_surviving_taps(view, object, answers)
-            })
-        })();
-        let (evaluation, groups) = match updated {
-            Ok(result) => result,
-            Err(error) => return Some(faulted(error)),
-        };
-        let resumed = engine.in_flight.as_mut().expect("coordinated choice");
-        resumed.object_group_selections = groups;
-        resumed.refresh_hash();
-        let outcome = run(
-            engine,
-            meta,
-            object,
-            evaluation,
-            Some(Prefix::RefreshRequest(plan)),
-        );
-        if matches!(
-            outcome,
-            MagicOutcome::Faulted(_) | MagicOutcome::Rejected(_)
-        ) {
-            engine.in_flight = Some(cursor);
-        }
-        return Some(outcome);
+        return Some(concede_coordinated_plains(
+            engine, meta, departure, cursor, plan, request,
+        ));
     }
     plan.before.extend_from_slice(departure);
     let cause = CauseRef::Command(meta.command_id);

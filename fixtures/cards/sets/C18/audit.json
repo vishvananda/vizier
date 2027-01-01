@@ -1,9 +1,9 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 297,
@@ -84,18 +84,6 @@
       "status": "unsupported",
       "provisional_route": "B",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:direction choice during a resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "playerref::inchosendirection at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}].controlledby [engine:seating order between players]",
@@ -2663,6 +2651,34 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerref::inchosendirection at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}].controlledby [engine:seating order between players]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Aminatou, the Fateshifter",
+          "oracle_id": "3a30089d-cd2d-49be-9b06-7a2454117692"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Aminatou, the Fateshifter",
+          "oracle_id": "3a30089d-cd2d-49be-9b06-7a2454117692"
+        }
+      ]
+    },
+    {
+      "rank": 10,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:use limit of a permission other than once each turn]",
       "semantic_fragments": [
         "ability:activated"
@@ -2689,7 +2705,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::compare at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -2712,7 +2728,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
       "semantic_fragments": [
@@ -2735,7 +2751,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::move at abilities[{number}].ability.cost.parts[{number}] [engine:an exile cost of a permanent by more than its types]",
       "semantic_fragments": [
@@ -2763,7 +2779,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::revealchoice at abilities[{number}].cost.parts[{number}] [engine:a reveal cost part beyond forecast]",
       "semantic_fragments": [
@@ -2786,7 +2802,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::attackunblocked at abilities[{number}].event [engine:unblocked observer that tests the defender or a group]",
       "semantic_fragments": [
@@ -2809,7 +2825,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::damage at abilities[{number}].event [engine:this damaged player relation]",
       "semantic_fragments": [
@@ -2837,7 +2853,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:this player relation or object at the observer of the act]",
       "semantic_fragments": [
@@ -2860,7 +2876,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].players.matching.left [engine:measure of cards that an earlier instruction or cost revealed]",
       "semantic_fragments": [
@@ -2883,7 +2899,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -2906,7 +2922,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2929,7 +2945,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.inset [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -2952,7 +2968,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -2975,7 +2991,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:count of a choice by each player]",
       "semantic_fragments": [
@@ -3003,7 +3019,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -3024,32 +3040,6 @@
         {
           "name": "Conundrum Sphinx",
           "oracle_id": "fb1bd39c-c870-4f63-9e4f-32c94ac46555"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:direction choice during a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Aminatou, the Fateshifter",
-          "oracle_id": "3a30089d-cd2d-49be-9b06-7a2454117692"
         }
       ],
       "unlocked_cards": []
@@ -3155,29 +3145,6 @@
     {
       "rank": 29,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::inchosendirection at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}].controlledby [engine:seating order between players]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Aminatou, the Fateshifter",
-          "oracle_id": "3a30089d-cd2d-49be-9b06-7a2454117692"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 30,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::otherchosen at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
         "ability:activated"
@@ -3199,7 +3166,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -3222,7 +3189,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -3280,8 +3247,8 @@
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 17,
-      "complete_unlock_count": 11,
-      "score": 12724,
+      "complete_unlock_count": 12,
+      "score": 13724,
       "blocked_cards": [
         {
           "name": "Aminatou's Augury",
@@ -3291,7 +3258,7 @@
         {
           "name": "Aminatou, the Fateshifter",
           "oracle_id": "3a30089d-cd2d-49be-9b06-7a2454117692",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Bruna, Light of Alabaster",
@@ -3375,6 +3342,10 @@
           "oracle_id": "c9160997-0305-47f5-9a2f-77588d167da0"
         },
         {
+          "name": "Aminatou, the Fateshifter",
+          "oracle_id": "3a30089d-cd2d-49be-9b06-7a2454117692"
+        },
+        {
           "name": "Bruna, Light of Alabaster",
           "oracle_id": "e8f213eb-58db-4fab-bd0b-2acfd0a86ac3"
         },
@@ -3455,7 +3426,6 @@
       ],
       "ability_clauses": [
         "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:direction choice during a resolution]",
         "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no entry choice that is secret or ordered]",
         "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no single entry question for these values]"
       ],
@@ -3463,15 +3433,10 @@
         "Operation::Choose"
       ],
       "provisional_route": "A",
-      "blocked_count": 4,
+      "blocked_count": 3,
       "complete_unlock_count": 0,
-      "score": 404,
+      "score": 303,
       "blocked_cards": [
-        {
-          "name": "Aminatou, the Fateshifter",
-          "oracle_id": "3a30089d-cd2d-49be-9b06-7a2454117692",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Conundrum Sphinx",
           "oracle_id": "fb1bd39c-c870-4f63-9e4f-32c94ac46555",

@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 341,
   "status_counts": {
-    "parsed": 326,
-    "unsupported": 15
+    "parsed": 327,
+    "unsupported": 14
   },
   "cards": [
     {
@@ -2456,31 +2456,9 @@
     {
       "name": "Vial Smasher the Fierce",
       "oracle_id": "1b355139-4891-436c-9079-0ce17ecc2d65",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "recipients::chosen at abilities[{number}].body.instructions[{number}].operation.recipients [engine:recipient chosen on resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Volcanic Vision",
@@ -3206,32 +3184,6 @@
     {
       "rank": 22,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Vial Smasher the Fierce",
-          "oracle_id": "1b355139-4891-436c-9079-0ce17ecc2d65"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::union at abilities[{number}].ability.body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
         "ability:activated"
@@ -3253,30 +3205,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "recipients::chosen at abilities[{number}].body.instructions[{number}].operation.recipients [engine:recipient chosen on resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Vial Smasher the Fierce",
-          "oracle_id": "1b355139-4891-436c-9079-0ce17ecc2d65"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -3324,14 +3253,13 @@
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "playerset::matching at abilities[{number}].body.instructions[{number}].operation.affected.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
         "playerset::union at abilities[{number}].ability.body.instructions[{number}].operation.players [engine:several players for this instruction]",
-        "recipients::chosen at abilities[{number}].body.instructions[{number}].operation.recipients [engine:recipient chosen on resolution]",
         "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 13,
+      "blocked_count": 12,
       "complete_unlock_count": 10,
-      "score": 11320,
+      "score": 11219,
       "blocked_cards": [
         {
           "name": "Breath of Fury",
@@ -3387,11 +3315,6 @@
           "name": "Tempt with Discovery",
           "oracle_id": "4baa6145-216e-476b-b178-aaaa1e633701",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Vial Smasher the Fierce",
-          "oracle_id": "1b355139-4891-436c-9079-0ce17ecc2d65",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Whims of the Fates",
@@ -3507,37 +3430,6 @@
       "rank": 4,
       "semantic_fragments": [
         "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "operation::choosepile at abilities[{number}].ability.body.instructions[{number}].operation [engine:no piles that chance or a player names]",
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "score": 202,
-      "blocked_cards": [
-        {
-          "name": "Vial Smasher the Fierce",
-          "oracle_id": "1b355139-4891-436c-9079-0ce17ecc2d65",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Whims of the Fates",
-          "oracle_id": "7d359434-eb1b-478e-a745-10e2c564d89f",
-          "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
         "action:damage",
         "replacement:prevention"
       ],
@@ -3558,6 +3450,31 @@
           "name": "Selfless Squire",
           "oracle_id": "7d079c78-b2a9-444f-ab54-c61c041baa6d",
           "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 5,
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "ability_clauses": [
+        "operation::choosepile at abilities[{number}].ability.body.instructions[{number}].operation [engine:no piles that chance or a player names]"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Whims of the Fates",
+          "oracle_id": "7d359434-eb1b-478e-a745-10e2c564d89f",
+          "remaining_blocker_count": 2
         }
       ],
       "unlocked_cards": []

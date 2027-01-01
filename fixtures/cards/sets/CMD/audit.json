@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 303,
   "status_counts": {
-    "parsed": 290,
-    "unsupported": 13
+    "parsed": 292,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -455,34 +455,9 @@
     {
       "name": "Comet Storm",
       "oracle_id": "9c2b262b-53c0-41a1-8f1a-0c336453d4bf",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "count::exactly at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Command Tower",
@@ -1799,28 +1774,9 @@
     {
       "name": "Skullbriar, the Walking Grave",
       "oracle_id": "088ac883-6f44-4046-bf19-81c7fd952e55",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:counters that follow a card between zones]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Skullclamp",
@@ -2563,32 +2519,6 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "count::exactly at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Comet Storm",
-          "oracle_id": "9c2b262b-53c0-41a1-8f1a-0c336453d4bf"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].players.matching.left [engine:measure of cards that an earlier instruction or cost revealed]",
       "semantic_fragments": [
         "ability:activated"
@@ -2610,7 +2540,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:instruction of this kind that a permanent does as it enters]",
       "semantic_fragments": [
@@ -2636,30 +2566,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Skullbriar, the Walking Grave",
-          "oracle_id": "088ac883-6f44-4046-bf19-81c7fd952e55"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -2685,7 +2592,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no attack prohibition of a player]",
       "semantic_fragments": [
@@ -2708,7 +2615,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of this set of players]",
       "semantic_fragments": [
@@ -2731,7 +2638,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].affected.objects.zone.filter.controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -2752,55 +2659,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Comet Storm",
-          "oracle_id": "9c2b262b-53c0-41a1-8f1a-0c336453d4bf"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:counters that follow a card between zones]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Skullbriar, the Walking Grave",
-          "oracle_id": "088ac883-6f44-4046-bf19-81c7fd952e55"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2813,20 +2671,18 @@
         "condition::hadextreme at abilities[{number}].body.instructions[{number}].players.matching [engine:no record of an extreme choice]",
         "costpart::singleplayerscards at abilities[{number}].ability.cost.parts[{number}] [engine:a cost part that puts cards into a library]",
         "expr::earlier at abilities[{number}].body.instructions[{number}].players.matching.left [engine:measure of cards that an earlier instruction or cost revealed]",
-        "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "playerrule::decides at abilities[{number}].body.instructions[{number}].operation [engine:no other player makes this decision]",
         "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:library search has no single place]",
         "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no attack prohibition of a player]",
         "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of this set of players]",
-        "playerset::matching at abilities[{number}].affected.objects.zone.filter.controlledby [engine:object predicate for this set of controllers]",
-        "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:counters that follow a card between zones]"
+        "playerset::matching at abilities[{number}].affected.objects.zone.filter.controlledby [engine:object predicate for this set of controllers]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
-      "complete_unlock_count": 7,
-      "score": 7911,
+      "blocked_count": 8,
+      "complete_unlock_count": 6,
+      "score": 6809,
       "blocked_cards": [
         {
           "name": "Angelic Arbiter",
@@ -2864,11 +2720,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Skullbriar, the Walking Grave",
-          "oracle_id": "088ac883-6f44-4046-bf19-81c7fd952e55",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Stranglehold",
           "oracle_id": "b66c6e3a-daed-43a3-95d6-4f9d6223bbf1",
           "remaining_blocker_count": 0
@@ -2896,10 +2747,6 @@
           "oracle_id": "529ace49-c50e-4d3e-ac29-91e08af57fdc"
         },
         {
-          "name": "Skullbriar, the Walking Grave",
-          "oracle_id": "088ac883-6f44-4046-bf19-81c7fd952e55"
-        },
-        {
           "name": "Stranglehold",
           "oracle_id": "b66c6e3a-daed-43a3-95d6-4f9d6223bbf1"
         }
@@ -2907,47 +2754,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "count::exactly at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
-        "program at abilities[{number}].body [engine:new targets within a sequence]",
-        "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2203,
-      "blocked_cards": [
-        {
-          "name": "Comet Storm",
-          "oracle_id": "9c2b262b-53c0-41a1-8f1a-0c336453d4bf",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Wild Ricochet",
-          "oracle_id": "8c35fd11-be45-4984-bd83-6e4f3fbc47a9",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Comet Storm",
-          "oracle_id": "9c2b262b-53c0-41a1-8f1a-0c336453d4bf"
-        },
-        {
-          "name": "Wild Ricochet",
-          "oracle_id": "8c35fd11-be45-4984-bd83-6e4f3fbc47a9"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "proposal:zone-move"
@@ -2983,7 +2789,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "cost:additional"
@@ -3007,6 +2813,36 @@
         {
           "name": "Chorus of the Conclave",
           "oracle_id": "e4e6ffab-3f0c-43f8-b1c3-b59c7fcb095d"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "program at abilities[{number}].body [engine:new targets within a sequence]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Wild Ricochet",
+          "oracle_id": "8c35fd11-be45-4984-bd83-6e4f3fbc47a9",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Wild Ricochet",
+          "oracle_id": "8c35fd11-be45-4984-bd83-6e4f3fbc47a9"
         }
       ]
     },

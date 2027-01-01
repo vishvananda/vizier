@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 281,
   "status_counts": {
-    "parsed": 265,
-    "unsupported": 16
+    "parsed": 267,
+    "unsupported": 14
   },
   "cards": [
     {
@@ -780,28 +780,9 @@
     {
       "name": "Hawkeye, Master Marksman",
       "oracle_id": "6b59bb1f-f2d4-4d47-bd57-23927d588381",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::performed at abilities[{number}].ability.body.instructions[{number}].operation.maximum [engine:no record of the performed amount of this instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::payrepeatedly at abilities[{number}].ability.body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Hawkeye, Young Avenger",
@@ -1831,28 +1812,9 @@
     {
       "name": "The Mind Stone",
       "oracle_id": "b175e826-09e8-4fae-9f2e-b902f95b282d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::state at abilities[{number}].condition.allof.filter [engine:unread designation]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no harnessed designation]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "The Ruinous Wrecking Crew",
@@ -2535,29 +2497,6 @@
     {
       "rank": 11,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::performed at abilities[{number}].ability.body.instructions[{number}].operation.maximum [engine:no record of the performed amount of this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Hawkeye, Master Marksman",
-          "oracle_id": "6b59bb1f-f2d4-4d47-bd57-23927d588381"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:modes that share one program]",
       "semantic_fragments": [
         "ability:activated"
@@ -2579,7 +2518,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].event.spells.allof[{number}] [engine:candidate condition other than an event of this turn]",
       "semantic_fragments": [
@@ -2602,30 +2541,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::state at abilities[{number}].condition.allof.filter [engine:unread designation]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "The Mind Stone",
-          "oracle_id": "b175e826-09e8-4fae-9f2e-b902f95b282d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.object [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2651,7 +2567,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::copies at abilities[{number}].ability.body.instructions[{number}].operation.cards [engine:copies of cards outside the offer that casts them]",
       "semantic_fragments": [
@@ -2674,7 +2590,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::costobjects at abilities[{number}].ability.body.instructions[{number}].objects [engine:cost objects that the frame does not keep]",
       "semantic_fragments": [
@@ -2697,7 +2613,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countmanasymbols.objects [engine:number of one player over this set]",
       "semantic_fragments": [
@@ -2720,7 +2636,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2743,7 +2659,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}] [engine:temporary exile of objects that may not be permanents]",
       "semantic_fragments": [
@@ -2771,53 +2687,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no harnessed designation]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "The Mind Stone",
-          "oracle_id": "b175e826-09e8-4fae-9f2e-b902f95b282d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 22,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::payrepeatedly at abilities[{number}].ability.body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Hawkeye, Master Marksman",
-          "oracle_id": "6b59bb1f-f2d4-4d47-bd57-23927d588381"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 23,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::returnafter at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:temporary exile that is not a face-up exile until the source leaves]",
       "semantic_fragments": [
@@ -2847,7 +2717,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -2870,7 +2740,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].ability.announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -2910,23 +2780,19 @@
         "costpart::constrained at abilities[{number}].ability.cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
         "duration::extraturn at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that ends at another point of a turn]",
         "duration::untilevent at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration that a later event ends]",
-        "expr::performed at abilities[{number}].ability.body.instructions[{number}].operation.maximum [engine:no record of the performed amount of this instruction]",
         "modeselection at abilities[{number}].announcement.modes [engine:modes that share one program]",
         "objectfilter::condition at abilities[{number}].event.spells.allof[{number}] [engine:candidate condition other than an event of this turn]",
-        "objectfilter::state at abilities[{number}].condition.allof.filter [engine:unread designation]",
         "objectset::copies at abilities[{number}].ability.body.instructions[{number}].operation.cards [engine:copies of cards outside the offer that casts them]",
         "objectset::costobjects at abilities[{number}].ability.body.instructions[{number}].objects [engine:cost objects that the frame does not keep]",
         "objectset::one at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countmanasymbols.objects [engine:number of one player over this set]",
         "objectset::selected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no harnessed designation]",
-        "operation::payrepeatedly at abilities[{number}].ability.body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
         "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:decision within a sequence]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 12,
-      "complete_unlock_count": 11,
-      "score": 12218,
+      "blocked_count": 10,
+      "complete_unlock_count": 9,
+      "score": 10014,
       "blocked_cards": [
         {
           "name": "Avengers Disassembled",
@@ -2942,11 +2808,6 @@
           "name": "Call Damage Control",
           "oracle_id": "49a32f34-01a9-4f25-bf38-b4d46ca67b2d",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Hawkeye, Master Marksman",
-          "oracle_id": "6b59bb1f-f2d4-4d47-bd57-23927d588381",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Kang the Conqueror",
@@ -2966,11 +2827,6 @@
         {
           "name": "Secret Invasion",
           "oracle_id": "25443ea4-3177-4e29-a2b1-f3fee60b3205",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "The Mind Stone",
-          "oracle_id": "b175e826-09e8-4fae-9f2e-b902f95b282d",
           "remaining_blocker_count": 0
         },
         {
@@ -2999,10 +2855,6 @@
           "oracle_id": "0fe6c042-1182-4392-8938-fee36149d74f"
         },
         {
-          "name": "Hawkeye, Master Marksman",
-          "oracle_id": "6b59bb1f-f2d4-4d47-bd57-23927d588381"
-        },
-        {
           "name": "Kang the Conqueror",
           "oracle_id": "da6e24a4-8adc-41a1-b5eb-3e31dc1250c9"
         },
@@ -3017,10 +2869,6 @@
         {
           "name": "Secret Invasion",
           "oracle_id": "25443ea4-3177-4e29-a2b1-f3fee60b3205"
-        },
-        {
-          "name": "The Mind Stone",
-          "oracle_id": "b175e826-09e8-4fae-9f2e-b902f95b282d"
         },
         {
           "name": "The Serpent Society",

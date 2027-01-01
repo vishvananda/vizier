@@ -5,8 +5,19 @@
   "collector_numbers": [
     "44"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.acts34.other_than_wall_choice",
+    "foundation.each_player.curfew_player_without_creature"
+  ],
+  "set_cases": [
+    "set.C14.grave-sifter-changeling",
+    "set.C14.grave-sifter-early-subset",
+    "set.C14.grave-sifter-empty-domain",
+    "set.C14.grave-sifter-partial-returns",
+    "set.C14.grave-sifter-turn-order",
+    "set.C14.grave-sifter-wrong-owner",
+    "set.C14.grave-sifter-wrong-type"
+  ]
 }

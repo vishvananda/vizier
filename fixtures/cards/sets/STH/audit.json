@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 138,
-    "unsupported": 5
+    "parsed": 139,
+    "unsupported": 4
   },
   "cards": [
     {
@@ -986,28 +986,9 @@
     {
       "name": "Volrath's Laboratory",
       "oracle_id": "f2a6e26c-6bd6-4fca-ba9f-d52d01fc03ef",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::valuechosen at abilities[{number}].body.instructions[{number}].condition.allof[{number}] [engine:record of the value that was chosen]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "tokendefinition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe [engine:characteristic of a token chosen before its creation]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Volrath's Shapeshifter",
@@ -1157,29 +1138,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::valuechosen at abilities[{number}].body.instructions[{number}].condition.allof[{number}] [engine:record of the value that was chosen]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Volrath's Laboratory",
-          "oracle_id": "f2a6e26c-6bd6-4fca-ba9f-d52d01fc03ef"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
       "semantic_fragments": [
         "ability:activated",
@@ -1204,7 +1162,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].intervening_if.left.countobjects [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -1227,7 +1185,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -1250,7 +1208,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::retarget at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:a new target that the effect names]",
       "semantic_fragments": [
@@ -1274,29 +1232,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "tokendefinition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe [engine:characteristic of a token chosen before its creation]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Volrath's Laboratory",
-          "oracle_id": "f2a6e26c-6bd6-4fca-ba9f-d52d01fc03ef"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -1307,17 +1242,15 @@
       ],
       "ability_clauses": [
         "change::textof at abilities[{number}].ability.then[{number}].changes[{number}] [engine:rules text of another card]",
-        "condition::valuechosen at abilities[{number}].body.instructions[{number}].condition.allof[{number}] [engine:record of the value that was chosen]",
         "objectref::eventsubject at abilities[{number}].intervening_if.left.countobjects [engine:the object of this event at its observer]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
-        "spellcostmodifier::alternate at abilities[{number}].changes[{number}] [engine:offered cost of another player]",
-        "tokendefinition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe [engine:characteristic of a token chosen before its creation]"
+        "spellcostmodifier::alternate at abilities[{number}].changes[{number}] [engine:offered cost of another player]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 4,
-      "complete_unlock_count": 4,
-      "score": 4406,
+      "blocked_count": 3,
+      "complete_unlock_count": 3,
+      "score": 3304,
       "blocked_cards": [
         {
           "name": "Dream Halls",
@@ -1327,11 +1260,6 @@
         {
           "name": "Portcullis",
           "oracle_id": "6230c179-0263-4fa4-b0ff-f2cb621de147",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Volrath's Laboratory",
-          "oracle_id": "f2a6e26c-6bd6-4fca-ba9f-d52d01fc03ef",
           "remaining_blocker_count": 0
         },
         {
@@ -1348,10 +1276,6 @@
         {
           "name": "Portcullis",
           "oracle_id": "6230c179-0263-4fa4-b0ff-f2cb621de147"
-        },
-        {
-          "name": "Volrath's Laboratory",
-          "oracle_id": "f2a6e26c-6bd6-4fca-ba9f-d52d01fc03ef"
         },
         {
           "name": "Volrath's Shapeshifter",

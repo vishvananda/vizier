@@ -280,6 +280,15 @@ pub(super) fn valid(
     {
         return true;
     }
+    valid_for_event(ability, catalog, values)
+}
+
+/// The values that the events of the trigger itself supply.
+fn valid_for_event(
+    ability: &AbilityDefinition,
+    catalog: &DefinitionCatalog,
+    values: &[TypedValue],
+) -> bool {
     if ability.trigger.as_ref().is_some_and(|trigger| {
         trigger.event == TriggerEventKind::AttackerUnblocked
             && trigger.subject == TriggerSubject::CombatAttacker
@@ -655,6 +664,40 @@ fn linked_combat_source_followup(ability: &AbilityDefinition, catalog: &Definiti
         })
 }
 
+/// The values that a move of one object supplies to its observer.
+fn zone_change_values_match(
+    trigger: &vizier_content_magic::TriggerDefinition,
+    ability: &AbilityDefinition,
+    catalog: &DefinitionCatalog,
+    values: &[TypedValue],
+) -> bool {
+    use TypedValue::{Object, Player};
+    if trigger.subject == TriggerSubject::SimultaneousMatching {
+        // One trigger for the whole event keeps no member of it.
+        trigger.captures.is_empty() && values.is_empty()
+    } else if vizier_content_magic::discarded_card_exile::is_ability(catalog, ability) {
+        matches!(values, [] | [Object(_)])
+    } else if trigger.captures_discarding_player() || trigger.captures_discard_cause() {
+        matches!(values, [Player(_)])
+    } else if trigger.captures == [vizier_content_magic::TriggerCapture::BattlefieldEntryController]
+    {
+        trigger.subject == TriggerSubject::Any
+            && trigger.from_zone.is_none()
+            && trigger.to_zone == Some(vizier_content_magic::AbilityZone::Battlefield)
+            && trigger.controller_scope
+                == vizier_content_magic::TriggerControllerScope::OpponentOfSourceController
+            && matches!(values, [Player(_)])
+    } else if trigger.captures == [vizier_content_magic::TriggerCapture::BattlefieldEntryActor] {
+        (vizier_content_magic::land_entry_counter_choice::ability_amount(catalog, ability)
+                    .is_some()
+                    || vizier_content_magic::public_object_selection::observed_actor(catalog, ability)
+                        == Some(vizier_content_magic::public_object_selection::ChoiceActor::BattlefieldEntryActor))
+                    && matches!(values, [Player(_)])
+    } else {
+        gift::zone_matches(trigger, values)
+    }
+}
+
 fn matches_event(
     event: TriggerEventKind,
     trigger: &vizier_content_magic::TriggerDefinition,
@@ -746,35 +789,7 @@ fn matches_event(
                 || (trigger.captures == [vizier_content_magic::TriggerCapture::DrawingPlayer]
                     && matches!(values, [Player(_)]))
         }
-        TriggerEventKind::ZoneChange => {
-            if trigger.subject == TriggerSubject::SimultaneousMatching {
-                // One trigger for the whole event keeps no member of it.
-                trigger.captures.is_empty() && values.is_empty()
-            } else if vizier_content_magic::discarded_card_exile::is_ability(catalog, ability) {
-                matches!(values, [] | [Object(_)])
-            } else if trigger.captures_discarding_player() || trigger.captures_discard_cause() {
-                matches!(values, [Player(_)])
-            } else if trigger.captures
-                == [vizier_content_magic::TriggerCapture::BattlefieldEntryController]
-            {
-                trigger.subject == TriggerSubject::Any
-                    && trigger.from_zone.is_none()
-                    && trigger.to_zone == Some(vizier_content_magic::AbilityZone::Battlefield)
-                    && trigger.controller_scope
-                        == vizier_content_magic::TriggerControllerScope::OpponentOfSourceController
-                    && matches!(values, [Player(_)])
-            } else if trigger.captures
-                == [vizier_content_magic::TriggerCapture::BattlefieldEntryActor]
-            {
-                (vizier_content_magic::land_entry_counter_choice::ability_amount(catalog, ability)
-                    .is_some()
-                    || vizier_content_magic::public_object_selection::observed_actor(catalog, ability)
-                        == Some(vizier_content_magic::public_object_selection::ChoiceActor::BattlefieldEntryActor))
-                    && matches!(values, [Player(_)])
-            } else {
-                gift::zone_matches(trigger, values)
-            }
-        }
+        TriggerEventKind::ZoneChange => zone_change_values_match(trigger, ability, catalog, values),
         TriggerEventKind::StateTrigger => {
             if vizier_content_magic::captured_set_sacrifice::is_ability(catalog, ability) {
                 !values.is_empty()

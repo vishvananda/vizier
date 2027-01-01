@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 335,
   "status_counts": {
-    "parsed": 323,
-    "unsupported": 12
+    "parsed": 324,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -1780,28 +1780,9 @@
     {
       "name": "Riptide Replicator",
       "oracle_id": "f526ce8a-27f5-4785-aed3-944b080c9c1a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::valuechosen at abilities[{number}].body.instructions[{number}].condition.allof[{number}] [engine:record of the value that was chosen]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "tokendefinition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe [engine:characteristic of a token chosen before its creation]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Riptide Shapeshifter",
@@ -2813,29 +2794,6 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::valuechosen at abilities[{number}].body.instructions[{number}].condition.allof[{number}] [engine:record of the value that was chosen]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Riptide Replicator",
-          "oracle_id": "f526ce8a-27f5-4785-aed3-944b080c9c1a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:choice that no single entry choice of the face makes]",
       "semantic_fragments": [
         "ability:activated",
@@ -2860,7 +2818,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswitheach at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.filter.allof[{number}] [engine:a quality shared with each object of a set]",
       "semantic_fragments": [
@@ -2883,7 +2841,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2909,7 +2867,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2932,7 +2890,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -2958,7 +2916,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -2984,7 +2942,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:value choice in this resolution]",
       "semantic_fragments": [
@@ -3010,7 +2968,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no entry choice that is secret or ordered]",
       "semantic_fragments": [
@@ -3036,7 +2994,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::lookat at abilities[{number}].announcement.modes.options[{number}].body [engine:private library look after the initial state]",
       "semantic_fragments": [
@@ -3059,7 +3017,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
       "semantic_fragments": [
@@ -3083,29 +3041,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "tokendefinition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe [engine:characteristic of a token chosen before its creation]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Riptide Replicator",
-          "oracle_id": "f526ce8a-27f5-4785-aed3-944b080c9c1a"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -3117,21 +3052,19 @@
       "ability_clauses": [
         "change::chosentype at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:continuous effect from a type that no resolution chose]",
         "change::replaceword at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}] [engine:text change outside a spell or permanent pair]",
-        "condition::valuechosen at abilities[{number}].body.instructions[{number}].condition.allof[{number}] [engine:record of the value that was chosen]",
         "eventspec::controlchanges at abilities[{number}].event [engine:former controller at the control observer]",
         "objectfilter::shareswitheach at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.filter.allof[{number}] [engine:a quality shared with each object of a set]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
         "operation::lookat at abilities[{number}].announcement.modes.options[{number}].body [engine:private library look after the initial state]",
         "program at abilities[{number}].body [engine:controller read before a control change]",
-        "rulechange::blockedbydefender at abilities[{number}].changes[{number}].rule [engine:block restriction by a fact of a player]",
-        "tokendefinition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe [engine:characteristic of a token chosen before its creation]"
+        "rulechange::blockedbydefender at abilities[{number}].changes[{number}].rule [engine:block restriction by a fact of a player]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
-      "complete_unlock_count": 6,
-      "score": 6811,
+      "blocked_count": 7,
+      "complete_unlock_count": 5,
+      "score": 5709,
       "blocked_cards": [
         {
           "name": "Artificial Evolution",
@@ -3151,11 +3084,6 @@
         {
           "name": "Graxiplon",
           "oracle_id": "b81ed78a-1bcc-4a98-8d06-6c9fdff0a8d3",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Riptide Replicator",
-          "oracle_id": "f526ce8a-27f5-4785-aed3-944b080c9c1a",
           "remaining_blocker_count": 0
         },
         {
@@ -3186,10 +3114,6 @@
         {
           "name": "Graxiplon",
           "oracle_id": "b81ed78a-1bcc-4a98-8d06-6c9fdff0a8d3"
-        },
-        {
-          "name": "Riptide Replicator",
-          "oracle_id": "f526ce8a-27f5-4785-aed3-944b080c9c1a"
         },
         {
           "name": "Risky Move",

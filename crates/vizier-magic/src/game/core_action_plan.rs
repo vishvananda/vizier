@@ -185,20 +185,7 @@ pub(super) fn plan(
         CoreActionEffect::CompleteManifestDread { players, chosen } => {
             super::manifest::complete_dread(query, players, chosen, sink)?;
         }
-        CoreActionEffect::AddResource {
-            player,
-            kind,
-            amount,
-            expires,
-        } => sink.mutations.push(super::resource_production::mutation(
-            engine,
-            source.source.clone(),
-            *player,
-            *kind,
-            *amount,
-            source.mana_spend_restrictions,
-            *expires,
-        )?),
+        CoreActionEffect::AddResource { .. } => plan_added_resource(engine, source, action, sink)?,
         CoreActionEffect::LandQualifiedResource {
             player,
             kind,
@@ -217,37 +204,15 @@ pub(super) fn plan(
             let objects = super::perpetual::selected(engine, source.controller, objects, &change);
             super::perpetual::plan(engine, &objects, &change, sink.mutations)?;
         }
-        CoreActionEffect::ConjureCards {
-            player,
-            count,
-            zone,
-            which,
-        } => {
-            super::conjured_card::plan_cards(
-                engine,
-                source,
-                (*player, *count, *zone, *which),
-                sink.mutations,
-            )?;
-        }
+        CoreActionEffect::ConjureCards { .. } => plan_conjured_cards(engine, source, action, sink)?,
         CoreActionEffect::RecordSourceDirection(direction) => {
             super::attack_direction::record(query, &source.source, *direction, sink.mutations);
         }
         CoreActionEffect::DoubleTeam => {
             super::conjured_card::plan_double_team(engine, source, sink.mutations)?;
         }
-        CoreActionEffect::ConjureDuplicate {
-            player,
-            objects,
-            count,
-            zone,
-        } => {
-            super::conjured_card::plan_duplicates(
-                engine,
-                (*player, objects, *count, *zone),
-                false,
-                sink.mutations,
-            )?;
+        CoreActionEffect::ConjureDuplicate { .. } => {
+            plan_conjured_duplicates(engine, action, sink)?
         }
         CoreActionEffect::EmblemCreation { player, ability } => {
             emblem::plan(engine, *player, *ability, sink.mutations)?;
@@ -404,21 +369,9 @@ pub(super) fn plan(
         CoreActionEffect::RegenerateObject { target } => {
             plan_regeneration(engine, source, target, sink)?;
         }
-        CoreActionEffect::ArmDelayedTriggerAfterTargetDestruction {
-            target,
-            combatant,
-            ability,
-            regeneration_allowed,
-            duration,
-        } => plan_destroy_then_arm_if_destroyed(
-            engine,
-            source,
-            (target, *regeneration_allowed),
-            combatant,
-            *ability,
-            duration.clone(),
-            sink,
-        )?,
+        CoreActionEffect::ArmDelayedTriggerAfterTargetDestruction { .. } => {
+            plan_destroy_then_arm(engine, source, action, sink)?
+        }
         CoreActionEffect::AttachmentTapState { tapped } => {
             attached_tapped::plan(engine, &query, source, *tapped, sink)?;
         }
@@ -527,6 +480,109 @@ pub(super) fn plan(
         }
     }
     Ok(())
+}
+
+fn plan_added_resource(
+    engine: &MagicEngine,
+    source: &CoreActionSource<'_>,
+    action: &CoreActionEffect,
+    sink: &mut CoreActionSink<'_>,
+) -> Result<(), EngineFault> {
+    let CoreActionEffect::AddResource {
+        player,
+        kind,
+        amount,
+        expires,
+    } = action
+    else {
+        return Err(EngineFault::InvalidResolutionEffect);
+    };
+    sink.mutations.push(super::resource_production::mutation(
+        engine,
+        source.source.clone(),
+        *player,
+        *kind,
+        *amount,
+        source.mana_spend_restrictions,
+        *expires,
+    )?);
+    Ok(())
+}
+
+fn plan_conjured_cards(
+    engine: &MagicEngine,
+    source: &CoreActionSource<'_>,
+    action: &CoreActionEffect,
+    sink: &mut CoreActionSink<'_>,
+) -> Result<(), EngineFault> {
+    let CoreActionEffect::ConjureCards {
+        player,
+        count,
+        zone,
+        which,
+    } = action
+    else {
+        return Err(EngineFault::InvalidResolutionEffect);
+    };
+
+    super::conjured_card::plan_cards(
+        engine,
+        source,
+        (*player, *count, *zone, *which),
+        sink.mutations,
+    )?;
+    Ok(())
+}
+
+fn plan_conjured_duplicates(
+    engine: &MagicEngine,
+    action: &CoreActionEffect,
+    sink: &mut CoreActionSink<'_>,
+) -> Result<(), EngineFault> {
+    let CoreActionEffect::ConjureDuplicate {
+        player,
+        objects,
+        count,
+        zone,
+    } = action
+    else {
+        return Err(EngineFault::InvalidResolutionEffect);
+    };
+
+    super::conjured_card::plan_duplicates(
+        engine,
+        (*player, objects, *count, *zone),
+        false,
+        sink.mutations,
+    )?;
+    Ok(())
+}
+
+fn plan_destroy_then_arm(
+    engine: &MagicEngine,
+    source: &CoreActionSource<'_>,
+    action: &CoreActionEffect,
+    sink: &mut CoreActionSink<'_>,
+) -> Result<(), EngineFault> {
+    let CoreActionEffect::ArmDelayedTriggerAfterTargetDestruction {
+        target,
+        combatant,
+        ability,
+        regeneration_allowed,
+        duration,
+    } = action
+    else {
+        return Err(EngineFault::InvalidResolutionEffect);
+    };
+    plan_destroy_then_arm_if_destroyed(
+        engine,
+        source,
+        (target, *regeneration_allowed),
+        combatant,
+        *ability,
+        duration.clone(),
+        sink,
+    )
 }
 
 fn plan_inspection(

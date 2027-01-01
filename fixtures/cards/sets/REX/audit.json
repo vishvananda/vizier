@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 26,
   "status_counts": {
-    "parsed": 21,
-    "unsupported": 5
+    "parsed": 22,
+    "unsupported": 4
   },
   "cards": [
     {
@@ -105,28 +105,9 @@
     {
       "name": "Hunting Velociraptor",
       "oracle_id": "bca33fb6-cd37-4259-8c0b-7a4675754a00",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ian Malcolm, Chaotician",
@@ -357,29 +338,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Hunting Velociraptor",
-          "oracle_id": "bca33fb6-cd37-4259-8c0b-7a4675754a00"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
         "ability:activated"
@@ -401,30 +359,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Hunting Velociraptor",
-          "oracle_id": "bca33fb6-cd37-4259-8c0b-7a4675754a00"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -454,18 +389,16 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
         "expr::earlier at abilities[{number}].body.instructions[{number}].condition.left [engine:measure of objects that an earlier instruction or cost acted on]",
         "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation [engine:discover beside a read of a cost object]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]",
-        "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]"
+        "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 4,
-      "complete_unlock_count": 4,
-      "score": 4406,
+      "blocked_count": 3,
+      "complete_unlock_count": 3,
+      "score": 3304,
       "blocked_cards": [
         {
           "name": "Ellie and Alan, Paleontologists",
@@ -475,11 +408,6 @@
         {
           "name": "Henry Wu, InGen Geneticist",
           "oracle_id": "d94a792f-a48b-4181-b656-86fe452a4875",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Hunting Velociraptor",
-          "oracle_id": "bca33fb6-cd37-4259-8c0b-7a4675754a00",
           "remaining_blocker_count": 0
         },
         {
@@ -496,10 +424,6 @@
         {
           "name": "Henry Wu, InGen Geneticist",
           "oracle_id": "d94a792f-a48b-4181-b656-86fe452a4875"
-        },
-        {
-          "name": "Hunting Velociraptor",
-          "oracle_id": "bca33fb6-cd37-4259-8c0b-7a4675754a00"
         },
         {
           "name": "Indominus Rex, Alpha",

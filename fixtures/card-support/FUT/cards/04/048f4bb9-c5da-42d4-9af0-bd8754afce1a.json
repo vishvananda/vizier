@@ -5,8 +5,18 @@
   "collector_numbers": [
     "47"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.FUT.vensers-diffusion-borrowed-permanent",
+    "set.FUT.vensers-diffusion-exile-nonland",
+    "set.FUT.vensers-diffusion-land",
+    "set.FUT.vensers-diffusion-no-time",
+    "set.FUT.vensers-diffusion-only-suspended",
+    "set.FUT.vensers-diffusion-time-alone",
+    "set.FUT.vensers-diffusion-two-zones"
+  ]
 }

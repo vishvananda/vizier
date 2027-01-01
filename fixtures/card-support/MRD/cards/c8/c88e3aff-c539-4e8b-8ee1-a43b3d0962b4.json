@@ -5,8 +5,20 @@
   "collector_numbers": [
     "47"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.layers.a_granted_flying_reaches_a_keyword_borrower",
+    "foundation.player_rules.flash_after_opponent_spell"
+  ],
+  "set_cases": [
+    "set.MRD.quicksilver-elemental-blue-activation",
+    "set.MRD.quicksilver-elemental-empty-grant",
+    "set.MRD.quicksilver-elemental-lost-target",
+    "set.MRD.quicksilver-elemental-lost-target-refusal",
+    "set.MRD.quicksilver-elemental-noncreature",
+    "set.MRD.quicksilver-elemental-other-source",
+    "set.MRD.quicksilver-elemental-repeat-grant",
+    "set.MRD.quicksilver-elemental-tap-source"
+  ]
 }

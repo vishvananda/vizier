@@ -25,6 +25,6 @@ state {
 
 actions {
   A activate $pollinator ability printed 1 producing blue choosing { sacrifice = $permanent; };
-  A cast $proof targeting A hold;
+  A cast $proof hold;
   A pass priority; B pass priority;
 }

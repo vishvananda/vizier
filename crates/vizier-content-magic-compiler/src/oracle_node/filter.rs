@@ -2,15 +2,17 @@
 
 use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
-use vizier_content_magic::ColorSet;
 use vizier_rules::{
     BlockRole, Capability, MAXIMUM_BOUNDED_ITEMS, MAXIMUM_PREDICATE_DEPTH, MAXIMUM_PREDICATE_NODES,
     ObjectPredicate, ObjectQuality, ObjectRelationKind, ObjectStateFact, Operation, PairAct,
     PairRole, Register, SelectorKind, SharedQuality, SharedWith, ValueType,
 };
 
+#[path = "filter_atoms.rs"]
+mod atoms;
 #[path = "filter_attached_damage.rs"]
 mod attached_damage;
+use atoms::{card_type_predicate, chosen_color_of_controller, color_predicate, subtype_predicate};
 #[path = "filter_attacks.rs"]
 mod attacks;
 #[path = "filter_conjunction.rs"]
@@ -1520,16 +1522,7 @@ fn lower(
         ir::ObjectFilter::BlockedByObject(other) => {
             attacks::block(lowering, scope, inputs, filter, BlockRole::Blocked, other)?
         }
-        ir::ObjectFilter::CardType(card_type) => {
-            let card_type = vocabulary::card_type(card_type).ok_or_else(|| {
-                lowering.refuse(
-                    "CardType",
-                    card_type,
-                    NodeCapability::Engine("a card type without a runtime type bit"),
-                )
-            })?;
-            ObjectPredicate::CardTypes(card_type.runtime_bit())
-        }
+        ir::ObjectFilter::CardType(card_type) => card_type_predicate(lowering, card_type)?,
         ir::ObjectFilter::Supertype(supertype) => {
             ObjectPredicate::Supertype(vocabulary::supertype(supertype).runtime_tag())
         }
@@ -1541,52 +1534,10 @@ fn lower(
             && inputs.reads.computed
             && inputs.reads.live_permanents =>
         {
-            let Some(answers) = scope.chosen_colors else {
-                return Err(lowering.refuse(
-                    "ObjectFilter",
-                    filter,
-                    NodeCapability::Engine(gaps::gap(filter)),
-                ));
-            };
-            let permanents = super::objects::select_region(
-                lowering,
-                scope,
-                super::objects::Region::Battlefield,
-                Filter::default(),
-            )?;
-            let matches = super::player_types::matching(
-                scope,
-                permanents,
-                answers,
-                SelectorKind::ObjectsWithControllersChosenColor,
-            );
-            ObjectPredicate::InSet {
-                input: inputs.index(Input::Register(matches)),
-            }
+            chosen_color_of_controller(lowering, scope, inputs, filter)?
         }
-        ir::ObjectFilter::Subtype(subtype) => {
-            let name = lowering.field("Subtype", |lowering| {
-                let name = if inputs.reads.card_subtypes {
-                    vocabulary::spell_subtype_name(subtype)
-                } else {
-                    vocabulary::permanent_subtype_name(subtype)
-                };
-                name.ok_or_else(|| {
-                    lowering.refuse("SubType", subtype, vocabulary::unnamed_subtype(subtype))
-                })
-            })?;
-            ObjectPredicate::Subtype(inputs.index(Input::Subtype(name.to_owned())))
-        }
-        ir::ObjectFilter::Color(color) => {
-            match lowering.field("Color", |lowering| vocabulary::color(lowering, color))? {
-                Some(color) => {
-                    let mut colors = ColorSet::default();
-                    colors.insert(color);
-                    ObjectPredicate::Colors(colors.bits())
-                }
-                None => ObjectPredicate::Colorless,
-            }
-        }
+        ir::ObjectFilter::Subtype(subtype) => subtype_predicate(lowering, inputs, subtype)?,
+        ir::ObjectFilter::Color(color) => color_predicate(lowering, color)?,
         ir::ObjectFilter::Colorless => ObjectPredicate::Colorless,
         ir::ObjectFilter::AttackingDefender(defenders) => {
             attacks::defender(lowering, scope, inputs, defenders)?

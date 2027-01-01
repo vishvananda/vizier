@@ -975,27 +975,9 @@ pub(super) fn validate_trigger(
         .ok_or(ArtifactError::InvalidReference);
     }
     if let crate::TriggerObservationCondition::FromSourceControllersZone = condition {
-        use crate::AbilityZone::{Battlefield, Exile, Graveyard, Hand, Library};
-
-        if trigger.observes_graveyard_activation() {
-            return (ability.kind == crate::AbilityKind::Triggered
-                && ability.active_zones.zones == [Battlefield])
+        return source_zone_observer(ability, trigger)
             .then_some(())
             .ok_or(ArtifactError::InvalidReference);
-        }
-        let entry = matches!(trigger.from_zone, Some(Graveyard | Hand | Library))
-            && trigger.to_zone == Some(Battlefield);
-        // Rule 603.10a uses the ability of the departing graveyard object.
-        let departure = ability.active_zones.zones == [Graveyard]
-            && trigger.from_zone == Some(Graveyard)
-            && matches!(trigger.to_zone, Some(Hand | Library | Exile));
-        return (ability.kind == crate::AbilityKind::Triggered
-            && trigger.event == crate::TriggerEventKind::ZoneChange
-            && trigger.subject == crate::TriggerSubject::Source
-            && (entry || departure)
-            && trigger.additional_events.is_empty())
-        .then_some(())
-        .ok_or(ArtifactError::InvalidReference);
     }
     if let crate::TriggerObservationCondition::ToSourceControllersZone = condition {
         return (ability.kind == crate::AbilityKind::Triggered
@@ -1130,24 +1112,9 @@ pub(super) fn validate_trigger(
         .ok_or(ArtifactError::InvalidReference);
     }
     if let crate::TriggerObservationCondition::DrawOrdinal(ordinal) = condition {
-        return (ability.kind == crate::AbilityKind::Triggered
-            && trigger.event == crate::TriggerEventKind::DrawCard
-            && *ordinal > 0
-            && trigger.additional_events.is_empty()
-            && trigger.step.is_none()
-            && trigger.from_zone.is_none()
-            && trigger.to_zone.is_none()
-            && trigger.object_filter.is_none()
-            && trigger.subject == crate::TriggerSubject::Any
-            && !trigger.exclude_source
-            && matches!(
-                trigger.captures.as_slice(),
-                [] | [crate::TriggerCapture::DrawingPlayer]
-            )
-            && only_event_condition(catalog, trigger)
-            && trigger.intervening_condition.is_none())
-        .then_some(())
-        .ok_or(ArtifactError::InvalidReference);
+        return draw_ordinal_observer(catalog, ability, trigger, *ordinal)
+            .then_some(())
+            .ok_or(ArtifactError::InvalidReference);
     }
     if condition.marks_card_play() {
         return card_play_observer(catalog, ability, trigger)
@@ -1203,6 +1170,52 @@ pub(super) fn validate_trigger(
     plain_state_trigger(catalog, ability, trigger)
         .then_some(())
         .ok_or(ArtifactError::InvalidReference)
+}
+
+/// Whether an observer of a move from a zone of the source's controller is sound.
+fn source_zone_observer(ability: &crate::AbilityDefinition, trigger: &TriggerDefinition) -> bool {
+    use crate::AbilityZone::{Battlefield, Exile, Graveyard, Hand, Library};
+
+    if trigger.observes_graveyard_activation() {
+        return ability.kind == crate::AbilityKind::Triggered
+            && ability.active_zones.zones == [Battlefield];
+    }
+    let entry = matches!(trigger.from_zone, Some(Graveyard | Hand | Library))
+        && trigger.to_zone == Some(Battlefield);
+    // Rule 603.10a uses the ability of the departing graveyard object.
+    let departure = ability.active_zones.zones == [Graveyard]
+        && trigger.from_zone == Some(Graveyard)
+        && matches!(trigger.to_zone, Some(Hand | Library | Exile));
+    ability.kind == crate::AbilityKind::Triggered
+        && trigger.event == crate::TriggerEventKind::ZoneChange
+        && trigger.subject == crate::TriggerSubject::Source
+        && (entry || departure)
+        && trigger.additional_events.is_empty()
+}
+
+/// Whether an observer of the Nth card that a player draws is sound.
+fn draw_ordinal_observer(
+    catalog: &DefinitionCatalog,
+    ability: &crate::AbilityDefinition,
+    trigger: &TriggerDefinition,
+    ordinal: u32,
+) -> bool {
+    ability.kind == crate::AbilityKind::Triggered
+        && trigger.event == crate::TriggerEventKind::DrawCard
+        && ordinal > 0
+        && trigger.additional_events.is_empty()
+        && trigger.step.is_none()
+        && trigger.from_zone.is_none()
+        && trigger.to_zone.is_none()
+        && trigger.object_filter.is_none()
+        && trigger.subject == crate::TriggerSubject::Any
+        && !trigger.exclude_source
+        && matches!(
+            trigger.captures.as_slice(),
+            [] | [crate::TriggerCapture::DrawingPlayer]
+        )
+        && only_event_condition(catalog, trigger)
+        && trigger.intervening_condition.is_none()
 }
 
 /// Whether a condition on the cast spell or on a target watches that event, if it is one.

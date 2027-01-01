@@ -187,8 +187,11 @@ impl MagicEngine {
         }
         let protected = super::payment::payment_protected_sources(choices);
         let mut selections = Vec::new();
-        for (requirements, _, life) in life_options.into_iter().rev() {
-            if life == 0 || i64::from(life) > self.player(cursor.decision_player)?.life.get() {
+        for (requirements, modifiers, life) in life_options.into_iter().rev() {
+            // The life that rules add to the total cost is paid with the life
+            // of the symbols (rules 118.8 and 119.4).
+            let total = i64::from(life.saturating_add(modifiers.additional_life));
+            if life == 0 || total > self.player(cursor.decision_player)?.life.get() {
                 continue;
             }
             let Some(sources) = self.auto_pay_plan_for_subject_with_payment_selected_and_protected(
@@ -203,7 +206,7 @@ impl MagicEngine {
             };
             if self
                 .life_after_mana_sources(cursor.decision_player, &sources)
-                .is_none_or(|remaining| remaining < i64::from(life))
+                .is_none_or(|remaining| remaining < total)
             {
                 continue;
             }
@@ -316,5 +319,75 @@ impl MagicEngine {
         self.phyrexian_payment_selections(viewer)?
             .into_iter()
             .next()
+    }
+}
+
+#[cfg(test)]
+mod added_life_tests {
+    use super::super::test_support::{Driver, node_fixture_pack, object_in};
+    use crate::state::ZoneKind;
+    use crate::{MagicEngine, MagicOutcome, PuzzleCard, PuzzleSetup, Target};
+    use vizier_core::{MatchId, PlayerId};
+
+    const TERROR: &str = "00000000-0000-4000-8000-000000008631";
+    const SHOT: &str = "00000000-0000-4000-8000-000000008632";
+
+    /// Offers of a payment of life for a spell that a rule makes cost 3 life
+    /// more, with this life total.
+    fn offers(life: i64) -> usize {
+        let terror = serde_json::json!({"oracle_id":TERROR,"name":"Terror Probe","layout":"normal","mana_cost":"{3}{R}{R}","type_line":"Creature — Dragon","power":"5","toughness":"4","oracle_text":"Spells your opponents cast that target Terror Probe cost an additional 3 life to cast."});
+        let shot = serde_json::json!({"oracle_id":SHOT,"name":"Shot Probe","layout":"normal","mana_cost":"{R/P}","type_line":"Instant","oracle_text":"Shot Probe deals 1 damage to any target."});
+        let pack = node_fixture_pack(&format!("{terror}\n{shot}"));
+        let card = |oracle, owner, zone| PuzzleCard {
+            definition: pack.id_for_oracle(oracle).unwrap(),
+            owner,
+            zone,
+            tapped: false,
+            plus_one_counters: 0,
+            attached_to: None,
+        };
+        let cards = vec![
+            card(SHOT, PlayerId(1), ZoneKind::Hand),
+            card(TERROR, PlayerId(2), ZoneKind::Battlefield),
+        ];
+        let mut engine = MagicEngine::new_puzzle(
+            MatchId([89; 16]),
+            [89; 32],
+            pack,
+            &PuzzleSetup {
+                life: [life, 20],
+                cards,
+            },
+        )
+        .unwrap();
+        let mut driver = Driver::new();
+        driver.enter_main(&mut engine);
+        let shot = object_in(&engine, Some(PlayerId(1)), ZoneKind::Hand, SHOT);
+        let terror = object_in(&engine, None, ZoneKind::Battlefield, TERROR);
+        let outcome = driver.submit(
+            &mut engine,
+            PlayerId(1),
+            crate::MagicCommand::CastSpell { object: shot },
+            "cast".to_owned(),
+        );
+        let MagicOutcome::Suspended(decision) = outcome else {
+            panic!("target decision: {outcome:?}");
+        };
+        let choose = decision
+            .choose_single(Target::Object(terror))
+            .expect("legal target");
+        let outcome = driver.submit(&mut engine, PlayerId(1), choose, "target".to_owned());
+        if !matches!(outcome, MagicOutcome::SuspendedPayment(_)) {
+            return 0;
+        }
+        engine
+            .phyrexian_payment_selections(PlayerId(1))
+            .map_or(0, |selections| selections.len())
+    }
+
+    #[test]
+    fn the_added_life_counts_against_a_payment_of_life_for_a_symbol() {
+        assert_eq!(offers(4), 0);
+        assert_eq!(offers(5), 1);
     }
 }

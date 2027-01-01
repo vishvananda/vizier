@@ -95,6 +95,98 @@ pub(super) fn bind_event_subject(
     Ok(())
 }
 
+/// The one contract of a condition on how long the source was controlled.
+fn check_acquisition_history(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    trigger: &trigger::NodeTrigger,
+    body: &NodeBody,
+) -> Lowered<()> {
+    use crate::TriggerEventKind;
+    // The deployed cursor binds the original source and controller only
+    // for this condition/resolution contract. Verify the emitted program,
+    // rather than inferring it from a neighboring syntax node.
+    let amount = if let [
+        Operation::Query { .. },
+        Operation::If {
+            else_operations, ..
+        },
+        Operation::Return,
+    ] = body.program.operations.as_slice()
+    {
+        if let [
+            Operation::ConstInt { value, .. },
+            Operation::ProposeEvent { .. },
+        ] = else_operations.as_slice()
+        {
+            Some(*value)
+        } else {
+            None
+        }
+    } else {
+        None
+    };
+    let valid = trigger.spec.event == TriggerEventKind::StepOrPhase
+        && trigger.spec.step == Some(crate::TriggerStep::End)
+        && trigger.spec.controller_scope == crate::TriggerControllerScope::SourceController
+        && trigger.spec.subject == crate::TriggerSubject::Source
+        && matches!(&trigger.spec.intervening_condition, Some(crate::TriggerConditionSpec::All(conditions))
+            if conditions == &[crate::EffectCondition::ObjectDidNotAttackThisTurn])
+        && trigger.spec.additional_events.is_empty()
+        && trigger.alternatives.is_empty()
+        && trigger.captures.is_none()
+        && body.targets.is_empty()
+        && body.modes.is_none()
+        && amount.is_some_and(|n| {
+            let mut expected = vizier_content_magic::source_control_damage_program(n);
+            expected.kind = body.program.kind;
+            n > 0 && body.program == expected
+        });
+    if !valid {
+        return Err(lowering.refuse(
+            TYPE,
+            ability,
+            NodeCapability::Binding("source acquisition history"),
+        ));
+    }
+    Ok(())
+}
+
+/// The player who put a permanent onto the battlefield serves two choices.
+fn check_entry_actor(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    trigger: &trigger::NodeTrigger,
+    body: &NodeBody,
+) -> Lowered<()> {
+    use crate::{TriggerCapture, TriggerEventKind};
+    if trigger.captures.as_deref() == Some(&[TriggerCapture::BattlefieldEntryActor])
+        && (body.event_player.is_none()
+            || (vizier_content_magic::public_object_selection::decode(&body.program).is_none()
+                && !(super::super::flow::payment::entry_counter_amount(&body.program).is_some()
+                    && body.object_choice.as_deref()
+                        == Some(&crate::compiler_land_counter_choice::resolution_object_choice())
+                    && body.targets.is_empty()
+                    && trigger.alternatives.is_empty()
+                    && trigger.spec.additional_events.is_empty()
+                    && trigger.spec.event == TriggerEventKind::ZoneChange
+                    && trigger.spec.subject == crate::TriggerSubject::Any
+                    && trigger.spec.from_zone.is_none()
+                    && trigger.spec.to_zone == Some(crate::AbilityZone::Battlefield)
+                    && trigger.spec.controller_scope == crate::TriggerControllerScope::Any
+                    && !trigger.spec.exclude_source
+                    && trigger.spec.observation_condition.is_none()
+                    && trigger.spec.intervening_condition.is_none()
+                    && matches!(
+                        trigger.spec.object_filter,
+                        Some(crate::TargetSpecPredicate::PermanentSubtype(_))
+                    ))))
+    {
+        return Err(lowering.refuse(TYPE, ability, NodeCapability::Binding("entry actor choice")));
+    }
+    Ok(())
+}
+
 pub(super) fn bind_event_captures(
     lowering: &mut Lowering,
     ability: &ir::Ability,
@@ -108,52 +200,7 @@ pub(super) fn bind_event_captures(
     use crate::{TriggerCapture, TriggerEventKind};
     bind_stack_capture(lowering, ability, trigger, body)?;
     if body.source_acquisition_history {
-        // The deployed cursor binds the original source and controller only
-        // for this condition/resolution contract. Verify the emitted program,
-        // rather than inferring it from a neighboring syntax node.
-        let amount = if let [
-            Operation::Query { .. },
-            Operation::If {
-                else_operations, ..
-            },
-            Operation::Return,
-        ] = body.program.operations.as_slice()
-        {
-            if let [
-                Operation::ConstInt { value, .. },
-                Operation::ProposeEvent { .. },
-            ] = else_operations.as_slice()
-            {
-                Some(*value)
-            } else {
-                None
-            }
-        } else {
-            None
-        };
-        let valid = trigger.spec.event == TriggerEventKind::StepOrPhase
-            && trigger.spec.step == Some(crate::TriggerStep::End)
-            && trigger.spec.controller_scope == crate::TriggerControllerScope::SourceController
-            && trigger.spec.subject == crate::TriggerSubject::Source
-            && matches!(&trigger.spec.intervening_condition, Some(crate::TriggerConditionSpec::All(conditions))
-                if conditions == &[crate::EffectCondition::ObjectDidNotAttackThisTurn])
-            && trigger.spec.additional_events.is_empty()
-            && trigger.alternatives.is_empty()
-            && trigger.captures.is_none()
-            && body.targets.is_empty()
-            && body.modes.is_none()
-            && amount.is_some_and(|n| {
-                let mut expected = vizier_content_magic::source_control_damage_program(n);
-                expected.kind = body.program.kind;
-                n > 0 && body.program == expected
-            });
-        if !valid {
-            return Err(lowering.refuse(
-                TYPE,
-                ability,
-                NodeCapability::Binding("source acquisition history"),
-            ));
-        }
+        check_acquisition_history(lowering, ability, trigger, body)?;
     }
     if let Some(count) = body.turn_start_untapped_lands {
         let valid = trigger.spec.event == TriggerEventKind::StepOrPhase
@@ -206,30 +253,7 @@ pub(super) fn bind_event_captures(
             NodeCapability::Binding("inspection controller upkeep"),
         ));
     }
-    if trigger.captures.as_deref() == Some(&[TriggerCapture::BattlefieldEntryActor])
-        && (body.event_player.is_none()
-            || (vizier_content_magic::public_object_selection::decode(&body.program).is_none()
-                && !(super::super::flow::payment::entry_counter_amount(&body.program).is_some()
-                    && body.object_choice.as_deref()
-                        == Some(&crate::compiler_land_counter_choice::resolution_object_choice())
-                    && body.targets.is_empty()
-                    && trigger.alternatives.is_empty()
-                    && trigger.spec.additional_events.is_empty()
-                    && trigger.spec.event == TriggerEventKind::ZoneChange
-                    && trigger.spec.subject == crate::TriggerSubject::Any
-                    && trigger.spec.from_zone.is_none()
-                    && trigger.spec.to_zone == Some(crate::AbilityZone::Battlefield)
-                    && trigger.spec.controller_scope == crate::TriggerControllerScope::Any
-                    && !trigger.spec.exclude_source
-                    && trigger.spec.observation_condition.is_none()
-                    && trigger.spec.intervening_condition.is_none()
-                    && matches!(
-                        trigger.spec.object_filter,
-                        Some(crate::TargetSpecPredicate::PermanentSubtype(_))
-                    ))))
-    {
-        return Err(lowering.refuse(TYPE, ability, NodeCapability::Binding("entry actor choice")));
-    }
+    check_entry_actor(lowering, ability, trigger, body)?;
     // An attacker's defending player is kept beside the attacker.
     let keeps_defender = trigger.spec.event == TriggerEventKind::AttackersDeclared
         && trigger.captures.as_deref() == Some(&[TriggerCapture::DefendingPlayer]);

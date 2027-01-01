@@ -503,12 +503,12 @@ impl Offer<'_> {
         let grant = row.permission;
         let controls_source = controller == Some(self.player);
         let open = match grant.window {
-            PlayWindow::AnyTurn => controls_source,
             PlayWindow::OwnTurn => controls_source && self.own_turn(),
             PlayWindow::EachPlayersTurn => self.own_turn(),
-            // The witness of these windows is not in the record. Only the
-            // controller can use the permission.
-            PlayWindow::Attacked(_)
+            // Only the controller can use the permission. The record does not
+            // hold the witness of a window that states a condition.
+            PlayWindow::AnyTurn
+            | PlayWindow::Attacked(_)
             | PlayWindow::AttackedWithSource
             | PlayWindow::Controls
             | PlayWindow::CastSpell

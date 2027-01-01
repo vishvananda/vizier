@@ -5,8 +5,20 @@
   "collector_numbers": [
     "142"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.acts34.other_than_wall_choice",
+    "foundation.effects.activated_creates_defined_token"
+  ],
+  "set_cases": [
+    "set.STH.volraths-laboratory-departed-source",
+    "set.STH.volraths-laboratory-invalid-color",
+    "set.STH.volraths-laboratory-opposing-seat",
+    "set.STH.volraths-laboratory-paired-choices",
+    "set.STH.volraths-laboratory-separate-pairs",
+    "set.STH.volraths-laboratory-tap-cost",
+    "set.STH.volraths-laboratory-unlinked",
+    "set.STH.volraths-laboratory-wrong-chooser"
+  ]
 }

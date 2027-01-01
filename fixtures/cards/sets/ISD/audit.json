@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 254,
   "status_counts": {
-    "parsed": 250,
-    "unsupported": 4
+    "parsed": 251,
+    "unsupported": 3
   },
   "cards": [
     {
@@ -394,31 +394,9 @@
     {
       "name": "Curse of the Pierced Heart",
       "oracle_id": "f22c3624-6bd5-4761-b8ad-ac301ad9351c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "recipients::chosen at abilities[{number}].body.instructions[{number}].operation.recipients [engine:recipient chosen on resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Darkthicket Wolf",
@@ -1962,55 +1940,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Curse of the Pierced Heart",
-          "oracle_id": "f22c3624-6bd5-4761-b8ad-ac301ad9351c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "recipients::chosen at abilities[{number}].body.instructions[{number}].operation.recipients [engine:recipient chosen on resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Curse of the Pierced Heart",
-          "oracle_id": "f22c3624-6bd5-4761-b8ad-ac301ad9351c"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2022,14 +1951,13 @@
       "ability_clauses": [
         "costpart::manacostof at abilities[{number}].cost.parts[{number}] [engine:a mana cost that payment reads from an object]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:attached entry to this host]",
-        "objectref::query at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].one [engine:new object that a cost payment made]",
-        "recipients::chosen at abilities[{number}].body.instructions[{number}].operation.recipients [engine:recipient chosen on resolution]"
+        "objectref::query at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].one [engine:new object that a cost payment made]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 3,
+      "blocked_count": 2,
       "complete_unlock_count": 2,
-      "score": 2304,
+      "score": 2203,
       "blocked_cards": [
         {
           "name": "Back from the Brink",
@@ -2040,11 +1968,6 @@
           "name": "Bitterheart Witch",
           "oracle_id": "67466d56-9f28-4bbe-ae54-6fd834581e77",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Curse of the Pierced Heart",
-          "oracle_id": "f22c3624-6bd5-4761-b8ad-ac301ad9351c",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": [
@@ -2088,31 +2011,6 @@
           "oracle_id": "9d105f83-583d-438b-8f26-b39e818ed295"
         }
       ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Curse of the Pierced Heart",
-          "oracle_id": "f22c3624-6bd5-4761-b8ad-ac301ad9351c",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
     }
   ]
 }

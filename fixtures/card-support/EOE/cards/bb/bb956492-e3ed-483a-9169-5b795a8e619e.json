@@ -6,8 +6,25 @@
     "4",
     "288"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.reflexive.mill_once_then_target_milled_card",
+    "foundation.source-entry-target-counters.target-gains-disallowed-keyword"
+  ],
+  "set_cases": [
+    "set.EOE.astelli-reclaimer-excluded-creature",
+    "set.EOE.astelli-reclaimer-excluded-instant",
+    "set.EOE.astelli-reclaimer-excluded-land",
+    "set.EOE.astelli-reclaimer-flying",
+    "set.EOE.astelli-reclaimer-full-cost",
+    "set.EOE.astelli-reclaimer-no-candidate",
+    "set.EOE.astelli-reclaimer-noncast-limit",
+    "set.EOE.astelli-reclaimer-reanimated",
+    "set.EOE.astelli-reclaimer-target-exiled",
+    "set.EOE.astelli-reclaimer-unblocked",
+    "set.EOE.astelli-reclaimer-warp-cost",
+    "set.EOE.astelli-reclaimer-warp-limit",
+    "set.EOE.astelli-reclaimer-wrong-graveyard"
+  ]
 }

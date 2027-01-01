@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 254,
   "status_counts": {
-    "parsed": 247,
-    "unsupported": 7
+    "parsed": 248,
+    "unsupported": 6
   },
   "cards": [
     {
@@ -492,28 +492,9 @@
     {
       "name": "Dragonlord Kolaghan",
       "oracle_id": "5ff89859-ddfd-48e5-8423-57b3956173ac",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::sharesnamewithany at abilities[{number}].event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Dragonlord Ojutai",
@@ -2050,29 +2031,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::sharesnamewithany at abilities[{number}].event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Dragonlord Kolaghan",
-          "oracle_id": "5ff89859-ddfd-48e5-8423-57b3956173ac"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.affected.objects.one [engine:new object that a cost payment made]",
       "semantic_fragments": [
         "ability:activated"
@@ -2094,30 +2052,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Dragonlord Kolaghan",
-          "oracle_id": "5ff89859-ddfd-48e5-8423-57b3956173ac"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:delayed trigger of a paid object]",
       "semantic_fragments": [
@@ -2151,18 +2086,16 @@
         "costpart::repeated at abilities[{number}].ability.changes[{number}] [engine:this component in an added cost of a permission]",
         "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
         "objectfilter::controlledby at abilities[{number}].ability.event.object.objects [engine:trigger subscription that tests its subject with a predicate]",
-        "objectfilter::sharesnamewithany at abilities[{number}].event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectfilter::subtype at abilities[{number}].changes[{number}].rule.blocksdespite [engine:block permission against described attackers]",
         "objectref::query at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.affected.objects.one [engine:new object that a cost payment made]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
-        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
         "program at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:delayed trigger of a paid object]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 7,
-      "complete_unlock_count": 7,
-      "score": 7710,
+      "blocked_count": 6,
+      "complete_unlock_count": 6,
+      "score": 6608,
       "blocked_cards": [
         {
           "name": "Deathmist Raptor",
@@ -2172,11 +2105,6 @@
         {
           "name": "Dragon Hunter",
           "oracle_id": "11c8e218-0cd5-4356-89fd-f39f989e487b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Dragonlord Kolaghan",
-          "oracle_id": "5ff89859-ddfd-48e5-8423-57b3956173ac",
           "remaining_blocker_count": 0
         },
         {
@@ -2208,10 +2136,6 @@
         {
           "name": "Dragon Hunter",
           "oracle_id": "11c8e218-0cd5-4356-89fd-f39f989e487b"
-        },
-        {
-          "name": "Dragonlord Kolaghan",
-          "oracle_id": "5ff89859-ddfd-48e5-8423-57b3956173ac"
         },
         {
           "name": "Narset Transcendent",

@@ -6,8 +6,21 @@
     "4",
     "30"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.channel_first_strike_expires"
+  ],
+  "set_cases": [
+    "set.REX.hunting-velociraptor-first-strike",
+    "set.REX.hunting-velociraptor-late-grant",
+    "set.REX.hunting-velociraptor-no-source",
+    "set.REX.hunting-velociraptor-noncombat",
+    "set.REX.hunting-velociraptor-opponent",
+    "set.REX.hunting-velociraptor-prowl",
+    "set.REX.hunting-velociraptor-shared-zombie",
+    "set.REX.hunting-velociraptor-unshared",
+    "set.REX.hunting-velociraptor-wrong-color",
+    "set.REX.hunting-velociraptor-wrong-type"
+  ]
 }

@@ -5,8 +5,23 @@
   "collector_numbers": [
     "725"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.planeswalker.last_counter_held_control"
+  ],
+  "set_cases": [
+    "set.CMM.teyo-geometric-tactician-choice-range",
+    "set.CMM.teyo-geometric-tactician-duel",
+    "set.CMM.teyo-geometric-tactician-expires",
+    "set.CMM.teyo-geometric-tactician-left",
+    "set.CMM.teyo-geometric-tactician-left-reject",
+    "set.CMM.teyo-geometric-tactician-loss",
+    "set.CMM.teyo-geometric-tactician-loss-reject",
+    "set.CMM.teyo-geometric-tactician-right",
+    "set.CMM.teyo-geometric-tactician-right-reject",
+    "set.CMM.teyo-geometric-tactician-self-target",
+    "set.CMM.teyo-geometric-tactician-shared-draw"
+  ]
 }

@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 304,
   "status_counts": {
-    "parsed": 275,
-    "unsupported": 29
+    "parsed": 276,
+    "unsupported": 28
   },
   "cards": [
     {
@@ -648,28 +648,9 @@
     {
       "name": "Esix, Fractal Bloom",
       "oracle_id": "9d22960b-babc-4cf3-b228-d32e13bc6014",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementactive::battlefield at abilities[{number}].then[{number}].active [engine:no replacement of the first event each turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementevent::firsteachturn at abilities[{number}].then[{number}].event [engine:no replacement of the first event each turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Etali, Primal Storm",
@@ -3669,52 +3650,6 @@
     {
       "rank": 41,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementactive::battlefield at abilities[{number}].then[{number}].active [engine:no replacement of the first event each turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Esix, Fractal Bloom",
-          "oracle_id": "9d22960b-babc-4cf3-b228-d32e13bc6014"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 42,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementevent::firsteachturn at abilities[{number}].then[{number}].event [engine:no replacement of the first event each turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Esix, Fractal Bloom",
-          "oracle_id": "9d22960b-babc-4cf3-b228-d32e13bc6014"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 43,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
         "ability:activated"
@@ -3772,15 +3707,13 @@
         "playerset::matching at abilities[{number}].body.instructions[{number}].operation.affected.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
         "playerset::matching at abilities[{number}].intervening_if.filter [engine:a filter atom for an attack on one of several players]",
         "playerset::othersthan at abilities[{number}].event.players [engine:trigger controller scope for this set of players]",
-        "replacementactive::battlefield at abilities[{number}].then[{number}].active [engine:no replacement of the first event each turn]",
-        "replacementevent::firsteachturn at abilities[{number}].then[{number}].event [engine:no replacement of the first event each turn]",
         "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 24,
-      "complete_unlock_count": 20,
-      "score": 22432,
+      "blocked_count": 23,
+      "complete_unlock_count": 19,
+      "score": 21330,
       "blocked_cards": [
         {
           "name": "Aerial Extortionist",
@@ -3810,11 +3743,6 @@
         {
           "name": "Erdwal Illuminator",
           "oracle_id": "5ff4ef34-acb9-46c3-8530-f4b093807066",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Esix, Fractal Bloom",
-          "oracle_id": "9d22960b-babc-4cf3-b228-d32e13bc6014",
           "remaining_blocker_count": 0
         },
         {
@@ -3927,10 +3855,6 @@
         {
           "name": "Erdwal Illuminator",
           "oracle_id": "5ff4ef34-acb9-46c3-8530-f4b093807066"
-        },
-        {
-          "name": "Esix, Fractal Bloom",
-          "oracle_id": "9d22960b-babc-4cf3-b228-d32e13bc6014"
         },
         {
           "name": "Eye of Duskmantle",

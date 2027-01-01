@@ -5,8 +5,18 @@
   "collector_numbers": [
     "314"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.timed_rules.explore_second_land"
+  ],
+  "set_cases": [
+    "set.7ED.storm-cauldron-artifact-mana",
+    "set.7ED.storm-cauldron-borrowed-land",
+    "set.7ED.storm-cauldron-extra-land",
+    "set.7ED.storm-cauldron-opposing-bounce",
+    "set.7ED.storm-cauldron-spell-payment",
+    "set.7ED.storm-cauldron-third-land"
+  ]
 }

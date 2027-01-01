@@ -392,20 +392,13 @@ fn guarded_spell_grant(
     Ok(None)
 }
 
-/// A single condition can guard several independent static changes or
-/// grant an ordinary ability to the source while the condition is true.
-pub fn lower_conditional(
+/// A replacement of the first token creation of each turn under a guard.
+fn guarded_first_tokens(
     lowering: &mut Lowering,
-    ability: &ir::Ability,
     condition: &ir::Condition,
     then: &[ir::Ability],
     otherwise: &[ir::Ability],
-) -> Lowered<NodeAbility> {
-    if let Some(result) =
-        super::replacement::conditional_own_entry(lowering, condition, then, otherwise)
-    {
-        return result;
-    }
+) -> Option<Lowered<NodeAbility>> {
     if otherwise.is_empty()
         && matches!(
             condition,
@@ -420,14 +413,14 @@ pub fn lower_conditional(
         ] = then
         && matches!(first.as_ref(), ir::ReplacementEvent::Tokens { .. })
     {
-        return lowering.field("then", |lowering| {
+        return Some(lowering.field("then", |lowering| {
             super::replacement::first_tokens(
                 lowering,
                 first,
                 body,
                 super::replacement::FirstGuard::YourTurn,
             )
-        });
+        }));
     }
     // A condition on the attachment is tested when the replacement
     // would apply. It does not restrict which creations count as first.
@@ -454,14 +447,123 @@ pub fn lower_conditional(
         ] = then
         && matches!(first.as_ref(), ir::ReplacementEvent::Tokens { .. })
     {
-        return lowering.field("then", |lowering| {
+        return Some(lowering.field("then", |lowering| {
             super::replacement::first_tokens(
                 lowering,
                 first,
                 body,
                 super::replacement::FirstGuard::AttachedToCreature,
             )
-        });
+        }));
+    }
+    None
+}
+
+/// A guarded ability that is no static change: the condition grants it.
+fn add_companion(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    (printed, condition, single): (&ir::Condition, &Guard, bool),
+    mut node: NodeAbility,
+    parts: &mut Vec<NodePart>,
+) -> Lowered<()> {
+    let refuse = |lowering: &mut Lowering| {
+        lowering.refuse(
+            TYPE,
+            ability,
+            NodeCapability::Engine("condition around an ability that is not a static change"),
+        )
+    };
+    // Self-grants name exactly one companion. Multi-event triggers
+    // and delayed programs require additional catalog ordinals.
+    let granted_while = match condition {
+        Guard::Condition(EffectCondition::SourceControllerMaxSpeed) => true,
+        // "• Khans — ..." is an ability that the permanent has while
+        // that word is chosen (rule 607.2d).
+        Guard::Condition(_) => matches!(printed, ir::Condition::ChosenWord(_)),
+        // A settled designation is read on the recipient of the grant.
+        // A zone guard still has to agree with the grant's active zones.
+        Guard::SourceState(_) => true,
+        Guard::All(guards) => {
+            guards
+                .iter()
+                .any(|guard| matches!(guard, Guard::SourceState(_)))
+                && guards.iter().all(|guard| {
+                    matches!(guard, Guard::SourceState(_) | Guard::SourceOnBattlefield)
+                })
+        }
+        Guard::SourcePaired
+        | Guard::SourceOnBattlefield
+        | Guard::SourceAttacking
+        | Guard::SourceTapped(_)
+        | Guard::AttachedTapped(_)
+        | Guard::AttachedSubtype(_)
+        | Guard::AttachedSupertype(_)
+        | Guard::AttachedBlocking
+        | Guard::SourceKeyword(..)
+        | Guard::Declared(_) => false,
+    };
+    if !single || !granted_while {
+        return Err(refuse(lowering));
+    }
+    match &mut node {
+        NodeAbility::Activated(child)
+            if child.activation.zones.is_none()
+                && child.body.scheduled.is_none()
+                && !child.equip
+                && child.keyword.is_none() =>
+        {
+            child.activation.zones.clone_from(&lowering.zones);
+        }
+        NodeAbility::Triggered(child)
+            if child.zones.is_none()
+                && child.trigger.alternatives.is_empty()
+                && child.body.scheduled.is_none() =>
+        {
+            child.zones.clone_from(&lowering.zones);
+        }
+        NodeAbility::Activated(_)
+        | NodeAbility::Triggered(_)
+        | NodeAbility::Static(_)
+        | NodeAbility::Replacement(_)
+        | NodeAbility::Group(_)
+        | NodeAbility::DeckRule(_)
+        | NodeAbility::Prototype
+        | NodeAbility::Keyword(_)
+        | NodeAbility::Enchant(_)
+        | NodeAbility::Spell(_) => return Err(refuse(lowering)),
+    }
+    let mut grant = super::static_ability::source_contribution(
+        super::attachment::grant_program(0),
+        Vec::new(),
+        false,
+    );
+    grant.zones.clone_from(&lowering.zones);
+    let grant = conditional(lowering, ability, grant, condition.clone())?;
+    parts.push(group::part(
+        NodeAbility::Static(grant),
+        PartRole::SourceGrant,
+    ));
+    parts.push(group::part(node, PartRole::SourceCompanion));
+    Ok(())
+}
+
+/// A single condition can guard several independent static changes or
+/// grant an ordinary ability to the source while the condition is true.
+pub fn lower_conditional(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    condition: &ir::Condition,
+    then: &[ir::Ability],
+    otherwise: &[ir::Ability],
+) -> Lowered<NodeAbility> {
+    if let Some(result) =
+        super::replacement::conditional_own_entry(lowering, condition, then, otherwise)
+    {
+        return result;
+    }
+    if let Some(result) = guarded_first_tokens(lowering, condition, then, otherwise) {
+        return result;
     }
     if let Some(node) = combat_characteristic(lowering, condition, then, otherwise) {
         return Ok(node);
@@ -601,7 +703,7 @@ pub fn lower_conditional(
     let then: Vec<NodeAbility> = restriction_guard::sentence_rules(then);
     let condition = before_types_form(lowering, printed, condition, &then);
     let single = then.len() == 1 && otherwise.is_empty();
-    for mut node in then {
+    for node in then {
         if let NodeAbility::Static(mut child) = node {
             if single {
                 return restriction_guard::lower(lowering, ability, printed, child, condition)
@@ -620,77 +722,13 @@ pub fn lower_conditional(
             parts.push(guarded.into_part());
             continue;
         }
-        // Self-grants name exactly one companion. Multi-event triggers
-        // and delayed programs require additional catalog ordinals.
-        let granted_while = match &condition {
-            Guard::Condition(EffectCondition::SourceControllerMaxSpeed) => true,
-            // "• Khans — ..." is an ability that the permanent has while
-            // that word is chosen (rule 607.2d).
-            Guard::Condition(_) => matches!(printed, ir::Condition::ChosenWord(_)),
-            // A settled designation is read on the recipient of the grant.
-            // A zone guard still has to agree with the grant's active zones.
-            Guard::SourceState(_) => true,
-            Guard::All(guards) => {
-                guards
-                    .iter()
-                    .any(|guard| matches!(guard, Guard::SourceState(_)))
-                    && guards.iter().all(|guard| {
-                        matches!(guard, Guard::SourceState(_) | Guard::SourceOnBattlefield)
-                    })
-            }
-            Guard::SourcePaired
-            | Guard::SourceOnBattlefield
-            | Guard::SourceAttacking
-            | Guard::SourceTapped(_)
-            | Guard::AttachedTapped(_)
-            | Guard::AttachedSubtype(_)
-            | Guard::AttachedSupertype(_)
-            | Guard::AttachedBlocking
-            | Guard::SourceKeyword(..)
-            | Guard::Declared(_) => false,
-        };
-        if !single || !granted_while {
-            return Err(refuse(lowering));
-        }
-        match &mut node {
-            NodeAbility::Activated(child)
-                if child.activation.zones.is_none()
-                    && child.body.scheduled.is_none()
-                    && !child.equip
-                    && child.keyword.is_none() =>
-            {
-                child.activation.zones.clone_from(&lowering.zones);
-            }
-            NodeAbility::Triggered(child)
-                if child.zones.is_none()
-                    && child.trigger.alternatives.is_empty()
-                    && child.body.scheduled.is_none() =>
-            {
-                child.zones.clone_from(&lowering.zones);
-            }
-            NodeAbility::Activated(_)
-            | NodeAbility::Triggered(_)
-            | NodeAbility::Static(_)
-            | NodeAbility::Replacement(_)
-            | NodeAbility::Group(_)
-            | NodeAbility::DeckRule(_)
-            | NodeAbility::Prototype
-            | NodeAbility::Keyword(_)
-            | NodeAbility::Enchant(_)
-            | NodeAbility::Spell(_) => return Err(refuse(lowering)),
-        }
-        let mut grant = super::static_ability::source_contribution(
-            super::attachment::grant_program(0),
-            Vec::new(),
-            false,
-        );
-        grant.zones.clone_from(&lowering.zones);
-        let grant = conditional(lowering, ability, grant, condition.clone())?;
-        parts.push(group::part(
-            NodeAbility::Static(grant),
-            PartRole::SourceGrant,
-        ));
-        parts.push(group::part(node, PartRole::SourceCompanion));
+        add_companion(
+            lowering,
+            ability,
+            (printed, &condition, single),
+            node,
+            &mut parts,
+        )?;
     }
     parts.extend(otherwise);
     if parts.is_empty() {

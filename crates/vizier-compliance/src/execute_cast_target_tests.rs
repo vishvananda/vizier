@@ -180,3 +180,25 @@ fn rejected_extra_target_cancels_pending_payment() {
         }
     }
 }
+
+#[test]
+fn a_declaration_of_no_target_needs_no_target_offer() {
+    let source = mass_cast(
+        "Pyroclasm",
+        "  A cast $spell choosing { target_group 1 = []; };",
+    );
+    let mut run = crate::adapter::fixture_session_for_sources(&[source.as_bytes()]).unwrap();
+    let native = native_source(&source);
+    for (input, path) in [
+        (native.as_str(), ExecutionPath::Native),
+        (source.as_str(), ExecutionPath::PlayerView),
+    ] {
+        let result = run(input.as_bytes(), "no-declared-target", path);
+        assert_eq!(
+            result.code,
+            0,
+            "{path:?}: {}",
+            String::from_utf8_lossy(&result.output)
+        );
+    }
+}

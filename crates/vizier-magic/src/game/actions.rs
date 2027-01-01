@@ -980,27 +980,16 @@ impl MagicEngine {
             self.in_flight = in_flight;
             return faulted(error);
         }
-        // The offer identifies the particular instance until the cost is
-        // locked. The stack records just the keyword paid (rule 118.9a).
-        if let Some(price) = locked_choices
-            .offered
-            .and_then(|ability| super::combat_cost_grant::stated(&self.pack, ability))
-        {
-            locked_choices.offered = None;
-            price.elect(&mut locked_choices);
-        }
+        self.settle_offered_price(&mut locked_choices);
         let spell_program = self.spell_program_for_cast_subject(subject, &locked_choices);
         self.strip_adventure_cast_face_mode(object, &mut locked_choices);
         super::bestow::strip_form_mode(self, object, &mut locked_choices);
-        let cast_via = super::disturb::cast_method(self, subject, caster)
-            .or_else(|| super::converted_cast::cast_method(self, subject, caster))
-            .unwrap_or_else(|| super::cast_method::select(self, object, caster, suspend_stack));
-        let cast_via = self.paid_cast_method(
+        let cast_via = self.elected_cast_method(
             subject,
             caster,
             &locked_choices,
+            suspend_stack,
             !resolving_cast && !declined,
-            cast_via,
         );
         locked_choices.waiver_declined |= declined;
         locked_choices.set_main_phase_caster(super::addendum::capture(self, caster, spell_program));
@@ -1022,26 +1011,14 @@ impl MagicEngine {
             payment: payment.record,
             cast_event: self.state.next_event,
         };
-        let Some(mut spell_request) =
-            super::actions_cast_request::request(self, subject, in_flight.as_ref(), spell)
-        else {
-            self.in_flight = in_flight;
-            return faulted(EngineFault::SpellDefinition);
-        };
-        spell_request
-            .entering_designations
-            .extend(super::casting_mana::convoke_records(
-                &self.state,
-                &convokers,
-            ));
-        if !super::graveyard_spell_permission::bind_paid_request(self, &mut spell_request) {
-            self.in_flight = in_flight;
-            return rejected(CommandRejection::InvalidInFlightCast);
-        }
-        if let Some(outcome) = self.bounded_spell_request_refusal(caster, &spell_request) {
-            self.in_flight = in_flight;
-            return outcome;
-        }
+        let spell_request =
+            match self.paid_spell_request(subject, caster, in_flight.as_ref(), &convokers, spell) {
+                Ok(request) => request,
+                Err(outcome) => {
+                    self.in_flight = in_flight;
+                    return *outcome;
+                }
+            };
         super::prepared::push_cast(
             self.rules_query(),
             object,
@@ -1093,6 +1070,61 @@ impl MagicEngine {
             return outcome;
         }
         self.finish_prepared_paid_cast(transaction_meta, prepared, in_flight, retain_cast_face)
+    }
+
+    /// An elected offer of a stated price becomes the keyword that it pays.
+    fn settle_offered_price(&self, locked_choices: &mut StackChoices) {
+        // The offer identifies the particular instance until the cost is
+        // locked. The stack records just the keyword paid (rule 118.9a).
+        if let Some(price) = locked_choices
+            .offered
+            .and_then(|ability| super::combat_cost_grant::stated(&self.pack, ability))
+        {
+            locked_choices.offered = None;
+            price.elect(locked_choices);
+        }
+    }
+
+    /// The cast method that the paid spell keeps on the stack.
+    fn elected_cast_method(
+        &self,
+        subject: super::in_flight::InFlightSubject,
+        caster: PlayerId,
+        locked_choices: &StackChoices,
+        suspend_stack: Option<ObjectId>,
+        allow_bottom: bool,
+    ) -> crate::state::CastMethod {
+        let object = subject.object();
+        let cast_via = super::disturb::cast_method(self, subject, caster)
+            .or_else(|| super::converted_cast::cast_method(self, subject, caster))
+            .unwrap_or_else(|| super::cast_method::select(self, object, caster, suspend_stack));
+        self.paid_cast_method(subject, caster, locked_choices, allow_bottom, cast_via)
+    }
+
+    /// The request that moves the paid spell to the stack, with its admissions.
+    fn paid_spell_request(
+        &self,
+        subject: super::in_flight::InFlightSubject,
+        caster: PlayerId,
+        in_flight: Option<&super::in_flight::InFlightAction>,
+        convokers: &[crate::state::ObjectReference],
+        spell: crate::state::SpellState,
+    ) -> Result<crate::state::ZoneChangeRequest, Box<MagicOutcome>> {
+        let Some(mut spell_request) =
+            super::actions_cast_request::request(self, subject, in_flight, spell)
+        else {
+            return Err(Box::new(faulted(EngineFault::SpellDefinition)));
+        };
+        spell_request
+            .entering_designations
+            .extend(super::casting_mana::convoke_records(&self.state, convokers));
+        if !super::graveyard_spell_permission::bind_paid_request(self, &mut spell_request) {
+            return Err(Box::new(rejected(CommandRejection::InvalidInFlightCast)));
+        }
+        if let Some(outcome) = self.bounded_spell_request_refusal(caster, &spell_request) {
+            return Err(Box::new(outcome));
+        }
+        Ok(spell_request)
     }
 
     fn move_spell_before_random_discard(plan: &mut super::command::BoundaryPlan, object: ObjectId) {

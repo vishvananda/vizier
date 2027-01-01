@@ -18,42 +18,10 @@ pub(super) const fn contract(kind: ActionKind) -> ActionContract {
         ActionKind::FlipCoins | ActionKind::FlipCalledCoins | ActionKind::RollDie => {
             coins_or_dice(&[ValueType::Player, ValueType::Int])
         }
-        ActionKind::TakeAbilityAction => ActionContract {
-            inputs: &[ValueType::Ability],
-            required_capabilities: &[],
-            allowed_program_kinds: &[ProgramKind::TriggerResolution],
-            visibility: ActionVisibility::Public,
-            suspension: ActionSuspension::Never,
-            base_work: 1,
-            per_item_work: 1,
-        },
-        ActionKind::PlanarAction | ActionKind::OpenAttraction => ActionContract {
-            inputs: &[ValueType::Player, ValueType::Int],
-            required_capabilities: &[],
-            allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
-            visibility: ActionVisibility::Public,
-            suspension: ActionSuspension::Never,
-            base_work: 1,
-            per_item_work: 1,
-        },
-        ActionKind::PlanarDeckCards => ActionContract {
-            inputs: &[ValueType::Player, ValueType::ObjectSet, ValueType::Int],
-            required_capabilities: &[],
-            allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
-            visibility: ActionVisibility::Public,
-            suspension: ActionSuspension::Never,
-            base_work: 1,
-            per_item_work: 1,
-        },
-        ActionKind::RecordGivenGift => ActionContract {
-            inputs: &[],
-            required_capabilities: &[],
-            allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
-            visibility: ActionVisibility::Public,
-            suspension: ActionSuspension::Never,
-            base_work: 1,
-            per_item_work: 1,
-        },
+        ActionKind::TakeAbilityAction => take_ability_action(),
+        ActionKind::PlanarAction | ActionKind::OpenAttraction => planar_or_attraction(),
+        ActionKind::PlanarDeckCards => planar_deck_cards(),
+        ActionKind::RecordGivenGift => record_given_gift(),
         ActionKind::MakeDayOrNight => ActionContract {
             inputs: &[ValueType::Bool],
             required_capabilities: &[],
@@ -340,20 +308,7 @@ pub(super) const fn contract(kind: ActionKind) -> ActionContract {
             per_item_work: 1,
         },
         ActionKind::PutTappedAttacking => tapped_attacking(),
-        ActionKind::Unearth => ActionContract {
-            inputs: &[
-                ValueType::Target,
-                ValueType::Region,
-                ValueType::Player,
-                ValueType::Ability,
-            ],
-            required_capabilities: &[super::Capability::ZoneMoveProposal],
-            allowed_program_kinds: &[ProgramKind::Resolution],
-            visibility: ActionVisibility::Public,
-            suspension: ActionSuspension::Never,
-            base_work: 4,
-            per_item_work: 1,
-        },
+        ActionKind::Unearth => unearth(),
         ActionKind::CounteredObjectRelocation => countered_relocation(),
         ActionKind::DistributeCounters => distribute_counters(),
         ActionKind::Populate => populate(),
@@ -389,6 +344,71 @@ pub(super) const fn contract(kind: ActionKind) -> ActionContract {
         }
         ActionKind::ArmDelayedTriggerAfterTargetDestruction => destroy_then_arm_if_destroyed(),
         _ => unreachable!(),
+    }
+}
+
+const fn take_ability_action() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Ability],
+        required_capabilities: &[],
+        allowed_program_kinds: &[ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 1,
+        per_item_work: 1,
+    }
+}
+
+const fn planar_or_attraction() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Player, ValueType::Int],
+        required_capabilities: &[],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 1,
+        per_item_work: 1,
+    }
+}
+
+const fn planar_deck_cards() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Player, ValueType::ObjectSet, ValueType::Int],
+        required_capabilities: &[],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 1,
+        per_item_work: 1,
+    }
+}
+
+const fn record_given_gift() -> ActionContract {
+    ActionContract {
+        inputs: &[],
+        required_capabilities: &[],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 1,
+        per_item_work: 1,
+    }
+}
+
+const fn unearth() -> ActionContract {
+    ActionContract {
+        inputs: &[
+            ValueType::Target,
+            ValueType::Region,
+            ValueType::Player,
+            ValueType::Ability,
+        ],
+        required_capabilities: &[super::Capability::ZoneMoveProposal],
+        allowed_program_kinds: &[ProgramKind::Resolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 4,
+        per_item_work: 1,
     }
 }
 

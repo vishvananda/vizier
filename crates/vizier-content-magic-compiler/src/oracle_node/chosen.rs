@@ -174,6 +174,65 @@ pub(super) fn bind_payment_choice(scope: &mut Scope, operation: &ir::Operation) 
     false
 }
 
+/// Ask the controller for a color and record it on the source.
+fn record_source_color(scope: &mut Scope, source: vizier_rules::Register) {
+    use vizier_rules::{
+        Capability, DecisionKind, Operation, ProposalKind, SelectorKind, ValueType,
+    };
+    let player = scope.controller();
+    let options = scope.emitter.register(ValueType::DecisionOptionSet);
+    let color = scope.emitter.register(ValueType::Color);
+    let continuation_slot = scope.emitter.continuation();
+    scope.emitter.require(Capability::CandidateSelection);
+    scope.emitter.require(Capability::PlayerDecision);
+    scope.emitter.require(Capability::ChoiceRecordProposal);
+    scope.emitter.push(Operation::Select {
+        out: options,
+        selector: SelectorKind::ColorOptions,
+        inputs: vec![],
+        maximum: 5,
+    });
+    scope.emitter.push(Operation::Choose {
+        out: color,
+        player,
+        options,
+        kind: DecisionKind::Color,
+        continuation_slot,
+        maximum: 1,
+    });
+    scope.emitter.push(Operation::ProposeEvent {
+        kind: ProposalKind::RecordChosenValue,
+        inputs: vec![source, color],
+    });
+}
+
+/// Ask for the basic land type of an activated change of a target.
+fn ask_activated_land_type(scope: &mut Scope) -> vizier_rules::Register {
+    use vizier_rules::{Capability, DecisionKind, Operation, SelectorKind, ValueType};
+    let player = scope.controller();
+    scope.ability();
+    let options = scope.emitter.register(ValueType::DecisionOptionSet);
+    let value = scope.emitter.register(ValueType::Int);
+    let continuation_slot = scope.emitter.continuation();
+    scope.emitter.require(Capability::CandidateSelection);
+    scope.emitter.require(Capability::PlayerDecision);
+    scope.emitter.push(Operation::Select {
+        out: options,
+        selector: SelectorKind::LandTypeOptions,
+        inputs: vec![],
+        maximum: 17,
+    });
+    scope.emitter.push(Operation::Choose {
+        out: value,
+        player,
+        options,
+        kind: DecisionKind::LandType,
+        continuation_slot,
+        maximum: 1,
+    });
+    value
+}
+
 pub(super) fn bind(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -249,34 +308,7 @@ pub(super) fn bind(
         && any_color(&terms.options)
         && let Some(source) = scope.source_counter_choice.take()
     {
-        use vizier_rules::{
-            Capability, DecisionKind, Operation, ProposalKind, SelectorKind, ValueType,
-        };
-        let player = scope.controller();
-        let options = scope.emitter.register(ValueType::DecisionOptionSet);
-        let color = scope.emitter.register(ValueType::Color);
-        let continuation_slot = scope.emitter.continuation();
-        scope.emitter.require(Capability::CandidateSelection);
-        scope.emitter.require(Capability::PlayerDecision);
-        scope.emitter.require(Capability::ChoiceRecordProposal);
-        scope.emitter.push(Operation::Select {
-            out: options,
-            selector: SelectorKind::ColorOptions,
-            inputs: vec![],
-            maximum: 5,
-        });
-        scope.emitter.push(Operation::Choose {
-            out: color,
-            player,
-            options,
-            kind: DecisionKind::Color,
-            continuation_slot,
-            maximum: 1,
-        });
-        scope.emitter.push(Operation::ProposeEvent {
-            kind: ProposalKind::RecordChosenValue,
-            inputs: vec![source, color],
-        });
+        record_source_color(scope, source);
         return Ok(());
     }
     if kind == ir::ValueKind::Recipient {
@@ -356,29 +388,7 @@ pub(super) fn bind(
             && scope.resolution == Resolution::Activated
             && scope.bindings.single_permanent_target()
         {
-            use vizier_rules::{Capability, DecisionKind, Operation, SelectorKind, ValueType};
-            let player = scope.controller();
-            scope.ability();
-            let options = scope.emitter.register(ValueType::DecisionOptionSet);
-            let value = scope.emitter.register(ValueType::Int);
-            let continuation_slot = scope.emitter.continuation();
-            scope.emitter.require(Capability::CandidateSelection);
-            scope.emitter.require(Capability::PlayerDecision);
-            scope.emitter.push(Operation::Select {
-                out: options,
-                selector: SelectorKind::LandTypeOptions,
-                inputs: vec![],
-                maximum: 17,
-            });
-            scope.emitter.push(Operation::Choose {
-                out: value,
-                player,
-                options,
-                kind: DecisionKind::LandType,
-                continuation_slot,
-                maximum: 1,
-            });
-            Choice::ActivatedLandType(value)
+            Choice::ActivatedLandType(ask_activated_land_type(scope))
         } else if matches!(kind, ir::ValueKind::CardName | ir::ValueKind::Name)
             && one
             && let Some(restriction) = named_cards(options)

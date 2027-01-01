@@ -1737,6 +1737,123 @@
         "Hit the Mother Lode creates tapped Treasure tokens for the difference between ten and the mana value of the discovered card.",
         "Discover leaves no result for the next instruction. The card may already have moved to the stack or hand, and a hand lookup cannot determine which card was discovered."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "RememberPlayer",
+      "operation": "Note a player on the source of an ability for a linked ability (rule 607).",
+      "consumers": [
+        "Laquatus's Champion and Soul Scourge note the player who lost life when they entered, because the linked ability gives life to that player later.",
+        "A target or a capture ends with its ability. The linked ability triggers later as another ability, when the permanent has left the battlefield."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "HarnessObject",
+      "operation": "Give a permanent the harnessed designation, which makes its marked ability active.",
+      "consumers": [
+        "The Mind Stone and The Soul Stone harness themselves with an activated ability.",
+        "The designation is not a counter and not a copiable value. An ability that is added would be lost with an effect that removes all abilities and then ends, but the designation stays with the permanent."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ConductBidding",
+      "operation": "Ask the players in turn order for a higher bid of life until the high bid stands.",
+      "consumers": [
+        "Illicit Auction and Pain's Reward let each player top the high bid and then act on the high bidder and the bid.",
+        "The number of questions depends on the answers. A loop over the players asks each player once and cannot ask a player again after a higher bid."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "CreateTokensByChosenSubtype",
+      "operation": "Create one token from a fixed family of recipes that the creature type chosen for the source selects (rules 111.3 and 607.2d).",
+      "consumers": [
+        "Riptide Replicator and Volrath's Laboratory create a token of the color and the creature type that were chosen as they entered.",
+        "CreateTokens names one fixed recipe. A change after the creation would leave a moment in which the token exists without its type."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "RecordSourceDirection",
+      "operation": "Keep the direction that a player chose during resolution on the source of the ability (rule 607.2d).",
+      "consumers": [
+        "Mystic Barrier and Teyo, Geometric Tactician limit attacks to the nearest opponent in the last chosen direction.",
+        "The choice as a permanent enters is made once. Mystic Barrier replaces its direction at each upkeep, and Teyo makes the choice in a loyalty ability."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "ActivationManaColorMask",
+      "operation": "Read the colors of the mana that was spent to activate the resolving ability (rule 602.2b).",
+      "consumers": [
+        "Protective Sphere prevents the damage of a source that shares a color with the mana spent on its activation cost.",
+        "The queries about the mana spent to cast a spell read the cast record. An activated ability has no such record, and the mana is gone when the ability resolves."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "ObjectSetColorMask",
+      "operation": "Read all colors of the members of one bounded set (rule 105.4).",
+      "consumers": [
+        "Mourner's Shield prevents the damage of a source that shares a color with the exiled card.",
+        "The color of one object needs an object that exists. The set of exiled cards can be empty, and then no source shares a color."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "MatchingChosenColors",
+      "operation": "Count the colors chosen for one object that another object has (rules 607.2d and 608.2h).",
+      "consumers": [
+        "Seal of the Guildpact reduces the cost of a spell and Tablet of the Guilds gives life for each of the two chosen colors that the spell is.",
+        "A test for one chosen color gives yes or no. The sum of two tests would need two separate operands for one unordered choice."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "RememberedPlayer",
+      "operation": "Read the player that the linked ability noted on the source (rules 607 and 608.2h).",
+      "consumers": [
+        "Laquatus's Champion and Soul Scourge give life to the noted player when they leave the battlefield.",
+        "RememberPlayer writes the note. Without a note the query gives no player, so the ability does nothing if the first ability never resolved."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "HandNameGuessOptions",
+      "operation": "Offer an opponent the two answers to the public question if a card with the chosen name is in a hand.",
+      "consumers": [
+        "Liar's Pendulum lets the target opponent guess whether a card with the chosen name is in the hand of its controller.",
+        "A general yes or no choice does not bind the answer to the name and the hand. The true answer must stay hidden until the player reveals the hand."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "ManaValueGuessOptions",
+      "operation": "Offer a player the two answers to the question if the mana value of one hidden card is above a public limit.",
+      "consumers": [
+        "Master of Predicaments lets the damaged player guess whether the mana value of the chosen card is greater than four.",
+        "The chosen card is private to its owner. A selection over the card itself would show the guessing player which card was chosen."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "ObjectsWithOwnersChosenType",
+      "operation": "Keep the objects that have the creature type chosen by their own owner in a public visit of all players.",
+      "consumers": [
+        "Grave Sifter lets each player return cards of the type that this player chose from their graveyard.",
+        "A filter with one chosen type reads one answer for all objects. Here each object needs the answer of its owner."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "ObjectsWithControllersChosenColor",
+      "operation": "Keep the permanents that have the color chosen by their own controller in a public visit of all players.",
+      "consumers": [
+        "Selective Obliteration exiles each permanent unless it is colorless or has only the color that its controller chose.",
+        "A filter with one chosen color reads one answer for all permanents. Separate moves for each player would not exile all permanents at the same time."
+      ]
     }
   ]
 }

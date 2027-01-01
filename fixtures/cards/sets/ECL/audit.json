@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "c29b6f18927fe3e8edbbaf09eeb8d27d8426864c0d6e8757526fede7ee96bdd9",
+  "compiler_hash": "6c4ed59a0c95e8d02fc642ab4ee5a80d4c9adcb7a58c1abd9db2899ee2a2e69b",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 113,
+    "cardpack_artifact": 114,
     "evidence_manifest": 1
   },
   "card_count": 273,
   "status_counts": {
-    "parsed": 257,
-    "unsupported": 16
+    "parsed": 259,
+    "unsupported": 14
   },
   "cards": [
     {
@@ -1215,28 +1215,9 @@
     {
       "name": "Mirrormind Crown",
       "oracle_id": "353db389-b829-4e66-85d5-6018bc87c3e0",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementactive::battlefield at abilities[{number}].then[{number}].active [engine:no replacement of the first event each turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementevent::firsteachturn at abilities[{number}].then[{number}].event [engine:no replacement of the first event each turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mischievous Sneakling",
@@ -1783,46 +1764,9 @@
     {
       "name": "Spry and Mighty",
       "oracle_id": "04cc9177-1ffc-4ac8-a64d-7995b4f33d23",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::boundvalue at abilities[{number}].body.instructions[{number}].operation.amount [engine:a number that no event or instruction of this program supplies]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::boundvalue at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:a number that no event or instruction of this program supplies]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::boundvalue at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:a number that no event or instruction of this program supplies]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.value.maximum[{number}].subtract[{number}] [engine:object of an instruction that records no receipt]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Squawkroaster",
@@ -2496,98 +2440,6 @@
     {
       "rank": 12,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::boundvalue at abilities[{number}].body.instructions[{number}].operation.amount [engine:a number that no event or instruction of this program supplies]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Spry and Mighty",
-          "oracle_id": "04cc9177-1ffc-4ac8-a64d-7995b4f33d23"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::boundvalue at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:a number that no event or instruction of this program supplies]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Spry and Mighty",
-          "oracle_id": "04cc9177-1ffc-4ac8-a64d-7995b4f33d23"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::boundvalue at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:a number that no event or instruction of this program supplies]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Spry and Mighty",
-          "oracle_id": "04cc9177-1ffc-4ac8-a64d-7995b4f33d23"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.value.maximum[{number}].subtract[{number}] [engine:object of an instruction that records no receipt]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Spry and Mighty",
-          "oracle_id": "04cc9177-1ffc-4ac8-a64d-7995b4f33d23"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].changes[{number}].filter.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
         "ability:activated"
@@ -2609,7 +2461,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
       "semantic_fragments": [
@@ -2632,7 +2484,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].ability.body.instructions[{number}].operation.filter.allof[{number}] [engine:candidate condition other than an event of this turn]",
       "semantic_fragments": [
@@ -2655,7 +2507,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::history at abilities[{number}].changes[{number}].filter.allof[{number}] [engine:exile arrival of a card]",
       "semantic_fragments": [
@@ -2683,7 +2535,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2706,7 +2558,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
       "semantic_fragments": [
@@ -2729,7 +2581,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -2755,52 +2607,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementactive::battlefield at abilities[{number}].then[{number}].active [engine:no replacement of the first event each turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Mirrormind Crown",
-          "oracle_id": "353db389-b829-4e66-85d5-6018bc87c3e0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementevent::firsteachturn at abilities[{number}].then[{number}].event [engine:no replacement of the first event each turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Mirrormind Crown",
-          "oracle_id": "353db389-b829-4e66-85d5-6018bc87c3e0"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2813,10 +2619,6 @@
         "ability::activated at abilities[{number}] [engine:mana ability body]",
         "condition::objectmatches at abilities[{number}].condition [engine:a static guard cannot read this while layers apply]",
         "cost at abilities[{number}].ability [engine:a behold cost of more than one object]",
-        "expr::boundvalue at abilities[{number}].body.instructions[{number}].operation.amount [engine:a number that no event or instruction of this program supplies]",
-        "expr::boundvalue at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:a number that no event or instruction of this program supplies]",
-        "expr::boundvalue at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:a number that no event or instruction of this program supplies]",
-        "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.value.maximum[{number}].subtract[{number}] [engine:object of an instruction that records no receipt]",
         "numbertest::compare at abilities[{number}].changes[{number}].filter.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
         "objectfilter::allof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.abilities[{number}].affected.objects.zone.filter [engine:choice that no single entry choice of the face makes]",
@@ -2827,15 +2629,13 @@
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:a keyword action that this player cannot perform here]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:blight continuation]",
-        "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:blight continuation]",
-        "replacementactive::battlefield at abilities[{number}].then[{number}].active [engine:no replacement of the first event each turn]",
-        "replacementevent::firsteachturn at abilities[{number}].then[{number}].event [engine:no replacement of the first event each turn]"
+        "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:blight continuation]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 14,
-      "complete_unlock_count": 12,
-      "score": 13420,
+      "blocked_count": 12,
+      "complete_unlock_count": 10,
+      "score": 11214,
       "blocked_cards": [
         {
           "name": "Bark of Doran",
@@ -2878,11 +2678,6 @@
           "remaining_blocker_count": 1
         },
         {
-          "name": "Mirrormind Crown",
-          "oracle_id": "353db389-b829-4e66-85d5-6018bc87c3e0",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Oko, Lorwyn Liege // Oko, Shadowmoor Scion",
           "oracle_id": "a0c956dc-d7de-4f11-b76f-7537fbee1731",
           "remaining_blocker_count": 0
@@ -2895,11 +2690,6 @@
         {
           "name": "Spinerock Tyrant",
           "oracle_id": "e35d4c62-5211-4785-b683-a83719195d87",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Spry and Mighty",
-          "oracle_id": "04cc9177-1ffc-4ac8-a64d-7995b4f33d23",
           "remaining_blocker_count": 0
         },
         {
@@ -2938,20 +2728,12 @@
           "oracle_id": "c7ca6371-73bb-4717-a148-0804b8f4c1e6"
         },
         {
-          "name": "Mirrormind Crown",
-          "oracle_id": "353db389-b829-4e66-85d5-6018bc87c3e0"
-        },
-        {
           "name": "Oko, Lorwyn Liege // Oko, Shadowmoor Scion",
           "oracle_id": "a0c956dc-d7de-4f11-b76f-7537fbee1731"
         },
         {
           "name": "Spinerock Tyrant",
           "oracle_id": "e35d4c62-5211-4785-b683-a83719195d87"
-        },
-        {
-          "name": "Spry and Mighty",
-          "oracle_id": "04cc9177-1ffc-4ac8-a64d-7995b4f33d23"
         },
         {
           "name": "Winnowing",

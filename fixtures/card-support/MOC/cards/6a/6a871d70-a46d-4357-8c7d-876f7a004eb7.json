@@ -6,8 +6,22 @@
     "32",
     "119"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.backup.backup_target_leaves",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.MOC.mirror-style-master-backup",
+    "set.MOC.mirror-style-master-backup-self",
+    "set.MOC.mirror-style-master-blocked-original",
+    "set.MOC.mirror-style-master-copy-enters",
+    "set.MOC.mirror-style-master-empty",
+    "set.MOC.mirror-style-master-friendly-aura",
+    "set.MOC.mirror-style-master-illegal-backup",
+    "set.MOC.mirror-style-master-modified-attackers",
+    "set.MOC.mirror-style-master-multiplayer",
+    "set.MOC.mirror-style-master-removed-before-resolution"
+  ]
 }

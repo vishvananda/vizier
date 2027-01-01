@@ -6,8 +6,21 @@
     "18",
     "191"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.effects.target_player_draws_cards"
+  ],
+  "set_cases": [
+    "set.ACR.escape-detection-assassin",
+    "set.ACR.escape-detection-blocked",
+    "set.ACR.escape-detection-color",
+    "set.ACR.escape-detection-commander",
+    "set.ACR.escape-detection-control",
+    "set.ACR.escape-detection-nonassassin",
+    "set.ACR.escape-detection-ordinary",
+    "set.ACR.escape-detection-payment",
+    "set.ACR.escape-detection-sole-target"
+  ]
 }

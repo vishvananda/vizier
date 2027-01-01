@@ -5,8 +5,21 @@
   "collector_numbers": [
     "67"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.play_cards.mana_value_bound_two_attackers",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.M15.master-of-predicaments-above-four",
+    "set.M15.master-of-predicaments-at-four",
+    "set.M15.master-of-predicaments-correct-high",
+    "set.M15.master-of-predicaments-correct-low",
+    "set.M15.master-of-predicaments-decline",
+    "set.M15.master-of-predicaments-empty",
+    "set.M15.master-of-predicaments-land",
+    "set.M15.master-of-predicaments-wrong-actor",
+    "set.M15.master-of-predicaments-wrong-card"
+  ]
 }
