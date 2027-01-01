@@ -1,4 +1,5 @@
 //! Rederive a side-effect-free evaluated source choice from the recipient root.
+#![forbid(clippy::wildcard_enum_match_arm)]
 
 use super::{pending_meta, record_pending_command};
 use crate::game::in_flight::{InFlightAction, InFlightStage, InFlightSubject};
@@ -60,6 +61,8 @@ pub(super) fn restore(
         || choice.candidates.windows(2).any(|pair| pair[0] >= pair[1])
         || !choice.chosen.is_empty()
         || !choice.inspected.is_empty()
+        || !choice.ordered_inspection.is_empty()
+        || choice.explicit_look
         || !graph
             .stack
             .iter()

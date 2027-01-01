@@ -817,15 +817,28 @@ fn evaluate_runtime_query(
             registers.insert(out.index, RuntimeValue::Int(amount));
             Ok(())
         }
-        (QueryKind::ObjectColorMask, [object]) => {
-            let object = object_value(registers, object.index)?;
+        (QueryKind::ActivationManaColorMask, []) => {
+            let colors = queries
+                .activation_mana_color_mask()
+                .ok_or(EvaluationError::MissingStateQuery(kind))?;
+            registers.insert(out.index, RuntimeValue::Int(i64::from(colors.bits())));
+            Ok(())
+        }
+        (QueryKind::ObjectColorMask | QueryKind::ObjectSetColorMask, [input]) => {
+            let members = if kind == QueryKind::ObjectColorMask {
+                std::slice::from_ref(object_value(registers, input.index)?)
+            } else {
+                bounded_result_objects(registers, *input)?
+            };
             let mut mask = 0;
-            for color in vizier_content_magic::ManaColor::ALL {
-                if queries
-                    .object_has_color(object, color)
-                    .ok_or(EvaluationError::MissingStateQuery(kind))?
-                {
-                    mask |= i64::from(color.runtime_bit());
+            for object in members {
+                for color in vizier_content_magic::ManaColor::ALL {
+                    if queries
+                        .object_has_color(object, color)
+                        .ok_or(EvaluationError::MissingStateQuery(kind))?
+                    {
+                        mask |= i64::from(color.runtime_bit());
+                    }
                 }
             }
             registers.insert(out.index, RuntimeValue::Int(mask));
@@ -1941,6 +1954,36 @@ mod player_choice_tests {
 mod activation_mana_colors_spent_tests {
     use super::*;
     use crate::test_queries::{FixedStateQueries, NoQueries};
+
+    #[test]
+    fn comparison_colors_distinguish_empty_from_unavailable() {
+        use vizier_core::ObjectId;
+
+        let mut registers = RegisterFile::new(2);
+        let out = Register::new(1, ValueType::Int);
+        let input = [Register::new(0, ValueType::ObjectSet)];
+        let kind = QueryKind::ObjectSetColorMask;
+        registers.insert(0, RuntimeValue::ObjectSet(Vec::new()));
+        evaluate_runtime_query(&FixedStateQueries, out, kind, &input, &mut registers).unwrap();
+        assert_eq!(registers.get(1), Some(&RuntimeValue::Int(0)));
+        registers.insert(
+            0,
+            RuntimeValue::ObjectSet(vec![ObjectReference::Live(ObjectId::from_parts(1, 1))]),
+        );
+        assert_eq!(
+            evaluate_runtime_query(&FixedStateQueries, out, kind, &input, &mut registers),
+            Err(EvaluationError::MissingStateQuery(kind))
+        );
+        let payment = QueryKind::ActivationManaColorMask;
+        assert_eq!(
+            evaluate_runtime_query(&FixedStateQueries, out, payment, &[], &mut registers),
+            Err(EvaluationError::MissingStateQuery(payment))
+        );
+        assert!(reads_resolution(payment));
+        assert_eq!(QueryKind::from_tag(250), Some(payment));
+        assert_eq!(QueryKind::from_tag(252), Some(kind));
+        assert_eq!(QueryKind::from_tag(255), None);
+    }
 
     #[test]
     fn activation_mana_colors_spent_reads_resolution_or_reports_missing() {

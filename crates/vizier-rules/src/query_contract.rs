@@ -39,7 +39,10 @@ impl ProgramQuery for QueryKind {
             inputs,
             output,
             capability,
-            maximum_additional_work: if matches!(
+            maximum_additional_work: if self == QueryKind::ObjectSetColorMask {
+                // Read each of the five colors of every member at most once.
+                u64::from(crate::MAXIMUM_BOUNDED_ITEMS) * 5
+            } else if matches!(
                 self,
                 QueryKind::MeldCandidates
                     | QueryKind::PlayerGroupExtreme
@@ -120,7 +123,9 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
             state_query(&[ValueType::Object, ValueType::Int], ValueType::Int)
         }
         QueryKind::ObjectSetManaSymbols => mana_symbols::signature(),
-        QueryKind::DistinctManaCosts => state_query(&[ValueType::ObjectSet], ValueType::Int),
+        QueryKind::DistinctManaCosts | QueryKind::ObjectSetColorMask => {
+            state_query(&[ValueType::ObjectSet], ValueType::Int)
+        }
         QueryKind::ObjectOtherBattlefieldSubtypeCount
         | QueryKind::ObjectOtherControlledSubtypeCount => subtype_count_signature(),
         QueryKind::ObjectStoredInteger => state_query(
@@ -323,6 +328,7 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
         | QueryKind::CreaturesDiedThisTurn
         | QueryKind::SpellManaColorsSpent
         | QueryKind::ActivationManaColorsSpent
+        | QueryKind::ActivationManaColorMask
         | QueryKind::SpellTimesKicked
         | QueryKind::AbilityResolutionsThisTurn => {
             (&[], ValueType::Int, Some(Capability::StateQuery))

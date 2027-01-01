@@ -965,3 +965,12 @@ mod forbidden_crypt;
 
 #[path = "printed_recipient_roots/out_of_the_tombs.rs"]
 mod out_of_the_tombs;
+
+#[path = "printed_recipient_roots/mourners_shield.rs"]
+mod mourners_shield;
+
+#[path = "printed_recipient_roots/protective_sphere.rs"]
+mod protective_sphere;
+
+#[path = "printed_recipient_roots/shared_color_sources.rs"]
+mod shared_color_sources;

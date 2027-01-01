@@ -517,6 +517,10 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
     fn casting_mana_sources(&self) -> Option<Vec<ObjectReference>> {
         crate::game::spent_mana_sources::of(self.query, &self.source)
     }
+    fn activation_mana_color_mask(&self) -> Option<vizier_content_magic::ColorSet> {
+        self.query.activation_mana_color_mask()
+    }
+
     fn activation_mana_colors_spent(&self) -> Option<i64> {
         self.query.activation_mana_colors_spent()
     }

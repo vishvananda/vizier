@@ -379,6 +379,10 @@ tagged_kinds! {
         SpellManaColorsSpent = 60,
         /// Distinct colors of mana spent to activate the resolving ability.
         ActivationManaColorsSpent = 254,
+        /// Colors of the mana spent to activate the resolving ability (rule 602.2b).
+        ActivationManaColorMask = 250,
+        /// The union of colors of the members of one bounded set (rule 105.4).
+        ObjectSetColorMask = 252,
         /// Converts a live object target to an information reference to that incarnation.
         TargetObject = 61,
         ControlledCreaturesPowerAtLeastCount = 62,

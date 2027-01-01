@@ -122,17 +122,16 @@ pub(super) fn of_activation(query: RulesQuery<'_>) -> Option<Vec<ObjectReference
     }
 }
 
-/// The distinct colors of actual mana spent to activate the resolving ability.
 /// Other stack objects do not supply an activation receipt.
-pub(super) fn activation_colors(query: RulesQuery<'_>) -> Option<i64> {
+fn activation_mana(query: RulesQuery<'_>) -> Option<super::mana_spent::CastingMana> {
     if let Some(payment) = query.activation_payment() {
-        return Some(super::mana_spent::CastingMana::from_payment(payment).colors());
+        return Some(super::mana_spent::CastingMana::from_payment(payment));
     }
     let resolving = query.active_flow().stack.resolving.as_ref()?;
     match &query.reference_object(resolving)?.role {
         ObjectRole::StackAbility(ability) => match ability.kind {
             crate::state::StackAbilityKind::Activated => {
-                Some(super::mana_spent::CastingMana::from_payment(&ability.payment).colors())
+                Some(super::mana_spent::CastingMana::from_payment(&ability.payment))
             }
             crate::state::StackAbilityKind::Triggered { .. }
             | crate::state::StackAbilityKind::ReflexiveTriggered { .. } => None,
@@ -143,4 +142,22 @@ pub(super) fn activation_colors(query: RulesQuery<'_>) -> Option<i64> {
         | ObjectRole::InherentAbility(_)
         | ObjectRole::Emblem { .. } => None,
     }
+}
+
+pub(super) fn activation_colors(query: RulesQuery<'_>) -> Option<i64> {
+    Some(activation_mana(query)?.colors())
+}
+
+/// Mana spent as though it were a different color still has its actual color.
+pub(super) fn activation_color_mask(
+    query: RulesQuery<'_>,
+) -> Option<vizier_content_magic::ColorSet> {
+    let spent = activation_mana(query)?;
+    let mut colors = vizier_content_magic::ColorSet::default();
+    for color in vizier_content_magic::ManaColor::ALL {
+        if spent.spent(Some(color)) > 0 {
+            colors.insert(color);
+        }
+    }
+    Some(colors)
 }

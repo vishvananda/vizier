@@ -2623,18 +2623,14 @@ pub(super) fn bind_damage_source(
     count: &ir::Count,
     constraints: &[ir::SelectionConstraint],
 ) -> Lowered<()> {
-    let filter_value = if let ir::ObjectSet::DamageSources(filter) = objects {
-        if matches!(count, ir::Count::Exactly(ir::Expr::Constant(1))) {
-            source_filter(filter)
-        } else {
-            None
-        }
-    } else if unblocked_choice_domain(objects)
-        && matches!(count, ir::Count::AsManyAsCan(ir::Expr::Constant(1)))
-    {
-        Some((vizier_rules::ChosenSourceFilterKind::Source, 0))
-    } else {
-        None
+    use super::bindings::ChosenDamageSource;
+
+    let unsupported = |lowering: &mut Lowering| {
+        lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("no damage source choice with these operands"),
+        )
     };
     if !scope.emitter.body_is_empty()
         || !scope.emitter.has_no_captures()
@@ -2643,15 +2639,9 @@ pub(super) fn bind_damage_source(
         || scope.chosen_damage_source.is_some()
         || !matches!(player, ir::PlayerRef::AbilityController)
         || !constraints.is_empty()
-        || filter_value.is_none()
     {
-        return Err(lowering.refuse(
-            "Operation",
-            operation,
-            NodeCapability::Engine("no damage source choice with these operands"),
-        ));
+        return Err(unsupported(lowering));
     }
-    let (kind, mask) = filter_value.expect("checked filter");
     let result = scope.result.ok_or_else(|| {
         lowering.refuse(
             "Operation",
@@ -2659,12 +2649,63 @@ pub(super) fn bind_damage_source(
             NodeCapability::Binding("damage source result"),
         )
     })?;
-    scope.chosen_damage_source = Some(if unblocked_choice_domain(objects) {
-        super::bindings::ChosenDamageSource::Unblocked { result }
+    let choice = if let ir::ObjectSet::DamageSources(filter) = objects
+        && matches!(count, ir::Count::Exactly(ir::Expr::Constant(1)))
+    {
+        if let Some(mask) = shared_colors(lowering, scope, filter)? {
+            ChosenDamageSource::MatchingColors { result, mask }
+        } else if let Some((kind, mask)) = source_filter(filter) {
+            ChosenDamageSource::Filtered { result, kind, mask }
+        } else {
+            return Err(unsupported(lowering));
+        }
+    } else if unblocked_choice_domain(objects)
+        && matches!(count, ir::Count::AsManyAsCan(ir::Expr::Constant(1)))
+    {
+        ChosenDamageSource::Unblocked { result }
     } else {
-        super::bindings::ChosenDamageSource::Filtered { result, kind, mask }
-    });
+        return Err(unsupported(lowering));
+    };
+    scope.chosen_damage_source = Some(choice);
     Ok(())
+}
+
+/// Read the comparison colors once at resolution. The chooser and the
+/// resulting effect share this register. No colors means no choice.
+fn shared_colors(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    filter: &ir::ObjectFilter,
+) -> Lowered<Option<Register>> {
+    let (kind, inputs) = if scope.resolution == super::bindings::Resolution::Activated
+        && matches!(
+            filter,
+            ir::ObjectFilter::SharesColorWithMana(ir::ManaOccurrence::SpentOnActivation)
+        )
+    {
+        (QueryKind::ActivationManaColorMask, Vec::new())
+    } else if let ir::ObjectFilter::SharesColorWith(ir::ObjectRef::Query { objects, index: 0 }) =
+        filter
+        && matches!(
+            objects.as_ref(),
+            ir::ObjectSet::Zone {
+                scope: ir::ZoneScope::Shared(ir::EventZone::Exile),
+                kind: ir::ObjectKind::Card,
+                filter: ir::ObjectFilter::ExiledWith(ir::ObjectRef::Source),
+            }
+        )
+    {
+        // A singular reference reads every card of the record (rule 607.3).
+        let cards = super::exile_record::read(lowering, scope, objects)
+            .expect("the source's exile record")?;
+        (QueryKind::ObjectSetColorMask, vec![cards])
+    } else {
+        return Ok(None);
+    };
+    scope.emitter.require(Capability::StateQuery);
+    let out = scope.emitter.register(ValueType::Int);
+    scope.emitter.push(Operation::Query { out, kind, inputs });
+    Ok(Some(out))
 }
 
 pub(super) fn unblocked_choice_domain(objects: &ir::ObjectSet) -> bool {

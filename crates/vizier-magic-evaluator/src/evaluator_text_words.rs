@@ -21,7 +21,7 @@ pub(super) fn substitute_operands(
     operation: &Operation,
     registers: &mut RegisterFile,
 ) -> Result<Vec<(u16, RuntimeValue)>, EvaluationError> {
-    let Some((operands, word)) = word_operands(operation) else {
+    let Some((operands, word)) = word_operands(operation, registers) else {
         return Ok(Vec::new());
     };
     let substitutions = queries.source_text_substitutions();
@@ -52,8 +52,14 @@ pub(super) fn substitute_operands(
     Ok(originals)
 }
 
-fn word_operands(operation: &Operation) -> Option<(&[Register], Word)> {
+fn word_operands<'a>(
+    operation: &'a Operation,
+    registers: &RegisterFile,
+) -> Option<(&'a [Register], Word)> {
     match operation {
+        Operation::ApplyAction { kind, inputs, .. } => {
+            source_color_word(*kind, inputs, registers)
+        }
         Operation::Select {
             selector, inputs, ..
         } => match (*selector, inputs.as_slice()) {
@@ -89,6 +95,29 @@ fn word_operands(operation: &Operation) -> Option<(&[Register], Word)> {
         }
         _ => None,
     }
+}
+
+/// Only literal colors of a source are color words (rule 612.2). At
+/// both uses of the filter, the caller skips computed mask registers.
+fn source_color_word<'a>(
+    action: vizier_rules::ActionKind,
+    inputs: &'a [Register],
+    registers: &RegisterFile,
+) -> Option<(&'a [Register], Word)> {
+    use vizier_rules::{ActionKind, ChosenSourceFilterKind, DamageSideForm};
+
+    let (kind, mask) = match (action, inputs) {
+        (ActionKind::ChooseDamageSource, [kind, mask]) => (kind, mask),
+        (
+            ActionKind::CreateDamageEffect,
+            [_, _, _, _, _, _, _, _, form, _, _, _, kind, mask, ..],
+        ) if super::int_value(registers, form.index).ok()? == DamageSideForm::Chosen.tag() => {
+            (kind, mask)
+        }
+        _ => return None,
+    };
+    (super::int_value(registers, kind.index).ok()? == ChosenSourceFilterKind::Color.runtime_tag())
+        .then_some((std::slice::from_ref(mask), Word::ColorMask))
 }
 
 fn is_literal(
